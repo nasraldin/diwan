@@ -117,11 +117,11 @@ These are behavior conflicts; this pass records them rather than silently select
 
 The new families define visual composition and editable properties. Their buttons do not execute actions; secure input, keyboard/disclosure semantics, policy evaluation, formatting, status changes and dynamic numeric geometry require application implementation and tests. This repository has no executable app/test configuration yet; no runtime/lint/type-check/CI pass is claimed.
 
-## Owner screenshot references · proposed next pass
+## Owner screenshot references · approved and built
 
-The owner supplied 13 reference screenshots after the documentation audit. They clarify a second gap: richer appearance controls, analytics grammar and grouped information displays. The references establish visual patterns, not automatically new Diwan product features. No new Figma assets were created in this reference-mapping pass; the additions below are proposed, not included in the 141-family count.
+The owner supplied 13 reference screenshots after the documentation audit. They clarify a second gap: richer appearance controls, analytics grammar and grouped information displays. The references establish visual patterns, not automatically new Diwan product features. The initial reference-mapping pass created no Figma assets. The owner subsequently approved implementation with “go ahead and build them correctly”; the delivered scope is recorded below.
 
-Targeted live readback confirmed Option Card, Help Card, Disclosure Row, Date Range, Select, checked Menu Item, KPI Tile, Progress and Skeleton APIs. Bar Chart `88:1073` has one static variant and no exposed component properties. Its presence must not be described as a complete reusable analytics system.
+Targeted live readback confirmed Option Card, Help Card, Disclosure Row, Date Range, Select, checked Menu Item, KPI Tile, Progress and Skeleton APIs. At that audit, Bar Chart `88:1073` had one static variant and no exposed component properties. The implementation below extends the same set and retains its original master ID.
 
 | Owner reference | Library treatment | Screen / product boundary |
 |---|---|---|
@@ -140,3 +140,18 @@ Targeted live readback confirmed Option Card, Help Card, Disclosure Row, Date Ra
 Recommended order: appearance/accordion/KPI extensions and period controls; then shared chart scaffolding, bar/line/donut families and key/value/resource displays; then optional heatmap/metric grouping and the branded startup surface. Build these in the incumbent Diwan visual language, with EN/AR and Light/Dark parity.
 
 Analytics acceptance must cover more than filled charts: single/multiple series, zero versus unknown versus empty, errors/loading, selected periods, tooltips/focus, label collisions, long Arabic labels, currency/units, and compact layouts. Introduce dedicated `chart/*` series tokens if needed; categorical chart colours must not change the meaning of task status colours. Complete reference dashboards remain screen compositions assembled from these library assets.
+
+
+### Screenshot inventory implementation · 2026-10-29
+
+Built **12 new public families / 168 variants**, plus 51 variants in Bar Chart, KPI Tile and Disclosure Row; Help Card gains optional properties without replacing its two masters. Comparable public total: **153 families / 1,135 variants or standalone components**. Internal `.Chart/Plot` adds 24 editable geometry variants outside that count.
+
+Masters are on **Analytics & Appearance** (`135:14`), with Disclosure Row on Product Patterns and Help Card in Assistant & Setup. Bar Chart and KPI Tile moved to the new master page to make room for their expanded matrices; their set IDs and original component IDs are retained. **Analytics · Review** (`139:2363`) has 20 linked sheets across EN/AR × Light/Dark.
+
+Delivered: Theme Option Card; Period Filter with optional previous/next navigation; Key Value Row with icon, unit, action and stacked/inline layouts; Resource Meter; Metric Group; Branded Loading Surface; Legend Item; Chart Tooltip; shared Chart Frame; Line Chart; Donut Chart; Activity Heatmap. The existing families now have optional Help icon/badge/metric, KPI density/delta/unit, and Disclosure chevrons/icons/grouping/focus/disabled.
+
+Chart types have explicit outer `State` axes (Ready, Focus, Zero, Empty, Loading, Error, Unavailable) over shared nested scaffolding. This small wrapper matrix prevents currency defaults from appearing on capacity or activity states. Bar/Line support single and stacked/multiple series; geometry stays editable and time axes remain LTR. Numeric labels, tooltip values and plotted geometry must still be authored from the same fixture; Figma text properties are not a data engine.
+
+See [the asset table, state contracts and evidence](design-evidence/DESIGN-ANALYTICS/README.md). Structural verification returned no problems, expected fonts, no image-filled nodes, preserved original IDs, valid chart/direction/data states, and exact 25% capacity at 360px. Six categorical series have at least 5.18:1 foreground-to-surface contrast in the tested modes; focus boundaries are 6.28:1 Light / 6.09:1 Dark. These numbers are design evidence, not runtime accessibility certification.
+
+Full usage/profile/appearance pages remain screen compositions. This pass adds no CPU/RAM/IP telemetry, public profile, streak calculations, new tracked business metrics, dependencies or application behavior. No publishing, Figma Agent or AI generation was used. Broader visual redesign follows owner review of the live enhancements.

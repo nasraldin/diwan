@@ -76,12 +76,13 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | App Shell | Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Diwan Button, Panel Tabs, Icon Rail, Command Result, Command Preview, Command Palette |
 | Work | Column Header, Dispatcher Strip, Table Header Cell, Table Row, Run Row, Timeline Event, Diff File Row, Diff Line, Review Comment, Terminal, Acceptance Criterion, Evidence Row, Policy Line, Graph Node, Proposed Task Row, Chain Row |
 | Assistant & Setup | Assistant Header, Confirmation Card, Source Chip, Answered By, Suggestion Chip, Setup Progress, Checklist Item, Provisioning Step, Project Card, Health Pill, Help Card, Repo Row, Template Tile |
-| Usage & Settings | KPI Tile, Account Meter, Bar Chart, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra |
+| Usage & Settings | Account Meter, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra; KPI Tile and Bar Chart masters now live on Analytics & Appearance |
 | Flows (ADR-0011) | Diwan Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
 | iOS & iPadOS | Tab Bar, Large Title Nav, Bottom Sheet, Swipe Row, Push Notification (4 categories), Live Activity, Dynamic Island, Widget (Small/Medium/Lock Screen) |
 | Product Patterns (unpublished) | Disclosure Row, Question Card, Attachment Chip, Device Session Row, Delivery Row, Registry Item, Budget Meter, Policy Resolution Row, Secret Field, Panel Shell |
+| Analytics & Appearance (unpublished) | Theme Option Card, Period Filter, Key Value Row, Resource Meter, Metric Group, Branded Loading Surface, KPI Tile, Legend Item, Chart Tooltip, Chart Frame, Bar Chart, Line Chart, Donut Chart, Activity Heatmap |
 
-The documentation-derived coverage audit is in [19 · Component coverage](19-component-coverage.md). The unpublished library now contains 141 component families (icons/brand/archive excluded); Account Meter covers Active, Cooling, Exhausted, Disabled and Error. **Coverage · Review** shows the new patterns in both languages and themes. Full screens remain in the product design files.
+The documentation-derived coverage audit is in [19 · Component coverage](19-component-coverage.md). The unpublished library now contains 153 public component families (icons/brand/archive excluded); Account Meter covers Active, Cooling, Exhausted, Disabled and Error. **Coverage · Review** shows the new patterns in both languages and themes. Full screens remain in the product design files.
 
 ## 6. Brand
 
@@ -134,3 +135,14 @@ Initial verification used the desktop variable editor and rendered canvas. Subse
 Contrast numbers above use the WCAG relative-luminance formula for the stated opaque colours. This is design evidence, not a runtime accessibility certification. No app code/package manifest exists in this checkout, so runtime tests, lint, type-check and CI were not run. The review specimens are not a replacement for full application screen/state snapshots.
 
 Owner review is required before publication or the broader redesign. Full application compositions, the conversation action hierarchy, informational Toast material, and a library-wide interaction/accessibility audit remain separate follow-up work. No library was published.
+
+
+## 8. Unpublished analytics and appearance · 2026-10-29
+
+The owner approved the screenshot-derived additions. Twelve public families and extensions to Help Card, Disclosure Row, KPI Tile and Bar Chart now use the existing identity, bilingual modes, semantic surfaces, native logo/icons and linked controls. [Coverage and boundaries](19-component-coverage.md#screenshot-inventory-implementation--2026-10-29) and [the detailed asset/state contract](design-evidence/DESIGN-ANALYTICS/README.md) are the source of truth.
+
+Use categorical `chart/*` colors for data series, not task status colors. Charts distinguish measured zero, no activity and unavailable data; the type's outer State selects the matching labels and units. Dates/time geometry remain LTR in Arabic, while non-time progress mirrors. Number styles remain Geist Mono; Comfortable KPI values use the new 32/40 style and Compact values keep 24/32. Estimates keep an approximation sign and uncertainty note without a misleading trend arrow.
+
+Theme Option Card exposes selection independently of focus and disabled appearance. Period Filter composes Date Range and existing controls. Description List and Metric Group are linked compositions, not full product pages. Branded Loading Surface uses the current Diwan symbol and provides static startup/connection/progress/error states with implementation guidance for reduced motion and truthful progress.
+
+Twenty **Analytics · Review** sheets cover both languages and themes, all chart data states, optional controls, long labels and 360px meter/compact-chart checks. Nothing is published. Runtime data binding, interaction/accessibility verification and broader screen redesign remain separate work.

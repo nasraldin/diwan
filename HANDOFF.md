@@ -1,5 +1,18 @@
 # HANDOFF — DESIGN-REFINE · Focused design-system refinement
 
+## Latest · screenshot-derived library expansion
+
+- Owner approved “go ahead and build them correctly.” Built through official Figma MCP; no Figma Agent, AI generation or publishing.
+- Added 12 public families /168 variants; extended Bar Chart 1→28, KPI Tile 4→8, Disclosure Row 4→24; Help Card retains two masters with optional icon/badge/metric. Public total 153 families /1,135 variants (same baseline scope). Internal plot set has 24 geometry variants outside that count.
+- Masters page Analytics & Appearance `135:14`; review page Analytics · Review `139:2363`, 20 linked EN/AR × Light/Dark sheets. Entry: https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2/Diwan?node-id=139-2364
+- State-aware native editable charts, theme cards, filters, information rows, meters, metric groups and loading surface are built. Original Help/Disclosure/KPI/Bar master IDs preserved. KPI/Bar sets moved to the new master page so their larger matrices have room.
+- Validation: expected variants, original IDs, chart direction/data/state consistency, actual nested font counts, no image-filled nodes, all four compact meter ratios exactly 25%. Six series contrast ≥5.18:1; focus 6.28:1 Light /6.09:1 Dark. See `docs/design-evidence/DESIGN-ANALYTICS/validation.json` and README.
+- Ruling: expose explicit outer chart State variants while keeping shared geometry/frame components; this prevents capacity/activity states inheriting currency defaults. No runtime chart engine is implied. Values and geometry must be changed together in Figma.
+- Final independent review and final affected renders are being completed before the final commit. No runtime tests/lint/type-check/CI are applicable to this docs-only checkout.
+- Next: owner review of the live enhancement; publication and broader redesign are still pending. Full dashboards, telemetry, public profiles and streak calculations are not added.
+- Continue session `ede74df4-73d7-4968-8816-68d520cbe498`; evidence includes saved build IDs, scripts and screenshots. Task branch/worktree only; original main untouched.
+
+
 ## Current task
 - Owner accepted the focused refinement direction. Documentation-derived library expansion and coverage review are now ready; screen-level redesign and unresolved product behavior remain next. Nothing was published.
 - Official Figma MCP is installed, configured and verified for reads/writes. Do not ask the owner to install, reconnect or restart again. No duplicate manual MCP server was added.
