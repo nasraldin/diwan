@@ -44,3 +44,17 @@ Overview shows checklist read-only with deep links "Continue on your Mac" except
 
 ## Arabic
 Mirrored; paths, commands and tokens LTR in code blocks.
+
+## Design (Figma — Desktop App › 00b · Workspace overview (S14))
+Built from the published library in the app shell: a glass sidebar (workspace switcher, navigation, projects, machines), a toolbar (breadcrumb, ⌘K search, Pause all, Ask Diwan), opaque content and an optional trailing panel. Every row ships in **EN·Light · EN·Dark · AR·Light · AR·Dark**.
+
+| Section | Node | Rows |
+|---|---|---|
+| Setup checklist | `66:2718` | C1 This machine (tool scan + Diwan folder) · C1 done → Assistant joins (C2 Machines, toast, Assistant panel with suggestions) |
+| Setup states | `67:1882` | C2 Add machine (install command + one-time code) · C2 code expired · C2 machine offline · C3 Agent accounts · C4 Code hosts · C4 host connection error · C5 First project unlocked · Locked item with tooltip |
+| Dashboard | `69:9127` | After setup (Needs you → Running now → Since you last looked → Projects → Machines & accounts) · Nothing needs you (calm) |
+
+Decisions:
+- Only the active checklist item has a primary action. Pending items show nothing actionable, and optional items show Skip.
+- When the active item would sit below the fold, the frame shows the scrolled state, with content passing under a scroll-edge backing below the toolbar.
+- The modal for adding a machine sits on a translucent ink scrim. The dialog is opaque, because glass is only for controls.
