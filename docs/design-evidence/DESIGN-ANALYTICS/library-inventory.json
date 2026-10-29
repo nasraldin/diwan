@@ -1,0 +1,954 @@
+{
+  "families": 153,
+  "variants": 1135,
+  "inventory": [
+    {
+      "id": "6:100",
+      "name": "Button",
+      "type": "COMPONENT_SET",
+      "count": 96
+    },
+    {
+      "id": "7:32",
+      "name": "Status Badge",
+      "type": "COMPONENT_SET",
+      "count": 30
+    },
+    {
+      "id": "7:61",
+      "name": "Avatar",
+      "type": "COMPONENT_SET",
+      "count": 12
+    },
+    {
+      "id": "15:173",
+      "name": "Agent Chip",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "7:85",
+      "name": "Tag",
+      "type": "COMPONENT_SET",
+      "count": 5
+    },
+    {
+      "id": "91:1580",
+      "name": "Avatar Stack",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "8:63",
+      "name": "Autonomy Control",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "8:96",
+      "name": "Input",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "8:105",
+      "name": "Toggle",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "8:114",
+      "name": "Checkbox",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "8:129",
+      "name": "Progress",
+      "type": "COMPONENT_SET",
+      "count": 10
+    },
+    {
+      "id": "91:1544",
+      "name": "Progress Ring",
+      "type": "COMPONENT_SET",
+      "count": 5
+    },
+    {
+      "id": "91:1555",
+      "name": "Criteria Progress",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "42:104",
+      "name": "Text Field",
+      "type": "COMPONENT_SET",
+      "count": 14
+    },
+    {
+      "id": "42:157",
+      "name": "Option Card",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "42:172",
+      "name": "Segmented Control/2",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "42:194",
+      "name": "Segmented Control/3",
+      "type": "COMPONENT_SET",
+      "count": 3
+    },
+    {
+      "id": "42:255",
+      "name": "Step Indicator",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "42:302",
+      "name": "Password Strength",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "81:924",
+      "name": "Select",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "81:949",
+      "name": "Textarea",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "81:968",
+      "name": "Radio",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "81:1007",
+      "name": "Chip",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "81:1038",
+      "name": "Chip Input",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "81:1095",
+      "name": "Colour Swatch",
+      "type": "COMPONENT_SET",
+      "count": 14
+    },
+    {
+      "id": "81:1104",
+      "name": "Icon Cell",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "82:937",
+      "name": "Time Range",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "82:956",
+      "name": "Date Range",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "82:1001",
+      "name": "Field Status",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "82:1021",
+      "name": "Code Block",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "82:1065",
+      "name": "Recovery Codes",
+      "type": "COMPONENT_SET",
+      "count": 1
+    },
+    {
+      "id": "82:1114",
+      "name": "Token Countdown",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "82:1555",
+      "name": "QR Block",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "82:1576",
+      "name": "Path Field",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "82:1733",
+      "name": "Tree Row",
+      "type": "COMPONENT_SET",
+      "count": 18
+    },
+    {
+      "id": "9:17",
+      "name": "Count Badge",
+      "type": "COMPONENT_SET",
+      "count": 3
+    },
+    {
+      "id": "9:40",
+      "name": "Nav Item",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "9:57",
+      "name": "Project Item",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "9:70",
+      "name": "Tab",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "10:186",
+      "name": "Task Card",
+      "type": "COMPONENT_SET",
+      "count": 18
+    },
+    {
+      "id": "15:874",
+      "name": "Approval Card",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "91:1329",
+      "name": "Task Card Compact",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "91:1356",
+      "name": "Approval Card Compact",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "11:122",
+      "name": "Notification Item",
+      "type": "COMPONENT_SET",
+      "count": 20
+    },
+    {
+      "id": "11:183",
+      "name": "Channel Chip",
+      "type": "COMPONENT_SET",
+      "count": 24
+    },
+    {
+      "id": "91:1495",
+      "name": "Thread Count",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "78:968",
+      "name": "Banner",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "78:1077",
+      "name": "Inline Alert",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "78:1124",
+      "name": "Toast",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "79:1004",
+      "name": "Empty State",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "79:1045",
+      "name": "Error State",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "79:1065",
+      "name": "Skeleton",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "79:1128",
+      "name": "Dialog",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "79:1155",
+      "name": "Side Sheet Header",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "80:1224",
+      "name": "Menu Item",
+      "type": "COMPONENT_SET",
+      "count": 24
+    },
+    {
+      "id": "80:1365",
+      "name": "Menu",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "80:1394",
+      "name": "Tooltip",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "80:1451",
+      "name": "Popover",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "83:910",
+      "name": "Workspace Switcher",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "83:927",
+      "name": "Sidebar Group Header",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "83:984",
+      "name": "Runner Item",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "83:1007",
+      "name": "Breadcrumb",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "83:1026",
+      "name": "Toolbar Search",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "83:1047",
+      "name": "Pause Button",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "83:1070",
+      "name": "Ask Diwan Button",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "83:1148",
+      "name": "Panel Tabs",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "83:1165",
+      "name": "Icon Rail",
+      "type": "COMPONENT_SET",
+      "count": 1
+    },
+    {
+      "id": "83:1322",
+      "name": "Command Result",
+      "type": "COMPONENT_SET",
+      "count": 16
+    },
+    {
+      "id": "83:1361",
+      "name": "Command Preview",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "85:940",
+      "name": "Column Header",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "85:991",
+      "name": "Dispatcher Strip",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "85:1024",
+      "name": "Table Header Cell",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "85:1115",
+      "name": "Table Row",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "85:1208",
+      "name": "Run Row",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "85:1337",
+      "name": "Timeline Event",
+      "type": "COMPONENT_SET",
+      "count": 10
+    },
+    {
+      "id": "86:984",
+      "name": "Diff File Row",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "86:1006",
+      "name": "Diff Line",
+      "type": "COMPONENT_SET",
+      "count": 3
+    },
+    {
+      "id": "86:1031",
+      "name": "Review Comment",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "86:1064",
+      "name": "Terminal",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "86:1111",
+      "name": "Acceptance Criterion",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "86:1156",
+      "name": "Evidence Row",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "86:1169",
+      "name": "Policy Line",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "86:1194",
+      "name": "Graph Node",
+      "type": "COMPONENT_SET",
+      "count": 3
+    },
+    {
+      "id": "86:1287",
+      "name": "Proposed Task Row",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "86:1336",
+      "name": "Chain Row",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "87:1003",
+      "name": "Assistant Header",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "87:1076",
+      "name": "Confirmation Card",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "87:1111",
+      "name": "Source Chip",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "87:1134",
+      "name": "Answered By",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "87:1147",
+      "name": "Suggestion Chip",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "87:1168",
+      "name": "Setup Progress",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "87:1319",
+      "name": "Checklist Item",
+      "type": "COMPONENT_SET",
+      "count": 10
+    },
+    {
+      "id": "87:1402",
+      "name": "Provisioning Step",
+      "type": "COMPONENT_SET",
+      "count": 10
+    },
+    {
+      "id": "87:1461",
+      "name": "Project Card",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "87:1486",
+      "name": "Health Pill",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "87:1503",
+      "name": "Help Card",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "87:1546",
+      "name": "Repo Row",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "87:1575",
+      "name": "Template Tile",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "88:914",
+      "name": "KPI Tile",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "88:1011",
+      "name": "Account Meter",
+      "type": "COMPONENT_SET",
+      "count": 10
+    },
+    {
+      "id": "88:1073",
+      "name": "Bar Chart",
+      "type": "COMPONENT_SET",
+      "count": 28
+    },
+    {
+      "id": "88:1286",
+      "name": "Scope Switcher",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "88:1343",
+      "name": "Override Indicator",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "88:1430",
+      "name": "Rule Row",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "88:1563",
+      "name": "Menu Bar Extra",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "48:73",
+      "name": "Diwan Avatar",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "68:1215",
+      "name": "Capsule Button",
+      "type": "COMPONENT_SET",
+      "count": 72
+    },
+    {
+      "id": "68:1224",
+      "name": "Glass Icon Button",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "68:1289",
+      "name": "Layout Switch",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "68:1314",
+      "name": "Language Switch",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "68:1363",
+      "name": "Mode Menu",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "68:1414",
+      "name": "Toolbar Controls",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "70:1237",
+      "name": "Chat Bubble",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "70:1268",
+      "name": "Composer",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "70:1317",
+      "name": "Step Item",
+      "type": "COMPONENT_SET",
+      "count": 10
+    },
+    {
+      "id": "70:1328",
+      "name": "Section Header",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "70:1373",
+      "name": "Settings Row",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "70:1396",
+      "name": "Panel Header",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "70:1541",
+      "name": "Preset Tile",
+      "type": "COMPONENT_SET",
+      "count": 12
+    },
+    {
+      "id": "50:185",
+      "name": "Choice Card",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "50:275",
+      "name": "So-far Item",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "92:1167",
+      "name": "Tab Bar",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "92:1194",
+      "name": "Large Title Nav",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "92:1239",
+      "name": "Bottom Sheet",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "92:1284",
+      "name": "Swipe Row",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "92:1582",
+      "name": "Push Notification",
+      "type": "COMPONENT_SET",
+      "count": 16
+    },
+    {
+      "id": "93:1209",
+      "name": "Live Activity",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "93:1249",
+      "name": "Dynamic Island",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "93:1306",
+      "name": "Widget",
+      "type": "COMPONENT_SET",
+      "count": 3
+    },
+    {
+      "id": "7:90",
+      "name": "Kbd",
+      "type": "COMPONENT",
+      "count": 1
+    },
+    {
+      "id": "83:1438",
+      "name": "Command Palette",
+      "type": "COMPONENT",
+      "count": 1
+    },
+    {
+      "id": "116:47",
+      "name": "Disclosure Row",
+      "type": "COMPONENT_SET",
+      "count": 24
+    },
+    {
+      "id": "116:94",
+      "name": "Question Card",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "116:137",
+      "name": "Attachment Chip",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "116:156",
+      "name": "Device Session Row",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "116:167",
+      "name": "Delivery Row",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "116:208",
+      "name": "Registry Item",
+      "type": "COMPONENT_SET",
+      "count": 8
+    },
+    {
+      "id": "116:225",
+      "name": "Budget Meter",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "116:250",
+      "name": "Policy Resolution Row",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "116:307",
+      "name": "Secret Field",
+      "type": "COMPONENT_SET",
+      "count": 6
+    },
+    {
+      "id": "116:381",
+      "name": "Panel Shell",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "135:100",
+      "name": "Legend Item",
+      "type": "COMPONENT_SET",
+      "count": 12
+    },
+    {
+      "id": "135:131",
+      "name": "Chart Tooltip",
+      "type": "COMPONENT_SET",
+      "count": 2
+    },
+    {
+      "id": "136:728",
+      "name": "Chart Frame",
+      "type": "COMPONENT_SET",
+      "count": 28
+    },
+    {
+      "id": "136:1374",
+      "name": "Line Chart",
+      "type": "COMPONENT_SET",
+      "count": 28
+    },
+    {
+      "id": "136:1487",
+      "name": "Donut Chart",
+      "type": "COMPONENT_SET",
+      "count": 14
+    },
+    {
+      "id": "136:2376",
+      "name": "Activity Heatmap",
+      "type": "COMPONENT_SET",
+      "count": 14
+    },
+    {
+      "id": "137:1680",
+      "name": "Theme Option Card",
+      "type": "COMPONENT_SET",
+      "count": 24
+    },
+    {
+      "id": "137:2097",
+      "name": "Period Filter",
+      "type": "COMPONENT_SET",
+      "count": 12
+    },
+    {
+      "id": "137:2146",
+      "name": "Key Value Row",
+      "type": "COMPONENT_SET",
+      "count": 12
+    },
+    {
+      "id": "137:2197",
+      "name": "Resource Meter",
+      "type": "COMPONENT_SET",
+      "count": 10
+    },
+    {
+      "id": "137:2318",
+      "name": "Metric Group",
+      "type": "COMPONENT_SET",
+      "count": 4
+    },
+    {
+      "id": "137:2411",
+      "name": "Branded Loading Surface",
+      "type": "COMPONENT_SET",
+      "count": 8
+    }
+  ],
+  "boards": [
+    {
+      "id": "118:15",
+      "name": "EN · Light",
+      "instances": 63,
+      "imageFills": 0,
+      "clipping": []
+    },
+    {
+      "id": "118:292",
+      "name": "EN · Dark",
+      "instances": 63,
+      "imageFills": 0,
+      "clipping": []
+    },
+    {
+      "id": "118:511",
+      "name": "AR · Light",
+      "instances": 63,
+      "imageFills": 0,
+      "clipping": []
+    },
+    {
+      "id": "118:787",
+      "name": "AR · Dark",
+      "instances": 63,
+      "imageFills": 0,
+      "clipping": []
+    }
+  ]
+}

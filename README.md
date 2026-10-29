@@ -63,6 +63,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | 16 | [Conventions](docs/16-conventions.md) | Repo layout, code, git, i18n and doc rules |
 | 17 | [First run & project lifecycle](docs/17-first-run-and-project-lifecycle.md) | Owner account, setup checklist, machines, code hosts, creating/importing projects, folder layout |
 | 18 | [Diwan Assistant](docs/18-diwan-assistant.md) | The agent you talk to: tools, routing, fallback, basic mode |
+| 19 | [Component coverage](docs/19-component-coverage.md) | Shared library assets versus screen compositions; documentation-derived gaps and evidence |
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |
 | — | [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repository |

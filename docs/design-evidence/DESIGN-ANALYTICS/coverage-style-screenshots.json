@@ -1,0 +1,30 @@
+[
+  {
+    "id": "118:15",
+    "name": "Coverage · EN · Light",
+    "width": 1536,
+    "height": 2968,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/coverage-en-light.png"
+  },
+  {
+    "id": "118:292",
+    "name": "Coverage · EN · Dark",
+    "width": 1536,
+    "height": 2968,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/coverage-en-dark.png"
+  },
+  {
+    "id": "118:511",
+    "name": "Coverage · AR · Light",
+    "width": 1536,
+    "height": 3102,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/coverage-ar-light.png"
+  },
+  {
+    "id": "118:787",
+    "name": "Coverage · AR · Dark",
+    "width": 1536,
+    "height": 3102,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/coverage-ar-dark.png"
+  }
+]

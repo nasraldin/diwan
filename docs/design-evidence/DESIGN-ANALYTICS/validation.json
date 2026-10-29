@@ -1,0 +1,3706 @@
+{
+  "capturedOn": "2026-10-29",
+  "families": [
+    {
+      "id": "135:100",
+      "name": "Legend Item",
+      "count": 12,
+      "properties": [
+        "Label 1#135:0",
+        "Value 1#135:13",
+        "Show value#135:26",
+        "Label 1 AR#135:39",
+        "Label 2#135:52",
+        "Value 2#135:65",
+        "Label 2 AR#135:78",
+        "Label 3#135:91",
+        "Value 3#135:104",
+        "Label 3 AR#135:117",
+        "Label 4#135:130",
+        "Value 4#135:143",
+        "Label 4 AR#135:156",
+        "Label 5#135:169",
+        "Value 5#135:182",
+        "Label 5 AR#135:195",
+        "Label 6#135:208",
+        "Value 6#135:221",
+        "Label 6 AR#135:234",
+        "Series",
+        "Direction"
+      ]
+    },
+    {
+      "id": "135:131",
+      "name": "Chart Tooltip",
+      "count": 2,
+      "properties": [
+        "Date#135:247",
+        "Show second series#135:250",
+        "Total#135:253",
+        "Date AR#135:256",
+        "Direction"
+      ]
+    },
+    {
+      "id": "135:1106",
+      "name": ".Chart/Plot",
+      "count": 24,
+      "properties": [
+        "Kind",
+        "Data",
+        "Direction"
+      ]
+    },
+    {
+      "id": "136:728",
+      "name": "Chart Frame",
+      "count": 28,
+      "properties": [
+        "Title#136:0",
+        "Value Ready#136:29",
+        "Show value#136:58",
+        "Plot#136:87",
+        "Show legend#136:116",
+        "Show second series#136:145",
+        "Show tooltip#136:174",
+        "Title AR#136:203",
+        "Value Focus#136:232",
+        "Value Zero#136:261",
+        "Zero plot#136:290",
+        "Value Empty#136:319",
+        "Message Empty#136:348",
+        "Description Empty#136:377",
+        "Message Empty AR#136:406",
+        "Description Empty AR#136:435",
+        "Value Loading#136:464",
+        "Loading message#136:493",
+        "Loading message AR#136:522",
+        "Value Error#136:551",
+        "Message Error#136:580",
+        "Description Error#136:609",
+        "Message Error AR#136:638",
+        "Description Error AR#136:667",
+        "Value Unavailable#136:696",
+        "Message Unavailable#136:725",
+        "Description Unavailable#136:754",
+        "Message Unavailable AR#136:783",
+        "Description Unavailable AR#136:812",
+        "Plot AR#139:0",
+        "Zero plot AR#139:29",
+        "State",
+        "Layout",
+        "Direction"
+      ]
+    },
+    {
+      "id": "88:1073",
+      "name": "Bar Chart",
+      "count": 28,
+      "properties": [
+        "Series",
+        "Direction",
+        "State"
+      ]
+    },
+    {
+      "id": "136:1374",
+      "name": "Line Chart",
+      "count": 28,
+      "properties": [
+        "Series",
+        "Direction",
+        "State"
+      ]
+    },
+    {
+      "id": "136:1487",
+      "name": "Donut Chart",
+      "count": 14,
+      "properties": [
+        "Direction",
+        "State"
+      ]
+    },
+    {
+      "id": "136:2376",
+      "name": "Activity Heatmap",
+      "count": 14,
+      "properties": [
+        "Direction",
+        "State"
+      ]
+    },
+    {
+      "id": "137:1680",
+      "name": "Theme Option Card",
+      "count": 24,
+      "properties": [
+        "Selected#137:0",
+        "Label System#137:25",
+        "Label System AR#137:50",
+        "Label Light#137:75",
+        "Label Light AR#137:100",
+        "Label Dark#137:125",
+        "Label Dark AR#137:150",
+        "Theme",
+        "State",
+        "Direction"
+      ]
+    },
+    {
+      "id": "137:2097",
+      "name": "Period Filter",
+      "count": 12,
+      "properties": [
+        "Show navigation#146:78",
+        "Preset",
+        "Direction"
+      ]
+    },
+    {
+      "id": "137:2146",
+      "name": "Key Value Row",
+      "count": 12,
+      "properties": [
+        "Label#137:175",
+        "Value Text#137:188",
+        "Label AR#137:201",
+        "Value Text AR#137:214",
+        "Value Number#137:227",
+        "Value Link#137:240",
+        "Value Link AR#137:253",
+        "Show icon#146:0",
+        "Icon#146:13",
+        "Show action#146:26",
+        "Show unit#146:39",
+        "Unit#146:52",
+        "Unit AR#146:65",
+        "Kind",
+        "Layout",
+        "Direction"
+      ]
+    },
+    {
+      "id": "137:2197",
+      "name": "Resource Meter",
+      "count": 10,
+      "properties": [
+        "Title#137:266",
+        "Value Ready#137:277",
+        "Available Ready#137:288",
+        "Title AR#137:299",
+        "Available Ready AR#137:310",
+        "Value Zero#137:321",
+        "Available Zero#137:332",
+        "Available Zero AR#137:343",
+        "Message Unavailable#137:354",
+        "Message Unavailable AR#137:365",
+        "Message Loading#137:376",
+        "Message Loading AR#137:387",
+        "Message Error#137:398",
+        "Message Error AR#137:409",
+        "Unit#143:0",
+        "Unit AR#143:11",
+        "State",
+        "Direction"
+      ]
+    },
+    {
+      "id": "137:2318",
+      "name": "Metric Group",
+      "count": 4,
+      "properties": [
+        "Orientation",
+        "Direction"
+      ]
+    },
+    {
+      "id": "137:2411",
+      "name": "Branded Loading Surface",
+      "count": 8,
+      "properties": [
+        "Brand#137:420",
+        "Message Starting#137:429",
+        "Brand AR#137:438",
+        "Message Starting AR#137:447",
+        "Message Connecting#137:456",
+        "Message Connecting AR#137:465",
+        "Message Progress#137:474",
+        "Message Progress AR#137:483",
+        "Message Error#137:492",
+        "Message Error AR#137:501",
+        "Stage",
+        "Direction"
+      ]
+    },
+    {
+      "id": "88:914",
+      "name": "KPI Tile",
+      "count": 8,
+      "properties": [
+        "Label#88:0",
+        "Value#88:5",
+        "Delta#88:10",
+        "Label AR#100:0",
+        "Delta AR#100:5",
+        "Estimated value#100:10",
+        "Estimate note#100:15",
+        "Estimate note AR#100:20",
+        "Show delta#137:522",
+        "Show unit#137:527",
+        "Unit#137:532",
+        "Kind",
+        "Direction",
+        "Density"
+      ]
+    },
+    {
+      "id": "116:47",
+      "name": "Disclosure Row",
+      "count": 24,
+      "properties": [
+        "Title#116:0",
+        "Title AR#116:5",
+        "Body#116:10",
+        "Body AR#116:15",
+        "Show icon#137:581",
+        "Leading icon#137:586",
+        "Show separator#137:591",
+        "Expanded",
+        "Direction",
+        "State",
+        "Layout"
+      ]
+    },
+    {
+      "id": "87:1503",
+      "name": "Help Card",
+      "count": 2,
+      "properties": [
+        "Title#87:82",
+        "Body#87:85",
+        "Link#87:88",
+        "Show icon#137:510",
+        "Show badge#137:513",
+        "Show metric#137:516",
+        "Metric#137:519",
+        "Direction"
+      ]
+    }
+  ],
+  "preservedIds": [
+    "88:1072",
+    "88:883",
+    "88:893",
+    "88:903",
+    "88:913",
+    "116:15",
+    "116:23",
+    "116:31",
+    "116:39",
+    "87:1494",
+    "87:1502"
+  ],
+  "frames": [
+    {
+      "id": "139:2364",
+      "name": "EN · Light · Appearance",
+      "width": 1480,
+      "height": 2306,
+      "descendants": 592,
+      "types": {
+        "TEXT": 106,
+        "FRAME": 113,
+        "INSTANCE": 145,
+        "RECTANGLE": 111,
+        "ELLIPSE": 30,
+        "VECTOR": 87
+      },
+      "fonts": {
+        "Geist": 106
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:2819",
+      "name": "EN · Light · Information",
+      "width": 1480,
+      "height": 4147,
+      "descendants": 491,
+      "types": {
+        "TEXT": 157,
+        "FRAME": 110,
+        "INSTANCE": 114,
+        "VECTOR": 92,
+        "RECTANGLE": 16,
+        "LINE": 2
+      },
+      "fonts": {
+        "Geist": 130,
+        "Geist Mono": 27
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:3154",
+      "name": "EN · Light · Charts",
+      "width": 1480,
+      "height": 2510,
+      "descendants": 782,
+      "types": {
+        "TEXT": 144,
+        "FRAME": 116,
+        "INSTANCE": 57,
+        "RECTANGLE": 70,
+        "VECTOR": 388,
+        "ELLIPSE": 2,
+        "GROUP": 5
+      },
+      "fonts": {
+        "Geist": 68,
+        "Geist Mono": 76
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:3831",
+      "name": "EN · Light · States",
+      "width": 1480,
+      "height": 2604,
+      "descendants": 376,
+      "types": {
+        "TEXT": 149,
+        "FRAME": 93,
+        "INSTANCE": 54,
+        "RECTANGLE": 78,
+        "VECTOR": 2
+      },
+      "fonts": {
+        "Geist": 77,
+        "Geist Mono": 72
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:4130",
+      "name": "EN · Dark · Appearance",
+      "width": 1480,
+      "height": 2306,
+      "descendants": 592,
+      "types": {
+        "TEXT": 106,
+        "FRAME": 113,
+        "INSTANCE": 145,
+        "RECTANGLE": 111,
+        "ELLIPSE": 30,
+        "VECTOR": 87
+      },
+      "fonts": {
+        "Geist": 106
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:4585",
+      "name": "EN · Dark · Information",
+      "width": 1480,
+      "height": 4147,
+      "descendants": 491,
+      "types": {
+        "TEXT": 157,
+        "FRAME": 110,
+        "INSTANCE": 114,
+        "VECTOR": 92,
+        "RECTANGLE": 16,
+        "LINE": 2
+      },
+      "fonts": {
+        "Geist": 130,
+        "Geist Mono": 27
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:4897",
+      "name": "EN · Dark · Charts",
+      "width": 1480,
+      "height": 2510,
+      "descendants": 782,
+      "types": {
+        "TEXT": 144,
+        "FRAME": 116,
+        "INSTANCE": 57,
+        "RECTANGLE": 70,
+        "VECTOR": 388,
+        "ELLIPSE": 2,
+        "GROUP": 5
+      },
+      "fonts": {
+        "Geist": 68,
+        "Geist Mono": 76
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:5574",
+      "name": "EN · Dark · States",
+      "width": 1480,
+      "height": 2604,
+      "descendants": 376,
+      "types": {
+        "TEXT": 149,
+        "FRAME": 93,
+        "INSTANCE": 54,
+        "RECTANGLE": 78,
+        "VECTOR": 2
+      },
+      "fonts": {
+        "Geist": 77,
+        "Geist Mono": 72
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:5854",
+      "name": "AR · Light · Appearance",
+      "width": 1480,
+      "height": 2392,
+      "descendants": 592,
+      "types": {
+        "TEXT": 106,
+        "FRAME": 113,
+        "INSTANCE": 145,
+        "RECTANGLE": 111,
+        "ELLIPSE": 30,
+        "VECTOR": 87
+      },
+      "fonts": {
+        "Readex Pro": 106
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:6309",
+      "name": "AR · Light · Information",
+      "width": 1480,
+      "height": 4375,
+      "descendants": 491,
+      "types": {
+        "TEXT": 157,
+        "FRAME": 110,
+        "INSTANCE": 114,
+        "VECTOR": 92,
+        "RECTANGLE": 16,
+        "LINE": 2
+      },
+      "fonts": {
+        "Readex Pro": 130,
+        "Geist Mono": 27
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:6644",
+      "name": "AR · Light · Charts",
+      "width": 1480,
+      "height": 2594,
+      "descendants": 782,
+      "types": {
+        "TEXT": 144,
+        "FRAME": 116,
+        "INSTANCE": 57,
+        "RECTANGLE": 70,
+        "VECTOR": 388,
+        "ELLIPSE": 2,
+        "GROUP": 5
+      },
+      "fonts": {
+        "Readex Pro": 87,
+        "Geist Mono": 57
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:7321",
+      "name": "AR · Light · States",
+      "width": 1480,
+      "height": 2680,
+      "descendants": 376,
+      "types": {
+        "TEXT": 149,
+        "FRAME": 93,
+        "INSTANCE": 54,
+        "RECTANGLE": 78,
+        "VECTOR": 2
+      },
+      "fonts": {
+        "Readex Pro": 95,
+        "Geist Mono": 54
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:7620",
+      "name": "AR · Dark · Appearance",
+      "width": 1480,
+      "height": 2392,
+      "descendants": 592,
+      "types": {
+        "TEXT": 106,
+        "FRAME": 113,
+        "INSTANCE": 145,
+        "RECTANGLE": 111,
+        "ELLIPSE": 30,
+        "VECTOR": 87
+      },
+      "fonts": {
+        "Readex Pro": 106
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:8075",
+      "name": "AR · Dark · Information",
+      "width": 1480,
+      "height": 4375,
+      "descendants": 491,
+      "types": {
+        "TEXT": 157,
+        "FRAME": 110,
+        "INSTANCE": 114,
+        "VECTOR": 92,
+        "RECTANGLE": 16,
+        "LINE": 2
+      },
+      "fonts": {
+        "Readex Pro": 130,
+        "Geist Mono": 27
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:8387",
+      "name": "AR · Dark · Charts",
+      "width": 1480,
+      "height": 2594,
+      "descendants": 782,
+      "types": {
+        "TEXT": 144,
+        "FRAME": 116,
+        "INSTANCE": 57,
+        "RECTANGLE": 70,
+        "VECTOR": 388,
+        "ELLIPSE": 2,
+        "GROUP": 5
+      },
+      "fonts": {
+        "Readex Pro": 87,
+        "Geist Mono": 57
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "139:9064",
+      "name": "AR · Dark · States",
+      "width": 1480,
+      "height": 2680,
+      "descendants": 376,
+      "types": {
+        "TEXT": 149,
+        "FRAME": 93,
+        "INSTANCE": 54,
+        "RECTANGLE": 78,
+        "VECTOR": 2
+      },
+      "fonts": {
+        "Readex Pro": 95,
+        "Geist Mono": 54
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "144:9382",
+      "name": "EN · Light · Chart Types States",
+      "width": 1480,
+      "height": 5286,
+      "descendants": 1919,
+      "types": {
+        "TEXT": 289,
+        "FRAME": 209,
+        "INSTANCE": 136,
+        "RECTANGLE": 125,
+        "VECTOR": 1144,
+        "ELLIPSE": 5,
+        "GROUP": 11
+      },
+      "fonts": {
+        "Geist": 160,
+        "Geist Mono": 129
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "144:12511",
+      "name": "EN · Dark · Chart Types States",
+      "width": 1480,
+      "height": 5286,
+      "descendants": 1919,
+      "types": {
+        "TEXT": 289,
+        "FRAME": 209,
+        "INSTANCE": 136,
+        "RECTANGLE": 125,
+        "VECTOR": 1144,
+        "ELLIPSE": 5,
+        "GROUP": 11
+      },
+      "fonts": {
+        "Geist": 160,
+        "Geist Mono": 129
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "144:14431",
+      "name": "AR · Light · Chart Types States",
+      "width": 1480,
+      "height": 5462,
+      "descendants": 1919,
+      "types": {
+        "TEXT": 289,
+        "FRAME": 209,
+        "INSTANCE": 136,
+        "RECTANGLE": 125,
+        "VECTOR": 1144,
+        "ELLIPSE": 5,
+        "GROUP": 11
+      },
+      "fonts": {
+        "Readex Pro": 199,
+        "Geist Mono": 90
+      },
+      "imageNodes": []
+    },
+    {
+      "id": "144:17560",
+      "name": "AR · Dark · Chart Types States",
+      "width": 1480,
+      "height": 5462,
+      "descendants": 1919,
+      "types": {
+        "TEXT": 289,
+        "FRAME": 209,
+        "INSTANCE": 136,
+        "RECTANGLE": 125,
+        "VECTOR": 1144,
+        "ELLIPSE": 5,
+        "GROUP": 11
+      },
+      "fonts": {
+        "Readex Pro": 199,
+        "Geist Mono": 90
+      },
+      "imageNodes": []
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "88:1072",
+      "family": "Bar Chart",
+      "state": "Ready",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "BarSingle",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "136:818",
+      "family": "Bar Chart",
+      "state": "Ready",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "BarSingle",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "136:908",
+      "family": "Bar Chart",
+      "state": "Ready",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "BarStacked",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "136:986",
+      "family": "Bar Chart",
+      "state": "Ready",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "BarStacked",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:2026",
+      "family": "Bar Chart",
+      "state": "Focus",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "BarSingle",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:2148",
+      "family": "Bar Chart",
+      "state": "Zero",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "BarSingle",
+        "Data": "Zero",
+        "Direction": "LTR"
+      },
+      "value": "$0.00",
+      "showValue": true
+    },
+    {
+      "id": "141:2531",
+      "family": "Bar Chart",
+      "state": "Focus",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "BarSingle",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:2653",
+      "family": "Bar Chart",
+      "state": "Zero",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "BarSingle",
+        "Data": "Zero",
+        "Direction": "RTL"
+      },
+      "value": "$0.00",
+      "showValue": true
+    },
+    {
+      "id": "141:3043",
+      "family": "Bar Chart",
+      "state": "Focus",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "BarStacked",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:3160",
+      "family": "Bar Chart",
+      "state": "Zero",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "BarStacked",
+        "Data": "Zero",
+        "Direction": "LTR"
+      },
+      "value": "$0.00",
+      "showValue": true
+    },
+    {
+      "id": "141:3573",
+      "family": "Bar Chart",
+      "state": "Focus",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "BarStacked",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:3690",
+      "family": "Bar Chart",
+      "state": "Zero",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "BarStacked",
+        "Data": "Zero",
+        "Direction": "RTL"
+      },
+      "value": "$0.00",
+      "showValue": true
+    },
+    {
+      "id": "136:1064",
+      "family": "Line Chart",
+      "state": "Ready",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "LineSingle",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "136:1137",
+      "family": "Line Chart",
+      "state": "Ready",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "LineSingle",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "136:1210",
+      "family": "Line Chart",
+      "state": "Ready",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "LineMultiple",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "136:1292",
+      "family": "Line Chart",
+      "state": "Ready",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "LineMultiple",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:4065",
+      "family": "Line Chart",
+      "state": "Focus",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "LineSingle",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:4172",
+      "family": "Line Chart",
+      "state": "Zero",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "LineSingle",
+        "Data": "Zero",
+        "Direction": "LTR"
+      },
+      "value": "$0.00",
+      "showValue": true
+    },
+    {
+      "id": "141:4531",
+      "family": "Line Chart",
+      "state": "Focus",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "LineSingle",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:4638",
+      "family": "Line Chart",
+      "state": "Zero",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "LineSingle",
+        "Data": "Zero",
+        "Direction": "RTL"
+      },
+      "value": "$0.00",
+      "showValue": true
+    },
+    {
+      "id": "141:4992",
+      "family": "Line Chart",
+      "state": "Focus",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "LineMultiple",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:5117",
+      "family": "Line Chart",
+      "state": "Zero",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "LineMultiple",
+        "Data": "Zero",
+        "Direction": "LTR"
+      },
+      "value": "$0.00",
+      "showValue": true
+    },
+    {
+      "id": "141:5525",
+      "family": "Line Chart",
+      "state": "Focus",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "LineMultiple",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": true
+    },
+    {
+      "id": "141:5650",
+      "family": "Line Chart",
+      "state": "Zero",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "LineMultiple",
+        "Data": "Zero",
+        "Direction": "RTL"
+      },
+      "value": "$0.00",
+      "showValue": true
+    },
+    {
+      "id": "136:1375",
+      "family": "Donut Chart",
+      "state": "Ready",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "Donut",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "2 / 8",
+      "showValue": true
+    },
+    {
+      "id": "136:1431",
+      "family": "Donut Chart",
+      "state": "Ready",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "Donut",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "2 / 8",
+      "showValue": true
+    },
+    {
+      "id": "141:6058",
+      "family": "Donut Chart",
+      "state": "Focus",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "Donut",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "2 / 8",
+      "showValue": true
+    },
+    {
+      "id": "141:6131",
+      "family": "Donut Chart",
+      "state": "Zero",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "Donut",
+        "Data": "Zero",
+        "Direction": "LTR"
+      },
+      "value": "0 / 8",
+      "showValue": true
+    },
+    {
+      "id": "141:6382",
+      "family": "Donut Chart",
+      "state": "Focus",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "Donut",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "2 / 8",
+      "showValue": true
+    },
+    {
+      "id": "141:6455",
+      "family": "Donut Chart",
+      "state": "Zero",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "Donut",
+        "Data": "Zero",
+        "Direction": "RTL"
+      },
+      "value": "0 / 8",
+      "showValue": true
+    },
+    {
+      "id": "136:1488",
+      "family": "Activity Heatmap",
+      "state": "Ready",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "Heatmap",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "52 weeks",
+      "showValue": false
+    },
+    {
+      "id": "136:1932",
+      "family": "Activity Heatmap",
+      "state": "Ready",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "Heatmap",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "52 weeks",
+      "showValue": false
+    },
+    {
+      "id": "141:6718",
+      "family": "Activity Heatmap",
+      "state": "Focus",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "Heatmap",
+        "Data": "Populated",
+        "Direction": "LTR"
+      },
+      "value": "$18.40",
+      "showValue": false
+    },
+    {
+      "id": "141:7567",
+      "family": "Activity Heatmap",
+      "state": "Zero",
+      "direction": "LTR",
+      "plot": {
+        "Kind": "Heatmap",
+        "Data": "Zero",
+        "Direction": "LTR"
+      },
+      "value": "$0.00",
+      "showValue": false
+    },
+    {
+      "id": "141:10155",
+      "family": "Activity Heatmap",
+      "state": "Focus",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "Heatmap",
+        "Data": "Populated",
+        "Direction": "RTL"
+      },
+      "value": "$18.40",
+      "showValue": false
+    },
+    {
+      "id": "141:11004",
+      "family": "Activity Heatmap",
+      "state": "Zero",
+      "direction": "RTL",
+      "plot": {
+        "Kind": "Heatmap",
+        "Data": "Zero",
+        "Direction": "RTL"
+      },
+      "value": "$0.00",
+      "showValue": false
+    }
+  ],
+  "compactMeters": [
+    {
+      "id": "144:7643",
+      "direction": "LTR",
+      "width": 360,
+      "trackWidth": 326,
+      "fillWidth": 81.5,
+      "fillX": 0,
+      "ratio": 0.25
+    },
+    {
+      "id": "144:8190",
+      "direction": "LTR",
+      "width": 360,
+      "trackWidth": 326,
+      "fillWidth": 81.5,
+      "fillX": 0,
+      "ratio": 0.25
+    },
+    {
+      "id": "144:8606",
+      "direction": "RTL",
+      "width": 360,
+      "trackWidth": 326,
+      "fillWidth": 81.5,
+      "fillX": 244.5,
+      "ratio": 0.25
+    },
+    {
+      "id": "144:9153",
+      "direction": "RTL",
+      "width": 360,
+      "trackWidth": 326,
+      "fillWidth": 81.5,
+      "fillX": 244.5,
+      "ratio": 0.25
+    }
+  ],
+  "tokens": [
+    {
+      "id": "VariableID:135:15",
+      "name": "chart/series/1",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-series-1)",
+        "iOS": "Color.dwChartSeries1"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:24"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:20"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:16",
+      "name": "chart/series/2",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-series-2)",
+        "iOS": "Color.dwChartSeries2"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:31"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:29"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:17",
+      "name": "chart/series/3",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-series-3)",
+        "iOS": "Color.dwChartSeries3"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:37"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:35"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:18",
+      "name": "chart/series/4",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-series-4)",
+        "iOS": "Color.dwChartSeries4"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:49"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:47"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:19",
+      "name": "chart/series/5",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-series-5)",
+        "iOS": "Color.dwChartSeries5"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:6:2"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:41"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:20",
+      "name": "chart/series/6",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-series-6)",
+        "iOS": "Color.dwChartSeries6"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:11"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:8"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:21",
+      "name": "chart/grid",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-grid)",
+        "iOS": "Color.dwChartGrid"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:6"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:12"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:22",
+      "name": "chart/track",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-track)",
+        "iOS": "Color.dwChartTrack"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:7"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:12"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:23",
+      "name": "chart/heat/1",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-heat-1)",
+        "iOS": "Color.dwChartHeat1"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:19"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:26"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:24",
+      "name": "chart/heat/2",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-heat-2)",
+        "iOS": "Color.dwChartHeat2"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:21"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:24"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:25",
+      "name": "chart/heat/3",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-heat-3)",
+        "iOS": "Color.dwChartHeat3"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:23"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:22"
+        }
+      }
+    },
+    {
+      "id": "VariableID:135:26",
+      "name": "chart/heat/4",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--dw-chart-heat-4)",
+        "iOS": "Color.dwChartHeat4"
+      },
+      "valuesByMode": {
+        "2:1": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:25"
+        },
+        "2:2": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:2:20"
+        }
+      }
+    }
+  ],
+  "contrastSurface": "material/group",
+  "contrastResults": [
+    {
+      "token": "chart/series/1",
+      "mode": "Light",
+      "ratio": 9.67
+    },
+    {
+      "token": "chart/series/1",
+      "mode": "Dark",
+      "ratio": 6.06
+    },
+    {
+      "token": "chart/series/2",
+      "mode": "Light",
+      "ratio": 5.18
+    },
+    {
+      "token": "chart/series/2",
+      "mode": "Dark",
+      "ratio": 8.96
+    },
+    {
+      "token": "chart/series/3",
+      "mode": "Light",
+      "ratio": 6.44
+    },
+    {
+      "token": "chart/series/3",
+      "mode": "Dark",
+      "ratio": 7.91
+    },
+    {
+      "token": "chart/series/4",
+      "mode": "Light",
+      "ratio": 5.85
+    },
+    {
+      "token": "chart/series/4",
+      "mode": "Dark",
+      "ratio": 6.4
+    },
+    {
+      "token": "chart/series/5",
+      "mode": "Light",
+      "ratio": 7.69
+    },
+    {
+      "token": "chart/series/5",
+      "mode": "Dark",
+      "ratio": 6.25
+    },
+    {
+      "token": "chart/series/6",
+      "mode": "Light",
+      "ratio": 6.63
+    },
+    {
+      "token": "chart/series/6",
+      "mode": "Dark",
+      "ratio": 9.83
+    },
+    {
+      "token": "border/focus",
+      "mode": "Light",
+      "ratio": 6.28
+    },
+    {
+      "token": "border/focus",
+      "mode": "Dark",
+      "ratio": 5.02
+    }
+  ],
+  "reviewRegressions": [
+    {
+      "id": "141:6202",
+      "check": "Known-empty capacity is not unknown",
+      "headline": "Nothing to summarize",
+      "description": "No capacity entries in this view.",
+      "pass": true
+    },
+    {
+      "id": "141:6526",
+      "check": "Known-empty capacity is not unknown",
+      "headline": "لا توجد عناصر للتلخيص",
+      "description": "لا توجد عناصر سعة في هذا العرض.",
+      "pass": true
+    },
+    {
+      "id": "139:2819",
+      "check": "Linked grouped accordion",
+      "rows": [
+        "151:16496",
+        "151:16507",
+        "151:16517"
+      ],
+      "pass": true
+    },
+    {
+      "id": "139:4585",
+      "check": "Linked grouped accordion",
+      "rows": [
+        "151:16528",
+        "151:16537",
+        "151:16547"
+      ],
+      "pass": true
+    },
+    {
+      "id": "139:6309",
+      "check": "Linked grouped accordion",
+      "rows": [
+        "151:16558",
+        "151:16569",
+        "151:16579"
+      ],
+      "pass": true
+    },
+    {
+      "id": "139:8075",
+      "check": "Linked grouped accordion",
+      "rows": [
+        "151:16590",
+        "151:16599",
+        "151:16609"
+      ],
+      "pass": true
+    },
+    {
+      "id": "137:1719",
+      "check": "Localized AR date fixture",
+      "text": "⁦7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:1791",
+      "check": "Localized AR date fixture",
+      "text": "⁦1–7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:1859",
+      "check": "Localized AR date fixture",
+      "text": "⁦8⁩ سبتمبر – ⁦7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:1927",
+      "check": "Localized AR date fixture",
+      "text": "⁦1–7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:1995",
+      "check": "Localized AR date fixture",
+      "text": "⁦1–30⁩ سبتمبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:2063",
+      "check": "Localized AR date fixture",
+      "text": "⁦15⁩ سبتمبر – ⁦7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    }
+  ],
+  "consistency": {
+    "cards": [
+      {
+        "id": "136:34",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:85",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:136",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:188",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:240",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:284",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:328",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:333",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:338",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:345",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:352",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:362",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:372",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:377",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:382",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:433",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:484",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:536",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:588",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:632",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:676",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:681",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:686",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:693",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:700",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:709",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:718",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:723",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1314",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1329",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1344",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1359",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1374",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1390",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1406",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1421",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1436",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1451",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1466",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1481",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1496",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1512",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1528",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1543",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1558",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1573",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1588",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1603",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1618",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1634",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1650",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1665",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2098",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2102",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2106",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2110",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2114",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2118",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2122",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2126",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2130",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2134",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2138",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2142",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2147",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2153",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2159",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2164",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2169",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2172",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2175",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2179",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2183",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2190",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2319",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2330",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2341",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2352",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2363",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2374",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2385",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2398",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:15",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:23",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:31",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:39",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2754",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2766",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2777",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2789",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2802",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2821",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2833",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2844",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2856",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2869",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2886",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2899",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2911",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2924",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2938",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2958",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2971",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2983",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2996",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:3010",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "116:48",
+        "family": "Question Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/warning-subtle"
+        ],
+        "strokeTokens": [
+          "border/warning"
+        ]
+      },
+      {
+        "id": "116:66",
+        "family": "Question Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/warning-subtle"
+        ],
+        "strokeTokens": [
+          "border/warning"
+        ]
+      },
+      {
+        "id": "116:84",
+        "family": "Question Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:89",
+        "family": "Question Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:138",
+        "family": "Device Session Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:147",
+        "family": "Device Session Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:157",
+        "family": "Delivery Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:162",
+        "family": "Delivery Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:168",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:173",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:178",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:183",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:188",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:193",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:198",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:203",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:209",
+        "family": "Budget Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:217",
+        "family": "Budget Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:226",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:230",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:234",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:238",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:242",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:246",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:251",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:260",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:269",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:278",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:287",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:297",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:308",
+        "family": "Panel Shell",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:329",
+        "family": "Panel Shell",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:349",
+        "family": "Panel Shell",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:365",
+        "family": "Panel Shell",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      }
+    ],
+    "previews": [
+      {
+        "id": "137:1315",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1330",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1345",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1360",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1375",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1391",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1407",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1422",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1437",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1452",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1467",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1482",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1497",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1513",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1529",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1544",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1559",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1574",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1589",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1604",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1619",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1635",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1651",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1666",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      }
+    ],
+    "barTops": 28,
+    "stackSegments": 14,
+    "groups": [
+      {
+        "id": "144:7629",
+        "name": "Description List",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "151:16495",
+        "name": "Grouped Accordion",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "144:8176",
+        "name": "Description List",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "151:16527",
+        "name": "Grouped Accordion",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "144:8592",
+        "name": "Description List",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "151:16557",
+        "name": "Grouped Accordion",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "144:9139",
+        "name": "Description List",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "151:16589",
+        "name": "Grouped Accordion",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      }
+    ],
+    "loadingText": [
+      {
+        "id": "137:2326",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2327",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2337",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2338",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2348",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2349",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2359",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2360",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2370",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2371",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2381",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2382",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2392",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2393",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2405",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2406",
+        "align": "CENTER"
+      }
+    ],
+    "neutralTracks": [
+      {
+        "id": "136:341",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:342",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:343",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:348",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:349",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:350",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:689",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:690",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:691",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:696",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:697",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:698",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2150",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2156",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2162",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2167",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2177",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2181",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2328",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2339",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2350",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2361",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2372",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2383",
+        "token": "chart/track"
+      },
+      {
+        "id": "116:212",
+        "token": "chart/track"
+      },
+      {
+        "id": "116:220",
+        "token": "chart/track"
+      }
+    ],
+    "groupedFocus": [
+      {
+        "id": "137:2801",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52,
+        "pass": true
+      },
+      {
+        "id": "137:2868",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52,
+        "pass": true
+      },
+      {
+        "id": "137:2937",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52,
+        "pass": true
+      },
+      {
+        "id": "137:3009",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52,
+        "pass": true
+      }
+    ]
+  },
+  "problems": []
+}
