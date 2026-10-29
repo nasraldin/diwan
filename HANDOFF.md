@@ -1,24 +1,52 @@
-# HANDOFF — DIW-001 · S12 first-run screens (desktop)
+# HANDOFF — Diwan desktop screens (DIW-001 … DIW-009)
+
+Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27tqrvRslqODuVMeU`) and *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`).
 
 ## Done
-- Copy pass on all 184 S12 v2 frames: English rewritten in natural British English; Arabic rewritten in natural Modern Standard Arabic (no dialect, no calques); glossary terms enforced (change request / طلب تغيير, Notify / أبلغ, Autopilot / الطيار الآلي). English labels removed from Arabic screens (layout switch, strength meter, recovery codes).
-- New rule doc `docs/19-voice-and-copy.md`, linked from CLAUDE.md, AGENTS.md, README, glossary and conventions.
-- Library fixes in *Diwan — Design System* (not yet published): new `material/selected` token (glassy selected segment in dark) applied to Layout Switch, Language Switch and Segmented Control 2/3; Text Field Success/Validating text bindings; Recovery Codes button labels exposed as properties.
-- **S12 v2 (Direction D, macOS 27 language)** rebuilt in Figma from the published, owner-refined library: 14 sections, 184 frames, every row in EN·Light/EN·Dark/AR·Light/AR·Dark. Same journey and copy as v1 plus B3b Agent freedom; Conversation (default) and Step by step layouts; Welcome and Sign in pure brand (no card). Frame map in `docs/screens/S12-onboarding.md`.
-- 9 desktop frames for S12 (A1, A2, A2 server, B1, B1b Touch ID, B1c recovery codes, B2, B3, Sign in) built only from the published Design System library.
-- Delivered in all four combinations: EN·Light, EN·Dark, AR·Light, AR·Dark (36 frames, one labelled Section).
-- Spec `docs/screens/S12-onboarding.md` updated: 4-step indicator, card width, B3 one-line option copy, frame map, Arabic copy notes.
+- **Audit v0.4** of the design system: findings and fixes are in [12 §7](docs/12-design-system-and-brand.md), rows 1–17. The rules that came out of it are in the same section.
+- **Voice and copy rules** in [19](docs/19-voice-and-copy.md), linked from CLAUDE.md, AGENTS.md, README, glossary and conventions.
+- **Screens** (every row in EN·Light · EN·Dark · AR·Light · AR·Dark; frame maps are in each spec):
 
-## Decisions
-- Rule: every screen ships in all four EN/AR × Light/Dark combinations with all states — no samples.
-- Step indicator counts 4 steps (A1 not counted); Touch ID + recovery codes are part of step 2.
-- B3 "you can change this anytime" caption removed to fit 900 px; B2 card gap 20, form gap 16.
+  | Screen | Page | Section | Rows |
+  |---|---|---|---|
+  | S12 First run & sign-in | 00a | see S12 spec | 14 sections |
+  | S14 Workspace overview | 00b | `66:2718`, `67:1882`, `69:9127` | 12 |
+  | S15 New project | 00c | `73:2`, `74:3240`, `75:6163` | 13 |
+  | S16 Assistant | 09 | `77:2` | 10 |
+  | S01 Home | 01 | `79:2` | 6 |
+  | S02 Board | 02 | `100:798` | 7 |
+  | S03 Task detail | 03 | `100:20681` | 9 |
+  | S05 Approval | 03b (new page) | `100:93046` | 6 |
+  | S04 Run | 04 | `101:53202` | 8 |
+
+- **Arabic spelling sweep:** tanwīn al-fatḥ goes on the letter before the alif. Applied to every default string in the design system and to the desktop file.
+- **RTL fix:** `row()` in the stored builder lib already mirrors children in RTL. Screen scripts no longer flip rows a second time. S02, S03, S04 and S05 were rebuilt after this fix.
+
+## Waiting on the owner
+- **Publish the design system library.** Until then, the desktop file can't use these fixes:
+  - Title/XL (frames carry a `wantStyle` marker and fall back to Display)
+  - `material/selected` (dark switches)
+  - Focus and Disabled variants
+  - RTL Run Row progress
+  - Account Meter
+  - Table Row with aligned cells plus Priority, Size and Updated
+  - Task Card meta wrapping
+  - Fluid and RTL Skeleton
+  - Neutral Tab counts
+- After the publish:
+  - Update library instances in the desktop file.
+  - Swap the Title/XL fallbacks.
+  - Build the S02 **List view** row.
+  - Remove the local overrides that only existed to stand in for the fixes (Tab count fills, skeleton bar widths, Key Value row fills).
 
 ## Next
-- Owner publishes the library update, then pull it into the Desktop file so the dark-mode switches pick up `material/selected`.
-- Owner review of S12 v2.
-- Library fixes: Text Field Success/Validating bindings; AR labels for Password Strength and Recovery Codes.
-- S14 Workspace overview (page `00b`), then S15, S16.
+- S06 Notifications, then S07 Agents, S08 Usage, S09 Settings, S10 Command palette, S11 Plan proposal (and S13 iOS where relevant). Android is on hold.
+
+## Decisions
+- Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
+- Tab is the section-tab component again. Segmented Control is for 2–3 option toggles.
+- Copy says “change request”, not “PR”. In Arabic, signed diff numbers are written as words.
+- A locked policy hides *Always allow here*.
 
 ## Open questions
 - None.
