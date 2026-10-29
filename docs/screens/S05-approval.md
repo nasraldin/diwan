@@ -25,3 +25,18 @@ Expired ("This request expired at 22:00 and was denied per policy") · Already d
 
 ## Arabic
 Buttons: موافقة · السماح دائمًا هنا · رفض. Policy line LTR inside RTL card.
+
+## Design (Figma — Desktop App › 03b · Approval (S05))
+Section `96:88072`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+- Review: a modal over Home with the Approval Card on the start side and the change request (files, diff, Reviewer's resolved comment) beside it
+- Deny: the card asks for a note, and *Deny and send note* sends it to the agent
+- Always allow here: a second dialog shows the rule it saves (scope select, an editable Rule Row and a dry run), with *Create rule* as the only primary action
+- Approved: the modal closes, Home drops the item (Needs you 2 → 1), and a toast confirms “Merged #48 into main”
+- Already decided elsewhere: “Approved on iPhone at 14:03”, with no actions
+- Expired: “Expired at 22:00 and denied by policy”, with no actions
+
+Decisions:
+- **Policy and Always allow.** The example policy is set at Workspace, not locked. A locked policy hides *Always allow here*, because nothing narrower can override it.
+- Copy follows the glossary: “change request #48”, not “PR #48”. Arabic buttons: موافقة · السماح دائمًا هنا · رفض.
+- **Arabic numbers.** The policy line stays LTR and Mono. Mixed runs like “+184 −32” are bidi-isolated so the signs keep their order.
+- **Spelling sweep.** Tanwīn al-fatḥ now sits on the letter before the alif («دائمًا», «اختبارًا») in every Arabic default string in the design system and the desktop file ([19 §4](../19-voice-and-copy.md)).
