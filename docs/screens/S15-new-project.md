@@ -53,3 +53,14 @@ Not available on iOS v1 (deep link: "Create on your Mac or web"). Web: same wiza
 
 ## Arabic
 Mirrored; repo names, paths, commands, URLs LTR; template names keep Latin product names.
+
+## Design (Figma — Desktop App › 00c · New project (S15))
+A 960 × 820 wizard over the dimmed Work workspace. The step list sits on the start side, the content on the end side, and the footer has Back / Continue. Built from the published library, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**.
+
+| Section | Node | Rows |
+|---|---|---|
+| Start and code | `73:2` | D1 Start · D2 Basics (live key check) · D3 New repository · D3 Import (searchable repositories) · D3 Local folder (remote detected, move or keep). Import and local skip D4. |
+| Setup and review | `74:3240` | D4 Starting point (templates + first-commit toggles) · D5 Context (summary, stack, detected commands, sensitive paths, rules) · D6 Agents & limits · D7 Review & create (“Diwan will…” list) |
+| Provisioning | `75:6163` | Running · Failed step with inline fix (Rename / Import instead) · Ready · Closing → Keep this draft? |
+
+The Assistant filling the wizard from a sentence is designed with S16.
