@@ -42,7 +42,7 @@ Full-screen push; tabs become a segmented control (Overview, Runs, Activity); Di
 Mirrored; criteria text RTL; branch names, file paths, diff content always LTR.
 
 ## Design (Figma — Desktop App › 03 · Task detail)
-Section `93:2`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. The sheet is 640 × 832, opaque `bg/surface`, and opens over the board on the end side (the start side in Arabic):
+Section `100:20681`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. The sheet is 640 × 832, opaque `bg/surface`, and opens over the board on the end side (the start side in Arabic):
 - Overview · Needs you (approval): next-action banner, *Review and approve*
 - Overview · Needs you (question): the Question Card replaces the banner, and the answer is the only action
 - Overview · Running: *Open live run*, 2/5 criteria met, the rest *Not yet*

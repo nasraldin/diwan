@@ -35,7 +35,7 @@ Horizontal pager of columns with segmented header; long-press card → move menu
 Columns flow right-to-left (Backlog rightmost). Column names from the [glossary](../glossary.md).
 
 ## Design (Figma — Desktop App › 02 · Board)
-Section `87:20007`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+Section `100:798`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Default: Backlog and Done collapsed to rails, and the five working columns open
 - Backlog open, with a *Not ready* tooltip listing what's missing, and In progress over its WIP limit (3/2)
 - Drag that isn't allowed: an In progress card held over Review shows the reason, Review gets a rose dashed edge, and the Backlog rail is highlighted as the allowed target

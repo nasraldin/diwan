@@ -27,7 +27,7 @@ Expired ("This request expired at 22:00 and was denied per policy") · Already d
 Buttons: موافقة · السماح دائمًا هنا · رفض. Policy line LTR inside RTL card.
 
 ## Design (Figma — Desktop App › 03b · Approval (S05))
-Section `96:88072`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+Section `100:93046`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Review: a modal over Home with the Approval Card on the start side and the change request (files, diff, Reviewer's resolved comment) beside it
 - Deny: the card asks for a note, and *Deny and send note* sends it to the agent
 - Always allow here: a second dialog shows the rule it saves (scope select, an editable Rule Row and a dry run), with *Create rule* as the only primary action
