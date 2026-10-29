@@ -79,6 +79,9 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | Usage & Settings | KPI Tile, Account Meter, Bar Chart, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra |
 | Flows (ADR-0011) | Diwan Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
 | iOS & iPadOS | Tab Bar, Large Title Nav, Bottom Sheet, Swipe Row, Push Notification (4 categories), Live Activity, Dynamic Island, Widget (Small/Medium/Lock Screen) |
+| Product Patterns (unpublished) | Disclosure Row, Question Card, Attachment Chip, Device Session Row, Delivery Row, Registry Item, Budget Meter, Policy Resolution Row, Secret Field, Panel Shell |
+
+The documentation-derived coverage audit is in [19 · Component coverage](19-component-coverage.md). The unpublished library now contains 141 component families (icons/brand/archive excluded); Account Meter covers Active, Cooling, Exhausted, Disabled and Error. **Coverage · Review** shows the new patterns in both languages and themes. Full screens remain in the product design files.
 
 ## 6. Brand
 

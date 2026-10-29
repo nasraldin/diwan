@@ -1,12 +1,26 @@
 # HANDOFF — DESIGN-REFINE · Focused design-system refinement
 
 ## Current task
-- Focused component pass is ready for owner review. Broader visual redesign begins only after the owner sees and responds to the live enhancements. Nothing was published.
+- Owner accepted the focused refinement direction. Documentation-derived library expansion and coverage review are now ready; screen-level redesign and unresolved product behavior remain next. Nothing was published.
 - Official Figma MCP is installed, configured and verified for reads/writes. Do not ask the owner to install, reconnect or restart again. No duplicate manual MCP server was added.
 - Owner explicitly forbids Figma Agent because of AI-credit cost. This continuation used direct official MCP Plugin API operations, with no Figma Agent or AI generation.
 - File `JxR18l6GTSHFpcfXbFd2I2`; reuse session `7e7593dd-7d50-47ff-ab50-213a2d1cd640` for this refinement task.
 - Review page `104:864`, **Refinement · Review**. Boards: EN Light `104:865`, EN Dark `104:1274`, AR Light `104:1624`, AR Dark `104:2033`.
 - State ledger: `/tmp/design-system-state-DESIGN-REFINE.json`. Task key is local `DESIGN-REFINE`; branch `diwan/DESIGN-REFINE-design-system`. Original main checkout is untouched.
+
+## Component-coverage continuation · 2026-10-29
+- Owner likes the focused refinements and requested a deep documentation audit plus missing reusable components.
+- Reviewed S01–S16 and product/domain/UX/workflow/policy/registry/security/setup/Assistant requirements. Coverage and screen ownership: `docs/19-component-coverage.md`; README/design-system index updated.
+- Baseline inventory: 131 families / 868 variants or standalone components, excluding icons/brand/archive. Added ten families / 44 variants, extended Account Meter by four variants: current comparable total 141 families / 916 variants or standalone components.
+- New master page **Product Patterns** `116:14`; ten families: Disclosure Row `116:47`, Question Card `116:94`, Attachment Chip `116:137`, Device Session Row `116:156`, Delivery Row `116:167`, Registry Item `116:208`, Budget Meter `116:225`, Policy Resolution Row `116:250`, Secret Field `116:307`, Panel Shell `116:381`.
+- Account Meter `88:1011` now includes Active/Cooling/Exhausted/Disabled/Error × LTR/RTL. New unavailable-data specimens hide quota bars instead of inventing zero usage.
+- Review page **Coverage · Review** `118:14`; boards EN Light `118:15`, EN Dark `118:292`, AR Light `118:511`, AR Dark `118:787`. All new variant axes plus delivery-error content and Disabled/Error account states appear in both languages/themes.
+- Final structural/font checks: ten new families / 44 variants, direction parity, four boards, 48 nested instances per board, no image fills, expected Geist/Readex Pro/Geist Mono, `errors: []`. All four final screenshots inspected. Evidence: `docs/design-evidence/DESIGN-COVERAGE/`.
+- Figma session for this distinct coverage work: `ede74df4-73d7-4968-8816-68d520cbe498`. State ledger `/tmp/design-system-state-DESIGN-COVERAGE.json`; builder script `/tmp/diwan-coverage-build.js`. Use this session for continuing coverage work; earlier session below belongs to focused refinement.
+- New assets are design contracts, not executable interactions. Budget geometry is a specimen; app code must derive it from data. Secret examples use only bullets or `[example value]`. Provider-keychain hint is configurable and must be replaced for server-stored code-host credentials.
+- Kept full Home/Board/Settings/onboarding/Assistant layouts in screen scope. Existing Kit check page was inspected and left untouched.
+- Open product decisions in report: catch-up ≥1h vs ≥4h, expiry copy vs policy timeout outcome, task-card state taxonomy, six resolution scopes vs four navigation scopes, paused primary action/mobile Diff/native biometric fallback/setup counting. Do not invent behavior to fill these gaps.
+- No publishing, Figma Agent, AI generation, product-code changes or dependencies. One transient MCP read transport failure recovered; final verification completed normally.
 
 ## Done
 - Earlier foundation pass: lapis Running aliases/badge surfaces; dark accent-hover contrast; border/idle aliases; Menu Bar Running/Paused semantics; Secondary button stroke sizing; Mono/L KPI style; account state labels.
