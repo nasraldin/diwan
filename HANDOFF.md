@@ -1,5 +1,10 @@
 # HANDOFF — DESIGN-REFINE · Focused design-system refinement
 
+## PR delivery · 2026-10-30
+
+- Owner authorized pushing this branch and opening a PR against main. Worktree retained for review; Figma remains unpublished.
+- Pre-push checks: branch diff whitespace clean; evidence JSON parses and saved validation problems are empty. No runtime manifest or test suite exists in this docs-only checkout.
+
 ## Latest · component consistency refinement
 
 - Applied owner feedback live through official Figma MCP: 4px exposed bar tops with flat stack joins, 12px clipped theme previews, and 16px card surfaces matching existing Option Card/KPI material tokens. Chart tooltips use the native 8px radius. No new tokens or public families.
