@@ -65,7 +65,7 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | Page | Components |
 |---|---|
 | Icons | 62 icons, 1.75 px stroke (incl. Mic, Message, List, Ban, Hand, Paperclip, Package, Merge, Rocket, Commit, Flask, Arrow Up, Sliders) |
-| Buttons | Button (Primary · Secondary · Ghost · Danger × MD/SM × Default/Hover/Disabled/Loading) |
+| Buttons | Button (Primary · Secondary · Ghost · Danger × MD/SM × Default/Hover/Focus/Pressed/Disabled/Loading) |
 | Badges & Chips | Status Badge (task, account and runner states), Avatar, Avatar Stack, Agent Chip, Tag, Kbd |
 | Inputs & Controls | Autonomy Control, Input, Toggle, Checkbox, Progress, Progress Ring, Criteria Progress |
 | Forms | Text Field (+ Validating/Success), Option Card, Segmented Control 2/3, Step Indicator, Password Strength, Select, Textarea, Radio, Chip, Chip Input, Colour Swatch, Icon Cell, Time Range, Date Range, Field Status, Code Block, Recovery Codes, Token Countdown, QR Block, Path Field, Tree Row |
@@ -104,7 +104,7 @@ Rules: the face is a transparent cut-out (never filled); don't recolour gradient
 
 ## 7. Unpublished foundation refinement · 2026-10-29
 
-Task `DESIGN-REFINE` is a local tracking key for the owner's design-review request, not an assigned roadmap ticket. These edits are saved in the Figma library and remain unpublished. They are a first foundation pass; the complete component/state/RTL refinement is still pending.
+Task `DESIGN-REFINE` is a local tracking key for the owner's design-review request, not an assigned roadmap ticket. These edits are saved in the Figma library and remain unpublished. The focused foundation/component pass is ready for owner review on the **Refinement · Review** page; broader visual redesign follows that review.
 
 | Change | Verified design evidence |
 |---|---|
@@ -115,8 +115,19 @@ Task `DESIGN-REFINE` is a local tracking key for the owner's design-review reque
 | Neutral paused indicators | Menu Bar Extra Running LTR/RTL use `status/running`; Paused LTR/RTL use `status/idle`. Idle now aliases `ink/500` in Light and `ink/400` in Dark. |
 | Equal button dimensions | All eight Secondary MD variants exclude inside strokes from auto-layout sizing: 36 px high, matching Primary MD. All eight Secondary SM variants use the same rule: 24 px high. Labels continue to hug their contents. These are desktop visual sizes, not mobile hit-area specifications. |
 | Truthful account specimens | Cooling says “Cooling down” / “في فترة التبريد”; Exhausted says “Exhausted” / “نفد الرصيد”. Their footers wait for reset. Exhausted usage is 100%, consistent with its full meter. State-specific labels are detached from the misleading shared Active defaults. |
-| Numeric typography | New `Mono/L` style uses Geist Mono SemiBold at 24/32 and is applied to all four KPI value layers. Both Estimate specimen values carry `≈`. The Estimate values are detached from the Exact value default; a reusable estimated-value property remains to be added. |
+| Numeric typography | New `Mono/L` style uses Geist Mono SemiBold at 24/32 and is applied to all four KPI value layers. Both Estimate specimen values carry `≈` and bind to a dedicated `Estimated value` text property. Estimate notes explicitly identify uncertainty. |
+| Button state contract | Button has 96 variants and Capsule Button has 72. Both expose Default, Hover, Focus, Pressed, Disabled and Loading. Existing variant IDs are preserved. Button defaults to Primary/MD/Default/LTR. Its documentation grid now matches rows and columns, including Loading headings. |
+| Visible keyboard focus | Focus uses a separate, theme-bound `border/focus` outline with a gap around the control. Pressed has an inset depth cue. New state variants retain editable label/icon controls; loading Button labels now bind to the shared label property. |
+| Capsule sizing | Glass variants exclude strokes from layout sizing, matching the other styles at 36 px MD / 44 px LG in English. Arabic specimens accommodate the Language collection's larger line heights. |
+| Dimension bindings | Matched existing spacing and radius values to Dimension variables on 68 Work and 82 Flow component roots. Button/Capsule roots also use existing spacing/radius variables. Intentionally unmatched geometry was not rounded to another token. |
+| Standalone controls | Input radius is bound to `radius/md` (8); Checkbox to `radius/xs` (4). Checkbox roots are 24 × 24 px; Toggle roots are 44 × 24 px. These are desktop targets; mobile sheets retain their larger action targets. |
+| Bilingual usage specimens | Arabic labels and state-specific usage/reset properties are separate from English defaults. Active/Cooling/Exhausted bars and copy agree at 42% / 97% / 100%; full bars stop at the track boundary. |
+| Approval typography and copy | Four RTL Approval Card variants use Arabic copy, with separate Arabic Title/Context/Policy properties so English defaults remain intact. Cost amounts use Geist Mono; Arabic cost ranges use LTR isolation. Nested buttons remain component instances. |
+| Mobile RTL | Bottom Sheet now includes Medium/Large × LTR/RTL (four variants). Arabic sheets mirror the header, use Readex Pro, retain project identifiers in Geist Mono, and expose translated content/action properties. |
+| Four-mode review | Four editable specimen boards cover EN/AR × Light/Dark using live library instances: buttons, capsule buttons, usage, controls, desktop approval and medium mobile approval. Each board contains 99 instances including nested instances and no image fills. |
 
-Verification used the desktop variable editor, component geometry fields and rendered canvas screenshots. Dark button appearance and light Usage specimens were visually inspected. Contrast numbers above use the WCAG relative-luminance formula for the stated opaque colours. This is not a runtime accessibility certification or an EN/AR × Light/Dark snapshot suite.
+Initial verification used the desktop variable editor and rendered canvas. Subsequent changes used the official Figma MCP directly, without Figma Agent or Figma AI generation. Structural checks returned the expected component counts and four review boards with no errors. All four final review renders were visually inspected, including a repair for clipped focus outlines and mixed language defaults. Font inspection returned Geist/Geist Mono for English and Readex Pro/Geist Mono for Arabic. Saved screenshots and scope are in [DESIGN-REFINE evidence](design-evidence/DESIGN-REFINE/README.md).
 
-Remaining before publication: unify Button/Capsule Button state contracts (including Focus/Pressed), repair the Button grid's mismatched row/column headings, finish dimension bindings, validate all control/hit-area states, correct mixed Arabic/currency typography, add RTL mobile sheets, and build the complete four-mode reference coverage. Broader visual redesign waits for owner review of the live refinements.
+Contrast numbers above use the WCAG relative-luminance formula for the stated opaque colours. This is design evidence, not a runtime accessibility certification. No app code/package manifest exists in this checkout, so runtime tests, lint, type-check and CI were not run. The review specimens are not a replacement for full application screen/state snapshots.
+
+Owner review is required before publication or the broader redesign. Full application compositions, the conversation action hierarchy, informational Toast material, and a library-wide interaction/accessibility audit remain separate follow-up work. No library was published.

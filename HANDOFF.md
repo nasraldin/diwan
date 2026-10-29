@@ -1,30 +1,33 @@
-# HANDOFF — DESIGN-REFINE · Design-system foundation pass
+# HANDOFF — DESIGN-REFINE · Focused design-system refinement
 
 ## Current task
-- MCP setup follow-up (2026-10-29): official Figma plugin installation and working connection are confirmed. `get_metadata` successfully returned all Diwan library pages, including Buttons `1:6`, Usage & Settings `88:864`, and iOS & iPadOS `92:864`. The direct canvas-editing tool `use_figma` is exposed; no design mutation was made for this connection test. Do not ask the owner to install, reconnect, or restart again.
-- Reuse Figma session `7e7593dd-7d50-47ff-ab50-213a2d1cd640` for eligible file calls continuing this refinement. Load the relevant Figma skill before using its editing tool, following the newly installed plugin instructions.
-- Setup used the official plugin installation flow, which includes MCP settings and skills; no duplicate manual MCP server configuration was added. Native computer control of the Codex app was denied, so no attempt was made to bypass that restriction.
-- Owner chose focused refinement first, with broader visual redesign only after seeing changes live.
-- Owner explicitly forbids further Figma Agent use because of AI-credit cost. All edits in this pass used desktop controls; no Figma AI prompts were submitted.
-- `DESIGN-REFINE` is a local tracking key; no roadmap ticket was assigned. Branch: `diwan/DESIGN-REFINE-design-system`.
-- Changes live in the external Figma library, not Git. Repository changes document their exact scope in `docs/12-design-system-and-brand.md` §7. Nothing was published.
+- Focused component pass is ready for owner review. Broader visual redesign begins only after the owner sees and responds to the live enhancements. Nothing was published.
+- Official Figma MCP is installed, configured and verified for reads/writes. Do not ask the owner to install, reconnect or restart again. No duplicate manual MCP server was added.
+- Owner explicitly forbids Figma Agent because of AI-credit cost. This continuation used direct official MCP Plugin API operations, with no Figma Agent or AI generation.
+- File `JxR18l6GTSHFpcfXbFd2I2`; reuse session `7e7593dd-7d50-47ff-ab50-213a2d1cd640` for this refinement task.
+- Review page `104:864`, **Refinement · Review**. Boards: EN Light `104:865`, EN Dark `104:1274`, AR Light `104:1624`, AR Dark `104:2033`.
+- State ledger: `/tmp/design-system-state-DESIGN-REFINE.json`. Task key is local `DESIGN-REFINE`; branch `diwan/DESIGN-REFINE-design-system`. Original main checkout is untouched.
 
-## Done in this pass
-- Running status aliases and badge foregrounds corrected to lapis; new theme-aware Running surface token bound to both badge directions.
-- Dark accent-hover text contrast corrected to 6.28:1 on white text.
-- Strong border and neutral idle aliases made more visible.
-- Running/Paused Menu Bar Extra indicators corrected in both directions.
-- Secondary MD/SM stroke accounting corrected across 16 variants, matching primary heights at 36/24 px.
-- Cooling/Exhausted EN and AR state labels and reset footers corrected; exhausted quota examples now show 100%.
-- Shared Mono/L style created and applied to all four KPI values; both Estimate values marked with ≈.
-- Verified values and geometry through the native editor; visually inspected light Usage and dark Buttons renders. No app code or package manifest exists in this checkout, so no runtime tests/lint/type-check were run.
+## Done
+- Earlier foundation pass: lapis Running aliases/badge surfaces; dark accent-hover contrast; border/idle aliases; Menu Bar Running/Paused semantics; Secondary button stroke sizing; Mono/L KPI style; account state labels.
+- Button grid repaired in place and Primary made default. Existing 64 IDs preserved; Focus/Pressed added for 96 variants. Six states: Default/Hover/Focus/Pressed/Disabled/Loading. Loading labels are reusable; new states preserve label/icon properties.
+- Capsule Button now has the same six states (72 variants), Arabic label/loading properties, matching Glass stroke sizing, separated focus outlines, and bound root dimensions.
+- Matched existing spacing/radius values bound on 68 Work and 82 Flow component roots. No new dimension scale created.
+- Input radius normalized to token 8; Checkbox radius to token 4, target 24 × 24; Toggle target 44 × 24. These are desktop targets.
+- Usage: reusable Estimated value and estimate-note properties; separate Arabic copy; state-specific quota properties; bar/text percentages aligned at 42/97/100 and bars bounded to tracks.
+- Approval Card RTL copy localized in all four states; separate Arabic Title/Context/Policy defaults; currency ranges monospaced and LTR-isolated. Nested action buttons remain linked instances.
+- Bottom Sheet now has Medium/Large × LTR/RTL. New RTL masters `100:1755`, `100:1774`; Arabic body/actions, mirrored header, mono project identifiers.
+- Four-mode editable specimen boards built from live local instances. Each board includes 99 instances (nested included), zero image fills. All four screenshots inspected; fixed clipped focus rings, missing loading-label binding, and accidental cross-language shared defaults.
+- Font readback: Geist/Geist Mono for EN; Readex Pro/Geist Mono for AR. Structural audit returned expected counts and `errors: []`.
+- Documentation: `docs/12-design-system-and-brand.md` §7; saved snapshots and acceptance evidence in `docs/design-evidence/DESIGN-REFINE/`.
 
-## Next / incomplete
-- Full focused refinement is NOT complete. Button/Capsule Button state contracts, Focus/Pressed, dimension bindings, hit-area validation, mixed Arabic/currency text, RTL mobile sheets, and complete EN/AR × Light/Dark reference coverage remain.
-- Existing Button component-set wrapping no longer matches its documentation headings; found during rendered verification, not repaired in this pass.
-- Estimated KPI values and state labels were detached from inappropriate shared defaults. Reintroduce appropriately scoped text properties without allowing state labels to contradict the selected variant.
-- Preserve identity and existing brand accents. Do not publish or start the broader redesign until the owner reviews the live pass.
-- Native Figma AX observations sometimes lag a UI mutation. Refresh state before using new indices; after editing a field, Tab then Escape restores canvas focus. Use paste for Arabic; typeText dropped Arabic characters.
+## Next / limitations
+- Owner reviews the live focused pass before publication or broader redesign. Preserve brand identity and indigo accent.
+- Full app compositions, conversation action hierarchy, informational Toast material and a library-wide accessibility/interaction audit remain follow-up scope. Current review boards are component specimens, not full application screen/state coverage.
+- Mobile sheet main actions are larger than desktop controls; current desktop target work is not a certification of all mobile tap targets.
+- No app code/package manifest exists in this checkout. Runtime tests, lint, type-check and CI were not run; evidence is Figma structure/font/geometry readback and four rendered screenshots.
+- API pitfalls: cloning can lose component-property references; rewire them explicitly, but do not recurse into protected instance sublayers. Setting text on a shared property can change defaults across languages; use separate AR text properties. Auto-layout wrappers can clip focus outlines; disable clipping on review wrappers.
+- Figma tools require loading the relevant skill before each `use_figma`; use local masters for unpublished changes rather than importing stale published assets. Keep writes sequential.
 
 ## Previous S12 handoff (preserved)
 
