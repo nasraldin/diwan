@@ -1,0 +1,225 @@
+# 17 · First run & project lifecycle
+
+How Diwan goes from a fresh install to agents working on a real repository — and how Diwan **owns** each project's repository, clones and folders from then on.
+
+Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](screens/S14-workspace-overview.md) · [S15 New project wizard](screens/S15-new-project.md) · [S16 Assistant](screens/S16-assistant.md).
+
+---
+
+## 1. Principles
+
+| # | Principle |
+|---|---|
+| L1 | **Forms first, Assistant joins when it can.** Setup always works with zero AI; the Assistant appears as soon as an agent is usable and fills the same forms. |
+| L2 | **Security steps never go through AI.** Owner account, passwords, passkeys, tokens and secrets are entered in plain forms only. |
+| L3 | **Wizard ends inside the product.** Only what is needed to create the owner and first workspace is a wizard; everything else is a resumable checklist in the workspace. |
+| L4 | **Diwan owns the project lifecycle.** It creates or imports the repository, configures it, clones it to every machine that needs it and manages branches, PRs/MRs and merges. |
+| L5 | **Your main clone is yours.** Agents never write to it; they work in per-task sandboxes (worktrees). |
+| L6 | **Show what will happen before it happens.** Every provisioning step is listed on a Review screen and then executed visibly, step by step, retryable. |
+
+## 2. Journey overview
+
+```mermaid
+flowchart LR
+  A1[A1 Welcome<br/>language] --> A2[A2 Where Diwan runs<br/>this Mac / server]
+  A2 --> B1[B1 Owner account]
+  B1 --> B2[B2 About you]
+  B2 --> B3[B3 First workspace]
+  B3 --> OV[S14 Workspace overview<br/>setup checklist]
+  OV --> C1[C1 This machine<br/>scan + home folder]
+  C1 -. agent detected .-> AS((Assistant<br/>wakes up))
+  C1 --> C2[C2 Machines]
+  C2 --> C3[C3 Agent accounts]
+  C3 --> C4[C4 Code hosts]
+  C4 --> C5[C5 New project wizard D1–D8]
+  C5 --> C6[C6 Phone & Telegram]
+  C6 --> DONE[Overview becomes<br/>workspace dashboard]
+```
+
+## 3. Part A · Before login
+
+### A1 · Welcome
+- Logo, tagline, language choice **English / العربية** (applies instantly, stored per device).
+- Theme follows the system; changeable later.
+
+### A2 · Where should Diwan run?
+| Option | What happens |
+|---|---|
+| **On this Mac** (recommended to start) | The desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`). |
+| **On my server** | User enters the server URL (Tailscale name). Diwan checks reachability and TLS, then shows *Create owner* (fresh server) or *Sign in* (owner exists). |
+
+Moving later from Mac to server: **Settings → Diwan server → Move to server** exports the database and re-points runners (see §10).
+
+## 4. Part B · Owner
+
+### B1 · Owner account
+| Field | Rules |
+|---|---|
+| Full name | Required |
+| Preferred name | Required; used for greetings and notifications ("Nasr" / "نصر") |
+| Email | Required; used for email notifications and recovery |
+| Password | ≥ 12 chars, strength meter, checked against breached-password list (offline k-anonymity list bundled) |
+| Passkey / Touch ID | Strongly recommended; becomes the default daily sign-in |
+| Recovery codes | 10 single-use codes, shown once, download/print |
+| 2FA (TOTP) | Optional at setup; required to sign in from a new device if enabled |
+
+Only **one owner** exists per Diwan server. There is no sign-up after that.
+
+### B2 · About you
+Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or Mon–Fri selectable) → quiet hours default = outside working hours · update preference (*Only what needs me* / *Balanced* / *Everything*) → initial notification routing preset.
+
+### B3 · First workspace
+Name, colour, icon, default autonomy preset (Supervised / **Balanced** / Autopilot).
+On **Create**, the user lands on the workspace **Overview** (S14) with the setup checklist.
+
+## 5. Part C · Setup checklist (inside the workspace)
+
+| Item | Completes when | Unlocks |
+|---|---|---|
+| **C1 · This machine** | Runner registered, tool scan done, **Diwan home folder** chosen | C2, C3, Assistant (if an agent is signed in) |
+| **C2 · Machines** | ≥ 1 machine assigned to this workspace | — |
+| **C3 · Agent accounts** | ≥ 1 provider account Active | Assistant (if not already) |
+| **C4 · Code hosts** | ≥ 1 host connected **or** Local only chosen; workspace defaults set | C5 |
+| **C5 · First project** | Project provisioned | "Plan your first feature" |
+| **C6 · Take Diwan with you** | Optional: iPhone paired / Telegram linked | — |
+
+Rules: items can be skipped and resumed; the checklist persists per workspace; when done it collapses to "Setup complete ✓" and the Overview becomes the workspace dashboard. A second workspace reuses machines, accounts and hosts (shown pre-ticked).
+
+### C1 · This machine — tool scan
+The runner detects and reports:
+
+| Tool | Detection | Shown as |
+|---|---|---|
+| Claude Code | `claude --version`, auth status | ✓ signed in / ⚠ not signed in / ✕ missing → install link |
+| Codex | `codex --version`, auth status | same |
+| opencode, Gemini CLI | version + auth | same |
+| Git | version ≥ 2.40 | required |
+| GitHub CLI / glab | optional helpers | info |
+| Package managers | node, pnpm, python, dotnet, swift… | info (used for templates) |
+
+**A detected, signed-in agent CLI can be used immediately** by the Assistant through the runner, before any account is added in C3 (it appears as an implicit "local CLI session" account, see [18 §4](18-diwan-assistant.md)).
+
+### C1 · Diwan home folder
+Default `~/Diwan` (configurable per machine). Layout:
+
+```
+~/Diwan/
+├─ <Workspace>/                 # one folder per workspace (slug, e.g. Home, Work)
+│  └─ <project-slug>/           # MAIN CLONE — yours; agents never write here
+├─ .diwan/
+│  ├─ worktrees/<project-slug>/<TASK-KEY>-<slug>/   # one sandbox per task (git worktree)
+│  ├─ logs/<project-slug>/<run-id>.log
+│  ├─ cache/                    # adapter caches, templates
+│  └─ machine.json              # runner identity (no secrets)
+```
+
+Rules:
+- The main clone always tracks the default branch and is fast-forwarded after merges; Diwan never leaves it dirty. If the user has local changes there, Diwan does not touch it and shows "Main clone has local changes — Diwan will not update it until clean".
+- Worktrees are created from the main clone's object store (cheap), deleted after merge/close (configurable retention: 7 days for failed tasks).
+- Workspace folder renamed → Diwan moves folders and updates git worktree metadata.
+
+### C2 · Machines
+List of runners assigned to this workspace (work runs only on assigned machines). *Add machine* shows a one-line install command with a one-time enrollment token:
+
+```bash
+curl -fsSL https://<diwan-server>/install.sh | sh -s -- --token <one-time-token>
+```
+
+The new machine scans itself, chooses its home folder and appears online.
+
+### C3 · Agent accounts
+Add provider accounts (subscription / API key). Secrets go into the **chosen machine's keychain**; the server stores only `secretRef`. Test connection before saving.
+
+### C4 · Code hosts
+| Host | Connection | Permissions requested |
+|---|---|---|
+| **GitHub** | Diwan GitHub App installed on user account and/or orgs (manifest flow creates a private app owned by the user) | Contents RW, Pull requests RW, Administration (repo create, branch protection), Webhooks, Checks/Statuses R, Issues RW (labels) |
+| **GitLab** | gitlab.com or self-hosted base URL + personal/group access token | `api` scope (projects, MRs, protected branches, webhooks, pipelines) |
+| **Local only** | Nothing to connect | Repos live only on Diwan machines |
+
+Then **workspace defaults**: default host, owner/org/group, default visibility (private), default branch name (`main`).
+
+## 6. Part D · Project lifecycle
+
+### 6.1 Three ways to start a project
+| Mode | Source | Diwan does |
+|---|---|---|
+| **New** | Nothing yet | Creates repo on chosen host (or local), initial commit, settings, clone |
+| **Import** | Existing repo on GitHub/GitLab | Links, optionally applies Diwan settings via PR, clones, analyses |
+| **Local folder** | Folder on this machine | Detects remote (links host) or keeps local-only; moves or links it into the home folder layout |
+
+### 6.2 Wizard data captured (S15)
+| Step | Fields |
+|---|---|
+| D1 Start | mode |
+| D2 Basics | name, key (2–5 letters, unique per Diwan), description, colour, icon |
+| D3 Code location | New: host, owner/org/group, repo name, visibility, default branch · Import: repo, branch · Local: folder path, publish-now toggle |
+| D4 Starting point (New) | empty / template / planner scaffold; toggles: README, .gitignore, license, AGENTS.md + CLAUDE.md, CI pipeline, protect default branch, labels |
+| D5 Project context | summary, stack (auto-detected for import/local), commands (install, build, test, lint, run), environments, sensitive paths, rules |
+| D6 Agents & limits | role → profile overrides, autonomy preset override, budgets, max parallel runs, machines allowed |
+| D7 Review | ordered list of provisioning steps; Create |
+| D8 After | New → "Plan your first feature"; Import/local → "Let the Architect study this codebase" |
+
+Project context (D5) is stored in Diwan **and** written to the repo as `AGENTS.md` / `CLAUDE.md` sections (inside `<!-- diwan:begin/end -->` markers) so agents always see it.
+
+### 6.3 Provisioning (ProjectProvisionWorkflow)
+
+Each step is an idempotent Temporal activity with its own status; the UI shows them live. Failure stops the workflow at that step with a fix-it action; **Retry** resumes from the failed step.
+
+| # | Step | New | Import | Local |
+|---|---|---|---|---|
+| P1 | Validate inputs (name free on host, key unique, folder writable) | ✓ | ✓ | ✓ |
+| P2 | Create repository on host (`repo.create`) | ✓ (unless local-only) | — | publish-now only |
+| P3 | Generate initial files (template, README, .gitignore, license, AGENTS.md, CLAUDE.md, CI) and initial commit | ✓ | as PR (optional) | as commit/PR (optional) |
+| P4 | Push default branch | ✓ | — | publish-now only |
+| P5 | Branch protection on default branch (`repo.protect`) | ✓ (toggle) | optional (`repo.settings.change`) | host only |
+| P6 | Labels sync (`security`, `infra`, `migration`, `docs`, `diwan`) | ✓ | ✓ | host only |
+| P7 | Webhooks (push, PR/MR, checks/pipelines) | ✓ | ✓ | host only |
+| P8 | Clone into `~/Diwan/<Workspace>/<slug>` on primary machine | ✓ | ✓ | move/link |
+| P9 | Detect stack & commands, verify `install` + `test` run (dry run) | template-known | ✓ | ✓ |
+| P10 | Create board, apply context, policies, budgets | ✓ | ✓ | ✓ |
+| P11 | Post-create suggestion (plan / architect study) | ✓ | ✓ | ✓ |
+
+Rollback: if P2 succeeded but later steps fail, Diwan **does not delete** the repository automatically; it offers *Retry* or *Delete repository* (Ask, with typed confirmation).
+
+### 6.4 Clones on other machines
+When the dispatcher assigns a run to a machine that lacks the project, the runner clones it into the same relative path before creating the worktree. Each machine's clone status is visible in **Project → Settings → Machines**.
+
+### 6.5 What Diwan manages afterwards
+| Concern | Diwan behaviour |
+|---|---|
+| Branches | One per task: `diwan/<KEY>-<slug>` (e.g. `diwan/AJR-142-cancel-booking`); deleted after merge |
+| PR / MR | Opened by the workflow; title `<KEY> <title>`; body with criteria checklist + evidence; labels |
+| Reviews | Reviewer agent posts PR/MR review; CI status ingested via webhooks |
+| Merge | Via host API when policy allows or you approve; squash by default (configurable) |
+| Main clone | Fast-forwarded after each merge on every machine |
+| Drift | Daily check of branch protection, webhooks, labels; **repo.drift_detected** notification with *Fix* |
+| Local-only projects | Branches local; review in Diwan diff view; merge = fast-forward/squash on the main clone |
+| Archive | Project archived → runs stop, worktrees removed, clones kept (optional delete), host repo untouched unless you choose archive on host |
+
+### 6.6 GitHub vs GitLab vs Local mapping
+| Concept | GitHub | GitLab | Local only |
+|---|---|---|---|
+| Change request | Pull request | Merge request | Diwan review (branch diff) |
+| CI | GitHub Actions / checks | GitLab CI pipelines | Local `test` command run by QA |
+| Protection | Branch protection / rulesets | Protected branches + MR approvals | Policy only |
+| Webhooks | App webhooks | Project webhooks | Runner file watchers |
+
+The UI uses **"Change request"** generically and shows the host-specific name in context ("PR #48", "MR !48").
+
+## 7. Assistant during setup
+From C1 onwards (if an agent is usable) the Assistant panel can be opened. In setup it can: explain any option, recommend choices, and **fill checklist forms and the project wizard** from a sentence. It never submits: it opens the relevant Review step (e.g. D7) for confirmation. Details in [18](18-diwan-assistant.md).
+
+## 8. Data model additions
+See [04 · Domain model](04-domain-model.md): `Owner`, `Device`, `Session`, `CodeHostConnection`, `Project.source`, `Project.repo`, `MachineHome`, `ProjectClone`, `ProvisioningRun`, `SetupChecklist`.
+
+## 9. Security notes
+- Host tokens are stored encrypted on the server (needed for API calls) — never exposed to agents; agents push using short-lived credentials minted per run (GitHub App installation tokens; GitLab project access tokens scoped to the repo).
+- Enrollment tokens for new machines are single-use and expire in 15 minutes.
+- New-device sign-in → Critical notification to existing devices.
+
+## 10. Moving Diwan from Mac to server
+1. Install server (Docker Compose) and open its URL from the desktop app.
+2. **Move to server** exports Postgres + Temporal state, imports on server, verifies counts.
+3. Runners are re-pointed automatically; the embedded control plane shuts down.
+4. Devices re-sign-in with existing credentials (passkeys are re-registered for the new origin).

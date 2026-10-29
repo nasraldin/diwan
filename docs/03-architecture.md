@@ -26,7 +26,7 @@ flowchart TB
     R3[Runner · Work PC]
   end
 
-  GH[(GitHub<br/>repos · PRs · CI)]
+  GH[(Code hosts<br/>GitHub · GitLab<br/>repos · PR/MR · CI)]
   APNS[APNs]
 
   D & I & W & C <--> API
@@ -45,7 +45,7 @@ flowchart TB
 | Plane | Responsibility | Holds secrets? | Holds code? |
 |---|---|---|---|
 | **Clients** | Views and controls. No business logic beyond presentation. | Device token only | No |
-| **Control plane** | Source of truth: board, runs, events, policies, approvals, notifications, usage. Orchestrates workflows. | Channel tokens (Telegram, APNs, SMTP), GitHub App key | No (only diffs/summaries for review) |
+| **Control plane** | Source of truth: board, runs, events, policies, approvals, notifications, usage. Orchestrates workflows. | Channel tokens (Telegram, APNs, SMTP), code host credentials (GitHub App key, GitLab tokens) | No (only diffs/summaries for review) |
 | **Execution plane** | Runs agent CLIs/SDKs in isolated worktrees, enforces runtime policy, streams events. | Provider API keys, git credentials (OS keychain) | Yes |
 
 **Rule:** desktop, iOS and web never talk to each other. They all talk to the control plane, which is why they always show the same thing.
@@ -56,7 +56,32 @@ flowchart TB
 - REST (OpenAPI generated from Zod schemas in `packages/contracts`) + WebSocket stream of events.
 - Auth: device pairing tokens (single user). All traffic over Tailscale.
 - Publishes every state change as an event on the WebSocket (`task.updated`, `run.event`, `approval.created`, `notification.created`, …).
-- Sends APNs pushes and exposes webhooks for GitHub and Telegram.
+- Sends APNs pushes and exposes webhooks for code hosts (GitHub, GitLab) and Telegram.
+
+### 2.1a Auth (`apps/server/auth`)
+- Single owner; password (argon2id), passkeys (WebAuthn via SimpleWebAuthn), optional TOTP, recovery codes.
+- Sessions per device (rotating refresh tokens); device list and revoke; idle lock enforced by clients.
+- The embedded control plane on a Mac uses the same auth (Touch ID passkey).
+
+### 2.1b Code host connectors (`packages/codehosts`)
+`CodeHost` interface implemented by `github` (Octokit, GitHub App), `gitlab` (REST v4, cloud or self-hosted) and `local`:
+
+```ts
+interface CodeHost {
+  createRepo(spec): Promise<RepoRef>;           // repo.create
+  protectBranch(repo, branch, rules): Promise<void>;
+  syncLabels(repo, labels): Promise<void>;
+  ensureWebhooks(repo): Promise<void>;
+  openChangeRequest(repo, head, base, body): Promise<ChangeRequestRef>; // PR / MR
+  getChecks(repo, sha): Promise<CheckStatus[]>;
+  merge(cr, method): Promise<void>;
+  driftReport(repo): Promise<DriftItem[]>;
+  mintPushCredential(repo, ttl): Promise<ShortLivedCredential>; // per-run
+}
+```
+
+### 2.1c Assistant service (`apps/server/assistant`)
+Conversation store, per-message routing (quick/deep, account selection, fallback), MCP tool host for the Assistant tools, basic-mode intent grammar. See [18](18-diwan-assistant.md).
 
 ### 2.2 Workflow engine (`apps/workflows`, Temporal)
 - One **TaskWorkflow** per work item that enters Ready: `assign → implement → review → qa → gate → merge → done`, with retries, timers and signals.
@@ -64,6 +89,9 @@ flowchart TB
 - **ApprovalWorkflow**: waits on a signal (approve/deny) or a timer (timeout behaviour).
 - **ProviderCooldownWorkflow**: timer until reset time, then marks account Active and nudges dispatcher.
 - **PlannerWorkflow**: invokes the planner agent, validates its JSON proposal, waits for user acceptance.
+- **ProjectProvisionWorkflow**: steps P1–P11 of [17 §6.3](17-first-run-and-project-lifecycle.md), each idempotent, retry from failed step.
+- **CloneWorkflow**: ensures a project clone exists on a machine before its first run there.
+- **DriftCheckWorkflow**: daily host-settings check per project.
 - Activities run on runners (`agent.run`, `git.*`) or on the server (`policy.decide`, `notify.send`, `github.*`).
 
 ### 2.3 Policy engine (`packages/policy`)
@@ -72,7 +100,9 @@ flowchart TB
 
 ### 2.4 Runner (`apps/runner`)
 - Node daemon per machine, connects outbound to the server; registers capabilities (adapters installed, OS, max concurrency, repos available).
-- Creates a **git worktree per run** (`.diwan/worktrees/<task-key>-<run-id>`), compiles skills, injects secrets, starts the adapter, streams normalised events, enforces command/path rules via agent hooks and its own wrapper.
+- Owns the machine's **Diwan home folder** (default `~/Diwan`): main clones at `<Workspace>/<project>`, per-task worktrees at `.diwan/worktrees/<project>/<TASK-KEY>-<slug>` ([17 §5](17-first-run-and-project-lifecycle.md)).
+- Scans tools on start (agent CLIs, auth state, git) and exposes signed-in CLIs as implicit accounts.
+- Creates a **git worktree per task**, compiles skills, injects secrets and a short-lived push credential, starts the adapter, streams normalised events, enforces command/path rules via agent hooks and its own wrapper.
 - On finish/limit/pause: checkpoint commit + `HANDOFF.md` update + push branch.
 
 ### 2.5 Adapters (`packages/adapters/*`)
@@ -95,7 +125,7 @@ Normalised `RunEvent` types: `started`, `activity` (plain-language summary), `to
 Subscribes to domain events, applies routing rules, renders per-channel templates (EN/AR), delivers through channel adapters, records delivery log, handles inbound replies (Telegram callbacks, email links). See [08](08-notifications.md).
 
 ### 2.7 Clients
-- **Desktop** (`apps/desktop`): Electron + React. Can also host a local runner, so a single MacBook works without a VPS.
+- **Desktop** (`apps/desktop`): Electron + React. Can host an **embedded control plane** (server + Postgres + Temporal as managed child processes) and a local runner, so a single MacBook works without a server.
 - **Web** (`apps/web`): the same React app (shared `packages/ui`) built for the browser; no terminals.
 - **iOS** (`apps/ios`): SwiftUI; generated Swift client from OpenAPI; APNs; ActivityKit; WidgetKit.
 - **CLI** (`apps/cli`): thin client over the same API.
@@ -110,7 +140,7 @@ sequenceDiagram
   participant TW as TaskWorkflow
   participant Pol as Policy
   participant Run as Runner+Adapter
-  participant GH as GitHub
+  participant GH as Code host
   participant U as You
 
   Disp->>TW: start(task) when dependency-ready & capacity
@@ -177,5 +207,6 @@ Backups: nightly `pg_dump` + Temporal persistence to the existing homelab backup
 | Server restarts | Temporal resumes workflows; runners reconnect and replay buffered events |
 | Provider outage / limit | Cooling + fallback per policy |
 | Planner output invalid | Rejected by schema validation; retried with a different provider; never applied partially |
-| GitHub unavailable | PR/merge steps retry with backoff; task shows *Waiting on GitHub* |
+| Code host unavailable | PR/MR/merge steps retry with backoff; task shows *Waiting on GitHub/GitLab* |
+| Provisioning step fails | Workflow stops at the step with a fix-it action; retry resumes from it; created repos are never auto-deleted |
 | Phone offline | Approvals wait; escalation to the next channel per routing |

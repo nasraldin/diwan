@@ -22,6 +22,7 @@ defineSetting({
 - **Desktop/web** render the Settings screens from the schema (no hand-built form per setting).
 - **iOS** shows the subset marked `ios`.
 - **CLI**: `diwan config get|set|explain <key> [--workspace w] [--project p]`.
+- **Assistant**: can explain settings and *propose* changes; changes go through `policy.change`.
 - **Agents** read via an MCP tool (`diwan.settings.get`), never write.
 
 ## 2. Scopes, inheritance, locks
@@ -78,6 +79,13 @@ Every settings UI shows the effective value, its origin scope and a lock icon.
 | `secrets.read` | Agent reads a secret value | off | Global 🔒 |
 | `policy.change` | Any change to policies/settings proposed by an agent | ask | Global 🔒 |
 | `task.create` | Agent creates new work items | notify | — |
+| `project.create` | Create a project (wizard submit) | ask (you press Create) | — |
+| `repo.create` | Create a repository on a code host | ask | — |
+| `repo.protect` | Set branch protection on default branch | auto (during provisioning) | — |
+| `repo.settings.change` | Change host settings of an existing repo (protection, webhooks, labels, drift fix) | ask | — |
+| `repo.delete` | Delete a repository on a host | ask + typed confirmation | Global 🔒 |
+| `assistant.act` | Assistant performs a non-destructive action (pause/resume, assign, comment) | ask (confirmation card) | — |
+| `assistant.run_command` | Assistant runs a whitelisted Diwan CLI command | ask | — |
 
 New actions default to **ask** until explicitly configured.
 

@@ -36,6 +36,8 @@ Because the three are separate, any agent can be swapped for another without cha
 3. **Autonomy is a dial you control.** Every action (start run, push, open PR, merge, deploy, add dependency…) has a mode — **Off · Ask · Notify · Auto** — set per workspace, project, agent or task, and enforced by the system, not by prompts.
 4. **Trust comes from verification.** Nothing reaches you for approval without green CI, an independent review and evidence for every acceptance criterion.
 5. **Attention first.** Every screen answers "what needs me right now?" before anything else. Arabic and English are equal citizens.
+6. **Diwan owns your projects.** It creates or imports the repository on GitHub, GitLab or locally, provisions it properly and keeps an organised clone on every machine — agents only ever work in their own sandboxes.
+7. **Ask Diwan anything.** A built-in Assistant answers and acts through conversation, switches provider when credits run out, and still works in basic mode with no AI at all.
 
 ## Documentation map
 
@@ -59,6 +61,8 @@ Start with the vision, then read in order. Every screen and every line of code s
 | 14 | [Security & privacy](docs/14-security-and-privacy.md) | Threat model, secrets, remote approvals |
 | 15 | [Roadmap & tasks](docs/15-roadmap-and-tasks.md) | Phases, epics, tasks with acceptance criteria |
 | 16 | [Conventions](docs/16-conventions.md) | Repo layout, code, git, i18n and doc rules |
+| 17 | [First run & project lifecycle](docs/17-first-run-and-project-lifecycle.md) | Owner account, setup checklist, machines, code hosts, creating/importing projects, folder layout |
+| 18 | [Diwan Assistant](docs/18-diwan-assistant.md) | The agent you talk to: tools, routing, fallback, basic mode |
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |
 | — | [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repository |
@@ -78,7 +82,7 @@ Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
 
 | Area | Status |
 |---|---|
-| Product & architecture docs | ✅ v0.1 (this repository) |
+| Product & architecture docs | ✅ v0.2 — first run, project lifecycle, Assistant |
 | Design system, brand, bilingual foundations | ✅ Published Figma library |
 | Screens (desktop, iOS, web) | ⏳ Next |
 | Phase 1 code (runner + adapters + desktop shell) | ⏳ After core screens |

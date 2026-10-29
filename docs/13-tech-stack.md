@@ -14,6 +14,10 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Database | **PostgreSQL + Drizzle ORM** | Relational state + append-only events |
 | Orchestration | **Temporal** (TypeScript SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
+| Auth | **argon2id** (passwords), **SimpleWebAuthn** (passkeys/Touch ID), `otplib` (TOTP), rotating refresh tokens | Single owner, strong defaults |
+| Code hosts | **Octokit** + GitHub App (manifest flow), **@gitbeaker/rest** (GitLab REST v4, self-hosted), `simple-git` + git CLI | `packages/codehosts` behind one interface — ADR-0008 |
+| Embedded control plane | Electron main process supervises server, embedded Postgres (`embedded-postgres`) and Temporal dev server (`temporal server start-dev`) | Mac-only mode without Docker |
+| Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
 | Runner | Node daemon (launchd/systemd) + adapters | |
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
 | UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js | Accessible primitives with RTL support |
@@ -44,6 +48,9 @@ diwan/
 │  ├─ contracts/       # Zod schemas: entities, events, settings, actions, pricing → OpenAPI
 │  ├─ policy/          # Policy engine (pure TS)
 │  ├─ adapters/        # claude-code, codex, opencode, gemini-cli, pty-generic
+│  ├─ codehosts/       # github, gitlab, local (CodeHost interface)
+│  ├─ assistant/       # routing, basic-mode grammar (EN/AR), tool definitions
+│  ├─ templates/       # project templates (Node TS, Next.js, .NET, Python, SwiftUI, Terraform, Helm, docs)
 │  ├─ ui/              # React components mirroring the Figma library
 │  ├─ i18n/            # Message catalogs en/ar + glossary keys
 │  ├─ tokens/          # Design tokens exported from Figma (CSS vars, Swift)

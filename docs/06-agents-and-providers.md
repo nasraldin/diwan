@@ -19,8 +19,12 @@
 | **QA** | qa | Map criteria to evidence, run test suites, check regressions | Codex → Claude | Run tests; read CI logs |
 | **Docs** | docs | Update READMEs/docs when behaviour changes | Gemini → Claude | Edit `docs/**`, `*.md` |
 | **Manager** | manager | Catch-ups, triage, retro, re-plan proposals | Claude → Gemini | Read-only on everything; writes proposals only |
+| **Assistant** | assistant | The agent you talk to: answers, acts via confirmation cards, guides setup ([18](18-diwan-assistant.md)) | Claude → Codex → Gemini → (local model) | Diwan MCP tools only; actions via policy |
 
 You can create custom profiles (e.g. "Swift specialist", "Terraform builder") by cloning one and changing instructions, skills or chain.
+
+## 2a. Implicit local CLI accounts
+A signed-in agent CLI found by the machine scan (Claude Code, Codex, …) is registered as a `localCli` provider account (`local:claude-code@MacBook`). It is usable immediately — including by the Assistant during first run — and can later be converted into a named account with limits and labels.
 
 ## 3. Adapters
 
@@ -97,7 +101,7 @@ Usage is attached to every run and rolled up per task, project, workspace, profi
 
 ## 8. Concurrency & isolation
 
-- One worktree per run; one branch per task (`diwan/AJR-142-booking-cancel`).
+- One worktree per task under `~/Diwan/.diwan/worktrees/<project>/<KEY>-<slug>`, one branch per task (`diwan/AJR-142-cancel-booking`); the main clone at `~/Diwan/<Workspace>/<project>` is never written by agents.
 - Two runs never write the same branch at the same time.
 - Dispatcher avoids parallel tasks whose declared paths overlap (Planner declares expected paths; conflicts → sequential).
 - Each provider account has a max-concurrency setting (subscriptions often allow few parallel sessions).

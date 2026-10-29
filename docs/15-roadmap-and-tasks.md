@@ -2,18 +2,18 @@
 
 Each phase ends with something usable daily. Task IDs (`DIW-###`) become the first items on Diwan's own board once Phase 2 ships (P10 — build it with itself).
 
-Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work starts.
+Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work starts. FR/US references point to [02](02-product-requirements.md).
 
 ## Phase overview
 
 | Phase | Goal | You can… | Exit criteria |
 |---|---|---|---|
-| **0 · Design** | Screens and prototypes for the core flows | Review the whole product in Figma | S01–S06 desktop + iOS approved; F1–F3 prototyped |
-| **1 · Foundation** | Replace terminal windows | Start Claude Code / Codex runs from the desktop app and watch them live, with usage | 1 week of daily use without opening a terminal to check an agent |
-| **2 · Board & handoff** | Work flows through a board; limits don't stall work | Plan tasks, run them in worktrees, auto-handoff on limits, PRs on GitHub | A limit handled automatically end-to-end |
-| **3 · Mobile & notifications** | Follow up away from the desk | Answer questions and approve from iPhone and Telegram | F2 and F3 done for real from the phone |
-| **4 · Supervisor & quality gates** | Diwan assigns and verifies work | Dispatcher, Planner, Reviewer/QA, policies with Ask/Auto, approvals with evidence | A full week where every merge passed an Approval with evidence |
-| **5 · Polish & breadth** | Comfort and coverage | Skills registry, budgets, web client, WhatsApp/email, retro, more adapters | v1 success criteria in [02 §5](02-product-requirements.md) |
+| **0 · Design** | Screens and prototypes for first run and the core flows | Walk through the whole product in Figma, EN and AR | S12, S14, S15, S16, S01–S06 approved on desktop; iOS core approved; F0–F3, F7 prototyped |
+| **1 · Foundation** | Secure install, first run, replace terminal windows | Install Diwan, create your owner account and workspace, scan your Mac, start Claude Code / Codex runs and watch them live with usage | 1 week of daily use without opening a terminal to check an agent |
+| **2 · Projects, board & Assistant** | Diwan owns projects; work flows through a board; you can ask Diwan anything | Create/import projects on GitHub/GitLab/local, plan tasks, run them in sandboxes, automatic handoff on limits, change requests, chat with the Assistant (with fallback and basic mode) | A project created by Diwan end-to-end; a limit handled automatically; Assistant answers with all providers cooling (basic mode) |
+| **3 · Mobile & notifications** | Follow up away from the desk | Answer questions, approve and ask Diwan from iPhone and Telegram | F2, F3 and F7 done for real from the phone |
+| **4 · Supervisor & quality gates** | Diwan assigns and verifies work under your policies | Dispatcher, Planner, Reviewer/QA, policies Off/Ask/Notify/Auto, approvals with evidence, Assistant actions under policy | A full week where every merge passed an Approval with evidence |
+| **5 · Polish & breadth** | Comfort and coverage | Skills registry, budgets, web client, WhatsApp/email, retro, more adapters, local model, move-to-server | v1 success criteria in [02 §5](02-product-requirements.md) |
 
 Arabic/English and RTL are **not** a phase: every UI task includes both languages from day one.
 
@@ -21,71 +21,95 @@ Arabic/English and RTL are **not** a phase: every UI task includes both language
 
 ## Phase 0 · Design
 
+Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 → S06 → iOS → rest.
+
 | ID | Task | Size | Acceptance criteria |
 |---|---|---|---|
-| DIW-001 | Desktop S01 Home (EN/AR, light/dark) | M | Matches spec; all states in [10 §5](10-ux-and-information-architecture.md); uses library only |
-| DIW-002 | Desktop S02 Board + S03 Task detail | M | 7 columns, WIP, DoR indicator, side sheet with tabs; AR mirrored |
-| DIW-003 | Desktop S04 Run + S05 Approval + S06 Notifications panel | M | Live, waiting, limited, failed states; approval modal + always-allow confirmation |
-| DIW-004 | iOS Home, Inbox, Approval sheet (Face ID), Live run | M | 402×874; Dynamic Type check; AR mirrored |
-| DIW-005 | iOS Live Activity, widgets, push categories (S13) | S | Compact/expanded/minimal presentations |
-| DIW-006 | Desktop S07 Agents, S08 Usage, S09 Settings, S10 ⌘K, S11 Plan | L → split | Each per spec |
-| DIW-007 | Web: pairing + responsive Home/Board/Approvals | M | 1440/1024/768/390 |
-| DIW-008 | Prototypes F1–F3 | S | Clickable on desktop and iOS frames |
+| DIW-001 | S12 First run A1–B3 + sign-in (desktop, EN/AR, light/dark) | M | All steps and error states from the spec; passkey + recovery-code sheets; mirrored AR |
+| DIW-002 | S14 Workspace overview: checklist C1–C6 (all item states) + dashboard state | M | Locked/active/done/skipped states; folder-layout preview; Assistant wake-up moment |
+| DIW-003 | S15 New project wizard D1–D8 + provisioning progress (incl. failure + retry) | M | Three start modes; GitHub/GitLab/local variants; review list; live steps |
+| DIW-004 | S16 Assistant panel: answers with source chips, confirmation card, provider-switched note, basic mode, setup "Fill for me" | M | All banners and cards; ⌘K entry; AR mixed-direction message |
+| DIW-005 | S01 Home (EN/AR, light/dark) | M | Matches spec; states from [10 §5](10-ux-and-information-architecture.md) |
+| DIW-006 | S02 Board + S03 Task detail | M | 7 columns, WIP, DoR indicator, side sheet tabs; AR right-to-left board |
+| DIW-007 | S05 Approval + S04 Run + S06 Notifications panel | M | Approval modal + always-allow confirmation; run states (live, waiting, limited, failed) |
+| DIW-008 | iOS core: pairing/sign-in, Home, Inbox, Approval sheet (Face ID), Run, Ask | L → split | 402×874; Dynamic Type; AR mirrored |
+| DIW-009 | iOS system surfaces S13 (push categories, Live Activity, widgets) | S | Compact/expanded/minimal presentations |
+| DIW-010 | Desktop S07 Agents, S08 Usage, S09 Settings, S10 ⌘K, S11 Plan | L → split | Each per spec |
+| DIW-011 | Web: sign-in/pairing + responsive Home/Board/Approvals/Assistant | M | 1440/1024/768/390 |
+| DIW-012 | Prototypes F0 (first run), F1–F3, F7 | S | Clickable on desktop and iOS frames |
 
 ## Phase 1 · Foundation
 
 | ID | Task | Size | Acceptance criteria |
 |---|---|---|---|
 | DIW-101 | Monorepo scaffold (pnpm, Turborepo, TS config, lint, Vitest, CI) | S | `pnpm build test lint` green in CI; layout per [13 §2](13-tech-stack.md) |
-| DIW-102 | `packages/contracts`: entities, events, settings schema, OpenAPI generation | M | Zod schemas for [04](04-domain-model.md) entities; OpenAPI emitted; Swift client generation script |
-| DIW-103 | `packages/tokens` from Figma variables (CSS + Swift) | S | Light/dark/RTL CSS variables; token names = Figma code syntax |
-| DIW-104 | `packages/i18n` en/ar catalogs + glossary keys | S | All glossary terms present; ICU plural rules for Arabic |
-| DIW-105 | Server: Fastify, Postgres (Drizzle), events table, WebSocket, device pairing | M | Pair a device; receive events over WS; migrations run in Compose |
-| DIW-106 | Runner daemon: register, heartbeat, run lifecycle, log streaming | M | Runner appears online; reconnects after server restart without losing events |
-| DIW-107 | Adapter: claude-code (headless, events, usage, rate-limit detection) | M | Contract tests: start, activity, question, usage, rate_limited, finish |
-| DIW-108 | Adapter: codex (exec/SDK, events, usage, rate-limit detection) | M | Same contract tests pass |
-| DIW-109 | Desktop shell: Electron + React, sidebar, Home (Running now), Run view with xterm + timeline | M | Start a run on a repo path; watch live; pause/stop; EN/AR switch |
-| DIW-110 | Usage capture + Usage view (today, by account) | S | Every run shows tokens/cost; subscription remaining marked ≈ |
-| DIW-111 | Deploy: docker-compose (postgres, server), Tailscale notes, backups | S | One command up; nightly pg_dump |
+| DIW-102 | `packages/contracts`: entities, events, settings schema, OpenAPI generation | M | Zod schemas for all [04](04-domain-model.md) entities incl. Owner, Device, CodeHostConnection, ProjectClone, ProvisioningRun; OpenAPI emitted; Swift client script |
+| DIW-103 | `packages/tokens` from Figma variables (CSS + Swift) | S | Light/dark/RTL CSS variables; names = Figma code syntax |
+| DIW-104 | `packages/i18n` en/ar catalogs + glossary keys | S | All glossary terms; ICU plurals for Arabic |
+| DIW-105 | Server: Fastify, Postgres (Drizzle), events table, WebSocket | M | Events streamed over WS; migrations run in Compose and embedded mode |
+| DIW-106 | **Owner auth**: create-owner endpoint (first run only), argon2id, passkeys (SimpleWebAuthn), TOTP, recovery codes, device sessions, revoke, idle lock, failed-attempt lock | M | US-13; no sign-up after owner exists (test); new-device Critical event emitted |
+| DIW-107 | **Embedded control plane** in Electron (server + embedded Postgres + Temporal dev server, health supervision) | M | Fresh Mac: app starts everything with no Docker; restart-safe |
+| DIW-108 | Runner daemon: register, heartbeat, **tool scan**, **home folder** creation, implicit `localCli` accounts, run lifecycle, log streaming | M | FR-53/54; scan table matches installed tools; reconnect without losing events |
+| DIW-109 | Adapter: claude-code (headless, events, usage, rate-limit detection) | M | Contract tests: start, activity, question, usage, rate_limited, finish |
+| DIW-110 | Adapter: codex (exec/SDK, events, usage, rate-limit detection) | M | Same contract tests pass |
+| DIW-111 | Desktop **first run** S12 (A1–B3, sign-in) | M | US-14 timings; EN/AR; passkey works with Touch ID |
+| DIW-112 | Desktop **workspace overview** S14 with checklist C1–C3 (C4–C5 placeholders) | M | Items unlock in order; resumable after app restart |
+| DIW-113 | Desktop shell: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder | M | Pause/stop; EN/AR switch |
+| DIW-114 | Usage capture + Usage view (today, by account) | S | Every run shows tokens/cost; subscription remaining marked ≈ |
+| DIW-115 | Server deploy: docker-compose (postgres, temporal, server), Tailscale notes, backups | S | One command up; nightly pg_dump; desktop can connect to it (A2 "On my server") |
 
-## Phase 2 · Board & handoff
+## Phase 2 · Projects, board & Assistant
 
 | ID | Task | Size | Acceptance criteria |
 |---|---|---|---|
-| DIW-201 | Workspaces, projects, repos (GitHub App) | M | CRUD in desktop; repo linked; key prefix generates IDs |
-| DIW-202 | Work items + board (columns, DnD rules, WIP, DoR check, dependencies) | M | S02 behaviours; blocked items show blockers |
-| DIW-203 | Temporal setup + TaskWorkflow (implement → PR) | M | Workflow survives server restart mid-run |
-| DIW-204 | Worktrees per run, branch naming, checkpoint commits | S | Two runs on different tasks never share a worktree |
-| DIW-205 | `HANDOFF.md` contract enforced by runner | S | Run cannot finish without updated handoff + checkpoint |
-| DIW-206 | Rate-limit handling: Cooling accounts, ProviderCooldownWorkflow, fallback chain | M | Simulated limit → next provider continues from checkpoint in < 2 min |
-| DIW-207 | GitHub integration: push, open PR, CI status webhooks | M | PR created with task link; CI status visible on card |
-| DIW-208 | Task detail S03 (overview, runs, activity, diff) | M | Per spec |
-| DIW-209 | Agent questions: `question` event → Needs you → answer → resume | S | Answer from desktop resumes the run |
+| DIW-201 | `packages/codehosts`: CodeHost interface + **GitHub** (App manifest flow, create repo, protect, labels, webhooks, PR, checks, merge, drift, short-lived push tokens) | L → split | Contract tests against a sandbox org |
+| DIW-202 | **GitLab** CodeHost (cloud + self-hosted URL, token, MR, pipelines, protected branches, webhooks) | M | Contract tests against a test group on self-hosted GitLab |
+| DIW-203 | **Local** CodeHost (local branches, Diwan review, squash/ff merge) | S | Local-only project completes a task end-to-end |
+| DIW-204 | Checklist C4 Code hosts + workspace defaults | S | FR-56; connections testable; defaults applied in wizard |
+| DIW-205 | **New project wizard** S15 (D1–D8) incl. stack/command detection | M | Three modes; draft autosave; review list generated from plan |
+| DIW-206 | **ProjectProvisionWorkflow** P1–P11, retry from failed step, no auto-delete | M | US-15/US-16; each step idempotent (re-run test) |
+| DIW-207 | Project templates (Node TS, Next.js, .NET API, Python FastAPI, SwiftUI, Terraform, Helm, docs) + generated AGENTS.md/CLAUDE.md + CI files per host | M | Template builds and tests pass in CI on creation |
+| DIW-208 | CloneWorkflow (on-demand clones on other machines), main-clone fast-forward, dirty detection | S | Never modifies a dirty main clone (test) |
+| DIW-209 | Board: work items, columns, DnD rules, WIP, DoR check, dependencies | M | S02 behaviours |
+| DIW-210 | Temporal TaskWorkflow (implement → change request) | M | Survives server restart mid-run |
+| DIW-211 | Per-task worktrees in `.diwan/worktrees`, branch naming, checkpoint commits | S | Two tasks never share a worktree; main clone untouched |
+| DIW-212 | `HANDOFF.md` contract enforced by runner | S | Run cannot finish without updated handoff + checkpoint |
+| DIW-213 | Rate-limit handling: Cooling accounts, ProviderCooldownWorkflow, fallback chain | M | Simulated limit → next provider continues from checkpoint < 2 min |
+| DIW-214 | Change requests & CI status ingestion (GitHub + GitLab webhooks) | M | PR/MR linked on card; CI status visible |
+| DIW-215 | Task detail S03 (overview, runs, activity, diff) | M | Per spec |
+| DIW-216 | Agent questions: `question` → Needs you → answer → resume | S | Answer from desktop resumes the run |
+| DIW-217 | **Assistant v1**: panel S16, conversation store, read tools (`diwan.query`, repo read), source chips | M | Answers cite live data; EN/AR replies |
+| DIW-218 | Assistant routing: quick/deep tiers, account selection, mid-turn fallback, "answered by" | M | Provider switch mid-conversation keeps context (test) |
+| DIW-219 | Assistant **basic mode** grammar (EN/AR) for core intents | S | US-18; works with all accounts cooling |
+| DIW-220 | Assistant setup mode: `diwan.form.fill` for checklist + wizard; actions as confirmation cards (always confirm until Phase 4 policies) | M | US-17; never submits; never touches auth fields |
+| DIW-221 | DriftCheckWorkflow + `repo.drift_detected` with Fix | S | Removing a webhook on host is detected within 24 h and fixed in one click |
 
 ## Phase 3 · Mobile & notifications
 
 | ID | Task | Size | Acceptance criteria |
 |---|---|---|---|
 | DIW-301 | Notification service: events → rules → threads → deliveries + log | M | Routing per [08](08-notifications.md); read state synced |
-| DIW-302 | Desktop notifications panel S06 | S | Tabs, threads, keyboard actions |
-| DIW-303 | iOS app shell: pairing, Home, Inbox, Board (read), Run timeline | L → split | Generated Swift client; EN/AR; dark mode |
+| DIW-302 | Desktop notifications panel S06 (tabs shared with Assistant) | S | Tabs, threads, keyboard actions |
+| DIW-303 | iOS app: sign-in/pairing, Home, Inbox, Board (read), Run timeline | L → split | Generated Swift client; EN/AR; dark mode |
 | DIW-304 | APNs push with actionable categories | S | Approve/Deny/Reply from lock screen (low/medium risk) |
 | DIW-305 | Approval sheet with Face ID for high risk | S | High risk cannot be approved without biometrics |
 | DIW-306 | Live Activities + widgets | M | Run progress live; Pause from widget |
-| DIW-307 | Telegram bot (owner chat only): notifications, approve/deny, reply, quick capture | M | Unknown chat ids ignored and audited |
+| DIW-307 | iOS **Ask** (text + push-to-talk) using the Assistant API | S | Same cards as desktop; Face ID on high-risk confirmations |
+| DIW-308 | Telegram bot (owner chat only): notifications, approve/deny, reply, quick capture, free text → Assistant | M | Unknown chat ids ignored and audited |
 
 ## Phase 4 · Supervisor & quality gates
 
 | ID | Task | Size | Acceptance criteria |
 |---|---|---|---|
-| DIW-401 | Policy engine (`decide`) + action catalog + scopes/locks + explain | M | Unit tests for every catalog action; explain output as in [07](07-settings-and-policies.md) |
+| DIW-401 | Policy engine (`decide`) + action catalog (incl. `repo.*`, `project.create`, `assistant.*`) + scopes/locks + explain | M | Unit tests for every catalog action; explain output as in [07](07-settings-and-policies.md) |
 | DIW-402 | Runner-side enforcement (Claude hooks, Codex sandbox, command/path guards) | M | Blocked actions return reason to agent; audit entry |
 | DIW-403 | ApprovalWorkflow + S05 on all clients | M | Timeout behaviours; always-allow creates scoped rule |
-| DIW-404 | DispatcherWorkflow (ready-queue, capacity, WIP, path overlap) | M | Assignment reasons recorded; no double assignment |
+| DIW-404 | DispatcherWorkflow (ready-queue, capacity, WIP, path overlap, machine assignment) | M | Assignment reasons recorded; no double assignment |
 | DIW-405 | Planner + S11 proposal review (`plan.apply`) | M | Invalid planner JSON rejected; accepted items DoR-checked |
 | DIW-406 | Reviewer stage (different provider), QA stage (criteria evidence), DoD gate | M | Awaiting You only with CI + review + evidence |
 | DIW-407 | Settings UI S09 generated from schemas + CLI `diwan config` | M | Same keys in UI and CLI; audit + revert |
 | DIW-408 | Presets, Away mode, quiet hours, kill switches | S | Pause all stops runs < 10 s on every client |
+| DIW-409 | Assistant actions under policy (`assistant.act`, `assistant.run_command`), policy proposals | S | Auto actions skip confirmation; Ask shows card; policy changes always Ask 🔒 |
 
 ## Phase 5 · Polish & breadth
 
@@ -93,12 +117,15 @@ Arabic/English and RTL are **not** a phase: every UI task includes both language
 |---|---|---|---|
 | DIW-501 | Skills registry + per-adapter compilation | M | One skill reaches Claude, Codex and opencode runs |
 | DIW-502 | Budgets + `budget.exceed` | S | Run pauses at budget per policy |
-| DIW-503 | Web client build + responsive layouts | M | Approvals usable at 390 px |
+| DIW-503 | Web client build + responsive layouts | M | Approvals and Assistant usable at 390 px |
 | DIW-504 | Email (digest, critical, signed links) + WhatsApp escalation | M | Links single-use, 15-min expiry |
 | DIW-505 | Manager: daily catch-up, weekly retro | S | "Since you last looked" on Home |
 | DIW-506 | Adapters: opencode, gemini-cli | M | Contract tests pass |
 | DIW-507 | Usage view complete (charts, budgets, per task) | S | Per S08 |
-| DIW-508 | ⌘K command palette with "Ask Diwan" | S | Per S10 |
+| DIW-508 | ⌘K command palette full (actions + Ask Diwan) | S | Per S10 |
+| DIW-509 | Optional local model (Ollama) as last Assistant chain step | S | Full answers with no cloud provider |
+| DIW-510 | **Move to server** migration (embedded → self-hosted) | M | Data counts verified; runners re-pointed; devices re-sign-in |
+| DIW-511 | Architect "study this codebase" for imported projects | S | Produces AGENTS.md + overview as a change request |
 
 ## Risks & open questions
 
@@ -106,5 +133,8 @@ Arabic/English and RTL are **not** a phase: every UI task includes both language
 |---|---|
 | Agent CLIs change output formats | Adapter contract tests; pinned versions |
 | Subscription limits are opaque | Learned estimates labelled "≈"; detection from limit messages |
+| GitHub App permissions feel broad | Manifest-created private app owned by you; permissions listed in C4 before install |
+| Self-hosted GitLab versions differ | Feature detection on connect; minimum supported version documented |
+| Embedded Temporal/Postgres on a laptop | Health supervision; one-click Move to server |
 | Antigravity has no headless mode | Treat as second-class (pty-generic) until it does |
 | Scope creep | Each phase must be used daily before the next starts |

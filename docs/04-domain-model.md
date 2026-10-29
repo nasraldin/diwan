@@ -21,9 +21,48 @@ erDiagram
   POLICY_RULE }o--|| SCOPE : "defined at"
   NOTIFICATION }o--|| WORK_ITEM : "about"
   SKILL }o--o{ AGENT_PROFILE : "used by"
+  OWNER ||--o{ DEVICE : "signs in on"
+  WORKSPACE ||--o{ CODE_HOST_CONNECTION : "uses"
+  WORKSPACE }o--o{ RUNNER : "runs on"
+  PROJECT ||--o{ PROJECT_CLONE : "cloned as"
+  RUNNER ||--o{ PROJECT_CLONE : "holds"
+  PROJECT ||--o{ PROVISIONING_RUN : "provisioned by"
+  OWNER ||--o{ ASSISTANT_CONVERSATION : "talks in"
 ```
 
 ## 2. Entities
+
+### Owner
+| Field | Type | Notes |
+|---|---|---|
+| `id` | uuid | Exactly one per server |
+| `fullName`, `preferredName` | string | Greetings and notifications use `preferredName` |
+| `email` | string | Notifications, recovery |
+| `passwordHash` | argon2id | |
+| `passkeys[]` | WebAuthn credentials | |
+| `totp` | secret? | Optional 2FA |
+| `recoveryCodes[]` | hashed | Single use |
+| `timezone`, `workingHours` | | Default quiet hours |
+| `updatePreference` | `needs_me_only` · `balanced` · `everything` | Initial routing preset |
+| `locale` | per device | `en` · `ar` |
+
+### Device / Session
+`Device`: `id`, `name`, `platform` (macos · ios · web · cli), `lastSeenAt`, `revokedAt`. `Session`: `deviceId`, rotating refresh token, `expiresAt`, `idleLockMinutes`.
+
+### SetupChecklist
+`workspaceId`, `items[]` ({ id: C1…C6, state: pending · active · done · skipped · locked, completedAt }).
+
+### CodeHostConnection
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `kind` | `github` · `gitlab` · `local` | |
+| `baseUrl` | string | gitlab.com or self-hosted URL; api.github.com |
+| `account` | string | Installation/user/group the connection acts for |
+| `scopes` | string[] | Granted permissions |
+| `secretRef` | string | Encrypted token / app key reference (server-side) |
+| `state` | `connected` · `error` · `revoked` | |
+
+Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVisibility`, `defaultBranch`.
 
 ### Workspace
 | Field | Type | Notes |
@@ -40,7 +79,11 @@ erDiagram
 | `id`, `workspaceId` | uuid | |
 | `key` | string(2–5) | Prefix for item IDs: `AJR` → `AJR-142` |
 | `name`, `color` | | |
-| `repos[]` | Repo | GitHub owner/name, default branch, CI provider |
+| `source` | `created` · `imported` · `local` | How the project started |
+| `repo` | { hostId, fullName, url, defaultBranch, visibility } | Primary repository (`hostId` = local for local-only) |
+| `context` | { summary, stack[], commands{install,build,test,lint,run}, environments[], sensitivePaths[], rules } | Written to AGENTS.md/CLAUDE.md |
+| `machines[]` | runnerId | Allowed machines (default: workspace machines) |
+| `provisioning` | { state, lastRunId } | `pending` · `running` · `ready` · `failed` |
 | `defaultAgents` | map role → profileId | |
 | `wipLimits` | map column → int | |
 | `budget` | { daily, monthly } USD | |
@@ -67,7 +110,7 @@ erDiagram
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `name` | | "Builder", "Reviewer", custom names allowed |
-| `role` | `planner` · `builder` · `reviewer` · `security` · `architect` · `qa` · `docs` · `manager` | |
+| `role` | `planner` · `builder` · `reviewer` · `security` · `architect` · `qa` · `docs` · `manager` · `assistant` | |
 | `instructions` | markdown | System prompt fragment |
 | `skills[]` | skill ids | |
 | `providerChain[]` | providerAccountId ordered | Fallback order |
@@ -80,15 +123,24 @@ erDiagram
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `provider` | `claude` · `codex` · `gemini` · `opencode` · … | |
-| `kind` | `subscription` · `apiKey` | Decides exact vs estimated credits |
+| `kind` | `subscription` · `apiKey` · `localCli` | `localCli` = implicit account from a signed-in CLI on a runner |
 | `label` | "Claude Max (personal)" | |
 | `state` | see §3.4 | |
 | `resetAt` | timestamp? | When Cooling ends |
 | `limits` | learned window/limit estimates | |
 | `secretRef` | string | Points to runner keychain, never the secret |
 
-### Runner
-`id`, `name` ("MacBook"), `os`, `adapters[]` (with versions), `maxConcurrency`, `reposAvailable[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt`.
+### Runner (machine)
+`id`, `name` ("MacBook"), `os`, `homeFolder` (default `~/Diwan`), `tools[]` (name, version, signedIn), `adapters[]` (with versions), `maxConcurrency`, `workspaces[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt`.
+
+### ProjectClone
+`projectId`, `runnerId`, `path` (`<home>/<Workspace>/<project>`), `headSha`, `state` (`cloning` · `ready` · `dirty` · `error`), `lastSyncedAt`. `dirty` = the owner has local changes; Diwan will not fast-forward it.
+
+### ProvisioningRun
+`id`, `projectId`, `plan[]` (step ids P1–P11 with text), `steps[]` ({ id, state: pending · running · done · failed · skipped, error?, startedAt, endedAt }), `createdRepo?`.
+
+### AssistantConversation / AssistantMessage
+Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `createdAt`. Message: `role` (user · assistant · tool), `content`, `cards[]` (task, approval, confirmation, usage), `sources[]`, `answeredBy` ({ providerAccountId, model, tier: quick · deep · basic }), `usage`.
 
 ### Run
 | Field | Type | Notes |

@@ -17,6 +17,16 @@ One concept, one name, in both languages. UI strings, docs, code identifiers and
 | Bug | Bug | خلل | `bug` | Defect, treated as a task |
 | Acceptance criteria | Acceptance criteria | معايير القبول | `acceptanceCriteria` | Checklist that defines done for an item |
 | Dependency | Depends on / Blocks | يعتمد على / يحجب | `dependency` | Ordering between items |
+| Owner | Owner | المالك | `owner` | The single user account of a Diwan server |
+| Setup checklist | Setup | الإعداد | `setupChecklist` | Resumable workspace setup items C1–C6 |
+| Machine | Machine | الجهاز | `runner` | A computer that runs agents (UI says machine; code says runner) |
+| Home folder | Diwan folder | مجلد ديوان | `homeFolder` | `~/Diwan` on each machine |
+| Main clone | Main copy | النسخة الرئيسية | `mainClone` | `~/Diwan/<Workspace>/<project>` — yours; agents never write here |
+| Sandbox | Sandbox | بيئة معزولة | `worktree` | Per-task git worktree where an agent works |
+| Code host | Code host | مستضيف الكود | `codeHost` | GitHub, GitLab or Local only |
+| Change request | Change request (PR / MR) | طلب تغيير | `changeRequest` | Pull request (GitHub) or merge request (GitLab) |
+| Provisioning | Setting up | تجهيز المشروع | `provisioning` | Steps P1–P11 that create/configure a project |
+| Drift | Settings changed | تغيّر في الإعدادات | `drift` | Host settings no longer match what Diwan configured |
 
 ## Agents & execution
 
@@ -35,6 +45,10 @@ One concept, one name, in both languages. UI strings, docs, code identifiers and
 | Dispatcher | Dispatcher | الموزّع | `dispatcher` | Deterministic code that assigns tasks |
 | Planner | Planner | المخطِّط | `planner` | LLM agent that breaks down and re-plans work |
 | Usage | Usage | الاستهلاك | `usage` | Tokens and cost |
+| Assistant | Diwan Assistant | مساعد ديوان | `assistant` | The built-in agent you talk to |
+| Ask Diwan | Ask Diwan | اسأل ديوان | `askDiwan` | Entry point to the Assistant (⌘J) |
+| Basic mode | Basic mode | الوضع الأساسي | `basicMode` | Assistant without any model (deterministic commands) |
+| Answered by | Answered by | أجاب | `answeredBy` | Provider/model that produced an answer |
 | Credits | Credits | الرصيد | `credits` | Remaining quota (exact for API, estimated for plans) |
 | Cooling | Cooling down | في فترة التبريد | `cooling` | Provider account rate-limited until a reset time |
 
