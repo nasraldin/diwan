@@ -40,3 +40,22 @@ Full-screen push; tabs become a segmented control (Overview, Runs, Activity); Di
 
 ## Arabic
 Mirrored; criteria text RTL; branch names, file paths, diff content always LTR.
+
+## Design (Figma — Desktop App › 03 · Task detail)
+Section `93:2`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. The sheet is 640 × 832, opaque `bg/surface`, and opens over the board on the end side (the start side in Arabic):
+- Overview · Needs you (approval): next-action banner, *Review and approve*
+- Overview · Needs you (question): the Question Card replaces the banner, and the answer is the only action
+- Overview · Running: *Open live run*, 2/5 criteria met, the rest *Not yet*
+- Overview · Failed: error banner, an optional note for the next run, *Retry*
+- Diff · In review: file list, the diff (always LTR, in Arabic too) and the Reviewer's comment inline, *Open change request*
+- Runs: stage · agent, provider, time and cost for each run; each opens S04
+- Activity: timeline with dispatcher and policy decisions; decisions carry *Why?*
+- More actions (⋯) menu: *Delete* is disabled outside Backlog and says so
+- Done: no primary action; *Reopen* is secondary
+
+Decisions:
+- **One primary action** sits on the status row, chosen by the table above. The banner explains the state and never repeats the action.
+- Header: the Side Sheet Header carries the key and the icon actions (open in full view, ⋯, close). The title is Title/L below the status, priority and size.
+- Tabs are the Tab component (section tabs). Their counts are neutral ([12 §7](../12-design-system-and-brand.md) #17).
+- Details are Key Value rows without their own fill, so they look the same in light and dark. Links (change request, depends on, blocks) use the Link kind.
+- Cost always adds up: $0.12 + $0.94 + $0.62 + $0.16 = $1.84 across 4 runs.
