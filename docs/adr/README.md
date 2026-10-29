@@ -11,5 +11,6 @@
 | [0007](0007-bilingual-rtl.md) | Arabic + English with variable-driven typography and direction variants | Accepted |
 | [0008](0008-diwan-owns-project-lifecycle.md) | Diwan owns the project lifecycle (GitHub, GitLab, local) | Accepted |
 | [0009](0009-assistant-with-basic-mode.md) | Diwan Assistant with provider fallback and deterministic basic mode | Accepted |
+| [0010](0010-ipad-and-android.md) | iPadOS in the iOS app; native Android on hold (Phase 6) | Accepted |
 
 Template: Context · Decision · Consequences · Alternatives considered.

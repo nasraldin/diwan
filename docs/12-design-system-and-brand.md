@@ -6,7 +6,8 @@
 |---|---|
 | [Diwan — Design System](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) | **Published library**: tokens, styles, components, brand, bilingual rules |
 | [Diwan — Desktop App](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU) | Desktop screens (1440 × 900) |
-| [Diwan — iOS App](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) | iOS screens (402 × 874) + system surfaces |
+| [Diwan — iOS & iPadOS](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) | iPhone (402 × 874) and iPad (1032 × 1376 / 820 × 1180) side by side per screen + system surfaces |
+| [Diwan — Android (Phone & Tablet)](https://www.figma.com/design/djJVhNVMkKRFw7wMwjyLU6) | On hold (Phase 6) — phone 412 × 917, tablet 1280 × 800 |
 | [Diwan — Web](https://www.figma.com/design/ZFszKuWVvrpmZtWZzb3Pf7) | Responsive web + pairing |
 
 Product files **only** use library components and variables. A new pattern is added to the library first.
