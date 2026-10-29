@@ -132,6 +132,7 @@ Evidence came from scripted inspection of every component set in *Diwan — Desi
 | 15 | P2 overflow | Task Card meta lines (activity, flag, change request, question) were single lines that ran past the card at board widths. | They fill the card width, wrap to 2 lines, then truncate. |
 | 16 | P2 RTL | Skeleton had fixed bar widths and no Direction. | Bars are fluid; `Direction=LTR/RTL` variants added. |
 | 17 | P1 semantics | Tab counts used the saffron *Needs you* fill, so “Runs 4” read as an alert. Tab was also marked legacy, though no other component offers 4+ section tabs. | Counts are neutral (`bg/muted` + `text/secondary`). Tab is current again: use it for section tabs inside one surface; Segmented Control is for 2–3 option toggles. |
+| 18 | P2 hierarchy | Registry Item stacked five same-weight lines (name, kind, description, scope, version), so a skill took 166 px and the kind looked like body text. | Name and a neutral kind pill share the top line; scope and version share the meta line (version in `text/tertiary`). Height is now 100 px (LTR). |
 
 Re-check after the fixes: 0 unstyled text, 0 odd spacing, 0 unmirrored RTL arrows, 0 interactive sets without Focus. The only raw colours left are the 13 ANSI terminal swatches.
 

@@ -16,3 +16,19 @@ Live and Accounts tabs; profiles read-only with quick toggles (pause, concurrenc
 
 ## Arabic
 Model and provider names stay Latin; table columns mirrored.
+
+## Design (Figma — Desktop App › 04 · Agents & Runs)
+Section `105:8191`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+- Live: active runs grouped by profile, then idle profiles with their last run
+- Profiles: a table of name, role, provider chain (avatars in order), skills, concurrency, daily budget and scope
+- Profile editor: a 640 px sheet with instructions, skills and the provider chain, with the second account held while being dragged
+- Accounts: Active, Cooling, Active (API), Failed and Disabled, each with its usage and slots
+- Add account, secret step: the key is stored in the chosen machine's keychain
+- Runners: two online machines and one offline (its actions are disabled, and the last heartbeat is in `text/warning`)
+
+Decisions:
+- **One primary action per tab:** *Create profile* on Profiles, *Add account* on Accounts. Live and Runners have none.
+- **Status labels.** Account status uses the Status Badge glossary labels. A rejected key shows *Failed* (rose), with the reason in `text/danger`.
+- **Usage bar by state.** A cooling account's bar uses `text/warning`. Failed and Disabled accounts hide the bar and show only the reason.
+- **Agent chip avatar.** The avatar shows the first provider in the profile's chain.
+- **Registry Item** was restyled while building the editor ([12 §7](../12-design-system-and-brand.md) #18).
