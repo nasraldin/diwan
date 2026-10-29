@@ -54,11 +54,29 @@ Text styles: Display, Title/L/M/S, Body/M(+Strong), Body/S(+Strong), Caption(+St
 6. **Boards read right-to-left** in Arabic; sidebar on the right; notification panel on the left.
 7. No uppercase/tracking for Arabic emphasis — use weight.
 
-## 5. Components (library v0.1)
+## 5. Components (library v0.2 — macOS 27 language)
 
-Icons (39, incl. RTL mirrors) · Button · Status Badge · Avatar · Agent Chip · Tag · Kbd · Autonomy Control · Input · Toggle · Checkbox · Progress · Count Badge · Nav Item · Project Item · Tab · Task Card · Approval Card · Notification Item · Channel Chip · Logo/Symbol · Logo/Lockup · Logo/App Icon.
+Design language: **macOS 27 / iOS 27 Liquid Glass** — floating glass sidebar and inspector panes, toolbar controls on glass capsules (titles have no backing), capsule buttons and segmented controls, System Settings-style grouped lists with colour icon tiles, Messages-style conversation, diffused shadows. Glass is only for the functional top layer, never for content. Tokens: `material/glass`, `material/glass-thick`, `material/glass-edge`, `material/hairline`, `material/group`, `chat/*`, `tile/*`; effects `Glass/Pane`, `Glass/Control`, `Shadow/Window`; text styles Hero, Title/XL, Body/L.
 
-Directional components have `Direction=LTR|RTL`.
+Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR.
+
+| Page | Components |
+|---|---|
+| Icons | 62 icons, 1.75 px stroke (incl. Mic, Message, List, Ban, Hand, Paperclip, Package, Merge, Rocket, Commit, Flask, Arrow Up, Sliders) |
+| Buttons | Button (Primary · Secondary · Ghost · Danger × MD/SM × Default/Hover/Disabled/Loading) |
+| Badges & Chips | Status Badge (task, account and runner states), Avatar, Avatar Stack, Agent Chip, Tag, Kbd |
+| Inputs & Controls | Autonomy Control, Input, Toggle, Checkbox, Progress, Progress Ring, Criteria Progress |
+| Forms | Text Field (+ Validating/Success), Option Card, Segmented Control 2/3, Step Indicator, Password Strength, Select, Textarea, Radio, Chip, Chip Input, Colour Swatch, Icon Cell, Time Range, Date Range, Field Status, Code Block, Recovery Codes, Token Countdown, QR Block, Path Field, Tree Row |
+| Navigation | Count Badge, Nav Item, Project Item, Tab (+ count) |
+| Cards | Task Card (+ Blocked, Not ready, Handoff, Dragging), Task Card Compact, Approval Card (Pending, Deny with note, Decided, Expired), Approval Card Compact |
+| Notifications | Notification Item (+ Selected, Reply), Channel Chip, Thread Count |
+| Feedback & Overlays | Banner, Inline Alert, Toast, Empty State, Error State, Skeleton, Dialog (Confirm/Destructive), Side Sheet Header, Menu Item, Menu, Tooltip, Popover |
+| App Shell | Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Diwan Button, Panel Tabs, Icon Rail, Command Result, Command Preview, Command Palette |
+| Work | Column Header, Dispatcher Strip, Table Header Cell, Table Row, Run Row, Timeline Event, Diff File Row, Diff Line, Review Comment, Terminal, Acceptance Criterion, Evidence Row, Policy Line, Graph Node, Proposed Task Row, Chain Row |
+| Assistant & Setup | Assistant Header, Confirmation Card, Source Chip, Answered By, Suggestion Chip, Setup Progress, Checklist Item, Provisioning Step, Project Card, Health Pill, Help Card, Repo Row, Template Tile |
+| Usage & Settings | KPI Tile, Account Meter, Bar Chart, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra |
+| Flows (ADR-0011) | Diwan Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
+| iOS & iPadOS | Tab Bar, Large Title Nav, Bottom Sheet, Swipe Row, Push Notification (4 categories), Live Activity, Dynamic Island, Widget (Small/Medium/Lock Screen) |
 
 ## 6. Brand
 
