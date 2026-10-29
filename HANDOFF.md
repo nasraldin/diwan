@@ -1,4 +1,31 @@
-# HANDOFF — DIW-001 · S12 first-run screens (desktop)
+# HANDOFF — DESIGN-REFINE · Design-system foundation pass
+
+## Current task
+- Owner chose focused refinement first, with broader visual redesign only after seeing changes live.
+- Owner explicitly forbids further Figma Agent use because of AI-credit cost. All edits in this pass used desktop controls; no Figma AI prompts were submitted.
+- `DESIGN-REFINE` is a local tracking key; no roadmap ticket was assigned. Branch: `diwan/DESIGN-REFINE-design-system`.
+- Changes live in the external Figma library, not Git. Repository changes document their exact scope in `docs/12-design-system-and-brand.md` §7. Nothing was published.
+
+## Done in this pass
+- Running status aliases and badge foregrounds corrected to lapis; new theme-aware Running surface token bound to both badge directions.
+- Dark accent-hover text contrast corrected to 6.28:1 on white text.
+- Strong border and neutral idle aliases made more visible.
+- Running/Paused Menu Bar Extra indicators corrected in both directions.
+- Secondary MD/SM stroke accounting corrected across 16 variants, matching primary heights at 36/24 px.
+- Cooling/Exhausted EN and AR state labels and reset footers corrected; exhausted quota examples now show 100%.
+- Shared Mono/L style created and applied to all four KPI values; both Estimate values marked with ≈.
+- Verified values and geometry through the native editor; visually inspected light Usage and dark Buttons renders. No app code or package manifest exists in this checkout, so no runtime tests/lint/type-check were run.
+
+## Next / incomplete
+- Full focused refinement is NOT complete. Button/Capsule Button state contracts, Focus/Pressed, dimension bindings, hit-area validation, mixed Arabic/currency text, RTL mobile sheets, and complete EN/AR × Light/Dark reference coverage remain.
+- Existing Button component-set wrapping no longer matches its documentation headings; found during rendered verification, not repaired in this pass.
+- Estimated KPI values and state labels were detached from inappropriate shared defaults. Reintroduce appropriately scoped text properties without allowing state labels to contradict the selected variant.
+- Preserve identity and existing brand accents. Do not publish or start the broader redesign until the owner reviews the live pass.
+- Native Figma AX observations sometimes lag a UI mutation. Refresh state before using new indices; after editing a field, Tab then Escape restores canvas focus. Use paste for Arabic; typeText dropped Arabic characters.
+
+## Previous S12 handoff (preserved)
+
+### DIW-001 · S12 first-run screens (desktop)
 
 ## Done
 - 9 desktop frames for S12 (A1, A2, A2 server, B1, B1b Touch ID, B1c recovery codes, B2, B3, Sign in) built only from the published Design System library.

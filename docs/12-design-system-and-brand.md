@@ -101,3 +101,22 @@ The mark is a **D folded like a ribbon**, opening into a speech bubble whose ope
 | Night (app icon) | `#0B0F1A` |
 
 Rules: the face is a transparent cut-out (never filled); don't recolour gradients, rotate, stretch, outline or add glow; on busy or colourful backgrounds use Mono White; minimum 16 px (Small) / 96 px lockup.
+
+## 7. Unpublished foundation refinement · 2026-10-29
+
+Task `DESIGN-REFINE` is a local tracking key for the owner's design-review request, not an assigned roadmap ticket. These edits are saved in the Figma library and remain unpublished. They are a first foundation pass; the complete component/state/RTL refinement is still pending.
+
+| Change | Verified design evidence |
+|---|---|
+| Restore activity semantics | `status/running` aliases `lapis/500` (#4461D6) in Light and `lapis/300` (#8FA2EA) in Dark. Both Running badge masters use this foreground. |
+| Separate status and action surfaces | New `bg/running-subtle` aliases `lapis/50` (#EEF1FC) / `lapis/900` (#1B2457); applied to both Running badge directions. Light foreground/background contrast is 4.74:1. |
+| Readable dark hover | Dark `bg/accent-hover` now aliases `indigo/600` (#4B47E6), giving white text 6.28:1 rather than 2.97:1. The base brand accents are unchanged. |
+| Visible control boundaries | `border/strong` aliases `ink/500` (#747C8A) in both themes; Light contrast on white is 4.21:1. This does not establish that every control uses the correct border token. |
+| Neutral paused indicators | Menu Bar Extra Running LTR/RTL use `status/running`; Paused LTR/RTL use `status/idle`. Idle now aliases `ink/500` in Light and `ink/400` in Dark. |
+| Equal button dimensions | All eight Secondary MD variants exclude inside strokes from auto-layout sizing: 36 px high, matching Primary MD. All eight Secondary SM variants use the same rule: 24 px high. Labels continue to hug their contents. These are desktop visual sizes, not mobile hit-area specifications. |
+| Truthful account specimens | Cooling says “Cooling down” / “في فترة التبريد”; Exhausted says “Exhausted” / “نفد الرصيد”. Their footers wait for reset. Exhausted usage is 100%, consistent with its full meter. State-specific labels are detached from the misleading shared Active defaults. |
+| Numeric typography | New `Mono/L` style uses Geist Mono SemiBold at 24/32 and is applied to all four KPI value layers. Both Estimate specimen values carry `≈`. The Estimate values are detached from the Exact value default; a reusable estimated-value property remains to be added. |
+
+Verification used the desktop variable editor, component geometry fields and rendered canvas screenshots. Dark button appearance and light Usage specimens were visually inspected. Contrast numbers above use the WCAG relative-luminance formula for the stated opaque colours. This is not a runtime accessibility certification or an EN/AR × Light/Dark snapshot suite.
+
+Remaining before publication: unify Button/Capsule Button state contracts (including Focus/Pressed), repair the Button grid's mismatched row/column headings, finish dimension bindings, validate all control/hit-area states, correct mixed Arabic/currency typography, add RTL mobile sheets, and build the complete four-mode reference coverage. Broader visual redesign waits for owner review of the live refinements.
