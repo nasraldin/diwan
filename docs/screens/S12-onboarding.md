@@ -1,6 +1,6 @@
 # S12 · First run (Parts A–B) · التشغيل الأول
 
-> **Redesign in progress (ADR-0011).** S12 is being rebuilt as a flow with two layouts — **Conversation** (default, Direction D) and **Step by step** (Direction C) — plus rich panels. Explorations: *Desktop App › Explorations*. The frame map below is the v1 card design, kept until the new frames replace it.
+> **v2 — Direction D, macOS 27 language (ADR-0011).** Same journey and copy as v1 (A1 → A2 → A2 server → B1 → B1b → B1c → B2 → B3 → Sign in), plus **B3b Agent freedom**. Two layouts, switchable from the toolbar: **Conversation** (default — Diwan asks, answers arrive as quick replies or inline choice cards, "Your Diwan so far" fills in the glass sidebar, rich panels open on the right) and **Step by step** (same steps as pages, numbered step list in the glass sidebar). Welcome and Sign in are pure brand — no card.
 
 **Purpose:** create the owner and the first workspace with the fewest possible questions, then hand over to the workspace Overview (S14). Flow and rules: [17 · First run & project lifecycle](../17-first-run-and-project-lifecycle.md).
 
@@ -43,7 +43,32 @@ Same steps for **server pairing**: iOS starts with A1 → "Connect to your Diwan
 ## Arabic
 All mirrored; step dots run right-to-left; email/URL inputs LTR.
 
-## Design (Figma — Desktop App › 00a · First run & sign-in)
+## Design v2 (Figma — Desktop App › 00a · First run & sign-in (S12))
+Built only from the published *Diwan — Design System* library (instances, variables, text/effect styles). Every row ships in **EN·Light · EN·Dark · AR·Light · AR·Dark**. 184 frames.
+
+| Section | Node | Rows (states) |
+|---|---|---|
+| A1 · Welcome | `46:1596` | Conversation · Default / Keyboard focus; Step by step · Default / Keyboard focus |
+| A2 · Where Diwan runs | `47:2226` | Conversation · Asking / Answered “On this Mac”; Step by step |
+| A2 · Server · Conversation | `48:3675` | Checking · Reachable · Unreachable · Owner already exists |
+| A2 · Server · Step by step | `48:9416` | Checking · Reachable · Unreachable · Owner already exists |
+| B1 · Owner account · Conversation | `49:7805` | Filling · Weak password · Breached password (owner form as rich panel) |
+| B1 · Owner account · Step by step | `49:12271` | Filling · Weak password · Breached password |
+| B1b · Touch ID · Conversation | `50:10848` | Offer · Waiting for fingerprint · Cancelled (can skip) |
+| B1b · Touch ID · Step by step | `50:14410` | Offer · Waiting · Cancelled |
+| B1c · Recovery codes · Conversation | `50:16645` | Not confirmed (Continue disabled) · Saved |
+| B1c · Recovery codes · Step by step | `50:19092` | Not confirmed · Saved |
+| B2 · About you | `51:15276` | Conversation · Working hours / How much to hear; Step by step |
+| B3 · First workspace | `52:17024` | Conversation · Naming (name/colour/icon panel); Step by step · single agreed page |
+| B3b · Agent freedom | `53:18269` | Conversation · Choosing (rich panel) / Creating; Step by step · Fine-tune / Creating |
+| Sign in (returning) | `54:22689` | Touch ID · Waiting · Password · Wrong password · Locked (5 fails) · Recovery code |
+
+Library gaps found while building (fixed with local overrides in the frames; to fix in the library):
+- **Text Field** `State=Success` and `State=Validating` variants have no text-property bindings (Label/Value/Helper don't apply).
+- **Password Strength** and **Recovery Codes** have English-only labels (no AR props).
+
+## Design v1 (superseded, kept for reference)
+Section *S12 · v1 reference (agreed card design, superseded)* `19:1475`, below the v2 sections.
 Section *S12 · First run & sign-in — EN/AR × Light/Dark*. Rows: **EN·Light**, **EN·Dark**, **AR·Light**, **AR·Dark**. Each row: A1 Welcome · A2 Where Diwan runs · A2 server · B1 Owner account · B1b Touch ID · B1c Recovery codes · B2 About you · B3 First workspace · Sign in.
 
 | Frame | EN·Light | EN·Dark | AR·Light | AR·Dark |
