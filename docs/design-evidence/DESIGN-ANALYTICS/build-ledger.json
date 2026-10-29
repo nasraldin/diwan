@@ -4491,5 +4491,228 @@
         }
       ]
     }
+  ],
+  "finalReviewRed": [
+    {
+      "donutEmpty": {
+        "actual": "No capacity data",
+        "expected": "Nothing to summarize",
+        "pass": false
+      },
+      "accordionGroups": [
+        {
+          "id": "139:2819",
+          "pass": false
+        },
+        {
+          "id": "139:4585",
+          "pass": false
+        },
+        {
+          "id": "139:6309",
+          "pass": false
+        },
+        {
+          "id": "139:8075",
+          "pass": false
+        }
+      ],
+      "arabicDates": [
+        {
+          "id": "137:1719",
+          "value": "Oct 7, 2026",
+          "pass": false
+        },
+        {
+          "id": "137:1791",
+          "value": "Oct 1 – Oct 7, 2026",
+          "pass": false
+        },
+        {
+          "id": "137:1859",
+          "value": "Sep 8 – Oct 7, 2026",
+          "pass": false
+        },
+        {
+          "id": "137:1927",
+          "value": "Oct 1 – Oct 7, 2026",
+          "pass": false
+        },
+        {
+          "id": "137:1995",
+          "value": "Sep 1 – Sep 30, 2026",
+          "pass": false
+        },
+        {
+          "id": "137:2063",
+          "value": "Sep 15 – Oct 7, 2026",
+          "pass": false
+        }
+      ]
+    }
+  ],
+  "reviewRepairs": [
+    {
+      "createdNodeIds": [
+        "151:16494",
+        "151:16495",
+        "151:16496",
+        "151:16507",
+        "151:16517",
+        "151:16526",
+        "151:16527",
+        "151:16528",
+        "151:16537",
+        "151:16547",
+        "151:16556",
+        "151:16557",
+        "151:16558",
+        "151:16569",
+        "151:16579",
+        "151:16588",
+        "151:16589",
+        "151:16590",
+        "151:16599",
+        "151:16609"
+      ],
+      "mutatedNodeIds": [
+        "141:6202",
+        "141:6526",
+        "141:8411",
+        "141:11848",
+        "137:1719",
+        "137:1791",
+        "137:1859",
+        "137:1927",
+        "137:1995",
+        "137:2063",
+        "139:2819",
+        "139:4585",
+        "139:6309",
+        "139:8075"
+      ],
+      "frames": [
+        {
+          "id": "139:2364",
+          "name": "EN · Light · Appearance",
+          "width": 1480,
+          "height": 2306
+        },
+        {
+          "id": "139:2819",
+          "name": "EN · Light · Information",
+          "width": 1480,
+          "height": 4145
+        },
+        {
+          "id": "139:3154",
+          "name": "EN · Light · Charts",
+          "width": 1480,
+          "height": 2510
+        },
+        {
+          "id": "139:3831",
+          "name": "EN · Light · States",
+          "width": 1480,
+          "height": 2604
+        },
+        {
+          "id": "139:4130",
+          "name": "EN · Dark · Appearance",
+          "width": 1480,
+          "height": 2306
+        },
+        {
+          "id": "139:4585",
+          "name": "EN · Dark · Information",
+          "width": 1480,
+          "height": 4145
+        },
+        {
+          "id": "139:4897",
+          "name": "EN · Dark · Charts",
+          "width": 1480,
+          "height": 2510
+        },
+        {
+          "id": "139:5574",
+          "name": "EN · Dark · States",
+          "width": 1480,
+          "height": 2604
+        },
+        {
+          "id": "139:5854",
+          "name": "AR · Light · Appearance",
+          "width": 1480,
+          "height": 2392
+        },
+        {
+          "id": "139:6309",
+          "name": "AR · Light · Information",
+          "width": 1480,
+          "height": 4373
+        },
+        {
+          "id": "139:6644",
+          "name": "AR · Light · Charts",
+          "width": 1480,
+          "height": 2594
+        },
+        {
+          "id": "139:7321",
+          "name": "AR · Light · States",
+          "width": 1480,
+          "height": 2680
+        },
+        {
+          "id": "139:7620",
+          "name": "AR · Dark · Appearance",
+          "width": 1480,
+          "height": 2392
+        },
+        {
+          "id": "139:8075",
+          "name": "AR · Dark · Information",
+          "width": 1480,
+          "height": 4373
+        },
+        {
+          "id": "139:8387",
+          "name": "AR · Dark · Charts",
+          "width": 1480,
+          "height": 2594
+        },
+        {
+          "id": "139:9064",
+          "name": "AR · Dark · States",
+          "width": 1480,
+          "height": 2680
+        },
+        {
+          "id": "144:9382",
+          "name": "EN · Light · Chart Types States",
+          "width": 1480,
+          "height": 5286
+        },
+        {
+          "id": "144:12511",
+          "name": "EN · Dark · Chart Types States",
+          "width": 1480,
+          "height": 5286
+        },
+        {
+          "id": "144:14431",
+          "name": "AR · Light · Chart Types States",
+          "width": 1480,
+          "height": 5462
+        },
+        {
+          "id": "144:17560",
+          "name": "AR · Dark · Chart Types States",
+          "width": 1480,
+          "height": 5462
+        }
+      ]
+    }
   ]
 }

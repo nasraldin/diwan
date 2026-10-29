@@ -306,18 +306,18 @@
       "id": "139:2364",
       "name": "EN · Light · Appearance",
       "width": 1480,
-      "height": 2090,
-      "descendants": 545,
+      "height": 2306,
+      "descendants": 592,
       "types": {
-        "TEXT": 102,
-        "FRAME": 100,
-        "INSTANCE": 142,
-        "RECTANGLE": 90,
-        "ELLIPSE": 24,
+        "TEXT": 106,
+        "FRAME": 113,
+        "INSTANCE": 145,
+        "RECTANGLE": 111,
+        "ELLIPSE": 30,
         "VECTOR": 87
       },
       "fonts": {
-        "Geist": 102
+        "Geist": 106
       },
       "imageNodes": []
     },
@@ -325,17 +325,17 @@
       "id": "139:2819",
       "name": "EN · Light · Information",
       "width": 1480,
-      "height": 3787,
-      "descendants": 462,
+      "height": 4145,
+      "descendants": 489,
       "types": {
-        "TEXT": 152,
-        "FRAME": 106,
-        "INSTANCE": 105,
-        "VECTOR": 86,
-        "RECTANGLE": 13
+        "TEXT": 157,
+        "FRAME": 110,
+        "INSTANCE": 114,
+        "VECTOR": 92,
+        "RECTANGLE": 16
       },
       "fonts": {
-        "Geist": 125,
+        "Geist": 130,
         "Geist Mono": 27
       },
       "imageNodes": []
@@ -384,18 +384,18 @@
       "id": "139:4130",
       "name": "EN · Dark · Appearance",
       "width": 1480,
-      "height": 2090,
-      "descendants": 545,
+      "height": 2306,
+      "descendants": 592,
       "types": {
-        "TEXT": 102,
-        "FRAME": 100,
-        "INSTANCE": 142,
-        "RECTANGLE": 90,
-        "ELLIPSE": 24,
+        "TEXT": 106,
+        "FRAME": 113,
+        "INSTANCE": 145,
+        "RECTANGLE": 111,
+        "ELLIPSE": 30,
         "VECTOR": 87
       },
       "fonts": {
-        "Geist": 102
+        "Geist": 106
       },
       "imageNodes": []
     },
@@ -403,17 +403,17 @@
       "id": "139:4585",
       "name": "EN · Dark · Information",
       "width": 1480,
-      "height": 3787,
-      "descendants": 462,
+      "height": 4145,
+      "descendants": 489,
       "types": {
-        "TEXT": 152,
-        "FRAME": 106,
-        "INSTANCE": 105,
-        "VECTOR": 86,
-        "RECTANGLE": 13
+        "TEXT": 157,
+        "FRAME": 110,
+        "INSTANCE": 114,
+        "VECTOR": 92,
+        "RECTANGLE": 16
       },
       "fonts": {
-        "Geist": 125,
+        "Geist": 130,
         "Geist Mono": 27
       },
       "imageNodes": []
@@ -462,18 +462,18 @@
       "id": "139:5854",
       "name": "AR · Light · Appearance",
       "width": 1480,
-      "height": 2172,
-      "descendants": 545,
+      "height": 2392,
+      "descendants": 592,
       "types": {
-        "TEXT": 102,
-        "FRAME": 100,
-        "INSTANCE": 142,
-        "RECTANGLE": 90,
-        "ELLIPSE": 24,
+        "TEXT": 106,
+        "FRAME": 113,
+        "INSTANCE": 145,
+        "RECTANGLE": 111,
+        "ELLIPSE": 30,
         "VECTOR": 87
       },
       "fonts": {
-        "Readex Pro": 102
+        "Readex Pro": 106
       },
       "imageNodes": []
     },
@@ -481,17 +481,17 @@
       "id": "139:6309",
       "name": "AR · Light · Information",
       "width": 1480,
-      "height": 4011,
-      "descendants": 459,
+      "height": 4373,
+      "descendants": 489,
       "types": {
-        "TEXT": 152,
-        "FRAME": 106,
-        "INSTANCE": 105,
-        "VECTOR": 83,
-        "RECTANGLE": 13
+        "TEXT": 157,
+        "FRAME": 110,
+        "INSTANCE": 114,
+        "VECTOR": 92,
+        "RECTANGLE": 16
       },
       "fonts": {
-        "Readex Pro": 125,
+        "Readex Pro": 130,
         "Geist Mono": 27
       },
       "imageNodes": []
@@ -540,18 +540,18 @@
       "id": "139:7620",
       "name": "AR · Dark · Appearance",
       "width": 1480,
-      "height": 2172,
-      "descendants": 545,
+      "height": 2392,
+      "descendants": 592,
       "types": {
-        "TEXT": 102,
-        "FRAME": 100,
-        "INSTANCE": 142,
-        "RECTANGLE": 90,
-        "ELLIPSE": 24,
+        "TEXT": 106,
+        "FRAME": 113,
+        "INSTANCE": 145,
+        "RECTANGLE": 111,
+        "ELLIPSE": 30,
         "VECTOR": 87
       },
       "fonts": {
-        "Readex Pro": 102
+        "Readex Pro": 106
       },
       "imageNodes": []
     },
@@ -559,17 +559,17 @@
       "id": "139:8075",
       "name": "AR · Dark · Information",
       "width": 1480,
-      "height": 4011,
-      "descendants": 459,
+      "height": 4373,
+      "descendants": 489,
       "types": {
-        "TEXT": 152,
-        "FRAME": 106,
-        "INSTANCE": 105,
-        "VECTOR": 83,
-        "RECTANGLE": 13
+        "TEXT": 157,
+        "FRAME": 110,
+        "INSTANCE": 114,
+        "VECTOR": 92,
+        "RECTANGLE": 16
       },
       "fonts": {
-        "Readex Pro": 125,
+        "Readex Pro": 130,
         "Geist Mono": 27
       },
       "imageNodes": []
@@ -1555,6 +1555,98 @@
       "token": "border/focus",
       "mode": "Dark",
       "ratio": 6.09
+    }
+  ],
+  "reviewRegressions": [
+    {
+      "id": "141:6202",
+      "check": "Known-empty capacity is not unknown",
+      "headline": "Nothing to summarize",
+      "description": "No capacity entries in this view.",
+      "pass": true
+    },
+    {
+      "id": "141:6526",
+      "check": "Known-empty capacity is not unknown",
+      "headline": "لا توجد عناصر للتلخيص",
+      "description": "لا توجد عناصر سعة في هذا العرض.",
+      "pass": true
+    },
+    {
+      "id": "139:2819",
+      "check": "Linked grouped accordion",
+      "rows": [
+        "151:16496",
+        "151:16507",
+        "151:16517"
+      ],
+      "pass": true
+    },
+    {
+      "id": "139:4585",
+      "check": "Linked grouped accordion",
+      "rows": [
+        "151:16528",
+        "151:16537",
+        "151:16547"
+      ],
+      "pass": true
+    },
+    {
+      "id": "139:6309",
+      "check": "Linked grouped accordion",
+      "rows": [
+        "151:16558",
+        "151:16569",
+        "151:16579"
+      ],
+      "pass": true
+    },
+    {
+      "id": "139:8075",
+      "check": "Linked grouped accordion",
+      "rows": [
+        "151:16590",
+        "151:16599",
+        "151:16609"
+      ],
+      "pass": true
+    },
+    {
+      "id": "137:1719",
+      "check": "Localized AR date fixture",
+      "text": "⁦7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:1791",
+      "check": "Localized AR date fixture",
+      "text": "⁦1–7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:1859",
+      "check": "Localized AR date fixture",
+      "text": "⁦8⁩ سبتمبر – ⁦7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:1927",
+      "check": "Localized AR date fixture",
+      "text": "⁦1–7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:1995",
+      "check": "Localized AR date fixture",
+      "text": "⁦1–30⁩ سبتمبر ⁦2026⁩",
+      "pass": true
+    },
+    {
+      "id": "137:2063",
+      "check": "Localized AR date fixture",
+      "text": "⁦15⁩ سبتمبر – ⁦7⁩ أكتوبر ⁦2026⁩",
+      "pass": true
     }
   ],
   "problems": []

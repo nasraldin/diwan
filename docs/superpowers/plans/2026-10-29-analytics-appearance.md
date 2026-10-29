@@ -50,10 +50,14 @@
 ## Task 4 · Review and documentation
 
 - [x] Create linked four-mode review sheets with all new states and compact/long-label checks.
-- [ ] Inspect final affected renders and independent review; repair actual defects.
+- [x] Inspect final affected renders and independent review; repair actual defects.
 - [x] Save screenshots, structural/font/property validation and component ledger in `docs/design-evidence/DESIGN-ANALYTICS/`.
-- [ ] Finish evidence/link/diff checks and independent review, update HANDOFF, then commit. Runtime tests are inapplicable to this docs-only checkout.
+- [x] Finish evidence/link/diff checks and independent review, update HANDOFF, then commit. Runtime tests are inapplicable to this docs-only checkout.
 
 ## Execution ruling
 
 Chart types gained explicit outer State variants over shared nested Chart Frame/Plot instances. Inspection caught currency legend defaults on a capacity chart; the shallow wrapper matrix makes each domain/state combination reviewable without duplicating editable plot geometry. Runtime test tooling is inapplicable in this docs-only repository; MCP structural checks, fixture checks, contrast calculations and rendered review sheets provide the acceptance evidence.
+
+## Completion evidence
+
+Tasks 1–3: live set counts/properties and preserved IDs in DESIGN-ANALYTICS/validation.json; public inventory 153 families /1,135 variants. Task 4: 20 final linked four-mode renders, all inspected; independent review found two Important issues, repaired in one pass; 12 review-regression assertions pass with no structural problems. See DESIGN-ANALYTICS/review-closeout.md. Runtime commands are inapplicable; no app code exists. Commits are local; branch/worktree and unpublished library remain available for owner review.

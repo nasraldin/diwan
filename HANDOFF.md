@@ -8,7 +8,8 @@
 - State-aware native editable charts, theme cards, filters, information rows, meters, metric groups and loading surface are built. Original Help/Disclosure/KPI/Bar master IDs preserved. KPI/Bar sets moved to the new master page so their larger matrices have room.
 - Validation: expected variants, original IDs, chart direction/data/state consistency, actual nested font counts, no image-filled nodes, all four compact meter ratios exactly 25%. Six series contrast ≥5.18:1; focus 6.28:1 Light /6.09:1 Dark. See `docs/design-evidence/DESIGN-ANALYTICS/validation.json` and README.
 - Ruling: expose explicit outer chart State variants while keeping shared geometry/frame components; this prevents capacity/activity states inheriting currency defaults. No runtime chart engine is implied. Values and geometry must be changed together in Figma.
-- Final independent review and final affected renders are being completed before the final commit. No runtime tests/lint/type-check/CI are applicable to this docs-only checkout.
+- Final independent review found two Important issues (empty-capacity semantics and missing grouped Accordion specimen); both were repaired in one pass. Arabic period dates and metadata were also corrected. All 20 final renders inspected; 12/12 final review regression checks pass, structural problems empty. No deferred review findings.
+- Evidence/docs committed locally; branch and worktree kept for owner review. No runtime tests/lint/type-check/CI are applicable to this docs-only checkout.
 - Next: owner review of the live enhancement; publication and broader redesign are still pending. Full dashboards, telemetry, public profiles and streak calculations are not added.
 - Continue session `ede74df4-73d7-4968-8816-68d520cbe498`; evidence includes saved build IDs, scripts and screenshots. Task branch/worktree only; original main untouched.
 
