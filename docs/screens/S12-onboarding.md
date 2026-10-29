@@ -2,7 +2,7 @@
 
 **Purpose:** create the owner and the first workspace with the fewest possible questions, then hand over to the workspace Overview (S14). Flow and rules: [17 · First run & project lifecycle](../17-first-run-and-project-lifecycle.md).
 
-Desktop window: centred card 560 px on `bg/canvas`, logo top, step dots (5 steps), Back / Continue. No sidebar until B3 is done.
+Desktop window: centred card 560–600 px on `bg/canvas`, lockup top-start, language switch top-end, step indicator "Step N of 4" (A2 = 1, B1 incl. Touch ID and recovery codes = 2, B2 = 3, B3 = 4; A1 is not counted), Back / Continue. Card + top bar + footer must fit 1440 × 900 in both languages (Arabic lines are taller — keep descriptions to ≤ 2 lines). No sidebar until B3 is done.
 
 ## A1 · Welcome · مرحبًا
 - Logo/Lockup (EN/AR), tagline "Your council of agents" / "مجلس وكلائك".
@@ -29,7 +29,7 @@ Error states: weak password, breached password, passkey cancelled (can skip).
 
 ## B3 · Your first workspace · أول مساحة عمل
 - Name (suggestions as chips: Work · Home · Personal), colour swatches, icon picker.
-- "How much freedom should agents have here?" — 3 cards: **Supervised** · **Balanced** (recommended) · **Autopilot**, each with 2-line explanation and "you can change this anytime".
+- "How much freedom should agents have here?" — 3 cards: **Supervised** · **Balanced** (recommended) · **Autopilot**, each with a one-line explanation (it can be changed later per project; S09 says so).
 - Primary: **Create workspace** → transition into S14 with the sidebar appearing.
 
 ## Sign-in (returning)
@@ -40,3 +40,20 @@ Same steps for **server pairing**: iOS starts with A1 → "Connect to your Diwan
 
 ## Arabic
 All mirrored; step dots run right-to-left; email/URL inputs LTR.
+
+## Design (Figma — Desktop App › 00a · First run & sign-in)
+Rows: **EN·Light** (top), **EN·Dark** (+1100 px), **AR·Light** (+2200 px). Each row: A1 Welcome · A2 Where Diwan runs · A2 server · B1 Owner account · B1b Touch ID · B1c Recovery codes · B2 About you · B3 First workspace · Sign in.
+
+| Frame | EN·Light | EN·Dark | AR·Light |
+|---|---|---|---|
+| A1 Welcome | `10:544` | `12:63` | `16:391` |
+| A2 Where Diwan runs | `10:589` | `12:108` | `16:446` |
+| A2 server | `10:665` | `12:177` | `16:563` |
+| B1 Owner account | `10:755` | `12:261` | `16:699` |
+| B1b Touch ID | `11:246` | `12:353` | `16:849` |
+| B1c Recovery codes | `11:306` | `12:415` | `16:927` |
+| B2 About you | `11:386` | `12:497` | `16:1028` |
+| B3 First workspace | `11:531` | `12:611` | `16:1208` |
+| Sign in | `11:647` | `12:721` | `16:1370` |
+
+Arabic copy notes: write "جهاز Mac هذا" (never "الـMac" — bidi breaks it); product names (Touch ID, Secure Enclave, Tailscale, `main`) stay Latin; URLs, codes, times stay LTR.

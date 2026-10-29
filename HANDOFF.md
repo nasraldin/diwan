@@ -1,0 +1,17 @@
+# HANDOFF — DIW-001 · S12 first-run screens (desktop)
+
+## Done
+- 9 desktop frames for S12 (A1, A2, A2 server, B1, B1b Touch ID, B1c recovery codes, B2, B3, Sign in) built only from the published Design System library.
+- Delivered as EN·Light, EN·Dark and AR·Light (Language mode العربية, `Direction=RTL` variants, mirrored layout, Arabic lockup).
+- Spec `docs/screens/S12-onboarding.md` updated: 4-step indicator, card width, B3 one-line option copy, frame map, Arabic copy notes.
+
+## Decisions
+- Step indicator counts 4 steps (A1 not counted); Touch ID + recovery codes are part of step 2.
+- B3 "you can change this anytime" caption removed to fit 900 px; B2 card gap 20, form gap 16.
+
+## Next
+- S14 Workspace overview (page `00b`), then S15, S16.
+- Optional: AR·Dark for S12 (spec requires it only for Home and Board).
+
+## Open questions
+- None.
