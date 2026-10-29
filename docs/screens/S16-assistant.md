@@ -26,3 +26,18 @@ Free-text messages to the bot go to the Assistant; actions return inline-keyboar
 
 ## Arabic
 Full RTL; mixed-direction messages handled with bidi isolation (task keys, code, paths LTR).
+
+## Design (Figma — Desktop App › 09 · Assistant (S16))
+Section `77:2`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+- Empty state with example prompts
+- Answer with rich cards, source chips and “answered by”
+- Action with a confirmation card and its policy line
+- Deep mode while thinking
+- Provider switched mid-answer
+- Basic mode (all providers cooling)
+- Setup help with *Fill for me* (keys stay in the form)
+- Filling the new project draft (it never presses Create)
+- Opened from a task, with a context chip and the question card
+- Popped out to a full view
+
+The panel is opaque content with glass tabs and controls. It sits on the end side (the start side in Arabic) and shares space with Inbox.
