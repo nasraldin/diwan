@@ -58,6 +58,8 @@ Text styles: Display, Title/L/M/S, Body/M(+Strong), Body/S(+Strong), Caption(+St
 
 Design language: **macOS 27 / iOS 27 Liquid Glass** — floating glass sidebar and inspector panes, toolbar controls on glass capsules (titles have no backing), capsule buttons and segmented controls, System Settings-style grouped lists with colour icon tiles, Messages-style conversation, diffused shadows. Glass is only for the functional top layer, never for content. Tokens: `material/glass`, `material/glass-thick`, `material/glass-edge`, `material/hairline`, `material/group`, `chat/*`, `tile/*`; effects `Glass/Pane`, `Glass/Control`, `Shadow/Window`; text styles Hero, Title/XL, Body/L.
 
+**v0.3 review changes:** accent moved from lapis to **Diwan Indigo** (`indigo/600` #4B47E6 light, `indigo/500` #5F5CE8 dark — white text 6.3:1 / 5.0:1); `text/tertiary` raised to #5E6573 / #9AA1AE so every text tier passes 4.5:1; status badges carry an icon + word, never colour alone; primary buttons get a soft indigo shadow; the brand gradient is reserved for Diwan itself (avatar ring, setup progress, welcome glow).
+
 Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR.
 
 | Page | Components |
