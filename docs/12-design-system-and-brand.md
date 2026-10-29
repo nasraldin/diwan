@@ -101,3 +101,37 @@ The mark is a **D folded like a ribbon**, opening into a speech bubble whose ope
 | Night (app icon) | `#0B0F1A` |
 
 Rules: the face is a transparent cut-out (never filled); don't recolour gradients, rotate, stretch, outline or add glow; on busy or colourful backgrounds use Mono White; minimum 16 px (Small) / 96 px lockup.
+
+## 7. Audit & refinement v0.4 (2026-10-30)
+
+Evidence came from scripted inspection of every component set in *Diwan — Design System* (154 sets, 19 text styles, 4 variable collections), contrast computed from resolved variable values in both modes, and rendered checks of Cards, App Shell, Flows and the S12 screens.
+
+### What already works
+- Token architecture: Primitives → semantic Color (Light/Dark) → Language (font family, line height, tracking per locale). Text contrast is AA or better everywhere: text/secondary 6.2 (light) and 8.2 (dark), text/tertiary 5.5 and 7.4, on-accent 6.3 and 5.0.
+- Fonts are bound to the Language collection, so Readex Pro switches in automatically. Mono styles are deliberately unbound and stay Geist Mono in Arabic.
+- Of 154 sets, 131 have Direction=LTR|RTL. Cards, charts and setup items have full state coverage: empty, loading, error and unavailable.
+- Status semantics stay distinct across both modes: Running lapis, Needs you saffron, In review violet, Done emerald, Failed rose, Queued/Paused ink. The accent stays indigo #4B47E6 (light) and #5F5CE8 (dark).
+
+### Findings → fixes (by impact)
+| # | Impact | Finding (evidence) | Fix |
+|---|---|---|---|
+| 1 | P0 a11y | Text inputs used `border/default`, which is 1.18:1 against canvas, so the field boundary fails WCAG 1.4.11 (Input 8:96, Text Field 42:104, Select 81:924, Textarea 81:949, Chip Input, Time/Date Range, Path Field). | New `border/input` (ink/420 light 3.1:1, ink/520 dark 3.1:1 on group), applied to 26 resting field borders. |
+| 2 | P0 a11y | Only Input, Text Field and Textarea had a focus state with a ring. 25 interactive sets had no Focus variant (Toggle, Checkbox, Radio, segmented controls, Choice Card, Preset Tile, Mode Menu, switches, Nav/Menu/Table rows, Composer…). The Focus/Ring style itself was lapis at 35% alpha. | Focus/Ring rebound to `border/focus` (5.9 and 6.5:1, 2 px). Added Focus variants to 33 sets and Disabled variants to 12 form controls. Rings follow the component radius. |
+| 3 | P0 a11y | Status graphics on light canvas were below 3:1: Needs you 2.22, Done 2.81. | New primitives saffron/600 #C07C0C (3.2:1) and emerald/600 #1A9564 (3.5:1) for light. Dark is unchanged. |
+| 4 | P0 RTL | 23 RTL variants still pointed right (Menu Item submenu chevron, Command Result, Dispatcher Strip, Checklist Item, Provisioning Step, Step Item, Status Badge "Skipped"). | Swapped to Chevron Left / Arrow Left in RTL. Brand glyphs (Telegram) are intentionally not mirrored. |
+| 5 | P1 a11y | Interactive targets under 24 px: Radio 20, Breadcrumb 20, Override Indicator 16. | Minimum 24 px height (WCAG 2.2 target size). |
+| 6 | P1 consistency | Glass on content: Recovery Codes, Empty State, Command Preview, Approval Card Compact, and the S12 inspector panel. | Opaque `material/group` + hairline (and Shadow/MD for the panel). Glass now stays on navigation and controls only: sidebar, toolbar controls, capsules, composer, menus, popovers, toasts and sheets. |
+| 7 | P1 consistency | 192 text layers had no text style (Registry Item, Budget Meter, KPI Tile, charts, Secret Field, Question Card…). | Bound to the nearest style by size, weight and family. Mono stays Mono. |
+| 8 | P1 consistency | Off-scale values: radii 1/3/5/7/9/11/13 and fractional (8.46…), 1,170 odd or fractional paddings and gaps, icons at 10/11/13/15/22/26 px. | Radii and spacing moved to the 2-px grid (230 radii, 1,170 spacings). Icons moved to the 12/14/16/18/20/24/28 scale (286 instances). |
+| 9 | P1 consistency | Legacy duplicates used next to the Flows language: Button / Capsule Button, Input / Text Field, Option Card / Choice Card, Tab / Segmented Control, Step Indicator / Step Item. | Legacy sets marked in their descriptions with the replacement to use. New screens use only the Flows components. |
+| 10 | P2 tokens | 503 raw colours in QR Block, Terminal and iOS system surfaces (Live Activity, Dynamic Island, Widget). | Bound to the nearest primitive. 13 ANSI terminal colours stay raw on purpose. |
+| 11 | P1 dark | The selected segment was darker than its track in dark mode (layout and language switches, segmented controls). | `material/selected` (white 22% in dark) plus a hairline edge. |
+| 12 | P1 bindings | Text Field Success/Validating didn't bind Label/Value/Helper. Recovery Codes labels were fixed text. | Bound. Recovery Codes exposes `Download label` / `Copy label`. |
+
+Re-check after the fixes: 0 unstyled text, 0 odd spacing, 0 unmirrored RTL arrows, 0 interactive sets without Focus. The only raw colours left are the 13 ANSI terminal swatches.
+
+### Rules that come out of the audit
+- **Glass** only on navigation and control layers. Content (cards, panels, forms, code, lists) is opaque `material/group` or `bg/surface`.
+- **Focus:** every interactive component has `State=Focus`, a 2 px `border/focus` ring outside the shape.
+- **Scales:** radius 2·4·6·8·10·12·14·16·18·20·22·24·26·999; spacing on the 2-px grid; icons 12·14·16·18·20·24·28.
+- **Field borders** use `border/input`, never `border/default`.
