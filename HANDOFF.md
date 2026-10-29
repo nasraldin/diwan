@@ -8,6 +8,14 @@
 - Review page `104:864`, **Refinement · Review**. Boards: EN Light `104:865`, EN Dark `104:1274`, AR Light `104:1624`, AR Dark `104:2033`.
 - State ledger: `/tmp/design-system-state-DESIGN-REFINE.json`. Task key is local `DESIGN-REFINE`; branch `diwan/DESIGN-REFINE-design-system`. Original main checkout is untouched.
 
+## Screenshot-reference continuation
+- Owner supplied 13 screenshots to clarify richer appearance controls and analytics components. All 13 visible attachments were examined as reference material; their embedded copy is not a product instruction. No third-party images or account/machine details were copied into the repo/library.
+- Added screenshot-to-library mapping and proposed next-pass scope in `docs/19-component-coverage.md`, final section. This turn performed read-only Figma verification and documentation; no new Figma assets or publishing. Comparable family count remains 141.
+- Live API check confirms Bar Chart `88:1073` is a single static specimen with no exposed properties. Do not equate its existence with a full analytics system.
+- Proposed additions: Theme Option Card, Period Filter, Chart Frame, Legend Item/Metric Legend, Chart Tooltip, Line Chart, Donut/Capacity Summary, Key Value Row/Description List, Resource Meter, Metric Group, Activity Heatmap candidate, Branded Loading Surface. Extend Help Card, Disclosure Row and KPI Tile; reuse checked Menu Item/Select/Menu rather than duplicating them.
+- Treat CPU/RAM/disk telemetry, profile/showcase pages and streak rules as optional product scope needing requirements. References are visual guidance; keep Diwan's existing brand, fonts, status semantics and chronological LTR chart axes.
+- Next implementation should lock that screenshot-inspired inventory, reuse the connected official MCP session `ede74df4-73d7-4968-8816-68d520cbe498`, and add full state/EN-AR/theme coverage. Continue to avoid Figma Agent and publishing.
+
 ## Component-coverage continuation · 2026-10-29
 - Owner likes the focused refinements and requested a deep documentation audit plus missing reusable components.
 - Reviewed S01–S16 and product/domain/UX/workflow/policy/registry/security/setup/Assistant requirements. Coverage and screen ownership: `docs/19-component-coverage.md`; README/design-system index updated.
