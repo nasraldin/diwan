@@ -127,6 +127,10 @@ Evidence came from scripted inspection of every component set in *Diwan — Desi
 | 10 | P2 tokens | 503 raw colours in QR Block, Terminal and iOS system surfaces (Live Activity, Dynamic Island, Widget). | Bound to the nearest primitive. 13 ANSI terminal colours stay raw on purpose. |
 | 11 | P1 dark | The selected segment was darker than its track in dark mode (layout and language switches, segmented controls). | `material/selected` (white 22% in dark) plus a hairline edge. |
 | 12 | P1 bindings | Text Field Success/Validating didn't bind Label/Value/Helper. Recovery Codes labels were fixed text. | Bound. Recovery Codes exposes `Download label` / `Copy label`. |
+| 13 | P1 RTL | Run Row progress filled from the left in RTL (found on S01). | The fill starts on the right and is pinned to the end. |
+| 14 | P1 tables | Table Row cells hugged their content, so Status, Agent and Cost didn't line up from row to row, and the row had no Priority, Size or Updated cells (S02 list view spec). | Fixed-width cells (Key 72 · Status 120 · Agent 180 · Priority 64 · Size 40 · Cost 64 · Updated 64), Title fills. New `Priority`, `Size` and `Updated` text properties. |
+| 15 | P2 overflow | Task Card meta lines (activity, flag, change request, question) were single lines that ran past the card at board widths. | They fill the card width, wrap to 2 lines, then truncate. |
+| 16 | P2 RTL | Skeleton had fixed bar widths and no Direction. | Bars are fluid; `Direction=LTR/RTL` variants added. |
 
 Re-check after the fixes: 0 unstyled text, 0 odd spacing, 0 unmirrored RTL arrows, 0 interactive sets without Focus. The only raw colours left are the 13 ANSI terminal swatches.
 

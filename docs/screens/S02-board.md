@@ -5,7 +5,7 @@
 ## Layout (desktop)
 
 ```
-Header: Ajrly ▾ · [Board | List] · filters (labels, agent, priority) · [Plan this…] · [+ New item]
+Header: Ajrly ▾ · [Board | List] · filters (labels, agent, priority) · [Plan a feature…] · [Add item]
 Columns: Backlog | Ready 3/10 | In Progress 2 | Review 1/4 | QA 0/4 | Awaiting You 1 | Done
 Each column: header (name, count, WIP limit, overflow menu) + Task Cards
 Footer strip (collapsible): Dispatcher — "Next: AJR-151 → Builder on Codex when a slot frees"
@@ -33,3 +33,19 @@ Horizontal pager of columns with segmented header; long-press card → move menu
 
 ## Arabic
 Columns flow right-to-left (Backlog rightmost). Column names from the [glossary](../glossary.md).
+
+## Design (Figma — Desktop App › 02 · Board)
+Section `87:20007`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+- Default: Backlog and Done collapsed to rails, and the five working columns open
+- Backlog open, with a *Not ready* tooltip listing what's missing, and In progress over its WIP limit (3/2)
+- Drag that isn't allowed: an In progress card held over Review shows the reason, Review gets a rose dashed edge, and the Backlog rail is highlighted as the allowed target
+- Loading (skeleton cards)
+- Empty project (one primary action, *Plan a feature*; the header's *Add item* drops to secondary, and the dispatcher strip is hidden)
+- Project paused (warning banner with *Resume project*; running cards show *Paused*)
+- Filter returns nothing (an applied filter chip and *Clear filters*)
+
+Decisions:
+- **Collapsible columns.** Any column can collapse to a 44 px rail with its count, status dot and vertical name. Backlog and Done start collapsed, so the five working columns (198 px) fit next to the sidebar at 1440 px. In Arabic the rails read top to bottom.
+- **WIP in the header.** When a column has a limit, the header shows only the fraction (3/10), not a count *and* a fraction. Over the limit, the header turns `border/warning`.
+- **Copy.** The header buttons are *Plan a feature…* and *Add item* (verb first, [19 §3](../19-voice-and-copy.md)). Card meta says “#46 · 2 comments”, not “PR”, following the glossary term *change request*.
+- **List view** is waiting for the library publish. Its rows use the updated Table Row (aligned cells, plus Priority, Size and Updated). See [12 §7](../12-design-system-and-brand.md) #14.
