@@ -1,0 +1,15 @@
+{
+  "componentSet": "137:2411",
+  "scope": "Owner-requested centered brand/status text beneath the logo",
+  "variants": 8,
+  "centeredTextLayers": 16,
+  "alignment": "CENTER",
+  "reviewFrames": [
+    "139:2364",
+    "139:4130",
+    "139:5854",
+    "139:7620"
+  ],
+  "visualReview": "All four refreshed renders inspected; no clipping or layout issues",
+  "published": false
+}

@@ -1,6 +1,10 @@
 # HANDOFF — DESIGN-REFINE · Focused design-system refinement
 
-## Latest · screenshot-derived library expansion
+## Latest · loading text alignment
+
+- Owner requested centered text beneath the logo. Updated all 8 Branded Loading Surface masters (Starting, Connecting, Progress, Error × LTR/RTL); all 16 brand/status text layers read back CENTER. Refreshed and inspected the 4 Appearance review renders in Light/Dark and EN/AR. Still unpublished.
+
+## Screenshot-derived library expansion
 
 - Owner approved “go ahead and build them correctly.” Built through official Figma MCP; no Figma Agent, AI generation or publishing.
 - Added 12 public families /168 variants; extended Bar Chart 1→28, KPI Tile 4→8, Disclosure Row 4→24; Help Card retains two masters with optional icon/badge/metric. Public total 153 families /1,135 variants (same baseline scope). Internal plot set has 24 geometry variants outside that count.
