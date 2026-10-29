@@ -42,7 +42,7 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 - Assistant opens as a trailing panel (leading in Arabic).
 - Compact width (Split View ⅓) → iPhone layout.
 
-Every screen is delivered as **EN·Light, EN·Dark, AR·Light** at minimum (AR·Dark for Home and Board).
+Every screen is delivered **complete — never as a sample**: all four of **EN·Light, EN·Dark, AR·Light, AR·Dark**, every state the spec lists, real sample data, and only library components and variables. Frames of one screen sit in one Section, one row per combination, labelled.
 
 ## Sample data (use everywhere for consistency)
 

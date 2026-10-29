@@ -42,18 +42,18 @@ Same steps for **server pairing**: iOS starts with A1 → "Connect to your Diwan
 All mirrored; step dots run right-to-left; email/URL inputs LTR.
 
 ## Design (Figma — Desktop App › 00a · First run & sign-in)
-Rows: **EN·Light** (top), **EN·Dark** (+1100 px), **AR·Light** (+2200 px). Each row: A1 Welcome · A2 Where Diwan runs · A2 server · B1 Owner account · B1b Touch ID · B1c Recovery codes · B2 About you · B3 First workspace · Sign in.
+Section *S12 · First run & sign-in — EN/AR × Light/Dark*. Rows: **EN·Light**, **EN·Dark**, **AR·Light**, **AR·Dark**. Each row: A1 Welcome · A2 Where Diwan runs · A2 server · B1 Owner account · B1b Touch ID · B1c Recovery codes · B2 About you · B3 First workspace · Sign in.
 
-| Frame | EN·Light | EN·Dark | AR·Light |
-|---|---|---|---|
-| A1 Welcome | `10:544` | `12:63` | `16:391` |
-| A2 Where Diwan runs | `10:589` | `12:108` | `16:446` |
-| A2 server | `10:665` | `12:177` | `16:563` |
-| B1 Owner account | `10:755` | `12:261` | `16:699` |
-| B1b Touch ID | `11:246` | `12:353` | `16:849` |
-| B1c Recovery codes | `11:306` | `12:415` | `16:927` |
-| B2 About you | `11:386` | `12:497` | `16:1028` |
-| B3 First workspace | `11:531` | `12:611` | `16:1208` |
-| Sign in | `11:647` | `12:721` | `16:1370` |
+| Frame | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| A1 Welcome | `10:544` | `12:63` | `16:391` | `19:783` |
+| A2 Where Diwan runs | `10:589` | `12:108` | `16:446` | `19:828` |
+| A2 server | `10:665` | `12:177` | `16:563` | `19:897` |
+| B1 Owner account | `10:755` | `12:261` | `16:699` | `19:981` |
+| B1b Touch ID | `11:246` | `12:353` | `16:849` | `19:1073` |
+| B1c Recovery codes | `11:306` | `12:415` | `16:927` | `19:1135` |
+| B2 About you | `11:386` | `12:497` | `16:1028` | `19:1216` |
+| B3 First workspace | `11:531` | `12:611` | `16:1208` | `19:1330` |
+| Sign in | `11:647` | `12:721` | `16:1370` | `19:1440` |
 
 Arabic copy notes: write "جهاز Mac هذا" (never "الـMac" — bidi breaks it); product names (Touch ID, Secure Enclave, Tailscale, `main`) stay Latin; URLs, codes, times stay LTR.
