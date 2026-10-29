@@ -1,6 +1,6 @@
 # Glossary · المصطلحات
 
-One concept, one name, in both languages. UI strings, docs, code identifiers and notifications must use these terms. If a new concept appears, add it here first.
+One concept, one name, in both languages. How to write the sentences around these terms: [19 · Voice & UI copy](19-voice-and-copy.md). UI strings, docs, code identifiers and notifications must use these terms. If a new concept appears, add it here first.
 
 ## Structure
 
@@ -71,6 +71,9 @@ One concept, one name, in both languages. UI strings, docs, code identifiers and
 | Deny | Deny | رفض | `deny` | |
 | Always allow here | Always allow here | السماح دائمًا هنا | `allowAlways` | Approve and create a scoped Auto rule |
 | Preset | Preset | إعداد مسبق | `preset` | Supervised, Balanced, Autopilot |
+| Supervised | Supervised | تحت الإشراف | `supervised` | Preset: agents ask before almost everything |
+| Balanced | Balanced | متوازن | `balanced` | Preset: work and open change requests alone, ask to merge |
+| Autopilot | Autopilot | الطيار الآلي | `autopilot` | Preset: most freedom; protected actions stay locked |
 | Away mode | Away mode | وضع الغياب | `awayMode` | Routing profile while away |
 | Kill switch | Pause all | إيقاف الكل | `pauseAll` | Global/workspace/project/provider pause |
 | Audit log | Activity | السجل | `audit` | Every change and decision |

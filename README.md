@@ -61,6 +61,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | 14 | [Security & privacy](docs/14-security-and-privacy.md) | Threat model, secrets, remote approvals |
 | 15 | [Roadmap & tasks](docs/15-roadmap-and-tasks.md) | Phases, epics, tasks with acceptance criteria |
 | 16 | [Conventions](docs/16-conventions.md) | Repo layout, code, git, i18n and doc rules |
+| 19 | [Voice & UI copy](docs/19-voice-and-copy.md) | How every user-facing string is written in English and Modern Standard Arabic |
 | 17 | [First run & project lifecycle](docs/17-first-run-and-project-lifecycle.md) | Owner account, setup checklist, machines, code hosts, creating/importing projects, folder layout |
 | 18 | [Diwan Assistant](docs/18-diwan-assistant.md) | The agent you talk to: tools, routing, fallback, basic mode |
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |

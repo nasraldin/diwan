@@ -7,7 +7,8 @@ You are working on **Diwan**, a personal control room for AI coding agents. Read
 2. [`docs/01-vision-and-principles.md`](docs/01-vision-and-principles.md) — principles P1–P10. They override convenience.
 3. The doc for the area you are changing (see the map in README).
 4. [`docs/glossary.md`](docs/glossary.md) — use these exact terms and identifiers.
-5. [`docs/16-conventions.md`](docs/16-conventions.md) — git, code, i18n and test rules.
+5. [`docs/19-voice-and-copy.md`](docs/19-voice-and-copy.md) — how to write every user-facing string: natural English, and natural Modern Standard Arabic with no dialect and no word-for-word translation.
+6. [`docs/16-conventions.md`](docs/16-conventions.md) — git, code, i18n and test rules.
 
 ## 2. How to work
 - Work only inside your task branch/worktree. Never push to `main`.
@@ -23,6 +24,7 @@ You are working on **Diwan**, a personal control room for AI coding agents. Read
 - [ ] Tests added/updated and passing locally and in CI.
 - [ ] Lint and type-check clean.
 - [ ] UI changes: EN-LTR and AR-RTL snapshots updated; no hard-coded strings; logical CSS properties.
+- [ ] Every new or changed string passes the checklist in `docs/19-voice-and-copy.md` §6 in both languages.
 - [ ] Docs and glossary updated where needed.
 - [ ] `HANDOFF.md` final state written.
 

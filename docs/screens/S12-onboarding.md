@@ -63,9 +63,13 @@ Built only from the published *Diwan — Design System* library (instances, vari
 | B3b · Agent freedom | `53:18269` | Conversation · Choosing (rich panel) / Creating; Step by step · Fine-tune / Creating |
 | Sign in (returning) | `54:22689` | Touch ID · Waiting · Password · Wrong password · Locked (5 fails) · Recovery code |
 
-Library gaps found while building (fixed with local overrides in the frames; to fix in the library):
-- **Text Field** `State=Success` and `State=Validating` variants have no text-property bindings (Label/Value/Helper don't apply).
-- **Password Strength** and **Recovery Codes** have English-only labels (no AR props).
+Copy follows [19 · Voice & UI copy](../19-voice-and-copy.md).
+
+Library gaps found while building:
+- **Text Field** `State=Success` / `Validating` had no text-property bindings. Fixed in the library (pending publish).
+- **Recovery Codes** button labels were fixed text. Now exposed as `Download label` / `Copy label` (pending publish).
+- **Password Strength** labels are per variant with no Arabic property. Arabic is set as local overrides in the frames.
+- Selected segment was invisible in dark mode. New `material/selected` token (pending publish).
 
 ## Design v1 (superseded, kept for reference)
 Section *S12 · v1 reference (agreed card design, superseded)* `19:1475`, below the v2 sections.
