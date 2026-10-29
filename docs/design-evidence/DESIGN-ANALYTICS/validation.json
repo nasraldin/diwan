@@ -325,14 +325,15 @@
       "id": "139:2819",
       "name": "EN · Light · Information",
       "width": 1480,
-      "height": 4145,
-      "descendants": 489,
+      "height": 4147,
+      "descendants": 491,
       "types": {
         "TEXT": 157,
         "FRAME": 110,
         "INSTANCE": 114,
         "VECTOR": 92,
-        "RECTANGLE": 16
+        "RECTANGLE": 16,
+        "LINE": 2
       },
       "fonts": {
         "Geist": 130,
@@ -403,14 +404,15 @@
       "id": "139:4585",
       "name": "EN · Dark · Information",
       "width": 1480,
-      "height": 4145,
-      "descendants": 489,
+      "height": 4147,
+      "descendants": 491,
       "types": {
         "TEXT": 157,
         "FRAME": 110,
         "INSTANCE": 114,
         "VECTOR": 92,
-        "RECTANGLE": 16
+        "RECTANGLE": 16,
+        "LINE": 2
       },
       "fonts": {
         "Geist": 130,
@@ -481,14 +483,15 @@
       "id": "139:6309",
       "name": "AR · Light · Information",
       "width": 1480,
-      "height": 4373,
-      "descendants": 489,
+      "height": 4375,
+      "descendants": 491,
       "types": {
         "TEXT": 157,
         "FRAME": 110,
         "INSTANCE": 114,
         "VECTOR": 92,
-        "RECTANGLE": 16
+        "RECTANGLE": 16,
+        "LINE": 2
       },
       "fonts": {
         "Readex Pro": 130,
@@ -559,14 +562,15 @@
       "id": "139:8075",
       "name": "AR · Dark · Information",
       "width": 1480,
-      "height": 4373,
-      "descendants": 489,
+      "height": 4375,
+      "descendants": 491,
       "types": {
         "TEXT": 157,
         "FRAME": 110,
         "INSTANCE": 114,
         "VECTOR": 92,
-        "RECTANGLE": 16
+        "RECTANGLE": 16,
+        "LINE": 2
       },
       "fonts": {
         "Readex Pro": 130,
@@ -1485,6 +1489,7 @@
       }
     }
   ],
+  "contrastSurface": "material/group",
   "contrastResults": [
     {
       "token": "chart/series/1",
@@ -1494,7 +1499,7 @@
     {
       "token": "chart/series/1",
       "mode": "Dark",
-      "ratio": 7.35
+      "ratio": 6.06
     },
     {
       "token": "chart/series/2",
@@ -1504,7 +1509,7 @@
     {
       "token": "chart/series/2",
       "mode": "Dark",
-      "ratio": 10.87
+      "ratio": 8.96
     },
     {
       "token": "chart/series/3",
@@ -1514,7 +1519,7 @@
     {
       "token": "chart/series/3",
       "mode": "Dark",
-      "ratio": 9.6
+      "ratio": 7.91
     },
     {
       "token": "chart/series/4",
@@ -1524,7 +1529,7 @@
     {
       "token": "chart/series/4",
       "mode": "Dark",
-      "ratio": 7.76
+      "ratio": 6.4
     },
     {
       "token": "chart/series/5",
@@ -1534,7 +1539,7 @@
     {
       "token": "chart/series/5",
       "mode": "Dark",
-      "ratio": 7.58
+      "ratio": 6.25
     },
     {
       "token": "chart/series/6",
@@ -1544,7 +1549,7 @@
     {
       "token": "chart/series/6",
       "mode": "Dark",
-      "ratio": 11.93
+      "ratio": 9.83
     },
     {
       "token": "border/focus",
@@ -1554,7 +1559,7 @@
     {
       "token": "border/focus",
       "mode": "Dark",
-      "ratio": 6.09
+      "ratio": 5.02
     }
   ],
   "reviewRegressions": [
@@ -1649,5 +1654,2053 @@
       "pass": true
     }
   ],
+  "consistency": {
+    "cards": [
+      {
+        "id": "136:34",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:85",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:136",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:188",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:240",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:284",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:328",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:333",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:338",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:345",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:352",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:362",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:372",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:377",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:382",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:433",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:484",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:536",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:588",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:632",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:676",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:681",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:686",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:693",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:700",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:709",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:718",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "136:723",
+        "family": "Chart Frame",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1314",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1329",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1344",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1359",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1374",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1390",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1406",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1421",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1436",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1451",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1466",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1481",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1496",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1512",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1528",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1543",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1558",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1573",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1588",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1603",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/subtle"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1618",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1634",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1650",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:1665",
+        "family": "Theme Option Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2098",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2102",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2106",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2110",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2114",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2118",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2122",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2126",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2130",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2134",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2138",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2142",
+        "family": "Key Value Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2147",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2153",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2159",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2164",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2169",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2172",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2175",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2179",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2183",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2190",
+        "family": "Resource Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2319",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2330",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2341",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2352",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2363",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2374",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2385",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2398",
+        "family": "Branded Loading Surface",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:15",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:23",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:31",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:39",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2754",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2766",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2777",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2789",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2802",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2821",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2833",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2844",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2856",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2869",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2886",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2899",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2911",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2924",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2938",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2958",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2971",
+        "family": "Disclosure Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "137:2983",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:2996",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "137:3010",
+        "family": "Disclosure Row",
+        "radius": 0,
+        "expected": 0,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": []
+      },
+      {
+        "id": "116:48",
+        "family": "Question Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/warning-subtle"
+        ],
+        "strokeTokens": [
+          "border/warning"
+        ]
+      },
+      {
+        "id": "116:66",
+        "family": "Question Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "bg/warning-subtle"
+        ],
+        "strokeTokens": [
+          "border/warning"
+        ]
+      },
+      {
+        "id": "116:84",
+        "family": "Question Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:89",
+        "family": "Question Card",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:138",
+        "family": "Device Session Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:147",
+        "family": "Device Session Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:157",
+        "family": "Delivery Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:162",
+        "family": "Delivery Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:168",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:173",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:178",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:183",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:188",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:193",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:198",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:203",
+        "family": "Registry Item",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:209",
+        "family": "Budget Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:217",
+        "family": "Budget Meter",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:226",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:230",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:234",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:238",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:242",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:246",
+        "family": "Policy Resolution Row",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:251",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:260",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:269",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:278",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:287",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:297",
+        "family": "Secret Field",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:308",
+        "family": "Panel Shell",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:329",
+        "family": "Panel Shell",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:349",
+        "family": "Panel Shell",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      },
+      {
+        "id": "116:365",
+        "family": "Panel Shell",
+        "radius": 16,
+        "expected": 16,
+        "fillTokens": [
+          "material/group"
+        ],
+        "strokeTokens": [
+          "material/hairline"
+        ]
+      }
+    ],
+    "previews": [
+      {
+        "id": "137:1315",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1330",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1345",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1360",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1375",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1391",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1407",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1422",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1437",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1452",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1467",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1482",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1497",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1513",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1529",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1544",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1559",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1574",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1589",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1604",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1619",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1635",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1651",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "137:1666",
+        "radius": 12,
+        "clips": true,
+        "pass": true
+      }
+    ],
+    "barTops": 28,
+    "stackSegments": 14,
+    "groups": [
+      {
+        "id": "144:7629",
+        "name": "Description List",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "151:16495",
+        "name": "Grouped Accordion",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "144:8176",
+        "name": "Description List",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "151:16527",
+        "name": "Grouped Accordion",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "144:8592",
+        "name": "Description List",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "151:16557",
+        "name": "Grouped Accordion",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "144:9139",
+        "name": "Description List",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      },
+      {
+        "id": "151:16589",
+        "name": "Grouped Accordion",
+        "radius": 16,
+        "clips": true,
+        "pass": true
+      }
+    ],
+    "loadingText": [
+      {
+        "id": "137:2326",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2327",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2337",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2338",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2348",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2349",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2359",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2360",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2370",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2371",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2381",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2382",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2392",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2393",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2405",
+        "align": "CENTER"
+      },
+      {
+        "id": "137:2406",
+        "align": "CENTER"
+      }
+    ],
+    "neutralTracks": [
+      {
+        "id": "136:341",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:342",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:343",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:348",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:349",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:350",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:689",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:690",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:691",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:696",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:697",
+        "token": "chart/track"
+      },
+      {
+        "id": "136:698",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2150",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2156",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2162",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2167",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2177",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2181",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2328",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2339",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2350",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2361",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2372",
+        "token": "chart/track"
+      },
+      {
+        "id": "137:2383",
+        "token": "chart/track"
+      },
+      {
+        "id": "116:212",
+        "token": "chart/track"
+      },
+      {
+        "id": "116:220",
+        "token": "chart/track"
+      }
+    ],
+    "groupedFocus": [
+      {
+        "id": "137:2801",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52,
+        "pass": true
+      },
+      {
+        "id": "137:2868",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52,
+        "pass": true
+      },
+      {
+        "id": "137:2937",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52,
+        "pass": true
+      },
+      {
+        "id": "137:3009",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52,
+        "pass": true
+      }
+    ]
+  },
   "problems": []
 }

@@ -1,6 +1,13 @@
 # HANDOFF — DESIGN-REFINE · Focused design-system refinement
 
-## Latest · loading text alignment
+## Latest · component consistency refinement
+
+- Applied owner feedback live through official Figma MCP: 4px exposed bar tops with flat stack joins, 12px clipped theme previews, and 16px card surfaces matching existing Option Card/KPI material tokens. Chart tooltips use the native 8px radius. No new tokens or public families.
+- Checked 140 card/row variants, all 24 theme previews and 28 exposed bar tops. Grouped rows retain flat joins inside rounded containers; grouped header focus is inset to avoid clipping. Neutral loading placeholders and tracks remain visible in Dark mode. Centered loading text is preserved.
+- Refreshed and visually inspected 20 analytics sheets plus 4 coverage boards across EN/AR and Light/Dark. Latest structural validation reports no problems; saved mutation IDs in `consistency.json`. Counts remain 153 public families /1,135 variants. Unpublished; no Figma Agent or AI generation used.
+- Evidence and documentation committed locally. Next: owner review of the live refinement. Runtime tests, lint, type-check and CI are not applicable to this docs-only checkout.
+
+## Previous · loading text alignment
 
 - Owner requested centered text beneath the logo. Updated all 8 Branded Loading Surface masters (Starting, Connecting, Progress, Error × LTR/RTL); all 16 brand/status text layers read back CENTER. Refreshed and inspected the 4 Appearance review renders in Light/Dark and EN/AR. Still unpublished.
 
@@ -10,7 +17,7 @@
 - Added 12 public families /168 variants; extended Bar Chart 1→28, KPI Tile 4→8, Disclosure Row 4→24; Help Card retains two masters with optional icon/badge/metric. Public total 153 families /1,135 variants (same baseline scope). Internal plot set has 24 geometry variants outside that count.
 - Masters page Analytics & Appearance `135:14`; review page Analytics · Review `139:2363`, 20 linked EN/AR × Light/Dark sheets. Entry: https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2/Diwan?node-id=139-2364
 - State-aware native editable charts, theme cards, filters, information rows, meters, metric groups and loading surface are built. Original Help/Disclosure/KPI/Bar master IDs preserved. KPI/Bar sets moved to the new master page so their larger matrices have room.
-- Validation: expected variants, original IDs, chart direction/data/state consistency, actual nested font counts, no image-filled nodes, all four compact meter ratios exactly 25%. Six series contrast ≥5.18:1; focus 6.28:1 Light /6.09:1 Dark. See `docs/design-evidence/DESIGN-ANALYTICS/validation.json` and README.
+- Validation: expected variants, original IDs, chart direction/data/state consistency, actual nested font counts, no image-filled nodes, all four compact meter ratios exactly 25%. Six series contrast ≥5.18:1; focus 6.28:1 Light /5.02:1 Dark. See `docs/design-evidence/DESIGN-ANALYTICS/validation.json` and README.
 - Ruling: expose explicit outer chart State variants while keeping shared geometry/frame components; this prevents capacity/activity states inheriting currency defaults. No runtime chart engine is implied. Values and geometry must be changed together in Figma.
 - Final independent review found two Important issues (empty-capacity semantics and missing grouped Accordion specimen); both were repaired in one pass. Arabic period dates and metadata were also corrected. All 20 final renders inspected; 12/12 final review regression checks pass, structural problems empty. No deferred review findings.
 - Evidence/docs committed locally; branch and worktree kept for owner review. No runtime tests/lint/type-check/CI are applicable to this docs-only checkout.

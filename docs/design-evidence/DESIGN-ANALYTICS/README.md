@@ -54,3 +54,11 @@ Twenty linked review sheets: Appearance, Information, Charts, shared States, and
 - Final visual review checks language defaults, zero/unknown distinction, capacity labels, compact meters, long text, keyboard outlines, optional controls and native logo usage. Earlier renders caught cross-language chart defaults, an incorrect donut legend and a fixed-width compact track; targeted fixes were applied before the saved final evidence.
 
 No package manifest or application source exists in this checkout. Runtime tests, lint, type-check, CI, screen-reader behavior and real data binding were not run or claimed. These are design-library assets and specimens; full dashboards, new telemetry, public profiles, streaks and broader visual redesign remain product/screen work.
+
+## Consistency follow-up
+
+Owner-requested polish uses incumbent Diwan tokens: 16px card surfaces, 12px clipped theme previews, 8px chart tooltips and 4px exposed bar tops. Stack joins and grouped row joins remain flat. Outer focus outlines use the card radius plus the 4px outset (20px derived geometry); grouped disclosure focus uses an inset 8px header outline to avoid parent clipping. Neutral cards match material/group and material/hairline. Existing chart/track keeps placeholders and progress tracks visible over Dark card surfaces. Loading brand/status text remains centered.
+
+[Mutation ledger](consistency.json) records the live edits. [Validation](validation.json) checks 140 card/row variants, 24 previews, 28 bar tops, 14 flat stack segments, 8 grouped wrappers, 26 neutral placeholders/tracks and 4 grouped focus headers, with no problems. Contrast is measured against material/group: series ≥5.18:1; focus 6.28:1 Light /5.02:1 Dark. These are design checks, not runtime accessibility certification.
+
+All 20 analytics PNGs and the four `coverage-*.png` boards were refreshed and visually inspected in EN/AR and Light/Dark. [Coverage source frames](coverage-style-screenshots.json) record the additional board IDs. Public counts and component APIs are unchanged; the library remains unpublished. The consistency scripts record operations already performed, not a clean-file build recipe.
