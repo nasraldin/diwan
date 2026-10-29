@@ -60,7 +60,7 @@ From phase 1 onward, Diwan's own backlog is managed in Diwan. If the tool does n
 ## Non-goals
 
 - Selling Diwan, supporting other users or teams.
-- Replacing GitHub (PRs, CI and merge protection stay on GitHub).
+- Replacing GitHub or GitLab (change requests, CI and protection stay on the host; Diwan configures and drives them).
 - Writing its own coding agent or model. Diwan orchestrates existing agents.
 - A general-purpose project-management tool for non-code work.
 - Android or Windows-native apps (web covers other devices).

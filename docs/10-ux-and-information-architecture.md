@@ -40,12 +40,13 @@
 ```
 
 - **Five top-level views only**: Home, Board, Agents, Usage, Settings. Inbox lives in the right panel (desktop/web) and as a tab on iOS.
-- Sidebar lists workspaces → projects with running-count dots; selecting a project scopes Board/Agents/Usage.
+- Sidebar lists workspaces → projects with running-count dots; selecting a **workspace** opens its Overview (S14), selecting a **project** scopes Board/Agents/Usage.
+- Top bar carries **✦ Ask Diwan** (⌘J) which opens the Assistant panel (S16); it shares the right panel with Notifications as tabs.
 - In Arabic the whole frame mirrors: sidebar on the right, panel on the left.
 
 ### iOS (tab bar)
 
-`Home · Inbox · Board · Agents · Settings` — Usage lives inside Agents; Inbox tab carries the Needs-you count badge.
+`Home · Inbox · Board · Agents · Settings` — Usage lives inside Agents; Inbox tab carries the Needs-you count badge. A floating **Ask** button on Home and Inbox opens the Assistant.
 
 ## 3. Screen inventory
 
@@ -62,10 +63,19 @@
 | S09 | Settings & policies | ✅ | ✅ | subset | [S09](screens/S09-settings.md) |
 | S10 | Command palette ⌘K | ✅ | ✅ | — (search) | [S10](screens/S10-command-palette.md) |
 | S11 | Plan proposal review | ✅ | ✅ | ✅ (read + accept) | [S11](screens/S11-plan-proposal.md) |
-| S12 | Onboarding & pairing | ✅ | ✅ | ✅ | [S12](screens/S12-onboarding.md) |
+| S12 | First run & sign-in | ✅ | ✅ (sign-in) | ✅ (pairing) | [S12](screens/S12-onboarding.md) |
 | S13 | iOS system surfaces | — | — | Live Activity, widgets, push | [S13](screens/S13-ios-system.md) |
+| S14 | Workspace overview (checklist → dashboard) | ✅ | ✅ | ✅ (read + pair) | [S14](screens/S14-workspace-overview.md) |
+| S15 | New project wizard | ✅ | ✅ | — | [S15](screens/S15-new-project.md) |
+| S16 | Diwan Assistant | ✅ panel | ✅ | ✅ full screen | [S16](screens/S16-assistant.md) |
 
 ## 4. Key flows (design these as prototypes)
+
+### F0 · First run
+A1 language → A2 this Mac → B1 owner account + Touch ID → B2 about you → B3 workspace *Home* (Balanced) → S14 checklist → C1 scan finds Claude Code signed in → **Assistant wakes up** → C3/C4 (connect GitHub) → C5 "Create a private GitHub project called Ajrly, Next.js" said to the Assistant → S15 filled → D7 review → Create → provisioning ✓ → Board "Describe what you want to build first". Full rules: [17](17-first-run-and-project-lifecycle.md).
+
+### F7 · Ask Diwan
+⌘J → "Why is AJR-142 blocked?" → answer with source chips → "Give it to Codex" → confirmation card → Confirm → task reassigned; later "answered by Codex · Claude back at 14:00" when Claude is cooling.
 
 ### F1 · From idea to running tasks
 ⌘K "New item" → write feature → **Plan this** → S11 proposal (5 tasks, deps, criteria) → *Accept all* → items in Ready → dispatcher starts 2 runs → Home shows them under *Running now*.

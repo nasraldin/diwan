@@ -9,7 +9,7 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 | Provider API keys, git credentials | Runner OS keychain | Never sent to the control plane; injected per run as env vars; redacted from logs |
 | Source code | Runner disks, GitHub | Never stored on the control plane (only diffs/summaries for review UI) |
 | Channel tokens (APNs, Telegram, SMTP, WhatsApp) | Server secrets (SOPS / Docker secrets) | Not exposed to agents |
-| GitHub App private key | Server secrets | Minimal repo permissions |
+| GitHub App private key, GitLab tokens | Server secrets (encrypted at rest) | Agents only get short-lived repo-scoped push credentials |
 | Approvals & audit | PostgreSQL | Append-only events; nightly backups |
 
 ## 2. Threats and mitigations
@@ -26,7 +26,19 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 | Malicious dependency added by agent | `deps.add` Ask; Security review on dependency changes |
 | Supply chain of adapters/CLIs | Pinned versions per runner; contract tests before upgrade |
 
-## 3. Device pairing
+## 3. Owner authentication
+- One owner per server; created only at first run (no sign-up endpoint afterwards).
+- Password: argon2id, ≥ 12 chars, offline breached-password check. Passkeys (Touch ID / Face ID) recommended as default sign-in. Optional TOTP. 10 hashed single-use recovery codes.
+- Sessions per device with rotating refresh tokens; idle lock (desktop 30 min, web 15 min, iOS on app background > 5 min for approval screens).
+- 5 failed attempts → 1-minute lock + Critical notification; new-device sign-in → Critical notification with Revoke.
+- The Assistant never reads or fills auth fields, tokens or secrets.
+
+## 3a. Code host credentials
+- Host tokens/app keys encrypted at rest on the server (libsodium sealed boxes, key from server secret).
+- Agents never see host tokens: each run gets a **short-lived, repo-scoped push credential** (GitHub App installation token ≤ 1 h; GitLab project access token rotated per run).
+- Machine enrollment tokens: single use, 15-minute expiry.
+
+## 3b. Device pairing
 
 1. Desktop (already on the tailnet) shows a pairing QR containing a one-time code.
 2. iOS/web scans/enters it → receives a long-lived device token bound to device id.

@@ -8,7 +8,10 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 
 | In scope (v1) | Out of scope (v1) |
 |---|---|
-| Workspaces → projects → board (Agentic Scrumban) | Teams, sharing, permissions for other people |
+| Owner account with password + passkey, first-run setup | Teams, sharing, permissions for other people |
+| Workspaces → projects → board (Agentic Scrumban) | Sign-up for additional users |
+| Projects created/imported on **GitHub, GitLab (cloud or self-hosted) or local only**, with Diwan-managed clones | Bitbucket, Azure DevOps (later via CodeHost interface) |
+| Diwan Assistant (chat, actions, provider fallback, basic mode) | |
 | Multi-provider agent execution with failover | Training or hosting models |
 | Supervisor (dispatcher + planner agent) | Non-code project management |
 | Policies, approvals, audit | Android app, Windows app |
@@ -21,7 +24,7 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 
 ### 2.1 Workspaces & projects
 - **FR-01** Create, rename, archive workspaces (e.g. *Work*, *Home*). Each workspace has a colour, an icon and default policies.
-- **FR-02** Create projects inside a workspace. A project links one or more Git repositories, a default branch, CI provider, default agents, gate rules and budget.
+- **FR-02** Create projects inside a workspace through the New project wizard ([S15](screens/S15-new-project.md)): **new** (Diwan creates the repository), **import** (existing GitHub/GitLab repo) or **local folder**. A project has one primary repository, a default branch, CI, context (summary, stack, commands, environments, sensitive paths, rules), default agents, gate rules and budget. Details: [17 §6](17-first-run-and-project-lifecycle.md).
 - **FR-03** Projects can be paused (no new runs dispatched; running runs finish or pause per policy).
 - **FR-04** Switch workspace/project from the sidebar and from ⌘K.
 
@@ -49,10 +52,10 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 - **FR-21** If a planner run fails or its provider is unavailable, the next profile in its fallback chain is used; project state is never held by the planner.
 
 ### 2.5 Review, QA & delivery
-- **FR-22** Every implementation produces a PR on GitHub. Review agent comments on the PR; QA agent maps each acceptance criterion to evidence (test, log line, screenshot).
-- **FR-23** CI status is ingested from GitHub; CI is the source of truth for "tests pass".
+- **FR-22** Every implementation produces a change request (GitHub PR, GitLab MR, or Diwan review for local-only projects). Review agent comments on it; QA agent maps each acceptance criterion to evidence (test, log line, screenshot).
+- **FR-23** CI status is ingested from the code host (GitHub checks, GitLab pipelines) or from the local test run for local-only projects; CI is the source of truth for "tests pass".
 - **FR-24** Gate rules decide what needs human approval (e.g. merge to main, migrations, infra paths, new dependencies).
-- **FR-25** Merge happens on GitHub — by the user, or by Diwan when the policy for that action is Auto.
+- **FR-25** Merge happens through the code host (or locally for local-only projects) — by the user, or by Diwan when the policy for that action is Auto.
 
 ### 2.6 Settings & policies
 - **FR-26** Every setting is schema-defined and editable from desktop, iOS (subset), web and CLI with the same API.
@@ -89,6 +92,31 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 ### 2.12 Language
 - **FR-46** Arabic and English across all clients and notification channels; per-device language choice; full RTL mirroring per [12](12-design-system-and-brand.md).
 
+### 2.13 Owner account & first run
+- **FR-47** First run per [S12](screens/S12-onboarding.md): language → where Diwan runs (this Mac / server) → owner account → about you → first workspace → workspace Overview.
+- **FR-48** Single owner account: full name, preferred name, email, password (≥ 12, breach check), passkey/Touch ID, 10 recovery codes, optional TOTP 2FA. No further sign-ups.
+- **FR-49** Sign-in required on every client; idle auto-lock (desktop 30 min default); new-device sign-in raises a Critical notification; device list with revoke.
+- **FR-50** Owner profile (timezone, working hours, update preference) drives greetings, quiet hours and default routing.
+- **FR-51** Embedded control plane on the Mac, or a self-hosted server; "Move to server" migration later.
+
+### 2.14 Workspace setup & machines
+- **FR-52** Workspace Overview hosts a resumable setup checklist (C1–C6) that unlocks items in order of need and becomes the workspace dashboard when complete ([S14](screens/S14-workspace-overview.md)).
+- **FR-53** Machine scan detects agent CLIs (installed, signed in), Git and helpers; a signed-in CLI is usable immediately as an implicit account.
+- **FR-54** Each machine has a Diwan home folder (default `~/Diwan`) with the layout in [17 §5](17-first-run-and-project-lifecycle.md); main clones are never modified by agents; agents use per-task worktrees under `.diwan/worktrees`.
+- **FR-55** Add machines with a one-time enrollment command; assign machines to workspaces.
+
+### 2.15 Code hosts & project lifecycle
+- **FR-56** Connect GitHub (Diwan GitHub App), GitLab (gitlab.com or self-hosted URL + token) and/or Local only; workspace defaults for host, owner/group, visibility, default branch.
+- **FR-57** Provisioning workflow creates the repository (if new), initial files (README, .gitignore, license, AGENTS.md, CLAUDE.md, CI), branch protection, labels and webhooks, clones into the home folder, verifies commands, and shows every step live with retry.
+- **FR-58** Clones on other machines are created on demand; main clones fast-forwarded after merges.
+- **FR-59** Daily drift check of host settings with one-click fix; generic "change request" for PR/MR; local-only projects reviewed and merged inside Diwan.
+
+### 2.16 Diwan Assistant
+- **FR-60** Assistant reachable from ⌘J/⌘K, panel, iOS (text + voice) and Telegram; answers from live data with source chips; acts via catalogued actions with confirmation cards ([18](18-diwan-assistant.md), [S16](screens/S16-assistant.md)).
+- **FR-61** Own profile and provider chain; per-message quick/deep routing; transparent fallback mid-conversation; "answered by" indicator.
+- **FR-62** Basic mode without any model (EN/AR intent grammar) for core commands; optional local model as last chain step.
+- **FR-63** During setup the Assistant can explain, recommend and fill checklist forms and the project wizard; it never submits and never handles auth or secrets.
+
 ## 3. Key user stories
 
 | ID | As the user I want to… | So that… | Acceptance |
@@ -105,6 +133,12 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | US-10 | Use the whole app in Arabic | it feels native | All screens mirrored; code stays LTR; no truncated labels |
 | US-11 | Pause everything with one button | I stay in control | All runs pause within 10 s; banner shows paused state on all clients |
 | US-12 | Review a PR with evidence for every criterion | I trust "done" | Awaiting-you view shows CI, review, criteria-evidence table |
+| US-13 | Protect my dashboard with my own account | nobody else can approve merges | Sign-in required; passkey works; new-device sign-in alerts me |
+| US-14 | Finish first-run setup in ~10 minutes | I start working quickly | Owner + workspace in < 3 min; checklist resumable |
+| US-15 | Create a new project and have Diwan create a private GitHub (or GitLab) repo | I don't do repo admin by hand | Repo created, protected, CI + AGENTS.md committed, cloned to `~/Diwan/<ws>/<project>` |
+| US-16 | Import my existing GitLab repo | agents work on it safely | Repo linked, webhooks set, clone created, Architect study offered |
+| US-17 | Tell the Assistant "create a project for my booking app on GitHub" | setup by conversation | Wizard filled, review shown, nothing created until I confirm |
+| US-18 | Ask "what needs me?" when all providers are out of credit | I'm never stuck | Basic mode answers instantly |
 
 ## 4. Quality requirements
 

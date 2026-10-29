@@ -2,6 +2,8 @@
 
 Each spec defines **purpose, layout, content, components, actions, states and platform differences**. Designs in Figma must match these specs; when a design decision changes a spec, update the spec in the same change.
 
+Design order for Phase 0: **S12 → S14 → S15 → S16 → S01 → S02 → S03 → S05 → S04 → S06**, then the rest.
+
 Component names refer to the [Figma library](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) (Button, Status Badge, Avatar, Agent Chip, Tag, Kbd, Autonomy Control, Input, Toggle, Checkbox, Progress, Count Badge, Nav Item, Project Item, Tab, Task Card, Approval Card, Notification Item, Channel Chip, Logo/*).
 
 | Spec | Screen |
@@ -17,8 +19,11 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 | [S09](S09-settings.md) | Settings & policies |
 | [S10](S10-command-palette.md) | Command palette |
 | [S11](S11-plan-proposal.md) | Plan proposal review |
-| [S12](S12-onboarding.md) | Onboarding & device pairing |
+| [S12](S12-onboarding.md) | First run (Parts A–B) & sign-in |
 | [S13](S13-ios-system.md) | iOS system surfaces |
+| [S14](S14-workspace-overview.md) | Workspace overview (setup checklist → dashboard) |
+| [S15](S15-new-project.md) | New project wizard |
+| [S16](S16-assistant.md) | Diwan Assistant |
 
 ## Frame sizes
 

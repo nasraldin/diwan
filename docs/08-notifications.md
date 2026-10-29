@@ -35,6 +35,13 @@ Domain events → Notification rules → Notification (one per thread) → Chann
 | `provider.switched` | info/update | {from} limit reached — {to} took over | Open |
 | `plan.proposed` | update | Plan ready for {item}: {n} tasks | Review plan |
 | `catchup.daily` | info | Since you last looked | Open Home |
+| `auth.new_device` | critical | New sign-in on {device} | It was me · Revoke |
+| `auth.failed_attempts` | critical | 5 failed sign-in attempts | Open Devices |
+| `project.provisioned` | update | {project} is ready | Open board · Plan first feature |
+| `project.provision_failed` | needs_you | Setting up {project} stopped at: {step} | Fix · Retry |
+| `repo.drift_detected` | needs_you | {repo}: {setting} changed on {host} | Fix · Ignore |
+| `machine.offline` | update | {machine} went offline · {n} runs paused | Open Machines |
+| `assistant.basic_mode` | info | All providers cooling down — Assistant in basic mode until {time} | Open Agents |
 
 ## 4. Routing rules
 
