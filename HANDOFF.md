@@ -1,6 +1,8 @@
 # HANDOFF — DESIGN-REFINE · Design-system foundation pass
 
 ## Current task
+- MCP setup follow-up (2026-10-29): owner requested installation/configuration. Official Figma plugin installation is now confirmed (`installed: true`) by the plugin directory. No Figma tools were exposed in this running turn, so OAuth connection and read/write access are not yet verified. Do not ask the owner to install it again. On the next turn, discover Figma tools and run a read-only check against the Diwan library before editing.
+- Setup used the official plugin installation flow, which includes MCP settings and skills; no duplicate manual MCP server configuration was added. Native computer control of the Codex app was denied, so no attempt was made to bypass that restriction.
 - Owner chose focused refinement first, with broader visual redesign only after seeing changes live.
 - Owner explicitly forbids further Figma Agent use because of AI-credit cost. All edits in this pass used desktop controls; no Figma AI prompts were submitted.
 - `DESIGN-REFINE` is a local tracking key; no roadmap ticket was assigned. Branch: `diwan/DESIGN-REFINE-design-system`.
