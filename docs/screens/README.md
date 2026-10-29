@@ -32,6 +32,15 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 | Desktop | 1440 × 900 (primary), 1280 × 800 (check) |
 | Web | 1440, 1024, 768, 390 |
 | iOS | iPhone 16 Pro 402 × 874; check iPhone SE 375 × 667 |
+| iPadOS | iPad Pro 13" 1032 × 1376 (portrait + landscape); iPad Air 11" 820 × 1180; Split View ½ check |
+| Android (Phase 6, on hold) | Phone 412 × 917; tablet 1280 × 800 |
+
+### iPad layout rules
+- Regular width → sidebar + content (like desktop, no notification side panel by default; Inbox in sidebar).
+- Board shows 3–4 columns in landscape with horizontal scroll; drag and drop enabled.
+- Task detail opens as the right column of a split view; Approval as a centred sheet with Face ID / Touch ID.
+- Assistant opens as a trailing panel (leading in Arabic).
+- Compact width (Split View ⅓) → iPhone layout.
 
 Every screen is delivered as **EN·Light, EN·Dark, AR·Light** at minimum (AR·Dark for Home and Board).
 

@@ -14,6 +14,7 @@ Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work 
 | **3 · Mobile & notifications** | Follow up away from the desk | Answer questions, approve and ask Diwan from iPhone and Telegram | F2, F3 and F7 done for real from the phone |
 | **4 · Supervisor & quality gates** | Diwan assigns and verifies work under your policies | Dispatcher, Planner, Reviewer/QA, policies Off/Ask/Notify/Auto, approvals with evidence, Assistant actions under policy | A full week where every merge passed an Approval with evidence |
 | **5 · Polish & breadth** | Comfort and coverage | Skills registry, budgets, web client, WhatsApp/email, retro, more adapters, local model, move-to-server | v1 success criteria in [02 §5](02-product-requirements.md) |
+| **6 · Android** *(on hold)* | Native Android phone & tablet | Everything the iOS & iPadOS app does, on Android | Starts only after Phases 0–5 are complete |
 
 Arabic/English and RTL are **not** a phase: every UI task includes both languages from day one.
 
@@ -34,6 +35,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-007 | S05 Approval + S04 Run + S06 Notifications panel | M | Approval modal + always-allow confirmation; run states (live, waiting, limited, failed) |
 | DIW-008 | iOS core: pairing/sign-in, Home, Inbox, Approval sheet (Face ID), Run, Ask | L → split | 402×874; Dynamic Type; AR mirrored |
 | DIW-009 | iOS system surfaces S13 (push categories, Live Activity, widgets) | S | Compact/expanded/minimal presentations |
+| DIW-013 | iPad layouts for S12, S14, S01, S02, S03, S05, S06, S16 (portrait + landscape, Split View check) | L → split | iPad rules in [screens/README](screens/README.md); EN/AR |
 | DIW-010 | Desktop S07 Agents, S08 Usage, S09 Settings, S10 ⌘K, S11 Plan | L → split | Each per spec |
 | DIW-011 | Web: sign-in/pairing + responsive Home/Board/Approvals/Assistant | M | 1440/1024/768/390 |
 | DIW-012 | Prototypes F0 (first run), F1–F3, F7 | S | Clickable on desktop and iOS frames |
@@ -96,6 +98,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-306 | Live Activities + widgets | M | Run progress live; Pause from widget |
 | DIW-307 | iOS **Ask** (text + push-to-talk) using the Assistant API | S | Same cards as desktop; Face ID on high-risk confirmations |
 | DIW-308 | Telegram bot (owner chat only): notifications, approve/deny, reply, quick capture, free text → Assistant | M | Unknown chat ids ignored and audited |
+| DIW-309 | iPadOS adaptive layouts: split view navigation, multi-column Board with drag and drop, keyboard shortcuts, Stage Manager | M | FR-44a; works in Split View ⅓ and ½ |
 
 ## Phase 4 · Supervisor & quality gates
 
@@ -126,6 +129,16 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-509 | Optional local model (Ollama) as last Assistant chain step | S | Full answers with no cloud provider |
 | DIW-510 | **Move to server** migration (embedded → self-hosted) | M | Data counts verified; runners re-pointed; devices re-sign-in |
 | DIW-511 | Architect "study this codebase" for imported projects | S | Produces AGENTS.md + overview as a change request |
+
+## Phase 6 · Android *(on hold — starts after Phases 0–5)*
+
+| ID | Task | Size | Acceptance criteria |
+|---|---|---|---|
+| DIW-601 | Android design: phone + tablet for the core screens (Material 3 patterns, Diwan brand, EN/AR) | L → split | Same specs as iOS & iPadOS; navigation bar (phone) / rail + list-detail (tablet) |
+| DIW-602 | Tokens pipeline → Compose theme (colors light/dark, typography incl. Readex Pro, dimensions) | S | Generated from Figma variables |
+| DIW-603 | Android app shell: sign-in/pairing, Home, Inbox, Board, Run, Ask (Kotlin + Compose, generated API client) | L → split | FR-44b; RTL; dark theme |
+| DIW-604 | FCM push with actions, BiometricPrompt approvals, ongoing run notifications | M | High risk requires biometrics |
+| DIW-605 | Home-screen widgets (Glance) + quick settings tile (Pause all) | S | Needs-you count; pause from tile |
 
 ## Risks & open questions
 

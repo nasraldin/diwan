@@ -5,7 +5,7 @@
 <h1 align="center">Diwan · ديوان</h1>
 
 <p align="center"><b>Your council of agents.</b><br/>
-A personal control room for AI coding agents — plan, delegate, supervise and approve work across Claude Code, Codex, opencode, Gemini and more, from your desktop or your phone.</p>
+A personal control room for AI coding agents — plan, delegate, supervise and approve work across Claude Code, Codex, opencode, Gemini and more, from your desktop, iPad or phone.</p>
 
 ---
 
@@ -73,7 +73,8 @@ Start with the vision, then read in order. Every screen and every line of code s
 |---|---|
 | Design System (library) | [Figma](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) |
 | Desktop App | [Figma](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU) |
-| iOS App | [Figma](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) |
+| iOS & iPadOS | [Figma](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) |
+| Android — phone & tablet (on hold, Phase 6) | [Figma](https://www.figma.com/design/djJVhNVMkKRFw7wMwjyLU6) |
 | Web | [Figma](https://www.figma.com/design/ZFszKuWVvrpmZtWZzb3Pf7) |
 
 Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).

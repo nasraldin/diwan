@@ -17,7 +17,7 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | Policies, approvals, audit | Android app, Windows app |
 | Usage, credits and cost tracking | Billing |
 | Notifications: in-app, push, Telegram, WhatsApp, email, webhook | Slack/Discord (later, via webhook) |
-| Desktop app (macOS), iOS app, web client | |
+| Desktop app (macOS), iOS & iPadOS app, web client | Android app — Phase 6, on hold |
 | Arabic + English, full RTL | Other languages |
 
 ## 2. Functional requirements
@@ -87,6 +87,8 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 - **FR-42** Desktop (macOS): full product incl. embedded terminals and diff review.
 - **FR-43** iOS: Home, Inbox, approvals, questions, live runs, board (read + move), usage, key settings, Live Activities, widgets.
 - **FR-44** Web: same React app as desktop minus terminals, responsive to phone width.
+- **FR-44a** iPadOS (same app as iOS): sidebar + content layout, multi-column Board with drag and drop, Task detail as split view, Assistant side panel, keyboard shortcuts (⌘K, ⌘J, J/K, A/D), Split View / Stage Manager. No terminal; no agent hosting.
+- **FR-44b** Android phone & tablet (Phase 6, on hold): feature parity with iOS & iPadOS using Material 3 patterns.
 - **FR-45** CLI `diwan`: status, config get/set/explain, approve, pause, logs, policy test.
 
 ### 2.12 Language

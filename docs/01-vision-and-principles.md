@@ -63,4 +63,5 @@ From phase 1 onward, Diwan's own backlog is managed in Diwan. If the tool does n
 - Replacing GitHub or GitLab (change requests, CI and protection stay on the host; Diwan configures and drives them).
 - Writing its own coding agent or model. Diwan orchestrates existing agents.
 - A general-purpose project-management tool for non-code work.
-- Android or Windows-native apps (web covers other devices).
+- Windows-native apps (web covers them).
+- Android before Phases 0–5 are complete — native Android (phone + tablet) is planned as Phase 6, on hold ([ADR-0010](adr/0010-ipad-and-android.md)).
