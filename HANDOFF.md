@@ -11,6 +11,8 @@
 - B3 "you can change this anytime" caption removed to fit 900 px; B2 card gap 20, form gap 16.
 
 ## Next
+- Owner chose Direction D (Conversational) with a *Step by step* layout option and rich panels → [ADR-0011](docs/adr/0011-layout-variants-and-rich-panels.md).
+- Add flow components to the library, then rebuild S12 in both layouts × EN/AR × Light/Dark, plus panels.
 - S14 Workspace overview (page `00b`), then S15, S16.
 
 ## Open questions

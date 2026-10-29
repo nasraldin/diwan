@@ -208,6 +208,8 @@ When the dispatcher assigns a run to a machine that lacks the project, the runne
 The UI uses **"Change request"** generically and shows the host-specific name in context ("PR #48", "MR !48").
 
 ## 7. Assistant during setup
+Parts A–B run in the **Conversation** layout by default (Diwan asks, the owner answers) or in **Step by step**; both render the same steps ([ADR-0011](adr/0011-layout-variants-and-rich-panels.md)). Before any agent account exists, the conversation is driven by basic mode — no AI is needed to set Diwan up.
+
 From C1 onwards (if an agent is usable) the Assistant panel can be opened. In setup it can: explain any option, recommend choices, and **fill checklist forms and the project wizard** from a sentence. It never submits: it opens the relevant Review step (e.g. D7) for confirmation. Details in [18](18-diwan-assistant.md).
 
 ## 8. Data model additions

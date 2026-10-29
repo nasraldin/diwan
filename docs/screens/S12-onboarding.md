@@ -1,5 +1,7 @@
 # S12 · First run (Parts A–B) · التشغيل الأول
 
+> **Redesign in progress (ADR-0011).** S12 is being rebuilt as a flow with two layouts — **Conversation** (default, Direction D) and **Step by step** (Direction C) — plus rich panels. Explorations: *Desktop App › Explorations*. The frame map below is the v1 card design, kept until the new frames replace it.
+
 **Purpose:** create the owner and the first workspace with the fewest possible questions, then hand over to the workspace Overview (S14). Flow and rules: [17 · First run & project lifecycle](../17-first-run-and-project-lifecycle.md).
 
 Desktop window: centred card 560–600 px on `bg/canvas`, lockup top-start, language switch top-end, step indicator "Step N of 4" (A2 = 1, B1 incl. Touch ID and recovery codes = 2, B2 = 3, B3 = 4; A1 is not counted), Back / Continue. Card + top bar + footer must fit 1440 × 900 in both languages (Arabic lines are taller — keep descriptions to ≤ 2 lines). No sidebar until B3 is done.
