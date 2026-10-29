@@ -14,6 +14,7 @@
 | U8 | **Explain the system** | Every automated decision has a "Why?" (policy, dispatcher reason). |
 | U9 | **Bilingual parity** | Every screen designed and tested in EN-LTR and AR-RTL. No fixed-width labels. |
 | U10 | **Empty states teach** | Each empty state says what to do next and offers the action. |
+| U11 | **Your layout, same flow** | Guided flows render in the owner's chosen layout — *Conversation* (default) or *Step by step* — switchable any time from the top bar without losing answers. Detailed choices open as **rich panels** in either layout ([ADR-0011](adr/0011-layout-variants-and-rich-panels.md)). |
 
 ## 2. Navigation
 

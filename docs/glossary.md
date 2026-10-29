@@ -106,3 +106,14 @@ One concept, one name, in both languages. UI strings, docs, code identifiers and
 | Needs you | بانتظارك | Approvals and questions |
 | Update | تحديث | PRs, completions, handoffs |
 | Info | معلومة | Digest-worthy |
+
+
+## Guided flows
+
+| Term (EN) | Arabic | Meaning |
+|---|---|---|
+| Flow | مسار | A guided sequence of steps (first run, setup checklist, new project) |
+| Step | خطوة | One question or decision in a flow |
+| Layout | التخطيط | How a flow is shown: *Conversation* (محادثة) or *Step by step* (خطوة بخطوة) |
+| Panel | لوحة | A rich control opened by a step (e.g. Agent freedom) beside the chat or as the page |
+| So far | حتى الآن | The rail summarising answers given in the current flow |
