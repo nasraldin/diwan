@@ -1,0 +1,42 @@
+# Screen specifications
+
+Each spec defines **purpose, layout, content, components, actions, states and platform differences**. Designs in Figma must match these specs; when a design decision changes a spec, update the spec in the same change.
+
+Component names refer to the [Figma library](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) (Button, Status Badge, Avatar, Agent Chip, Tag, Kbd, Autonomy Control, Input, Toggle, Checkbox, Progress, Count Badge, Nav Item, Project Item, Tab, Task Card, Approval Card, Notification Item, Channel Chip, Logo/*).
+
+| Spec | Screen |
+|---|---|
+| [S01](S01-home.md) | Home |
+| [S02](S02-board.md) | Board |
+| [S03](S03-task-detail.md) | Task detail |
+| [S04](S04-run.md) | Run (live) |
+| [S05](S05-approval.md) | Approval |
+| [S06](S06-notifications.md) | Notifications / Inbox |
+| [S07](S07-agents.md) | Agents, providers & runners |
+| [S08](S08-usage.md) | Usage & credits |
+| [S09](S09-settings.md) | Settings & policies |
+| [S10](S10-command-palette.md) | Command palette |
+| [S11](S11-plan-proposal.md) | Plan proposal review |
+| [S12](S12-onboarding.md) | Onboarding & device pairing |
+| [S13](S13-ios-system.md) | iOS system surfaces |
+
+## Frame sizes
+
+| Platform | Frames |
+|---|---|
+| Desktop | 1440 × 900 (primary), 1280 × 800 (check) |
+| Web | 1440, 1024, 768, 390 |
+| iOS | iPhone 16 Pro 402 × 874; check iPhone SE 375 × 667 |
+
+Every screen is delivered as **EN·Light, EN·Dark, AR·Light** at minimum (AR·Dark for Home and Board).
+
+## Sample data (use everywhere for consistency)
+
+| Item | Value |
+|---|---|
+| Workspaces | Work (ISKAN, Ajrly), Home (Diwan, Homelab) |
+| Project in focus | **Ajrly**, key `AJR` |
+| Tasks | AJR-142 *Add booking cancellation endpoint with refund rules* (Needs you) · AJR-147 *Refund rules for partial cancellations* (Running, Codex) · AJR-139 *Booking list pagination* (In review) · AJR-151 *Email receipt template* (Queued) · AJR-133 *Rate limiter for public API* (Done) |
+| Agents | Planner, Builder, Reviewer, Security, QA, Docs, Manager |
+| Accounts | Claude Max (personal) · Codex (ChatGPT Pro) · Gemini API · opencode |
+| Arabic titles | AJR-142 *إضافة واجهة إلغاء الحجز مع قواعد الاسترداد* |

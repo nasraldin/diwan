@@ -1,0 +1,98 @@
+# 05 · Agentic Scrumban workflow
+
+Diwan's way of working combines:
+
+- **Kanban** — continuous flow, visible columns, WIP limits;
+- **Scrum** — periodic planning, prioritisation and retrospectives, *without* mandatory sprints;
+- **XP** — tests first where it fits, continuous integration, automated tests, code review on every change;
+- **Human gates** — architecture, security-sensitive changes and production releases need you.
+
+## 1. Board columns
+
+| # | Column | Arabic | Entry rule | Exit rule | Default WIP |
+|---|---|---|---|---|---|
+| 1 | **Backlog** | المهام المؤجلة | Anything captured | Meets Definition of Ready | ∞ |
+| 2 | **Ready** | جاهزة | DoR met, dependencies known | Dispatcher starts a run | 10 |
+| 3 | **In Progress** | قيد التنفيذ | Run started on a branch/worktree | PR opened with passing local checks | per provider concurrency |
+| 4 | **Review** | المراجعة | PR open | Review agent approves (0 blocking comments) | 4 |
+| 5 | **QA** | ضمان الجودة | Review passed | CI green + every criterion has evidence | 4 |
+| 6 | **Awaiting You** | بانتظارك | A gate resolves to **Ask** | You approve (→ merge) or deny (→ In Progress) | — |
+| 7 | **Done** | مكتملة | Merged (or closed as won't do) | — | — |
+
+Boards read **right-to-left in Arabic**: Backlog is the rightmost column.
+
+## 2. Definition of Ready (DoR)
+
+A work item can enter **Ready** only when:
+
+1. Title states the outcome, not the activity.
+2. Acceptance criteria exist (2–7 checkable statements).
+3. Dependencies are linked (or explicitly "none").
+4. Size is **S** or **M** (L must be split; the Planner proposes a split).
+5. Labels that affect policy are set (`security`, `infra`, `migration`, `docs`…).
+6. It belongs to a project with at least one repo and a default Builder profile.
+
+The board shows a DoR checklist on items that fail it; "Plan this" asks the Planner to fix the gaps.
+
+## 3. Definition of Done (DoD)
+
+Mechanically checked by the QA stage — not by an agent's claim:
+
+- [ ] CI green on the PR head commit.
+- [ ] Review agent approved; no unresolved blocking comments.
+- [ ] Every acceptance criterion has evidence (test name, CI log line, screenshot, or explicit manual check by you).
+- [ ] No secrets detected (secret scan step).
+- [ ] Diff within project limits (default ≤ 800 changed lines; larger requires approval).
+- [ ] `HANDOFF.md` updated and docs touched if public behaviour changed.
+- [ ] Gate decisions recorded (who, when, which device).
+
+## 4. Roles in the flow
+
+| Stage | Default agent role | Provider rule | Output |
+|---|---|---|---|
+| Planning | **Planner** | Any; prefers strongest reasoning model available | Proposed child items (JSON, validated) |
+| Implementation | **Builder** | Fallback chain of the profile | Branch + commits + PR |
+| Review | **Reviewer** | **Must differ from the Builder's provider** when possible | PR review comments, approve/request changes |
+| Security review | **Security** | Triggered by labels/paths/policy | Findings on PR; blocks on high severity |
+| Architecture review | **Architect** | Triggered by labels/paths (e.g. new service, schema) | ADR draft or approval |
+| QA | **QA** | Any | Criteria → evidence table, CI result |
+| Docs | **Docs** | When public behaviour changes | Doc updates on the same PR |
+| Supervision | **Manager** | On demand | Daily catch-up, triage, re-plan proposals |
+| Decisions | **You** | — | Approvals, answers, priorities |
+
+## 5. Who picks the next task?
+
+**The dispatcher assigns; agents never self-select.** For each project, in order:
+
+1. Collect Ready items whose dependencies are Done.
+2. Sort by priority (P0 first), then age, then size (S before M).
+3. For each item, pick the profile: pinned profile → project default for the role.
+4. Pick a provider account from the profile chain that is Active, under budget, and below concurrency.
+5. Pick a runner that is online, has the repo and the adapter.
+6. Check `agent.run.start` policy (Auto/Notify/Ask/Off).
+7. Respect WIP limits of In Progress; stop when capacity is used.
+
+This keeps work predictable, avoids two agents on the same files, and makes every assignment explainable ("why did Codex get this?" is answered in the task's Activity).
+
+## 6. Ceremonies (automated, never mandatory)
+
+| Ceremony | When | What happens | Output |
+|---|---|---|---|
+| **Catch-up** | When you open Home after ≥ 4 h away, and 08:00 daily | Manager summarises since last look | "Since you last looked" card + optional email digest |
+| **Planning** | On demand ("Plan this") or weekly on Sunday 09:00 | Planner proposes next items, splits, priorities | Proposal you accept/edit |
+| **Replenish** | When Ready < 3 items | Notification: "Ready is running low" | — |
+| **Retro** | Weekly | Throughput, lead time, failures by cause, cost per task, provider performance | Retro report + suggested policy changes (as proposals) |
+
+## 7. Failure handling
+
+| Situation | Automatic response | When you are involved |
+|---|---|---|
+| Tests fail in QA | Back to In Progress with failure summary; Builder retries (max 2) | After retries exhausted → **Failed** + Needs you |
+| Review requests changes | Builder addresses comments (max 3 rounds) | After 3 rounds → Needs you |
+| Provider limit | Checkpoint + fallback per policy | If policy is Ask, or no provider left |
+| Agent stuck (no progress events for 10 min) | Nudge, then restart from checkpoint | After second stall |
+| Conflicting changes with main | Builder rebases; if conflicts persist, Manager proposes re-ordering | If conflicts touch gated paths |
+
+## 8. Metrics shown in Usage / Retro
+
+Lead time (Ready → Done), cycle time per column, throughput/week, first-pass QA rate, review rounds per PR, cost per task, cost per provider, handoffs per task, human interventions per task (goal: trending down).

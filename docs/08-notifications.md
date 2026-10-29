@@ -1,0 +1,76 @@
+# 08 · Notifications
+
+## 1. Model
+
+```
+Domain events → Notification rules → Notification (one per thread) → Channel deliveries
+```
+
+- Every notification belongs to a **thread** (`threadKey`, usually the work item). "Failed, retried, succeeded" is one thread, not three alerts.
+- **Read state syncs everywhere.** Acting in Telegram marks it read on desktop and iOS.
+- Every delivery is logged (channel, state, time, error).
+
+## 2. Severities
+
+| Severity | EN / AR | Examples | Default channels | Quiet hours |
+|---|---|---|---|---|
+| `critical` | Critical / حرج | Budget exceeded and paused, all providers unavailable, auth failure, security finding (high), kill switch triggered | In-app, push, Telegram, email | Ignored |
+| `needs_you` | Needs you / بانتظارك | Approval requested, agent question, task Failed after retries | In-app, push, Telegram; escalate to WhatsApp after 30 min | Held (except approvals marked urgent) |
+| `update` | Update / تحديث | PR ready, task Done, provider switched, plan proposal ready | In-app, push | Held |
+| `info` | Info / معلومة | Run started, retries, cooling ended | In-app only, daily email digest | Held |
+
+## 3. Event catalog (v1)
+
+| Event id | Severity | Title (EN) | Inline actions |
+|---|---|---|---|
+| `approval.requested` | needs_you | Approve: {action} | Approve · Deny · Open |
+| `run.question` | needs_you | {agent} asks: {question} | Reply · Open |
+| `task.failed` | needs_you | {key} failed: {reason} | Retry · Open |
+| `budget.exceeded` | critical | Budget reached on {project} | Raise budget · Switch provider |
+| `provider.unavailable` | critical | No provider available for {profile} | Open Agents |
+| `provider.auth_failed` | critical | {account} sign-in failed | Open Agents |
+| `security.finding` | critical/needs_you | Security finding on {key} | Open |
+| `pr.ready` | update | PR #{n} ready for review | Open PR |
+| `task.done` | update | {key} done | Open |
+| `provider.switched` | info/update | {from} limit reached — {to} took over | Open |
+| `plan.proposed` | update | Plan ready for {item}: {n} tasks | Review plan |
+| `catchup.daily` | info | Since you last looked | Open Home |
+
+## 4. Routing rules
+
+```yaml
+notifications:
+  routes:
+    - when: { severity: critical }           to: [inapp, push, telegram, email]
+    - when: { severity: needs_you }          to: [inapp, push, telegram]
+      escalate: { after: 30m, to: [whatsapp] }
+    - when: { severity: update, workspace: home }  to: [inapp]
+    - when: { severity: info }               digest: { daily: "08:00", to: email }
+  quietHours: "23:00-07:00"
+  awayMode:
+    needs_you: [push, telegram]
+  groupBy: thread
+```
+
+Routing uses the same scopes and explain tooling as settings ([07](07-settings-and-policies.md)).
+
+## 5. Channels
+
+| Channel | Implementation | Inbound actions | Notes |
+|---|---|---|---|
+| In-app | WebSocket → desktop panel, iOS inbox, web | All | Source design for all channels |
+| Push (iOS) | APNs (token auth), actionable categories, Live Activities | Approve/Deny (low-medium risk), Reply | High-risk opens the app → Face ID |
+| Telegram | Bot (grammY), inline keyboards | Approve/Deny, Reply, Retry | Accepts only the owner's chat id |
+| WhatsApp | WhatsApp Business Cloud API, interactive buttons | Approve/Deny, Reply | Outside the 24-hour window only approved templates can be sent → used for escalation |
+| Email | SMTP / Resend, React Email templates (EN/AR, RTL) | Signed, single-use, 15-min links | Digest + critical |
+| Webhook | Signed JSON POST | — | Slack/Discord/others later |
+
+## 6. Templates
+
+Each event has one template with locale variants (`en`, `ar`). Fields: `title`, `body`, `meta` (project · key · time), `actions[]`. Arabic templates are RTL; code, IDs and costs stay LTR inside bidi isolation (`⁨…⁩`).
+
+## 7. In-app notification centre
+
+- Desktop: right-hand panel (collapsible), tabs **Needs you · Updates · FYI**, grouped by thread, keyboard navigation (`J/K`, `A` approve, `D` deny, `E` mark done).
+- iOS: Inbox tab with the same tabs, swipe actions, batch approve for low-risk.
+- Web: same as desktop panel; full-screen on narrow widths.

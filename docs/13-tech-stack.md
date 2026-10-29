@@ -1,0 +1,68 @@
+# 13 · Tech stack
+
+Chosen for maturity and wide adoption, so that we do not hit limits later. Rationale lives in the [ADRs](adr/README.md).
+
+## 1. Summary
+
+| Layer | Choice | Why |
+|---|---|---|
+| Language | **TypeScript** everywhere except iOS | The agent ecosystem (Claude Agent SDK, Codex SDK, opencode, MCP SDK, node-pty, xterm.js) is TypeScript-first — ADR-0001 |
+| Runtime | **Node.js LTS** | Best compatibility with node-pty and agent SDKs |
+| Monorepo | **pnpm + Turborepo** | Shared contracts across server, runner, desktop, web |
+| API | **Fastify + Zod**, OpenAPI generated | Fast, mature; one schema source |
+| Realtime | **WebSocket** (`@fastify/websocket`) | Live runs, board, notifications |
+| Database | **PostgreSQL + Drizzle ORM** | Relational state + append-only events |
+| Orchestration | **Temporal** (TypeScript SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
+| Policy | Own TS rules engine → Cedar later | ADR-0005 |
+| Runner | Node daemon (launchd/systemd) + adapters | |
+| Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
+| UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js | Accessible primitives with RTL support |
+| i18n (web/desktop) | **i18next** + ICU messages, `dir="rtl"`, CSS logical properties | Arabic/English |
+| iOS | **SwiftUI (Swift 6)**, `swift-openapi-generator`, ActivityKit, WidgetKit, LocalAuthentication | Native feel, Live Activities, Face ID |
+| Push | APNs (token-based) via `@parse/node-apn` or `apns2` | |
+| Telegram | **grammY** | |
+| WhatsApp | WhatsApp Business Cloud API | |
+| Email | SMTP / Resend + **React Email** | |
+| Logs/tracing | **pino + OpenTelemetry** | |
+| Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots), Swift Testing | |
+| Packaging | Docker Compose (server), electron-builder (desktop), Xcode Cloud / TestFlight (iOS) | |
+| Network | **Tailscale** | No public exposure |
+
+## 2. Repository layout
+
+```
+diwan/
+├─ apps/
+│  ├─ server/          # Fastify API, WebSocket, notifications, GitHub/Telegram webhooks
+│  ├─ workflows/       # Temporal workflows + server-side activities
+│  ├─ runner/          # Runner daemon (runs activities on dev machines)
+│  ├─ desktop/         # Electron shell + embedded runner (optional)
+│  ├─ web/             # Browser build of the UI
+│  ├─ cli/             # `diwan` CLI
+│  └─ ios/             # SwiftUI app (Xcode project)
+├─ packages/
+│  ├─ contracts/       # Zod schemas: entities, events, settings, actions, pricing → OpenAPI
+│  ├─ policy/          # Policy engine (pure TS)
+│  ├─ adapters/        # claude-code, codex, opencode, gemini-cli, pty-generic
+│  ├─ ui/              # React components mirroring the Figma library
+│  ├─ i18n/            # Message catalogs en/ar + glossary keys
+│  ├─ tokens/          # Design tokens exported from Figma (CSS vars, Swift)
+│  └─ skills/          # Built-in Diwan skills
+├─ brand/              # Logo SVG/PNG
+├─ deploy/             # docker-compose.yaml, Temporal config, backups
+└─ docs/
+```
+
+## 3. Design tokens pipeline
+
+Figma variables (Color Light/Dark, Dimension, Language) → exported JSON → `packages/tokens` build:
+
+- `tokens.css` — `--dw-*` CSS variables, `[data-theme=dark]` and `[dir=rtl]` overrides;
+- `Tokens.swift` — `Color.dw.*`, spacing, radius;
+- TypeScript constants for charts.
+
+Token names match the Figma code syntax already set on every variable (`var(--dw-bg-surface)`).
+
+## 4. Versions policy
+
+Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan itself once phase 2 lands). Agent CLIs/SDKs are upgraded only after adapter contract tests pass.

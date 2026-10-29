@@ -1,0 +1,94 @@
+# Glossary · المصطلحات
+
+One concept, one name, in both languages. UI strings, docs, code identifiers and notifications must use these terms. If a new concept appears, add it here first.
+
+## Structure
+
+| Concept | English (UI) | Arabic (UI) | Code identifier | Meaning |
+|---|---|---|---|---|
+| Workspace | Workspace | مساحة العمل | `workspace` | Top-level grouping (Work, Home) with its own defaults |
+| Project | Project | المشروع | `project` | One product/codebase; links repos, agents, gates, budget |
+| Repository | Repository | المستودع | `repo` | A Git repository linked to a project |
+| Board | Board | اللوحة | `board` | Agentic Scrumban board of a project |
+| Work item | Work item | عنصر عمل | `workItem` | Epic, Story, Task or Bug |
+| Epic | Epic | ملحمة | `epic` | Large outcome made of stories |
+| Story | Story | قصة | `story` | User-facing slice of an epic |
+| Task | Task | مهمة | `task` | Smallest unit an agent executes |
+| Bug | Bug | خلل | `bug` | Defect, treated as a task |
+| Acceptance criteria | Acceptance criteria | معايير القبول | `acceptanceCriteria` | Checklist that defines done for an item |
+| Dependency | Depends on / Blocks | يعتمد على / يحجب | `dependency` | Ordering between items |
+
+## Agents & execution
+
+| Concept | English | Arabic | Code | Meaning |
+|---|---|---|---|---|
+| Agent | Agent | الوكيل | `agent` | Agent profile: role + instructions + skills + provider chain |
+| Role | Role | الدور | `role` | Planner, Builder, Reviewer, Security, Architect, QA, Docs, Manager |
+| Provider | Provider | المزوّد | `provider` | Vendor/tool: Claude, Codex, Gemini, opencode… |
+| Provider account | Account | الحساب | `providerAccount` | One subscription or API key of a provider |
+| Run | Run | التشغيل | `run` | One attempt by one agent on one task |
+| Runner | Runner | المشغّل | `runner` | Daemon on a machine that executes runs |
+| Adapter | Adapter | المحوّل | `adapter` | Runner plugin that drives one agent CLI/SDK |
+| Handoff | Handoff | التسليم | `handoff` | Passing a task between agents via `HANDOFF.md` + checkpoint |
+| Checkpoint | Checkpoint | نقطة حفظ | `checkpoint` | Commit + handoff note left by a run |
+| Fallback chain | Fallback | البديل | `fallbackChain` | Ordered providers to try when one is unavailable |
+| Dispatcher | Dispatcher | الموزّع | `dispatcher` | Deterministic code that assigns tasks |
+| Planner | Planner | المخطِّط | `planner` | LLM agent that breaks down and re-plans work |
+| Usage | Usage | الاستهلاك | `usage` | Tokens and cost |
+| Credits | Credits | الرصيد | `credits` | Remaining quota (exact for API, estimated for plans) |
+| Cooling | Cooling down | في فترة التبريد | `cooling` | Provider account rate-limited until a reset time |
+
+## Control
+
+| Concept | English | Arabic | Code | Meaning |
+|---|---|---|---|---|
+| Policy | Policy | السياسة | `policy` | Rule mapping an action (+ conditions) to a mode |
+| Action | Action | الإجراء | `action` | Catalogued thing an agent/system can do (`git.merge`) |
+| Autonomy mode | Mode | الوضع | `mode` | Off / Ask / Notify / Auto |
+| Off | Off | إيقاف | `off` | Never allowed |
+| Ask | Ask | اسأل | `ask` | Needs your approval |
+| Notify | Notify | أبلغ | `notify` | Runs, then tells you |
+| Auto | Auto | تلقائي | `auto` | Runs silently |
+| Scope | Scope | النطاق | `scope` | Global, Workspace, Project, Agent, Task |
+| Lock | Locked | مقفل | `locked` | Higher scope value that lower scopes cannot override |
+| Gate | Gate | بوابة | `gate` | Point in the workflow that requires a decision |
+| Approval | Approval | الموافقة | `approval` | Request for a human decision on an Ask action |
+| Approve | Approve | موافقة | `approve` | |
+| Deny | Deny | رفض | `deny` | |
+| Always allow here | Always allow here | السماح دائمًا هنا | `allowAlways` | Approve and create a scoped Auto rule |
+| Preset | Preset | إعداد مسبق | `preset` | Supervised, Balanced, Autopilot |
+| Away mode | Away mode | وضع الغياب | `awayMode` | Routing profile while away |
+| Kill switch | Pause all | إيقاف الكل | `pauseAll` | Global/workspace/project/provider pause |
+| Audit log | Activity | السجل | `audit` | Every change and decision |
+
+## Statuses (UI labels — must match the Status Badge component)
+
+| Status | English | Arabic | Colour token |
+|---|---|---|---|
+| Running | Running | قيد التشغيل | `status/running` |
+| Needs you | Needs you | بانتظارك | `status/needs-you` |
+| In review | In review | قيد المراجعة | `status/review` |
+| Done | Done | مكتمل | `status/done` |
+| Failed | Failed | فشل | `status/failed` |
+| Queued | Queued | في الانتظار | `status/idle` |
+| Paused | Paused | متوقف مؤقتًا | `status/idle` |
+
+## Navigation (top-level views)
+
+| English | Arabic | Icon |
+|---|---|---|
+| Home | الرئيسية | Home |
+| Board | اللوحة | Board |
+| Agents | الوكلاء | Agent |
+| Usage | الاستهلاك | Usage |
+| Settings | الإعدادات | Settings |
+| Inbox / Notifications | الوارد / الإشعارات | Bell |
+
+## Notification severities
+
+| English | Arabic | Meaning |
+|---|---|---|
+| Critical | حرج | Always delivered, ignores quiet hours |
+| Needs you | بانتظارك | Approvals and questions |
+| Update | تحديث | PRs, completions, handoffs |
+| Info | معلومة | Digest-worthy |
