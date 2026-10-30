@@ -28,3 +28,25 @@ Presets, Away mode, quiet hours, pause switches, notification channels, language
 
 ## CLI parity
 Every item has a `diwan config` key shown in a copy button (⌘-click on desktop).
+
+## Design (Figma — Desktop App › 06 · Settings & Policies)
+Section `113:188`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. The layout is the app sidebar, a 220 px settings section list, and a content column with the title, a one-line description and the Scope Switcher:
+- Autonomy · Workspace: presets (Balanced selected) and the action catalog. Each action has an Autonomy mode; locked actions show a lock.
+- Autonomy · Project override: *Install dependencies* changed to Auto. The row says “Changed at Project · overrides Workspace”, and an Undo toast appears.
+- Confirm moving to Auto: shows how often this would have run alone in the last 7 days.
+- Explain: why *Run database migrations* is Ask. Global is effective and locked; Workspace and Project are ignored. Shows the `diwan config` key with Copy.
+- Policy rules: three rules with dry runs (two match, one doesn't).
+- Approvals: timeout, what happens on timeout, highest risk you can approve outside Diwan, and Touch ID for high risk.
+- Notifications · routing and quiet hours: channel chips per kind; quiet hours 22:00–07:00; Away mode; daily summary.
+- Notifications · channels: Telegram, WhatsApp, Email and Webhook, each with test or connect.
+- Agents · defaults: stall timeout, the first account per role, and paths no agent may edit.
+- Skills: one each of Skill, Rule, MCP and Command.
+- Projects · Ajrly: repository, task key and WIP limits, daily budget, CI, and labels that change policy.
+- Devices: this Mac has no revoke button; every other device does.
+- Appearance & language: theme cards, density and language (this Mac only).
+- Activity: search and the change and decision log, with *Revert* on your own changes.
+
+Decisions:
+- **One primary action per section.** *Add rule* on Policy rules, *Add skill* on Skills. Other sections save on change and offer Undo.
+- **Mode labels** follow the glossary: Off · Ask · Notify · Auto / إيقاف · اسأل · أبلغ · تلقائي.
+- **Arabic copy.** No Arabic prefix is joined to a Latin word anywhere in the file, for example «الميزانية وفحوص CI» and «رسائل Telegram». See [19 §4](../19-voice-and-copy.md).

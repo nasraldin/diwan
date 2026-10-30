@@ -136,6 +136,8 @@ Evidence came from scripted inspection of every component set in *Diwan — Desi
 | 19 | P1 data honesty | Budget Meter drew a fixed 70% bar, whatever the amounts said ($25.00 / $25.00 and $1.10 / $10.00 looked the same), and in RTL it filled from the left. | The bar is now a Progress instance, so the value and RTL come from Progress. Until the library is published, S08 uses a token-bound bar computed from the amounts. |
 | 20 | P1 data honesty | KPI Tile always showed an up arrow, even next to “12% less than last week”. | New `Show trend icon` boolean, off by default; the delta text says the direction in words. |
 | 21 | P2 RTL | Period Filter RTL kept its presets and navigation aligned to the left. | RTL variants align to the right. |
+| 22 | P1 contrast | Toggle Off used `bg/muted`, so the track was 1.26:1 (light) and 1.04:1 (dark) against its card. It was practically invisible in dark mode (WCAG 1.4.11 needs 3:1). | Off track is `border/strong`: 4.21:1 in light, 3.55:1 in dark. Checkbox and Radio already used `border/strong`. |
+| 23 | P2 copy | Preset Tile default said “PRs alone, ask to merge”. Scope Switcher RTL showed English labels (Global, Home). | “Opens change requests alone, asks to merge”. RTL labels are in Arabic (عام · العمل), and the example workspace is “Work”. |
 
 Re-check after the fixes: 0 unstyled text, 0 odd spacing, 0 unmirrored RTL arrows, 0 interactive sets without Focus. The only raw colours left are the 13 ANSI terminal swatches.
 
