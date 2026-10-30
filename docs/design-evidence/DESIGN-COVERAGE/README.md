@@ -2,7 +2,7 @@
 
 Task `DESIGN-REFINE` · 2026-10-29 · saved, unpublished.
 
-[Live review in Figma](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2?node-id=118-15) · [Full coverage report](../../19-component-coverage.md).
+[Live review in Figma](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2?node-id=118-15) · [Full coverage report](../../20-component-coverage.md).
 
 | Combination | Review node | Snapshot |
 |---|---|---|

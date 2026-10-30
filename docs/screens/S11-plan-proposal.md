@@ -13,3 +13,21 @@ Accepted tasks are created in **Ready** (or Backlog if DoR fails) with a link ba
 
 ## iOS
 Read-only list with Accept all / Discard; editing deferred to desktop.
+
+## Design (Figma — Desktop App › 02b · Plan proposal (S11))
+Section `120:2089`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+- Review: a dependency graph (P-1 → P-2 and P-3 → P-4 and P-5 → P-6), two warnings (infra/** needs Security review; overlap in src/billing runs one after the other) and six proposed tasks, each with *Accept* and *Remove*
+- Edit a task inline: P-3 is selected in the graph and its row expands into acceptance criteria, labels and expected paths
+- More actions (⋯): *Re-plan with notes*, *Copy plan as Markdown*, *Open in the Assistant*
+- Re-plan with notes: a dialog with the notes field and the estimated cost; the current plan stays until the new one is ready
+- Planner drafting: an info alert and placeholders; *Discard* and *Accept all* are disabled
+- Accepted: “Added 5 tasks to Ready and 1 to Backlog”, P-6 waits because it has no criteria, and *Open board* is the only action
+- Discard: a destructive confirm without type-to-confirm, because nothing on the board is deleted
+
+Decisions:
+- **Primary action.** *Accept all* is the only primary action. *Discard* is secondary, and *Re-plan* lives in ⋯.
+- **Graph edges.** They curve and point one way (an arrow on the dependent task). In RTL the graph mirrors.
+- **Arabic copy.** Arabic prefixes never join a Latin word or a tatweel («ملاحظات إلى Planner», «للمهمة P-6»). See [19 §4](../19-voice-and-copy.md).
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the task list grows up to the 1280 px reading width; the graph stays 360.

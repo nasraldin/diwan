@@ -8,7 +8,7 @@
 
 **Tech stack:** Official Figma MCP / Plugin API; existing Color, Dimension and Language collections; Geist, Readex Pro and Geist Mono. No Figma Agent, AI generation, dependencies, app behavior changes or publishing.
 
-**Spec:** `docs/19-component-coverage.md`, Owner screenshot references, approved by “go ahead and build them correctly”.
+**Spec:** `docs/20-component-coverage.md`, Owner screenshot references, approved by “go ahead and build them correctly”.
 
 ## Global constraints
 

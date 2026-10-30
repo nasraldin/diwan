@@ -24,6 +24,7 @@
 ## 4. UI & i18n
 - Use only components and tokens from `packages/ui` / `packages/tokens` (mirrors the Figma library).
 - No hard-coded user-facing strings; keys in `packages/i18n` (`en.json`, `ar.json`).
+- Write every string by the rules in [19 · Voice & UI copy](19-voice-and-copy.md): natural English (British spelling), and natural Modern Standard Arabic (no dialect, no word-for-word translation).
 - CSS logical properties only (`margin-inline-start`, never `margin-left`).
 - Wrap code, keys, paths, costs in bidi isolation (`<bdi dir="ltr">`).
 - Western digits; dates/times formatted with `Intl` per locale.

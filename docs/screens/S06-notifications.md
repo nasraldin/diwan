@@ -19,3 +19,24 @@ Long-press/hover → "Delivered: in-app ✓ push ✓ Telegram ✓ · WhatsApp no
 
 ## States
 Empty per tab ("Nothing needs you"), offline, quiet-hours indicator (moon icon in header with end time).
+
+## Design (Figma — Desktop App › 07 · Notifications)
+Section `103:93010`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. The inbox is the *Inbox* tab of the shared end-side panel (400 × 832, opaque, the same shell as S16; the start side in Arabic):
+- Needs you, with the keyboard selection on the first item and a hint bar (J K · A · D · R · E)
+- Reply inline to a question (Reply mode)
+- Updates, with a thread collapsed under its first item (“3 more on AJR-147”)
+- FYI (nothing asks for action)
+- Delivery details on hover: a popover listing each channel and time, with email held for quiet hours
+- Empty: “Nothing needs you”, and no action
+- Quiet hours: a moon in the header and a one-line note on what is held
+- Offline banner at the top of the list
+- Collapsed to a glass rail with the Inbox count
+
+Decisions:
+- The panel is 400 px, not 380, so it matches the Assistant panel it shares space with.
+- **Tab counts.** Only *Needs you* uses the saffron count. Updates is neutral, and FYI has no count.
+- A question item hides *Deny*. Its actions are *Answer* and *Open*.
+- **Quiet hours** live in the header as an icon only. The explanation sits at the top of the list, so the tabs never get squeezed.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Inbox panel keeps 400 px; Home beside it gets wider.

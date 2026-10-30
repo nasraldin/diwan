@@ -41,3 +41,19 @@ Large title "Home" · Needs you cards full width with swipe actions · Running n
 
 ## Arabic
 Mirrored; greeting "مساء الخير يا نصر"; costs and keys LTR (`$0.42`, `AJR-142`); section titles: بانتظارك · قيد التشغيل الآن · منذ آخر زيارة.
+
+## Design (Figma — Desktop App › S01 · Home)
+Section `79:2`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+- Default: Needs you (approval, question card, failed task), Running now, Since you last looked
+- Question answered inline (the card shows its receipt and the count drops)
+- All clear: a calm empty state under Needs you, with *Open board* as the only action
+- Pause all, confirm dialog over a scrim
+- Paused: warning banner, paused run rows, and the toolbar control turns into *Resume* (the only resume action on the page)
+- Offline: offline banner with the last sync time; changes are queued and sent on reconnect
+
+Layout: a 760 px main column in attention order, and a 320 px end rail (the start side in Arabic) with *Usage today* (one opaque meter per account: status badge, progress, plain-language caption) and the *Ready queue* (queued items use the ink `status/idle` dot). Content past the window fades under a `bg/canvas` scroll edge. Titles use Title/XL; until the library is published they fall back to Display and carry a `wantStyle` marker.
+
+Library fix included: the RTL Run Row progress fill now starts on the right. Local instances pick it up after the design system library is published.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here both rows: collapsed, and collapsed with the Board tooltip and the projects flyout. The main column grows from 760 to 928; the rail stays 320.
