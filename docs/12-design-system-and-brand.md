@@ -133,6 +133,9 @@ Evidence came from scripted inspection of every component set in *Diwan — Desi
 | 16 | P2 RTL | Skeleton had fixed bar widths and no Direction. | Bars are fluid; `Direction=LTR/RTL` variants added. |
 | 17 | P1 semantics | Tab counts used the saffron *Needs you* fill, so “Runs 4” read as an alert. Tab was also marked legacy, though no other component offers 4+ section tabs. | Counts are neutral (`bg/muted` + `text/secondary`). Tab is current again: use it for section tabs inside one surface; Segmented Control is for 2–3 option toggles. |
 | 18 | P2 hierarchy | Registry Item stacked five same-weight lines (name, kind, description, scope, version), so a skill took 166 px and the kind looked like body text. | Name and a neutral kind pill share the top line; scope and version share the meta line (version in `text/tertiary`). Height is now 100 px (LTR). |
+| 19 | P1 data honesty | Budget Meter drew a fixed 70% bar, whatever the amounts said ($25.00 / $25.00 and $1.10 / $10.00 looked the same), and in RTL it filled from the left. | The bar is now a Progress instance, so the value and RTL come from Progress. Until the library is published, S08 uses a token-bound bar computed from the amounts. |
+| 20 | P1 data honesty | KPI Tile always showed an up arrow, even next to “12% less than last week”. | New `Show trend icon` boolean, off by default; the delta text says the direction in words. |
+| 21 | P2 RTL | Period Filter RTL kept its presets and navigation aligned to the left. | RTL variants align to the right. |
 
 Re-check after the fixes: 0 unstyled text, 0 odd spacing, 0 unmirrored RTL arrows, 0 interactive sets without Focus. The only raw colours left are the 13 ANSI terminal swatches.
 
