@@ -51,7 +51,7 @@ Section `79:2`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Da
 - Paused: warning banner, paused run rows, and the toolbar control turns into *Resume* (the only resume action on the page)
 - Offline: offline banner with the last sync time; changes are queued and sent on reconnect
 
-Layout: a 760 px main column in attention order, and a 320 px end rail (the start side in Arabic) with *Usage today* (one opaque meter per account: status badge, progress, plain-language caption) and the *Ready queue* (queued items use the ink `status/idle` dot). Content past the window fades under a `bg/canvas` scroll edge. Titles use Title/XL; until the library is published they fall back to Display and carry a `wantStyle` marker.
+Layout: a 760 px main column in attention order, and a 320 px end rail (the start side in Arabic) with *Usage today* (one *Account Meter* per account, State Active or Cooling: status, progress, plain-language caption) and the *Ready queue* (queued items use the ink `status/idle` dot). Content past the window fades under a `bg/canvas` scroll edge. Titles use Title/XL; until the library is published they fall back to Display and carry a `wantStyle` marker.
 
 Library fix included: the RTL Run Row progress fill now starts on the right. Local instances pick it up after the design system library is published.
 

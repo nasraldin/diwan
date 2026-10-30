@@ -37,8 +37,10 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - S02 **List view** row built (`134:426`, `134:1005`, `134:1527`, `134:2118`).
 - Overrides that now match the library (Tab count fills, Toggle off fill, hidden KPI arrows, skeleton widths, Key Value row fills) render the same and were checked visually. They're left in place, because the API can only reset all of an instance's overrides at once, which would also drop its text.
 
-## Waiting on the owner
-- **Account Meter** (`88:1011`, key `324fa77f…`) was blocked from publishing, together with Chart Frame, because each defined text properties that no layer used. Those properties are now deleted (audit row 29), and a library-wide scan finds no others. Publish the library again to release both. Until it is, S01's *Usage today* rail keeps its meter built from published Progress and Status Badge.
+## Account Meter on S01 (2026-10-30)
+- The library was republished with Account Meter and Chart Frame. S01's *Usage today* rail now uses Account Meter instances (State Active and Cooling, Direction LTR and RTL) in all 64 places on the page: every theme, language, state and collapsed row. The hand-built meters are gone.
+- Copy carried over through the component's text properties. In Arabic the Active usage line is shortened to "42% من فترة 5 ساعات" with "يتبقّى نحو ساعتين و40 دقيقة", so both fit side by side in the 320 px rail; there is no LRM, so "42%" reads first. Cooling uses "Limit reached / Resets at 14:00" and "بلغ الحدّ / يُعاد التعيين عند 14:00".
+- The stored `run01` script still builds the old hand-built meter. Don't re-run it for S01 without switching it to Account Meter first.
 
 ## Next
 - Every desktop screen (S01–S12, S14–S16) is designed. Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
