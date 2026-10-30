@@ -48,7 +48,7 @@ Decisions:
 - **Collapsible columns.** Any column can collapse to a 44 px rail with its count, status dot and vertical name. Backlog and Done start collapsed, so the five working columns (198 px) fit next to the sidebar at 1440 px. In Arabic the rails read top to bottom.
 - **WIP in the header.** When a column has a limit, the header shows only the fraction (3/10), not a count *and* a fraction. Over the limit, the header turns `border/warning`.
 - **Copy.** The header buttons are *Plan a feature…* and *Add item* (verb first, [19 §3](../19-voice-and-copy.md)). Card meta says “#46 · 2 comments”, not “PR”, following the glossary term *change request*.
-- **List view** is waiting for the library publish. Its rows use the updated Table Row (aligned cells, plus Priority, Size and Updated). See [12 §9](../12-design-system-and-brand.md) #14.
+- **List view** is the last row of the section, in all four variants. It's a sortable table of Table Row instances with aligned cells: Key, Title, Status, Agent, Priority, Size, Cost and Updated. It's sorted by Updated, with the selected row and the hover row shown, and *List* is selected in the Board/List switch. See [12 §9](../12-design-system-and-brand.md) #14.
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the five working columns grow from 198 to 238 px.

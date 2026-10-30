@@ -30,31 +30,15 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 
 - **Sidebar modes (DIW-016):** every desktop frame with an app sidebar now has the sidebar toggle. Each screen (S01–S11, S14–S16) has a *Sidebar collapsed* row in all four variants, showing how its content reflows. S01 also has a row with the hover tooltip and the projects flyout. The rule is in [12 §5.1](docs/12-design-system-and-brand.md). Builders read the shared `mode` flag (`collapsed`); `runC` builds a collapsed row from any screen script.
 
+## Library publish follow-up (2026-10-30)
+- Published library pulled into the desktop file. 21,700 top-level instances were swapped to the published versions with their overrides kept. Renamed variants (the new `Mode=Expanded` axis, Glass Icon Button) were matched by their remaining properties.
+- The 60 hand-built collapsed rails are now *Sidebar* `Mode=Collapsed` instances, with workspace, active page, projects and machine states carried over. The 4 hover flyouts are *Sidebar Flyout* instances. The 376 expanded-sidebar toggles use the library `Icon/Sidebar` and `Icon/Sidebar RTL`. The *Local stand-ins* page is deleted. Builders (`app` → `railSB`, `sbToggle`) now use the library components.
+- Title/XL: the two remaining Display fallbacks are switched.
+- S02 **List view** row built (`134:426`, `134:1005`, `134:1527`, `134:2118`).
+- Overrides that now match the library (Tab count fills, Toggle off fill, hidden KPI arrows, skeleton widths, Key Value row fills) render the same and were checked visually. They're left in place, because the API can only reset all of an instance's overrides at once, which would also drop its text.
+
 ## Waiting on the owner
-- **Publish the design system library.** Until then, the desktop file can't use these fixes:
-  - Title/XL (frames carry a `wantStyle` marker and fall back to Display)
-  - `material/selected` (dark switches)
-  - Focus and Disabled variants
-  - RTL Run Row progress
-  - Account Meter
-  - Table Row with aligned cells plus Priority, Size and Updated
-  - Task Card meta wrapping
-  - Fluid and RTL Skeleton
-  - Neutral Tab counts
-  - Registry Item hierarchy
-  - Budget Meter on Progress
-  - KPI trend icon off
-  - Period Filter RTL
-  - Toggle off-track contrast
-  - Preset Tile and Scope Switcher copy
-  - Command Result icons
-  - Dialog confirm field
-  - Sidebar set (Expanded/Collapsed), `Mode` on Nav Item, Workspace Switcher, Project Item, Runner Item and Group Header, Sidebar Flyout, `Icon/Sidebar` and `Icon/Sidebar RTL`, `layout/*` tokens
-- After the publish:
-  - Update library instances in the desktop file.
-  - Swap the Title/XL fallbacks.
-  - Build the S02 **List view** row.
-  - Remove the local overrides that only existed to stand in for the fixes (Tab count fills, skeleton bar widths, Key Value row fills, budget bars, Toggle off fills, hidden KPI arrows, Dialog confirm fields). Swap the hand-built collapsed rails and flyouts for the Sidebar and Sidebar Flyout components, and delete the *Local stand-ins* page.
+- **Account Meter** (`88:1011`, key `324fa77f…`) is still not in the published library: importing it by key fails, while every other set imports. Please check that it's ticked in the publish dialog. Until it is, S01's *Usage today* rail keeps its meter built from published Progress and Status Badge.
 
 ## Next
 - Every desktop screen (S01–S12, S14–S16) is designed. Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
