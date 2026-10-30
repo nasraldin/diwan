@@ -1,4 +1,4 @@
-# HANDOFF — Diwan desktop screens (DIW-001 … DIW-009)
+# HANDOFF — Diwan desktop screens (DIW-001 … DIW-015)
 
 Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27tqrvRslqODuVMeU`) and *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`).
 
@@ -18,6 +18,12 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
   | S03 Task detail | 03 | `100:20681` | 9 |
   | S05 Approval | 03b (new page) | `100:93046` | 6 |
   | S04 Run | 04 | `101:53202` | 8 |
+  | S06 Notifications | 07 | `103:93010` | 9 |
+  | S07 Agents | 04 | `105:8191` | 6 |
+  | S08 Usage | 05 | `109:3873` | 6 |
+  | S09 Settings | 06 | `113:188` | 14 |
+  | S10 Command palette | 08 | `119:2` | 6 |
+  | S11 Plan proposal | 02b (new page) | `120:2089` | 7 |
 
 - **Arabic spelling sweep:** tanwīn al-fatḥ goes on the letter before the alif. Applied to every default string in the design system and to the desktop file.
 - **RTL fix:** `row()` in the stored builder lib already mirrors children in RTL. Screen scripts no longer flip rows a second time. S02, S03, S04 and S05 were rebuilt after this fix.
@@ -33,20 +39,30 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
   - Task Card meta wrapping
   - Fluid and RTL Skeleton
   - Neutral Tab counts
+  - Registry Item hierarchy
+  - Budget Meter on Progress
+  - KPI trend icon off
+  - Period Filter RTL
+  - Toggle off-track contrast
+  - Preset Tile and Scope Switcher copy
+  - Command Result icons
+  - Dialog confirm field
 - After the publish:
   - Update library instances in the desktop file.
   - Swap the Title/XL fallbacks.
   - Build the S02 **List view** row.
-  - Remove the local overrides that only existed to stand in for the fixes (Tab count fills, skeleton bar widths, Key Value row fills).
+  - Remove the local overrides that only existed to stand in for the fixes (Tab count fills, skeleton bar widths, Key Value row fills, budget bars, Toggle off fills, hidden KPI arrows, Dialog confirm fields).
 
 ## Next
-- S06 Notifications, then S07 Agents, S08 Usage, S09 Settings, S10 Command palette, S11 Plan proposal (and S13 iOS where relevant). Android is on hold.
+- Every desktop screen (S01–S12, S14–S16) is designed. Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
 
 ## Decisions
 - Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
 - Tab is the section-tab component again. Segmented Control is for 2–3 option toggles.
 - Copy says “change request”, not “PR”. In Arabic, signed diff numbers are written as words.
 - A locked policy hides *Always allow here*.
+- Arabic prefixes never join a Latin word or a tatweel. Signed numbers and mixed amounts are written as words or bidi-isolated.
+- Every chart, bar and ring is drawn to its real values, and totals add up across a screen.
 
 ## Open questions
 - None.
