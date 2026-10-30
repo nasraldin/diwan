@@ -32,3 +32,6 @@ Decisions:
 - **Usage bar by state.** A cooling account's bar uses `text/warning`. Failed and Disabled accounts hide the bar and show only the reason.
 - **Agent chip avatar.** The avatar shows the first provider in the profile's chain.
 - **Registry Item** was restyled while building the editor ([12 §7](../12-design-system-and-brand.md) #18).
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Profiles table fills 1328 px; the Scope column takes the extra width.

@@ -28,3 +28,6 @@ Decisions:
 - **Primary action.** *Accept all* is the only primary action. *Discard* is secondary, and *Re-plan* lives in ⋯.
 - **Graph edges.** They curve and point one way (an arrow on the dependent task). In RTL the graph mirrors.
 - **Arabic copy.** Arabic prefixes never join a Latin word or a tatweel («ملاحظات إلى Planner», «للمهمة P-6»). See [19 §4](../19-voice-and-copy.md).
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the task list grows up to the 1280 px reading width; the graph stays 360.

@@ -40,3 +40,6 @@ Decisions:
 - Copy follows the glossary: “change request #48”, not “PR #48”. Arabic buttons: موافقة · السماح دائمًا هنا · رفض.
 - **Arabic numbers.** The policy line stays LTR and Mono. Mixed runs like “+184 −32” are bidi-isolated so the signs keep their order.
 - **Spelling sweep.** Tanwīn al-fatḥ now sits on the letter before the alif («دائمًا», «اختبارًا») in every Arabic default string in the design system and the desktop file ([19 §4](../19-voice-and-copy.md)).
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the review modal stays centred; Home behind it reflows.

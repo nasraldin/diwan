@@ -54,3 +54,6 @@ Section `79:2`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Da
 Layout: a 760 px main column in attention order, and a 320 px end rail (the start side in Arabic) with *Usage today* (one opaque meter per account: status badge, progress, plain-language caption) and the *Ready queue* (queued items use the ink `status/idle` dot). Content past the window fades under a `bg/canvas` scroll edge. Titles use Title/XL; until the library is published they fall back to Display and carry a `wantStyle` marker.
 
 Library fix included: the RTL Run Row progress fill now starts on the right. Local instances pick it up after the design system library is published.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here both rows: collapsed, and collapsed with the Board tooltip and the projects flyout. The main column grows from 760 to 928; the rail stays 320.

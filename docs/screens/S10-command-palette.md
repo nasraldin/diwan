@@ -22,3 +22,6 @@ Decisions:
 - **Footer hints:** move ↑↓ · open ↵ · ask Diwan ⌘↵ (للتنقل · للفتح · لسؤال ديوان).
 - **Language switch.** On Arabic screens, the option to switch language is written in English (“Switch to English”), as [19 §4](../19-voice-and-copy.md) allows.
 - **Bidi.** Latin queries inside Arabic labels are bidi-isolated, and policy lines in Arabic use the key form (`plan.create → auto · scope=workspace`).
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the palette stays centred at 600 px; Home behind it reflows.

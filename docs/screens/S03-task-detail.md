@@ -59,3 +59,6 @@ Decisions:
 - Tabs are the Tab component (section tabs). Their counts are neutral ([12 §7](../12-design-system-and-brand.md) #17).
 - Details are Key Value rows without their own fill, so they look the same in light and dark. Links (change request, depends on, blocks) use the Link kind.
 - Cost always adds up: $0.12 + $0.94 + $0.62 + $0.16 = $1.84 across 4 runs.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the board behind the sheet gets wider; the sheet keeps 640 px.

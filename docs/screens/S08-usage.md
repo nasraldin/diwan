@@ -31,3 +31,6 @@ Rules applied:
 - **Totals add up across the screen:** KPI total, chart legend, project split and account captions.
 - **Bars and rings are drawn to the real values:** donut 14.10/18.40, budget 6.20/25 and 1.10/10.
 - **Arabic currency.** Mixed amount ranges are written as «‎$1.10 من أصل ‎$10.00», so they never reverse in RTL.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the KPI row and the cost chart fill 1328 px; the Accounts column stays 396.

@@ -73,12 +73,31 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | Cards | Task Card (+ Blocked, Not ready, Handoff, Dragging), Task Card Compact, Approval Card (Pending, Deny with note, Decided, Expired), Approval Card Compact |
 | Notifications | Notification Item (+ Selected, Reply), Channel Chip, Thread Count |
 | Feedback & Overlays | Banner, Inline Alert, Toast, Empty State, Error State, Skeleton, Dialog (Confirm/Destructive), Side Sheet Header, Menu Item, Menu, Tooltip, Popover |
-| App Shell | Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Diwan Button, Panel Tabs, Icon Rail, Command Result, Command Preview, Command Palette |
+| App Shell | Sidebar (Mode=Expanded/Collapsed), Sidebar Flyout, Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Diwan Button, Panel Tabs, Command Result, Command Preview, Command Palette (Icon Rail is deprecated) |
 | Work | Column Header, Dispatcher Strip, Table Header Cell, Table Row, Run Row, Timeline Event, Diff File Row, Diff Line, Review Comment, Terminal, Acceptance Criterion, Evidence Row, Policy Line, Graph Node, Proposed Task Row, Chain Row |
 | Assistant & Setup | Assistant Header, Confirmation Card, Source Chip, Answered By, Suggestion Chip, Setup Progress, Checklist Item, Provisioning Step, Project Card, Health Pill, Help Card, Repo Row, Template Tile |
 | Usage & Settings | KPI Tile, Account Meter, Bar Chart, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra |
 | Flows (ADR-0011) | Diwan Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
 | iOS & iPadOS | Tab Bar, Large Title Nav, Bottom Sheet, Swipe Row, Push Notification (4 categories), Live Activity, Dynamic Island, Widget (Small/Medium/Lock Screen) |
+
+### 5.1 Sidebar modes and page layout (desktop)
+
+The sidebar has two modes, both glass, on the start side (the end side in Arabic):
+
+| Mode | Width | What shows |
+|---|---|---|
+| **Expanded** | 272 (`layout/sidebar-expanded`) | Workspace switcher, navigation with labels, projects, machines |
+| **Collapsed** | 72 (`layout/sidebar-collapsed`) | Workspace tile, navigation icons (the active one on a raised tile), project colour tiles with a running dot, machine icons with a status dot; groups are separated by a short divider |
+
+- **Toggle.** A sidebar button sits in the sidebar's top corner opposite the window controls (`Icon/Sidebar`, `Icon/Sidebar RTL` in Arabic). The shortcut is ⌘\. The choice is remembered per window.
+- **Auto-collapse.** When the window is narrower than 1200 px (`layout/auto-collapse`), the sidebar collapses on its own and the toggle opens it as an overlay instead of pushing content.
+- **Collapsed hover.** Hovering an icon shows a Tooltip with the label and shortcut. The Projects group opens a **Sidebar Flyout** with every project, running counts and *New project*. The flyout also opens with Enter and closes with Esc.
+- **Every part has `Mode=Expanded/Collapsed`:** Nav Item (40 × 40; a count turns into a dot), Workspace Switcher (tile only), Project Item (tile and dot), Runner Item (icon and status dot), Sidebar Group Header (divider).
+
+**Page content.** Content starts 16 px after the sidebar (`layout/content-gutter`): x 296 expanded, x 96 collapsed (mirrored in Arabic). When the sidebar collapses, the extra 200 px goes to the content:
+- **Fill:** boards, tables, charts and grids stretch to the window edge (Board columns, Agents tables, Usage charts).
+- **Reading pages** (Home, Task, Run, Settings, Plan, Workspace overview) grow up to a 1280 px content width (`layout/content-max`) and stay start-aligned. Side rails keep their width (Home rail 320, Run rail 320).
+- **Overlays** (dialogs, the command palette, the wizard, the Assistant panel) don't move. Sheets keep their width and dock to the end edge.
 
 ## 6. Brand
 
@@ -140,6 +159,7 @@ Evidence came from scripted inspection of every component set in *Diwan — Desi
 | 23 | P2 copy | Preset Tile default said “PRs alone, ask to merge”. Scope Switcher RTL showed English labels (Global, Home). | “Opens change requests alone, asks to merge”. RTL labels are in Arabic (عام · العمل), and the example workspace is “Work”. |
 | 24 | P2 icons | Every Command Result kind used the same pause icon. | Action ⚡ by default (screens swap it to match the verb), Task ▦, Navigate → (← in RTL), Ask ✦. |
 | 25 | P1 friction | The Destructive Dialog always asked you to type a word (fixed English text: “Type ajrly to confirm”), even for reversible actions. | New `Show confirm field`, `Confirm field label` and `Confirm word` properties. Turn the field on only for data that can't be recovered. |
+| 26 | P1 layout | The sidebar had one 272 px mode. On smaller windows content got squeezed, and Icon Rail (100 × 188) was an unused stub. | Sidebar set with Expanded and Collapsed modes, a `Mode` property on every sidebar part, the toggle icons, Sidebar Flyout and `layout/*` tokens (§5.1). Icon Rail is deprecated. |
 
 Re-check after the fixes: 0 unstyled text, 0 odd spacing, 0 unmirrored RTL arrows, 0 interactive sets without Focus. The only raw colours left are the 13 ANSI terminal swatches.
 

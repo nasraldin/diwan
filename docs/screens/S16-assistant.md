@@ -41,3 +41,6 @@ Section `77:2`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Da
 - Popped out to a full view
 
 The panel is opaque content with glass tabs and controls. It sits on the end side (the start side in Arabic) and shares space with Inbox.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Assistant panel keeps 400 px; Home beside it gets wider.

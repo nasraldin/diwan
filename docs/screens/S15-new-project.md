@@ -64,3 +64,6 @@ A 960 × 820 wizard over the dimmed Work workspace. The step list sits on the st
 | Provisioning | `75:6163` | Running · Failed step with inline fix (Rename / Import instead) · Ready · Closing → Keep this draft? |
 
 The Assistant filling the wizard from a sentence is designed with S16.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the wizard stays the same size and centres in the wider space.

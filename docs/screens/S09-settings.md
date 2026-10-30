@@ -50,3 +50,6 @@ Decisions:
 - **One primary action per section.** *Add rule* on Policy rules, *Add skill* on Skills. Other sections save on change and offer Undo.
 - **Mode labels** follow the glossary: Off · Ask · Notify · Auto / إيقاف · اسأل · أبلغ · تلقائي.
 - **Arabic copy.** No Arabic prefix is joined to a Latin word anywhere in the file, for example «الميزانية وفحوص CI» and «رسائل Telegram». See [19 §4](../19-voice-and-copy.md).
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the content column grows up to the 1280 px reading width beside the section list.

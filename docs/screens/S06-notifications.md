@@ -37,3 +37,6 @@ Decisions:
 - **Tab counts.** Only *Needs you* uses the saffron count. Updates is neutral, and FYI has no count.
 - A question item hides *Deny*. Its actions are *Answer* and *Open*.
 - **Quiet hours** live in the header as an icon only. The explanation sits at the top of the list, so the tabs never get squeezed.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Inbox panel keeps 400 px; Home beside it gets wider.

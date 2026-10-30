@@ -58,3 +58,6 @@ Decisions:
 - Only the active checklist item has a primary action. Pending items show nothing actionable, and optional items show Skip.
 - When the active item would sit below the fold, the frame shows the scrolled state, with content passing under a scroll-edge backing below the toolbar.
 - The modal for adding a machine sits on a translucent ink scrim. The dialog is opaque, because glass is only for controls.
+
+
+**Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the dashboard grows up to the 1280 px reading width.
