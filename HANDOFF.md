@@ -3,7 +3,7 @@
 Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27tqrvRslqODuVMeU`) and *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`).
 
 ## Done
-- **Audit v0.4** of the design system: findings and fixes are in [12 §7](docs/12-design-system-and-brand.md), rows 1–17. The rules that came out of it are in the same section.
+- **Audit v0.4** of the design system: findings and fixes are in [12 §7](docs/12-design-system-and-brand.md), rows 1–25. The rules that came out of it are in the same section.
 - **Voice and copy rules** in [19](docs/19-voice-and-copy.md), linked from CLAUDE.md, AGENTS.md, README, glossary and conventions.
 - **Screens** (every row in EN·Light · EN·Dark · AR·Light · AR·Dark; frame maps are in each spec):
 
