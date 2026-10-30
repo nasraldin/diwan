@@ -38,7 +38,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Overrides that now match the library (Tab count fills, Toggle off fill, hidden KPI arrows, skeleton widths, Key Value row fills) render the same and were checked visually. They're left in place, because the API can only reset all of an instance's overrides at once, which would also drop its text.
 
 ## Waiting on the owner
-- **Account Meter** (`88:1011`, key `324fa77f…`) is still not in the published library: importing it by key fails, while every other set imports. Please check that it's ticked in the publish dialog. Until it is, S01's *Usage today* rail keeps its meter built from published Progress and Status Badge.
+- **Account Meter** (`88:1011`, key `324fa77f…`) was blocked from publishing, together with Chart Frame, because each defined text properties that no layer used. Those properties are now deleted (audit row 29), and a library-wide scan finds no others. Publish the library again to release both. Until it is, S01's *Usage today* rail keeps its meter built from published Progress and Status Badge.
 
 ## Next
 - Every desktop screen (S01–S12, S14–S16) is designed. Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
