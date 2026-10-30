@@ -1,0 +1,157 @@
+{
+  "checkedOn": "2026-10-29",
+  "components": [
+    {
+      "id": "116:47",
+      "name": "Disclosure Row",
+      "count": 4,
+      "ltr": 2,
+      "rtl": 2
+    },
+    {
+      "id": "116:94",
+      "name": "Question Card",
+      "count": 4,
+      "ltr": 2,
+      "rtl": 2
+    },
+    {
+      "id": "116:137",
+      "name": "Attachment Chip",
+      "count": 6,
+      "ltr": 3,
+      "rtl": 3
+    },
+    {
+      "id": "116:156",
+      "name": "Device Session Row",
+      "count": 2,
+      "ltr": 1,
+      "rtl": 1
+    },
+    {
+      "id": "116:167",
+      "name": "Delivery Row",
+      "count": 2,
+      "ltr": 1,
+      "rtl": 1
+    },
+    {
+      "id": "116:208",
+      "name": "Registry Item",
+      "count": 8,
+      "ltr": 4,
+      "rtl": 4
+    },
+    {
+      "id": "116:225",
+      "name": "Budget Meter",
+      "count": 2,
+      "ltr": 1,
+      "rtl": 1
+    },
+    {
+      "id": "116:250",
+      "name": "Policy Resolution Row",
+      "count": 6,
+      "ltr": 3,
+      "rtl": 3
+    },
+    {
+      "id": "116:307",
+      "name": "Secret Field",
+      "count": 6,
+      "ltr": 3,
+      "rtl": 3
+    },
+    {
+      "id": "116:381",
+      "name": "Panel Shell",
+      "count": 4,
+      "ltr": 2,
+      "rtl": 2
+    }
+  ],
+  "newFamilyCount": 10,
+  "newVariantCount": 44,
+  "accountMeterVariants": 10,
+  "errors": [],
+  "boards": [
+    {
+      "id": "118:15",
+      "name": "EN · Light",
+      "width": 1536,
+      "height": 2960,
+      "types": {
+        "TEXT": 109,
+        "FRAME": 48,
+        "INSTANCE": 48,
+        "RECTANGLE": 1,
+        "VECTOR": 9,
+        "ELLIPSE": 2
+      },
+      "fonts": {
+        "Geist": 88,
+        "Geist Mono": 21
+      },
+      "images": 0
+    },
+    {
+      "id": "118:292",
+      "name": "EN · Dark",
+      "width": 1536,
+      "height": 2960,
+      "types": {
+        "TEXT": 109,
+        "FRAME": 48,
+        "INSTANCE": 48,
+        "RECTANGLE": 1,
+        "VECTOR": 9,
+        "ELLIPSE": 2
+      },
+      "fonts": {
+        "Geist": 88,
+        "Geist Mono": 21
+      },
+      "images": 0
+    },
+    {
+      "id": "118:511",
+      "name": "AR · Light",
+      "width": 1536,
+      "height": 3096,
+      "types": {
+        "TEXT": 109,
+        "FRAME": 48,
+        "INSTANCE": 48,
+        "RECTANGLE": 1,
+        "VECTOR": 9,
+        "ELLIPSE": 2
+      },
+      "fonts": {
+        "Readex Pro": 88,
+        "Geist Mono": 21
+      },
+      "images": 0
+    },
+    {
+      "id": "118:787",
+      "name": "AR · Dark",
+      "width": 1536,
+      "height": 3096,
+      "types": {
+        "TEXT": 109,
+        "FRAME": 48,
+        "INSTANCE": 48,
+        "RECTANGLE": 1,
+        "VECTOR": 9,
+        "ELLIPSE": 2
+      },
+      "fonts": {
+        "Readex Pro": 88,
+        "Geist Mono": 21
+      },
+      "images": 0
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "139:2364",
+    "name": "EN · Light · Appearance",
+    "width": 1480,
+    "height": 2306,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-light-appearance.png"
+  },
+  {
+    "id": "139:2819",
+    "name": "EN · Light · Information",
+    "width": 1480,
+    "height": 4147,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-light-information.png"
+  },
+  {
+    "id": "139:3154",
+    "name": "EN · Light · Charts",
+    "width": 1480,
+    "height": 2510,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-light-charts.png"
+  },
+  {
+    "id": "139:3831",
+    "name": "EN · Light · States",
+    "width": 1480,
+    "height": 2604,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-light-states.png"
+  },
+  {
+    "id": "139:4130",
+    "name": "EN · Dark · Appearance",
+    "width": 1480,
+    "height": 2306,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-dark-appearance.png"
+  },
+  {
+    "id": "139:4585",
+    "name": "EN · Dark · Information",
+    "width": 1480,
+    "height": 4147,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-dark-information.png"
+  },
+  {
+    "id": "139:4897",
+    "name": "EN · Dark · Charts",
+    "width": 1480,
+    "height": 2510,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-dark-charts.png"
+  },
+  {
+    "id": "139:5574",
+    "name": "EN · Dark · States",
+    "width": 1480,
+    "height": 2604,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-dark-states.png"
+  },
+  {
+    "id": "139:5854",
+    "name": "AR · Light · Appearance",
+    "width": 1480,
+    "height": 2392,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-light-appearance.png"
+  },
+  {
+    "id": "139:6309",
+    "name": "AR · Light · Information",
+    "width": 1480,
+    "height": 4375,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-light-information.png"
+  },
+  {
+    "id": "139:6644",
+    "name": "AR · Light · Charts",
+    "width": 1480,
+    "height": 2594,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-light-charts.png"
+  },
+  {
+    "id": "139:7321",
+    "name": "AR · Light · States",
+    "width": 1480,
+    "height": 2680,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-light-states.png"
+  },
+  {
+    "id": "139:7620",
+    "name": "AR · Dark · Appearance",
+    "width": 1480,
+    "height": 2392,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-dark-appearance.png"
+  },
+  {
+    "id": "139:8075",
+    "name": "AR · Dark · Information",
+    "width": 1480,
+    "height": 4375,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-dark-information.png"
+  },
+  {
+    "id": "139:8387",
+    "name": "AR · Dark · Charts",
+    "width": 1480,
+    "height": 2594,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-dark-charts.png"
+  },
+  {
+    "id": "139:9064",
+    "name": "AR · Dark · States",
+    "width": 1480,
+    "height": 2680,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-dark-states.png"
+  },
+  {
+    "id": "144:9382",
+    "name": "EN · Light · Chart Types States",
+    "width": 1480,
+    "height": 5286,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-light-chart-types-states.png"
+  },
+  {
+    "id": "144:12511",
+    "name": "EN · Dark · Chart Types States",
+    "width": 1480,
+    "height": 5286,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/en-dark-chart-types-states.png"
+  },
+  {
+    "id": "144:14431",
+    "name": "AR · Light · Chart Types States",
+    "width": 1480,
+    "height": 5462,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-light-chart-types-states.png"
+  },
+  {
+    "id": "144:17560",
+    "name": "AR · Dark · Chart Types States",
+    "width": 1480,
+    "height": 5462,
+    "path": "docs/design-evidence/DESIGN-ANALYTICS/ar-dark-chart-types-states.png"
+  }
+]

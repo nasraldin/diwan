@@ -1,0 +1,161 @@
+# 19 · Component coverage and screen ownership
+
+Task `DESIGN-REFINE` · audited 2026-10-29. This maps the documented product to the live Figma library; it is not a claim that every screen or interaction is implemented.
+
+## What belongs where
+
+| Layer | Belongs in the design-system library | Examples |
+|---|---|---|
+| Foundations | Shared visual and interaction vocabulary | Color/Dimension/Language variables, typography, status semantics, focus and density guidance |
+| Controls | Small reusable controls with a stable API | Button, Input, Select, secure field, disclosure, attachment chip |
+| Diwan patterns | Repeated domain content or controls, including patterns required explicitly by an accepted ADR | Question Card, Approval Card, Account Meter, policy-resolution row, registry item, rich-panel shell |
+| Screen compositions | Belongs in Desktop, iOS & iPadOS, or Web design files; composed from library instances | Complete Home, seven-column Board, Settings, Assistant, onboarding and project creation |
+| Native/embedded surfaces | Library defines framing, content tokens and integration states; platform/runtime owns the native interaction | Face ID, passkeys, camera/QR scanning, share sheet, OS permissions, Monaco, xterm |
+
+A pattern can belong to the library even if it is specific to Diwan. A complete screen does not become a library component merely because it contains many reusable parts. A container may be an editable screen frame; its reusable contents must come from the library. This implements the library-first rule in [12 §1](12-design-system-and-brand.md#1-figma-files), not a prohibition on screen layout frames.
+
+## Audit method and baseline
+
+- Reviewed all 16 screen specifications and the vision, requirements, UX, domain, workflow, agents, policy, notification, registry, security, first-run and Assistant documents; checked accepted layout/platform ADRs against legacy screen framing.
+- Read live component masters on all 14 active component pages. Inspected state/property contracts for likely gaps instead of treating a name match as complete coverage.
+- Baseline: **131 families** = 129 component sets + two standalone components; **868 variants/standalone components**. Icons, brand assets, Archive, review instances and screen compositions are excluded from this count. [Captured inventory](design-evidence/DESIGN-COVERAGE/library-inventory.json).
+- Published-library searches were combined with local-master inspection. New unpublished masters take precedence over stale published search results. The existing **Kit check** page was inspected and left intact; it contains two screen frames, not reusable masters.
+
+Presence means an asset exists. It does **not** certify all states, properties, accessibility, native behavior, or full-screen coverage.
+
+## Added from documented requirements
+
+New masters are on **Product Patterns** (`116:14`). Review instances are on **Coverage · Review** (`118:14`), in EN/AR × Light/Dark. No assets were published.
+
+| Family / master | Contract added | Why it belongs in the library / source |
+|---|---|---|
+| Disclosure Row `116:47` | Expanded False/True × LTR/RTL; editable title and body | Shared progressive disclosure for description/HANDOFF and collapsed tool calls. [S03:13](screens/S03-task-detail.md), [S04:11](screens/S04-run.md#layout-desktop), [UX U4](10-ux-and-information-architecture.md#1-ux-principles). |
+| Question Card `116:94` | Waiting/Answered × LTR/RTL; question, context, answer and receipt; nested Text Field and Button | Same question/answer content appears in Home, task detail and live runs. [S01:25](screens/S01-home.md), [S03:28](screens/S03-task-detail.md), [S04:18](screens/S04-run.md#special-states), [F2](10-ux-and-information-architecture.md#f2--agent-asks-a-question-away-from-desk). |
+| Attachment Chip `116:137` | Task/File/Screenshot × LTR/RTL; editable LTR identifier; remove action | Reusable content selected by the Assistant composer, not a second composer system. [S16:10](screens/S16-assistant.md#desktop--web-panel). |
+| Device Session Row `116:156` | LTR/RTL; name, last-seen metadata, Revoke action | Device list and new-device notification follow-up use the same identity. Confirmation/auth flow stays at screen level. [Domain:49](04-domain-model.md#device--session), [S09:17](screens/S09-settings.md#structure), [security §3b](14-security-and-privacy.md#3b-device-pairing). |
+| Delivery Row `116:167` | LTR/RTL; channel, status, time, optional error; status is text, not a newly invented delivery-state enum | Required delivery log and notification details. [08:11](08-notifications.md), [S06:18](screens/S06-notifications.md). |
+| Registry Item `116:208` | Skill/Rule/MCP/Command × LTR/RTL; name, visible kind, description, scope/targets, version | Shared registry and picker content. [09 §2](09-skills-and-plugins.md#2-registry), [S07:7](screens/S07-agents.md), [S09:15](screens/S09-settings.md#structure). |
+| Budget Meter `116:225` | LTR/RTL; project/profile context, consumed/limit, remaining, policy label and progress specimen | Budgets appear in Usage and agent/profile configuration. [S08:11](screens/S08-usage.md#layout), [S07:7](screens/S07-agents.md), [07:104](07-settings-and-policies.md). |
+| Policy Resolution Row `116:250` | Effective/Inherited/Ignored × LTR/RTL; scope, value, explanation | Shared Explain chain shows origins and ignored overrides without duplicating the entire Settings screen. [07 §2](07-settings-and-policies.md#2-scopes-inheritance-locks), [S09:22–24](screens/S09-settings.md#interaction-rules). |
+| Secret Field `116:307` | Hidden/Revealed/Error × LTR/RTL; editable label, masked/example value, storage hint and validation text | Auth/provider/host forms need a secure control; Assistant transcripts must not own credentials. [S12:17–25](screens/S12-onboarding.md), [17 C3/C4](17-first-run-and-project-lifecycle.md), [security §3](14-security-and-privacy.md#3-owner-authentication). |
+| Panel Shell `116:381` | Side/Page × LTR/RTL; nested Panel Header; replaceable Content instance; close visible only for Side | ADR explicitly requires one shared panel body for Conversation and Step by step. [ADR-0011:22–23](adr/0011-layout-variants-and-rich-panels.md#decision). |
+| Account Meter `88:1011` | Extended from three to **five** documented states × LTR/RTL: Active/Cooling/Exhausted/Disabled/Error | FR-11 and S07 explicitly require Disabled and Error. The added specimens show usage unavailable, not a fabricated 0%. [PRD FR-11](02-product-requirements.md#23-agents-providers--runs), [S07:8](screens/S07-agents.md), [06:85–98](06-agents-and-providers.md). |
+
+Result: **141 families**, **916 variants/standalone components** in the same counting scope: ten new families / 44 variants, plus four Account Meter variants. These are editable design assets, not functional implementations. Budget-bar geometry is a specimen; application code must derive bar width from numeric data. Secret-field fixtures contain only bullets or `[example value]`; the storage hint must be overridden for code-host credentials, which are encrypted on the server rather than stored like provider credentials.
+
+## Existing assets to reuse, not rebuild
+
+| Requirement | Existing family / master | Coverage assessment |
+|---|---|---|
+| Canonical statuses, risk, identity, keyboard hints | Status Badge `7:32`, Tag `7:85`, Avatar `7:61`, Agent Chip `15:173`, Kbd `7:90` | Present; distinguish domain state, visual status and structural card state. |
+| Shared forms, selectors, validation, time/date, paths | Text Field `42:104`, Select `81:924`, Field Status `82:1001`, Time Range `82:937`, Date Range `82:956`, Path Field `82:1576`, Tree Row `82:1733` | Present; Text Field includes Validating/Success. Folder/repository/timezone pickers are compositions of these controls and rows. |
+| Owner onboarding and pairing controls | Password Strength `42:302`, Recovery Codes `82:1065`, Token Countdown `82:1114`, QR Block `82:1555` | Present; native auth/pairing behavior is not replaced by custom Figma UI. |
+| Task/review/approval content | Task Card `10:186`, compact `91:1329`; Approval Card `15:874`, compact `91:1356`; Evidence Row `86:1156`, Acceptance Criterion `86:1111` | Present; expanded approval already covers Pending, Deny with note, Decided and Expired. Action-specific rule/command editing still needs screen composition. |
+| Notifications, threads and reply | Notification Item `11:122`, Thread Count `91:1495`, Channel Chip `11:183` | Present; Notification Item already has Selected and Reply modes. Question Card supports reuse outside the Inbox row. |
+| Feedback and overlays | Banner `78:968`, Inline Alert `78:1077`, Toast `78:1124`, Empty State `79:1004`, Error State `79:1045`, Skeleton `79:1065`, Dialog `79:1128`, Tooltip `80:1394`, Popover `80:1451` | Present; use contextual copy/actions instead of adding a unique component for each error. Toast material and complete focus/disabled contracts remain interaction-audit work. |
+| App shell, menu and command palette | Workspace Switcher `83:910`, Runner Item `83:984`, Panel Tabs `83:1148`, Command Result `83:1322`, Command Preview `83:1361`, Command Palette `83:1438` | Present. Full desktop/mobile navigation arrangements belong in product files. |
+| Board/table/run/diff primitives | Column Header `85:940`, Dispatcher Strip `85:991`, Table Row `85:1115`, Run Row `85:1208`, Timeline Event `85:1337`, Diff File Row `86:984`, Diff Line `86:1006`, Review Comment `86:1031`, Terminal `86:1064` | Present. Live terminal/editor behavior and DAG layout are runtime/screen concerns. |
+| Provider fallback ordering | Chain Row `86:1336` | Present; Default and Dragging in both directions. Do not replace with an unordered Avatar Stack. |
+| Setup and provisioning | Checklist Item `87:1319`, Setup Progress `87:1168`, Provisioning Step `87:1402`, Health Pill `87:1486`, Repo Row `87:1546`, Template Tile `87:1575`, Project Card `87:1461` | Present. Checklist already has Pending/Active/Done/Skipped/Locked; provisioning already has Pending/Running/Done/Failed/Skipped. |
+| Assistant content and confirmation | Assistant Header `87:1003`, Confirmation Card `87:1076`, Source Chip `87:1111`, Answered By `87:1134`, Suggestion Chip `87:1147`, Chat Bubble `70:1237`, Composer `70:1268` | Present. Composer attachment/voice/busy presentation still needs integration states and real interaction design. |
+| Both guided-flow layouts | Layout Switch `68:1289`, Language Switch `68:1314`, Toolbar Controls `68:1414`, Step Item `70:1317`, Choice Card `50:185`, So-far Item `50:275`, Preset Tile `70:1541`, Settings Row `70:1373` | Existing names cover many ADR aliases. Flow Top Bar is assembled from Toolbar Controls; Quick Reply uses the existing choice/capsule patterns. Do not add duplicate names just to match wording. |
+| Policies and settings | Autonomy Control `8:63`, Scope Switcher `88:1286`, Override Indicator `88:1343`, Rule Row `88:1430`, Policy Line `86:1169`, Settings Row `70:1373` | Present but partial contract coverage: complete conditional-rule editor, config-key copy, dry-run preview and audit/revert composition need detailed screen work. |
+| Native iOS content | Bottom Sheet `92:1239`, Push Notification `92:1582`, Swipe Row `92:1284`, Live Activity `93:1209`, Dynamic Island `93:1249`, Widget `93:1306` | Present. S13 specifies Compact/Expanded island content; it does not require a new Minimal variant. Platform presentation/biometrics remain native. |
+
+## Screen-by-screen ownership
+
+All listed compositions belong in their product design files, with all required states and four language/theme combinations. This audit does not mark a screen complete because its parts exist.
+
+| Spec | Reuse from library | Screen design still owns |
+|---|---|---|
+| [S01 Home](screens/S01-home.md) | Approval/Question/Task cards, Run Row, Account Meter, Banner, Empty State | Attention ordering, five-item cutoff, running/catch-up sections, wide-screen right rail, first-run integration |
+| [S02 Board](screens/S02-board.md) | Task Card, Column Header, Dispatcher Strip, Table Row, filters and menus | Seven columns, WIP/drop affordances, list mode, selection, mobile column pager, DoR rejection flow |
+| [S03 Task detail](screens/S03-task-detail.md) | Sheet header, tabs, criteria/evidence, disclosure, run/timeline/diff rows, Policy Line | 640px sheet/full view, primary action by task state, tab contents, diff navigation and responsive composition |
+| [S04 Run](screens/S04-run.md) | Agent Chip, progress, Run Row, Question Card, timeline, Terminal framing, banners, Composer | Live timeline/terminal/files arrangements, takeover confirmation, redirect, fallback/run links and retry flow |
+| [S05 Approval](screens/S05-approval.md) | Approval Card, evidence, Dialog, policy-resolution rows, Bottom Sheet | Diff beside review, Always allow rule editor, Edit & approve command editor, required denial note, biometric handoff |
+| [S06 Inbox](screens/S06-notifications.md) | Notification Item, thread/channel, Delivery Row, Question Card, menus | 380px panel, Needs you/Updates/FYI, filtering/routing entry, batch actions, keyboard/swipe behavior |
+| [S07 Agents](screens/S07-agents.md) | Agent identity, Table/Run/Chain/Registry/Device rows, Account Meter, controls | Live/profile/account/runner views; profile editor, ordered fallback editor, account wizard, Drain/Upgrade flows |
+| [S08 Usage](screens/S08-usage.md) | KPI Tile, Account/Budget Meter, Bar Chart, dates/filters, Table Row | Scope/period filtering, chart datasets/legends, expensive-task table, responsive list and budget editor |
+| [S09 Settings](screens/S09-settings.md) | Settings Row, Autonomy Control, scope/override/resolution, Rule Row, Registry/Device/Delivery rows | Section navigation, schema-driven forms, structured conditions, dry-run counts, routing, audit/change history and revert |
+| [S10 Command palette](screens/S10-command-palette.md) | Command Palette/Result/Preview, Input, Kbd | Contextual groups, mixed-language matching, natural-language preview and execution logic |
+| [S11 Plan proposal](screens/S11-plan-proposal.md) | Proposed Task Row, Graph Node, inputs, criteria, banners | DAG connections/layout, editable proposal, overlap/infra warnings, accept/discard/replan; iOS read-only composition |
+| [S12 First run](screens/S12-onboarding.md) | Flow controls, step/choice/chat, secure/validated forms, recovery codes, Panel Shell | Both complete layouts, deployment/owner/passkey/preferences/workspace sequence, auth system sheets |
+| [S13 iOS system](screens/S13-ios-system.md) | Push categories, Live Activity, Dynamic Island, Widget content | Actual system presentations, App Intent action handling, notification payloads and native accessibility |
+| [S14 Workspace](screens/S14-workspace-overview.md) | Setup/checklist, status/table/tree, Repo/Project cards, health, QR/token/code blocks | C1–C6 inline panels, detection/connection flows, unlock rules, setup-to-dashboard transition, Assistant help |
+| [S15 New project](screens/S15-new-project.md) | Rich panels, pickers/rows, Template Tile, Step Item, forms, Provisioning Step | New/import/local branching, D1–D8, context/commands, review action plan, P1–P11 retry/cancel/completion flow |
+| [S16 Assistant](screens/S16-assistant.md) | Header/chat, attachments, Composer, source/answered-by, confirmation and rich domain cards | Docked/pop-out/full-screen arrangement, conversation history, context, quick/deep, voice, fallback/basic/setup integration |
+
+iPad regular-width templates, compact-width collapse and keyboard/multitasking checks are platform screen work. Android remains Phase 6/on hold. Do not add Android-specific library gaps to the current deliverable ([ADR-0010](adr/0010-ipad-and-android.md)).
+
+## Follow-up contracts, not duplicate components
+
+Before marking the whole kit production-ready, verify these in actual screen construction:
+
+1. **Composer:** attached context, multiline growth, dictation, send/busy/disabled behavior. Attachment Chip supplies content, not the interaction model.
+2. **Settings:** complete scoped control row with config-key copy, Undo, lock explanation; conditions editor, replay results and audit before/after/revert. Existing primitives and the new resolution row are building blocks, not finished editors.
+3. **Machine/tool detection:** adapter name/version/auth state and Install action can use table/status primitives. Promote a Tool Scan Row only if the same API is required by C1 and Runner detail; do not make a one-off screen section into a new family by default.
+4. **Picker composites:** searchable repository, owner/group, branch, timezone and folder panels; reuse Select/Menu/Repo Row/Tree Row/Path Field. Native folder permissions and authentication stay native.
+5. **Full state and density audit:** focus/pressed/disabled/error contracts for all controls, loading/empty/offline/paused screen compositions, compact density, long Arabic text, native mobile hit targets and Dynamic Type. Four-mode pattern screenshots do not replace these checks.
+6. **Charts:** existing Bar Chart is a starting point. Dataset, legend, period and responsive variants must be designed for S08; a new chart family is justified only by a different reusable chart grammar.
+
+## Documentation decisions still open
+
+These are behavior conflicts; this pass records them rather than silently selecting a new product rule.
+
+| Conflict | Evidence | Treatment in this pass |
+|---|---|---|
+| Home catch-up appears after ≥1 hour vs ≥4 hours | [S01:27](screens/S01-home.md), [05:81](05-agentic-scrumban.md) | No timing encoded in a library component. |
+| Expired approval copy always says denied, but policy can deny, auto-approve or escalate | [S05:24](screens/S05-approval.md), [domain §3.3](04-domain-model.md), [07](07-settings-and-policies.md) | Outcome must be data-driven; no new timeout behavior. |
+| Task Card “all 5 states” vs seven badge values, structural states and badge-free Backlog | [S02:15](screens/S02-board.md), [domain §4](04-domain-model.md) | Preserve existing Task Card; separate badge meaning from card structure in implementation. |
+| Six policy resolution scopes vs four scopes visible in Settings | [07:31](07-settings-and-policies.md#2-scopes-inheritance-locks), [S09:6](screens/S09-settings.md#structure) | Resolution Row can show each scope; no new navigation for Work item/Run overrides. |
+| Legacy onboarding/wizard framing versus accepted dual-layout ADR | [S12](screens/S12-onboarding.md), [S15:5](screens/S15-new-project.md), [ADR-0011](adr/0011-layout-variants-and-rich-panels.md) | Accepted ADR requires both layouts and shared panels; old frame maps are not a reason to build duplicate form-only components. |
+| Paused task primary action, mobile Diff entry, biometric fallback, setup-progress counting are underspecified | [S03](screens/S03-task-detail.md), [S14](screens/S14-workspace-overview.md), [07](07-settings-and-policies.md) | Keep these as open screen/behavior decisions, not invented library states. |
+
+## Evidence and limits
+
+[Coverage review and screenshots](design-evidence/DESIGN-COVERAGE/README.md) cover all new variant axes in both languages/themes, plus optional delivery error content and Disabled/Error account specimens. Master IDs and counts are recorded above. No Figma Agent, Figma AI generation, dependency changes, publishing or production-code changes were used.
+
+The new families define visual composition and editable properties. Their buttons do not execute actions; secure input, keyboard/disclosure semantics, policy evaluation, formatting, status changes and dynamic numeric geometry require application implementation and tests. This repository has no executable app/test configuration yet; no runtime/lint/type-check/CI pass is claimed.
+
+## Owner screenshot references · approved and built
+
+The owner supplied 13 reference screenshots after the documentation audit. They clarify a second gap: richer appearance controls, analytics grammar and grouped information displays. The references establish visual patterns, not automatically new Diwan product features. The initial reference-mapping pass created no Figma assets. The owner subsequently approved implementation with “go ahead and build them correctly”; the delivered scope is recorded below.
+
+Targeted live readback confirmed Option Card, Help Card, Disclosure Row, Date Range, Select, checked Menu Item, KPI Tile, Progress and Skeleton APIs. At that audit, Bar Chart `88:1073` had one static variant and no exposed component properties. The implementation below extends the same set and retains its original master ID.
+
+| Owner reference | Library treatment | Screen / product boundary |
+|---|---|---|
+| 1 · System/Light/Dark appearance previews | Add **Theme Option Card** built on selection conventions: visual preview, label and exactly one selected option. Support default/hover/focus/selected/disabled and LTR/RTL. | The Appearance page composes the three choices. Respect OS theme as a real option, not an additional palette. |
+| 2 · Illustrated feature/help cards | Extend **Help Card** with optional icon, badge and supporting metric, reusing existing icon/tile assets. | Help/onboarding content and any marketing page remain screen/content work. Reference claims about offline processing do not become Diwan claims. |
+| 3 · Grouped FAQ | Extend **Disclosure Row** with leading icon, chevron, header hit area and grouped separators; compose an Accordion group from its instances. | FAQ wording and number of questions belong to the screen. Preserve the existing family rather than creating a duplicate FAQ-only row. |
+| 4 · Machine information and resource bars | Add **Key Value Row / Description List** and a reusable **Resource Meter** composition. Optional icon, value, unit, progress, link/action and long-value wrapping. | Adapt to documented machine health/concurrency/adapters. CPU, RAM, disk, IP and uptime telemetry need a separate product requirement before becoming Diwan features. |
+| 5 · Date presets and large usage metrics | Add **Period Filter** from Date Range + selectable presets. Extend **KPI Tile** with optional delta, unit and compact/large presentation. | S08 owns the selected period, queries and arrangement. Presets are configurable labels/values, not separate components per date. |
+| 6 · Stacked usage history and value legends | Extend/replace the static **Bar Chart** specimen with a configurable chart family. Add shared **Chart Frame**, **Legend Item / Metric Legend**, **Chart Tooltip** and period navigation. | The Usage screen supplies datasets, grouping and date windows. Preserve chronological left-to-right time axes in Arabic. |
+| 7 · Checked grouping dropdown | Reuse **Select**, **Menu**, and **Menu Item Type=Checkmark**; verify selected-value, focus, keyboard and disabled contracts. | The screen supplies grouping dimensions; no new dropdown family is required. |
+| 8–10 · Credits/tool/message line and bar charts | Add **Line Chart** using the same frame/axes/legend/tooltip grammar as Bar Chart; reuse segmented controls for grouping. Include one/multiple series, zero/empty/loading/error states. | Credits, message counts and tool activity are datasets, not separate chart families. Any new tracked metric requires data/requirements work. |
+| 11 · Avatar, metric strip, empty state, activity heatmap and insights | Reuse Avatar + Empty State; add **Metric Group** from KPI primitives and **Activity Heatmap** as a candidate analytics grammar; reuse Key Value Row for insights. | Full profile/showcase layout, streak rules and lifetime-stat definitions are separate product decisions. The screenshot is not authorization to add a public profile product. |
+| 12 · Used/available donut | Add **Donut Chart / Capacity Summary** sharing legend, units and tooltip conventions. Show total, used and remaining distinctly. | Use only for a meaningful part-of-whole relationship with known data. Unknown capacity is not zero; do not imply a measured quota that is only estimated. |
+| 13 · Branded workspace startup loader | Add **Branded Loading Surface** using Diwan's existing mark, stage text and determinate/indeterminate progress, plus reduced-motion guidance. | Startup/connection is a screen state. Keep content loading on existing skeleton patterns; platform behavior and animation need implementation. |
+
+Recommended order: appearance/accordion/KPI extensions and period controls; then shared chart scaffolding, bar/line/donut families and key/value/resource displays; then optional heatmap/metric grouping and the branded startup surface. Build these in the incumbent Diwan visual language, with EN/AR and Light/Dark parity.
+
+Analytics acceptance must cover more than filled charts: single/multiple series, zero versus unknown versus empty, errors/loading, selected periods, tooltips/focus, label collisions, long Arabic labels, currency/units, and compact layouts. Introduce dedicated `chart/*` series tokens if needed; categorical chart colours must not change the meaning of task status colours. Complete reference dashboards remain screen compositions assembled from these library assets.
+
+
+### Screenshot inventory implementation · 2026-10-29
+
+Built **12 new public families / 168 variants**, plus 51 variants in Bar Chart, KPI Tile and Disclosure Row; Help Card gains optional properties without replacing its two masters. Comparable public total: **153 families / 1,135 variants or standalone components**. Internal `.Chart/Plot` adds 24 editable geometry variants outside that count.
+
+Masters are on **Analytics & Appearance** (`135:14`), with Disclosure Row on Product Patterns and Help Card in Assistant & Setup. Bar Chart and KPI Tile moved to the new master page to make room for their expanded matrices; their set IDs and original component IDs are retained. **Analytics · Review** (`139:2363`) has 20 linked sheets across EN/AR × Light/Dark.
+
+Delivered: Theme Option Card; Period Filter with optional previous/next navigation; Key Value Row with icon, unit, action and stacked/inline layouts; Resource Meter; Metric Group; Branded Loading Surface; Legend Item; Chart Tooltip; shared Chart Frame; Line Chart; Donut Chart; Activity Heatmap. The existing families now have optional Help icon/badge/metric, KPI density/delta/unit, and Disclosure chevrons/icons/grouping/focus/disabled.
+
+Chart types have explicit outer `State` axes (Ready, Focus, Zero, Empty, Loading, Error, Unavailable) over shared nested scaffolding. This small wrapper matrix prevents currency defaults from appearing on capacity or activity states. Bar/Line support single and stacked/multiple series; geometry stays editable and time axes remain LTR. Numeric labels, tooltip values and plotted geometry must still be authored from the same fixture; Figma text properties are not a data engine.
+
+See [the asset table, state contracts and evidence](design-evidence/DESIGN-ANALYTICS/README.md). Structural verification returned no problems, expected fonts, no image-filled nodes, preserved original IDs, valid chart/direction/data states, and exact 25% capacity at 360px. Six categorical series have at least 5.18:1 foreground-to-surface contrast in the tested modes; focus boundaries are 6.28:1 Light / 5.02:1 Dark. These numbers are design evidence, not runtime accessibility certification.
+
+Full usage/profile/appearance pages remain screen compositions. This pass adds no CPU/RAM/IP telemetry, public profile, streak calculations, new tracked business metrics, dependencies or application behavior. No publishing, Figma Agent or AI generation was used. Broader visual redesign follows owner review of the live enhancements.
+
+Final independent review repairs distinguish empty capacity from unknown measurements, localize Arabic period dates and add a contiguous three-row Accordion specimen in every mode. [Review closeout](design-evidence/DESIGN-ANALYTICS/review-closeout.md) records the failed-then-passing assertions and implementation limits.
+
+Owner consistency follow-up: exposed chart bar tops use radius/xs (4px), theme previews radius/lg (12px), and card surfaces radius/xl (16px), with existing material/group and material/hairline tokens. Grouped rows retain flat joins within rounded containers. See the [consistency evidence](design-evidence/DESIGN-ANALYTICS/README.md#consistency-follow-up).

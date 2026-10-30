@@ -1,0 +1,1119 @@
+{
+  "radiusBefore": [
+    {
+      "id": "42:157",
+      "name": "Option Card",
+      "roots": [
+        {
+          "id": "42:105",
+          "name": "Selected=True, Direction=LTR",
+          "radius": 16,
+          "padding": 16,
+          "gap": 16
+        },
+        {
+          "id": "42:117",
+          "name": "Selected=False, Direction=LTR",
+          "radius": 16,
+          "padding": 16,
+          "gap": 16
+        }
+      ],
+      "nested": [
+        {
+          "id": "42:106",
+          "name": "icon box",
+          "radius": 12,
+          "clip": true,
+          "fill": 1
+        },
+        {
+          "id": "42:110",
+          "name": "content",
+          "radius": 0,
+          "clip": true,
+          "fill": 0
+        },
+        {
+          "id": "42:116",
+          "name": "radio",
+          "radius": 999,
+          "clip": true,
+          "fill": 1
+        }
+      ]
+    },
+    {
+      "id": "87:1503",
+      "name": "Help Card",
+      "roots": [
+        {
+          "id": "87:1494",
+          "name": "Direction=LTR",
+          "radius": 16,
+          "padding": 16,
+          "gap": 8
+        },
+        {
+          "id": "87:1502",
+          "name": "Direction=RTL",
+          "radius": 16,
+          "padding": 16,
+          "gap": 8
+        }
+      ],
+      "nested": []
+    },
+    {
+      "id": "88:914",
+      "name": "KPI Tile",
+      "roots": [
+        {
+          "id": "88:883",
+          "name": "Kind=Exact, Direction=LTR, Density=Comfortable",
+          "radius": 16,
+          "padding": 16,
+          "gap": 4
+        },
+        {
+          "id": "88:893",
+          "name": "Kind=Exact, Direction=RTL, Density=Comfortable",
+          "radius": 16,
+          "padding": 16,
+          "gap": 4
+        }
+      ],
+      "nested": [
+        {
+          "id": "88:876",
+          "name": "Frame",
+          "radius": 0,
+          "clip": false,
+          "fill": 0
+        },
+        {
+          "id": "88:878",
+          "name": "Frame",
+          "radius": 0,
+          "clip": false,
+          "fill": 0
+        }
+      ]
+    },
+    {
+      "id": "136:728",
+      "name": "Chart Frame",
+      "roots": [
+        {
+          "id": "136:34",
+          "name": "State=Ready, Layout=Wide, Direction=LTR",
+          "radius": 12,
+          "padding": 16,
+          "gap": 12
+        },
+        {
+          "id": "136:85",
+          "name": "State=Ready, Layout=Wide, Direction=RTL",
+          "radius": 12,
+          "padding": 16,
+          "gap": 12
+        }
+      ],
+      "nested": [
+        {
+          "id": "136:57",
+          "name": "Legend",
+          "radius": 0,
+          "clip": false,
+          "fill": 0
+        }
+      ]
+    },
+    {
+      "id": "137:1680",
+      "name": "Theme Option Card",
+      "roots": [
+        {
+          "id": "137:1314",
+          "name": "Theme=System, State=Default, Direction=LTR",
+          "radius": 12,
+          "padding": 12,
+          "gap": 12
+        },
+        {
+          "id": "137:1329",
+          "name": "Theme=System, State=Default, Direction=RTL",
+          "radius": 12,
+          "padding": 12,
+          "gap": 12
+        }
+      ],
+      "nested": [
+        {
+          "id": "137:1315",
+          "name": "Theme preview",
+          "radius": 0,
+          "clip": false,
+          "fill": 0
+        },
+        {
+          "id": "137:1324",
+          "name": "Choice",
+          "radius": 0,
+          "clip": false,
+          "fill": 0
+        }
+      ]
+    },
+    {
+      "id": "137:2146",
+      "name": "Key Value Row",
+      "roots": [
+        {
+          "id": "137:2098",
+          "name": "Kind=Text, Layout=Inline, Direction=LTR",
+          "radius": 12,
+          "padding": 12,
+          "gap": 12
+        },
+        {
+          "id": "137:2102",
+          "name": "Kind=Text, Layout=Inline, Direction=RTL",
+          "radius": 12,
+          "padding": 12,
+          "gap": 12
+        }
+      ],
+      "nested": [
+        {
+          "id": "146:4390",
+          "name": "Content",
+          "radius": 0,
+          "clip": false,
+          "fill": 0
+        }
+      ]
+    },
+    {
+      "id": "137:2197",
+      "name": "Resource Meter",
+      "roots": [
+        {
+          "id": "137:2147",
+          "name": "State=Ready, Direction=LTR",
+          "radius": 12,
+          "padding": 16,
+          "gap": 12
+        },
+        {
+          "id": "137:2153",
+          "name": "State=Ready, Direction=RTL",
+          "radius": 12,
+          "padding": 16,
+          "gap": 12
+        }
+      ],
+      "nested": [
+        {
+          "id": "137:2150",
+          "name": "Capacity track",
+          "radius": 999,
+          "clip": false,
+          "fill": 1
+        }
+      ]
+    },
+    {
+      "id": "137:2318",
+      "name": "Metric Group",
+      "roots": [
+        {
+          "id": "137:2198",
+          "name": "Orientation=Horizontal, Direction=LTR",
+          "radius": 12,
+          "padding": 0,
+          "gap": 12
+        },
+        {
+          "id": "137:2229",
+          "name": "Orientation=Horizontal, Direction=RTL",
+          "radius": 12,
+          "padding": 0,
+          "gap": 12
+        }
+      ],
+      "nested": [
+        {
+          "id": "137:2199",
+          "name": "Metrics",
+          "radius": 0,
+          "clip": false,
+          "fill": 0
+        }
+      ]
+    },
+    {
+      "id": "137:2411",
+      "name": "Branded Loading Surface",
+      "roots": [
+        {
+          "id": "137:2319",
+          "name": "Stage=Starting, Direction=LTR",
+          "radius": 12,
+          "padding": 32,
+          "gap": 12
+        },
+        {
+          "id": "137:2330",
+          "name": "Stage=Starting, Direction=RTL",
+          "radius": 12,
+          "padding": 32,
+          "gap": 12
+        }
+      ],
+      "nested": [
+        {
+          "id": "137:2328",
+          "name": "Progress track",
+          "radius": 0,
+          "clip": false,
+          "fill": 1
+        }
+      ]
+    },
+    {
+      "plots": [
+        {
+          "id": "135:132",
+          "name": "Kind=BarSingle, Data=Populated, Direction=LTR",
+          "rects": [
+            {
+              "id": "135:135",
+              "name": "Grid 5",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:137",
+              "name": "Grid 2.5",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:139",
+              "name": "Grid 0",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:141",
+              "name": "Oct 1 · Claude $1.20",
+              "radius": 0,
+              "h": 34.560001373291016
+            },
+            {
+              "id": "135:142",
+              "name": "Oct 2 · Claude $2.80",
+              "radius": 0,
+              "h": 80.63999938964844
+            },
+            {
+              "id": "135:143",
+              "name": "Oct 3 · Claude $1.60",
+              "radius": 0,
+              "h": 46.08000183105469
+            }
+          ]
+        },
+        {
+          "id": "135:165",
+          "name": "Kind=BarStacked, Data=Populated, Direction=LTR",
+          "rects": [
+            {
+              "id": "135:168",
+              "name": "Grid 5",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:170",
+              "name": "Grid 2.5",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:172",
+              "name": "Grid 0",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:174",
+              "name": "Oct 1 · Claude $0.90",
+              "radius": 0,
+              "h": 25.920000076293945
+            },
+            {
+              "id": "135:175",
+              "name": "Oct 1 · Codex $0.30",
+              "radius": 0,
+              "h": 8.640000343322754
+            },
+            {
+              "id": "135:176",
+              "name": "Oct 2 · Claude $2.00",
+              "radius": 0,
+              "h": 57.599998474121094
+            }
+          ]
+        },
+        {
+          "id": "135:205",
+          "name": "Kind=LineSingle, Data=Populated, Direction=LTR",
+          "rects": [
+            {
+              "id": "135:208",
+              "name": "Grid 5",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:210",
+              "name": "Grid 2.5",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:212",
+              "name": "Grid 0",
+              "radius": 0,
+              "h": 1
+            }
+          ]
+        },
+        {
+          "id": "135:249",
+          "name": "Kind=LineMultiple, Data=Populated, Direction=LTR",
+          "rects": [
+            {
+              "id": "135:252",
+              "name": "Grid 5",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:254",
+              "name": "Grid 2.5",
+              "radius": 0,
+              "h": 1
+            },
+            {
+              "id": "135:256",
+              "name": "Grid 0",
+              "radius": 0,
+              "h": 1
+            }
+          ]
+        },
+        {
+          "id": "135:311",
+          "name": "Kind=Donut, Data=Populated, Direction=LTR",
+          "rects": []
+        },
+        {
+          "id": "135:320",
+          "name": "Kind=Heatmap, Data=Populated, Direction=LTR",
+          "rects": [
+            {
+              "id": "135:707",
+              "name": "Level 0",
+              "radius": 4,
+              "h": 10
+            },
+            {
+              "id": "135:708",
+              "name": "Level 1",
+              "radius": 4,
+              "h": 10
+            },
+            {
+              "id": "135:709",
+              "name": "Level 2",
+              "radius": 4,
+              "h": 10
+            },
+            {
+              "id": "135:710",
+              "name": "Level 3",
+              "radius": 4,
+              "h": 10
+            },
+            {
+              "id": "135:711",
+              "name": "Level 4",
+              "radius": 4,
+              "h": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "radii": [
+        {
+          "id": "VariableID:2:106",
+          "name": "radius/xs",
+          "values": {
+            "2:3": 4
+          }
+        },
+        {
+          "id": "VariableID:2:107",
+          "name": "radius/sm",
+          "values": {
+            "2:3": 6
+          }
+        },
+        {
+          "id": "VariableID:2:108",
+          "name": "radius/md",
+          "values": {
+            "2:3": 8
+          }
+        },
+        {
+          "id": "VariableID:2:109",
+          "name": "radius/lg",
+          "values": {
+            "2:3": 12
+          }
+        },
+        {
+          "id": "VariableID:2:110",
+          "name": "radius/xl",
+          "values": {
+            "2:3": 16
+          }
+        },
+        {
+          "id": "VariableID:2:111",
+          "name": "radius/2xl",
+          "values": {
+            "2:3": 24
+          }
+        },
+        {
+          "id": "VariableID:2:112",
+          "name": "radius/full",
+          "values": {
+            "2:3": 999
+          }
+        }
+      ]
+    }
+  ],
+  "consistencyAnalytics": {
+    "mutatedNodeIds": [
+      "136:34",
+      "136:85",
+      "136:136",
+      "136:187",
+      "136:188",
+      "136:239",
+      "136:240",
+      "136:284",
+      "136:328",
+      "136:333",
+      "136:338",
+      "136:345",
+      "136:352",
+      "136:362",
+      "136:372",
+      "136:377",
+      "136:382",
+      "136:433",
+      "136:484",
+      "136:535",
+      "136:536",
+      "136:587",
+      "136:588",
+      "136:632",
+      "136:676",
+      "136:681",
+      "136:686",
+      "136:693",
+      "136:700",
+      "136:709",
+      "136:718",
+      "136:723",
+      "137:1314",
+      "137:1315",
+      "137:1328",
+      "137:1329",
+      "137:1330",
+      "137:1343",
+      "137:1344",
+      "137:1345",
+      "137:1358",
+      "137:1359",
+      "137:1360",
+      "137:1373",
+      "137:1374",
+      "137:1389",
+      "137:1375",
+      "137:1388",
+      "137:1390",
+      "137:1405",
+      "137:1391",
+      "137:1404",
+      "137:1406",
+      "137:1407",
+      "137:1420",
+      "137:1421",
+      "137:1422",
+      "137:1435",
+      "137:1436",
+      "137:1437",
+      "137:1450",
+      "137:1451",
+      "137:1452",
+      "137:1465",
+      "137:1466",
+      "137:1467",
+      "137:1480",
+      "137:1481",
+      "137:1482",
+      "137:1495",
+      "137:1496",
+      "137:1511",
+      "137:1497",
+      "137:1510",
+      "137:1512",
+      "137:1527",
+      "137:1513",
+      "137:1526",
+      "137:1528",
+      "137:1529",
+      "137:1542",
+      "137:1543",
+      "137:1544",
+      "137:1557",
+      "137:1558",
+      "137:1559",
+      "137:1572",
+      "137:1573",
+      "137:1574",
+      "137:1587",
+      "137:1588",
+      "137:1589",
+      "137:1602",
+      "137:1603",
+      "137:1604",
+      "137:1617",
+      "137:1618",
+      "137:1633",
+      "137:1619",
+      "137:1632",
+      "137:1634",
+      "137:1649",
+      "137:1635",
+      "137:1648",
+      "137:1650",
+      "137:1651",
+      "137:1664",
+      "137:1665",
+      "137:1666",
+      "137:1679",
+      "137:2098",
+      "137:2102",
+      "137:2106",
+      "137:2110",
+      "137:2114",
+      "137:2118",
+      "137:2122",
+      "137:2126",
+      "137:2130",
+      "137:2134",
+      "137:2138",
+      "137:2142",
+      "137:2147",
+      "137:2150",
+      "137:2153",
+      "137:2156",
+      "137:2159",
+      "137:2162",
+      "137:2164",
+      "137:2167",
+      "137:2169",
+      "137:2172",
+      "137:2175",
+      "137:2179",
+      "137:2183",
+      "137:2190",
+      "137:2319",
+      "137:2328",
+      "137:2330",
+      "137:2339",
+      "137:2341",
+      "137:2350",
+      "137:2352",
+      "137:2361",
+      "137:2363",
+      "137:2372",
+      "137:2374",
+      "137:2383",
+      "137:2385",
+      "137:2398",
+      "135:101",
+      "135:116",
+      "135:141",
+      "135:142",
+      "135:143",
+      "135:144",
+      "135:145",
+      "135:146",
+      "135:147",
+      "135:174",
+      "135:175",
+      "135:176",
+      "135:177",
+      "135:178",
+      "135:179",
+      "135:180",
+      "135:181",
+      "135:182",
+      "135:183",
+      "135:184",
+      "135:185",
+      "135:186",
+      "135:187",
+      "135:215",
+      "135:237",
+      "135:259",
+      "135:268",
+      "135:290",
+      "135:299",
+      "138:1719",
+      "138:1720",
+      "138:1721",
+      "138:1722",
+      "138:1723",
+      "138:1724",
+      "138:1725",
+      "138:1752",
+      "138:1753",
+      "138:1754",
+      "138:1755",
+      "138:1756",
+      "138:1757",
+      "138:1758",
+      "138:1759",
+      "138:1760",
+      "138:1761",
+      "138:1762",
+      "138:1763",
+      "138:1764",
+      "138:1765",
+      "138:1793",
+      "138:1815",
+      "138:1837",
+      "138:1846",
+      "138:1868",
+      "138:1877"
+    ],
+    "cards": [
+      {
+        "id": "136:728",
+        "name": "Chart Frame",
+        "variants": 28,
+        "radius": 16
+      },
+      {
+        "id": "137:1680",
+        "name": "Theme Option Card",
+        "variants": 24,
+        "radius": 16
+      },
+      {
+        "id": "137:2146",
+        "name": "Key Value Row",
+        "variants": 12,
+        "radius": 16
+      },
+      {
+        "id": "137:2197",
+        "name": "Resource Meter",
+        "variants": 10,
+        "radius": 16
+      },
+      {
+        "id": "137:2411",
+        "name": "Branded Loading Surface",
+        "variants": 8,
+        "radius": 16
+      },
+      {
+        "id": "135:131",
+        "name": "Chart Tooltip",
+        "variants": 2,
+        "radius": 8
+      }
+    ],
+    "exposedBarTops": 28,
+    "flatStackSegments": 14,
+    "roundedLineStrokes": 12,
+    "focusRadiusRule": "card radius + 4px outline outset; derived geometry"
+  },
+  "consistencyPatterns": {
+    "mutatedNodeIds": [
+      "116:15",
+      "116:23",
+      "116:31",
+      "116:39",
+      "137:2765",
+      "137:2754",
+      "137:2766",
+      "137:2777",
+      "137:2801",
+      "137:2789",
+      "137:2802",
+      "137:2832",
+      "137:2821",
+      "137:2833",
+      "137:2844",
+      "137:2868",
+      "137:2856",
+      "137:2869",
+      "137:2898",
+      "137:2886",
+      "137:2899",
+      "137:2911",
+      "137:2937",
+      "137:2924",
+      "137:2938",
+      "137:2970",
+      "137:2958",
+      "137:2971",
+      "137:2983",
+      "137:3009",
+      "137:2996",
+      "137:3010",
+      "116:48",
+      "116:66",
+      "116:84",
+      "116:89",
+      "116:138",
+      "116:147",
+      "116:157",
+      "116:162",
+      "116:168",
+      "116:173",
+      "116:178",
+      "116:183",
+      "116:188",
+      "116:193",
+      "116:198",
+      "116:203",
+      "116:209",
+      "116:217",
+      "116:226",
+      "116:230",
+      "116:234",
+      "116:238",
+      "116:242",
+      "116:246",
+      "116:251",
+      "116:260",
+      "116:269",
+      "116:278",
+      "116:287",
+      "116:297",
+      "116:308",
+      "116:329",
+      "116:349",
+      "116:365"
+    ],
+    "families": [
+      {
+        "id": "116:47",
+        "name": "Disclosure Row",
+        "count": 24
+      },
+      {
+        "id": "116:94",
+        "name": "Question Card",
+        "count": 4
+      },
+      {
+        "id": "116:137",
+        "name": "Attachment Chip",
+        "count": 6
+      },
+      {
+        "id": "116:156",
+        "name": "Device Session Row",
+        "count": 2
+      },
+      {
+        "id": "116:167",
+        "name": "Delivery Row",
+        "count": 2
+      },
+      {
+        "id": "116:208",
+        "name": "Registry Item",
+        "count": 8
+      },
+      {
+        "id": "116:225",
+        "name": "Budget Meter",
+        "count": 2
+      },
+      {
+        "id": "116:250",
+        "name": "Policy Resolution Row",
+        "count": 6
+      },
+      {
+        "id": "116:307",
+        "name": "Secret Field",
+        "count": 6
+      },
+      {
+        "id": "116:381",
+        "name": "Panel Shell",
+        "count": 4
+      }
+    ],
+    "preservedExceptions": "Attachment Chip remains capsule; Grouped disclosure rows remain square inside the rounded group; semantic status surfaces retained."
+  },
+  "consistencyReview": {
+    "createdNodeIds": [
+      "158:16570",
+      "158:16571",
+      "158:16572",
+      "158:16573",
+      "158:16574",
+      "158:16575",
+      "158:16576",
+      "158:16577"
+    ],
+    "mutatedNodeIds": [
+      "144:7629",
+      "144:7630",
+      "144:7634",
+      "144:7638",
+      "151:16495",
+      "144:8176",
+      "144:8177",
+      "144:8181",
+      "144:8185",
+      "151:16527",
+      "144:8592",
+      "144:8593",
+      "144:8597",
+      "144:8601",
+      "151:16557",
+      "144:9139",
+      "144:9140",
+      "144:9144",
+      "144:9148",
+      "151:16589"
+    ],
+    "frames": [
+      {
+        "id": "139:2364",
+        "name": "EN · Light · Appearance",
+        "width": 1480,
+        "height": 2306
+      },
+      {
+        "id": "139:2819",
+        "name": "EN · Light · Information",
+        "width": 1480,
+        "height": 4147
+      },
+      {
+        "id": "139:3154",
+        "name": "EN · Light · Charts",
+        "width": 1480,
+        "height": 2510
+      },
+      {
+        "id": "139:3831",
+        "name": "EN · Light · States",
+        "width": 1480,
+        "height": 2604
+      },
+      {
+        "id": "139:4130",
+        "name": "EN · Dark · Appearance",
+        "width": 1480,
+        "height": 2306
+      },
+      {
+        "id": "139:4585",
+        "name": "EN · Dark · Information",
+        "width": 1480,
+        "height": 4147
+      },
+      {
+        "id": "139:4897",
+        "name": "EN · Dark · Charts",
+        "width": 1480,
+        "height": 2510
+      },
+      {
+        "id": "139:5574",
+        "name": "EN · Dark · States",
+        "width": 1480,
+        "height": 2604
+      },
+      {
+        "id": "139:5854",
+        "name": "AR · Light · Appearance",
+        "width": 1480,
+        "height": 2392
+      },
+      {
+        "id": "139:6309",
+        "name": "AR · Light · Information",
+        "width": 1480,
+        "height": 4375
+      },
+      {
+        "id": "139:6644",
+        "name": "AR · Light · Charts",
+        "width": 1480,
+        "height": 2594
+      },
+      {
+        "id": "139:7321",
+        "name": "AR · Light · States",
+        "width": 1480,
+        "height": 2680
+      },
+      {
+        "id": "139:7620",
+        "name": "AR · Dark · Appearance",
+        "width": 1480,
+        "height": 2392
+      },
+      {
+        "id": "139:8075",
+        "name": "AR · Dark · Information",
+        "width": 1480,
+        "height": 4375
+      },
+      {
+        "id": "139:8387",
+        "name": "AR · Dark · Charts",
+        "width": 1480,
+        "height": 2594
+      },
+      {
+        "id": "139:9064",
+        "name": "AR · Dark · States",
+        "width": 1480,
+        "height": 2680
+      },
+      {
+        "id": "144:9382",
+        "name": "EN · Light · Chart Types States",
+        "width": 1480,
+        "height": 5286
+      },
+      {
+        "id": "144:12511",
+        "name": "EN · Dark · Chart Types States",
+        "width": 1480,
+        "height": 5286
+      },
+      {
+        "id": "144:14431",
+        "name": "AR · Light · Chart Types States",
+        "width": 1480,
+        "height": 5462
+      },
+      {
+        "id": "144:17560",
+        "name": "AR · Dark · Chart Types States",
+        "width": 1480,
+        "height": 5462
+      }
+    ]
+  },
+  "consistencyPlaceholder": {
+    "mutatedNodeIds": [
+      "136:341",
+      "136:342",
+      "136:343",
+      "136:348",
+      "136:349",
+      "136:350",
+      "136:689",
+      "136:690",
+      "136:691",
+      "136:696",
+      "136:697",
+      "136:698",
+      "137:2150",
+      "137:2156",
+      "137:2162",
+      "137:2167",
+      "137:2177",
+      "137:2181",
+      "137:2328",
+      "137:2339",
+      "137:2350",
+      "137:2361",
+      "137:2372",
+      "137:2383"
+    ],
+    "neutralToken": "VariableID:135:22"
+  },
+  "consistencyBudgetTrack": {
+    "mutatedNodeIds": [
+      "116:212",
+      "116:220"
+    ]
+  },
+  "consistencyGroupedFocus": {
+    "mutatedNodeIds": [
+      "137:2801",
+      "137:2868",
+      "137:2937",
+      "137:3009"
+    ],
+    "headerFocus": [
+      {
+        "id": "137:2801",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52
+      },
+      {
+        "id": "137:2868",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52
+      },
+      {
+        "id": "137:2937",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52
+      },
+      {
+        "id": "137:3009",
+        "x": 12,
+        "y": 12,
+        "width": 536,
+        "height": 52
+      }
+    ]
+  }
+}

@@ -65,7 +65,7 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | Page | Components |
 |---|---|
 | Icons | 62 icons, 1.75 px stroke (incl. Mic, Message, List, Ban, Hand, Paperclip, Package, Merge, Rocket, Commit, Flask, Arrow Up, Sliders) |
-| Buttons | Button (Primary · Secondary · Ghost · Danger × MD/SM × Default/Hover/Disabled/Loading) |
+| Buttons | Button (Primary · Secondary · Ghost · Danger × MD/SM × Default/Hover/Focus/Pressed/Disabled/Loading) |
 | Badges & Chips | Status Badge (task, account and runner states), Avatar, Avatar Stack, Agent Chip, Tag, Kbd |
 | Inputs & Controls | Autonomy Control, Input, Toggle, Checkbox, Progress, Progress Ring, Criteria Progress |
 | Forms | Text Field (+ Validating/Success), Option Card, Segmented Control 2/3, Step Indicator, Password Strength, Select, Textarea, Radio, Chip, Chip Input, Colour Swatch, Icon Cell, Time Range, Date Range, Field Status, Code Block, Recovery Codes, Token Countdown, QR Block, Path Field, Tree Row |
@@ -76,9 +76,13 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | App Shell | Sidebar (Mode=Expanded/Collapsed), Sidebar Flyout, Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Diwan Button, Panel Tabs, Command Result, Command Preview, Command Palette (Icon Rail is deprecated) |
 | Work | Column Header, Dispatcher Strip, Table Header Cell, Table Row, Run Row, Timeline Event, Diff File Row, Diff Line, Review Comment, Terminal, Acceptance Criterion, Evidence Row, Policy Line, Graph Node, Proposed Task Row, Chain Row |
 | Assistant & Setup | Assistant Header, Confirmation Card, Source Chip, Answered By, Suggestion Chip, Setup Progress, Checklist Item, Provisioning Step, Project Card, Health Pill, Help Card, Repo Row, Template Tile |
-| Usage & Settings | KPI Tile, Account Meter, Bar Chart, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra |
+| Usage & Settings | Account Meter, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra; KPI Tile and Bar Chart masters now live on Analytics & Appearance |
 | Flows (ADR-0011) | Diwan Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
 | iOS & iPadOS | Tab Bar, Large Title Nav, Bottom Sheet, Swipe Row, Push Notification (4 categories), Live Activity, Dynamic Island, Widget (Small/Medium/Lock Screen) |
+| Product Patterns (unpublished) | Disclosure Row, Question Card, Attachment Chip, Device Session Row, Delivery Row, Registry Item, Budget Meter, Policy Resolution Row, Secret Field, Panel Shell |
+| Analytics & Appearance (unpublished) | Theme Option Card, Period Filter, Key Value Row, Resource Meter, Metric Group, Branded Loading Surface, KPI Tile, Legend Item, Chart Tooltip, Chart Frame, Bar Chart, Line Chart, Donut Chart, Activity Heatmap |
+
+The documentation-derived coverage audit is in [19 · Component coverage](20-component-coverage.md). The unpublished library now contains 153 public component families (icons/brand/archive excluded); Account Meter covers Active, Cooling, Exhausted, Disabled and Error. **Coverage · Review** shows the new patterns in both languages and themes. Full screens remain in the product design files.
 
 ### 5.1 Sidebar modes and page layout (desktop)
 
@@ -121,7 +125,50 @@ The mark is a **D folded like a ribbon**, opening into a speech bubble whose ope
 
 Rules: the face is a transparent cut-out (never filled); don't recolour gradients, rotate, stretch, outline or add glow; on busy or colourful backgrounds use Mono White; minimum 16 px (Small) / 96 px lockup.
 
-## 7. Audit & refinement v0.4 (2026-10-30)
+## 7. Unpublished foundation refinement · 2026-10-29
+
+Task `DESIGN-REFINE` is a local tracking key for the owner's design-review request, not an assigned roadmap ticket. These edits are saved in the Figma library and remain unpublished. The focused foundation/component pass is ready for owner review on the **Refinement · Review** page; broader visual redesign follows that review.
+
+| Change | Verified design evidence |
+|---|---|
+| Restore activity semantics | `status/running` aliases `lapis/500` (#4461D6) in Light and `lapis/300` (#8FA2EA) in Dark. Both Running badge masters use this foreground. |
+| Separate status and action surfaces | New `bg/running-subtle` aliases `lapis/50` (#EEF1FC) / `lapis/900` (#1B2457); applied to both Running badge directions. Light foreground/background contrast is 4.74:1. |
+| Readable dark hover | Dark `bg/accent-hover` now aliases `indigo/600` (#4B47E6), giving white text 6.28:1 rather than 2.97:1. The base brand accents are unchanged. |
+| Visible control boundaries | `border/strong` aliases `ink/500` (#747C8A) in both themes; Light contrast on white is 4.21:1. This does not establish that every control uses the correct border token. |
+| Neutral paused indicators | Menu Bar Extra Running LTR/RTL use `status/running`; Paused LTR/RTL use `status/idle`. Idle now aliases `ink/500` in Light and `ink/400` in Dark. |
+| Equal button dimensions | All eight Secondary MD variants exclude inside strokes from auto-layout sizing: 36 px high, matching Primary MD. All eight Secondary SM variants use the same rule: 24 px high. Labels continue to hug their contents. These are desktop visual sizes, not mobile hit-area specifications. |
+| Truthful account specimens | Cooling says “Cooling down” / “في فترة التبريد”; Exhausted says “Exhausted” / “نفد الرصيد”. Their footers wait for reset. Exhausted usage is 100%, consistent with its full meter. State-specific labels are detached from the misleading shared Active defaults. |
+| Numeric typography | New `Mono/L` style uses Geist Mono SemiBold at 24/32 and is applied to all four KPI value layers. Both Estimate specimen values carry `≈` and bind to a dedicated `Estimated value` text property. Estimate notes explicitly identify uncertainty. |
+| Button state contract | Button has 96 variants and Capsule Button has 72. Both expose Default, Hover, Focus, Pressed, Disabled and Loading. Existing variant IDs are preserved. Button defaults to Primary/MD/Default/LTR. Its documentation grid now matches rows and columns, including Loading headings. |
+| Visible keyboard focus | Focus uses a separate, theme-bound `border/focus` outline with a gap around the control. Pressed has an inset depth cue. New state variants retain editable label/icon controls; loading Button labels now bind to the shared label property. |
+| Capsule sizing | Glass variants exclude strokes from layout sizing, matching the other styles at 36 px MD / 44 px LG in English. Arabic specimens accommodate the Language collection's larger line heights. |
+| Dimension bindings | Matched existing spacing and radius values to Dimension variables on 68 Work and 82 Flow component roots. Button/Capsule roots also use existing spacing/radius variables. Intentionally unmatched geometry was not rounded to another token. |
+| Standalone controls | Input radius is bound to `radius/md` (8); Checkbox to `radius/xs` (4). Checkbox roots are 24 × 24 px; Toggle roots are 44 × 24 px. These are desktop targets; mobile sheets retain their larger action targets. |
+| Bilingual usage specimens | Arabic labels and state-specific usage/reset properties are separate from English defaults. Active/Cooling/Exhausted bars and copy agree at 42% / 97% / 100%; full bars stop at the track boundary. |
+| Approval typography and copy | Four RTL Approval Card variants use Arabic copy, with separate Arabic Title/Context/Policy properties so English defaults remain intact. Cost amounts use Geist Mono; Arabic cost ranges use LTR isolation. Nested buttons remain component instances. |
+| Mobile RTL | Bottom Sheet now includes Medium/Large × LTR/RTL (four variants). Arabic sheets mirror the header, use Readex Pro, retain project identifiers in Geist Mono, and expose translated content/action properties. |
+| Four-mode review | Four editable specimen boards cover EN/AR × Light/Dark using live library instances: buttons, capsule buttons, usage, controls, desktop approval and medium mobile approval. Each board contains 99 instances including nested instances and no image fills. |
+
+Initial verification used the desktop variable editor and rendered canvas. Subsequent changes used the official Figma MCP directly, without Figma Agent or Figma AI generation. Structural checks returned the expected component counts and four review boards with no errors. All four final review renders were visually inspected, including a repair for clipped focus outlines and mixed language defaults. Font inspection returned Geist/Geist Mono for English and Readex Pro/Geist Mono for Arabic. Saved screenshots and scope are in [DESIGN-REFINE evidence](design-evidence/DESIGN-REFINE/README.md).
+
+Contrast numbers above use the WCAG relative-luminance formula for the stated opaque colours. This is design evidence, not a runtime accessibility certification. No app code/package manifest exists in this checkout, so runtime tests, lint, type-check and CI were not run. The review specimens are not a replacement for full application screen/state snapshots.
+
+Owner review is required before publication or the broader redesign. Full application compositions, the conversation action hierarchy, informational Toast material, and a library-wide interaction/accessibility audit remain separate follow-up work. No library was published.
+
+
+## 8. Unpublished analytics and appearance · 2026-10-29
+
+The owner approved the screenshot-derived additions. Twelve public families and extensions to Help Card, Disclosure Row, KPI Tile and Bar Chart now use the existing identity, bilingual modes, semantic surfaces, native logo/icons and linked controls. [Coverage and boundaries](20-component-coverage.md#screenshot-inventory-implementation--2026-10-29) and [the detailed asset/state contract](design-evidence/DESIGN-ANALYTICS/README.md) are the source of truth.
+
+Use categorical `chart/*` colors for data series, not task status colors. Charts distinguish measured zero, no activity and unavailable data; the type's outer State selects the matching labels and units. Dates/time geometry remain LTR in Arabic, while non-time progress mirrors. Number styles remain Geist Mono; Comfortable KPI values use the new 32/40 style and Compact values keep 24/32. Estimates keep an approximation sign and uncertainty note without a misleading trend arrow.
+
+Theme Option Card exposes selection independently of focus and disabled appearance. Period Filter composes Date Range and existing controls. Description List and Metric Group are linked compositions, not full product pages. Branded Loading Surface uses the current Diwan symbol and provides static startup/connection/progress/error states with implementation guidance for reduced motion and truthful progress.
+
+Twenty **Analytics · Review** sheets cover both languages and themes, all chart data states, optional controls, long labels and 360px meter/compact-chart checks. Nothing is published. Runtime data binding, interaction/accessibility verification and broader screen redesign remain separate work.
+
+The analytics and product-pattern additions follow the existing card hierarchy: radius/xl (16px) for card surfaces, radius/lg (12px) for clipped theme previews, radius/md (8px) for chart tooltips, and radius/xs (4px) on exposed bar tops only. Stacked joins stay flat. Neutral cards use material/group and material/hairline; grouped rows join inside a rounded parent. Focus outlines follow their container geometry, with inset header focus for grouped disclosures.
+
+## 9. Audit & refinement v0.4 (2026-10-30)
 
 Evidence came from scripted inspection of every component set in *Diwan — Design System* (154 sets, 19 text styles, 4 variable collections), contrast computed from resolved variable values in both modes, and rendered checks of Cards, App Shell, Flows and the S12 screens.
 

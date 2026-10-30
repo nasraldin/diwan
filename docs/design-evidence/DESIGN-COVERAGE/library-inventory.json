@@ -1,0 +1,1006 @@
+{
+  "capturedOn": "2026-10-29",
+  "fileKey": "JxR18l6GTSHFpcfXbFd2I2",
+  "scope": "14 active component pages plus Kit check; excludes icons, brand, archive and review instances",
+  "pages": [
+    {
+      "pageId": "1:6",
+      "pageName": "Buttons",
+      "sets": [
+        {
+          "id": "6:100",
+          "name": "Button",
+          "count": 96
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "6:116",
+          "name": "Page background",
+          "type": "RECTANGLE"
+        },
+        {
+          "id": "6:100",
+          "name": "Button",
+          "type": "COMPONENT_SET"
+        },
+        {
+          "id": "6:101",
+          "name": "Button / Documentation",
+          "type": "FRAME"
+        },
+        {
+          "id": "6:105",
+          "name": "Default",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:106",
+          "name": "Hover",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:107",
+          "name": "Disabled",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:108",
+          "name": "Primary · MD",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:109",
+          "name": "Primary · SM",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:110",
+          "name": "Secondary · MD",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:111",
+          "name": "Secondary · SM",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:112",
+          "name": "Ghost · MD",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:113",
+          "name": "Ghost · SM",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:114",
+          "name": "Danger · MD",
+          "type": "TEXT"
+        },
+        {
+          "id": "6:115",
+          "name": "Danger · SM",
+          "type": "TEXT"
+        },
+        {
+          "id": "15:122",
+          "name": "Default · RTL",
+          "type": "TEXT"
+        },
+        {
+          "id": "15:123",
+          "name": "Hover · RTL",
+          "type": "TEXT"
+        },
+        {
+          "id": "15:124",
+          "name": "Disabled · RTL",
+          "type": "TEXT"
+        },
+        {
+          "id": "100:943",
+          "name": "Loading",
+          "type": "TEXT"
+        },
+        {
+          "id": "100:944",
+          "name": "Loading · RTL",
+          "type": "TEXT"
+        },
+        {
+          "id": "100:2806",
+          "name": "Focus",
+          "type": "TEXT"
+        },
+        {
+          "id": "100:2807",
+          "name": "Pressed",
+          "type": "TEXT"
+        },
+        {
+          "id": "100:2808",
+          "name": "Focus · RTL",
+          "type": "TEXT"
+        },
+        {
+          "id": "100:2809",
+          "name": "Pressed · RTL",
+          "type": "TEXT"
+        }
+      ]
+    },
+    {
+      "pageId": "1:7",
+      "pageName": "Badges & Chips",
+      "sets": [
+        {
+          "id": "7:32",
+          "name": "Status Badge",
+          "count": 30
+        },
+        {
+          "id": "7:61",
+          "name": "Avatar",
+          "count": 12
+        },
+        {
+          "id": "15:173",
+          "name": "Agent Chip",
+          "count": 2
+        },
+        {
+          "id": "7:85",
+          "name": "Tag",
+          "count": 5
+        },
+        {
+          "id": "91:1580",
+          "name": "Avatar Stack",
+          "count": 2
+        }
+      ],
+      "standalone": [
+        {
+          "id": "7:90",
+          "name": "Kbd"
+        }
+      ],
+      "roots": [
+        {
+          "id": "7:2",
+          "name": "Badges & Chips",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "1:8",
+      "pageName": "Inputs & Controls",
+      "sets": [
+        {
+          "id": "8:63",
+          "name": "Autonomy Control",
+          "count": 8
+        },
+        {
+          "id": "8:96",
+          "name": "Input",
+          "count": 8
+        },
+        {
+          "id": "8:105",
+          "name": "Toggle",
+          "count": 4
+        },
+        {
+          "id": "8:114",
+          "name": "Checkbox",
+          "count": 2
+        },
+        {
+          "id": "8:129",
+          "name": "Progress",
+          "count": 10
+        },
+        {
+          "id": "91:1544",
+          "name": "Progress Ring",
+          "count": 5
+        },
+        {
+          "id": "91:1555",
+          "name": "Criteria Progress",
+          "count": 2
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "8:2",
+          "name": "Inputs & Controls",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "42:14",
+      "pageName": "Forms",
+      "sets": [
+        {
+          "id": "42:104",
+          "name": "Text Field",
+          "count": 14
+        },
+        {
+          "id": "42:157",
+          "name": "Option Card",
+          "count": 4
+        },
+        {
+          "id": "42:172",
+          "name": "Segmented Control/2",
+          "count": 2
+        },
+        {
+          "id": "42:194",
+          "name": "Segmented Control/3",
+          "count": 3
+        },
+        {
+          "id": "42:255",
+          "name": "Step Indicator",
+          "count": 8
+        },
+        {
+          "id": "42:302",
+          "name": "Password Strength",
+          "count": 6
+        },
+        {
+          "id": "81:924",
+          "name": "Select",
+          "count": 6
+        },
+        {
+          "id": "81:949",
+          "name": "Textarea",
+          "count": 4
+        },
+        {
+          "id": "81:968",
+          "name": "Radio",
+          "count": 4
+        },
+        {
+          "id": "81:1007",
+          "name": "Chip",
+          "count": 6
+        },
+        {
+          "id": "81:1038",
+          "name": "Chip Input",
+          "count": 2
+        },
+        {
+          "id": "81:1095",
+          "name": "Colour Swatch",
+          "count": 14
+        },
+        {
+          "id": "81:1104",
+          "name": "Icon Cell",
+          "count": 2
+        },
+        {
+          "id": "82:937",
+          "name": "Time Range",
+          "count": 2
+        },
+        {
+          "id": "82:956",
+          "name": "Date Range",
+          "count": 2
+        },
+        {
+          "id": "82:1001",
+          "name": "Field Status",
+          "count": 8
+        },
+        {
+          "id": "82:1021",
+          "name": "Code Block",
+          "count": 2
+        },
+        {
+          "id": "82:1065",
+          "name": "Recovery Codes",
+          "count": 1
+        },
+        {
+          "id": "82:1114",
+          "name": "Token Countdown",
+          "count": 4
+        },
+        {
+          "id": "82:1555",
+          "name": "QR Block",
+          "count": 2
+        },
+        {
+          "id": "82:1576",
+          "name": "Path Field",
+          "count": 2
+        },
+        {
+          "id": "82:1733",
+          "name": "Tree Row",
+          "count": 18
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "42:15",
+          "name": "Forms",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "1:9",
+      "pageName": "Navigation",
+      "sets": [
+        {
+          "id": "9:17",
+          "name": "Count Badge",
+          "count": 3
+        },
+        {
+          "id": "9:40",
+          "name": "Nav Item",
+          "count": 6
+        },
+        {
+          "id": "9:57",
+          "name": "Project Item",
+          "count": 4
+        },
+        {
+          "id": "9:70",
+          "name": "Tab",
+          "count": 2
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "9:2",
+          "name": "Navigation",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "1:10",
+      "pageName": "Cards",
+      "sets": [
+        {
+          "id": "10:186",
+          "name": "Task Card",
+          "count": 18
+        },
+        {
+          "id": "15:874",
+          "name": "Approval Card",
+          "count": 8
+        },
+        {
+          "id": "91:1329",
+          "name": "Task Card Compact",
+          "count": 8
+        },
+        {
+          "id": "91:1356",
+          "name": "Approval Card Compact",
+          "count": 2
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "10:2",
+          "name": "Cards",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "1:11",
+      "pageName": "Notifications",
+      "sets": [
+        {
+          "id": "11:122",
+          "name": "Notification Item",
+          "count": 20
+        },
+        {
+          "id": "11:183",
+          "name": "Channel Chip",
+          "count": 24
+        },
+        {
+          "id": "91:1495",
+          "name": "Thread Count",
+          "count": 2
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "11:2",
+          "name": "Notifications",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "78:864",
+      "pageName": "Feedback & Overlays",
+      "sets": [
+        {
+          "id": "78:968",
+          "name": "Banner",
+          "count": 8
+        },
+        {
+          "id": "78:1077",
+          "name": "Inline Alert",
+          "count": 8
+        },
+        {
+          "id": "78:1124",
+          "name": "Toast",
+          "count": 6
+        },
+        {
+          "id": "79:1004",
+          "name": "Empty State",
+          "count": 6
+        },
+        {
+          "id": "79:1045",
+          "name": "Error State",
+          "count": 4
+        },
+        {
+          "id": "79:1065",
+          "name": "Skeleton",
+          "count": 2
+        },
+        {
+          "id": "79:1128",
+          "name": "Dialog",
+          "count": 4
+        },
+        {
+          "id": "79:1155",
+          "name": "Side Sheet Header",
+          "count": 2
+        },
+        {
+          "id": "80:1224",
+          "name": "Menu Item",
+          "count": 24
+        },
+        {
+          "id": "80:1365",
+          "name": "Menu",
+          "count": 2
+        },
+        {
+          "id": "80:1394",
+          "name": "Tooltip",
+          "count": 4
+        },
+        {
+          "id": "80:1451",
+          "name": "Popover",
+          "count": 2
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "78:865",
+          "name": "Board",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "83:864",
+      "pageName": "App Shell",
+      "sets": [
+        {
+          "id": "83:910",
+          "name": "Workspace Switcher",
+          "count": 4
+        },
+        {
+          "id": "83:927",
+          "name": "Sidebar Group Header",
+          "count": 2
+        },
+        {
+          "id": "83:984",
+          "name": "Runner Item",
+          "count": 6
+        },
+        {
+          "id": "83:1007",
+          "name": "Breadcrumb",
+          "count": 2
+        },
+        {
+          "id": "83:1026",
+          "name": "Toolbar Search",
+          "count": 2
+        },
+        {
+          "id": "83:1047",
+          "name": "Pause Button",
+          "count": 4
+        },
+        {
+          "id": "83:1070",
+          "name": "Ask Diwan Button",
+          "count": 2
+        },
+        {
+          "id": "83:1148",
+          "name": "Panel Tabs",
+          "count": 4
+        },
+        {
+          "id": "83:1165",
+          "name": "Icon Rail",
+          "count": 1
+        },
+        {
+          "id": "83:1322",
+          "name": "Command Result",
+          "count": 16
+        },
+        {
+          "id": "83:1361",
+          "name": "Command Preview",
+          "count": 2
+        }
+      ],
+      "standalone": [
+        {
+          "id": "83:1438",
+          "name": "Command Palette"
+        }
+      ],
+      "roots": [
+        {
+          "id": "83:865",
+          "name": "Board",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "85:864",
+      "pageName": "Work",
+      "sets": [
+        {
+          "id": "85:940",
+          "name": "Column Header",
+          "count": 6
+        },
+        {
+          "id": "85:991",
+          "name": "Dispatcher Strip",
+          "count": 4
+        },
+        {
+          "id": "85:1024",
+          "name": "Table Header Cell",
+          "count": 6
+        },
+        {
+          "id": "85:1115",
+          "name": "Table Row",
+          "count": 6
+        },
+        {
+          "id": "85:1208",
+          "name": "Run Row",
+          "count": 4
+        },
+        {
+          "id": "85:1337",
+          "name": "Timeline Event",
+          "count": 10
+        },
+        {
+          "id": "86:984",
+          "name": "Diff File Row",
+          "count": 2
+        },
+        {
+          "id": "86:1006",
+          "name": "Diff Line",
+          "count": 3
+        },
+        {
+          "id": "86:1031",
+          "name": "Review Comment",
+          "count": 2
+        },
+        {
+          "id": "86:1064",
+          "name": "Terminal",
+          "count": 2
+        },
+        {
+          "id": "86:1111",
+          "name": "Acceptance Criterion",
+          "count": 4
+        },
+        {
+          "id": "86:1156",
+          "name": "Evidence Row",
+          "count": 6
+        },
+        {
+          "id": "86:1169",
+          "name": "Policy Line",
+          "count": 2
+        },
+        {
+          "id": "86:1194",
+          "name": "Graph Node",
+          "count": 3
+        },
+        {
+          "id": "86:1287",
+          "name": "Proposed Task Row",
+          "count": 4
+        },
+        {
+          "id": "86:1336",
+          "name": "Chain Row",
+          "count": 4
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "85:865",
+          "name": "Board",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "87:864",
+      "pageName": "Assistant & Setup",
+      "sets": [
+        {
+          "id": "87:1003",
+          "name": "Assistant Header",
+          "count": 6
+        },
+        {
+          "id": "87:1076",
+          "name": "Confirmation Card",
+          "count": 4
+        },
+        {
+          "id": "87:1111",
+          "name": "Source Chip",
+          "count": 6
+        },
+        {
+          "id": "87:1134",
+          "name": "Answered By",
+          "count": 4
+        },
+        {
+          "id": "87:1147",
+          "name": "Suggestion Chip",
+          "count": 2
+        },
+        {
+          "id": "87:1168",
+          "name": "Setup Progress",
+          "count": 2
+        },
+        {
+          "id": "87:1319",
+          "name": "Checklist Item",
+          "count": 10
+        },
+        {
+          "id": "87:1402",
+          "name": "Provisioning Step",
+          "count": 10
+        },
+        {
+          "id": "87:1461",
+          "name": "Project Card",
+          "count": 4
+        },
+        {
+          "id": "87:1486",
+          "name": "Health Pill",
+          "count": 6
+        },
+        {
+          "id": "87:1503",
+          "name": "Help Card",
+          "count": 2
+        },
+        {
+          "id": "87:1546",
+          "name": "Repo Row",
+          "count": 4
+        },
+        {
+          "id": "87:1575",
+          "name": "Template Tile",
+          "count": 4
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "87:865",
+          "name": "Board",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "88:864",
+      "pageName": "Usage & Settings",
+      "sets": [
+        {
+          "id": "88:914",
+          "name": "KPI Tile",
+          "count": 4
+        },
+        {
+          "id": "88:1011",
+          "name": "Account Meter",
+          "count": 6
+        },
+        {
+          "id": "88:1073",
+          "name": "Bar Chart",
+          "count": 1
+        },
+        {
+          "id": "88:1286",
+          "name": "Scope Switcher",
+          "count": 8
+        },
+        {
+          "id": "88:1343",
+          "name": "Override Indicator",
+          "count": 6
+        },
+        {
+          "id": "88:1430",
+          "name": "Rule Row",
+          "count": 4
+        },
+        {
+          "id": "88:1563",
+          "name": "Menu Bar Extra",
+          "count": 4
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "88:865",
+          "name": "Board",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "48:14",
+      "pageName": "Flows",
+      "sets": [
+        {
+          "id": "48:73",
+          "name": "Diwan Avatar",
+          "count": 6
+        },
+        {
+          "id": "68:1215",
+          "name": "Capsule Button",
+          "count": 72
+        },
+        {
+          "id": "68:1224",
+          "name": "Glass Icon Button",
+          "count": 2
+        },
+        {
+          "id": "68:1289",
+          "name": "Layout Switch",
+          "count": 4
+        },
+        {
+          "id": "68:1314",
+          "name": "Language Switch",
+          "count": 4
+        },
+        {
+          "id": "68:1363",
+          "name": "Mode Menu",
+          "count": 8
+        },
+        {
+          "id": "68:1414",
+          "name": "Toolbar Controls",
+          "count": 2
+        },
+        {
+          "id": "70:1237",
+          "name": "Chat Bubble",
+          "count": 4
+        },
+        {
+          "id": "70:1268",
+          "name": "Composer",
+          "count": 2
+        },
+        {
+          "id": "70:1317",
+          "name": "Step Item",
+          "count": 10
+        },
+        {
+          "id": "70:1328",
+          "name": "Section Header",
+          "count": 2
+        },
+        {
+          "id": "70:1373",
+          "name": "Settings Row",
+          "count": 2
+        },
+        {
+          "id": "70:1396",
+          "name": "Panel Header",
+          "count": 2
+        },
+        {
+          "id": "70:1541",
+          "name": "Preset Tile",
+          "count": 12
+        },
+        {
+          "id": "50:185",
+          "name": "Choice Card",
+          "count": 4
+        },
+        {
+          "id": "50:275",
+          "name": "So-far Item",
+          "count": 6
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "48:15",
+          "name": "Flows kit",
+          "type": "FRAME"
+        },
+        {
+          "id": "60:1384",
+          "name": "macOS 27 · Agent freedom · Conversation · EN · Light",
+          "type": "FRAME"
+        },
+        {
+          "id": "60:1735",
+          "name": "macOS 27 · Agent freedom · Conversation · EN · Dark",
+          "type": "FRAME"
+        },
+        {
+          "id": "71:1245",
+          "name": "macOS 27 · Agent freedom · Step by step · EN · Light",
+          "type": "FRAME"
+        },
+        {
+          "id": "71:1656",
+          "name": "macOS 27 · Agent freedom · Step by step · EN · Dark",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "92:864",
+      "pageName": "iOS & iPadOS",
+      "sets": [
+        {
+          "id": "92:1167",
+          "name": "Tab Bar",
+          "count": 8
+        },
+        {
+          "id": "92:1194",
+          "name": "Large Title Nav",
+          "count": 2
+        },
+        {
+          "id": "92:1239",
+          "name": "Bottom Sheet",
+          "count": 4
+        },
+        {
+          "id": "92:1284",
+          "name": "Swipe Row",
+          "count": 4
+        },
+        {
+          "id": "92:1582",
+          "name": "Push Notification",
+          "count": 16
+        },
+        {
+          "id": "93:1209",
+          "name": "Live Activity",
+          "count": 4
+        },
+        {
+          "id": "93:1249",
+          "name": "Dynamic Island",
+          "count": 2
+        },
+        {
+          "id": "93:1306",
+          "name": "Widget",
+          "count": 3
+        }
+      ],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "92:865",
+          "name": "Board",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "pageId": "110:5225",
+      "pageName": "Kit check",
+      "sets": [],
+      "standalone": [],
+      "roots": [
+        {
+          "id": "110:5226",
+          "name": "Kit check · Agent freedom · Conversation · EN · Light",
+          "type": "FRAME"
+        },
+        {
+          "id": "110:5264",
+          "name": "Kit check · Agent freedom · Conversation · EN · Dark",
+          "type": "FRAME"
+        }
+      ]
+    }
+  ]
+}

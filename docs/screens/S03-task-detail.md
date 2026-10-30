@@ -56,7 +56,7 @@ Section `100:20681`, with every row in **EN·Light · EN·Dark · AR·Light · A
 Decisions:
 - **One primary action** sits on the status row, chosen by the table above. The banner explains the state and never repeats the action.
 - Header: the Side Sheet Header carries the key and the icon actions (open in full view, ⋯, close). The title is Title/L below the status, priority and size.
-- Tabs are the Tab component (section tabs). Their counts are neutral ([12 §7](../12-design-system-and-brand.md) #17).
+- Tabs are the Tab component (section tabs). Their counts are neutral ([12 §9](../12-design-system-and-brand.md) #17).
 - Details are Key Value rows without their own fill, so they look the same in light and dark. Links (change request, depends on, blocks) use the Link kind.
 - Cost always adds up: $0.12 + $0.94 + $0.62 + $0.16 = $1.84 across 4 runs.
 
