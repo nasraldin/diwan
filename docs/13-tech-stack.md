@@ -29,6 +29,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | WhatsApp | WhatsApp Business Cloud API | |
 | Email | SMTP / Resend + **React Email** | |
 | Logs/tracing | **pino + OpenTelemetry** | |
+| Lint & format | **ESLint** (flat config) + **typescript-eslint** (strict, type-aware), **Prettier** | One shared config in `packages/eslint-config` |
 | Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots), Swift Testing | |
 | Packaging | Docker Compose (server), electron-builder (desktop), Xcode Cloud / TestFlight (iOS) | |
 | Network | **Tailscale** | No public exposure |
@@ -56,6 +57,7 @@ diwan/
 │  ├─ ui/              # React components mirroring the Figma library
 │  ├─ i18n/            # Message catalogs en/ar + glossary keys
 │  ├─ tokens/          # Design tokens exported from Figma (CSS vars, Swift)
+│  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
 │  └─ skills/          # Built-in Diwan skills
 ├─ brand/              # Logo SVG/PNG
 ├─ deploy/             # docker-compose.yaml, Temporal config, backups
@@ -75,3 +77,8 @@ Token names match the Figma code syntax already set on every variable (`var(--dw
 ## 4. Versions policy
 
 Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan itself once phase 2 lands). Agent CLIs/SDKs are upgraded only after adapter contract tests pass.
+
+- Every version is exact and lives once, in the pnpm catalog in `pnpm-workspace.yaml`. Workspaces refer to it with `catalog:`.
+- Node.js version: `.nvmrc` (current LTS). pnpm version: `packageManager` in the root `package.json`.
+- pnpm refuses releases younger than 24 hours (`minimumReleaseAge`); Renovate uses the same delay.
+- TypeScript 7 builds and type-checks every workspace. `packages/eslint-config` alone uses TypeScript 6.0 (catalog `lint`), because typescript-eslint needs the classic compiler API that TypeScript 7 no longer ships. Move it to 7 when typescript-eslint supports it.
