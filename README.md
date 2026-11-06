@@ -68,6 +68,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |
 | — | [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repository |
+| — | [Claude Code build prompt](docs/prompts/claude-code-build.md) | The session prompt for implementing a DIW task with Claude Code |
 
 ## Design
 
