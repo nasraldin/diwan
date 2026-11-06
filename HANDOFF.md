@@ -5,12 +5,12 @@ Branch: `diwan/DIW-101-monorepo-scaffold` (from `main` at `92fa4cc`). Task row: 
 The design handoff (DIW-001 … DIW-017, DESIGN-REFINE) that was in this file on `main` is in git history at `92fa4cc:HANDOFF.md`. Its *Next* item (iOS design) is not affected by this task.
 
 ## Status
-- **Implemented and green locally.** PR open against `main`; CI result is recorded in the PR.
+- **Done.** PR [#8](https://github.com/nasraldin/diwan/pull/8) is green in CI and waits for owner review and merge.
 
 ## Acceptance criteria
 | # | Criterion | Evidence |
 |---|---|---|
-| AC1 | `pnpm build test lint` (plus `typecheck`) green in CI | Local `pnpm verify`: Prettier clean, `Tasks: 49 successful, 49 total`. CI job `ci / verify` on the PR |
+| AC1 | `pnpm build test lint` (plus `typecheck`) green in CI | Local `pnpm verify`: Prettier clean, `Tasks: 49 successful, 49 total`. CI run `42252926760`, job `verify` (53 s): `Lockfile is up to date` · `All matched files use Prettier code style!` · `Tasks: 49 successful, 49 total` · `Cached: 0 cached, 49 total` |
 | AC2 | Layout per [13 §2](docs/13-tech-stack.md) | `pnpm -r ls --depth -1` lists `apps/{cli,desktop,runner,server,workflows}` and `packages/{adapters,codehosts,contracts,eslint-config,i18n,policy,tokens,ui}`; docs/13 §2 updated for `eslint-config` |
 
 ## What exists
