@@ -334,7 +334,7 @@
 /* Language · English */
 :root,
 [dir="ltr"] {
-  --dw-font-sans: "Geist", sans-serif;
+  --dw-font-sans: "Geist", "Readex Pro", sans-serif;
   --dw-display-lh: 40px;
   --dw-display-ls: -0.8px;
   --dw-title-l-lh: 32px;

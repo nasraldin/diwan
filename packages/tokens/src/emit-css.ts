@@ -36,13 +36,18 @@ function px(n: number): string {
   return `${String(n)}px`;
 }
 
-/** A font family as a CSS value, with a generic fallback while the web font loads. */
-function fontFamily(name: string): string {
-  return `${JSON.stringify(name)}, sans-serif`;
+/** Font families as a CSS value, ending with a generic family while the web fonts load. */
+function fontFamily(names: readonly string[]): string {
+  return [...names.map((n) => JSON.stringify(n)), "sans-serif"].join(", ");
 }
 
+/**
+ * A Language value for one mode. English fonts fall back to the Arabic font, so Arabic text
+ * inside the English UI (names, user content) renders in Readex Pro, not a system font.
+ */
 function languageValue(token: LanguageToken, lang: "en" | "ar"): string {
-  return token.kind === "string" ? fontFamily(token[lang]) : px(token[lang]);
+  if (token.kind === "number") return px(token[lang]);
+  return fontFamily(lang === "en" ? [token.en, token.ar] : [token.ar]);
 }
 
 /**

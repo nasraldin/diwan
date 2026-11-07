@@ -12,10 +12,11 @@ Acceptance criteria:
 - [x] Figma code syntax completed in the library (see Decisions).
 - [x] Variables exported to `packages/tokens/figma/variables.json` (checksum matches Figma).
 - [x] Plan (this file).
-- [x] Generator, outputs, tests (TS 248, Swift 7).
+- [x] Generator, outputs, tests (TS 249, Swift 7).
 - [x] Docs: 12 §2, 13 §2–§3, README, design/HANDOFF.
 - [x] Independent review and the automated security review: all findings fixed (see "Review fixes").
-- [ ] PR merged. CI for Swift tokens pending owner decision (Open questions).
+- [x] Owner follow-up: Readex Pro fallback in English `--dw-font-sans`; macOS CI job for the Swift tokens.
+- [ ] PR merged.
 
 ## Evidence
 
@@ -92,7 +93,8 @@ No new dependency: the generator is plain TypeScript (Node built-ins only). The 
   - chart/* iOS names were `Color.dwChartSeries1`; now `Color.dw.chartSeries1`, like every other colour.
   - iOS added: `Color.dw.*` (bg/danger-hover, material/selected, border/input), `CGFloat.dw.*` (Dimension), `dwLanguage.*` (Language). Primitives have no iOS name: Swift exposes semantic colours only.
 - Theme default follows the OS; `data-theme` overrides it.
-- `font/sans` is emitted with a generic fallback (`"Geist", sans-serif`) so text renders before the web font loads.
+- `font/sans` fallbacks are added by the generator, not Figma (owner request): English `"Geist", "Readex Pro", sans-serif`, so Arabic text in the English UI uses Readex Pro; Arabic `"Readex Pro", sans-serif`. Test: `emit-css.test.ts` › "falls back to Readex Pro after Geist in English…".
+- Swift tokens CI (owner approved): `.github/workflows/swift-tokens.yml`, macOS, runs only when `packages/tokens/**` (or the workflow) changes, not a required check.
 
 ## Review fixes
 
@@ -101,4 +103,4 @@ No new dependency: the generator is plain TypeScript (Node built-ins only). The 
 
 ## Open questions
 
-- CI for the Swift tokens package: it needs SwiftUI, so it can't run in the Linux `swift` container the contracts job uses. A macOS job (or a step in a future iOS job) needs a change to `.github/workflows`, which this task may not make without the owner's yes.
+- None.

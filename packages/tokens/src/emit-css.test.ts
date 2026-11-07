@@ -29,6 +29,12 @@ function block(selector: string): Map<string, string> {
   );
 }
 
+function fontToken(name: string): { en: string; ar: string } {
+  const token = tokens.language.find((t) => t.name === name);
+  if (token?.kind !== "string") throw new Error(`${name} is not a font in the export`);
+  return token;
+}
+
 describe("tokens.css", () => {
   it("declares every primitive and dimension once, on :root", () => {
     const root = block(":root");
@@ -75,12 +81,21 @@ describe("tokens.css", () => {
     const rtl = block('[dir="rtl"]');
     expect(ltr.size).toBe(tokens.language.length);
     expect(rtl.size).toBe(tokens.language.length);
-    expect(ltr.get("--dw-font-sans")).toBe('"Geist", sans-serif');
+    expect(ltr.get("--dw-font-sans")).toBe('"Geist", "Readex Pro", sans-serif');
     expect(rtl.get("--dw-font-sans")).toBe('"Readex Pro", sans-serif');
     expect(ltr.get("--dw-display-lh")).toBe("40px");
     expect(rtl.get("--dw-display-lh")).toBe("52px");
     expect(ltr.get("--dw-display-ls")).toBe("-0.8px");
     expect(rtl.get("--dw-display-ls")).toBe("0px");
+  });
+
+  it("falls back to Readex Pro after Geist in English, so Arabic text in English UI uses it", () => {
+    const font = fontToken("font/sans");
+    expect(block(':root,\n[dir="ltr"]').get("--dw-font-sans")).toBe(
+      `"${font.en}", "${font.ar}", sans-serif`,
+    );
+    // Arabic needs no Latin fallback before the generic family.
+    expect(block('[dir="rtl"]').get("--dw-font-sans")).toBe(`"${font.ar}", sans-serif`);
   });
 
   it("uses only names from the Figma code syntax", () => {
