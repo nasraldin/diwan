@@ -1,0 +1,34 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "rangeStrategy": "pin",
+  "schedule": ["before 6am on monday"],
+  "timezone": "Asia/Dubai",
+  "minimumReleaseAge": "1 day",
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "typescript-eslint needs the classic TypeScript compiler API, which TypeScript 7 does not ship.",
+      "matchPackageNames": ["typescript"],
+      "matchDepTypes": ["pnpm.catalog.lint"],
+      "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "Keep the lint stack together.",
+      "groupName": "lint",
+      "matchPackageNames": [
+        "eslint",
+        "@eslint/js",
+        "typescript-eslint",
+        "eslint-config-prettier",
+        "globals",
+        "prettier"
+      ]
+    },
+    {
+      "description": "Vitest and its Vite peer move together.",
+      "groupName": "vitest",
+      "matchPackageNames": ["vitest", "vite"]
+    }
+  ]
+}

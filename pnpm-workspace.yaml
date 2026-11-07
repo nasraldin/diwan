@@ -1,0 +1,30 @@
+packages:
+  - apps/*
+  - packages/*
+
+# One version source for every workspace. Versions are exact; Renovate keeps them current.
+catalog:
+  "@eslint/js": 10.0.1
+  "@types/node": 26.6.6
+  eslint: 10.14.0
+  eslint-config-prettier: 10.1.8
+  globals: 17.14.0
+  prettier: 3.9.10
+  turbo: 2.11.10
+  typescript: 7.0.2
+  typescript-eslint: 8.72.1
+  vite: 8.3.6
+  vitest: 5.1.0
+
+catalogs:
+  # typescript-eslint loads the classic TypeScript compiler API, which TypeScript 7 no longer ships.
+  # Only @diwan/eslint-config uses this; build and typecheck use TypeScript 7.
+  lint:
+    typescript: 6.0.3
+
+catalogMode: strict
+saveExact: true
+engineStrict: true
+strictDepBuilds: true
+# Supply-chain guard: never install a release younger than 24 hours.
+minimumReleaseAge: 1440

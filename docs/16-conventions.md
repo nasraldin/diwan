@@ -12,6 +12,7 @@
 - Commits: Conventional Commits — `feat(runner): …`, `fix(server): …`, `docs: …`, `chore: …`. Reference the task key in the body.
 - PR title: `<KEY> <title>`; description includes acceptance-criteria checklist with evidence.
 - Every agent branch carries an up-to-date `HANDOFF.md` (removed on merge by the merge step).
+- Design work (Figma screens, design system, iOS design) keeps its status in [`docs/design/HANDOFF.md`](design/HANDOFF.md). That file is permanent on `main`, is updated by every design PR, and is never removed on merge.
 
 ## 3. Code
 - TypeScript strict mode; no `any` in exported APIs.

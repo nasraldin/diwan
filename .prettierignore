@@ -1,0 +1,9 @@
+# Docs and handoff notes are written by hand and kept exactly as authored.
+*.md
+docs/
+brand/
+pnpm-lock.yaml
+dist/
+coverage/
+.turbo/
+.remember/

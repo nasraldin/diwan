@@ -1,10 +1,12 @@
 # HANDOFF — Diwan desktop screens (DIW-001 … DIW-015)
 
+> Permanent design status for Figma work (screens, design system, iOS). It lives on `main` and is updated by design PRs; it is never removed on merge. Code tasks use the root `HANDOFF.md` instead ([16 §2](../16-conventions.md)). Moved here from the root `HANDOFF.md` in DIW-101.
+
 Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27tqrvRslqODuVMeU`) and *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`).
 
 ## Done
-- **Audit v0.4** of the design system: findings and fixes are in [12 §9](docs/12-design-system-and-brand.md), rows 1–28. The rules that came out of it are in the same section.
-- **Voice and copy rules** in [19](docs/19-voice-and-copy.md), linked from CLAUDE.md, AGENTS.md, README, glossary and conventions.
+- **Audit v0.4** of the design system: findings and fixes are in [12 §9](../12-design-system-and-brand.md), rows 1–28. The rules that came out of it are in the same section.
+- **Voice and copy rules** in [19](../19-voice-and-copy.md), linked from CLAUDE.md, AGENTS.md, README, glossary and conventions.
 - **Screens** (every row in EN·Light · EN·Dark · AR·Light · AR·Dark; frame maps are in each spec):
 
   | Screen | Page | Section | Rows |
@@ -28,7 +30,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - **Arabic spelling sweep:** tanwīn al-fatḥ goes on the letter before the alif. Applied to every default string in the design system and to the desktop file.
 - **RTL fix:** `row()` in the stored builder lib already mirrors children in RTL. Screen scripts no longer flip rows a second time. S02, S03, S04 and S05 were rebuilt after this fix.
 
-- **Sidebar modes (DIW-016):** every desktop frame with an app sidebar now has the sidebar toggle. Each screen (S01–S11, S14–S16) has a *Sidebar collapsed* row in all four variants, showing how its content reflows. S01 also has a row with the hover tooltip and the projects flyout. The rule is in [12 §5.1](docs/12-design-system-and-brand.md). Builders read the shared `mode` flag (`collapsed`); `runC` builds a collapsed row from any screen script.
+- **Sidebar modes (DIW-016):** every desktop frame with an app sidebar now has the sidebar toggle. Each screen (S01–S11, S14–S16) has a *Sidebar collapsed* row in all four variants, showing how its content reflows. S01 also has a row with the hover tooltip and the projects flyout. The rule is in [12 §5.1](../12-design-system-and-brand.md). Builders read the shared `mode` flag (`collapsed`); `runC` builds a collapsed row from any screen script.
 
 ## Library publish follow-up (2026-10-30)
 - Published library pulled into the desktop file. 21,700 top-level instances were swapped to the published versions with their overrides kept. Renamed variants (the new `Mode=Expanded` axis, Glass Icon Button) were matched by their remaining properties.
