@@ -104,12 +104,19 @@ describe("time zones", () => {
     expect(contracts.TimeZone.safeParse(zone).success).toBe(true);
   });
 
-  it.each(["asia/dubai", "Asia/dubai", "+04:00", "utc", "GMT+4", "Mars/Olympus", ""])(
-    "refuses %s",
-    (zone) => {
-      expect(contracts.TimeZone.safeParse(zone).success).toBe(false);
-    },
-  );
+  it.each([
+    "asia/dubai",
+    "Asia/dubai",
+    "ASIA/DUBAI",
+    "Europe/LONDON",
+    "+04:00",
+    "utc",
+    "GMT+4",
+    "Mars/Olympus",
+    "",
+  ])("refuses %s", (zone) => {
+    expect(contracts.TimeZone.safeParse(zone).success).toBe(false);
+  });
 });
 
 describe("stored settings are checked against their definition", () => {

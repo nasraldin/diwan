@@ -45,8 +45,11 @@ const isTimeZone = (value: string): boolean => {
   let known = checkedTimeZones.get(value);
   if (known === undefined) {
     try {
-      new Intl.DateTimeFormat("en", { timeZone: value });
-      known = true;
+      const resolved = new Intl.DateTimeFormat("en", { timeZone: value }).resolvedOptions()
+        .timeZone;
+      // Intl ignores case (`ASIA/DUBAI` → `Asia/Dubai`), Swift does not. A real alias resolves
+      // to a different name (`Asia/Kolkata` → `Asia/Calcutta`) and is fine.
+      known = resolved === value || resolved.toLowerCase() !== value.toLowerCase();
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
       known = false;

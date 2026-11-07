@@ -72,7 +72,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/contracts/swift/.build
-          key: swiftpm-${{ runner.os }}-${{ hashFiles('packages/contracts/swift/Package.resolved') }}
+          # The toolchain is in the key: a new swift image must not reuse old build products.
+          key: swiftpm-6.4.2-noble-${{ hashFiles('packages/contracts/swift/Package.resolved', 'packages/contracts/swift/Package.swift') }}
+          restore-keys: |
+            swiftpm-6.4.2-noble-
 
       - name: Build and test DiwanAPI
         run: swift test --package-path packages/contracts/swift

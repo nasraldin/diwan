@@ -1,7 +1,7 @@
 /**
  * Validation messages are i18n keys, not text: settings screens render straight from these
- * schemas, so the message must be shown in the viewer's language. packages/i18n holds the
- * text for every key listed here (a test there checks it).
+ * schemas, so the message must be shown in the viewer's language. DIW-104 adds the English
+ * and Arabic text for every key here to packages/i18n, with a test that none is missing.
  *
  * Zod's own messages ("Too small" …) are not shown to people either: clients map an issue's
  * `code` to a generic i18n message, and use these keys when an issue carries one.
@@ -25,7 +25,6 @@ export const ValidationMessage = {
   settingUnknown: "validation.settingUnknown",
   settingValue: "validation.settingValue",
   severityForEvent: "validation.severityForEvent",
-  sourceFields: "validation.sourceFields",
   timeZone: "validation.timeZone",
   workItemKey: "validation.workItemKey",
 } as const;

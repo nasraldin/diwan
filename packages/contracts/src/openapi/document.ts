@@ -27,8 +27,10 @@ const COMPONENT_PREFIX = "#/components/schemas/";
 export function buildOpenApiDocument(version: string): OpenApiDocument {
   const { schemas } = z.toJSONSchema(apiRegistry, {
     target: "draft-2020-12",
-    // "input" leaves objects open (no additionalProperties: false). No schema has defaults
-    // or transforms, so input and output shapes are identical; revisit if one gets them.
+    // "input" leaves objects open (no additionalProperties: false) and lists as required only
+    // what a request must send: nullable and defaulted fields (`.default(null)`, `.default([])`)
+    // are optional. The server still always sends them, so clients see them as optional values
+    // that are in practice always present. One document then serves requests and responses.
     io: "input",
     unrepresentable: "throw",
     uri: (id) => `${COMPONENT_PREFIX}${id}`,
