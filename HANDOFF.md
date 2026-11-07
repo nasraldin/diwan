@@ -12,9 +12,20 @@ Acceptance criteria:
 - [x] Figma code syntax completed in the library (see Decisions).
 - [x] Variables exported to `packages/tokens/figma/variables.json` (checksum matches Figma).
 - [x] Plan (this file).
-- [ ] Generator, outputs, tests.
-- [ ] Swift package builds and tests.
-- [ ] Docs (12, 13, design/HANDOFF), review pass, PR.
+- [x] Generator, outputs, tests (TS 248, Swift 7).
+- [x] Docs: 12 §2, 13 §2–§3, README, design/HANDOFF.
+- [x] Independent review and the automated security review: all findings fixed (see "Review fixes").
+- [ ] PR merged. CI for Swift tokens pending owner decision (Open questions).
+
+## Evidence
+
+| Criterion | Evidence |
+|---|---|
+| 1 Generated from Figma (CSS + Swift) | `generate.test.ts` › "… matches a fresh generation from figma/variables.json" (css, ts, swift); verified to fail when one export value changes. Export checksum FNV-1a `813602fe` (32,941 bytes) equals the one computed in Figma |
+| 2 Light/dark/RTL | `emit-css.test.ts` › "has a light value for every colour…", "has a dark value for every colour, chosen or from the OS", "orders the theme rules…", "switches the Language values for right to left" |
+| 3 Names = Figma code syntax | `generate.test.ts` › "names = Figma code syntax (checked against the raw export, not the parser)": one case per variable (214), checks CSS, TS and Swift; `source.test.ts` › "parseTokenSource rejects …" |
+| Swift | `pnpm --filter @diwan/tokens swift:test`: "Test run with 7 tests in 1 suite passed" (macOS, Swift 6 language mode) |
+| All | `pnpm verify`: 49/49 tasks |
 
 ## Plan
 
@@ -38,13 +49,17 @@ No new dependency: the generator is plain TypeScript (Node built-ins only). The 
 |---|---|
 | `figma/export-variables.js` | Plugin API script that produces `variables.json` |
 | `figma/variables.json` | The export, committed |
+| `src/outputs.ts` | Output paths and `buildOutputs()` (used by `generate` and the freshness test) |
 | `src/source.ts` | Reads and validates the export: collections and modes present, every variable has WEB code syntax (`var(--dw-…)`), every non-primitive has iOS code syntax with the right prefix, names unique, aliases resolve to Primitives, colours are hex |
 | `src/emit-css.ts` | `tokens.css` |
 | `src/emit-ts.ts` | `src/generated/tokens.ts` |
 | `src/emit-swift.ts` | `Tokens.swift` |
-| `src/generate.ts` | Writes the three files |
+| `src/generate.ts` | Writes the three files. Built alone by `tsconfig.generate.json`, so it can repair a broken generated file |
 | `src/index.ts` | Public API: generated constants + `cssVar()` |
-| `swift/Package.swift` | `DiwanTokens` library (iOS 15, macOS 12) + tests |
+| `swift/Package.swift` | `DiwanTokens` library (iOS 16, macOS 13: `Locale.Language`) |
+| `swift/Sources/DiwanTokens/DynamicColor.swift` | `Color(dwLight:dark:)` via UIKit traits / AppKit appearance (hand-written) |
+| `swift/Sources/DiwanTokens/DWLanguage+Environment.swift` | `EnvironmentValues.dwLanguage`, `DWLanguage(locale:)` (hand-written) |
+| `swift/Tests/DiwanTokensTests` | Swift Testing suite |
 
 ### CSS contract
 
@@ -66,7 +81,7 @@ No new dependency: the generator is plain TypeScript (Node built-ins only). The 
 |---|---|
 | 1 | `generate.test.ts` › committed outputs equal a fresh generation (freshness, like openapi.json) |
 | 2 | `emit-css.test.ts` › light in `:root`, dark under `[data-theme=dark]` and the media query, Arabic under `[dir=rtl]`; every Color variable has a value in both themes |
-| 3 | `source.test.ts` › every CSS custom property and Swift member equals the variable's Figma code syntax; validation rejects missing/duplicate/malformed code syntax and broken aliases |
+| 3 | `generate.test.ts` › each variable's WEB/iOS code syntax appears in tokens.css, tokens.ts and Tokens.swift (read from the raw JSON, not the parser); `source.test.ts` › validation rejects missing/duplicate/malformed code syntax and broken aliases |
 | Swift | `swift test --package-path packages/tokens/swift` › light/dark resolution, dimensions, both languages |
 
 ## Decisions
@@ -78,6 +93,11 @@ No new dependency: the generator is plain TypeScript (Node built-ins only). The 
   - iOS added: `Color.dw.*` (bg/danger-hover, material/selected, border/input), `CGFloat.dw.*` (Dimension), `dwLanguage.*` (Language). Primitives have no iOS name: Swift exposes semantic colours only.
 - Theme default follows the OS; `data-theme` overrides it.
 - `font/sans` is emitted with a generic fallback (`"Geist", sans-serif`) so text renders before the web font loads.
+
+## Review fixes
+
+- Security review: variable names (Swift comments) and font names (CSS/Swift strings) are now restricted to plain characters, so an export can't inject code.
+- Independent review: duplicate collection and variable names rejected; Swift keywords rejected as members; string Language variables must be `font/…`; clearer hex error; `generate` builds alone; names test now checks the raw export against every output; theme/direction rule order tested; Swift minimums and LTR islands documented in docs/13.
 
 ## Open questions
 

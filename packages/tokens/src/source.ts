@@ -109,6 +109,63 @@ type CollectionName = keyof typeof COLLECTIONS;
 
 const CSS_SYNTAX = /^var\((--dw-[a-z0-9]+(?:-[a-z0-9]+)*)\)$/;
 const SWIFT_MEMBER = /^[a-z][A-Za-z0-9]*$/;
+/** Swift keywords that a lowerCamelCase member could collide with. */
+const SWIFT_KEYWORDS = new Set([
+  "associatedtype",
+  "break",
+  "case",
+  "catch",
+  "class",
+  "continue",
+  "default",
+  "defer",
+  "deinit",
+  "do",
+  "else",
+  "enum",
+  "extension",
+  "fallthrough",
+  "false",
+  "fileprivate",
+  "for",
+  "func",
+  "guard",
+  "if",
+  "import",
+  "in",
+  "init",
+  "inout",
+  "internal",
+  "is",
+  "let",
+  "nil",
+  "open",
+  "operator",
+  "private",
+  "protocol",
+  "public",
+  "repeat",
+  "rethrows",
+  "return",
+  "self",
+  "static",
+  "struct",
+  "subscript",
+  "super",
+  "switch",
+  "throw",
+  "throws",
+  "true",
+  "try",
+  "typealias",
+  "var",
+  "where",
+  "while",
+  "any",
+  "some",
+  "Self",
+  "Type",
+]);
 const HEX = /^#[0-9A-F]{6}(?:[0-9A-F]{2})?$/;
 /** A Figma variable path such as `type/title-l/line-height`. */
 const VARIABLE_NAME = /^[a-z0-9]+(?:[/-][a-z0-9]+)*$/;
@@ -218,12 +275,17 @@ export function parseTokenSource(json: unknown): TokenSet {
         `${collection.name}: modes are [${collection.modes.join(", ")}], expected [${expected.join(", ")}]`,
       );
     }
+    if (byName.has(collection.name)) {
+      problems.push(`duplicate collection "${collection.name}"`);
+      continue;
+    }
     byName.set(collection.name, collection);
   }
   for (const name of Object.keys(COLLECTIONS)) {
     if (isCollectionName(name) && !byName.has(name)) problems.push(`missing collection "${name}"`);
   }
 
+  const nameSeen = new Map<string, string>();
   const cssSeen = new Map<string, string>();
   const swiftSeen = new Map<string, string>();
   const primitiveHex = new Map<string, string>();
@@ -235,6 +297,10 @@ export function parseTokenSource(json: unknown): TokenSet {
     if (!VARIABLE_NAME.test(v.name)) {
       problems.push(`${where}: name must be lower-case words, digits, "/" and "-"`);
     }
+    // Variable names key the TypeScript constants and cssVar(), so they are unique across collections.
+    if (nameSeen.has(v.name))
+      problems.push(`${where}: name is also used by ${nameSeen.get(v.name) ?? ""}`);
+    else nameSeen.set(v.name, where);
     const allowed: readonly string[] = COLLECTIONS[collection].types;
     if (!allowed.includes(v.type)) problems.push(`${where}: type ${v.type} is not allowed here`);
     for (const mode of COLLECTIONS[collection].modes) {
@@ -262,7 +328,7 @@ export function parseTokenSource(json: unknown): TokenSet {
       problems.push(`${where}: no iOS code syntax`);
     } else {
       member = ios.startsWith(prefix) ? ios.slice(prefix.length) : undefined;
-      if (member === undefined || !SWIFT_MEMBER.test(member)) {
+      if (member === undefined || !SWIFT_MEMBER.test(member) || SWIFT_KEYWORDS.has(member)) {
         problems.push(`${where}: iOS code syntax "${ios}" is not ${prefix}<lowerCamelCase>`);
         member = undefined;
       } else if (swiftSeen.has(ios)) {
@@ -279,7 +345,7 @@ export function parseTokenSource(json: unknown): TokenSet {
     const { css, property } = names("Primitives", v);
     const value = v.values["Value"];
     if (typeof value !== "string" || !HEX.test(value)) {
-      problems.push(`Primitives › ${v.name}: value must be a hex colour, not an alias`);
+      problems.push(`Primitives › ${v.name}: value must be a #RRGGBB or #RRGGBBAA colour`);
       continue;
     }
     primitiveHex.set(v.name, value);
@@ -326,7 +392,10 @@ export function parseTokenSource(json: unknown): TokenSet {
     const n = names("Language", v);
     const en = v.values["English"];
     const ar = v.values["العربية"];
-    if (
+    if (v.type === "STRING" && !v.name.startsWith("font/")) {
+      // The emitters treat every string as a font family (CSS adds a generic fallback).
+      problems.push(`Language › ${v.name}: string variables must be fonts (font/…)`);
+    } else if (
       v.type === "STRING" &&
       typeof en === "string" &&
       typeof ar === "string" &&

@@ -7,6 +7,44 @@ import { buildOutputs, OUTPUT_PATHS, SOURCE_PATH } from "./outputs.js";
 const packageRoot = new URL("../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, packageRoot), "utf8");
 
+interface RawExport {
+  collections: {
+    name: string;
+    variables: { name: string; codeSyntax: { WEB?: string; iOS?: string } }[];
+  }[];
+}
+
+describe("names = Figma code syntax (checked against the raw export, not the parser)", () => {
+  const raw = JSON.parse(read(SOURCE_PATH)) as RawExport;
+  const css = read(OUTPUT_PATHS.css);
+  const swift = read(OUTPUT_PATHS.swift);
+  const ts = read(OUTPUT_PATHS.ts);
+  const variables = raw.collections.flatMap((c) =>
+    c.variables.map((v) => ({ ...v, collection: c.name })),
+  );
+
+  it("covers all 214 variables", () => {
+    expect(variables).toHaveLength(214);
+  });
+
+  it.each(variables.map((v) => [`${v.collection} › ${v.name}`, v] as const))("%s", (_, v) => {
+    const web = /^var\((--dw-[a-z0-9-]+)\)$/.exec(v.codeSyntax.WEB ?? "")?.[1];
+    expect(web).toBeDefined();
+    expect(css).toMatch(new RegExp(`^\\s*${web ?? ""}: `, "m"));
+    expect(ts).toContain(`${JSON.stringify(v.name)}: { css: ${JSON.stringify(v.codeSyntax.WEB)}`);
+    if (v.collection === "Primitives") {
+      expect(v.codeSyntax.iOS).toBeUndefined();
+      return;
+    }
+    const ios = v.codeSyntax.iOS ?? "";
+    const member = ios.slice(ios.lastIndexOf(".") + 1);
+    const declaration =
+      v.collection === "Language" ? `public let ${member}: ` : `public static let ${member}`;
+    expect(swift).toContain(declaration);
+    expect(ts).toContain(`ios: ${JSON.stringify(ios)}`);
+  });
+});
+
 describe("generated files", () => {
   const outputs = buildOutputs(JSON.parse(read(SOURCE_PATH)) as unknown);
 

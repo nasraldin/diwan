@@ -21,7 +21,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "generate": "tsc -p tsconfig.build.json && node dist/generate.js",
+    "generate": "tsc -p tsconfig.generate.json && node dist/generator/generate.js",
     "swift:test": "swift test --package-path swift"
   },
   "devDependencies": {

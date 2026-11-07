@@ -175,7 +175,7 @@ describe("parseTokenSource rejects", () => {
     });
     const problems = problemsOf(json);
     expect(problems).toContain("Color › text/primary: no value for mode Dark");
-    expect(problems).toContain("Primitives › ink/25: value must be a hex colour, not an alias");
+    expect(problems).toContain("Primitives › ink/25: value must be a #RRGGBB or #RRGGBBAA colour");
   });
 
   it("an unknown or missing collection, and renamed modes", () => {
@@ -202,6 +202,35 @@ describe("parseTokenSource rejects", () => {
     );
     expect(problems).toContain(
       "Language › font/sans: both modes need a font family name (letters, digits, spaces)",
+    );
+  });
+
+  it("a duplicate collection or variable name", () => {
+    const json = edited((s) => {
+      const dimension = s.collections.find((c) => c.name === "Dimension");
+      if (dimension) s.collections.push(structuredClone(dimension));
+      variable(s, "Color", "tile/teal").name = "bg/canvas";
+    });
+    const problems = problemsOf(json);
+    expect(problems).toContain('duplicate collection "Dimension"');
+    expect(problems).toContain("Color › bg/canvas: name is also used by Color › bg/canvas");
+  });
+
+  it("an iOS member that is a Swift keyword", () => {
+    const json = edited((s) => {
+      variable(s, "Dimension", "space/0").codeSyntax["iOS"] = "CGFloat.dw.default";
+    });
+    expect(problemsOf(json)).toContain(
+      'Dimension › space/0: iOS code syntax "CGFloat.dw.default" is not CGFloat.dw.<lowerCamelCase>',
+    );
+  });
+
+  it("a string Language variable that is not a font", () => {
+    const json = edited((s) => {
+      variable(s, "Language", "font/sans").name = "copy/greeting";
+    });
+    expect(problemsOf(json)).toContain(
+      "Language › copy/greeting: string variables must be fonts (font/…)",
     );
   });
 

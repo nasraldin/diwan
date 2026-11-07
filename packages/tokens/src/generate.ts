@@ -4,8 +4,9 @@ import { fileURLToPath } from "node:url";
 
 import { buildOutputs, SOURCE_PATH } from "./outputs.js";
 
-// Runs from dist/generate.js; the package root is one level up.
-const packageRoot = new URL("../", import.meta.url);
+// Runs from dist/generator/generate.js (tsconfig.generate.json); the package root is two levels up.
+// It compiles without index.ts and src/generated/, so it can regenerate a broken output.
+const packageRoot = new URL("../../", import.meta.url);
 
 const source: unknown = JSON.parse(readFileSync(new URL(SOURCE_PATH, packageRoot), "utf8"));
 for (const [path, content] of Object.entries(buildOutputs(source))) {

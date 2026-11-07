@@ -58,6 +58,18 @@ describe("tokens.css", () => {
     );
   });
 
+  it("orders the theme rules so a chosen theme beats the OS and nests correctly", () => {
+    // Light (0,1,0), then OS dark on the root only (0,2,0), then chosen dark (0,1,0) last.
+    const light = css.indexOf(':root,\n[data-theme="light"] {');
+    const system = css.indexOf("@media (prefers-color-scheme: dark)");
+    const chosen = css.indexOf('[data-theme="dark"] {');
+    expect(light).toBeGreaterThan(-1);
+    expect(light).toBeLessThan(system);
+    expect(system).toBeLessThan(chosen);
+    // RTL comes after LTR, so <html dir="rtl"> (which also matches :root) gets Arabic.
+    expect(css.indexOf(':root,\n[dir="ltr"] {')).toBeLessThan(css.indexOf('[dir="rtl"] {'));
+  });
+
   it("switches the Language values for right to left", () => {
     const ltr = block(':root,\n[dir="ltr"]');
     const rtl = block('[dir="rtl"]');
