@@ -13,6 +13,7 @@ You are working on **Diwan**, a personal control room for AI coding agents. Read
 ## 2. How to work
 - Work only inside your task branch/worktree. Never push to `main`.
 - Keep `HANDOFF.md` at the repo root of your branch up to date before you stop for any reason (done, next, decisions, open questions). Commit it.
+- Design work (Figma) records its status in `docs/design/HANDOFF.md` instead, which stays on `main` permanently. Read it before design work; don't remove it.
 - Commit early and often with Conventional Commits that reference the task key.
 - If a product decision is unclear, **ask** (Diwan `ask` tool or PR comment) instead of guessing.
 - Every acceptance criterion needs evidence: a test name, a CI log line or a screenshot.
