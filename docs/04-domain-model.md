@@ -140,7 +140,7 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 `id`, `projectId`, `plan[]` (step ids P1–P11 with text), `steps[]` ({ id, state: pending · running · done · failed · skipped, error?, startedAt, endedAt }), `createdRepo?`.
 
 ### AssistantConversation / AssistantMessage
-Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `createdAt`. Message: `id`, `conversationId`, `role` (user · assistant · tool), `content`, `cards[]` (task, approval, confirmation, usage), `sources[]`, `answeredBy` ({ providerAccountId, model, tier: quick · deep · basic }), `usage`, `createdAt`.
+Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `createdAt`. Message: `id`, `conversationId`, `role` (user · assistant · tool), `content`, `cards[]` (task, approval, confirmation, usage), `sources[]` (typed: a work item, a run, a file in a project, or an https page), `answeredBy` ({ providerAccountId, model, tier: quick · deep · basic }), `usage`, `createdAt`.
 
 ### Run
 | Field | Type | Notes |
@@ -162,13 +162,13 @@ Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `paylo
 `id`, `workItemId?`, `runId?`, `action` (catalog id), `context` (branch, paths, diff stats, cost), `risk` (`low` · `medium` · `high`), `policyRuleId`, `lockedAt?`, `state` (§3.3), `decidedBy` (device id/channel), `decidedAt`, `note`, `expiresAt`.
 
 ### PolicyRule
-`id`, `scope` ({ level, refId }), `action`, `conditions` (paths, labels, branch, diffLines, costUsd, timeWindow), `mode`, `locked: bool`, `version`, `createdBy` (`user` · `approval:allowAlways`), `createdAt`.
+`id`, `scope` ({ level, refId }), `action`, `conditions` (paths, labels, branch, diffLines, costUsd, timeWindow), `mode`, `requireReview[]` (roles that must pass review first, default none), `perTaskUsd?` (per-task limit for `budget.exceed`), `locked: bool`, `version`, `createdBy` (`user` · `approval:allowAlways`), `createdAt`. These carry the per-rule options of the [07 §5](07-settings-and-policies.md) config.
 
 ### Setting
-`key` (schema id), `scope`, `value`, `locked`, `version`. Effective value resolved per [07](07-settings-and-policies.md).
+`key` (schema id), `scope`, `value`, `locked`, `version`. The key must be in the settings catalog, the value must match that setting's type and the scope must be one it allows. Effective value resolved per [07](07-settings-and-policies.md).
 
 ### Notification
-`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `threadKey` (group per task), `actions[]`, `readAt`, `deliveries[]` ({ channel, state, at, error }).
+`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `threadKey` (group per task), `actions[]`, `readAt`, `deliveries[]` ({ channel, state, at, error }). `severity` must be one the event carries in [08 §3](08-notifications.md).
 
 ### Skill
 `id`, `name`, `description`, `content` (markdown + files), `scope`, `targets` (which adapters), `version`.
@@ -260,7 +260,12 @@ The diagrams above use labels. Code uses these identifiers, exactly:
 
 Conventions:
 
-- A field marked `?` above is **nullable**: always present, `null` when unset.
-- Timestamps are ISO 8601 strings with an offset; ids are UUIDs; money is USD.
+- A field marked `?` above is **nullable**. The server always sends it (`null` when unset). A client may leave it out of a request, which means `null`; Swift's encoder drops nil keys, so this keeps it working.
+- Timestamps are ISO 8601 strings with an offset, with or without fractional seconds. ids are UUIDs; money is USD; time zones are IANA names (`Asia/Dubai`).
+- URLs in the API are `http`/`https` only, because clients render them as links.
+- **Lists that grow** (`Provider`, `Channel`, `ActionId`, `NotificationEventId`) are validated strictly by the server but published in OpenAPI as strings with their known values, so an older app keeps working when one is added. Clients must handle unknown values. Other lists (states, modes, roles) are closed enums.
+- **Event unions** (`RunEvent`, `DomainEvent`, `AssistantSource`) carry an OpenAPI `discriminator`, so generated clients get one named case per variant (`RunEventRateLimited` → Swift `.rateLimited`).
+- **Validation messages are i18n keys** (`ValidationMessage`, e.g. `validation.clockTime`), never English text; packages/i18n holds the words.
+- Working hours and policy time windows share one shape, `WeeklyWindow`; token counts share `TokenUsage` and `RunUsage`.
 - **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp` and `recoveryCodes`; `Session` leaves out `refreshTokenHash`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
-- The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`.
+- The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`, and CI builds and tests it on every PR. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.

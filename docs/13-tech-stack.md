@@ -78,7 +78,11 @@ Token names match the Figma code syntax already set on every variable (`var(--dw
 
 Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan itself once phase 2 lands). Agent CLIs/SDKs are upgraded only after adapter contract tests pass.
 
-- Every version is exact and lives once, in the pnpm catalog in `pnpm-workspace.yaml`. Workspaces refer to it with `catalog:`.
+- Every dependency version is exact and lives once, in the pnpm catalog in `pnpm-workspace.yaml`. Workspaces refer to it with `catalog:`.
+- `engines` in the root `package.json` are minimums (`>=`, `^`), enforced by `engineStrict`; Renovate widens them instead of pinning. The exact versions live in `.nvmrc` and `packageManager`.
+- Security `overrides` live in `pnpm-workspace.yaml`. Each has a comment with the advisory, the condition for removing it, and a tracking issue (e.g. minimatch → #13).
+- Security fix PRs come from Renovate (`vulnerabilityAlerts`), without the release-age wait. Dependabot alerts stay on as Renovate's input; Dependabot's own security-update PRs are off.
+- Swift packages (`packages/contracts/swift`) are pinned with `exact:` in `Package.swift`, and `Package.resolved` is committed. CI tests them in the `swift:` image pinned by digest.
 - Node.js version: `.nvmrc` (current LTS). pnpm version: `packageManager` in the root `package.json`.
 - pnpm refuses releases younger than 24 hours (`minimumReleaseAge`); Renovate uses the same delay.
 - TypeScript 7 builds and type-checks every workspace. `packages/eslint-config` alone uses TypeScript 6.0 (catalog `lint`), because typescript-eslint needs the classic compiler API that TypeScript 7 no longer ships. Move it to 7 when typescript-eslint supports it.

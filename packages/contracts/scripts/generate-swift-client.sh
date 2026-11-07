@@ -21,9 +21,11 @@ fi
 echo "==> Emitting OpenAPI document"
 (cd "${contracts_dir}" && pnpm run openapi)
 
+# The Swift target reads the document through a symlink, so there is one source file.
 spec="${swift_dir}/Sources/DiwanAPI/openapi.json"
-if [[ ! -s "${spec}" ]]; then
-  echo "error: ${spec} is missing or empty; it should link to ../../../openapi/openapi.json." >&2
+if [[ ! -L "${spec}" ]] || ! cmp -s "${spec}" "${contracts_dir}/openapi/openapi.json"; then
+  echo "error: ${spec} must be a symlink to ../../../openapi/openapi.json." >&2
+  echo "       If git checked it out as a text file, enable symlinks (git config core.symlinks true) and check out again." >&2
   exit 1
 fi
 

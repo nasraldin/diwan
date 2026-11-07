@@ -88,7 +88,22 @@ Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
 |---|---|
 | Product & architecture docs | ✅ v0.2 — first run, project lifecycle, Assistant |
 | Design system, brand, bilingual foundations | ✅ Published Figma library |
-| Screens (desktop, iOS, web) | ⏳ Next |
-| Phase 1 code (runner + adapters + desktop shell) | ⏳ After core screens |
+| Screens (desktop) | ✅ Designed in Figma; iOS and iPadOS next |
+| Phase 1 code | 🚧 In progress: monorepo (DIW-101), contracts and OpenAPI (DIW-102) |
+
+## Develop
+
+Needs Node (version in `.nvmrc`) and pnpm (version in `packageManager`; `corepack enable` provides it). The Swift client also needs a Swift 6 toolchain (Xcode on macOS).
+
+```sh
+nvm use                 # or any Node manager that reads .nvmrc
+corepack enable         # pnpm at the pinned version
+pnpm install
+pnpm verify             # format check, then build, lint, typecheck and test in every workspace
+pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
+pnpm --filter @diwan/contracts swift     # build and test the Swift client
+```
+
+Before you change code, read [CLAUDE.md](CLAUDE.md) (the same rules apply to people) and [16 · Conventions](docs/16-conventions.md).
 
 Diwan is a personal tool, built by and for one developer. It is not a SaaS product.
