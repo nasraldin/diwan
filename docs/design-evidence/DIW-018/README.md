@@ -1,4 +1,4 @@
-# DIW-014 · S17 Languages & text (desktop)
+# DIW-018 · S17 Languages & text (desktop)
 
 Figma: *Diwan — Desktop App* `hSP2B27tqrvRslqODuVMeU`, page **06b · Languages & text (S17)** `162:2`, section `162:3`.
 Frame map: [S17 › Design](../../screens/S17-languages.md).

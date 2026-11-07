@@ -26,7 +26,7 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 | Exposed control plane | No public ports; Tailscale only; mutual auth with device tokens |
 | Malicious dependency added by agent | `deps.add` Ask; Security review on dependency changes |
 | Supply chain of adapters/CLIs | Pinned versions per runner; contract tests before upgrade |
-| Relabelled safety controls or malicious text (custom text, imported language files) *(proposed feature)* | Protected keys, validator (no markup, no bidi overrides, size limits), `language.change` Ask 🔒, audit + revert, *Use built-in text* switch — [21 §9](21-languages-and-text.md) |
+| Relabelled safety controls or malicious text (custom text, imported language files) *(planned)* | Protected keys, validator (no markup, no bidi overrides, size limits), `language.change` Ask 🔒, built-in labels on remote approval buttons, audit + revert, fixed-text *Use built-in text* switch — [21 §9](21-languages-and-text.md) |
 
 ## 3. Owner authentication
 - One owner per server; created only at first run (no sign-up endpoint afterwards).

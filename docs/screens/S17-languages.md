@@ -1,6 +1,6 @@
 # S17 · Languages & text · اللغات والنصوص
 
-> **Status: proposed** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Desktop design done in DIW-014 (see the end of this spec); iOS subset not designed yet.
+> **Status: accepted, planned** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Desktop design partly done in DIW-018: see *Design* at the end, including what is not designed yet.
 
 **Purpose:** add languages, change any text in any language, preview it on the real screens and publish it safely.
 
@@ -14,7 +14,7 @@ Title "Languages & text", one-line description "Languages Diwan speaks, and your
 |---|---|---|
 | English · Built-in | "Built-in" tag · *n custom texts* if any · "Used on this Mac" if it is the device language | Edit text · Export |
 | العربية · Built-in | same | Edit text · Export |
-| Français · Language pack | completeness bar (*94 %*), *12 new strings* / *8 need review* chips, status (Active / Draft / Disabled) | Edit text · Translate new strings with Diwan · Export · Disable · Delete |
+| Français · Language pack | completeness bar (*75%*), *12 new strings* / *8 need review* chips, status (Active / Draft / Disabled) | Edit text · Translate new strings with Diwan · Export · Disable · Delete |
 
 - Below the list: **History** (last 3 publishes, *See all*), and the switch **Use built-in text on this device** (§9 of doc 21).
 - Pending agent proposals (via `language.change`) show as an Approval Card at the top.
@@ -64,19 +64,19 @@ List of publishes: when, by (*You · MacBook Pro* or *Diwan · approved on iPhon
 Header: language, account, *≈ $1.20 · $0.40 so far*, **Pause** / **Cancel**.
 
 1. *Estimating* → *Start*.
-2. **Terms first:** the core terms in a compact table (English · Arabic · New language), each editable, with *Looks right, continue*. Nothing else runs until the owner confirms.
+2. **Terms first:** the core terms in a compact table (English · Arabic · New language), each editable, with *Continue with these terms*. Nothing else runs until the owner confirms.
 3. Progress by namespace (bars), live count of flagged strings.
-4. Done → *Review 214 strings* opens C filtered to *Needs review* first, then everything in the draft.
+4. Done → *Review 148 strings* opens C filtered to *Needs review* first, then everything in the draft.
 
 States: waiting for a provider (cooling; *Needs you* notification), failed batch with *Retry*, cancelled (draft keeps what was done).
 
 ## I · Import report
 
-Summary *286 accepted · 9 with warnings · 3 refused*; refused rows show key and reason (e.g. "`{count}` is missing"); **Import accepted strings to draft** · *Download report*.
+Summary *136 accepted · 9 with warnings · 3 refused*; refused rows show key and reason (e.g. "`{count}` is missing"); **Import accepted strings to draft** · *Download report*.
 
 ## States (every section)
 
-Empty (no packs: A shows the two built-ins and a short "Add a language" explainer) · loading (skeleton rows) · offline (read-only; editing and publishing disabled with the reason) · error (retry) · conflict (*Changed on iPhone 2 minutes ago · Keep mine · Use theirs*) · locked (an agent proposal awaiting approval locks those keys) · pack disabled · source changed after upgrade.
+Empty (no packs: A shows the two built-ins and a short "Add a language" explainer) · loading (skeleton rows) · offline (read-only; editing and publishing disabled with the reason) · error (retry) · conflict (*Changed on iPhone 2 minutes ago · Keep mine · Use iPhone’s text*) · locked (an agent proposal awaiting approval locks those keys) · pack disabled · source changed after upgrade.
 
 ## Platforms
 
@@ -86,13 +86,13 @@ Empty (no packs: A shows the two built-ins and a short "Add a language" explaine
 
 ## Copy and design notes
 
-- All strings of this screen follow [19](../19-voice-and-copy.md) and are themselves editable (they are ordinary keys), except the *Use built-in text* switch and the preview banner, which are protected.
+- All strings of this screen follow [19](../19-voice-and-copy.md) and are themselves editable (they are ordinary keys), except the *Use built-in text* switch, its ⌘K command and the preview banner, which are fixed text that can’t be overridden ([21 §9](../21-languages-and-text.md)).
 - Keys, ICU syntax and placeholders always LTR in `<bdi dir="ltr">` / Geist Mono, also in Arabic.
-- Components: mostly existing (Input, Toggle, Tab, Tag, Status Badge, Approval Card, Progress). New candidates, to confirm in DIW-014 per [20](../20-component-coverage.md): *String Row*, *Plural Field Group*, *Placeholder Chip*, *Preview Frame*, *Draft Bar*.
+- Components: mostly existing (Input, Toggle, Tab, Tag, Status Badge, Approval Card, Progress). New candidates, to confirm in DIW-018 per [20](../20-component-coverage.md): *String Row*, *Plural Field Group*, *Placeholder Chip*, *Preview Frame*, *Draft Bar*.
 
 ## Design (Figma — Desktop App › 06b · Languages & text (S17))
 
-Section `162:3` on page `162:2`, every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. Frames are built from the S09 Settings screen (same sidebar, toolbar, settings list and theme modes); the settings list gains **Languages & text** after *Appearance & language*. All numbers match the real catalog (148 strings, 26 protected).
+Section `162:3` on page `162:2`, every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. Frames are built from the S09 Settings screen (same sidebar, toolbar, settings list and theme modes); the settings list gains **Languages & text** after *Appearance & language*. All numbers match the real catalog: 148 strings, 26 protected keys (counted in [21 §9](../21-languages-and-text.md)).
 
 | Row | Shows | Frames (EN·L, EN·D, AR·L, AR·D) |
 |---|---|---|
@@ -115,4 +115,5 @@ Decisions made in the design:
 - **Language names** are native in the Languages list (English, العربية, Français) and in the UI language elsewhere (tags, History).
 - **Arabic examples inside sentences** carry U+2066 … U+2069, as in `ar.json`.
 - **Icon:** the menu item uses `Icon/Message` until the library has a translate icon (library candidate, not published).
+- **Not designed yet:** B steps 1, 2 and 4; loading, error, locked (proposal pending) and pack-disabled states; the iOS & iPadOS subset; active packs in S09 *Appearance & language*. They stay in DIW-018.
 - No new library components. The candidates from the section above (*String Row*, *Plural Field Group*, *Draft Bar*, *Preview Frame*) are frames in the file for now; promote them when code starts (DIW-513).

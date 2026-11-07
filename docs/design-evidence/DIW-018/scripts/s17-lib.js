@@ -1,4 +1,4 @@
-// ===== S17 builder lib (DIW-014) — pasted at the top of every row script =====
+// ===== S17 builder lib (DIW-018) — pasted at the top of every row script =====
 const SECTION_ID = '162:3';
 const PAGE_ID = '162:2';
 const SRC = [ // S09 · Settings · Approvals frames: [id, lang, theme, x]
