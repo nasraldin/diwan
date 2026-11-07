@@ -26,10 +26,19 @@ export const apiRegistry = z.registry<SchemaMeta>();
 
 const ids = new Set<string>();
 const extensible = new Set<string>();
+const descriptions = new Map<string, string>();
 
 /** Ids of published enums that grow over time (see {@link SchemaMeta.extensible}). */
 export function extensibleIds(): ReadonlySet<string> {
   return extensible;
+}
+
+/**
+ * Descriptions given to {@link publish}. Zod emits only `.describe()` text, not metadata of a
+ * custom registry, so the OpenAPI builder adds these itself.
+ */
+export function publishedDescriptions(): ReadonlyMap<string, string> {
+  return descriptions;
 }
 
 /** Ids of every published schema, in registration order. */
@@ -49,7 +58,10 @@ export function publish<T extends z.ZodType>(
   if (ids.has(id)) throw new Error(`Schema id "${id}" is already published`);
   ids.add(id);
   const meta: SchemaMeta = { id };
-  if (options.description !== undefined) meta.description = options.description;
+  if (options.description !== undefined) {
+    meta.description = options.description;
+    descriptions.set(id, options.description);
+  }
   if (options.extensible === true) {
     meta.extensible = true;
     extensible.add(id);

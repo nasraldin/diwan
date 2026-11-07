@@ -171,6 +171,7 @@ describe("generated clients", () => {
   it.each([
     ["RunEvent", "type", 11],
     ["DomainEvent", "type", 4],
+    ["EventStreamFrame", "kind", 2],
     ["AssistantSource", "kind", 4],
   ] as const)(
     "%s has a %s discriminator with a named case per variant",

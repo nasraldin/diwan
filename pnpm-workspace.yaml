@@ -5,19 +5,29 @@ packages:
 # One version source for every workspace. Versions are exact; Renovate keeps them current.
 catalog:
   "@eslint/js": 10.0.1
+  "@fastify/websocket": 11.3.7
   "@types/node": 26.6.6
+  "@types/pg": 8.23.1
+  "@types/ws": 8.18.2
+  drizzle-kit: 0.31.11
+  drizzle-orm: 0.45.4
+  embedded-postgres: 18.6.0-beta.19
   eslint: 10.14.0
   eslint-config-prettier: 10.1.8
+  fastify: 5.12.8
   globals: 17.14.0
   i18next: 26.7.2
   i18next-icu: 2.7.0
   intl-messageformat: 12.1.4
+  pg: 8.23.1
+  pino: 10.4.0
   prettier: 3.9.10
   turbo: 2.11.10
   typescript: 7.0.2
   typescript-eslint: 8.72.1
   vite: 8.3.6
   vitest: 5.1.0
+  ws: 8.22.1
   zod: 4.6.7
 
 catalogs:
@@ -32,6 +42,15 @@ engineStrict: true
 strictDepBuilds: true
 # Supply-chain guard: never install a release younger than 24 hours.
 minimumReleaseAge: 1440
+# Install scripts run only for packages listed true here (strictDepBuilds fails on any other).
+allowBuilds:
+  # Restores the symlinks inside its bundled Postgres binaries; without it Postgres cannot start.
+  "@embedded-postgres/darwin-arm64": true
+  "@embedded-postgres/darwin-x64": true
+  "@embedded-postgres/linux-arm64": true
+  "@embedded-postgres/linux-x64": true
+  # drizzle-kit and vite bring esbuild; its script only re-checks the platform binary.
+  esbuild: false
 
 overrides:
   # GHSA-g3hv-75wg-m249 (DoS via globparts amplification) is fixed only in minimatch 11.0.1+.
