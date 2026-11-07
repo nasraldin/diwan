@@ -9,6 +9,7 @@ import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createTestDatabase, testLogger, type TestDatabase } from "../../test/database.js";
+import { StreamClient } from "../../test/server.js";
 import { main } from "../main.js";
 import { startServer } from "../server.js";
 import {
@@ -93,6 +94,19 @@ describe("migrations", () => {
 
     expect(await appliedMigrationCount(first)).toBe(expectedMigrationCount());
     expect(expectedMigrationCount()).toBe(2);
+  });
+
+  it("let shutdown finish quickly with a stream open: the client gets 1001", async () => {
+    const database = await freshDatabase();
+    const server = await startServer({ databaseUrl: database.url, port: 0, logger: testLogger });
+    const client = new StreamClient(server.url);
+    await client.until(() => client.frames.length === 1);
+
+    const started = Date.now();
+    await server.close();
+    await client.until(() => client.closed !== undefined);
+    expect(client.closed?.code).toBe(1001);
+    expect(Date.now() - started).toBeLessThan(2_500);
   });
 
   it("make health report the database down when the database lacks them", async () => {

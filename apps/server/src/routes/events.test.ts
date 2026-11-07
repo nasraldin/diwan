@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import pg from "pg";
 import { WebSocket } from "ws";
 
 import { StreamClient, type TestServer, startTestServer } from "../../test/server.js";
@@ -101,7 +102,66 @@ describe("GET /v1/events/stream (WebSocket)", () => {
   });
 });
 
+describe("cursor past the end of the log (restored or reset database)", () => {
+  it("is refused before the upgrade with 409 cursor_ahead", async () => {
+    const ahead = (await server.eventLog.head()) + 1000;
+    const socket = new WebSocket(
+      `${server.url.replace(/^http/, "ws")}/v1/events/stream?after=${String(ahead)}`,
+    );
+    socket.on("error", () => undefined);
+    const status = await new Promise<number>((resolve) => {
+      socket.on("unexpected-response", (_request, response) => {
+        resolve(response.statusCode ?? 0);
+      });
+    });
+    expect(status).toBe(409);
+  });
+
+  it("is answered over HTTP with 409 cursor_ahead", async () => {
+    const ahead = (await server.eventLog.head()) + 1000;
+    const response = await fetch(`${server.url}/v1/events?after=${String(ahead)}`);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ code: "cursor_ahead", issues: [] });
+  });
+});
+
+describe("live delivery when the listener connection drops", () => {
+  it("reconnects and still delivers what was written meanwhile", async () => {
+    const client = new StreamClient(server.url, `?after=${String(await server.eventLog.head())}`);
+    await client.until(() => client.frames.length === 1); // caught_up
+
+    const admin = new pg.Client({ connectionString: server.database.url });
+    await admin.connect();
+    const killed = await admin.query(
+      "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'diwan-server-listener'",
+    );
+    await admin.end();
+    expect(killed.rowCount).toBe(1);
+
+    const [written] = await server.eventLog.append(notification("while the listener was away"));
+    await client.until(() => client.seqs().includes(written?.seq ?? -1), 10_000);
+    await client.close();
+  });
+});
+
 describe("GET /v1/events", () => {
+  it("answers 500 internal, never a partial page, when a stored event breaks its contract", async () => {
+    const fresh = await startTestServer();
+    try {
+      const admin = new pg.Client({ connectionString: fresh.database.url });
+      await admin.connect();
+      await admin.query(
+        `INSERT INTO events (seq, type, payload) VALUES (1, 'task.updated', '{"id": "not-a-work-item"}')`,
+      );
+      await admin.end();
+      const response = await fetch(`${fresh.url}/v1/events`);
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({ code: "internal", issues: [] });
+    } finally {
+      await fresh.stop();
+    }
+  });
+
   it("pages the same log over HTTP", async () => {
     const before = await server.eventLog.head();
     const written = await server.eventLog.append([

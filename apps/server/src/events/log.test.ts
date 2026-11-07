@@ -96,6 +96,15 @@ describe("EventLog.append", () => {
     expect(kept?.seq).toBe(head + 1);
   });
 
+  it("takes several appends in one caller transaction, in order", async () => {
+    const head = await log.head();
+    const [a, b] = await db.transaction(async (tx) => [
+      ...(await log.append(notification("first"), tx)),
+      ...(await log.append(notification("second"), tx)),
+    ]);
+    expect([a?.seq, b?.seq]).toEqual([head + 1, head + 2]);
+  });
+
   it("refuses an event that does not match its contract, writing nothing", async () => {
     const head = await log.head();
     await expect(

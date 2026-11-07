@@ -47,6 +47,10 @@ export const listEvents = defineRoute({
   responses: {
     200: { description: "A page of events", schema: EventPage },
     400: { description: "Invalid query", schema: ApiError },
+    409: {
+      description: "`after` is past the end of the log (cursor_ahead): read again from 0",
+      schema: ApiError,
+    },
     503: { description: "Database unavailable", schema: ApiError },
     500: { description: "Server fault", schema: ApiError },
   },
@@ -56,7 +60,8 @@ export const listEvents = defineRoute({
  * Live event stream, `GET /v1/events/stream?after=<seq>` upgraded to a WebSocket (docs/03 §2.1).
  * The server sends every event after `after` in order, then `caught_up`, then each new event as
  * it is written. Each text message is one {@link EventStreamFrame}. To resume after a
- * disconnect, reconnect with the last seq received. OpenAPI cannot describe WebSockets, so the
+ * disconnect, reconnect with the last seq received. A cursor past the end of the log is refused
+ * before the upgrade with 409 `cursor_ahead` (the log was restored or reset): start again from 0. OpenAPI cannot describe WebSockets, so the
  * route is not in `paths`; the frame schemas are published.
  */
 export const eventStream = {

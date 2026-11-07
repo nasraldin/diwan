@@ -28,21 +28,33 @@ export async function runMigrations(
   folder = MIGRATIONS_FOLDER,
 ): Promise<void> {
   const client = await pool.connect();
+  let failure: unknown;
   try {
     await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);
-    try {
-      const started = performance.now();
-      await migrate(drizzle(client), { migrationsFolder: folder });
-      logger.info(
-        { migrations: expectedMigrationCount(folder), ms: Math.round(performance.now() - started) },
-        "database migrated",
-      );
-    } finally {
-      await client.query("SELECT pg_advisory_unlock($1)", [MIGRATION_LOCK]);
-    }
-  } finally {
-    client.release();
+    const started = performance.now();
+    await migrate(drizzle(client), { migrationsFolder: folder });
+    logger.info(
+      { migrations: expectedMigrationCount(folder), ms: Math.round(performance.now() - started) },
+      "database migrated",
+    );
+  } catch (error) {
+    failure = error;
   }
+  try {
+    await client.query("SELECT pg_advisory_unlock($1)", [MIGRATION_LOCK]);
+  } catch (unlockError) {
+    // The lock belongs to this session; destroying the session below releases it.
+    failure ??= unlockError;
+  }
+  // A failed session is destroyed, never returned to the pool still holding the lock.
+  if (failure === undefined) {
+    client.release();
+    return;
+  }
+  const error =
+    failure instanceof Error ? failure : new Error("Migration failed", { cause: failure });
+  client.release(error);
+  throw error;
 }
 
 /** Number of migrations applied to the database, or 0 when none has run yet. */

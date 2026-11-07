@@ -104,6 +104,16 @@
               }
             }
           },
+          "409": {
+            "description": "`after` is past the end of the log (cursor_ahead): read again from 0",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -350,10 +360,12 @@
       },
       "ApiErrorCode": {
         "type": "string",
-        "description": "bad_request: the request failed validation (see issues). not_found: no such resource or route. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. Known values: bad_request, not_found, unavailable, internal. More may be added; treat unknown values gracefully.",
+        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal. More may be added; treat unknown values gracefully.",
         "examples": [
           "bad_request",
+          "forbidden",
           "not_found",
+          "cursor_ahead",
           "unavailable",
           "internal"
         ]

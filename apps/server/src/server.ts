@@ -19,6 +19,8 @@ export interface ServerOptions {
   /** Defaults to 4310; 0 picks a free port. */
   port?: number;
   logLevel?: LogLevel;
+  /** Web origins allowed to call the API (none by default; native clients send no Origin). */
+  allowedOrigins?: readonly string[];
   /** Use this logger instead of creating one (the desktop app passes its own). */
   logger?: Logger;
   /** Where the SQL migrations are; the default is the copy shipped with this package. */
@@ -43,6 +45,7 @@ export interface RunningServer {
 export async function startServer(options: ServerOptions): Promise<RunningServer> {
   const logger = options.logger ?? createLogger(options.logLevel ?? "info");
   const migrationsFolder = options.migrationsFolder ?? MIGRATIONS_FOLDER;
+  const host = options.host ?? DEFAULT_HOST;
   const pool: pg.Pool = createPool(options.databaseUrl);
   // An idle client that drops (database restart) must not crash the process.
   pool.on("error", (error) => {
@@ -68,13 +71,15 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       notifier,
       version: manifest.version,
       expectedMigrations: expectedMigrationCount(migrationsFolder),
+      host,
+      allowedOrigins: options.allowedOrigins ?? [],
     });
-    await app.listen({ host: options.host ?? DEFAULT_HOST, port: options.port ?? DEFAULT_PORT });
+    await app.listen({ host, port: options.port ?? DEFAULT_PORT });
     const address = app.server.address();
     if (address === null || typeof address === "string")
       throw new Error("Server has no TCP address");
-    const host = address.family === "IPv6" ? `[${address.address}]` : address.address;
-    const url = `http://${host}:${String(address.port)}`;
+    const shown = address.family === "IPv6" ? `[${address.address}]` : address.address;
+    const url = `http://${shown}:${String(address.port)}`;
     logger.info({ url, version: manifest.version }, "diwan server listening");
 
     let closing: Promise<void> | undefined;

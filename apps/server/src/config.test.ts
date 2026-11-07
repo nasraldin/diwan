@@ -9,6 +9,7 @@ describe("loadConfig", () => {
       host: DEFAULT_HOST,
       port: DEFAULT_PORT,
       logLevel: "info",
+      allowedOrigins: [],
     });
     expect(DEFAULT_HOST).toBe("127.0.0.1");
   });
@@ -35,6 +36,18 @@ describe("loadConfig", () => {
     expect(caught).toBeInstanceOf(ConfigError);
     expect((caught as ConfigError).variables).toEqual(["DATABASE_URL", "DIWAN_PORT"]);
     expect((caught as Error).message).not.toContain("hunter2");
+  });
+
+  it("reads allowed web origins as a comma list and refuses non-URLs", () => {
+    expect(
+      loadConfig({
+        DATABASE_URL: "postgres://localhost/diwan",
+        DIWAN_ALLOWED_ORIGINS: "https://diwan.tail.ts.net, app://diwan",
+      }),
+    ).toMatchObject({ allowedOrigins: ["https://diwan.tail.ts.net", "app://diwan"] });
+    expect(() =>
+      loadConfig({ DATABASE_URL: "postgres://localhost/diwan", DIWAN_ALLOWED_ORIGINS: "*" }),
+    ).toThrow(/DIWAN_ALLOWED_ORIGINS/);
   });
 
   it("treats empty values as unset, as in a copied .env.example", () => {

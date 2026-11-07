@@ -19,14 +19,30 @@ const PENDING = { seq: 0, at: "1970-01-01T00:00:00Z" } as const;
 
 type Row = typeof events.$inferSelect;
 
+/**
+ * A stored event no longer matches `DomainEvent` (a contract change without a data migration).
+ * Readers stop at it rather than skip it: the stream promises every event, in order.
+ */
+export class StoredEventError extends Error {
+  readonly seq: number;
+
+  constructor(seq: number, cause: unknown) {
+    super(`Stored event ${String(seq)} does not match DomainEvent; migrate its payload`, { cause });
+    this.name = "StoredEventError";
+    this.seq = seq;
+  }
+}
+
 /** Turns a stored row back into the published event, checking it on the way out. */
 function toDomainEvent(row: Row): DomainEvent {
-  return DomainEvent.parse({
+  const result = DomainEvent.safeParse({
     seq: row.seq,
     at: row.at.toISOString(),
     type: row.type,
     payload: row.payload,
   });
+  if (!result.success) throw new StoredEventError(row.seq, result.error);
+  return result.data;
 }
 
 function withoutEnvelope(event: DomainEvent): ParsedInput {
@@ -56,6 +72,9 @@ export class EventLog {
   /**
    * Validates and appends events, in order, and returns them as stored. Pass `tx` to make the
    * append part of a caller's transaction (state change and event commit together).
+   *
+   * Append last in a caller's transaction: the append locks the log head until commit, so
+   * locking other rows after it lengthens the time every other writer waits.
    *
    * A run event already in the log (same runId and seq, e.g. replayed by a reconnecting runner)
    * is not written again; the stored one is returned in its place.

@@ -12,6 +12,16 @@ const Environment = z.object({
   DIWAN_HOST: z.string().trim().min(1).default(DEFAULT_HOST),
   DIWAN_PORT: z.coerce.number().int().min(0).max(65_535).default(DEFAULT_PORT),
   DIWAN_LOG_LEVEL: LogLevel.default("info"),
+  DIWAN_ALLOWED_ORIGINS: z
+    .string()
+    .default("")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter((origin) => origin !== ""),
+    )
+    .pipe(z.array(z.url({ protocol: /^(https?|app)$/ }))),
 });
 
 export interface ServerConfig {
@@ -19,6 +29,7 @@ export interface ServerConfig {
   host: string;
   port: number;
   logLevel: LogLevel;
+  allowedOrigins: string[];
 }
 
 /** A required environment variable is missing or invalid. Names only: values may hold passwords. */
@@ -41,11 +52,13 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
     throw new ConfigError(names.sort());
   }
-  const { DATABASE_URL, DIWAN_HOST, DIWAN_PORT, DIWAN_LOG_LEVEL } = parsed.data;
+  const { DATABASE_URL, DIWAN_HOST, DIWAN_PORT, DIWAN_LOG_LEVEL, DIWAN_ALLOWED_ORIGINS } =
+    parsed.data;
   return {
     databaseUrl: DATABASE_URL,
     host: DIWAN_HOST,
     port: DIWAN_PORT,
     logLevel: DIWAN_LOG_LEVEL,
+    allowedOrigins: DIWAN_ALLOWED_ORIGINS,
   };
 }

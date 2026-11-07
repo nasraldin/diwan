@@ -6,6 +6,7 @@ import type { Logger } from "pino";
 import type { EventLog } from "./events/log.js";
 import type { EventNotifier } from "./events/notifier.js";
 import { registerErrorHandling } from "./http/errors.js";
+import { registerRequestGuard } from "./http/origin.js";
 import { serializerCompiler, validatorCompiler } from "./http/zod.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerSystemRoutes } from "./routes/system.js";
@@ -17,10 +18,15 @@ export interface AppDependencies {
   notifier: EventNotifier;
   version: string;
   expectedMigrations: number;
+  /** Interface the server listens on; loopback turns on the Host check. */
+  host: string;
+  allowedOrigins: readonly string[];
 }
 
 /** Largest request body accepted (1 MiB). Event payloads are summaries, never files. */
 const BODY_LIMIT = 1_048_576;
+/** How long shutdown waits for WebSocket clients to answer the close before cutting them off. */
+const CLOSE_GRACE_MS = 2_000;
 
 /**
  * Builds the API: every route from `@diwan/contracts`, the event stream, and error handling.
@@ -33,22 +39,54 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   const app = Fastify({
     loggerInstance: logger,
     bodyLimit: BODY_LIMIT,
+    // Shutdown closes idle keep-alive connections too.
+    forceCloseConnections: true,
   });
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   registerErrorHandling(app);
+  registerRequestGuard(app, { host: deps.host, allowedOrigins: deps.allowedOrigins });
+  // An upgrade request answered with an error (bad cursor, refused origin) is written to a socket
+  // Node's HTTP server no longer manages; end it here, or a client could hold it open and stall
+  // shutdown.
+  app.addHook("onResponse", async (request, reply) => {
+    if (request.headers.upgrade !== undefined && reply.statusCode >= 400) {
+      request.raw.socket.destroy();
+    }
+  });
 
   await app.register(websocket, {
     options: { maxPayload: 64 * 1024 },
-    // A stream that fails before its first frame (bad cursor) answers with an ApiError.
+    // Bad cursors are answered before the upgrade (HTTP 400/409); this catches handler faults.
     errorHandler: (error, socket) => {
       deps.logger.warn({ err: error }, "event stream failed");
       socket.close(1011, "stream failed");
     },
-  });
-  app.addHook("preClose", (done) => {
-    shutdown.abort();
-    done();
+    // Replaces the plugin's default: streams stop reading, clients get 1001, and any client that
+    // does not answer the close within the grace period is cut off, so shutdown stays quick.
+    preClose: function closeStreams(done) {
+      shutdown.abort();
+      const clients = [...this.websocketServer.clients];
+      for (const client of clients) client.close(1001, "server shutting down");
+      const pending = new Set(clients.filter((client) => client.readyState !== client.CLOSED));
+      if (pending.size === 0) {
+        done();
+        return;
+      }
+      const timer = setTimeout(() => {
+        for (const client of pending) client.terminate();
+      }, CLOSE_GRACE_MS);
+      timer.unref();
+      for (const client of pending) {
+        client.once("close", () => {
+          pending.delete(client);
+          if (pending.size === 0) {
+            clearTimeout(timer);
+            done();
+          }
+        });
+      }
+    },
   });
 
   registerSystemRoutes(app, {

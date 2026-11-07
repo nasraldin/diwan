@@ -4,12 +4,12 @@ import { publish } from "../registry.js";
 
 /** What went wrong, for clients to branch on. Clients show text from `packages/i18n`. */
 export const ApiErrorCode = publish(
-  z.enum(["bad_request", "not_found", "unavailable", "internal"]),
+  z.enum(["bad_request", "forbidden", "not_found", "cursor_ahead", "unavailable", "internal"]),
   "ApiErrorCode",
   {
     extensible: true,
     description:
-      "bad_request: the request failed validation (see issues). not_found: no such resource or route. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server.",
+      "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server.",
   },
 );
 export type ApiErrorCode = z.infer<typeof ApiErrorCode>;

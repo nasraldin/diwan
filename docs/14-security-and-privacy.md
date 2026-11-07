@@ -24,6 +24,7 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 | Remote approval spoofing (Telegram/email) | Telegram bound to owner chat id; email links signed, single-use, 15-min expiry; high-risk approvals only in-app with Face ID |
 | Stolen phone | Face ID for high-risk; device tokens revocable from desktop; Away mode can require re-auth |
 | Exposed control plane | No public ports; Tailscale only; mutual auth with device tokens |
+| A web page in the owner's browser calls the local API (cross-site WebSocket hijacking, DNS rebinding) | Server refuses any `Origin` not in `DIWAN_ALLOWED_ORIGINS` and, on loopback, any non-loopback `Host` ([03 §2.1](03-architecture.md)) |
 | Malicious dependency added by agent | `deps.add` Ask; Security review on dependency changes |
 | Supply chain of adapters/CLIs | Pinned versions per runner; contract tests before upgrade |
 | Relabelled safety controls or malicious text (custom text, imported language files) *(planned)* | Protected keys, validator (no markup, no bidi overrides, size limits), `language.change` Ask 🔒, built-in labels on remote approval buttons, audit + revert, fixed-text *Use built-in text* switch — [21 §9](21-languages-and-text.md) |
