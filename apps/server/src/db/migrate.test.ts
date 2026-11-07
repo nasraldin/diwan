@@ -18,6 +18,7 @@ import {
   expectedMigrationCount,
   runMigrations,
 } from "./migrate.js";
+import { createPool } from "./client.js";
 
 const run = promisify(execFile);
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -84,7 +85,7 @@ describe("migrations", () => {
 
   it("are safe to run again, and from processes that start at the same time", async () => {
     const database = await freshDatabase();
-    const pools = [1, 2, 3].map(() => new pg.Pool({ connectionString: database.url }));
+    const pools = [1, 2, 3].map(() => createPool(database.url, testLogger));
     cleanups.push(() => Promise.all(pools.map((pool) => pool.end())).then(() => undefined));
 
     await Promise.all(pools.map((pool) => runMigrations(pool, testLogger)));

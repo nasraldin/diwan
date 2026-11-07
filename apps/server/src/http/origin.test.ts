@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 
 import { startServer } from "../server.js";
+import { hostName, isLoopback } from "./origin.js";
 import { createTestDatabase, testLogger, type TestDatabase } from "../../test/database.js";
 
 let database: TestDatabase;
@@ -37,6 +38,54 @@ function upgradeStatus(headers: Record<string, string>): Promise<number> {
     });
   });
 }
+
+describe("host names", () => {
+  it.each(["localhost", "127.0.0.1", "127.1.2.3", "::1", "::ffff:127.0.0.1"])(
+    "%s is loopback",
+    (name) => {
+      expect(isLoopback(name)).toBe(true);
+    },
+  );
+
+  it.each(["128.0.0.1", "localhost.evil.example", "127.0.0.1.evil.example", "::2", "100.64.0.7"])(
+    "%s is not loopback",
+    (name) => {
+      expect(isLoopback(name)).toBe(false);
+    },
+  );
+
+  it("reads the name out of Host headers", () => {
+    expect(hostName("LocalHost:4310")).toBe("localhost");
+    expect(hostName("[::1]:4310")).toBe("::1");
+    expect(hostName("::1")).toBe("::1");
+    expect(hostName("diwan.tail.ts.net")).toBe("diwan.tail.ts.net");
+  });
+});
+
+describe("Host check on a server listening on every interface", () => {
+  it("accepts loopback and allowed hosts only", async () => {
+    const own = await startServer({
+      databaseUrl: database.url,
+      host: "0.0.0.0",
+      port: 0,
+      logger: testLogger,
+      allowedHosts: ["100.64.0.7", "diwan.tail.ts.net"],
+      allowedOrigins: ["https://web.tail.ts.net"],
+    });
+    try {
+      const status = async (host: string) =>
+        (await own.app.inject({ method: "GET", url: "/v1/health", headers: { host } })).statusCode;
+      expect(await status("127.0.0.1:4310")).toBe(200);
+      expect(await status("100.64.0.7:4310")).toBe(200);
+      expect(await status("diwan.tail.ts.net")).toBe(200);
+      expect(await status("web.tail.ts.net")).toBe(200);
+      expect(await status("0.0.0.0:4310")).toBe(403);
+      expect(await status("rebind.evil.example")).toBe(403);
+    } finally {
+      await own.close();
+    }
+  });
+});
 
 describe("request guard (no web page can use the API behind the owner's back)", () => {
   it("refuses a WebSocket from a web page's origin (cross-site WebSocket hijacking)", async () => {

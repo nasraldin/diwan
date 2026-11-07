@@ -13,7 +13,7 @@ let log: EventLog;
 
 beforeAll(async () => {
   database = await createTestDatabase();
-  pool = createPool(database.url);
+  pool = createPool(database.url, testLogger);
   await runMigrations(pool, testLogger);
   db = createDatabase(pool);
   log = new EventLog(db);

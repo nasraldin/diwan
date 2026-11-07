@@ -49,7 +49,7 @@ Acceptance criteria (docs/15):
 
 ## Done
 - Contracts: `defineRoute`, `apiRoutes`, `ApiError`/`ApiIssue`/`ApiErrorCode`, `Health`, `EventPage`, `EventStreamFrame`, `eventStream`; OpenAPI `paths`; Swift client exposes `getHealth`/`listEvents` (Swift tests 9/9). Fixed: `publish({ description })` was silently dropped from OpenAPI.
-- Server: everything in the plan. Extra: DB trigger makes `events` append-only; empty env values fall back to defaults.
+- Server: everything in the plan (now 68 tests). Extra: DB trigger makes `events` append-only; empty env values fall back to defaults.
 - Evidence (local):
   - `pnpm verify`: 49/49 tasks; server 43 tests, contracts 271 tests.
   - AC1: `src/routes/events.test.ts` (replay → caught_up → live; burst ordering to 2 clients; resume; bad cursor → 400 before upgrade).
@@ -63,5 +63,10 @@ Acceptance criteria (docs/15):
 - Port 4310 default; loopback default until DIW-106.
 - `allowBuilds`: embedded-postgres true, esbuild false.
 
+- Fresh-context review: no critical findings; all fixed (cursor ahead → 409 `cursor_ahead`, `StoredEventError`, migration unlock, 2 s close grace, quiet client-left, comment, test gaps).
+- Security review (automated): request guard for `Origin` (`DIWAN_ALLOWED_ORIGINS`) and `Host` (loopback forms, listen address, `DIWAN_ALLOWED_HOSTS`); error-answered upgrade sockets are ended (they stalled shutdown).
+- CI run 1: embedded Postgres works on ubuntu-26.04; failed on unhandled idle-connection errors in test cleanup → `createPool` now always logs idle errors.
+- PR: https://github.com/nasraldin/diwan/pull/18
+
 ## Next
-- Address fresh-context review findings, push, open PR, watch CI (embedded-postgres on ubuntu-26.04 is untested until CI runs).
+- CI green → remove this file in a final commit, then merge.

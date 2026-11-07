@@ -18,9 +18,10 @@ export interface AppDependencies {
   notifier: EventNotifier;
   version: string;
   expectedMigrations: number;
-  /** Interface the server listens on; loopback turns on the Host check. */
+  /** Interface the server listens on; a client may use it as `Host` unless it is a wildcard. */
   host: string;
   allowedOrigins: readonly string[];
+  allowedHosts: readonly string[];
 }
 
 /** Largest request body accepted (1 MiB). Event payloads are summaries, never files. */
@@ -45,7 +46,11 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   registerErrorHandling(app);
-  registerRequestGuard(app, { host: deps.host, allowedOrigins: deps.allowedOrigins });
+  registerRequestGuard(app, {
+    host: deps.host,
+    allowedOrigins: deps.allowedOrigins,
+    allowedHosts: deps.allowedHosts,
+  });
   // An upgrade request answered with an error (bad cursor, refused origin) is written to a socket
   // Node's HTTP server no longer manages; end it here, or a client could hold it open and stall
   // shutdown.

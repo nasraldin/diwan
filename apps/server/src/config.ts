@@ -22,6 +22,16 @@ const Environment = z.object({
         .filter((origin) => origin !== ""),
     )
     .pipe(z.array(z.url({ protocol: /^(https?|app)$/ }))),
+  DIWAN_ALLOWED_HOSTS: z
+    .string()
+    .default("")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((host) => host.trim())
+        .filter((host) => host !== ""),
+    )
+    .pipe(z.array(z.string().regex(/^[A-Za-z0-9.:[\]-]+$/))),
 });
 
 export interface ServerConfig {
@@ -30,6 +40,7 @@ export interface ServerConfig {
   port: number;
   logLevel: LogLevel;
   allowedOrigins: string[];
+  allowedHosts: string[];
 }
 
 /** A required environment variable is missing or invalid. Names only: values may hold passwords. */
@@ -52,13 +63,20 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
     throw new ConfigError(names.sort());
   }
-  const { DATABASE_URL, DIWAN_HOST, DIWAN_PORT, DIWAN_LOG_LEVEL, DIWAN_ALLOWED_ORIGINS } =
-    parsed.data;
+  const {
+    DATABASE_URL,
+    DIWAN_HOST,
+    DIWAN_PORT,
+    DIWAN_LOG_LEVEL,
+    DIWAN_ALLOWED_ORIGINS,
+    DIWAN_ALLOWED_HOSTS,
+  } = parsed.data;
   return {
     databaseUrl: DATABASE_URL,
     host: DIWAN_HOST,
     port: DIWAN_PORT,
     logLevel: DIWAN_LOG_LEVEL,
     allowedOrigins: DIWAN_ALLOWED_ORIGINS,
+    allowedHosts: DIWAN_ALLOWED_HOSTS,
   };
 }

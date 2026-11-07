@@ -21,6 +21,8 @@ export interface ServerOptions {
   logLevel?: LogLevel;
   /** Web origins allowed to call the API (none by default; native clients send no Origin). */
   allowedOrigins?: readonly string[];
+  /** Host names clients may use besides loopback and the listen address (Tailscale IP, MagicDNS name). */
+  allowedHosts?: readonly string[];
   /** Use this logger instead of creating one (the desktop app passes its own). */
   logger?: Logger;
   /** Where the SQL migrations are; the default is the copy shipped with this package. */
@@ -46,11 +48,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const logger = options.logger ?? createLogger(options.logLevel ?? "info");
   const migrationsFolder = options.migrationsFolder ?? MIGRATIONS_FOLDER;
   const host = options.host ?? DEFAULT_HOST;
-  const pool: pg.Pool = createPool(options.databaseUrl);
-  // An idle client that drops (database restart) must not crash the process.
-  pool.on("error", (error) => {
-    logger.warn({ err: error }, "idle database connection failed");
-  });
+  const pool: pg.Pool = createPool(options.databaseUrl, logger);
   const notifier = new EventNotifier(options.databaseUrl, logger);
   let app: FastifyInstance | undefined;
 
@@ -73,6 +71,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       expectedMigrations: expectedMigrationCount(migrationsFolder),
       host,
       allowedOrigins: options.allowedOrigins ?? [],
+      allowedHosts: options.allowedHosts ?? [],
     });
     await app.listen({ host, port: options.port ?? DEFAULT_PORT });
     const address = app.server.address();

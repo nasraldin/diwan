@@ -25,7 +25,7 @@ export async function main(
   const config = loadConfig(env);
   const logger = createLogger(config.logLevel);
   if (command === "migrate") {
-    const pool = createPool(config.databaseUrl);
+    const pool = createPool(config.databaseUrl, logger);
     try {
       await runMigrations(pool, logger);
     } finally {
