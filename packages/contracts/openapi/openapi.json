@@ -1739,11 +1739,6 @@
             "items": {
               "$ref": "#/components/schemas/LimitEstimate"
             }
-          },
-          "secretRef": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Points to the runner keychain, never the secret"
           }
         },
         "required": [
@@ -1753,8 +1748,7 @@
           "label",
           "state",
           "resetAt",
-          "limits",
-          "secretRef"
+          "limits"
         ]
       },
       "ProviderAccountKind": {

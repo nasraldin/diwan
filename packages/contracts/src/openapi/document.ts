@@ -27,6 +27,8 @@ const COMPONENT_PREFIX = "#/components/schemas/";
 export function buildOpenApiDocument(version: string): OpenApiDocument {
   const { schemas } = z.toJSONSchema(apiRegistry, {
     target: "draft-2020-12",
+    // "input" leaves objects open (no additionalProperties: false). No schema has defaults
+    // or transforms, so input and output shapes are identical; revisit if one gets them.
     io: "input",
     unrepresentable: "throw",
     uri: (id) => `${COMPONENT_PREFIX}${id}`,

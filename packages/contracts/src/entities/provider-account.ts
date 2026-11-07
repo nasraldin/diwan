@@ -33,17 +33,23 @@ export const LimitEstimate = publish(
 );
 export type LimitEstimate = z.infer<typeof LimitEstimate>;
 
-export const ProviderAccount = publish(
-  z.object({
-    id: Id,
-    provider: Provider,
-    kind: ProviderAccountKind,
-    label: z.string().trim().min(1),
-    state: ProviderAccountState,
-    resetAt: Timestamp.nullable().describe("When Cooling ends"),
-    limits: z.array(LimitEstimate),
-    secretRef: z.string().min(1).describe("Points to the runner keychain, never the secret"),
-  }),
-  "ProviderAccount",
-);
+const providerAccountFields = {
+  id: Id,
+  provider: Provider,
+  kind: ProviderAccountKind,
+  label: z.string().trim().min(1),
+  state: ProviderAccountState,
+  resetAt: Timestamp.nullable().describe("When Cooling ends"),
+  limits: z.array(LimitEstimate),
+};
+
+/** A provider account as the server stores it, with its keychain reference. */
+export const ProviderAccountRecord = z.object({
+  ...providerAccountFields,
+  secretRef: z.string().min(1).describe("Points to the runner keychain, never the secret"),
+});
+export type ProviderAccountRecord = z.infer<typeof ProviderAccountRecord>;
+
+/** A provider account as clients see it: no keychain reference. */
+export const ProviderAccount = publish(z.object(providerAccountFields), "ProviderAccount");
 export type ProviderAccount = z.infer<typeof ProviderAccount>;

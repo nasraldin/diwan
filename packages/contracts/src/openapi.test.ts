@@ -71,13 +71,18 @@ describe("OpenAPI document", () => {
   });
 
   it("publishes no secret material", () => {
-    const names = propertyNames(schemas);
-    for (const secret of ["passwordHash", "totp", "recoveryCodes", "refreshTokenHash"]) {
-      expect(names.has(secret), secret).toBe(false);
-    }
-    expect(Object.keys(schemas["CodeHostConnection"]?.["properties"] as object)).not.toContain(
-      "secretRef",
+    // Token *counts* are usage numbers, not credentials.
+    const allowed = new Set(["inputTokens", "outputTokens", "cacheTokens", "tokens"]);
+    const suspicious = [...propertyNames(schemas)].filter(
+      (name) => !allowed.has(name) && /secret|password|hash|totp|recovery|token/i.test(name),
     );
+    expect(suspicious).toEqual([]);
+  });
+
+  it("publishes none of the server-only records", () => {
+    expect(
+      Object.keys(schemas).filter((name) => name.endsWith("Record") && name !== "UsageRecord"),
+    ).toEqual([]);
   });
 
   it("keeps objects open so new fields do not break older clients", () => {
@@ -121,6 +126,26 @@ describe("nullable fields for the Swift generator", () => {
         properties: { n: { type: "integer" } },
       },
       either: { anyOf: [{ type: "string" }, { type: "integer" }] },
+    });
+  });
+
+  it("keeps a description written beside a nullable $ref", () => {
+    const widened = normaliseNullable({
+      Box: { type: "object", description: "A box" },
+      Holder: {
+        type: "object",
+        properties: {
+          box: {
+            anyOf: [
+              { $ref: "#/components/schemas/Box", description: "Spare box" },
+              { type: "null" },
+            ],
+          },
+        },
+      },
+    });
+    expect(widened["Holder"]?.["properties"]).toEqual({
+      box: { type: ["object", "null"], description: "Spare box" },
     });
   });
 

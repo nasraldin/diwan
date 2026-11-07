@@ -22,7 +22,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
 | UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js | Accessible primitives with RTL support |
 | i18n (web/desktop) | **i18next** + ICU messages, `dir="rtl"`, CSS logical properties | Arabic/English |
-| iOS & iPadOS | **SwiftUI (Swift 6)**, `NavigationSplitView`, `swift-openapi-generator`, ActivityKit, WidgetKit, LocalAuthentication | One app, adaptive iPhone/iPad layouts — ADR-0010 |
+| iOS & iPadOS | **SwiftUI (Swift 6)**, `NavigationSplitView`, `swift-openapi-generator` (+ `swift-openapi-runtime`, `swift-openapi-urlsession`, which the generated client needs), ActivityKit, WidgetKit, LocalAuthentication | One app, adaptive iPhone/iPad layouts — ADR-0010 |
 | Android (Phase 6, on hold) | **Kotlin + Jetpack Compose** (Material 3), OpenAPI-generated client, FCM, BiometricPrompt, Glance widgets | ADR-0010 |
 | Push | APNs (token-based) via `@parse/node-apn` or `apns2` | |
 | Telegram | **grammY** | |

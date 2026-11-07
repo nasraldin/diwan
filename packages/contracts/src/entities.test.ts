@@ -281,3 +281,189 @@ describe("server records and public views", () => {
     ).toBe(true);
   });
 });
+
+/** Top-level fields per entity, copied from docs/04 §2 (public views, see docs/04 §5). */
+const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> = {
+  Owner: [
+    "id",
+    "fullName",
+    "preferredName",
+    "email",
+    "passkeys",
+    "timezone",
+    "workingHours",
+    "updatePreference",
+  ],
+  Device: ["id", "name", "platform", "locale", "lastSeenAt", "revokedAt"],
+  Session: ["id", "deviceId", "expiresAt", "idleLockMinutes"],
+  SetupChecklist: ["workspaceId", "items"],
+  CodeHostConnection: ["id", "kind", "baseUrl", "account", "scopes", "state"],
+  WorkspaceCodeHostDefaults: [
+    "workspaceId",
+    "defaultHostId",
+    "defaultOwner",
+    "defaultVisibility",
+    "defaultBranch",
+  ],
+  Workspace: ["id", "name", "color", "icon", "defaultPresetId", "archivedAt"],
+  Project: [
+    "id",
+    "workspaceId",
+    "key",
+    "name",
+    "color",
+    "source",
+    "repo",
+    "context",
+    "machines",
+    "provisioning",
+    "defaultAgents",
+    "wipLimits",
+    "budget",
+    "state",
+  ],
+  WorkItem: [
+    "id",
+    "projectId",
+    "key",
+    "type",
+    "title",
+    "description",
+    "acceptanceCriteria",
+    "labels",
+    "priority",
+    "size",
+    "parentId",
+    "dependsOn",
+    "column",
+    "assignedProfileId",
+    "branch",
+    "prNumber",
+    "flags",
+    "cost",
+  ],
+  AgentProfile: [
+    "id",
+    "name",
+    "role",
+    "instructions",
+    "skills",
+    "providerChain",
+    "allowedTools",
+    "deniedCommands",
+    "maxConcurrentRuns",
+    "budget",
+    "scope",
+  ],
+  ProviderAccount: ["id", "provider", "kind", "label", "state", "resetAt", "limits"],
+  Runner: [
+    "id",
+    "name",
+    "os",
+    "homeFolder",
+    "tools",
+    "adapters",
+    "maxConcurrency",
+    "workspaces",
+    "state",
+    "lastHeartbeatAt",
+  ],
+  ProjectClone: ["projectId", "runnerId", "path", "headSha", "state", "lastSyncedAt"],
+  ProvisioningRun: ["id", "projectId", "plan", "steps", "createdRepo"],
+  AssistantConversation: ["id", "title", "context", "pinned", "createdAt"],
+  AssistantMessage: [
+    "id",
+    "conversationId",
+    "role",
+    "content",
+    "cards",
+    "sources",
+    "answeredBy",
+    "usage",
+    "createdAt",
+  ],
+  Run: [
+    "id",
+    "workItemId",
+    "profileId",
+    "providerAccountId",
+    "runnerId",
+    "stage",
+    "state",
+    "activity",
+    "criteriaProgress",
+    "startedAt",
+    "endedAt",
+    "durationMs",
+    "usage",
+    "handoffFrom",
+    "checkpointSha",
+  ],
+  Approval: [
+    "id",
+    "workItemId",
+    "runId",
+    "action",
+    "context",
+    "risk",
+    "policyRuleId",
+    "lockedAt",
+    "state",
+    "decidedBy",
+    "decidedAt",
+    "note",
+    "expiresAt",
+  ],
+  PolicyRule: [
+    "id",
+    "scope",
+    "action",
+    "conditions",
+    "mode",
+    "locked",
+    "version",
+    "createdBy",
+    "createdAt",
+  ],
+  Setting: ["key", "scope", "value", "locked", "version"],
+  Notification: [
+    "id",
+    "event",
+    "severity",
+    "title",
+    "body",
+    "workItemId",
+    "threadKey",
+    "actions",
+    "readAt",
+    "deliveries",
+  ],
+  Skill: ["id", "name", "description", "content", "scope", "targets", "version"],
+  UsageRecord: ["runId", "providerAccountId", "at", "tokens", "costUsd", "exact"],
+};
+
+const shapeKeys = (schema: z.ZodType): string[] => {
+  const def = (schema as unknown as { def: { type: string; shape?: object; in?: z.ZodType } }).def;
+  if (def.shape !== undefined) return Object.keys(def.shape);
+  throw new Error(`Not an object schema: ${def.type}`);
+};
+
+describe("canonical field names (docs/04 §2)", () => {
+  it.each(Object.entries(DOC_04_FIELDS))("%s has exactly the documented fields", (name, fields) => {
+    expect(shapeKeys(schemaOf(name as EntityName)).sort()).toEqual([...fields].sort());
+  });
+
+  it("gives every run event the documented envelope (runId, seq, type, payload, at)", () => {
+    for (const option of contracts.RunEvent.options) {
+      expect(Object.keys(option.shape).sort()).toEqual(["at", "payload", "runId", "seq", "type"]);
+    }
+  });
+
+  it("keeps secrets on the server records only", () => {
+    expect(Object.keys(contracts.OwnerRecord.shape)).toEqual(
+      expect.arrayContaining(["passwordHash", "totp", "recoveryCodes"]),
+    );
+    expect(Object.keys(contracts.SessionRecord.shape)).toContain("refreshTokenHash");
+    expect(Object.keys(contracts.ProviderAccountRecord.shape)).toContain("secretRef");
+  });
+});

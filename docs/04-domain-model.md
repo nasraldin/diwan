@@ -262,5 +262,5 @@ Conventions:
 
 - A field marked `?` above is **nullable**: always present, `null` when unset.
 - Timestamps are ISO 8601 strings with an offset; ids are UUIDs; money is USD.
-- **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp` and `recoveryCodes`; `Session` leaves out `refreshTokenHash`; `CodeHostConnection` leaves out `secretRef`. The server uses the full records (`OwnerRecord`, `SessionRecord`, `CodeHostConnectionRecord`).
+- **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp` and `recoveryCodes`; `Session` leaves out `refreshTokenHash`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
 - The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`.

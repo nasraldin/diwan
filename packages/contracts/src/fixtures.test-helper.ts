@@ -211,7 +211,6 @@ export const samples = {
     state: "cooling",
     resetAt: at,
     limits: [{ window: "5h", limit: 900000, unit: "tokens", confidence: 0.6 }],
-    secretRef: "keychain:runner-6/claude",
   },
   Runner: {
     id: id(6),

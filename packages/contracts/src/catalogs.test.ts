@@ -15,19 +15,35 @@ describe("action catalog (docs/07 §4)", () => {
     expect(actionCatalog.map((entry) => entry.id)).toEqual(ActionId.options);
   });
 
+  // docs/07 §4, every row. git.merge here is the non-default-branch row.
   it.each([
     ["agent.run.start", "auto", false],
     ["agent.run.resume_after_limit", "notify", false],
+    ["provider.fallback", "notify", false],
     ["provider.use_paid_api", "ask", false],
+    ["budget.exceed", "ask", false],
+    ["plan.apply", "ask", false],
+    ["shell.exec", "ask", false],
+    ["shell.network", "ask", false],
+    ["deps.add", "ask", false],
+    ["files.write.sensitive", "ask", false],
     ["files.delete", "notify", false],
     ["git.push", "auto", false],
     ["git.force_push", "off", true],
+    ["git.pr.open", "notify", false],
     ["git.merge", "notify", false],
+    ["deploy.staging", "notify", false],
     ["deploy.production", "ask", true],
     ["secrets.read", "off", true],
     ["policy.change", "ask", true],
+    ["task.create", "notify", false],
+    ["project.create", "ask", false],
+    ["repo.create", "ask", false],
     ["repo.protect", "auto", false],
+    ["repo.settings.change", "ask", false],
     ["repo.delete", "ask", true],
+    ["assistant.act", "ask", false],
+    ["assistant.run_command", "ask", false],
   ] as const)("%s defaults to %s (locked at Global: %s)", (id, mode, lockedAtGlobal) => {
     expect(defaultForAction(id)).toEqual({ mode, lockedAtGlobal });
   });

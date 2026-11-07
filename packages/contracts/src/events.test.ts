@@ -72,15 +72,27 @@ describe("notification events (docs/08 §3)", () => {
   });
 
   it("gives every event its documented severities", () => {
-    expect(Object.keys(notificationEventCatalog).sort()).toEqual(
-      [...NotificationEventId.options].sort(),
-    );
-    expect(notificationEventCatalog["approval.requested"]).toEqual(["needs_you"]);
-    expect(notificationEventCatalog["budget.exceeded"]).toEqual(["critical"]);
-    expect(notificationEventCatalog["security.finding"]).toEqual(["critical", "needs_you"]);
-    expect(notificationEventCatalog["provider.switched"]).toEqual(["info", "update"]);
-    expect(notificationEventCatalog["catchup.daily"]).toEqual(["info"]);
-    expect(notificationEventCatalog["auth.new_device"]).toEqual(["critical"]);
+    expect(notificationEventCatalog).toEqual({
+      "approval.requested": ["needs_you"],
+      "run.question": ["needs_you"],
+      "task.failed": ["needs_you"],
+      "budget.exceeded": ["critical"],
+      "provider.unavailable": ["critical"],
+      "provider.auth_failed": ["critical"],
+      "security.finding": ["critical", "needs_you"],
+      "pr.ready": ["update"],
+      "task.done": ["update"],
+      "provider.switched": ["info", "update"],
+      "plan.proposed": ["update"],
+      "catchup.daily": ["info"],
+      "auth.new_device": ["critical"],
+      "auth.failed_attempts": ["critical"],
+      "project.provisioned": ["update"],
+      "project.provision_failed": ["needs_you"],
+      "repo.drift_detected": ["needs_you"],
+      "machine.offline": ["update"],
+      "assistant.basic_mode": ["info"],
+    });
   });
 });
 

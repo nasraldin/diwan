@@ -43,7 +43,10 @@ export function normaliseNullable(
 
     let base: unknown = anyOf[1 - nullIndex];
     if (isSchema(base) && typeof base["$ref"] === "string" && base["$ref"].startsWith(REF_PREFIX)) {
-      base = component(base["$ref"].slice(REF_PREFIX.length));
+      // Keep keywords written beside the $ref (such as a description) over the component's.
+      const siblings: JsonSchema = { ...base };
+      delete siblings["$ref"];
+      base = { ...component(base["$ref"].slice(REF_PREFIX.length)), ...siblings };
     }
     if (!isSchema(base) || typeof base["type"] !== "string") return undefined;
 
