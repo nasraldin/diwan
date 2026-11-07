@@ -121,6 +121,22 @@ interface AgentAdapter {
 
 Normalised `RunEvent` types: `started`, `activity` (plain-language summary), `tool_call`, `file_changed`, `command`, `question`, `usage`, `rate_limited { resetAt }`, `checkpoint`, `finished { outcome }`, `error`.
 
+Every event carries `runId`, `seq` and `at`, plus a typed `payload` (`packages/contracts`, `RunEvent`):
+
+| Type | Payload |
+|---|---|
+| `started` | `adapter`, `adapterVersion` |
+| `activity` | `summary` |
+| `tool_call` | `tool`, `summary` |
+| `file_changed` | `path`, `change` (added · modified · deleted · renamed), `previousPath?` |
+| `command` | `command`, `exitCode?` |
+| `question` | `questionId`, `text` |
+| `usage` | `inputTokens`, `outputTokens`, `cacheTokens`, `costUsd`, `exact` |
+| `rate_limited` | `resetAt?` (null when the provider gave no time) |
+| `checkpoint` | `sha` |
+| `finished` | `outcome` (succeeded · failed · cancelled) |
+| `error` | `message`, `retryable` |
+
 ### 2.6 Notification service (`apps/server/notifications`)
 Subscribes to domain events, applies routing rules, renders per-channel templates (EN/AR), delivers through channel adapters, records delivery log, handles inbound replies (Telegram callbacks, email links). See [08](08-notifications.md).
 

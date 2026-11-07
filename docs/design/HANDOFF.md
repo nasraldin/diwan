@@ -54,6 +54,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - A locked policy hides *Always allow here*.
 - Arabic prefixes never join a Latin word or a tatweel. Signed numbers and mixed amounts are written as words or bidi-isolated.
 - Every chart, bar and ring is drawn to its real values, and totals add up across a screen.
+- S09 shows quiet hours as 22:00–07:00. That is a filled-in example; the default is 23:00–07:00 ([07 §1](../07-settings-and-policies.md), [08 §4](../08-notifications.md)), decided in DIW-102.
 
 ## Open questions
 - None.

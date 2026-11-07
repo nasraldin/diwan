@@ -48,7 +48,7 @@ diwan/
 │  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project)
 │  └─ android/         # Kotlin + Compose app (Phase 6, on hold)
 ├─ packages/
-│  ├─ contracts/       # Zod schemas: entities, events, settings, actions, pricing → OpenAPI
+│  ├─ contracts/       # Zod schemas: entities, events, settings, actions, pricing → OpenAPI (+ swift/ DiwanAPI client)
 │  ├─ policy/          # Policy engine (pure TS)
 │  ├─ adapters/        # claude-code, codex, opencode, gemini-cli, pty-generic
 │  ├─ codehosts/       # github, gitlab, local (CodeHost interface)
