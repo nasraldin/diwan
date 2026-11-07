@@ -9,6 +9,7 @@ import {
   publishedIds,
   serialiseOpenApiDocument,
 } from "./index.js";
+import { normaliseNullable } from "./openapi/normalise.js";
 
 const document = buildOpenApiDocument(manifest.version);
 const schemas = document.components.schemas;
@@ -86,5 +87,57 @@ describe("OpenAPI document", () => {
   it("matches the committed openapi/openapi.json (run `pnpm --filter @diwan/contracts openapi`)", () => {
     const committed = readFileSync(new URL("../openapi/openapi.json", import.meta.url), "utf8");
     expect(committed).toBe(serialiseOpenApiDocument(document));
+  });
+});
+
+describe("nullable fields for the Swift generator", () => {
+  it("leaves no anyOf-with-null in the document", () => {
+    expect(JSON.stringify(schemas)).not.toContain('{"type":"null"}');
+  });
+
+  it("widens nullable strings, enums and references to type arrays", () => {
+    const widened = normaliseNullable({
+      Mode: { type: "string", enum: ["a", "b"] },
+      Box: { type: "object", properties: { n: { type: "integer" } } },
+      Holder: {
+        type: "object",
+        properties: {
+          text: { anyOf: [{ type: "string", minLength: 1 }, { type: "null" }] },
+          mode: { anyOf: [{ $ref: "#/components/schemas/Mode" }, { type: "null" }] },
+          box: {
+            description: "Optional box",
+            anyOf: [{ $ref: "#/components/schemas/Box" }, { type: "null" }],
+          },
+          either: { anyOf: [{ type: "string" }, { type: "integer" }] },
+        },
+      },
+    });
+    expect(widened["Holder"]?.["properties"]).toEqual({
+      text: { type: ["string", "null"], minLength: 1 },
+      mode: { type: ["string", "null"], enum: ["a", "b", null] },
+      box: {
+        type: ["object", "null"],
+        description: "Optional box",
+        properties: { n: { type: "integer" } },
+      },
+      either: { anyOf: [{ type: "string" }, { type: "integer" }] },
+    });
+  });
+
+  it("refuses to inline a recursive component", () => {
+    expect(() =>
+      normaliseNullable({
+        Node: {
+          type: "object",
+          properties: {
+            next: { anyOf: [{ $ref: "#/components/schemas/Node" }, { type: "null" }] },
+          },
+        },
+      }),
+    ).toThrow(/recursive/);
+  });
+
+  it("publishes JsonValue as an open schema", () => {
+    expect(schemas["JsonValue"]).toEqual({ description: "Any JSON value" });
   });
 });

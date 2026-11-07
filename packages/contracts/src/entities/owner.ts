@@ -21,11 +21,14 @@ export const WorkingHours = publish(
 );
 export type WorkingHours = z.infer<typeof WorkingHours>;
 
+// A plain pattern rather than z.base64url(): its `contentEncoding: base64url` breaks the Swift generator.
+const Base64Url = z.string().regex(/^[A-Za-z0-9_-]+$/, "Expected base64url text");
+
 /** A WebAuthn credential (passkey, Touch ID, Face ID). Holds only public material. */
 export const Passkey = publish(
   z.object({
-    id: z.base64url().min(1).describe("Credential id"),
-    publicKey: z.base64url().min(1),
+    id: Base64Url.describe("Credential id"),
+    publicKey: Base64Url,
     counter: z.int().nonnegative(),
     transports: z.array(z.enum(["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"])),
     deviceId: Id.nullable(),

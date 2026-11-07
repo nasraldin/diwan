@@ -2,11 +2,11 @@ import { z } from "zod";
 
 import "../schemas.js";
 import { apiRegistry } from "../registry.js";
+import { type JsonSchema, normaliseNullable } from "./normalise.js";
+
+export type { JsonSchema };
 
 export const OPENAPI_VERSION = "3.1.0";
-
-/** JSON Schema object as emitted by Zod. */
-export type JsonSchema = Record<string, unknown>;
 
 export interface OpenApiDocument {
   openapi: typeof OPENAPI_VERSION;
@@ -32,14 +32,19 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
     uri: (id) => `${COMPONENT_PREFIX}${id}`,
   });
 
-  const components: Record<string, JsonSchema> = {};
+  const raw: Record<string, JsonSchema> = {};
   for (const id of Object.keys(schemas).sort()) {
     // The dialect is declared once at the top level, and component names replace $id.
     const schema: JsonSchema = { ...(schemas[id] as JsonSchema) };
     delete schema["$schema"];
     delete schema["$id"];
-    components[id] = schema;
+    raw[id] = schema;
   }
+  // Any JSON value. An empty schema says that directly, and the Swift generator maps it to
+  // OpenAPIValueContainer; the recursive form Zod emits would be dropped.
+  raw["JsonValue"] = { description: "Any JSON value" };
+
+  const components = normaliseNullable(raw);
 
   return {
     openapi: OPENAPI_VERSION,

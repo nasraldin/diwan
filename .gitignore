@@ -8,3 +8,7 @@ dist/
 .diwan/worktrees/
 coverage/
 *.tsbuildinfo
+
+# SwiftPM build output
+.build/
+.swiftpm/
