@@ -12,13 +12,17 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "drizzle"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start": "node dist/main.js",
+    "migrate": "node dist/main.js migrate",
+    "db:generate": "drizzle-kit generate"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
@@ -41,5 +45,8 @@
     "pg": "catalog:",
     "pino": "catalog:",
     "zod": "catalog:"
+  },
+  "bin": {
+    "diwan-server": "./dist/main.js"
   }
 }

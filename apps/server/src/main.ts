@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+import { pathToFileURL } from "node:url";
+
+import { ConfigError, loadConfig } from "./config.js";
+import { createPool } from "./db/client.js";
+import { runMigrations } from "./db/migrate.js";
+import { createLogger } from "./logger.js";
+import { type RunningServer, startServer } from "./server.js";
+
+export type Command = "serve" | "migrate";
+
+/**
+ * The server process (Compose mode). `serve` (default) migrates and listens; `migrate` only
+ * applies pending migrations and exits, for a one-shot migration step before a rollout.
+ * Configuration comes from the environment (`.env.example`).
+ */
+export async function main(
+  argv: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+): Promise<RunningServer | undefined> {
+  const command = argv[0] ?? "serve";
+  if (command !== "serve" && command !== "migrate") {
+    throw new Error(`Unknown command "${command}". Use "serve" or "migrate".`);
+  }
+  const config = loadConfig(env);
+  const logger = createLogger(config.logLevel);
+  if (command === "migrate") {
+    const pool = createPool(config.databaseUrl);
+    try {
+      await runMigrations(pool, logger);
+    } finally {
+      await pool.end();
+    }
+    return undefined;
+  }
+  return startServer({ ...config, logger });
+}
+
+const isEntry =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isEntry) {
+  main(process.argv.slice(2), process.env).then(
+    (server) => {
+      if (server === undefined) return;
+      const stop = (signal: NodeJS.Signals) => {
+        server.logger.info({ signal }, "shutting down");
+        server.close().then(
+          () => process.exit(0),
+          (error: unknown) => {
+            server.logger.error({ err: error }, "shutdown failed");
+            process.exit(1);
+          },
+        );
+      };
+      process.once("SIGTERM", stop);
+      process.once("SIGINT", stop);
+    },
+    (error: unknown) => {
+      const message =
+        error instanceof ConfigError || error instanceof Error ? error.message : String(error);
+      process.stderr.write(`diwan-server: ${message}\n`);
+      process.exitCode = 1;
+    },
+  );
+}

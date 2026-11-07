@@ -58,6 +58,22 @@ flowchart TB
 - Publishes every state change as an event on the WebSocket (`task.updated`, `run.event`, `approval.created`, `notification.created`, …).
 - Sends APNs pushes and exposes webhooks for code hosts (GitHub, GitLab) and Telegram.
 
+**Routes are contracts.** Each endpoint is declared once in `packages/contracts/src/api` with `defineRoute` (operation id, path, query/params/body and one schema per status). The server registers it from that definition, validates the request with it, and serialises the response through it; the OpenAPI document lists it under `paths`, and the Swift client gets a method per `operationId`. Bodies and responses must be published components, and server-only `*Record` schemas are never published, so a route can only answer with a public view. Serialising through the view also drops record-only fields (`secretRef`, hashes) if a handler passes a full record. A body that breaks its own schema becomes a `500`, never a malformed response.
+
+| Operation | Route | Answers |
+|---|---|---|
+| `getHealth` | `GET /v1/health` | `Health` — 200 when the database is reachable and fully migrated, 503 otherwise. The embedded supervisor (DIW-107) and Compose health checks poll it |
+| `listEvents` | `GET /v1/events?after=<seq>&limit=<1–500>` | `EventPage { events, lastSeq, hasMore }`, oldest first; for clients that cannot keep a socket open (iOS in the background) |
+| — | `GET /v1/events/stream?after=<seq>` (WebSocket) | One `EventStreamFrame` per message: every event after `after` in order, then `{ kind: "caught_up", lastSeq }`, then each new event as it is written |
+
+Every error is an `ApiError { code, issues[] }` (`bad_request` · `not_found` · `unavailable` · `internal`). `issues[].message` is an i18n key (`validation.*`, picked with `validationMessageKey`), never English. An invalid stream cursor is refused with a 400 before the WebSocket upgrade.
+
+**Event log.** `EventLog.append` (server code, and later Temporal activities) validates each event with `DomainEvent`, then writes it to the append-only `events` table. `seq` grows by one per event with no gaps: appends take a lock on a one-row counter (`event_log_head`) until they commit, so events become visible in `seq` order and a rolled-back append leaves no hole. An append can join the caller's transaction, so a state change and its event commit together. A run event already in the log (same `runId` and `seq`, replayed by a reconnecting runner) is not written twice. A trigger refuses `UPDATE`, `DELETE` and `TRUNCATE` on `events`.
+
+**Stream delivery.** Each commit sends `pg_notify('diwan_events', seq)`. The server keeps one `LISTEN` connection (reconnecting with backoff) and wakes the open streams; each stream then reads the log from its own cursor. Nothing is buffered per client, a slow client only slows itself, and a lost notification cannot lose an event. Clients resume after a disconnect by reconnecting with the last `seq` they received. The server pings every 30 s and drops a client that misses a pong; on shutdown streams close with code 1001, on a database failure with 1011.
+
+**Modes.** `startServer({ databaseUrl })` runs the API in-process; the desktop app's embedded control plane calls it with its embedded Postgres (DIW-107). `node dist/main.js` is the Compose process, configured by `DATABASE_URL`, `DIWAN_HOST` (default `127.0.0.1`), `DIWAN_PORT` (default `4310`) and `DIWAN_LOG_LEVEL`; `node dist/main.js migrate` only migrates. Both apply pending Drizzle migrations (`apps/server/drizzle`) before the port opens, under a Postgres advisory lock so processes that start together never race. Until owner auth lands (DIW-106) the server listens on loopback only by default.
+
 ### 2.1a Auth (`apps/server/auth`)
 - Single owner; password (argon2id), passkeys (WebAuthn via SimpleWebAuthn), optional TOTP, recovery codes.
 - Sessions per device (rotating refresh tokens); device list and revoke; idle lock enforced by clients.
