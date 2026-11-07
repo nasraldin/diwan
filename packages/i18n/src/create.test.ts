@@ -51,7 +51,20 @@ describe("createI18n", () => {
   it("never falls back to English on an Arabic screen", async () => {
     const ar = await createI18n("ar");
     expect(ar.options.fallbackLng).toBe(false);
-    expect(ar.t("no.such.key")).toBe("no.such.key");
+    ar.addResource("en", "translation", "test.englishOnly", "English only");
+    expect(ar.t("test.englishOnly")).toBe("test.englishOnly");
+  });
+
+  it("shows the key, not ICU source, when a plural has no value", async () => {
+    const ar = await createI18n("ar");
+    expect(ar.t("count.project")).toBe("count.project");
+  });
+
+  it("lets an app add resources without touching the shared catalogs", async () => {
+    const en = await createI18n("en");
+    en.addResource("en", "translation", "nav.home", "Changed");
+    expect(en.t("nav.home")).toBe("Changed");
+    expect((await createI18n("en")).t("nav.home")).toBe("Home");
   });
 
   it("instances are independent", async () => {

@@ -18,7 +18,6 @@ const allowedLatin = new Set([
   "GitLab",
   "argon2id",
   "camelCase",
-  "commit",
   "notifications.quietHours",
   "Asia/Dubai",
   "AJR",
@@ -30,6 +29,7 @@ const allowedLatin = new Set([
   "d",
   "30m",
   "a–f",
+  "3f9a2c1",
 ]);
 
 describe("Arabic copy (docs/19 §4)", () => {

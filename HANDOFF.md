@@ -12,7 +12,7 @@ Acceptance criteria:
 - [x] Plan (this file).
 - [x] Catalogs, runtime, tests (1603 tests; mutation-checked: removing a glossary term, a `ValidationMessage` key or an Arabic plural form each fails).
 - [x] Docs: 13 §4 (new), 16 §4, 04 §5, glossary intro, contracts `messages.ts` comment.
-- [ ] Independent review; findings fixed.
+- [x] Independent review; findings fixed (see Review fixes). Figma-sourced copy points are open questions below.
 - [ ] PR opened, CI green.
 
 ## Plan
@@ -69,6 +69,18 @@ Where the glossary gives one code identifier to two concepts (`runner` = Machine
 - `docs/13` gets a new §4 (Message catalogs); Versions policy moves to §5. Nothing linked to the old §4.
 - Turbo: `packages/i18n/turbo.json` adds `docs/glossary.md` to the test inputs, so a glossary edit re-runs the sync test instead of hitting the cache.
 
+## Review fixes
+
+- `createI18n`: a message that cannot be formatted (plural without its value) shows its key, not raw ICU source; each instance gets its own copy of the catalogs, so `addResource` works (the shared catalogs are frozen and i18next wrote into them).
+- Copy: `not_multiple_of` now says what it means; `setupItemsUnique`, `invalid_type`, `invalid_key`, `invalid_element` give a next step; `gitSha` has no English left in Arabic («commit» removed) and an example; `base64url` says “Latin letters” in both languages; Arabic «الحد المسموح به», `settingScope` «يقبله هذا الإعداد».
+- Tests: reverse coverage (no stale `settings.*` / `validation.*` key), a real English-only fallback check, a comment that the Zod-code type test runs under `typecheck`.
+- docs/13 §4 key-namespace wording.
+
 ## Open questions
 
 - Figma S09 Notifications routing rows read "Updates" / «التحديثات» and "FYI" / «للعلم», while the glossary and docs/08 say Update / تحديث and Info / معلومة. Catalog follows the glossary. Either the rows are section labels (then they need their own keys when S09 is built) or Figma should change.
+- Figma-sourced setting copy, kept identical to Figma S09 in the catalog until Figma changes (the reviewer suggested; owner/design decision):
+  - Quiet hours description: “wait until the end” has no antecedent; Arabic «وتطبيق WhatsApp» is not parallel to «رسائل Telegram». Suggested: “Push, Telegram and WhatsApp wait until quiet hours end. In-app stays on.” / «تُؤجَّل إشعارات الهاتف ورسائل Telegram ورسائل WhatsApp حتى تنتهي ساعات الهدوء، وتبقى إشعارات التطبيق كما هي.»
+  - “What the agent does when a request times out.” and “The highest risk you can approve outside Diwan.” are fragments with full stops (docs/19 §3).
+  - «أو البريد» → «أو البريد الإلكتروني»; «إذا لم يتقدّم» → «إذا لم يُحرز تقدّمًا».
+- Keys the Settings screens will need but no doc or task row defines yet: scope level labels (Figma S09 shows Global / «عام») and “Local only” for code hosts. Add them with S09 / C4 work.

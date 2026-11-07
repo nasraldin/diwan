@@ -34,9 +34,26 @@ describe("@diwan/contracts keys have text in English and Arabic", () => {
   });
 
   it("covers every issue code Zod can raise", () => {
-    // Zod's issue union, as a type: a new code fails typecheck here.
+    // Zod's issue union, as a type. expectTypeOf does nothing under `vitest run`; this is
+    // enforced by `pnpm typecheck`, which includes the tests: a new Zod code fails there.
     type ZodCode = z.core.$ZodIssue["code"];
     expectTypeOf<(typeof issueCodes)[number]>().toEqualTypeOf<ZodCode>();
+  });
+
+  it("has no settings.* or validation.* key left over from a removed contract", () => {
+    const contractKeys = new Set<string>([
+      ...Object.values(ValidationMessage),
+      ...[...settingsCatalog.values()].flatMap((setting) => [
+        setting.labelKey,
+        setting.descriptionKey,
+      ]),
+    ]);
+    const catalogKeys = Object.keys(catalogs.en).filter(
+      (key) =>
+        key.startsWith("settings.") ||
+        (key.startsWith("validation.") && !key.startsWith("validation.issue.")),
+    );
+    for (const key of catalogKeys) expect(contractKeys.has(key), key).toBe(true);
   });
 
   it("has the same locales as the API", () => {
