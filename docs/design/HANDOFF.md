@@ -44,6 +44,13 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Copy carried over through the component's text properties. In Arabic the Active usage line is shortened to "42% من فترة 5 ساعات" with "يتبقّى نحو ساعتين و40 دقيقة", so both fit side by side in the 320 px rail; there is no LRM, so "42%" reads first. Cooling uses "Limit reached / Resets at 14:00" and "بلغ الحدّ / يُعاد التعيين عند 14:00".
 - The stored `run01` script still builds the old hand-built meter. Don't re-run it for S01 without switching it to Account Meter first.
 
+## Variable code syntax (DIW-103, 2026-11-07)
+- The owner approved completing the code syntax in the Design System library so `packages/tokens` can take every name from Figma. 128 entries were set through the official MCP. This changed metadata only: there are no visual changes, and the library was not published.
+- WEB was added to 17 primitives (indigo/*, ink/350·420·450·520, saffron/600, emerald/600), layout/*, material/selected, border/input and type/hero·title-xl·body-l(-strong).
+- `bg/running-subtle` had the same names as `bg/accent-subtle`. It is now `--dw-bg-running-subtle` / `Color.dw.bgRunningSubtle`. The chart/* iOS names change from `Color.dwChartSeries1` to `Color.dw.chartSeries1`.
+- iOS names are now `CGFloat.dw.*` for Dimension and `dwLanguage.*` for Language. Primitives have no iOS name. The naming table is in [12 §2](../12-design-system-and-brand.md).
+- Every new variable needs WEB and iOS code syntax (primitives need WEB only), or the token build fails.
+
 ## Next
 - Every desktop screen (S01–S12, S14–S16) is designed. Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
 

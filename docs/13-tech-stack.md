@@ -56,7 +56,7 @@ diwan/
 │  ├─ templates/       # project templates (Node TS, Next.js, .NET, Python, SwiftUI, Terraform, Helm, docs)
 │  ├─ ui/              # React components mirroring the Figma library
 │  ├─ i18n/            # Message catalogs en/ar + glossary keys
-│  ├─ tokens/          # Design tokens exported from Figma (CSS vars, Swift)
+│  ├─ tokens/          # Design tokens generated from the Figma variables (CSS vars, TS constants, + swift/ DiwanTokens)
 │  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
 │  └─ skills/          # Built-in Diwan skills
 ├─ brand/              # Logo SVG/PNG
@@ -66,13 +66,21 @@ diwan/
 
 ## 3. Design tokens pipeline
 
-Figma variables (Color Light/Dark, Dimension, Language) → exported JSON → `packages/tokens` build:
+Figma variables (Primitives, Color Light/Dark, Dimension, Language English/العربية) → exported JSON → `packages/tokens` build. Every name comes from the variable's **code syntax** in Figma (WEB `var(--dw-…)`, iOS `Color.dw.…`), so Dev Mode and code use the same names. The generator fails if a variable has no code syntax, a name is used twice or an alias is broken.
 
-- `tokens.css` — `--dw-*` CSS variables, `[data-theme=dark]` and `[dir=rtl]` overrides;
-- `Tokens.swift` — `Color.dw.*`, spacing, radius;
-- TypeScript constants for charts.
+| Step | File |
+|---|---|
+| Export (read-only, through the Figma Plugin API, e.g. Figma MCP `use_figma`) | `packages/tokens/figma/export-variables.js` |
+| Committed export | `packages/tokens/figma/variables.json` |
+| Generate (`pnpm --filter @diwan/tokens generate`) | `css/tokens.css`, `src/generated/tokens.ts`, `swift/Sources/DiwanTokens/Tokens.swift` |
 
-Token names match the Figma code syntax already set on every variable (`var(--dw-bg-surface)`).
+Outputs (all committed; a test fails when they don't match the export):
+
+- `tokens.css` (`@diwan/tokens/tokens.css`) — `--dw-*` CSS variables. Primitives and dimensions on `:root`; semantic colours alias primitives (`--dw-bg-canvas: var(--dw-ink-50)`). Colour follows the OS (`prefers-color-scheme`) unless `data-theme="light"|"dark"` is set (S09 theme System/Light/Dark). Language values follow direction: `[dir="rtl"]` is العربية (Readex Pro, taller line heights, letter-spacing 0), `[dir="ltr"]` and the root are English.
+- `DiwanTokens` Swift package (`packages/tokens/swift`) — `Color.dw.*` (dynamic light/dark), `CGFloat.dw.*` (spacing, radius, layout) and `DWLanguage` (`.english`, `.arabic`, read as `@Environment(\.dwLanguage)`). Primitives stay internal: Swift exposes semantic colours only. Test: `pnpm --filter @diwan/tokens swift:test` (needs SwiftUI, so macOS).
+- TypeScript constants (`@diwan/tokens`) — the same tokens with resolved values, keyed by Figma name, for charts; `cssVar(name)` returns the code syntax.
+
+To change a token: edit the variable in Figma (set its code syntax if it is new), run the export script, save the result as `figma/variables.json`, then run `generate`.
 
 ## 4. Versions policy
 

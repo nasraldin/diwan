@@ -16,12 +16,21 @@ Product files **only** use library components and variables. A new pattern is ad
 
 | Collection | Modes | Contents |
 |---|---|---|
-| Primitives | Value | `ink/*`, `lapis/*`, `saffron/*`, `emerald/*`, `rose/*`, `violet/*` — hidden from pickers |
-| Color | Light · Dark | `bg/*`, `status/*`, `text/*`, `icon/*`, `border/*` (40 semantic tokens) |
-| Dimension | Default | `space/0…64` (4-pt), `radius/xs…full` |
-| Language | English · العربية | `font/sans`, `direction`, per-style `line-height/*` and `letter-spacing/*` |
+| Primitives | Value | `white`, `ink/*`, `lapis/*`, `saffron/*`, `emerald/*`, `rose/*`, `violet/*`, `indigo/*` (66) — hidden from pickers |
+| Color | Light · Dark | `bg/*`, `status/*`, `text/*`, `icon/*`, `border/*`, `material/*`, `chat/*`, `tile/*`, `chart/*` (70 semantic tokens) |
+| Dimension | Default | `space/0…64` (2-pt grid), `radius/xs…full`, `layout/*` (27) |
+| Language | English · العربية | `font/sans` and per-style `type/<style>/line-height` and `letter-spacing` (51). Direction is not a variable: it is the `Direction` variant (§4) and `dir` in code. |
 
-Code syntax is set on every variable (`var(--dw-…)`, `Color.dw.…`) so Dev Mode and the token export use the same names.
+Code syntax is set on every variable, and `packages/tokens` takes every name from it ([13 §3](13-tech-stack.md)):
+
+| Collection | WEB | iOS |
+|---|---|---|
+| Primitives | `var(--dw-ink-50)` | none (Swift exposes semantic colours only) |
+| Color | `var(--dw-bg-canvas)` | `Color.dw.bgCanvas` |
+| Dimension | `var(--dw-space-16)` | `CGFloat.dw.space16` |
+| Language | `var(--dw-display-lh)`, `var(--dw-display-ls)`, `var(--dw-font-sans)` | `dwLanguage.displayLineHeight`, `dwLanguage.fontSans` |
+
+A new variable needs both names before the export; the generator fails without them.
 
 ### Status colours (never invent new ones)
 
