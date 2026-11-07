@@ -22,7 +22,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
 | UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js | Accessible primitives with RTL support |
 | i18n (web/desktop) | **i18next** + ICU messages, `dir="rtl"`, CSS logical properties | Arabic/English |
-| iOS & iPadOS | **SwiftUI (Swift 6)**, `NavigationSplitView`, `swift-openapi-generator`, ActivityKit, WidgetKit, LocalAuthentication | One app, adaptive iPhone/iPad layouts — ADR-0010 |
+| iOS & iPadOS | **SwiftUI (Swift 6)**, `NavigationSplitView`, `swift-openapi-generator` (+ `swift-openapi-runtime`, `swift-openapi-urlsession`, which the generated client needs), ActivityKit, WidgetKit, LocalAuthentication | One app, adaptive iPhone/iPad layouts — ADR-0010 |
 | Android (Phase 6, on hold) | **Kotlin + Jetpack Compose** (Material 3), OpenAPI-generated client, FCM, BiometricPrompt, Glance widgets | ADR-0010 |
 | Push | APNs (token-based) via `@parse/node-apn` or `apns2` | |
 | Telegram | **grammY** | |
@@ -48,7 +48,7 @@ diwan/
 │  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project)
 │  └─ android/         # Kotlin + Compose app (Phase 6, on hold)
 ├─ packages/
-│  ├─ contracts/       # Zod schemas: entities, events, settings, actions, pricing → OpenAPI
+│  ├─ contracts/       # Zod schemas: entities, events, settings, actions, pricing → OpenAPI (+ swift/ DiwanAPI client)
 │  ├─ policy/          # Policy engine (pure TS)
 │  ├─ adapters/        # claude-code, codex, opencode, gemini-cli, pty-generic
 │  ├─ codehosts/       # github, gitlab, local (CodeHost interface)
@@ -78,7 +78,11 @@ Token names match the Figma code syntax already set on every variable (`var(--dw
 
 Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan itself once phase 2 lands). Agent CLIs/SDKs are upgraded only after adapter contract tests pass.
 
-- Every version is exact and lives once, in the pnpm catalog in `pnpm-workspace.yaml`. Workspaces refer to it with `catalog:`.
+- Every dependency version is exact and lives once, in the pnpm catalog in `pnpm-workspace.yaml`. Workspaces refer to it with `catalog:`.
+- `engines` in the root `package.json` are minimums (`>=`, `^`), enforced by `engineStrict`; Renovate widens them instead of pinning. The exact versions live in `.nvmrc` and `packageManager`.
+- Security `overrides` live in `pnpm-workspace.yaml`. Each has a comment with the advisory, the condition for removing it, and a tracking issue (e.g. minimatch → #13).
+- Security fix PRs come from Renovate (`vulnerabilityAlerts`), without the release-age wait. Dependabot alerts stay on as Renovate's input; Dependabot's own security-update PRs are off.
+- Swift packages (`packages/contracts/swift`) are pinned with `exact:` in `Package.swift`, and `Package.resolved` is committed. CI tests them in the `swift:` image pinned by digest.
 - Node.js version: `.nvmrc` (current LTS). pnpm version: `packageManager` in the root `package.json`.
 - pnpm refuses releases younger than 24 hours (`minimumReleaseAge`); Renovate uses the same delay.
 - TypeScript 7 builds and type-checks every workspace. `packages/eslint-config` alone uses TypeScript 6.0 (catalog `lint`), because typescript-eslint needs the classic compiler API that TypeScript 7 no longer ships. Move it to 7 when typescript-eslint supports it.

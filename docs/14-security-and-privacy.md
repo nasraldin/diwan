@@ -10,6 +10,7 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 | Source code | Runner disks, GitHub | Never stored on the control plane (only diffs/summaries for review UI) |
 | Channel tokens (APNs, Telegram, SMTP, WhatsApp) | Server secrets (SOPS / Docker secrets) | Not exposed to agents |
 | GitHub App private key, GitLab tokens | Server secrets (encrypted at rest) | Agents only get short-lived repo-scoped push credentials |
+| Owner TOTP secret | Server secrets (encrypted at rest); `OwnerRecord.totp.secretRef` points to it | Never sent to any client after enrolment; never logged |
 | Approvals & audit | PostgreSQL | Append-only events; nightly backups |
 
 ## 2. Threats and mitigations
@@ -29,6 +30,7 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 ## 3. Owner authentication
 - One owner per server; created only at first run (no sign-up endpoint afterwards).
 - Password: argon2id, ≥ 12 chars, offline breached-password check. Passkeys (Touch ID / Face ID) recommended as default sign-in. Optional TOTP. 10 hashed single-use recovery codes.
+- TOTP secret: encrypted at rest the same way as code host tokens (libsodium sealed box, key from the server secret, §3a), because it cannot be hashed: the server must read it to check each code. The owner record stores only a reference (`secretRef`). The secret is shown once, as the enrolment QR code, and never again.
 - Sessions per device with rotating refresh tokens; idle lock (desktop 30 min, web 15 min, iOS on app background > 5 min for approval screens).
 - 5 failed attempts → 1-minute lock + Critical notification; new-device sign-in → Critical notification with Revoke.
 - The Assistant never reads or fills auth fields, tokens or secrets.

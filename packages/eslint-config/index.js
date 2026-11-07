@@ -2,7 +2,12 @@ import js from "@eslint/js";
 import prettier from "eslint-config-prettier/flat";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
+import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
+
+// The repository root (this file is packages/eslint-config/index.js). A fixed root, unlike
+// process.cwd(), gives the same result from a package, the repo root or an editor.
+const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 /**
  * Shared ESLint config for Diwan.
@@ -19,7 +24,7 @@ export default defineConfig(
     languageOptions: {
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: process.cwd(),
+        tsconfigRootDir: repoRoot,
       },
     },
     linterOptions: {

@@ -15,6 +15,7 @@ catalog:
   typescript-eslint: 8.72.1
   vite: 8.3.6
   vitest: 5.1.0
+  zod: 4.6.7
 
 catalogs:
   # typescript-eslint loads the classic TypeScript compiler API, which TypeScript 7 no longer ships.
@@ -32,5 +33,6 @@ minimumReleaseAge: 1440
 overrides:
   # GHSA-g3hv-75wg-m249 (DoS via globparts amplification) is fixed only in minimatch 11.0.1+.
   # ESLint's @eslint/config-array still asks for ^10; it only uses Minimatch#match and the
-  # dot/flipNegate options, which 11 keeps. Remove once ESLint depends on minimatch 11.
+  # dot/flipNegate options, which 11 keeps. Remove once ESLint depends on minimatch 11:
+  # https://github.com/nasraldin/diwan/issues/13
   minimatch: 11.0.5

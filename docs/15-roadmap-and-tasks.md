@@ -47,16 +47,16 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-101 | Monorepo scaffold (pnpm, Turborepo, TS config, lint, Vitest, CI) | S | `pnpm build test lint` green in CI; layout per [13 §2](13-tech-stack.md) |
 | DIW-102 | `packages/contracts`: entities, events, settings schema, OpenAPI generation | M | Zod schemas for all [04](04-domain-model.md) entities incl. Owner, Device, CodeHostConnection, ProjectClone, ProvisioningRun; OpenAPI emitted; Swift client script |
 | DIW-103 | `packages/tokens` from Figma variables (CSS + Swift) | S | Light/dark/RTL CSS variables; names = Figma code syntax |
-| DIW-104 | `packages/i18n` en/ar catalogs + glossary keys | S | All glossary terms; ICU plurals for Arabic |
-| DIW-105 | Server: Fastify, Postgres (Drizzle), events table, WebSocket | M | Events streamed over WS; migrations run in Compose and embedded mode |
-| DIW-106 | **Owner auth**: create-owner endpoint (first run only), argon2id, passkeys (SimpleWebAuthn), TOTP, recovery codes, device sessions, revoke, idle lock, failed-attempt lock | M | US-13; no sign-up after owner exists (test); new-device Critical event emitted |
+| DIW-104 | `packages/i18n` en/ar catalogs + glossary keys | S | All glossary terms; ICU plurals for Arabic; text for every `ValidationMessage` key and `settings.<key>.label/description` from `@diwan/contracts` (test) |
+| DIW-105 | Server: Fastify, Postgres (Drizzle), events table, WebSocket | M | Events streamed over WS; migrations run in Compose and embedded mode; request/response bodies validated with `@diwan/contracts`, responses use the public views (no `*Record`) |
+| DIW-106 | **Owner auth**: create-owner endpoint (first run only), argon2id, passkeys (SimpleWebAuthn), TOTP, recovery codes, device sessions, revoke, idle lock, failed-attempt lock | M | US-13; no sign-up after owner exists (test); new-device Critical event emitted; TOTP secret encrypted at rest, only `secretRef` stored (test) |
 | DIW-107 | **Embedded control plane** in Electron (server + embedded Postgres + Temporal dev server, health supervision) | M | Fresh Mac: app starts everything with no Docker; restart-safe |
 | DIW-108 | Runner daemon: register, heartbeat, **tool scan**, **home folder** creation, implicit `localCli` accounts, run lifecycle, log streaming | M | FR-53/54; scan table matches installed tools; reconnect without losing events |
 | DIW-109 | Adapter: claude-code (headless, events, usage, rate-limit detection) | M | Contract tests: start, activity, question, usage, rate_limited, finish |
 | DIW-110 | Adapter: codex (exec/SDK, events, usage, rate-limit detection) | M | Same contract tests pass |
 | DIW-111 | Desktop **first run** S12 (A1–B3, sign-in) | M | US-14 timings; EN/AR; passkey works with Touch ID |
 | DIW-112 | Desktop **workspace overview** S14 with checklist C1–C3 (C4–C5 placeholders) | M | Items unlock in order; resumable after app restart |
-| DIW-113 | Desktop shell: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder | M | Pause/stop; EN/AR switch |
+| DIW-113 | Desktop shell: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder | M | Pause/stop; EN/AR switch; DOM types added in `apps/desktop` and `packages/ui` tsconfigs only (not `tsconfig.base.json`) |
 | DIW-114 | Usage capture + Usage view (today, by account) | S | Every run shows tokens/cost; subscription remaining marked ≈ |
 | DIW-115 | Server deploy: docker-compose (postgres, temporal, server), Tailscale notes, backups | S | One command up; nightly pg_dump; desktop can connect to it (A2 "On my server") |
 

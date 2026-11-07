@@ -13,11 +13,13 @@ defineSetting({
   default: { start: '23:00', end: '07:00' },
   scopes: ['global', 'workspace'],
   risk: 'low',
-  label: { en: 'Quiet hours', ar: 'ساعات الهدوء' },
-  description: { en: 'Only critical notifications break through.', ar: 'تصل الإشعارات الحرجة فقط.' },
   surface: ['desktop', 'web', 'ios', 'cli'],
 });
 ```
+
+- Labels and descriptions are not in the definition. They live in `packages/i18n` under keys derived from the setting key: `settings.notifications.quietHours.label` → "Quiet hours" / «ساعات الهدوء», `settings.notifications.quietHours.description`.
+- `defineSetting` refuses a default that does not match its type. Scope levels are `global` · `workspace` · `project` · `agentProfile` · `workItem` · `run` (§2).
+- Action modes (§4) are not settings: they come from the action catalog and policy rules.
 
 - **Desktop/web** render the Settings screens from the schema (no hand-built form per setting).
 - **iOS** shows the subset marked `ios`.

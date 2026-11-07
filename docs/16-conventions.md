@@ -8,7 +8,7 @@
 
 ## 2. Git
 - Trunk: `main` (protected; merges via PR only).
-- Branches: `diwan/<KEY>-<short-slug>` for agent work (e.g. `diwan/DIW-109-claude-adapter`), `<type>/<slug>` for human work.
+- Branches: `diwan/<KEY>-<short-slug>` for task work by agents (e.g. `diwan/DIW-109-claude-adapter`), `<type>/<slug>` for human work and for unplanned maintenance or security fixes that have no task key (e.g. `fix/minimatch-ghsa-g3hv`). Those PRs are titled `<type>: <title>` and link the advisory or issue instead of a task key.
 - Commits: Conventional Commits — `feat(runner): …`, `fix(server): …`, `docs: …`, `chore: …`. Reference the task key in the body.
 - PR title: `<KEY> <title>`; description includes acceptance-criteria checklist with evidence.
 - Every agent branch carries an up-to-date `HANDOFF.md` (removed on merge by the merge step).

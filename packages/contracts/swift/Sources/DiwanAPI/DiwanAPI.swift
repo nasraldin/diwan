@@ -1,0 +1,38 @@
+// The generated `Client` and `Components.Schemas` come from openapi.json at build time.
+// openapi.json links to packages/contracts/openapi/openapi.json, the one schema source.
+
+import Foundation
+import OpenAPIRuntime
+
+/// Version of the OpenAPI document this package was built from.
+public enum DiwanAPIInfo {
+  public static let openAPIVersion = "3.1.0"
+}
+
+/// Reads Diwan timestamps with or without fractional seconds (`…T07:13:00Z`, `…T07:13:00.000Z`)
+/// and writes them with milliseconds. The server sends JavaScript dates, which always carry
+/// milliseconds; the runtime's default `.iso8601` transcoder would reject them.
+public struct DiwanDateTranscoder: DateTranscoder {
+  private static let withFraction = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+  private static let withoutFraction = Date.ISO8601FormatStyle()
+
+  public init() {}
+
+  public func encode(_ date: Date) throws -> String {
+    date.formatted(Self.withFraction)
+  }
+
+  public func decode(_ string: String) throws -> Date {
+    if let date = try? Date(string, strategy: Self.withFraction) { return date }
+    if let date = try? Date(string, strategy: Self.withoutFraction) { return date }
+    throw DecodingError.dataCorrupted(
+      .init(codingPath: [], debugDescription: "Expected an ISO 8601 timestamp, got \(string)"))
+  }
+}
+
+extension Configuration {
+  /// The configuration every Diwan client should use: `Client(serverURL:configuration: .diwan, transport:)`.
+  public static var diwan: Configuration {
+    Configuration(dateTranscoder: DiwanDateTranscoder())
+  }
+}

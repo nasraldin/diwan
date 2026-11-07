@@ -1,0 +1,483 @@
+import { describe, expect, it } from "vitest";
+import type { z } from "zod";
+
+import * as contracts from "./index.js";
+import { sampleIds, samples } from "./fixtures.test-helper.js";
+
+const { id, at } = sampleIds;
+
+/** Every entity in docs/04 §2 (with Workspace code-host defaults from the CodeHostConnection section). */
+const DOC_04_ENTITIES = [
+  "Owner",
+  "Device",
+  "Session",
+  "SetupChecklist",
+  "CodeHostConnection",
+  "WorkspaceCodeHostDefaults",
+  "Workspace",
+  "Project",
+  "WorkItem",
+  "AgentProfile",
+  "ProviderAccount",
+  "Runner",
+  "ProjectClone",
+  "ProvisioningRun",
+  "AssistantConversation",
+  "AssistantMessage",
+  "Run",
+  "RunEvent",
+  "Approval",
+  "PolicyRule",
+  "Setting",
+  "Notification",
+  "Skill",
+  "UsageRecord",
+] as const;
+
+type EntityName = (typeof DOC_04_ENTITIES)[number];
+
+const schemaOf = (name: EntityName): z.ZodType => contracts[name];
+
+const withChange = (
+  name: EntityName,
+  change: Record<string, unknown>,
+): Record<string, unknown> => ({
+  ...samples[name],
+  ...change,
+});
+
+describe("docs/04 entities", () => {
+  it.each(DOC_04_ENTITIES)("%s is exported and published under its own name", (name) => {
+    const schema = schemaOf(name);
+    expect(contracts.apiRegistry.get(schema)?.id).toBe(name);
+  });
+
+  it.each(DOC_04_ENTITIES)("%s accepts a valid sample", (name) => {
+    expect(schemaOf(name).safeParse(samples[name]).error).toBeUndefined();
+  });
+
+  it.each(DOC_04_ENTITIES)("%s rejects a sample missing its first field", (name) => {
+    const [, ...rest] = Object.entries(samples[name]);
+    expect(schemaOf(name).safeParse(Object.fromEntries(rest)).success).toBe(false);
+  });
+});
+
+describe("field rules", () => {
+  it.each([
+    ["AJR", true],
+    ["AB", true],
+    ["A1B2C", true],
+    ["A", false],
+    ["ABCDEF", false],
+    ["ajr", false],
+    ["1AB", false],
+  ])("project key %s → %s", (key, valid) => {
+    expect(contracts.ProjectKey.safeParse(key).success).toBe(valid);
+  });
+
+  it.each([
+    ["AJR-142", true],
+    ["AJR-0", false],
+    ["AJR142", false],
+    ["ajr-1", false],
+  ])("work item key %s → %s", (key, valid) => {
+    expect(contracts.WorkItemKey.safeParse(key).success).toBe(valid);
+  });
+
+  it("uses the docs/04 board columns in order", () => {
+    expect(contracts.BoardColumn.options).toEqual([
+      "backlog",
+      "ready",
+      "in_progress",
+      "review",
+      "qa",
+      "awaiting_you",
+      "done",
+    ]);
+  });
+
+  it("uses the docs/04 §3.2 run states", () => {
+    expect(contracts.RunState.options).toEqual([
+      "queued",
+      "starting",
+      "running",
+      "waiting",
+      "paused",
+      "rate_limited",
+      "handed_off",
+      "succeeded",
+      "failed",
+      "cancelled",
+    ]);
+  });
+
+  it("uses the docs/04 §3.3 approval states and §3.4 provider account states", () => {
+    expect(contracts.ApprovalState.options).toEqual([
+      "pending",
+      "approved",
+      "denied",
+      "expired",
+      "auto_approved",
+      "escalated",
+    ]);
+    expect(contracts.ProviderAccountState.options).toEqual([
+      "active",
+      "cooling",
+      "exhausted",
+      "disabled",
+      "error",
+    ]);
+  });
+
+  it("orders the status badge by docs/04 §4 priority", () => {
+    expect(contracts.StatusBadge.options).toEqual([
+      "needs_you",
+      "failed",
+      "running",
+      "in_review",
+      "paused",
+      "queued",
+      "done",
+    ]);
+  });
+
+  it("rejects timestamps without an offset and bad uuids", () => {
+    expect(
+      contracts.Device.safeParse(withChange("Device", { lastSeenAt: "2026-11-07 11:13" })).success,
+    ).toBe(false);
+    expect(contracts.Device.safeParse(withChange("Device", { id: "device-1" })).success).toBe(
+      false,
+    );
+    expect(
+      contracts.Device.safeParse(withChange("Device", { lastSeenAt: "2026-11-07T07:13:00Z" }))
+        .success,
+    ).toBe(true);
+  });
+
+  it("keeps the UI language on the device", () => {
+    expect(contracts.Device.safeParse(withChange("Device", { locale: "fr" })).success).toBe(false);
+    expect(Object.keys(contracts.Owner.shape)).not.toContain("locale");
+  });
+
+  it("rejects an unknown time zone and bad working hours", () => {
+    expect(
+      contracts.Owner.safeParse(withChange("Owner", { timezone: "Mars/Olympus" })).success,
+    ).toBe(false);
+    expect(
+      contracts.Owner.safeParse(
+        withChange("Owner", { workingHours: { days: [8], start: "09:00", end: "18:00" } }),
+      ).success,
+    ).toBe(false);
+    expect(
+      contracts.Owner.safeParse(
+        withChange("Owner", { workingHours: { days: [1], start: "9:00", end: "18:00" } }),
+      ).success,
+    ).toBe(false);
+  });
+
+  it("requires a null baseUrl exactly for local code hosts", () => {
+    const local = { ...samples.CodeHostConnection, kind: "local" };
+    expect(contracts.CodeHostConnection.safeParse({ ...local, baseUrl: null }).success).toBe(true);
+    expect(contracts.CodeHostConnection.safeParse(local).success).toBe(false);
+    expect(
+      contracts.CodeHostConnection.safeParse({ ...samples.CodeHostConnection, baseUrl: null })
+        .success,
+    ).toBe(false);
+  });
+
+  it("requires a refId at every scope except global", () => {
+    expect(contracts.Scope.safeParse({ level: "global", refId: null }).success).toBe(true);
+    expect(contracts.Scope.safeParse({ level: "global", refId: id(1) }).success).toBe(false);
+    expect(contracts.Scope.safeParse({ level: "project", refId: null }).success).toBe(false);
+    expect(contracts.ScopeLevel.options).toEqual([
+      "global",
+      "workspace",
+      "project",
+      "agentProfile",
+      "workItem",
+      "run",
+    ]);
+  });
+
+  it("checks policy condition comparisons", () => {
+    const rule = (conditions: Record<string, unknown>) =>
+      contracts.PolicyRule.safeParse({ ...samples.PolicyRule, conditions }).success;
+    expect(rule({ diffLines: "<50", costUsd: ">=2.5" })).toBe(true);
+    expect(rule({ diffLines: "fifty" })).toBe(false);
+    expect(rule({ paths: [] })).toBe(false);
+  });
+
+  it("rejects a setup checklist with a repeated item", () => {
+    const items = samples.SetupChecklist.items.map((item) => ({ ...item, id: "C1" }));
+    expect(contracts.SetupChecklist.safeParse({ ...samples.SetupChecklist, items }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects criteria progress above the total", () => {
+    expect(
+      contracts.Run.safeParse(withChange("Run", { criteriaProgress: { met: 2, total: 1 } }))
+        .success,
+    ).toBe(false);
+  });
+
+  it("keeps basic-mode answers free of a provider", () => {
+    const answer = (answeredBy: Record<string, unknown>) =>
+      contracts.AssistantMessage.safeParse(withChange("AssistantMessage", { answeredBy })).success;
+    expect(answer({ providerAccountId: null, model: null, tier: "basic" })).toBe(true);
+    expect(answer({ providerAccountId: id(9), model: "claude-haiku-5-5", tier: "basic" })).toBe(
+      false,
+    );
+  });
+
+  it("carries notification text in both languages", () => {
+    expect(
+      contracts.Notification.safeParse(
+        withChange("Notification", { title: { en: "Approve: merge" } }),
+      ).success,
+    ).toBe(false);
+  });
+});
+
+describe("server records and public views", () => {
+  const ownerRecord = {
+    ...samples.Owner,
+    passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$aGFzaA",
+    totp: { secretRef: "sealed:owner-totp", confirmedAt: at },
+    recoveryCodes: [{ hash: "h1", usedAt: null }],
+  };
+
+  it("stores the owner's secrets only on the record", () => {
+    expect(contracts.OwnerRecord.safeParse(ownerRecord).success).toBe(true);
+    const publicOwner = contracts.Owner.parse(ownerRecord);
+    expect(publicOwner).not.toHaveProperty("passwordHash");
+    expect(publicOwner).not.toHaveProperty("totp");
+    expect(publicOwner).not.toHaveProperty("recoveryCodes");
+  });
+
+  it("never stores the TOTP secret itself, only a reference to the encrypted value", () => {
+    const plain = { secret: "JBSWY3DPEHPK3PXP", confirmedAt: at };
+    expect(contracts.OwnerRecord.safeParse({ ...ownerRecord, totp: plain }).success).toBe(false);
+    expect(
+      contracts.OwnerRecord.safeParse({
+        ...ownerRecord,
+        totp: { ...plain, secretRef: "sealed:owner-totp" },
+      }).success,
+    ).toBe(false);
+    expect(contracts.OwnerRecord.parse(ownerRecord).totp?.secretRef).toBe("sealed:owner-totp");
+  });
+
+  it("accepts only argon2id password hashes", () => {
+    expect(
+      contracts.OwnerRecord.safeParse({ ...ownerRecord, passwordHash: "$2b$10$bcrypt" }).success,
+    ).toBe(false);
+  });
+
+  it("keeps session token hashes and code host secret refs off the public views", () => {
+    const session = contracts.Session.parse({ ...samples.Session, refreshTokenHash: "h" });
+    expect(session).not.toHaveProperty("refreshTokenHash");
+    expect(
+      contracts.SessionRecord.safeParse({ ...samples.Session, refreshTokenHash: "h" }).success,
+    ).toBe(true);
+
+    const connection = contracts.CodeHostConnection.parse({
+      ...samples.CodeHostConnection,
+      secretRef: "vault:gh",
+    });
+    expect(connection).not.toHaveProperty("secretRef");
+    expect(
+      contracts.CodeHostConnectionRecord.safeParse({
+        ...samples.CodeHostConnection,
+        secretRef: "vault:gh",
+      }).success,
+    ).toBe(true);
+  });
+});
+
+/** Top-level fields per entity, copied from docs/04 §2 (public views, see docs/04 §5). */
+const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> = {
+  Owner: [
+    "id",
+    "fullName",
+    "preferredName",
+    "email",
+    "passkeys",
+    "timezone",
+    "workingHours",
+    "updatePreference",
+  ],
+  Device: ["id", "name", "platform", "locale", "lastSeenAt", "revokedAt"],
+  Session: ["id", "deviceId", "expiresAt", "idleLockMinutes"],
+  SetupChecklist: ["workspaceId", "items"],
+  CodeHostConnection: ["id", "kind", "baseUrl", "account", "scopes", "state"],
+  WorkspaceCodeHostDefaults: [
+    "workspaceId",
+    "defaultHostId",
+    "defaultOwner",
+    "defaultVisibility",
+    "defaultBranch",
+  ],
+  Workspace: ["id", "name", "color", "icon", "defaultPresetId", "archivedAt"],
+  Project: [
+    "id",
+    "workspaceId",
+    "key",
+    "name",
+    "color",
+    "source",
+    "repo",
+    "context",
+    "machines",
+    "provisioning",
+    "defaultAgents",
+    "wipLimits",
+    "budget",
+    "state",
+  ],
+  WorkItem: [
+    "id",
+    "projectId",
+    "key",
+    "type",
+    "title",
+    "description",
+    "acceptanceCriteria",
+    "labels",
+    "priority",
+    "size",
+    "parentId",
+    "dependsOn",
+    "column",
+    "assignedProfileId",
+    "branch",
+    "prNumber",
+    "flags",
+    "cost",
+  ],
+  AgentProfile: [
+    "id",
+    "name",
+    "role",
+    "instructions",
+    "skills",
+    "providerChain",
+    "allowedTools",
+    "deniedCommands",
+    "maxConcurrentRuns",
+    "budget",
+    "scope",
+  ],
+  ProviderAccount: ["id", "provider", "kind", "label", "state", "resetAt", "limits"],
+  Runner: [
+    "id",
+    "name",
+    "os",
+    "homeFolder",
+    "tools",
+    "adapters",
+    "maxConcurrency",
+    "workspaces",
+    "state",
+    "lastHeartbeatAt",
+  ],
+  ProjectClone: ["projectId", "runnerId", "path", "headSha", "state", "lastSyncedAt"],
+  ProvisioningRun: ["id", "projectId", "plan", "steps", "createdRepo"],
+  AssistantConversation: ["id", "title", "context", "pinned", "createdAt"],
+  AssistantMessage: [
+    "id",
+    "conversationId",
+    "role",
+    "content",
+    "cards",
+    "sources",
+    "answeredBy",
+    "usage",
+    "createdAt",
+  ],
+  Run: [
+    "id",
+    "workItemId",
+    "profileId",
+    "providerAccountId",
+    "runnerId",
+    "stage",
+    "state",
+    "activity",
+    "criteriaProgress",
+    "startedAt",
+    "endedAt",
+    "durationMs",
+    "usage",
+    "handoffFrom",
+    "checkpointSha",
+  ],
+  Approval: [
+    "id",
+    "workItemId",
+    "runId",
+    "action",
+    "context",
+    "risk",
+    "policyRuleId",
+    "lockedAt",
+    "state",
+    "decidedBy",
+    "decidedAt",
+    "note",
+    "expiresAt",
+  ],
+  PolicyRule: [
+    "id",
+    "scope",
+    "action",
+    "conditions",
+    "mode",
+    "requireReview",
+    "perTaskUsd",
+    "locked",
+    "version",
+    "createdBy",
+    "createdAt",
+  ],
+  Setting: ["key", "scope", "value", "locked", "version"],
+  Notification: [
+    "id",
+    "event",
+    "severity",
+    "title",
+    "body",
+    "workItemId",
+    "threadKey",
+    "actions",
+    "readAt",
+    "deliveries",
+  ],
+  Skill: ["id", "name", "description", "content", "scope", "targets", "version"],
+  UsageRecord: ["runId", "providerAccountId", "at", "tokens", "costUsd", "exact"],
+};
+
+const shapeKeys = (schema: z.ZodType): string[] => {
+  const def = (schema as unknown as { def: { type: string; shape?: object; in?: z.ZodType } }).def;
+  if (def.shape !== undefined) return Object.keys(def.shape);
+  throw new Error(`Not an object schema: ${def.type}`);
+};
+
+describe("canonical field names (docs/04 §2)", () => {
+  it.each(Object.entries(DOC_04_FIELDS))("%s has exactly the documented fields", (name, fields) => {
+    expect(shapeKeys(schemaOf(name as EntityName)).sort()).toEqual([...fields].sort());
+  });
+
+  it("gives every run event the documented envelope (runId, seq, type, payload, at)", () => {
+    for (const option of contracts.RunEvent.options) {
+      expect(Object.keys(option.shape).sort()).toEqual(["at", "payload", "runId", "seq", "type"]);
+    }
+  });
+
+  it("keeps secrets on the server records only", () => {
+    expect(Object.keys(contracts.OwnerRecord.shape)).toEqual(
+      expect.arrayContaining(["passwordHash", "totp", "recoveryCodes"]),
+    );
+    expect(Object.keys(contracts.SessionRecord.shape)).toContain("refreshTokenHash");
+    expect(Object.keys(contracts.ProviderAccountRecord.shape)).toContain("secretRef");
+  });
+});
