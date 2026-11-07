@@ -8,6 +8,11 @@
   "labels": ["dependencies"],
   "packageRules": [
     {
+      "description": "engines are minimums checked with engineStrict; widen them instead of pinning, so newer Node/pnpm patches still install. Exact versions live in .nvmrc and packageManager.",
+      "matchDepTypes": ["engines"],
+      "rangeStrategy": "widen"
+    },
+    {
       "description": "typescript-eslint needs the classic TypeScript compiler API, which TypeScript 7 does not ship.",
       "matchPackageNames": ["typescript"],
       "matchDepTypes": ["pnpm.catalog.lint"],
