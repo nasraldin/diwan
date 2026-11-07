@@ -1,0 +1,90 @@
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import manifest from "../package.json" with { type: "json" };
+import {
+  OPENAPI_VERSION,
+  buildOpenApiDocument,
+  publishedIds,
+  serialiseOpenApiDocument,
+} from "./index.js";
+
+const document = buildOpenApiDocument(manifest.version);
+const schemas = document.components.schemas;
+
+function collectRefs(value: unknown, refs: string[] = []): string[] {
+  if (Array.isArray(value)) {
+    for (const item of value) collectRefs(item, refs);
+  } else if (value !== null && typeof value === "object") {
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "$ref" && typeof child === "string") refs.push(child);
+      else collectRefs(child, refs);
+    }
+  }
+  return refs;
+}
+
+function propertyNames(value: unknown, names = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) {
+    for (const item of value) propertyNames(item, names);
+  } else if (value !== null && typeof value === "object") {
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "properties" && child !== null && typeof child === "object") {
+        for (const name of Object.keys(child as Record<string, unknown>)) names.add(name);
+      }
+      propertyNames(child, names);
+    }
+  }
+  return names;
+}
+
+describe("OpenAPI document", () => {
+  it("is OpenAPI 3.1 with the package version", () => {
+    expect(document.openapi).toBe(OPENAPI_VERSION);
+    expect(OPENAPI_VERSION).toBe("3.1.0");
+    expect(document.info.version).toBe(manifest.version);
+  });
+
+  it("has one component per published schema, named by its id", () => {
+    expect(Object.keys(schemas).sort()).toEqual([...publishedIds()].sort());
+    expect(Object.keys(schemas)).toEqual(
+      expect.arrayContaining([
+        "Owner",
+        "Device",
+        "CodeHostConnection",
+        "ProjectClone",
+        "ProvisioningRun",
+        "RunEvent",
+      ]),
+    );
+  });
+
+  it("resolves every $ref to a component", () => {
+    const refs = collectRefs(schemas);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const ref of refs) {
+      expect(ref).toMatch(/^#\/components\/schemas\/[A-Za-z]+$/);
+      expect(schemas).toHaveProperty(ref.slice("#/components/schemas/".length));
+    }
+  });
+
+  it("publishes no secret material", () => {
+    const names = propertyNames(schemas);
+    for (const secret of ["passwordHash", "totp", "recoveryCodes", "refreshTokenHash"]) {
+      expect(names.has(secret), secret).toBe(false);
+    }
+    expect(Object.keys(schemas["CodeHostConnection"]?.["properties"] as object)).not.toContain(
+      "secretRef",
+    );
+  });
+
+  it("keeps objects open so new fields do not break older clients", () => {
+    expect(JSON.stringify(schemas)).not.toContain('"additionalProperties":false');
+  });
+
+  it("matches the committed openapi/openapi.json (run `pnpm --filter @diwan/contracts openapi`)", () => {
+    const committed = readFileSync(new URL("../openapi/openapi.json", import.meta.url), "utf8");
+    expect(committed).toBe(serialiseOpenApiDocument(document));
+  });
+});

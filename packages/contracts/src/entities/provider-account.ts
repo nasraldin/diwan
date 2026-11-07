@@ -1,0 +1,49 @@
+import { z } from "zod";
+
+import { Duration, Id, Timestamp } from "../primitives.js";
+import { publish } from "../registry.js";
+
+/** Agent vendors and tools Diwan has adapters for. Add one here when its adapter lands. */
+export const Provider = publish(z.enum(["claude", "codex", "gemini", "opencode"]), "Provider");
+export type Provider = z.infer<typeof Provider>;
+
+/** `localCli` = implicit account from a signed-in CLI on a runner. */
+export const ProviderAccountKind = publish(
+  z.enum(["subscription", "apiKey", "localCli"]),
+  "ProviderAccountKind",
+);
+export type ProviderAccountKind = z.infer<typeof ProviderAccountKind>;
+
+/** docs/04 §3.4. */
+export const ProviderAccountState = publish(
+  z.enum(["active", "cooling", "exhausted", "disabled", "error"]),
+  "ProviderAccountState",
+);
+export type ProviderAccountState = z.infer<typeof ProviderAccountState>;
+
+/** A usage limit learned from observed limit events and reset windows (docs/06 §7). */
+export const LimitEstimate = publish(
+  z.object({
+    window: Duration,
+    limit: z.number().nonnegative(),
+    unit: z.enum(["tokens", "requests", "usd"]),
+    confidence: z.number().min(0).max(1),
+  }),
+  "LimitEstimate",
+);
+export type LimitEstimate = z.infer<typeof LimitEstimate>;
+
+export const ProviderAccount = publish(
+  z.object({
+    id: Id,
+    provider: Provider,
+    kind: ProviderAccountKind,
+    label: z.string().trim().min(1),
+    state: ProviderAccountState,
+    resetAt: Timestamp.nullable().describe("When Cooling ends"),
+    limits: z.array(LimitEstimate),
+    secretRef: z.string().min(1).describe("Points to the runner keychain, never the secret"),
+  }),
+  "ProviderAccount",
+);
+export type ProviderAccount = z.infer<typeof ProviderAccount>;

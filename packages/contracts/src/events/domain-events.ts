@@ -1,0 +1,29 @@
+import { z } from "zod";
+
+import { Approval } from "../entities/approval.js";
+import { Notification } from "../entities/notification.js";
+import { WorkItem } from "../entities/work-item.js";
+import { Timestamp } from "../primitives.js";
+import { publish } from "../registry.js";
+import { RunEvent } from "./run-events.js";
+
+const envelope = {
+  seq: z.int().nonnegative().describe("Position in the server's append-only event log"),
+  at: Timestamp,
+};
+
+/**
+ * State changes the server publishes on the WebSocket (docs/03 §2.1). Add a variant here
+ * when a task adds a new kind of change.
+ */
+export const DomainEvent = publish(
+  z.discriminatedUnion("type", [
+    z.object({ ...envelope, type: z.literal("task.updated"), payload: WorkItem }),
+    z.object({ ...envelope, type: z.literal("run.event"), payload: RunEvent }),
+    z.object({ ...envelope, type: z.literal("approval.created"), payload: Approval }),
+    z.object({ ...envelope, type: z.literal("notification.created"), payload: Notification }),
+  ]),
+  "DomainEvent",
+);
+export type DomainEvent = z.infer<typeof DomainEvent>;
+export type DomainEventType = DomainEvent["type"];

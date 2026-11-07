@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  DomainEvent,
+  NotificationEventId,
+  RunEvent,
+  RunEventType,
+  notificationEventCatalog,
+} from "./index.js";
+import { sampleIds, samples } from "./fixtures.test-helper.js";
+
+const { id, at } = sampleIds;
+
+describe("run events (docs/03 §2.5)", () => {
+  it("has exactly the 11 normalised types", () => {
+    expect(RunEventType.options).toEqual([
+      "started",
+      "activity",
+      "tool_call",
+      "file_changed",
+      "command",
+      "question",
+      "usage",
+      "rate_limited",
+      "checkpoint",
+      "finished",
+      "error",
+    ]);
+  });
+
+  const payloads: Record<RunEventType, Record<string, unknown>> = {
+    started: { adapter: "claude-code", adapterVersion: "0.1.0" },
+    activity: { summary: "Writing tests for refund rules" },
+    tool_call: { tool: "Edit", summary: "Editing src/refunds.ts" },
+    file_changed: { path: "src/refunds.ts", change: "modified", previousPath: null },
+    command: { command: "pnpm test", exitCode: 0 },
+    question: { questionId: id(70), text: "Should refunds include shipping?" },
+    usage: { inputTokens: 10, outputTokens: 2, cacheTokens: 0, costUsd: 0.01, exact: true },
+    rate_limited: { resetAt: at },
+    checkpoint: { sha: "da8930a" },
+    finished: { outcome: "succeeded" },
+    error: { message: "Adapter crashed", retryable: true },
+  };
+
+  it.each(RunEventType.options)("parses a %s event", (type) => {
+    const parsed = RunEvent.safeParse({ runId: id(20), seq: 1, at, type, payload: payloads[type] });
+    expect(parsed.error).toBeUndefined();
+  });
+
+  it("rejects a payload that belongs to another type", () => {
+    expect(
+      RunEvent.safeParse({
+        runId: id(20),
+        seq: 1,
+        at,
+        type: "finished",
+        payload: payloads.activity,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects an unknown type", () => {
+    expect(
+      RunEvent.safeParse({ runId: id(20), seq: 1, at, type: "thinking", payload: {} }).success,
+    ).toBe(false);
+  });
+});
+
+describe("notification events (docs/08 §3)", () => {
+  it("lists the 19 v1 event ids", () => {
+    expect(NotificationEventId.options).toHaveLength(19);
+  });
+
+  it("gives every event its documented severities", () => {
+    expect(Object.keys(notificationEventCatalog).sort()).toEqual(
+      [...NotificationEventId.options].sort(),
+    );
+    expect(notificationEventCatalog["approval.requested"]).toEqual(["needs_you"]);
+    expect(notificationEventCatalog["budget.exceeded"]).toEqual(["critical"]);
+    expect(notificationEventCatalog["security.finding"]).toEqual(["critical", "needs_you"]);
+    expect(notificationEventCatalog["provider.switched"]).toEqual(["info", "update"]);
+    expect(notificationEventCatalog["catchup.daily"]).toEqual(["info"]);
+    expect(notificationEventCatalog["auth.new_device"]).toEqual(["critical"]);
+  });
+});
+
+describe("domain events (docs/03 §2.1)", () => {
+  it.each([
+    ["task.updated", samples.WorkItem],
+    ["run.event", samples.RunEvent],
+    ["approval.created", samples.Approval],
+    ["notification.created", samples.Notification],
+  ])("wraps %s with its entity", (type, payload) => {
+    expect(DomainEvent.safeParse({ seq: 1, at, type, payload }).error).toBeUndefined();
+  });
+
+  it("rejects a payload of the wrong entity", () => {
+    expect(
+      DomainEvent.safeParse({ seq: 1, at, type: "approval.created", payload: samples.WorkItem })
+        .success,
+    ).toBe(false);
+  });
+});

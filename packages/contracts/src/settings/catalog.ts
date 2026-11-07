@@ -1,0 +1,71 @@
+import { z } from "zod";
+
+import { ClockTime, Duration, Risk } from "../primitives.js";
+import { type SettingDefinition, defineSetting } from "./define.js";
+
+/** Only critical notifications break through (docs/07 §1, docs/08 §4). */
+export const quietHours = defineSetting({
+  key: "notifications.quietHours",
+  type: z.object({ start: ClockTime, end: ClockTime }).nullable(),
+  default: { start: "23:00", end: "07:00" },
+  scopes: ["global", "workspace"],
+  risk: "low",
+  surface: ["desktop", "web", "ios", "cli"],
+});
+
+/** How long an approval waits before its timeout behaviour applies (docs/07 §5). */
+export const approvalsTimeout = defineSetting({
+  key: "approvals.timeout",
+  type: Duration,
+  default: "12h",
+  scopes: ["global", "workspace", "project"],
+  risk: "medium",
+  surface: ["desktop", "web", "cli"],
+});
+
+/** What happens when an approval times out (docs/07 §5, docs/04 §3.3). */
+export const approvalsOnTimeout = defineSetting({
+  key: "approvals.onTimeout",
+  type: z.enum(["deny", "auto", "escalate"]),
+  default: "deny",
+  scopes: ["global", "workspace", "project"],
+  risk: "high",
+  surface: ["desktop", "web", "cli"],
+});
+
+/**
+ * Highest risk you can approve from Telegram, WhatsApp or email (docs/07 §7). High-risk
+ * approvals stay inside Diwan by default.
+ */
+export const approvalsRemoteChannelsMaxRisk = defineSetting({
+  key: "approvals.remoteChannels.maxRisk",
+  type: Risk,
+  default: "medium",
+  scopes: ["global"],
+  risk: "high",
+  surface: ["desktop", "web", "cli"],
+});
+
+/** A run with no events for this long is stalled: nudge, restart from checkpoint, then fail (docs/06 §6). */
+export const agentsStallTimeout = defineSetting({
+  key: "agents.stallTimeout",
+  type: Duration,
+  default: "10m",
+  scopes: ["global", "workspace", "project", "agentProfile"],
+  risk: "low",
+  surface: ["desktop", "web", "cli"],
+});
+
+/**
+ * Every setting Diwan knows, by key. Feature tasks add theirs here. Action modes are not
+ * settings: they live in the action catalog and policy rules.
+ */
+export const settingsCatalog: ReadonlyMap<string, SettingDefinition> = new Map(
+  [
+    quietHours,
+    approvalsTimeout,
+    approvalsOnTimeout,
+    approvalsRemoteChannelsMaxRisk,
+    agentsStallTimeout,
+  ].map((definition): [string, SettingDefinition] => [definition.key, definition]),
+);
