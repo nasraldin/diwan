@@ -50,8 +50,14 @@ const ownerFields = {
 export const OwnerRecord = z.object({
   ...ownerFields,
   passwordHash: z.string().startsWith("$argon2id$", M.passwordHash),
+  // The TOTP secret cannot be hashed (the server must read it to check each code), so it is
+  // encrypted at rest like code host tokens (docs/14 §3) and the record holds only a
+  // reference. `strict` refuses a raw `secret` field, so the plain value is never stored.
   totp: z
-    .object({ secret: z.string().min(1), confirmedAt: Timestamp })
+    .strictObject({
+      secretRef: z.string().min(1).describe("Reference to the encrypted TOTP secret, server-side"),
+      confirmedAt: Timestamp,
+    })
     .nullable()
     .default(null),
   recoveryCodes: z.array(

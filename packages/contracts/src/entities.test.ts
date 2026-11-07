@@ -243,7 +243,7 @@ describe("server records and public views", () => {
   const ownerRecord = {
     ...samples.Owner,
     passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$aGFzaA",
-    totp: { secret: "JBSWY3DPEHPK3PXP", confirmedAt: at },
+    totp: { secretRef: "sealed:owner-totp", confirmedAt: at },
     recoveryCodes: [{ hash: "h1", usedAt: null }],
   };
 
@@ -253,6 +253,18 @@ describe("server records and public views", () => {
     expect(publicOwner).not.toHaveProperty("passwordHash");
     expect(publicOwner).not.toHaveProperty("totp");
     expect(publicOwner).not.toHaveProperty("recoveryCodes");
+  });
+
+  it("never stores the TOTP secret itself, only a reference to the encrypted value", () => {
+    const plain = { secret: "JBSWY3DPEHPK3PXP", confirmedAt: at };
+    expect(contracts.OwnerRecord.safeParse({ ...ownerRecord, totp: plain }).success).toBe(false);
+    expect(
+      contracts.OwnerRecord.safeParse({
+        ...ownerRecord,
+        totp: { ...plain, secretRef: "sealed:owner-totp" },
+      }).success,
+    ).toBe(false);
+    expect(contracts.OwnerRecord.parse(ownerRecord).totp?.secretRef).toBe("sealed:owner-totp");
   });
 
   it("accepts only argon2id password hashes", () => {

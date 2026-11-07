@@ -40,7 +40,7 @@ erDiagram
 | `email` | string | Notifications, recovery |
 | `passwordHash` | argon2id | |
 | `passkeys[]` | WebAuthn credentials | |
-| `totp` | secret? | Optional 2FA |
+| `totp` | { secretRef, confirmedAt }? | Optional 2FA. The secret is encrypted at rest ([14 §3](14-security-and-privacy.md)); the record holds only a reference |
 | `recoveryCodes[]` | hashed | Single use |
 | `timezone`, `workingHours` | | Default quiet hours |
 | `updatePreference` | `needs_me_only` · `balanced` · `everything` | Initial routing preset |
