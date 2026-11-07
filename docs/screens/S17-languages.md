@@ -1,6 +1,6 @@
 # S17 · Languages & text · اللغات والنصوص
 
-> **Status: proposed** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Not designed in Figma yet: DIW-014.
+> **Status: proposed** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Desktop design done in DIW-014 (see the end of this spec); iOS subset not designed yet.
 
 **Purpose:** add languages, change any text in any language, preview it on the real screens and publish it safely.
 
@@ -89,3 +89,30 @@ Empty (no packs: A shows the two built-ins and a short "Add a language" explaine
 - All strings of this screen follow [19](../19-voice-and-copy.md) and are themselves editable (they are ordinary keys), except the *Use built-in text* switch and the preview banner, which are protected.
 - Keys, ICU syntax and placeholders always LTR in `<bdi dir="ltr">` / Geist Mono, also in Arabic.
 - Components: mostly existing (Input, Toggle, Tab, Tag, Status Badge, Approval Card, Progress). New candidates, to confirm in DIW-014 per [20](../20-component-coverage.md): *String Row*, *Plural Field Group*, *Placeholder Chip*, *Preview Frame*, *Draft Bar*.
+
+## Design (Figma — Desktop App › 06b · Languages & text (S17))
+
+Section `162:3` on page `162:2`, every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. Frames are built from the S09 Settings screen (same sidebar, toolbar, settings list and theme modes); the settings list gains **Languages & text** after *Appearance & language*. All numbers match the real catalog (148 strings, 26 protected).
+
+| Row | Shows | Frames (EN·L, EN·D, AR·L, AR·D) |
+|---|---|---|
+| A · Languages | English, العربية, Français (75 %, 12 new, 8 need review), History, *Use built-in text* | `163:3` `163:384` `163:748` `163:1129` |
+| C · Text editor | Filters and sections with counts, strings table, inspector with the six Arabic plural fields, preview with counts 0–100, checks, draft bar | `165:958` `165:1428` `165:1889` `165:2359` |
+| D · Source changed | Update banner; old source, new source, new built-in Arabic, your text; *Keep mine* · *Use new text* | `167:1524` `167:1928` `167:2328` `167:2731` |
+| E · Review & publish | Two Arabic changes before → after, protected-label note, checks with the width warning ticked | `167:3131` `167:3437` `167:3736` `167:4041` |
+| F · Preview in app | The real Approvals screen with the preview banner, an outlined string, the inline editor and the *Edit text on screen* switch | `168:2807` `168:2963` `168:3105` `168:3266` |
+| B · Add language (step 3) | Who translates: yourself, Diwan (recommended, cost), a file | `168:3414` `168:3687` `168:3954` `168:4227` |
+| G · History | Publishes with Revert; one open with its changes | `169:4359` `169:4685` `169:5005` `169:5331` |
+| H · Diwan translates | Steps, cost so far, Pause/Cancel, core terms table with one edited term | `169:5652` `169:5980` `169:6305` `169:6633` |
+| I · Import report | 136 accepted · 9 warnings · 3 refused (= 148), reasons, *Import 145 strings to draft* | `169:6959` `169:7261` `169:7563` `169:7865` |
+| J · Conflict | *Changed on iPhone 2 minutes ago* · *Use iPhone’s text* · *Keep mine* | `171:6511` `171:6867` `171:7221` `171:7557` |
+| K · Offline | Offline banner, every control disabled | `171:7892` `171:8110` `171:8320` `171:8538` |
+| L · Empty | Built-ins only, *Add a language* help card | `171:8749` `171:8927` `171:9102` `171:9280` |
+
+Decisions made in the design:
+- **The editor and Review hide the settings list** and use the full content width (three panes need it); every other row keeps it.
+- **State tags sit under the key** in the strings table instead of a fourth column, so both language columns stay readable.
+- **Language names** are native in the Languages list (English, العربية, Français) and in the UI language elsewhere (tags, History).
+- **Arabic examples inside sentences** carry U+2066 … U+2069, as in `ar.json`.
+- **Icon:** the menu item uses `Icon/Message` until the library has a translate icon (library candidate, not published).
+- No new library components. The candidates from the section above (*String Row*, *Plural Field Group*, *Draft Bar*, *Preview Frame*) are frames in the file for now; promote them when code starts (DIW-513).

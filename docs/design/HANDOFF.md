@@ -32,6 +32,13 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 
 - **Sidebar modes (DIW-016):** every desktop frame with an app sidebar now has the sidebar toggle. Each screen (S01–S11, S14–S16) has a *Sidebar collapsed* row in all four variants, showing how its content reflows. S01 also has a row with the hover tooltip and the projects flyout. The rule is in [12 §5.1](../12-design-system-and-brand.md). Builders read the shared `mode` flag (`collapsed`); `runC` builds a collapsed row from any screen script.
 
+## S17 Languages & text (DIW-014, 2026-11-08)
+- New page **06b · Languages & text (S17)** `162:2`, section `162:3`: 12 rows × EN/AR × Light/Dark = 48 frames. Frame map and design decisions: [S17](../screens/S17-languages.md) › Design.
+- Built through the official MCP (Plugin API), no Figma Agent, no AI generation, nothing published. Frames are clones of S09 *Approvals* (`113:11953`, `113:12278`, `113:12601`, `113:13046`) with new content from library components, text styles and colour variables only (2,272 instances, 0 image fills; fonts Geist, Geist Mono, Readex Pro).
+- The builder is stored this time: `docs/design-evidence/DIW-014/scripts/s17-lib.js` (helpers, RTL rules, ids) and `row-a.js`. Pitfalls found: `clone()` of a section child lands on the page (move it back into the section); set the breadcrumb label after switching language; Arabic text in English frames needs Readex Pro (Geist has no Arabic glyphs); an empty auto-layout frame defaults to 100 px tall.
+- Session `fa582761-bd57-467e-b0d9-90da64c2ab15`. Evidence screenshots in `docs/design-evidence/DIW-014/`.
+- Not done: the iOS subset of S17, and adding active language packs to S09 *Appearance & language*. A translate icon for the library is a candidate.
+
 ## Library publish follow-up (2026-10-30)
 - Published library pulled into the desktop file. 21,700 top-level instances were swapped to the published versions with their overrides kept. Renamed variants (the new `Mode=Expanded` axis, Glass Icon Button) were matched by their remaining properties.
 - The 60 hand-built collapsed rails are now *Sidebar* `Mode=Collapsed` instances, with workspace, active page, projects and machine states carried over. The 4 hover flyouts are *Sidebar Flyout* instances. The 376 expanded-sidebar toggles use the library `Icon/Sidebar` and `Icon/Sidebar RTL`. The *Local stand-ins* page is deleted. Builders (`app` → `railSB`, `sbToggle`) now use the library components.
@@ -59,7 +66,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Still to sweep: other single-line helpers on S09 that end with a full stop (e.g. Away mode).
 
 ## Next
-- Every desktop screen (S01–S12, S14–S16) is designed. Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
+- Every desktop screen (S01–S12, S14–S17) is designed. Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
 
 ## Decisions
 - Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
