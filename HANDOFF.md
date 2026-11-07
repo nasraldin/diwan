@@ -48,7 +48,20 @@ Acceptance criteria (docs/15):
 - Compose file is DIW-115 (`deploy/**`); this task proves the Compose path by running the built server process against a containerised Postgres 18 locally (evidence in PR).
 
 ## Done
-- (nothing yet)
+- Contracts: `defineRoute`, `apiRoutes`, `ApiError`/`ApiIssue`/`ApiErrorCode`, `Health`, `EventPage`, `EventStreamFrame`, `eventStream`; OpenAPI `paths`; Swift client exposes `getHealth`/`listEvents` (Swift tests 9/9). Fixed: `publish({ description })` was silently dropped from OpenAPI.
+- Server: everything in the plan. Extra: DB trigger makes `events` append-only; empty env values fall back to defaults.
+- Evidence (local):
+  - `pnpm verify`: 49/49 tasks; server 43 tests, contracts 271 tests.
+  - AC1: `src/routes/events.test.ts` (replay → caught_up → live; burst ordering to 2 clients; resume; bad cursor → 400 before upgrade).
+  - AC2: `src/db/migrate.test.ts` (embedded `startServer`; Compose-style `main(["migrate"])` + `main([])` from env; concurrent; drift check). Built `node dist/main.js` against a `postgres:18` (18.6) container: migrated, health 200, SIGTERM clean; full suite also green with `DIWAN_TEST_DATABASE_URL` pointing at that container.
+  - AC3: `src/http/contract.test.ts` (conformance of live responses, 400 i18n keys, 404, record → public view strips `secretRef`, contract-breaking body → 500), contracts `src/api.test.ts` (no route can answer with a `*Record`).
+
+## Decisions
+- Driver `pg` (node-postgres); embedded-postgres also uses it. Migrations at start under an advisory lock.
+- Gapless `seq` via a one-row counter locked per append (serialises appends; fine at single-owner scale).
+- Stream is pull-based from each client's cursor; LISTEN/NOTIFY only wakes streams.
+- Port 4310 default; loopback default until DIW-106.
+- `allowBuilds`: embedded-postgres true, esbuild false.
 
 ## Next
-- Implement contracts API layer.
+- Address fresh-context review findings, push, open PR, watch CI (embedded-postgres on ubuntu-26.04 is untested until CI runs).
