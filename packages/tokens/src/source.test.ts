@@ -191,6 +191,20 @@ describe("parseTokenSource rejects", () => {
     expect(problems).toContain('missing collection "Language"');
   });
 
+  it("names and font families that could break out of generated comments or strings", () => {
+    const json = edited((s) => {
+      variable(s, "Color", "bg/canvas").name = "bg/canvas\n}\nextension String {";
+      variable(s, "Language", "font/sans").values["English"] = 'Geist", serif; x: "';
+    });
+    const problems = problemsOf(json);
+    expect(problems).toContain(
+      'Color › bg/canvas\n}\nextension String {: name must be lower-case words, digits, "/" and "-"',
+    );
+    expect(problems).toContain(
+      "Language › font/sans: both modes need a font family name (letters, digits, spaces)",
+    );
+  });
+
   it("JSON that is not an export at all", () => {
     expect(problemsOf({})).toEqual(["expected { fileKey: string, collections: [] }"]);
     expect(problemsOf(null)).toEqual(["expected { fileKey: string, collections: [] }"]);

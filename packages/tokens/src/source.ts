@@ -110,6 +110,10 @@ type CollectionName = keyof typeof COLLECTIONS;
 const CSS_SYNTAX = /^var\((--dw-[a-z0-9]+(?:-[a-z0-9]+)*)\)$/;
 const SWIFT_MEMBER = /^[a-z][A-Za-z0-9]*$/;
 const HEX = /^#[0-9A-F]{6}(?:[0-9A-F]{2})?$/;
+/** A Figma variable path such as `type/title-l/line-height`. */
+const VARIABLE_NAME = /^[a-z0-9]+(?:[/-][a-z0-9]+)*$/;
+/** A font family name such as `Readex Pro`: safe inside CSS and Swift string literals. */
+const FONT_FAMILY = /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -227,6 +231,10 @@ export function parseTokenSource(json: unknown): TokenSet {
   /** Validates the code syntax and returns the CSS property and Swift member. */
   const names = (collection: CollectionName, v: FigmaVariable) => {
     const where = `${collection} › ${v.name}`;
+    // Names go into comments of the generated files, so only plain token paths are allowed.
+    if (!VARIABLE_NAME.test(v.name)) {
+      problems.push(`${where}: name must be lower-case words, digits, "/" and "-"`);
+    }
     const allowed: readonly string[] = COLLECTIONS[collection].types;
     if (!allowed.includes(v.type)) problems.push(`${where}: type ${v.type} is not allowed here`);
     for (const mode of COLLECTIONS[collection].modes) {
@@ -322,8 +330,8 @@ export function parseTokenSource(json: unknown): TokenSet {
       v.type === "STRING" &&
       typeof en === "string" &&
       typeof ar === "string" &&
-      en !== "" &&
-      ar !== ""
+      FONT_FAMILY.test(en) &&
+      FONT_FAMILY.test(ar)
     ) {
       language.push({ name: v.name, ...n, kind: "string", en, ar });
     } else if (
@@ -336,7 +344,7 @@ export function parseTokenSource(json: unknown): TokenSet {
       language.push({ name: v.name, ...n, kind: "number", en, ar });
     } else {
       problems.push(
-        `Language › ${v.name}: both modes need a ${v.type === "STRING" ? "non-empty string" : "number"}`,
+        `Language › ${v.name}: both modes need a ${v.type === "STRING" ? "font family name (letters, digits, spaces)" : "number"}`,
       );
     }
   }
