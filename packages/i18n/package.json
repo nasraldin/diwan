@@ -9,7 +9,9 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./en.json": "./dist/locales/en.json",
+    "./ar.json": "./dist/locales/ar.json"
   },
   "files": [
     "dist"
@@ -21,9 +23,17 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@diwan/contracts": "workspace:*",
     "@diwan/eslint-config": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "dependencies": {
+    "i18next": "catalog:",
+    "i18next-icu": "catalog:",
+    "intl-messageformat": "catalog:"
   }
 }

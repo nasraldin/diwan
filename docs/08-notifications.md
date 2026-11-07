@@ -19,6 +19,8 @@ Domain events → Notification rules → Notification (one per thread) → Chann
 | `update` | Update / تحديث | PR ready, task Done, provider switched, plan proposal ready | In-app, push | Held |
 | `info` | Info / معلومة | Run started, retries, cooling ended | In-app only, daily email digest | Held |
 
+Group labels (the routing rows in Settings › Notifications) use the plural where it reads naturally: Critical / حرج · Needs you / بانتظارك · Updates / التحديثات · Info / معلومات (`severityGroup.*` in `packages/i18n`).
+
 ## 3. Event catalog (v1)
 
 | Event id | Severity | Title (EN) | Inline actions |

@@ -1,6 +1,6 @@
 # Glossary · المصطلحات
 
-One concept, one name, in both languages. How to write the sentences around these terms: [19 · Voice & UI copy](19-voice-and-copy.md). UI strings, docs, code identifiers and notifications must use these terms. If a new concept appears, add it here first.
+One concept, one name, in both languages. How to write the sentences around these terms: [19 · Voice & UI copy](19-voice-and-copy.md). UI strings, docs, code identifiers and notifications must use these terms. If a new concept appears, add it here first, then add its key to `packages/i18n` (`glossary.<code identifier>`); a test checks that every term here has a key with the same English and Arabic.
 
 ## Structure
 
