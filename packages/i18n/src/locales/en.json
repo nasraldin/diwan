@@ -86,6 +86,11 @@
   "severity.update": "Update",
   "severity.info": "Info",
 
+  "severityGroup.critical": "Critical",
+  "severityGroup.needs_you": "Needs you",
+  "severityGroup.update": "Updates",
+  "severityGroup.info": "Info",
+
   "nav.home": "Home",
   "nav.board": "Board",
   "nav.agents": "Agents",
@@ -116,15 +121,15 @@
   "count.checkpoint": "{count, plural, =0 {No checkpoints} one {# checkpoint} other {# checkpoints}}",
 
   "settings.notifications.quietHours.label": "Quiet hours",
-  "settings.notifications.quietHours.description": "Push, Telegram and WhatsApp wait until the end. In-app stays on.",
+  "settings.notifications.quietHours.description": "Only critical notifications break through",
   "settings.approvals.timeout.label": "Wait for an answer",
-  "settings.approvals.timeout.description": "After this, the request times out.",
+  "settings.approvals.timeout.description": "After this, the request times out",
   "settings.approvals.onTimeout.label": "When nobody answers",
-  "settings.approvals.onTimeout.description": "What the agent does when a request times out.",
+  "settings.approvals.onTimeout.description": "What the agent does when a request times out",
   "settings.approvals.remoteChannels.maxRisk.label": "Approve from Telegram, WhatsApp or email",
-  "settings.approvals.remoteChannels.maxRisk.description": "The highest risk you can approve outside Diwan.",
+  "settings.approvals.remoteChannels.maxRisk.description": "The highest risk you can approve outside Diwan",
   "settings.agents.stallTimeout.label": "Stall timeout",
-  "settings.agents.stallTimeout.description": "Diwan checks on an agent that hasn’t made progress for this long.",
+  "settings.agents.stallTimeout.description": "Diwan checks on an agent that hasn’t made progress for this long",
 
   "validation.base64url": "Use only Latin letters, digits, hyphens and underscores.",
   "validation.basicModeAnswer": "An answer in Basic mode can’t name an account or a model.",

@@ -27,7 +27,7 @@
 - No hard-coded user-facing strings; keys in `packages/i18n` (`src/locales/en.json`, `src/locales/ar.json`, [13 §4](13-tech-stack.md)). A new string goes in both files in the same commit.
 - Write every string by the rules in [19 · Voice & UI copy](19-voice-and-copy.md): natural English (British spelling), and natural Modern Standard Arabic (no dialect, no word-for-word translation).
 - CSS logical properties only (`margin-inline-start`, never `margin-left`).
-- Wrap code, keys, paths, costs in bidi isolation (`<bdi dir="ltr">`).
+- Wrap code, keys, paths, costs in bidi isolation (`<bdi dir="ltr">`). Inside Arabic catalog messages, use U+2066 … U+2069 instead ([13 §4](13-tech-stack.md)).
 - Western digits; dates/times formatted with `Intl` per locale, using `intlLocale(locale)` from `@diwan/i18n` (`en-GB`, `ar-u-nu-latn`).
 - Every screen has Playwright snapshots for EN-LTR and AR-RTL, light and dark.
 

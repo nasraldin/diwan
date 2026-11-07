@@ -32,9 +32,68 @@ const allowedLatin = new Set([
   "3f9a2c1",
 ]);
 
+const LRI = "\u2066";
+const PDI = "\u2069";
+
+/**
+ * Latin, code or symbol runs in an Arabic string that are not wrapped in a left-to-right
+ * isolate (U+2066 … U+2069). Without the isolate the bidi algorithm reorders them: `<50`
+ * shows as `50<`, `09:30` can split around Arabic text. Plain numbers (24, 7) and sentence
+ * punctuation need no isolate.
+ */
+export function unisolatedRuns(arabic: string): string[] {
+  const outside = arabic.replaceAll(/\u2066[^\u2066\u2069]*\u2069/g, " ");
+  const runs = outside.match(/[^\s\u0600-\u06FF«»()]+/g) ?? [];
+  return runs.filter((run) => !/^[0-9]*[.…]*$/.test(run));
+}
+
+describe("unisolatedRuns", () => {
+  it.each([
+    "مثل <50.",
+    "مثل 09:30.",
+    "من Telegram",
+    "بالحروف a–f",
+    "الأرقام 0–9",
+    "أوله https://",
+    "مثل \u2066AJR\u2069 أو AJR-142.",
+  ])("finds the bare run in %s", (arabic) => {
+    expect(unisolatedRuns(arabic)).not.toEqual([]);
+  });
+
+  it.each([
+    "مثل \u2066<50\u2069.",
+    "بنظام 24 ساعة، مثل \u206609:30\u2069.",
+    "من \u2066Telegram\u2069 أو \u2066WhatsApp\u2069",
+    "(\u2066<\u2069 أو \u2066>=\u2069)، مثل \u2066<50\u2069.",
+    "جارٍ التحقّق من الاتصال…",
+    "3 مشاريع",
+  ])("accepts %s", (arabic) => {
+    expect(unisolatedRuns(arabic)).toEqual([]);
+  });
+});
+
 describe("Arabic copy (docs/19 §4)", () => {
   describe.each(keys)("%s", (key) => {
     const ar = text("ar", key);
+
+    it("wraps every Latin, code or symbol run in U+2066 … U+2069", () => {
+      expect(unisolatedRuns(ar)).toEqual([]);
+    });
+
+    it("uses well-formed isolates, each holding left-to-right text", () => {
+      const isolates = ar.match(/\u2066[^\u2066\u2069]*\u2069/g) ?? [];
+      expect(ar.split(LRI).length - 1, "one U+2066 per isolate").toBe(isolates.length);
+      expect(ar.split(PDI).length - 1, "one U+2069 per isolate").toBe(isolates.length);
+      for (const isolate of isolates) {
+        expect(isolate.slice(1, -1).trim(), isolate).not.toBe("");
+        expect(isolate, isolate).not.toMatch(/[\u0600-\u06FF]/);
+      }
+    });
+
+    it("never joins an Arabic letter to an isolate", () => {
+      expect(ar).not.toMatch(/[\u0621-\u064A]\u2066/);
+      expect(ar).not.toMatch(/\u2069[\u0621-\u064A]/);
+    });
 
     it("has no Latin beyond the allowed names", () => {
       const latin = (ar.match(/[0-9]*[A-Za-z][\w./:–-]*/g) ?? []).map((word) =>

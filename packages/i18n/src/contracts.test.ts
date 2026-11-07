@@ -1,5 +1,6 @@
 import {
   type Locale as ContractLocale,
+  Severity,
   ValidationMessage,
   settingsCatalog,
 } from "@diwan/contracts";
@@ -28,6 +29,21 @@ describe("@diwan/contracts keys have text in English and Arabic", () => {
   )("setting %s", (key) => {
     expectText(key);
   });
+
+  it.each(Severity.options)("severity %s has a label and a group label", (severity) => {
+    expectText(`severity.${severity}`);
+    expectText(`severityGroup.${severity}`);
+  });
+
+  it.each([...settingsCatalog.values()].map((setting) => setting.descriptionKey))(
+    "%s is a one-line helper without a full stop (docs/19 §3)",
+    (key) => {
+      for (const locale of locales) {
+        const text = (catalogs[locale] as Record<string, string>)[key] ?? "";
+        expect(text, `${locale} ${key}`).not.toMatch(/[.。]$/);
+      }
+    },
+  );
 
   it.each(issueCodes)("generic message for Zod issue code %s", (code) => {
     expectText(`validation.issue.${code}`);
