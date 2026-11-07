@@ -1,0 +1,2668 @@
+{
+  "fileKey": "JxR18l6GTSHFpcfXbFd2I2",
+  "collections": [
+    {
+      "name": "Primitives",
+      "modes": [
+        "Value"
+      ],
+      "variables": [
+        {
+          "name": "white",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-white)"
+          },
+          "values": {
+            "Value": "#FFFFFF"
+          }
+        },
+        {
+          "name": "ink/25",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-25)"
+          },
+          "values": {
+            "Value": "#FBFBFC"
+          }
+        },
+        {
+          "name": "ink/50",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-50)"
+          },
+          "values": {
+            "Value": "#F6F7F9"
+          }
+        },
+        {
+          "name": "ink/100",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-100)"
+          },
+          "values": {
+            "Value": "#EEF0F3"
+          }
+        },
+        {
+          "name": "ink/200",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-200)"
+          },
+          "values": {
+            "Value": "#E2E5EA"
+          }
+        },
+        {
+          "name": "ink/300",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-300)"
+          },
+          "values": {
+            "Value": "#CDD2DA"
+          }
+        },
+        {
+          "name": "ink/400",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-400)"
+          },
+          "values": {
+            "Value": "#A3AAB6"
+          }
+        },
+        {
+          "name": "ink/500",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-500)"
+          },
+          "values": {
+            "Value": "#747C8A"
+          }
+        },
+        {
+          "name": "ink/600",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-600)"
+          },
+          "values": {
+            "Value": "#565D6A"
+          }
+        },
+        {
+          "name": "ink/700",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-700)"
+          },
+          "values": {
+            "Value": "#3D434E"
+          }
+        },
+        {
+          "name": "ink/800",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-800)"
+          },
+          "values": {
+            "Value": "#262A32"
+          }
+        },
+        {
+          "name": "ink/850",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-850)"
+          },
+          "values": {
+            "Value": "#1C1F25"
+          }
+        },
+        {
+          "name": "ink/900",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-900)"
+          },
+          "values": {
+            "Value": "#14161A"
+          }
+        },
+        {
+          "name": "ink/950",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-950)"
+          },
+          "values": {
+            "Value": "#0D0F12"
+          }
+        },
+        {
+          "name": "lapis/50",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-50)"
+          },
+          "values": {
+            "Value": "#EEF1FC"
+          }
+        },
+        {
+          "name": "lapis/100",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-100)"
+          },
+          "values": {
+            "Value": "#DCE2F9"
+          }
+        },
+        {
+          "name": "lapis/200",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-200)"
+          },
+          "values": {
+            "Value": "#B9C5F3"
+          }
+        },
+        {
+          "name": "lapis/300",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-300)"
+          },
+          "values": {
+            "Value": "#8FA2EA"
+          }
+        },
+        {
+          "name": "lapis/400",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-400)"
+          },
+          "values": {
+            "Value": "#6680E0"
+          }
+        },
+        {
+          "name": "lapis/500",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-500)"
+          },
+          "values": {
+            "Value": "#4461D6"
+          }
+        },
+        {
+          "name": "lapis/600",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-600)"
+          },
+          "values": {
+            "Value": "#3349BD"
+          }
+        },
+        {
+          "name": "lapis/700",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-700)"
+          },
+          "values": {
+            "Value": "#2A3B97"
+          }
+        },
+        {
+          "name": "lapis/800",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-800)"
+          },
+          "values": {
+            "Value": "#232F74"
+          }
+        },
+        {
+          "name": "lapis/900",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-lapis-900)"
+          },
+          "values": {
+            "Value": "#1B2457"
+          }
+        },
+        {
+          "name": "saffron/50",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-saffron-50)"
+          },
+          "values": {
+            "Value": "#FEF6E7"
+          }
+        },
+        {
+          "name": "saffron/100",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-saffron-100)"
+          },
+          "values": {
+            "Value": "#FCE9C3"
+          }
+        },
+        {
+          "name": "saffron/300",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-saffron-300)"
+          },
+          "values": {
+            "Value": "#F5C062"
+          }
+        },
+        {
+          "name": "saffron/500",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-saffron-500)"
+          },
+          "values": {
+            "Value": "#E09A1E"
+          }
+        },
+        {
+          "name": "saffron/700",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-saffron-700)"
+          },
+          "values": {
+            "Value": "#9A600D"
+          }
+        },
+        {
+          "name": "saffron/900",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-saffron-900)"
+          },
+          "values": {
+            "Value": "#3A2706"
+          }
+        },
+        {
+          "name": "emerald/50",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-emerald-50)"
+          },
+          "values": {
+            "Value": "#E9F8F1"
+          }
+        },
+        {
+          "name": "emerald/100",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-emerald-100)"
+          },
+          "values": {
+            "Value": "#CDEFE0"
+          }
+        },
+        {
+          "name": "emerald/300",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-emerald-300)"
+          },
+          "values": {
+            "Value": "#6FCFA3"
+          }
+        },
+        {
+          "name": "emerald/500",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-emerald-500)"
+          },
+          "values": {
+            "Value": "#1FA971"
+          }
+        },
+        {
+          "name": "emerald/700",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-emerald-700)"
+          },
+          "values": {
+            "Value": "#116C48"
+          }
+        },
+        {
+          "name": "emerald/900",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-emerald-900)"
+          },
+          "values": {
+            "Value": "#0B3324"
+          }
+        },
+        {
+          "name": "rose/50",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-rose-50)"
+          },
+          "values": {
+            "Value": "#FDECEE"
+          }
+        },
+        {
+          "name": "rose/100",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-rose-100)"
+          },
+          "values": {
+            "Value": "#FAD3D8"
+          }
+        },
+        {
+          "name": "rose/300",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-rose-300)"
+          },
+          "values": {
+            "Value": "#F08A97"
+          }
+        },
+        {
+          "name": "rose/500",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-rose-500)"
+          },
+          "values": {
+            "Value": "#E1475B"
+          }
+        },
+        {
+          "name": "rose/600",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-rose-600)"
+          },
+          "values": {
+            "Value": "#C33045"
+          }
+        },
+        {
+          "name": "rose/900",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-rose-900)"
+          },
+          "values": {
+            "Value": "#3D1018"
+          }
+        },
+        {
+          "name": "violet/50",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-violet-50)"
+          },
+          "values": {
+            "Value": "#F3EEFD"
+          }
+        },
+        {
+          "name": "violet/100",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-violet-100)"
+          },
+          "values": {
+            "Value": "#E4D9FB"
+          }
+        },
+        {
+          "name": "violet/300",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-violet-300)"
+          },
+          "values": {
+            "Value": "#B79BF3"
+          }
+        },
+        {
+          "name": "violet/500",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-violet-500)"
+          },
+          "values": {
+            "Value": "#8B5CF6"
+          }
+        },
+        {
+          "name": "violet/600",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-violet-600)"
+          },
+          "values": {
+            "Value": "#7444DB"
+          }
+        },
+        {
+          "name": "violet/900",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-violet-900)"
+          },
+          "values": {
+            "Value": "#2A1854"
+          }
+        },
+        {
+          "name": "rose/700",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-rose-700)"
+          },
+          "values": {
+            "Value": "#9C2536"
+          }
+        },
+        {
+          "name": "indigo/50",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-50)"
+          },
+          "values": {
+            "Value": "#F1F0FE"
+          }
+        },
+        {
+          "name": "indigo/100",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-100)"
+          },
+          "values": {
+            "Value": "#E4E3FD"
+          }
+        },
+        {
+          "name": "indigo/200",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-200)"
+          },
+          "values": {
+            "Value": "#C9C7FB"
+          }
+        },
+        {
+          "name": "indigo/300",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-300)"
+          },
+          "values": {
+            "Value": "#A9A7FF"
+          }
+        },
+        {
+          "name": "indigo/400",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-400)"
+          },
+          "values": {
+            "Value": "#8B88FF"
+          }
+        },
+        {
+          "name": "indigo/500",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-500)"
+          },
+          "values": {
+            "Value": "#5F5CE8"
+          }
+        },
+        {
+          "name": "indigo/600",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-600)"
+          },
+          "values": {
+            "Value": "#4B47E6"
+          }
+        },
+        {
+          "name": "indigo/700",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-700)"
+          },
+          "values": {
+            "Value": "#3A36C9"
+          }
+        },
+        {
+          "name": "indigo/800",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-800)"
+          },
+          "values": {
+            "Value": "#2D2A9E"
+          }
+        },
+        {
+          "name": "indigo/900",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-900)"
+          },
+          "values": {
+            "Value": "#1E1C6B"
+          }
+        },
+        {
+          "name": "indigo/950",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-indigo-950)"
+          },
+          "values": {
+            "Value": "#1F1D45"
+          }
+        },
+        {
+          "name": "ink/450",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-450)"
+          },
+          "values": {
+            "Value": "#5E6573"
+          }
+        },
+        {
+          "name": "ink/350",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-350)"
+          },
+          "values": {
+            "Value": "#9AA1AE"
+          }
+        },
+        {
+          "name": "saffron/600",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-saffron-600)"
+          },
+          "values": {
+            "Value": "#C07C0C"
+          }
+        },
+        {
+          "name": "emerald/600",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-emerald-600)"
+          },
+          "values": {
+            "Value": "#1A9564"
+          }
+        },
+        {
+          "name": "ink/420",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-420)"
+          },
+          "values": {
+            "Value": "#868D9A"
+          }
+        },
+        {
+          "name": "ink/520",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-ink-520)"
+          },
+          "values": {
+            "Value": "#6B7280"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Color",
+      "modes": [
+        "Light",
+        "Dark"
+      ],
+      "variables": [
+        {
+          "name": "bg/canvas",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-canvas)",
+            "iOS": "Color.dw.bgCanvas"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/50"
+            },
+            "Dark": {
+              "alias": "ink/950"
+            }
+          }
+        },
+        {
+          "name": "bg/surface",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-surface)",
+            "iOS": "Color.dw.bgSurface"
+          },
+          "values": {
+            "Light": {
+              "alias": "white"
+            },
+            "Dark": {
+              "alias": "ink/900"
+            }
+          }
+        },
+        {
+          "name": "bg/raised",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-raised)",
+            "iOS": "Color.dw.bgRaised"
+          },
+          "values": {
+            "Light": {
+              "alias": "white"
+            },
+            "Dark": {
+              "alias": "ink/850"
+            }
+          }
+        },
+        {
+          "name": "bg/subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-subtle)",
+            "iOS": "Color.dw.bgSubtle"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/100"
+            },
+            "Dark": {
+              "alias": "ink/850"
+            }
+          }
+        },
+        {
+          "name": "bg/muted",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-muted)",
+            "iOS": "Color.dw.bgMuted"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/200"
+            },
+            "Dark": {
+              "alias": "ink/800"
+            }
+          }
+        },
+        {
+          "name": "bg/inverse",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-inverse)",
+            "iOS": "Color.dw.bgInverse"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/900"
+            },
+            "Dark": {
+              "alias": "ink/50"
+            }
+          }
+        },
+        {
+          "name": "bg/accent",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-accent)",
+            "iOS": "Color.dw.bgAccent"
+          },
+          "values": {
+            "Light": {
+              "alias": "indigo/600"
+            },
+            "Dark": {
+              "alias": "indigo/500"
+            }
+          }
+        },
+        {
+          "name": "bg/accent-hover",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-accent-hover)",
+            "iOS": "Color.dw.bgAccentHover"
+          },
+          "values": {
+            "Light": {
+              "alias": "indigo/700"
+            },
+            "Dark": {
+              "alias": "indigo/600"
+            }
+          }
+        },
+        {
+          "name": "bg/accent-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-accent-subtle)",
+            "iOS": "Color.dw.bgAccentSubtle"
+          },
+          "values": {
+            "Light": {
+              "alias": "indigo/50"
+            },
+            "Dark": {
+              "alias": "indigo/950"
+            }
+          }
+        },
+        {
+          "name": "bg/running-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-running-subtle)",
+            "iOS": "Color.dw.bgRunningSubtle"
+          },
+          "values": {
+            "Light": {
+              "alias": "lapis/50"
+            },
+            "Dark": {
+              "alias": "lapis/900"
+            }
+          }
+        },
+        {
+          "name": "bg/success-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-success-subtle)",
+            "iOS": "Color.dw.bgSuccessSubtle"
+          },
+          "values": {
+            "Light": {
+              "alias": "emerald/50"
+            },
+            "Dark": {
+              "alias": "emerald/900"
+            }
+          }
+        },
+        {
+          "name": "bg/warning-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-warning-subtle)",
+            "iOS": "Color.dw.bgWarningSubtle"
+          },
+          "values": {
+            "Light": {
+              "alias": "saffron/50"
+            },
+            "Dark": {
+              "alias": "saffron/900"
+            }
+          }
+        },
+        {
+          "name": "bg/danger",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-danger)",
+            "iOS": "Color.dw.bgDanger"
+          },
+          "values": {
+            "Light": {
+              "alias": "rose/600"
+            },
+            "Dark": {
+              "alias": "rose/500"
+            }
+          }
+        },
+        {
+          "name": "bg/danger-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-danger-subtle)",
+            "iOS": "Color.dw.bgDangerSubtle"
+          },
+          "values": {
+            "Light": {
+              "alias": "rose/50"
+            },
+            "Dark": {
+              "alias": "rose/900"
+            }
+          }
+        },
+        {
+          "name": "bg/review-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-review-subtle)",
+            "iOS": "Color.dw.bgReviewSubtle"
+          },
+          "values": {
+            "Light": {
+              "alias": "violet/50"
+            },
+            "Dark": {
+              "alias": "violet/900"
+            }
+          }
+        },
+        {
+          "name": "status/running",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-status-running)",
+            "iOS": "Color.dw.statusRunning"
+          },
+          "values": {
+            "Light": {
+              "alias": "lapis/500"
+            },
+            "Dark": {
+              "alias": "lapis/300"
+            }
+          }
+        },
+        {
+          "name": "status/needs-you",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-status-needs-you)",
+            "iOS": "Color.dw.statusNeedsYou"
+          },
+          "values": {
+            "Light": {
+              "alias": "saffron/600"
+            },
+            "Dark": {
+              "alias": "saffron/300"
+            }
+          }
+        },
+        {
+          "name": "status/review",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-status-review)",
+            "iOS": "Color.dw.statusReview"
+          },
+          "values": {
+            "Light": {
+              "alias": "violet/500"
+            },
+            "Dark": {
+              "alias": "violet/300"
+            }
+          }
+        },
+        {
+          "name": "status/done",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-status-done)",
+            "iOS": "Color.dw.statusDone"
+          },
+          "values": {
+            "Light": {
+              "alias": "emerald/600"
+            },
+            "Dark": {
+              "alias": "emerald/300"
+            }
+          }
+        },
+        {
+          "name": "status/failed",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-status-failed)",
+            "iOS": "Color.dw.statusFailed"
+          },
+          "values": {
+            "Light": {
+              "alias": "rose/500"
+            },
+            "Dark": {
+              "alias": "rose/300"
+            }
+          }
+        },
+        {
+          "name": "status/idle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-status-idle)",
+            "iOS": "Color.dw.statusIdle"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/500"
+            },
+            "Dark": {
+              "alias": "ink/400"
+            }
+          }
+        },
+        {
+          "name": "text/primary",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-primary)",
+            "iOS": "Color.dw.textPrimary"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/900"
+            },
+            "Dark": {
+              "alias": "ink/50"
+            }
+          }
+        },
+        {
+          "name": "text/secondary",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-secondary)",
+            "iOS": "Color.dw.textSecondary"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/600"
+            },
+            "Dark": {
+              "alias": "ink/400"
+            }
+          }
+        },
+        {
+          "name": "text/tertiary",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-tertiary)",
+            "iOS": "Color.dw.textTertiary"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/450"
+            },
+            "Dark": {
+              "alias": "ink/350"
+            }
+          }
+        },
+        {
+          "name": "text/on-accent",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-on-accent)",
+            "iOS": "Color.dw.textOnAccent"
+          },
+          "values": {
+            "Light": {
+              "alias": "white"
+            },
+            "Dark": {
+              "alias": "white"
+            }
+          }
+        },
+        {
+          "name": "text/on-inverse",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-on-inverse)",
+            "iOS": "Color.dw.textOnInverse"
+          },
+          "values": {
+            "Light": {
+              "alias": "white"
+            },
+            "Dark": {
+              "alias": "ink/900"
+            }
+          }
+        },
+        {
+          "name": "text/accent",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-accent)",
+            "iOS": "Color.dw.textAccent"
+          },
+          "values": {
+            "Light": {
+              "alias": "indigo/700"
+            },
+            "Dark": {
+              "alias": "indigo/300"
+            }
+          }
+        },
+        {
+          "name": "text/success",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-success)",
+            "iOS": "Color.dw.textSuccess"
+          },
+          "values": {
+            "Light": {
+              "alias": "emerald/700"
+            },
+            "Dark": {
+              "alias": "emerald/300"
+            }
+          }
+        },
+        {
+          "name": "text/warning",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-warning)",
+            "iOS": "Color.dw.textWarning"
+          },
+          "values": {
+            "Light": {
+              "alias": "saffron/700"
+            },
+            "Dark": {
+              "alias": "saffron/300"
+            }
+          }
+        },
+        {
+          "name": "text/danger",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-danger)",
+            "iOS": "Color.dw.textDanger"
+          },
+          "values": {
+            "Light": {
+              "alias": "rose/600"
+            },
+            "Dark": {
+              "alias": "rose/300"
+            }
+          }
+        },
+        {
+          "name": "text/review",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-text-review)",
+            "iOS": "Color.dw.textReview"
+          },
+          "values": {
+            "Light": {
+              "alias": "violet/600"
+            },
+            "Dark": {
+              "alias": "violet/300"
+            }
+          }
+        },
+        {
+          "name": "icon/default",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-icon-default)",
+            "iOS": "Color.dw.iconDefault"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/500"
+            },
+            "Dark": {
+              "alias": "ink/400"
+            }
+          }
+        },
+        {
+          "name": "icon/strong",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-icon-strong)",
+            "iOS": "Color.dw.iconStrong"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/900"
+            },
+            "Dark": {
+              "alias": "ink/50"
+            }
+          }
+        },
+        {
+          "name": "icon/accent",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-icon-accent)",
+            "iOS": "Color.dw.iconAccent"
+          },
+          "values": {
+            "Light": {
+              "alias": "indigo/600"
+            },
+            "Dark": {
+              "alias": "indigo/300"
+            }
+          }
+        },
+        {
+          "name": "icon/on-accent",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-icon-on-accent)",
+            "iOS": "Color.dw.iconOnAccent"
+          },
+          "values": {
+            "Light": {
+              "alias": "white"
+            },
+            "Dark": {
+              "alias": "white"
+            }
+          }
+        },
+        {
+          "name": "border/default",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-border-default)",
+            "iOS": "Color.dw.borderDefault"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/200"
+            },
+            "Dark": {
+              "alias": "ink/800"
+            }
+          }
+        },
+        {
+          "name": "border/strong",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-border-strong)",
+            "iOS": "Color.dw.borderStrong"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/500"
+            },
+            "Dark": {
+              "alias": "ink/500"
+            }
+          }
+        },
+        {
+          "name": "border/focus",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-border-focus)",
+            "iOS": "Color.dw.borderFocus"
+          },
+          "values": {
+            "Light": {
+              "alias": "indigo/600"
+            },
+            "Dark": {
+              "alias": "indigo/400"
+            }
+          }
+        },
+        {
+          "name": "border/accent",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-border-accent)",
+            "iOS": "Color.dw.borderAccent"
+          },
+          "values": {
+            "Light": {
+              "alias": "indigo/200"
+            },
+            "Dark": {
+              "alias": "indigo/800"
+            }
+          }
+        },
+        {
+          "name": "border/warning",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-border-warning)",
+            "iOS": "Color.dw.borderWarning"
+          },
+          "values": {
+            "Light": {
+              "alias": "saffron/300"
+            },
+            "Dark": {
+              "alias": "saffron/700"
+            }
+          }
+        },
+        {
+          "name": "bg/danger-hover",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-bg-danger-hover)",
+            "iOS": "Color.dw.bgDangerHover"
+          },
+          "values": {
+            "Light": {
+              "alias": "rose/700"
+            },
+            "Dark": {
+              "alias": "rose/600"
+            }
+          }
+        },
+        {
+          "name": "material/glass",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-material-glass)",
+            "iOS": "Color.dw.materialGlass"
+          },
+          "values": {
+            "Light": "#FFFFFF94",
+            "Dark": "#1C1F2694"
+          }
+        },
+        {
+          "name": "material/glass-thick",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-material-glass-thick)",
+            "iOS": "Color.dw.materialGlassThick"
+          },
+          "values": {
+            "Light": "#FFFFFFD1",
+            "Dark": "#2C303AB8"
+          }
+        },
+        {
+          "name": "material/glass-edge",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-material-glass-edge)",
+            "iOS": "Color.dw.materialGlassEdge"
+          },
+          "values": {
+            "Light": "#FFFFFFF2",
+            "Dark": "#FFFFFF24"
+          }
+        },
+        {
+          "name": "material/hairline",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-material-hairline)",
+            "iOS": "Color.dw.materialHairline"
+          },
+          "values": {
+            "Light": "#10121812",
+            "Dark": "#FFFFFF14"
+          }
+        },
+        {
+          "name": "material/group",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-material-group)",
+            "iOS": "Color.dw.materialGroup"
+          },
+          "values": {
+            "Light": "#FFFFFF",
+            "Dark": "#24272F"
+          }
+        },
+        {
+          "name": "chat/bubble-diwan",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chat-bubble-diwan)",
+            "iOS": "Color.dw.chatBubbleDiwan"
+          },
+          "values": {
+            "Light": "#ECEEF2",
+            "Dark": "#282B34"
+          }
+        },
+        {
+          "name": "chat/bubble-you",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chat-bubble-you)",
+            "iOS": "Color.dw.chatBubbleYou"
+          },
+          "values": {
+            "Light": {
+              "alias": "indigo/600"
+            },
+            "Dark": {
+              "alias": "indigo/500"
+            }
+          }
+        },
+        {
+          "name": "chat/on-bubble-you",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chat-on-bubble-you)",
+            "iOS": "Color.dw.chatOnBubbleYou"
+          },
+          "values": {
+            "Light": "#FFFFFF",
+            "Dark": "#FFFFFF"
+          }
+        },
+        {
+          "name": "tile/green",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-tile-green)",
+            "iOS": "Color.dw.tileGreen"
+          },
+          "values": {
+            "Light": "#34A86C",
+            "Dark": "#30B270"
+          }
+        },
+        {
+          "name": "tile/blue",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-tile-blue)",
+            "iOS": "Color.dw.tileBlue"
+          },
+          "values": {
+            "Light": "#336EE6",
+            "Dark": "#4880F0"
+          }
+        },
+        {
+          "name": "tile/indigo",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-tile-indigo)",
+            "iOS": "Color.dw.tileIndigo"
+          },
+          "values": {
+            "Light": "#5856D6",
+            "Dark": "#6C6AE6"
+          }
+        },
+        {
+          "name": "tile/orange",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-tile-orange)",
+            "iOS": "Color.dw.tileOrange"
+          },
+          "values": {
+            "Light": "#F08C28",
+            "Dark": "#F69638"
+          }
+        },
+        {
+          "name": "tile/red",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-tile-red)",
+            "iOS": "Color.dw.tileRed"
+          },
+          "values": {
+            "Light": "#E24848",
+            "Dark": "#EC5A5A"
+          }
+        },
+        {
+          "name": "tile/gray",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-tile-gray)",
+            "iOS": "Color.dw.tileGray"
+          },
+          "values": {
+            "Light": "#8E929C",
+            "Dark": "#6E727C"
+          }
+        },
+        {
+          "name": "tile/teal",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-tile-teal)",
+            "iOS": "Color.dw.tileTeal"
+          },
+          "values": {
+            "Light": "#20A0B4",
+            "Dark": "#28B0C4"
+          }
+        },
+        {
+          "name": "chart/series/1",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-series-1)",
+            "iOS": "Color.dw.chartSeries1"
+          },
+          "values": {
+            "Light": {
+              "alias": "lapis/700"
+            },
+            "Dark": {
+              "alias": "lapis/300"
+            }
+          }
+        },
+        {
+          "name": "chart/series/2",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-series-2)",
+            "iOS": "Color.dw.chartSeries2"
+          },
+          "values": {
+            "Light": {
+              "alias": "saffron/700"
+            },
+            "Dark": {
+              "alias": "saffron/300"
+            }
+          }
+        },
+        {
+          "name": "chart/series/3",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-series-3)",
+            "iOS": "Color.dw.chartSeries3"
+          },
+          "values": {
+            "Light": {
+              "alias": "emerald/700"
+            },
+            "Dark": {
+              "alias": "emerald/300"
+            }
+          }
+        },
+        {
+          "name": "chart/series/4",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-series-4)",
+            "iOS": "Color.dw.chartSeries4"
+          },
+          "values": {
+            "Light": {
+              "alias": "violet/600"
+            },
+            "Dark": {
+              "alias": "violet/300"
+            }
+          }
+        },
+        {
+          "name": "chart/series/5",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-series-5)",
+            "iOS": "Color.dw.chartSeries5"
+          },
+          "values": {
+            "Light": {
+              "alias": "rose/700"
+            },
+            "Dark": {
+              "alias": "rose/300"
+            }
+          }
+        },
+        {
+          "name": "chart/series/6",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-series-6)",
+            "iOS": "Color.dw.chartSeries6"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/600"
+            },
+            "Dark": {
+              "alias": "ink/300"
+            }
+          }
+        },
+        {
+          "name": "chart/grid",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-grid)",
+            "iOS": "Color.dw.chartGrid"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/100"
+            },
+            "Dark": {
+              "alias": "ink/700"
+            }
+          }
+        },
+        {
+          "name": "chart/track",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-track)",
+            "iOS": "Color.dw.chartTrack"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/200"
+            },
+            "Dark": {
+              "alias": "ink/700"
+            }
+          }
+        },
+        {
+          "name": "chart/heat/1",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-heat-1)",
+            "iOS": "Color.dw.chartHeat1"
+          },
+          "values": {
+            "Light": {
+              "alias": "lapis/200"
+            },
+            "Dark": {
+              "alias": "lapis/900"
+            }
+          }
+        },
+        {
+          "name": "chart/heat/2",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-heat-2)",
+            "iOS": "Color.dw.chartHeat2"
+          },
+          "values": {
+            "Light": {
+              "alias": "lapis/400"
+            },
+            "Dark": {
+              "alias": "lapis/700"
+            }
+          }
+        },
+        {
+          "name": "chart/heat/3",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-heat-3)",
+            "iOS": "Color.dw.chartHeat3"
+          },
+          "values": {
+            "Light": {
+              "alias": "lapis/600"
+            },
+            "Dark": {
+              "alias": "lapis/500"
+            }
+          }
+        },
+        {
+          "name": "chart/heat/4",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-chart-heat-4)",
+            "iOS": "Color.dw.chartHeat4"
+          },
+          "values": {
+            "Light": {
+              "alias": "lapis/800"
+            },
+            "Dark": {
+              "alias": "lapis/300"
+            }
+          }
+        },
+        {
+          "name": "material/selected",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-material-selected)",
+            "iOS": "Color.dw.materialSelected"
+          },
+          "values": {
+            "Light": "#FFFFFF",
+            "Dark": "#FFFFFF38"
+          }
+        },
+        {
+          "name": "border/input",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--dw-border-input)",
+            "iOS": "Color.dw.borderInput"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/420"
+            },
+            "Dark": {
+              "alias": "ink/520"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dimension",
+      "modes": [
+        "Default"
+      ],
+      "variables": [
+        {
+          "name": "space/0",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-0)",
+            "iOS": "CGFloat.dw.space0"
+          },
+          "values": {
+            "Default": 0
+          }
+        },
+        {
+          "name": "space/2",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-2)",
+            "iOS": "CGFloat.dw.space2"
+          },
+          "values": {
+            "Default": 2
+          }
+        },
+        {
+          "name": "space/4",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-4)",
+            "iOS": "CGFloat.dw.space4"
+          },
+          "values": {
+            "Default": 4
+          }
+        },
+        {
+          "name": "space/6",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-6)",
+            "iOS": "CGFloat.dw.space6"
+          },
+          "values": {
+            "Default": 6
+          }
+        },
+        {
+          "name": "space/8",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-8)",
+            "iOS": "CGFloat.dw.space8"
+          },
+          "values": {
+            "Default": 8
+          }
+        },
+        {
+          "name": "space/10",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-10)",
+            "iOS": "CGFloat.dw.space10"
+          },
+          "values": {
+            "Default": 10
+          }
+        },
+        {
+          "name": "space/12",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-12)",
+            "iOS": "CGFloat.dw.space12"
+          },
+          "values": {
+            "Default": 12
+          }
+        },
+        {
+          "name": "space/16",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-16)",
+            "iOS": "CGFloat.dw.space16"
+          },
+          "values": {
+            "Default": 16
+          }
+        },
+        {
+          "name": "space/20",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-20)",
+            "iOS": "CGFloat.dw.space20"
+          },
+          "values": {
+            "Default": 20
+          }
+        },
+        {
+          "name": "space/24",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-24)",
+            "iOS": "CGFloat.dw.space24"
+          },
+          "values": {
+            "Default": 24
+          }
+        },
+        {
+          "name": "space/32",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-32)",
+            "iOS": "CGFloat.dw.space32"
+          },
+          "values": {
+            "Default": 32
+          }
+        },
+        {
+          "name": "space/40",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-40)",
+            "iOS": "CGFloat.dw.space40"
+          },
+          "values": {
+            "Default": 40
+          }
+        },
+        {
+          "name": "space/48",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-48)",
+            "iOS": "CGFloat.dw.space48"
+          },
+          "values": {
+            "Default": 48
+          }
+        },
+        {
+          "name": "space/64",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-space-64)",
+            "iOS": "CGFloat.dw.space64"
+          },
+          "values": {
+            "Default": 64
+          }
+        },
+        {
+          "name": "radius/xs",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-radius-xs)",
+            "iOS": "CGFloat.dw.radiusXs"
+          },
+          "values": {
+            "Default": 4
+          }
+        },
+        {
+          "name": "radius/sm",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-radius-sm)",
+            "iOS": "CGFloat.dw.radiusSm"
+          },
+          "values": {
+            "Default": 6
+          }
+        },
+        {
+          "name": "radius/md",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-radius-md)",
+            "iOS": "CGFloat.dw.radiusMd"
+          },
+          "values": {
+            "Default": 8
+          }
+        },
+        {
+          "name": "radius/lg",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-radius-lg)",
+            "iOS": "CGFloat.dw.radiusLg"
+          },
+          "values": {
+            "Default": 12
+          }
+        },
+        {
+          "name": "radius/xl",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-radius-xl)",
+            "iOS": "CGFloat.dw.radiusXl"
+          },
+          "values": {
+            "Default": 16
+          }
+        },
+        {
+          "name": "radius/2xl",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-radius-2xl)",
+            "iOS": "CGFloat.dw.radius2xl"
+          },
+          "values": {
+            "Default": 24
+          }
+        },
+        {
+          "name": "radius/full",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-radius-full)",
+            "iOS": "CGFloat.dw.radiusFull"
+          },
+          "values": {
+            "Default": 999
+          }
+        },
+        {
+          "name": "layout/sidebar-expanded",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-layout-sidebar-expanded)",
+            "iOS": "CGFloat.dw.layoutSidebarExpanded"
+          },
+          "values": {
+            "Default": 272
+          }
+        },
+        {
+          "name": "layout/sidebar-collapsed",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-layout-sidebar-collapsed)",
+            "iOS": "CGFloat.dw.layoutSidebarCollapsed"
+          },
+          "values": {
+            "Default": 72
+          }
+        },
+        {
+          "name": "layout/window-inset",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-layout-window-inset)",
+            "iOS": "CGFloat.dw.layoutWindowInset"
+          },
+          "values": {
+            "Default": 8
+          }
+        },
+        {
+          "name": "layout/content-gutter",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-layout-content-gutter)",
+            "iOS": "CGFloat.dw.layoutContentGutter"
+          },
+          "values": {
+            "Default": 16
+          }
+        },
+        {
+          "name": "layout/content-max",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-layout-content-max)",
+            "iOS": "CGFloat.dw.layoutContentMax"
+          },
+          "values": {
+            "Default": 1280
+          }
+        },
+        {
+          "name": "layout/auto-collapse",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-layout-auto-collapse)",
+            "iOS": "CGFloat.dw.layoutAutoCollapse"
+          },
+          "values": {
+            "Default": 1200
+          }
+        }
+      ]
+    },
+    {
+      "name": "Language",
+      "modes": [
+        "English",
+        "العربية"
+      ],
+      "variables": [
+        {
+          "name": "font/sans",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--dw-font-sans)",
+            "iOS": "dwLanguage.fontSans"
+          },
+          "values": {
+            "English": "Geist",
+            "العربية": "Readex Pro"
+          }
+        },
+        {
+          "name": "type/display/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-display-lh)",
+            "iOS": "dwLanguage.displayLineHeight"
+          },
+          "values": {
+            "English": 40,
+            "العربية": 52
+          }
+        },
+        {
+          "name": "type/display/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-display-ls)",
+            "iOS": "dwLanguage.displayLetterSpacing"
+          },
+          "values": {
+            "English": -0.8,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/title-l/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-title-l-lh)",
+            "iOS": "dwLanguage.titleLLineHeight"
+          },
+          "values": {
+            "English": 32,
+            "العربية": 38
+          }
+        },
+        {
+          "name": "type/title-l/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-title-l-ls)",
+            "iOS": "dwLanguage.titleLLetterSpacing"
+          },
+          "values": {
+            "English": -0.4,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/title-m/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-title-m-lh)",
+            "iOS": "dwLanguage.titleMLineHeight"
+          },
+          "values": {
+            "English": 26,
+            "العربية": 28
+          }
+        },
+        {
+          "name": "type/title-m/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-title-m-ls)",
+            "iOS": "dwLanguage.titleMLetterSpacing"
+          },
+          "values": {
+            "English": -0.2,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/title-s/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-title-s-lh)",
+            "iOS": "dwLanguage.titleSLineHeight"
+          },
+          "values": {
+            "English": 22,
+            "العربية": 24
+          }
+        },
+        {
+          "name": "type/title-s/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-title-s-ls)",
+            "iOS": "dwLanguage.titleSLetterSpacing"
+          },
+          "values": {
+            "English": -0.1,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/body-m/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-m-lh)",
+            "iOS": "dwLanguage.bodyMLineHeight"
+          },
+          "values": {
+            "English": 20,
+            "العربية": 22
+          }
+        },
+        {
+          "name": "type/body-m/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-m-ls)",
+            "iOS": "dwLanguage.bodyMLetterSpacing"
+          },
+          "values": {
+            "English": 0,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/body-m-strong/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-m-strong-lh)",
+            "iOS": "dwLanguage.bodyMStrongLineHeight"
+          },
+          "values": {
+            "English": 20,
+            "العربية": 22
+          }
+        },
+        {
+          "name": "type/body-m-strong/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-m-strong-ls)",
+            "iOS": "dwLanguage.bodyMStrongLetterSpacing"
+          },
+          "values": {
+            "English": 0,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/body-s/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-s-lh)",
+            "iOS": "dwLanguage.bodySLineHeight"
+          },
+          "values": {
+            "English": 18,
+            "العربية": 20
+          }
+        },
+        {
+          "name": "type/body-s/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-s-ls)",
+            "iOS": "dwLanguage.bodySLetterSpacing"
+          },
+          "values": {
+            "English": 0,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/body-s-strong/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-s-strong-lh)",
+            "iOS": "dwLanguage.bodySStrongLineHeight"
+          },
+          "values": {
+            "English": 18,
+            "العربية": 20
+          }
+        },
+        {
+          "name": "type/body-s-strong/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-s-strong-ls)",
+            "iOS": "dwLanguage.bodySStrongLetterSpacing"
+          },
+          "values": {
+            "English": 0,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/caption/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-caption-lh)",
+            "iOS": "dwLanguage.captionLineHeight"
+          },
+          "values": {
+            "English": 16,
+            "العربية": 20
+          }
+        },
+        {
+          "name": "type/caption/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-caption-ls)",
+            "iOS": "dwLanguage.captionLetterSpacing"
+          },
+          "values": {
+            "English": 0,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/caption-strong/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-caption-strong-lh)",
+            "iOS": "dwLanguage.captionStrongLineHeight"
+          },
+          "values": {
+            "English": 16,
+            "العربية": 20
+          }
+        },
+        {
+          "name": "type/caption-strong/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-caption-strong-ls)",
+            "iOS": "dwLanguage.captionStrongLetterSpacing"
+          },
+          "values": {
+            "English": 0,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/overline/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-overline-lh)",
+            "iOS": "dwLanguage.overlineLineHeight"
+          },
+          "values": {
+            "English": 16,
+            "العربية": 18
+          }
+        },
+        {
+          "name": "type/overline/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-overline-ls)",
+            "iOS": "dwLanguage.overlineLetterSpacing"
+          },
+          "values": {
+            "English": 0.6,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-large-title/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-large-title-lh)",
+            "iOS": "dwLanguage.iosLargeTitleLineHeight"
+          },
+          "values": {
+            "English": 41,
+            "العربية": 54
+          }
+        },
+        {
+          "name": "type/ios-large-title/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-large-title-ls)",
+            "iOS": "dwLanguage.iosLargeTitleLetterSpacing"
+          },
+          "values": {
+            "English": 0.4,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-title-2/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-title-2-lh)",
+            "iOS": "dwLanguage.iosTitle2LineHeight"
+          },
+          "values": {
+            "English": 28,
+            "العربية": 36
+          }
+        },
+        {
+          "name": "type/ios-title-2/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-title-2-ls)",
+            "iOS": "dwLanguage.iosTitle2LetterSpacing"
+          },
+          "values": {
+            "English": -0.3,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-headline/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-headline-lh)",
+            "iOS": "dwLanguage.iosHeadlineLineHeight"
+          },
+          "values": {
+            "English": 22,
+            "العربية": 28
+          }
+        },
+        {
+          "name": "type/ios-headline/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-headline-ls)",
+            "iOS": "dwLanguage.iosHeadlineLetterSpacing"
+          },
+          "values": {
+            "English": -0.4,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-body/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-body-lh)",
+            "iOS": "dwLanguage.iosBodyLineHeight"
+          },
+          "values": {
+            "English": 22,
+            "العربية": 28
+          }
+        },
+        {
+          "name": "type/ios-body/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-body-ls)",
+            "iOS": "dwLanguage.iosBodyLetterSpacing"
+          },
+          "values": {
+            "English": -0.4,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-callout/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-callout-lh)",
+            "iOS": "dwLanguage.iosCalloutLineHeight"
+          },
+          "values": {
+            "English": 21,
+            "العربية": 26
+          }
+        },
+        {
+          "name": "type/ios-callout/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-callout-ls)",
+            "iOS": "dwLanguage.iosCalloutLetterSpacing"
+          },
+          "values": {
+            "English": -0.3,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-subheadline/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-subheadline-lh)",
+            "iOS": "dwLanguage.iosSubheadlineLineHeight"
+          },
+          "values": {
+            "English": 20,
+            "العربية": 24
+          }
+        },
+        {
+          "name": "type/ios-subheadline/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-subheadline-ls)",
+            "iOS": "dwLanguage.iosSubheadlineLetterSpacing"
+          },
+          "values": {
+            "English": -0.2,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-subheadline-strong/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-subheadline-strong-lh)",
+            "iOS": "dwLanguage.iosSubheadlineStrongLineHeight"
+          },
+          "values": {
+            "English": 20,
+            "العربية": 24
+          }
+        },
+        {
+          "name": "type/ios-subheadline-strong/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-subheadline-strong-ls)",
+            "iOS": "dwLanguage.iosSubheadlineStrongLetterSpacing"
+          },
+          "values": {
+            "English": -0.2,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-footnote/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-footnote-lh)",
+            "iOS": "dwLanguage.iosFootnoteLineHeight"
+          },
+          "values": {
+            "English": 18,
+            "العربية": 20
+          }
+        },
+        {
+          "name": "type/ios-footnote/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-footnote-ls)",
+            "iOS": "dwLanguage.iosFootnoteLetterSpacing"
+          },
+          "values": {
+            "English": -0.1,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-caption/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-caption-lh)",
+            "iOS": "dwLanguage.iosCaptionLineHeight"
+          },
+          "values": {
+            "English": 16,
+            "العربية": 20
+          }
+        },
+        {
+          "name": "type/ios-caption/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-caption-ls)",
+            "iOS": "dwLanguage.iosCaptionLetterSpacing"
+          },
+          "values": {
+            "English": 0,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/ios-caption-strong/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-caption-strong-lh)",
+            "iOS": "dwLanguage.iosCaptionStrongLineHeight"
+          },
+          "values": {
+            "English": 16,
+            "العربية": 20
+          }
+        },
+        {
+          "name": "type/ios-caption-strong/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-ios-caption-strong-ls)",
+            "iOS": "dwLanguage.iosCaptionStrongLetterSpacing"
+          },
+          "values": {
+            "English": 0,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/hero/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-hero-lh)",
+            "iOS": "dwLanguage.heroLineHeight"
+          },
+          "values": {
+            "English": 62,
+            "العربية": 80
+          }
+        },
+        {
+          "name": "type/hero/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-hero-ls)",
+            "iOS": "dwLanguage.heroLetterSpacing"
+          },
+          "values": {
+            "English": -1.8,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/title-xl/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-title-xl-lh)",
+            "iOS": "dwLanguage.titleXlLineHeight"
+          },
+          "values": {
+            "English": 46,
+            "العربية": 60
+          }
+        },
+        {
+          "name": "type/title-xl/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-title-xl-ls)",
+            "iOS": "dwLanguage.titleXlLetterSpacing"
+          },
+          "values": {
+            "English": -1.2,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/body-l/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-l-lh)",
+            "iOS": "dwLanguage.bodyLLineHeight"
+          },
+          "values": {
+            "English": 26,
+            "العربية": 30
+          }
+        },
+        {
+          "name": "type/body-l/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-l-ls)",
+            "iOS": "dwLanguage.bodyLLetterSpacing"
+          },
+          "values": {
+            "English": -0.1,
+            "العربية": 0
+          }
+        },
+        {
+          "name": "type/body-l-strong/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-l-strong-lh)",
+            "iOS": "dwLanguage.bodyLStrongLineHeight"
+          },
+          "values": {
+            "English": 26,
+            "العربية": 30
+          }
+        },
+        {
+          "name": "type/body-l-strong/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--dw-body-l-strong-ls)",
+            "iOS": "dwLanguage.bodyLStrongLetterSpacing"
+          },
+          "values": {
+            "English": -0.1,
+            "العربية": 0
+          }
+        }
+      ]
+    }
+  ]
+}

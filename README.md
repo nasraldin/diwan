@@ -93,7 +93,7 @@ Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
 
 ## Develop
 
-Needs Node (version in `.nvmrc`) and pnpm (version in `packageManager`; `corepack enable` provides it). The Swift client also needs a Swift 6 toolchain (Xcode on macOS).
+Needs Node (version in `.nvmrc`) and pnpm (version in `packageManager`; `corepack enable` provides it). The Swift packages also need a Swift 6 toolchain (Xcode on macOS).
 
 ```sh
 nvm use                 # or any Node manager that reads .nvmrc
@@ -102,6 +102,8 @@ pnpm install
 pnpm verify             # format check, then build, lint, typecheck and test in every workspace
 pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
 pnpm --filter @diwan/contracts swift     # build and test the Swift client
+pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
+pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
 ```
 
 Before you change code, read [CLAUDE.md](CLAUDE.md) (the same rules apply to people) and [16 · Conventions](docs/16-conventions.md).

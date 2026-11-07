@@ -442,6 +442,9 @@ importers:
       '@diwan/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
       eslint:
         specifier: 'catalog:'
         version: 10.14.0

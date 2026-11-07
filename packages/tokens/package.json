@@ -9,19 +9,24 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./tokens.css": "./css/tokens.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "css"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate": "tsc -p tsconfig.generate.json && node dist/generator/generate.js",
+    "swift:test": "swift test --package-path swift"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

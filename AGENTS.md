@@ -13,6 +13,7 @@ You are working on **Diwan**, a personal control room for AI coding agents. Read
 ## 2. How to work
 - Work only inside your task branch/worktree. Never push to `main`.
 - Keep `HANDOFF.md` at the repo root of your branch up to date before you stop for any reason (done, next, decisions, open questions). Commit it.
+- When the PR is otherwise ready to merge (CI green, review done), remove the root `HANDOFF.md` in a final commit (`chore(<KEY>): remove HANDOFF.md before merge`) and push it, without being asked. Its notes stay in the branch history and the PR, and must not reach `main` (docs/16 §2).
 - Design work (Figma) records its status in `docs/design/HANDOFF.md` instead, which stays on `main` permanently. Read it before design work; don't remove it.
 - Commit early and often with Conventional Commits that reference the task key.
 - If a product decision is unclear, **ask** (Diwan `ask` tool or PR comment) instead of guessing.
@@ -27,7 +28,7 @@ You are working on **Diwan**, a personal control room for AI coding agents. Read
 - [ ] UI changes: EN-LTR and AR-RTL snapshots updated; no hard-coded strings; logical CSS properties.
 - [ ] Every new or changed string passes the checklist in `docs/19-voice-and-copy.md` §6 in both languages.
 - [ ] Docs and glossary updated where needed.
-- [ ] `HANDOFF.md` final state written.
+- [ ] `HANDOFF.md` final state written, then removed in a final commit before merge.
 
 ## 4. Project facts
 - Language: TypeScript (Node LTS) except `apps/ios` (SwiftUI).

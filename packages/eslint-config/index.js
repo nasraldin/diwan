@@ -16,7 +16,13 @@ const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
  * same rules without type information. Prettier owns formatting, so its config goes last.
  */
 export default defineConfig(
-  globalIgnores(["**/dist/", "**/coverage/", "**/.turbo/"]),
+  globalIgnores([
+    "**/dist/",
+    "**/coverage/",
+    "**/.turbo/",
+    // Runs inside Figma's plugin sandbox (top-level await and return), not in Node.
+    "packages/tokens/figma/",
+  ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
