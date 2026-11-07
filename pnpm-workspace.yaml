@@ -9,6 +9,9 @@ catalog:
   eslint: 10.14.0
   eslint-config-prettier: 10.1.8
   globals: 17.14.0
+  i18next: 26.7.2
+  i18next-icu: 2.7.0
+  intl-messageformat: 12.1.4
   prettier: 3.9.10
   turbo: 2.11.10
   typescript: 7.0.2

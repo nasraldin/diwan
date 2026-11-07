@@ -1,0 +1,73 @@
+import {
+  type Locale as ContractLocale,
+  ValidationMessage,
+  settingsCatalog,
+} from "@diwan/contracts";
+import { describe, expect, expectTypeOf, it } from "vitest";
+import { z } from "zod";
+
+import { type Locale, catalogs, isMessageKey, locales } from "./catalogs.js";
+import { issueCodes, validationMessageKey } from "./validation.js";
+
+/** Asserts a key has non-empty text in English and Arabic. */
+const expectText = (key: string): void => {
+  expect(isMessageKey(key), `${key} is missing from the catalogs`).toBe(true);
+  for (const locale of locales) {
+    const text = (catalogs[locale] as Record<string, string>)[key];
+    expect(text?.trim(), `${locale} ${key}`).toBeTruthy();
+  }
+};
+
+describe("@diwan/contracts keys have text in English and Arabic", () => {
+  it.each(Object.values(ValidationMessage))("ValidationMessage %s", (key) => {
+    expectText(key);
+  });
+
+  it.each(
+    [...settingsCatalog.values()].flatMap((setting) => [setting.labelKey, setting.descriptionKey]),
+  )("setting %s", (key) => {
+    expectText(key);
+  });
+
+  it.each(issueCodes)("generic message for Zod issue code %s", (code) => {
+    expectText(`validation.issue.${code}`);
+  });
+
+  it("covers every issue code Zod can raise", () => {
+    // Zod's issue union, as a type: a new code fails typecheck here.
+    type ZodCode = z.core.$ZodIssue["code"];
+    expectTypeOf<(typeof issueCodes)[number]>().toEqualTypeOf<ZodCode>();
+  });
+
+  it("has the same locales as the API", () => {
+    expectTypeOf<Locale>().toEqualTypeOf<ContractLocale>();
+  });
+});
+
+describe("validationMessageKey", () => {
+  it("uses the key a contracts schema put in the issue", () => {
+    const issue = z
+      .object({ at: z.string().regex(/^\d\d:\d\d$/, ValidationMessage.clockTime) })
+      .safeParse({
+        at: "9am",
+      }).error?.issues[0];
+    expect(issue).toBeDefined();
+    if (issue !== undefined) expect(validationMessageKey(issue)).toBe("validation.clockTime");
+  });
+
+  it("falls back to the generic message for Zod's own English text", () => {
+    const issue = z.string().min(3).safeParse("a").error?.issues[0];
+    expect(issue).toBeDefined();
+    if (issue !== undefined) expect(validationMessageKey(issue)).toBe("validation.issue.too_small");
+  });
+
+  it("never returns a key that is not in the catalogs", () => {
+    expect(validationMessageKey({ code: "custom", message: "validation.unknown" })).toBe(
+      "validation.issue.custom",
+    );
+    expect(validationMessageKey({ code: "brand_new_code" })).toBe("validation.issue.custom");
+    expect(validationMessageKey({ code: "custom", message: "glossary.task" })).toBe(
+      "validation.issue.custom",
+    );
+  });
+});
