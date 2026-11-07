@@ -13,5 +13,6 @@
 | [0009](0009-assistant-with-basic-mode.md) | Diwan Assistant with provider fallback and deterministic basic mode | Accepted |
 | [0010](0010-ipad-and-android.md) | iPadOS in the iOS app; native Android on hold (Phase 6) | Accepted |
 | [0011](0011-layout-variants-and-rich-panels.md) | Guided flows: layout variants (Conversation, Step by step) and rich panels | Accepted |
+| [0012](0012-owner-languages-and-custom-text.md) | Owner-added languages and custom text, layered over the built-in catalogs | Accepted |
 
 Template: Context · Decision · Consequences · Alternatives considered.

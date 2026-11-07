@@ -69,6 +69,7 @@
 | S14 | Workspace overview (checklist → dashboard) | ✅ | ✅ | ✅ (read + pair) | [S14](screens/S14-workspace-overview.md) |
 | S15 | New project wizard | ✅ | ✅ | — | [S15](screens/S15-new-project.md) |
 | S16 | Diwan Assistant | ✅ panel | ✅ | ✅ full screen | [S16](screens/S16-assistant.md) |
+| S17 | Languages & text (planned) | ✅ | ✅ | subset | [S17](screens/S17-languages.md) |
 
 ## 4. Key flows (design these as prototypes)
 

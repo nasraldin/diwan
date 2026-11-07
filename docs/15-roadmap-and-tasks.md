@@ -39,6 +39,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-010 | Desktop S07 Agents, S08 Usage, S09 Settings, S10 ⌘K, S11 Plan | L → split | Each per spec |
 | DIW-011 | Web: sign-in/pairing + responsive Home/Board/Approvals/Assistant | M | 1440/1024/768/390 |
 | DIW-012 | Prototypes F0 (first run), F1–F3, F7 | S | Clickable on desktop and iOS frames |
+| DIW-018 | *(planned)* S17 Languages & text: A–I and all states (desktop EN/AR, light/dark) + iOS subset | M | Every section and state in [S17](screens/S17-languages.md); editor with plural fields and preview; mirrored AR. Desktop A, B step 3, C–I, conflict, offline and empty are done; the rest is listed in S17 › Design |
 
 ## Phase 1 · Foundation
 
@@ -129,6 +130,11 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-509 | Optional local model (Ollama) as last Assistant chain step | S | Full answers with no cloud provider |
 | DIW-510 | **Move to server** migration (embedded → self-hosted) | M | Data counts verified; runners re-pointed; devices re-sign-in |
 | DIW-511 | Architect "study this codebase" for imported projects | S | Produces AGENTS.md + overview as a change request |
+| DIW-512 | *(planned, [21](21-languages-and-text.md))* `validateCatalog` + `context.json` (with protected groups) + ICU-subset rule (incl. `=N` selectors) in `packages/i18n`; package tests use it (can start any time) | S | Every §5 error and warning has a test; built-ins pass with none; shared plural/format fixture file |
+| DIW-513 | *(planned)* **Custom text**: TextOverride/Draft/Publish, bundles + live update, editor (S17 C–G), preview in app, protected keys, CLI `diwan i18n`, glossary terms of 21 §12 | L → split | Edit → preview → publish → revert round trip (test); protected key edits warn and refuse duplicates; agent proposal needs `language.change` approval |
+| DIW-514 | *(planned)* **Language packs**: add/import/export (translator kit), import report, fallback to base, direction/metrics/digits (`data-metrics` token selector), system fonts, open `Locale`, channel `language`, notifications rendered at delivery | M | Import a French file → active on desktop, web and Telegram; missing keys fall back to base; upgrade marks new and changed keys |
+| DIW-515 | *(planned)* **Diwan translates**: TranslateLanguageWorkflow (estimate, terms first, batches, validator loop), new-strings delta, *Suggest with Diwan* | M | Survives restart; result is a draft only; flagged strings first; cost shown in Usage |
+| DIW-516 | *(planned)* iOS: `DiwanI18n` Swift ICU-subset formatter with CLDR plural data, bundle cache (app group), S17 iOS subset via `POST /text/validate` | M | Same output as TypeScript for the shared fixture file |
 
 ## Phase 6 · Android *(on hold — starts after Phases 0–5)*
 

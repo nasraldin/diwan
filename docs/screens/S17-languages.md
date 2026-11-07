@@ -1,0 +1,119 @@
+# S17 · Languages & text · اللغات والنصوص
+
+> **Status: accepted, planned** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Desktop design partly done in DIW-018: see *Design* at the end, including what is not designed yet.
+
+**Purpose:** add languages, change any text in any language, preview it on the real screens and publish it safely.
+
+**Where:** Settings › **Languages & text**, a new section after *Appearance & language* in the S09 section list. *Appearance & language* keeps the device's language choice, which now lists active language packs too.
+
+## A · Languages (section home)
+
+Title "Languages & text", one-line description "Languages Diwan speaks, and your own wording for any text". Primary action: **Add language**.
+
+| Row | Content | Actions |
+|---|---|---|
+| English · Built-in | "Built-in" tag · *n custom texts* if any · "Used on this Mac" if it is the device language | Edit text · Export |
+| العربية · Built-in | same | Edit text · Export |
+| Français · Language pack | completeness bar (*75%*), *12 new strings* / *8 need review* chips, status (Active / Draft / Disabled) | Edit text · Translate new strings with Diwan · Export · Disable · Delete |
+
+- Below the list: **History** (last 3 publishes, *See all*), and the switch **Use built-in text on this device** (§9 of doc 21).
+- Pending agent proposals (via `language.change`) show as an Approval Card at the top.
+
+## B · Add language (Step by step layout, ADR-0011)
+
+1. **Which language?** Searchable list of languages with native and current-language names ("Français · French"), and region variants (`pt-BR`, `pt-PT`). Shows direction and script ("Right to left · Arabic script").
+2. **Start from** English or Arabic (default: English; Arabic for right-to-left languages).
+3. **Who translates?** Three choices:
+   - *I'll translate it* → **Download translator kit**, then *Import the file when it's ready*.
+   - *Diwan translates it* → estimate (strings, account, ≈ cost) → *Start* → H.
+   - *I have a file* → drop zone → import report (I).
+4. **Review** → the pack is created as *Draft* (not offered as a device language until activated). *Activate* lives in the pack's header.
+
+## C · Text editor (main working screen)
+
+Three panes; the content column uses the full width (not the 1280 px reading width).
+
+- **Start pane (filters):** language picker (and *compare with*: shows a second language as the source column), search (key and text, both columns), namespaces as a tree (Navigation, Statuses, Settings, Validation, Notifications, Assistant…), filters with counts: *All · Custom · Untranslated · New · Needs review · Source changed · Warnings · Protected*.
+- **Centre (table):** Key (Geist Mono, `<bdi dir="ltr">`), Source text, Text (yours), state chips. Inline edit for single-line text; selecting a row opens the inspector. Multi-select → *Suggest with Diwan* · *Reset to built-in*.
+- **End pane (inspector)** for the selected string:
+  - **Editor.** Placeholders as chips that can't be misspelt; a plural message shows one field per form the language needs, labelled with an example count ("one · 1", "few · 3", "many · 11"); character count against `maxLength`.
+  - **Preview.** The string rendered in its real component (from `context.json`) at the designed width, with sample values and a count stepper (0, 1, 2, 3, 11, 100), in light and dark, with truncation shown.
+  - **Checks.** Validator result for this string, live.
+  - **Context.** Where it appears (screen ids, link *Show on screen*), translator note, protected badge with its warning.
+  - **Actions.** *Suggest with Diwan* (three alternatives with a reason each) · *Reset to built-in* · *Send a test* (notification strings) · *History* (this string's publishes, Revert).
+- **Draft bar** (bottom, sticky): *5 changes not published · Preview in app · Review & publish · Discard*.
+
+## D · Source changed (after an upgrade)
+
+In the inspector: three stacked texts, *Old source* (struck), *New source*, *Your text*, with **Keep mine** · **Use new text**. A banner on A and C counts them.
+
+## E · Review & publish
+
+Full page (or modal on small widths): changes grouped by language, each *before → after* with key; validator summary (*Errors* block with *Fix* links; *Warnings* need one tick); for protected keys an extra line "This changes a safety label on approvals". **Publish** (primary) · *Back to editing*. After publishing: Undo toast (10 s), and the History entry.
+
+## F · Preview in app (this device)
+
+The whole app uses the draft. A banner stays on top of every screen: *Previewing 5 text changes · Publish · Exit preview*. Toggle **Edit text on screen**: every string gets a hover outline; clicking one opens a small popover editor (key, text, plural fields, *Open in editor*). The change goes to the draft and the screen updates at once.
+
+## G · History
+
+List of publishes: when, by (*You · MacBook Pro* or *Diwan · approved on iPhone*), languages, number of strings. Open → its changes, before/after → **Revert** (creates a new publish). Filter by language and by key.
+
+## H · Diwan translates (job view)
+
+Header: language, account, *≈ $1.20 · $0.40 so far*, **Pause** / **Cancel**.
+
+1. *Estimating* → *Start*.
+2. **Terms first:** the core terms in a compact table (English · Arabic · New language), each editable, with *Continue with these terms*. Nothing else runs until the owner confirms.
+3. Progress by namespace (bars), live count of flagged strings.
+4. Done → *Review 148 strings* opens C filtered to *Needs review* first, then everything in the draft.
+
+States: waiting for a provider (cooling; *Needs you* notification), failed batch with *Retry*, cancelled (draft keeps what was done).
+
+## I · Import report
+
+Summary *136 accepted · 9 with warnings · 3 refused*; refused rows show key and reason (e.g. "`{count}` is missing"); **Import accepted strings to draft** · *Download report*.
+
+## States (every section)
+
+Empty (no packs: A shows the two built-ins and a short "Add a language" explainer) · loading (skeleton rows) · offline (read-only; editing and publishing disabled with the reason) · error (retry) · conflict (*Changed on iPhone 2 minutes ago · Keep mine · Use iPhone’s text*) · locked (an agent proposal awaiting approval locks those keys) · pack disabled · source changed after upgrade.
+
+## Platforms
+
+- **Desktop & web:** everything above.
+- **iOS & iPadOS:** A (list, switch device language, *Use built-in text*), single-string edit with preview and publish, H progress and *Terms first*, approvals of Diwan's proposals. No bulk editor or import (use desktop/web or CLI).
+- **CLI:** `diwan i18n …` (doc 21 §10).
+
+## Copy and design notes
+
+- All strings of this screen follow [19](../19-voice-and-copy.md) and are themselves editable (they are ordinary keys), except the *Use built-in text* switch, its ⌘K command and the preview banner, which are fixed text that can’t be overridden ([21 §9](../21-languages-and-text.md)).
+- Keys, ICU syntax and placeholders always LTR in `<bdi dir="ltr">` / Geist Mono, also in Arabic.
+- Components: mostly existing (Input, Toggle, Tab, Tag, Status Badge, Approval Card, Progress). New candidates, to confirm in DIW-018 per [20](../20-component-coverage.md): *String Row*, *Plural Field Group*, *Placeholder Chip*, *Preview Frame*, *Draft Bar*.
+
+## Design (Figma — Desktop App › 06b · Languages & text (S17))
+
+Section `162:3` on page `162:2`, every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. Frames are built from the S09 Settings screen (same sidebar, toolbar, settings list and theme modes); the settings list gains **Languages & text** after *Appearance & language*. All numbers match the real catalog: 148 strings, 26 protected keys (counted in [21 §9](../21-languages-and-text.md)).
+
+| Row | Shows | Frames (EN·L, EN·D, AR·L, AR·D) |
+|---|---|---|
+| A · Languages | English, العربية, Français (75 %, 12 new, 8 need review), History, *Use built-in text* | `163:3` `163:384` `163:748` `163:1129` |
+| C · Text editor | Filters and sections with counts, strings table, inspector with the six Arabic plural fields, preview with counts 0–100, checks, draft bar | `165:958` `165:1428` `165:1889` `165:2359` |
+| D · Source changed | Update banner; old source, new source, new built-in Arabic, your text; *Keep mine* · *Use new text* | `167:1524` `167:1928` `167:2328` `167:2731` |
+| E · Review & publish | Two Arabic changes before → after, protected-label note, checks with the width warning ticked | `167:3131` `167:3437` `167:3736` `167:4041` |
+| F · Preview in app | The real Approvals screen with the preview banner, an outlined string, the inline editor and the *Edit text on screen* switch | `168:2807` `168:2963` `168:3105` `168:3266` |
+| B · Add language (step 3) | Who translates: yourself, Diwan (recommended, cost), a file | `168:3414` `168:3687` `168:3954` `168:4227` |
+| G · History | Publishes with Revert; one open with its changes | `169:4359` `169:4685` `169:5005` `169:5331` |
+| H · Diwan translates | Steps, cost so far, Pause/Cancel, core terms table with one edited term | `169:5652` `169:5980` `169:6305` `169:6633` |
+| I · Import report | 136 accepted · 9 warnings · 3 refused (= 148), reasons, *Import 145 strings to draft* | `169:6959` `169:7261` `169:7563` `169:7865` |
+| J · Conflict | *Changed on iPhone 2 minutes ago* · *Use iPhone’s text* · *Keep mine* | `171:6511` `171:6867` `171:7221` `171:7557` |
+| K · Offline | Offline banner, every control disabled | `171:7892` `171:8110` `171:8320` `171:8538` |
+| L · Empty | Built-ins only, *Add a language* help card | `171:8749` `171:8927` `171:9102` `171:9280` |
+
+Decisions made in the design:
+- **The editor and Review hide the settings list** and use the full content width (three panes need it); every other row keeps it.
+- **State tags sit under the key** in the strings table instead of a fourth column, so both language columns stay readable.
+- **Language names** are native in the Languages list (English, العربية, Français) and in the UI language elsewhere (tags, History).
+- **Arabic examples inside sentences** carry U+2066 … U+2069, as in `ar.json`.
+- **Icon:** the menu item uses `Icon/Message` until the library has a translate icon (library candidate, not published).
+- **Not designed yet:** B steps 1, 2 and 4; loading, error, locked (proposal pending) and pack-disabled states; the iOS & iPadOS subset; active packs in S09 *Appearance & language*. They stay in DIW-018.
+- No new library components. The candidates from the section above (*String Row*, *Plural Field Group*, *Draft Bar*, *Preview Frame*) are frames in the file for now; promote them when code starts (DIW-513).

@@ -168,7 +168,7 @@ Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `paylo
 `key` (schema id), `scope`, `value`, `locked`, `version`. The key must be in the settings catalog, the value must match that setting's type and the scope must be one it allows. Effective value resolved per [07](07-settings-and-policies.md).
 
 ### Notification
-`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `threadKey` (group per task), `actions[]`, `readAt`, `deliveries[]` ({ channel, state, at, error }). `severity` must be one the event carries in [08 §3](08-notifications.md).
+`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `threadKey` (group per task), `actions[]`, `readAt`, `deliveries[]` ({ channel, state, at, error }). `severity` must be one the event carries in [08 §3](08-notifications.md). *Planned ([21 §11](21-languages-and-text.md)): `title`/`body` become `{ messageKey, params }`, rendered per device and per channel (each channel gets a `language`), so custom text and added languages reach notifications.*
 
 ### Skill
 `id`, `name`, `description`, `content` (markdown + files), `scope`, `targets` (which adapters), `version`.

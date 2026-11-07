@@ -44,6 +44,9 @@ Group labels (the routing rows in Settings › Notifications) use the plural whe
 | `repo.drift_detected` | needs_you | {repo}: {setting} changed on {host} | Fix · Ignore |
 | `machine.offline` | update | {machine} went offline · {n} runs paused | Open Machines |
 | `assistant.basic_mode` | info | All providers cooling down — Assistant in basic mode until {time} | Open Agents |
+| `language.outdated` *(planned)* | info | {language}: {n} new strings to translate | Translate with Diwan · Open |
+| `language.translated` *(planned)* | update | {language} is translated · {n} strings to review | Review |
+| `language.translation_paused` *(planned)* | needs_you | Translating {language} paused: no provider available | Open Agents · Resume |
 
 ## 4. Routing rules
 
@@ -70,16 +73,16 @@ Routing uses the same scopes and explain tooling as settings ([07](07-settings-a
 | In-app | WebSocket → desktop panel, iOS inbox, web | All | Source design for all channels |
 | Push (iOS) | APNs (token auth), actionable categories, Live Activities | Approve/Deny (low-medium risk), Reply | High-risk opens the app → Face ID |
 | Telegram | Bot (grammY), inline keyboards | Approve/Deny, Reply, Retry | Accepts only the owner's chat id |
-| WhatsApp | WhatsApp Business Cloud API, interactive buttons | Approve/Deny, Reply | Outside the 24-hour window only approved templates can be sent → used for escalation |
+| WhatsApp | WhatsApp Business Cloud API, interactive buttons | Approve/Deny, Reply | Outside the 24-hour window only approved templates can be sent → used for escalation. Templates exist in English and Arabic only, so custom text and added languages don’t apply here ([21 §7](21-languages-and-text.md)) |
 | Email | SMTP / Resend, React Email templates (EN/AR, RTL) | Signed, single-use, 15-min links | Digest + critical |
 | Webhook | Signed JSON POST | — | Slack/Discord/others later |
 
 ## 6. Templates
 
-Each event has one template with locale variants (`en`, `ar`). Fields: `title`, `body`, `meta` (project · key · time), `actions[]`. Arabic templates are RTL; code, IDs and costs stay LTR inside bidi isolation (`⁨…⁩`).
+Each event has one template with locale variants (`en`, `ar`). *Planned ([21 §7](21-languages-and-text.md)): templates become message keys rendered at delivery in the channel’s language, so custom text and added languages apply (WhatsApp excepted).* Fields: `title`, `body`, `meta` (project · key · time), `actions[]`. Arabic templates are RTL; code, IDs and costs stay LTR inside bidi isolation (`⁨…⁩`).
 
 ## 7. In-app notification centre
 
-- Desktop: right-hand panel (collapsible), tabs **Needs you · Updates · FYI**, grouped by thread, keyboard navigation (`J/K`, `A` approve, `D` deny, `E` mark done).
+- Desktop: right-hand panel (collapsible), tabs **Needs you · Updates · Info**, grouped by thread, keyboard navigation (`J/K`, `A` approve, `D` deny, `E` mark done).
 - iOS: Inbox tab with the same tabs, swipe actions, batch approve for low-risk.
 - Web: same as desktop panel; full-screen on narrow widths.

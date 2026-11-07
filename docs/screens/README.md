@@ -24,6 +24,7 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 | [S14](S14-workspace-overview.md) | Workspace overview (setup checklist → dashboard) |
 | [S15](S15-new-project.md) | New project wizard |
 | [S16](S16-assistant.md) | Diwan Assistant |
+| [S17](S17-languages.md) | Languages & text (planned) |
 
 ## Frame sizes
 
