@@ -51,6 +51,13 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - iOS names are now `CGFloat.dw.*` for Dimension and `dwLanguage.*` for Language. Primitives have no iOS name. The naming table is in [12 §2](../12-design-system-and-brand.md).
 - Every new variable needs WEB and iOS code syntax (primitives need WEB only), or the token build fails.
 
+## S09 / S06 copy fixes (DIW-104 review, 2026-11-08)
+- S09 quiet hours helper was wrong: it said push, Telegram and WhatsApp wait, but critical notifications ignore quiet hours (docs/08 §2). Now "Only critical notifications break through" / «تصل الإشعارات الحرجة فقط», as in docs/07 §1.
+- The five settings helpers (quiet hours, approval timeout, on timeout, remote approvals, stall timeout) lost their full stops: they are single-line helpers (docs/19 §3).
+- The remote-approvals label is «الموافقة من Telegram أو WhatsApp أو البريد الإلكتروني». The short channel chips keep «البريد».
+- Severity groups (S09 routing rows, S06 filter tabs): "FYI" / «للعلم» became "Info" / «معلومات», to match the glossary severity Info / «معلومة». "Updates" / «التحديثات» stays as the plural group label of Update / «تحديث». Badges use the singular glossary names; groups use the plural.
+- Still to sweep: other single-line helpers on S09 that end with a full stop (e.g. Away mode).
+
 ## Next
 - Every desktop screen (S01–S12, S14–S16) is designed. Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
 
