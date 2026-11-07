@@ -10,8 +10,8 @@ Acceptance criteria:
 ## Status
 
 - [x] Plan (this file).
-- [ ] Catalogs, runtime, tests.
-- [ ] Docs: 13, 16 §4, 07 §1, glossary (key column note), README if needed.
+- [x] Catalogs, runtime, tests (1603 tests; mutation-checked: removing a glossary term, a `ValidationMessage` key or an Arabic plural form each fails).
+- [x] Docs: 13 §4 (new), 16 §4, 04 §5, glossary intro, contracts `messages.ts` comment.
 - [ ] Independent review; findings fixed.
 - [ ] PR opened, CI green.
 
@@ -35,7 +35,7 @@ Acceptance criteria:
 | `src/catalogs.ts` | `locales`, `Locale`, `catalogs`, `MessageKey` (derived from `en.json`) |
 | `src/locale.ts` | `direction(locale)` → `ltr`/`rtl`; `intlLocale(locale)` → `en-GB` (British, 24 h) / `ar-u-nu-latn` (Western digits, docs/16 §4) |
 | `src/validation.ts` | `validationMessageKey(issue)`: a Zod issue → message key (its own `validation.*` key when it carries one, else a generic `validation.issue.<code>`), as `@diwan/contracts` messages.ts promises |
-| `src/create.ts` | `createI18n(locale)`: an i18next instance with i18next-icu, flat keys, no English fallback on Arabic screens, Western digits for ICU numbers; typed keys via i18next `CustomTypeOptions` |
+| `src/create.ts` | `createI18n(locale)`: an i18next instance with i18next-icu, flat keys, no English fallback on Arabic screens, Western digits for ICU numbers |
 
 ### Key namespaces
 
@@ -64,6 +64,10 @@ Where the glossary gives one code identifier to two concepts (`runner` = Machine
 - Flat keys (`keySeparator: false`): the contracts derive keys with dots inside the setting key; flat JSON keeps them greppable and 1:1.
 - English counts use `=0` ("No projects") so both languages say the same thing at zero (docs/19 §1.7).
 - Severity labels follow the glossary and docs/08 (Update, Info), not Figma's routing rows (see open questions).
+
+- No i18next `CustomTypeOptions` augmentation: it would change `t()` types for every i18next user in an app globally. Consumers use the exported `MessageKey` type instead; DIW-113 (desktop shell) can add the augmentation in the app.
+- `docs/13` gets a new §4 (Message catalogs); Versions policy moves to §5. Nothing linked to the old §4.
+- Turbo: `packages/i18n/turbo.json` adds `docs/glossary.md` to the test inputs, so a glossary edit re-runs the sync test instead of hitting the cache.
 
 ## Open questions
 
