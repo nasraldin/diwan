@@ -25,10 +25,10 @@ export type DiffStats = z.infer<typeof DiffStats>;
 /** What the approval card shows as evidence. */
 export const ApprovalContext = publish(
   z.object({
-    branch: z.string().min(1).nullable(),
+    branch: z.string().min(1).nullable().default(null),
     paths: z.array(z.string().min(1)),
-    diffStats: DiffStats.nullable(),
-    costUsd: Usd.nullable().describe("Cost so far"),
+    diffStats: DiffStats.nullable().default(null),
+    costUsd: Usd.nullable().default(null).describe("Cost so far"),
   }),
   "ApprovalContext",
 );
@@ -36,7 +36,7 @@ export type ApprovalContext = z.infer<typeof ApprovalContext>;
 
 /** Who decided, and through which channel. */
 export const ApprovalDecider = publish(
-  z.object({ deviceId: Id.nullable(), channel: Channel }),
+  z.object({ deviceId: Id.nullable().default(null), channel: Channel }),
   "ApprovalDecider",
 );
 export type ApprovalDecider = z.infer<typeof ApprovalDecider>;
@@ -44,18 +44,18 @@ export type ApprovalDecider = z.infer<typeof ApprovalDecider>;
 export const Approval = publish(
   z.object({
     id: Id,
-    workItemId: Id.nullable(),
-    runId: Id.nullable(),
+    workItemId: Id.nullable().default(null),
+    runId: Id.nullable().default(null),
     action: ActionId,
     context: ApprovalContext,
     risk: Risk,
-    policyRuleId: Id.nullable().describe("Null when the catalog default applied"),
-    lockedAt: Timestamp.nullable(),
+    policyRuleId: Id.nullable().default(null).describe("Null when the catalog default applied"),
+    lockedAt: Timestamp.nullable().default(null),
     state: ApprovalState,
-    decidedBy: ApprovalDecider.nullable(),
-    decidedAt: Timestamp.nullable(),
-    note: z.string().min(1).nullable(),
-    expiresAt: Timestamp.nullable(),
+    decidedBy: ApprovalDecider.nullable().default(null),
+    decidedAt: Timestamp.nullable().default(null),
+    note: z.string().min(1).nullable().default(null),
+    expiresAt: Timestamp.nullable().default(null),
   }),
   "Approval",
 );

@@ -67,3 +67,79 @@ export function normaliseNullable(
 
   return Object.fromEntries(Object.keys(components).map((name) => [name, component(name)]));
 }
+
+/**
+ * Publishes enums that grow over time as plain strings that list the known values, so an
+ * older client keeps decoding when the server adds a provider, action or event. Diwan itself
+ * still validates them strictly with Zod.
+ */
+export function openEnums(
+  components: Readonly<Record<string, JsonSchema>>,
+  ids: ReadonlySet<string>,
+): Record<string, JsonSchema> {
+  const out: Record<string, JsonSchema> = { ...components };
+  for (const id of ids) {
+    const schema = components[id];
+    const values = schema?.["enum"];
+    if (schema === undefined || !Array.isArray(values)) {
+      throw new Error(`Extensible component ${id} is not an enum`);
+    }
+    const description =
+      typeof schema["description"] === "string" ? `${schema["description"]} ` : "";
+    out[id] = {
+      type: "string",
+      description: `${description}Known values: ${values.join(", ")}. More may be added; treat unknown values gracefully.`,
+      examples: values,
+    };
+  }
+  return out;
+}
+
+const constOf = (schema: JsonSchema | undefined, property: string): string | undefined => {
+  const properties = schema?.["properties"];
+  if (!isSchema(properties)) return undefined;
+  const field = properties[property];
+  return isSchema(field) && typeof field["const"] === "string" ? field["const"] : undefined;
+};
+
+/**
+ * Adds an OpenAPI `discriminator` to every `oneOf` whose members are references that each
+ * fix the same property to a constant (`type`, `kind`). Generated clients then get named
+ * cases (`.started`, `.rateLimited`) instead of positional ones, and decode in one step.
+ */
+export function addDiscriminators(
+  components: Readonly<Record<string, JsonSchema>>,
+): Record<string, JsonSchema> {
+  const out: Record<string, JsonSchema> = { ...components };
+  for (const [id, schema] of Object.entries(components)) {
+    const members = schema["oneOf"];
+    if (!Array.isArray(members) || members.length === 0) continue;
+    const targets = members.map((member) =>
+      isSchema(member) &&
+      typeof member["$ref"] === "string" &&
+      member["$ref"].startsWith(REF_PREFIX)
+        ? member["$ref"]
+        : undefined,
+    );
+    if (targets.some((target) => target === undefined)) continue;
+    const refs = targets as string[];
+    const first = components[refs[0]?.slice(REF_PREFIX.length) ?? ""];
+    const candidates = isSchema(first?.["properties"]) ? Object.keys(first["properties"]) : [];
+    const propertyName = candidates.find((property) =>
+      refs.every(
+        (ref) => constOf(components[ref.slice(REF_PREFIX.length)], property) !== undefined,
+      ),
+    );
+    if (propertyName === undefined) continue;
+    const mapping: Record<string, string> = {};
+    for (const ref of refs) {
+      const value = constOf(components[ref.slice(REF_PREFIX.length)], propertyName);
+      if (value !== undefined) mapping[value] = ref;
+    }
+    if (Object.keys(mapping).length !== refs.length) {
+      throw new Error(`Component ${id} repeats a ${propertyName} value`);
+    }
+    out[id] = { ...schema, discriminator: { propertyName, mapping } };
+  }
+  return out;
+}

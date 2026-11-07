@@ -1,20 +1,19 @@
 import { z } from "zod";
 
+import { ValidationMessage as M } from "../messages.js";
 import { Id, Usd } from "../primitives.js";
 import { publish } from "../registry.js";
 
 /** Project key: 2–5 capitals or digits, starting with a letter (`AJR`). */
 export const ProjectKey = publish(
-  z
-    .string()
-    .regex(/^[A-Z][A-Z0-9]{1,4}$/, "Expected 2–5 capitals or digits, starting with a letter"),
+  z.string().regex(/^[A-Z][A-Z0-9]{1,4}$/, M.projectKey),
   "ProjectKey",
 );
 export type ProjectKey = z.infer<typeof ProjectKey>;
 
 /** Work item key: project key and number (`AJR-142`). */
 export const WorkItemKey = publish(
-  z.string().regex(/^[A-Z][A-Z0-9]{1,4}-[1-9]\d*$/, "Expected a key like AJR-142"),
+  z.string().regex(/^[A-Z][A-Z0-9]{1,4}-[1-9]\d*$/, M.workItemKey),
   "WorkItemKey",
 );
 export type WorkItemKey = z.infer<typeof WorkItemKey>;
@@ -40,7 +39,12 @@ export const AcceptanceCriterion = publish(
   z.object({
     id: Id,
     text: z.string().trim().min(1),
-    evidence: z.string().min(1).nullable().describe("Link to a test, log or screenshot"),
+    evidence: z
+      .string()
+      .min(1)
+      .nullable()
+      .default(null)
+      .describe("Link to a test, log or screenshot"),
   }),
   "AcceptanceCriterion",
 );
@@ -65,12 +69,12 @@ export const WorkItem = publish(
     labels: z.array(z.string().min(1)),
     priority: Priority,
     size: WorkItemSize,
-    parentId: Id.nullable(),
+    parentId: Id.nullable().default(null),
     dependsOn: z.array(Id),
     column: BoardColumn,
-    assignedProfileId: Id.nullable(),
-    branch: z.string().min(1).nullable(),
-    prNumber: z.int().positive().nullable(),
+    assignedProfileId: Id.nullable().default(null),
+    branch: z.string().min(1).nullable().default(null),
+    prNumber: z.int().positive().nullable().default(null),
     flags: WorkItemFlags,
     cost: Usd.describe("Sum of runs, USD"),
   }),

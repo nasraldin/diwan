@@ -18,10 +18,22 @@ const envelope = {
  */
 export const DomainEvent = publish(
   z.discriminatedUnion("type", [
-    z.object({ ...envelope, type: z.literal("task.updated"), payload: WorkItem }),
-    z.object({ ...envelope, type: z.literal("run.event"), payload: RunEvent }),
-    z.object({ ...envelope, type: z.literal("approval.created"), payload: Approval }),
-    z.object({ ...envelope, type: z.literal("notification.created"), payload: Notification }),
+    publish(
+      z.object({ ...envelope, type: z.literal("task.updated"), payload: WorkItem }),
+      "DomainEventTaskUpdated",
+    ),
+    publish(
+      z.object({ ...envelope, type: z.literal("run.event"), payload: RunEvent }),
+      "DomainEventRunEvent",
+    ),
+    publish(
+      z.object({ ...envelope, type: z.literal("approval.created"), payload: Approval }),
+      "DomainEventApprovalCreated",
+    ),
+    publish(
+      z.object({ ...envelope, type: z.literal("notification.created"), payload: Notification }),
+      "DomainEventNotificationCreated",
+    ),
   ]),
   "DomainEvent",
 );

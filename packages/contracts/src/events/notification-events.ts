@@ -3,6 +3,11 @@ import { z } from "zod";
 import { publish } from "../registry.js";
 import type { Severity } from "../entities/notification.js";
 
+const deepFreeze = <T extends Record<string, readonly unknown[]>>(table: T): Readonly<T> => {
+  for (const value of Object.values(table)) Object.freeze(value);
+  return Object.freeze(table);
+};
+
 /** Notification event ids, v1 (docs/08 §3). */
 export const NotificationEventId = publish(
   z.enum([
@@ -27,6 +32,7 @@ export const NotificationEventId = publish(
     "assistant.basic_mode",
   ]),
   "NotificationEventId",
+  { extensible: true },
 );
 export type NotificationEventId = z.infer<typeof NotificationEventId>;
 
@@ -36,7 +42,7 @@ export type NotificationEventId = z.infer<typeof NotificationEventId>;
  */
 export const notificationEventCatalog: Readonly<
   Record<NotificationEventId, readonly [Severity, ...Severity[]]>
-> = Object.freeze({
+> = deepFreeze({
   "approval.requested": ["needs_you"],
   "run.question": ["needs_you"],
   "task.failed": ["needs_you"],

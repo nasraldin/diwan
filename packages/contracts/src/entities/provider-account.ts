@@ -4,7 +4,9 @@ import { Duration, Id, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 
 /** Agent vendors and tools Diwan has adapters for. Add one here when its adapter lands. */
-export const Provider = publish(z.enum(["claude", "codex", "gemini", "opencode"]), "Provider");
+export const Provider = publish(z.enum(["claude", "codex", "gemini", "opencode"]), "Provider", {
+  extensible: true,
+});
 export type Provider = z.infer<typeof Provider>;
 
 /** `localCli` = implicit account from a signed-in CLI on a runner. */
@@ -39,7 +41,7 @@ const providerAccountFields = {
   kind: ProviderAccountKind,
   label: z.string().trim().min(1),
   state: ProviderAccountState,
-  resetAt: Timestamp.nullable().describe("When Cooling ends"),
+  resetAt: Timestamp.nullable().default(null).describe("When Cooling ends"),
   limits: z.array(LimitEstimate),
 };
 

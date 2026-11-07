@@ -13,7 +13,7 @@ export type RunnerOs = z.infer<typeof RunnerOs>;
 export const RunnerTool = publish(
   z.object({
     name: z.string().min(1),
-    version: z.string().min(1).nullable(),
+    version: z.string().min(1).nullable().default(null),
     signedIn: z.boolean(),
   }),
   "RunnerTool",
@@ -38,7 +38,7 @@ export const Runner = publish(
     maxConcurrency: z.int().positive(),
     workspaces: z.array(Id),
     state: RunnerState,
-    lastHeartbeatAt: Timestamp.nullable(),
+    lastHeartbeatAt: Timestamp.nullable().default(null),
   }),
   "Runner",
 );

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { GitSha, Id, Timestamp, Usd } from "../primitives.js";
+import { GitSha, HttpUrl, Id, Timestamp, Usd } from "../primitives.js";
 import { publish } from "../registry.js";
 import { AgentRole } from "./agent-profile.js";
 import { RepoVisibility } from "./code-host.js";
@@ -23,7 +23,7 @@ export const ProjectRepo = publish(
   z.object({
     hostId: Id,
     fullName: z.string().min(1).describe("owner/name on the host"),
-    url: z.url().nullable().describe("Null for local-only repositories"),
+    url: HttpUrl.nullable().default(null).describe("Null for local-only repositories"),
     defaultBranch: z.string().min(1),
     visibility: RepoVisibility,
   }),
@@ -31,7 +31,7 @@ export const ProjectRepo = publish(
 );
 export type ProjectRepo = z.infer<typeof ProjectRepo>;
 
-const Command = z.string().min(1).nullable();
+const Command = z.string().min(1).nullable().default(null);
 
 /** What agents need to know; written to AGENTS.md / CLAUDE.md. */
 export const ProjectContext = publish(
@@ -54,7 +54,9 @@ export const ProjectContext = publish(
 export type ProjectContext = z.infer<typeof ProjectContext>;
 
 export const Budget = publish(
-  z.object({ daily: Usd.nullable(), monthly: Usd.nullable() }).describe("USD; null = no limit"),
+  z
+    .object({ daily: Usd.nullable().default(null), monthly: Usd.nullable().default(null) })
+    .describe("USD; null = no limit"),
   "Budget",
 );
 export type Budget = z.infer<typeof Budget>;
@@ -70,7 +72,7 @@ export const Project = publish(
     repo: ProjectRepo,
     context: ProjectContext,
     machines: z.array(Id).describe("Allowed runner ids"),
-    provisioning: z.object({ state: ProvisioningState, lastRunId: Id.nullable() }),
+    provisioning: z.object({ state: ProvisioningState, lastRunId: Id.nullable().default(null) }),
     defaultAgents: z.partialRecord(AgentRole, Id).describe("Role → agent profile id"),
     wipLimits: z.partialRecord(BoardColumn, z.int().positive()),
     budget: Budget,
@@ -92,9 +94,9 @@ export const ProjectClone = publish(
     projectId: Id,
     runnerId: Id,
     path: z.string().min(1).describe("<home>/<Workspace>/<project>"),
-    headSha: GitSha.nullable(),
+    headSha: GitSha.nullable().default(null),
     state: ProjectCloneState,
-    lastSyncedAt: Timestamp.nullable(),
+    lastSyncedAt: Timestamp.nullable().default(null),
   }),
   "ProjectClone",
 );
@@ -117,9 +119,9 @@ export const ProvisioningStep = publish(
   z.object({
     id: ProvisioningStepId,
     state: ProvisioningStepState,
-    error: z.string().min(1).nullable(),
-    startedAt: Timestamp.nullable(),
-    endedAt: Timestamp.nullable(),
+    error: z.string().min(1).nullable().default(null),
+    startedAt: Timestamp.nullable().default(null),
+    endedAt: Timestamp.nullable().default(null),
   }),
   "ProvisioningStep",
 );
@@ -131,7 +133,7 @@ export const ProvisioningRun = publish(
     projectId: Id,
     plan: z.array(z.object({ id: ProvisioningStepId, text: z.string().min(1) })),
     steps: z.array(ProvisioningStep),
-    createdRepo: ProjectRepo.nullable(),
+    createdRepo: ProjectRepo.nullable().default(null),
   }),
   "ProvisioningRun",
 );

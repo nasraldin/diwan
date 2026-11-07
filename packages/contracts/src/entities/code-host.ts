@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { Id } from "../primitives.js";
+import { ValidationMessage as M } from "../messages.js";
+import { HttpUrl, Id } from "../primitives.js";
 import { publish } from "../registry.js";
 
 export const CodeHostKind = publish(z.enum(["github", "gitlab", "local"]), "CodeHostKind");
@@ -18,9 +19,8 @@ export type RepoVisibility = z.infer<typeof RepoVisibility>;
 const connectionFields = {
   id: Id,
   kind: CodeHostKind,
-  baseUrl: z
-    .url()
-    .nullable()
+  baseUrl: HttpUrl.nullable()
+    .default(null)
     .describe("api.github.com, gitlab.com or a self-hosted URL; null for local"),
   account: z.string().min(1).describe("Installation, user or group the connection acts for"),
   scopes: z.array(z.string().min(1)),
@@ -30,7 +30,7 @@ const connectionFields = {
 const baseUrlMatchesKind = (connection: { kind: CodeHostKind; baseUrl: string | null }): boolean =>
   (connection.kind === "local") === (connection.baseUrl === null);
 const baseUrlMessage = {
-  message: "baseUrl is null for local hosts and required otherwise",
+  message: M.codeHostBaseUrl,
   path: ["baseUrl"],
 };
 

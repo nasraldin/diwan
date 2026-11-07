@@ -37,7 +37,7 @@ export const AgentProfile = publish(
     allowedTools: z.array(z.string().min(1)),
     deniedCommands: z.array(z.string().min(1)),
     maxConcurrentRuns: z.int().positive(),
-    budget: Usd.nullable().describe("USD per day"),
+    budget: Usd.nullable().default(null).describe("USD per day"),
     scope: AgentProfileScope,
   }),
   "AgentProfile",

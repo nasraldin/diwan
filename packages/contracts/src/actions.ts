@@ -38,6 +38,7 @@ export const ActionId = publish(
     "assistant.run_command",
   ]),
   "ActionId",
+  { extensible: true },
 );
 export type ActionId = z.infer<typeof ActionId>;
 
@@ -60,7 +61,11 @@ const entry = (
   id: ActionId,
   mode: AutonomyMode,
   extra: Partial<Omit<ActionCatalogEntry, "id" | "mode">> = {},
-): ActionCatalogEntry => ({ id, mode, lockedAtGlobal: false, ...extra });
+): ActionCatalogEntry => {
+  const built: ActionCatalogEntry = { id, mode, lockedAtGlobal: false, ...extra };
+  if (built.onDefaultBranch !== undefined) Object.freeze(built.onDefaultBranch);
+  return Object.freeze(built);
+};
 
 /**
  * Default modes and locks (docs/07 §4). Actions not listed here default to `ask`
@@ -108,8 +113,11 @@ export function defaultForAction(
   options: { onDefaultBranch?: boolean } = {},
 ): ActionDefault {
   const found = actionCatalog.find((candidate) => candidate.id === id);
-  if (found === undefined) return UNCONFIGURED_ACTION_DEFAULT;
-  if (options.onDefaultBranch === true && found.onDefaultBranch !== undefined)
-    return found.onDefaultBranch;
-  return { mode: found.mode, lockedAtGlobal: found.lockedAtGlobal };
+  if (found === undefined) return { ...UNCONFIGURED_ACTION_DEFAULT };
+  const chosen =
+    options.onDefaultBranch === true && found.onDefaultBranch !== undefined
+      ? found.onDefaultBranch
+      : found;
+  // A fresh object: callers may change it without touching the shared catalog.
+  return { mode: chosen.mode, lockedAtGlobal: chosen.lockedAtGlobal };
 }

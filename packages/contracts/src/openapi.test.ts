@@ -166,3 +166,40 @@ describe("nullable fields for the Swift generator", () => {
     expect(schemas["JsonValue"]).toEqual({ description: "Any JSON value" });
   });
 });
+
+describe("generated clients", () => {
+  it.each([
+    ["RunEvent", "type", 11],
+    ["DomainEvent", "type", 4],
+    ["AssistantSource", "kind", 4],
+  ] as const)(
+    "%s has a %s discriminator with a named case per variant",
+    (name, property, count) => {
+      const discriminator = schemas[name]?.["discriminator"] as
+        { propertyName: string; mapping: Record<string, string> } | undefined;
+      expect(discriminator?.propertyName).toBe(property);
+      expect(Object.keys(discriminator?.mapping ?? {})).toHaveLength(count);
+      for (const ref of Object.values(discriminator?.mapping ?? {})) {
+        expect(schemas).toHaveProperty(ref.slice("#/components/schemas/".length));
+      }
+    },
+  );
+
+  it.each(["Provider", "Channel", "ActionId", "NotificationEventId"])(
+    "publishes the growing list %s as an open string",
+    (name) => {
+      expect(schemas[name]?.["type"]).toBe("string");
+      expect(schemas[name]).not.toHaveProperty("enum");
+      expect((schemas[name]?.["examples"] as unknown[]).length).toBeGreaterThan(0);
+    },
+  );
+
+  it("keeps fixed lists closed", () => {
+    expect(schemas["RunState"]).toHaveProperty("enum");
+    expect(schemas["AutonomyMode"]).toHaveProperty("enum");
+  });
+
+  it("lets clients leave nullable fields out of requests", () => {
+    expect(schemas["Approval"]?.["required"]).toEqual(["id", "action", "context", "risk", "state"]);
+  });
+});

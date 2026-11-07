@@ -56,11 +56,32 @@ export const agentsStallTimeout = defineSetting({
   surface: ["desktop", "web", "cli"],
 });
 
+const sealedMaps = new WeakSet<object>();
+
+/** A map that refuses changes once built, so no caller can alter the shared catalog. */
+class FrozenMap<K, V> extends Map<K, V> {
+  constructor(entries: Iterable<readonly [K, V]>) {
+    super(entries); // Map's constructor calls set(), so seal only afterwards.
+    sealedMaps.add(this);
+    Object.freeze(this);
+  }
+  override set(key: K, value: V): this {
+    if (sealedMaps.has(this)) throw new TypeError("The settings catalog cannot be changed");
+    return super.set(key, value);
+  }
+  override delete(): boolean {
+    throw new TypeError("The settings catalog cannot be changed");
+  }
+  override clear(): void {
+    throw new TypeError("The settings catalog cannot be changed");
+  }
+}
+
 /**
  * Every setting Diwan knows, by key. Feature tasks add theirs here. Action modes are not
  * settings: they live in the action catalog and policy rules.
  */
-export const settingsCatalog: ReadonlyMap<string, SettingDefinition> = new Map(
+export const settingsCatalog: ReadonlyMap<string, SettingDefinition> = new FrozenMap(
   [
     quietHours,
     approvalsTimeout,

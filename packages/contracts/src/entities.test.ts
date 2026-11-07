@@ -420,6 +420,8 @@ const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> 
     "action",
     "conditions",
     "mode",
+    "requireReview",
+    "perTaskUsd",
     "locked",
     "version",
     "createdBy",

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { ScopeLevel } from "../entities/policy.js";
 import type { Risk } from "../primitives.js";
+import { ValidationMessage } from "../messages.js";
 import { publish } from "../registry.js";
 
 /** Clients that render a setting. */
@@ -11,10 +12,7 @@ export type Surface = z.infer<typeof Surface>;
 /** A dotted setting key such as `notifications.quietHours`. */
 export const SettingKey = z
   .string()
-  .regex(
-    /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/,
-    "Expected a dotted key like notifications.quietHours",
-  );
+  .regex(/^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/, ValidationMessage.settingKey);
 
 export interface SettingInput<T extends z.ZodType> {
   key: string;

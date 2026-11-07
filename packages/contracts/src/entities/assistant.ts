@@ -1,15 +1,15 @@
 import { z } from "zod";
 
-import { Id, Timestamp } from "../primitives.js";
+import { ValidationMessage as M } from "../messages.js";
+import { HttpUrl, Id, RunUsage, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
-import { RunUsage } from "./run.js";
 
 /** What a conversation is about. Unset ids mean the wider context. */
 export const AssistantContext = publish(
   z.object({
-    workspaceId: Id.nullable(),
-    projectId: Id.nullable(),
-    workItemId: Id.nullable(),
+    workspaceId: Id.nullable().default(null),
+    projectId: Id.nullable().default(null),
+    workItemId: Id.nullable().default(null),
   }),
   "AssistantContext",
 );
@@ -34,15 +34,15 @@ export type AnswerTier = z.infer<typeof AnswerTier>;
 export const AnsweredBy = publish(
   z
     .object({
-      providerAccountId: Id.nullable(),
-      model: z.string().min(1).nullable(),
+      providerAccountId: Id.nullable().default(null),
+      model: z.string().min(1).nullable().default(null),
       tier: AnswerTier,
     })
     .refine(
       (answer) =>
         answer.tier !== "basic" || (answer.providerAccountId === null && answer.model === null),
       {
-        message: "Basic mode answers use no provider or model",
+        message: M.basicModeAnswer,
       },
     ),
   "AnsweredBy",
@@ -53,14 +53,40 @@ export type AnsweredBy = z.infer<typeof AnsweredBy>;
 export const AssistantCard = publish(
   z.object({
     kind: z.enum(["task", "approval", "confirmation", "usage"]),
-    refId: Id.nullable(),
+    refId: Id.nullable().default(null),
   }),
   "AssistantCard",
 );
 export type AssistantCard = z.infer<typeof AssistantCard>;
 
+/**
+ * Where an answer came from (docs/18 §6: tasks, runs, files), shown as chips. A typed
+ * reference, never free text, so clients only ever link to Diwan objects or https pages.
+ */
 export const AssistantSource = publish(
-  z.object({ title: z.string().min(1), uri: z.string().min(1) }),
+  z.discriminatedUnion("kind", [
+    publish(
+      z.object({ kind: z.literal("workItem"), title: z.string().min(1), refId: Id }),
+      "AssistantSourceWorkItem",
+    ),
+    publish(
+      z.object({ kind: z.literal("run"), title: z.string().min(1), refId: Id }),
+      "AssistantSourceRun",
+    ),
+    publish(
+      z.object({
+        kind: z.literal("file"),
+        title: z.string().min(1),
+        projectId: Id,
+        path: z.string().min(1).describe("Path inside the project's repository"),
+      }),
+      "AssistantSourceFile",
+    ),
+    publish(
+      z.object({ kind: z.literal("web"), title: z.string().min(1), url: HttpUrl }),
+      "AssistantSourceWeb",
+    ),
+  ]),
   "AssistantSource",
 );
 export type AssistantSource = z.infer<typeof AssistantSource>;
@@ -73,8 +99,8 @@ export const AssistantMessage = publish(
     content: z.string(),
     cards: z.array(AssistantCard),
     sources: z.array(AssistantSource),
-    answeredBy: AnsweredBy.nullable().describe("Null for user and tool messages"),
-    usage: RunUsage.nullable(),
+    answeredBy: AnsweredBy.nullable().default(null).describe("Null for user and tool messages"),
+    usage: RunUsage.nullable().default(null),
     createdAt: Timestamp,
   }),
   "AssistantMessage",

@@ -7,9 +7,10 @@ import PackageDescription
 
 let package = Package(
   name: "DiwanAPI",
-  // The lowest versions the OpenAPI runtime and URLSession transport support.
+  // The lowest versions with Date.ISO8601FormatStyle (DiwanDateTranscoder); the OpenAPI
+  // runtime and URLSession transport need less.
   // apps/ios sets its own, higher deployment target.
-  platforms: [.iOS(.v13), .macOS(.v10_15)],
+  platforms: [.iOS(.v15), .macOS(.v12)],
   products: [
     .library(name: "DiwanAPI", targets: ["DiwanAPI"])
   ],

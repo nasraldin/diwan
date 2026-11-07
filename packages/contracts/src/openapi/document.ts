@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import "../schemas.js";
-import { apiRegistry } from "../registry.js";
-import { type JsonSchema, normaliseNullable } from "./normalise.js";
+import { apiRegistry, extensibleIds } from "../registry.js";
+import { type JsonSchema, addDiscriminators, normaliseNullable, openEnums } from "./normalise.js";
 
 export type { JsonSchema };
 
@@ -46,7 +46,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
   // OpenAPIValueContainer; the recursive form Zod emits would be dropped.
   raw["JsonValue"] = { description: "Any JSON value" };
 
-  const components = normaliseNullable(raw);
+  const components = addDiscriminators(normaliseNullable(openEnums(raw, extensibleIds())));
 
   return {
     openapi: OPENAPI_VERSION,

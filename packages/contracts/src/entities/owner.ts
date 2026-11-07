@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { ClockTime, Id, Locale, Timestamp, TimeZone } from "../primitives.js";
+import { ValidationMessage as M } from "../messages.js";
+import { Id, Locale, Timestamp, TimeZone, WeeklyWindow } from "../primitives.js";
 import { publish } from "../registry.js";
 
 /** How much the owner wants to hear about at first; seeds notification routing. */
@@ -10,19 +11,12 @@ export const UpdatePreference = publish(
 );
 export type UpdatePreference = z.infer<typeof UpdatePreference>;
 
-/** Days (ISO weekday, 1 = Monday) and hours the owner works; outside them is quiet by default. */
-export const WorkingHours = publish(
-  z.object({
-    days: z.array(z.int().min(1).max(7)).min(1).max(7),
-    start: ClockTime,
-    end: ClockTime,
-  }),
-  "WorkingHours",
-);
-export type WorkingHours = z.infer<typeof WorkingHours>;
+/** Days and hours the owner works; outside them is quiet by default. */
+export const WorkingHours = WeeklyWindow;
+export type WorkingHours = WeeklyWindow;
 
 // A plain pattern rather than z.base64url(): its `contentEncoding: base64url` breaks the Swift generator.
-const Base64Url = z.string().regex(/^[A-Za-z0-9_-]+$/, "Expected base64url text");
+const Base64Url = z.string().regex(/^[A-Za-z0-9_-]+$/, M.base64url);
 
 /** A WebAuthn credential (passkey, Touch ID, Face ID). Holds only public material. */
 export const Passkey = publish(
@@ -31,7 +25,7 @@ export const Passkey = publish(
     publicKey: Base64Url,
     counter: z.int().nonnegative(),
     transports: z.array(z.enum(["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"])),
-    deviceId: Id.nullable(),
+    deviceId: Id.nullable().default(null),
     createdAt: Timestamp,
   }),
   "Passkey",
@@ -55,9 +49,14 @@ const ownerFields = {
  */
 export const OwnerRecord = z.object({
   ...ownerFields,
-  passwordHash: z.string().startsWith("$argon2id$"),
-  totp: z.object({ secret: z.string().min(1), confirmedAt: Timestamp }).nullable(),
-  recoveryCodes: z.array(z.object({ hash: z.string().min(1), usedAt: Timestamp.nullable() })),
+  passwordHash: z.string().startsWith("$argon2id$", M.passwordHash),
+  totp: z
+    .object({ secret: z.string().min(1), confirmedAt: Timestamp })
+    .nullable()
+    .default(null),
+  recoveryCodes: z.array(
+    z.object({ hash: z.string().min(1), usedAt: Timestamp.nullable().default(null) }),
+  ),
 });
 export type OwnerRecord = z.infer<typeof OwnerRecord>;
 
@@ -76,7 +75,7 @@ export const Device = publish(
     platform: Platform,
     locale: Locale,
     lastSeenAt: Timestamp,
-    revokedAt: Timestamp.nullable(),
+    revokedAt: Timestamp.nullable().default(null),
   }),
   "Device",
 );

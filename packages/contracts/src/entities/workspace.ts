@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ValidationMessage as M } from "../messages.js";
 import { Id, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 
@@ -15,7 +16,7 @@ export const Workspace = publish(
     color: z.string().min(1).describe("Design token name"),
     icon: z.string().min(1).describe("Icon name from the Figma library"),
     defaultPresetId: PresetId,
-    archivedAt: Timestamp.nullable(),
+    archivedAt: Timestamp.nullable().default(null),
   }),
   "Workspace",
 );
@@ -34,7 +35,7 @@ export const SetupItem = publish(
   z.object({
     id: SetupItemId,
     state: SetupItemState,
-    completedAt: Timestamp.nullable(),
+    completedAt: Timestamp.nullable().default(null),
   }),
   "SetupItem",
 );
@@ -48,7 +49,7 @@ export const SetupChecklist = publish(
       .array(SetupItem)
       .length(6)
       .refine((items) => new Set(items.map((item) => item.id)).size === items.length, {
-        message: "Each setup item appears once",
+        message: M.setupItemsUnique,
       }),
   }),
   "SetupChecklist",

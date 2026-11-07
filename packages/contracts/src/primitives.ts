@@ -1,11 +1,19 @@
 import { z } from "zod";
 
+import { ValidationMessage as M } from "./messages.js";
 import { publish } from "./registry.js";
+
+// Nullable entity fields are written `.nullable().default(null)`: on output they are always
+// present (`null` when unset); on input they may also be left out, which becomes `null`.
+// Clients that drop nil keys (Swift's encoder does) therefore round-trip cleanly.
 
 /** Entity identifier. */
 export const Id = z.uuid();
 
-/** Point in time, ISO 8601 with an offset (`2026-11-07T11:13:00+04:00` or `…Z`). */
+/**
+ * Point in time, ISO 8601 with an offset, optionally with fractional seconds
+ * (`2026-11-07T11:13:00+04:00`, `2026-11-07T07:13:00.000Z`). The Swift client decodes both.
+ */
 export const Timestamp = z.iso.datetime({ offset: true });
 
 /** Amount in US dollars. */
@@ -14,33 +22,48 @@ export const Usd = z.number().nonnegative();
 /** Count of model tokens. */
 export const TokenCount = z.int().nonnegative();
 
+/** An `http` or `https` URL. Other schemes (`javascript:`, `file:`) are refused: clients render these as links. */
+export const HttpUrl = z.url({ protocol: /^https?$/, error: M.httpUrl });
+
 /** UI language. */
 export const Locale = publish(z.enum(["en", "ar"]), "Locale");
 export type Locale = z.infer<typeof Locale>;
 
 /** Wall-clock time of day, 24-hour `HH:MM`. */
-export const ClockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Expected HH:MM");
+export const ClockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, M.clockTime);
 
 /** Time span written as a number and a unit: `30m`, `12h`, `7d`. */
-export const Duration = z
-  .string()
-  .regex(/^[1-9]\d*[mhd]$/, "Expected a duration like 30m, 12h or 7d");
+export const Duration = z.string().regex(/^[1-9]\d*[mhd]$/, M.duration);
 
-/** IANA time zone name, for example `Asia/Dubai`. */
-export const TimeZone = z.string().refine(
-  (value) => {
+// IANA form: `UTC`, or capitalised Area/Location segments (`Asia/Dubai`, `Etc/GMT+4`,
+// `America/Argentina/Buenos_Aires`). Refuses offsets, lower-case spellings and bare `GMT+4`.
+const IANA_FORM = /^(UTC|[A-Z][A-Za-z]+(\/[A-Z0-9][A-Za-z0-9_+-]*)+)$/;
+const checkedTimeZones = new Map<string, boolean>();
+
+const isTimeZone = (value: string): boolean => {
+  if (!IANA_FORM.test(value)) return false;
+  let known = checkedTimeZones.get(value);
+  if (known === undefined) {
     try {
       new Intl.DateTimeFormat("en", { timeZone: value });
-      return true;
-    } catch {
-      return false;
+      known = true;
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      known = false;
     }
-  },
-  { message: "Expected an IANA time zone" },
-);
+    checkedTimeZones.set(value, known);
+  }
+  return known;
+};
+
+/**
+ * IANA time zone name, for example `Asia/Dubai`. Offsets (`+04:00`) and lower-case spellings
+ * are refused, because Swift's `TimeZone(identifier:)` and other clients would not read them.
+ */
+export const TimeZone = z.string().refine(isTimeZone, M.timeZone);
 
 /** Hex git commit id (short or full). */
-export const GitSha = z.string().regex(/^[0-9a-f]{7,64}$/, "Expected a git commit id");
+export const GitSha = z.string().regex(/^[0-9a-f]{7,64}$/, M.gitSha);
 
 /** Low / medium / high, used by approvals, settings and policy conditions. */
 export const Risk = publish(z.enum(["low", "medium", "high"]), "Risk");
@@ -53,4 +76,36 @@ export type JsonValue = z.infer<typeof JsonValue>;
 /** Numeric comparison used by policy conditions, as written in config: `<50`, `>=3`, `10`. */
 export const NumericComparison = z
   .string()
-  .regex(/^(<|<=|>|>=|=)?\d+(\.\d+)?$/, "Expected a comparison like <50 or >=3");
+  .regex(/^(<|<=|>|>=|=)?\d+(\.\d+)?$/, M.numericComparison);
+
+/**
+ * Days (ISO weekday, 1 = Monday) and wall-clock hours. Used for the owner's working hours and
+ * for policy time windows. `end` before `start` means the window crosses midnight.
+ */
+export const WeeklyWindow = publish(
+  z.object({
+    days: z.array(z.int().min(1).max(7)).min(1).max(7),
+    start: ClockTime,
+    end: ClockTime,
+  }),
+  "WeeklyWindow",
+);
+export type WeeklyWindow = z.infer<typeof WeeklyWindow>;
+
+/** Token counts of one model call or a sum of them. */
+export const TokenUsage = publish(
+  z.object({
+    inputTokens: TokenCount,
+    outputTokens: TokenCount,
+    cacheTokens: TokenCount,
+  }),
+  "TokenUsage",
+);
+export type TokenUsage = z.infer<typeof TokenUsage>;
+
+/** Token counts and cost. `exact` is false when estimated from a subscription. */
+export const RunUsage = publish(
+  TokenUsage.extend({ costUsd: Usd, exact: z.boolean() }),
+  "RunUsage",
+);
+export type RunUsage = z.infer<typeof RunUsage>;

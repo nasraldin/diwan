@@ -1,8 +1,9 @@
 import { z } from "zod";
 
+import { ValidationMessage as M } from "../messages.js";
 import { Id, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
-import { NotificationEventId } from "../events/notification-events.js";
+import { NotificationEventId, notificationEventCatalog } from "../events/notification-events.js";
 
 /** Notification severities (glossary). */
 export const Severity = publish(z.enum(["critical", "needs_you", "update", "info"]), "Severity");
@@ -12,6 +13,7 @@ export type Severity = z.infer<typeof Severity>;
 export const Channel = publish(
   z.enum(["inapp", "push", "telegram", "whatsapp", "email", "webhook"]),
   "Channel",
+  { extensible: true },
 );
 export type Channel = z.infer<typeof Channel>;
 
@@ -20,7 +22,7 @@ export const Delivery = publish(
     channel: Channel,
     state: z.enum(["pending", "sent", "delivered", "failed"]),
     at: Timestamp,
-    error: z.string().min(1).nullable(),
+    error: z.string().min(1).nullable().default(null),
   }),
   "Delivery",
 );
@@ -38,18 +40,27 @@ export const LocalizedText = publish(z.object({ en: z.string(), ar: z.string() }
 export type LocalizedText = z.infer<typeof LocalizedText>;
 
 export const Notification = publish(
-  z.object({
-    id: Id,
-    event: NotificationEventId,
-    severity: Severity,
-    title: LocalizedText,
-    body: LocalizedText,
-    workItemId: Id.nullable(),
-    threadKey: z.string().min(1).describe("Groups notifications per task"),
-    actions: z.array(NotificationAction),
-    readAt: Timestamp.nullable(),
-    deliveries: z.array(Delivery),
-  }),
+  z
+    .object({
+      id: Id,
+      event: NotificationEventId,
+      severity: Severity,
+      title: LocalizedText,
+      body: LocalizedText,
+      workItemId: Id.nullable().default(null),
+      threadKey: z.string().min(1).describe("Groups notifications per task"),
+      actions: z.array(NotificationAction),
+      readAt: Timestamp.nullable().default(null),
+      deliveries: z.array(Delivery),
+    })
+    .refine(
+      (notification) =>
+        notificationEventCatalog[notification.event].includes(notification.severity),
+      {
+        message: M.severityForEvent,
+        path: ["severity"],
+      },
+    ),
   "Notification",
 );
 export type Notification = z.infer<typeof Notification>;
