@@ -18,7 +18,7 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | Usage, credits and cost tracking | Billing |
 | Notifications: in-app, push, Telegram, WhatsApp, email, webhook | Slack/Discord (later, via webhook) |
 | Desktop app (macOS), iOS & iPadOS app, web client | Android app — Phase 6, on hold |
-| Arabic + English, full RTL | Other languages |
+| Arabic + English built in, full RTL; owner-added languages and custom text ([21](21-languages-and-text.md), proposed) | Diwan shipping and maintaining languages other than English and Arabic |
 
 ## 2. Functional requirements
 
@@ -93,6 +93,7 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 
 ### 2.12 Language
 - **FR-46** Arabic and English across all clients and notification channels; per-device language choice; full RTL mirroring per [12](12-design-system-and-brand.md).
+- **FR-46b** *(proposed, [21](21-languages-and-text.md))* The owner can change the text of any string in any language, add a language by translating the standard file or by asking Diwan to translate it, preview changes on the real screens, publish them to every client and channel, and revert them.
 
 ### 2.13 Owner account & first run
 - **FR-47** First run per [S12](screens/S12-onboarding.md): language → where Diwan runs (this Mac / server) → owner account → about you → first workspace → workspace Overview.

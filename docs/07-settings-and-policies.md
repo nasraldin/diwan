@@ -88,6 +88,7 @@ Every settings UI shows the effective value, its origin scope and a lock icon.
 | `repo.delete` | Delete a repository on a host | ask + typed confirmation | Global 🔒 |
 | `assistant.act` | Assistant performs a non-destructive action (pause/resume, assign, comment) | ask (confirmation card) | — |
 | `assistant.run_command` | Assistant runs a whitelisted Diwan CLI command | ask | — |
+| `language.change` | An agent or the Assistant proposes text changes or a language pack (applied as a reviewed publish, [21 §9](21-languages-and-text.md)) *(proposed)* | ask | Global 🔒 |
 
 New actions default to **ask** until explicitly configured.
 

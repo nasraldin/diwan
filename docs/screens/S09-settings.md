@@ -15,7 +15,8 @@ Left: section list · Top: **Scope switcher** (Global ▸ Workspace ▸ Project 
 | **Skills** | Registry list, scope, targets, versions |
 | **Projects** | Repos, key, WIP limits, budgets, CI, gate labels |
 | **Devices** | Paired devices, last seen, revoke |
-| **Appearance & language** | Theme (System/Light/Dark), density, language (English/العربية) per device |
+| **Appearance & language** | Theme (System/Light/Dark), density, language (English/العربية, and any active language pack) per device |
+| **Languages & text** *(proposed)* | Languages, custom text, preview, publish, history, Diwan translation: [S17](S17-languages.md) |
 | **Audit** | Searchable log of every change and decision, revert |
 
 ## Interaction rules
