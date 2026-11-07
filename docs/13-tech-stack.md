@@ -82,7 +82,15 @@ Outputs (all committed; a test fails when they don't match the export):
 
 To change a token: edit the variable in Figma (set its code syntax if it is new), run the export script, save the result as `figma/variables.json`, then run `generate`.
 
-## 4. Versions policy
+## 4. Message catalogs (`packages/i18n`)
+
+- `src/locales/en.json` and `src/locales/ar.json` (also exported as `@diwan/i18n/en.json` and `@diwan/i18n/ar.json`). Keys are flat and dotted, values are ICU MessageFormat. Both files have the same keys; a test fails otherwise.
+- Key namespaces: `glossary.<codeIdentifier>` for every [glossary](glossary.md) term (where one identifier names two concepts, the UI concept wins: `glossary.machine`, `glossary.runner`), `mode.*`, `preset.*`, `approval.*`, `status.<StatusBadge id>`, `severity.<Severity id>`, `nav.*`, `layout.*`, `risk.*`, `count.<noun>` (plurals), `settings.<setting key>.label|description`, `validation.<ValidationMessage>` and `validation.issue.<Zod issue code>`.
+- Plurals: Arabic messages carry all six forms (`zero`, `one`, `two`, `few`, `many`, `other`); English uses `=0`, `one` and `other`, so both say "No projects" / «لا مشاريع» at zero.
+- `createI18n(locale)` returns a configured i18next instance (i18next-icu, flat keys, no fallback to English, Western digits). `intlLocale(locale)` gives the tag for `Intl` (`en-GB`, `ar-u-nu-latn`); `direction(locale)` the `dir`. `validationMessageKey(issue)` turns a Zod issue into a key: the contract's own `validation.*` key, or the generic one for its code.
+- Tests keep the catalogs honest: every `ValidationMessage` key and every setting label and description from `@diwan/contracts` has text in both languages; every term in `docs/glossary.md` has a key with exactly its English and Arabic; and the machine-checkable rules of [19 §6](19-voice-and-copy.md) (Latin in Arabic only for allowed names, no joined prefixes, «» quotes, Western digits, no calques, curly apostrophes, banned words).
+
+## 5. Versions policy
 
 Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan itself once phase 2 lands). Agent CLIs/SDKs are upgraded only after adapter contract tests pass.
 
