@@ -14,7 +14,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Database | **PostgreSQL + Drizzle ORM** (driver `pg`; `drizzle-kit` generates migrations) | Relational state + append-only events; `LISTEN/NOTIFY` wakes the event stream ([03 §2.1](03-architecture.md)) |
 | Orchestration | **Temporal** (TypeScript SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
-| Auth | **argon2id** (passwords), **SimpleWebAuthn** (passkeys/Touch ID), `otplib` (TOTP), rotating refresh tokens | Single owner, strong defaults |
+| Auth | **argon2id** from `node:crypto` (passwords, `m=65536,t=3,p=4`), **`@simplewebauthn/server`** 14.1.0 (passkeys/Touch ID; the only auth dependency), TOTP (RFC 6238) on `node:crypto`, **AES-256-GCM** from `node:crypto` for secrets kept at rest (TOTP secrets, code-host tokens), rotating refresh tokens | Single owner, strong defaults, one dependency — [ADR-0014](adr/0014-owner-account-and-device-sessions.md) |
 | Code hosts | **Octokit** + GitHub App (manifest flow), **@gitbeaker/rest** (GitLab REST v4, self-hosted), `simple-git` + git CLI | `packages/codehosts` behind one interface — ADR-0008 |
 | Embedded control plane | Electron main process supervises server, embedded Postgres (`embedded-postgres`) and Temporal dev server (`temporal server start-dev`) | Mac-only mode without Docker |
 | Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |

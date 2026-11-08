@@ -22,6 +22,7 @@ erDiagram
   NOTIFICATION }o--|| WORK_ITEM : "about"
   SKILL }o--o{ AGENT_PROFILE : "used by"
   OWNER ||--o{ DEVICE : "signs in on"
+  DEVICE ||--o{ SESSION : "signs in with"
   WORKSPACE ||--o{ CODE_HOST_CONNECTION : "uses"
   WORKSPACE }o--o{ RUNNER : "runs on"
   PROJECT ||--o{ PROJECT_CLONE : "cloned as"
@@ -39,15 +40,20 @@ erDiagram
 | `fullName`, `preferredName` | string | Greetings and notifications use `preferredName` |
 | `email` | string | Notifications, recovery |
 | `passwordHash` | argon2id | |
-| `passkeys[]` | WebAuthn credentials | |
-| `totp` | { secretRef, confirmedAt }? | Optional 2FA. The secret is encrypted at rest ([14 §3](14-security-and-privacy.md)); the record holds only a reference |
-| `recoveryCodes[]` | hashed | Single use |
+| `passkeys[]` | `Passkey` | WebAuthn credentials, public material only: `id`, `name` (“MacBook”), `publicKey`, `counter`, `transports[]`, `deviceId?`, `deviceType` (`singleDevice` · `multiDevice` = synced), `backedUp`, `createdAt`, `lastUsedAt?` |
+| `totp` | { secretRef, confirmedAt, lastUsedStep? }? | Optional 2FA. The secret is encrypted at rest ([14 §3](14-security-and-privacy.md)); the record holds only a reference. `lastUsedStep` is the last 30 s step a code was accepted for, so no code works twice |
+| `twoStepEnabled` | bool | Public view only, derived from `totp` |
+| `recoveryCodes[]` | { hash, usedAt? } | Single use |
+| `failedAttempts`, `lockCount`, `lockedUntil?` | int, int, timestamp | Failed password, TOTP or recovery-code attempts; consecutive locks since the last success; sign-in locked until then ([14 §3](14-security-and-privacy.md)) |
 | `timezone`, `workingHours` | | Default quiet hours |
 | `updatePreference` | `needs_me_only` · `balanced` · `everything` | Initial routing preset |
+| `createdAt` | timestamp | |
 | `locale` | — | Chosen per device, so it is stored on `Device`, not on Owner |
 
 ### Device / Session
-`Device`: `id`, `name`, `platform` (macos · ios · web · cli), `locale` (`en` · `ar`), `lastSeenAt`, `revokedAt`. `Session`: `id`, `deviceId`, `refreshTokenHash` (hash of the rotating refresh token), `expiresAt`, `idleLockMinutes`.
+`Device`: `id`, `name`, `platform` (macos · ios · web · cli), `locale` (`en` · `ar`), `lastSeenAt`, `revokedAt?`, `createdAt`, `confirmedAt?` (when its first sign-in completed). `DeviceRecord` adds `keyHash` (SHA-256 of the device key).
+
+`Session`: `id`, `deviceId`, `createdAt`, `lastActiveAt` (last request; the idle lock counts from here), `authenticatedAt` (last sign-in or passkey unlock; step-up counts from here), `expiresAt` (30 days after the last refresh), `idleLockMinutes`. `SessionRecord` adds `accessTokenHash`, `accessExpiresAt`, `refreshTokenHash` (the rotating refresh token), `previousRefreshTokenHash?` (the token it replaced, accepted once within the refresh grace), `refreshedAt` and `revokedAt?`. Token hashes are SHA-256. See [03 §2.1a](03-architecture.md).
 
 ### SetupChecklist
 `workspaceId`, `items[]` ({ id: C1…C6, state: pending · active · done · skipped · locked, completedAt }).
@@ -168,7 +174,7 @@ Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `paylo
 `key` (schema id), `scope`, `value`, `locked`, `version`. The key must be in the settings catalog, the value must match that setting's type and the scope must be one it allows. Effective value resolved per [07](07-settings-and-policies.md).
 
 ### Notification
-`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `threadKey` (group per task), `actions[]`, `readAt`, `deliveries[]` ({ channel, state, at, error }). `severity` must be one the event carries in [08 §3](08-notifications.md). *Planned ([21 §11](21-languages-and-text.md)): `title`/`body` become `{ messageKey, params }`, rendered per device and per channel (each channel gets a `language`), so custom text and added languages reach notifications.*
+`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `deviceId?` (the device it is about, on auth notifications), `threadKey` (group per task), `actions[]`, `readAt`, `deliveries[]` ({ channel, state, at, error }). `severity` must be one the event carries in [08 §3](08-notifications.md). *Planned ([21 §11](21-languages-and-text.md)): `title`/`body` become `{ messageKey, params }`, rendered per device and per channel (each channel gets a `language`), so custom text and added languages reach notifications.*
 
 ### Skill
 `id`, `name`, `description`, `content` (markdown + files), `scope`, `targets` (which adapters), `version`.
@@ -267,5 +273,5 @@ Conventions:
 - **Event unions** (`RunEvent`, `DomainEvent`, `AssistantSource`) carry an OpenAPI `discriminator`, so generated clients get one named case per variant (`RunEventRateLimited` → Swift `.rateLimited`).
 - **Validation messages are i18n keys** (`ValidationMessage`, e.g. `validation.clockTime`), never English text. Their English and Arabic text lives in `packages/i18n`; clients pick the key with `validationMessageKey(issue)` ([13 §4](13-tech-stack.md)).
 - Working hours and policy time windows share one shape, `WeeklyWindow`; token counts share `TokenUsage` and `RunUsage`.
-- **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp` and `recoveryCodes`; `Session` leaves out `refreshTokenHash`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
+- **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp`, `recoveryCodes` and the lock state (`failedAttempts`, `lockCount`, `lockedUntil`); `Device` leaves out `keyHash`; `Session` leaves out the token hashes, `accessExpiresAt`, `refreshedAt` and `revokedAt`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `DeviceRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
 - The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema, and a path per route in `apiRoutes`, [03 §2.1](03-architecture.md)). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`, and CI builds and tests it on every PR. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.

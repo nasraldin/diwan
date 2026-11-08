@@ -2,13 +2,30 @@
 
 Branch `diwan/DIW-106-owner-auth` from `main` at `2c2d2a3`. Task row: docs/15 › DIW-106. Plan: [docs/superpowers/plans/2026-11-08-diw-106-owner-auth.md](docs/superpowers/plans/2026-11-08-diw-106-owner-auth.md).
 
-Depends on PR #21 (Phase 1 follow-ups: `error.*` keys, DIW-106 row duties). Rebase on `main` once #21 merges, before Task 2.
+Depends on PR #21 (Phase 1 follow-ups: `error.*` keys, DIW-106 row duties), still open on 2026-11-08; its branch is merged in (`5732b2a`). Merge or rebase on `main` once #21 merges, before opening this PR.
 
 ## Status
 - [x] Plan written (11 tasks)
 - [x] Owner approved the plan (2026-11-08); run subagent-driven
-- [ ] Tasks 1–11
+- [x] Tasks 1–11 (Task 11: docs match the build; Compose-path check passed, see Evidence)
 - [ ] PR, CI green, review, HANDOFF removed
+
+## Next
+Final whole-branch review, then PR "DIW-106 Owner auth" (AC checklist below, Compose-path log lines in the PR body). Remove this file in a final commit once CI is green and the review is done.
+
+## Evidence (docs/15 › DIW-106 acceptance criteria → tests)
+- US-13 owner creation, first run only: `routes/owner.test.ts` › "creates the owner and signs in on the first device", "status before and after owner creation".
+- No sign-up after the owner exists: `routes/owner.test.ts` › "no sign-up after the owner exists", "two concurrent creates: one 201, one 409".
+- New-device Critical event: `routes/auth.test.ts` › "a new device signing in emits a Critical auth.new_device notification"; `routes/owner.test.ts` › "creating the owner emits no new-device notification".
+- TOTP secret encrypted at rest, only `secretRef` stored: `routes/totp.test.ts` › "TOTP secret is encrypted at rest; only secretRef is stored", "the pending secret is encrypted at rest too".
+- Loopback-only restriction lifted: `server.test.ts` › "starts on 0.0.0.0"; setup code beyond loopback: `routes/owner.test.ts` › "a server listening beyond loopback asks loopback requests for the setup code too", "a proxied first-owner request needs the setup code", "the setup code expires after 60 minutes".
+- Every route protected, stream included: `auth/hook.test.ts` › "every non-public route answers 401 without a token", "an unknown route needs a session too, so it reveals nothing", "health stays open", "the event stream refuses an upgrade without a token".
+- Revoking a device closes its stream: `routes/devices.test.ts` › "revoking a device closes its open event stream"; `routes/events.test.ts` › "an open stream closes with 4401 at the next ping once its device is revoked by any path".
+- Idle lock / unlock / step-up: `auth/hook.test.ts` › "after 30 idle minutes on macos, owner routes answer session_locked and session routes still work", "ios locks after 5 idle minutes", "listEvents does not count as activity", "a step-up operation answers reauth_required 11 minutes after sign-in, and works within 10"; `routes/passkeys.test.ts` › "unlock with the passkey after the idle lock", "unlock needs a passkey"; `routes/events.test.ts` › "an open stream closes with 4423 once the session idles past its lock".
+- Failed-attempt lock: `routes/auth.test.ts` › "five wrong passwords lock for a minute", "consecutive locks escalate 1, 5, 15, then 60 minutes", "a successful sign-in resets the escalation"; `routes/passkeys.test.ts` › "passkey sign-in works while password sign-in is locked".
+- Refresh grace: `auth/sessions.test.ts` › "refresh grace: the previous token within 60 s from the same device rotates again", "refresh reuse after 60 s revokes the session and closes its stream".
+- Compose path (Task 11, manual, 2026-11-08): `postgres@sha256:e3d24f69…3c42`, `DIWAN_HOST=0.0.0.0`: stderr `diwan-server: setup code <redacted> (valid until …)`; health 200; `GET /v1/events` without token 401; stream upgrade without token 401; `getAuthStatus` `{ownerExists:false,setupCodeRequired:true}`; `createOwner` without code 403 `setup_code_required`, with it 201; `getOwner` with the access token 200; second create 409 `owner_exists`; SIGTERM → "shutting down", exit 0.
+- Docs synced (Task 11): docs/03 §2.1/§2.1a, docs/04, docs/08 §3, docs/13 §1, docs/14 §1–§3b, docs/17 §4 B1 and §10, ADR-0014, README Develop, `.env.example`.
 
 ## Owner decisions (2026-11-08, verbatim)
 1. Owner account + rotating per-device sessions; write a new ADR superseding ADR-0006 and fix docs/03 and docs/14; QR pairing later.

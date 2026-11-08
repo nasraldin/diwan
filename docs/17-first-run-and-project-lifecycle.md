@@ -58,7 +58,7 @@ Moving later from Mac to server: **Settings → Diwan server → Move to server*
 | Full name | Required |
 | Preferred name | Required; used for greetings and notifications ("Nasr" / "نصر") |
 | Email | Required; used for email notifications and recovery |
-| Password | ≥ 12 chars, strength meter, checked against breached-password list (offline k-anonymity list bundled) |
+| Password | ≥ 12 chars, strength meter, checked offline against a bundled breached-password list (from Pwned Passwords, [14 §3](14-security-and-privacy.md)) |
 | Passkey / Touch ID | Strongly recommended; becomes the default daily sign-in |
 | Recovery codes | 10 single-use codes, shown once, download/print |
 | 2FA (TOTP) | Optional at setup; required to sign in from a new device if enabled |
@@ -224,4 +224,4 @@ See [04 · Domain model](04-domain-model.md): `Owner`, `Device`, `Session`, `Cod
 1. Install server (Docker Compose) and open its URL from the desktop app.
 2. **Move to server** exports Postgres + Temporal state, imports on server, verifies counts.
 3. Runners are re-pointed automatically; the embedded control plane shuts down.
-4. Devices re-sign-in with existing credentials (passkeys are re-registered for the new origin).
+4. Devices sign in again with their existing credentials. Passkeys keep working, because the embedded server and the remote server use the same RP ID ([ADR-0014 › RP ID](adr/0014-owner-account-and-device-sessions.md#rp-id)); only changing the RP ID would make them unusable.

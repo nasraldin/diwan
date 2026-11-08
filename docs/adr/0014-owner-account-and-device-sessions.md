@@ -32,14 +32,14 @@ Passkeys need a stable WebAuthn relying party ID (RP ID), and Apple's associated
 - **Server config.** `DIWAN_RP_ID` (a bare host) and `DIWAN_RP_ORIGINS`. Set the origins to `https://<rpId>`, which is the origin native Apple clients report. The embedded Mac server and a remote server use the same RP ID, so passkeys survive a move from Mac to server when the database moves with them. Changing the RP ID invalidates every passkey. DIW-106 stays server-side and reads the RP ID from config.
 - **Desktop.** Electron 45 or later, with `app.configureWebAuthn({ platformPasskeys: true })` ([electron/electron#51563](https://github.com/electron/electron/pull/51563); the earlier Touch ID support is [#51411](https://github.com/electron/electron/pull/51411)). The app must be signed, with Associated Domains `webcredentials:<rpId>` and an embedded provisioning profile. **Open risk:** Chromium requires an HTTPS renderer origin under the RP ID, and no source confirms that an intercepted origin passes. DIW-111 runs a spike that serves the renderer at `https://app.<rpId>` through `protocol.handle`. The fallback is a native helper that calls `ASAuthorizationController` from the main process. That adds a dependency and needs owner approval.
 - **iOS.** Associated Domains `webcredentials:<rpId>`. Apple's CDN fetches the AASA file, not the device, so it must be public ([Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains), [Supporting passkeys](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys)). Use `?mode=developer` in development builds only.
-- **Docs.** docs/17 §10 says "passkeys are re-registered for the new origin". That is wrong when the RP ID stays the same. docs/17 is updated in the same PR (plan Task 11).
+- **Docs.** docs/17 §10 used to say passkeys are re-registered after a move to a server. That was wrong when the RP ID stays the same, and docs/17 now says so.
 
 ## Consequences
-- Every route is protected except the few marked public (health, first-run owner creation). The event stream is protected too.
+- Every route is protected except the few marked public (health, first-run owner creation, sign-in and token refresh). The event stream is protected too.
 - The lock lives on the server, so a stolen unlocked client cannot keep working past the idle limit.
 - A lost device is handled by revoking it; a lost passkey is handled by a recovery code.
 - Two-step secrets and host tokens share one key and one code path, so there is one thing to rotate and one thing to audit. Losing the key file loses both.
-- docs/03 and docs/14 are updated to match (encryption scheme, sessions, devices); docs/14 §3b is rewritten once DIW-303 lands.
+- docs/03 (§2.1 routes and auth, §2.1a sessions), docs/04, docs/13 and docs/14 (§1, §3, §3a, §3b) are updated to match in the DIW-106 PR; docs/14 §3b is rewritten again once DIW-303 lands.
 - Passkey unlock ties the owner experience to platform passkey support. The RP ID section records how that is met.
 
 ## Alternatives considered

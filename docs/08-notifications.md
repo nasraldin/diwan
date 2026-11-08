@@ -37,8 +37,8 @@ Group labels (the routing rows in Settings › Notifications) use the plural whe
 | `provider.switched` | info/update | {from} limit reached — {to} took over | Open |
 | `plan.proposed` | update | Plan ready for {item}: {n} tasks | Review plan |
 | `catchup.daily` | info | Since you last looked | Open Home |
-| `auth.new_device` | critical | New sign-in on {device} | It was me · Revoke |
-| `auth.failed_attempts` | critical | 5 failed sign-in attempts | Open Devices |
+| `auth.new_device` | critical | New sign-in on {device} | It was me (`device.confirm`) · Revoke (`device.revoke`) |
+| `auth.failed_attempts` | critical | {count} failed sign-in attempts | View devices (`devices.open`) |
 | `project.provisioned` | update | {project} is ready | Open board · Plan first feature |
 | `project.provision_failed` | needs_you | Setting up {project} stopped at: {step} | Fix · Retry |
 | `repo.drift_detected` | needs_you | {repo}: {setting} changed on {host} | Fix · Ignore |
@@ -47,6 +47,8 @@ Group labels (the routing rows in Settings › Notifications) use the plural whe
 | `language.outdated` *(planned)* | info | {language}: {n} new strings to translate | Translate with Diwan · Open |
 | `language.translated` *(planned)* | update | {language} is translated · {n} strings to review | Review |
 | `language.translation_paused` *(planned)* | needs_you | Translating {language} paused: no provider available | Open Agents · Resume |
+
+Auth notifications carry `deviceId` when they are about one device: `auth.new_device` sets it to the device that signed in, and its actions answer `confirmDevice` or `revokeDevice` for that device ([03 §2.1](03-architecture.md)). Its body reads “If this wasn’t you, revoke it now.” `auth.failed_attempts` has no `deviceId` (a failed sign-in has no device yet); one is sent per lock, and its body gives the lock length, which grows with consecutive locks: “Sign-in is locked for {minutes} minutes.” (1, 5, 15, then 60, [14 §3](14-security-and-privacy.md)).
 
 ## 4. Routing rules
 
