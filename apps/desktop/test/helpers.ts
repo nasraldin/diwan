@@ -153,3 +153,67 @@ export async function eventually<T>(
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
 }
+
+/**
+ * Builds a stand-in for initdb: a tiny native program, so `ps` shows exactly the argv it was
+ * started with (a shell script would show `/bin/sh <script> …`). While `<program>.slow` exists
+ * it creates the PGDATA folder its `--pgdata=` names (a first run that started) and then waits
+ * forever; otherwise it runs `realInitdb` with the same arguments.
+ */
+export async function buildInitdbStandIn(dir: string, realInitdb: string): Promise<string> {
+  const { execFile } = await import("node:child_process");
+  const { writeFile } = await import("node:fs/promises");
+  const source = join(dir, "initdb-stand-in.c");
+  const program = join(dir, "initdb-stand-in");
+  await writeFile(
+    source,
+    `#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+int main(int argc, char **argv) {
+  char flag[4096];
+  snprintf(flag, sizeof flag, "%s.slow", argv[0]);
+  if (access(flag, F_OK) == 0) {
+    for (int i = 1; i < argc; i++) {
+      if (strncmp(argv[i], "--pgdata=", 9) == 0) {
+        char version[4096];
+        mkdir(argv[i] + 9, 0700);
+        snprintf(version, sizeof version, "%s/PG_VERSION", argv[i] + 9);
+        FILE *file = fopen(version, "w");
+        if (file != NULL) { fputs("18\\n", file); fclose(file); }
+      }
+    }
+    for (;;) pause();
+  }
+  argv[0] = ${JSON.stringify(realInitdb)};
+  execv(argv[0], argv);
+  return 127;
+}
+`,
+  );
+  await new Promise<void>((resolve, reject) => {
+    execFile("cc", ["-O0", "-o", program, source], (error) => {
+      if (error === null) resolve();
+      else reject(new Error("cannot build the initdb stand-in", { cause: error }));
+    });
+  });
+  await writeFile(`${program}.slow`, "");
+  return program;
+}
+
+/** A native program that accepts any arguments and waits until signalled. */
+export async function buildWaiter(dir: string): Promise<string> {
+  const { execFile } = await import("node:child_process");
+  const { writeFile } = await import("node:fs/promises");
+  const source = join(dir, "waiter.c");
+  const program = join(dir, "waiter");
+  await writeFile(source, "#include <unistd.h>\nint main(void) { for (;;) pause(); }\n");
+  await new Promise<void>((resolve, reject) => {
+    execFile("cc", ["-O0", "-o", program, source], (error) => {
+      if (error === null) resolve();
+      else reject(new Error("cannot build the waiter", { cause: error }));
+    });
+  });
+  return program;
+}

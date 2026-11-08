@@ -5,37 +5,40 @@ import { z } from "zod";
 import { readJson } from "./files.js";
 import { type ProcessIdentity, isSameProcess, terminateIdentified } from "./processes.js";
 
-/** What the guard (pid) and then the app (start time) write to a `--record` file. */
-const Recorded = z.object({
+/** What the guard publishes with `--record`: never without the start time. */
+export const Recorded = z.object({
   pid: z.number().int().positive(),
-  startedAt: z.string().nullable().optional(),
+  startedAt: z.string().min(1),
+  command: z.string().min(1),
 });
+export type Recorded = z.infer<typeof Recorded>;
+
+/** A record's identity, or null when the file is missing or not a complete record. */
+export async function readRecord(file: string): Promise<ProcessIdentity | null> {
+  const parsed = Recorded.safeParse(await readJson(file));
+  return parsed.success ? parsed.data : null;
+}
 
 /**
  * After an unclean exit (the app and the guard both killed): stops the program a `--record`
- * file names, but only if that pid still runs `program` with `marker` (and started when
- * recorded, if the start time got written). Removes the record either way. Returns the pid it
- * stopped, or null.
+ * file names, but only if the record is for exactly `expectedCommand` (rebuilt from the argv we
+ * would start, never trusted from the file) and that pid still runs exactly that command line
+ * and started when recorded. Removes the record either way. Returns the pid it stopped, or null.
  */
 export async function reapRecorded(
   file: string,
-  program: string,
-  marker: string,
+  expectedCommand: string,
   steps: readonly (readonly [NodeJS.Signals, number])[],
 ): Promise<number | null> {
-  const recorded = Recorded.safeParse(await readJson(file));
+  const recorded = await readRecord(file);
   let stopped: number | null = null;
-  if (recorded.success) {
-    const identity: ProcessIdentity = {
-      pid: recorded.data.pid,
-      program,
-      marker,
-      startedAt: recorded.data.startedAt ?? null,
-    };
-    if (await isSameProcess(identity)) {
-      await terminateIdentified(identity, steps);
-      stopped = identity.pid;
-    }
+  if (
+    recorded !== null &&
+    recorded.command === expectedCommand &&
+    (await isSameProcess(recorded))
+  ) {
+    await terminateIdentified(recorded, steps);
+    stopped = recorded.pid;
   }
   await rm(file, { force: true });
   return stopped;

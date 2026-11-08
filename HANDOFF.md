@@ -120,6 +120,31 @@ new `controlPlane.*` copy passes `validateCatalog`; ICU fixture regenerated. Coo
   use the `basic_text` fallback that the app refuses; the runner also has no display. Covered
   locally on macOS (evidence in the PR).
 
+## Review round 4 (Codex at 003966e: R5, R6, R8, R9, R10) — coordinator decisions applied
+- **R6** identity = pid + exact whole command line + start time. The command line is rebuilt
+  from the exact argv we spawn (`commandLine(program, args)`, the same argv builders used for
+  spawning postgres, initdb and temporal) and compared for equality with `ps -ww -o command=`;
+  no markers, no interpreter rule. Records must carry pid, startedAt and command (no PID-only
+  record path); the reaper also requires `record.command === expected`. `postmaster.pid`: exact
+  ours → stop; mentions our PGDATA but not exact → left alone; unrelated or gone → stale file
+  removed. On the old API the probe stopped the other folder's process.
+- **R8** `spawnGuarded`: identity arrives with the guard's `spawned` message; both derived
+  promises are handled; a program that cannot start surfaces once via `exited` (guard 127).
+  Test runs in plain Node; failed on old code (caller exit 1).
+- **R9** guard installs stop handlers before spawning; captures its child's start time itself;
+  publishes the record atomically (temp in the same 0700 folder, fsync, rename, folder fsync);
+  on any failure stops and awaits the child and exits 70. Also fixed: the guard's own
+  `disconnect` after a normal exit no longer overwrote the program's exit code. Tests failed on
+  old code (exit 1, no stop).
+- **R5** teardown stops only registered identities: fixtures (helpers append to
+  `<testRoot>/registry.jsonl`) and programs with a guard record under the root; scanning is
+  report-only. Test: a registered and a recorded process are stopped, an independent Node
+  observer of a file under the root is not; the old selection picked that observer.
+- **R10** documented in docs/03 §2.7a; test shows a stored start time from another time zone
+  never matches and nothing is signalled (fail-safe).
+- Tests now build two tiny C helpers with `cc` (a waiter and an initdb stand-in) so `ps`
+  shows exactly the argv; a shell script would show `/bin/sh <script> …`.
+
 ## Dependencies added (exact, catalog)
 - `electron` 45.2.3 (desktop dev dependency; docs/13 Desktop; ADR-0014 needs ≥ 45)
 - `playwright-core` 1.65.0 (desktop dev dependency; docs/13 Tests: Playwright)

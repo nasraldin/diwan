@@ -17,7 +17,8 @@ function ps(pid: number, field: "command" | "lstart"): Promise<string | null> {
   return new Promise((resolve) => {
     execFile(
       "ps",
-      ["-o", `${field}=`, "-p", String(pid)],
+      // -ww: never truncate the command line.
+      ["-ww", "-o", `${field}=`, "-p", String(pid)],
       { env: { PATH: "/bin:/usr/bin", LC_ALL: "C" } },
       (error, stdout) => {
         const text = stdout.trim();
@@ -106,47 +107,36 @@ export function freePort(host = "127.0.0.1"): Promise<number> {
 }
 
 /**
- * Who a process is, beyond its pid (pids are reused): the program it runs, one exact argument
- * that ties it to a data folder (`-D <pgdata>`, `--db-filename <db>`, `--pgdata=<pgdata>`), and
- * its start time when known. Signals go only to a process that still matches all three.
+ * Who a process is, beyond its pid (pids are reused): its exact command line and its start time.
+ * `command` is the argv we spawned it with, joined by spaces, which is how `ps -o command=`
+ * prints it (macOS flattens argv that way). It is rebuilt from the exact program and arguments
+ * we would start, never taken from what is found running. Signals go only to a process whose
+ * command line equals it exactly and whose start time is the recorded one.
+ *
+ * Limits, both fail-safe or theoretical: `ps` prints the start time to the second and in local
+ * time, so a time-zone change makes a stored identity stop matching (the process is then left
+ * alone, never signalled); and two different argvs can flatten to the same text (a path with a
+ * space versus two arguments), which cannot happen for argv we build ourselves.
  */
 export interface ProcessIdentity {
   pid: number;
-  program: string;
-  /** Must appear as whole words in its command line; null when the program alone identifies it. */
-  marker: string | null;
-  /** `ps -o lstart=` when it was identified; null when only the pid was recorded. */
-  startedAt: string | null;
+  command: string;
+  /** `ps -o lstart=` with LC_ALL=C, captured when the process was started. */
+  startedAt: string;
 }
 
-const startsWithWord = (text: string, word: string): boolean =>
-  text === word || text.startsWith(`${word} `);
+/** The command line `ps` shows for this program and argv. */
+export const commandLine = (program: string, args: readonly string[]): string =>
+  [program, ...args].join(" ");
 
-/**
- * Whether `command` (as `ps -o command=` prints it) runs `program` (first word, or second after
- * an interpreter such as `/bin/sh` for a script) and carries `marker` as whole words, not as a
- * prefix of a longer path (`/data` must not match `/data-other`).
- */
-export function commandMatches(command: string, program: string, marker: string | null): boolean {
-  const space = command.indexOf(" ");
-  const runs =
-    startsWithWord(command, program) ||
-    (space > 0 && startsWithWord(command.slice(space + 1), program));
-  if (!runs) return false;
-  return marker === null || ` ${command} `.includes(` ${marker} `);
-}
-
-/** Whether `identity.pid` is still the process it names. */
+/** Whether `identity.pid` is still exactly the process it names. */
 export async function isSameProcess(identity: ProcessIdentity): Promise<boolean> {
   if (!isAlive(identity.pid)) return false;
   const [command, started] = await Promise.all([
     commandOf(identity.pid),
-    identity.startedAt === null ? Promise.resolve(null) : startTimeOf(identity.pid),
+    startTimeOf(identity.pid),
   ]);
-  if (command === null || !commandMatches(command, identity.program, identity.marker)) {
-    return false;
-  }
-  return identity.startedAt === null || started === identity.startedAt;
+  return command === identity.command && started === identity.startedAt;
 }
 
 /**

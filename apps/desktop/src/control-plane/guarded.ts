@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { rm } from "node:fs/promises";
 
-import { writeFileAtomic } from "./files.js";
-import { type ProcessIdentity, startTimeOf, terminateIdentified } from "./processes.js";
+import { type ProcessIdentity, commandLine, terminateIdentified } from "./processes.js";
+import { ControlPlaneFailure } from "./status.js";
 import type { RotatingLog } from "./rotating-log.js";
 
 export interface ExitInfo {
@@ -28,14 +28,9 @@ export interface GuardedOptions extends Runtime {
   /** Gets the program's stdout and stderr. */
   log: RotatingLog;
   /**
-   * The argument (whole words) that ties this run to its data folder, e.g. `-D <pgdata>`; with
-   * the program and start time it identifies the process before any signal is sent to it.
-   */
-  marker: string | null;
-  /**
-   * A file that holds the program's pid from the moment it is spawned (the guard writes it
-   * synchronously), then its start time too, so a later start can find it if both the app and
-   * the guard were killed. Removed once the program has exited.
+   * A file the guard publishes atomically right after the spawn, with the program's pid, start
+   * time and exact command line, so a later start can find it if both the app and the guard were
+   * killed. Removed once the program has exited.
    */
   record?: string;
 }
@@ -45,7 +40,7 @@ export interface GuardedProcess {
   readonly pid: Promise<number>;
   /** The guard's pid. */
   readonly guardPid: Promise<number>;
-  /** Who the program is (pid, start time, program, marker), once it started. */
+  /** Who the program is (pid, exact command line, start time), once it started. */
   readonly identity: Promise<ProcessIdentity>;
   readonly exited: Promise<ExitInfo>;
   /** Whether it has exited. */
@@ -76,7 +71,7 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
   guard.stderr?.on("data", (chunk: Buffer) => options.log.write(chunk));
 
   let done = false;
-  let identity: Promise<ProcessIdentity> | undefined;
+  let identity: ProcessIdentity | undefined;
   /**
    * The guard is gone. Normally its program went first; if the guard itself was killed, the
    * program is still running with nobody watching it, so stop it from here (after checking the
@@ -85,7 +80,7 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
   const reapProgram = async (): Promise<void> => {
     if (identity === undefined) return;
     // Checked against the identity before every signal: a reused pid is never touched.
-    await terminateIdentified(await identity, [[options.stopSignal, options.graceMs]]);
+    await terminateIdentified(identity, [[options.stopSignal, options.graceMs]]);
   };
   const exited = new Promise<ExitInfo>((resolve) => {
     const finish = (info: ExitInfo) => {
@@ -107,35 +102,35 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
       finish({ code: 127, signal: null });
     });
   });
-  const pid = new Promise<number>((resolve, reject) => {
+  const command = commandLine(options.program, options.args);
+  const started = new Promise<ProcessIdentity>((resolve, reject) => {
     guard.on("message", (message: unknown) => {
-      const { type, pid: spawned } = (message ?? {}) as { type?: unknown; pid?: unknown };
-      if (type === "spawned" && typeof spawned === "number") {
-        identity = startTimeOf(spawned).then(async (startedAt) => {
-          const known = {
-            pid: spawned,
-            program: options.program,
-            marker: options.marker,
-            startedAt,
-          };
-          if (options.record !== undefined) {
-            await writeFileAtomic(options.record, JSON.stringify(known)).catch(() => undefined);
-          }
-          return known;
-        });
-        resolve(spawned);
+      const { type, pid: spawned, startedAt } = (message ?? {}) as Record<string, unknown>;
+      if (type === "spawned" && typeof spawned === "number" && typeof startedAt === "string") {
+        // The guard read the start time itself, before reporting: the identity is complete.
+        identity = { pid: spawned, command, startedAt };
+        resolve(identity);
       }
     });
     void exited.then(() => {
-      reject(new Error(`${options.program} exited before it started`));
+      reject(
+        new ControlPlaneFailure(
+          "start_failed",
+          null,
+          `${options.program} exited before it started`,
+        ),
+      );
     });
   });
-  // Callers that only await `exited` must not see an unhandled rejection.
+  // A program that cannot start surfaces once, through `exited` and the caller's own start
+  // error; these derived promises must never become unhandled rejections.
+  started.catch(() => undefined);
+  const pid = started.then((known) => known.pid);
   pid.catch(() => undefined);
 
   return {
     pid,
-    identity: pid.then(() => identity ?? Promise.reject(new Error("not started"))),
+    identity: started,
     guardPid: Promise.resolve(guard.pid ?? -1),
     exited,
     get done() {
@@ -151,7 +146,7 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
       });
       const result = await Promise.race([exited, timeout]);
       if (result !== null) return result;
-      if (identity !== undefined) await terminateIdentified(await identity, []);
+      if (identity !== undefined) await terminateIdentified(identity, []);
       guard.kill("SIGKILL");
       return exited;
     },

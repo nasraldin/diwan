@@ -1,4 +1,4 @@
-import { access, constants } from "node:fs/promises";
+import { access, constants, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -7,6 +7,7 @@ import type { Logger } from "pino";
 import { grpcHealthCheck } from "./grpc-health.js";
 import { type GuardedProcess, type Runtime, childEnvironment, spawnGuarded } from "./guarded.js";
 import type { DataLayout } from "./layout.js";
+import { commandLine } from "./processes.js";
 import { reapRecorded } from "./records.js";
 import { RotatingLog } from "./rotating-log.js";
 import type { ControlPlaneState } from "./state.js";
@@ -75,32 +76,11 @@ export class TemporalComponent implements Component {
     const process = spawnGuarded({
       ...this.options.runtime,
       program: temporalPath,
-      args: [
-        "server",
-        "start-dev",
-        "--db-filename",
-        layout.temporalDb,
-        "--ip",
-        "127.0.0.1",
-        "--port",
-        String(grpc),
-        "--http-port",
-        String(http),
-        "--metrics-port",
-        String(metrics),
-        "--headless",
-        "--log-format",
-        "json",
-        "--log-level",
-        "warn",
-        "--dynamic-config-value",
-        `frontend.httpAllowedHosts=["127.0.0.1:${String(http)}"]`,
-      ],
+      args: this.args(grpc, http, metrics),
       stopSignal: "SIGTERM",
       graceMs: 15_000,
       env: childEnvironment(),
       log: this.log,
-      marker: this.marker(),
       record: this.runFile,
     });
     this.process = process;
@@ -136,21 +116,50 @@ export class TemporalComponent implements Component {
     return grpcHealthCheck(this.address());
   }
 
-  /**
-   * After an unclean exit: a Temporal dev server still running on this data folder's store
-   * (recorded pid, and its command line names our database file) is stopped before a new one
-   * opens the same SQLite file.
-   */
-  private async reapOrphan(): Promise<void> {
-    const pid = await reapRecorded(this.runFile, this.options.temporalPath, this.marker(), [
-      ["SIGTERM", 15_000],
-    ]);
-    if (pid !== null)
-      this.logger.warn({ pid }, "stopping a temporal left running by an earlier run");
+  /** The exact argv the dev server runs with (spawn and the reaper's expected command line). */
+  private args(grpc: number, http: number, metrics: number): string[] {
+    return [
+      "server",
+      "start-dev",
+      "--db-filename",
+      this.options.layout.temporalDb,
+      "--ip",
+      "127.0.0.1",
+      "--port",
+      String(grpc),
+      "--http-port",
+      String(http),
+      "--metrics-port",
+      String(metrics),
+      "--headless",
+      "--log-format",
+      "json",
+      "--log-level",
+      "warn",
+      "--dynamic-config-value",
+      `frontend.httpAllowedHosts=["127.0.0.1:${String(http)}"]`,
+    ];
   }
 
-  /** Ties a Temporal process to this data folder's store. */
-  private marker(): string {
-    return `--db-filename ${this.options.layout.temporalDb}`;
+  /**
+   * After an unclean exit: the Temporal dev server the guard recorded is stopped before a new one
+   * opens the same SQLite file, but only if it runs exactly the command line this folder's
+   * recorded ports give (and started when recorded). Runs before ports are chosen, so the ports
+   * in the state are the ones it was started with.
+   */
+  private async reapOrphan(): Promise<void> {
+    const { temporal, temporalHttp, temporalMetrics } = this.options.state.ports;
+    if (temporal === undefined || temporalHttp === undefined || temporalMetrics === undefined) {
+      await rm(this.runFile, { force: true });
+      return;
+    }
+    const expected = commandLine(
+      this.options.temporalPath,
+      this.args(temporal, temporalHttp, temporalMetrics),
+    );
+    const pid = await reapRecorded(this.runFile, expected, [["SIGTERM", 15_000]]);
+    if (pid !== null) {
+      this.logger.warn({ pid }, "stopping a temporal left running by an earlier run");
+    }
   }
 }

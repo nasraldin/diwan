@@ -1,21 +1,28 @@
 #!/usr/bin/env node
 /**
- * Runs one native program (Postgres, the Temporal dev server) on behalf of the control plane,
- * and makes sure it never outlives the app: when the parent's IPC channel closes — the app quit,
- * crashed or was killed with SIGKILL — or when this guard gets SIGTERM/SIGINT, it sends the
- * program its stop signal, then SIGKILL after the grace period, and exits with the program.
+ * Runs one native program (Postgres, initdb, the Temporal dev server) on behalf of the control
+ * plane, and makes sure it never outlives the app: when the parent's IPC channel closes — the
+ * app quit, crashed or was killed with SIGKILL — or when this guard gets SIGTERM/SIGINT, it sends
+ * the program its stop signal, then SIGKILL after the grace period, and exits with the program.
  *
  * Usage: node guard.js [--record <file>] <stop signal> <grace ms> <program> [args…]
  *
- * With --record, the program's pid is written to <file> synchronously, right after the spawn,
- * so it is on disk before anything else can happen (the app then adds its start time).
+ * Right after the spawn the guard reads the program's start time (`ps -o lstart=`) and reports
+ * `{ pid, startedAt }` to the app. With --record it first publishes `{ pid, startedAt, command }`
+ * to <file> atomically (temporary file in the same folder, fsync, rename), so a later start can
+ * find the program if the app and this guard both die. If either step fails, the guard stops
+ * the program and exits non-zero: it never leaves a program it cannot account for.
  *
  * Self-contained (only `node:` imports, erasable TypeScript), so tests can run the source file
  * directly with Node's type stripping.
  */
-import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { closeSync, fsyncSync, openSync, renameSync, rmSync, writeSync } from "node:fs";
 import { constants } from "node:os";
+import { dirname } from "node:path";
+
+/** Exit code when the start time could not be read or the record could not be published. */
+const IDENTITY_FAILED = 70;
 
 const argv = process.argv.slice(2);
 const record = argv[0] === "--record" ? argv[1] : undefined;
@@ -30,41 +37,100 @@ if (
   !/^\d+$/.test(graceArg) ||
   program === undefined
 ) {
-  process.stderr.write("usage: guard <stop signal> <grace ms> <program> [args…]\n");
+  process.stderr.write(
+    "usage: guard [--record <file>] <stop signal> <grace ms> <program> [args…]\n",
+  );
   process.exit(64);
 }
 
 const stopSignal = stopSignalArg as NodeJS.Signals;
 const graceMs = Number(graceArg);
 
-const child = spawn(program, args, { stdio: ["ignore", "inherit", "inherit"] });
-if (record !== undefined && child.pid !== undefined) {
-  writeFileSync(record, JSON.stringify({ pid: child.pid }), { mode: 0o600 });
-}
+/** The program, once spawned; the stop handlers below exist before it does. */
+const running: { child?: ChildProcess } = {};
 let stopping = false;
 let killTimer: NodeJS.Timeout | undefined;
+let forcedExitCode: number | undefined;
 
+const childRunning = (): boolean =>
+  running.child?.exitCode === null && running.child.signalCode === null;
+
+/** Stops the program (stop signal, then SIGKILL); this guard exits when it has. */
 const stop = (): void => {
   if (stopping) return;
   stopping = true;
+  const { child } = running;
+  // Nothing spawned (a signal before the spawn): leave now.
+  if (child === undefined) process.exit(forcedExitCode ?? 0);
+  // Exited already: its exit handler set the code, which must not be replaced here.
+  if (!childRunning()) return;
   child.kill(stopSignal);
   killTimer = setTimeout(() => child.kill("SIGKILL"), graceMs);
 };
 
-child.once("spawn", () => {
-  process.send?.({ type: "spawned", pid: child.pid });
-});
+// Installed before anything can throw: whatever happens next, the program gets stopped.
+process.on("SIGTERM", stop);
+process.on("SIGINT", stop);
+process.on("disconnect", stop);
+
+/** Writes `body` to `file` so readers see the whole record or none: temp, fsync, rename. */
+function publish(file: string, body: string): void {
+  const temporary = `${file}.${String(process.pid)}.tmp`;
+  try {
+    const fd = openSync(temporary, "wx", 0o600);
+    try {
+      writeSync(fd, body);
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+    renameSync(temporary, file);
+  } catch (error) {
+    rmSync(temporary, { force: true });
+    throw error;
+  }
+  try {
+    const folder = openSync(dirname(file), "r");
+    try {
+      fsyncSync(folder);
+    } finally {
+      closeSync(folder);
+    }
+  } catch {
+    // The rename is done; syncing the folder only makes it durable sooner.
+  }
+}
+
+const child = spawn(program, args, { stdio: ["ignore", "inherit", "inherit"] });
+running.child = child;
 child.once("error", (error: NodeJS.ErrnoException) => {
   process.stderr.write(`guard: cannot start ${program}: ${error.code ?? error.message}\n`);
   process.exit(127);
 });
 child.once("exit", (code, signal) => {
   if (killTimer !== undefined) clearTimeout(killTimer);
-  process.exitCode = code ?? 128 + (signal === null ? 0 : (signals[signal] ?? 0));
+  process.exitCode = forcedExitCode ?? code ?? 128 + (signal === null ? 0 : (signals[signal] ?? 0));
   // Closing the channel lets this process end once the output is flushed.
   if (process.connected) process.disconnect?.();
 });
 
-process.on("SIGTERM", stop);
-process.on("SIGINT", stop);
-process.on("disconnect", stop);
+const pid = child.pid;
+if (pid !== undefined) {
+  try {
+    const startedAt = execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], {
+      env: { PATH: "/bin:/usr/bin", LC_ALL: "C" },
+      encoding: "utf8",
+    }).trim();
+    if (startedAt === "") throw new Error("no start time");
+    if (record !== undefined) {
+      publish(record, JSON.stringify({ pid, startedAt, command: [program, ...args].join(" ") }));
+    }
+    process.send?.({ type: "spawned", pid, startedAt });
+  } catch (error) {
+    process.stderr.write(
+      `guard: cannot record ${program}: ${(error as NodeJS.ErrnoException).code ?? String(error)}\n`,
+    );
+    forcedExitCode = IDENTITY_FAILED;
+    stop();
+  }
+}

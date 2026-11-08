@@ -9,17 +9,19 @@ import {
   GUARD_SOURCE,
   MemoryKeyProtector,
   allLogs,
+  buildInitdbStandIn,
   emptyDataDir,
   eventually,
   processesMentioning,
   testControlPlane,
   waitForStatus,
 } from "../../test/helpers.js";
+import { registerProcess } from "../../test/teardown.js";
 import type { EmbeddedControlPlane } from "./control-plane.js";
 import { dataLayout } from "./layout.js";
 import { acquireDataDirLock } from "./lock.js";
 import { postgresBinaries } from "./postgres.js";
-import { terminate } from "./processes.js";
+import { commandLine, commandOf, startTimeOf, terminateIdentified } from "./processes.js";
 import type { ComponentName, ControlPlaneStatus } from "./status.js";
 
 /**
@@ -311,7 +313,7 @@ describe("restart safety", () => {
 
   it("leaves no process behind when the app itself is killed with SIGKILL", async () => {
     const dataDir = await emptyDataDir();
-    const app = startFixture(dataDir, new MemoryKeyProtector());
+    const app = await startFixture(dataDir, new MemoryKeyProtector());
     await fixtureReady(app);
     expect((await processesMentioning(dataDir)).length).toBeGreaterThanOrEqual(6);
 
@@ -323,7 +325,7 @@ describe("restart safety", () => {
   it("recovers after an unclean exit that left postgres and temporal running", async () => {
     const dataDir = await emptyDataDir();
     const protector = new MemoryKeyProtector();
-    const app = startFixture(dataDir, protector);
+    const app = await startFixture(dataDir, protector);
     await fixtureReady(app);
     const postgres = await pidOf(dataDir, "postgres");
     const temporal = await pidOf(dataDir, "temporal");
@@ -339,9 +341,17 @@ describe("restart safety", () => {
     expect(processAlive(postgres)).toBe(true);
     expect(processAlive(temporal)).toBe(true);
 
-    // These orphans exist on purpose; if an assertion below fails, still stop them (R4).
+    // These orphans exist on purpose; if an assertion below fails, still stop them (R4), by
+    // identity like everything else.
+    const orphans = await Promise.all(
+      [postgres, temporal].map(async (pid) => ({
+        pid,
+        command: (await commandOf(pid)) ?? "",
+        startedAt: (await startTimeOf(pid)) ?? "",
+      })),
+    );
     onTestFinished(async () => {
-      await Promise.all([postgres, temporal].map((pid) => terminate(pid, [["SIGTERM", 10_000]])));
+      await Promise.all(orphans.map((each) => terminateIdentified(each, [["SIGTERM", 10_000]])));
     });
     // Left behind: a live postgres on PGDATA and a live temporal on its store.
     const controlPlane = track(testControlPlane(dataDir, { keyProtector: protector }));
@@ -406,22 +416,12 @@ describe("restart safety", () => {
   });
 });
 
-/**
- * A stand-in for initdb that starts a cluster folder and never finishes: a first run that is
- * slow, or cut off. Its command line names the data folder, so `processesMentioning` sees it.
- */
-async function slowInitdb(dataDir: string): Promise<string> {
-  const script = join(dataDir, "slow-initdb.sh");
-  await writeFile(
-    script,
-    '#!/bin/sh\nd="${1#--pgdata=}"\nmkdir -p "$d"\necho 18 > "$d/PG_VERSION"\nwhile :; do sleep 0.2; done\n',
-    { mode: 0o755 },
-  );
-  return script;
-}
+/** A stand-in for initdb that creates PGDATA and never finishes (a slow or cut-off first run). */
+const slowInitdb = (dataDir: string): Promise<string> =>
+  buildInitdbStandIn(dataDir, postgresBinaries().initdb);
 
-const isInitdb = (script: string) => async () =>
-  (await processesMentioning(script)).some((line) => line.command.startsWith("/bin/sh"));
+const isInitdb = (program: string) => async () =>
+  (await processesMentioning(program)).some((line) => line.command.startsWith(`${program} `));
 
 describe("first-run initdb is supervised (R2 regression)", () => {
   it("a start timeout during initdb leaves no process; the next launch recovers the folder", async () => {
@@ -469,44 +469,35 @@ describe("first-run initdb is supervised (R2 regression)", () => {
   it("leaves no initdb behind when the app is killed -9 during the first run", async () => {
     const dataDir = await emptyDataDir();
     const initdb = await slowInitdb(dataDir);
-    const app = startFixture(dataDir, new MemoryKeyProtector(), initdb);
+    const app = await startFixture(dataDir, new MemoryKeyProtector(), initdb);
     await eventually(isInitdb(initdb));
     app.kill("SIGKILL");
     await eventually(async () => (await processesMentioning(dataDir)).length === 0, 30_000);
   });
 });
 
-/**
- * The same initdb program on both starts: slow (never finishes) while `<script>.slow` exists,
- * the real initdb otherwise.
- */
-async function slowOnceInitdb(dataDir: string): Promise<string> {
-  const script = join(dataDir, "initdb-wrapper.sh");
-  await writeFile(
-    script,
-    `#!/bin/sh\nif [ -f "$0.slow" ]; then\n  d="\${1#--pgdata=}"\n  mkdir -p "$d"\n  echo 18 > "$d/PG_VERSION"\n  while :; do sleep 0.2; done\nfi\nexec ${postgresBinaries().initdb} "$@"\n`,
-    { mode: 0o755 },
-  );
-  await writeFile(`${script}.slow`, "");
-  return script;
-}
-
 describe("an initdb orphaned by an unclean first run (R7 regression)", () => {
   it("is stopped before the next start moves PGDATA aside and initialises again", async () => {
     const dataDir = await emptyDataDir();
     const protector = new MemoryKeyProtector();
-    const initdb = await slowOnceInitdb(dataDir);
-    const app = startFixture(dataDir, protector, initdb);
+    // The same initdb program on both starts: slow while `<program>.slow` exists, real after.
+    const initdb = await slowInitdb(dataDir);
+    const app = await startFixture(dataDir, protector, initdb);
     await eventually(isInitdb(initdb));
     const old = (await processesMentioning(initdb)).find((line) =>
-      line.command.startsWith("/bin/sh"),
+      line.command.startsWith(`${initdb} `),
     );
     const guard = (await processesMentioning(initdb)).find(
       (line) => line.command.includes(GUARD_SOURCE) && !line.command.includes(FIXTURE),
     );
     if (old === undefined || guard === undefined) throw new Error("no initdb or guard");
+    const oldIdentity = {
+      pid: old.pid,
+      command: old.command,
+      startedAt: (await startTimeOf(old.pid)) ?? "",
+    };
     onTestFinished(async () => {
-      await terminate(old.pid, [["SIGTERM", 2_000]]);
+      await terminateIdentified(oldIdentity, [["SIGTERM", 2_000]]);
     });
     // The app and initdb's guard die together: nothing is left to stop initdb.
     process.kill(guard.pid, "SIGKILL");
@@ -578,25 +569,34 @@ const FIXTURE = fileURLToPath(
   new URL("../../test/fixtures/run-control-plane.mjs", import.meta.url),
 );
 
-/** Runs a control plane in its own Node process, with `protector`'s key. */
-function startFixture(
+/**
+ * Runs a control plane in its own Node process, with `protector`'s key, and registers it (pid,
+ * exact command line, start time) so teardown can stop it if a test fails before it does.
+ */
+async function startFixture(
   dataDir: string,
   protector: MemoryKeyProtector,
   initdb?: string,
-): ChildProcess {
-  const child = spawn(
-    process.execPath,
-    [
-      FIXTURE,
-      dataDir,
-      inject("temporalPath"),
-      GUARD_SOURCE,
-      protector.key.toString("hex"),
-      ...(initdb === undefined ? [] : [initdb]),
-    ],
-    { stdio: ["ignore", "pipe", "inherit"] },
-  );
+): Promise<ChildProcess> {
+  const args = [
+    FIXTURE,
+    dataDir,
+    inject("temporalPath"),
+    GUARD_SOURCE,
+    protector.key.toString("hex"),
+    ...(initdb === undefined ? [] : [initdb]),
+  ];
+  const child = spawn(process.execPath, args, { stdio: ["ignore", "pipe", "inherit"] });
   fixtures.push(child);
+  const pid = child.pid;
+  const startedAt = pid === undefined ? null : await startTimeOf(pid);
+  if (pid !== undefined && startedAt !== null) {
+    await registerProcess(inject("testRoot"), {
+      pid,
+      command: commandLine(process.execPath, args),
+      startedAt,
+    });
+  }
   return child;
 }
 

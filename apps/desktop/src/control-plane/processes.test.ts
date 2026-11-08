@@ -1,58 +1,117 @@
 import { spawn } from "node:child_process";
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
+import { buildWaiter, emptyDataDir } from "../../test/helpers.js";
 import {
-  commandMatches,
+  commandLine,
+  commandOf,
   isAlive,
   isSameProcess,
   startTimeOf,
   terminateIdentified,
 } from "./processes.js";
+import { reapRecorded } from "./records.js";
 
-describe("commandMatches", () => {
-  const postgres = "/app/vendor/postgres";
-  it.each([
-    [`${postgres} -D /data/control-plane/postgres -p 5432`, true],
-    [`${postgres} -D /data/control-plane/postgres`, true],
-    // Path boundary: another folder that only starts with the same text.
-    [`${postgres} -D /data/control-plane/postgres-other -p 5432`, false],
-    [`${postgres} -D /data-outside/control-plane/postgres -p 5432`, false],
-    // Another program that only mentions the path.
-    [`/usr/bin/tail -f /data/control-plane/postgres -D /data/control-plane/postgres`, false],
-    [`${postgres}-fake -D /data/control-plane/postgres`, false],
-  ])("%s → %s", (command, expected) => {
-    expect(commandMatches(command, postgres, "-D /data/control-plane/postgres")).toBe(expected);
-  });
-
-  it("accepts a script run through its interpreter", () => {
-    expect(commandMatches("/bin/sh /x/initdb.sh --pgdata=/d", "/x/initdb.sh", "--pgdata=/d")).toBe(
-      true,
-    );
-  });
+const started: number[] = [];
+afterEach(() => {
+  for (const pid of started.splice(0)) {
+    try {
+      process.kill(pid, "SIGKILL");
+    } catch {
+      // Already gone.
+    }
+  }
 });
 
-describe("isSameProcess / terminateIdentified", () => {
-  it("refuses a live pid whose start time differs (a reused pid), and never signals it", async () => {
-    const child = spawn("/bin/sleep", ["30"]);
-    const pid = child.pid ?? 0;
-    try {
-      const identity = {
-        pid,
-        program: "/bin/sleep",
-        marker: "30",
-        startedAt: "Thu Jan  1 00:00:00 1970",
-      };
-      expect(await isSameProcess(identity)).toBe(false);
-      await terminateIdentified(identity, [["SIGTERM", 100]]);
-      expect(isAlive(pid)).toBe(true);
+async function run(args: string[]): Promise<{ program: string; pid: number }> {
+  const program = await buildWaiter(await emptyDataDir());
+  const child = spawn(program, args, { stdio: "ignore" });
+  const pid = child.pid ?? 0;
+  started.push(pid);
+  // Until exec has happened, ps still shows the parent's command line.
+  for (
+    let tries = 0;
+    tries < 100 && (await commandOf(pid)) !== commandLine(program, args);
+    tries++
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  return { program, pid };
+}
 
-      const real = { ...identity, startedAt: await startTimeOf(pid) };
-      expect(await isSameProcess(real)).toBe(true);
-      await terminateIdentified(real, [["SIGTERM", 2_000]]);
-      expect(isAlive(pid)).toBe(false);
-    } finally {
-      child.kill("SIGKILL");
-    }
+describe("process identity (R6 regression)", () => {
+  it("is the exact command line: a single argument with a space is not two arguments", async () => {
+    // The other control plane's folder is "/x/postgres Other"; ours is "/x/postgres".
+    const { program, pid } = await run(["--pgdata=/x/postgres Other"]);
+    const startedAt = (await startTimeOf(pid)) ?? "";
+    const ours = { pid, command: commandLine(program, ["--pgdata=/x/postgres"]), startedAt };
+    expect(await isSameProcess(ours)).toBe(false);
+
+    // A stale record for our folder whose pid now runs the same program for the other folder.
+    const record = join(await emptyDataDir(), "initdb.json");
+    await writeFile(record, JSON.stringify(ours));
+    expect(await reapRecorded(record, ours.command, [["SIGTERM", 500]])).toBeNull();
+    expect(isAlive(pid)).toBe(true);
+  });
+
+  it("never signals from a record without a start time", async () => {
+    const { program, pid } = await run(["--pgdata=/x/postgres"]);
+    const record = join(await emptyDataDir(), "initdb.json");
+    const command = commandLine(program, ["--pgdata=/x/postgres"]);
+    await writeFile(record, JSON.stringify({ pid, command }));
+    expect(await reapRecorded(record, command, [["SIGTERM", 500]])).toBeNull();
+    expect(isAlive(pid)).toBe(true);
+  });
+
+  it("never signals a record made for another command line, even if the process matches it", async () => {
+    const { program, pid } = await run(["--pgdata=/elsewhere"]);
+    const record = join(await emptyDataDir(), "initdb.json");
+    const theirs = commandLine(program, ["--pgdata=/elsewhere"]);
+    await writeFile(
+      record,
+      JSON.stringify({ pid, command: theirs, startedAt: await startTimeOf(pid) }),
+    );
+    // We expect our own folder's command line: the record is not for it.
+    const ours = commandLine(program, ["--pgdata=/ours"]);
+    expect(await reapRecorded(record, ours, [["SIGTERM", 500]])).toBeNull();
+    expect(isAlive(pid)).toBe(true);
+  });
+
+  it("refuses a live pid whose start time differs (a reused pid); stops the real one", async () => {
+    const { program, pid } = await run(["30"]);
+    const command = commandLine(program, ["30"]);
+    const reused = { pid, command, startedAt: "Thu Jan  1 00:00:00 1970" };
+    expect(await isSameProcess(reused)).toBe(false);
+    await terminateIdentified(reused, [["SIGTERM", 100]]);
+    expect(isAlive(pid)).toBe(true);
+
+    const real = { pid, command, startedAt: (await startTimeOf(pid)) ?? "" };
+    expect(await isSameProcess(real)).toBe(true);
+    await terminateIdentified(real, [["SIGTERM", 2_000]]);
+    expect(isAlive(pid)).toBe(false);
+  });
+
+  it("a time-zone change makes the stored start time differ: fail-safe, no signal (R10)", async () => {
+    const { program, pid } = await run([]);
+    const startedAt = (await startTimeOf(pid)) ?? "";
+    // What `ps` printed for the same instant in another zone is a different string.
+    const elsewhere = await new Promise<string>((resolve) => {
+      const ps = spawn("ps", ["-o", "lstart=", "-p", String(pid)], {
+        env: { PATH: "/bin:/usr/bin", LC_ALL: "C", TZ: "Pacific/Kiritimati" },
+      });
+      let out = "";
+      ps.stdout.on("data", (chunk: Buffer) => (out += chunk.toString()));
+      ps.on("close", () => {
+        resolve(out.trim());
+      });
+    });
+    expect(elsewhere).not.toBe(startedAt);
+    const stored = { pid, command: commandLine(program, []), startedAt: elsewhere };
+    expect(await isSameProcess(stored)).toBe(false);
+    await terminateIdentified(stored, [["SIGTERM", 100]]);
+    expect(isAlive(pid)).toBe(true);
   });
 });

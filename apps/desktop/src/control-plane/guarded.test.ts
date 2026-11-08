@@ -1,15 +1,18 @@
+import { spawn } from "node:child_process";
+import { mkdir, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { GUARD_SOURCE, emptyDataDir } from "../../test/helpers.js";
 import { childEnvironment, spawnGuarded } from "./guarded.js";
-import { isAlive } from "./processes.js";
+import { isAlive, startTimeOf } from "./processes.js";
 import { RotatingLog } from "./rotating-log.js";
 
 const runtime = { nodePath: process.execPath, guardPath: GUARD_SOURCE };
 
-async function guardedShell(script: string, graceMs = 5_000, marker: string | null = null) {
+async function guardedShell(script: string, graceMs = 5_000) {
   const log = new RotatingLog(join(await emptyDataDir(), "child.log"));
   return spawnGuarded({
     ...runtime,
@@ -19,7 +22,6 @@ async function guardedShell(script: string, graceMs = 5_000, marker: string | nu
     graceMs,
     env: childEnvironment(),
     log,
-    marker,
   });
 }
 
@@ -89,23 +91,94 @@ describe("spawnGuarded when the guard itself dies (R4 regression)", () => {
   });
 });
 
-describe("guard-death cleanup checks identity first (R6 regression)", () => {
-  it("never signals a process that runs the same program for another data folder", async () => {
-    // The pid's command line has the program, but not this run's data-folder marker: a reused
-    // pid running the same executable for another control plane must be left alone.
-    const child = await guardedShell(
-      "while :; do sleep 0.1; done",
-      5_000,
-      "-D /data/of/this/control-plane",
+const GUARDED_MODULE = fileURLToPath(
+  new URL("../../dist/control-plane/guarded.js", import.meta.url),
+);
+
+describe("a program that cannot start (R8 regression)", () => {
+  it("fails once through `exited`, with no unhandled rejection, in plain Node", async () => {
+    const script = `
+      const { spawnGuarded, childEnvironment } = await import(${JSON.stringify(GUARDED_MODULE)});
+      const child = spawnGuarded({
+        nodePath: process.execPath,
+        guardPath: ${JSON.stringify(GUARD_SOURCE)},
+        program: "/nonexistent/diwan-program",
+        args: [],
+        stopSignal: "SIGTERM",
+        graceMs: 20,
+        env: childEnvironment(),
+        log: { write() { return true; } },
+      });
+      const exit = await child.exited;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      process.stdout.write(JSON.stringify(exit));
+    `;
+    const result = await new Promise<{ code: number | null; stdout: string }>((resolve) => {
+      const node = spawn(process.execPath, ["--input-type=module", "-e", script], {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stdout = "";
+      node.stdout.on("data", (chunk: Buffer) => (stdout += chunk.toString()));
+      node.on("close", (code) => {
+        resolve({ code, stdout });
+      });
+    });
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({ code: 127, signal: null });
+  });
+});
+
+describe("a record the guard cannot publish (R9 regression)", () => {
+  it("makes the guard stop its program and exit non-zero", async () => {
+    const dir = await emptyDataDir();
+    const record = join(dir, "record.json");
+    await mkdir(record); // a folder where the record file should go: the rename fails
+    const pidFile = join(dir, "program.pid");
+    const guard = spawn(
+      process.execPath,
+      [
+        GUARD_SOURCE,
+        "--record",
+        record,
+        "SIGTERM",
+        "2000",
+        "/bin/sh",
+        "-c",
+        `echo $$ > ${pidFile}; while :; do sleep 0.1; done`,
+      ],
+      { stdio: ["ignore", "ignore", "ignore", "ipc"] },
     );
-    const pid = await child.pid;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    try {
-      process.kill(await child.guardPid, "SIGKILL");
-      await child.exited;
-      expect(isAlive(pid)).toBe(true);
-    } finally {
-      process.kill(pid, "SIGKILL");
+    const exit = await new Promise<number | null>((resolve) => guard.once("exit", resolve));
+    expect(exit).toBe(70);
+    const pid = Number((await readFile(pidFile, "utf8").catch(() => "0")).trim());
+    if (pid > 0) {
+      const alive = isAlive(pid);
+      if (alive) process.kill(pid, "SIGKILL");
+      expect(alive).toBe(false);
     }
+    expect(await readdir(dir)).toEqual(
+      expect.not.arrayContaining([expect.stringMatching(/\.tmp$/)]),
+    );
+  });
+
+  it("publishes a complete record (pid, start time, exact command line) atomically", async () => {
+    const dir = await emptyDataDir();
+    const record = join(dir, "record.json");
+    const child = spawnGuarded({
+      ...runtime,
+      program: "/bin/sleep",
+      args: ["30"],
+      stopSignal: "SIGTERM",
+      graceMs: 2_000,
+      env: childEnvironment(),
+      log: new RotatingLog(join(dir, "child.log")),
+      record,
+    });
+    const identity = await child.identity;
+    expect(JSON.parse(await readFile(record, "utf8"))).toEqual(identity);
+    expect(identity.command).toBe("/bin/sleep 30");
+    expect(identity.startedAt).toBe(await startTimeOf(identity.pid));
+    await child.stop();
+    expect(await readdir(dir)).toEqual(["child.log"]);
   });
 });

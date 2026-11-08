@@ -7,9 +7,12 @@ import { fileURLToPath } from "node:url";
 
 import type { TestProject } from "vitest/node";
 
-import { startTimeOf, terminateIdentified } from "../src/control-plane/processes.js";
-import { postgresBinaries } from "../src/control-plane/postgres.js";
-import { type ProcessLine, selectLeftovers } from "./teardown.js";
+import {
+  type ProcessLine,
+  registeredIdentities,
+  stopRegistered,
+  unregisteredMentions,
+} from "./teardown.js";
 import { ensureVendored } from "../src/vendor/vendor.js";
 
 declare module "vitest" {
@@ -54,9 +57,10 @@ function allProcesses(): Promise<ProcessLine[]> {
  * Node.js, so both are fetched first (once; later runs reuse them). Each download is checked
  * against the SHA-256 pinned in src/vendor/manifest.ts before it is extracted.
  *
- * Teardown is kill-safe: whatever a test left running under this run's folder (a test that
- * orphans processes on purpose and then fails, a worker that was killed) is stopped, reported,
- * and the folder removed. The report keeps such leaks visible instead of hiding them.
+ * Teardown is kill-safe and scoped: it stops only processes this run registered (fixtures in
+ * the registry, programs with a guard record under the run root), checking each identity (exact
+ * command line and start time) before every signal. Anything else that mentions the run folder
+ * is only reported, never signalled.
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   const testRoot = realpathSync(await mkdtemp(join(tmpdir(), "diwan-desktop-test-")));
@@ -69,21 +73,27 @@ export default async function setup(project: TestProject): Promise<() => Promise
   project.provide("testRoot", testRoot);
 
   return async () => {
-    // Only programs these tests start, with a path argument inside this run's root; each
-    // signal re-checks the identity (start time captured now), so no stranger is touched.
-    const programs = [process.execPath, postgresBinaries().postgres, temporalPath, "/bin/sh"];
-    const leftovers = selectLeftovers(await allProcesses(), testRoot, programs);
-    if (leftovers.length > 0) {
+    // Only what this run registered (fixtures, and programs with a guard record under the
+    // root), each signal identity-checked. Nothing found by scanning is ever signalled.
+    const registered = await registeredIdentities(testRoot);
+    const stopped = await stopRegistered(testRoot);
+    if (stopped.length > 0) {
       console.warn(
-        `desktop tests left ${String(leftovers.length)} process(es) running; stopping them: ${leftovers
-          .map((each) => `${String(each.pid)} (${each.program})`)
+        `desktop tests left ${String(stopped.length)} registered process(es) running; stopped them: ${stopped
+          .map((each) => `${String(each.pid)} (${each.command.slice(0, 80)})`)
           .join(", ")}`,
       );
-      await Promise.all(
-        leftovers.map(async (each) => {
-          const identity = { ...each, startedAt: await startTimeOf(each.pid) };
-          await terminateIdentified(identity, [["SIGTERM", 5_000]]);
-        }),
+    }
+    const unknown = unregisteredMentions(
+      await allProcesses(),
+      testRoot,
+      new Set(registered.map((each) => each.pid)),
+    );
+    if (unknown.length > 0) {
+      console.warn(
+        `processes mention the desktop test folder but were not started by this run's registry; left alone: ${unknown
+          .map((each) => String(each.pid))
+          .join(", ")}`,
       );
     }
     await rm(testRoot, { recursive: true, force: true });
