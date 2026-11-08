@@ -211,7 +211,10 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
       return origin !== null && originFitsRpId(origin, DIWAN_RP_ID) ? [entry] : [];
     });
     rpOrigins = kept.map((entry) => new URL(entry).origin);
-    droppedRpOrigins = web.filter((entry) => !kept.includes(entry));
+    // Reported as bare origins: an entry's userinfo could hold a password.
+    droppedRpOrigins = web
+      .filter((entry) => !kept.includes(entry))
+      .map((entry) => new URL(entry).origin);
   }
   return {
     databaseUrl: DATABASE_URL,

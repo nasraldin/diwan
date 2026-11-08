@@ -10,6 +10,7 @@ import { createTestDatabase } from "../../test/database.js";
 import { type TestServer, startTestServer } from "../../test/server.js";
 import { createLogger } from "../logger.js";
 import { startServer } from "../server.js";
+import { isSecondOwner } from "./owner.js";
 
 const MINUTE = 60_000;
 /** Headers Tailscale serve (or any proxy) adds: the request is no longer local. */
@@ -22,15 +23,21 @@ afterEach(async () => {
 });
 
 /** A fresh server and database, with the setup code it printed. */
-async function fresh(clock?: TestClock): Promise<{ server: TestServer; code: () => string }> {
+async function fresh(
+  clock?: TestClock,
+  host?: string,
+): Promise<{ server: TestServer; code: () => string }> {
   let printed: string | undefined;
-  const server = await startTestServer({
+  const started = await startTestServer({
     ...(clock === undefined ? {} : { clock }),
+    ...(host === undefined ? {} : { host }),
     onSetupCode: (code) => {
       printed = code;
     },
   });
-  servers.push(server);
+  servers.push(started);
+  // Requests go to loopback whatever interface the server listens on.
+  const server = { ...started, url: `http://127.0.0.1:${new URL(started.url).port}` };
   return {
     server,
     code: () => {
@@ -224,6 +231,18 @@ describe("first run", () => {
     expect((await createOwner(server)).status).toBe(201);
   });
 
+  it("a server listening beyond loopback asks loopback requests for the setup code too", async () => {
+    // A local forwarder (socat, ssh -L) adds no proxy headers, so on such a server a loopback
+    // request may still come from far away.
+    const { server, code } = await fresh(undefined, "0.0.0.0");
+    expect(await status(server)).toEqual({ ownerExists: false, setupCodeRequired: true });
+    const missing = await createOwner(server);
+    expect(missing.status).toBe(403);
+    expect(await missing.json()).toEqual(apiError("setup_code_required"));
+    expect((await createOwner(server, ownerBody({ setupCode: code() }))).status).toBe(201);
+    expect(await status(server)).toEqual({ ownerExists: true, setupCodeRequired: false });
+  });
+
   it("prints no setup code when the owner already exists", async () => {
     const database = await createTestDatabase();
     const printed: string[] = [];
@@ -324,5 +343,30 @@ describe("logging", () => {
       ...result.recoveryCodes.codes,
     ];
     for (const secret of secrets) expect(log).not.toContain(secret);
+  });
+});
+
+describe("isSecondOwner", () => {
+  const pgError = (fields: Record<string, string>) => Object.assign(new Error("pg"), fields);
+
+  it("is the owner singleton refusing a second row, also as the cause of a query error", () => {
+    const singleton = pgError({ code: "23505", table: "owner", constraint: "owner_pkey" });
+    expect(isSecondOwner(singleton)).toBe(true);
+    expect(isSecondOwner(new Error("query failed", { cause: singleton }))).toBe(true);
+    expect(
+      isSecondOwner(pgError({ code: "23514", table: "owner", constraint: "owner_single_row" })),
+    ).toBe(true);
+  });
+
+  it("is not any other unique violation on the owner table", () => {
+    expect(
+      isSecondOwner(
+        pgError({ code: "23505", table: "owner", constraint: "owner_owner_id_unique" }),
+      ),
+    ).toBe(false);
+    expect(
+      isSecondOwner(pgError({ code: "23505", table: "devices", constraint: "devices_pkey" })),
+    ).toBe(false);
+    expect(isSecondOwner(new Error("other"))).toBe(false);
   });
 });

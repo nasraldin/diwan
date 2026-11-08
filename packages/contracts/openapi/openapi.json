@@ -210,7 +210,7 @@
         "tags": [
           "owner"
         ],
-        "description": "Only once per server. From a client that is not local, needs the setup code the server printed.",
+        "description": "Only once per server. Needs the setup code the server printed, unless the request is local and the server listens only on loopback.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1858,7 +1858,7 @@
       },
       "ApiErrorCode": {
         "type": "string",
-        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner from a request that is not local needs the setup code the server printed. no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, totp_required, setup_code_required, no_passkey, reauth_required. More may be added; treat unknown values gracefully.",
+        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner needs the setup code the server printed (unless the request is local and the server listens only on loopback). no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, totp_required, setup_code_required, no_passkey, reauth_required. More may be added; treat unknown values gracefully.",
         "examples": [
           "bad_request",
           "forbidden",
@@ -2687,7 +2687,7 @@
             ],
             "pattern": "^[\\s-]*([0-9A-Za-z][\\s-]*){12}$",
             "default": null,
-            "description": "Needed when the request is not local (AuthStatus.setupCodeRequired)"
+            "description": "Needed when AuthStatus.setupCodeRequired is true"
           }
         },
         "required": [

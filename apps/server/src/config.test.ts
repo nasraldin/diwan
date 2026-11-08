@@ -158,6 +158,19 @@ describe("loadConfig", () => {
     ]);
   });
 
+  it("never reports the credentials of a dropped origin", () => {
+    const config = loadConfig({
+      ...base,
+      DIWAN_RP_ID: "diwan.tail.ts.net",
+      DIWAN_ALLOWED_ORIGINS: "https://layla:hunter2@other.example, https://diwan.tail.ts.net",
+    });
+    expect(config.droppedRpOrigins).toEqual(["https://other.example"]);
+    const logged = JSON.stringify(configWarnings(config));
+    expect(logged).toContain("https://other.example");
+    expect(logged).not.toContain("hunter2");
+    expect(logged).not.toContain("layla");
+  });
+
   it("warns when there are no RP origins at all", () => {
     const config = loadConfig(base);
     expect(configWarnings(config)).toEqual([

@@ -15,7 +15,7 @@ export const CreateOwnerRequest = publish(
     ...SignInDevice.shape,
     setupCode: SetupCodeInput.nullable()
       .default(null)
-      .describe("Needed when the request is not local (AuthStatus.setupCodeRequired)"),
+      .describe("Needed when AuthStatus.setupCodeRequired is true"),
   }),
   "CreateOwnerRequest",
 );
@@ -29,7 +29,7 @@ export const createOwner = defineRoute({
   path: "/v1/owner",
   summary: "Create the owner account",
   description:
-    "Only once per server. From a client that is not local, needs the setup code the server printed.",
+    "Only once per server. Needs the setup code the server printed, unless the request is local and the server listens only on loopback.",
   tags,
   auth: "public",
   body: CreateOwnerRequest,

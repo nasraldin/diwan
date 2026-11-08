@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { StreamCloseCode } from "@diwan/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -100,12 +102,23 @@ describe("SignInService.completeSignIn", () => {
     expect(again.device.id).not.toBe(revoked.device.id);
 
     const other = await signInNewDevice(server);
-    const wrongKey = await signIn({
-      device: MAC,
-      credential: { deviceId: other.device.id, deviceKey: `dwd_${"A".repeat(43)}` },
-    });
-    expect(wrongKey.isNew).toBe(true);
-    expect(wrongKey.device.id).not.toBe(other.device.id);
+    const forged = [
+      { deviceId: other.device.id, deviceKey: `dwd_${"A".repeat(43)}` },
+      { deviceId: randomUUID(), deviceKey: other.deviceKey },
+    ];
+    for (const credential of forged) {
+      const head = await server.eventLog.head();
+      const result = await signIn({ device: MAC, credential });
+      expect(result.isNew).toBe(true);
+      expect(result.device.id).not.toBe(other.device.id);
+      // Announced like any new device: the owner sees it and can revoke it.
+      const events = await newEvents(head);
+      expect(events.map((event) => event.type)).toEqual(["device.updated", "notification.created"]);
+      expect(events.map((event) => event.payload as { id?: string; deviceId?: string })).toEqual([
+        expect.objectContaining({ id: result.device.id }),
+        expect.objectContaining({ deviceId: result.device.id }),
+      ]);
+    }
   });
 
   it("a sign-in that replaces a device's previous session closes the old stream after commit", async () => {

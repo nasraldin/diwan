@@ -135,6 +135,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     signIn: deps.auth.signIn,
     setupCode: deps.setupCode,
     now: deps.now,
+    host: deps.host,
   });
   registerEventRoutes(app, {
     eventLog: deps.eventLog,
