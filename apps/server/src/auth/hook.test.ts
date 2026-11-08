@@ -5,11 +5,9 @@ import {
   type RouteDefinition,
   type SessionRecord,
   apiRoutes,
-  getOwner,
   regenerateRecoveryCodes,
-  signOut,
 } from "@diwan/contracts";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { authHeaders, signInNewDevice, signUpOwner } from "../../test/auth.js";
@@ -27,7 +25,7 @@ import { serializerCompiler, validatorCompiler } from "../http/zod.js";
 import { createLogger } from "../logger.js";
 import { newRecoveryCodes } from "./recovery-codes.js";
 import { startServer } from "../server.js";
-import { bearerToken, decideAccess, registerAuth } from "./hook.js";
+import { bearerToken, decideAccess } from "./hook.js";
 
 const MINUTE = 60_000;
 const UNAUTHORIZED = { code: "unauthorized", issues: [], retryAfterSeconds: null };
@@ -47,30 +45,15 @@ afterAll(async () => {
   await server.stop();
 });
 
-/**
- * Routes whose handlers arrive in later DIW-106 tasks, served with stand-in handlers behind
- * the real hook and the test server's sessions: one per kind of auth.
- */
-async function standIns(): Promise<FastifyInstance> {
-  const app = Fastify({ logger: false });
-  app.setValidatorCompiler(validatorCompiler);
-  app.setSerializerCompiler(serializerCompiler);
-  registerErrorHandling(app);
-  registerAuth(app, { sessions: server.auth.sessions });
-  registerRoute(app, signOut, ({ auth }) => {
-    if (auth === undefined) throw new Error("no auth");
-    return Promise.resolve({ status: 200, body: auth.session });
-  });
-  registerRoute(app, getOwner, async () => {
-    const record = await server.auth.store.getOwnerRecord();
-    if (record === null) throw new Error("no owner");
-    return { status: 200, body: server.auth.store.toOwner(record) };
-  });
-  registerRoute(app, regenerateRecoveryCodes, () =>
-    Promise.resolve({ status: 200, body: { codes: newRecoveryCodes() } }),
-  );
-  await app.ready();
-  return app;
+/** A request to the test server's real routes, behind the real auth hook. */
+async function call(
+  path: string,
+  headers: Record<string, string>,
+  method: "GET" | "POST" = "GET",
+): Promise<{ status: number; body: unknown }> {
+  const response = await fetch(`${server.url}${path}`, { method, headers });
+  const text = await response.text();
+  return { status: response.status, body: text === "" ? undefined : (JSON.parse(text) as unknown) };
 }
 
 const fillPath = (path: string) => path.replace(/\{\w+\}/g, randomUUID());
@@ -182,54 +165,41 @@ describe("expiry and idle lock", () => {
   });
 
   it("after 30 idle minutes on macos, owner routes answer session_locked and session routes still work", async () => {
-    const app = await standIns();
-    try {
-      const signedIn = await signInNewDevice(server, { platform: "macos" });
-      const owner = await app.inject({
-        url: "/v1/owner",
-        headers: authHeaders(signedIn.tokens.accessToken),
-      });
-      expect(owner.statusCode).toBe(200);
+    const signedIn = await signInNewDevice(server, { platform: "macos" });
+    const owner = await call("/v1/owner", authHeaders(signedIn.tokens.accessToken));
+    expect(owner.status).toBe(200);
 
-      clock.advance(31 * MINUTE);
-      const tokens = await server.auth.sessions.refresh(signedIn.tokens.refreshToken, {
-        deviceId: signedIn.device.id,
-        deviceKey: signedIn.deviceKey,
-      });
-      if (tokens === null || tokens === "reused") throw new Error("refresh failed");
-      const headers = authHeaders(tokens.accessToken);
+    clock.advance(31 * MINUTE);
+    const tokens = await server.auth.sessions.refresh(signedIn.tokens.refreshToken, {
+      deviceId: signedIn.device.id,
+      deviceKey: signedIn.deviceKey,
+    });
+    if (tokens === null || tokens === "reused") throw new Error("refresh failed");
+    const headers = authHeaders(tokens.accessToken);
 
-      const locked = await fetch(`${server.url}/v1/events`, { headers });
-      expect(locked.status).toBe(401);
-      expect(await locked.json()).toEqual(LOCKED);
-      const lockedOwner = await app.inject({ url: "/v1/owner", headers });
-      expect(lockedOwner.statusCode).toBe(401);
-      expect(lockedOwner.json()).toEqual(LOCKED);
+    const locked = await fetch(`${server.url}/v1/events`, { headers });
+    expect(locked.status).toBe(401);
+    expect(await locked.json()).toEqual(LOCKED);
+    const lockedOwner = await call("/v1/owner", headers);
+    expect(lockedOwner.status).toBe(401);
+    expect(lockedOwner.body).toEqual(LOCKED);
 
-      // A locked session may still sign out (and unlock), and doing so does not unlock it.
-      const out = await app.inject({ method: "POST", url: "/v1/auth/sign-out", headers });
-      expect(out.statusCode).toBe(200);
-      expect(out.json()).toMatchObject({ id: signedIn.session.id });
-      expect((await app.inject({ url: "/v1/owner", headers })).statusCode).toBe(401);
-    } finally {
-      await app.close();
-    }
+    // A locked session may still sign out (and unlock); afterwards it is simply gone.
+    const out = await call("/v1/auth/sign-out", headers, "POST");
+    expect(out.status).toBe(200);
+    expect(out.body).toMatchObject({ id: signedIn.session.id });
+    expect(await call("/v1/owner", headers)).toEqual({ status: 401, body: UNAUTHORIZED });
   });
 
   it("ios locks after 5 idle minutes", async () => {
-    const app = await standIns();
-    try {
-      const { tokens } = await signInNewDevice(server, { platform: "ios" });
-      const headers = authHeaders(tokens.accessToken);
-      clock.advance(4 * MINUTE);
-      expect((await app.inject({ url: "/v1/owner", headers })).statusCode).toBe(200);
-      clock.advance(4 * MINUTE); // 4 min since the last request
-      expect((await app.inject({ url: "/v1/owner", headers })).statusCode).toBe(200);
-      clock.advance(5 * MINUTE + 1);
-      expect((await app.inject({ url: "/v1/owner", headers })).json()).toEqual(LOCKED);
-    } finally {
-      await app.close();
-    }
+    const { tokens } = await signInNewDevice(server, { platform: "ios" });
+    const headers = authHeaders(tokens.accessToken);
+    clock.advance(4 * MINUTE);
+    expect((await call("/v1/owner", headers)).status).toBe(200);
+    clock.advance(4 * MINUTE); // 4 min since the last request
+    expect((await call("/v1/owner", headers)).status).toBe(200);
+    clock.advance(5 * MINUTE + 1);
+    expect((await call("/v1/owner", headers)).body).toEqual(LOCKED);
   });
 
   it("listEvents does not count as activity", async () => {
@@ -256,59 +226,44 @@ describe("expiry and idle lock", () => {
   });
 
   it("other owner requests count as activity, at most every 30 s", async () => {
-    const app = await standIns();
-    try {
-      const { session, tokens } = await signInNewDevice(server);
-      const headers = authHeaders(tokens.accessToken);
-      clock.advance(10_000);
-      await app.inject({ url: "/v1/owner", headers });
-      expect((await server.auth.store.findSessionById(session.id))?.lastActiveAt).toBe(
-        session.lastActiveAt,
-      );
-      clock.advance(25_000);
-      await app.inject({ url: "/v1/owner", headers });
-      expect((await server.auth.store.findSessionById(session.id))?.lastActiveAt).toBe(
-        clock.now().toISOString(),
-      );
-    } finally {
-      await app.close();
-    }
+    const { session, tokens } = await signInNewDevice(server);
+    const headers = authHeaders(tokens.accessToken);
+    clock.advance(10_000);
+    expect((await call("/v1/owner", headers)).status).toBe(200);
+    expect((await server.auth.store.findSessionById(session.id))?.lastActiveAt).toBe(
+      session.lastActiveAt,
+    );
+    clock.advance(25_000);
+    expect((await call("/v1/owner", headers)).status).toBe(200);
+    expect((await server.auth.store.findSessionById(session.id))?.lastActiveAt).toBe(
+      clock.now().toISOString(),
+    );
   });
 });
 
 describe("step-up for credential changes", () => {
   it("a step-up operation answers reauth_required 11 minutes after sign-in, and works within 10", async () => {
-    const app = await standIns();
-    try {
-      const { tokens } = await signInNewDevice(server);
-      const headers = authHeaders(tokens.accessToken);
-      const call = () => app.inject({ method: "POST", url: "/v1/auth/recovery-codes", headers });
-      clock.advance(9 * MINUTE);
-      expect((await call()).statusCode).toBe(200);
-      clock.advance(2 * MINUTE);
-      const late = await call();
-      expect(late.statusCode).toBe(401);
-      expect(late.json()).toEqual({ code: "reauth_required", issues: [], retryAfterSeconds: null });
-      // Other owner routes are not affected.
-      expect((await app.inject({ url: "/v1/owner", headers })).statusCode).toBe(200);
-    } finally {
-      await app.close();
-    }
+    const { tokens } = await signInNewDevice(server);
+    const headers = authHeaders(tokens.accessToken);
+    const regenerate = () => call("/v1/auth/recovery-codes", headers, "POST");
+    clock.advance(9 * MINUTE);
+    expect((await regenerate()).status).toBe(200);
+    clock.advance(2 * MINUTE);
+    const late = await regenerate();
+    expect(late.status).toBe(401);
+    expect(late.body).toEqual({ code: "reauth_required", issues: [], retryAfterSeconds: null });
+    // Other owner routes are not affected.
+    expect((await call("/v1/owner", headers)).status).toBe(200);
   });
 
   it("markAuthenticated (a passkey unlock) opens the window again", async () => {
-    const app = await standIns();
-    try {
-      const { session, tokens } = await signInNewDevice(server);
-      const headers = authHeaders(tokens.accessToken);
-      clock.advance(11 * MINUTE);
-      const call = () => app.inject({ method: "POST", url: "/v1/auth/recovery-codes", headers });
-      expect((await call()).statusCode).toBe(401);
-      await server.auth.sessions.markAuthenticated(session.id);
-      expect((await call()).statusCode).toBe(200);
-    } finally {
-      await app.close();
-    }
+    const { session, tokens } = await signInNewDevice(server);
+    const headers = authHeaders(tokens.accessToken);
+    clock.advance(11 * MINUTE);
+    const regenerate = () => call("/v1/auth/recovery-codes", headers, "POST");
+    expect((await regenerate()).status).toBe(401);
+    await server.auth.sessions.markAuthenticated(session.id);
+    expect((await regenerate()).status).toBe(200);
   });
 });
 
