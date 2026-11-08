@@ -293,7 +293,7 @@ describe("RunManager", () => {
     await runs.settled(spec.runId);
     expect(types(events(spec.runId))).toEqual(["error", "finished"]);
     expect(events(spec.runId)[0]?.payload).toEqual({
-      message: "ADAPTER_FAILED: CLI crashed",
+      message: "CLI crashed",
       retryable: true,
     });
   });
@@ -762,11 +762,7 @@ describe("RunManager", () => {
       expect(() => process.kill(pid, 0)).toThrow();
       const stored = events(spec.runId);
       expect(
-        stored.some(
-          (event) =>
-            event.type === "error" &&
-            event.payload.message === `CLEANUP_TIMEOUT: ${CLEANUP_TIMEOUT}`,
-        ),
+        stored.some((event) => event.type === "error" && event.payload.message === CLEANUP_TIMEOUT),
       ).toBe(true);
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
     });
@@ -948,9 +944,15 @@ describe("RunManager", () => {
             pause: () => Promise.resolve(),
             stop: () => Promise.resolve(),
           };
+          const lines: string[] = [];
           const { runs, events } = await setup(() => "", {
             adapters: [adapter],
-            extra: { iteratorCloseMs: 100, outboxRunMaxBytes: 2_000, outboxPauseGraceMs: 50 },
+            extra: {
+              iteratorCloseMs: 100,
+              outboxRunMaxBytes: 2_000,
+              outboxPauseGraceMs: 50,
+              logger: pino({ level: "debug" }, { write: (line: string) => lines.push(line) }),
+            },
           });
           const spec = runSpec();
           await runs.start(spec);
@@ -960,17 +962,96 @@ describe("RunManager", () => {
           expect(finishes).toHaveLength(1);
           expect(finishes[0]?.payload).toEqual({ outcome });
           expect(stored.at(-1)?.type).toBe("finished");
-          // Every failure is reported with its code; none is lost or replaced.
-          const codes = stored
-            .filter((event) => event.type === "error")
-            .map((event) => /^([A-Z_]+):/.exec((event.payload as { message: string }).message)?.[1])
-            .filter((code) => code !== undefined);
+          // Every failure is logged with its code and stored as its own error; none is lost.
+          const codes = lines
+            .map((line) => JSON.parse(line) as { msg?: string; code?: string })
+            .filter((entry) => entry.msg === "run failed")
+            .map((entry) => entry.code);
           expect(codes).toEqual(expected);
+          const errors = stored.filter((event) => event.type === "error");
+          // The pause notice of an outbox-full run comes on top of its failures.
+          expect(errors.length).toBe(expected.length + (outboxFull ? 1 : 0));
           // The registered group was always terminated by the runner itself.
           expect(terminations).toBe(1);
           expect(runs.activeRuns()).toEqual([]);
         },
       );
+    });
+
+    it("R19: an adapter whose stream cannot even open still has its agent ended by the runner", async () => {
+      let terminations = 0;
+      const adapter: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        start: (_spec, context) => {
+          context.register({
+            pid: 4244,
+            terminate: () => {
+              terminations += 1;
+              return Promise.resolve({ code: 0, signal: null });
+            },
+          } as unknown as AgentProcess);
+          return {
+            [Symbol.asyncIterator]: () => {
+              throw new Error("stream refused to open");
+            },
+          };
+        },
+        send: () => Promise.resolve(),
+        pause: () => Promise.resolve(),
+        stop: () => Promise.resolve(),
+      };
+      const { runs, events } = await setup(() => "", { adapters: [adapter] });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      expect(terminations).toBe(1);
+      const stored = events(spec.runId);
+      expect(stored.filter((event) => event.type === "finished")).toHaveLength(1);
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+      expect(stored.find((event) => event.type === "error")?.payload).toEqual({
+        message: "stream refused to open",
+        retryable: true,
+      });
+    });
+
+    it("R20: a paused run without its handoff stays paused (no finished), with a retryable error", async () => {
+      const { runs, events } = await setup(
+        () =>
+          `process.on('SIGINT', () => process.exit(0)); ${STARTED} require('node:fs').writeFileSync('work.ts', ''); ${WAIT}`,
+      );
+      const spec = runSpec();
+      await runs.start(spec);
+      await expect.poll(() => types(events(spec.runId))).toEqual(["started"]);
+      await runs.pause(spec.runId);
+      await runs.settled(spec.runId);
+      const stored = events(spec.runId);
+      expect(stored.some((event) => event.type === "finished")).toBe(false);
+      const error = stored.find((event) => event.type === "error")?.payload as {
+        message: string;
+        retryable: boolean;
+      };
+      expect(error.message).toMatch(/HANDOFF\.md/);
+      expect(error.retryable).toBe(true);
+    });
+
+    it("R20: a paused run whose checkpoint fails stays paused, with a retryable error", async () => {
+      // On pause the agent breaks the sandbox's Git link, so the checkpoint commit fails.
+      const { runs, events } = await setup(
+        () =>
+          `process.on('SIGINT', () => { require('node:fs').rmSync('.git'); process.exit(0); }); ${STARTED} ${WRITE_HANDOFF} ${WAIT}`,
+      );
+      const spec = runSpec();
+      await runs.start(spec);
+      await expect.poll(() => types(events(spec.runId))).toEqual(["started"]);
+      await runs.pause(spec.runId);
+      await runs.settled(spec.runId);
+      const stored = events(spec.runId);
+      expect(stored.some((event) => event.type === "finished")).toBe(false);
+      expect(types(stored)).toEqual(["started", "error"]);
+      expect((stored[1]?.payload as { retryable: boolean }).retryable).toBe(true);
     });
   });
 });
