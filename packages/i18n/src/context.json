@@ -1,0 +1,344 @@
+{
+  "glossary.device": {
+    "forms": {
+      "ar": ["الأجهزة المتصلة"]
+    }
+  },
+  "glossary.agent": {
+    "forms": {
+      "ar": ["الوكلاء"]
+    }
+  },
+  "glossary.pauseAll": {
+    "where": ["S01 · Home", "S14 · Workspace overview", "S10 · Command palette"],
+    "note": "Stops every agent at once. A safety control: keep it short and unmistakable.",
+    "protected": true,
+    "group": "pauseAll"
+  },
+  "mode.off": {
+    "where": ["S09 · Settings › Policies"],
+    "note": "Autonomy modes (Off, Ask, Notify, Auto). Each must read differently from the others.",
+    "protected": true,
+    "group": "mode"
+  },
+  "mode.ask": {
+    "where": ["S09 · Settings › Policies"],
+    "note": "Autonomy modes (Off, Ask, Notify, Auto). Each must read differently from the others.",
+    "protected": true,
+    "group": "mode"
+  },
+  "mode.notify": {
+    "where": ["S09 · Settings › Policies"],
+    "note": "Autonomy modes (Off, Ask, Notify, Auto). Each must read differently from the others.",
+    "protected": true,
+    "group": "mode"
+  },
+  "mode.auto": {
+    "where": ["S09 · Settings › Policies"],
+    "note": "Autonomy modes (Off, Ask, Notify, Auto). Each must read differently from the others.",
+    "protected": true,
+    "group": "mode"
+  },
+  "approval.approve": {
+    "where": ["S05 · Approval", "S01 · Home"],
+    "note": "Approval buttons. Each must read differently from the others.",
+    "protected": true,
+    "group": "approval"
+  },
+  "approval.deny": {
+    "where": ["S05 · Approval", "S01 · Home"],
+    "note": "Approval buttons. Each must read differently from the others.",
+    "protected": true,
+    "group": "approval"
+  },
+  "approval.allowAlways": {
+    "where": ["S05 · Approval", "S01 · Home"],
+    "note": "Approval buttons. Each must read differently from the others.",
+    "protected": true,
+    "group": "approval"
+  },
+  "status.needs_you": {
+    "where": ["S01 · Home", "S02 · Board", "S03 · Task detail"],
+    "note": "Status badges. Each must read differently from the others.",
+    "protected": true,
+    "group": "status"
+  },
+  "status.failed": {
+    "where": ["S01 · Home", "S02 · Board", "S03 · Task detail"],
+    "note": "Status badges. Each must read differently from the others.",
+    "protected": true,
+    "group": "status"
+  },
+  "status.running": {
+    "where": ["S01 · Home", "S02 · Board", "S03 · Task detail"],
+    "note": "Status badges. Each must read differently from the others.",
+    "protected": true,
+    "group": "status"
+  },
+  "status.in_review": {
+    "where": ["S01 · Home", "S02 · Board", "S03 · Task detail"],
+    "note": "Status badges. Each must read differently from the others.",
+    "protected": true,
+    "group": "status"
+  },
+  "status.paused": {
+    "where": ["S01 · Home", "S02 · Board", "S03 · Task detail"],
+    "note": "Status badges. Each must read differently from the others.",
+    "protected": true,
+    "group": "status"
+  },
+  "status.queued": {
+    "where": ["S01 · Home", "S02 · Board", "S03 · Task detail"],
+    "note": "Status badges. Each must read differently from the others.",
+    "protected": true,
+    "group": "status"
+  },
+  "status.done": {
+    "where": ["S01 · Home", "S02 · Board", "S03 · Task detail"],
+    "note": "Status badges. Each must read differently from the others.",
+    "protected": true,
+    "group": "status"
+  },
+  "severity.critical": {
+    "where": ["S06 · Notifications"],
+    "note": "Notification severities. Each must read differently from the others.",
+    "protected": true,
+    "group": "severity"
+  },
+  "severity.needs_you": {
+    "where": ["S06 · Notifications"],
+    "note": "Notification severities. Each must read differently from the others.",
+    "protected": true,
+    "group": "severity"
+  },
+  "severity.update": {
+    "where": ["S06 · Notifications"],
+    "note": "Notification severities. Each must read differently from the others.",
+    "protected": true,
+    "group": "severity"
+  },
+  "severity.info": {
+    "where": ["S06 · Notifications"],
+    "note": "Notification severities. Each must read differently from the others.",
+    "protected": true,
+    "group": "severity"
+  },
+  "severityGroup.critical": {
+    "where": ["S06 · Notifications", "S09 · Settings › Notifications"],
+    "note": "Plural group labels of the notification routing rows. Each must read differently from the others.",
+    "protected": true,
+    "group": "severityGroup"
+  },
+  "severityGroup.needs_you": {
+    "where": ["S06 · Notifications", "S09 · Settings › Notifications"],
+    "note": "Plural group labels of the notification routing rows. Each must read differently from the others.",
+    "protected": true,
+    "group": "severityGroup"
+  },
+  "severityGroup.update": {
+    "where": ["S06 · Notifications", "S09 · Settings › Notifications"],
+    "note": "Plural group labels of the notification routing rows. Each must read differently from the others.",
+    "protected": true,
+    "group": "severityGroup"
+  },
+  "severityGroup.info": {
+    "where": ["S06 · Notifications", "S09 · Settings › Notifications"],
+    "note": "Plural group labels of the notification routing rows. Each must read differently from the others.",
+    "protected": true,
+    "group": "severityGroup"
+  },
+  "risk.low": {
+    "where": ["S05 · Approval"],
+    "note": "Risk levels of an action. Each must read differently from the others.",
+    "protected": true,
+    "group": "risk"
+  },
+  "risk.medium": {
+    "where": ["S05 · Approval"],
+    "note": "Risk levels of an action. Each must read differently from the others.",
+    "protected": true,
+    "group": "risk"
+  },
+  "risk.high": {
+    "where": ["S05 · Approval"],
+    "note": "Risk levels of an action. Each must read differently from the others.",
+    "protected": true,
+    "group": "risk"
+  },
+  "count.workspace": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.project": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.repo": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.workItem": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.epic": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.story": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.task": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.agent": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.run": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.machine": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.approval": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.providerAccount": {
+    "args": {
+      "count": 3
+    }
+  },
+  "count.checkpoint": {
+    "args": {
+      "count": 3
+    }
+  },
+  "error.session_locked": {
+    "unrelatedTerms": ["glossary.locked"],
+    "note": "“Locked” here is the sign-in or session lock, not a locked policy (glossary.locked)."
+  },
+  "error.too_many_attempts": {
+    "unrelatedTerms": ["glossary.locked"],
+    "note": "“Locked” here is the sign-in or session lock, not a locked policy (glossary.locked)."
+  },
+  "notification.auth.new_device.title": {
+    "where": ["S06 · Notifications"],
+    "args": {
+      "device": "MacBook Pro"
+    }
+  },
+  "notification.auth.failed_attempts.title": {
+    "where": ["S06 · Notifications"],
+    "args": {
+      "count": 5
+    }
+  },
+  "notification.auth.failed_attempts.body": {
+    "where": ["S06 · Notifications"],
+    "args": {
+      "minutes": 15
+    }
+  },
+  "textCheck.unknownKey": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.invalidIcu": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.unsupportedIcu": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.argumentMissing": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "argument": "{count}"
+    },
+    "note": "{argument} is a placeholder written in braces, such as {count}. Keep it left to right."
+  },
+  "textCheck.argumentUnknown": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "argument": "{devise}"
+    },
+    "note": "{argument} is a placeholder written in braces, such as {count}. Keep it left to right."
+  },
+  "textCheck.formMissing": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "form": "few"
+    },
+    "note": "{form} is a CLDR plural form name: zero, one, two, few, many or other."
+  },
+  "textCheck.markup": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.bidiOverride": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.isolateUnbalanced": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.empty": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.tooLong": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.packTooLarge": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.protectedEmpty": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.protectedDuplicate": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "other": "approval.approve"
+    },
+    "note": "{other} is the key of the other label."
+  },
+  "textCheck.sameAsSource": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.overMaxLength": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "max": 24
+    }
+  },
+  "textCheck.glossaryTerm": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "term": "Device",
+      "translation": "جهاز متصل"
+    },
+    "note": "{term} is the English glossary term; {translation} is its translation in the language being checked."
+  },
+  "textCheck.unisolatedRun": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "run": "09:30"
+    },
+    "note": "{run} is the Latin, code or symbol text found bare in right-to-left text."
+  },
+  "textCheck.endPunctuation": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  }
+}

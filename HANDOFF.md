@@ -9,7 +9,8 @@ docs/14 §3 (setup code shown in the app window when embedded), docs/17 A2 (data
 
 ## Status
 
-Done; PR open for review. Coordinator handles review, HANDOFF removal and merge.
+Done; PR #26 open for review. Merged origin/main 4f2f80a (DIW-512: catalog validator) —
+new `controlPlane.*` copy passes `validateCatalog`; ICU fixture regenerated. Coordinator handles review, HANDOFF removal and merge.
 
 - [x] Plan (first commit)
 - [x] `@diwan/server/embedded` child entry + `requireSetupCode`
@@ -71,13 +72,14 @@ Done; PR open for review. Coordinator handles review, HANDOFF removal and merge.
 - Vendored (not npm): Temporal CLI 1.10.0, Node.js 26.13.0 — `src/vendor/manifest.ts`.
 
 ## Open questions / follow-ups
-- **Packaging (electron-builder task):** copy `apps/desktop/vendor/<tool>/<version>/<platform>`
+- **Packaging → DIW-107b** (new docs/15 row, coordinator decision; the fresh-Mac part of
+  DIW-107's AC moves there, DIW-107 covers the control plane from source): copy `apps/desktop/vendor/<tool>/<version>/<platform>`
   into `Resources/vendor`; `asarUnpack` the guard, `embedded-postgres` binaries and
   `@diwan/server` (+ its node_modules) so the vendored Node can run them; sign the vendored
   Node, Temporal and Postgres binaries with the app identity for notarisation (they are
   ad-hoc/linker-signed upstream). Until then the app runs from source only.
-- **True fresh-Mac run** (no Homebrew/Node/Docker) in a Tart VM is not done; evidence is from
-  this Mac with an empty `DIWAN_DATA_DIR`. Needs a packaged app (above) to be meaningful.
+- **True fresh-Mac run** (no Homebrew/Node/Docker) in a Tart VM → DIW-107b; evidence here is
+  from this Mac with an empty `DIWAN_DATA_DIR`. Notarised signing stays with the owner.
 - **DIW-111** must set `allowedOrigins` / `webauthn` (renderer origin, RP ID) on
   `EmbeddedControlPlane`; they are passed through but unset today.
 - **DIW-108** gets Temporal's address from `EmbeddedControlPlane.temporalAddress()`.

@@ -2,7 +2,7 @@
   "name": "@diwan/i18n",
   "version": "0.0.0",
   "private": true,
-  "description": "English and Arabic message catalogs and glossary keys.",
+  "description": "English and Arabic message catalogs, glossary keys and the catalog validator.",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
@@ -11,7 +11,8 @@
       "default": "./dist/index.js"
     },
     "./en.json": "./dist/locales/en.json",
-    "./ar.json": "./dist/locales/ar.json"
+    "./ar.json": "./dist/locales/ar.json",
+    "./context.json": "./dist/context.json"
   },
   "files": [
     "dist"
@@ -20,7 +21,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "fixture": "vitest run src/fixture.test.ts --update"
   },
   "devDependencies": {
     "@diwan/contracts": "workspace:*",
