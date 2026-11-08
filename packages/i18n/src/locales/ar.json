@@ -132,7 +132,7 @@
   "settings.approvals.remoteChannels.maxRisk.label": "الموافقة من \u2066Telegram\u2069 أو \u2066WhatsApp\u2069 أو البريد الإلكتروني",
   "settings.approvals.remoteChannels.maxRisk.description": "أعلى درجة خطورة يمكنك الموافقة عليها خارج ديوان",
   "settings.agents.stallTimeout.label": "مهلة التوقف",
-  "settings.agents.stallTimeout.description": "يتفقّد ديوان الوكيل إذا لم يتقدّم طوال هذه المدة",
+  "settings.agents.stallTimeout.description": "يتفقّد ديوان الوكيل إذا مضت هذه المدة دون أي تقدّم",
 
   "validation.base64url": "استخدم الحروف اللاتينية والأرقام والشرطة والشرطة السفلية فقط.",
   "validation.basicModeAnswer": "لا يمكن أن تُنسب إجابة في الوضع الأساسي إلى حساب أو نموذج.",
@@ -165,5 +165,12 @@
   "validation.issue.invalid_key": "أحد المفاتيح هنا غير مسموح به. احذفه.",
   "validation.issue.invalid_element": "أحد عناصر هذه القائمة غير مسموح به. احذفه أو غيّره.",
   "validation.issue.invalid_value": "اختر إحدى القيم المسموح بها.",
-  "validation.issue.custom": "تحقّق من هذه القيمة."
+  "validation.issue.custom": "تحقّق من هذه القيمة.",
+
+  "error.bad_request": "بعض ما أُرسل غير صحيح. راجع الحقول المميّزة وأعد المحاولة.",
+  "error.forbidden": "لا يقبل هذا الخادم الطلبات من هذا العنوان. أضفه إلى العناوين المسموح بها في إعدادات الخادم.",
+  "error.not_found": "تعذّر على ديوان العثور على هذا العنصر، فربما حُذف.",
+  "error.cursor_ahead": "استُعيد سجلّ ديوان أو أُعيد ضبطه، فهو يُحمَّل من جديد من البداية.",
+  "error.unavailable": "يتعذّر على ديوان الوصول إلى قاعدة بياناته الآن. أعد المحاولة بعد قليل.",
+  "error.internal": "واجه الخادم مشكلة. أعد المحاولة، وإن تكرّرت فراجع سجلّات الخادم."
 }

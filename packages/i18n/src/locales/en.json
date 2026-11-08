@@ -165,5 +165,12 @@
   "validation.issue.invalid_key": "One of the keys here isn’t allowed. Remove it.",
   "validation.issue.invalid_element": "One of the entries in this list isn’t allowed. Remove or change it.",
   "validation.issue.invalid_value": "Choose one of the allowed values.",
-  "validation.issue.custom": "Check this value."
+  "validation.issue.custom": "Check this value.",
+
+  "error.bad_request": "Some of what was sent isn’t right. Check the marked fields and try again.",
+  "error.forbidden": "This server doesn’t accept requests from this address. Add it to the allowed hosts or origins on the server.",
+  "error.not_found": "Diwan can’t find this. It may have been deleted.",
+  "error.cursor_ahead": "Diwan’s history was restored or reset, so it’s loading again from the start.",
+  "error.unavailable": "Diwan can’t reach its database right now. Try again in a moment.",
+  "error.internal": "The server hit a problem. Try again, and if it keeps happening, check the server logs."
 }
