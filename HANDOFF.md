@@ -86,6 +86,29 @@ Implemented and tested; docs updated; review pass and PR next.
 - Also found: ack cursor write racing outbox removal (serialised now); test agents used
   `process.exit()`, which truncates piped stdout.
 
+## Codex review (R1–R10) and follow-up security findings, all fixed with tests seen failing first
+- R1 transport: plain http only to loopback or a node the running local tailscaled lists (tailscale
+  status --json); MagicDNS names replaced by the verified peer IP. `transport.test.ts`.
+- R2 one redaction point in `RunnerConnection.send` over every secret value the process injected.
+  `connection.test.ts` › “R2: redacts …”.
+- R3 runner sockets stay pending (and under deadline) through verification; verifications run in
+  pending-cap slots. `runners.test.ts` › “R3: …” (25 → ≤ 2 lookups).
+- R4 lstat every path component before writes, re-check after mkdir. `home.test.ts` › “R4: …”.
+- R5 run reserved synchronously. R6 stop/pause/shutdown reach starting runs. R7 run log errors fail
+  the run (RunLog). R10 deleted/empty HANDOFF fails. `runs.test.ts` › “review regressions”.
+- R8 bounds: AgentProcess read-ahead 1 MiB with stdout paused; run log waits for drain and stops at
+  256 MiB; unacked events capped 64 MiB/run and 256 MiB total → `OUTBOX_FULL` error event + pause;
+  outbox compaction (keeps last event) and streaming recovery. Tests in process/outbox/runs.
+- R9 terminate kills the group even after the leader exited (grandchild test).
+- PGID reuse: live probe before every group signal, group marked gone, never signalled again.
+- EPERM fail-closed: gone only on ESRCH or EPERM after exit; leader SIGKILLed regardless;
+  `ProcessGroupError` fails the run when members remain. Tests with a stubbed `process.kill`.
+- Found on the way: resuming a closed line reader threw (“readline was closed”); concurrent
+  terminate() raced on the refusal state.
+- DIW-107 (#26) supervises programs with a guard process that kills them even on SIGKILL of the
+  parent; reusing it for agents would close the “orphans after a runner crash” limitation
+  (follow-up, not done here).
+
 ## Environment note
 - While this branch was tested, 4 embedded Postgres and 4 Temporal dev servers from the DIW-107
   worktree were left running (ppid 1). Server tests intermittently saw “Connection terminated
@@ -99,4 +122,5 @@ Implemented and tested; docs updated; review pass and PR next.
 - Workspace assignment of machines (C2) is not stored; `Runner.workspaces` is `[]`.
 - `machine.offline` notification (docs/08) needs the notification service (later).
 - Orphaned agent processes after a runner crash are not killed by pgid on restart (pid reuse risk);
-  they die on SIGPIPE when they next write.
+  they die on SIGPIPE when they next write. DIW-107's guard process could close this (follow-up).
+- A child that leaves its process group on purpose (`setsid`) escapes terminate (DIW-402).
