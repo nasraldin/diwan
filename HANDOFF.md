@@ -154,3 +154,7 @@ Branch: diwan/COMPANION-discovery. Date: 2026-11-08.
 ## 2026-11-08 · Notch characters and Floating style
 - Done: Robot v1 / Monkey v1 / Donkey v1 characters and identity marks, Floating v1 shell, settings pickers, docs/22 + glossary + i18n keys.
 - Next: owner review of the character designs and the Arabic option names (see PR).
+
+## 2026-11-08 · Notch native implementation plan
+- Done: `docs/superpowers/plans/2026-11-08-notch-native-implementation.md` (tasks N0.1–N6.4, packages, platform matrix, motion contract, risks, evidence) and ADR-0013 (Proposed: Electron panel + thin macOS addon). docs/22, docs/15 and the ADR index link them. Paint Board icon swapped into the 8 colour rows after the Design System publish.
+- Next: owner approves ADR-0013 and the new dependencies (`motion`, `node-addon-api`, `node-gyp-build`, `prebuildify`, `@electron/rebuild`, `electron-updater`, `pixelmatch`); then spike N0.2 on real hardware.

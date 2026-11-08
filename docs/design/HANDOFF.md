@@ -348,3 +348,5 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Bigger interaction face: Ask Diwan screens on page 06 show `Notch Avatar` at 64×58 in a 66px top band; the shell outline, rim and halo are regenerated for the new height (helper keeps attached shoulders and floating corners exact).
 - Character colour: `Notch Character` has `Colour` = Graphite (default) / Indigo / Violet / Ocean, changing body and face parts only. `Notch Avatar` exposes the nested character. Settings (8 screens) has a Character colour row with four swatches. The section "Character colours · Ask Diwan" shows every character in every colour.
 - Design System: added `Icon/Paint Board` (Hugeicons paint-board, `305:1709`). **Publish the Design System**, then swap the sparkle placeholder on the 8 `Setting · Character colour` rows (layer `Role icon · Paint Board`) to it.
+- `Icon/Paint Board` is published and swapped into all eight `Setting · Character colour` rows.
+- Design gap for implementation (plan N3.6): Monkey v1 and Donkey v1 startup sequences are not designed yet; only Robot v1 has the 11-pose startup.
