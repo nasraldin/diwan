@@ -57,6 +57,8 @@ export interface AppDependencies {
   setupCode: SetupCode | null;
   /** Machines: their store and the hub that holds their connections. */
   runners: { store: RunnerStore; hub: RunnerHub };
+  /** Ask for the setup code even from local requests on loopback (embedded mode). */
+  requireSetupCode?: boolean;
 }
 
 export interface AuthServices {
@@ -156,6 +158,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     recoveryCodeKey: deps.recoveryCodeKey,
     now: deps.now,
     host: deps.host,
+    requireSetupCode: deps.requireSetupCode ?? false,
   });
   registerAuthRoutes(app, {
     store: deps.auth.store,

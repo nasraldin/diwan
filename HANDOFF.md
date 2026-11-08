@@ -178,6 +178,15 @@ Implemented and tested; docs updated; review pass and PR next.
 - E2E harness: pg clients with connectionTimeoutMillis, deadlines on server start and
   `runs.settled`, timeouts print stored count, last event types and per-phase timings.
 
+## Merge with DIW-107 (origin/main a7777c8)
+- Merged, no rebase. Conflicts in apps/server/src/app.ts, server.ts and test/server.ts were two
+  independent additions (DIW-107's `requireSetupCode`, this branch's runner hub): both kept.
+- No migration collision (DIW-107 adds none; ours stays 0003_runners).
+- Runner ↔ Temporal: not wired. Per ADR-0015 §7 runs reach runners through the server's
+  `RunnerHub`, so the runner needs no `temporalAddress()`. Follow-up: when workflows (DIW-2xx)
+  start runs, their server-side activity calls `hub.startRun`. DIW-107's guard process could also
+  end agents left behind by a runner crash (follow-up).
+
 ## Environment note
 - While this branch was tested, 4 embedded Postgres and 4 Temporal dev servers from the DIW-107
   worktree were left running (ppid 1). Server tests intermittently saw “Connection terminated

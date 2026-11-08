@@ -16,7 +16,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
 | Auth | **argon2id** from `node:crypto` (passwords, `m=65536,t=3,p=4`), **`@simplewebauthn/server`** 14.1.0 (passkeys/Touch ID; the only auth dependency), TOTP (RFC 6238) on `node:crypto`, **AES-256-GCM** from `node:crypto` for secrets kept at rest (TOTP secrets, code-host tokens), rotating refresh tokens | Single owner, strong defaults, one dependency — [ADR-0014](adr/0014-owner-account-and-device-sessions.md) |
 | Code hosts | **Octokit** + GitHub App (manifest flow), **@gitbeaker/rest** (GitLab REST v4, self-hosted), `simple-git` + git CLI | `packages/codehosts` behind one interface — ADR-0008 |
-| Embedded control plane | Electron main process supervises server, embedded Postgres (`embedded-postgres`) and Temporal dev server (`temporal server start-dev`) | Mac-only mode without Docker |
+| Embedded control plane | Electron main process supervises the API (in a vendored **Node.js** child, because Electron's BoringSSL has no argon2), embedded Postgres (`embedded-postgres`) and the Temporal dev server (**Temporal CLI** `temporal server start-dev`, vendored); Electron **45.2.3** | Mac-only mode without Docker ([03 §2.7a](03-architecture.md)) |
 | Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
 | Runner | Node daemon (launchd/systemd, or embedded in the desktop app) + adapters; **`ws`** for its outbound channel (Node's built-in WebSocket cannot set request options the runner needs), **pino** logs, keys in the OS keychain via `security` / `secret-tool` | [ADR-0015](adr/0015-runner-identity-and-channel.md) |
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
@@ -30,7 +30,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Email | SMTP / Resend + **React Email** | |
 | Logs/tracing | **pino + OpenTelemetry** | |
 | Lint & format | **ESLint** (flat config) + **typescript-eslint** (strict, type-aware), **Prettier** | One shared config in `packages/eslint-config` |
-| Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots), Swift Testing | Server tests run against a real Postgres: `embedded-postgres` (the same engine the desktop embeds), or `DIWAN_TEST_DATABASE_URL` for another one such as the Compose container |
+| Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots; the desktop launch test drives Electron with `playwright-core` 1.65.0), Swift Testing | Server tests run against a real Postgres: `embedded-postgres` (the same engine the desktop embeds), or `DIWAN_TEST_DATABASE_URL` for another one such as the Compose container |
 | Packaging | Docker Compose (server), electron-builder (desktop), Xcode Cloud / TestFlight (iOS) | |
 | Network | **Tailscale** | No public exposure |
 
@@ -44,7 +44,7 @@ diwan/
 │  ├─ server/          # Fastify API, WebSocket, notifications, GitHub/Telegram webhooks
 │  ├─ workflows/       # Temporal workflows + server-side activities
 │  ├─ runner/          # Runner daemon (runs activities on dev machines)
-│  ├─ desktop/         # Electron shell + embedded runner (optional)
+│  ├─ desktop/         # Electron shell, embedded control plane (src/control-plane) + embedded runner (optional)
 │  ├─ web/             # Browser build of the UI (DIW-503)
 │  ├─ cli/             # `diwan` CLI
 │  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project; DIW-303)
@@ -105,6 +105,7 @@ Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan its
 - Swift packages (`packages/contracts/swift`) are pinned with `exact:` in `Package.swift`, and `Package.resolved` is committed. CI tests them in the `swift:` image pinned by digest.
 - Node.js version: `.nvmrc` (current LTS). pnpm version: `packageManager` in the root `package.json`.
 - pnpm refuses releases younger than 24 hours (`minimumReleaseAge`); Renovate uses the same delay.
-- Install scripts run only for packages set to `true` under `allowBuilds` in `pnpm-workspace.yaml` (`strictDepBuilds` fails the install on any other). Today: `@embedded-postgres/*` (restores the symlinks in its Postgres binaries). esbuild is set to `false`: its script only re-checks a binary that is already in place.
+- Install scripts run only for packages set to `true` under `allowBuilds` in `pnpm-workspace.yaml` (`strictDepBuilds` fails the install on any other). Today: `@embedded-postgres/*` (restores the symlinks in its Postgres binaries). esbuild is set to `false`: its script only re-checks a binary that is already in place. Electron 45 has no install script: it downloads its binary on first use and checks it against the `checksums.json` inside its npm tarball, whose integrity the lockfile pins.
+- **Vendored programs** (`apps/desktop/src/vendor/manifest.ts`): the desktop app ships the Temporal CLI (1.10.0) and Node.js (the `.nvmrc` version, for the API). Nothing is downloaded at run time. Each archive is pinned by the SHA-256 from the project's own checksum file (Temporal's `checksums.txt` on the GitHub release; Node.js's `SHASUMS256.txt`) and verified before it is extracted; only the one program is kept. `pnpm --filter @diwan/desktop vendor` fetches them into `apps/desktop/vendor/` (git-ignored); the desktop tests do the same. To upgrade, change version, URLs and checksums together from the upstream checksum files.
 - Schema changes: edit `apps/server/src/db/schema.ts`, run `pnpm --filter @diwan/server db:generate`, commit the SQL in `apps/server/drizzle`. A test fails when the schema and the migrations differ.
 - TypeScript 7 builds and type-checks every workspace. `packages/eslint-config` alone uses TypeScript 6.0 (catalog `lint`), because typescript-eslint needs the classic compiler API that TypeScript 7 no longer ships. Move it to 7 when typescript-eslint supports it.

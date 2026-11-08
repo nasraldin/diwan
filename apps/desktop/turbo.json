@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "!src/**/*.test.ts", "!test/**", "!e2e/**", "!vitest.config.ts"]
+    },
+    "test": {
+      "dependsOn": ["^build", "build"],
+      "passThroughEnv": ["DIWAN_TEST_LOG", "HOME", "TMPDIR"]
+    }
+  }
+}

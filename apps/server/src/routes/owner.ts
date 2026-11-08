@@ -29,6 +29,8 @@ export interface OwnerRouteOptions {
   now: () => Date;
   /** The interface the server listens on. */
   host: string;
+  /** Ask for the setup code even from a local request to a loopback-only server (embedded mode). */
+  requireSetupCode: boolean;
 }
 
 /** Sunday to Thursday, 09:00–18:00 (ISO weekdays: 7 is Sunday). The owner changes it later. */
@@ -65,8 +67,10 @@ export function registerOwnerRoutes(app: FastifyInstance, options: OwnerRouteOpt
   const { store, signIn, setupCode, recoveryCodeKey, now } = options;
   // Listening beyond loopback, a local forwarder (socat, ssh -L) can make a remote client look
   // local without any proxy header, so only a loopback-only server trusts local requests.
+  // Embedded on a Mac, any local process could pass as local, so the code is always needed there.
   const loopbackOnly = isLoopback(hostName(options.host));
-  const needsCode = (local: boolean): boolean => !(loopbackOnly && local);
+  const needsCode = (local: boolean): boolean =>
+    options.requireSetupCode || !(loopbackOnly && local);
 
   registerRoute(app, getAuthStatus, async ({ local }) => {
     const ownerExists = await store.ownerExists();

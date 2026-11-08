@@ -27,6 +27,8 @@ export interface TestServerOptions {
   streamPingIntervalMs?: number;
   /** Receives the first-run setup code the server prints. */
   onSetupCode?: (code: string, expiresAt: Date) => void;
+  /** Ask for the setup code even from loopback (embedded mode). */
+  requireSetupCode?: boolean;
   /** The WebAuthn relying party; {@link TEST_RP_ID} and {@link TEST_RP_ORIGIN} by default. */
   webauthn?: { rpId: string; origins: readonly string[] };
   /** Runner channel timings (heartbeat, offline cut-off, sweep). */
@@ -50,6 +52,9 @@ export async function startTestServer(options: TestServerOptions = {}): Promise<
       : { streamPingIntervalMs: options.streamPingIntervalMs }),
     ...(options.onSetupCode === undefined ? {} : { onSetupCode: options.onSetupCode }),
     ...(options.runnerHub === undefined ? {} : { runnerHub: options.runnerHub }),
+    ...(options.requireSetupCode === undefined
+      ? {}
+      : { requireSetupCode: options.requireSetupCode }),
   });
   return {
     ...server,

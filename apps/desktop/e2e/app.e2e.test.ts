@@ -1,0 +1,144 @@
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { type ElectronApplication, type Page, _electron } from "playwright-core";
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { DiwanDesktopApi } from "../src/main/api.js";
+import type { ControlPlaneStatus } from "../src/control-plane/status.js";
+import { dataLayout } from "../src/control-plane/layout.js";
+import { emptyDataDir, eventually, processesMentioning } from "../test/helpers.js";
+
+/**
+ * The page's globals (no DOM types in this package): the preload bridge and a test hook.
+ * Functions given to `page.evaluate` run in the page, so each one casts `globalThis` itself.
+ */
+interface AppWindow {
+  diwan: DiwanDesktopApi;
+  recordPhase(phase: string): Promise<void>;
+}
+
+/**
+ * The real app: Electron, its preload bridge, the Keychain (safeStorage) and the vendored
+ * Node.js, on an empty data folder (DIWAN_DATA_DIR). macOS only: the embedded control plane is
+ * the Mac mode (docs/13), and safeStorage needs the Keychain. Elsewhere it is skipped, saying so.
+ */
+const onMac = process.platform === "darwin";
+if (!onMac) {
+  console.warn(`app.e2e: skipped on ${process.platform}; the embedded control plane is macOS-only`);
+}
+
+const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
+const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
+
+const apps: ElectronApplication[] = [];
+afterEach(async () => {
+  await Promise.all(apps.splice(0).map((app) => app.close().catch(() => undefined)));
+});
+
+async function launch(dataDir: string): Promise<{ app: ElectronApplication; page: Page }> {
+  const app = await _electron.launch({
+    executablePath: ELECTRON,
+    args: [APP_DIR],
+    env: { ...process.env, DIWAN_DATA_DIR: dataDir },
+    timeout: 60_000,
+  });
+  apps.push(app);
+  const page = await app.firstWindow();
+  return { app, page };
+}
+
+const getStatus = (page: Page): Promise<ControlPlaneStatus> =>
+  page.evaluate(() => (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus());
+
+async function ready(page: Page): Promise<ControlPlaneStatus> {
+  return eventually(async () => {
+    const status = await getStatus(page);
+    if (status.phase === "failed") throw new Error(JSON.stringify(status.error));
+    return status.phase === "ready" ? status : undefined;
+  }, 120_000);
+}
+
+/** Closes the app the way Quit does and waits until none of its processes is left. */
+async function quit(app: ElectronApplication, dataDir: string): Promise<void> {
+  await app.close();
+  apps.splice(apps.indexOf(app), 1);
+  await eventually(async () => (await processesMentioning(dataDir)).length === 0, 30_000);
+}
+
+const OWNER = {
+  fullName: "Layla Haddad",
+  preferredName: "Layla",
+  email: "layla@example.com",
+  timezone: "Asia/Dubai",
+  password: "correct horse battery staple",
+  device: { name: "Layla’s MacBook", platform: "macos", locale: "en" },
+  credential: null,
+};
+
+describe.skipIf(!onMac)("Diwan app on a fresh data folder", () => {
+  it("starts everything with no Docker, survives a restart, and leaves nothing running", async () => {
+    const dataDir = await emptyDataDir();
+    const first = await launch(dataDir);
+    const pushed: string[] = [];
+    await first.page.exposeFunction("recordPhase", (phase: string) => pushed.push(phase));
+    await first.page.evaluate(() => {
+      const page = globalThis as unknown as AppWindow;
+      page.diwan.controlPlane.onStatus((status) => {
+        void page.recordPhase(status.phase);
+      });
+    });
+
+    const status = await ready(first.page);
+    expect(status.components.map((each) => each.state)).toEqual(["ready", "ready", "ready"]);
+    expect(pushed).toContain("ready");
+    const health = await fetch(`${status.serverUrl ?? ""}/v1/health`);
+    expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
+
+    // The setup code reaches the window over IPC; without it, loopback cannot create the owner.
+    expect(status.setupCodeAvailable).toBe(true);
+    const setup = await first.page.evaluate(() =>
+      (globalThis as unknown as AppWindow).diwan.controlPlane.getSetupCode(),
+    );
+    expect(setup?.code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    const create = (setupCode: string | null) =>
+      fetch(`${status.serverUrl ?? ""}/v1/owner`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...OWNER, setupCode }),
+      });
+    expect((await create(null)).status).toBe(403);
+    expect((await create(setup?.code ?? null)).status).toBe(201);
+
+    // The secret key exists only encrypted by the Keychain-held key (safeStorage).
+    const layout = dataLayout(dataDir);
+    const encrypted = await readFile(layout.secretKeyFile);
+    expect(encrypted.length).toBeGreaterThan(32);
+    expect(encrypted.toString("latin1")).not.toMatch(/^[A-Za-z0-9+/]{43}=$/);
+
+    const children = await processesMentioning(dataDir);
+    expect(children.length).toBeGreaterThanOrEqual(5);
+    await quit(first.app, dataDir);
+
+    // Same folder again: same API address, the owner is still there, nothing to set up.
+    const second = await launch(dataDir);
+    const again = await ready(second.page);
+    expect(again.serverUrl).toBe(status.serverUrl);
+    expect(again.setupCodeAvailable).toBe(false);
+    const auth = await fetch(`${again.serverUrl ?? ""}/v1/auth/status`);
+    expect(await auth.json()).toEqual({ ownerExists: true, setupCodeRequired: false });
+    await quit(second.app, dataDir);
+
+    const log = await readFile(join(layout.logsDir, "control-plane.log"), "utf8");
+    const lines = log
+      .split("\n")
+      .filter((line) =>
+        /"msg":"(control plane phase|component state|app ready|app quitting)"/.test(line),
+      );
+    // Evidence for the PR: the status transitions of both runs.
+    console.info(lines.join("\n"));
+    for (const secret of [setup?.code ?? "", OWNER.password]) expect(log).not.toContain(secret);
+  });
+});
