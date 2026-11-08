@@ -260,10 +260,98 @@ import Testing
     #expect(error.retryAfterSeconds == 300)
   }
 
+  @Test func signInResultDecodes() throws {
+    let json = Data(
+      """
+      {
+        "owner": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "fullName": "Layla Haddad",
+          "preferredName": "Layla",
+          "email": "owner@example.com",
+          "passkeys": [],
+          "timezone": "Asia/Dubai",
+          "workingHours": { "days": [7, 1, 2, 3, 4], "start": "09:00", "end": "18:00" },
+          "updatePreference": "balanced",
+          "createdAt": "2026-11-07T07:13:00.000Z",
+          "twoStepEnabled": false
+        },
+        "device": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "name": "MacBook",
+          "platform": "macos",
+          "locale": "ar",
+          "lastSeenAt": "2026-11-07T07:13:00.000Z",
+          "revokedAt": null,
+          "createdAt": "2026-11-07T07:13:00.000Z",
+          "confirmedAt": "2026-11-07T07:13:00.000Z"
+        },
+        "session": {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "deviceId": "00000000-0000-4000-8000-000000000002",
+          "createdAt": "2026-11-07T07:13:00.000Z",
+          "lastActiveAt": "2026-11-07T07:13:00.000Z",
+          "expiresAt": "2026-12-07T07:13:00.000Z",
+          "idleLockMinutes": 30
+        },
+        "tokens": {
+          "accessToken": "dwa_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "accessExpiresAt": "2026-11-07T07:28:00.000Z",
+          "refreshToken": "dwr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "refreshExpiresAt": "2026-12-07T07:13:00.000Z"
+        },
+        "deviceKey": null,
+        "recoveryCodesLeft": 9
+      }
+      """.utf8)
+
+    let result = try decoder().decode(Components.Schemas.SignInResult.self, from: json)
+
+    #expect(result.deviceKey == nil)
+    #expect(result.recoveryCodesLeft == 9)
+    #expect(result.tokens.accessToken.hasPrefix("dwa_"))
+    #expect(result.session.idleLockMinutes == 30)
+    #expect(result.device.platform == .macos)
+  }
+
+  @Test func passkeySignInOptionsKeepWebAuthnExtras() throws {
+    // What @simplewebauthn/server generates, plus a member a newer version might add.
+    let json = Data(
+      """
+      {
+        "challengeId": "00000000-0000-4000-8000-000000000050",
+        "options": {
+          "challenge": "Y2hhbGxlbmdl",
+          "timeout": 60000,
+          "rpId": "diwan.local",
+          "allowCredentials": [{ "id": "Y3JlZA", "type": "public-key", "transports": ["internal"] }],
+          "userVerification": "preferred",
+          "somethingNew": { "nested": true }
+        }
+      }
+      """.utf8)
+
+    let options = try decoder().decode(Components.Schemas.PasskeySignInOptions.self, from: json)
+
+    #expect(options.challengeId == "00000000-0000-4000-8000-000000000050")
+    #expect(options.options.challenge == "Y2hhbGxlbmdl")
+    #expect(options.options.timeout == 60000)
+    #expect(options.options.allowCredentials?.first?.id == "Y3JlZA")
+    #expect(options.options.additionalProperties["somethingNew"] != nil)
+  }
+
   @Test func clientHasTheServerOperations() {
     // Compile-time check that the generated client exposes each route by its operationId.
-    let operations: [Any] = [Client.getHealth, Client.listEvents]
-    #expect(operations.count == 2)
+    let operations: [Any] = [
+      Client.getHealth, Client.listEvents, Client.getAuthStatus, Client.createOwner,
+      Client.getOwner, Client.signInWithPassword, Client.signInWithRecoveryCode,
+      Client.getPasskeySignInOptions, Client.signInWithPasskey, Client.refreshSession,
+      Client.signOut, Client.getUnlockOptions, Client.unlockSession,
+      Client.getPasskeyRegistrationOptions, Client.addPasskey, Client.startTotpEnrolment,
+      Client.confirmTotp, Client.disableTotp, Client.regenerateRecoveryCodes, Client.listDevices,
+      Client.revokeDevice, Client.confirmDevice,
+    ]
+    #expect(operations.count == 22)
     #expect(Operations.ListEvents.Input.Query(after: 40, limit: 100).after == 40)
   }
 

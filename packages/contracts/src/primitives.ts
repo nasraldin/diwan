@@ -65,6 +65,12 @@ const isTimeZone = (value: string): boolean => {
  */
 export const TimeZone = z.string().refine(isTimeZone, M.timeZone);
 
+/**
+ * Unpadded base64url text (WebAuthn ids, keys and challenges). A plain pattern rather than
+ * z.base64url(): its `contentEncoding: base64url` breaks the Swift generator.
+ */
+export const Base64Url = z.string().regex(/^[A-Za-z0-9_-]+$/, M.base64url);
+
 /** Hex git commit id (short or full). */
 export const GitSha = z.string().regex(/^[0-9a-f]{7,64}$/, M.gitSha);
 

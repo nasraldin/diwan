@@ -190,10 +190,19 @@
   "error.unavailable": "Diwan can’t reach its database right now. Try again in a moment.",
   "error.internal": "The server hit a problem. Try again, and if it keeps happening, check the server logs.",
   "error.unauthorized": "Diwan couldn’t confirm it’s you, or your session has ended. Sign in again.",
-  "error.session_locked": "This session locked after a while without use. Unlock it with Touch ID or Face ID.",
+  "error.session_locked": "This session locked after a while without use. Unlock it with your passkey.",
   "error.owner_exists": "This server already has an owner. Sign in instead.",
   "error.too_many_attempts": "Sign-in is locked after too many failed attempts. Try again later, or sign in with your passkey.",
   "error.totp_required": "This sign-in needs a two-step code. Enter it from your authenticator app.",
   "error.setup_code_required": "To create the owner account, enter the setup code the server printed when it started.",
-  "error.no_passkey": "There’s no passkey on this account. Sign in with your password."
+  "error.no_passkey": "There’s no passkey on this account. Sign in with your password.",
+
+  "notification.auth.new_device.title": "New sign-in on {device}",
+  "notification.auth.new_device.body": "If this wasn’t you, revoke it now.",
+  "notification.auth.failed_attempts.title": "{count, plural, one {# failed sign-in attempt} other {# failed sign-in attempts}}",
+  "notification.auth.failed_attempts.body": "Sign-in is locked for {minutes, plural, one {# minute} other {# minutes}}.",
+
+  "notificationAction.itWasMe": "It was me",
+  "notificationAction.revoke": "Revoke",
+  "notificationAction.openDevices": "View devices"
 }

@@ -5,6 +5,16 @@ import manifest from "../package.json" with { type: "json" };
 import {
   ApiError,
   ApiIssue,
+  AuthenticationResponseJSON,
+  CreateOwnerRequest,
+  DeviceCredential,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RecoveryCodeSet,
+  RegistrationResponseJSON,
+  TokenPair,
+  createOwner,
+  revokeDevice,
   EventStreamFrame,
   ListEventsQuery,
   ProviderAccount,
@@ -54,6 +64,159 @@ describe("API routes", () => {
   it("keep the WebSocket stream out of paths (OpenAPI cannot describe it)", () => {
     expect(document.paths).not.toHaveProperty(eventStream.path);
     expect(document.components.schemas).toHaveProperty("EventStreamFrame");
+  });
+});
+
+describe("auth routes", () => {
+  it("are listed in order after getHealth and listEvents", () => {
+    expect(routes.map((route) => route.operationId)).toEqual([
+      "getHealth",
+      "listEvents",
+      "getAuthStatus",
+      "createOwner",
+      "getOwner",
+      "signInWithPassword",
+      "signInWithRecoveryCode",
+      "getPasskeySignInOptions",
+      "signInWithPasskey",
+      "refreshSession",
+      "signOut",
+      "getUnlockOptions",
+      "unlockSession",
+      "getPasskeyRegistrationOptions",
+      "addPasskey",
+      "startTotpEnrolment",
+      "confirmTotp",
+      "disableTotp",
+      "regenerateRecoveryCodes",
+      "listDevices",
+      "revokeDevice",
+      "confirmDevice",
+    ]);
+  });
+
+  it("let anyone create the first owner, and revoke a device by id", () => {
+    expect(createOwner.auth).toBe("public");
+    expect(Object.keys(revokeDevice.params.shape)).toEqual(["deviceId"]);
+  });
+
+  it("document 400 and 500 everywhere, and 401 on every route that needs a session", () => {
+    for (const route of routes.slice(2)) {
+      expect(route.responses, route.operationId).toHaveProperty("400");
+      expect(route.responses, route.operationId).toHaveProperty("500");
+      expect(route.responses, route.operationId).toHaveProperty("503");
+      if (route.auth !== "public") expect(route.responses, route.operationId).toHaveProperty("401");
+    }
+  });
+});
+
+describe("auth wire shapes", () => {
+  const deviceKey = `dwd_${"a".repeat(43)}`;
+  const deviceId = "00000000-0000-4000-8000-000000000002";
+  const signInDevice = {
+    device: { name: "MacBook", platform: "macos", locale: "ar" },
+    credential: null,
+  };
+
+  it("checks the device key and token prefixes", () => {
+    expect(DeviceCredential.safeParse({ deviceId, deviceKey }).success).toBe(true);
+    expect(DeviceCredential.safeParse({ deviceId, deviceKey: "dwd_short" }).success).toBe(false);
+    const tokens = {
+      accessToken: `dwa_${"b".repeat(43)}`,
+      accessExpiresAt: "2026-11-07T07:28:00.000Z",
+      refreshToken: `dwr_${"c".repeat(43)}`,
+      refreshExpiresAt: "2026-12-07T07:13:00.000Z",
+    };
+    expect(TokenPair.safeParse(tokens).success).toBe(true);
+    expect(TokenPair.safeParse({ ...tokens, accessToken: tokens.refreshToken }).success).toBe(
+      false,
+    );
+  });
+
+  it("gives ten recovery codes, no more and no fewer", () => {
+    const codes = Array.from({ length: 10 }, (_, i) => `ABCDE-FGH${String(i).padStart(2, "0")}`);
+    expect(RecoveryCodeSet.safeParse({ codes }).success).toBe(true);
+    expect(RecoveryCodeSet.safeParse({ codes: codes.slice(1) }).success).toBe(false);
+  });
+
+  it("creates an owner with device details and a nullable setup code", () => {
+    const body = {
+      fullName: "Layla Haddad",
+      preferredName: "Layla",
+      email: "owner@example.com",
+      password: "correct horse battery",
+      timezone: "Asia/Dubai",
+      ...signInDevice,
+      setupCode: null,
+    };
+    expect(CreateOwnerRequest.safeParse(body).error).toBeUndefined();
+    expect(CreateOwnerRequest.safeParse({ ...body, device: undefined }).success).toBe(false);
+  });
+
+  // Shapes @simplewebauthn/server v14 generates, and browsers send back (WebAuthn L3 JSON).
+  it("accepts WebAuthn options with their optional members and extras", () => {
+    const creation = {
+      challenge: "Y2hhbGxlbmdl",
+      rp: { name: "Diwan", id: "diwan.local" },
+      user: { id: "dXNlcg", name: "owner@example.com", displayName: "Layla" },
+      pubKeyCredParams: [
+        { alg: -8, type: "public-key" },
+        { alg: -7, type: "public-key" },
+      ],
+      timeout: 60000,
+      attestation: "none",
+      excludeCredentials: [{ id: "Y3JlZA", type: "public-key", transports: ["internal"] }],
+      authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+      extensions: { credProps: true },
+      hints: [],
+      somethingNew: 1,
+    };
+    expect(PublicKeyCredentialCreationOptionsJSON.parse(creation)).toEqual(creation);
+    const request = {
+      challenge: "Y2hhbGxlbmdl",
+      allowCredentials: [{ id: "Y3JlZA", type: "public-key" }],
+      timeout: 60000,
+      userVerification: "preferred",
+      rpId: "diwan.local",
+    };
+    expect(PublicKeyCredentialRequestOptionsJSON.parse(request)).toEqual(request);
+    expect(
+      PublicKeyCredentialCreationOptionsJSON.safeParse({ ...creation, challenge: "not base64!" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("accepts WebAuthn responses and requires their L3 members", () => {
+    const registration = {
+      id: "Y3JlZA",
+      rawId: "Y3JlZA",
+      response: {
+        clientDataJSON: "eyJ9",
+        attestationObject: "o2N",
+        transports: ["internal", "hybrid"],
+        publicKeyAlgorithm: -7,
+      },
+      authenticatorAttachment: "platform",
+      clientExtensionResults: { credProps: { rk: true } },
+      type: "public-key",
+    };
+    expect(RegistrationResponseJSON.parse(registration)).toEqual(registration);
+    const authentication = {
+      id: "Y3JlZA",
+      rawId: "Y3JlZA",
+      response: {
+        clientDataJSON: "eyJ9",
+        authenticatorData: "SZY",
+        signature: "MEU",
+        userHandle: "dXNlcg",
+      },
+      clientExtensionResults: {},
+      type: "public-key",
+    };
+    expect(AuthenticationResponseJSON.parse(authentication)).toEqual(authentication);
+    const withoutResults: Record<string, unknown> = { ...authentication };
+    delete withoutResults["clientExtensionResults"];
+    expect(AuthenticationResponseJSON.safeParse(withoutResults).success).toBe(false);
   });
 });
 

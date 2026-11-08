@@ -43,9 +43,42 @@ async function expectConforms(route: RouteDefinition, response: Response): Promi
   return body;
 }
 
+/** Routes in @diwan/contracts the server does not serve yet. */
+// DIW-106 Tasks 7–10 remove entries; must be empty when DIW-106 is done.
+const NOT_YET_SERVED = new Set([
+  "getAuthStatus",
+  "createOwner",
+  "getOwner",
+  "signInWithPassword",
+  "signInWithRecoveryCode",
+  "getPasskeySignInOptions",
+  "signInWithPasskey",
+  "refreshSession",
+  "signOut",
+  "getUnlockOptions",
+  "unlockSession",
+  "getPasskeyRegistrationOptions",
+  "addPasskey",
+  "startTotpEnrolment",
+  "confirmTotp",
+  "disableTotp",
+  "regenerateRecoveryCodes",
+  "listDevices",
+  "revokeDevice",
+  "confirmDevice",
+]);
+
 describe("contract conformance", () => {
+  it("lists only real operations as not yet served", () => {
+    const ids = new Set(
+      (apiRoutes as readonly RouteDefinition[]).map((route) => route.operationId),
+    );
+    for (const id of NOT_YET_SERVED) expect(ids.has(id), id).toBe(true);
+  });
+
   it("registers every route in @diwan/contracts", () => {
     for (const route of apiRoutes as readonly RouteDefinition[]) {
+      if (NOT_YET_SERVED.has(route.operationId)) continue;
       expect(
         server.app.hasRoute({ method: route.method, url: route.path.replace(/\{(\w+)\}/g, ":$1") }),
       ).toBe(true);

@@ -32,6 +32,21 @@ const CREDENTIAL_CARRIERS = new Set([
   "TotpEnrolment",
 ]);
 
+/**
+ * The only operations whose request or response is a credential carrier: they create the
+ * owner, sign in, refresh a session, or hand out recovery codes or a TOTP secret. No other
+ * operation (listEvents, getHealth, the device list …) may send or receive one.
+ */
+const CREDENTIAL_OPERATIONS = new Set([
+  "createOwner",
+  "signInWithPassword",
+  "signInWithRecoveryCode",
+  "signInWithPasskey",
+  "refreshSession",
+  "startTotpEnrolment",
+  "regenerateRecoveryCodes",
+]);
+
 function collectRefs(value: unknown, refs: string[] = []): string[] {
   if (Array.isArray(value)) {
     for (const item of value) collectRefs(item, refs);
@@ -106,6 +121,22 @@ describe("OpenAPI document", () => {
         .filter((target) => CREDENTIAL_CARRIERS.has(target));
       expect(carriers, name).toEqual([]);
     }
+  });
+
+  it("only the sign-in, owner, refresh, recovery-code and TOTP operations carry credentials", () => {
+    const carrying = new Set<string>();
+    for (const item of Object.values(document.paths)) {
+      for (const operation of Object.values(item)) {
+        const bodies = { request: operation["requestBody"], responses: operation["responses"] };
+        const carries = collectRefs(bodies).some((ref) =>
+          CREDENTIAL_CARRIERS.has(ref.slice(COMPONENT.length)),
+        );
+        if (carries) carrying.add(operation["operationId"] as string);
+      }
+    }
+    expect([...carrying].sort()).toEqual([...CREDENTIAL_OPERATIONS].sort());
+    expect(carrying.has("listEvents")).toBe(false);
+    expect(carrying.has("getHealth")).toBe(false);
   });
 
   it("owner routes carry bearer security", () => {

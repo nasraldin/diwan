@@ -98,6 +98,33 @@ describe("@diwan/contracts keys have text in English and Arabic", () => {
   });
 });
 
+describe("auth notifications (docs/08 §3)", () => {
+  it.each([
+    "notification.auth.new_device.title",
+    "notification.auth.new_device.body",
+    "notification.auth.failed_attempts.title",
+    "notification.auth.failed_attempts.body",
+    "notificationAction.itWasMe",
+    "notificationAction.revoke",
+    "notificationAction.openDevices",
+  ])("notification text for every auth event: %s", (key) => {
+    expectText(key);
+  });
+
+  it("the Arabic new-device title isolates {device}", () => {
+    const ar = catalogs.ar as Record<string, string>;
+    expect(ar["notification.auth.new_device.title"]).toContain("\u2068{device}\u2069");
+  });
+
+  it("a locked session is unlocked with the passkey on every platform, not only Touch ID", () => {
+    for (const locale of locales) {
+      expect(catalogs[locale]["error.session_locked"]).not.toMatch(/Touch|Face/);
+    }
+    expect(catalogs.en["error.session_locked"]).toMatch(/passkey/);
+    expect(catalogs.ar["error.session_locked"]).toMatch(/مفتاح المرور/);
+  });
+});
+
 describe("validationMessageKey", () => {
   it("uses the key a contracts schema put in the issue", () => {
     const issue = z
