@@ -153,6 +153,18 @@ Implemented and tested; docs updated; review pass and PR next.
   per event. `runs.test.ts` › "R16: a long run's heap does not grow…" (old: +837 KB over 3,000
   events; runner tests run with --expose-gc).
 
+## Codex round 5 (restructured, tests failing first)
+- One `finalizeRun` with fixed steps that always run (close stream → terminate registered groups →
+  log failure → checkpoint/handoff → one `error` per failure, then exactly one `finished`);
+  failures are a list (`RunFailure`, typed codes), never overwritten or suppressed, each logged.
+- R17 a synchronous throw from `return()` is caught (return() is called inside an async function).
+- R18 every group refusal is its own `PROCESS_GROUP` failure, even after a timeout or OUTBOX_FULL.
+- `runs.test.ts` › "finalizeRun fault matrix (R17, R18)": 9 cases (clean, sync throw, reject,
+  hang, group refusal, and combinations with timeout and OUTBOX_FULL); exactly one `finished`,
+  every expected code present, the registered group terminated once. 8 of 9 failed on 446ca26.
+- Observed: "replays a large backlog after an outage" hit its 30 s test timeout 2 times in ~24
+  local runs while the machine was loaded; 0 in 20 runs afterwards. Not reproduced with logging.
+
 ## Environment note
 - While this branch was tested, 4 embedded Postgres and 4 Temporal dev servers from the DIW-107
   worktree were left running (ppid 1). Server tests intermittently saw “Connection terminated

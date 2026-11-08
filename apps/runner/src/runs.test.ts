@@ -2,7 +2,12 @@ import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { type AgentAdapter, ProcessGroupError } from "@diwan/adapters";
+import {
+  type AdapterEvent,
+  type AgentAdapter,
+  type AgentProcess,
+  ProcessGroupError,
+} from "@diwan/adapters";
 import { RUN_EVENT_TEXT_MAX, type RunEvent, type RunSpec } from "@diwan/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
@@ -287,7 +292,10 @@ describe("RunManager", () => {
     await runs.start(spec);
     await runs.settled(spec.runId);
     expect(types(events(spec.runId))).toEqual(["error", "finished"]);
-    expect(events(spec.runId)[0]?.payload).toEqual({ message: "CLI crashed", retryable: true });
+    expect(events(spec.runId)[0]?.payload).toEqual({
+      message: "ADAPTER_FAILED: CLI crashed",
+      retryable: true,
+    });
   });
 
   it("closes runs a previous runner process left open, as failed and retryable", async () => {
@@ -754,7 +762,11 @@ describe("RunManager", () => {
       expect(() => process.kill(pid, 0)).toThrow();
       const stored = events(spec.runId);
       expect(
-        stored.some((event) => event.type === "error" && event.payload.message === CLEANUP_TIMEOUT),
+        stored.some(
+          (event) =>
+            event.type === "error" &&
+            event.payload.message === `CLEANUP_TIMEOUT: ${CLEANUP_TIMEOUT}`,
+        ),
       ).toBe(true);
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
     });
@@ -798,5 +810,167 @@ describe("RunManager", () => {
       // 3,000 more events: well under 300 KB more (it grew ~256 bytes per event, ~770 KB, before).
       expect(heapAtEnd - heapAt5k).toBeLessThan(300_000);
     }, 120_000);
+
+    describe("finalizeRun fault matrix (R17, R18)", () => {
+      type ReturnMode = "ok" | "sync-throw" | "reject" | "hang";
+      interface Case {
+        name: string;
+        returnMode: ReturnMode;
+        groupRefuses: boolean;
+        outboxFull: boolean;
+        expected: string[];
+        outcome: "succeeded" | "failed";
+      }
+      const cases: Case[] = [
+        {
+          name: "clean",
+          returnMode: "ok",
+          groupRefuses: false,
+          outboxFull: false,
+          expected: [],
+          outcome: "succeeded",
+        },
+        {
+          name: "return() throws synchronously",
+          returnMode: "sync-throw",
+          groupRefuses: false,
+          outboxFull: false,
+          expected: ["CLEANUP_FAILED"],
+          outcome: "failed",
+        },
+        {
+          name: "return() rejects",
+          returnMode: "reject",
+          groupRefuses: false,
+          outboxFull: false,
+          expected: ["CLEANUP_FAILED"],
+          outcome: "failed",
+        },
+        {
+          name: "return() never ends",
+          returnMode: "hang",
+          groupRefuses: false,
+          outboxFull: false,
+          expected: ["CLEANUP_TIMEOUT"],
+          outcome: "failed",
+        },
+        {
+          name: "group refuses",
+          returnMode: "ok",
+          groupRefuses: true,
+          outboxFull: false,
+          expected: ["PROCESS_GROUP"],
+          outcome: "failed",
+        },
+        {
+          name: "sync throw and group refuses",
+          returnMode: "sync-throw",
+          groupRefuses: true,
+          outboxFull: false,
+          expected: ["CLEANUP_FAILED", "PROCESS_GROUP"],
+          outcome: "failed",
+        },
+        {
+          name: "timeout and group refuses",
+          returnMode: "hang",
+          groupRefuses: true,
+          outboxFull: false,
+          expected: ["CLEANUP_TIMEOUT", "PROCESS_GROUP"],
+          outcome: "failed",
+        },
+        {
+          name: "outbox full and group refuses",
+          returnMode: "ok",
+          groupRefuses: true,
+          outboxFull: true,
+          expected: ["OUTBOX_FULL", "PROCESS_GROUP"],
+          outcome: "failed",
+        },
+        {
+          name: "outbox full, return() rejects",
+          returnMode: "reject",
+          groupRefuses: false,
+          outboxFull: true,
+          expected: ["OUTBOX_FULL", "CLEANUP_FAILED"],
+          outcome: "failed",
+        },
+      ];
+
+      it.each(cases)(
+        "$name",
+        async ({ returnMode, groupRefuses, outboxFull, expected, outcome }) => {
+          let terminations = 0;
+          const adapter: AgentAdapter = {
+            id: "fake",
+            version: "1.0.0",
+            detect: () =>
+              Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+            // A hand-written AsyncIterable, not a generator: the seam allows it (R17).
+            start: (_spec, context) => {
+              const registered = {
+                pid: 4242,
+                terminate: () => {
+                  terminations += 1;
+                  return groupRefuses
+                    ? Promise.reject(new ProcessGroupError(4242))
+                    : Promise.resolve({ code: 0, signal: null });
+                },
+              };
+              context.register(registered as unknown as AgentProcess);
+              let sent = false;
+              return {
+                [Symbol.asyncIterator]: () => ({
+                  next: async () => {
+                    if (outboxFull) {
+                      return {
+                        done: false,
+                        value: { type: "activity", payload: { summary: "x".repeat(500) } },
+                      };
+                    }
+                    if (sent) return { done: true, value: undefined };
+                    sent = true;
+                    await writeFile(join(context.workdir, "HANDOFF.md"), "# Handoff\n\nDone.\n");
+                    return {
+                      done: false,
+                      value: { type: "finished", payload: { outcome: "succeeded" } },
+                    };
+                  },
+                  return: (() => {
+                    if (returnMode === "sync-throw") throw new ProcessGroupError(4243);
+                    if (returnMode === "reject") return Promise.reject(new Error("cleanup broke"));
+                    if (returnMode === "hang") return new Promise(() => undefined);
+                    return Promise.resolve({ done: true, value: undefined });
+                  }) as () => Promise<IteratorResult<AdapterEvent>>,
+                }),
+              } as AsyncIterable<AdapterEvent>;
+            },
+            send: () => Promise.resolve(),
+            pause: () => Promise.resolve(),
+            stop: () => Promise.resolve(),
+          };
+          const { runs, events } = await setup(() => "", {
+            adapters: [adapter],
+            extra: { iteratorCloseMs: 100, outboxRunMaxBytes: 2_000, outboxPauseGraceMs: 50 },
+          });
+          const spec = runSpec();
+          await runs.start(spec);
+          await runs.settled(spec.runId);
+          const stored = events(spec.runId);
+          const finishes = stored.filter((event) => event.type === "finished");
+          expect(finishes).toHaveLength(1);
+          expect(finishes[0]?.payload).toEqual({ outcome });
+          expect(stored.at(-1)?.type).toBe("finished");
+          // Every failure is reported with its code; none is lost or replaced.
+          const codes = stored
+            .filter((event) => event.type === "error")
+            .map((event) => /^([A-Z_]+):/.exec((event.payload as { message: string }).message)?.[1])
+            .filter((code) => code !== undefined);
+          expect(codes).toEqual(expected);
+          // The registered group was always terminated by the runner itself.
+          expect(terminations).toBe(1);
+          expect(runs.activeRuns()).toEqual([]);
+        },
+      );
+    });
   });
 });

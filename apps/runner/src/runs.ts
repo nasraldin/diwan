@@ -102,6 +102,30 @@ export interface RunManagerOptions {
   logMaxBytes?: number;
 }
 
+/** Why a run did not succeed: one entry per thing that went wrong, in the order it happened. */
+export interface RunFailure {
+  code:
+    | "OUTBOX_FULL"
+    | "ADAPTER_FAILED"
+    | "CLEANUP_FAILED"
+    | "CLEANUP_TIMEOUT"
+    | "PROCESS_GROUP"
+    | "LOG_FAILED"
+    | "NO_FINISH"
+    | "HANDOFF_MISSING"
+    | "CHECKPOINT_FAILED";
+  message: string;
+  retryable: boolean;
+}
+
+/** What reading the adapter's stream found. */
+interface Consumed {
+  finished: RunOutcome | undefined;
+  limited: boolean;
+  /** A next() never came back (the run was stopped while waiting for it). */
+  nextPending: boolean;
+}
+
 /** A run's watch over the outbox caps (see RunManager.capGuard). */
 interface CapGuard {
   /** Call after every append: starts the pause and deadline if a cap was crossed. */
@@ -548,13 +572,32 @@ export class RunManager {
 
   private async execute(run: ActiveRun, events: AsyncIterable<AdapterEvent>): Promise<void> {
     const log = this.options.logger.child({ runId: run.spec.runId, taskKey: run.spec.taskKey });
+    const failures: RunFailure[] = [];
     let outcome: RunOutcome | undefined;
+    let ended = false;
     try {
-      outcome = await this.drive(run, events, log);
+      // Getting the iterator is the adapter's code too: inside the same protection.
+      const iterator = events[Symbol.asyncIterator]();
+      const consumed = await this.consume(run, iterator, failures, log);
+      outcome = await this.finalizeRun(run, iterator, consumed, failures, log);
+      ended = true;
     } catch (error) {
-      // The outbox could not take an event (disk full, removed): the run still ends here.
-      log.error({ err: error }, "run events could not be stored");
+      // Only reachable through a bug in the runner itself; still end the run as failed.
+      log.error({ err: error }, "run could not be finalised");
       run.abort.abort();
+      await this.record(
+        run,
+        {
+          type: "error",
+          payload: {
+            message: `RUNNER_FAILED: ${run.redactor.text(errorText(error))}`,
+            retryable: true,
+          },
+        },
+        log,
+      );
+      await this.record(run, { type: "finished", payload: { outcome: "failed" } }, log);
+      outcome = "failed";
     } finally {
       await run.outbox.close().catch((error: unknown) => {
         log.error({ err: error }, "run outbox could not be closed");
@@ -562,7 +605,7 @@ export class RunManager {
       await run.log.end();
       this.runs.delete(run.spec.runId);
     }
-    log.info({ outcome: outcome ?? "paused" }, "run ended");
+    log.info({ outcome: outcome ?? (ended ? "paused" : "failed") }, "run ended");
   }
 
   /** True when this run, or all runs together, hold more unacked events than allowed. */
@@ -635,142 +678,200 @@ export class RunManager {
     };
   }
 
-  /** Runs the adapter to its end and records the outcome; returns it (undefined when paused). */
-  private async drive(
+  /**
+   * Reads the adapter's stream until it ends, reports `finished`, fails, or a cap deadline passes,
+   * storing each event. Records what happened; never decides the outcome (finalizeRun does).
+   */
+  private async consume(
     run: ActiveRun,
-    events: AsyncIterable<AdapterEvent>,
+    iterator: AsyncIterator<AdapterEvent>,
+    failures: RunFailure[],
     log: Logger,
-  ): Promise<RunOutcome | undefined> {
+  ): Promise<Consumed> {
     const { outbox, redactor } = run;
-    let finished: RunOutcome | undefined;
-    let problem: string | undefined;
-    let limited = false;
-    let full = false;
-    const iterator = events[Symbol.asyncIterator]();
+    const result: Consumed = { finished: undefined, limited: false, nextPending: false };
     const guard = this.capGuard(run, log);
-    let nextPending = false;
-    let closeProblem: string | undefined;
     try {
       for (;;) {
         // Over a cap: read nothing more until acks bring the run under it, or the deadline.
         if (this.overCap(run)) {
           guard.check();
           if ((await guard.waitForRoom()) === "expired") {
-            full = true;
+            failures.push({ code: "OUTBOX_FULL", message: OUTBOX_FULL, retryable: true });
             break;
           }
         }
-        nextPending = true;
+        result.nextPending = true;
         const step = await untilAborted(iterator.next(), guard.expired);
         if (step === "expired") {
-          full = true;
+          failures.push({ code: "OUTBOX_FULL", message: OUTBOX_FULL, retryable: true });
           break;
         }
-        nextPending = false;
+        result.nextPending = false;
         if (step.done === true) break;
         const event = step.value;
         if (event.type === "finished") {
-          finished = event.payload.outcome;
+          result.finished = event.payload.outcome;
           break;
         }
-        if (event.type === "rate_limited") limited = true;
+        if (event.type === "rate_limited") result.limited = true;
         await this.emit(outbox, redactor, event);
         guard.check();
       }
     } catch (error) {
-      nextPending = false;
-      problem = redactor.text(errorText(error));
-      log.warn({ err: problem }, "adapter failed");
+      result.nextPending = false;
+      failures.push({
+        code: "ADAPTER_FAILED",
+        message: redactor.text(errorText(error)),
+        retryable: true,
+      });
     } finally {
       guard.dispose();
-      if (full) {
-        // Paused, given its grace, still over the cap: stop it, whatever its pending promises
-        // are doing. The abort signal makes the adapter end its process (R8).
-        run.abort.abort();
-        void run.adapter.stop(run.spec.runId).catch(() => undefined);
-      }
-      // Always close the adapter's stream so its cleanup (ending the agent process) runs: after
-      // finished, a break, an error or a stop (R14). A cleanup that fails decides the outcome;
-      // one that does not finish in time, or cannot be waited for (a next() never came back),
-      // means the runner ends the agent itself (R15).
-      const closing = Promise.resolve(iterator.return?.()).then(
-        () => "closed" as const,
-        (error: unknown) => {
-          closeProblem = redactor.text(errorText(error));
-          return "failed" as const;
-        },
-      );
-      const closed = nextPending
-        ? "timeout"
-        : await Promise.race([
-            closing,
-            new Promise<"timeout">((resolve) =>
-              setTimeout(() => {
-                resolve("timeout");
-              }, this.options.iteratorCloseMs).unref(),
-            ),
-          ]);
-      if (closed === "timeout") {
-        run.abort.abort();
-        if (!full) closeProblem ??= CLEANUP_TIMEOUT;
-      }
-      // Never trust that the agent is gone: terminate every registered process group directly.
-      // Already ended ones answer at once; a refusal (ProcessGroupError) fails the run.
-      for (const agent of run.processes) {
-        try {
-          await agent.terminate(AGENT_STOP_GRACE_MS);
-        } catch (error) {
-          closeProblem ??= redactor.text(errorText(error));
-        }
+    }
+    return result;
+  }
+
+  /**
+   * Ends a run, in fixed steps that each always run whatever happened before (docs/06 §5):
+   * 1. close the adapter's stream (its cleanup), bounded, catching synchronous and asynchronous
+   *    failures alike;
+   * 2. terminate every process group the adapter registered;
+   * 3. note a run log that could not be written;
+   * 4. checkpoint commit and handoff check (not for a cancelled run);
+   * 5. store one `error` per failure, primary first, then exactly one terminal event.
+   * Failures are only ever added to the list, never replaced or dropped, and each is logged.
+   * The run succeeded only when its adapter said so and the list is empty. Returns the outcome
+   * (undefined: paused without a failure, which ends without `finished`).
+   */
+  private async finalizeRun(
+    run: ActiveRun,
+    iterator: AsyncIterator<AdapterEvent>,
+    consumed: Consumed,
+    failures: RunFailure[],
+    log: Logger,
+  ): Promise<RunOutcome | undefined> {
+    const { redactor, spec } = run;
+    const outboxFull = failures.some((failure) => failure.code === "OUTBOX_FULL");
+    if (outboxFull) {
+      // Paused, given its grace, still over the cap: stop it, whatever its pending promises
+      // are doing. The abort signal makes the adapter end its process (R8).
+      run.abort.abort();
+      void Promise.resolve()
+        .then(() => run.adapter.stop(spec.runId))
+        .catch(() => undefined);
+    }
+
+    // 1. Close the adapter's stream. Called inside an async function, so a synchronous throw
+    // from return() lands in the same catch as a rejection (R17). Not waited for when a next()
+    // never came back: its return() would queue behind it.
+    let closed: "closed" | "timeout";
+    if (consumed.nextPending) {
+      void (async () => iterator.return?.())().catch(() => undefined);
+      closed = "timeout";
+    } else {
+      closed = await Promise.race([
+        (async () => {
+          try {
+            await iterator.return?.();
+          } catch (error) {
+            failures.push({
+              code: "CLEANUP_FAILED",
+              message: redactor.text(errorText(error)),
+              retryable: true,
+            });
+          }
+          return "closed" as const;
+        })(),
+        new Promise<"timeout">((resolve) =>
+          setTimeout(() => {
+            resolve("timeout");
+          }, this.options.iteratorCloseMs).unref(),
+        ),
+      ]);
+    }
+    if (closed === "timeout") {
+      run.abort.abort();
+      if (!consumed.nextPending || !outboxFull) {
+        failures.push({ code: "CLEANUP_TIMEOUT", message: CLEANUP_TIMEOUT, retryable: true });
       }
     }
-    if (closeProblem !== undefined && !full) {
-      log.error({ reason: closeProblem }, "the run's agent cleanup failed");
-      problem ??= closeProblem;
-      finished = undefined;
+
+    // 2. Never trust that the agent is gone: terminate every registered group directly. Each
+    // refusal is its own failure, with its group id (R18).
+    for (const agent of run.processes) {
+      try {
+        await agent.terminate(AGENT_STOP_GRACE_MS);
+      } catch (error) {
+        failures.push({
+          code: "PROCESS_GROUP",
+          message: redactor.text(errorText(error)),
+          retryable: false,
+        });
+      }
     }
-    if (full) {
-      problem = OUTBOX_FULL;
-      finished = undefined;
-    }
+
+    // 3. The run log.
     if (run.log.failure !== undefined) {
-      problem = `Diwan can’t write this run's log at ${run.log.path} (${(run.log.failure as NodeJS.ErrnoException).code ?? run.log.failure.message}). Free up space or fix the folder's permissions, then retry the run.`;
-      finished = undefined;
+      failures.push({
+        code: "LOG_FAILED",
+        message: `Diwan can’t write this run's log at ${run.log.path} (${(run.log.failure as NodeJS.ErrnoException).code ?? run.log.failure.message}). Free up space or fix the folder's permissions, then retry the run.`,
+        retryable: false,
+      });
     }
 
-    const paused = finished === undefined && problem === undefined && (run.pausing || limited);
-    if (finished === undefined && problem === undefined && !paused) problem = NO_FINISH;
-    let outcome: RunOutcome | undefined = problem === undefined ? finished : "failed";
+    const paused =
+      consumed.finished === undefined && failures.length === 0 && (run.pausing || consumed.limited);
+    if (consumed.finished === undefined && failures.length === 0 && !paused) {
+      failures.push({ code: "NO_FINISH", message: NO_FINISH, retryable: true });
+    }
 
-    // P1: every run leaves a checkpoint commit and an updated HANDOFF.md, except a cancelled one.
-    if (outcome !== "cancelled") {
+    // 4. P1: a checkpoint commit and an updated HANDOFF.md, except for a cancelled run.
+    if (consumed.finished !== "cancelled" || failures.length > 0) {
       try {
         const head = await this.checkpoint(run);
         if (head !== run.baseline) {
-          await this.emit(outbox, redactor, { type: "checkpoint", payload: { sha: head } });
+          await this.record(run, { type: "checkpoint", payload: { sha: head } }, log);
         }
-        if ((outcome === "succeeded" || paused) && !(await this.handoffUpdated(run, head))) {
-          await this.emit(outbox, redactor, {
-            type: "error",
-            payload: { message: HANDOFF_MISSING, retryable: false },
-          });
-          if (outcome === "succeeded") outcome = "failed";
+        const wantsHandoff = consumed.finished === "succeeded" || paused;
+        if (wantsHandoff && !(await this.handoffUpdated(run, head))) {
+          failures.push({ code: "HANDOFF_MISSING", message: HANDOFF_MISSING, retryable: false });
         }
       } catch (error) {
-        problem ??= errorText(error);
-        outcome = paused ? undefined : "failed";
+        failures.push({
+          code: "CHECKPOINT_FAILED",
+          message: redactor.text(errorText(error)),
+          retryable: true,
+        });
       }
     }
-    if (problem !== undefined) {
-      await this.emit(outbox, redactor, {
-        type: "error",
-        payload: { message: problem, retryable: run.log.failure === undefined },
-      });
+
+    // 5. Every failure, primary first, then exactly one terminal event.
+    for (const failure of failures) {
+      log.error({ code: failure.code, reason: failure.message }, "run failed");
+      await this.record(
+        run,
+        {
+          type: "error",
+          payload: { message: `${failure.code}: ${failure.message}`, retryable: failure.retryable },
+        },
+        log,
+      );
     }
+    const outcome: RunOutcome | undefined =
+      failures.length > 0 ? "failed" : paused ? undefined : consumed.finished;
     if (outcome !== undefined) {
-      await this.emit(outbox, redactor, { type: "finished", payload: { outcome } });
+      await this.record(run, { type: "finished", payload: { outcome } }, log);
     }
     return outcome;
+  }
+
+  /** Stores an event; a failure to store is logged and never stops the run from ending. */
+  private async record(run: ActiveRun, event: AdapterEvent, log: Logger): Promise<void> {
+    try {
+      await this.emit(run.outbox, run.redactor, event);
+    } catch (error) {
+      log.error({ err: error, type: event.type }, "run event could not be stored");
+    }
   }
 
   /** Commits whatever the agent left uncommitted, and returns the sandbox's HEAD. */
