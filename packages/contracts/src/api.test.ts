@@ -95,6 +95,12 @@ describe("auth routes", () => {
       "listDevices",
       "revokeDevice",
       "confirmDevice",
+      "createRunnerEnrollment",
+      "enrollRunner",
+      "createRunnerChallenge",
+      "listRunners",
+      "revokeRunner",
+      "listProviderAccounts",
     ]);
   });
 
@@ -116,7 +122,7 @@ describe("auth routes", () => {
 describe("step-up for credential changes", () => {
   const byId = new Map(routes.map((route) => [route.operationId, route]));
 
-  it("covers exactly the operations that change sign-in credentials or revoke a device", () => {
+  it("covers exactly the operations that change sign-in credentials, enroll a machine or revoke a device or machine", () => {
     expect([...STEP_UP_OPERATIONS].sort()).toEqual(
       [
         "addPasskey",
@@ -126,6 +132,8 @@ describe("step-up for credential changes", () => {
         "regenerateRecoveryCodes",
         "revokeDevice",
         "startTotpEnrolment",
+        "createRunnerEnrollment",
+        "revokeRunner",
       ].sort(),
     );
     expect(REAUTH_WINDOW_MINUTES).toBe(10);

@@ -16,6 +16,7 @@ export const ValidationMessage = {
   criteriaProgress: "validation.criteriaProgress",
   deviceKey: "validation.deviceKey",
   duration: "validation.duration",
+  enrollmentToken: "validation.enrollmentToken",
   gitSha: "validation.gitSha",
   httpUrl: "validation.httpUrl",
   numericComparison: "validation.numericComparison",

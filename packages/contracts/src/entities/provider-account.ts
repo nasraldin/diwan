@@ -43,6 +43,9 @@ const providerAccountFields = {
   state: ProviderAccountState,
   resetAt: Timestamp.nullable().default(null).describe("When Cooling ends"),
   limits: z.array(LimitEstimate),
+  runnerId: Id.nullable()
+    .default(null)
+    .describe("The machine whose signed-in CLI this is; set only for localCli"),
 };
 
 /** A provider account as the server stores it, with its keychain reference. */

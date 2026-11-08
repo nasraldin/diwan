@@ -475,7 +475,7 @@ const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> 
     "budget",
     "scope",
   ],
-  ProviderAccount: ["id", "provider", "kind", "label", "state", "resetAt", "limits"],
+  ProviderAccount: ["id", "provider", "kind", "label", "state", "resetAt", "limits", "runnerId"],
   Runner: [
     "id",
     "name",

@@ -149,6 +149,7 @@
   "validation.criteriaProgress": "Met criteria can’t be more than the total.",
   "validation.deviceKey": "Diwan can’t read this device’s key. Sign in again on this device.",
   "validation.duration": "Enter a number followed by m, h or d (minutes, hours or days), like 30m.",
+  "validation.enrollmentToken": "Paste the whole one-time code from Add machine, exactly as it was shown.",
   "validation.gitSha": "Enter a commit ID of 7 to 64 characters, using 0–9 and a–f, like 3f9a2c1.",
   "validation.httpUrl": "Enter a web address that starts with http:// or https://.",
   "validation.numericComparison": "Enter a number, with <, <=, >, >= or = before it if you need one, like <50.",
@@ -200,6 +201,7 @@
   "error.no_passkey": "There’s no passkey on this account. Sign in with your password.",
   "error.reauth_required": "Changing how you sign in needs a recent sign-in. Confirm it’s you with your passkey or sign in again, then try again.",
   "error.two_step_enabled": "Two-step sign-in is already on. To use a new authenticator app, turn it off with a current two-step code, then set it up again.",
+  "error.enrollment_invalid": "This one-time code is wrong, used or expired. Create a new one in Add machine and try again.",
 
   "notification.auth.new_device.title": "New sign-in on {device}",
   "notification.auth.new_device.body": "If this wasn’t you, revoke it now.",
