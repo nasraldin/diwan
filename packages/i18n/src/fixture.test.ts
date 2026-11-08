@@ -125,6 +125,22 @@ const SYNTAX: readonly { id: string; locale: Locale; message: string; args: Args
     args: { device: "MacBook Pro" },
   },
   { id: "a < before a digit is text", locale: "en", message: "Like <50 or <= 3", args: {} },
+  { id: "an apostrophe quotes < and >", locale: "en", message: "'<'50 and '>'9", args: {} },
+  {
+    id: "an apostrophe before other punctuation is text",
+    locale: "en",
+    message: "'|' and 'a'",
+    args: {},
+  },
+  { id: "an apostrophe before # outside a plural is text", locale: "en", message: "'#'", args: {} },
+  { id: "an unclosed quote runs to the end", locale: "en", message: "a '{b} c", args: {} },
+  { id: "two apostrophes inside a quote are one", locale: "en", message: "'{it''s}'", args: {} },
+  {
+    id: "an exact value is matched as written, =10 is not =1",
+    locale: "en",
+    message: "{n, plural, =1 {one exactly} =10 {ten exactly} one {# one} other {# other}}",
+    args: { n: 10 },
+  },
 ];
 
 /** Every combination of each plural argument's counts, other arguments at their sample. */
@@ -200,6 +216,10 @@ async function buildFixture(): Promise<string> {
 describe("format fixture", () => {
   it("matches the committed fixtures/icu-format.json", async () => {
     await expect(await buildFixture()).toMatchFileSnapshot(FIXTURE);
+  });
+
+  it("uses only the ICU subset in its syntax cases", () => {
+    for (const { id, message } of SYNTAX) expect(parseMessage(message).unsupported, id).toEqual([]);
   });
 
   it("has a sample for every argument of every built-in message (context.json)", () => {

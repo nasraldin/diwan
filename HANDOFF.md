@@ -51,6 +51,22 @@ Branch `diwan/DIW-512-validate-catalog`. Spec: docs/21 §3, §5, §8.1, §9; ADR
 - **maxLength values** are not invented: none of the built-ins has one yet; they come with each screen's design.
 - **Glossary terms of docs/21 §12** belong to DIW-513 (docs/15 row); the §12 heading said DIW-512 and is corrected.
 
+## Codex review of 7c3fe40 (6 findings, all fixed; each regression test seen failing on 7c3fe40 sources)
+- R1 protected checks without `resolved` saw only the submission → they now run on the shown bundle
+  (base → built-in catalog for en/ar → resolved → messages); a protected key with no text anywhere is
+  `protectedEmpty`. Tests: “without resolved, compares with the built-in labels…”, “…a pack falls back to its
+  base…”, “a protected label with no text anywhere is protectedEmpty, never skipped”.
+- R2 Greek/Cyrillic capitals evaded via lower-casing → `CAPITALS` table folded before case (Greek Α Β Ε Ζ Η Ι Κ
+  Μ Ν Ο Ρ Τ Υ Χ, Cyrillic А В Е Ѕ І Ї Ј К М Н О Р С Т У Ү Х Ԛ Ԝ Ӏ, Latin I). Tests: “%s look like Latin capitals”.
+- R3 `=01` accepted → exact selectors must be canonical (`/^=(?:0|[1-9]\d*)$/`). Tests: leading zero, plus sign;
+  fixture case “=10 is not =1”.
+- R4 `offset:0` accepted → plural header is read from source locations; any `offset:` refused. Test.
+- R5 docs said only braces/# are quotable → docs/21 §3 now states formatjs behaviour (`{ } < >`, `#` in plural,
+  unclosed quote runs to end); 5 fixture cases + “uses only the ICU subset in its syntax cases”.
+- R6 maxLength counted invisible marks → one definition in `skeleton.ts` (`INVISIBLE`, `visibleLength`) for empty,
+  length and skeleton; spaces count in length. Test “overMaxLength does not count characters the empty check
+  treats as invisible”.
+
 ## Open questions
 - None.
 

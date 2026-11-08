@@ -24,11 +24,13 @@ interface Element {
   pluralType?: "cardinal" | "ordinal";
   offset?: number;
   children?: Element[];
+  location?: { start: { offset: number }; end: { offset: number } };
 }
 
 /** CLDR plural categories, the only words a `plural` may use besides exact values (`=0`). */
 export const PLURAL_CATEGORIES = ["zero", "one", "two", "few", "many", "other"] as const;
-const EXACT_SELECTOR = /^=\d+$/;
+/** `=N` with N a whole number written canonically: formatjs looks exact values up by spelling. */
+const EXACT_SELECTOR = /^=(?:0|[1-9]\d*)$/;
 
 /**
  * Most combinations of plural and select forms one message may have. Arabic needs six forms,
@@ -159,6 +161,15 @@ function expand(elements: readonly Element[], plural: PluralScope | null): Varia
   return paths;
 }
 
+/** The source of a plural up to its first form: `{count, plural, offset:1 `. */
+function pluralHeader(message: string, element: Element): string {
+  const start = element.location?.start.offset ?? 0;
+  const end = element.location?.end.offset ?? message.length;
+  const source = message.slice(start, end);
+  const firstForm = source.indexOf("{", 1);
+  return firstForm < 0 ? source : source.slice(0, firstForm);
+}
+
 /**
  * Reads a message's ICU structure: arguments, plural and select forms, features outside the
  * Diwan subset (docs/21 §3) and every variant. Throws `IcuSyntaxError` if it is not valid ICU.
@@ -188,7 +199,10 @@ export function parseMessage(message: string): MessageStructure {
         case ELEMENT.plural: {
           const selectors = Object.keys(element.options ?? {});
           if (element.pluralType === "ordinal") unsupported.add("selectordinal");
-          if ((element.offset ?? 0) !== 0) unsupported.add("offset");
+          // The parser gives `offset: 0` for both no offset and `offset:0`, so read the header.
+          if ((element.offset ?? 0) !== 0 || /\boffset\s*:/.test(pluralHeader(message, element))) {
+            unsupported.add("offset");
+          }
           const known = new Set<string>(PLURAL_CATEGORIES);
           if (selectors.some((s) => !known.has(s) && !EXACT_SELECTOR.test(s))) {
             unsupported.add("pluralSelector");

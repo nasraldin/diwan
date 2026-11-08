@@ -8,7 +8,7 @@ import {
   renderVariant,
 } from "./icu.js";
 import { intlLocale } from "./locale.js";
-import { hasVisibleText, labelSkeleton } from "./skeleton.js";
+import { hasVisibleText, labelSkeleton, visibleLength } from "./skeleton.js";
 
 /** Longest message, in characters of its ICU source (docs/21 §5). */
 export const MAX_MESSAGE_LENGTH = 1000;
@@ -105,7 +105,6 @@ function utf8Length(text: string): number {
   }
   return bytes;
 }
-const length = (text: string): number => codePoints(text.replace(FORMAT, ""));
 
 /** Scripts written right to left (ISO 15924), for runtimes without `getTextInfo`. */
 const RTL_SCRIPTS = new Set([
@@ -257,6 +256,16 @@ export function validateCatalog(
   const rtl = textDirection(tag) === "rtl";
   const numbers = new Intl.NumberFormat(numberLocale(tag));
   const merged: Messages = { ...options.resolved, ...messages };
+  // What a screen in this language shows (docs/21 §2): the base language under everything (a
+  // pack falls back to it), the built-in catalog of a built-in language, the resolved text,
+  // then this submission. Protected labels are checked on this, so leaving `resolved` out
+  // can't hide a clash with a label that isn't in the submission.
+  const shownBundle: Messages = {
+    ...base.messages,
+    ...(isBuiltIn(tag) ? catalogs[tag] : {}),
+    ...options.resolved,
+    ...messages,
+  };
   const checkGlossary = new Intl.Locale(tag).language !== "en";
 
   const errors: CatalogIssue<CatalogErrorCode>[] = [];
@@ -365,7 +374,7 @@ export function validateCatalog(
       };
       const longest = Math.max(
         ...structure.variants.map((variant) =>
-          length(
+          visibleLength(
             renderVariant(variant, {
               argument: sample,
               pound: (argument, exact) => {
@@ -434,8 +443,12 @@ export function validateCatalog(
   for (const keys of groups.values()) {
     const labels: { key: string; skeletons: Set<string> }[] = [];
     for (const key of keys) {
-      const text = merged[key];
-      if (text === undefined) continue;
+      const text = shownBundle[key];
+      if (text === undefined) {
+        // A safety label with no text at all would show its key: never skip it.
+        once(key, "protectedEmpty");
+        continue;
+      }
       const structure = parseOrNull(text);
       if (structure === null || structure.unsupported.length > 0) {
         // Never compare raw source: a label that can't be rendered can't be checked.

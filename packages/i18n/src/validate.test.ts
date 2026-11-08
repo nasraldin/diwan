@@ -107,6 +107,21 @@ describe("errors (block publish and import)", () => {
       "{count, plural, =-1 {a} one {b} many {c} other {d}}",
       "pluralSelector",
     ],
+    [
+      "an exact value with a leading zero",
+      "{count, plural, =01 {a} one {b} many {c} other {d}}",
+      "pluralSelector",
+    ],
+    [
+      "an exact value with a plus sign",
+      "{count, plural, =+1 {a} one {b} many {c} other {d}}",
+      "pluralSelector",
+    ],
+    [
+      "offset:0, which parses like no offset",
+      "{count, plural, offset:0 one {a} many {b} other {c}}",
+      "offset",
+    ],
   ])("unsupportedIcu: %s", (_label, text, feature) => {
     const report = check("fr", "count.task", text);
     expect(codes(report).errors).toEqual(["unsupportedIcu"]);
@@ -122,7 +137,7 @@ describe("errors (block publish and import)", () => {
     expect(
       codes(
         check("fr", "nav.home", selects(11), {
-          base: { tag: "en", messages: { "nav.home": selects(11) } },
+          base: { tag: "en", messages: { ...en, "nav.home": selects(11) } },
         }),
       ).errors,
     ).toEqual(["unsupportedIcu"]);
@@ -134,7 +149,7 @@ describe("errors (block publish and import)", () => {
     const report = validateCatalog(
       "fr",
       { "count.task": text },
-      { base: { tag: "en", messages: { "count.task": "{count} {name} {kind}" } } },
+      { base: { tag: "en", messages: { ...en, "count.task": "{count} {name} {kind}" } } },
     );
     expect(report.errors).toEqual([]);
   });
@@ -182,7 +197,7 @@ describe("errors (block publish and import)", () => {
       argument: "{count}",
     });
     const select = check("fr", "nav.home", "{x, select, a {Accueil}}", {
-      base: { tag: "en", messages: { "nav.home": "{x}" } },
+      base: { tag: "en", messages: { ...en, "nav.home": "{x}" } },
     });
     expect(select.errors.map((issue) => [issue.code, issue.params?.["form"]])).toEqual([
       ["formMissing", "other"],
@@ -425,6 +440,42 @@ describe("errors (block publish and import)", () => {
       ).toEqual(["unsupportedIcu"]);
     });
 
+    it("without resolved, compares with the built-in labels: Deny set to Approve is refused", () => {
+      const report = validateCatalog("en", { "approval.deny": "Approve" }, fromEnglish);
+      expect(codes(report).errors).toEqual(["protectedDuplicate", "protectedDuplicate"]);
+      const arabic = validateCatalog("ar", { "approval.deny": "موافقة" }, fromEnglish);
+      expect(codes(arabic).errors).toEqual(["protectedDuplicate", "protectedDuplicate"]);
+    });
+
+    it("without resolved, a pack falls back to its base for labels it doesn't have yet", () => {
+      // A French pack with only Deny, written as the base's Approve: the screen would show
+      // “Approve” (fallback) next to “Approve”.
+      const report = validateCatalog("fr", { "approval.deny": "Approve" }, fromEnglish);
+      expect(codes(report).errors).toContain("protectedDuplicate");
+    });
+
+    it("a protected label with no text anywhere is protectedEmpty, never skipped", () => {
+      const context: CatalogContext = {
+        "nav.home": { protected: true, group: "nav" },
+        "nav.ghost": { protected: true, group: "nav" },
+      };
+      const report = validateCatalog("en", { "nav.home": "Home" }, { ...fromEnglish, context });
+      expect(report.errors.map((issue) => [issue.key, issue.code])).toEqual([
+        ["nav.ghost", "protectedEmpty"],
+      ]);
+    });
+
+    it.each([
+      ["Greek capital eta", "risk.low", "\u0397igh"],
+      ["Greek capital nu", "mode.off", "\u039Dotify"],
+      ["Greek capitals alpha, tau, omicron", "mode.off", "\u0391u\u03A4\u039F"],
+      ["Cyrillic capitals", "mode.off", "\u0410\u0405k"],
+    ])("protectedDuplicate: %s look like Latin capitals", (_label, key, text) => {
+      expect(codes(check("en", key, text, { resolved: en })).errors).toContain(
+        "protectedDuplicate",
+      );
+    });
+
     it("uses the context it is given", () => {
       const context: CatalogContext = {
         "nav.home": { protected: true, group: "nav" },
@@ -505,6 +556,17 @@ describe("warnings (never block)", () => {
         ),
       ).warnings,
     ).toEqual(["overMaxLength"]);
+  });
+
+  it("overMaxLength does not count characters the empty check treats as invisible", () => {
+    const context: CatalogContext = { "nav.home": { maxLength: 3 } };
+    for (const invisible of ["\u034F", "\uFE0F", "\u3164", "\u2800", "\u115F"]) {
+      expect(check("fr", "nav.home", `Acc${invisible}`, { context }).warnings, invisible).toEqual(
+        [],
+      );
+    }
+    // Spaces take room, so they count.
+    expect(codes(check("fr", "nav.home", "Ac c", { context })).warnings).toEqual(["overMaxLength"]);
   });
 
   it("overMaxLength does not count invisible isolates", () => {

@@ -11,21 +11,75 @@
  */
 
 /**
- * Characters that render as nothing or as blank space: spaces, controls, format characters,
- * unassigned and private-use code points, every combining mark (Khmer inherent vowels, the
- * combining grapheme joiner, variation selectors), and the Hangul fillers, Mongolian vowel
- * separator and braille blank, which Unicode calls letters or symbols.
+ * Characters that take no room and show nothing: controls, format characters (bidi marks and
+ * isolates, ZWJ, ZWNJ), unassigned and private-use code points, every combining mark (Khmer
+ * inherent vowels, the combining grapheme joiner, variation selectors), and the Hangul
+ * fillers, Mongolian vowel separator and braille blank, which Unicode calls letters or
+ * symbols. The one definition behind empty text, lengths and label skeletons.
  */
-const INVISIBLE =
-  /[\s\p{Z}\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{M}\u115F\u1160\u180E\u2800\u3164\uFFA0]/gu;
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{M}\u115F\u1160\u180E\u2800\u3164\uFFA0]/gu;
+/** Spaces: they take room but show nothing. */
+const SPACE = /[\s\p{Z}]/gu;
 
 /** Whether the text shows at least one character: a letter, digit, punctuation or symbol. */
 export function hasVisibleText(text: string): boolean {
-  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(text.normalize("NFKD").replace(INVISIBLE, ""));
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(
+    text.normalize("NFKD").replace(INVISIBLE, "").replace(SPACE, ""),
+  );
 }
 
-/** Upper-case letters that look like a different lower-case letter, folded before case. */
-const BEFORE_CASE: Readonly<Record<string, string>> = { I: "l" };
+/** Characters a reader sees, spaces included and invisible characters not, in code points. */
+export function visibleLength(text: string): number {
+  const shown = text.replace(INVISIBLE, "");
+  // Code points, not UTF-16 units: a surrogate pair is one character.
+  return shown.length - (shown.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g)?.length ?? 0);
+}
+
+/**
+ * Capitals that look like a Latin capital or another letter (Unicode confusables), folded
+ * before case so that lower-casing can't turn them into a letter that looks different
+ * (Greek Η → η, but it reads as H).
+ */
+const CAPITALS: Readonly<Record<string, string>> = {
+  // Latin
+  I: "l",
+  // Greek
+  Α: "A",
+  Β: "B",
+  Ε: "E",
+  Ζ: "Z",
+  Η: "H",
+  Ι: "l",
+  Κ: "K",
+  Μ: "M",
+  Ν: "N",
+  Ο: "O",
+  Ρ: "P",
+  Τ: "T",
+  Υ: "Y",
+  Χ: "X",
+  // Cyrillic
+  А: "A",
+  В: "B",
+  Е: "E",
+  Ѕ: "S",
+  І: "l",
+  Ї: "l",
+  Ј: "J",
+  К: "K",
+  М: "M",
+  Н: "H",
+  О: "O",
+  Р: "P",
+  С: "C",
+  Т: "T",
+  У: "Y",
+  Ү: "Y",
+  Х: "X",
+  Ԛ: "Q",
+  Ԝ: "W",
+  Ӏ: "l",
+};
 
 /** Look-alikes folded to one Latin letter or digit after lower-casing. */
 const HOMOGLYPHS: Readonly<Record<string, string>> = {
@@ -127,9 +181,10 @@ export function labelSkeleton(text: string, tag: string): string {
     .normalize("NFKC")
     .normalize("NFKD")
     .replace(INVISIBLE, "")
+    .replace(SPACE, "")
     .replaceAll("\u0640", "");
   let folded = "";
-  for (const char of base) folded += BEFORE_CASE[char] ?? char;
+  for (const char of base) folded += CAPITALS[char] ?? char;
   folded = folded.toLocaleLowerCase(tag);
   let mapped = "";
   for (const char of folded) mapped += HOMOGLYPHS[char] ?? char;

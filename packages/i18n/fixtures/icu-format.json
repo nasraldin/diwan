@@ -6921,6 +6921,50 @@
       "message": "Like <50 or <= 3",
       "args": {},
       "expected": "Like <50 or <= 3"
+    },
+    {
+      "id": "en syntax: an apostrophe quotes < and >",
+      "locale": "en-GB",
+      "message": "'<'50 and '>'9",
+      "args": {},
+      "expected": "<50 and >9"
+    },
+    {
+      "id": "en syntax: an apostrophe before other punctuation is text",
+      "locale": "en-GB",
+      "message": "'|' and 'a'",
+      "args": {},
+      "expected": "'|' and 'a'"
+    },
+    {
+      "id": "en syntax: an apostrophe before # outside a plural is text",
+      "locale": "en-GB",
+      "message": "'#'",
+      "args": {},
+      "expected": "'#'"
+    },
+    {
+      "id": "en syntax: an unclosed quote runs to the end",
+      "locale": "en-GB",
+      "message": "a '{b} c",
+      "args": {},
+      "expected": "a {b} c"
+    },
+    {
+      "id": "en syntax: two apostrophes inside a quote are one",
+      "locale": "en-GB",
+      "message": "'{it''s}'",
+      "args": {},
+      "expected": "{it's}"
+    },
+    {
+      "id": "en syntax: an exact value is matched as written, =10 is not =1",
+      "locale": "en-GB",
+      "message": "{n, plural, =1 {one exactly} =10 {ten exactly} one {# one} other {# other}}",
+      "args": {
+        "n": 10
+      },
+      "expected": "ten exactly"
     }
   ]
 }
