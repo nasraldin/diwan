@@ -19,11 +19,12 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "vendor": "node scripts/vendor.mjs",
-    "start": "electron ."
+    "vendor": "node dist/vendor/cli.js",
+    "start": "node dist/vendor/cli.js && electron ."
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
+    "@diwan/i18n": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "electron": "catalog:",

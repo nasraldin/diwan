@@ -95,6 +95,11 @@ export async function ensureArchive(binary: string, archive: VendorArchive): Pro
     const extracted = join(scratch, archive.member);
     const target = join(scratch, binary.slice(folder.length + 1));
     if (extracted !== target) await rename(extracted, target);
+    // Only the program stays: drop the folders the member came in (`node-v…/bin/`).
+    const [top] = archive.member.split("/");
+    if (top !== undefined && top !== archive.member) {
+      await rm(join(scratch, top), { recursive: true, force: true });
+    }
     await chmod(target, 0o755);
     await rm(archiveFile);
     try {

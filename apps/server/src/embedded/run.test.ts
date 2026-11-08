@@ -91,6 +91,42 @@ describe("runEmbedded", () => {
     await expect(fetch(`${listening.url}/v1/health`)).rejects.toThrow();
   });
 
+  it("always asks for the setup code, even from loopback; the code it sent works", async () => {
+    const fake = new FakeProcess();
+    runEmbedded(fake.asProcess());
+    fake.emit("message", startMessage());
+    const listening = await fake.next("listening");
+    const setup = await fake.next("setup_code");
+    if (listening.type !== "listening" || setup.type !== "setup_code") {
+      throw new Error("unreachable");
+    }
+    const owner = {
+      fullName: "Layla Haddad",
+      preferredName: "Layla",
+      email: "layla@example.com",
+      timezone: "Asia/Dubai",
+      password: "correct horse battery staple",
+      device: { name: "Layla’s MacBook", platform: "macos", locale: "en" },
+      credential: null,
+    };
+    const create = (body: object) =>
+      fetch(`${listening.url}/v1/owner`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    const status = await fetch(`${listening.url}/v1/auth/status`);
+    expect(await status.json()).toEqual({ ownerExists: false, setupCodeRequired: true });
+    const refused = await create(owner);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: "setup_code_required" });
+    const created = await create({ ...owner, setupCode: setup.code });
+    await created.body?.cancel();
+    expect(created.status).toBe(201);
+    fake.emit("message", { type: "stop" });
+    expect(await fake.exited).toBe(0);
+  });
+
   it("stops when the IPC channel closes, so a dead parent leaves no server behind", async () => {
     const fake = new FakeProcess();
     runEmbedded(fake.asProcess());

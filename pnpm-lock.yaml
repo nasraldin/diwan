@@ -325,6 +325,9 @@ importers:
       '@diwan/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@diwan/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6

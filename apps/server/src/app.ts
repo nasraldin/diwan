@@ -51,6 +51,8 @@ export interface AppDependencies {
   webauthn?: { rpId: string; origins: readonly string[] };
   /** The first-run setup code; null when the owner existed when the server started. */
   setupCode: SetupCode | null;
+  /** Ask for the setup code even from local requests on loopback (embedded mode). */
+  requireSetupCode?: boolean;
 }
 
 export interface AuthServices {
@@ -148,6 +150,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     recoveryCodeKey: deps.recoveryCodeKey,
     now: deps.now,
     host: deps.host,
+    requireSetupCode: deps.requireSetupCode ?? false,
   });
   registerAuthRoutes(app, {
     store: deps.auth.store,

@@ -87,6 +87,8 @@ export function runEmbedded(proc: EmbeddedProcess): void {
       logger,
       secretKey: Buffer.from(message.secretKey, "base64"),
       allowedOrigins: message.allowedOrigins,
+      // Embedded: every local process reaches loopback; only the app window has the code.
+      requireSetupCode: true,
       ...(message.webauthn === undefined ? {} : { webauthn: message.webauthn }),
       onSetupCode: (code, expiresAt) => {
         send({ type: "setup_code", code, expiresAt: expiresAt.toISOString() });

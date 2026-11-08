@@ -32,11 +32,13 @@ afterEach(async () => {
 async function fresh(
   clock?: TestClock,
   host?: string,
+  requireSetupCode?: boolean,
 ): Promise<{ server: TestServer; code: () => string }> {
   let printed: string | undefined;
   const started = await startTestServer({
     ...(clock === undefined ? {} : { clock }),
     ...(host === undefined ? {} : { host }),
+    ...(requireSetupCode === undefined ? {} : { requireSetupCode }),
     onSetupCode: (code) => {
       printed = code;
     },
@@ -248,6 +250,16 @@ describe("first run", () => {
     expect(await missing.json()).toEqual(apiError("setup_code_required"));
     expect((await createOwner(server, ownerBody({ setupCode: code() }))).status).toBe(201);
     expect(await status(server)).toEqual({ ownerExists: true, setupCodeRequired: false });
+  });
+
+  it("with requireSetupCode (embedded mode) a loopback request needs the code too", async () => {
+    // On a Mac any local process reaches loopback; only the app window gets the code (over IPC).
+    const { server, code } = await fresh(undefined, undefined, true);
+    expect(await status(server)).toEqual({ ownerExists: false, setupCodeRequired: true });
+    const missing = await createOwner(server);
+    expect(missing.status).toBe(403);
+    expect(await missing.json()).toEqual(apiError("setup_code_required"));
+    expect((await createOwner(server, ownerBody({ setupCode: code() }))).status).toBe(201);
   });
 
   it("prints no setup code when the owner already exists", async () => {

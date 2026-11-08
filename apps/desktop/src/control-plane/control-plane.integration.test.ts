@@ -1,5 +1,5 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -100,6 +100,14 @@ async function pidOf(dataDir: string, name: ComponentName): Promise<number> {
   return match.pid;
 }
 
+function createOwner(url: string | null, setupCode: string | null): Promise<Response> {
+  return fetch(`${url ?? ""}/v1/owner`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...OWNER_BODY, setupCode }),
+  });
+}
+
 const OWNER_BODY = {
   fullName: "Layla Haddad",
   preferredName: "Layla",
@@ -149,6 +157,28 @@ describe("embedded control plane on a fresh data folder", () => {
     const dataDir = await emptyDataDir();
     const controlPlane = track(testControlPlane(dataDir));
     await controlPlane.start();
+    // Every socket any of our processes listens on, Temporal's internal services included.
+    for (const name of ["postgres", "temporal", "server"] as const) {
+      const pid = String(await pidOf(dataDir, name));
+      const sockets = (await run("lsof", ["-nP", "-a", "-p", pid, "-iTCP", "-sTCP:LISTEN"]))
+        .split("\n")
+        .filter((line) => line.includes("(LISTEN)"));
+      expect(sockets.length, name).toBeGreaterThan(0);
+      for (const socket of sockets) expect(socket, name).toMatch(/ 127\.0\.0\.1:\d+ \(LISTEN\)/);
+    }
+    // No Unix socket either: Postgres is TCP-only.
+    const { ports } = JSON.parse(await readFile(dataLayout(dataDir).stateFile, "utf8")) as {
+      ports: { postgres: number };
+    };
+    expect(await readdir("/tmp")).not.toContain(`.s.PGSQL.${String(ports.postgres)}`);
+    // The data folder and everything secret in it is owner-only.
+    const layout = dataLayout(dataDir);
+    for (const path of [layout.root, layout.controlPlane, layout.logsDir]) {
+      expect((await stat(path)).mode & 0o777, path).toBe(0o700);
+    }
+    for (const path of [layout.secretKeyFile, layout.postgresPasswordFile, layout.stateFile]) {
+      expect((await stat(path)).mode & 0o777, path).toBe(0o600);
+    }
     const state = JSON.parse(await readFile(dataLayout(dataDir).stateFile, "utf8")) as {
       ports: Record<string, number>;
     };
@@ -186,6 +216,10 @@ describe("embedded control plane on a fresh data folder", () => {
     const code = controlPlane.setupCode()?.code ?? "";
     expect(code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
     expect(JSON.stringify(controlPlane.status())).not.toContain(code);
+    // Any other local process reaches 127.0.0.1 too, but without the code it cannot take the owner.
+    const refused = await createOwner(status.serverUrl, null);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: "setup_code_required" });
 
     const layout = dataLayout(dataDir);
     const encrypted = await readFile(layout.secretKeyFile);
@@ -209,12 +243,8 @@ describe("restart safety", () => {
     const protector = new MemoryKeyProtector();
     const first = track(testControlPlane(dataDir, { keyProtector: protector }));
     const started = await first.start();
-    // Loopback server, local request: no setup code needed (docs/14 §3).
-    const created = await fetch(`${started.serverUrl ?? ""}/v1/owner`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(OWNER_BODY),
-    });
+    // Embedded: even loopback needs the code, which only the app gets (docs/14 §3).
+    const created = await createOwner(started.serverUrl, first.setupCode()?.code ?? null);
     await created.body?.cancel();
     expect(created.status).toBe(201);
     const address = first.temporalAddress();

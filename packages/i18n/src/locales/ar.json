@@ -208,5 +208,25 @@
 
   "notificationAction.itWasMe": "كنت أنا",
   "notificationAction.revoke": "إلغاء الوصول",
-  "notificationAction.openDevices": "عرض الأجهزة المتصلة"
+  "notificationAction.openDevices": "عرض الأجهزة المتصلة",
+
+  "controlPlane.phase.stopped": "ديوان لا يعمل على جهاز \u2066Mac\u2069 هذا",
+  "controlPlane.phase.starting": "جارٍ تشغيل ديوان على جهاز \u2066Mac\u2069 هذا…",
+  "controlPlane.phase.ready": "ديوان يعمل على جهاز \u2066Mac\u2069 هذا",
+  "controlPlane.phase.degraded": "يُعاد تشغيل بعض أجزاء ديوان…",
+  "controlPlane.phase.failed": "تعذّر تشغيل ديوان على جهاز \u2066Mac\u2069 هذا",
+  "controlPlane.phase.stopping": "جارٍ إيقاف ديوان…",
+  "controlPlane.component.postgres": "قاعدة البيانات",
+  "controlPlane.component.temporal": "محرّك سير العمل",
+  "controlPlane.component.server": "خادم ديوان",
+  "controlPlane.action.retry": "إعادة المحاولة",
+  "controlPlane.error.data_dir_locked": "ديوان يعمل بالفعل على جهاز \u2066Mac\u2069 هذا بمجلد البيانات نفسه. انتقل إلى نافذته، أو أغلقه ثم أعد المحاولة.",
+  "controlPlane.error.data_dir_unwritable": "يتعذّر على ديوان الكتابة في مجلد بياناته. تأكّد من وجود مساحة كافية على القرص، وأن المجلد ليس للقراءة فقط.",
+  "controlPlane.error.binary_missing": "جزء من ديوان مفقود من التطبيق. أعد تثبيت ديوان ثم افتحه من جديد.",
+  "controlPlane.error.secret_key_unavailable": "يتعذّر على ديوان استخدام سلسلة المفاتيح لحماية مفتاحه السري. افتح قفل سلسلة مفاتيح تسجيل الدخول، ثم أعد المحاولة.",
+  "controlPlane.error.secret_key_unreadable": "يتعذّر على ديوان قراءة مفتاحه السري من سلسلة المفاتيح. لن ينشئ مفتاحًا جديدًا، لأن ذلك يُفقدك الأسرار المحفوظة. اسمح لديوان في تطبيق «الوصول إلى سلسلة المفاتيح»، ثم أعد المحاولة.",
+  "controlPlane.error.start_timeout": "استغرق جزء من ديوان وقتًا طويلًا ليبدأ. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات.",
+  "controlPlane.error.crash_loop": "يتوقّف جزء من ديوان مرة بعد أخرى، فتوقّف ديوان عن إعادة تشغيله. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات.",
+  "controlPlane.error.port_unavailable": "لا يجد ديوان منفذًا متاحًا على جهاز \u2066Mac\u2069 هذا. أغلق التطبيقات التي لا تحتاج إليها، ثم أعد المحاولة.",
+  "controlPlane.error.start_failed": "تعذّر تشغيل جزء من ديوان. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات."
 }
