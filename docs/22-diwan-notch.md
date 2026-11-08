@@ -96,9 +96,9 @@ Device presentation preferences live in a versioned local store validated throug
 
 | Layer | Stack / package responsibility |
 |---|---|
-| Desktop host | Electron + TypeScript in `apps/desktop`; BrowserWindow, screen, globalShortcut, powerMonitor, nativeTheme; validated preload bridge. macOS notch metrics, window level and non-activating panel come from the thin native addon `@diwan/notch-native` ([ADR-0013](adr/0013-notch-host.md), proposed) |
+| Desktop host | Electron + TypeScript in `apps/desktop`; BrowserWindow, screen, globalShortcut, powerMonitor, nativeTheme; validated preload bridge. macOS notch metrics, window level and non-activating panel come from the thin native addon `@diwan/notch-native` ([ADR-0013](adr/0013-notch-host.md)) |
 | Rendering | React + Vite, shared `packages/ui`; existing Tailwind/shadcn/Radix controls, TanStack Query for server state, Zustand for presentation |
-| Motion | SVG paths from pure geometry functions (`@diwan/notch-geometry`), driven by spring/tween scalars and finite RAF/WAAPI/CSS animation. The `motion` package is proposed for springs; an in-house spring is the fallback |
+| Motion | SVG paths from pure geometry functions (`@diwan/notch-geometry`), driven by spring/tween scalars and finite RAF/WAAPI/CSS animation. The `motion` package (approved) provides springs |
 | Contracts | Zod schemas and OpenAPI in `packages/contracts`; stable activity, metric, attachment and preference contracts |
 | Backend | Fastify/WebSocket in `apps/server`; PostgreSQL/Drizzle for durable existing domain state; never persist pose frames as business state |
 | Actions | Temporal activities/workflows and runner enforcement; existing action catalog and Assistant MCP tools |

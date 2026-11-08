@@ -80,12 +80,12 @@ apps/ios ── Live Activity + Dynamic Island using the Swift output of notch-g
 | Desktop host | `electron` | Foundation (roadmap Phase 1) | Needs `BrowserWindow` `type: 'panel'` (macOS), `setAlwaysOnTop(level)`, `setVisibleOnAllWorkspaces`, `setIgnoreMouseEvents({forward})`, `setShape` (Win/Linux), `screen`, `powerMonitor`, `globalShortcut`, `nativeTheme` |
 | UI | `react`, `react-dom`, `vite`, `@vitejs/plugin-react` | Foundation | Shared `packages/ui` |
 | Presentation state | `zustand` | Foundation (docs/22) | Presence store; the pure reducer lives beside it |
-| Motion scalars | `motion` (motion.dev, MIT; `motion/react`) | **New, needs approval** | Springs, `useSpring`, `animate`, `AnimatePresence`, WAAPI-accelerated transforms. Drives scalars only; paths come from our geometry. Alternative if not approved: a ~150-line in-house critically damped spring (task N3.4) |
-| Native addon | `node-addon-api`, `node-gyp-build` | **New, needs approval** | Runtime loader for the prebuilt addon |
-| Native build | `prebuildify` (dev), `@electron/rebuild` (dev), Xcode CLT, `node-gyp` | **New, needs approval** | Per-arch prebuilds (darwin-arm64, darwin-x64); `allowBuilds` entry |
+| Motion scalars | `motion` (motion.dev, MIT; `motion/react`) | **New, approved** | Springs, `useSpring`, `animate`, `AnimatePresence`, WAAPI-accelerated transforms. Drives scalars only; paths come from our geometry. Alternative if not approved: a ~150-line in-house critically damped spring (task N3.4) |
+| Native addon | `node-addon-api`, `node-gyp-build` | **New, approved** | Runtime loader for the prebuilt addon |
+| Native build | `prebuildify` (dev), `@electron/rebuild` (dev), Xcode CLT, `node-gyp` | **New, approved** | Per-arch prebuilds (darwin-arm64, darwin-x64); `allowBuilds` entry |
 | Packaging | `electron-builder`, `@electron/notarize` | Foundation (docs/13) | dmg + zip (mac), NSIS or MSIX (Windows), AppImage + deb + rpm (Linux) |
-| Updates | `electron-updater` | **New, needs approval** | Signed update feed; notch keeps preferences across updates |
-| Tests | `vitest`, `@playwright/test` (Electron mode), `pixelmatch` (dev) | Vitest existing; Playwright foundation; **pixelmatch new** | Visual diffs of rendered poses against Figma exports |
+| Updates | `electron-updater` | **New, approved** | Signed update feed; notch keeps preferences across updates |
+| Tests | `vitest`, `@playwright/test` (Electron mode), `pixelmatch` (dev) | Vitest existing; Playwright foundation; **pixelmatch new, approved** | Visual diffs of rendered poses against Figma exports |
 | Figma export | Figma REST API (`GET /v1/images`, `GET /v1/files/:key/nodes`), personal access token from the OS keychain | Tooling | Script in `packages/notch-geometry/scripts`; never commit the token |
 | Swift codegen | Swift 6, `DiwanTokens`, generated `DiwanNotchGeometry` Swift package | Existing pattern (tokens) | For iOS Live Activity and any future native host |
 | Profiling | Chrome DevTools Performance, `chrome://tracing`, Instruments (Core Animation, Time Profiler), Windows PIX/ETW (optional) | Tooling | Evidence for the budgets in §1 |
@@ -159,7 +159,7 @@ Sizes: S ≈ ≤1 day, M ≈ 2–3 days, L ≈ 4–6 days. "Done" always include
 ### Phase 0 · Decisions and spike
 
 #### N0.1 Approve ADR-0013 and dependencies (S)
-- [ ] Owner reviews [ADR-0013](../../adr/0013-notch-host.md) and §3. Record approved packages in the ADR.
+- [x] Owner reviews [ADR-0013](../../adr/0013-notch-host.md) and §3. Approved 2026-11-08; packages recorded in the ADR.
 - [ ] Add approved packages to `pnpm-workspace.yaml` `catalog:` with exact versions; add `allowBuilds` entries for the addon toolchain only.
 
 #### N0.2 Native host spike on real hardware (M) — gates ADR-0013
