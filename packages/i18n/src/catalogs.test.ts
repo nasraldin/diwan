@@ -1,21 +1,38 @@
 import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
 
-import { type MessageKey, catalogs, isMessageKey, locales } from "./catalogs.js";
-import { TYPE_FOR_TEST, parse } from "./icu.test-helper.js";
+import { type Locale, type MessageKey, catalogs, isMessageKey } from "./catalogs.js";
+import { ELEMENT, parseMessage } from "./icu.js";
+import { validateCatalog } from "./validate.js";
 
 const keys = Object.keys(catalogs.en) as MessageKey[];
+/** For each plural argument, its sorted selectors. */
+const plurals = (locale: Locale, key: MessageKey): Record<string, string[]> =>
+  Object.fromEntries(
+    parseMessage(catalogs[locale][key]).plurals.map((plural) => [
+      plural.argument,
+      [...plural.selectors].sort(),
+    ]),
+  );
 
 describe("catalogs", () => {
   it("English and Arabic have exactly the same keys", () => {
     expect(Object.keys(catalogs.ar).sort()).toEqual([...keys].sort());
   });
 
-  it("has no empty message", () => {
-    for (const locale of locales) {
-      for (const key of keys) expect(catalogs[locale][key].trim(), `${locale} ${key}`).not.toBe("");
-    }
-  });
+  // Empty text, ICU syntax and the subset, arguments, plural forms, markup, bidi, length,
+  // protected labels, glossary terms, isolates and end punctuation: docs/21 §5, one validator.
+  it.each([
+    ["en", "en"],
+    ["ar", "en"],
+  ] as const)(
+    "%s passes validateCatalog (source %s) with no errors and no warnings",
+    (tag, base) => {
+      expect(
+        validateCatalog(tag, catalogs[tag], { base: { tag: base, messages: catalogs[base] } }),
+      ).toEqual({ errors: [], warnings: [] });
+    },
+  );
 
   it("uses flat dotted keys", () => {
     for (const key of keys) expect(key).toMatch(/^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9_]*)+$/);
@@ -34,26 +51,25 @@ describe("catalogs", () => {
   it("reads the ICU structure (parser element kinds)", () => {
     const ast = new IntlMessageFormat("a {n} {n, plural, other {#}}", "en").getAst();
     expect(ast.map((element) => element.type)).toEqual([
-      TYPE_FOR_TEST.literal,
-      TYPE_FOR_TEST.argument,
-      TYPE_FOR_TEST.literal,
-      TYPE_FOR_TEST.plural,
+      ELEMENT.literal,
+      ELEMENT.argument,
+      ELEMENT.literal,
+      ELEMENT.plural,
     ]);
   });
 
   describe.each(keys)("%s", (key) => {
-    it("parses as ICU in both languages, with the same arguments", () => {
-      const en = parse("en", key);
-      const ar = parse("ar", key);
-      expect(ar.arguments).toEqual(en.arguments);
-      expect(Object.keys(ar.plurals)).toEqual(Object.keys(en.plurals));
+    it("uses the same arguments as plurals in both languages", () => {
+      expect(Object.keys(plurals("ar", key)).sort()).toEqual(
+        Object.keys(plurals("en", key)).sort(),
+      );
     });
 
     it("has every plural form: six in Arabic, one/other (and =0) in English", () => {
-      for (const selectors of Object.values(parse("ar", key).plurals)) {
+      for (const selectors of Object.values(plurals("ar", key))) {
         expect(selectors).toEqual(["few", "many", "one", "other", "two", "zero"]);
       }
-      for (const selectors of Object.values(parse("en", key).plurals)) {
+      for (const selectors of Object.values(plurals("en", key))) {
         expect(selectors).toEqual(expect.arrayContaining(["one", "other"]));
         expect(selectors.every((selector) => ["=0", "one", "other"].includes(selector))).toBe(true);
       }

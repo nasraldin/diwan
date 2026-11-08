@@ -208,5 +208,25 @@
 
   "notificationAction.itWasMe": "It was me",
   "notificationAction.revoke": "Revoke",
-  "notificationAction.openDevices": "View devices"
+  "notificationAction.openDevices": "View devices",
+
+  "textCheck.unknownKey": "Diwan has no text with this key.",
+  "textCheck.invalidIcu": "The message format is broken here. Check that every brace is closed.",
+  "textCheck.unsupportedIcu": "Diwan can’t show this message format. Use only placeholders, plural and select.",
+  "textCheck.argumentMissing": "{argument} is missing. Keep every placeholder from the source text.",
+  "textCheck.argumentUnknown": "{argument} isn’t in the source text. Check its spelling or remove it.",
+  "textCheck.formMissing": "Add the {form} form. This language needs it.",
+  "textCheck.markup": "Text can’t contain tags or markup. Remove the part that starts with <.",
+  "textCheck.bidiOverride": "Remove the hidden direction overrides from this text.",
+  "textCheck.isolateUnbalanced": "A direction isolate here isn’t closed. Give each one its closing mark.",
+  "textCheck.empty": "Enter some text. This can’t be empty.",
+  "textCheck.tooLong": "Shorten this text to 1,000 characters or fewer.",
+  "textCheck.packTooLarge": "This language pack is larger than 2 MB. Shorten or remove some text.",
+  "textCheck.protectedEmpty": "This is a safety label, so it can’t be empty.",
+  "textCheck.protectedDuplicate": "This safety label is the same as {other}. Labels in one group must differ, so “Approve” and “Deny” never look alike.",
+  "textCheck.sameAsSource": "Same as the source text. It may still need translating.",
+  "textCheck.overMaxLength": "Longer than {max, plural, one {# character} other {# characters}}, so it may be cut off or wrap onto a new line.",
+  "textCheck.glossaryTerm": "The source text uses “{term}”, which this language’s glossary writes as “{translation}”.",
+  "textCheck.unisolatedRun": "Wrap {run} in left-to-right isolate marks so it shows in the right order.",
+  "textCheck.endPunctuation": "Ends with different punctuation from the source text."
 }
