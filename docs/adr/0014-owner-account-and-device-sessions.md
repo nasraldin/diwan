@@ -10,8 +10,8 @@ ADR-0006 chose one user, self-hosted, reachable only over Tailscale, with device
 2. **One encryption scheme for secrets that must be read back.** AES-256-GCM from Node `crypto`, for two-step secrets and code-host tokens alike. On a server the key comes from a key file; on the Mac it comes from the macOS Keychain. This replaces the libsodium sealed boxes named in docs/14 §3 and §3a.
 3. **Passwords use Node's built-in argon2** (argon2id). No extra dependency.
 4. **Breached-password check is offline.** The top 100,000 passwords from HIBP Pwned Passwords (CC BY 4.0; Diwan credits it), stored hashed.
-5. **First owner on a non-local server needs a setup code.** The new server prints a one-time **setup code**: single use and expiring. Creating the owner from the same machine needs no code.
-6. **The server enforces the idle lock** (30 minutes on desktop, 15 on web, 5 on iOS after the app goes to the background). Unlocking uses the **passkey** (Touch ID / Face ID), not the password.
+5. **First owner on a non-local server needs a setup code.** The new server prints a one-time **setup code**: single use and expiring. The code is waived only when the server listens on loopback and the request is local (a loopback socket, no proxy headers). A server listening on `0.0.0.0`, as in Compose, or on a Tailscale address always asks for it, because a local forwarder can make a remote client look local.
+6. **The server enforces the idle lock** (the server locks a session after 30 idle minutes on desktop, 15 on web and 5 on iOS). Unlocking uses the **passkey** (Touch ID / Face ID), not the password.
 
 ### What stays from ADR-0006
 - One user and no multi-tenancy. Selling Diwan later still needs a new ADR.
