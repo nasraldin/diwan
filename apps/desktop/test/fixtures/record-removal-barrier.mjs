@@ -6,7 +6,10 @@ import { syncBuiltinESMExports } from "node:module";
 
 const original = fs.rmSync;
 fs.rmSync = function (file, ...rest) {
-  if (process.env.DIWAN_TEST_RECORD !== undefined && String(file) === process.env.DIWAN_TEST_RECORD) {
+  if (
+    process.env.DIWAN_TEST_RECORD !== undefined &&
+    String(file) === process.env.DIWAN_TEST_RECORD
+  ) {
     fs.writeFileSync(process.env.DIWAN_TEST_PAUSED, "paused");
     const until = Date.now() + 10_000;
     while (!fs.existsSync(process.env.DIWAN_TEST_RESUME) && Date.now() < until) {
