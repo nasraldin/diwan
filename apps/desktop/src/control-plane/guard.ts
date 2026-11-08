@@ -23,6 +23,8 @@ import { dirname } from "node:path";
 
 /** Exit code when the start time could not be read or the record could not be published. */
 const IDENTITY_FAILED = 70;
+/** Exit code when the IPC channel to the app failed (the app died while we were reporting). */
+const IPC_FAILED = 71;
 
 const argv = process.argv.slice(2);
 const record = argv[0] === "--record" ? argv[1] : undefined;
@@ -68,10 +70,35 @@ const stop = (): void => {
   killTimer = setTimeout(() => child.kill("SIGKILL"), graceMs);
 };
 
+/** Any IPC failure (EPIPE, ERR_IPC_CHANNEL_CLOSED): the app is gone; stop like on disconnect. */
+const ipcFailed = (): void => {
+  forcedExitCode ??= IPC_FAILED;
+  stop();
+};
+
 // Installed before anything can throw: whatever happens next, the program gets stopped.
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
 process.on("disconnect", stop);
+// An asynchronous IPC write error is emitted on `process`; unhandled it would crash the guard
+// and leave the program running.
+process.on("error", ipcFailed);
+
+/** Sends to the app if the channel is open; a failure stops the program instead of crashing. */
+const report = (message: object): void => {
+  if (process.send === undefined) return; // Started without an IPC channel (tests, manual runs).
+  if (!process.connected) {
+    ipcFailed();
+    return;
+  }
+  try {
+    process.send(message, undefined, {}, (error: Error | null) => {
+      if (error !== null) ipcFailed();
+    });
+  } catch {
+    ipcFailed();
+  }
+};
 
 /** Writes `body` to `file` so readers see the whole record or none: temp, fsync, rename. */
 function publish(file: string, body: string): void {
@@ -109,6 +136,8 @@ child.once("error", (error: NodeJS.ErrnoException) => {
 });
 child.once("exit", (code, signal) => {
   if (killTimer !== undefined) clearTimeout(killTimer);
+  // The program is gone. If the app is gone too, nobody else will remove its record.
+  if (record !== undefined && !process.connected) rmSync(record, { force: true });
   process.exitCode = forcedExitCode ?? code ?? 128 + (signal === null ? 0 : (signals[signal] ?? 0));
   // Closing the channel lets this process end once the output is flushed.
   if (process.connected) process.disconnect?.();
@@ -125,7 +154,7 @@ if (pid !== undefined) {
     if (record !== undefined) {
       publish(record, JSON.stringify({ pid, startedAt, command: [program, ...args].join(" ") }));
     }
-    process.send?.({ type: "spawned", pid, startedAt });
+    report({ type: "spawned", pid, startedAt });
   } catch (error) {
     process.stderr.write(
       `guard: cannot record ${program}: ${(error as NodeJS.ErrnoException).code ?? String(error)}\n`,

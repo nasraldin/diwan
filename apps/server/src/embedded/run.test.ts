@@ -195,3 +195,17 @@ describe("classifyStartFailure", () => {
     expect(classifyStartFailure(error)).toBe(reason);
   });
 });
+
+describe("runEmbedded when the IPC channel fails (R11 regression)", () => {
+  it("stops the server on an IPC error event instead of crashing", async () => {
+    const fake = new FakeProcess();
+    runEmbedded(fake.asProcess());
+    fake.emit("message", startMessage());
+    const listening = await fake.next("listening");
+    if (listening.type !== "listening") throw new Error("unreachable");
+    // What Node emits on `process` when a send hits a dead parent (asynchronous EPIPE).
+    fake.emit("error", Object.assign(new Error("write EPIPE"), { code: "EPIPE" }));
+    expect(await fake.exited).toBe(1);
+    await expect(fetch(`${listening.url}/v1/health`)).rejects.toThrow();
+  });
+});

@@ -127,12 +127,18 @@ export class ServerComponent implements Component {
             break;
         }
       });
-      child.once("error", (error) => {
-        reject(
-          new ControlPlaneFailure("binary_missing", "server", "cannot run Node.js", {
-            cause: error,
-          }),
-        );
+      // Persistent: a ChildProcess emits "error" for a failed spawn and also for a failed IPC
+      // write (the API process died); an unhandled one would crash the app.
+      child.on("error", (error: NodeJS.ErrnoException) => {
+        if (child.pid === undefined) {
+          reject(
+            new ControlPlaneFailure("binary_missing", "server", "cannot run Node.js", {
+              cause: error,
+            }),
+          );
+          return;
+        }
+        this.logger.warn({ errorCode: error.code }, "API process channel failed");
       });
       child.once("exit", (code, exitSignal) => {
         reject(
@@ -170,7 +176,12 @@ export class ServerComponent implements Component {
             },
           }),
     };
-    child.send(start);
+    // A failed send means the process died; its exit rejects `ready` with a typed error.
+    if (child.connected) {
+      child.send(start, (error) => {
+        if (error !== null) this.logger.warn("could not send the start message to the API");
+      });
+    }
     const url = await ready;
     this.setUrl(url);
     this.logger.info({ url }, "API ready");
@@ -188,8 +199,14 @@ export class ServerComponent implements Component {
         resolve();
       });
     });
-    if (child.connected) child.send({ type: "stop" });
-    else child.kill("SIGTERM");
+    if (child.connected) {
+      child.send({ type: "stop" }, (error) => {
+        // The channel broke after the check: fall back to a signal.
+        if (error !== null) child.kill("SIGTERM");
+      });
+    } else {
+      child.kill("SIGTERM");
+    }
     const timeout = new Promise<"timeout">((resolve) => {
       setTimeout(() => {
         resolve("timeout");

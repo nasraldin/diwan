@@ -145,6 +145,20 @@ new `controlPlane.*` copy passes `validateCatalog`; ICU fixture regenerated. Coo
 - Tests now build two tiny C helpers with `cc` (a waiter and an initdb stand-in) so `ps`
   shows exactly the argv; a shell script would show `/bin/sh <script> …`.
 
+## Review round 5 (Codex at b91301d: R11)
+- **R11** the app dying while the guard read its child's identity made the guard's
+  `process.send` fail asynchronously (EPIPE) with no handler: the guard crashed and left its
+  program. Now the guard installs `process.on("error")`, sends only while `process.connected`,
+  with a callback, and any IPC failure takes the stop path (program stopped, record removed when
+  no app is left to do it, exit 71). Audit of every IPC write: the API child (`apps/server`
+  embedded main) sends only while connected with a callback, and `runEmbedded` stops on `error`;
+  the app side (`server.ts`) keeps a persistent `error` listener on the API child and sends
+  `start`/`stop` with callbacks (a failed `stop` falls back to SIGTERM).
+  Regression tests failed first: guarded.test *the guard stops its program and exits instead of
+  crashing on the dead IPC channel* (parent SIGKILLed while a preload holds the guard inside its
+  `ps` call; old code left the program alive), and server run.test *stops the server on an IPC
+  error event instead of crashing* (old code threw EPIPE).
+
 ## Dependencies added (exact, catalog)
 - `electron` 45.2.3 (desktop dev dependency; docs/13 Desktop; ADR-0014 needs ≥ 45)
 - `playwright-core` 1.65.0 (desktop dev dependency; docs/13 Tests: Playwright)

@@ -14,6 +14,8 @@ export interface EmbeddedProcess {
   send?: ((message: EmbeddedChildMessage) => boolean) | undefined;
   on(event: "message", listener: (message: unknown) => void): unknown;
   on(event: "disconnect", listener: () => void): unknown;
+  /** IPC write failures (the parent died while we sent); unhandled they would crash us. */
+  on(event: "error", listener: (error: unknown) => void): unknown;
   once(event: "SIGTERM" | "SIGINT", listener: () => void): unknown;
   exit(code: number): never;
 }
@@ -128,6 +130,8 @@ export function runEmbedded(proc: EmbeddedProcess): void {
     starting = start(parsed.data);
   });
   proc.on("disconnect", () => void stop(0));
+  // The channel to the app broke (asynchronous EPIPE): stop the server like on disconnect.
+  proc.on("error", () => void stop(1));
   proc.once("SIGTERM", () => void stop(0));
   proc.once("SIGINT", () => void stop(0));
 }

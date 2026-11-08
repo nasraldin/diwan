@@ -6,8 +6,14 @@ import { runEmbedded } from "./run.js";
  * with an IPC channel and sends the options; see ./protocol.ts.
  */
 runEmbedded({
-  send: process.send === undefined ? undefined : (message) => process.send?.(message) ?? false,
-  on: (event: "message" | "disconnect", listener: (message: unknown) => void) =>
+  // Only while the channel is open, and with a callback: a failed write then comes back here
+  // instead of as an unhandled "error"; the "disconnect" that follows stops the server.
+  send:
+    process.send === undefined
+      ? undefined
+      : (message) =>
+          process.connected && (process.send?.(message, undefined, {}, () => undefined) ?? false),
+  on: (event: "message" | "disconnect" | "error", listener: (message: unknown) => void) =>
     process.on(event, listener),
   once: (event, listener) => process.once(event, listener),
   exit: (code) => process.exit(code),

@@ -182,3 +182,49 @@ describe("a record the guard cannot publish (R9 regression)", () => {
     expect(await readdir(dir)).toEqual(["child.log"]);
   });
 });
+
+const GUARD_PARENT = fileURLToPath(
+  new URL("../../test/fixtures/guard-parent.mjs", import.meta.url),
+);
+const SLOW_PRELOAD = fileURLToPath(
+  new URL("../../test/fixtures/slow-identity-preload.mjs", import.meta.url),
+);
+
+describe("the app dies before the guard reports its program (R11 regression)", () => {
+  it("the guard stops its program and exits instead of crashing on the dead IPC channel", async () => {
+    const dir = await emptyDataDir();
+    const flag = join(dir, "inside-ps");
+    const record = join(dir, "record.json");
+    const parent = spawn(
+      process.execPath,
+      [GUARD_PARENT, GUARD_SOURCE, SLOW_PRELOAD, record, flag, "/bin/sleep", "60"],
+      { stdio: ["ignore", "pipe", "ignore"] },
+    );
+    const guardPid = Number(
+      (
+        await new Promise<string>((resolve) =>
+          parent.stdout.once("data", (chunk: Buffer) => {
+            resolve(chunk.toString());
+          }),
+        )
+      ).trim(),
+    );
+    // Wait until the guard is inside its start-time lookup, then kill its parent.
+    let programPid = 0;
+    for (let tries = 0; tries < 200 && programPid === 0; tries++) {
+      programPid = Number((await readFile(flag, "utf8").catch(() => "0")).trim());
+      if (programPid === 0) await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(programPid).toBeGreaterThan(0);
+    parent.kill("SIGKILL");
+    await new Promise((resolve) => parent.once("exit", resolve));
+
+    // The guard finishes its lookup, finds the channel gone, stops the program and leaves.
+    for (let tries = 0; tries < 100 && (isAlive(guardPid) || isAlive(programPid)); tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    const leftover = [guardPid, programPid].filter((pid) => isAlive(pid));
+    for (const pid of leftover) process.kill(pid, "SIGKILL");
+    expect(leftover).toEqual([]);
+  });
+});
