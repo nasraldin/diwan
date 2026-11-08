@@ -248,13 +248,18 @@ export class Supervisor {
       abort.abort();
     };
     this.halt.signal.addEventListener("abort", onHalt);
+    const starting = component.start(abort.signal);
     try {
-      await Promise.race([component.start(abort.signal), timeout]);
+      await Promise.race([starting, timeout]);
       entry.failures = 0;
       this.setState(entry, "ready");
     } catch (error) {
       const failure = asFailure(error, component.name);
       entry.lastError = controlPlaneError(failure.code, failure.component ?? component.name);
+      // A start cut off by the timeout may still spawn its process: let it settle (it sees the
+      // aborted signal), then stop whatever it left running.
+      abort.abort();
+      await Promise.race([starting.catch(() => undefined), sleep(30_000)]);
       await component.stop().catch((stopError: unknown) => {
         this.logger.warn({ err: stopError, component: component.name }, "stop after failure");
       });

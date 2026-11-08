@@ -27,13 +27,22 @@ export class RotatingLog {
     this.size = fstatSync(this.fd).size;
   }
 
+  /**
+   * Appends `chunk`. Never throws: on a full or failing disk the line is dropped (false), because
+   * a log write must not take down the supervisor that called it.
+   */
   write(chunk: string | Buffer): boolean {
     if (this.fd === null) return false;
-    const bytes = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
-    const fd = this.size > 0 && this.size + bytes.length > this.maxBytes ? this.rotate() : this.fd;
-    writeSync(fd, bytes);
-    this.size += bytes.length;
-    return true;
+    try {
+      const bytes = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
+      const fd =
+        this.size > 0 && this.size + bytes.length > this.maxBytes ? this.rotate() : this.fd;
+      writeSync(fd, bytes);
+      this.size += bytes.length;
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   close(): void {

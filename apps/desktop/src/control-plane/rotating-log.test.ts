@@ -1,4 +1,4 @@
-import { readFile, readdir } from "node:fs/promises";
+import { readFile, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -39,5 +39,18 @@ describe("RotatingLog", () => {
     const log = new RotatingLog(join(dir, "app.log"));
     log.close();
     expect(log.write("late")).toBe(false);
+  });
+});
+
+describe("RotatingLog when writing fails", () => {
+  it("drops the line instead of throwing (a full disk must not crash the app)", async () => {
+    const dir = await emptyDataDir();
+    const path = join(dir, "app.log");
+    const log = new RotatingLog(path, { maxBytes: 10 });
+    log.write("0123456789");
+    // Rotation needs to rename into a folder that is gone now.
+    await rm(dir, { recursive: true, force: true });
+    expect(() => log.write("more than ten bytes")).not.toThrow();
+    expect(log.write("more than ten bytes")).toBe(false);
   });
 });

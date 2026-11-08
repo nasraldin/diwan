@@ -45,8 +45,22 @@ flowchart LR
 ### A2 · Where should Diwan run?
 | Option | What happens |
 |---|---|
-| **On this Mac** (recommended to start) | The desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`). |
+| **On this Mac** (recommended to start) | The desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
 | **On my server** | User enters the server URL (Tailscale name). Diwan checks reachability and TLS, then shows *Create owner* (fresh server) or *Sign in* (owner exists). |
+
+Data folder on the Mac (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`):
+
+```
+~/Library/Application Support/Diwan/      # 0700
+├─ control-plane/
+│  ├─ postgres/            # PGDATA
+│  ├─ temporal/temporal.db # workflow state
+│  ├─ secret-key.bin       # server secret key, encrypted (Keychain)
+│  ├─ postgres.password    # 0600
+│  ├─ state.json           # ports chosen on the first run
+│  └─ lock, run/           # one app per folder; pids for crash cleanup
+└─ logs/                   # control-plane, postgres, temporal, server (10 MB × 4 each)
+```
 
 Moving later from Mac to server: **Settings → Diwan server → Move to server** exports the database and re-points runners (see §10).
 

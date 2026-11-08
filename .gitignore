@@ -13,5 +13,5 @@ coverage/
 .build/
 .swiftpm/
 
-# Pinned third-party binaries fetched by `pnpm --filter @diwan/desktop vendor` (apps/desktop/vendor.json).
+# Pinned third-party binaries fetched by `pnpm --filter @diwan/desktop vendor` (apps/desktop/src/vendor/manifest.ts).
 apps/desktop/vendor/

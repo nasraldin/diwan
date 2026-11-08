@@ -93,6 +93,7 @@ export class ServerComponent implements Component {
       const onAbort = () => {
         reject(new ControlPlaneFailure("start_timeout", "server", "gave up waiting"));
       };
+      if (signal.aborted) onAbort();
       signal.addEventListener("abort", onAbort, { once: true });
       child.on("message", (raw: unknown) => {
         const parsed = EmbeddedChildMessage.safeParse(raw);
@@ -119,9 +120,7 @@ export class ServerComponent implements Component {
               },
               "API failed to start",
             );
-            if (message.reason === "port_in_use") {
-              void state.replacePort("server");
-            }
+            // port_in_use needs nothing more: the restart's state.port() sees the port is taken.
             reject(
               new ControlPlaneFailure("start_failed", "server", failureDetail[message.reason]),
             );

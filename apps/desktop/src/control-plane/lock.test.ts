@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -53,5 +53,40 @@ describe("acquireDataDirLock", () => {
     await writeFile(path, JSON.stringify({ pid: 1, startedAt: "other" }));
     await lock.release();
     expect(JSON.parse(await readFile(path, "utf8"))).toMatchObject({ pid: 1 });
+  });
+});
+
+describe("acquireDataDirLock under contention", () => {
+  it("gives a stale lock to exactly one of many concurrent takers", async () => {
+    const path = join(await emptyDataDir(), "lock");
+    await writeFile(path, JSON.stringify({ pid: 999_999, startedAt: "gone" }));
+    const results = await Promise.allSettled(
+      Array.from({ length: 8 }, () => acquireDataDirLock(path)),
+    );
+    const winners = results.filter((result) => result.status === "fulfilled");
+    expect(winners).toHaveLength(1);
+    for (const result of results) {
+      if (result.status === "rejected") {
+        expect(result.reason).toMatchObject({ code: "data_dir_locked" });
+      }
+    }
+  });
+
+  it("gives a free folder to exactly one of many concurrent takers", async () => {
+    const path = join(await emptyDataDir(), "lock");
+    const results = await Promise.allSettled(
+      Array.from({ length: 8 }, () => acquireDataDirLock(path)),
+    );
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+  });
+
+  it("treats a fresh unreadable lock as held, and an old one as stale", async () => {
+    const path = join(await emptyDataDir(), "lock");
+    await writeFile(path, "");
+    await expect(acquireDataDirLock(path)).rejects.toMatchObject({ code: "data_dir_locked" });
+    const old = new Date(Date.now() - 60_000);
+    await utimes(path, old, old);
+    const lock = await acquireDataDirLock(path);
+    await lock.release();
   });
 });

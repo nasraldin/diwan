@@ -263,3 +263,32 @@ describe("Supervisor", () => {
     await supervisor.stop();
   });
 });
+
+describe("Supervisor start timeout", () => {
+  it("waits for a cut-off start to settle, then stops what it left running", async () => {
+    const log: string[] = [];
+    const postgres = new FakeComponent("postgres", log);
+    let running = false;
+    // A start that ignores the deadline for a while, then "spawns" anyway.
+    const slow: Component = {
+      name: "temporal",
+      async start(signal) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        running = true;
+        if (signal.aborted) throw new Error("aborted after spawning");
+      },
+      stop() {
+        running = false;
+        return Promise.resolve();
+      },
+      check: () => Promise.resolve(true),
+      onExit: () => undefined,
+    };
+    const supervisor = new Supervisor({ components: [postgres, slow], logger, startTimeoutMs: 20 });
+    const status = await supervisor.start();
+    expect(status.error).toMatchObject({ code: "start_timeout", component: "temporal" });
+    // Past the moment the late start "spawned": nothing may be left running.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(running).toBe(false);
+  });
+});
