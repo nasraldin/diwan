@@ -1,0 +1,43 @@
+# ADR-0014 · Owner account and per-device sessions
+
+**Status:** Accepted · 2026-11-08 (owner). Supersedes [ADR-0006](0006-single-user-tailscale.md).
+
+## Context
+ADR-0006 chose one user, self-hosted, reachable only over Tailscale, with device pairing tokens instead of accounts. The first-run flow ([17](../17-first-run-and-project-lifecycle.md)) and the security model ([14 §3](../14-security-and-privacy.md)) already assume more: an owner with a password, a passkey (Touch ID / Face ID), recovery codes and optional two-step codes, signing in on several devices. DIW-106 builds that. A pairing token alone cannot give the owner a password, a passkey or a way back in after losing a device, so the account model has to be written down and ADR-0006 retired.
+
+## Decision
+1. **Owner account with per-device sessions.** The server has exactly one owner, created at first run and never by a sign-up route afterwards. Each device the owner signs in on gets its own session with a rotating refresh token. The owner lists **devices** and revokes any of them; revoking ends its session and closes its open event stream.
+2. **One encryption scheme for secrets that must be read back.** AES-256-GCM from Node `crypto`, for two-step secrets and code-host tokens alike. On a server the key comes from a key file; on the Mac it comes from the macOS Keychain. This replaces the libsodium sealed boxes named in docs/14 §3 and §3a.
+3. **Passwords use Node's built-in argon2** (argon2id). No extra dependency.
+4. **Breached-password check is offline.** The top 100,000 passwords from HIBP Pwned Passwords (CC BY 4.0; Diwan credits it), stored hashed.
+5. **First owner on a non-local server needs a setup code.** The new server prints a one-time **setup code**: single use and expiring. Creating the owner from the same machine needs no code.
+6. **The server enforces the idle lock** (30 minutes on desktop, 15 on web, 5 on iOS after the app goes to the background). Unlocking uses the **passkey** (Touch ID / Face ID), not the password.
+
+### What stays from ADR-0006
+- One user and no multi-tenancy. Selling Diwan later still needs a new ADR.
+- Self-hosted on the owner's VPS or homelab.
+- Reachable only over Tailscale. No public attack surface.
+
+### What changes
+- "Device pairing tokens instead of accounts" is replaced by an owner account plus per-device sessions.
+- QR pairing is deferred to the iOS pairing work (DIW-303). It will mint a session for a new device through the same `SignInService`, so it adds a way to sign in, not a second kind of credential.
+
+### Terms
+**Device** (`device`: «جهاز متصل», plural «الأجهزة المتصلة») is a phone, Mac or browser the owner signs in on. It is not a **Machine** (`runner`: «الجهاز»), which is a computer that runs agents. One Mac can be both, but they are different concepts with different lists. See the [glossary](../glossary.md).
+
+## RP ID
+To be written after the passkey feasibility check (plan Task 8b).
+
+## Consequences
+- Every route is protected except the few marked public (health, first-run owner creation). The event stream is protected too.
+- The lock lives on the server, so a stolen unlocked client cannot keep working past the idle limit.
+- A lost device is handled by revoking it; a lost passkey is handled by a recovery code.
+- Two-step secrets and host tokens share one key and one code path, so there is one thing to rotate and one thing to audit. Losing the key file loses both.
+- docs/03 and docs/14 are updated to match (encryption scheme, sessions, devices); docs/14 §3b is rewritten once DIW-303 lands.
+- Passkey unlock ties the owner experience to platform passkey support. The RP ID section records how that is met.
+
+## Alternatives considered
+- **Keep pairing tokens only** (ADR-0006). No password, no passkey, no recovery path. Rejected.
+- **libsodium sealed boxes.** An extra dependency with no benefit over AES-256-GCM, which Node already provides.
+- **Unlock with the password.** Slower and easier to watch over a shoulder than Touch ID. Rejected by the owner.
+- **A hosted identity provider.** Breaks the self-hosted, no-telemetry stance.
