@@ -20,6 +20,8 @@ export class FakeAdapter implements AgentAdapter {
   readonly processes = new Map<string, AgentProcess>();
   /** How many times an agent process was started. */
   starts = 0;
+  /** Makes the stream's cleanup hang forever (it then never terminates its agent). */
+  hangOnCleanup = false;
   private readonly stopped = new Set<string>();
   private readonly paused = new Set<string>();
   private readonly script: (spec: RunSpec) => string;
@@ -39,6 +41,8 @@ export class FakeAdapter implements AgentAdapter {
       env: context.env,
     });
     this.processes.set(spec.runId, agent);
+    // So the runner can end it itself if this adapter's cleanup never finishes.
+    context.register(agent);
     const onAbort = () => void agent.terminate(1_000);
     context.signal.addEventListener("abort", onAbort);
     // A stop or pause that came before the process existed.
@@ -57,6 +61,7 @@ export class FakeAdapter implements AgentAdapter {
         yield { type: "finished", payload: { outcome: "cancelled" } };
     } finally {
       context.signal.removeEventListener("abort", onAbort);
+      if (this.hangOnCleanup) await new Promise(() => undefined);
       // The whole group, so nothing the agent started outlives the run.
       await agent.terminate(1_000);
     }

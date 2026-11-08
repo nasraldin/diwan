@@ -144,6 +144,15 @@ Implemented and tested; docs updated; review pass and PR next.
 - IPv6 addresses compared in canonical form (`transport.test.ts` › "matches IPv6 … however spelt").
 - D1 docs/14 PG1 window wording corrected (no fixed bound; nothing probes at leader exit).
 
+## Codex round 4 (fixed, tests failing first)
+- R15 a cleanup that rejects fails the run with its (redacted) reason; one that hangs past 10 s
+  aborts the run and fails it with `CLEANUP_TIMEOUT`; afterwards the runner always terminates
+  every process group the adapter registered (`RunContext.register`, new in the seam).
+  `runs.test.ts` › "R15: a cleanup that fails…", "R15: a cleanup that never ends…".
+- R16 the cap deadline is an AbortSignal; each await adds and removes one listener, no reaction
+  per event. `runs.test.ts` › "R16: a long run's heap does not grow…" (old: +837 KB over 3,000
+  events; runner tests run with --expose-gc).
+
 ## Environment note
 - While this branch was tested, 4 embedded Postgres and 4 Temporal dev servers from the DIW-107
   worktree were left running (ppid 1). Server tests intermittently saw “Connection terminated

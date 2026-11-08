@@ -1,5 +1,7 @@
 import type { RunEvent, RunSpec } from "@diwan/contracts";
 
+import type { AgentProcess } from "./process.js";
+
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 /**
@@ -81,6 +83,13 @@ export interface RunContext {
    * period). It may be aborted before the agent process exists: check it after spawning.
    */
   signal: AbortSignal;
+  /**
+   * Every agent process the adapter starts for this run must be registered here as soon as it
+   * is started. When the run ends, the runner terminates each registered process group itself,
+   * so the run only counts as cleanly ended when they are confirmed gone, even if the adapter's
+   * own cleanup fails or hangs.
+   */
+  register(agent: AgentProcess): void;
 }
 
 /**

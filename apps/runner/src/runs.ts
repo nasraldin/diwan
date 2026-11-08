@@ -5,6 +5,7 @@ import { dirname } from "node:path";
 import {
   type AdapterEvent,
   type AgentAdapter,
+  type AgentProcess,
   type OutputStream,
   type RunContext,
   agentEnvironment,
@@ -29,6 +30,39 @@ export const OUTBOX_RUN_MAX_BYTES = 64 * 1024 * 1024;
 export const OUTBOX_TOTAL_MAX_BYTES = 256 * 1024 * 1024;
 /** How long a run waits for its adapter's stream to close (its cleanup) after it ended. */
 const ITERATOR_CLOSE_MS = 10_000;
+/** Grace for SIGTERM when the runner ends a registered agent process group itself. */
+const AGENT_STOP_GRACE_MS = 5_000;
+
+/**
+ * The reason a run fails when its adapter's cleanup did not finish in time: the runner then
+ * ended the agent's registered processes itself.
+ */
+export const CLEANUP_TIMEOUT =
+  "The agent's adapter did not finish cleaning up in time, so Diwan ended the agent's processes itself. Check the adapter, then retry the run.";
+
+/**
+ * Resolves with `promise`, or with "expired" once `signal` aborts, adding one abort listener for
+ * this wait and removing it when the wait ends.
+ */
+function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T | "expired"> {
+  if (signal.aborted) return Promise.resolve("expired");
+  return new Promise((resolve, reject) => {
+    const onAbort = (): void => {
+      resolve("expired");
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error: unknown) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error instanceof Error ? error : new Error(String(error)));
+      },
+    );
+  });
+}
 
 /** Largest run log on the machine (256 MiB); past it lines are dropped with one notice. */
 export const RUN_LOG_MAX_BYTES = 256 * 1024 * 1024;
@@ -60,6 +94,8 @@ export interface RunManagerOptions {
    * (30 s). Meanwhile nothing more is read from it.
    */
   outboxPauseGraceMs?: number;
+  /** How long a run waits for its adapter's cleanup before ending the agent itself (10 s). */
+  iteratorCloseMs?: number;
   /** Shared with the runner's connection and logger; one is made when not given. */
   secretRegistry?: SecretRegistry;
   outboxTotalMaxBytes?: number;
@@ -70,8 +106,11 @@ export interface RunManagerOptions {
 interface CapGuard {
   /** Call after every append: starts the pause and deadline if a cap was crossed. */
   check(): void;
-  /** Resolves when the run stayed over a cap past its deadline. */
-  expired: Promise<"expired">;
+  /**
+   * Aborted when the run stayed over a cap past its deadline. A signal, not a promise: awaits
+   * subscribe and unsubscribe one listener each, so nothing accumulates per event (R16).
+   */
+  expired: AbortSignal;
   /** Waits until acks bring the run under the caps, or the deadline passes. */
   waitForRoom(): Promise<"room" | "expired">;
   dispose(): void;
@@ -97,6 +136,8 @@ interface ActiveRun {
   redactor: Redactor;
   abort: AbortController;
   log: RunLog;
+  /** Agent processes the adapter registered; ended by the runner when the run ends. */
+  processes: Set<AgentProcess>;
   pausing: boolean;
   done: Promise<void>;
 }
@@ -216,6 +257,7 @@ export class RunManager {
       outboxRunMaxBytes: OUTBOX_RUN_MAX_BYTES,
       outboxTotalMaxBytes: OUTBOX_TOTAL_MAX_BYTES,
       outboxPauseGraceMs: 30_000,
+      iteratorCloseMs: ITERATOR_CLOSE_MS,
       logMaxBytes: RUN_LOG_MAX_BYTES,
       ...options,
       secretRegistry: secrets,
@@ -350,10 +392,14 @@ export class RunManager {
         abort.abort();
         void adapter.stop(spec.runId).catch(() => undefined);
       }),
+      processes: new Set(),
       pausing: false,
       done: Promise.resolve(),
     };
     const context: RunContext = {
+      register: (agent: AgentProcess) => {
+        run.processes.add(agent);
+      },
       workdir,
       env,
       signal: abort.signal,
@@ -536,12 +582,10 @@ export class RunManager {
    */
   private capGuard(run: ActiveRun, log: Logger): CapGuard {
     let deadline: NodeJS.Timeout | undefined;
-    let expire: () => void = () => undefined;
-    const expired = new Promise<"expired">((resolve) => {
-      expire = () => {
-        resolve("expired");
-      };
-    });
+    const deadlineHit = new AbortController();
+    const expire = (): void => {
+      deadlineHit.abort();
+    };
     const check = (): void => {
       if (!this.overCap(run)) {
         if (deadline !== undefined) clearTimeout(deadline);
@@ -573,14 +617,17 @@ export class RunManager {
     poll.unref();
     return {
       check,
-      expired,
-      waitForRoom: () =>
-        Promise.race([
-          this.options.outbox
-            .waitUntil(() => !this.overCap(run), Date.now() + this.options.outboxPauseGraceMs)
-            .then((room) => (room ? ("room" as const) : ("expired" as const))),
-          expired,
-        ]),
+      expired: deadlineHit.signal,
+      waitForRoom: async () => {
+        const room = await untilAborted(
+          this.options.outbox.waitUntil(
+            () => !this.overCap(run),
+            Date.now() + this.options.outboxPauseGraceMs,
+          ),
+          deadlineHit.signal,
+        );
+        return room === true ? "room" : "expired";
+      },
       dispose: () => {
         clearInterval(poll);
         if (deadline !== undefined) clearTimeout(deadline);
@@ -602,6 +649,7 @@ export class RunManager {
     const iterator = events[Symbol.asyncIterator]();
     const guard = this.capGuard(run, log);
     let nextPending = false;
+    let closeProblem: string | undefined;
     try {
       for (;;) {
         // Over a cap: read nothing more until acks bring the run under it, or the deadline.
@@ -613,7 +661,7 @@ export class RunManager {
           }
         }
         nextPending = true;
-        const step = await Promise.race([iterator.next(), guard.expired]);
+        const step = await untilAborted(iterator.next(), guard.expired);
         if (step === "expired") {
           full = true;
           break;
@@ -642,15 +690,44 @@ export class RunManager {
         void run.adapter.stop(run.spec.runId).catch(() => undefined);
       }
       // Always close the adapter's stream so its cleanup (ending the agent process) runs: after
-      // finished, a break, an error or a stop (R14). Waited for, within a bound, unless a next()
-      // never came back (its return() would queue behind it).
-      const closing = Promise.resolve(iterator.return?.()).catch(() => undefined);
-      if (!nextPending) {
-        await Promise.race([
-          closing,
-          new Promise((resolve) => setTimeout(resolve, ITERATOR_CLOSE_MS).unref()),
-        ]);
+      // finished, a break, an error or a stop (R14). A cleanup that fails decides the outcome;
+      // one that does not finish in time, or cannot be waited for (a next() never came back),
+      // means the runner ends the agent itself (R15).
+      const closing = Promise.resolve(iterator.return?.()).then(
+        () => "closed" as const,
+        (error: unknown) => {
+          closeProblem = redactor.text(errorText(error));
+          return "failed" as const;
+        },
+      );
+      const closed = nextPending
+        ? "timeout"
+        : await Promise.race([
+            closing,
+            new Promise<"timeout">((resolve) =>
+              setTimeout(() => {
+                resolve("timeout");
+              }, this.options.iteratorCloseMs).unref(),
+            ),
+          ]);
+      if (closed === "timeout") {
+        run.abort.abort();
+        if (!full) closeProblem ??= CLEANUP_TIMEOUT;
       }
+      // Never trust that the agent is gone: terminate every registered process group directly.
+      // Already ended ones answer at once; a refusal (ProcessGroupError) fails the run.
+      for (const agent of run.processes) {
+        try {
+          await agent.terminate(AGENT_STOP_GRACE_MS);
+        } catch (error) {
+          closeProblem ??= redactor.text(errorText(error));
+        }
+      }
+    }
+    if (closeProblem !== undefined && !full) {
+      log.error({ reason: closeProblem }, "the run's agent cleanup failed");
+      problem ??= closeProblem;
+      finished = undefined;
     }
     if (full) {
       problem = OUTBOX_FULL;

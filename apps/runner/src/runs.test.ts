@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -12,7 +12,7 @@ import { git, homeWithMainClone, runSpec } from "../test/repo.js";
 import { FileKeyStore, KeyStoreError } from "./keystore.js";
 import { Outbox } from "./outbox.js";
 import { REDACTED } from "./redact.js";
-import { RunManager, type RunManagerOptions, OUTBOX_FULL } from "./runs.js";
+import { CLEANUP_TIMEOUT, OUTBOX_FULL, RunManager, type RunManagerOptions } from "./runs.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -705,5 +705,98 @@ describe("RunManager", () => {
       });
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
     });
+
+    it("R15: a cleanup that fails decides the outcome: the run fails with its reason", async () => {
+      const { runs, events } = await setup(() => "", {
+        adapters: [
+          {
+            id: "fake",
+            version: "1.0.0",
+            detect: () =>
+              Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+            async *start(_spec, context) {
+              try {
+                await writeFile(join(context.workdir, "HANDOFF.md"), "# Handoff\n\nDone.\n");
+                yield { type: "finished", payload: { outcome: "succeeded" } };
+              } finally {
+                // eslint-disable-next-line no-unsafe-finally
+                throw new ProcessGroupError(4242);
+              }
+            },
+            send: () => Promise.resolve(),
+            pause: () => Promise.resolve(),
+            stop: () => Promise.resolve(),
+          },
+        ],
+      });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      const stored = events(spec.runId);
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+      const error = stored.find((event) => event.type === "error")?.payload as { message: string };
+      expect(error.message).toMatch(/could not be stopped/);
+    });
+
+    it("R15: a cleanup that never ends: the runner ends the registered agent itself, never success", async () => {
+      const { runs, events, adapter } = await setup(
+        () => `${STARTED} ${WRITE_HANDOFF} ${SUCCEEDED} ${WAIT}`,
+        { extra: { iteratorCloseMs: 200 } },
+      );
+      // The adapter's cleanup hangs: it never terminates its agent.
+      adapter.hangOnCleanup = true;
+      const spec = runSpec();
+      await runs.start(spec);
+      await expect.poll(() => adapter.processes.get(spec.runId)?.pid).toBeDefined();
+      const pid = adapter.processes.get(spec.runId)?.pid ?? 0;
+      await runs.settled(spec.runId);
+      // The runner terminated the registered process group directly.
+      expect(() => process.kill(pid, 0)).toThrow();
+      const stored = events(spec.runId);
+      expect(
+        stored.some((event) => event.type === "error" && event.payload.message === CLEANUP_TIMEOUT),
+      ).toBe(true);
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+    });
+
+    it("R16: a long run's heap does not grow with the number of events", async () => {
+      const gc = (globalThis as { gc?: () => void }).gc;
+      expect(gc).toBeTypeOf("function");
+      const total = 4_000;
+      let heapAt5k = 0;
+      let heapAtEnd = 0;
+      const { runs, outbox } = await setup(() => "", {
+        adapters: [
+          {
+            id: "fake",
+            version: "1.0.0",
+            detect: () =>
+              Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+            async *start(spec) {
+              for (let step = 0; step < total; step += 1) {
+                yield { type: "activity", payload: { summary: "step" } };
+                // The server keeps up: everything stored so far is acked.
+                if (step % 500 === 499) {
+                  const run = outbox.get(spec.runId);
+                  await run?.ack(run.nextSeq - 1);
+                  gc?.();
+                  if (step === 999) heapAt5k = process.memoryUsage().heapUsed;
+                  if (step === total - 1) heapAtEnd = process.memoryUsage().heapUsed;
+                }
+              }
+              yield { type: "finished", payload: { outcome: "succeeded" } };
+            },
+            send: () => Promise.resolve(),
+            pause: () => Promise.resolve(),
+            stop: () => Promise.resolve(),
+          },
+        ],
+      });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      // 3,000 more events: well under 300 KB more (it grew ~256 bytes per event, ~770 KB, before).
+      expect(heapAtEnd - heapAt5k).toBeLessThan(300_000);
+    }, 120_000);
   });
 });
