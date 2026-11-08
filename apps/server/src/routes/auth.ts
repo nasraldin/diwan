@@ -384,7 +384,8 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     if (auth === undefined) throw new Error("sign-out without a session");
     // Its own transaction: the session's streams close once it commits.
     await sessions.revoke(auth.session.id);
-    const ended = await store.findSessionById(auth.session.id);
+    // Not findSessionById: the device may be revoked by now too, and the answer is still 200.
+    const ended = await store.findAnySessionById(auth.session.id);
     if (ended === null) throw new Error("signed-out session not found");
     return { status: 200, body: Session.parse(ended) };
   });

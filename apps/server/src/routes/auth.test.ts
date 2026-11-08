@@ -404,6 +404,28 @@ describe("devices and sessions", () => {
     expect(stream.closed?.code).toBe(StreamCloseCode.sessionEnded);
   });
 
+  it("sign-out answers 200 even when the device is revoked in between", async () => {
+    const { server, owner } = await setup();
+    // The device is revoked right after sign-out revokes the session, before any re-read.
+    const sessions = server.auth.sessions;
+    const revoke = sessions.revoke.bind(sessions);
+    sessions.revoke = async (...args) => {
+      const afterCommit = await revoke(...args);
+      (await sessions.revokeDevice(owner.device.id))();
+      return afterCommit;
+    };
+    try {
+      const response = await post(server, "/v1/auth/sign-out", undefined, {
+        ...authHeaders(owner.tokens.accessToken),
+      });
+      const body: unknown = await response.json();
+      expect(response.status, JSON.stringify(body)).toBe(200);
+      expect(Session.parse(body).id).toBe(owner.session.id);
+    } finally {
+      sessions.revoke = revoke;
+    }
+  });
+
   it("a password sign-in on a revoked owner session is unauthorized", async () => {
     // Read as: after sign-out the old token is refused; signing in again gives a new session.
     const { server, owner, known } = await setup();

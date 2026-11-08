@@ -446,6 +446,11 @@ export class AuthStore {
     return this.findLiveDeviceSession(eq(sessions.id, id), tx, lock);
   }
 
+  /** The session whatever the state of its device: revoked ones too. */
+  findAnySessionById(id: string, tx: Executor = this.db): Promise<SessionRecord | null> {
+    return this.findSession(eq(sessions.id, id), tx, false);
+  }
+
   /** The session holding this access token, or null when unknown or its device is revoked. */
   findSessionByAccessHash(hash: string, tx: Executor = this.db): Promise<SessionRecord | null> {
     return this.findLiveDeviceSession(eq(sessions.accessTokenHash, hash), tx);
