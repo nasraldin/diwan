@@ -19,7 +19,7 @@ import { KEYCHAIN_SERVICE, type KeyStore, openKeyStore } from "./keystore.js";
 import { Outbox } from "./outbox.js";
 import { RunManager } from "./runs.js";
 import { type ScanOptions, scanTools } from "./scan.js";
-import { checkServerUrl } from "./transport.js";
+import { type TailnetStatus, resolveServerUrl } from "./transport.js";
 
 export const RUNNER_VERSION = manifest.version;
 
@@ -73,6 +73,8 @@ export interface EnrollOptions {
   keyStore?: "keychain" | "file";
   /** Tests pass their own; the OS keychain otherwise. */
   keyStores?: KeyStores;
+  /** How to ask the local tailscaled about the tailnet; the real `tailscale status` by default. */
+  tailnet?: () => Promise<TailnetStatus | null>;
 }
 
 /**
@@ -84,7 +86,7 @@ export async function enroll(
   options: EnrollOptions,
 ): Promise<{ runner: Runner; home: HomeFolder }> {
   // Checked before anything is created on disk or sent anywhere.
-  const serverUrl = checkServerUrl(options.serverUrl);
+  const resolved = await resolveServerUrl(options.serverUrl, options.tailnet);
   if (!EnrollmentToken.safeParse(options.token).success) {
     throw new EnrollmentError(
       0,
@@ -109,7 +111,7 @@ export async function enroll(
     os: currentOs(),
     publicKey: keys.publicKey,
   });
-  const response = await fetch(`${serverUrl}/v1/runners`, {
+  const response = await fetch(`${resolved.url}/v1/runners`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -129,7 +131,8 @@ export async function enroll(
     version: 1,
     runnerId: runner.id,
     name,
-    serverUrl,
+    // As given: every start verifies it again and connects to what it resolves to then.
+    serverUrl: options.serverUrl.replace(/\/$/, ""),
     keyStore: stores.identity.kind,
     keyId: keys.keyId,
     enrolledAt: new Date().toISOString(),
@@ -146,6 +149,8 @@ export interface RunnerDaemonOptions {
   maxConcurrency?: number;
   logger?: Logger;
   keyStores?: KeyStores;
+  /** How to ask the local tailscaled about the tailnet; the real `tailscale status` by default. */
+  tailnet?: () => Promise<TailnetStatus | null>;
   scan?: ScanOptions;
   /** Reconnect backoff (tests shorten it). */
   minBackoffMs?: number;
@@ -211,8 +216,9 @@ export class RunnerDaemon {
     const tools = await scanTools(options.scan);
     const ref: { daemon?: RunnerDaemon } = {};
     const connection = new RunnerConnection({
-      // Checked again at every start: machine.json is a file anyone with the account can edit.
-      serverUrl: checkServerUrl(machine.serverUrl),
+      // Checked again at every start: machine.json is a file anyone with the account can edit,
+      // and a tailnet peer's address is looked up afresh.
+      serverUrl: (await resolveServerUrl(machine.serverUrl, options.tailnet)).url,
       runnerId: machine.runnerId,
       privateKey,
       outbox,

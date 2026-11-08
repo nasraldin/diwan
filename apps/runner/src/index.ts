@@ -35,4 +35,10 @@ export { Outbox, OutboxCorruptError, RunOutbox } from "./outbox.js";
 export { REDACTED, Redactor } from "./redact.js";
 export { RunManager, type RunManagerOptions } from "./runs.js";
 export { MIN_GIT_VERSION, type ScanOptions, scanTools } from "./scan.js";
-export { InsecureServerUrlError, checkServerUrl } from "./transport.js";
+export {
+  InsecureServerUrlError,
+  type ResolvedServerUrl,
+  type TailnetStatus,
+  resolveServerUrl,
+  tailscaleStatus,
+} from "./transport.js";
