@@ -26,7 +26,13 @@ ADR-0006 chose one user, self-hosted, reachable only over Tailscale, with device
 **Device** (`device`: «جهاز متصل», plural «الأجهزة المتصلة») is a phone, Mac or browser the owner signs in on. It is not a **Machine** (`runner`: «الجهاز»), which is a computer that runs agents. One Mac can be both, but they are different concepts with different lists. See the [glossary](../glossary.md).
 
 ## RP ID
-To be written after the passkey feasibility check (plan Task 8b).
+Passkeys need a stable WebAuthn relying party ID (RP ID), and Apple's associated-domains service only trusts one it can fetch over public HTTPS. The owner chose this approach after the feasibility check (plan Task 8b).
+
+- **RP ID.** A public domain the owner controls. It serves only `/.well-known/apple-app-site-association`, with `webcredentials` entries for the iOS app and, on desktop, the signed Mac app. The API server stays Tailscale-only and is never reached through that domain. WebAuthn never contacts the RP ID host during a ceremony.
+- **Server config.** `DIWAN_RP_ID` (a bare host) and `DIWAN_RP_ORIGINS`. Set the origins to `https://<rpId>`, which is the origin native Apple clients report. The embedded Mac server and a remote server use the same RP ID, so passkeys survive a move from Mac to server when the database moves with them. Changing the RP ID invalidates every passkey. DIW-106 stays server-side and reads the RP ID from config.
+- **Desktop.** Electron 45 or later, with `app.configureWebAuthn({ platformPasskeys: true })` ([electron/electron#51563](https://github.com/electron/electron/pull/51563); the earlier Touch ID support is [#51411](https://github.com/electron/electron/pull/51411)). The app must be signed, with Associated Domains `webcredentials:<rpId>` and an embedded provisioning profile. **Open risk:** Chromium requires an HTTPS renderer origin under the RP ID, and no source confirms that an intercepted origin passes. DIW-111 runs a spike that serves the renderer at `https://app.<rpId>` through `protocol.handle`. The fallback is a native helper that calls `ASAuthorizationController` from the main process. That adds a dependency and needs owner approval.
+- **iOS.** Associated Domains `webcredentials:<rpId>`. Apple's CDN fetches the AASA file, not the device, so it must be public ([Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains), [Supporting passkeys](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys)). Use `?mode=developer` in development builds only.
+- **Docs.** docs/17 §10 says "passkeys are re-registered for the new origin". That is wrong when the RP ID stays the same. docs/17 is updated in the same PR (plan Task 11).
 
 ## Consequences
 - Every route is protected except the few marked public (health, first-run owner creation). The event stream is protected too.
