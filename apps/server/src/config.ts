@@ -1,11 +1,17 @@
 import { z } from "zod";
 
+import { hostName, isLoopback } from "./host.js";
+
 export const LogLevel = z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]);
 export type LogLevel = z.infer<typeof LogLevel>;
 
-/** Default API port. Loopback only by default: owner auth arrives with DIW-106. */
+/** Default API port. */
 export const DEFAULT_PORT = 4310;
 export const DEFAULT_HOST = "127.0.0.1";
+
+/** Why a non-loopback DIWAN_HOST is refused. Lifted by DIW-106 (docs/15). */
+export const REMOTE_ACCESS_NEEDS_AUTH =
+  "DIWAN_HOST must be a loopback address (127.0.0.1, ::1 or localhost): remote access needs owner auth (DIW-106)";
 
 const Environment = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -47,8 +53,11 @@ export interface ServerConfig {
 export class ConfigError extends Error {
   readonly variables: readonly string[];
 
-  constructor(variables: readonly string[]) {
-    super(`Invalid or missing environment variables: ${variables.join(", ")} (see .env.example)`);
+  constructor(variables: readonly string[], message?: string) {
+    super(
+      message ??
+        `Invalid or missing environment variables: ${variables.join(", ")} (see .env.example)`,
+    );
     this.name = "ConfigError";
     this.variables = variables;
   }
@@ -71,6 +80,11 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     DIWAN_ALLOWED_ORIGINS,
     DIWAN_ALLOWED_HOSTS,
   } = parsed.data;
+  // The API has no owner auth yet, so it must not be reachable from other machines. This
+  // includes 0.0.0.0 and ::, which listen on every interface.
+  if (!isLoopback(hostName(DIWAN_HOST))) {
+    throw new ConfigError(["DIWAN_HOST"], REMOTE_ACCESS_NEEDS_AUTH);
+  }
   return {
     databaseUrl: DATABASE_URL,
     host: DIWAN_HOST,

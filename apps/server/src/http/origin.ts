@@ -1,7 +1,8 @@
-import { isIP } from "node:net";
+export { hostName, isLoopback } from "../host.js";
 
 import type { FastifyInstance, FastifyReply } from "fastify";
 
+import { hostName, isLoopback } from "../host.js";
 import { sendError } from "./errors.js";
 
 export interface RequestGuardOptions {
@@ -15,22 +16,6 @@ export interface RequestGuardOptions {
 
 /** Listen addresses that mean "every interface": they name no host a client would use. */
 const WILDCARD = new Set(["0.0.0.0", "::", "[::]"]);
-
-/** Lower-cased host name of a `Host` header or URL host, brackets removed (`[::1]:4310` → `::1`). */
-export function hostName(header: string): string {
-  const value = header.trim().toLowerCase();
-  if (value.startsWith("[")) return value.slice(1, value.indexOf("]"));
-  // A bare IPv6 address (no port) has several colons.
-  if (isIP(value) === 6) return value;
-  return value.split(":")[0] ?? "";
-}
-
-/** `localhost`, any 127.0.0.0/8 address, `::1`, or an IPv4-mapped loopback (`::ffff:127.0.0.1`). */
-export function isLoopback(name: string): boolean {
-  if (name === "localhost" || name === "::1") return true;
-  const v4 = name.startsWith("::ffff:") ? name.slice("::ffff:".length) : name;
-  return isIP(v4) === 4 && v4.startsWith("127.");
-}
 
 /**
  * Refuses requests a web page could make behind the owner's back (docs/14):
