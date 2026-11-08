@@ -1440,7 +1440,7 @@
         "tags": [
           "devices"
         ],
-        "description": "Ends its sessions and its device key, closes its event streams (4401) and deletes every single-device passkey bound to it, whatever its transports (a hardware security key used on it must be added again); synced passkeys stay. It must sign in again as a new device. Revoking the calling device signs it out. A device revoked already is answered as it is.",
+        "description": "Ends its sessions and its device key, closes its event streams (4401) and deletes every single-device passkey bound to it, whatever its transports (a hardware security key used on it must be added again); synced passkeys stay. It must sign in again as a new device. Revoking the calling device signs it out. A device revoked already is answered as it is. Like a credential change, it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
         "parameters": [
           {
             "name": "deviceId",
@@ -1480,7 +1480,7 @@
             }
           },
           "401": {
-            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
             "content": {
               "application/json": {
                 "schema": {

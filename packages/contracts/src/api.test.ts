@@ -116,7 +116,7 @@ describe("auth routes", () => {
 describe("step-up for credential changes", () => {
   const byId = new Map(routes.map((route) => [route.operationId, route]));
 
-  it("covers exactly the operations that change sign-in credentials", () => {
+  it("covers exactly the operations that change sign-in credentials or revoke a device", () => {
     expect([...STEP_UP_OPERATIONS].sort()).toEqual(
       [
         "addPasskey",
@@ -124,6 +124,7 @@ describe("step-up for credential changes", () => {
         "disableTotp",
         "getPasskeyRegistrationOptions",
         "regenerateRecoveryCodes",
+        "revokeDevice",
         "startTotpEnrolment",
       ].sort(),
     );

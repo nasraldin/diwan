@@ -48,7 +48,7 @@ Group labels (the routing rows in Settings › Notifications) use the plural whe
 | `language.translated` *(planned)* | update | {language} is translated · {n} strings to review | Review |
 | `language.translation_paused` *(planned)* | needs_you | Translating {language} paused: no provider available | Open Agents · Resume |
 
-Auth notifications carry `deviceId` when they are about one device: `auth.new_device` sets it to the device that signed in, and its actions answer `confirmDevice` or `revokeDevice` for that device ([03 §2.1](03-architecture.md)). Its body reads “If this wasn’t you, revoke it now.” `auth.failed_attempts` has no `deviceId` (a failed sign-in has no device yet); one is sent per lock, and its body gives the lock length, which grows with consecutive locks: “Sign-in is locked for {minutes} minutes.” (1, 5, 15, then 60, [14 §3](14-security-and-privacy.md)).
+Auth notifications carry `deviceId` when they are about one device: `auth.new_device` sets it to the device that signed in, and its actions answer `confirmDevice` or `revokeDevice` for that device ([03 §2.1](03-architecture.md)); Revoke is a step-up operation, so the client asks for the passkey first unless the session signed in or unlocked in the last 10 minutes ([14 §3](14-security-and-privacy.md)). Its body reads “If this wasn’t you, revoke it now.” `auth.failed_attempts` has no `deviceId` (a failed sign-in has no device yet); one is sent per lock, and its body gives the lock length, which grows with consecutive locks: “Sign-in is locked for {minutes} minutes.” (1, 5, 15, then 60, [14 §3](14-security-and-privacy.md)).
 
 ## 4. Routing rules
 

@@ -4,7 +4,7 @@ import { Device } from "../entities/owner.js";
 import { Id } from "../primitives.js";
 import { publish } from "../registry.js";
 import { ApiError } from "./errors.js";
-import { commonErrors, ownerUnauthorized } from "./responses.js";
+import { STEP_UP_RULE, commonErrors, ownerUnauthorized, stepUpUnauthorized } from "./responses.js";
 import { defineRoute } from "./route.js";
 
 /** Every device the owner has signed in on, revoked ones included. */
@@ -34,15 +34,14 @@ export const revokeDevice = defineRoute({
   method: "POST",
   path: "/v1/devices/{deviceId}/revoke",
   summary: "Revoke a device",
-  description:
-    "Ends its sessions and its device key, closes its event streams (4401) and deletes every single-device passkey bound to it, whatever its transports (a hardware security key used on it must be added again); synced passkeys stay. It must sign in again as a new device. Revoking the calling device signs it out. A device revoked already is answered as it is.",
+  description: `Ends its sessions and its device key, closes its event streams (4401) and deletes every single-device passkey bound to it, whatever its transports (a hardware security key used on it must be added again); synced passkeys stay. It must sign in again as a new device. Revoking the calling device signs it out. A device revoked already is answered as it is. Like a credential change, it ${STEP_UP_RULE}`,
   tags,
   auth: "owner",
   params: DeviceParams,
   responses: {
     200: { description: "The revoked device", schema: Device },
     ...commonErrors,
-    ...ownerUnauthorized,
+    ...stepUpUnauthorized,
     404: notFound,
   },
 });

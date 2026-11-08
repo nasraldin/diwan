@@ -1,4 +1,8 @@
+import { REAUTH_WINDOW_MINUTES } from "../entities/owner.js";
 import { ApiError } from "./errors.js";
+
+/** The rule every step-up route states (`STEP_UP_OPERATIONS`). */
+export const STEP_UP_RULE = `needs a sign-in or passkey unlock on this session in the last ${String(REAUTH_WINDOW_MINUTES)} minutes (reauth_required otherwise).`;
 
 /** Error responses most routes document, so each route lists only what is its own. */
 export const commonErrors = {
@@ -23,7 +27,7 @@ export const sessionUnauthorized = {
   },
 } as const;
 
-/** 401 for an `owner` route that changes sign-in credentials (`STEP_UP_OPERATIONS`). */
+/** 401 for an `owner` route that changes sign-in credentials or revokes a device (`STEP_UP_OPERATIONS`). */
 export const stepUpUnauthorized = {
   401: {
     description:

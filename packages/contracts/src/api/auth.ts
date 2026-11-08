@@ -1,18 +1,17 @@
 import { z } from "zod";
 
-import {
-  Device,
-  Owner,
-  Passkey,
-  Platform,
-  REAUTH_WINDOW_MINUTES,
-  Session,
-} from "../entities/owner.js";
+import { Device, Owner, Passkey, Platform, Session } from "../entities/owner.js";
 import { ValidationMessage as M } from "../messages.js";
 import { Id, Locale, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 import { ApiError } from "./errors.js";
-import { commonErrors, sessionUnauthorized, stepUpUnauthorized } from "./responses.js";
+import { revokeDevice } from "./devices.js";
+import {
+  STEP_UP_RULE,
+  commonErrors,
+  sessionUnauthorized,
+  stepUpUnauthorized,
+} from "./responses.js";
 import { defineRoute } from "./route.js";
 import {
   AuthenticationResponseJSON,
@@ -236,7 +235,7 @@ export const AddPasskeyRequest = publish(
 export type AddPasskeyRequest = z.infer<typeof AddPasskeyRequest>;
 
 const tags = ["auth"] as const;
-const STEP_UP = `Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last ${String(REAUTH_WINDOW_MINUTES)} minutes (reauth_required otherwise).`;
+const STEP_UP = `Changes sign-in credentials, so it ${STEP_UP_RULE}`;
 const signedIn = { description: "Signed in", schema: SignInResult } as const;
 const locked = {
   description:
@@ -504,9 +503,10 @@ export const regenerateRecoveryCodes = defineRoute({
 });
 
 /**
- * Operations that change sign-in credentials. A stolen session that is still unlocked must not
- * mint lasting credentials, so the server refuses these with 401 `reauth_required` unless the
- * session's `authenticatedAt` is within {@link REAUTH_WINDOW_MINUTES}.
+ * Operations that change sign-in credentials, and revoking a device. A stolen session that is
+ * still unlocked must not mint lasting credentials or lock the owner's other devices out, so the
+ * server refuses these with 401 `reauth_required` unless the session's `authenticatedAt` is
+ * within `REAUTH_WINDOW_MINUTES`.
  */
 export const STEP_UP_OPERATIONS = [
   getPasskeyRegistrationOptions.operationId,
@@ -515,4 +515,5 @@ export const STEP_UP_OPERATIONS = [
   confirmTotp.operationId,
   disableTotp.operationId,
   regenerateRecoveryCodes.operationId,
+  revokeDevice.operationId,
 ] as const;

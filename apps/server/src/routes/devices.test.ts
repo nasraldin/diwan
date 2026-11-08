@@ -150,6 +150,20 @@ describe("devices", () => {
     expect(published.passkeys.map((key) => key.id).sort()).toEqual(kept);
   });
 
+  it("revoking a device needs a recent sign-in", async () => {
+    const { server, clock, second, headers } = await setup();
+    // setup() signed the owner in 1 minute ago.
+    clock.advance(10 * MINUTE);
+    const late = await post(server, `/v1/devices/${second.device.id}/revoke`, headers);
+    expect(late.status).toBe(401);
+    expect(await late.json()).toEqual({
+      code: "reauth_required",
+      issues: [],
+      retryAfterSeconds: null,
+    });
+    expect((await server.auth.store.findDevice(second.device.id))?.revokedAt).toBeNull();
+  });
+
   it("revoking this device signs it out", async () => {
     const { server, owner, headers } = await setup();
     const stream = new StreamClient(server.url, "", {
