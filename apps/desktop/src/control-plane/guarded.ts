@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 
-import { isAlive, terminate } from "./processes.js";
+import { commandOf, isAlive, terminate } from "./processes.js";
 import type { RotatingLog } from "./rotating-log.js";
 
 export interface ExitInfo {
@@ -30,6 +30,8 @@ export interface GuardedOptions extends Runtime {
 export interface GuardedProcess {
   /** The program's own pid, once it started. */
   readonly pid: Promise<number>;
+  /** The guard's pid. */
+  readonly guardPid: Promise<number>;
   readonly exited: Promise<ExitInfo>;
   /** Whether it has exited. */
   readonly done: boolean;
@@ -59,14 +61,31 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
 
   let done = false;
   let childPid: number | undefined;
+  /**
+   * The guard is gone. Normally its program went first; if the guard itself was killed, the
+   * program is still running with nobody watching it, so stop it from here (after checking the
+   * pid still belongs to it). `exited` resolves only once the program is gone too.
+   */
+  const reapProgram = async (): Promise<void> => {
+    if (childPid === undefined || !isAlive(childPid)) return;
+    const command = await commandOf(childPid);
+    if (command?.includes(options.program) !== true) return;
+    await terminate(childPid, [[options.stopSignal, options.graceMs]]);
+  };
   const exited = new Promise<ExitInfo>((resolve) => {
+    const finish = (info: ExitInfo) => {
+      void reapProgram()
+        .catch(() => undefined)
+        .then(() => {
+          done = true;
+          resolve(info);
+        });
+    };
     guard.once("exit", (code, signal) => {
-      done = true;
-      resolve({ code, signal });
+      finish({ code, signal });
     });
     guard.once("error", () => {
-      done = true;
-      resolve({ code: 127, signal: null });
+      finish({ code: 127, signal: null });
     });
   });
   const pid = new Promise<number>((resolve, reject) => {
@@ -86,6 +105,7 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
 
   return {
     pid,
+    guardPid: Promise.resolve(guard.pid ?? -1),
     exited,
     get done() {
       return done;

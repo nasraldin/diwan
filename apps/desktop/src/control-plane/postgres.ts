@@ -1,4 +1,3 @@
-import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, rename, unlink } from "node:fs/promises";
@@ -74,6 +73,8 @@ export class PostgresComponent implements Component {
   private readonly options: PostgresOptions;
   private readonly logger: Logger;
   private process: GuardedProcess | null = null;
+  /** initdb while it runs (first start only), so stop() can end it too. */
+  private initdb: GuardedProcess | null = null;
   private port: number | null = null;
   private password: string | null = null;
   private log: RotatingLog | null = null;
@@ -99,9 +100,11 @@ export class PostgresComponent implements Component {
   async start(signal: AbortSignal): Promise<void> {
     const binaries = (this.options.binaries ?? postgresBinaries)();
     this.log ??= new RotatingLog(join(this.options.layout.logsDir, "postgres.log"));
-    this.password = await this.ensureInitialised(binaries, this.log);
+    this.password = await this.ensureInitialised(binaries, this.log, signal);
     await this.reapOrphan(binaries);
     this.port = await this.options.state.port("postgres");
+    // Cut off while it was preparing: spawn nothing.
+    if (signal.aborted) throw new ControlPlaneFailure("start_timeout", "postgres", "gave up");
     const { postgresData } = this.options.layout;
     const process = spawnGuarded({
       ...this.options.runtime,
@@ -137,6 +140,12 @@ export class PostgresComponent implements Component {
   }
 
   async stop(): Promise<void> {
+    const initdb = this.initdb;
+    this.initdb = null;
+    if (initdb !== null) {
+      const exit = await initdb.stop();
+      this.logger.info({ exit }, "initdb stopped");
+    }
     const process = this.process;
     this.process = null;
     if (process === null) return;
@@ -203,7 +212,11 @@ export class PostgresComponent implements Component {
    * cluster. A PGDATA without the ready marker is a run of initdb that never finished: it is
    * moved aside (never deleted) and initdb runs again.
    */
-  private async ensureInitialised(binaries: PostgresBinaries, log: RotatingLog): Promise<string> {
+  private async ensureInitialised(
+    binaries: PostgresBinaries,
+    log: RotatingLog,
+    signal: AbortSignal,
+  ): Promise<string> {
     const { postgresData, postgresReadyMarker, postgresPasswordFile } = this.options.layout;
     if (existsSync(postgresReadyMarker)) {
       try {
@@ -225,33 +238,48 @@ export class PostgresComponent implements Component {
     const password = randomBytes(24).toString("base64url");
     await writeFileAtomic(postgresPasswordFile, `${password}\n`);
     this.logger.info("initialising the database folder");
-    await new Promise<void>((resolve, reject) => {
-      const child = execFile(
-        binaries.initdb,
-        [
-          `--pgdata=${postgresData}`,
-          "--auth=scram-sha-256",
-          `--username=${SUPERUSER}`,
-          `--pwfile=${postgresPasswordFile}`,
-          "--encoding=UTF8",
-          "--no-locale",
-          "--no-instructions",
-        ],
-        { env: childEnvironment() },
-        (error) => {
-          if (error === null) resolve();
-          else {
-            reject(
-              new ControlPlaneFailure("start_failed", "postgres", "initdb failed", {
-                cause: error,
-              }),
-            );
-          }
-        },
-      );
-      child.stdout?.on("data", (chunk: Buffer) => log.write(chunk));
-      child.stderr?.on("data", (chunk: Buffer) => log.write(chunk));
+    // Under the guard like Postgres itself: stopped on stop(), on a start timeout, and when the
+    // app dies, so a first run cut short leaves no initdb behind (only a folder without the
+    // ready marker, which the next start moves aside).
+    const initdb = spawnGuarded({
+      ...this.options.runtime,
+      program: binaries.initdb,
+      args: [
+        `--pgdata=${postgresData}`,
+        "--auth=scram-sha-256",
+        `--username=${SUPERUSER}`,
+        `--pwfile=${postgresPasswordFile}`,
+        "--encoding=UTF8",
+        "--no-locale",
+        "--no-instructions",
+      ],
+      stopSignal: "SIGTERM",
+      graceMs: 5_000,
+      env: childEnvironment(),
+      log,
     });
+    this.initdb = initdb;
+    const onAbort = () => {
+      void initdb.stop();
+    };
+    if (signal.aborted) onAbort();
+    signal.addEventListener("abort", onAbort, { once: true });
+    try {
+      const exit = await initdb.exited;
+      if (signal.aborted) {
+        throw new ControlPlaneFailure("start_timeout", "postgres", "initdb was stopped");
+      }
+      if (exit.code !== 0) {
+        throw new ControlPlaneFailure(
+          "start_failed",
+          "postgres",
+          `initdb failed (${String(exit.code ?? exit.signal)})`,
+        );
+      }
+    } finally {
+      signal.removeEventListener("abort", onAbort);
+      if (this.initdb === initdb) this.initdb = null;
+    }
     await writeFileAtomic(postgresReadyMarker, `${new Date().toISOString()}\n`);
     return password;
   }

@@ -1,3 +1,4 @@
+import { closeSync, openSync, writeSync } from "node:fs";
 import { readFile, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -52,5 +53,38 @@ describe("RotatingLog when writing fails", () => {
     await rm(dir, { recursive: true, force: true });
     expect(() => log.write("more than ten bytes")).not.toThrow();
     expect(log.write("more than ten bytes")).toBe(false);
+  });
+});
+
+describe("RotatingLog after a failed rotation (R3 regression)", () => {
+  it("closes without throwing EBADF", async () => {
+    const dir = await emptyDataDir();
+    const log = new RotatingLog(join(dir, "app.log"), { maxBytes: 10 });
+    log.write("0123456789");
+    await rm(dir, { recursive: true, force: true });
+    log.write("this write makes it rotate, and the rotation fails");
+    expect(() => {
+      log.close();
+    }).not.toThrow();
+    expect(() => {
+      log.close();
+    }).not.toThrow();
+  });
+
+  it("never closes a descriptor the process has reused for another file", async () => {
+    const dir = await emptyDataDir();
+    const log = new RotatingLog(join(dir, "app.log"), { maxBytes: 10 });
+    log.write("0123456789");
+    await rm(dir, { recursive: true, force: true });
+    log.write("this write makes it rotate, and the rotation fails");
+    // The freed descriptor number goes to the next open file.
+    const other = await emptyDataDir();
+    const fd = openSync(join(other, "other.txt"), "w");
+    try {
+      log.close();
+      expect(() => writeSync(fd, "still mine")).not.toThrow();
+    } finally {
+      closeSync(fd);
+    }
   });
 });

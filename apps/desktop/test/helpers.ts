@@ -1,7 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { mkdtemp, readdir, readFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,9 +47,12 @@ export class MemoryKeyProtector implements KeyProtector {
   }
 }
 
-/** A new, empty folder (real path: macOS /var is a symlink, and commands show real paths). */
+/**
+ * A new, empty folder under this run's test root, which global teardown cleans up, processes
+ * included (real path: macOS /var is a symlink, and commands show real paths).
+ */
 export async function emptyDataDir(): Promise<string> {
-  return realpathSync(await mkdtemp(join(tmpdir(), "diwan-cp-")));
+  return realpathSync(await mkdtemp(join(inject("testRoot"), "cp-")));
 }
 
 export const GUARD_SOURCE = fileURLToPath(

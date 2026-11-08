@@ -63,3 +63,27 @@ describe("spawnGuarded", () => {
     }
   });
 });
+
+describe("spawnGuarded when the guard itself dies (R4 regression)", () => {
+  it("stops the program when its guard is killed -9 while the app lives", async () => {
+    // A program that keeps its own command line (as postgres and temporal do; `exec` would not).
+    const child = await guardedShell("while :; do sleep 0.1; done");
+    const pid = await child.pid;
+    const guardPid = await child.guardPid;
+    // Let the shell settle so `ps` sees it as it will stay.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    process.kill(guardPid, "SIGKILL");
+    await child.exited;
+    // `exited` resolves only once the program is gone too: no orphan, even without the guard.
+    expect(isAlive(pid)).toBe(false);
+  });
+
+  it("stop() after the guard died still stops the program", async () => {
+    const child = await guardedShell("while :; do sleep 0.1; done");
+    const pid = await child.pid;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    process.kill(await child.guardPid, "SIGKILL");
+    await child.stop();
+    expect(isAlive(pid)).toBe(false);
+  });
+});

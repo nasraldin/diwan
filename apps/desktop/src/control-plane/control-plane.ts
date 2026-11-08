@@ -117,7 +117,7 @@ export class EmbeddedControlPlane {
       logger: this.logger,
       prepare: async () => {
         await prepareLayout(this.layout);
-        this.lock = await acquireDataDirLock(this.layout.lockFile);
+        this.lock = await acquireDataDirLock(this.layout.controlPlane);
         try {
           await state.load();
           this.secretKey = await loadOrCreateSecretKey(

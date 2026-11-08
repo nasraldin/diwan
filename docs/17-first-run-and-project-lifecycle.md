@@ -58,7 +58,7 @@ Data folder on the Mac (`DIWAN_DATA_DIR` overrides it; runs from source use `Diw
 │  ├─ secret-key.bin       # server secret key, encrypted (Keychain)
 │  ├─ postgres.password    # 0600
 │  ├─ state.json           # ports chosen on the first run
-│  └─ lock, run/           # one app per folder; pids for crash cleanup
+│  └─ run/                 # pids for crash cleanup (the folder itself is flock-ed: one app)
 └─ logs/                   # control-plane, postgres, temporal, server (10 MB × 4 each)
 ```
 

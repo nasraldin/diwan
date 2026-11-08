@@ -64,6 +64,32 @@ new `controlPlane.*` copy passes `validateCatalog`; ICU fixture regenerated. Coo
 9. **Ports**: chosen on first run and persisted (API prefers 4310), re-chosen only if taken.
 10. **Half-initialised PGDATA is moved aside, never deleted** (`postgres.incomplete-<ts>`).
 
+## Review round 2 (Codex review at 772c33c + R4)
+- **R1** lock takeover race → replaced the file-content lock with a kernel-held lock
+  (macOS `open(2)` `O_EXLOCK|O_NONBLOCK` flock on `control-plane/`, `O_EXLOCK` = 0x20 from the
+  SDK's `sys/fcntl.h`; Linux abstract Unix socket). No takeover path exists any more.
+  `lock.regression.test.ts` reproduces the interleaving (A holds, B moves A's lock file
+  aside, C acquires); old code let C in, new code refuses. `lock.test.ts`: 3 processes contend
+  → one holder; holder killed -9 → free at once.
+- **R2** initdb runs under the guard as a tracked child; `stop()`, the abort signal and a
+  start timeout end it; the supervisor awaits a cut-off start before stopping. Tests (all
+  failed on the old code): start timeout during slow initdb → no process + lock free after
+  stop + next launch moves the folder aside and starts; `stop()` during initdb; app SIGKILL
+  during initdb → nothing left.
+- **R3** RotatingLog forgets its fd before closing it (also inside rotation), `close()` is
+  idempotent and never throws, a failed rotation reopens on the next write. Tests: no EBADF;
+  a reused fd number is never closed.
+- **R4** root cause: my integration test "recovers after an unclean exit" SIGKILLs the app
+  **and** both guards to create real orphans; in four early runs (23:25–23:27) it failed on an
+  assertion before the recovering control plane ran, so nothing reaped them (each folder's log
+  ends at `phase ready`, no stop). Gaps fixed: (1) if a guard dies, `spawnGuarded` now stops
+  its program itself (pid checked against the command line) and `exited` resolves only after;
+  tests failed first. (2) Test teardown is kill-safe: all test folders live under one per-run
+  root; global teardown stops and reports anything still running under it, then deletes it;
+  the orphaning test also cleans up in `onTestFinished`. The 8 orphans were killed and their
+  folders removed. Residual (documented, docs/03 §2.7a): if the app and a guard are killed
+  at the same moment, the program lives until the next start on that folder reaps it.
+
 ## Dependencies added (exact, catalog)
 - `electron` 45.2.3 (desktop dev dependency; docs/13 Desktop; ADR-0014 needs ≥ 45)
 - `playwright-core` 1.65.0 (desktop dev dependency; docs/13 Tests: Playwright)

@@ -1,106 +1,92 @@
-import { randomBytes } from "node:crypto";
-import { link, readFile, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { closeSync, constants, openSync, realpathSync } from "node:fs";
+import { type Server, createServer } from "node:net";
 
-import { z } from "zod";
-
-import { isAlive, startTimeOf } from "./processes.js";
 import { ControlPlaneFailure } from "./status.js";
 
-const LockFile = z.object({ pid: z.number().int().positive(), startedAt: z.string() });
-
-/** A lock file that cannot be read as a lock counts as held for this long after its last write. */
-const UNREADABLE_GRACE_MS = 10_000;
+/**
+ * `O_EXLOCK` from macOS `<sys/fcntl.h>` (Node does not export it): open(2) takes an exclusive
+ * flock on the file atomically; with `O_NONBLOCK` it fails with EAGAIN instead of waiting.
+ */
+const O_EXLOCK = 0x20;
 
 export interface DataDirLock {
+  /** Gives the folder back. Idempotent. */
   release(): Promise<void>;
 }
 
 const code = (error: unknown): string | undefined => (error as NodeJS.ErrnoException).code;
 
-/** Writes the lock aside, then links it into place: it is never seen half-written. */
-async function publish(path: string, body: string): Promise<boolean> {
-  const temporary = `${path}.${randomBytes(6).toString("hex")}.new`;
-  await writeFile(temporary, body, { mode: 0o600 });
+const locked = (cause?: unknown): ControlPlaneFailure =>
+  new ControlPlaneFailure(
+    "data_dir_locked",
+    null,
+    "another control plane holds this data folder",
+    cause === undefined ? undefined : { cause },
+  );
+
+/** macOS: an exclusive flock on the folder itself, taken by open(2). */
+function lockWithFlock(folder: string): DataDirLock {
+  let fd: number | null;
   try {
-    await link(temporary, path);
-    return true;
+    fd = openSync(folder, constants.O_RDONLY | O_EXLOCK | constants.O_NONBLOCK);
   } catch (error) {
-    if (code(error) === "EEXIST") return false;
-    throw error;
-  } finally {
-    await rm(temporary, { force: true });
+    if (code(error) === "EAGAIN" || code(error) === "EWOULDBLOCK") throw locked(error);
+    throw new ControlPlaneFailure("data_dir_unwritable", null, "cannot lock the data folder", {
+      cause: error,
+    });
   }
+  return {
+    release() {
+      const held = fd;
+      fd = null;
+      if (held !== null) closeSync(held);
+      return Promise.resolve();
+    },
+  };
 }
 
-/** Whether the lock with this content belongs to a process that is still running. */
-async function held(path: string, content: string): Promise<boolean> {
-  let parsed: unknown = null;
-  try {
-    parsed = JSON.parse(content) as unknown;
-  } catch {
-    // Damaged; judged by its age below.
-  }
-  const holder = LockFile.safeParse(parsed);
-  if (!holder.success) {
-    const written = await stat(path).then(
-      (info) => info.mtimeMs,
-      () => 0,
-    );
-    return Date.now() - written < UNREADABLE_GRACE_MS;
-  }
-  if (!isAlive(holder.data.pid)) return false;
-  // Alive: the same process only if it started when the lock says (pids are reused). If `ps`
-  // cannot say, assume it is the holder rather than take its folder.
-  const started = await startTimeOf(holder.data.pid);
-  return started === null || started === holder.data.startedAt;
+/** Linux (tests and CI only): a Unix socket in the abstract namespace named after the folder. */
+async function lockWithAbstractSocket(folder: string): Promise<DataDirLock> {
+  const name = createHash("sha256").update(realpathSync(folder)).digest("hex");
+  const server: Server = createServer();
+  server.unref();
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", (error) => {
+      reject(code(error) === "EADDRINUSE" ? locked(error) : error);
+    });
+    server.listen(`\0diwan-data-dir-${name}`, resolve);
+  });
+  let open = true;
+  return {
+    async release() {
+      if (!open) return;
+      open = false;
+      await new Promise<void>((resolve) =>
+        server.close(() => {
+          resolve();
+        }),
+      );
+    },
+  };
 }
 
 /**
  * Takes the data folder for this process, so two control planes never share one Postgres or
  * Temporal store (Electron's single-instance lock only covers one app name and data folder).
- * A lock left by a process that is gone, or whose pid now belongs to a different process (its
- * start time differs), is taken over. The takeover renames the stale file away and checks it
- * was the one judged, so two processes taking over at once cannot both win.
+ *
+ * The lock is held by the kernel, not by a file's contents: an exclusive `flock` on the
+ * control-plane folder (macOS), or an abstract Unix socket bound to its path (Linux). The
+ * kernel drops it when the process exits, however it exits, so there is no stale lock to judge
+ * or take over, and no file a takeover could move while someone holds it. Descriptors are
+ * close-on-exec, so children never inherit it.
  */
-export async function acquireDataDirLock(path: string): Promise<DataDirLock> {
-  const startedAt = (await startTimeOf(process.pid)) ?? "";
-  const body = JSON.stringify({ pid: process.pid, startedAt });
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    let published: boolean;
-    try {
-      published = await publish(path, body);
-    } catch (error) {
-      throw new ControlPlaneFailure("data_dir_unwritable", null, "cannot write the lock file", {
-        cause: error,
-      });
-    }
-    if (published) {
-      return {
-        async release() {
-          // Only our own lock: a takeover by another process must not be undone.
-          const current = await readFile(path, "utf8").catch(() => null);
-          if (current === body) await unlink(path).catch(() => undefined);
-        },
-      };
-    }
-    const content = await readFile(path, "utf8").catch(() => null);
-    if (content === null) continue;
-    if (await held(path, content)) {
-      throw new ControlPlaneFailure("data_dir_locked", null, "the data folder is in use");
-    }
-    const aside = `${path}.${randomBytes(6).toString("hex")}.stale`;
-    try {
-      await rename(path, aside);
-    } catch (error) {
-      if (code(error) === "ENOENT") continue;
-      throw error;
-    }
-    const moved = await readFile(aside, "utf8").catch(() => null);
-    if (moved !== content) {
-      // Someone published a fresh lock after we read the stale one: put it back.
-      await link(aside, path).catch(() => undefined);
-    }
-    await rm(aside, { force: true });
-  }
-  throw new ControlPlaneFailure("data_dir_locked", null, "the lock file keeps changing");
+export async function acquireDataDirLock(folder: string): Promise<DataDirLock> {
+  if (process.platform === "darwin") return lockWithFlock(folder);
+  if (process.platform === "linux") return lockWithAbstractSocket(folder);
+  throw new ControlPlaneFailure(
+    "data_dir_unwritable",
+    null,
+    `no data-folder lock on ${process.platform}`,
+  );
 }

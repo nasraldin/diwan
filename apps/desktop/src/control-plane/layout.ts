@@ -11,9 +11,8 @@ import { ControlPlaneFailure } from "./status.js";
  */
 export interface DataLayout {
   root: string;
+  /** Locked (kernel flock) by the one control plane that runs on this folder. */
   controlPlane: string;
-  /** Who runs on this folder (pid and start time); one control plane per folder. */
-  lockFile: string;
   /** Ports chosen on the first run (kept, so URLs stay the same). */
   stateFile: string;
   /** The 32-byte server secret key, encrypted with a Keychain-held key. */
@@ -36,7 +35,6 @@ export function dataLayout(root: string): DataLayout {
   return {
     root,
     controlPlane,
-    lockFile: join(controlPlane, "lock"),
     stateFile: join(controlPlane, "state.json"),
     secretKeyFile: join(controlPlane, "secret-key.bin"),
     postgresData: join(controlPlane, "postgres"),

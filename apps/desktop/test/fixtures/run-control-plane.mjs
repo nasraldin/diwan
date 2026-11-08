@@ -1,13 +1,15 @@
 // Runs a control plane from the built package in its own Node process, so a test can kill that
 // process with SIGKILL.
 // Usage: node run-control-plane.mjs <data dir> <temporal path> <guard path> <key protector key, hex>
+//        [initdb path, to stand in for Postgres's initdb]
 // Prints one JSON line per status. Its key protection is in memory: this is a test fixture.
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
+import { postgresBinaries } from "../../dist/control-plane/postgres.js";
 import { EmbeddedControlPlane } from "../../dist/index.js";
 
-const [dataDir, temporalPath, guardPath, keyHex] = process.argv.slice(2);
+const [dataDir, temporalPath, guardPath, keyHex, initdbPath] = process.argv.slice(2);
 const key = Buffer.from(keyHex, "hex");
 const keyProtector = {
   isAvailable: async () => true,
@@ -32,6 +34,9 @@ const controlPlane = new EmbeddedControlPlane({
   embeddedEntry: fileURLToPath(import.meta.resolve("@diwan/server/embedded")),
   keyProtector,
   logLevel: "debug",
+  ...(initdbPath === undefined
+    ? {}
+    : { postgresBinaries: () => ({ ...postgresBinaries(), initdb: initdbPath }) }),
 });
 controlPlane.subscribe((status) => {
   process.stdout.write(`${JSON.stringify(status)}\n`);
