@@ -12,6 +12,7 @@ export type {
 } from "./adapter.js";
 export {
   AgentProcess,
+  OUTPUT_BUFFER_MAX_BYTES,
   type AgentProcessOptions,
   type ExitStatus,
   type OutputLine,

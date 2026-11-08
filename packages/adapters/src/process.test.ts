@@ -2,7 +2,7 @@ import { tmpdir } from "node:os";
 
 import { describe, expect, it } from "vitest";
 
-import { AgentProcess, type OutputLine } from "./process.js";
+import { AgentProcess, OUTPUT_BUFFER_MAX_BYTES, type OutputLine } from "./process.js";
 
 const env = { PATH: process.env["PATH"] ?? "" };
 const node = process.execPath;
@@ -120,5 +120,36 @@ describe("AgentProcess", () => {
     const agent = await start("process.exit(0)");
     await collect(agent);
     expect(await agent.terminate()).toEqual({ code: 0, signal: null });
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "terminate kills a grandchild left in the group after the leader already exited (R9)",
+    async () => {
+      // The leader starts a child with its stdio detached from ours, prints its pid and exits.
+      const agent = await start(
+        "const c = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' }); c.unref(); console.log(c.pid);",
+      );
+      const lines = await collect(agent);
+      const grandchild = Number(lines[0]?.line);
+      await agent.exited;
+      expect(alive(grandchild)).toBe(true);
+      await agent.terminate(500);
+      await waitFor(() => !alive(grandchild));
+    },
+  );
+
+  it("bounds what it buffers while nobody reads, and loses nothing (R8)", async () => {
+    // About 20 MB of output; the reader takes nothing for a while.
+    const agent = await start(
+      "const line = 'x'.repeat(1000); for (let i = 0; i < 20000; i += 1) process.stdout.write(i + ' ' + line + '\\n');",
+    );
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(agent.bufferedBytes).toBeLessThanOrEqual(OUTPUT_BUFFER_MAX_BYTES + 64 * 1024);
+    let count = 0;
+    for await (const line of agent.output()) {
+      if (line.stream === "stdout") count += 1;
+      expect(agent.bufferedBytes).toBeLessThanOrEqual(OUTPUT_BUFFER_MAX_BYTES + 64 * 1024);
+    }
+    expect(count).toBe(20000);
   });
 });

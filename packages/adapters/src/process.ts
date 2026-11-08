@@ -23,6 +23,12 @@ export interface OutputLine {
 const isWindows = process.platform === "win32";
 
 /**
+ * Output held for a reader that is not keeping up. Past it the process's stdout and stderr are
+ * paused, so a chatty agent blocks on its own pipe instead of filling the runner's memory.
+ */
+export const OUTPUT_BUFFER_MAX_BYTES = 1024 * 1024;
+
+/**
  * An agent CLI process with the lifecycle every adapter needs. It runs in its own process group,
  * so `interrupt` and `terminate` reach everything it started (shells, test runners, language
  * servers), not just the CLI itself.
@@ -33,6 +39,9 @@ export class AgentProcess {
   readonly exited: Promise<ExitStatus>;
   private readonly child: ChildProcess;
   private readonly queue: OutputLine[] = [];
+  private queuedBytes = 0;
+  private paused = false;
+  private readonly readers: { pause(): void; resume(): void }[] = [];
   private wake: (() => void) | undefined;
   private openStreams = 2;
   private status: ExitStatus | undefined;
@@ -53,8 +62,14 @@ export class AgentProcess {
     ] as const) {
       if (stream === null) throw new Error(`process has no ${name}`);
       const lines = createInterface({ input: stream, crlfDelay: Infinity });
+      this.readers.push(lines);
       lines.on("line", (line) => {
         this.queue.push({ stream: name, line });
+        this.queuedBytes += line.length + 1;
+        if (!this.paused && this.queuedBytes > OUTPUT_BUFFER_MAX_BYTES) {
+          this.paused = true;
+          for (const reader of this.readers) reader.pause();
+        }
         this.notify();
       });
       lines.on("close", () => {
@@ -109,6 +124,11 @@ export class AgentProcess {
     for (;;) {
       const next = this.queue.shift();
       if (next !== undefined) {
+        this.queuedBytes -= next.line.length + 1;
+        if (this.paused && this.queuedBytes < OUTPUT_BUFFER_MAX_BYTES / 2) {
+          this.paused = false;
+          for (const reader of this.readers) reader.resume();
+        }
         yield next;
         continue;
       }
@@ -117,6 +137,11 @@ export class AgentProcess {
         this.wake = resolve;
       });
     }
+  }
+
+  /** Output read from the process and not yet taken by the reader, in characters. */
+  get bufferedBytes(): number {
+    return this.queuedBytes;
   }
 
   /** Writes to the process's standard input. */
@@ -142,22 +167,29 @@ export class AgentProcess {
   }
 
   /**
-   * Ends the process and everything it started: SIGTERM to the group, then SIGKILL to the group
-   * if it has not exited after `graceMs`. Resolves with the exit status.
+   * Ends the process and everything it started, even when the leader itself has already exited:
+   * SIGTERM to the whole group, then SIGKILL to the group once `graceMs` has passed or as soon
+   * as the leader is gone. A child that left the group on purpose (`setsid`) is out of reach.
+   * Resolves with the leader's exit status.
    */
   async terminate(graceMs = 5_000): Promise<ExitStatus> {
-    if (this.status !== undefined) return this.status;
     this.signal("SIGTERM");
-    const timer = setTimeout(() => {
-      this.signal("SIGKILL");
-    }, graceMs);
-    try {
-      return await this.exited;
-    } finally {
-      clearTimeout(timer);
-      // Children that ignored SIGTERM and outlived the leader are still in the group.
-      this.signal("SIGKILL");
+    const leader = this.leaderExited
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          this.child.once("exit", () => {
+            resolve();
+          });
+        });
+    await Promise.race([leader, new Promise((resolve) => setTimeout(resolve, graceMs).unref())]);
+    // Whatever is left in the group (children that ignored SIGTERM, or outlived the leader).
+    this.signal("SIGKILL");
+    // Paused readers would keep the streams open; the reader is going away.
+    if (this.paused) {
+      this.paused = false;
+      for (const reader of this.readers) reader.resume();
     }
+    return this.exited;
   }
 
   private signal(signal: NodeJS.Signals): void {
