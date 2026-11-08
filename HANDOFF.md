@@ -112,6 +112,25 @@ Implemented and tested; docs updated; review pass and PR next.
   parent; reusing it for agents would close the “orphans after a runner crash” limitation
   (follow-up, not done here).
 
+## Codex round 2 (all fixed with tests seen failing first, or documented as decided)
+- R3 verification waiters leave the queue with their socket (evict, deadline, close, stop).
+  `runners.test.ts` › "R3: waiters for a verification slot go when their socket goes, and on stop".
+- R8 (a) own line splitter: lines over 1 Mi chars arrive in `cut` pieces; partial lines count
+  toward the 1 MiB read-ahead (`process.test.ts` › "R8: a line with no newline …", 8 MiB line).
+  (b) hard outbox cap: no reads while over it; stopped with OUTBOX_FULL after 30 s grace
+  (`runs.test.ts` › "R8: the outbox cap is hard even when the agent ignores the pause").
+- R11 the logger itself scrubs every injected secret (`redactingLogger` + `SecretRegistry`).
+  `runs.test.ts` › "R11: the runner's own log …"; `connection.test.ts` › "R11: …".
+- R12 folder fsync after renames and new files (`durability.syncDirectory`). `outbox.test.ts` › "R12".
+- R13 send to a starting run → `run_not_ready`; only stop/pause/shutdown end it. `runs.test.ts` › "R13".
+- PG2 EPERM never means gone; after reaping, re-probe up to 1 s (real zombie grandchildren answer
+  EPERM on macOS, shown by the R9 real-process test), then `ProcessGroupError`. `process.test.ts` › "PG2".
+- R1 TUN mode required; tailscale CLI only at fixed install paths. `transport.test.ts`.
+- Documented residual risks (DIW-402 / decided): same-user replacement of the tailscale CLI or
+  socket (R1), same-user symlink swap between check and `git worktree add` (R4), PGID reuse before
+  the next probe (PG1: needs pid wrap to that id within the termination window; probe→signal has no
+  await in between). Docs corrected: docs/14 §2/§3c, ADR-0015, docs/03 §2.4/§2.5, docs/06.
+
 ## Environment note
 - While this branch was tested, 4 embedded Postgres and 4 Temporal dev servers from the DIW-107
   worktree were left running (ppid 1). Server tests intermittently saw “Connection terminated
