@@ -24,7 +24,9 @@
 You can create custom profiles (e.g. "Swift specialist", "Terraform builder") by cloning one and changing instructions, skills or chain.
 
 ## 2a. Implicit local CLI accounts
-A signed-in agent CLI found by the machine scan (Claude Code, Codex, …) is registered as a `localCli` provider account (`local:claude-code@MacBook`). It is usable immediately — including by the Assistant during first run — and can later be converted into a named account with limits and labels.
+A signed-in agent CLI found by the machine scan (Claude Code, Codex, …) is registered as a `localCli` provider account (`local:claude-code@MacBook`, `runnerId` set). It is usable immediately — including by the Assistant during first run — and can later be converted into a named account with limits and labels.
+
+The server keeps it in step with each scan: a CLI that signs out or is uninstalled turns the account to **Error**, and signing in again turns it back to **Active**. A **Disabled** account (the owner's choice, or a revoked machine) is never changed by a scan. The account is created only once its CLI is seen signed in. Tools that map to providers: `claude-code` → claude, `codex` → codex, `opencode` → opencode, `gemini-cli` → gemini.
 
 ## 3. Adapters
 
@@ -36,7 +38,7 @@ A signed-in agent CLI found by the machine scan (Claude Code, Codex, …) is reg
 | `gemini-cli` | Headless mode | |
 | `pty-generic` | PTY wrapper | Fallback for interactive-only tools; limited event fidelity |
 
-Adapters must translate every agent-specific output into the normalised `RunEvent` stream ([03 §2.5](03-architecture.md)). Adapter versions are pinned per runner and shown in **Agents → Runners**.
+Adapters must translate every agent-specific output into the normalised `RunEvent` stream ([03 §2.5](03-architecture.md)). They implement `AgentAdapter` from `packages/adapters` and run their CLI with `AgentProcess`; the runner owns `seq`, the outbox, the run log, secrets and the checkpoint. The agent gets only the environment the runner gives it (an allow-list plus the run's secrets); an adapter names any extra variable its CLI needs in `envAllowlist`. Adapter versions are pinned per runner and shown in **Agents → Runners**.
 
 > Agent CLIs change quickly. Each adapter has a contract test suite (fake run, question, limit, finish) that runs on every adapter upgrade.
 

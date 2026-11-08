@@ -46,7 +46,7 @@ function isEd25519PublicKey(key: string): boolean {
 }
 
 /**
- * Machines (docs/14 §3a, ADR-0015): one-time enrollment tokens, enrollment with an Ed25519
+ * Machines (docs/14 §3c, ADR-0015): one-time enrollment tokens, enrollment with an Ed25519
  * public key, the list, revocation, implicit accounts, and the runner channel, where each socket
  * signs a server challenge before anything else happens.
  */

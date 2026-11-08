@@ -241,7 +241,7 @@ export const webauthnChallenges = pgTable(
 
 /**
  * Machines that run agents (`Runner`). A runner proves who it is with an Ed25519 signature; the
- * server keeps only the public key (docs/14 §3a, ADR-0015). `tools`, `adapters` and the rest come
+ * server keeps only the public key (docs/14 §3c, ADR-0015). `tools`, `adapters` and the rest come
  * from the runner's latest hello or scan.
  */
 export const runners = pgTable(

@@ -13,7 +13,7 @@ import { Id } from "../primitives.js";
 export const runnerChannel = { path: "/v1/runners/connect" } as const;
 
 /**
- * How a runner proves who it is (docs/14 §3a, ADR-0015). The upgrade itself carries nothing
+ * How a runner proves who it is (docs/14 §3c, ADR-0015). The upgrade itself carries nothing
  * secret. The server's first message is a `challenge` with a fresh random nonce for this socket;
  * the runner answers `auth` with its id and an Ed25519 signature over
  * {@link runnerConnectMessage}. The server checks it against the enrolled public key, then sends

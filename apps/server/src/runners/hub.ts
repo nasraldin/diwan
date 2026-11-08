@@ -172,7 +172,7 @@ export class RunnerHub {
   }
 
   /**
-   * Takes a new socket on the runner channel and challenges it (docs/14 §3a): a fresh nonce for
+   * Takes a new socket on the runner channel and challenges it (docs/14 §3c): a fresh nonce for
    * this socket only, which the runner must sign with its enrolled key within
    * `authTimeoutMs`. Nothing is stored before the signature checks, and every failure looks
    * the same (4401). When too many sockets are waiting, the oldest is dropped, so idle sockets

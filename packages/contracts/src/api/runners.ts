@@ -9,7 +9,7 @@ import { ApiError } from "./errors.js";
 import { STEP_UP_RULE, commonErrors, ownerUnauthorized, stepUpUnauthorized } from "./responses.js";
 import { defineRoute } from "./route.js";
 
-/** Minutes an enrollment token is valid (docs/14 §3a). */
+/** Minutes an enrollment token is valid (docs/14 §3c). */
 export const RUNNER_ENROLLMENT_MINUTES = 15;
 
 /** An enrollment token: `dwe_` and 32 random bytes in base64url. */

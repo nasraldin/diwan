@@ -41,7 +41,7 @@ export async function loadPrivateKey(store: KeyStore, keyId: string): Promise<Ke
   return createPrivateKey({ key: Buffer.from(value, "base64"), format: "der", type: "pkcs8" });
 }
 
-/** The signature that answers the server's challenge on the runner channel (docs/14 §3a). */
+/** The signature that answers the server's challenge on the runner channel (docs/14 §3c). */
 export function signChallenge(runnerId: string, privateKey: KeyObject, nonce: string): string {
   return sign(
     null,

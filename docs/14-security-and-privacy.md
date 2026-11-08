@@ -6,7 +6,8 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 
 | Asset | Where it lives | Protection |
 |---|---|---|
-| Provider API keys, git credentials | Runner OS keychain | Never sent to the control plane; injected per run as env vars; redacted from logs |
+| Provider API keys, git credentials | Runner OS keychain | Never sent to the control plane; injected per run as env vars; redacted from run logs and run events |
+| Runner private key (Ed25519) | Runner OS keychain (a 0600 file only when `--key-store file` is chosen on a headless server) | Never leaves the machine; the server keeps only the public key ([ADR-0015](adr/0015-runner-identity-and-channel.md)) |
 | Source code | Runner disks, GitHub | Never stored on the control plane (only diffs/summaries for review UI) |
 | Channel tokens (APNs, Telegram, SMTP, WhatsApp) | Server secrets (SOPS / Docker secrets) | Not exposed to agents |
 | GitHub App private key, GitLab tokens | Server secrets (encrypted at rest) | Agents only get short-lived repo-scoped push credentials |
@@ -22,6 +23,9 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 | **Prompt injection** in repo content, issues or web pages instructs an agent to exfiltrate secrets or push to main | Policies enforced outside the model (runner hooks, sandbox, path/command guards); `secrets.read` Off 🔒; `git.force_push` Off 🔒; merge to default branch Ask 🔒; network egress Ask |
 | Agent escalates its own permissions | Agents can only *propose* policy changes (Ask 🔒) — P4 |
 | Agent edits outside its worktree | Worktree jail + path guard; runner rejects writes outside |
+| Agent reads what the runner holds | Agents get an allow-listed environment, never the runner's own (`agentEnvironment`); secrets reach a run only as the variables `RunSpec.secrets` names. **Open (DIW-402):** the runner and its agents run as the same OS user, so an agent can still ask the keychain (`security`, `secret-tool`) for the runner's key or another run's provider key. The default macOS ACL trusts `/usr/bin/security`, which the runner itself uses; `-T ""` would prompt on every read and stop an unattended daemon. Isolation needs a separate OS user or a sandbox profile that denies keychain access to agents |
+| Someone impersonates a runner, or replays its connection | Ed25519 key that never leaves the machine; the server signs nothing and stores no secret for it; a fresh nonce per socket, signed by the runner; every failure looks alike (4401); nothing is stored before a signature checks; waiting sockets are capped with the oldest dropped first ([ADR-0015](adr/0015-runner-identity-and-channel.md)) |
+| Runner traffic read or relayed on the network | The runner talks only to `https`, loopback or Tailscale (100.64.0.0/10, fd7a:115c:a1e0::/48, `*.ts.net`) server URLs, checked at enrollment and at every start |
 | Secret leakage in commits/logs | Secret scanning in QA gate; log redaction of known secret values |
 | Remote approval spoofing (Telegram/email) | Telegram bound to owner chat id; email links signed, single-use, 15-min expiry; high-risk approvals only in-app with Face ID |
 | Stolen phone | Face ID for high-risk; the server idle-locks its session (iOS after 5 min) and unlocking needs the passkey; revoke the device from any other one; Away mode can require re-auth |
@@ -56,7 +60,7 @@ Decided in [ADR-0014](adr/0014-owner-account-and-device-sessions.md) (supersedes
 ## 3a. Code host credentials
 - Host tokens/app keys encrypted at rest on the server with the same AES-256-GCM scheme and server secret key as the TOTP secret (§3): one key, one code path.
 - Agents never see host tokens: each run gets a **short-lived, repo-scoped push credential** (GitHub App installation token ≤ 1 h; GitLab project access token rotated per run).
-- Machine enrollment tokens: single use, 15-minute expiry.
+- Machine enrollment tokens: single use, 15-minute expiry (§3c).
 
 ## 3b. Device pairing
 
@@ -65,6 +69,15 @@ QR pairing is deferred to the iOS pairing work (DIW-303, [ADR-0014](adr/0014-own
 1. A signed-in device (desktop, already on the tailnet) shows a pairing QR containing a one-time code.
 2. iOS/web scans or enters it → the server creates a session for the new device through the same sign-in path, with the usual new-device notification.
 3. Devices are listed in **Settings → Devices** with last seen, revocable instantly.
+
+## 3c. Runner credentials
+Decided in [ADR-0015](adr/0015-runner-identity-and-channel.md).
+
+- **Enrollment token.** `createRunnerEnrollment` (owner, step-up: an enrolled machine runs agents) returns a `dwe_…` token once; the server stores its SHA-256. It works once and expires after 15 minutes. A wrong, used or expired token answers 401 `enrollment_invalid`.
+- **Key.** The runner makes an Ed25519 key pair at enrollment; the private key goes to the OS keychain through stdin (never a process argument) and the public key to the server. `.diwan/machine.json` names the key and holds no secret.
+- **Connecting.** On `/v1/runners/connect` the server sends a fresh 32-byte nonce; the runner answers with its id and a signature over `diwan-runner-connect:v2\n<runnerId>\n<nonce>` within 5 s. Nothing is signed with a timestamp, so neither clock matters. Unknown runner, revoked runner, wrong signature, garbage or silence: all close with 4401. At most 64 sockets may wait for their answer per server; beyond that the oldest waiting socket is dropped, so idle sockets cannot keep a runner out.
+- **Transport.** The runner refuses a server URL that is plain http unless it is loopback (the embedded control plane) or a Tailscale address or `*.ts.net` name, because WireGuard encrypts those end to end; anywhere else it needs https. A signature over a nonce can be relayed by whoever sits in the middle of an open path.
+- **Revoking** a runner (step-up) closes its channel with 4401, stops its key from working and disables its `localCli` accounts. To use the machine again, enroll it with a new token.
 
 ## 4. Privacy
 

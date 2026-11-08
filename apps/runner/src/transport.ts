@@ -25,7 +25,7 @@ function isLoopback(host: string): boolean {
 }
 
 /**
- * Where the runner may reach its server (docs/14 §3a). The channel carries run events and
+ * Where the runner may reach its server (docs/14 §3c). The channel carries run events and
  * commands, and a challenge signature could be relayed by anyone in the middle, so it needs an
  * encrypted path: https/wss anywhere; plain http only to this machine (loopback, the embedded
  * control plane) or over Tailscale (100.64.0.0/10, fd7a:115c:a1e0::/48, `*.ts.net`), which

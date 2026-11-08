@@ -55,7 +55,7 @@ flowchart TB
 ### 2.1 API server (`apps/server`)
 - REST (OpenAPI generated from Zod schemas in `packages/contracts`) + WebSocket stream of events.
 - Auth: one owner account with a session per device ([ADR-0014](adr/0014-owner-account-and-device-sessions.md), §2.1a). All traffic over Tailscale.
-- Publishes every state change as an event on the WebSocket (`task.updated`, `run.event`, `approval.created`, `notification.created`, …).
+- Publishes every state change as an event on the WebSocket (`task.updated`, `run.event`, `approval.created`, `notification.created`, `runner.updated`, `provider_account.updated`, …).
 - Sends APNs pushes and exposes webhooks for code hosts (GitHub, GitLab) and Telegram.
 
 **Routes are contracts.** Each endpoint is declared once in `packages/contracts/src/api` with `defineRoute` (operation id, path, query/params/body and one schema per status). The server registers it from that definition, validates the request with it, and serialises the response through it; the OpenAPI document lists it under `paths`, and the Swift client gets a method per `operationId`. Bodies and responses must be published components, and server-only `*Record` schemas are never published, so a route can only answer with a public view. Serialising through the view also drops record-only fields (`secretRef`, hashes) if a handler passes a full record. A body that breaks its own schema becomes a `500`, never a malformed response.
@@ -87,8 +87,14 @@ Each route declares who may call it (`auth` in `defineRoute`): **public** (anyon
 | `listDevices` | `GET /v1/devices` | owner | `DeviceList`, revoked devices included |
 | `revokeDevice` | `POST /v1/devices/{deviceId}/revoke` | owner, step-up | The revoked `Device` |
 | `confirmDevice` | `POST /v1/devices/{deviceId}/confirm` | owner | The `Device` (answers “It was me”) |
+| `createRunnerEnrollment` | `POST /v1/runners/enrollments` | owner, step-up | 201 `RunnerEnrollment { token, expiresAt }`: a one-time `dwe_…` token, 15 minutes, shown once |
+| `enrollRunner` | `POST /v1/runners` | public | 201 `Runner`; uses up the token and registers the runner's Ed25519 public key; 401 `enrollment_invalid`; 400 when the key is not Ed25519 |
+| `listRunners` | `GET /v1/runners` | owner | `RunnerList`: every machine not revoked, with its last tool scan |
+| `revokeRunner` | `POST /v1/runners/{runnerId}/revoke` | owner, step-up | The `Runner`, offline; closes its channel with 4401 and disables its `localCli` accounts |
+| `listProviderAccounts` | `GET /v1/provider-accounts` | owner | `ProviderAccountList`, implicit `localCli` accounts included |
+| — | `GET /v1/runners/connect` (WebSocket) | runner key | The runner channel ([§2.4](#24-runner-appsrunner), [ADR-0015](adr/0015-runner-identity-and-channel.md)) |
 
-Every error is an `ApiError { code, issues[], retryAfterSeconds }`; `ApiErrorCode` lists the codes (`bad_request` · `forbidden` · `not_found` · `cursor_ahead` · `unavailable` · `internal` · `unauthorized` · `session_locked` · `owner_exists` · `too_many_attempts` · `challenge_rate_limited` · `totp_required` · `setup_code_required` · `no_passkey` · `reauth_required` · `two_step_enabled`). `issues[].message` is an i18n key (`validation.*`, picked with `validationMessageKey`), never English. A stream cursor is checked before the WebSocket upgrade: invalid → 400; past the end of the log (the database was restored or reset) → 409 `cursor_ahead`, and the client starts again from 0. `listEvents` answers the same 409. A stored event that no longer matches `DomainEvent` stops readers with a logged `StoredEventError` (500 / close 1011) rather than being skipped.
+Every error is an `ApiError { code, issues[], retryAfterSeconds }`; `ApiErrorCode` lists the codes (`bad_request` · `forbidden` · `not_found` · `cursor_ahead` · `unavailable` · `internal` · `unauthorized` · `session_locked` · `owner_exists` · `too_many_attempts` · `challenge_rate_limited` · `totp_required` · `setup_code_required` · `no_passkey` · `reauth_required` · `two_step_enabled` · `enrollment_invalid`). `issues[].message` is an i18n key (`validation.*`, picked with `validationMessageKey`), never English. A stream cursor is checked before the WebSocket upgrade: invalid → 400; past the end of the log (the database was restored or reset) → 409 `cursor_ahead`, and the client starts again from 0. `listEvents` answers the same 409. A stored event that no longer matches `DomainEvent` stops readers with a logged `StoredEventError` (500 / close 1011) rather than being skipped.
 
 **Bearer tokens.** Clients send `Authorization: Bearer <accessToken>`. Browsers cannot set headers on a WebSocket, so the stream upgrade may carry the token as a subprotocol instead: the client offers both `diwan` and `diwan.bearer.<accessToken>`, and the server selects `diwan` (it never echoes the token-bearing one). The auth hook runs before the upgrade, so a stream without a valid, unlocked session is never opened (401 or `session_locked`). An open stream closes with **4401** when its session ends (signed out, revoked, expired or a reused refresh token): sign in again. It closes with **4423** when the session idle-locks: unlock, then reconnect with the last `seq` received. Revoke and sign-out close streams at once; expiry and the idle lock are checked when the stream opens and at every ping.
 
@@ -148,11 +154,15 @@ Conversation store, per-message routing (quick/deep, account selection, fallback
 - Used by workflows before every step and compiled into runner-side rules (see [07](07-settings-and-policies.md)).
 
 ### 2.4 Runner (`apps/runner`)
-- Node daemon per machine, connects outbound to the server; registers capabilities (adapters installed, OS, max concurrency, repos available).
-- Owns the machine's **Diwan home folder** (default `~/Diwan`): main clones at `<Workspace>/<project>`, per-task worktrees at `.diwan/worktrees/<project>/<TASK-KEY>-<slug>` ([17 §5](17-first-run-and-project-lifecycle.md)).
-- Scans tools on start (agent CLIs, auth state, git) and exposes signed-in CLIs as implicit accounts.
-- Creates a **git worktree per task**, compiles skills, injects secrets and a short-lived push credential, starts the adapter, streams normalised events, enforces command/path rules via agent hooks and its own wrapper.
-- On finish/limit/pause: checkpoint commit + `HANDOFF.md` update + push branch.
+- Node daemon per machine, built as a library (`RunnerDaemon`, `enroll`) so the desktop app can embed it, with the `diwan-runner` CLI (`enroll`, `start`, `scan`) for launchd/systemd. It connects outbound to the server and registers its capabilities (adapters installed, OS, max concurrency, tool scan).
+- **Identity** ([ADR-0015](adr/0015-runner-identity-and-channel.md)): `diwan-runner enroll --server <url> --token <dwe_…>` makes an Ed25519 key pair, keeps the private key in the OS keychain and registers the public key; `.diwan/machine.json` records the runner id, server URL and key name (no secrets). The server URL must be https, loopback or Tailscale (docs/14 §3c).
+- **Runner channel** (`GET /v1/runners/connect`, WebSocket, one JSON message per frame; `RunnerMessage` / `ServerMessage` in `packages/contracts`): `challenge` → `auth` (signature over the socket's nonce) → `welcome { heartbeatSeconds }` → `hello` (capabilities, tools, active runs). Then `heartbeat` every 15 s (answered `heartbeat.ack`; the server drops a runner silent for 60 s and marks it offline, the runner reconnects after three silent heartbeats), `scan` after a re-scan, `run.events` batches (≤ 100, in seq order, one batch per run in flight) answered `run.ack { runId, seq }`, and `command.result` for the server's `run.start` · `run.send` · `run.pause` · `run.stop` · `scan.request`. A newer connection of the same runner replaces the older (4409); a revoked runner is closed with 4401; a malformed message with 4400. Reconnects back off from 0.5 s to 30 s with jitter.
+- **Server side:** `RunnerHub` (`apps/server/src/runners`) keeps the connections, writes hello/scan into `runners`, publishes `runner.updated`, marks every runner offline when the server starts, records which runner a run was sent to (`runner_runs`; events for anyone else's run get `run.refused`) and stores run events through `EventLog.append`, so a replay is stored once. Workflows (DIW-2xx) and the desktop (DIW-113) call `hub.startRun(runnerId, spec)`, `sendToRun`, `pauseRun`, `stopRun`, `requestScan`; each waits for the runner's `command.result` and fails with a typed error (`RunnerUnavailableError`, `RunnerCommandFailedError { code }`, `RunOwnershipError`, `RunnerCommandTimeoutError`).
+- **Tool scan** on start and on `scan.request`: agent CLIs with sign-in state, Git (≥ 2.40), code host helpers and runtimes, the S14 C1 table ([17 §5](17-first-run-and-project-lifecycle.md)). Each signed-in agent CLI becomes an implicit `localCli` account ([06 §2a](06-agents-and-providers.md)).
+- Owns the machine's **Diwan home folder** (default `~/Diwan`): main clones at `<Workspace>/<project>`, per-task worktrees at `.diwan/worktrees/<project>/<TASK-KEY>-<slug>` ([17 §5](17-first-run-and-project-lifecycle.md)). A run's worktree is made from the main clone (whose working tree is never touched) and every run directory must resolve inside `.diwan/worktrees`.
+- **Run lifecycle** (`RunManager`): checks the adapter and capacity, fills `RunSpec.secrets` from the keychain, prepares the worktree, starts the adapter with an allow-listed environment, stamps each event with `runId`, the run's next `seq` and `at`, redacts the run's secret values, and appends it to the durable **outbox** (`.diwan/outbox/<runId>/events.jsonl`, fsynced) before it is sent. Raw output goes to `.diwan/logs/<project>/<run-id>.log`, redacted. When the agent ends: a checkpoint commit of anything left uncommitted (`checkpoint { sha }`), then a check that `HANDOFF.md` changed during the run (a successful run that did not update it is failed); a cancelled run is left as it is; a paused or rate-limited run ends without `finished`. Runs a previous runner process left open are closed on start as failed, retryable. Pushing the branch needs a per-run push credential (`mintPushCredential`) and comes with it.
+- **No lost events:** the outbox survives disconnects, server restarts and runner restarts; on every connection the runner resends what was not acked, and the server's run-event dedupe (runId + seq) stores each event once.
+- Compiles skills and enforces command/path rules via agent hooks and its own wrapper (DIW-402).
 
 ### 2.5 Adapters (`packages/adapters/*`)
 Uniform interface, one per agent:
@@ -160,13 +170,17 @@ Uniform interface, one per agent:
 ```ts
 interface AgentAdapter {
   id: 'claude-code' | 'codex' | 'opencode' | 'gemini-cli' | string;
-  detect(): Promise<AdapterInfo>;             // installed? version? auth ok?
-  start(run: RunSpec): AsyncIterable<RunEvent>; // headless execution
+  version: string;                             // pinned per runner
+  envAllowlist?: readonly string[];            // extra variables the CLI needs
+  detect(): Promise<AdapterInfo>;              // installed? version? auth ok?
+  start(run: RunSpec, context: RunContext): AsyncIterable<AdapterEvent>; // headless execution
   send(runId: string, message: string): Promise<void>; // answer / redirect
   pause(runId: string): Promise<void>;
   stop(runId: string): Promise<void>;
 }
 ```
+
+`packages/adapters` holds the seam. An adapter yields `AdapterEvent`s (type and payload); the runner adds `runId`, `seq` and `at`, because only it can keep `seq` gap-free and durable. `RunContext` gives the worktree, the agent's whole environment (an allow-list of the runner's variables plus the run's secrets, never the runner's own environment), a sink for raw output (the run log) and an abort signal. The stream ends when the agent process has exited; `stop` ends with `finished { cancelled }`, `pause` without `finished`, and a stream that ends otherwise without `finished` is recorded as failed. `AgentProcess` runs a CLI in its own process group with line output, stdin, `interrupt` (SIGINT) and `terminate` (SIGTERM, grace, SIGKILL to the whole group).
 
 Normalised `RunEvent` types: `started`, `activity` (plain-language summary), `tool_call`, `file_changed`, `command`, `question`, `usage`, `rate_limited { resetAt }`, `checkpoint`, `finished { outcome }`, `error`.
 
