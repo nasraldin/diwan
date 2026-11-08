@@ -177,6 +177,10 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     return owner;
   };
 
+  /** True when an assertion carries no user handle, or the owner's. */
+  const ownerHandle = async (handle: string | undefined, tx: Executor): Promise<boolean> =>
+    handle === undefined || handle === userHandle((await ownerRecord(tx)).id);
+
   registerRoute(app, getPasskeySignInOptions, async () => {
     const options: PublicKeyCredentialRequestOptionsJSON = await webauthn.signInOptions();
     return { status: 200, body: await challenge("sign_in", null, options) };
@@ -191,8 +195,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
       // The owner row first (lock order: owner → device → event log head).
       if ((await store.getAttemptState(tx, true)) === null) return null;
       // A user handle, when the authenticator sends one, must be the owner's.
-      const handle = body.response.response.userHandle;
-      if (handle !== undefined && handle !== userHandle((await ownerRecord(tx)).id)) return null;
+      if (!(await ownerHandle(body.response.response.userHandle, tx))) return null;
       const passkey = await store.findPasskey(body.response.id, tx, true);
       if (passkey === null) return null;
       const verified = await webauthn.verifySignIn(body.response, expected, passkey);
@@ -225,6 +228,8 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
       if ((await store.getAttemptState(tx, true)) === null) return null;
       const current = await store.findSessionById(sessionId, tx, true);
       if (current?.revokedAt !== null) return null;
+      // As for sign-in: a user handle, when the authenticator sends one, must be the owner's.
+      if (!(await ownerHandle(body.response.response.userHandle, tx))) return null;
       const passkey = await store.findPasskey(body.response.id, tx, true);
       if (passkey === null) return null;
       const verified = await webauthn.verifySignIn(body.response, expected, passkey);

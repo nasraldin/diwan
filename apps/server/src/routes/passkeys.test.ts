@@ -585,6 +585,29 @@ describe("unlock", () => {
     expect(session?.authenticated_at.toISOString()).toBe(owner.session.authenticatedAt);
   });
 
+  it("unlock refuses an assertion for another user handle", async () => {
+    const { server, headers } = await setup();
+    const { authenticator } = await registerPasskey(server, headers);
+    const unlock = async () => {
+      const options = await json(
+        await post(server, "/v1/auth/unlock/options", undefined, headers),
+        200,
+        (value) => PasskeySignInOptions.parse(value),
+      );
+      return post(
+        server,
+        "/v1/auth/unlock",
+        { challengeId: options.challengeId, response: authenticator.assert(options.options) },
+        headers,
+      );
+    };
+    authenticator.userHandle = Buffer.from(randomUUID(), "utf8").toString("base64url");
+    await expectError(await unlock(), 401, "unauthorized");
+    // Without a user handle the credential id alone identifies the passkey.
+    authenticator.userHandle = undefined;
+    await json(await unlock(), 200, (value) => Session.parse(value));
+  });
+
   it("unlock needs a passkey", async () => {
     const { server, headers } = await setup();
     await expectError(
