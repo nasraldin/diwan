@@ -317,16 +317,47 @@ importers:
         version: 5.1.0(@types/node@26.6.6)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15))
 
   apps/runner:
+    dependencies:
+      '@diwan/adapters':
+        specifier: workspace:*
+        version: link:../../packages/adapters
+      '@diwan/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      ws:
+        specifier: 'catalog:'
+        version: 8.22.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@diwan/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@diwan/server':
+        specifier: workspace:*
+        version: link:../server
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
+      '@types/pg':
+        specifier: 'catalog:'
+        version: 8.23.1
+      '@types/ws':
+        specifier: 'catalog:'
+        version: 8.18.2
+      embedded-postgres:
+        specifier: 'catalog:'
+        version: 18.6.0-beta.19
       eslint:
         specifier: 'catalog:'
         version: 10.14.0
+      pg:
+        specifier: 'catalog:'
+        version: 8.23.1
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

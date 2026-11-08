@@ -1,0 +1,281 @@
+import type { KeyObject } from "node:crypto";
+
+import {
+  RUN_EVENT_BATCH_MAX,
+  RunnerCloseCode,
+  type RunnerCommandError,
+  RunnerMessage,
+  ServerMessage,
+  runnerChannel,
+} from "@diwan/contracts";
+import type { Logger } from "pino";
+import { WebSocket } from "ws";
+
+import { signConnect } from "./identity.js";
+import type { Outbox } from "./outbox.js";
+
+/** What the connection asks the rest of the runner for. */
+export interface ConnectionHandlers {
+  /** The `hello` sent first on every connection. */
+  hello(): Promise<Extract<RunnerMessage, { kind: "hello" }>>;
+  /** Run IDs going on this machine, for heartbeats. */
+  activeRuns(): string[];
+  /** Carries out a server command; null when done. */
+  command(
+    message: Extract<ServerMessage, { commandId: string }>,
+  ): Promise<RunnerCommandError | null>;
+  /** A fresh scan, for `scan.request`. */
+  scan(): Promise<Extract<RunnerMessage, { kind: "scan" }>>;
+}
+
+export interface RunnerConnectionOptions {
+  serverUrl: string;
+  runnerId: string;
+  privateKey: KeyObject;
+  outbox: Outbox;
+  handlers: ConnectionHandlers;
+  logger: Logger;
+  /** First reconnect delay; doubles up to {@link maxBackoffMs}, with jitter. */
+  minBackoffMs?: number;
+  maxBackoffMs?: number;
+}
+
+export type ConnectionState = "connecting" | "online" | "offline" | "stopped";
+
+/** A clock further off than this from the server's is corrected before the next attempt. */
+const SKEW_TOLERANCE_MS = 20_000;
+
+/**
+ * The runner's side of the runner channel: signs the upgrade, sends hello and heartbeats,
+ * answers commands, and sends the outbox in seq order, one batch per run in flight, dropping
+ * events once the server acks them. It reconnects with backoff after any failure and replays
+ * whatever was not acked, so no event is lost to a dropped connection, a server restart or a
+ * runner restart (the outbox is on disk).
+ */
+export class RunnerConnection {
+  private readonly options: Required<RunnerConnectionOptions>;
+  private socket: WebSocket | undefined;
+  private stopped = false;
+  private attempt = 0;
+  private clockOffsetMs = 0;
+  private heartbeat: NodeJS.Timeout | undefined;
+  private watchdog: NodeJS.Timeout | undefined;
+  private retry: NodeJS.Timeout | undefined;
+  private lastHeard = 0;
+  private heartbeatMs = 15_000;
+  private ready = false;
+  /** Runs with a batch on the wire, waiting for its ack. */
+  private readonly inFlight = new Set<string>();
+  private queue: Promise<void> = Promise.resolve();
+  state: ConnectionState = "offline";
+  /** Called whenever {@link state} changes. */
+  onState: (state: ConnectionState) => void = () => undefined;
+
+  constructor(options: RunnerConnectionOptions) {
+    this.options = { minBackoffMs: 500, maxBackoffMs: 30_000, ...options };
+    options.outbox.onDurable = () => {
+      this.flush();
+    };
+  }
+
+  start(): void {
+    this.stopped = false;
+    this.connect();
+  }
+
+  async stop(): Promise<void> {
+    this.stopped = true;
+    this.clearTimers();
+    if (this.retry !== undefined) clearTimeout(this.retry);
+    const socket = this.socket;
+    this.setState("stopped");
+    if (socket === undefined || socket.readyState === WebSocket.CLOSED) return;
+    await new Promise<void>((resolve) => {
+      socket.once("close", () => {
+        resolve();
+      });
+      socket.close(1000, "runner stopping");
+      setTimeout(() => {
+        socket.terminate();
+        resolve();
+      }, 2_000).unref();
+    });
+  }
+
+  private setState(state: ConnectionState): void {
+    if (this.state === state) return;
+    this.state = state;
+    this.onState(state);
+  }
+
+  private connect(): void {
+    if (this.stopped) return;
+    const { serverUrl, runnerId, privateKey, logger } = this.options;
+    this.setState("connecting");
+    const url = `${serverUrl.replace(/^http/, "ws").replace(/\/$/, "")}${runnerChannel.path}`;
+    const socket = new WebSocket(url, {
+      headers: signConnect(runnerId, privateKey, this.clockOffsetMs),
+      handshakeTimeout: 10_000,
+    });
+    this.socket = socket;
+    this.ready = false;
+    this.inFlight.clear();
+
+    socket.on("unexpected-response", (_request, response) => {
+      const status = response.statusCode ?? 0;
+      const serverDate = Date.parse(response.headers.date ?? "");
+      if (status === 401 && !Number.isNaN(serverDate)) {
+        const skew = serverDate - Date.now();
+        if (Math.abs(skew) > SKEW_TOLERANCE_MS) {
+          logger.warn(
+            { skewMs: skew },
+            "this machine’s clock is off from the server’s; correcting",
+          );
+          this.clockOffsetMs = skew;
+          this.attempt = 0;
+        } else {
+          logger.error("the server refused this machine’s key: it was revoked, or enroll it again");
+        }
+      } else {
+        logger.warn({ status }, "the server refused the runner connection");
+      }
+      response.resume();
+      socket.terminate();
+    });
+    socket.on("open", () => {
+      this.lastHeard = Date.now();
+      logger.info("connected to the Diwan server");
+    });
+    socket.on("message", (data: Buffer, isBinary: boolean) => {
+      this.lastHeard = Date.now();
+      this.queue = this.queue
+        .then(() => this.handle(socket, data, isBinary))
+        .catch((error: unknown) => {
+          logger.error({ err: error }, "could not handle a server message");
+          socket.terminate();
+        });
+    });
+    socket.on("error", (error) => {
+      logger.debug({ err: error }, "runner channel error");
+    });
+    socket.on("close", (code, reason) => {
+      if (this.socket !== socket) return;
+      this.clearTimers();
+      this.ready = false;
+      this.inFlight.clear();
+      if (this.stopped) return;
+      this.setState("offline");
+      if (code === RunnerCloseCode.unauthorized) {
+        logger.error(
+          { reason: reason.toString() },
+          "the server closed the channel: this machine was revoked",
+        );
+      } else if (code !== 1006) {
+        logger.warn({ code, reason: reason.toString() }, "runner channel closed");
+      }
+      this.scheduleReconnect();
+    });
+  }
+
+  private scheduleReconnect(): void {
+    if (this.stopped) return;
+    const { minBackoffMs, maxBackoffMs } = this.options;
+    const base = Math.min(maxBackoffMs, minBackoffMs * 2 ** this.attempt);
+    const delay = base / 2 + Math.random() * (base / 2);
+    this.attempt += 1;
+    this.retry = setTimeout(() => {
+      this.connect();
+    }, delay);
+    this.retry.unref();
+  }
+
+  private clearTimers(): void {
+    if (this.heartbeat !== undefined) clearInterval(this.heartbeat);
+    if (this.watchdog !== undefined) clearInterval(this.watchdog);
+    this.heartbeat = undefined;
+    this.watchdog = undefined;
+  }
+
+  private send(socket: WebSocket, message: RunnerMessage): void {
+    if (socket.readyState !== WebSocket.OPEN) return;
+    socket.send(JSON.stringify(RunnerMessage.parse(message)));
+  }
+
+  private async handle(socket: WebSocket, data: Buffer, isBinary: boolean): Promise<void> {
+    if (isBinary) throw new Error("binary frame from server");
+    const message = ServerMessage.parse(JSON.parse(data.toString("utf8")));
+    const { handlers, outbox, logger } = this.options;
+    switch (message.kind) {
+      case "welcome": {
+        this.heartbeatMs = message.heartbeatSeconds * 1000;
+        this.send(socket, await handlers.hello());
+        this.ready = true;
+        this.attempt = 0;
+        this.setState("online");
+        this.heartbeat = setInterval(() => {
+          this.send(socket, { kind: "heartbeat", activeRuns: handlers.activeRuns() });
+        }, this.heartbeatMs);
+        this.heartbeat.unref();
+        // A server that stops answering (half-open TCP) is noticed within three heartbeats.
+        this.watchdog = setInterval(() => {
+          if (Date.now() - this.lastHeard > this.heartbeatMs * 3) {
+            logger.warn("the server stopped answering; reconnecting");
+            socket.terminate();
+          }
+        }, this.heartbeatMs);
+        this.watchdog.unref();
+        this.flush();
+        return;
+      }
+      case "heartbeat.ack":
+        return;
+      case "run.ack": {
+        const run = outbox.get(message.runId);
+        this.inFlight.delete(message.runId);
+        if (run === undefined) return;
+        await run.ack(message.seq);
+        if (run.done) await outbox.remove(message.runId);
+        this.flush();
+        return;
+      }
+      case "run.refused":
+        logger.error(
+          { runId: message.runId },
+          "the server refused this run’s events; dropping them",
+        );
+        this.inFlight.delete(message.runId);
+        await outbox.remove(message.runId);
+        return;
+      case "scan.request": {
+        this.send(socket, await handlers.scan());
+        this.send(socket, { kind: "command.result", commandId: message.commandId, error: null });
+        return;
+      }
+      case "run.start":
+      case "run.send":
+      case "run.pause":
+      case "run.stop": {
+        const error = await handlers.command(message);
+        this.send(socket, { kind: "command.result", commandId: message.commandId, error });
+        return;
+      }
+    }
+  }
+
+  /** Sends the next batch of every run that has durable, unacked events and none in flight. */
+  private flush(): void {
+    const socket = this.socket;
+    if (!this.ready || socket?.readyState !== WebSocket.OPEN) return;
+    for (const run of this.options.outbox.list()) {
+      if (this.inFlight.has(run.runId)) continue;
+      const events = run.pending(RUN_EVENT_BATCH_MAX);
+      if (events.length === 0) {
+        // Closed with nothing left to send (e.g. its last ack arrived before it closed).
+        if (run.done) void this.options.outbox.remove(run.runId);
+        continue;
+      }
+      this.inFlight.add(run.runId);
+      this.send(socket, { kind: "run.events", runId: run.runId, events });
+    }
+  }
+}
