@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { RunnerEnrollment, RunnerList, type RunSpec } from "@diwan/contracts";
 import pg from "pg";
 import { pino } from "pino";
-import { afterEach, describe, expect, inject, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, inject, it } from "vitest";
 
 import { FakeAdapter, emit } from "../test/fake-adapter.js";
 import { homeWithMainClone, runSpec } from "../test/repo.js";
@@ -22,6 +22,11 @@ import { type KeyStores, RunnerDaemon, enroll } from "./runner.js";
 
 const logger = pino({ level: process.env["DIWAN_TEST_LOG"] ?? "silent" });
 const cleanups: (() => Promise<void>)[] = [];
+beforeEach(() => {
+  phases = [];
+  testStart = Date.now();
+  watched = undefined;
+});
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
@@ -39,23 +44,73 @@ const freePort = () =>
     });
   });
 
-async function until(predicate: () => Promise<boolean> | boolean, ms = 20_000): Promise<void> {
+/** Per-phase timings of the current test, printed with any timeout. */
+let phases: string[] = [];
+let testStart = Date.now();
+/** The run being watched, so a timeout can say what reached the database. */
+let watched: { databaseUrl: string; runId: string } | undefined;
+
+function mark(label: string): void {
+  phases.push(`${label}@${String(Date.now() - testStart)}ms`);
+}
+
+async function diagnostics(): Promise<string> {
+  let stored = "no run watched";
+  if (watched !== undefined) {
+    const rows = await storedRunEvents(watched.databaseUrl, watched.runId).catch(
+      (error: unknown) => [{ run_seq: -1, type: `unreadable: ${String(error)}` }],
+    );
+    stored = `${String(rows.length)} stored; last: ${rows
+      .slice(-5)
+      .map((row) => `${String(row.run_seq)}:${row.type}`)
+      .join(", ")}`;
+  }
+  return `${stored}; phases: ${phases.join(" → ")}`;
+}
+
+async function until(
+  predicate: () => Promise<boolean> | boolean,
+  label: string,
+  ms = 20_000,
+): Promise<void> {
   const deadline = Date.now() + ms;
   while (!(await predicate())) {
-    if (Date.now() > deadline) throw new Error("timed out");
+    if (Date.now() > deadline)
+      throw new Error(`timed out waiting for ${label}: ${await diagnostics()}`);
     await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  mark(label);
+}
+
+/** A promise with a deadline, so a hang fails with diagnostics instead of the test timeout. */
+async function within<T>(promise: Promise<T>, label: string, ms = 20_000): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          void diagnostics().then((text) => {
+            reject(new Error(`timed out waiting for ${label}: ${text}`));
+          });
+        }, ms);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    mark(label);
   }
 }
 
 async function createDatabase(): Promise<string> {
   const admin = inject("adminDatabaseUrl");
   const name = `diwan_e2e_${randomBytes(6).toString("hex")}`;
-  const client = new pg.Client({ connectionString: admin });
+  const client = new pg.Client({ connectionString: admin, connectionTimeoutMillis: 5_000 });
   await client.connect();
   await client.query(`CREATE DATABASE ${name}`);
   await client.end();
   cleanups.push(async () => {
-    const dropper = new pg.Client({ connectionString: admin });
+    const dropper = new pg.Client({ connectionString: admin, connectionTimeoutMillis: 5_000 });
     await dropper.connect();
     await dropper.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
     await dropper.end();
@@ -86,14 +141,21 @@ class ServerProcess {
       },
       stdio: ["ignore", "inherit", "inherit", "ipc"],
     });
-    const url = await new Promise<string>((resolve, reject) => {
-      child.once("message", (message: { ready?: string }) => {
-        if (message.ready === undefined) reject(new Error("server did not start"));
-        else resolve(message.ready);
-      });
-      child.once("exit", (code) => {
-        reject(new Error(`server exited with ${String(code)}`));
-      });
+    const url = await within(
+      new Promise<string>((resolve, reject) => {
+        child.once("message", (message: { ready?: string }) => {
+          if (message.ready === undefined) reject(new Error("server did not start"));
+          else resolve(message.ready);
+        });
+        child.once("exit", (code) => {
+          reject(new Error(`server exited with ${String(code)}`));
+        });
+      }),
+      "server ready",
+      30_000,
+    ).catch((error: unknown) => {
+      child.kill("SIGKILL");
+      throw error;
     });
     const server = new ServerProcess(child, url);
     cleanups.push(() => server.kill());
@@ -128,18 +190,26 @@ async function pendingRuns(outbox: string): Promise<number> {
   return (await readdir(outbox)).filter((name) => !name.startsWith(".")).length;
 }
 
-async function storedRunSeqs(databaseUrl: string, runId: string): Promise<number[]> {
-  const client = new pg.Client({ connectionString: databaseUrl });
+async function storedRunEvents(
+  databaseUrl: string,
+  runId: string,
+): Promise<{ run_seq: number; type: string }[]> {
+  const client = new pg.Client({ connectionString: databaseUrl, connectionTimeoutMillis: 5_000 });
   await client.connect();
   try {
-    const { rows } = await client.query<{ run_seq: number }>(
-      "SELECT run_seq FROM events WHERE run_id = $1 ORDER BY seq",
+    const { rows } = await client.query<{ run_seq: number; type: string }>(
+      "SELECT run_seq, payload->>'type' AS type FROM events WHERE run_id = $1 ORDER BY seq",
       [runId],
     );
-    return rows.map((row) => row.run_seq);
+    return rows;
   } finally {
     await client.end();
   }
+}
+
+async function storedRunSeqs(databaseUrl: string, runId: string): Promise<number[]> {
+  watched = { databaseUrl, runId };
+  return (await storedRunEvents(databaseUrl, runId)).map((row) => row.run_seq);
 }
 
 /** A real server process, an owner, and an enrolled machine with a main clone. */
@@ -237,18 +307,21 @@ describe("reconnect without losing events", () => {
     const steps = 60;
     const daemon = await startDaemon(context.home.root, context.keyStores, slowAgent(steps));
     cleanups.push(() => daemon.stop());
-    await until(async () => (await context.runnerState()) === "online");
+    await until(async () => (await context.runnerState()) === "online", "runner online");
 
     const spec = runSpec();
     await context.server.startRun(context.runnerId, spec);
     // Let some events reach the database, then crash the server in the middle of the run.
-    await until(async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length >= 10);
+    await until(
+      async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length >= 10,
+      "events stored",
+    );
     await context.server.kill();
     const atCrash = (await storedRunSeqs(context.databaseUrl, spec.runId)).length;
     expect(atCrash).toBeLessThan(steps);
 
     // The run goes on and ends while the server is down; its events wait on disk.
-    await daemon.runs.settled(spec.runId);
+    await within(daemon.runs.settled(spec.runId), "run settled");
     expect(daemon.state).not.toBe("online");
     expect(await pendingRuns(context.home.outbox)).toBe(1);
 
@@ -259,13 +332,14 @@ describe("reconnect without losing events", () => {
     );
     await until(
       async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length === steps + 3,
+      "events stored",
     );
     // started, 60 activities, checkpoint, finished: seq 0…62, each once, in log order.
     expect(await storedRunSeqs(context.databaseUrl, spec.runId)).toEqual(
       Array.from({ length: steps + 3 }, (_, index) => index),
     );
-    await until(async () => (await pendingRuns(context.home.outbox)) === 0);
-    await until(async () => (await context.runnerState()) === "online");
+    await until(async () => (await pendingRuns(context.home.outbox)) === 0, "outbox empty");
+    await until(async () => (await context.runnerState()) === "online", "runner online");
     await restarted.kill();
   });
 
@@ -273,12 +347,15 @@ describe("reconnect without losing events", () => {
     const context = await setup();
     const steps = 20;
     const first = await startDaemon(context.home.root, context.keyStores, slowAgent(steps));
-    await until(async () => (await context.runnerState()) === "online");
+    await until(async () => (await context.runnerState()) === "online", "runner online");
     const spec = runSpec();
     await context.server.startRun(context.runnerId, spec);
-    await until(async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length >= 3);
+    await until(
+      async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length >= 3,
+      "events stored",
+    );
     await context.server.kill();
-    await first.runs.settled(spec.runId);
+    await within(first.runs.settled(spec.runId), "run settled");
     await first.stop();
 
     // A new runner process over the same Diwan folder, then the server comes back.
@@ -291,11 +368,12 @@ describe("reconnect without losing events", () => {
     );
     await until(
       async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length === steps + 3,
+      "events stored",
     );
     expect(await storedRunSeqs(context.databaseUrl, spec.runId)).toEqual(
       Array.from({ length: steps + 3 }, (_, index) => index),
     );
-    await until(async () => (await pendingRuns(context.home.outbox)) === 0);
+    await until(async () => (await pendingRuns(context.home.outbox)) === 0, "outbox empty");
     await restarted.kill();
   });
 
@@ -317,14 +395,17 @@ describe("reconnect without losing events", () => {
     );
     const daemon = await startDaemon(context.home.root, context.keyStores, agent);
     cleanups.push(() => daemon.stop());
-    await until(async () => (await context.runnerState()) === "online");
+    await until(async () => (await context.runnerState()) === "online", "runner online");
     const spec = runSpec();
     await context.server.startRun(context.runnerId, spec);
-    await until(async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length === 1);
+    await until(
+      async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length === 1,
+      "events stored",
+    );
     // About 2 MB of output piles up while the server is down …
     await context.server.kill();
     expect(await daemon.runs.send(spec.runId, "go")).toBeNull();
-    await daemon.runs.settled(spec.runId);
+    await within(daemon.runs.settled(spec.runId), "run settled");
     // … and goes out in frames the server accepts once it is back.
     const restarted = await ServerProcess.start(
       context.databaseUrl,
@@ -333,8 +414,9 @@ describe("reconnect without losing events", () => {
     );
     await until(
       async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length === steps + 3,
+      "events stored",
     );
-    await until(async () => (await context.runnerState()) === "online");
+    await until(async () => (await context.runnerState()) === "online", "runner online");
     await restarted.kill();
   });
 });

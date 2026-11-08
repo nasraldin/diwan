@@ -165,6 +165,19 @@ Implemented and tested; docs updated; review pass and PR next.
 - Observed: "replays a large backlog after an outage" hit its 30 s test timeout 2 times in ~24
   local runs while the machine was loaded; 0 in 20 runs afterwards. Not reproduced with logging.
 
+## Review round 6 (fresh Claude reviewer)
+- R19 iterator opened inside consume(); a throw there is ADAPTER_FAILED, registered groups still
+  ended; the RUNNER_FAILED fallback also ends them. `runs.test.ts` › "R19: …" (failed on 970ed67).
+- R20 a paused run with a missing handoff or a failed checkpoint stays paused, retryable error, no
+  finished. `runs.test.ts` › "R20: …" ×2 (failed on 970ed67). docs/03 §2.5, docs/06 §5.
+- R21 event messages carry no internal codes (codes in the log; fault matrix reads them there);
+  final outbox-full reason `OUTBOX_FULL_STOPPED` asks for a retry; `CLEANUP_TIMEOUT` no longer
+  claims processes were ended. These are runner-produced English event texts, not catalog
+  strings (no i18n change).
+- R22 docs/03: a cancelled run that also failed is checkpointed.
+- E2E harness: pg clients with connectionTimeoutMillis, deadlines on server start and
+  `runs.settled`, timeouts print stored count, last event types and per-phase timings.
+
 ## Environment note
 - While this branch was tested, 4 embedded Postgres and 4 Temporal dev servers from the DIW-107
   worktree were left running (ppid 1). Server tests intermittently saw “Connection terminated

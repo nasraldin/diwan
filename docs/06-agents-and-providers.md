@@ -78,7 +78,7 @@ Implementing refund rules; endpoint and validation done. 3/5 criteria met.
 codex · Builder · run 7f3c… · checkpoint a3f9c21
 ```
 
-The runner refuses to finish a run (success, pause, limit) without a checkpoint commit and an updated `HANDOFF.md`.
+The runner refuses to finish a run without a checkpoint commit and an updated `HANDOFF.md`: a run that reports success without them fails. A run that pauses (owner pause, rate limit, runner shutdown) without them is not failed: it stays paused and resumable, with a retryable error saying what is missing, and the requirement applies again when it finishes.
 
 ## 6. Failover
 
