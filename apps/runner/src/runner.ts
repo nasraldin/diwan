@@ -3,6 +3,7 @@ import { hostname, platform as osPlatform } from "node:os";
 import type { AgentAdapter } from "@diwan/adapters";
 import {
   EnrollRunnerRequest,
+  EnrollmentToken,
   type Runner,
   Runner as RunnerSchema,
   type RunnerOs,
@@ -82,6 +83,14 @@ export interface EnrollOptions {
 export async function enroll(
   options: EnrollOptions,
 ): Promise<{ runner: Runner; home: HomeFolder }> {
+  // Checked before anything is created on disk or sent anywhere.
+  const serverUrl = checkServerUrl(options.serverUrl);
+  if (!EnrollmentToken.safeParse(options.token).success) {
+    throw new EnrollmentError(
+      0,
+      "That is not an enrollment token: copy the whole one-time code, starting dwe_",
+    );
+  }
   const home = await HomeFolder.open(options.home);
   const existing = await home.readMachine();
   if (existing !== null) {
@@ -100,7 +109,6 @@ export async function enroll(
     os: currentOs(),
     publicKey: keys.publicKey,
   });
-  const serverUrl = checkServerUrl(options.serverUrl);
   const response = await fetch(`${serverUrl}/v1/runners`, {
     method: "POST",
     headers: { "content-type": "application/json" },
