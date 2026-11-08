@@ -101,8 +101,11 @@ Implemented and tested; docs updated; review pass and PR next.
   outbox compaction (keeps last event) and streaming recovery. Tests in process/outbox/runs.
 - R9 terminate kills the group even after the leader exited (grandchild test).
 - PGID reuse: live probe before every group signal, group marked gone, never signalled again.
-- EPERM fail-closed: gone only on ESRCH or EPERM after exit; leader SIGKILLed regardless;
-  `ProcessGroupError` fails the run when members remain. Tests with a stubbed `process.kill`.
+- EPERM fail-closed: one state machine (`alive | denied | gone`, all changes in `observe`).
+  EPERM while the leader lives → denied, sticky; only an ESRCH probe after the leader is reaped
+  clears it; EPERM after exit turns only `alive` into gone. The leader is SIGKILLed regardless;
+  `ProcessGroupError` fails the run when members remain. Tests with a stubbed `process.kill`,
+  including EPERM → leader exits → EPERM probe → still refused.
 - Found on the way: resuming a closed line reader threw (“readline was closed”); concurrent
   terminate() raced on the refusal state.
 - DIW-107 (#26) supervises programs with a guard process that kills them even on SIGKILL of the

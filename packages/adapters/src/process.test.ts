@@ -244,4 +244,29 @@ describe("AgentProcess", () => {
       }
     },
   );
+
+  it.skipIf(process.platform === "win32")(
+    "once refused, a later EPERM after the leader exits never turns into success",
+    async () => {
+      const agent = await start(
+        "process.on('SIGTERM', () => {}); console.log('ready'); setInterval(() => {}, 1000)",
+      );
+      await agent.output().next();
+      const real = process.kill.bind(process);
+      // Every group signal and probe is refused, before and after the leader is gone.
+      const kill = vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
+        if (pid === -agent.pid) {
+          throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+        }
+        return real(pid, signal);
+      });
+      try {
+        await expect(agent.terminate(100)).rejects.toBeInstanceOf(ProcessGroupError);
+        // Later calls (the leader long reaped, probes still refused) must not report success.
+        await expect(agent.terminate(50)).rejects.toBeInstanceOf(ProcessGroupError);
+      } finally {
+        kill.mockRestore();
+      }
+    },
+  );
 });

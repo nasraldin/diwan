@@ -64,12 +64,15 @@ export class AgentProcess {
   /** Set as soon as the leader exits, before its output has drained. */
   private leaderExited = false;
   /**
-   * Set once a probe found the process group empty. From then on its id may be reused by an
-   * unrelated group, so it is never signalled again.
+   * The process group, as far as we know:
+   * - `alive`: may have members; signals go to the group (after a live probe once the leader
+   *   has exited).
+   * - `denied`: a signal was refused (EPERM) while the leader was alive, so a member we may not
+   *   signal may be running. Sticky: only an ESRCH probe after the leader was reaped clears it.
+   * - `gone`: empty. Its id may be reused by an unrelated group, so it is never signalled again.
+   * Every change goes through {@link observe}.
    */
-  private groupGone = false;
-  /** A group signal was refused (EPERM) while the leader was alive. */
-  private denied = false;
+  private group: "alive" | "denied" | "gone" = "alive";
 
   private constructor(child: ChildProcess) {
     if (child.pid === undefined) throw new Error("process has no pid");
@@ -197,7 +200,7 @@ export class AgentProcess {
    * Resolves with the leader's exit status.
    */
   async terminate(graceMs = 5_000): Promise<ExitStatus> {
-    if (this.groupGone) return this.exited;
+    if (this.state() === "gone") return this.exited;
     this.signal("SIGTERM");
     // The leader is signalled directly too, whatever the group signal did.
     if (!this.leaderExited) this.child.kill("SIGTERM");
@@ -218,79 +221,83 @@ export class AgentProcess {
       for (const reader of this.readers) reader.resume();
     }
     const status = await this.exited;
-    if (this.refused()) {
-      // Now the leader is reaped, EPERM can no longer mean "only a zombie leader left": ask the
-      // group once more. Empty: it was that zombie window after all. Members we may signal: kill
-      // them. Still refused: members we may not signal remain; never report a clean stop.
-      try {
-        process.kill(-this.pid, 0);
-        this.denied = false;
-        this.signal("SIGKILL");
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ESRCH") {
-          this.denied = false;
-          this.groupGone = true;
-        }
+    if (this.state() === "denied") {
+      // The leader is reaped now. Ask the group once more: ESRCH clears the refusal (it was the
+      // zombie window after all); members we may signal get SIGKILL; anything else stays refused.
+      if (this.probe() === "ok") {
+        this.send("SIGKILL");
+        await new Promise((resolve) => setTimeout(resolve, 50).unref());
+        this.probe();
       }
     }
-    if (this.refused()) throw new ProcessGroupError(this.pid);
+    // Members we may not signal may still run: never report a clean stop.
+    if (this.state() === "denied") throw new ProcessGroupError(this.pid);
     return status;
   }
 
   /**
-   * Signals the whole group, but only while it still has members. POSIX keeps a process group
-   * (and so its id) while any member is alive, and an id is reused only after the group is gone:
-   * probing with signal 0 right before each signal means a reused id is never hit. Once a probe
-   * finds the group empty, it is marked gone for good.
+   * Signals the whole group, but only while it may still have members. POSIX keeps a process
+   * group (and so its id) while any member is alive, and an id is reused only after the group is
+   * gone: once the leader has exited, a live probe (signal 0) right before each signal means a
+   * reused id is never hit.
    */
   private signal(signal: NodeJS.Signals): void {
     if (isWindows) {
       if (!this.leaderExited) this.child.kill(signal);
       return;
     }
-    if (this.groupGone) return;
-    if (this.leaderExited && !this.groupAlive()) {
-      this.groupGone = true;
-      return;
-    }
+    if (this.state() === "gone") return;
+    if (this.leaderExited && this.probe() !== "ok") return;
+    this.send(signal);
+  }
+
+  /** One group signal; its result goes through {@link observe}. */
+  private send(signal: NodeJS.Signals): void {
     try {
       process.kill(-this.pid, signal);
+      this.observe("ok");
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (code === "ESRCH") {
-        // The group is empty.
-        if (this.leaderExited) this.groupGone = true;
-        return;
-      }
-      if (code === "EPERM") {
-        // After the leader's exit was reported, macOS answers EPERM for a group left with only
-        // the exited leader: gone. While the leader lives it means a member we may not signal
-        // (another uid, a sandbox denial): fail closed, terminate() reports it.
-        if (this.leaderExited) this.groupGone = true;
-        else this.denied = true;
-        return;
-      }
-      throw error;
+      if (code !== "ESRCH" && code !== "EPERM") throw error;
+      this.observe(code);
+    }
+  }
+
+  /** Probes the group (signal 0) and records what it says. */
+  private probe(): "ok" | "ESRCH" | "EPERM" {
+    try {
+      process.kill(-this.pid, 0);
+      this.observe("ok");
+      return "ok";
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== "ESRCH" && code !== "EPERM") throw error;
+      this.observe(code);
+      return code;
     }
   }
 
   /**
-   * A group signal was refused while the leader lived, and the group is not known to be gone.
-   * Read through a method: another terminate() running at the same time may change either.
+   * The only place the group state changes.
+   * - ESRCH after the leader exited: gone (this alone ever clears `denied`).
+   * - EPERM while the leader lives: denied (a member we may not signal).
+   * - EPERM after the leader exited: macOS answers it for a group left with only the exited,
+   *   unreaped leader, so `alive` becomes gone, but `denied` stays denied (fail closed).
+   * - ok: no change.
    */
-  private refused(): boolean {
-    return this.denied && !this.groupGone;
+  private observe(result: "ok" | "ESRCH" | "EPERM"): void {
+    if (this.group === "gone" || result === "ok") return;
+    if (result === "ESRCH") {
+      if (this.leaderExited) this.group = "gone";
+      return;
+    }
+    if (!this.leaderExited) this.group = "denied";
+    else if (this.group === "alive") this.group = "gone";
   }
 
-  /** True while the group has a live member (only asked after the leader's exit was reported). */
-  private groupAlive(): boolean {
-    try {
-      process.kill(-this.pid, 0);
-      return true;
-    } catch {
-      // ESRCH: empty. EPERM after the leader exited: only the exited leader is left.
-      return false;
-    }
+  /** Read through a method: a terminate() running at the same time may change it. */
+  private state(): "alive" | "denied" | "gone" {
+    return this.group;
   }
 
   private notify(): void {
