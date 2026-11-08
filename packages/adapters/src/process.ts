@@ -146,15 +146,11 @@ export class AgentProcess {
         if (this.queuedBytes > OUTPUT_BUFFER_MAX_BYTES) {
           // Over the cap with nothing queued, the reader could never drain what would let us
           // resume: hand out the unfinished lines as cut pieces first.
-          if (this.queue.length === 0) {
-            for (const partial of this.partials) {
-              if (partial.text !== "") this.cutPiece(partial, partial.text.length);
-            }
-          }
           if (!this.paused) {
             this.paused = true;
             for (const reader of this.readers) reader.pause();
           }
+          this.ensureDrainable();
         }
         this.notify();
       });
@@ -228,9 +224,27 @@ export class AgentProcess {
         continue;
       }
       if (this.status !== undefined && this.openStreams === 0) return;
+      // Invariant: paused ⇒ something is queued. Nothing is, so the unfinished lines are what
+      // holds the cap: hand them out as cut pieces, or resume when there are none, before waiting.
+      if (this.paused) {
+        this.ensureDrainable();
+        continue;
+      }
       await new Promise<void>((resolve) => {
         this.wake = resolve;
       });
+    }
+  }
+
+  /** Restores "paused ⇒ queue not empty": cuts unfinished lines, or resumes the streams. */
+  private ensureDrainable(): void {
+    if (!this.paused || this.queue.length > 0) return;
+    for (const partial of this.partials) {
+      if (partial.text !== "") this.cutPiece(partial, partial.text.length);
+    }
+    if (this.queue.length === 0) {
+      this.paused = false;
+      for (const reader of this.readers) reader.resume();
     }
   }
 

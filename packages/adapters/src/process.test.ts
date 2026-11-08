@@ -331,4 +331,32 @@ describe("AgentProcess", () => {
     expect(pieces.reduce((sum, piece) => sum + piece.length, 0)).toBe(1024 * 1024 + 10);
     expect(pieces.every((piece) => piece.cut)).toBe(true);
   });
+
+  it("R8: a reader that drained everything queued still gets the rest while output is paused", async () => {
+    // Short lines first (queued), then 900,000 characters without a newline: the cap is crossed
+    // with pieces queued, so nothing is cut yet. The process stays alive and writes nothing more.
+    const agent = await start(
+      "for (let i = 0; i < 3000; i += 1) process.stdout.write('l'.repeat(99) + '\\n'); process.stdout.write('p'.repeat(900000)); process.stdin.once('data', () => { process.stdout.write('\\n'); process.stdin.destroy(); });",
+    );
+    // Nobody reads until the cap is crossed: the queue holds the lines, the unfinished line the rest.
+    await waitFor(() => agent.bufferedBytes > OUTPUT_BUFFER_MAX_BYTES);
+    let total = 0;
+    const lines = agent.output();
+    // Beyond the queued lines, the part of the unfinished line that holds the cap must arrive
+    // while the process is still alive and writing nothing (it was stuck here before).
+    while (total < 3000 * 99 + 500_000) {
+      const next = await lines.next();
+      if (next.done === true) break;
+      total += next.value.line.length;
+    }
+    expect(total).toBeGreaterThanOrEqual(3000 * 99 + 500_000);
+    // Once the line ends (the process finishes it and exits), the rest arrives.
+    await agent.write("done\n");
+    for (;;) {
+      const next = await lines.next();
+      if (next.done === true) break;
+      total += next.value.line.length;
+    }
+    expect(total).toBe(3000 * 99 + 900_000);
+  });
 });
