@@ -2,39 +2,62 @@
 
 Branch `diwan/DIW-512-validate-catalog`. Spec: docs/21 §3, §5, §8.1, §9; ADR-0012; docs/15 row DIW-512.
 
-## Plan
-
-### Files
-- `packages/i18n/src/icu.ts` — parse a message with intl-messageformat (`ignoreTag`, no forced `other`), walk the AST:
-  arguments, plurals/selects with their selectors, features outside the ICU subset, and the *variants* (every path
-  through plural/select branches) used by the text checks. Replaces `icu.test-helper.ts`.
-- `packages/i18n/src/context.json` + `src/context.ts` — per-key translator context: `where`, `note`, `maxLength`,
-  `protected` + `group`, `args` (sample values), `unrelatedTerms`; per glossary key `forms` (other accepted forms of
-  the term, e.g. Arabic broken plural). Typed, exported as `catalogContext`, and `@diwan/i18n/context.json`.
-- `packages/i18n/src/validate.ts` — `validateCatalog(tag, messages, { base, context?, resolved? })` →
-  `{ errors, warnings }`; each issue `{ key, code, reason, params? }`, `reason` = `textCheck.<code>` (a catalog key).
-- `packages/i18n/src/locales/{en,ar}.json` — `textCheck.*` reason strings (docs/19), plus catalog fixes the
-  validator finds.
-- `packages/i18n/fixtures/icu-format.json` — language-neutral fixture (inputs → expected outputs) for DIW-516.
-- Tests: `validate.test.ts` (one test per §5 error and warning, plus built-ins pass with none), `fixture.test.ts`,
-  `context.test.ts`; `catalogs.test.ts` and `copy.test.ts` use `validateCatalog` / `parseMessage` instead of the
-  ad-hoc helper, keeping every stricter built-in rule.
-- Docs: docs/21 (§3 subset details, §5 issue shape and codes, fixture location), docs/13 §4, docs/16 if needed.
-
-### Decisions (see below as they are made)
+## Plan (done as planned)
+- `packages/i18n/src/icu.ts` — `parseMessage` (intl-messageformat parser, `ignoreTag`, no forced `other`):
+  arguments, plurals/selects, features outside the subset, every variant (path through forms); `renderVariant`.
+  Replaces `icu.test-helper.ts`.
+- `src/context.json` + `src/context.ts` — translator context (`where`, `note`, `maxLength`, `protected` + `group`,
+  `args` samples, `unrelatedTerms`, glossary `forms`); exported as `catalogContext` and `@diwan/i18n/context.json`.
+- `src/validate.ts` — `validateCatalog(tag, messages, { base, context?, resolved? })` → `{ errors, warnings }`,
+  issues `{ key, code, reason: "textCheck.<code>", params? }`.
+- `src/skeleton.ts` — `hasVisibleText`, `labelSkeleton` (protected-label folding).
+- `fixtures/icu-format.json` — shared format fixture for DIW-516 (written by `src/fixture.test.ts`).
+- Tests: `validate.test.ts`, `context.test.ts`, `fixture.test.ts`; `catalogs.test.ts`/`copy.test.ts` use the validator.
 
 ## Done
-- (nothing yet)
+- Validator with every docs/21 §5 error and warning, each with tests; built-in en/ar pass with none.
+- 19 `textCheck.*` reason strings in en/ar (docs/19).
+- Catalog fix: ar `validation.twoStepCodeWrong` «لم يُقبل هذا الرمز…» → «لم يُقبل رمز التحقق بخطوتين الذي أدخلته…»
+  (glossary term “Two-step code” was missing — found by the `glossaryTerm` check).
+- Security review findings (coordinator, 2 × MEDIUM) fixed with regression tests seen failing on the old code:
+  protected labels compared by rendered forms folded to a confusable skeleton; visible-text rule for empty.
+- Docs: docs/21 §3 (subset precisely, fixture), §5 (signature, codes, folding), §12 heading → DIW-513; docs/13 §4.
 
 ## Next
-- Implement, test, docs, PR.
+- Merge origin/main, `pnpm verify`, fresh-context review, PR.
 
 ## Decisions
-- Glossary terms of docs/21 §12 are **not** added here: docs/15 assigns them to DIW-513 (the §12 heading said
-  DIW-512; corrected to DIW-513 to match the roadmap and the glossary test that needs a key per term).
+- **Reasons are catalog keys** `textCheck.<code>` with `params` (docs/21 §5 “reasons are i18n keys”). New namespace,
+  documented in docs/13 §4. Cost if wrong: rename keys.
+- **`base` is `{ tag, messages }`**, not a bare catalog: the validator needs the source language to skip
+  `sameAsSource` for custom text in the source language itself. **`resolved`** option added for the §5 rule that
+  protected checks run on the resolved bundle.
+- **Glossary check source is always the built-in English** (docs/21 §5 says “an English source”), target term is the
+  language's `glossary.*` (submitted, resolved, or built-in). Matching: English whole word + plural; target folded
+  (marks, Arabic article/prefixes, ة/ت). Two context fields keep built-ins at zero warnings without loosening:
+  `forms` (Arabic broken plurals: «الأجهزة المتصلة», «الوكلاء») and `unrelatedTerms` (“locked” session ≠ locked
+  policy in `error.session_locked`, `error.too_many_attempts`). Cost if wrong: false warnings only.
+- **ICU subset limits**: `=N` whole numbers only; non-CLDR plural words, `offset`, `selectordinal`, number/date/time
+  refused; at most 1,024 form combinations (bounds checks and Swift formatting for hostile input). Apostrophe
+  quoting stays ICU-standard and is in the fixture. `#` inside a select nested in a plural is literal (formatjs
+  behaviour, pinned in the fixture so Swift matches). Documented in docs/21 §3.
+- **Confusable skeleton is a bounded in-repo subset of UTS #39** (no maintained data source without a new
+  dependency; docs/13 names none). Covers NFKC, case, marks, tatweel, invisible fillers, Latin/Cyrillic/Greek
+  homoglyphs, I/1/i→l, 0→o, rn/vv/cl, Arabic-script variants and digits. Over-folding only adds false duplicates
+  on safety labels (owner rewords). Recorded in docs/21 §5.
+- **Unrenderable protected label** in the resolved text is `invalidIcu`/`unsupportedIcu`, never compared raw.
+- **Fixture** generated by a vitest file snapshot (`toMatchFileSnapshot`), so CI fails when stale; regenerate with
+  `pnpm --filter @diwan/i18n fixture`; listed in `.prettierignore` like other generated files.
+- **maxLength values** are not invented: none of the built-ins has one yet; they come with each screen's design.
+- **Glossary terms of docs/21 §12** belong to DIW-513 (docs/15 row); the §12 heading said DIW-512 and is corrected.
 
 ## Open questions
-- None yet.
+- None.
+
+## Follow-up proposals
+- DIW-513: `POST /text/validate` and the editor call `validateCatalog` with `resolved`; reasons render via
+  `t(issue.reason, issue.params)`.
+- If a UTS #39 data package is ever approved in docs/13, swap `skeleton.ts` HOMOGLYPHS for it.
 
 ## Verification
-- (pending)
+- (see PR)

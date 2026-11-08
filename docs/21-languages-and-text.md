@@ -1,6 +1,6 @@
 # 21 · Languages & text · اللغات والنصوص
 
-> **Status: accepted, planned** ([ADR-0012](adr/0012-owner-languages-and-custom-text.md)). This changes the v1 scope in [02](02-product-requirements.md) ("Other languages" moves from out of scope to *owner-added*). Not built yet: design is DIW-018 (desktop done, see [S17](screens/S17-languages.md)); code is DIW-512 – DIW-516 in [15](15-roadmap-and-tasks.md).
+> **Status: accepted, planned** ([ADR-0012](adr/0012-owner-languages-and-custom-text.md)). This changes the v1 scope in [02](02-product-requirements.md) ("Other languages" moves from out of scope to *owner-added*). Not built yet: design is DIW-018 (desktop done, see [S17](screens/S17-languages.md)); code is DIW-512 – DIW-516 in [15](15-roadmap-and-tasks.md). Built: the validator, `context.json`, the ICU subset and the format fixture (DIW-512).
 
 Diwan ships two **built-in languages**, English and Arabic, designed in Figma and fully tested. This doc lets the owner do three more things, everywhere Diwan shows text (desktop, web, iOS, CLI, notifications on every channel):
 
@@ -54,11 +54,23 @@ Each built-in key carries a `sourceHash` (hash of its English and Arabic text in
 |---|---|
 | `<tag>.json` | The file to translate: the same flat keys as `en.json`, with the base-language text as values (or the current pack text when updating a pack). |
 | `en.json`, `ar.json` | Both built-in catalogs, for reference. |
-| `context.json` | Per key: where it appears (screen id, component), a note for translators, `maxLength` at the designed width, `protected` and its `group` (§9), and its arguments with sample values. Generated from `packages/i18n/src/context.json`. |
+| `context.json` | Per key: where it appears (`where`: screen id, component), a `note` for translators, `maxLength` at the designed width, `protected` and its `group` (§9), and its arguments with sample values (`args`); `unrelatedTerms` and, on `glossary.*` keys, other accepted `forms` of a term (§5). Generated from `packages/i18n/src/context.json` (also `@diwan/i18n/context.json`), where a test requires a sample for every argument. |
 | `glossary.json` | The glossary terms (EN, AR, code identifier, meaning), so one concept keeps one name. |
 | `README.md` | How to translate: keep `{placeholders}` and ICU syntax, the plural forms the language needs (from `Intl.PluralRules`), no HTML, how to import. In English and Arabic. |
 
 **Format.** Flat JSON, ICU MessageFormat, UTF-8, exactly as in [13 §4](13-tech-stack.md). Messages use only the **ICU subset** Diwan supports on every client: plain arguments, `plural` (cardinal, with CLDR categories and exact-value selectors such as `=0`), `select` and `#`. No number or date skeletons inside messages (dates and amounts are formatted in code with `Intl` and passed in as text). This keeps the Swift formatter small (§8) and the validator simple.
+
+The subset precisely (`parseMessage` in `@diwan/i18n`, which the validator uses):
+
+- **Arguments**: `{name}`. A plain argument shows its value as text, unformatted; dates and amounts are formatted in code.
+- **`plural`** (cardinal only): forms are the CLDR categories `zero`, `one`, `two`, `few`, `many`, `other`, and exact values `=N` with `N` a whole number (`=0`, `=100`). An exact value wins over its category. No `offset:` and no `selectordinal`.
+- **`select`**: any option names, plus `other`.
+- **`#`**: the plural's number, formatted with the language's grouping (`1,234`). It stands for the number only directly inside a plural form; inside a `select` nested in a plural form, and outside plurals, it is a plain `#`.
+- **Apostrophe quoting** as in ICU: `''` is one apostrophe; `'` before `{`, `}` (or `#` inside a plural) starts quoted text up to the next `'`; any other `'` is just an apostrophe (`it's`). Catalog text uses the typographic ’, which ICU never treats specially.
+- **Forms**: plurals and selects can nest; a message may have at most 1,024 combinations of forms.
+- Everything else (`number`, `date`, `time`, skeletons, tags) is outside the subset.
+
+**Format fixture.** `packages/i18n/fixtures/icu-format.json` is a language-neutral JSON file for every formatter of the subset (the Swift one in DIW-516): each case gives `locale` (the `Intl` tag), `message`, `args` and the `expected` output, for every built-in message in both languages (plurals at 0, 1, 2, 3, 10, 11, 99, 100–103, 111 and 1,234) plus one case per subset feature; `pluralRules` gives each built-in locale's CLDR categories and the category of sample numbers; `cldr` is the CLDR version it was made with. A package test regenerates it from the TypeScript runtime and fails in CI when the committed file differs; `pnpm --filter @diwan/i18n fixture` rewrites it.
 
 Other formats (XLIFF 2.0, CSV, PO) are not offered: professional tools import JSON + ICU directly. Add one only if an owner asks.
 
@@ -78,27 +90,32 @@ Custom text applies everywhere the key is used: every screen, every device, noti
 
 ## 5. Validation
 
-`validateCatalog(tag, messages, { base, context })` in `@diwan/i18n` returns `{ errors[], warnings[] }`, each with key and reason (i18n keys themselves, so the report shows in the owner's language).
+`validateCatalog(tag, messages, { base, context, resolved })` in `@diwan/i18n` returns `{ errors[], warnings[] }`. Each issue is `{ key, code, reason, params }`: `key` is the message key (`null` for the whole pack), `code` a stable id (below), and `reason` the i18n key `textCheck.<code>` that explains it with `params`, so the report shows in the owner's language.
+
+- `base` is the text being translated from, `{ tag, messages }`: English for Arabic, the resolved base language for a pack, the built-in catalog itself for custom text in a built-in language. Unknown keys and arguments are checked against it.
+- `context` defaults to the built-in `context.json`.
+- `resolved` is the text already in force for the language (built-in + custom text + draft) without `messages`; the protected checks run on it with `messages` applied over it.
+- An invalid BCP 47 `tag` throws `RangeError`.
 
 **Errors** (block publish and import):
 
-- Unknown key; not valid ICU; outside the ICU subset (§3).
-- Arguments differ from the source (a missing or misspelt `{count}`).
-- A plural lacks a category that `Intl.PluralRules(tag)` requires, or `other`.
-- Markup or rich-text tags: a `<` followed by a letter, `/` or `!` (`<b>`, `</a>`, `<!--`). A `<` before a digit, space or `=` (`<50`, `<=`) is ordinary text.
-- Bidi overrides or embeddings (U+202A – U+202E). Isolates (U+2066 – U+2069) only in balanced pairs. The zero-width non-joiner and joiner (ZWNJ U+200C, ZWJ U+200D) are allowed: Persian and others need them.
-- Empty text; longer than 1,000 characters; the whole pack larger than 2 MB.
-- A **protected** key (§9) empty, or equal to another key in its `group` (*Approve* and *Deny* the same). This check runs on the resolved bundle (built-in + custom text + the draft), not only on the submitted file.
+- Unknown key (`unknownKey`); not valid ICU (`invalidIcu`, with the `position`); outside the ICU subset (§3) (`unsupportedIcu`, with the `features`).
+- Arguments differ from the source (a missing or misspelt `{count}`) (`argumentMissing`, `argumentUnknown`).
+- A plural lacks a category that `Intl.PluralRules(tag)` requires, or `other`; a select lacks `other` (`formMissing`). `=0` does not stand in for `zero`.
+- Markup or rich-text tags: a `<` followed by a letter, `/` or `!` (`<b>`, `</a>`, `<!--`). A `<` before a digit, space or `=` (`<50`, `<=`) is ordinary text (`markup`).
+- Bidi overrides or embeddings (U+202A – U+202E). Isolates (U+2066 – U+2069) only in balanced pairs. The zero-width non-joiner and joiner (ZWNJ U+200C, ZWJ U+200D) are allowed: Persian and others need them (`bidiOverride`, `isolateUnbalanced`, checked in every form of the message).
+- Empty text: nothing visible in some form, so spaces, isolates and invisible fillers (Hangul fillers, the braille blank) don't count (`empty`); longer than 1,000 characters of ICU source (`tooLong`); the whole pack larger than 2 MB as UTF-8 JSON (`packTooLarge`).
+- A **protected** key (§9) empty, or equal to another key in its `group` (*Approve* and *Deny* the same). This check runs on the resolved bundle (built-in + custom text + the draft), not only on the submitted file (`protectedEmpty`, `protectedDuplicate`). Labels are compared by what they show: every plural and select form is rendered (placeholders as one marker, `#` as a digit) and folded to a skeleton, and two labels clash when any form of one matches any form of the other. The skeleton applies NFKC, ignores case, spacing, combining marks, tatweel and invisible characters, and folds look-alikes: Cyrillic and Greek letters that look Latin, `I`/`1`/`i` → `l`, `0` → `o`, `rn` → `m`, `vv` → `w`, `cl` → `d`, and the Arabic-script variants (ى/ي/ی, ة/ه, ک/ك, hamza and madda forms of alef, Arabic-Indic digits). It is a bounded subset of the Unicode confusables (UTS #39), kept in `skeleton.ts` because the full data would need a new dependency; folding more only makes the check stricter. A protected label that can't be rendered is an error, never compared as source text.
 
 **Warnings** (shown, acknowledged once, never block):
 
-- Same text as the source (maybe untranslated).
-- Longer than `maxLength` from `context.json` (will truncate or wrap at the designed width).
-- A glossary term is not used consistently: an English source that contains a glossary term, translated without that term's chosen translation.
-- RTL languages: a Latin, code or symbol run not wrapped in U+2066 … U+2069 (the same check as `ar.json`).
-- Different ending punctuation from the source (setting descriptions have no full stop).
+- Same text as the source (maybe untranslated) (`sameAsSource`; not for custom text in the source language itself).
+- Longer than `maxLength` from `context.json` (will truncate or wrap at the designed width) (`overMaxLength`): the longest form, with the sample `args` from `context.json` and `#` formatted for the language; invisible characters don't count.
+- A glossary term is not used consistently: an English source that contains a glossary term, translated without that term's chosen translation (`glossaryTerm`). The English term matches as a whole word with its plural; the translation (the language's `glossary.*` value, or another form listed under `forms` in `context.json`, such as an Arabic broken plural) matches inside the text, ignoring marks, the Arabic article and one-letter prefixes, and ة/ت. A message that uses the English word in another sense lists that glossary key under `unrelatedTerms`. Not run for English.
+- RTL languages (direction from `Intl.Locale#getTextInfo`): a Latin, code or symbol run not wrapped in U+2066 … U+2069 (the same check as `ar.json`) (`unisolatedRun`, with the `run`).
+- Different ending punctuation from the source (setting descriptions have no full stop) (`endPunctuation`). Marks of other scripts count as the same (`.` `。` `۔`, `?` `؟`); closing quotes, brackets and isolates are looked through.
 
-Built-in catalogs must pass with zero errors and zero warnings in CI (that is what today's tests check).
+Built-in catalogs must pass with zero errors and zero warnings in CI: `catalogs.test.ts` runs `validateCatalog` on `en` and `ar` (English as source), and `validate.test.ts` has a test for every error and warning.
 
 ## 6. Draft, preview, publish, history
 
@@ -201,7 +218,7 @@ diwan i18n translate <tag>              # Diwan translates (asks before starting
 
 API: `GET /languages` · `POST /languages` · `PATCH /languages/{tag}` · `DELETE /languages/{tag}` · `GET /languages/{tag}/kit` · `POST /languages/{tag}/import` (returns the report) · `GET|PUT|DELETE /text/{tag}/{key}` (drafts) · `GET /text/{tag}/drafts` · `POST /text/publish` · `GET /text/publishes` · `POST /text/publishes/{id}/revert` · `GET /i18n/bundles/{tag}` · `POST /languages/{tag}/translations` · `POST /text/validate` (validator for clients without it, such as iOS).
 
-## 12. Terms (to add to the glossary with their `packages/i18n` keys in DIW-512)
+## 12. Terms (to add to the glossary with their `packages/i18n` keys in DIW-513)
 
 | English | Arabic | Code | Meaning |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 /**
- * @diwan/i18n: English and Arabic message catalogs, glossary keys and the catalog validator
- * (docs/21 §5; docs/glossary.md,
- * docs/19-voice-and-copy.md). Keys are flat and dotted; values are ICU MessageFormat.
+ * @diwan/i18n: English and Arabic message catalogs, glossary keys (docs/glossary.md,
+ * docs/19-voice-and-copy.md) and the catalog validator (docs/21 §5). Keys are flat and
+ * dotted; values are ICU MessageFormat.
  */
 export {
   type Catalog,
