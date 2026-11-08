@@ -1,0 +1,38 @@
+[
+  {
+    "page": "01 · Activities",
+    "counts": {
+      "screens": 120,
+      "linkedIdentities": 120,
+      "footers": 96
+    },
+    "issues": []
+  },
+  {
+    "page": "04 · Search & commands",
+    "counts": {
+      "screens": 24,
+      "linkedIdentities": 24,
+      "footers": 0
+    },
+    "issues": []
+  },
+  {
+    "page": "03 · Settings",
+    "counts": {
+      "screens": 16,
+      "linkedIdentities": 16,
+      "footers": 0
+    },
+    "issues": []
+  },
+  {
+    "page": "02 · Character startup & interaction",
+    "counts": {
+      "screens": 2,
+      "linkedIdentities": 2,
+      "footers": 0
+    },
+    "issues": []
+  }
+]

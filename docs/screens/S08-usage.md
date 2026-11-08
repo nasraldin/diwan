@@ -20,7 +20,7 @@ KPIs + accounts cards + one chart (cost per day); tables collapsed into lists.
 ## Design (Figma — Desktop App › 05 · Usage & Credits)
 Section `109:3873`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Last 7 days: period filter, a scope select (*All projects*), 5 KPIs, cost per day (Subscriptions ≈ $15.20 + API $3.20 = $18.40) and the Accounts column
-- Scrolled: cost by project (Ajrly $14.10 · ISKAN $4.30), budgets and the top tasks by cost
+- Scrolled: cost by project (Ajrly $14.10 · Auvra $4.30), budgets and the top tasks by cost
 - Budget reached (Today): a warning banner with *Raise budget*; the Ajrly bar is full and in `text/warning`
 - Loading (skeletons)
 - No activity in a custom period (zeros, with no deltas)

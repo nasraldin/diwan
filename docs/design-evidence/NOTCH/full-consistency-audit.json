@@ -1,0 +1,42 @@
+[
+  {
+    "page": "01 \u00b7 Activities",
+    "mockups": 120,
+    "containers": 408,
+    "switches": 0,
+    "buttons": 96,
+    "tabs": 0,
+    "searchRows": 0,
+    "errors": []
+  },
+  {
+    "page": "03 \u00b7 Settings",
+    "mockups": 16,
+    "containers": 260,
+    "switches": 52,
+    "buttons": 16,
+    "tabs": 64,
+    "searchRows": 0,
+    "errors": []
+  },
+  {
+    "page": "04 \u00b7 Search & commands",
+    "mockups": 24,
+    "containers": 120,
+    "switches": 0,
+    "buttons": 0,
+    "tabs": 0,
+    "searchRows": 72,
+    "errors": []
+  },
+  {
+    "page": "02 \u00b7 Character startup & interaction",
+    "mockups": 32,
+    "containers": 0,
+    "switches": 0,
+    "buttons": 0,
+    "tabs": 0,
+    "searchRows": 0,
+    "errors": []
+  }
+]

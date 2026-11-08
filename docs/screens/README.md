@@ -49,7 +49,7 @@ Every screen is delivered **complete — never as a sample**: all four of **EN·
 
 | Item | Value |
 |---|---|
-| Workspaces | Work (ISKAN, Ajrly), Home (Diwan, Homelab) |
+| Workspaces | Work (Auvra, Ajrly), Home (Diwan, Homelab) |
 | Project in focus | **Ajrly**, key `AJR` |
 | Tasks | AJR-142 *Add booking cancellation endpoint with refund rules* (Needs you) · AJR-147 *Refund rules for partial cancellations* (Running, Codex) · AJR-139 *Booking list pagination* (In review) · AJR-151 *Email receipt template* (Queued) · AJR-133 *Rate limiter for public API* (Done) |
 | Agents | Planner, Builder, Reviewer, Security, QA, Docs, Manager |

@@ -157,3 +157,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | Embedded Temporal/Postgres on a laptop | Health supervision; one-click Move to server |
 | Antigravity has no headless mode | Treat as second-class (pty-generic) until it does |
 | Scope creep | Each phase must be used daily before the next starts |
+
+## Diwan Notch delivery track
+
+[Feature requirements](22-diwan-notch.md) define the optional Mac activity surface. The track depends on Phase 1 desktop/server foundations, Phase 2 Assistant/events and Phase 4 enforcement for mutations. Read-only activity, clocks/progress and startup can precede policy-gated actions. Attachments and settings follow their explicit contracts; future widgets remain deferred. Allocate board task IDs when implementation is scheduled; existing phase numbers do not change.

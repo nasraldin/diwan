@@ -1,0 +1,219 @@
+# 22 · Diwan Notch · شريط ديوان
+
+## Purpose
+
+Diwan Notch is an optional, living Mac desktop surface for supervising AI work. It stays compact at the top edge, opens into focused activity pages and returns to rest. It answers what needs you, what is running and what changed without requiring the full app to stay open.
+
+**Design source:** [Diwan — Notch](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93). This is the only file for notch screens, startup poses and settings. Shared brand, tokens and controls continue to come from Diwan — Design System. Activity specimens are proposed UI, not implemented functionality.
+
+## Product boundaries
+
+- Mac desktop overlay and in-app entry point share the existing Assistant, conversation and context. Web keeps the in-app Assistant; it cannot present a system overlay. iOS retains its specified Assistant/system surfaces.
+- The notch presents control-plane and runner state. It does not create a second task board, policy engine, model, conversation store or notification authority.
+- Existing docs/04 state mappings, docs/07 policies, docs/08 routing, docs/14 security and docs/18 Assistant rules apply.
+- Settings, attachments and mutations are explicit. Decorative motion never approves, sends, resumes or deletes anything.
+- Widgets are a future extension. No music, hydration, clipboard monitoring or unrelated desktop utilities are included.
+
+## Brand and materials
+
+The D symbol in `brand/svg/diwan-symbol-color.svg` remains the product logo. The notch character reuses its eye proportions inside its own soft graphite body; attached character views do not use the D silhouette as a face. Use the library `bg/accent` for primary actions and selected controls. All status highlights bind to existing semantic tokens: Running `status/running` (lapis), Needs you `status/needs-you` (saffron), In review `status/review` (violet), Done `status/done` (emerald), Failed `status/failed` (rose), Paused/Queued `status/idle` (ink).
+
+The physical camera anchor and upper attachment stay black in both themes. In Light, the expanded surface starts at the same top edge and blends vertically from black into charcoal below; it uses light text and dark neutral result rows. In Dark, the surface stays black/dark with light text. The surface is one continuous shape with the anchor, without a white strip, detached card or vertical gap. Shoulder joins and rounded lower corners preserve the attachment. Every case is presented inside an editable MacBook display with a menu bar and Diwan desktop treatment, in both languages and themes.
+
+Light material stops: black at 0% and 22%, RGB(14,15,18) at 65%, charcoal RGB(38,41,46) at 100%, fully opaque. The top-black band scales with surface height; text contrast remains high throughout. The material is a neutral shell treatment; status colours and brand accents retain their semantic bindings. Define/export the corresponding notch material tokens with the production token implementation. Settings opens inside the attached notch and uses this same material in both themes, as does search. Text uses Geist/Readex Pro and figures use Geist Mono. The default animated character has a soft satin graphite body with two luminous eyes derived from Diwan’s capsule eye geometry (26:58 aspect, paired spacing). The startup body has softly raised upper corners and a shallow central dip; those corners flatten as it contracts into the notch. The D glyph is not animated or distorted into this body. Use brand cyan (#22D3EE) for the luminous eyes, with restrained finite glow; keep semantic status colours separate. Native bundled character variants may be added later; they never change permissions or behaviour.
+
+## Surface model
+
+Four presentation forms share one shell: resting, compact activity, expanded page and pinned expanded page. Each supports loading, empty, stale/offline, locked/redacted and failure states. The shell has concave shoulder joins, rounded lower corners and a fixed top-centre anchor. Content expands progressively; long answers or evidence open the full app.
+
+Hover previews without activating a window. Click/keyboard opens interactive content. Escape closes transient UI and restores focus. Do not auto-collapse while a field has focus, a question/review is active, the pointer remains inside or the owner pins the page. Use existing ⌘J semantics; global registration must handle conflicts. Open/close geometry must remain within the selected display's safe placement bounds.
+
+## Required activity cases
+
+| Family | Cases and useful actions | Data and honesty rules |
+|---|---|---|
+| Resting/presence | Static Diwan symbol or character; startup; awake/blink; locked | No continuous idle loop; no private task text on lock |
+| Compact activity | Running agents, one process, incoming question, completed process, failed process | One current summary; source ID and action open exact run/task |
+| Session time | Elapsed active session, paused session, current stage, elapsed versus wall time | Authoritative started/paused timestamps; label the clock's meaning |
+| Task timing | Elapsed task, optional estimate, actual deadline when one exists, overdue deadline | Estimates are marked; never invent a finish countdown from an LLM guess |
+| Process progress | Repository scan/index, provisioning, tests, upload, command/tool execution | Percentage only from completed/total or trusted provider progress; unknown total uses indeterminate state |
+| Pipeline | Prepare/build/verify/review/handoff; current/completed/waiting/failed stages | Render actual workflow stages; no fake evenly spaced work percentage |
+| Parallel agents | Multiple active runs, per-run activity, queued run and capacity wait | Each row opens its run; no merged logs or contradictory counts |
+| Tool activity | Search/read, editing, commands, tests; tool waiting or failure | Plain-language summaries, safe details on demand; no sensitive command output in the notch |
+| Questions | Unanswered, drafting reply, sending, answered elsewhere, closed/expired | Revalidate question before sending; preserve draft on failure |
+| Approvals | Pending action, evidence ready, expired, already resolved, denied, high risk | Policy enforced server-side; high risk opens authenticated S05; stale versions cannot execute |
+| Blocked work | Dependency, missing input, runner unavailable, capacity, network/code-host wait | Explain the cause; other work continues; retry only where authorised |
+| Usage | Per account/session/project, exact spend, estimated allowance, missing quota | Units and period visible; unknown quota is unavailable, not 0%; estimates stay labelled |
+| Budgets | Near limit, reached, policy-paused, continuation request | Never imply larger budget without approval; percentages use the stated denominator |
+| Provider availability | Cooling/reset known, reset unknown, fallback/handoff, exhausted, auth failure | Server-provided reset only; fallback does not replay mutations or discard conversation |
+| Basic/offline | Deterministic commands with no model; disconnected control plane; reconnect | Basic and offline are distinct; cached state has timestamp; no offline authoritative action |
+| Attachments | Empty drop zone, staged files, choose agent/task, confirmation, uploading, done, failed/oversize/disallowed | Stage first; no transmission before explicit recipient/scope confirmation; validation on server/runner |
+| Task outcomes | Verified done, completed process, pending next, review needed, partial failure | Process success does not mean task Done; CI/review/evidence gates still apply |
+| Recovery | Retryable failure, permanent failure, preserved checkpoint, cancelled response, paused/resuming | Cancellation never claims a committed action was undone |
+| Conversation | Compose, thinking, streaming, source chips, answered-by, provider switch | Same stored conversation across notch/S16; no invented chain of thought or live-state answers from memory |
+| Extension | Future configurable widgets and activity ordering | Built-in declarative registry first; no remote executable widgets |
+
+The Figma Activities page has 30 cases in EN/AR and Light/Dark (120 MacBook views). This table defines additional transition/error requirements; a representative specimen does not certify every state or runtime interaction.
+
+## Time, progress and stages
+
+Use separate typed values: elapsed duration, estimated remaining duration, scheduled deadline, provider reset and measured progress. Every clock has a label and source timestamp. Active elapsed time excludes paused intervals; wall time includes them and must be called wall time. Countdown calculations use server time offset and refresh after reconnect. A provider that supplies no reset cannot show a fabricated countdown.
+
+Measured progress uses `{ completed, total, unit, updatedAt }`; reject invalid totals and impossible ranges. Unknown totals show activity plus elapsed time. Aggregate progress across runs only when the denominator is meaningful and documented; otherwise show counts and stages. A ring and colour communicate the same state as the text. Avoid generic success-green rings for running processes.
+
+## Search and command entry
+
+Search is a first-class notch page, using the existing command-palette contract (S10). ⌘K opens search; ⌘J keeps Ask Diwan. Search targets work items, run activity and catalogued commands. Conversational questions can continue to the existing Assistant. It does not silently search unrelated desktop files or clipboard contents.
+
+Design empty suggestions, focused typing/caret, grouped typed results, task/project scope, no matches and disconnected/error states. Results expose their kind and stable reference; command selection opens the appropriate policy review rather than executing on hover. Enter opens the selected result, arrows change selection, Escape dismisses and restores focus. Scope is explicit and removable. Preserve the query through transient disconnect, debounce query dispatch and discard stale result responses by request sequence. Locked state hides results and queries.
+
+Search has 24 dedicated MacBook views (6 states × EN/AR × Light/Dark). Prototype result navigation is illustrative; runtime input, search API and keyboard behaviour require implementation tests.
+
+## Attention and event ordering
+
+Use docs/04 status precedence and docs/08 severity/routing, grouped by task. Coalesce bursty updates, never suppress an unresolved question by a routine completion. Optional peeks respect quiet hours and Away mode. Critical delivery remains independent of visual animation. A peek disappearing does not acknowledge or answer it.
+
+Each event presentation has a stable ID, task/run reference, sequence/version and expiry. Reconnect fetches authoritative state, discards stale transient updates and deduplicates events. Startup may finish or skip when attention arrives, but must not lose it. Lock redacts immediately, including tooltip and accessibility text.
+
+## Startup and motion
+
+A 2600 ms deterministic startup sequence: brand-accent glow, soft character outline, eyes wake, awake hold, blink/reopen, body contraction/flattening, upward travel, docking and settled eyes. The eye pair remains continuous as the body becomes the attached notch. Hover shifts eyes slightly toward the pointer; press softens eyelids; thinking uses a finite asymmetric blink; readiness returns to an attentive pose. Meaningful status also remains available as text. It runs once per enabled app launch; settings replay is isolated to a preview. The desktop remains visible throughout startup. The MacBook illustration is presentation context, never a native full-screen curtain or replacement wallpaper. Native mode never changes or captures the real desktop. See the [startup implementation plan](superpowers/plans/2026-11-08-notch-startup.md) for exact keyframes and geometry.
+
+The geometry and character remain centred in either language. Opening starts from current pose; interrupting an animation does not snap to its old initial state. Animation work stops on settle/hide/lock/unmount/sleep. Reduced motion settles immediately and preserves all useful content. No perpetual RAF or polling for decorative idle motion.
+
+## Settings
+
+Notch settings replaces content inside the existing attached shell, preserving the eye anchor and shoulder geometry. It never opens a separate preferences window. Four tabs switch sections; return restores the previous activity. Preferences save on change. S09 may link to this same destination:
+
+- Presence: enable, display, attached/floating safe fallback, global shortcut, full-screen behaviour and startup animation.
+- Activities: visible pages/order; sessions, tools, usage, attachments and task summaries. Future widgets remain unavailable until implemented.
+- Character/motion: Diwan, static brand symbol, bundled variants later, expression preview, replay, follow system/reduce motion.
+- Attention/privacy: allowed peeks, task grouping, notification routing/quiet-hours links, lock redaction and attachment recipient requirements.
+
+Device presentation preferences live in a versioned local store validated through narrow IPC. They are not a new policy scope. Authoritative routing and policies remain in the central settings model. Changing appearance never changes provider budgets, tool permissions or account selection. Corrupt values fall back safely; a removed display resolves to an available display.
+
+## Architecture and packages
+
+| Layer | Stack / package responsibility |
+|---|---|
+| Desktop host | Electron + TypeScript in `apps/desktop`; BrowserWindow, screen, globalShortcut, powerMonitor, nativeTheme; validated preload bridge |
+| Rendering | React + Vite, shared `packages/ui`; existing Tailwind/shadcn/Radix controls, TanStack Query for server state, Zustand for presentation |
+| Motion | SVG control-point interpolation and finite RAF/WAAPI/CSS animation; no additional motion package required |
+| Contracts | Zod schemas and OpenAPI in `packages/contracts`; stable activity, metric, attachment and preference contracts |
+| Backend | Fastify/WebSocket in `apps/server`; PostgreSQL/Drizzle for durable existing domain state; never persist pose frames as business state |
+| Actions | Temporal activities/workflows and runner enforcement; existing action catalog and Assistant MCP tools |
+| Assistant | Existing provider adapters, routing/basic-mode implementation and optional local model; conversation continuity and source chips |
+| Foundations | `@diwan/tokens`, `@diwan/i18n`, ICU/Intl; semantic colours, logical CSS and bidi isolation |
+| Verification | Vitest, Playwright/Electron tests, real Mac placement/focus/performance evidence; pino/OpenTelemetry with content redaction |
+
+React/Electron/server/workflow/policy foundations are scaffolded in this checkout; this is a feature requirement, not a claim they already run. Reuse their roadmap tasks. Dependencies stay pinned in the existing pnpm catalog; no new dependency or migration is authorised merely by this document.
+
+## Delivery track
+
+1. Desktop shell feasibility, brand and rendering foundations; read-only compact/expanded activity with reconnect and lock handling.
+2. Startup, session clocks and measured/indeterminate process presentations; per-run stage integration.
+3. Questions, conversations and policy-gated actions, dependent on existing Assistant and Phase 4 enforcement.
+4. Attachment staging/recipient confirmation and safe delivery; settings, accessibility and interruption coverage.
+5. Daily-use validation, owner sign-off, then optional future widget registry. Do not delay core reliability for widget breadth.
+
+## Acceptance evidence
+
+| Requirement | Evidence required |
+|---|---|
+| Brand consistency | Logo-source check, semantic bindings and rendered Running/Needs-you/Done/Failed variants |
+| Timer truth | Tests for pauses, reconnect clock offset, unavailable reset, estimate labels and deadline expiry |
+| Progress truth | Tests for unknown total, invalid ranges, task/process distinction and stale updates |
+| Safety | Tests for policy denial, stale/double approval, answered-elsewhere question, recipient confirmation and no mutation replay |
+| Continuity | Notch/S16 conversation, draft and context preserved across fallback/reconnect |
+| Native integration | Notched/unnotched Mac, Retina/external display, negative origins, click-through margins, focus and Spaces/full-screen recordings |
+| Localisation | EN/AR text/geometry checks; light/dark desktop context; long strings and mixed-direction IDs |
+| Motion | Startup phase captures, cancellation/reduced-motion/sleep tests and measured playback, not stills alone |
+| Accessibility | Keyboard-only flow, focus restoration, screen-reader summaries, no decorative repeated announcements |
+| Completion | Appropriate local checks and CI, independent review, acceptance evidence linked before merge |
+
+## Character material
+
+The floating startup character uses satin graphite shading, broad rounded corners and a shallow curved top. Body gradient: #30304C → #1E2437 → #0F1824 → #09121A. A 1.2px edge light follows native brand hues (#B36BF5, #6A7DF6, #2FC8F0, #22D3EE), with restrained inner highlights, a soft cast shadow and a finite indigo/cyan halo. Eye fill grades from #E7FDFF through #71EFF9 to brand cyan #22D3EE.
+
+During docking, the surface settles into a black upper attachment and dark graphite lower surface. Docked and expanded surfaces share the character border gradient: violet RGB179/107/245 →indigo106/125/246 →blue-cyan47/200/240 →cyan34/211/238, with stop alphas .6/.7/.75/.45, 1.2px stroke and .7 layer opacity. A separate filled silhouette behind the opaque shell casts the visible surrounding halo: indigo .30 alpha/44px blur and cyan .25/40px, both spread6px, x offsets−12/+12 and y8, layer opacity .8. Docked poses use 28px/26px blur,4px spread and .28/.24 alpha. This broad ambient light remains at rest; it must not be replaced with a barely visible stroke shadow. Geometry keeps the same curve-command topology during flattening. Material never masks status colours or changes permissions. Reduced motion uses the settled material immediately. These values are design specifications; production semantic material tokens and runtime performance/playback verification remain required.
+
+## Consistent identity and layout
+
+Every attached surface uses the same local `Notch Identity · Satin eyes` component (`34:290`) centred horizontally in a reserved top band. The face never competes with the title as a leading icon. Settings views show the same resting identity in the camera attachment. Docking finishes on the same vertical eye anchor used by expanded content. Product status remains a separate semantic dot/label.
+
+The current MacBook specimens use these design-space defaults; native placement still adapts to safe screen bounds:
+
+- Expanded activity: 672×320, with 44px horizontal insets (24px clearance inside the 20px shoulder). Identity is 44×28 at top4; header is 28px high at y44; content begins y96. Two-column content uses 280px columns and a 24px gap.
+- Compact activity: 472×136, same identity/header anchors and 44px insets; secondary text begins y84. Numeric progress occupies a separate 64px field without colliding with the description.
+- Action footer: divider y248, 44px footer slot at y260, primary visual height40 and 16px bottom clearance. Primary is trailing: right in English, left in Arabic. Action copy names the destination/result.
+- Document shelf: three equal 184px tiles with 16px gaps, 12px internal padding, shared icon/title/meta alignment and mirrored order in Arabic.
+- Search: 672×344, same centred eye band; 44px input row at y42, scope at y104, result list at y136, keyboard guidance at y308. Result rows are 44px high with 8px gaps.
+
+Use auto-layout for header rows, detail lists, document tiles, search results and action footers. Keep body text at readable sizes and grow/scroll the content region for long content; never compress type or overlap the footer to preserve a specimen height. The layout rule applies equally across both themes and languages. Completed/remaining/total counts replace decorative charts where a historical series has no meaning.
+
+### Shared MacBook attachment
+
+Activities is the reference for every attached surface. All mockups place the display and attachment at y36, centred at x720. Reuse hardware component `37:1343`: 184×20, black, square upper corners and 8px lower corners, behind expanded content and eyes. Activity, search and settings share outward upper shoulder joins and lower curves. Expanded width is 672px; content determines height. Compact activity deliberately retains 472px width.
+
+Settings is 672×520 with 44px insets, identity at top4, title at y44, four tabs at y84, five 44px control rows with 8px gaps starting y132, helper text y400, divider y444 and a trailing return action at y456. Long content scrolls within the body. Return is right in EN, left in AR.
+
+The final resting character is 224×44, with 8px shoulder joins and 16px lower curves, attached at y36. It covers hardware without a floating rounded pill. Floating character poses transition to this geometry without resizing physical hardware.
+
+### Soft glass controls
+
+Notch actions retain existing Capsule Button instances, labels, hit areas and trailing placement. Use a translucent graphite-blue vertical gradient (RGB83/96/130 at .88 alpha →49/62/91 at .80 →32/45/65 at .78), 12px corners, a 1px reflective edge and subtle upper inner highlight. Keep text white. Selected settings tabs and search rows use the same glass family with a fine spectral border; inactive controls use a restrained neutral sheen. These are notch-scoped material overrides, not changes to the shared product library. Production must also provide distinct hover, pressed, focus and disabled states, with a solid high-contrast fallback when transparency is reduced. Persistent glow is static, including reduced motion; it must not require an idle animation loop.
+
+### Button label balance
+
+All notch action buttons are40px high with intrinsic single-line label width,18px side padding and centred alignment. Labels use14px type/20px line height. Keep text auto-width; a fixed label box can wrap even short commands. Use equal8px top/bottom padding and geometric centring, with no per-screen optical offset. Preserve locale-aware trailing placement. Audit actual rendered labels in both fonts, not just the button rectangle.
+
+### Control geometry and screen audit
+
+Switch tracks are44×24 with18×18 thumbs and equal3px insets at the active endpoint and vertically. Use fixed track dimensions,3px padding on every side and centred cross-axis layout. Mirror the endpoint for Arabic and preserve on/off semantics. Do not rescale the switch or position its thumb using independent offsets. Settings rows remain44px high with16px side insets and controls centred vertically. Tabs use centred labels; search result rows centre labels vertically.
+
+Every MacBook screen uses the `Device/MacBook` component from *Diwan — Mockups* (Language = English/Arabic), with `Screen` / `Screen AR` set to the matching `Screen/macOS Desktop` variant (Appearance × Language). Don't hand-build bezel, display, base or camera layers; change the device once in Mockups and accept the library update. The notch surface sits above the device at the y36 display edge, and `Show camera housing` is off because the notch covers it.
+
+Each screen is a 1920×1080 stage, following the Mockups scenes: a light stage for every screen, Dark included: a `Stage · background` layer pinned to the Light mode of `bg/canvas` with one blurred indigo glow (mirrored for Arabic). The screen frame keeps its Dark or Light mode for the device and notch. and the device at 240,80. Never put a device on a flat black or white box, or on a dark stage: the dark device disappears against it. Each state is one Section with four screens in a fixed order: EN Dark, EN Light, AR Dark, AR Light. Page 02 groups its screens as Reference, Character startup and Interaction. Notch surfaces inside screens are frames, not components. Mark a Section Ready for dev when the state is final.
+
+Consistency checks must traverse every current screen: hardware anchor, child containment, action label centring and intrinsic width, switch dimensions/insets, tab centring and search row centring. Pair geometry checks with enlarged control renders and representative bilingual/theme compositions. A bounds check alone does not certify optical spacing.
+
+### Seamless top attachment
+
+Attached notch borders are open paths following the shoulders, sides and lower curve only. Omit the horizontal closing segment at the display edge; it must remain black and continuous with the Mac bezel. Floating character borders may remain closed. Expanded ambient lighting is clipped at the display top: a transparent frame at local y0 contains the halo silhouette and extends80px beyond the sides/bottom. This preserves visible side/lower glow without colouring the top attachment.
+
+Activities uses the same40px action height,18px horizontal padding and equal8px vertical padding as Settings. Validate all 96 Activities actions across both languages/themes using a rendered control sheet as well as geometry checks.
+
+## Workflow expansion
+
+The existing Diwan Notch shell now supports the following designed journeys. They extend the content and navigation model; they do not replace the character, materials, control styles or geometry. In the same Figma file, **05 · Workflows** (`59:14`) contains 27 states ×EN/AR ×Light/Dark = 108 MacBook views. Start from the linked journey index (`61:773`). Example records and numerical values are design fixtures, not live workspace data.
+
+| Journey | Designed sequence | Ownership and behaviour |
+|---|---|---|
+| Change requests | Inbox → request details → evidence → approval handoff | GitHub/GitLab own request/CI state. Evidence binds to the exact commit. High-risk merge continues through authenticated S05; the notch never merges merely by navigating. |
+| Checks and recovery | Pipeline → failed check → confirm recovery task → created | Show safe failure summary. Explicit, idempotent task creation; task creation does not start a run or automatically retry a command. |
+| Agent activity | Agents → run detail → tool timeline → usage | Stable run IDs, source timestamps, reported tool actions only. Input/output/cache are separate; subscription allowance remains labelled estimated. |
+| Notifications | Grouped inbox → agent question → reply draft → delivered; failed-send draft | Existing severities/thread grouping and current question version. Preserve drafts on failure; revalidate before send and after reconnect. No arbitrary OS-app notification capture. |
+| Daily progress | Done/remaining summary → next task → relevant checks | Derived from board status and dependencies. No other-app screen-time tracking or invented completion countdown. |
+| Machine resources | Local readings → offline/stale machine detail | CPU, memory, free disk, run capacity, connectivity and runner transfer, all scoped to the selected machine and observed time. Separate from AI cost/credits. Unsupported readings are unavailable, never zero. |
+| Feedback | Local bug-report draft → review included data → saved locally | No diagnostics included by default. No support destination is assumed. Nothing is sent until a destination exists and the owner explicitly confirms the exact report/attachments. |
+| Shared states | Empty review inbox, disconnected cache, locked/redacted | All private text/accessibility labels redact on lock. Offline writes are unavailable; saved drafts remain local. |
+
+Details use the current 672×520 in-notch surface, a reserved eye band, context line at y80 and body at y116. Header/footer remain stable while the body scrolls as required. One primary action stays trailing, with Back on the opposite side. All controls inherit the corrected equal-padding contract. The side/bottom halo is clipped below the display edge and the border path remains open at the top.
+
+The prototype has 228 local navigation links, 4 links to existing S05 approval designs, and 44 journey-index entry links. All 108 screens are reachable from the index. It demonstrates navigation and representative outcomes, not actual text entry, network delivery, authentication, machine monitoring or action execution. Loading, stale evidence, resolved-elsewhere, dynamic long-content and runtime accessibility remain implementation acceptance cases, not implied certifications from these specimens.
+
+Implementation ownership, typed contracts, tests and delivery order are in [the workflow implementation plan](superpowers/plans/2026-11-08-notch-workflows.md). Existing desktop/server entry points are scaffolds; this design does not imply those runtime foundations already work. Slack/external messaging, Jira sync, broad desktop analytics, remote widget execution and configured support delivery remain outside this extension.
+
+## Canonical control and icon contract
+
+The shared Capsule Button main components centre their visible content group, including when the instance has a fixed width or fills its parent. Do not rely on per-screen alignment overrides to compensate for a start-aligned master. The source correction applies to all 72 variants of the existing library family; it does not introduce a separate button family.
+
+Notch product actions use 40px height,18px side padding,8px vertical padding,14px Medium type with 24px leading, and intrinsic single-line labels. An optional16px icon is separated from the label by 8px. Centre the complete group geometrically. English uses Geist; Arabic uses Readex Pro. Set language mode explicitly. Recreate legacy scaled instances from the clean master; do not rescale text-bearing controls or allow label changes to restore old font overrides. Preserve the label property, intent, reaction and logical trailing placement when migrating. Documentation index controls may use 36px height with 6px vertical padding.
+
+Use existing Diwan icon components to communicate content roles: change requests, CI, runs, tools, time, usage, attachments, notifications, privacy and machine resources. Include a header role icon, row icons where they improve scanning, and a directional affordance for navigable rows. Use a single16/20px sizing scale and the existing foreground token. Icons supplement visible text; never replace state labels or create new meanings through colour alone. Mirror only directional glyphs in Arabic.
+
+When a row or header names a known provider or tool (for example the agent on a run), its role badge may show that product's `Brand/*` mark from the Design System, always `Appearance=Dark` because the notch is black in both themes. Brand marks keep their own colours: do not apply `text/on-accent` or any Diwan tint, do not add status dots inside the badge, and never mirror them. Actions, change requests, CI and other content types keep functional `Icon/*` glyphs. See [12 §5.2](12-design-system-and-brand.md).
+
+Metric value/caption stacks share one alignment anchor. Arabic numeric blocks align right while preserving the order of numbers/code. Rebuild inherited overlapping metric stacks as fresh auto-layout groups. Account for icon width before assigning label width; do not compress text to preserve a specimen height.
+
+Required regression evidence now includes fixed and parent-fill widths, label changes after creation, correct family/size/leading in both languages, visible-group centring, sibling-overlap detection and the existing locale/theme layouts. The current evidence is in `docs/design-evidence/NOTCH/consistency/`; earlier box-only audits do not substitute for these checks.

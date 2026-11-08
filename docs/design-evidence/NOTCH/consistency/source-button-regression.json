@@ -1,0 +1,1169 @@
+{
+  "reproducedBefore": {
+    "variant": "Prominent / MD / LTR / Default",
+    "width": 320,
+    "oldPrimary": "MIN",
+    "oldCentreError": -55
+  },
+  "after": {
+    "sourceVariants": 72,
+    "cases": 144,
+    "errors": [],
+    "results": [
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Default",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Default",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=LTR, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=MD, Direction=RTL, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=LTR, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Prominent, Size=LG, Direction=RTL, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=LTR, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=MD, Direction=RTL, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=LTR, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Glass, Size=LG, Direction=RTL, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=LTR, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=MD, Direction=RTL, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=LTR, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Hover",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Hover",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Focus",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Focus",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Pressed",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Pressed",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Disabled",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Disabled",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Loading",
+        "label": "short",
+        "width": 240,
+        "centreError": 0,
+        "verticalError": 0
+      },
+      {
+        "variant": "Variant=Plain, Size=LG, Direction=RTL, State=Loading",
+        "label": "long",
+        "width": 480,
+        "centreError": 0,
+        "verticalError": 0
+      }
+    ],
+    "removedNodeIds": [
+      "248:1004",
+      "248:1012",
+      "248:1018",
+      "248:1026",
+      "248:1032",
+      "248:1040",
+      "248:1046",
+      "248:1054",
+      "248:1060",
+      "248:1068",
+      "248:1074",
+      "248:1082",
+      "248:1088",
+      "248:1096",
+      "248:1102",
+      "248:1110",
+      "248:1116",
+      "248:1124",
+      "248:1130",
+      "248:1138",
+      "248:1144",
+      "248:1152",
+      "248:1158",
+      "248:1166",
+      "248:1172",
+      "248:1180",
+      "248:1186",
+      "248:1195",
+      "248:1202",
+      "248:1210",
+      "248:1216",
+      "248:1224",
+      "248:1230",
+      "248:1238",
+      "248:1244",
+      "248:1252",
+      "248:1258",
+      "248:1267",
+      "248:1274",
+      "248:1282",
+      "248:1288",
+      "248:1296",
+      "248:1302",
+      "248:1310",
+      "248:1316",
+      "248:1324",
+      "248:1330",
+      "248:1339",
+      "248:1346",
+      "248:1354",
+      "248:1360",
+      "248:1368",
+      "248:1374",
+      "248:1382",
+      "248:1388",
+      "248:1396",
+      "248:1402",
+      "248:1411",
+      "248:1418",
+      "248:1426",
+      "248:1432",
+      "248:1440",
+      "248:1446",
+      "248:1454",
+      "248:1460",
+      "248:1468",
+      "248:1474",
+      "248:1483",
+      "248:1490",
+      "248:1498",
+      "248:1504",
+      "248:1512",
+      "248:1518",
+      "248:1526",
+      "248:1532",
+      "248:1540",
+      "248:1546",
+      "248:1555",
+      "248:1562",
+      "248:1570",
+      "248:1576",
+      "248:1584",
+      "248:1590",
+      "248:1598",
+      "248:1604",
+      "248:1612",
+      "248:1618",
+      "248:1627",
+      "248:1634",
+      "248:1642",
+      "248:1648",
+      "248:1656",
+      "248:1662",
+      "248:1670",
+      "248:1676",
+      "248:1684",
+      "248:1690",
+      "248:1699",
+      "248:1706",
+      "248:1714",
+      "248:1720",
+      "248:1728",
+      "248:1734",
+      "248:1742",
+      "248:1748",
+      "248:1756",
+      "248:1762",
+      "248:1771",
+      "248:1778",
+      "248:1786",
+      "248:1792",
+      "248:1800",
+      "248:1806",
+      "248:1814",
+      "248:1820",
+      "248:1828",
+      "248:1834",
+      "248:1843",
+      "248:1850",
+      "248:1858",
+      "248:1864",
+      "248:1872",
+      "248:1878",
+      "248:1886",
+      "248:1892",
+      "248:1900",
+      "248:1906",
+      "248:1915",
+      "248:1922",
+      "248:1930",
+      "248:1936",
+      "248:1944",
+      "248:1950",
+      "248:1958",
+      "248:1964",
+      "248:1972",
+      "248:1978",
+      "248:1987",
+      "248:1994",
+      "248:2002",
+      "248:2008",
+      "248:2016",
+      "248:2022",
+      "248:2030"
+    ]
+  }
+}

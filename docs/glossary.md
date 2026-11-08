@@ -47,6 +47,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Usage | Usage | الاستهلاك | `usage` | Tokens and cost |
 | Assistant | Diwan Assistant | مساعد ديوان | `assistant` | The built-in agent you talk to |
 | Ask Diwan | Ask Diwan | اسأل ديوان | `askDiwan` | Entry point to the Assistant (⌘J) |
+| Diwan Notch | Diwan Notch | شريط ديوان | `notch` | Optional top-edge Mac activity surface for the Assistant and agent work |
 | Basic mode | Basic mode | الوضع الأساسي | `basicMode` | Assistant without any model (deterministic commands) |
 | Answered by | Answered by | أجاب | `answeredBy` | Provider/model that produced an answer |
 | Credits | Credits | الرصيد | `credits` | Remaining quota (exact for API, estimated for plans) |

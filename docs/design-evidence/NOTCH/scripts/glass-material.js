@@ -1,0 +1,11 @@
+const p=await figma.getNodeByIdAsync(PAGE_ID);await figma.setCurrentPageAsync(p);const changed=[],created=[];let buttons=0,shells=0;
+const grad=(stops,vertical=false)=>({type:'GRADIENT_LINEAR',gradientTransform:vertical?[[0,1,0],[-1,0,1]]:[[.85,.35,-.08],[-.35,.85,.18]],gradientStops:stops.map(([position,r,g,b,a])=>({position,color:{r:r/255,g:g/255,b:b/255,a}}))});
+const edge=grad([[0,179,107,245,.45],[.35,106,125,246,.65],[.72,47,200,240,.7],[1,34,211,238,.4]]);
+const shadow=(r,g,b,a,radius,x=0,y=0)=>({type:'DROP_SHADOW',color:{r:r/255,g:g/255,b:b/255,a},offset:{x,y},radius,spread:0,visible:true,blendMode:'NORMAL'});
+for(const f of p.children.filter(n=>n.type==='FRAME')){
+for(const s of f.children.filter(n=>n.name==='Search notch'||n.name==='Notch shell · Settings'||n.type==='COMPONENT')){const identity=s.children.find(n=>n.name==='Identity · centred eyes');if(!identity)continue;const bg=s.children.find(n=>n.type==='VECTOR'&&n.name!=='Notch · spectral rim');if(!bg)continue;s.clipsContent=false;let rim=s.children.find(n=>n.name==='Notch · spectral rim');if(!rim){rim=bg.clone();s.insertChild(s.children.indexOf(bg)+1,rim);rim.name='Notch · spectral rim';created.push(rim.id);}rim.fills=[];rim.strokes=[edge];rim.strokeWeight=1;rim.opacity=.8;rim.effects=[shadow(106,125,246,.15,14,-3,3),shadow(34,211,238,.13,12,3,3)];changed.push(s.id,rim.id);shells++;
+}
+for(const b of f.findAll(n=>n.type==='INSTANCE'&&n.name==='Capsule Button')){b.fills=[grad([[0,83,96,130,.88],[.45,49,62,91,.80],[1,32,45,65,.78]],true)];b.strokes=[grad([[0,207,234,255,.48],[.45,149,166,227,.22],[1,90,208,232,.28]],true)];b.strokeWeight=1;b.cornerRadius=12;b.effects=[shadow(0,0,0,.18,8,0,3),{type:'INNER_SHADOW',color:{r:.85,g:.94,b:1,a:.14},offset:{x:0,y:1},radius:1,spread:0,visible:true,blendMode:'NORMAL'}];changed.push(b.id);buttons++;}
+for(const rim of f.children.filter(n=>n.name==='Character · spectral rim')){const body=f.children.find(n=>n.name==='Diwan character · body');if(body&&body.height<=47){rim.opacity=.8;rim.strokes=[edge];rim.effects=[shadow(106,125,246,.15,12,-2,2),shadow(34,211,238,.14,10,2,2)];changed.push(rim.id);}}
+}
+return{page:p.name,buttons,shells,createdNodeIds:created,mutatedNodeIds:changed};
