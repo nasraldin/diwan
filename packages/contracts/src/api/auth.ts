@@ -432,7 +432,7 @@ export const startTotpEnrolment = defineRoute({
   method: "POST",
   path: "/v1/auth/totp",
   summary: "Start setting up two-step sign-in",
-  description: `Returns a new secret. Two-step sign-in stays off until confirmTotp. ${STEP_UP}`,
+  description: `Returns a new secret, once; it replaces any setup not yet confirmed. Two-step sign-in stays as it is until confirmTotp, which also replaces an older secret. ${STEP_UP}`,
   tags,
   auth: "owner",
   responses: {
@@ -454,6 +454,11 @@ export const confirmTotp = defineRoute({
   responses: {
     200: { description: "The owner, with twoStepEnabled", schema: Owner },
     ...commonErrors,
+    400: {
+      description:
+        "The request failed validation, or the code does not match the secret startTotpEnrolment returned: wrong, already used, or no setup started (bad_request, with an issue at body.code: validation.twoStepCodeWrong)",
+      schema: ApiError,
+    },
     ...stepUpUnauthorized,
   },
 });
@@ -470,6 +475,11 @@ export const disableTotp = defineRoute({
   responses: {
     200: { description: "The owner, without twoStepEnabled", schema: Owner },
     ...commonErrors,
+    400: {
+      description:
+        "The request failed validation, or the code is not a current code: wrong, already used, or two-step sign-in is off (bad_request, with an issue at body.code: validation.twoStepCodeWrong)",
+      schema: ApiError,
+    },
     ...stepUpUnauthorized,
   },
 });

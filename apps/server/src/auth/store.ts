@@ -43,6 +43,20 @@ export interface AttemptState {
   lockedUntil: Date | null;
 }
 
+/** The owner's TOTP references: the active secret, one being set up, and the last step used. */
+export interface TotpState {
+  secretRef: string | null;
+  pendingSecretRef: string | null;
+  lastUsedStep: number | null;
+}
+
+/** Two-step sign-in as it is turned on. */
+export interface ActiveTotp {
+  secretRef: string;
+  confirmedAt: Date;
+  lastUsedStep: number;
+}
+
 /** Device fields that change after it is created. */
 export type DevicePatch = Partial<{
   name: string;
@@ -246,6 +260,41 @@ export class AuthStore {
     await tx.update(owner).set({ totpLastUsedStep: step });
   }
 
+  /**
+   * The owner's TOTP references, or null before the owner is created. Pass `lock` inside a
+   * transaction to hold the owner row until it commits.
+   */
+  async getTotpState(tx: Executor = this.db, lock = false): Promise<TotpState | null> {
+    const query = tx
+      .select({
+        secretRef: owner.totpSecretRef,
+        pendingSecretRef: owner.totpPendingSecretRef,
+        lastUsedStep: owner.totpLastUsedStep,
+      })
+      .from(owner);
+    const [row] = lock ? await query.for("update") : await query;
+    return row ?? null;
+  }
+
+  /** Points at a new secret being set up (or none); the active secret is left alone. */
+  async setTotpPending(secretRef: string | null, tx: Executor = this.db): Promise<void> {
+    await tx.update(owner).set({ totpPendingSecretRef: secretRef });
+  }
+
+  /**
+   * Turns two-step sign-in on with this secret, or off with null. Either way nothing is being
+   * set up any more. Delete the secrets these replace after this, not before (the owner row
+   * references them).
+   */
+  async setTotp(totp: ActiveTotp | null, tx: Executor = this.db): Promise<void> {
+    await tx.update(owner).set({
+      totpSecretRef: totp?.secretRef ?? null,
+      totpConfirmedAt: totp?.confirmedAt ?? null,
+      totpLastUsedStep: totp?.lastUsedStep ?? null,
+      totpPendingSecretRef: null,
+    });
+  }
+
   // ── Recovery codes ───────────────────────────────────────────────────────
 
   /** Marks the unused code with this hash used, atomically; false when there is none. */
@@ -264,6 +313,16 @@ export class AuthStore {
       .from(recoveryCodes)
       .where(isNull(recoveryCodes.usedAt));
     return row?.left ?? 0;
+  }
+
+  /** Deletes every recovery code, used or not, and stores these hashes instead. */
+  async replaceRecoveryCodes(
+    hashes: readonly string[],
+    at: Date,
+    tx: Executor = this.db,
+  ): Promise<void> {
+    await tx.delete(recoveryCodes);
+    await this.insertRecoveryCodes(hashes, at, tx);
   }
 
   async insertRecoveryCodes(
@@ -291,8 +350,10 @@ export class AuthStore {
     });
   }
 
-  async findDevice(id: string, tx: Executor = this.db): Promise<DeviceRecord | null> {
-    const [row] = await tx.select().from(devices).where(eq(devices.id, id));
+  /** Pass `lock` inside a transaction to hold the device row until it commits. */
+  async findDevice(id: string, tx: Executor = this.db, lock = false): Promise<DeviceRecord | null> {
+    const query = tx.select().from(devices).where(eq(devices.id, id));
+    const [row] = lock ? await query.for("update") : await query;
     return row === undefined ? null : toDeviceRecord(row);
   }
 
@@ -358,19 +419,31 @@ export class AuthStore {
     return row === undefined ? null : toSessionRecord(row);
   }
 
-  /** A session whose device is not revoked: revoking a device cuts its sessions whatever the path. */
-  private async findLiveDeviceSession(where: SQL, tx: Executor): Promise<SessionRecord | null> {
-    const [row] = await tx
+  /**
+   * A session whose device is not revoked: revoking a device cuts its sessions whatever the
+   * path. `lock` holds the device row and then the session row until the transaction commits
+   * (the order a device revoke writes them in).
+   */
+  private async findLiveDeviceSession(
+    where: SQL,
+    tx: Executor,
+    lock = false,
+  ): Promise<SessionRecord | null> {
+    const query = tx
       .select({ session: sessions })
       .from(sessions)
       .innerJoin(devices, and(eq(devices.id, sessions.deviceId), isNull(devices.revokedAt)))
       .where(where);
+    const [row] = lock ? await query.for("update", { of: [devices, sessions] }) : await query;
     return row === undefined ? null : toSessionRecord(row.session);
   }
 
-  /** The session, or null when it is unknown or its device is revoked. */
-  findSessionById(id: string, tx: Executor = this.db): Promise<SessionRecord | null> {
-    return this.findLiveDeviceSession(eq(sessions.id, id), tx);
+  /**
+   * The session, or null when it is unknown or its device is revoked. Pass `lock` inside a
+   * transaction to hold its device and session rows until it commits.
+   */
+  findSessionById(id: string, tx: Executor = this.db, lock = false): Promise<SessionRecord | null> {
+    return this.findLiveDeviceSession(eq(sessions.id, id), tx, lock);
   }
 
   /** The session holding this access token, or null when unknown or its device is revoked. */
@@ -460,6 +533,15 @@ export class AuthStore {
       .onConflictDoNothing({ target: passkeys.id })
       .returning({ id: passkeys.id });
     return rows.length > 0;
+  }
+
+  /** Deletes the passkeys bound to this device alone (`singleDevice`); returns how many. */
+  async deleteSingleDevicePasskeys(deviceId: string, tx: Executor = this.db): Promise<number> {
+    const rows = await tx
+      .delete(passkeys)
+      .where(and(eq(passkeys.deviceId, deviceId), eq(passkeys.deviceType, "singleDevice")))
+      .returning({ id: passkeys.id });
+    return rows.length;
   }
 
   /** A successful assertion: the new signature counter and the time of use. */

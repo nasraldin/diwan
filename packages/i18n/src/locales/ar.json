@@ -169,6 +169,7 @@
   "validation.severityForEvent": "لا يقبل هذا الإشعار هذا المستوى من الأهمية. اختر مستوى يسمح به الحدث.",
   "validation.timeZone": "اكتب اسم المنطقة الزمنية، مثل \u2066Asia/Dubai\u2069.",
   "validation.twoStepCode": "أدخل رمز التحقق بخطوتين من تطبيق المصادقة، وهو 6 أرقام.",
+  "validation.twoStepCodeWrong": "لم يُقبل رمز التحقق بخطوتين هذا. انتظر الرمز التالي في تطبيق المصادقة ثم أدخله.",
   "validation.workItemKey": "اكتب مفتاح المشروع ثم شرطة ثم رقمًا، مثل \u2066AJR-142\u2069.",
 
   "validation.issue.invalid_type": "يحتاج هذا الحقل إلى نوع آخر من القيم. راجع ما يتوقعه.",

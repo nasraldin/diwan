@@ -34,7 +34,8 @@ export const revokeDevice = defineRoute({
   method: "POST",
   path: "/v1/devices/{deviceId}/revoke",
   summary: "Revoke a device",
-  description: "Ends its sessions and its device key. It must sign in again as a new device.",
+  description:
+    "Ends its sessions and its device key, closes its event streams (4401) and deletes its single-device passkeys; synced passkeys stay. It must sign in again as a new device. Revoking the calling device signs it out. A device revoked already is answered as it is.",
   tags,
   auth: "owner",
   params: DeviceParams,
@@ -51,7 +52,8 @@ export const confirmDevice = defineRoute({
   method: "POST",
   path: "/v1/devices/{deviceId}/confirm",
   summary: "Confirm a new sign-in was the owner",
-  description: "Answers the new-device notification with “It was me”.",
+  description:
+    "Answers the new-device notification with “It was me”. A device confirmed already keeps its first confirmedAt.",
   tags,
   auth: "owner",
   params: DeviceParams,

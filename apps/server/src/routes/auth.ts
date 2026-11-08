@@ -8,26 +8,35 @@ import {
   type PublicKeyCredentialRequestOptionsJSON,
   Session,
   type SignInResult,
+  ValidationMessage,
   addPasskey,
+  confirmTotp,
+  disableTotp,
   getPasskeyRegistrationOptions,
   getPasskeySignInOptions,
   getUnlockOptions,
   refreshSession,
+  regenerateRecoveryCodes,
   signInWithPassword,
   signInWithPasskey,
   signInWithRecoveryCode,
   signOut,
+  startTotpEnrolment,
   unlockSession,
 } from "@diwan/contracts";
 import type { FastifyInstance } from "fastify";
 
 import { verifyPassword } from "../auth/password.js";
-import { hashRecoveryCode, normaliseRecoveryCode } from "../auth/recovery-codes.js";
+import {
+  hashRecoveryCode,
+  newRecoveryCodes,
+  normaliseRecoveryCode,
+} from "../auth/recovery-codes.js";
 import type { SecretStore } from "../auth/secrets.js";
 import type { SessionService } from "../auth/sessions.js";
 import type { CompletedSignIn, Locked, SignInInput, SignInService } from "../auth/sign-in.js";
 import type { AuthStore } from "../auth/store.js";
-import { verifyTotp } from "../auth/totp.js";
+import { base32Encode, newTotpSecret, otpauthUri, verifyTotp } from "../auth/totp.js";
 import { CHALLENGE_TTL_MS, type ChallengePurpose, type Webauthn } from "../auth/webauthn.js";
 import type { Executor } from "../db/client.js";
 import type { EventLog } from "../events/log.js";
@@ -45,6 +54,16 @@ export interface AuthRouteOptions {
 
 const error = <C extends string>(code: C) => ({ code, issues: [], retryAfterSeconds: null });
 
+/** A two-step code that matches no usable step: wrong, used already, or nothing to check it against. */
+const wrongCode = {
+  code: "bad_request" as const,
+  issues: [{ path: ["body", "code"], message: ValidationMessage.twoStepCodeWrong }],
+  retryAfterSeconds: null,
+};
+
+/** The user handle passkeys are registered with: base64url of the owner id's UTF-8 bytes. */
+const userHandle = (ownerId: string): string => Buffer.from(ownerId, "utf8").toString("base64url");
+
 /** A completed sign-in and the owner and codes left as they stand after it. */
 interface SignedIn {
   completed: CompletedSignIn;
@@ -54,9 +73,9 @@ interface SignedIn {
 
 /**
  * Sign-in with the password or a recovery code (counted toward the failed-attempt lock) or a
- * passkey (not counted, and not blocked by the lock), passkey unlock and registration, token
- * refresh and sign-out (docs/14 §3). Nothing here logs a password, code, token, key, challenge
- * or assertion.
+ * passkey (not counted, and not blocked by the lock), passkey unlock and registration, two-step
+ * setup, recovery-code regeneration, token refresh and sign-out (docs/14 §3). Nothing here logs
+ * a password, code, TOTP secret, token, key, challenge or assertion.
  */
 export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptions): void {
   const { store, sessions, signIn, secrets, webauthn, eventLog, now } = options;
@@ -100,7 +119,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
       // Two-step sign-in is asked for only on a device that has not signed in before.
       if (owner.totp !== null && (await signIn.knownDevice(body.credential, tx)) === null) {
         if (body.twoStepCode === null) return "totp_required";
-        const secret = await secrets.get(owner.totp.secretRef);
+        const secret = await secrets.get(owner.totp.secretRef, tx);
         const step = verifyTotp(secret, body.twoStepCode, now(), owner.totp.lastUsedStep);
         if (step === null) return "failed";
         await store.setTotpLastUsedStep(step, tx);
@@ -168,6 +187,9 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     const outcome = await store.transaction(async (tx): Promise<SignedIn | null> => {
       // The owner row first (lock order: owner → device → event log head).
       if ((await store.getAttemptState(tx, true)) === null) return null;
+      // A user handle, when the authenticator sends one, must be the owner's.
+      const handle = body.response.response.userHandle;
+      if (handle !== undefined && handle !== userHandle((await ownerRecord(tx)).id)) return null;
       const passkey = await store.findPasskey(body.response.id, tx, true);
       if (passkey === null) return null;
       const verified = await webauthn.verifySignIn(body.response, expected, passkey);
@@ -195,6 +217,11 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     const expected = await store.consumeChallenge(body.challengeId, "unlock", sessionId, now());
     if (expected === null) return { status: 401, body: error("unauthorized") };
     const unlocked = await store.transaction(async (tx) => {
+      // The owner row first (lock order: owner → device → passkey), then the session again:
+      // it may have been signed out or its device revoked since the auth hook let it in.
+      if ((await store.getAttemptState(tx, true)) === null) return null;
+      const current = await store.findSessionById(sessionId, tx, true);
+      if (current?.revokedAt !== null) return null;
       const passkey = await store.findPasskey(body.response.id, tx, true);
       if (passkey === null) return null;
       const verified = await webauthn.verifySignIn(body.response, expected, passkey);
@@ -248,6 +275,84 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     });
     if (!saved) return { status: 400, body: error("bad_request") };
     return { status: 201, body: passkey };
+  });
+
+  // ── Two-step sign-in (TOTP) and recovery codes ───────────────────────────
+  // Wrong codes here are not counted toward the sign-in lock: these routes need a session that
+  // signed in or unlocked in the last 10 minutes already. Codes are still single-use.
+
+  /** Appends `owner.updated` (last: the append holds the event log head) and returns the owner. */
+  const ownerUpdated = async (tx: Executor) => {
+    const owner = store.toOwner(await ownerRecord(tx));
+    await eventLog.append([{ type: "owner.updated", payload: owner }], tx);
+    return owner;
+  };
+
+  /** The TOTP references with the owner row locked (lock order: owner first). */
+  const totpState = async (tx: Executor) => {
+    const state = await store.getTotpState(tx, true);
+    if (state === null) throw new Error("a signed-in session without an owner");
+    return state;
+  };
+
+  registerRoute(app, startTotpEnrolment, async () => {
+    const secret = newTotpSecret();
+    const email = await store.transaction(async (tx) => {
+      const state = await totpState(tx);
+      const ref = await secrets.put("totp_pending", secret, tx);
+      await store.setTotpPending(ref, tx);
+      // After the owner row points at the new one: the old row is no longer referenced.
+      if (state.pendingSecretRef !== null) await secrets.delete(state.pendingSecretRef, tx);
+      return (await ownerRecord(tx)).email;
+    });
+    const base32 = base32Encode(secret);
+    return { status: 200, body: { otpauthUri: otpauthUri(base32, email), secret: base32 } };
+  });
+
+  registerRoute(app, confirmTotp, async ({ body }) => {
+    const at = now();
+    const owner = await store.transaction(async (tx) => {
+      const state = await totpState(tx);
+      const pendingRef = state.pendingSecretRef;
+      if (pendingRef === null) return null;
+      const secret = await secrets.get(pendingRef, tx);
+      const step = verifyTotp(secret, body.code, at, null);
+      if (step === null) return null;
+      // The purpose is bound into the encryption, so the active secret is a new `totp` row.
+      const secretRef = await secrets.put("totp", secret, tx);
+      await store.setTotp({ secretRef, confirmedAt: at, lastUsedStep: step }, tx);
+      await secrets.delete(pendingRef, tx);
+      if (state.secretRef !== null) await secrets.delete(state.secretRef, tx);
+      return ownerUpdated(tx);
+    });
+    if (owner === null) return { status: 400, body: wrongCode };
+    return { status: 200, body: owner };
+  });
+
+  registerRoute(app, disableTotp, async ({ body }) => {
+    const owner = await store.transaction(async (tx) => {
+      const { secretRef, pendingSecretRef, lastUsedStep } = await totpState(tx);
+      if (secretRef === null) return null;
+      const secret = await secrets.get(secretRef, tx);
+      if (verifyTotp(secret, body.code, now(), lastUsedStep) === null) return null;
+      await store.setTotp(null, tx);
+      await secrets.delete(secretRef, tx);
+      if (pendingSecretRef !== null) await secrets.delete(pendingSecretRef, tx);
+      return ownerUpdated(tx);
+    });
+    if (owner === null) return { status: 400, body: wrongCode };
+    return { status: 200, body: owner };
+  });
+
+  registerRoute(app, regenerateRecoveryCodes, async () => {
+    const codes = newRecoveryCodes();
+    await store.transaction(async (tx) => {
+      if ((await store.getAttemptState(tx, true)) === null) {
+        throw new Error("a signed-in session without an owner");
+      }
+      await store.replaceRecoveryCodes(codes.map(hashRecoveryCode), now(), tx);
+    });
+    return { status: 200, body: { codes } };
   });
 
   registerRoute(app, refreshSession, async ({ body }) => {

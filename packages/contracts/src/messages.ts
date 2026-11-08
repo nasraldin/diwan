@@ -36,6 +36,7 @@ export const ValidationMessage = {
   severityForEvent: "validation.severityForEvent",
   timeZone: "validation.timeZone",
   twoStepCode: "validation.twoStepCode",
+  twoStepCodeWrong: "validation.twoStepCodeWrong",
   workItemKey: "validation.workItemKey",
 } as const;
 

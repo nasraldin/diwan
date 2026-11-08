@@ -46,8 +46,8 @@ export function encodeCbor(value: Cbor): Buffer {
 
 // ── The authenticator ───────────────────────────────────────────────────────
 
-const UP = 0x01;
-const UV = 0x04;
+export const UP = 0x01;
+export const UV = 0x04;
 const AT = 0x40;
 
 const b64url = (bytes: Uint8Array): string => Buffer.from(bytes).toString("base64url");
@@ -55,7 +55,7 @@ const sha256 = (data: Uint8Array | string): Buffer => createHash("sha256").updat
 
 /**
  * A software passkey for tests: one EC P-256 (ES256) credential, `none` attestation, user
- * presence and verification always set. `origin` goes in clientDataJSON, `rpId` is hashed into
+ * presence and verification set unless `assertionFlags` says otherwise. `origin` goes in clientDataJSON, `rpId` is hashed into
  * the authenticator data; change either to test the server's checks.
  */
 export class SoftwareAuthenticator {
@@ -66,8 +66,13 @@ export class SoftwareAuthenticator {
   readonly credentialId: Buffer = randomBytes(32);
   private readonly privateKey: KeyObject;
   private readonly publicKey: KeyObject;
-  /** The user handle the registration options gave; returned in each assertion. */
-  private userHandle: string | undefined;
+  /**
+   * The user handle the registration options gave; returned in each assertion. Set it to test
+   * the server's check, or to undefined to leave it out.
+   */
+  userHandle: string | undefined;
+  /** The flags in each assertion's authenticator data; UP|UV by default. */
+  assertionFlags = UP | UV;
 
   constructor(origin: string, rpId: string) {
     this.origin = origin;
@@ -125,7 +130,7 @@ export class SoftwareAuthenticator {
   assert(options: PublicKeyCredentialRequestOptionsJSON): AuthenticationResponseJSON {
     this.counter += 1;
     const clientDataJSON = this.clientData("webauthn.get", options.challenge);
-    const authData = this.authDataHead(UP | UV);
+    const authData = this.authDataHead(this.assertionFlags);
     // Node signs EC keys as DER, which is what WebAuthn's ES256 signatures are.
     const signature = sign("sha256", Buffer.concat([authData, sha256(clientDataJSON)]), {
       key: this.privateKey,

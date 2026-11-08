@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import {
   type DeviceCredential,
   Notification,
@@ -12,10 +14,10 @@ import {
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { MAC, OWNER, authHeaders, signUpOwner } from "../../test/auth.js";
+import { MAC, OWNER, authHeaders, signInNewDevice, signUpOwner } from "../../test/auth.js";
 import { type TestClock, createTestClock } from "../../test/clock.js";
 import { TEST_RP_ID, TEST_RP_ORIGIN, type TestServer, startTestServer } from "../../test/server.js";
-import { SoftwareAuthenticator } from "../../test/webauthn.js";
+import { SoftwareAuthenticator, UP } from "../../test/webauthn.js";
 
 const MINUTE = 60_000;
 const WRONG = "not the right password at all";
@@ -259,6 +261,54 @@ describe("passkey registration and sign-in", () => {
     );
   });
 
+  it("an assertion for another user handle is refused", async () => {
+    const { server, headers } = await setup();
+    const { authenticator } = await registerPasskey(server, headers);
+    authenticator.userHandle = Buffer.from(randomUUID(), "utf8").toString("base64url");
+    await expectError(
+      await passkeySignIn(server, authenticator, await signInOptions(server)),
+      401,
+      "unauthorized",
+    );
+    // Without a user handle the credential id alone identifies the passkey.
+    authenticator.userHandle = undefined;
+    await json(
+      await passkeySignIn(server, authenticator, await signInOptions(server)),
+      200,
+      (value) => SignInResult.parse(value),
+    );
+  });
+
+  it("an assertion without user verification is refused", async () => {
+    const { server, headers } = await setup();
+    const { authenticator } = await registerPasskey(server, headers);
+    authenticator.assertionFlags = UP;
+    await expectError(
+      await passkeySignIn(server, authenticator, await signInOptions(server)),
+      401,
+      "unauthorized",
+    );
+  });
+
+  it("a signature counter that goes back is refused", async () => {
+    const { server, headers } = await setup();
+    const { authenticator } = await registerPasskey(server, headers);
+    await json(
+      await passkeySignIn(server, authenticator, await signInOptions(server)),
+      200,
+      (value) => SignInResult.parse(value),
+    );
+    // The stored counter is 1 now; a cloned authenticator replays 1 again.
+    authenticator.counter = 0;
+    await expectError(
+      await passkeySignIn(server, authenticator, await signInOptions(server)),
+      401,
+      "unauthorized",
+    );
+    const [stored] = await sql<{ counter: string }>(server, "SELECT counter FROM passkeys");
+    expect(Number(stored?.counter)).toBe(1);
+  });
+
   it("a challenge cannot be used twice", async () => {
     const { server, headers } = await setup();
     const { authenticator } = await registerPasskey(server, headers);
@@ -478,6 +528,61 @@ describe("unlock", () => {
       401,
       "unauthorized",
     );
+  });
+
+  it("one session cannot use another session's unlock challenge", async () => {
+    const { server, headers } = await setup();
+    const { authenticator } = await registerPasskey(server, headers);
+    const other = authHeaders((await signInNewDevice(server)).tokens.accessToken);
+    const options = await json(
+      await post(server, "/v1/auth/unlock/options", undefined, headers),
+      200,
+      (value) => PasskeySignInOptions.parse(value),
+    );
+    const body = {
+      challengeId: options.challengeId,
+      response: authenticator.assert(options.options),
+    };
+    await expectError(await post(server, "/v1/auth/unlock", body, other), 401, "unauthorized");
+    // Tried by the other session, it is still unused for its own.
+    await json(await post(server, "/v1/auth/unlock", body, headers), 200, (value) =>
+      Session.parse(value),
+    );
+  });
+
+  it("unlock refuses a session revoked while the passkey is checked", async () => {
+    const { server, owner, headers } = await setup();
+    const { authenticator } = await registerPasskey(server, headers);
+    const options = await json(
+      await post(server, "/v1/auth/unlock/options", undefined, headers),
+      200,
+      (value) => PasskeySignInOptions.parse(value),
+    );
+    // Sign-out lands after the auth hook let the request in, before the unlock transaction.
+    const store = server.auth.store;
+    const consume = store.consumeChallenge.bind(store);
+    store.consumeChallenge = async (...args) => {
+      const challenge = await consume(...args);
+      await server.auth.sessions.revoke(owner.session.id);
+      return challenge;
+    };
+    await expectError(
+      await post(
+        server,
+        "/v1/auth/unlock",
+        { challengeId: options.challengeId, response: authenticator.assert(options.options) },
+        headers,
+      ),
+      401,
+      "unauthorized",
+    );
+    store.consumeChallenge = consume;
+    const [session] = await sql<{ authenticated_at: Date }>(
+      server,
+      "SELECT authenticated_at FROM sessions WHERE id = $1",
+      [owner.session.id],
+    );
+    expect(session?.authenticated_at.toISOString()).toBe(owner.session.authenticatedAt);
   });
 
   it("unlock needs a passkey", async () => {

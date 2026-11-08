@@ -1076,7 +1076,7 @@
         "tags": [
           "auth"
         ],
-        "description": "Returns a new secret. Two-step sign-in stays off until confirmTotp. Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
+        "description": "Returns a new secret, once; it replaces any setup not yet confirmed. Two-step sign-in stays as it is until confirmTotp, which also replaces an older secret. Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
         "security": [
           {
             "bearer": []
@@ -1171,7 +1171,7 @@
             }
           },
           "400": {
-            "description": "The request failed validation (bad_request)",
+            "description": "The request failed validation, or the code does not match the secret startTotpEnrolment returned: wrong, already used, or no setup started (bad_request, with an issue at body.code: validation.twoStepCodeWrong)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1248,7 +1248,7 @@
             }
           },
           "400": {
-            "description": "The request failed validation (bad_request)",
+            "description": "The request failed validation, or the code is not a current code: wrong, already used, or two-step sign-in is off (bad_request, with an issue at body.code: validation.twoStepCodeWrong)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1430,7 +1430,7 @@
         "tags": [
           "devices"
         ],
-        "description": "Ends its sessions and its device key. It must sign in again as a new device.",
+        "description": "Ends its sessions and its device key, closes its event streams (4401) and deletes its single-device passkeys; synced passkeys stay. It must sign in again as a new device. Revoking the calling device signs it out. A device revoked already is answered as it is.",
         "parameters": [
           {
             "name": "deviceId",
@@ -1519,7 +1519,7 @@
         "tags": [
           "devices"
         ],
-        "description": "Answers the new-device notification with “It was me”.",
+        "description": "Answers the new-device notification with “It was me”. A device confirmed already keeps its first confirmedAt.",
         "parameters": [
           {
             "name": "deviceId",

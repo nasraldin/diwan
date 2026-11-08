@@ -49,8 +49,8 @@ export class SecretStore {
   }
 
   /** Reads and decrypts a secret. Throws if it is missing or cannot be decrypted with this key. */
-  async get(id: string): Promise<Buffer> {
-    const [row] = await this.db.select().from(secrets).where(eq(secrets.id, id));
+  async get(id: string, tx: Executor = this.db): Promise<Buffer> {
+    const [row] = await tx.select().from(secrets).where(eq(secrets.id, id));
     if (row === undefined) throw new Error(`Secret ${id} not found`);
     const sealed = row.ciphertext;
     try {

@@ -169,6 +169,7 @@
   "validation.severityForEvent": "This notification can’t have that severity. Choose one the event allows.",
   "validation.timeZone": "Enter a time zone name, like Asia/Dubai.",
   "validation.twoStepCode": "Enter the 6-digit two-step code from your authenticator app.",
+  "validation.twoStepCodeWrong": "That two-step code didn’t work. Wait for the next code in your authenticator app and enter it.",
   "validation.workItemKey": "Enter the project key, a hyphen and a number, like AJR-142.",
 
   "validation.issue.invalid_type": "This field needs a different kind of value. Check what it expects.",

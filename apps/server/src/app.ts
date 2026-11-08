@@ -18,6 +18,7 @@ import { registerErrorHandling } from "./http/errors.js";
 import { registerRequestGuard } from "./http/origin.js";
 import { serializerCompiler, validatorCompiler } from "./http/zod.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerDeviceRoutes } from "./routes/devices.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerOwnerRoutes } from "./routes/owner.js";
 import { registerSystemRoutes } from "./routes/system.js";
@@ -151,6 +152,12 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     signIn: deps.auth.signIn,
     secrets: deps.secrets,
     webauthn: new Webauthn(deps.webauthn ?? { rpId: DEFAULT_RP_ID, origins: [] }),
+    eventLog: deps.eventLog,
+    now: deps.now,
+  });
+  registerDeviceRoutes(app, {
+    store: deps.auth.store,
+    sessions: deps.auth.sessions,
     eventLog: deps.eventLog,
     now: deps.now,
   });
