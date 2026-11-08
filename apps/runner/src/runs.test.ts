@@ -1,4 +1,4 @@
-import { readFile, rm } from "node:fs/promises";
+import { mkdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -12,7 +12,7 @@ import { git, homeWithMainClone, runSpec } from "../test/repo.js";
 import { FileKeyStore, KeyStoreError } from "./keystore.js";
 import { Outbox } from "./outbox.js";
 import { REDACTED } from "./redact.js";
-import { RunManager } from "./runs.js";
+import { RunManager, type RunManagerOptions, OUTBOX_FULL } from "./runs.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -28,7 +28,11 @@ const WAIT = "setInterval(() => {}, 1000);";
 
 async function setup(
   script: (spec: RunSpec) => string,
-  options: { maxConcurrency?: number; adapters?: AgentAdapter[] } = {},
+  options: {
+    maxConcurrency?: number;
+    adapters?: AgentAdapter[];
+    extra?: Partial<RunManagerOptions>;
+  } = {},
 ) {
   const { home, mainClone, cleanup } = await homeWithMainClone();
   cleanups.push(cleanup);
@@ -45,8 +49,9 @@ async function setup(
     logger,
     machineName: "MacBook",
     shutdownGraceMs: 2_000,
+    ...options.extra,
   });
-  const events = (runId: string): RunEvent[] => outbox.get(runId)?.pending(1_000) ?? [];
+  const events = (runId: string): RunEvent[] => outbox.get(runId)?.pending(100_000) ?? [];
   return { home, mainClone, outbox, secrets, adapter, runs, events };
 }
 
@@ -343,5 +348,133 @@ describe("RunManager", () => {
     await runs.recover();
     expect(types(reopened.get(runId)?.pending(10) ?? [])).toEqual(["finished"]);
     expect(reopened.get(runId)?.closed).toBe(true);
+  });
+
+  describe("review regressions", () => {
+    it("R5: two starts of the same run at once give one run, seqs once", async () => {
+      const { runs, events, adapter } = await setup(
+        () => `${STARTED} ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      );
+      const spec = runSpec();
+      const [first, second] = await Promise.all([runs.start(spec), runs.start(spec)]);
+      expect([first, second]).toEqual([null, null]);
+      await runs.settled(spec.runId);
+      expect(adapter.starts).toBe(1);
+      const seqs = events(spec.runId).map((event) => event.seq);
+      expect(seqs).toEqual(seqs.map((_, index) => index));
+    });
+
+    it("R6: a stop while the run is still starting lands, and the agent never starts", async () => {
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const gatedSecrets = {
+        kind: "keychain" as const,
+        get: async () => {
+          await gate;
+          return "sk-test-0123456789abcdef";
+        },
+        set: () => Promise.resolve(),
+        delete: () => Promise.resolve(),
+      };
+      const { runs, adapter } = await setup(() => `${STARTED} ${WAIT}`, {
+        extra: { secrets: gatedSecrets },
+      });
+      const spec = runSpec({ secrets: [{ env: "PROVIDER_KEY", ref: "claude-api" }] });
+      const starting = runs.start(spec);
+      expect(runs.activeRuns()).toEqual([spec.runId]);
+      expect(await runs.stop(spec.runId)).toBeNull();
+      release();
+      expect(await starting).toMatchObject({ code: "invalid_run" });
+      expect(adapter.starts).toBe(0);
+      expect(runs.activeRuns()).toEqual([]);
+    });
+
+    it("R6: shutdown stops runs that are still starting", async () => {
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const { runs, adapter } = await setup(() => `${STARTED} ${WAIT}`, {
+        extra: {
+          secrets: {
+            kind: "keychain",
+            get: async () => {
+              await gate;
+              return "sk-test-0123456789abcdef";
+            },
+            set: () => Promise.resolve(),
+            delete: () => Promise.resolve(),
+          },
+        },
+      });
+      const starting = runs.start(runSpec({ secrets: [{ env: "PROVIDER_KEY", ref: "k" }] }));
+      const shutdown = runs.shutdown();
+      release();
+      await shutdown;
+      expect(await starting).toMatchObject({ code: "invalid_run" });
+      expect(adapter.starts).toBe(0);
+    });
+
+    it("R7: a run log that cannot be written fails that run, never the runner", async () => {
+      const { home, runs, events } = await setup(() => `${STARTED} console.log('output'); ${WAIT}`);
+      const spec = runSpec();
+      // The log path is a folder: every write to it fails.
+      await mkdir(home.logFile("ajrly", spec.runId), { recursive: true });
+      expect(await runs.start(spec)).toBeNull();
+      await runs.settled(spec.runId);
+      const stored = events(spec.runId);
+      expect(types(stored).at(-1)).toBe("finished");
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+      const error = stored.find((event) => event.type === "error")?.payload as { message: string };
+      expect(error.message).toMatch(/log at .*EISDIR/);
+    });
+
+    it("R10: deleting HANDOFF.md, or leaving it empty, fails the run", async () => {
+      for (const change of [
+        "require('node:fs').rmSync('HANDOFF.md');",
+        "require('node:fs').writeFileSync('HANDOFF.md', '');",
+      ]) {
+        const { runs, events } = await setup(() => `${STARTED} ${change} ${SUCCEEDED}`);
+        const spec = runSpec();
+        await runs.start(spec);
+        await runs.settled(spec.runId);
+        expect(events(spec.runId).at(-1)?.payload).toEqual({ outcome: "failed" });
+      }
+    });
+
+    it("R8: a run whose events pile up unacked is paused with a reason, within the cap", async () => {
+      const { runs, events, outbox } = await setup(
+        () =>
+          `process.on('SIGINT', () => process.exit(0)); ${STARTED} ${WRITE_HANDOFF} let i = 0; setInterval(() => { for (let k = 0; k < 50; k += 1) console.log(JSON.stringify({ type: 'activity', payload: { summary: 'step ' + (i += 1) + ' ' + 'x'.repeat(1000) } })); }, 5);`,
+        { extra: { outboxRunMaxBytes: 200_000, outboxTotalMaxBytes: 10_000_000 } },
+      );
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      const stored = events(spec.runId);
+      expect(stored.some((event) => event.type === "finished")).toBe(false);
+      const reason = stored.find((event) => event.type === "error")?.payload;
+      expect(reason).toEqual({ message: OUTBOX_FULL, retryable: true });
+      // Paused well before the agent could run away with the disk.
+      expect(outbox.get(spec.runId)?.unackedBytes ?? 0).toBeLessThan(2_000_000);
+    });
+
+    it("R8: the run log stops growing at its cap", async () => {
+      const { home, runs } = await setup(
+        () =>
+          `${STARTED} for (let i = 0; i < 20000; i += 1) console.log('line ' + i + ' ' + 'y'.repeat(200)); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+        { extra: { logMaxBytes: 100_000 } },
+      );
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      const size = (await stat(home.logFile("ajrly", spec.runId))).size;
+      expect(size).toBeLessThan(110_000);
+      expect(await readFile(home.logFile("ajrly", spec.runId), "utf8")).toMatch(
+        /log reached its limit/,
+      );
+    });
   });
 });

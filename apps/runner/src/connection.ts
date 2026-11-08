@@ -39,9 +39,26 @@ export interface RunnerConnectionOptions {
   outbox: Outbox;
   handlers: ConnectionHandlers;
   logger: Logger;
+  /**
+   * Applied to every string in every message sent to the server: the single place that keeps
+   * secret values (provider keys) from leaving the machine in any error or result text.
+   */
+  redact?: (text: string) => string;
   /** First reconnect delay; doubles up to {@link maxBackoffMs}, with jitter. */
   minBackoffMs?: number;
   maxBackoffMs?: number;
+}
+
+/** Every string inside a message, passed through `redact`. */
+function redactAll<T>(value: T, redact: (text: string) => string): T {
+  if (typeof value === "string") return redact(value) as T;
+  if (Array.isArray(value)) return value.map((item: unknown) => redactAll(item, redact)) as T;
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, redactAll(item, redact)]),
+    ) as T;
+  }
+  return value;
 }
 
 /** As many events as fit {@link RUN_EVENT_BATCH_BYTES}, at least one. */
@@ -85,7 +102,12 @@ export class RunnerConnection {
   onState: (state: ConnectionState) => void = () => undefined;
 
   constructor(options: RunnerConnectionOptions) {
-    this.options = { minBackoffMs: 500, maxBackoffMs: 30_000, ...options };
+    this.options = {
+      minBackoffMs: 500,
+      maxBackoffMs: 30_000,
+      redact: (text: string) => text,
+      ...options,
+    };
     options.outbox.onDurable = () => {
       this.flush();
     };
@@ -194,7 +216,7 @@ export class RunnerConnection {
 
   private send(socket: WebSocket, message: RunnerMessage): void {
     if (socket.readyState !== WebSocket.OPEN) return;
-    socket.send(JSON.stringify(RunnerMessage.parse(message)));
+    socket.send(JSON.stringify(RunnerMessage.parse(redactAll(message, this.options.redact))));
   }
 
   private async handle(socket: WebSocket, data: Buffer, isBinary: boolean): Promise<void> {

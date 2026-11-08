@@ -41,7 +41,8 @@ export class AgentProcess {
   private readonly queue: OutputLine[] = [];
   private queuedBytes = 0;
   private paused = false;
-  private readonly readers: { pause(): void; resume(): void }[] = [];
+  /** Line readers still open; a closed one is never paused or resumed again. */
+  private readonly readers = new Set<{ pause(): void; resume(): void }>();
   private wake: (() => void) | undefined;
   private openStreams = 2;
   private status: ExitStatus | undefined;
@@ -67,7 +68,7 @@ export class AgentProcess {
     ] as const) {
       if (stream === null) throw new Error(`process has no ${name}`);
       const lines = createInterface({ input: stream, crlfDelay: Infinity });
-      this.readers.push(lines);
+      this.readers.add(lines);
       lines.on("line", (line) => {
         this.queue.push({ stream: name, line });
         this.queuedBytes += line.length + 1;
@@ -78,6 +79,7 @@ export class AgentProcess {
         this.notify();
       });
       lines.on("close", () => {
+        this.readers.delete(lines);
         this.openStreams -= 1;
         if (this.openStreams === 0) drained();
         this.notify();
@@ -218,10 +220,11 @@ export class AgentProcess {
       process.kill(-this.pid, signal);
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      // ESRCH: the group is gone. EPERM after the leader exited: macOS answers it for a group
-      // left with only the exited leader, so there is nothing left to signal either.
-      if (code === "ESRCH" || (code === "EPERM" && this.leaderExited)) {
-        if (this.leaderExited) this.groupGone = true;
+      // ESRCH: the group is empty. EPERM: macOS answers it for a group whose only member is the
+      // exited leader not yet reported to us (a zombie), and the only other way to get it is a
+      // reused id owned by someone else. Either way nothing of ours is left to signal.
+      if (code === "ESRCH" || code === "EPERM") {
+        if (code === "EPERM" || this.leaderExited) this.groupGone = true;
         return;
       }
       throw error;

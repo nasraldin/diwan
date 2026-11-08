@@ -217,6 +217,7 @@ export class RunnerDaemon {
       privateKey,
       outbox,
       logger,
+      redact: (text) => runs.redact(text),
       ...(options.minBackoffMs === undefined ? {} : { minBackoffMs: options.minBackoffMs }),
       ...(options.maxBackoffMs === undefined ? {} : { maxBackoffMs: options.maxBackoffMs }),
       handlers: {

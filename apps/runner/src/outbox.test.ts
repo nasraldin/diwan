@@ -146,4 +146,41 @@ describe("Outbox", () => {
     await outbox.remove(runId);
     expect(await outbox.ended(runId)).toBe(true);
   });
+
+  it("R8: compacts acked events off disk, and reloads with the right seqs", async () => {
+    const folder = await root();
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(folder);
+    const run = await outbox.create(runId, "ajrly");
+    for (let seq = 0; seq < 2500; seq += 1) void run.append(event(runId, seq));
+    await run.append(event(runId, 2500));
+    await run.ack(2495);
+    await run.flushed();
+    const file = join(folder, runId, "events.jsonl");
+    const lines = (await readFile(file, "utf8")).trim().split("\n");
+    expect(lines.length).toBeLessThan(100);
+    expect(run.unackedBytes).toBeLessThan(10_000);
+    await outbox.release();
+    const reopened = await Outbox.open(folder);
+    const again = reopened.get(runId);
+    expect(again?.nextSeq).toBe(2501);
+    expect(again?.pending(10).map((e) => e.seq)).toEqual([2496, 2497, 2498, 2499, 2500]);
+    await again?.append(event(runId, 2501));
+    await reopened.release();
+  });
+
+  it("R8: keeps the next seq after every event was acked and compacted away", async () => {
+    const folder = await root();
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(folder);
+    const run = await outbox.create(runId, "ajrly");
+    for (let seq = 0; seq < 1200; seq += 1) void run.append(event(runId, seq));
+    await run.append(event(runId, 1200));
+    await run.ack(1200);
+    await run.flushed();
+    await outbox.release();
+    const reopened = await Outbox.open(folder);
+    expect(reopened.get(runId)?.nextSeq).toBe(1201);
+    await reopened.release();
+  });
 });

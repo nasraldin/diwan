@@ -176,4 +176,51 @@ describe("AgentProcess", () => {
       }
     },
   );
+
+  it.skipIf(process.platform === "win32")(
+    "drains output that was paused when the process ended, without failing",
+    async () => {
+      const agent = await start(
+        // stderr closes first, so one reader is already closed when output pauses and resumes.
+        "require('node:fs').closeSync(2); process.on('SIGINT', () => process.exit(0)); const line = 'x'.repeat(1000); setInterval(() => { for (let i = 0; i < 2000; i += 1) process.stdout.write(line + '\\n'); }, 5);",
+      );
+      await waitFor(() => agent.bufferedBytes > OUTPUT_BUFFER_MAX_BYTES);
+      agent.interrupt();
+      let count = 0;
+      for await (const line of agent.output()) if (line.stream === "stdout") count += 1;
+      expect(count).toBeGreaterThan(0);
+      expect((await agent.exited).code).toBe(0);
+      // An adapter that ends with terminate() (as the runner's do) must not fail here either.
+      await expect(agent.terminate(100)).resolves.toMatchObject({ code: 0 });
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "a group answering EPERM (only a zombie leader left) counts as gone, before exit is reported",
+    async () => {
+      const agent = await start("setInterval(() => {}, 1000)");
+      const real = process.kill.bind(process);
+      // What macOS answers for a group whose only member is the exited, unreaped leader.
+      const kill = vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
+        if (pid === -agent.pid) {
+          const error = Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+          throw error;
+        }
+        return real(pid, signal);
+      });
+      try {
+        // Must not throw, and must not keep signalling the group afterwards.
+        const settled = agent.terminate(50).then(() => "done");
+        kill.mockClear();
+        agent.interrupt();
+        expect(kill.mock.calls.filter(([pid]) => pid === -agent.pid)).toEqual([]);
+        kill.mockRestore();
+        // Clean up the real process.
+        real(agent.pid, "SIGKILL");
+        await expect(settled).resolves.toBe("done");
+      } finally {
+        kill.mockRestore();
+      }
+    },
+  );
 });

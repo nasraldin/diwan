@@ -1,6 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { access, mkdir, readFile, realpath, rename, stat, writeFile } from "node:fs/promises";
+import {
+  access,
+  lstat,
+  mkdir,
+  readFile,
+  realpath,
+  rename,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
@@ -189,6 +198,8 @@ export class HomeFolder {
     const mainClone = this.mainClone(spec.workspace, spec.project);
     const branch = `diwan/${spec.taskKey}-${spec.slug}`;
     const path = this.worktreePath(spec.project, spec.taskKey, spec.slug);
+    // Before anything is written: no component on the way to the sandbox may be a link.
+    await this.assertRealPath(path);
 
     const isRepo = await runProgram("git", ["rev-parse", "--is-inside-work-tree"], {
       cwd: mainClone,
@@ -216,7 +227,11 @@ export class HomeFolder {
       return { path, branch, mainClone };
     }
     await git(mainClone, ["worktree", "prune"]);
-    await mkdir(join(this.worktrees, spec.project), { recursive: true, mode: 0o700 });
+    // One level at a time, so a link created meanwhile is not followed by a recursive mkdir.
+    await mkdir(join(this.worktrees, spec.project), { mode: 0o700 }).catch((error: unknown) => {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    });
+    await this.assertRealPath(path);
     const branchExists =
       (
         await runProgram("git", ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`], {
@@ -231,6 +246,28 @@ export class HomeFolder {
     }
     await this.assertSandbox(path);
     return { path, branch, mainClone };
+  }
+
+  /**
+   * Throws unless every existing component from the home folder down to `path` is a real
+   * folder (or the missing tail): `lstat`, never following a link. The home folder itself was
+   * resolved when it was opened. Checked again right after each folder is created.
+   */
+  private async assertRealPath(path: string): Promise<void> {
+    const inside = relative(this.root, path);
+    if (inside === "" || isAbsolute(inside) || inside.split(sep)[0] === "..") {
+      throw new PathGuardError(path);
+    }
+    let current = this.root;
+    for (const part of inside.split(sep)) {
+      current = join(current, part);
+      const info = await lstat(current).catch((error: unknown) => {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        throw error;
+      });
+      if (info === null) return;
+      if (info.isSymbolicLink() || !info.isDirectory()) throw new PathGuardError(path);
+    }
   }
 
   private async resolveBase(mainClone: string, baseBranch: string): Promise<string> {

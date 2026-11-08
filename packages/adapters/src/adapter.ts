@@ -70,8 +70,12 @@ export interface RunContext {
    * the runner holds leaks into the agent by accident. Pass it as is; never log it.
    */
   env: Readonly<Record<string, string>>;
-  /** Raw output for the run log. Secret values are redacted by the runner before writing. */
-  output(stream: OutputStream, line: string): void;
+  /**
+   * Raw output for the run log. Secret values are redacted by the runner before writing. Await
+   * it: it resolves when the log has room, so a slow disk slows the agent instead of filling
+   * memory (with `AgentProcess`, the agent then blocks on its own stdout).
+   */
+  output(stream: OutputStream, line: string): Promise<void>;
   /**
    * Aborted when the run must end now (stop, or the runner shutting down after its grace
    * period). It may be aborted before the agent process exists: check it after spawning.

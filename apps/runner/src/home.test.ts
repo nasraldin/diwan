@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -108,5 +108,28 @@ describe("HomeFolder (FR-54)", () => {
     const link = join(home.worktrees, "ajrly", "AJR-9-sneaky");
     await symlink(mainClone, link);
     await expect(home.assertSandbox(link)).rejects.toThrow(PathGuardError);
+  });
+
+  it("R4: never writes through a symlinked project folder into the main copy", async () => {
+    const { home, mainClone } = await setup();
+    const before = (await readdir(mainClone)).sort();
+    const worktreesBefore = git(mainClone, "worktree", "list", "--porcelain");
+    await mkdir(home.worktrees, { recursive: true });
+    await symlink(mainClone, join(home.worktrees, "ajrly"));
+    await expect(home.prepareWorktree(runSpec())).rejects.toThrow(PathGuardError);
+    expect((await readdir(mainClone)).sort()).toEqual(before);
+    expect(git(mainClone, "worktree", "list", "--porcelain")).toBe(worktreesBefore);
+    expect(git(mainClone, "status", "--porcelain")).toBe("");
+  });
+
+  it("R4: refuses a symlinked .diwan/worktrees too", async () => {
+    const { home, mainClone } = await setup();
+    const elsewhere = join(home.root, "elsewhere");
+    await mkdir(elsewhere);
+    await rm(home.worktrees, { recursive: true });
+    await symlink(elsewhere, home.worktrees);
+    await expect(home.prepareWorktree(runSpec())).rejects.toThrow(PathGuardError);
+    expect(await readdir(elsewhere)).toEqual([]);
+    expect(git(mainClone, "status", "--porcelain")).toBe("");
   });
 });

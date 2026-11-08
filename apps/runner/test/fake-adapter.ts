@@ -18,6 +18,8 @@ export class FakeAdapter implements AgentAdapter {
   readonly version = "1.0.0";
   readonly envAllowlist = ["DIWAN_FAKE_ALLOWED"];
   readonly processes = new Map<string, AgentProcess>();
+  /** How many times an agent process was started. */
+  starts = 0;
   private readonly stopped = new Set<string>();
   private readonly paused = new Set<string>();
   private readonly script: (spec: RunSpec) => string;
@@ -31,6 +33,7 @@ export class FakeAdapter implements AgentAdapter {
   }
 
   async *start(spec: RunSpec, context: RunContext): AsyncGenerator<AdapterEvent> {
+    this.starts += 1;
     const agent = await AgentProcess.start(process.execPath, ["-e", this.script(spec)], {
       cwd: context.workdir,
       env: context.env,
@@ -46,7 +49,7 @@ export class FakeAdapter implements AgentAdapter {
         if (stream === "stdout" && line.startsWith("{")) {
           yield JSON.parse(line) as AdapterEvent;
         } else {
-          context.output(stream, line);
+          await context.output(stream, line);
         }
       }
       await agent.exited;
@@ -54,6 +57,8 @@ export class FakeAdapter implements AgentAdapter {
         yield { type: "finished", payload: { outcome: "cancelled" } };
     } finally {
       context.signal.removeEventListener("abort", onAbort);
+      // The whole group, so nothing the agent started outlives the run.
+      await agent.terminate(1_000);
     }
   }
 

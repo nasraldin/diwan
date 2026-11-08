@@ -5,6 +5,7 @@ import { dirname } from "node:path";
 import {
   type AdapterEvent,
   type AgentAdapter,
+  type OutputStream,
   type RunContext,
   agentEnvironment,
 } from "@diwan/adapters";
@@ -16,11 +17,25 @@ import {
 } from "@diwan/contracts";
 import type { Logger } from "pino";
 
-import { type HomeFolder, WorktreeError, git } from "./home.js";
+import { type HomeFolder, PathGuardError, WorktreeError, git } from "./home.js";
 import { type KeyStore, KeyStoreError } from "./keystore.js";
 import type { Outbox, RunOutbox } from "./outbox.js";
 import { runProgram } from "./program.js";
 import { Redactor } from "./redact.js";
+
+/** Unacked event bytes one run may hold before it is paused (64 MiB). */
+export const OUTBOX_RUN_MAX_BYTES = 64 * 1024 * 1024;
+/** Unacked event bytes all runs together may hold before new output pauses its run (256 MiB). */
+export const OUTBOX_TOTAL_MAX_BYTES = 256 * 1024 * 1024;
+/** Largest run log on the machine (256 MiB); past it lines are dropped with one notice. */
+export const RUN_LOG_MAX_BYTES = 256 * 1024 * 1024;
+
+/**
+ * The reason a run is paused when the server has not taken its events for too long. Sent as the
+ * run's `error` event (retryable): the run continues from its checkpoint once the server is back.
+ */
+export const OUTBOX_FULL =
+  "Diwan paused this run: the server hasn’t received its events for a while, and this machine stopped storing more. It continues from its checkpoint once the server is back.";
 
 export interface RunManagerOptions {
   home: HomeFolder;
@@ -35,6 +50,21 @@ export interface RunManagerOptions {
   now?: () => Date;
   /** How long shutdown waits for paused runs to checkpoint before stopping them. */
   shutdownGraceMs?: number;
+  /** Caps (tests lower them); see the constants above. */
+  outboxRunMaxBytes?: number;
+  outboxTotalMaxBytes?: number;
+  logMaxBytes?: number;
+}
+
+/** A run that was accepted: starting (sandbox, secrets) or running. */
+interface Reservation {
+  spec: RunSpec;
+  /** Aborted by stop, pause before the agent runs, or shutdown. */
+  abort: AbortController;
+  /** Set once the agent runs. */
+  run?: ActiveRun;
+  /** Resolves when start() has finished, whatever its result. */
+  started: Promise<RunnerCommandError | null>;
 }
 
 interface ActiveRun {
@@ -45,7 +75,7 @@ interface ActiveRun {
   baseline: string;
   redactor: Redactor;
   abort: AbortController;
-  log: WriteStream;
+  log: RunLog;
   pausing: boolean;
   done: Promise<void>;
 }
@@ -71,11 +101,76 @@ const failure = (code: RunnerCommandError["code"], message: string): RunnerComma
   message,
 });
 
+const errorText = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
 const HANDOFF_MISSING =
-  "HANDOFF.md was not updated in this run. Every run must leave an updated handoff note (docs/06 §5).";
+  "HANDOFF.md was not updated in this run, or it is missing or empty. Every run must leave an updated handoff note (docs/06 §5).";
 const RESTARTED =
   "The runner stopped while this run was going. Continue it from its last checkpoint.";
 const NO_FINISH = "The agent stopped without reporting that it finished.";
+const STOPPED_BEFORE_START = "The run was stopped before its agent started.";
+
+/**
+ * The run's log file on the machine. Writes wait for the file to drain (backpressure that reaches
+ * the agent's stdout), stop at the size cap with one notice, and a write error fails the run
+ * instead of the runner.
+ */
+class RunLog {
+  readonly path: string;
+  /** Set when the file cannot be written; the run is then failed with it. */
+  failure: Error | undefined;
+  private readonly stream: WriteStream;
+  private readonly maxBytes: number;
+  private bytes = 0;
+  private full = false;
+  private readonly closed: Promise<void>;
+
+  constructor(path: string, maxBytes: number, onFailure: (error: Error) => void) {
+    this.path = path;
+    this.maxBytes = maxBytes;
+    this.stream = createWriteStream(path, { flags: "a", mode: 0o600 });
+    this.closed = new Promise((resolve) => {
+      this.stream.once("close", () => {
+        resolve();
+      });
+    });
+    this.stream.on("error", (error) => {
+      if (this.failure !== undefined) return;
+      this.failure = error;
+      onFailure(error);
+    });
+  }
+
+  async write(line: string): Promise<void> {
+    if (this.failure !== undefined || this.full) return;
+    const size = Buffer.byteLength(line, "utf8");
+    if (this.bytes + size > this.maxBytes) {
+      this.full = true;
+      this.stream.write(
+        `[Diwan: this run's log reached its limit of ${String(this.maxBytes)} bytes; later output is not kept here]\n`,
+      );
+      return;
+    }
+    this.bytes += size;
+    if (!this.stream.write(line)) {
+      await new Promise<void>((resolve) => {
+        const done = () => {
+          this.stream.off("drain", done);
+          this.stream.off("error", done);
+          resolve();
+        };
+        this.stream.once("drain", done);
+        this.stream.once("error", done);
+      });
+    }
+  }
+
+  async end(): Promise<void> {
+    if (!this.stream.destroyed) this.stream.end();
+    await this.closed;
+  }
+}
 
 /**
  * The run lifecycle on a machine (docs/03 §2.4, docs/06 §5): prepares the sandbox, fills secrets
@@ -86,17 +181,35 @@ const NO_FINISH = "The agent stopped without reporting that it finished.";
 export class RunManager {
   private readonly options: Required<RunManagerOptions>;
   private readonly adapters: Map<string, AgentAdapter>;
-  private readonly active = new Map<string, ActiveRun>();
-  /** Runs between accepting and running: they hold a slot. */
-  private readonly starting = new Set<string>();
+  /** Every accepted run, from the moment it is accepted until it has ended. */
+  private readonly runs = new Map<string, Reservation>();
+  /** Every secret value this process injected, for redacting anything that leaves the machine. */
+  private readonly secretsSeen = new Set<string>();
+  private redactor = new Redactor([]);
 
   constructor(options: RunManagerOptions) {
-    this.options = { now: () => new Date(), shutdownGraceMs: 30_000, ...options };
+    this.options = {
+      now: () => new Date(),
+      shutdownGraceMs: 30_000,
+      outboxRunMaxBytes: OUTBOX_RUN_MAX_BYTES,
+      outboxTotalMaxBytes: OUTBOX_TOTAL_MAX_BYTES,
+      logMaxBytes: RUN_LOG_MAX_BYTES,
+      ...options,
+    };
     this.adapters = new Map(options.adapters.map((adapter) => [adapter.id, adapter]));
   }
 
+  /** Runs accepted on this machine, starting ones included. */
   activeRuns(): string[] {
-    return [...this.active.keys()];
+    return [...this.runs.keys()];
+  }
+
+  /**
+   * Removes every secret value any run here was given from `text`. The runner channel passes
+   * everything it sends through this, so no error text can carry a provider key out.
+   */
+  redact(text: string): string {
+    return this.redactor.text(text);
   }
 
   /**
@@ -105,7 +218,7 @@ export class RunManager {
    */
   async recover(): Promise<void> {
     for (const run of this.options.outbox.list()) {
-      if (run.closed || this.active.has(run.runId)) continue;
+      if (run.closed || this.runs.has(run.runId)) continue;
       // Crashed after its last event but before it was marked closed: just close it.
       if (run.last?.type === "finished") {
         await run.close();
@@ -123,91 +236,122 @@ export class RunManager {
 
   /**
    * Starts a run. Resolves once its sandbox is ready and its adapter started, with null, or with
-   * the reason it could not start. Starting a run this runner already has is a no-op.
+   * the reason it could not start. Starting a run this runner already has is a no-op. The run is
+   * reserved before anything is awaited, so two starts of one run never both go ahead, and a
+   * stop or shutdown while it is starting keeps its agent from ever starting.
    */
-  async start(spec: RunSpec): Promise<RunnerCommandError | null> {
+  start(spec: RunSpec): Promise<RunnerCommandError | null> {
     const { outbox, maxConcurrency } = this.options;
-    if (this.active.has(spec.runId) || this.starting.has(spec.runId)) return null;
-    if (outbox.get(spec.runId) !== undefined) return null;
-    if (await outbox.ended(spec.runId)) {
-      return failure("invalid_run", `Run ${spec.runId} already ended on this machine`);
+    if (this.runs.has(spec.runId) || outbox.get(spec.runId) !== undefined) {
+      return Promise.resolve(null);
     }
     const adapter = this.adapters.get(spec.adapter);
     if (adapter === undefined) {
-      return failure("unknown_adapter", `This machine has no ${spec.adapter} adapter`);
+      return Promise.resolve(
+        failure("unknown_adapter", `This machine has no ${spec.adapter} adapter`),
+      );
     }
-    if (this.active.size + this.starting.size >= maxConcurrency) {
-      return failure("at_capacity", `This machine runs at most ${String(maxConcurrency)} at once`);
+    if (this.runs.size >= maxConcurrency) {
+      return Promise.resolve(
+        failure("at_capacity", `This machine runs at most ${String(maxConcurrency)} at once`),
+      );
     }
-    this.starting.add(spec.runId);
-    try {
-      return await this.launch(spec, adapter);
-    } catch (error) {
-      // Anything unexpected is answered as a typed refusal, never a dropped connection.
-      this.options.logger.error({ err: error, runId: spec.runId }, "run could not start");
-      if (error instanceof KeyStoreError) return failure("secret_missing", error.message);
-      if (error instanceof WorktreeError) return failure("worktree_failed", error.message);
-      return failure("runner_failed", error instanceof Error ? error.message : String(error));
-    } finally {
-      this.starting.delete(spec.runId);
-    }
+    const reservation = { spec, abort: new AbortController() } as Reservation;
+    this.runs.set(spec.runId, reservation);
+    reservation.started = this.launch(reservation, adapter).then(
+      (result) => {
+        if (result !== null) this.runs.delete(spec.runId);
+        return result;
+      },
+      (error: unknown) => {
+        this.runs.delete(spec.runId);
+        // Anything unexpected is answered as a typed refusal, never a dropped connection.
+        this.options.logger.error({ err: error, runId: spec.runId }, "run could not start");
+        if (error instanceof KeyStoreError) return failure("secret_missing", error.message);
+        if (error instanceof WorktreeError || error instanceof PathGuardError) {
+          return failure("worktree_failed", error.message);
+        }
+        return failure("runner_failed", errorText(error));
+      },
+    );
+    return reservation.started;
   }
 
-  private async launch(spec: RunSpec, adapter: AgentAdapter): Promise<RunnerCommandError | null> {
+  private async launch(
+    reservation: Reservation,
+    adapter: AgentAdapter,
+  ): Promise<RunnerCommandError | null> {
     const { home, outbox, secrets, logger } = this.options;
-    {
-      const injected: Record<string, string> = {};
-      for (const secret of spec.secrets) {
-        const value = await secrets.get(secret.ref);
-        if (value === null) {
-          return failure("secret_missing", `${secret.ref} is not in this machine’s keychain`);
-        }
-        injected[secret.env] = value;
-      }
-      const secretValues = Object.values(injected);
-      // An allow-list, never the runner's whole environment (docs/14 §2).
-      const env = agentEnvironment(process.env, adapter.envAllowlist ?? [], injected);
-      const workdir = (await home.prepareWorktree(spec)).path;
-      const baseline = (await git(workdir, ["rev-parse", "HEAD"])).trim();
-      const logPath = home.logFile(spec.project, spec.runId);
-      await mkdir(dirname(logPath), { recursive: true, mode: 0o700 });
-      const runOutbox = await outbox.create(spec.runId, spec.project);
-      const log = createWriteStream(logPath, { flags: "a", mode: 0o600 });
-      const run: ActiveRun = {
-        spec,
-        adapter,
-        outbox: runOutbox,
-        workdir,
-        baseline,
-        redactor: new Redactor(secretValues),
-        abort: new AbortController(),
-        log,
-        pausing: false,
-        done: Promise.resolve(),
-      };
-      const context: RunContext = {
-        workdir,
-        env,
-        signal: run.abort.signal,
-        output: (stream, line) => {
-          log.write(`${this.options.now().toISOString()} ${stream} ${run.redactor.text(line)}\n`);
-        },
-      };
-      let events: AsyncIterable<AdapterEvent>;
-      try {
-        events = adapter.start(spec, context);
-      } catch (error) {
-        log.end();
-        await this.options.outbox.remove(spec.runId);
-        return failure("adapter_failed", error instanceof Error ? error.message : String(error));
-      }
-      this.active.set(spec.runId, run);
-      run.done = this.execute(run, events).catch((error: unknown) => {
-        logger.error({ err: error, runId: spec.runId }, "run bookkeeping failed");
-      });
-      logger.info({ runId: spec.runId, taskKey: spec.taskKey, adapter: adapter.id }, "run started");
-      return null;
+    const { spec, abort } = reservation;
+    const stopped = () => failure("invalid_run", STOPPED_BEFORE_START);
+    // Read afresh each time: a stop can land during any await below.
+    const isStopped = () => abort.signal.aborted;
+    if (await outbox.ended(spec.runId)) {
+      return failure("invalid_run", `Run ${spec.runId} already ended on this machine`);
     }
+    const injected: Record<string, string> = {};
+    for (const secret of spec.secrets) {
+      const value = await secrets.get(secret.ref);
+      if (isStopped()) return stopped();
+      if (value === null) {
+        return failure("secret_missing", `${secret.ref} is not in this machine’s keychain`);
+      }
+      injected[secret.env] = value;
+    }
+    const secretValues = Object.values(injected);
+    for (const value of secretValues) this.secretsSeen.add(value);
+    this.redactor = new Redactor(this.secretsSeen);
+    // An allow-list, never the runner's whole environment (docs/14 §2).
+    const env = agentEnvironment(process.env, adapter.envAllowlist ?? [], injected);
+    const workdir = (await home.prepareWorktree(spec)).path;
+    if (isStopped()) return stopped();
+    const baseline = (await git(workdir, ["rev-parse", "HEAD"])).trim();
+    const logPath = home.logFile(spec.project, spec.runId);
+    await mkdir(dirname(logPath), { recursive: true, mode: 0o700 });
+    if (isStopped()) return stopped();
+    const runOutbox = await outbox.create(spec.runId, spec.project);
+    const run: ActiveRun = {
+      spec,
+      adapter,
+      outbox: runOutbox,
+      workdir,
+      baseline,
+      redactor: new Redactor(secretValues),
+      abort,
+      log: new RunLog(logPath, this.options.logMaxBytes, () => {
+        // The log cannot be written: end the agent; the run fails with the reason.
+        abort.abort();
+        void adapter.stop(spec.runId).catch(() => undefined);
+      }),
+      pausing: false,
+      done: Promise.resolve(),
+    };
+    const context: RunContext = {
+      workdir,
+      env,
+      signal: abort.signal,
+      output: (stream: OutputStream, line: string) =>
+        run.log.write(`${this.options.now().toISOString()} ${stream} ${run.redactor.text(line)}\n`),
+    };
+    if (isStopped()) {
+      await run.log.end();
+      await outbox.remove(spec.runId);
+      return stopped();
+    }
+    let events: AsyncIterable<AdapterEvent>;
+    try {
+      events = adapter.start(spec, context);
+    } catch (error) {
+      await run.log.end();
+      await outbox.remove(spec.runId);
+      return failure("adapter_failed", errorText(error));
+    }
+    reservation.run = run;
+    run.done = this.execute(run, events).catch((error: unknown) => {
+      logger.error({ err: error, runId: spec.runId }, "run bookkeeping failed");
+    });
+    logger.info({ runId: spec.runId, taskKey: spec.taskKey, adapter: adapter.id }, "run started");
+    return null;
   }
 
   /**
@@ -215,9 +359,12 @@ export class RunManager {
    * the run to end, so its outbox can go.
    */
   async discard(runId: string): Promise<void> {
-    const run = this.active.get(runId);
+    const reservation = this.runs.get(runId);
+    if (reservation === undefined) return;
+    reservation.abort.abort();
+    await reservation.started;
+    const run = reservation.run;
     if (run === undefined) return;
-    run.abort.abort();
     await run.adapter.stop(runId).catch(() => undefined);
     await run.done;
   }
@@ -226,7 +373,10 @@ export class RunManager {
     return this.forward(runId, (run) => run.adapter.send(runId, message));
   }
 
-  /** Asks the agent to stop at a safe point; the run then checkpoints and ends without `finished`. */
+  /**
+   * Asks the agent to stop at a safe point; the run then checkpoints and ends without `finished`.
+   * A run still starting is stopped before its agent runs.
+   */
   async pause(runId: string): Promise<RunnerCommandError | null> {
     return this.forward(runId, (run) => {
       run.pausing = true;
@@ -236,7 +386,8 @@ export class RunManager {
 
   /**
    * Cancels the run: the adapter ends its process and reports `finished { cancelled }`. The
-   * run's signal is aborted too, so a stop that arrives before the process exists still lands.
+   * run's signal is aborted too, so a stop that arrives before the process exists still lands,
+   * and a run still starting never starts its agent.
    */
   async stop(runId: string): Promise<RunnerCommandError | null> {
     return this.forward(runId, async (run) => {
@@ -247,15 +398,25 @@ export class RunManager {
 
   /** Waits for a run to end (tests and shutdown). */
   async settled(runId: string): Promise<void> {
-    await this.active.get(runId)?.done;
+    const reservation = this.runs.get(runId);
+    if (reservation === undefined) return;
+    await reservation.started;
+    await reservation.run?.done;
   }
 
   /**
-   * Runner shutdown: pauses every run so it checkpoints, then stops any that are still going
-   * after the grace period.
+   * Runner shutdown: runs still starting are stopped before their agent runs; running ones are
+   * paused so they checkpoint, then stopped if they are still going after the grace period.
    */
   async shutdown(): Promise<void> {
-    const runs = [...this.active.values()];
+    const reservations = [...this.runs.values()];
+    for (const reservation of reservations) {
+      if (reservation.run === undefined) reservation.abort.abort();
+    }
+    await Promise.all(reservations.map((reservation) => reservation.started));
+    const runs = reservations.flatMap((reservation) =>
+      reservation.run === undefined ? [] : [reservation.run],
+    );
     for (const run of runs) {
       run.pausing = true;
       await run.adapter.pause(run.spec.runId).catch((error: unknown) => {
@@ -279,14 +440,21 @@ export class RunManager {
     runId: string,
     action: (run: ActiveRun) => Promise<void>,
   ): Promise<RunnerCommandError | null> {
-    const run = this.active.get(runId);
-    if (run === undefined)
+    const reservation = this.runs.get(runId);
+    if (reservation === undefined) {
       return failure("unknown_run", `No run ${runId} is going on this machine`);
+    }
+    const run = reservation.run;
+    if (run === undefined) {
+      // Still starting: its agent will not start (send has nothing to talk to yet).
+      reservation.abort.abort();
+      return null;
+    }
     try {
       await action(run);
       return null;
     } catch (error) {
-      return failure("adapter_failed", error instanceof Error ? error.message : String(error));
+      return failure("adapter_failed", errorText(error));
     }
   }
 
@@ -313,10 +481,18 @@ export class RunManager {
       await run.outbox.close().catch((error: unknown) => {
         log.error({ err: error }, "run outbox could not be closed");
       });
-      await new Promise<void>((resolve) => run.log.end(resolve));
-      this.active.delete(run.spec.runId);
+      await run.log.end();
+      this.runs.delete(run.spec.runId);
     }
     log.info({ outcome: outcome ?? "paused" }, "run ended");
+  }
+
+  /** True when this run, or all runs together, hold more unacked events than allowed. */
+  private overCap(run: ActiveRun): boolean {
+    return (
+      run.outbox.unackedBytes > this.options.outboxRunMaxBytes ||
+      this.options.outbox.unackedBytes() > this.options.outboxTotalMaxBytes
+    );
   }
 
   /** Runs the adapter to its end and records the outcome; returns it (undefined when paused). */
@@ -337,10 +513,26 @@ export class RunManager {
         }
         if (event.type === "rate_limited") limited = true;
         await this.emit(outbox, redactor, event);
+        if (!run.pausing && this.overCap(run)) {
+          // The server has not taken events for a while: stop producing more (R8).
+          log.warn({ unackedBytes: outbox.unackedBytes }, "outbox full; pausing the run");
+          await this.emit(outbox, redactor, {
+            type: "error",
+            payload: { message: OUTBOX_FULL, retryable: true },
+          });
+          run.pausing = true;
+          await run.adapter.pause(run.spec.runId).catch(() => {
+            run.abort.abort();
+          });
+        }
       }
     } catch (error) {
-      problem = redactor.text(error instanceof Error ? error.message : String(error));
+      problem = redactor.text(errorText(error));
       log.warn({ err: problem }, "adapter failed");
+    }
+    if (run.log.failure !== undefined) {
+      problem = `Diwan can’t write this run's log at ${run.log.path} (${(run.log.failure as NodeJS.ErrnoException).code ?? run.log.failure.message}). Free up space or fix the folder's permissions, then retry the run.`;
+      finished = undefined;
     }
 
     const paused = finished === undefined && problem === undefined && (run.pausing || limited);
@@ -362,14 +554,14 @@ export class RunManager {
           if (outcome === "succeeded") outcome = "failed";
         }
       } catch (error) {
-        problem ??= error instanceof Error ? error.message : String(error);
+        problem ??= errorText(error);
         outcome = paused ? undefined : "failed";
       }
     }
     if (problem !== undefined) {
       await this.emit(outbox, redactor, {
         type: "error",
-        payload: { message: problem, retryable: true },
+        payload: { message: problem, retryable: run.log.failure === undefined },
       });
     }
     if (outcome !== undefined) {
@@ -406,8 +598,16 @@ export class RunManager {
     return (await git(workdir, ["rev-parse", "HEAD"])).trim();
   }
 
+  /**
+   * The handoff note counts only when it exists at the checkpoint, is not empty, and differs
+   * from the run's start (docs/06 §5, P1). Deleting or emptying it fails the run.
+   */
   private async handoffUpdated(run: ActiveRun, head: string): Promise<boolean> {
     if (head === run.baseline) return false;
+    const size = await runProgram("git", ["cat-file", "-s", `${head}:HANDOFF.md`], {
+      cwd: run.workdir,
+    });
+    if (size.code !== 0 || Number(size.stdout.trim()) <= 0) return false;
     const result = await runProgram(
       "git",
       ["diff", "--quiet", run.baseline, head, "--", "HANDOFF.md"],
