@@ -3,7 +3,7 @@
 **Purpose:** one inbox for everything, grouped per task. FR-35–FR-37, [08](../08-notifications.md).
 
 ## Desktop panel (right, 380 px; left in Arabic)
-- Header: "Notifications" · Tabs **Needs you (2) · Updates · FYI** · filter by workspace · ⋯ (mark all read, settings).
+- Header: "Notifications" · Tabs **Needs you (2) · Updates · Info** · filter by workspace · ⋯ (mark all read, settings).
 - List of Notification Item (Severity × Read); threads collapsed with count ("3 updates on AJR-147").
 - Keyboard: J/K move · A approve · D deny · R reply · E mark done.
 - Collapsible to an icon rail with Count Badge.
@@ -25,7 +25,7 @@ Section `103:93010`, with every row in **EN·Light · EN·Dark · AR·Light · A
 - Needs you, with the keyboard selection on the first item and a hint bar (J K · A · D · R · E)
 - Reply inline to a question (Reply mode)
 - Updates, with a thread collapsed under its first item (“3 more on AJR-147”)
-- FYI (nothing asks for action)
+- Info (nothing asks for action)
 - Delivery details on hover: a popover listing each channel and time, with email held for quiet hours
 - Empty: “Nothing needs you”, and no action
 - Quiet hours: a moon in the header and a one-line note on what is held
@@ -34,7 +34,7 @@ Section `103:93010`, with every row in **EN·Light · EN·Dark · AR·Light · A
 
 Decisions:
 - The panel is 400 px, not 380, so it matches the Assistant panel it shares space with.
-- **Tab counts.** Only *Needs you* uses the saffron count. Updates is neutral, and FYI has no count.
+- **Tab counts.** Only *Needs you* uses the saffron count. Updates is neutral, and Info has no count.
 - A question item hides *Deny*. Its actions are *Answer* and *Open*.
 - **Quiet hours** live in the header as an icon only. The explanation sits at the top of the list, so the tabs never get squeezed.
 

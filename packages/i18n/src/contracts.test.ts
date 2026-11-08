@@ -1,6 +1,8 @@
 import {
+  ApiErrorCode,
   type Locale as ContractLocale,
   Severity,
+  StatusBadge,
   ValidationMessage,
   settingsCatalog,
 } from "@diwan/contracts";
@@ -28,6 +30,14 @@ describe("@diwan/contracts keys have text in English and Arabic", () => {
     [...settingsCatalog.values()].flatMap((setting) => [setting.labelKey, setting.descriptionKey]),
   )("setting %s", (key) => {
     expectText(key);
+  });
+
+  it.each(ApiErrorCode.options)("API error %s", (code) => {
+    expectText(`error.${code}`);
+  });
+
+  it.each(StatusBadge.options)("status %s", (status) => {
+    expectText(`status.${status}`);
   });
 
   it.each(Severity.options)("severity %s has a label and a group label", (severity) => {
@@ -70,6 +80,17 @@ describe("@diwan/contracts keys have text in English and Arabic", () => {
         (key.startsWith("validation.") && !key.startsWith("validation.issue.")),
     );
     for (const key of catalogKeys) expect(contractKeys.has(key), key).toBe(true);
+  });
+
+  it("has no error.* or status.* key left over from a removed code", () => {
+    const codes = new Set<string>([
+      ...ApiErrorCode.options.map((code) => `error.${code}`),
+      ...StatusBadge.options.map((status) => `status.${status}`),
+    ]);
+    const catalogKeys = Object.keys(catalogs.en).filter(
+      (key) => key.startsWith("error.") || key.startsWith("status."),
+    );
+    for (const key of catalogKeys) expect(codes.has(key), key).toBe(true);
   });
 
   it("has the same locales as the API", () => {
