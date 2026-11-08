@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ConfigError,
+  LoopbackOnlyError,
   DEFAULT_HOST,
   DEFAULT_PORT,
   REMOTE_ACCESS_NEEDS_AUTH,
@@ -39,6 +40,7 @@ describe("loadConfig", () => {
       } catch (error) {
         caught = error;
       }
+      expect(caught).toBeInstanceOf(LoopbackOnlyError);
       expect(caught).toBeInstanceOf(ConfigError);
       expect((caught as ConfigError).variables).toEqual(["DIWAN_HOST"]);
       expect((caught as Error).message).toBe(REMOTE_ACCESS_NEEDS_AUTH);

@@ -62,11 +62,11 @@ describe("host names", () => {
   });
 });
 
-describe("Host check on a server listening on every interface", () => {
+describe("Host check with allowed hosts and origins", () => {
   it("accepts loopback and allowed hosts only", async () => {
     const own = await startServer({
       databaseUrl: database.url,
-      host: "0.0.0.0",
+      host: "127.0.0.1",
       port: 0,
       logger: testLogger,
       allowedHosts: ["100.64.0.7", "diwan.tail.ts.net"],

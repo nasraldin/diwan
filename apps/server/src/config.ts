@@ -9,10 +9,6 @@ export type LogLevel = z.infer<typeof LogLevel>;
 export const DEFAULT_PORT = 4310;
 export const DEFAULT_HOST = "127.0.0.1";
 
-/** Why a non-loopback DIWAN_HOST is refused. Lifted by DIW-106 (docs/15). */
-export const REMOTE_ACCESS_NEEDS_AUTH =
-  "DIWAN_HOST must be a loopback address (127.0.0.1, ::1 or localhost): remote access needs owner auth (DIW-106)";
-
 const Environment = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   DIWAN_HOST: z.string().trim().min(1).default(DEFAULT_HOST),
@@ -63,6 +59,28 @@ export class ConfigError extends Error {
   }
 }
 
+/** Why a non-loopback host is refused. Lifted by DIW-106 (docs/15). */
+export const REMOTE_ACCESS_NEEDS_AUTH =
+  "DIWAN_HOST must be a loopback address (127.0.0.1, ::1 or localhost): remote access needs owner auth (DIW-106)";
+
+/** The server was asked to listen where other machines could reach it, before owner auth exists. */
+export class LoopbackOnlyError extends ConfigError {
+  constructor() {
+    super(["DIWAN_HOST"], REMOTE_ACCESS_NEEDS_AUTH);
+    this.name = "LoopbackOnlyError";
+  }
+}
+
+/**
+ * The loopback-only rule, in one place. The API has no owner auth yet, so it must not be
+ * reachable from other machines; 0.0.0.0 and :: (every interface) are refused too. Both entry
+ * points call it: `loadConfig` (Compose process) and `startServer` (also the embedded path,
+ * DIW-107), so neither can bypass it. DIW-106 removes this check (docs/15).
+ */
+export function requireLoopbackHost(host: string): void {
+  if (!isLoopback(hostName(host))) throw new LoopbackOnlyError();
+}
+
 /** Reads the server configuration from environment variables (`.env.example` lists them). */
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ServerConfig {
   // An empty value (`DIWAN_PORT=` copied from .env.example) means "not set": use the default.
@@ -80,11 +98,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     DIWAN_ALLOWED_ORIGINS,
     DIWAN_ALLOWED_HOSTS,
   } = parsed.data;
-  // The API has no owner auth yet, so it must not be reachable from other machines. This
-  // includes 0.0.0.0 and ::, which listen on every interface.
-  if (!isLoopback(hostName(DIWAN_HOST))) {
-    throw new ConfigError(["DIWAN_HOST"], REMOTE_ACCESS_NEEDS_AUTH);
-  }
+  requireLoopbackHost(DIWAN_HOST);
   return {
     databaseUrl: DATABASE_URL,
     host: DIWAN_HOST,

@@ -4,7 +4,7 @@ import type { Logger } from "pino";
 
 import manifest from "../package.json" with { type: "json" };
 import { buildApp } from "./app.js";
-import { DEFAULT_HOST, DEFAULT_PORT, type LogLevel } from "./config.js";
+import { DEFAULT_HOST, DEFAULT_PORT, type LogLevel, requireLoopbackHost } from "./config.js";
 import { createDatabase, createPool } from "./db/client.js";
 import { MIGRATIONS_FOLDER, expectedMigrationCount, runMigrations } from "./db/migrate.js";
 import { EventLog } from "./events/log.js";
@@ -14,7 +14,7 @@ import { createLogger } from "./logger.js";
 export interface ServerOptions {
   /** `postgres://…` — the Compose Postgres, or the embedded one the desktop app starts. */
   databaseUrl: string;
-  /** Defaults to 127.0.0.1. */
+  /** Defaults to 127.0.0.1. Must be loopback until owner auth (DIW-106): see `requireLoopbackHost`. */
   host?: string;
   /** Defaults to 4310; 0 picks a free port. */
   port?: number;
@@ -48,6 +48,8 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const logger = options.logger ?? createLogger(options.logLevel ?? "info");
   const migrationsFolder = options.migrationsFolder ?? MIGRATIONS_FOLDER;
   const host = options.host ?? DEFAULT_HOST;
+  // Before anything opens: no database connection, no port.
+  requireLoopbackHost(host);
   const pool: pg.Pool = createPool(options.databaseUrl, logger);
   const notifier = new EventNotifier(options.databaseUrl, logger);
   let app: FastifyInstance | undefined;

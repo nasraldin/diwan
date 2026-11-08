@@ -7,6 +7,9 @@
 export { type RunningServer, type ServerOptions, startServer } from "./server.js";
 export {
   ConfigError,
+  LoopbackOnlyError,
+  REMOTE_ACCESS_NEEDS_AUTH,
+  requireLoopbackHost,
   DEFAULT_HOST,
   DEFAULT_PORT,
   type ServerConfig,
