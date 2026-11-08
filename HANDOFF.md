@@ -90,6 +90,11 @@ new `controlPlane.*` copy passes `validateCatalog`; ICU fixture regenerated. Coo
   folders removed. Residual (documented, docs/03 §2.7a): if the app and a guard are killed
   at the same moment, the program lives until the next start on that folder reaps it.
 
+- Observed once: `vendor.test.ts` › *downloads, verifies…* timed out connecting to its own
+  127.0.0.1 HTTP server (undici 10 s connect timeout) during a full `pnpm verify` on a heavily
+  shared machine; it passed 5/5 in isolation and in the next full `verify`. If it recurs in CI,
+  give that test's fetch more time rather than retrying.
+
 ## Dependencies added (exact, catalog)
 - `electron` 45.2.3 (desktop dev dependency; docs/13 Desktop; ADR-0014 needs ≥ 45)
 - `playwright-core` 1.65.0 (desktop dev dependency; docs/13 Tests: Playwright)
