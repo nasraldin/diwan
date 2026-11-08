@@ -4,7 +4,13 @@ import { Writable } from "node:stream";
 import { AuthStatus, CreateOwnerResult, Owner } from "@diwan/contracts";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { MAC, OWNER, authHeaders, signUpOwner } from "../../test/auth.js";
+import {
+  MAC,
+  OWNER,
+  authHeaders,
+  expectStoredRecoveryCodes,
+  signUpOwner,
+} from "../../test/auth.js";
 import { type TestClock, createTestClock } from "../../test/clock.js";
 import { createTestDatabase } from "../../test/database.js";
 import { type TestServer, startTestServer } from "../../test/server.js";
@@ -128,6 +134,7 @@ describe("first run", () => {
     expect(record?.recoveryCodes).toHaveLength(10);
     const stored = JSON.stringify(record);
     for (const code of result.recoveryCodes.codes) expect(stored).not.toContain(code);
+    await expectStoredRecoveryCodes(server, result.recoveryCodes.codes);
     expect(stored).not.toContain(OWNER.password);
     const device = await server.auth.store.findDevice(result.device.id);
     expect(device?.keyHash).not.toBe(result.deviceKey);

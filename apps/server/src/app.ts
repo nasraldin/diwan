@@ -36,6 +36,8 @@ export interface AppDependencies {
   allowedHosts: readonly string[];
   /** Encrypted secrets (TOTP, code host tokens) under the server secret key. */
   secrets: SecretStore;
+  /** The key recovery codes are hashed under, derived from the server secret key. */
+  recoveryCodeKey: Buffer;
   /** Owner, devices and sessions; one stream registry per server. */
   auth: AuthServices;
   /** How often event streams are pinged and their session rechecked; 30 s by default. */
@@ -143,6 +145,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     store: deps.auth.store,
     signIn: deps.auth.signIn,
     setupCode: deps.setupCode,
+    recoveryCodeKey: deps.recoveryCodeKey,
     now: deps.now,
     host: deps.host,
   });
@@ -151,6 +154,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     sessions: deps.auth.sessions,
     signIn: deps.auth.signIn,
     secrets: deps.secrets,
+    recoveryCodeKey: deps.recoveryCodeKey,
     webauthn: new Webauthn(deps.webauthn ?? { rpId: DEFAULT_RP_ID, origins: [] }),
     eventLog: deps.eventLog,
     now: deps.now,

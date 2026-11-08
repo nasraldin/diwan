@@ -47,6 +47,8 @@ export interface AuthRouteOptions {
   sessions: SessionService;
   signIn: SignInService;
   secrets: SecretStore;
+  /** The key recovery codes are hashed under. */
+  recoveryCodeKey: Buffer;
   webauthn: Webauthn;
   eventLog: EventLog;
   now: () => Date;
@@ -78,7 +80,7 @@ interface SignedIn {
  * a password, code, TOTP secret, token, key, challenge or assertion.
  */
 export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptions): void {
-  const { store, sessions, signIn, secrets, webauthn, eventLog, now } = options;
+  const { store, sessions, signIn, secrets, recoveryCodeKey, webauthn, eventLog, now } = options;
 
   /** 429 with the whole seconds left, in the body and in `Retry-After`. */
   const lockedReply = ({ locked }: Locked) => {
@@ -137,7 +139,8 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     const outcome = await signIn.withAttemptLimit<SignedIn>(async (tx) => {
       if (normalised === null) return "failed";
       // One UPDATE … WHERE used_at IS NULL: of two concurrent uses, one wins.
-      if (!(await store.useRecoveryCode(hashRecoveryCode(normalised), now(), tx))) return "failed";
+      if (!(await store.useRecoveryCode(hashRecoveryCode(normalised, recoveryCodeKey), now(), tx)))
+        return "failed";
       return finish({ device: body.device, credential: body.credential }, tx);
     });
     if (outcome === "failed" || outcome === "totp_required") {
@@ -354,7 +357,11 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
       if ((await store.getAttemptState(tx, true)) === null) {
         throw new Error("a signed-in session without an owner");
       }
-      await store.replaceRecoveryCodes(codes.map(hashRecoveryCode), now(), tx);
+      await store.replaceRecoveryCodes(
+        codes.map((code) => hashRecoveryCode(code, recoveryCodeKey)),
+        now(),
+        tx,
+      );
     });
     return { status: 200, body: { codes } };
   });

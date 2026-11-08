@@ -24,6 +24,8 @@ export interface OwnerRouteOptions {
   signIn: SignInService;
   /** Made at start when there was no owner; null when the owner existed already. */
   setupCode: SetupCode | null;
+  /** The key recovery codes are hashed under. */
+  recoveryCodeKey: Buffer;
   now: () => Date;
   /** The interface the server listens on. */
   host: string;
@@ -60,7 +62,7 @@ export function isSecondOwner(failure: unknown): boolean {
 
 /** First run (`getAuthStatus`, `createOwner`) and the owner profile (`getOwner`). */
 export function registerOwnerRoutes(app: FastifyInstance, options: OwnerRouteOptions): void {
-  const { store, signIn, setupCode, now } = options;
+  const { store, signIn, setupCode, recoveryCodeKey, now } = options;
   // Listening beyond loopback, a local forwarder (socat, ssh -L) can make a remote client look
   // local without any proxy header, so only a loopback-only server trusts local requests.
   const loopbackOnly = isLoopback(hostName(options.host));
@@ -123,7 +125,11 @@ export function registerOwnerRoutes(app: FastifyInstance, options: OwnerRouteOpt
           at,
           tx,
         );
-        await store.insertRecoveryCodes(codes.map(hashRecoveryCode), at, tx);
+        await store.insertRecoveryCodes(
+          codes.map((code) => hashRecoveryCode(code, recoveryCodeKey)),
+          at,
+          tx,
+        );
         const signedIn = await signIn.completeSignIn(
           { device: body.device, credential: body.credential, ownerCreated: true },
           tx,

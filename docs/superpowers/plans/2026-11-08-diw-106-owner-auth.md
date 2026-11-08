@@ -34,7 +34,7 @@
 - **Idle lock (minutes per platform):** `macos` 30, `web` 15, `ios` 5, `cli` 30.
 - **Failed attempts:** after 5 failed password, TOTP or recovery-code attempts, sign-in locks. Consecutive locks escalate 1 → 5 → 15 → 60 min (the 4th and later locks stay at 60). One Critical `auth.failed_attempts` notification is sent per lock. A successful sign-in resets both the failure counter and the escalation. Passkey sign-in still works during a lock, and passkey failures don't count. (Owner change, 2026-11-08.)
 - **Refresh grace:** if the immediately previous refresh token is presented within 60 s of its rotation, with the session's own device credential, the session rotates again. Any other reuse, or a reuse after 60 s, revokes the session. (Owner change, 2026-11-08.)
-- **Recovery codes:** 10 codes, Crockford base32, `XXXXX-XXXXX` (50 bits each), stored as SHA-256 hex. Input is accepted with any case, spaces or hyphens, and `O→0`, `I/L→1`.
+- **Recovery codes:** 10 codes, Crockford base32, `XXXXX-XXXXX` (50 bits each), stored as HMAC-SHA256 hex under a key derived from the server secret key (HKDF-SHA256, info `diwan:recovery-code`) (changed in final review; was SHA-256 hex). Input is accepted with any case, spaces or hyphens, and `O→0`, `I/L→1`.
 - **TOTP:** RFC 6238 (SHA-1, 6 digits, 30 s period, a window of ±1 step), with a 20-byte secret and an unpadded RFC 4648 base32 secret. A step that has been used once is refused. It is required only for a password sign-in on a new device (docs/17 §4). Passkey and recovery-code sign-ins skip it.
 - **WebAuthn:** `rpName` "Diwan"; `rpID` from `DIWAN_RP_ID` (default `localhost`); origins from `DIWAN_RP_ORIGINS` (default `DIWAN_ALLOWED_ORIGINS`), each with a host equal to the rpID or under it. `userVerification: "required"`, `residentKey: "required"`, `attestationType: "none"`.
 - **Stream close codes:** `4401` session ended (revoked, expired or signed out); `4423` session locked (idle).
@@ -260,7 +260,7 @@
 - `base32Encode(bytes: Buffer): string`, `newTotpSecret(): Buffer` (20 bytes), and `totpCode(secret: Buffer, step: number): string`.
 - `verifyTotp(secret: Buffer, code: string, now: Date, lastUsedStep: number | null): number | null`. It returns the matched step, and null when the code doesn't match or its step is ≤ `lastUsedStep`.
 - `otpauthUri(secretBase32: string, email: string): string` → `otpauth://totp/Diwan:<email>?secret=<b32>&issuer=Diwan&algorithm=SHA1&digits=6&period=30`, with the label URI-encoded.
-- `newRecoveryCodes(): string[]` (10 codes), `normaliseRecoveryCode(input: string): string | null` (returns `XXXXX-XXXXX` or null), and `hashRecoveryCode(normalised: string): string`.
+- `newRecoveryCodes(): string[]` (10 codes), `normaliseRecoveryCode(input: string): string | null` (returns `XXXXX-XXXXX` or null), and `hashRecoveryCode(normalised: string, key: Buffer): string` (HMAC-SHA256 hex; `deriveRecoveryCodeKey(secretKey)` gives the key; changed in final review).
 
 - [ ] **Step 1: Write the failing tests.**
   - `password.test.ts`:

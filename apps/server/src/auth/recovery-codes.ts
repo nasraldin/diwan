@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHmac, hkdfSync, randomBytes } from "node:crypto";
 
 // Crockford base32: no I, L, O or U.
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -26,6 +26,21 @@ export function normaliseRecoveryCode(input: string): string | null {
   return `${chars.slice(0, 5)}-${chars.slice(5)}`;
 }
 
-export function hashRecoveryCode(normalised: string): string {
-  return createHash("sha256").update(normalised, "utf8").digest("hex");
+const KEY_INFO = "diwan:recovery-code";
+const KEY_BYTES = 32;
+
+/**
+ * The key recovery codes are hashed under: HKDF-SHA256 of the server secret key, no salt,
+ * info `diwan:recovery-code`, 32 bytes. Derived once at start (docs/14 §3).
+ */
+export function deriveRecoveryCodeKey(secretKey: Buffer): Buffer {
+  return Buffer.from(hkdfSync("sha256", secretKey, Buffer.alloc(0), KEY_INFO, KEY_BYTES));
+}
+
+/**
+ * HMAC-SHA256 of a normalised code under {@link deriveRecoveryCodeKey}, as hex. Keyed, so the
+ * stored hashes of 50-bit codes cannot be searched without the server secret key.
+ */
+export function hashRecoveryCode(normalised: string, key: Buffer): string {
+  return createHmac("sha256", key).update(normalised, "utf8").digest("hex");
 }

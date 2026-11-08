@@ -3,7 +3,13 @@ import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { MAC, OWNER, authHeaders, signUpOwner } from "../../test/auth.js";
+import {
+  MAC,
+  OWNER,
+  authHeaders,
+  expectStoredRecoveryCodes,
+  signUpOwner,
+} from "../../test/auth.js";
 import { type TestClock, createTestClock } from "../../test/clock.js";
 import { type TestServer, startTestServer } from "../../test/server.js";
 import { totpCode } from "../auth/totp.js";
@@ -390,6 +396,7 @@ describe("recovery codes", () => {
     expect(set.codes).toHaveLength(10);
     expect(new Set(set.codes).size).toBe(10);
     for (const code of set.codes) expect(owner.recoveryCodes.codes).not.toContain(code);
+    await expectStoredRecoveryCodes(server, set.codes);
 
     const recover = (recoveryCode: string) =>
       post(server, "/v1/auth/sign-in/recovery-code", {

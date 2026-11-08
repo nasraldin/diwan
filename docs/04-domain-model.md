@@ -43,7 +43,7 @@ erDiagram
 | `passkeys[]` | `Passkey` | WebAuthn credentials, public material only: `id`, `name` (“MacBook”), `publicKey`, `counter`, `transports[]`, `deviceId?`, `deviceType` (`singleDevice` · `multiDevice` = synced), `backedUp`, `createdAt`, `lastUsedAt?` |
 | `totp` | { secretRef, confirmedAt, lastUsedStep? }? | Optional 2FA. The secret is encrypted at rest ([14 §3](14-security-and-privacy.md)); the record holds only a reference. `lastUsedStep` is the last 30 s step a code was accepted for, so no code works twice |
 | `twoStepEnabled` | bool | Public view only, derived from `totp` |
-| `recoveryCodes[]` | { hash, usedAt? } | Single use |
+| `recoveryCodes[]` | { hash, usedAt? } | Single use; `hash` is HMAC-SHA256 keyed from the server secret key ([14 §3](14-security-and-privacy.md)) |
 | `failedAttempts`, `lockCount`, `lockedUntil?` | int, int, timestamp | Failed password, TOTP or recovery-code attempts; consecutive locks since the last success; sign-in locked until then ([14 §3](14-security-and-privacy.md)) |
 | `timezone`, `workingHours` | | Default quiet hours |
 | `updatePreference` | `needs_me_only` · `balanced` · `everything` | Initial routing preset |

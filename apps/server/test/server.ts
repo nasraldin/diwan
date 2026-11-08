@@ -13,6 +13,8 @@ export const TEST_RP_ORIGIN = `https://${TEST_RP_ID}`;
 
 export interface TestServer extends RunningServer {
   database: TestDatabase;
+  /** The server secret key it was started with (random per server). */
+  secretKey: Buffer;
   stop(): Promise<void>;
 }
 
@@ -32,11 +34,12 @@ export interface TestServerOptions {
 /** The server started in-process, the way the desktop app's embedded control plane starts it. */
 export async function startTestServer(options: TestServerOptions = {}): Promise<TestServer> {
   const database = await createTestDatabase();
+  const secretKey = randomBytes(32);
   const server = await startServer({
     databaseUrl: database.url,
     port: 0,
     logger: testLogger,
-    secretKey: randomBytes(32),
+    secretKey,
     now: options.clock?.now ?? (() => new Date()),
     webauthn: options.webauthn ?? { rpId: TEST_RP_ID, origins: [TEST_RP_ORIGIN] },
     ...(options.host === undefined ? {} : { host: options.host }),
@@ -48,6 +51,7 @@ export async function startTestServer(options: TestServerOptions = {}): Promise<
   return {
     ...server,
     database,
+    secretKey,
     async stop() {
       await server.close();
       await database.drop();

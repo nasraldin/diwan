@@ -4,6 +4,7 @@ import type { Logger } from "pino";
 
 import manifest from "../package.json" with { type: "json" };
 import { type AuthServices, buildApp } from "./app.js";
+import { deriveRecoveryCodeKey } from "./auth/recovery-codes.js";
 import { SecretStore } from "./auth/secrets.js";
 import { createAuthNotify } from "./auth/notify.js";
 import { SessionService } from "./auth/sessions.js";
@@ -93,6 +94,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const db = createDatabase(pool);
     const eventLog = new EventLog(db);
     const secrets = new SecretStore(db, options.secretKey);
+    const recoveryCodeKey = deriveRecoveryCodeKey(options.secretKey);
     const now = options.now ?? (() => new Date());
     const store = new AuthStore(db);
     const streams = new StreamRegistry();
@@ -126,6 +128,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       allowedOrigins: options.allowedOrigins ?? [],
       allowedHosts: options.allowedHosts ?? [],
       secrets,
+      recoveryCodeKey,
       auth,
       now,
       ...(options.streamPingIntervalMs === undefined

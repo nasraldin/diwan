@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import {
   CreateOwnerResult,
@@ -9,6 +9,7 @@ import {
   type TokenPair,
 } from "@diwan/contracts";
 
+import { deriveRecoveryCodeKey, hashRecoveryCode } from "../src/auth/recovery-codes.js";
 import { hashToken, newToken } from "../src/auth/tokens.js";
 import type { RunningServer } from "../src/server.js";
 
@@ -103,4 +104,25 @@ export async function signUpOwner(
     throw new Error("createOwner did not sign in a device");
   }
   return { ...result, device, session, deviceKey: result.deviceKey };
+}
+
+/**
+ * Checks the stored recovery codes are `codes`, each as HMAC-SHA256 under the key derived from
+ * `secretKey`, and none as a plain SHA-256 of the code (docs/14 §3).
+ */
+export async function expectStoredRecoveryCodes(
+  server: RunningServer & { secretKey: Buffer },
+  codes: readonly string[],
+): Promise<void> {
+  const record = await server.auth.store.getOwnerRecord();
+  const stored = (record?.recoveryCodes ?? []).map((code) => code.hash).sort();
+  const key = deriveRecoveryCodeKey(server.secretKey);
+  const expected = codes.map((code) => hashRecoveryCode(code, key)).sort();
+  if (JSON.stringify(stored) !== JSON.stringify(expected)) {
+    throw new Error("stored recovery codes are not HMAC-SHA256 of the codes under the derived key");
+  }
+  for (const code of codes) {
+    const plain = createHash("sha256").update(code, "utf8").digest("hex");
+    if (stored.includes(plain)) throw new Error("a recovery code is stored as plain SHA-256");
+  }
 }
