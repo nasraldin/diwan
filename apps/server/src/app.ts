@@ -6,6 +6,8 @@ import type { Logger } from "pino";
 import { registerAuth, selectStreamProtocol } from "./auth/hook.js";
 import type { SecretStore } from "./auth/secrets.js";
 import type { SessionService } from "./auth/sessions.js";
+import type { SetupCode } from "./auth/setup-code.js";
+import type { SignInService } from "./auth/sign-in.js";
 import type { AuthStore } from "./auth/store.js";
 import type { StreamRegistry } from "./auth/streams.js";
 import type { EventLog } from "./events/log.js";
@@ -14,6 +16,7 @@ import { registerErrorHandling } from "./http/errors.js";
 import { registerRequestGuard } from "./http/origin.js";
 import { serializerCompiler, validatorCompiler } from "./http/zod.js";
 import { registerEventRoutes } from "./routes/events.js";
+import { registerOwnerRoutes } from "./routes/owner.js";
 import { registerSystemRoutes } from "./routes/system.js";
 
 export interface AppDependencies {
@@ -37,14 +40,16 @@ export interface AppDependencies {
   now: () => Date;
   /** WebAuthn relying party: rpID and the web origins ceremonies may come from. */
   webauthn?: { rpId: string; origins: readonly string[] };
-  /** Shows the first-run setup code to the owner (stderr in Compose, the app's window embedded). */
-  onSetupCode?: (code: string, expiresAt: Date) => void;
+  /** The first-run setup code; null when the owner existed when the server started. */
+  setupCode: SetupCode | null;
 }
 
 export interface AuthServices {
   store: AuthStore;
   sessions: SessionService;
   streams: StreamRegistry;
+  /** The device part of every sign-in. */
+  signIn: SignInService;
 }
 
 /** Largest request body accepted (1 MiB). Event payloads are summaries, never files. */
@@ -124,6 +129,12 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     pool: deps.pool,
     version: deps.version,
     expectedMigrations: deps.expectedMigrations,
+  });
+  registerOwnerRoutes(app, {
+    store: deps.auth.store,
+    signIn: deps.auth.signIn,
+    setupCode: deps.setupCode,
+    now: deps.now,
   });
   registerEventRoutes(app, {
     eventLog: deps.eventLog,

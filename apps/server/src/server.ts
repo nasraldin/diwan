@@ -5,7 +5,10 @@ import type { Logger } from "pino";
 import manifest from "../package.json" with { type: "json" };
 import { type AuthServices, buildApp } from "./app.js";
 import { SecretStore } from "./auth/secrets.js";
+import { createAuthNotify } from "./auth/notify.js";
 import { SessionService } from "./auth/sessions.js";
+import { SetupCode } from "./auth/setup-code.js";
+import { SignInService } from "./auth/sign-in.js";
 import { AuthStore } from "./auth/store.js";
 import { StreamRegistry } from "./auth/streams.js";
 import { DEFAULT_HOST, DEFAULT_PORT, type LogLevel, SECRET_KEY_BYTES } from "./config.js";
@@ -93,11 +96,24 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const now = options.now ?? (() => new Date());
     const store = new AuthStore(db);
     const streams = new StreamRegistry();
+    const sessions = new SessionService({ db, store, streams, now });
+    const notify = await createAuthNotify();
     const auth: AuthServices = {
       store,
       streams,
-      sessions: new SessionService({ db, store, streams, now }),
+      sessions,
+      signIn: new SignInService({ store, sessions, eventLog, notify }),
     };
+    // Only while there is no owner. Shown once the port is open, and never logged.
+    let announce: (() => void) | undefined;
+    const setupCode = (await store.ownerExists())
+      ? null
+      : SetupCode.create({
+          now,
+          onSetupCode: (code, expiresAt) => {
+            announce = () => options.onSetupCode?.(code, expiresAt);
+          },
+        });
     app = await buildApp({
       logger,
       pool,
@@ -115,7 +131,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         ? {}
         : { streamPingIntervalMs: options.streamPingIntervalMs }),
       ...(options.webauthn === undefined ? {} : { webauthn: options.webauthn }),
-      ...(options.onSetupCode === undefined ? {} : { onSetupCode: options.onSetupCode }),
+      setupCode,
     });
     await app.listen({ host, port: options.port ?? DEFAULT_PORT });
     const address = app.server.address();
@@ -124,6 +140,8 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const shown = address.family === "IPv6" ? `[${address.address}]` : address.address;
     const url = `http://${shown}:${String(address.port)}`;
     logger.info({ url, version: manifest.version }, "diwan server listening");
+    announce?.();
+    announce = undefined;
 
     let closing: Promise<void> | undefined;
     return {

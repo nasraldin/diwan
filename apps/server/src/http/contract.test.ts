@@ -3,7 +3,9 @@ import {
   type RouteDefinition,
   apiRoutes,
   defineRoute,
+  getAuthStatus,
   getHealth,
+  getOwner,
   listEvents,
 } from "@diwan/contracts";
 import Fastify from "fastify";
@@ -49,9 +51,6 @@ async function expectConforms(route: RouteDefinition, response: Response): Promi
 /** Routes in @diwan/contracts the server does not serve yet. */
 // DIW-106 Tasks 7–10 remove entries; must be empty when DIW-106 is done.
 const NOT_YET_SERVED = new Set([
-  "getAuthStatus",
-  "createOwner",
-  "getOwner",
   "signInWithPassword",
   "signInWithRecoveryCode",
   "getPasskeySignInOptions",
@@ -90,6 +89,13 @@ describe("contract conformance", () => {
 
   it("getHealth answers as documented", async () => {
     await expectConforms(getHealth, await fetch(`${server.url}/v1/health`));
+  });
+
+  it("getAuthStatus and getOwner answer as documented", async () => {
+    expect(
+      await expectConforms(getAuthStatus, await fetch(`${server.url}/v1/auth/status`)),
+    ).toEqual({ ownerExists: true, setupCodeRequired: false });
+    await expectConforms(getOwner, await fetch(`${server.url}/v1/owner`, { headers }));
   });
 
   it("listEvents answers as documented, with and without a query", async () => {

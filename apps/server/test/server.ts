@@ -19,6 +19,8 @@ export interface TestServerOptions {
   host?: string;
   /** How often open streams are pinged and their session rechecked; 30 s by default. */
   streamPingIntervalMs?: number;
+  /** Receives the first-run setup code the server prints. */
+  onSetupCode?: (code: string, expiresAt: Date) => void;
 }
 
 /** The server started in-process, the way the desktop app's embedded control plane starts it. */
@@ -34,6 +36,7 @@ export async function startTestServer(options: TestServerOptions = {}): Promise<
     ...(options.streamPingIntervalMs === undefined
       ? {}
       : { streamPingIntervalMs: options.streamPingIntervalMs }),
+    ...(options.onSetupCode === undefined ? {} : { onSetupCode: options.onSetupCode }),
   });
   return {
     ...server,

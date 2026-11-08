@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
 
-import { ConfigError, loadConfig, loadSecretKey } from "./config.js";
+import { ConfigError, configWarnings, loadConfig, loadSecretKey } from "./config.js";
 import { createPool } from "./db/client.js";
 import { runMigrations } from "./db/migrate.js";
 import { createLogger } from "./logger.js";
@@ -33,9 +33,18 @@ export async function main(
     }
     return undefined;
   }
-  const { secretKeyFile, rpId, rpOrigins, ...listen } = config;
+  if (config.secretKeyFile === null) throw new ConfigError(["DIWAN_SECRET_KEY_FILE"]);
+  for (const warning of configWarnings(config)) {
+    logger.warn(warning.origins === undefined ? {} : { origins: warning.origins }, warning.message);
+  }
+  const { secretKeyFile, rpId, rpOrigins } = config;
   return startServer({
-    ...listen,
+    databaseUrl: config.databaseUrl,
+    host: config.host,
+    port: config.port,
+    logLevel: config.logLevel,
+    allowedOrigins: config.allowedOrigins,
+    allowedHosts: config.allowedHosts,
     logger,
     secretKey: loadSecretKey(secretKeyFile),
     webauthn: { rpId, origins: rpOrigins },

@@ -5,7 +5,14 @@ import { randomBytes } from "node:crypto";
 
 import { afterAll, describe, expect, it } from "vitest";
 
-import { ConfigError, DEFAULT_HOST, DEFAULT_PORT, loadConfig, loadSecretKey } from "./config.js";
+import {
+  ConfigError,
+  DEFAULT_HOST,
+  DEFAULT_PORT,
+  configWarnings,
+  loadConfig,
+  loadSecretKey,
+} from "./config.js";
 
 const KEY_FILE = "/run/secrets/diwan-secret-key";
 /** The variables every configuration needs. */
@@ -37,6 +44,7 @@ describe("loadConfig", () => {
       secretKeyFile: KEY_FILE,
       rpId: "localhost",
       rpOrigins: [],
+      droppedRpOrigins: [],
     });
     expect(DEFAULT_HOST).toBe("127.0.0.1");
   });
@@ -52,10 +60,9 @@ describe("loadConfig", () => {
     },
   );
 
-  it("requires DIWAN_SECRET_KEY_FILE", () => {
-    const error = thrown(() => loadConfig({ DATABASE_URL: "postgres://localhost/diwan" }));
-    expect(error).toBeInstanceOf(ConfigError);
-    expect((error as ConfigError).variables).toEqual(["DIWAN_SECRET_KEY_FILE"]);
+  it("leaves DIWAN_SECRET_KEY_FILE optional here: only serve needs it (main checks)", () => {
+    expect(loadConfig({ DATABASE_URL: "postgres://localhost/diwan" }).secretKeyFile).toBeNull();
+    expect(loadConfig({ ...base, DIWAN_SECRET_KEY_FILE: "" }).secretKeyFile).toBeNull();
   });
 
   it("reads the WebAuthn rpID and origins", () => {
@@ -91,6 +98,74 @@ describe("loadConfig", () => {
     );
     expect(error).toBeInstanceOf(ConfigError);
     expect((error as ConfigError).variables).toEqual(["DIWAN_RP_ORIGINS"]);
+  });
+
+  it("normalises each RP origin to its origin", () => {
+    expect(
+      loadConfig({
+        ...base,
+        DIWAN_RP_ID: "diwan.tail.ts.net",
+        DIWAN_RP_ORIGINS: "HTTPS://Diwan.Tail.ts.net/, https://diwan.tail.ts.net:443",
+      }).rpOrigins,
+    ).toEqual(["https://diwan.tail.ts.net", "https://diwan.tail.ts.net"]);
+  });
+
+  it.each([
+    "https://diwan.tail.ts.net/app",
+    "https://diwan.tail.ts.net/?x=1",
+    "https://diwan.tail.ts.net?",
+    "https://diwan.tail.ts.net/#top",
+    "https://user:pass@diwan.tail.ts.net",
+    "http://diwan.tail.ts.net",
+  ])("refuses an RP origin with a path, query, hash, credentials or plain http (%s)", (origin) => {
+    const error = thrown(() =>
+      loadConfig({ ...base, DIWAN_RP_ID: "diwan.tail.ts.net", DIWAN_RP_ORIGINS: origin }),
+    );
+    expect(error).toBeInstanceOf(ConfigError);
+    expect((error as ConfigError).variables).toEqual(["DIWAN_RP_ORIGINS"]);
+  });
+
+  it("allows plain http only for localhost and names under it", () => {
+    expect(
+      loadConfig({ ...base, DIWAN_RP_ORIGINS: "http://localhost:5173, http://app.localhost" })
+        .rpOrigins,
+    ).toEqual(["http://localhost:5173", "http://app.localhost"]);
+  });
+
+  it.each(["100.64.0.7", "127.0.0.1"])("refuses an IPv4 address as DIWAN_RP_ID (%s)", (rpId) => {
+    const error = thrown(() => loadConfig({ ...base, DIWAN_RP_ID: rpId }));
+    expect(error).toBeInstanceOf(ConfigError);
+    expect((error as ConfigError).variables).toEqual(["DIWAN_RP_ID"]);
+  });
+
+  it("reports allowed origins left out of the default RP origins", () => {
+    const config = loadConfig({
+      ...base,
+      DIWAN_RP_ID: "diwan.tail.ts.net",
+      DIWAN_ALLOWED_ORIGINS:
+        "https://diwan.tail.ts.net, https://other.example, http://web.diwan.tail.ts.net, app://diwan",
+    });
+    expect(config.rpOrigins).toEqual(["https://diwan.tail.ts.net"]);
+    expect(config.droppedRpOrigins).toEqual([
+      "https://other.example",
+      "http://web.diwan.tail.ts.net",
+    ]);
+    expect(configWarnings(config)).toEqual([
+      {
+        origins: ["https://other.example", "http://web.diwan.tail.ts.net"],
+        message: expect.stringContaining("DIWAN_RP_ID") as unknown,
+      },
+    ]);
+  });
+
+  it("warns when there are no RP origins at all", () => {
+    const config = loadConfig(base);
+    expect(configWarnings(config)).toEqual([
+      { message: expect.stringContaining("DIWAN_RP_ORIGINS") as unknown },
+    ]);
+    expect(configWarnings(loadConfig({ ...base, DIWAN_RP_ORIGINS: "https://localhost" }))).toEqual(
+      [],
+    );
   });
 
   it("reads host, port and log level", () => {

@@ -1,16 +1,14 @@
 import { randomUUID } from "node:crypto";
 
-import type {
+import {
   CreateOwnerResult,
-  DeviceInfo,
-  DeviceRecord,
-  Platform,
-  SessionRecord,
-  TokenPair,
+  type DeviceInfo,
+  type DeviceRecord,
+  type Platform,
+  type SessionRecord,
+  type TokenPair,
 } from "@diwan/contracts";
 
-import { hashPassword } from "../src/auth/password.js";
-import { hashRecoveryCode, newRecoveryCodes } from "../src/auth/recovery-codes.js";
 import { hashToken, newToken } from "../src/auth/tokens.js";
 import type { RunningServer } from "../src/server.js";
 
@@ -72,8 +70,8 @@ export async function signInNewDevice(
 }
 
 /**
- * Creates the owner and signs in on a first device. Until DIW-106 Task 7 adds `POST /v1/owner`,
- * it writes through `AuthStore`; Task 7 switches it to the route and keeps this signature.
+ * Creates the owner through `POST /v1/owner` from loopback (so no setup code) and returns the
+ * result with the server's records of the first device and its session.
  */
 export async function signUpOwner(
   server: RunningServer,
@@ -81,30 +79,28 @@ export async function signUpOwner(
 ): Promise<CreateOwnerResult & SignedInDevice> {
   const { store } = server.auth;
   const values = { ...OWNER, ...overrides.owner };
-  const at = server.auth.sessions.now();
-  const codes = newRecoveryCodes();
-  await store.insertOwner(
-    {
-      id: randomUUID(),
+  const response = await fetch(`${server.url}/v1/owner`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
       fullName: values.fullName,
       preferredName: values.preferredName,
       email: values.email,
       timezone: values.timezone,
-      workingHours: { days: [7, 1, 2, 3, 4], start: "09:00", end: "18:00" },
-      updatePreference: "balanced",
-      passwordHash: await hashPassword(values.password),
-    },
-    at,
-  );
-  await store.insertRecoveryCodes(codes.map(hashRecoveryCode), at);
-  const signedIn = await signInNewDevice(server, overrides.device);
-  const record = await store.getOwnerRecord();
-  if (record === null) throw new Error("owner was not created");
-  return {
-    ...signedIn,
-    owner: store.toOwner(record),
-    deviceKey: signedIn.deviceKey,
-    recoveryCodesLeft: codes.length,
-    recoveryCodes: { codes },
-  };
+      password: values.password,
+      device: { ...MAC, ...overrides.device },
+      credential: null,
+    }),
+  });
+  const body: unknown = await response.json();
+  if (response.status !== 201) {
+    throw new Error(`createOwner answered ${String(response.status)}: ${JSON.stringify(body)}`);
+  }
+  const result = CreateOwnerResult.parse(body);
+  const device = await store.findDevice(result.device.id);
+  const session = await store.findSessionById(result.session.id);
+  if (device === null || session === null || result.deviceKey === null) {
+    throw new Error("createOwner did not sign in a device");
+  }
+  return { ...result, device, session, deviceKey: result.deviceKey };
 }

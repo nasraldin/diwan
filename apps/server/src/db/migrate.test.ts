@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createTestDatabase, testLogger, type TestDatabase } from "../../test/database.js";
 import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { StreamClient } from "../../test/server.js";
+import { ConfigError } from "../config.js";
 import { main } from "../main.js";
 import { startServer } from "../server.js";
 import {
@@ -96,15 +97,19 @@ describe("migrations", () => {
     const database = await freshDatabase();
     const keyFile = await secretKeyFile();
 
-    // One-shot migration step, then the server itself; both read DATABASE_URL.
+    // One-shot migration step, then the server itself; both read DATABASE_URL. Only serve
+    // needs the secret key.
     await expect(
-      main(["migrate"], {
-        DATABASE_URL: database.url,
-        DIWAN_SECRET_KEY_FILE: keyFile,
-        DIWAN_LOG_LEVEL: "silent",
-      }),
+      main(["migrate"], { DATABASE_URL: database.url, DIWAN_LOG_LEVEL: "silent" }),
     ).resolves.toBeUndefined();
     expect(await tables(database.url)).toEqual(ALL_TABLES);
+    const missingKey = await main([], {
+      DATABASE_URL: database.url,
+      DIWAN_PORT: "0",
+      DIWAN_LOG_LEVEL: "silent",
+    }).catch((error: unknown) => error);
+    expect(missingKey).toBeInstanceOf(ConfigError);
+    expect((missingKey as ConfigError).variables).toEqual(["DIWAN_SECRET_KEY_FILE"]);
 
     const server = await main([], {
       DATABASE_URL: database.url,

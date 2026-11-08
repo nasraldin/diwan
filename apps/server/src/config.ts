@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { isIPv4 } from "node:net";
 
 import { z } from "zod";
 
@@ -31,12 +32,15 @@ const Environment = z.object({
   DIWAN_LOG_LEVEL: LogLevel.default("info"),
   DIWAN_ALLOWED_ORIGINS: commaList.pipe(z.array(z.url({ protocol: /^(https?|app)$/ }))),
   DIWAN_ALLOWED_HOSTS: commaList.pipe(z.array(z.string().regex(/^[A-Za-z0-9.:[\]-]+$/))),
-  DIWAN_SECRET_KEY_FILE: z.string().trim().min(1),
+  // Only `serve` needs it (main checks); `migrate` runs without.
+  DIWAN_SECRET_KEY_FILE: z.string().trim().min(1).optional(),
   DIWAN_RP_ID: z
     .string()
     .trim()
     .toLowerCase()
     .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/)
+    // WebAuthn needs a domain: an IP address cannot be an rpID.
+    .refine((value) => !isIPv4(value))
     .default(DEFAULT_RP_ID),
   DIWAN_RP_ORIGINS: z
     .string()
@@ -52,12 +56,27 @@ export interface ServerConfig {
   logLevel: LogLevel;
   allowedOrigins: string[];
   allowedHosts: string[];
-  /** File holding the base64 of the 32-byte server secret key; read it with {@link loadSecretKey}. */
-  secretKeyFile: string;
+  /**
+   * File holding the base64 of the 32-byte server secret key; read it with {@link loadSecretKey}.
+   * Null when unset: `migrate` does not need it, `serve` refuses to start without it.
+   */
+  secretKeyFile: string | null;
   /** WebAuthn relying party ID: the host name passkeys are bound to. */
   rpId: string;
   /** Web origins WebAuthn ceremonies may come from; each host is the rpID or under it. */
   rpOrigins: string[];
+  /**
+   * Allowed http(s) origins left out of the default `rpOrigins`: their host is not the rpID or
+   * under it, or they are plain http away from localhost. Empty when DIWAN_RP_ORIGINS is set.
+   */
+  droppedRpOrigins: string[];
+}
+
+/** Something in the configuration that works but is probably not what the operator meant. */
+export interface ConfigWarning {
+  message: string;
+  /** The origins concerned; origins are not secret. */
+  origins?: string[];
 }
 
 /** A required environment variable is missing or invalid. Names only: values may hold passwords. */
@@ -78,6 +97,45 @@ export class ConfigError extends Error {
 export function originFitsRpId(origin: string, rpId: string): boolean {
   const host = new URL(origin).hostname.toLowerCase();
   return host === rpId || host.endsWith(`.${rpId}`);
+}
+
+const isLocalhost = (host: string): boolean => host === "localhost" || host.endsWith(".localhost");
+
+/** WebAuthn runs only in a secure context: https, or http on localhost. */
+function isSecureOrigin(url: URL): boolean {
+  return url.protocol === "https:" || isLocalhost(url.hostname.toLowerCase());
+}
+
+/**
+ * An RP origin as WebAuthn compares it (`URL.origin`), or null when the entry is more than an
+ * origin (a path, query, hash or credentials) or is plain http away from localhost.
+ */
+function rpOrigin(entry: string): string | null {
+  const url = new URL(entry);
+  if (url.pathname !== "/" || url.search !== "" || url.hash !== "" || /[?#]/.test(entry)) {
+    return null;
+  }
+  if (url.username !== "" || url.password !== "") return null;
+  return isSecureOrigin(url) ? url.origin : null;
+}
+
+/** Warnings to log at start (names and origins only, never values that could be secret). */
+export function configWarnings(config: ServerConfig): ConfigWarning[] {
+  const warnings: ConfigWarning[] = [];
+  if (config.droppedRpOrigins.length > 0) {
+    warnings.push({
+      message:
+        "Allowed origins left out of the WebAuthn origins: their host is not DIWAN_RP_ID or under it, or they are plain http away from localhost. Set DIWAN_RP_ORIGINS to choose them yourself",
+      origins: config.droppedRpOrigins,
+    });
+  }
+  if (config.rpOrigins.length === 0) {
+    warnings.push({
+      message:
+        "No WebAuthn origins: passkeys will not work from a web client. Set DIWAN_RP_ORIGINS (see .env.example)",
+    });
+  }
+  return warnings;
 }
 
 /**
@@ -125,18 +183,36 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     DIWAN_RP_ID,
     DIWAN_RP_ORIGINS,
   } = parsed.data;
-  // An explicit list must fit the rpID; the default keeps the allowed origins that do.
-  if (DIWAN_RP_ORIGINS?.some((origin) => !originFitsRpId(origin, DIWAN_RP_ID)) === true) {
-    throw new ConfigError(
-      ["DIWAN_RP_ORIGINS"],
-      "DIWAN_RP_ORIGINS: each origin's host must be DIWAN_RP_ID or a name under it (see .env.example)",
-    );
+  // An explicit list must be bare origins that fit the rpID; the default keeps the allowed
+  // origins that qualify and reports the rest.
+  let rpOrigins: string[];
+  let droppedRpOrigins: string[] = [];
+  if (DIWAN_RP_ORIGINS !== undefined) {
+    rpOrigins = DIWAN_RP_ORIGINS.map((entry) => {
+      const origin = rpOrigin(entry);
+      if (origin === null) {
+        throw new ConfigError(
+          ["DIWAN_RP_ORIGINS"],
+          "DIWAN_RP_ORIGINS: each entry must be a bare origin (no path, query or hash), https unless the host is localhost (see .env.example)",
+        );
+      }
+      if (!originFitsRpId(origin, DIWAN_RP_ID)) {
+        throw new ConfigError(
+          ["DIWAN_RP_ORIGINS"],
+          "DIWAN_RP_ORIGINS: each origin's host must be DIWAN_RP_ID or a name under it (see .env.example)",
+        );
+      }
+      return origin;
+    });
+  } else {
+    const web = DIWAN_ALLOWED_ORIGINS.filter((origin) => /^https?:/i.test(origin));
+    const kept = web.flatMap((entry) => {
+      const origin = rpOrigin(entry);
+      return origin !== null && originFitsRpId(origin, DIWAN_RP_ID) ? [entry] : [];
+    });
+    rpOrigins = kept.map((entry) => new URL(entry).origin);
+    droppedRpOrigins = web.filter((entry) => !kept.includes(entry));
   }
-  const rpOrigins =
-    DIWAN_RP_ORIGINS ??
-    DIWAN_ALLOWED_ORIGINS.filter(
-      (origin) => /^https?:/.test(origin) && originFitsRpId(origin, DIWAN_RP_ID),
-    );
   return {
     databaseUrl: DATABASE_URL,
     host: DIWAN_HOST,
@@ -144,8 +220,9 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     logLevel: DIWAN_LOG_LEVEL,
     allowedOrigins: DIWAN_ALLOWED_ORIGINS,
     allowedHosts: DIWAN_ALLOWED_HOSTS,
-    secretKeyFile: DIWAN_SECRET_KEY_FILE,
+    secretKeyFile: DIWAN_SECRET_KEY_FILE ?? null,
     rpId: DIWAN_RP_ID,
     rpOrigins,
+    droppedRpOrigins,
   };
 }
