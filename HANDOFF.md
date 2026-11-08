@@ -16,8 +16,12 @@
 - Swift generation/build/tests passed: DiwanAPI up to date, 14 tests.
 - Independent whole-branch security review completed; its sole P2 refresh-clock finding is fixed with 2 permanent RED→GREEN tests.
 
-## Next
-- Push updates, wait for green CI, resolve review discussion, remove HANDOFF in final commit, squash-merge #24.
+## Final state
+- All identified security issues fixed; no unresolved review threads or product questions.
+- PR #24 contains current main after #21 and #23; esbuild override retained.
+- CI on a299638 passed verify and swift client: https://github.com/nasraldin/diwan/actions/runs/42493919536
+- Ready for final HANDOFF removal, exact-head CI and authorised squash merge.
+- Remaining scoped follow-ups: passkey deletion in S09; Electron passkey feasibility spike in DIW-111. Renovate installation/required-check configuration are separate owner administration tasks.
 
 ## Decisions
 - User requested security fixes and updating PRs from main after earlier merges.

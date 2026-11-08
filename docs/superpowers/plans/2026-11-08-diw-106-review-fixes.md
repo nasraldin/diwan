@@ -36,7 +36,7 @@ Evidence: the permanent route suites add 14 transaction-boundary tests and 2 cha
 ## Task 4 — review and merge
 - [x] Run pnpm verify and pnpm --filter @diwan/contracts swift.
 - [x] Review the full diff, lock ordering, rollback, event publication and secret logging; fix findings.
-- [ ] Push to #24, verify updated CI, resolve the review discussion with evidence.
+- [x] Push to #24, verify updated CI, resolve the review discussion with evidence.
 - [ ] Remove root HANDOFF in a final commit, push, wait for CI, squash-merge #24 against its verified head.
 
 ## Review focus
