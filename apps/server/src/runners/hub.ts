@@ -1,14 +1,13 @@
-import { createPublicKey, randomUUID, verify } from "node:crypto";
-import type { IncomingHttpHeaders } from "node:http";
+import { createPublicKey, randomBytes, randomUUID, verify } from "node:crypto";
 
 import {
   type ProviderAccount,
-  RUNNER_CONNECT_WINDOW_SECONDS,
+  RUNNER_AUTH_TIMEOUT_SECONDS,
   RUNNER_HEARTBEAT_SECONDS,
   RUNNER_OFFLINE_SECONDS,
+  RUNNER_PENDING_AUTH_MAX,
   type RunSpec,
   RunnerCloseCode,
-  RunnerConnectHeader,
   type RunnerCommandError,
   RunnerMessage,
   type RunnerTool,
@@ -75,6 +74,10 @@ export interface RunnerHubOptions {
   commandTimeoutMs?: number;
   /** How long a new connection has to send its hello. */
   helloTimeoutMs?: number;
+  /** How long a new socket has to answer its challenge. */
+  authTimeoutMs?: number;
+  /** Sockets that may wait for their `auth` at once; the oldest is dropped beyond it. */
+  pendingAuthMax?: number;
 }
 
 interface Pending {
@@ -82,16 +85,6 @@ interface Pending {
   reject: (error: Error) => void;
   timer: NodeJS.Timeout;
 }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NONCE = /^[A-Za-z0-9_-]{43}$/;
-const SIGNATURE = /^[A-Za-z0-9_-]{86}$/;
-const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
-
-const header = (headers: IncomingHttpHeaders, name: string): string | undefined => {
-  const value = headers[name];
-  return typeof value === "string" ? value : undefined;
-};
 
 /** One open runner connection. */
 class Connection {
@@ -125,6 +118,8 @@ class Connection {
 export class RunnerHub {
   private readonly options: Required<RunnerHubOptions>;
   private readonly connections = new Map<string, Connection>();
+  /** Sockets that got a challenge and have not answered yet, oldest first. */
+  private readonly pending = new Set<WebSocket>();
   private sweeper: NodeJS.Timeout | undefined;
   private stopped = false;
 
@@ -135,6 +130,8 @@ export class RunnerHub {
       sweepIntervalMs: 5_000,
       commandTimeoutMs: 30_000,
       helloTimeoutMs: 10_000,
+      authTimeoutMs: RUNNER_AUTH_TIMEOUT_SECONDS * 1000,
+      pendingAuthMax: RUNNER_PENDING_AUTH_MAX,
       ...options,
     };
   }
@@ -158,6 +155,8 @@ export class RunnerHub {
   /** Stops the sweeper. Open sockets are closed by the WebSocket server on shutdown. */
   stop(): void {
     this.stopped = true;
+    for (const socket of this.pending) socket.terminate();
+    this.pending.clear();
     if (this.sweeper !== undefined) clearInterval(this.sweeper);
     for (const connection of this.connections.values()) {
       for (const pending of connection.pending.values()) {
@@ -173,65 +172,90 @@ export class RunnerHub {
   }
 
   /**
-   * Checks a connect request (docs/14 §3a): the runner's id, a time within
-   * ±{@link RUNNER_CONNECT_WINDOW_SECONDS} of ours, a fresh random nonce, and an Ed25519
-   * signature over them by the runner's enrolled key. Each nonce is accepted once. Null for every
-   * kind of refusal, so a caller learns nothing about which runners exist.
+   * Takes a new socket on the runner channel and challenges it (docs/14 §3a): a fresh nonce for
+   * this socket only, which the runner must sign with its enrolled key within
+   * `authTimeoutMs`. Nothing is stored before the signature checks, and every failure looks
+   * the same (4401). When too many sockets are waiting, the oldest is dropped, so idle sockets
+   * cannot keep a real runner out.
    */
-  async authenticate(headers: IncomingHttpHeaders): Promise<RunnerRecord | null> {
-    const { store, now } = this.options;
-    const runnerId = header(headers, RunnerConnectHeader.runnerId);
-    const timestamp = header(headers, RunnerConnectHeader.timestamp);
-    const nonce = header(headers, RunnerConnectHeader.nonce);
-    const signature = header(headers, RunnerConnectHeader.signature);
-    if (
-      runnerId === undefined ||
-      !UUID.test(runnerId) ||
-      timestamp === undefined ||
-      !TIMESTAMP.test(timestamp) ||
-      nonce === undefined ||
-      !NONCE.test(nonce) ||
-      signature === undefined ||
-      !SIGNATURE.test(signature)
-    ) {
+  accept(socket: WebSocket): void {
+    if (this.stopped) {
+      socket.close(1001, "server shutting down");
+      return;
+    }
+    if (this.pending.size >= this.options.pendingAuthMax) {
+      const oldest = this.pending.values().next().value;
+      if (oldest !== undefined) {
+        this.pending.delete(oldest);
+        oldest.terminate();
+      }
+    }
+    this.pending.add(socket);
+    const nonce = randomBytes(32).toString("base64url");
+    const refuse = () => {
+      this.pending.delete(socket);
+      socket.close(RunnerCloseCode.unauthorized, "unauthorized");
+    };
+    const timer = setTimeout(refuse, this.options.authTimeoutMs);
+    timer.unref();
+    socket.on("error", () => undefined);
+    socket.once("close", () => {
+      clearTimeout(timer);
+      this.pending.delete(socket);
+    });
+    socket.once("message", (data: Buffer, isBinary: boolean) => {
+      clearTimeout(timer);
+      if (!this.pending.delete(socket)) return;
+      void this.verifyAuth(data, isBinary, nonce).then(
+        (runner) => {
+          if (runner === null || socket.readyState !== socket.OPEN) refuse();
+          else this.attach(socket, runner);
+        },
+        (error: unknown) => {
+          this.options.logger.warn({ err: error }, "runner authentication failed");
+          socket.close(1011, "server error");
+        },
+      );
+    });
+    socket.send(JSON.stringify(ServerMessage.parse({ kind: "challenge", nonce })));
+  }
+
+  /** The runner a signed `auth` proves, or null for any kind of failure. */
+  private async verifyAuth(
+    data: Buffer,
+    isBinary: boolean,
+    nonce: string,
+  ): Promise<RunnerRecord | null> {
+    if (isBinary) return null;
+    let message: RunnerMessage;
+    try {
+      message = RunnerMessage.parse(JSON.parse(data.toString("utf8")));
+    } catch {
       return null;
     }
-    const signedAt = Date.parse(timestamp);
-    const current = now().getTime();
-    const window = RUNNER_CONNECT_WINDOW_SECONDS * 1000;
-    if (Number.isNaN(signedAt) || Math.abs(current - signedAt) > window) return null;
-
-    const runner = await store.find(runnerId);
+    if (message.kind !== "auth") return null;
+    const runner = await this.options.store.find(message.runnerId);
     if (runner?.revokedAt !== null) return null;
-    let valid: boolean;
     try {
       const key = createPublicKey({
         key: Buffer.from(runner.publicKey, "base64url"),
         format: "der",
         type: "spki",
       });
-      valid = verify(
+      const valid = verify(
         null,
-        Buffer.from(runnerConnectMessage(runnerId, timestamp, nonce), "utf8"),
+        Buffer.from(runnerConnectMessage(runner.id, nonce), "utf8"),
         key,
-        Buffer.from(signature, "base64url"),
+        Buffer.from(message.signature, "base64url"),
       );
+      return valid ? runner : null;
     } catch {
-      valid = false;
+      return null;
     }
-    if (!valid) return null;
-    // Kept until the signed time can no longer pass the window check, so no replay ever can.
-    const fresh = await store.acceptNonce(
-      runnerId,
-      nonce,
-      new Date(signedAt + window),
-      new Date(current),
-    );
-    return fresh ? runner : null;
   }
 
   /** Takes over an authenticated socket. A newer connection of the same runner replaces this one. */
-  attach(socket: WebSocket, runner: RunnerRecord): void {
+  private attach(socket: WebSocket, runner: RunnerRecord): void {
     const log = this.options.logger.child({ runnerId: runner.id });
     const connection = new Connection(runner.id, socket, log, Date.now());
     const previous = this.connections.get(runner.id);
@@ -398,6 +422,10 @@ export class RunnerHub {
       return;
     }
     switch (message.kind) {
+      case "auth":
+        // Authenticated already: a second auth is a protocol error.
+        connection.socket.close(RunnerCloseCode.protocolError, "already authenticated");
+        return;
       case "hello":
         await this.onHello(connection, message);
         return;

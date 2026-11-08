@@ -8,6 +8,7 @@ import {
   RunnerEnrollment,
   RunnerList,
   type RunSpec,
+  type RunnerMessage,
 } from "@diwan/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
@@ -17,10 +18,11 @@ import { createTestClock } from "../../test/clock.js";
 import {
   ChannelClient,
   TOOLS,
-  connectHeaders,
+  type Answer,
   enrollTestRunner,
   hello,
   newRunnerKeys,
+  signedAnswer,
 } from "../../test/runner.js";
 import { type TestServer, type TestServerOptions, startTestServer } from "../../test/server.js";
 import {
@@ -44,8 +46,8 @@ async function start(options: TestServerOptions = {}): Promise<TestServer> {
   return server;
 }
 
-function connect(server: TestServer, headers: Record<string, string>): ChannelClient {
-  const client = new ChannelClient(server.url, headers);
+function connect(server: TestServer, answer: Answer): ChannelClient {
+  const client = new ChannelClient(server.url, answer);
   clients.push(client);
   return client;
 }
@@ -53,9 +55,8 @@ function connect(server: TestServer, headers: Record<string, string>): ChannelCl
 /** Enrolls a runner and opens its channel with a hello. */
 async function online(server: TestServer) {
   const enrolled = await enrollTestRunner(server);
-  const client = connect(server, connectHeaders(enrolled.runnerId, enrolled.keys.privateKey));
-  expect(await client.settled()).toBe("open");
-  await client.until(() => client.messages.some((message) => message.kind === "welcome"));
+  const client = connect(server, signedAnswer(enrolled.runnerId, enrolled.keys.privateKey));
+  expect(await client.settled()).toBe("welcome");
   client.send(hello());
   await until(async () => (await getRunners(server, enrolled.accessToken))[0]?.state === "online");
   return { ...enrolled, client };
@@ -216,66 +217,74 @@ describe("enrollment", () => {
 });
 
 describe("runner channel authentication", () => {
-  it("opens with a fresh signature, and refuses a replay of the same headers", async () => {
+  it("opens once the runner signs this socket's challenge", async () => {
     const server = await start();
     const { runnerId, keys } = await enrollTestRunner(server);
-    const headers = connectHeaders(runnerId, keys.privateKey);
-    const first = connect(server, headers);
-    expect(await first.settled()).toBe("open");
-    await first.close();
-    const replay = connect(server, headers);
-    expect(await replay.settled()).toBe(401);
+    const client = connect(server, signedAnswer(runnerId, keys.privateKey));
+    expect(await client.settled()).toBe("welcome");
+    const welcome = client.messages.find((m) => m.kind === "welcome");
+    expect(welcome).toMatchObject({ runnerId, heartbeatSeconds: 15 });
   });
 
-  it("refuses a wrong key, an unknown runner and a time outside 60 s, all alike", async () => {
+  it("refuses a signature made for another socket's nonce (no replay)", async () => {
     const server = await start();
     const { runnerId, keys } = await enrollTestRunner(server);
+    let captured: RunnerMessage | undefined;
+    const first = connect(
+      server,
+      (nonce) => (captured = signedAnswer(runnerId, keys.privateKey)(nonce)),
+    );
+    expect(await first.settled()).toBe("welcome");
+    const replay = connect(server, () => captured);
+    expect(await replay.settled()).toBe(RunnerCloseCode.unauthorized);
+  });
+
+  it("refuses a wrong key, an unknown runner, garbage and silence, all with 4401", async () => {
+    const server = await start({ runnerHub: { authTimeoutMs: 300 } });
+    const { runnerId, keys } = await enrollTestRunner(server);
     const stranger = newRunnerKeys();
-    const old = new Date(Date.now() - 61_000).toISOString();
-    const future = new Date(Date.now() + 61_000).toISOString();
-    for (const headers of [
-      connectHeaders(runnerId, stranger.privateKey),
-      connectHeaders(randomUUID(), keys.privateKey),
-      connectHeaders(runnerId, keys.privateKey, { timestamp: old }),
-      connectHeaders(runnerId, keys.privateKey, { timestamp: future }),
-      { "x-diwan-runner": runnerId },
-      {},
-    ]) {
-      expect(await connect(server, headers).settled()).toBe(401);
+    const answers: Answer[] = [
+      signedAnswer(runnerId, stranger.privateKey),
+      signedAnswer(randomUUID(), keys.privateKey),
+      () => hello(),
+      () => undefined,
+    ];
+    for (const answer of answers) {
+      expect(await connect(server, answer).settled()).toBe(RunnerCloseCode.unauthorized);
     }
   });
 
-  it("cannot be locked out: a flood of forged requests leaves no state and the runner still connects", async () => {
-    const server = await start();
+  it("cannot be locked out: a flood of idle and forged sockets stores nothing and the runner still connects", async () => {
+    const server = await start({ runnerHub: { pendingAuthMax: 16 } });
     const { runnerId, keys } = await enrollTestRunner(server);
     const forger = newRunnerKeys();
-    const attempts = Array.from({ length: 200 }, () =>
-      fetch(`${server.url}/v1/runners/connect`, {
-        headers: {
-          ...connectHeaders(runnerId, forger.privateKey),
-          connection: "Upgrade",
-          upgrade: "websocket",
-          "sec-websocket-version": "13",
-          "sec-websocket-key": randomBytes(16).toString("base64"),
-        },
-      })
-        .then((response) => response.status)
-        .catch(() => 0),
+    // Idle sockets that never answer, and forged answers, well past the pending limit.
+    const flood = [
+      ...Array.from({ length: 60 }, () => connect(server, () => undefined)),
+      ...Array.from({ length: 60 }, () =>
+        connect(server, signedAnswer(runnerId, forger.privateKey)),
+      ),
+    ];
+    await Promise.all(
+      flood.map((client) =>
+        client.until(() => client.messages.length > 0 || client.closed !== undefined),
+      ),
     );
-    const statuses = await Promise.all(attempts);
-    expect(statuses.every((status) => status === 401 || status === 0)).toBe(true);
-    const nonces = await query(server, "SELECT 1 FROM runner_connect_nonces");
-    expect(nonces).toHaveLength(0);
-
-    const real = connect(server, connectHeaders(runnerId, keys.privateKey));
-    expect(await real.settled()).toBe("open");
+    const real = connect(server, signedAnswer(runnerId, keys.privateKey));
+    expect(await real.settled()).toBe("welcome");
+    const counts = await query<{ n: string }>(
+      server,
+      "SELECT (SELECT count(*) FROM runners) + (SELECT count(*) FROM runner_enrollments) AS n",
+    );
+    // One runner and its used enrollment: the flood wrote nothing.
+    expect(Number(counts[0]?.n)).toBe(2);
   });
 
   it("a second connection replaces the first", async () => {
     const server = await start();
     const { runnerId, keys } = await online(server);
-    const replacement = connect(server, connectHeaders(runnerId, keys.privateKey));
-    expect(await replacement.settled()).toBe("open");
+    const replacement = connect(server, signedAnswer(runnerId, keys.privateKey));
+    expect(await replacement.settled()).toBe("welcome");
     const first = clients[0];
     await first?.until(() => first.closed !== undefined);
     expect(first?.closed?.code).toBe(RunnerCloseCode.replaced);
@@ -284,12 +293,12 @@ describe("runner channel authentication", () => {
   it("closes a connection that sends no hello, or something that is not a message", async () => {
     const server = await start({ runnerHub: { helloTimeoutMs: 200 } });
     const { runnerId, keys } = await enrollTestRunner(server);
-    const silent = connect(server, connectHeaders(runnerId, keys.privateKey));
+    const silent = connect(server, signedAnswer(runnerId, keys.privateKey));
     await silent.until(() => silent.closed !== undefined);
     expect(silent.closed?.code).toBe(RunnerCloseCode.protocolError);
 
-    const noisy = connect(server, connectHeaders(runnerId, keys.privateKey));
-    expect(await noisy.settled()).toBe("open");
+    const noisy = connect(server, signedAnswer(runnerId, keys.privateKey));
+    expect(await noisy.settled()).toBe("welcome");
     noisy.socket.send("{not json");
     await noisy.until(() => noisy.closed !== undefined);
     expect(noisy.closed?.code).toBe(RunnerCloseCode.protocolError);
@@ -476,7 +485,9 @@ describe("revocation", () => {
     expect((await getAccounts(server, accessToken)).map((account) => account.state)).toEqual([
       "disabled",
     ]);
-    expect(await connect(server, connectHeaders(runnerId, keys.privateKey)).settled()).toBe(401);
+    expect(await connect(server, signedAnswer(runnerId, keys.privateKey)).settled()).toBe(
+      RunnerCloseCode.unauthorized,
+    );
 
     const unknown = await fetch(`${server.url}/v1/runners/${randomUUID()}/revoke`, {
       method: "POST",

@@ -10,16 +10,15 @@ import {
   revokeRunner,
   runnerChannel,
 } from "@diwan/contracts";
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance } from "fastify";
 
 import type { AuthStore } from "../auth/store.js";
 import { hashToken, newToken } from "../auth/tokens.js";
 import { withAuthTransaction } from "../auth/transaction.js";
 import type { EventLog } from "../events/log.js";
-import { sendError } from "../http/errors.js";
 import { registerRoute } from "../http/route.js";
 import type { RunnerHub } from "../runners/hub.js";
-import { type RunnerRecord, type RunnerStore, toRunner } from "../runners/store.js";
+import { type RunnerStore, toRunner } from "../runners/store.js";
 
 export interface RunnerRouteOptions {
   store: RunnerStore;
@@ -48,7 +47,8 @@ function isEd25519PublicKey(key: string): boolean {
 
 /**
  * Machines (docs/14 §3a, ADR-0015): one-time enrollment tokens, enrollment with an Ed25519
- * public key, the list, revocation, implicit accounts, and the signed runner channel.
+ * public key, the list, revocation, implicit accounts, and the runner channel, where each socket
+ * signs a server challenge before anything else happens.
  */
 export function registerRunnerRoutes(app: FastifyInstance, options: RunnerRouteOptions): void {
   const { store, auth, hub, eventLog, now } = options;
@@ -134,30 +134,15 @@ export function registerRunnerRoutes(app: FastifyInstance, options: RunnerRouteO
     body: { accounts: await store.listAccounts() },
   }));
 
-  const authenticated = new WeakMap<FastifyRequest, RunnerRecord>();
   app.get(
     runnerChannel.path,
     {
       websocket: true,
-      // Not a session route: the runner signs the upgrade itself (checked below, before it).
+      // Not a session route: the runner proves who it is on the socket, by signing a challenge.
       config: { auth: "public", activity: false },
-      preHandler: async (request, reply) => {
-        const runner = await hub.authenticate(request.headers);
-        if (runner === null) {
-          return sendError(reply.header("www-authenticate", "DiwanRunner"), 401, "unauthorized");
-        }
-        authenticated.set(request, runner);
-        return undefined;
-      },
     },
-    (socket, request) => {
-      const runner = authenticated.get(request);
-      if (runner === undefined) {
-        // Unreachable: preHandler refuses the upgrade first.
-        socket.close(RunnerCloseCode.unauthorized, "unauthorized");
-        return;
-      }
-      hub.attach(socket, runner);
+    (socket) => {
+      hub.accept(socket);
     },
   );
 }

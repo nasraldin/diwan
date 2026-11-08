@@ -78,7 +78,7 @@ export const enrollRunner = defineRoute({
   path: "/v1/runners",
   summary: "Enroll this machine as a runner",
   description:
-    "Uses up the enrollment token and registers the runner with its Ed25519 public key. The runner then opens /v1/runners/connect with a signed, single-use request (no bearer secret).",
+    "Uses up the enrollment token and registers the runner with its Ed25519 public key. The runner then opens /v1/runners/connect and signs the challenge the server sends (no bearer secret).",
   tags,
   auth: "public",
   body: EnrollRunnerRequest,

@@ -1,0 +1,97 @@
+import { appendFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import type { RunEvent } from "@diwan/contracts";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { Outbox, OutboxCorruptError } from "./outbox.js";
+
+const folders: string[] = [];
+afterEach(async () => {
+  await Promise.all(
+    folders.splice(0).map((folder) => rm(folder, { recursive: true, force: true })),
+  );
+});
+
+async function root(): Promise<string> {
+  const path = await mkdtemp(join(tmpdir(), "diwan-outbox-"));
+  folders.push(path);
+  return path;
+}
+
+const event = (runId: string, seq: number): RunEvent => ({
+  runId,
+  seq,
+  at: new Date().toISOString(),
+  type: "activity",
+  payload: { summary: `step ${String(seq)}` },
+});
+
+describe("Outbox", () => {
+  it("keeps events on disk until acked, across a restart", async () => {
+    const folder = await root();
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(folder);
+    const run = await outbox.create(runId, "ajrly");
+    await Promise.all([0, 1, 2, 3].map((seq) => run.append(event(runId, seq))));
+    expect(run.pending(10).map((e) => e.seq)).toEqual([0, 1, 2, 3]);
+    await run.ack(1);
+    await outbox.release();
+
+    // A new runner process finds what was not acked yet.
+    const reopened = await Outbox.open(folder);
+    const again = reopened.get(runId);
+    expect(again?.pending(10).map((e) => e.seq)).toEqual([2, 3]);
+    expect(again?.nextSeq).toBe(4);
+    expect(again?.pending(1).map((e) => e.seq)).toEqual([2]);
+    await reopened.release();
+  });
+
+  it("refuses an out-of-order seq and appends after close", async () => {
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(await root());
+    const run = await outbox.create(runId, "ajrly");
+    await expect(run.append(event(runId, 1))).rejects.toThrow(/expected seq 0/);
+    await run.append(event(runId, 0));
+    await run.close();
+    await expect(run.append(event(runId, 1))).rejects.toThrow(/closed/);
+    await outbox.release();
+  });
+
+  it("removes a run once it is closed and every event acked, also on the next open", async () => {
+    const folder = await root();
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(folder);
+    const run = await outbox.create(runId, "ajrly");
+    await run.append(event(runId, 0));
+    await run.close();
+    expect(run.done).toBe(false);
+    await run.ack(0);
+    expect(run.done).toBe(true);
+    await outbox.release();
+    expect((await Outbox.open(folder)).get(runId)).toBeUndefined();
+  });
+
+  it("drops a torn last line (a crash mid-write), but not damage elsewhere", async () => {
+    const folder = await root();
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(folder);
+    const run = await outbox.create(runId, "ajrly");
+    await run.append(event(runId, 0));
+    await run.append(event(runId, 1));
+    await outbox.release();
+    const file = join(folder, runId, "events.jsonl");
+    await appendFile(file, '{"runId":"');
+    const reopened = await Outbox.open(folder);
+    expect(reopened.get(runId)?.nextSeq).toBe(2);
+    await reopened.get(runId)?.append(event(runId, 2));
+    await reopened.release();
+    expect((await readFile(file, "utf8")).trim().split("\n")).toHaveLength(3);
+
+    const lines = (await readFile(file, "utf8")).split("\n");
+    lines[0] = "garbage";
+    await writeFile(file, lines.join("\n"));
+    await expect(Outbox.open(folder)).rejects.toThrow(OutboxCorruptError);
+  });
+});

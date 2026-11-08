@@ -15,13 +15,7 @@ import { and, asc, eq, isNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Database, Executor } from "../db/client.js";
-import {
-  providerAccounts,
-  runnerConnectNonces,
-  runnerEnrollments,
-  runnerRuns,
-  runners,
-} from "../db/schema.js";
+import { providerAccounts, runnerEnrollments, runnerRuns, runners } from "../db/schema.js";
 
 type RunnerRow = typeof runners.$inferSelect;
 type AccountRow = typeof providerAccounts.$inferSelect;
@@ -136,10 +130,7 @@ export class RunnerStore {
         .from(runnerEnrollments)
         .where(eq(runnerEnrollments.tokenHash, tokenHash))
         .for("update");
-      if (
-        enrollment?.usedAt !== null ||
-        enrollment.expiresAt.getTime() <= now.getTime()
-      ) {
+      if (enrollment?.usedAt !== null || enrollment.expiresAt.getTime() <= now.getTime()) {
         return null;
       }
       const id = randomUUID();
@@ -169,26 +160,6 @@ export class RunnerStore {
       .where(isNull(runners.revokedAt))
       .orderBy(asc(runners.createdAt));
     return rows.map(toRecord);
-  }
-
-  /**
-   * Records a connect nonce as used. False when this runner already used it (a replay). Only
-   * called after the signature checked, so unauthenticated callers never write here.
-   */
-  async acceptNonce(runnerId: string, nonce: string, expiresAt: Date, now: Date): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      await tx
-        .delete(runnerConnectNonces)
-        .where(
-          and(eq(runnerConnectNonces.runnerId, runnerId), lt(runnerConnectNonces.expiresAt, now)),
-        );
-      const rows = await tx
-        .insert(runnerConnectNonces)
-        .values({ runnerId, nonce, expiresAt })
-        .onConflictDoNothing()
-        .returning({ nonce: runnerConnectNonces.nonce });
-      return rows.length === 1;
-    });
   }
 
   async update(

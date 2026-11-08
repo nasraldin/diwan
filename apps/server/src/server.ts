@@ -61,6 +61,8 @@ export interface ServerOptions {
     | "sweepIntervalMs"
     | "commandTimeoutMs"
     | "helloTimeoutMs"
+    | "authTimeoutMs"
+    | "pendingAuthMax"
   >;
 }
 

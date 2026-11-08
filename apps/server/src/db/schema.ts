@@ -8,7 +8,6 @@ import {
   integer,
   jsonb,
   pgTable,
-  primaryKey,
   smallint,
   text,
   timestamp,
@@ -292,25 +291,6 @@ export const runnerEnrollments = pgTable(
       .default(sql`clock_timestamp()`),
   },
   (table) => [index("runner_enrollments_expires_at_idx").on(table.expiresAt)],
-);
-
-/**
- * Connect nonces already accepted, kept until their signed time leaves the acceptance window, so
- * a captured signed upgrade cannot be replayed. A row is written only after its signature checks.
- */
-export const runnerConnectNonces = pgTable(
-  "runner_connect_nonces",
-  {
-    runnerId: uuid("runner_id")
-      .notNull()
-      .references(() => runners.id, { onDelete: "cascade" }),
-    nonce: text("nonce").notNull(),
-    expiresAt: timestamptz("expires_at").notNull(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.runnerId, table.nonce] }),
-    index("runner_connect_nonces_expires_at_idx").on(table.expiresAt),
-  ],
 );
 
 /**

@@ -18,6 +18,7 @@ import { KEYCHAIN_SERVICE, type KeyStore, openKeyStore } from "./keystore.js";
 import { Outbox } from "./outbox.js";
 import { RunManager } from "./runs.js";
 import { type ScanOptions, scanTools } from "./scan.js";
+import { checkServerUrl } from "./transport.js";
 
 export const RUNNER_VERSION = manifest.version;
 
@@ -99,7 +100,7 @@ export async function enroll(
     os: currentOs(),
     publicKey: keys.publicKey,
   });
-  const serverUrl = options.serverUrl.replace(/\/$/, "");
+  const serverUrl = checkServerUrl(options.serverUrl);
   const response = await fetch(`${serverUrl}/v1/runners`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -202,7 +203,8 @@ export class RunnerDaemon {
     const tools = await scanTools(options.scan);
     const ref: { daemon?: RunnerDaemon } = {};
     const connection = new RunnerConnection({
-      serverUrl: machine.serverUrl,
+      // Checked again at every start: machine.json is a file anyone with the account can edit.
+      serverUrl: checkServerUrl(machine.serverUrl),
       runnerId: machine.runnerId,
       privateKey,
       outbox,

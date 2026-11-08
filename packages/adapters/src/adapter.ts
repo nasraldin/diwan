@@ -9,6 +9,44 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
  */
 export type AdapterEvent = DistributiveOmit<RunEvent, "runId" | "seq" | "at">;
 
+/**
+ * Variables every agent process gets from the runner's environment, when set: what a CLI needs to
+ * find its tools, its home and its locale. Anything else (tokens, cloud credentials, the
+ * runner's own settings) stays out unless an adapter asks for it by name.
+ */
+export const BASE_ENV_ALLOWLIST: readonly string[] = [
+  "PATH",
+  "HOME",
+  "USER",
+  "LOGNAME",
+  "SHELL",
+  "LANG",
+  "LC_ALL",
+  "LC_CTYPE",
+  "TERM",
+  "TMPDIR",
+  "TZ",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+  "XDG_CACHE_HOME",
+  "XDG_STATE_HOME",
+  "XDG_RUNTIME_DIR",
+];
+
+/** The agent environment: allow-listed runner variables, then the run's own values on top. */
+export function agentEnvironment(
+  source: NodeJS.ProcessEnv,
+  allowlist: readonly string[],
+  extra: Readonly<Record<string, string>>,
+): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const name of new Set([...BASE_ENV_ALLOWLIST, ...allowlist])) {
+    const value = source[name];
+    if (value !== undefined) env[name] = value;
+  }
+  return { ...env, ...extra };
+}
+
 /** What `detect()` found on this machine. */
 export interface AdapterInfo {
   id: string;
@@ -26,13 +64,18 @@ export interface RunContext {
   /** The run's sandbox (git worktree). The agent must not write outside it. */
   workdir: string;
   /**
-   * The environment for the agent process: the runner's own, plus secrets from the machine's
-   * keychain. Pass it as is; never log it.
+   * The whole environment for the agent process: an allow-list of the runner's variables
+   * ({@link BASE_ENV_ALLOWLIST} plus the adapter's {@link AgentAdapter.envAllowlist}) and the
+   * run's secrets from the machine's keychain. Never the runner's full environment, so nothing
+   * the runner holds leaks into the agent by accident. Pass it as is; never log it.
    */
   env: Readonly<Record<string, string>>;
   /** Raw output for the run log. Secret values are redacted by the runner before writing. */
   output(stream: OutputStream, line: string): void;
-  /** Aborted when the runner shuts down; the adapter stops its process. */
+  /**
+   * Aborted when the run must end now (stop, or the runner shutting down after its grace
+   * period). It may be aborted before the agent process exists: check it after spawning.
+   */
   signal: AbortSignal;
 }
 
@@ -49,13 +92,19 @@ export interface RunContext {
  *   `finished { outcome: "cancelled" }` and ends the stream.
  * - `pause` asks the agent to stop at a safe point so the run can continue later from its
  *   checkpoint; the stream then ends without `finished`.
+ * - `pause` and `stop` may arrive before the agent process has started; the adapter honours them
+ *   once it has (the runner also aborts `RunContext.signal` on stop).
  * - `send`, `pause` and `stop` for a run the adapter does not know throw.
+ * - The agent gets only `RunContext.env`; adapters list the extra variables their CLI needs in
+ *   `envAllowlist` (its config folder, say), never secrets of their own.
  */
 export interface AgentAdapter {
   /** `claude-code`, `codex`, `opencode`, `gemini-cli`, … */
   readonly id: string;
   /** The adapter's own version, pinned per runner and shown in Agents › Runners. */
   readonly version: string;
+  /** Extra runner environment variables the agent CLI needs, beyond the base allow-list. */
+  readonly envAllowlist?: readonly string[];
   detect(): Promise<AdapterInfo>;
   start(spec: RunSpec, context: RunContext): AsyncIterable<AdapterEvent>;
   send(runId: string, message: string): Promise<void>;

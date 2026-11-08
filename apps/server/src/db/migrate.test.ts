@@ -54,7 +54,6 @@ const ALL_TABLES = [
   "passkeys",
   "provider_accounts",
   "recovery_codes",
-  "runner_connect_nonces",
   "runner_enrollments",
   "runner_runs",
   "runners",

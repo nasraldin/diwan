@@ -1,7 +1,6 @@
-import { generateKeyPairSync, randomBytes, sign, type KeyObject } from "node:crypto";
+import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 
 import {
-  RunnerConnectHeader,
   type RunnerMessage,
   type RunnerTool,
   ServerMessage,
@@ -25,25 +24,20 @@ export function newRunnerKeys(): TestKeys {
   };
 }
 
-/** Signed upgrade headers, as the runner sends them. */
-export function connectHeaders(
-  runnerId: string,
-  privateKey: KeyObject,
-  overrides: { timestamp?: string; nonce?: string } = {},
-): Record<string, string> {
-  const timestamp = overrides.timestamp ?? new Date().toISOString();
-  const nonce = overrides.nonce ?? randomBytes(32).toString("base64url");
-  const signature = sign(
-    null,
-    Buffer.from(runnerConnectMessage(runnerId, timestamp, nonce), "utf8"),
-    privateKey,
-  ).toString("base64url");
-  return {
-    [RunnerConnectHeader.runnerId]: runnerId,
-    [RunnerConnectHeader.timestamp]: timestamp,
-    [RunnerConnectHeader.nonce]: nonce,
-    [RunnerConnectHeader.signature]: signature,
-  };
+/** How a test client answers the server's challenge. */
+export type Answer = (nonce: string) => RunnerMessage | undefined;
+
+/** The answer a real runner gives: its id and its signature over the nonce. */
+export function signedAnswer(runnerId: string, privateKey: KeyObject): Answer {
+  return (nonce) => ({
+    kind: "auth",
+    runnerId,
+    signature: sign(
+      null,
+      Buffer.from(runnerConnectMessage(runnerId, nonce), "utf8"),
+      privateKey,
+    ).toString("base64url"),
+  });
 }
 
 export const TOOLS: RunnerTool[] = [
@@ -67,12 +61,11 @@ export function hello(tools: RunnerTool[] = TOOLS): RunnerMessage {
   };
 }
 
-/** A runner channel client that records what the server sends. */
+/** A runner channel client that answers the challenge and records what the server sends. */
 export class ChannelClient {
   readonly messages: ServerMessage[] = [];
   readonly socket: WebSocket;
   opened = false;
-  refusedStatus: number | undefined;
   closed: { code: number; reason: string } | undefined;
   /** Answers commands itself unless a test replaces this. */
   onCommand: (message: ServerMessage) => RunnerMessage | undefined = (message) =>
@@ -80,21 +73,20 @@ export class ChannelClient {
       ? { kind: "command.result", commandId: message.commandId, error: null }
       : undefined;
 
-  constructor(baseUrl: string, headers: Record<string, string>) {
-    this.socket = new WebSocket(`${baseUrl.replace(/^http/, "ws")}/v1/runners/connect`, {
-      headers,
-    });
+  constructor(baseUrl: string, answer: Answer) {
+    this.socket = new WebSocket(`${baseUrl.replace(/^http/, "ws")}/v1/runners/connect`);
     this.socket.on("open", () => (this.opened = true));
     this.socket.on("error", () => undefined);
-    this.socket.on("unexpected-response", (_request, response) => {
-      this.refusedStatus = response.statusCode ?? 0;
-      response.resume();
-    });
     this.socket.on("message", (data: Buffer) => {
       const message = ServerMessage.parse(JSON.parse(data.toString("utf8")));
       this.messages.push(message);
-      const answer = this.onCommand(message);
-      if (answer !== undefined) this.send(answer);
+      if (message.kind === "challenge") {
+        const reply = answer(message.nonce);
+        if (reply !== undefined) this.send(reply);
+        return;
+      }
+      const result = this.onCommand(message);
+      if (result !== undefined) this.send(result);
     });
     this.socket.on("close", (code, reason) => {
       this.closed = { code, reason: reason.toString() };
@@ -115,12 +107,13 @@ export class ChannelClient {
     }
   }
 
-  /** Resolves with the outcome of the upgrade: open, or refused with an HTTP status. */
-  async settled(): Promise<"open" | number> {
+  /** "welcome" once authenticated, or the close code when refused. */
+  async settled(ms = 8_000): Promise<"welcome" | number> {
     await this.until(
-      () => this.opened || this.refusedStatus !== undefined || this.closed !== undefined,
+      () => this.closed !== undefined || this.messages.some((m) => m.kind === "welcome"),
+      ms,
     );
-    return this.opened ? "open" : (this.refusedStatus ?? 0);
+    return this.messages.some((m) => m.kind === "welcome") ? "welcome" : (this.closed?.code ?? 0);
   }
 
   close(): Promise<void> {

@@ -2,7 +2,12 @@ import { createWriteStream, type WriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 
-import type { AdapterEvent, AgentAdapter, RunContext } from "@diwan/adapters";
+import {
+  type AdapterEvent,
+  type AgentAdapter,
+  type RunContext,
+  agentEnvironment,
+} from "@diwan/adapters";
 import type { RunOutcome, RunSpec, RunnerCommandError } from "@diwan/contracts";
 import type { Logger } from "pino";
 
@@ -107,19 +112,17 @@ export class RunManager {
     }
     this.starting.add(spec.runId);
     try {
-      const env: Record<string, string> = {};
-      for (const [key, value] of Object.entries(process.env)) {
-        if (value !== undefined) env[key] = value;
-      }
-      const secretValues: string[] = [];
+      const injected: Record<string, string> = {};
       for (const secret of spec.secrets) {
         const value = await secrets.get(secret.ref);
         if (value === null) {
           return failure("secret_missing", `${secret.ref} is not in this machine’s keychain`);
         }
-        env[secret.env] = value;
-        secretValues.push(value);
+        injected[secret.env] = value;
       }
+      const secretValues = Object.values(injected);
+      // An allow-list, never the runner's whole environment (docs/14 §2).
+      const env = agentEnvironment(process.env, adapter.envAllowlist ?? [], injected);
       let workdir: string;
       try {
         workdir = (await home.prepareWorktree(spec)).path;
@@ -182,9 +185,15 @@ export class RunManager {
     });
   }
 
-  /** Cancels the run: the adapter ends its process and reports `finished { cancelled }`. */
+  /**
+   * Cancels the run: the adapter ends its process and reports `finished { cancelled }`. The
+   * run's signal is aborted too, so a stop that arrives before the process exists still lands.
+   */
   async stop(runId: string): Promise<RunnerCommandError | null> {
-    return this.forward(runId, (run) => run.adapter.stop(runId));
+    return this.forward(runId, async (run) => {
+      run.abort.abort();
+      await run.adapter.stop(runId);
+    });
   }
 
   /** Waits for a run to end (tests and shutdown). */

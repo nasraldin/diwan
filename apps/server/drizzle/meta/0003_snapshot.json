@@ -1,5 +1,5 @@
 {
-  "id": "62a10ea1-e791-45b2-8e05-e3ae0c57c9cf",
+  "id": "432ecf88-15c8-4af7-8c67-c6c5ce1e4708",
   "prevId": "8a923fdf-0147-4f1b-98d0-1675e0225681",
   "version": "7",
   "dialect": "postgresql",
@@ -614,68 +614,6 @@
           "columns": ["hash"]
         }
       },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.runner_connect_nonces": {
-      "name": "runner_connect_nonces",
-      "schema": "",
-      "columns": {
-        "runner_id": {
-          "name": "runner_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nonce": {
-          "name": "nonce",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "runner_connect_nonces_expires_at_idx": {
-          "name": "runner_connect_nonces_expires_at_idx",
-          "columns": [
-            {
-              "expression": "expires_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "runner_connect_nonces_runner_id_runners_id_fk": {
-          "name": "runner_connect_nonces_runner_id_runners_id_fk",
-          "tableFrom": "runner_connect_nonces",
-          "tableTo": "runners",
-          "columnsFrom": ["runner_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "runner_connect_nonces_runner_id_nonce_pk": {
-          "name": "runner_connect_nonces_runner_id_nonce_pk",
-          "columns": ["runner_id", "nonce"]
-        }
-      },
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

@@ -13,36 +13,34 @@ import { Id } from "../primitives.js";
 export const runnerChannel = { path: "/v1/runners/connect" } as const;
 
 /**
- * Request headers that authenticate the upgrade. There is no challenge to fetch first, so no
- * unauthenticated request can create state or lock a runner out: the runner signs its id, the
- * time and a fresh random nonce, and the server accepts each nonce once, within
- * {@link RUNNER_CONNECT_WINDOW_SECONDS} of its own clock. Every refusal is the same 401, whether
- * the runner is unknown, revoked or the signature is wrong.
+ * How a runner proves who it is (docs/14 §3a, ADR-0015). The upgrade itself carries nothing
+ * secret. The server's first message is a `challenge` with a fresh random nonce for this socket;
+ * the runner answers `auth` with its id and an Ed25519 signature over
+ * {@link runnerConnectMessage}. The server checks it against the enrolled public key, then sends
+ * `welcome`. Every failure closes with 4401, whether the runner is unknown, revoked or the
+ * signature is wrong. Nonces are per socket and never stored, so there is no timestamp to trust
+ * and nothing an unauthenticated caller can use up or replace.
  */
-export const RunnerConnectHeader = {
-  runnerId: "x-diwan-runner",
-  timestamp: "x-diwan-timestamp",
-  nonce: "x-diwan-nonce",
-  signature: "x-diwan-signature",
-} as const;
+export const RUNNER_AUTH_TIMEOUT_SECONDS = 5;
 
 /**
- * How far the signed time may be from the server's clock. A runner whose clock is further off
- * corrects by the server's `Date` header and retries.
+ * Sockets still waiting for their `auth`, per server. When full, the oldest waiting socket is
+ * closed to make room, so a flood of idle sockets cannot keep a real runner out: it answers its
+ * challenge within milliseconds.
  */
-export const RUNNER_CONNECT_WINDOW_SECONDS = 60;
+export const RUNNER_PENDING_AUTH_MAX = 64;
 
 /**
- * The exact text a runner signs with its Ed25519 private key to open the channel. The prefix
- * keeps the signature from meaning anything anywhere else.
+ * The exact text a runner signs to open the channel. The prefix keeps the signature from
+ * meaning anything anywhere else.
  */
-export function runnerConnectMessage(runnerId: string, timestamp: string, nonce: string): string {
-  return `diwan-runner-connect:v1\n${runnerId}\n${timestamp}\n${nonce}`;
+export function runnerConnectMessage(runnerId: string, nonce: string): string {
+  return `diwan-runner-connect:v2\n${runnerId}\n${nonce}`;
 }
 
 /** WebSocket close codes on the runner channel. */
 export const RunnerCloseCode = {
-  /** The runner was revoked, or its signature failed: enroll again. */
+  /** Unknown or revoked runner, wrong signature, or no `auth` in time: enroll again if it persists. */
   unauthorized: 4401,
   /** A newer connection of the same runner replaced this one. */
   replaced: 4409,
@@ -114,7 +112,16 @@ const Capabilities = {
 
 /** Runner → server. */
 export const RunnerMessage = z.discriminatedUnion("kind", [
-  /** First message on every connection: capabilities and the runs still active. */
+  /** The answer to `challenge`: who this runner is, proven by its key. */
+  z.object({
+    kind: z.literal("auth"),
+    runnerId: Id,
+    signature: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{86}$/)
+      .describe("Ed25519, base64url"),
+  }),
+  /** First message after `welcome`: capabilities and the runs still active. */
   z.object({
     kind: z.literal("hello"),
     ...Capabilities,
@@ -140,6 +147,8 @@ export type RunnerMessage = z.infer<typeof RunnerMessage>;
 
 /** Server → runner. */
 export const ServerMessage = z.discriminatedUnion("kind", [
+  /** The first message on every socket: sign this nonce (see {@link runnerConnectMessage}). */
+  z.object({ kind: z.literal("challenge"), nonce: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }),
   z.object({
     kind: z.literal("welcome"),
     runnerId: Id,

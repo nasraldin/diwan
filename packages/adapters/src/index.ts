@@ -2,6 +2,7 @@
  * @diwan/adapters: the AgentAdapter seam every agent adapter implements (claude-code, codex,
  * opencode, gemini-cli, pty-generic), and the process lifecycle they share.
  */
+export { BASE_ENV_ALLOWLIST, agentEnvironment } from "./adapter.js";
 export type {
   AdapterEvent,
   AdapterInfo,

@@ -11,7 +11,7 @@ import {
 import type { Logger } from "pino";
 import { WebSocket } from "ws";
 
-import { signConnect } from "./identity.js";
+import { signChallenge } from "./identity.js";
 import type { Outbox } from "./outbox.js";
 
 /** What the connection asks the rest of the runner for. */
@@ -42,11 +42,8 @@ export interface RunnerConnectionOptions {
 
 export type ConnectionState = "connecting" | "online" | "offline" | "stopped";
 
-/** A clock further off than this from the server's is corrected before the next attempt. */
-const SKEW_TOLERANCE_MS = 20_000;
-
 /**
- * The runner's side of the runner channel: signs the upgrade, sends hello and heartbeats,
+ * The runner's side of the runner channel: signs the server's challenge, sends hello and heartbeats,
  * answers commands, and sends the outbox in seq order, one batch per run in flight, dropping
  * events once the server acks them. It reconnects with backoff after any failure and replays
  * whatever was not acked, so no event is lost to a dropped connection, a server restart or a
@@ -57,7 +54,6 @@ export class RunnerConnection {
   private socket: WebSocket | undefined;
   private stopped = false;
   private attempt = 0;
-  private clockOffsetMs = 0;
   private heartbeat: NodeJS.Timeout | undefined;
   private watchdog: NodeJS.Timeout | undefined;
   private retry: NodeJS.Timeout | undefined;
@@ -110,35 +106,16 @@ export class RunnerConnection {
 
   private connect(): void {
     if (this.stopped) return;
-    const { serverUrl, runnerId, privateKey, logger } = this.options;
+    const { serverUrl, logger } = this.options;
     this.setState("connecting");
     const url = `${serverUrl.replace(/^http/, "ws").replace(/\/$/, "")}${runnerChannel.path}`;
-    const socket = new WebSocket(url, {
-      headers: signConnect(runnerId, privateKey, this.clockOffsetMs),
-      handshakeTimeout: 10_000,
-    });
+    const socket = new WebSocket(url, { handshakeTimeout: 10_000 });
     this.socket = socket;
     this.ready = false;
     this.inFlight.clear();
 
     socket.on("unexpected-response", (_request, response) => {
-      const status = response.statusCode ?? 0;
-      const serverDate = Date.parse(response.headers.date ?? "");
-      if (status === 401 && !Number.isNaN(serverDate)) {
-        const skew = serverDate - Date.now();
-        if (Math.abs(skew) > SKEW_TOLERANCE_MS) {
-          logger.warn(
-            { skewMs: skew },
-            "this machine’s clock is off from the server’s; correcting",
-          );
-          this.clockOffsetMs = skew;
-          this.attempt = 0;
-        } else {
-          logger.error("the server refused this machine’s key: it was revoked, or enroll it again");
-        }
-      } else {
-        logger.warn({ status }, "the server refused the runner connection");
-      }
+      logger.warn({ status: response.statusCode }, "the server refused the runner connection");
       response.resume();
       socket.terminate();
     });
@@ -206,6 +183,14 @@ export class RunnerConnection {
     const message = ServerMessage.parse(JSON.parse(data.toString("utf8")));
     const { handlers, outbox, logger } = this.options;
     switch (message.kind) {
+      case "challenge":
+        // Only this socket's nonce is signed: no timestamp, nothing reusable elsewhere.
+        this.send(socket, {
+          kind: "auth",
+          runnerId: this.options.runnerId,
+          signature: signChallenge(this.options.runnerId, this.options.privateKey, message.nonce),
+        });
+        return;
       case "welcome": {
         this.heartbeatMs = message.heartbeatSeconds * 1000;
         this.send(socket, await handlers.hello());

@@ -1,0 +1,268 @@
+import { readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import type { AgentAdapter } from "@diwan/adapters";
+import type { RunEvent, RunSpec } from "@diwan/contracts";
+import { pino } from "pino";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { FakeAdapter, emit } from "../test/fake-adapter.js";
+import { git, homeWithMainClone, runSpec } from "../test/repo.js";
+import { FileKeyStore } from "./keystore.js";
+import { Outbox } from "./outbox.js";
+import { REDACTED } from "./redact.js";
+import { RunManager } from "./runs.js";
+
+const cleanups: (() => Promise<void>)[] = [];
+afterEach(async () => {
+  await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
+});
+
+const logger = pino({ level: process.env["DIWAN_TEST_LOG"] ?? "silent" });
+
+const WRITE_HANDOFF = `require('node:fs').writeFileSync('HANDOFF.md', '# Handoff\\n\\n## Status\\nDone.\\n');`;
+const STARTED = emit({ type: "started", payload: { adapter: "fake", adapterVersion: "1.0.0" } });
+const SUCCEEDED = emit({ type: "finished", payload: { outcome: "succeeded" } });
+const WAIT = "setInterval(() => {}, 1000);";
+
+async function setup(
+  script: (spec: RunSpec) => string,
+  options: { maxConcurrency?: number; adapters?: AgentAdapter[] } = {},
+) {
+  const { home, mainClone, cleanup } = await homeWithMainClone();
+  cleanups.push(cleanup);
+  const outbox = await Outbox.open(home.outbox);
+  cleanups.push(() => outbox.release());
+  const secrets = new FileKeyStore(join(home.internal, "test-secrets"));
+  const adapter = new FakeAdapter(script);
+  const runs = new RunManager({
+    home,
+    outbox,
+    adapters: options.adapters ?? [adapter],
+    maxConcurrency: options.maxConcurrency ?? 2,
+    secrets,
+    logger,
+    machineName: "MacBook",
+    shutdownGraceMs: 2_000,
+  });
+  const events = (runId: string): RunEvent[] => outbox.get(runId)?.pending(1_000) ?? [];
+  return { home, mainClone, outbox, secrets, adapter, runs, events };
+}
+
+const types = (events: RunEvent[]) => events.map((event) => event.type);
+
+describe("RunManager", () => {
+  it("runs an agent in its sandbox, stamps seq, checkpoints and finishes", async () => {
+    const { home, mainClone, runs, events } = await setup(
+      () =>
+        `${STARTED} console.log('compiling…'); ${emit({ type: "activity", payload: { summary: "Writing refund rules" } })} require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+    );
+    const spec = runSpec();
+    const headBefore = git(mainClone, "rev-parse", "HEAD");
+    expect(await runs.start(spec)).toBeNull();
+    expect(runs.activeRuns()).toEqual([spec.runId]);
+    await runs.settled(spec.runId);
+
+    const stored = events(spec.runId);
+    expect(types(stored)).toEqual(["started", "activity", "checkpoint", "finished"]);
+    expect(stored.map((event) => event.seq)).toEqual([0, 1, 2, 3]);
+    expect(stored.every((event) => event.runId === spec.runId)).toBe(true);
+    expect(stored.at(-1)?.payload).toEqual({ outcome: "succeeded" });
+
+    const sandbox = home.worktreePath("ajrly", "AJR-142", "refund-rules");
+    const checkpoint = stored[2];
+    expect(checkpoint?.type === "checkpoint" && checkpoint.payload.sha).toBe(
+      git(sandbox, "rev-parse", "HEAD"),
+    );
+    expect(git(sandbox, "log", "-1", "--format=%s")).toBe("chore(AJR-142): checkpoint");
+    expect(git(sandbox, "status", "--porcelain")).toBe("");
+    // FR-54: the main copy is untouched.
+    expect(git(mainClone, "rev-parse", "HEAD")).toBe(headBefore);
+    expect(git(mainClone, "status", "--porcelain")).toBe("");
+
+    const log = await readFile(home.logFile("ajrly", spec.runId), "utf8");
+    expect(log).toMatch(/ stdout compiling…\n/);
+    expect(runs.activeRuns()).toEqual([]);
+  });
+
+  it("fails a run that did not update HANDOFF.md", async () => {
+    const { runs, events } = await setup(
+      () => `${STARTED} require('node:fs').writeFileSync('refund.ts', '');  ${SUCCEEDED}`,
+    );
+    const spec = runSpec();
+    await runs.start(spec);
+    await runs.settled(spec.runId);
+    const stored = events(spec.runId);
+    expect(types(stored)).toEqual(["started", "checkpoint", "error", "finished"]);
+    expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+    const handoffError = stored[2]?.payload as { message: string; retryable: boolean };
+    expect(handoffError.message).toMatch(/HANDOFF\.md/);
+    expect(handoffError.retryable).toBe(false);
+  });
+
+  it("stop cancels: the agent process ends and the run finishes cancelled", async () => {
+    const { runs, adapter, events } = await setup(() => `${STARTED} ${WAIT}`);
+    const spec = runSpec();
+    await runs.start(spec);
+    await expect.poll(() => types(events(spec.runId))).toEqual(["started"]);
+    const pid = adapter.processes.get(spec.runId)?.pid ?? 0;
+    expect(await runs.stop(spec.runId)).toBeNull();
+    await runs.settled(spec.runId);
+    expect(types(events(spec.runId))).toEqual(["started", "finished"]);
+    expect(events(spec.runId).at(-1)?.payload).toEqual({ outcome: "cancelled" });
+    expect(() => process.kill(pid, 0)).toThrow();
+  });
+
+  it("pause stops at a safe point: checkpoint, and no finished", async () => {
+    const { runs, events } = await setup(
+      () => `process.on('SIGINT', () => process.exit(0)); ${STARTED} ${WRITE_HANDOFF} ${WAIT}`,
+    );
+    const spec = runSpec();
+    await runs.start(spec);
+    await expect.poll(() => types(events(spec.runId))).toEqual(["started"]);
+    expect(await runs.pause(spec.runId)).toBeNull();
+    await runs.settled(spec.runId);
+    expect(types(events(spec.runId))).toEqual(["started", "checkpoint"]);
+  });
+
+  it("delivers messages to the agent", async () => {
+    const { runs, events } = await setup(
+      () =>
+        `${STARTED} ${WRITE_HANDOFF} process.stdin.on('data', (d) => { console.log(JSON.stringify({ type: 'activity', payload: { summary: 'Heard: ' + d.toString().trim() } })); ${SUCCEEDED} process.exit(0); });`,
+    );
+    const spec = runSpec();
+    await runs.start(spec);
+    await expect.poll(() => types(events(spec.runId))).toEqual(["started"]);
+    expect(await runs.send(spec.runId, "Use a 30-day window")).toBeNull();
+    await runs.settled(spec.runId);
+    expect(events(spec.runId)[1]?.payload).toEqual({ summary: "Heard: Use a 30-day window" });
+  });
+
+  it("fills secrets from the keychain and redacts them from the log and events", async () => {
+    const secret = "sk-test-0123456789abcdef";
+    const { home, runs, secrets, events } = await setup(
+      () =>
+        `${STARTED} console.log('key is ' + process.env.PROVIDER_KEY); console.log(JSON.stringify({ type: 'activity', payload: { summary: 'Using ' + process.env.PROVIDER_KEY } })); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+    );
+    await secrets.set("claude-api", secret);
+    const spec = runSpec({ secrets: [{ env: "PROVIDER_KEY", ref: "claude-api" }] });
+    await runs.start(spec);
+    await runs.settled(spec.runId);
+    expect(events(spec.runId)[1]?.payload).toEqual({ summary: `Using ${REDACTED}` });
+    const log = await readFile(home.logFile("ajrly", spec.runId), "utf8");
+    expect(log).toContain(`key is ${REDACTED}`);
+    expect(log).not.toContain(secret);
+    expect(JSON.stringify(events(spec.runId))).not.toContain(secret);
+
+    expect(
+      await runs.start(runSpec({ secrets: [{ env: "X_KEY", ref: "nowhere" }] })),
+    ).toMatchObject({
+      code: "secret_missing",
+    });
+  });
+
+  it("gives the agent only allow-listed variables, never the runner's whole environment", async () => {
+    process.env["DIWAN_RUNNER_ONLY"] = "runner-private-value";
+    process.env["DIWAN_FAKE_ALLOWED"] = "adapter-asked-for-this";
+    try {
+      const { runs, events } = await setup(
+        () =>
+          `${STARTED} console.log(JSON.stringify({ type: 'activity', payload: { summary: JSON.stringify({ runnerOnly: process.env.DIWAN_RUNNER_ONLY ?? null, allowed: process.env.DIWAN_FAKE_ALLOWED ?? null, path: Boolean(process.env.PATH) }) } })); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      );
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      const seen = events(spec.runId)[1]?.payload as { summary: string };
+      expect(JSON.parse(seen.summary)).toEqual({
+        runnerOnly: null,
+        allowed: "adapter-asked-for-this",
+        path: true,
+      });
+    } finally {
+      delete process.env["DIWAN_RUNNER_ONLY"];
+      delete process.env["DIWAN_FAKE_ALLOWED"];
+    }
+  });
+
+  it("a stop sent straight after start still cancels the run", async () => {
+    const { runs, events } = await setup(() => `${STARTED} ${WAIT}`);
+    const spec = runSpec();
+    await runs.start(spec);
+    expect(await runs.stop(spec.runId)).toBeNull();
+    await runs.settled(spec.runId);
+    expect(events(spec.runId).at(-1)?.payload).toEqual({ outcome: "cancelled" });
+  });
+
+  it("refuses unknown adapters, runs over capacity and a missing main copy; repeats are no-ops", async () => {
+    const { runs } = await setup(() => `${STARTED} ${WAIT}`, { maxConcurrency: 1 });
+    expect(await runs.start(runSpec({ adapter: "codex" }))).toMatchObject({
+      code: "unknown_adapter",
+    });
+    expect(await runs.start(runSpec({ project: "auvra" }))).toMatchObject({
+      code: "worktree_failed",
+    });
+    const spec = runSpec();
+    expect(await runs.start(spec)).toBeNull();
+    expect(await runs.start(spec)).toBeNull();
+    expect(runs.activeRuns()).toEqual([spec.runId]);
+    expect(await runs.start(runSpec({ taskKey: "AJR-143", slug: "other" }))).toMatchObject({
+      code: "at_capacity",
+    });
+    expect(await runs.stop(crypto.randomUUID())).toMatchObject({ code: "unknown_run" });
+    await runs.stop(spec.runId);
+    await runs.settled(spec.runId);
+  });
+
+  it("records a crashing adapter as failed, retryable", async () => {
+    const broken: AgentAdapter = {
+      id: "fake",
+      version: "1.0.0",
+      detect: () => Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+      start: () => ({
+        [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(new Error("CLI crashed")) }),
+      }),
+      send: () => Promise.resolve(),
+      pause: () => Promise.resolve(),
+      stop: () => Promise.resolve(),
+    };
+    const { runs, events } = await setup(() => "", { adapters: [broken] });
+    const spec = runSpec();
+    await runs.start(spec);
+    await runs.settled(spec.runId);
+    expect(types(events(spec.runId))).toEqual(["error", "finished"]);
+    expect(events(spec.runId)[0]?.payload).toEqual({ message: "CLI crashed", retryable: true });
+  });
+
+  it("closes runs a previous runner process left open, as failed and retryable", async () => {
+    const { home, outbox } = await setup(() => "");
+    const runId = crypto.randomUUID();
+    const open = await outbox.create(runId, "ajrly");
+    await open.append({
+      runId,
+      seq: 0,
+      at: new Date().toISOString(),
+      type: "activity",
+      payload: { summary: "working" },
+    });
+    await outbox.release();
+
+    const reopened = await Outbox.open(home.outbox);
+    cleanups.push(() => reopened.release());
+    const runs = new RunManager({
+      home,
+      outbox: reopened,
+      adapters: [],
+      maxConcurrency: 1,
+      secrets: new FileKeyStore(join(tmpdir(), "unused")),
+      logger,
+      machineName: "MacBook",
+    });
+    await runs.recover();
+    const stored = reopened.get(runId)?.pending(10) ?? [];
+    expect(types(stored)).toEqual(["activity", "error", "finished"]);
+    expect(stored[1]?.payload).toMatchObject({ retryable: true });
+    expect(reopened.get(runId)?.closed).toBe(true);
+    await rm(join(tmpdir(), "unused"), { recursive: true, force: true });
+  });
+});

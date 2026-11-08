@@ -3,11 +3,10 @@ import {
   createHash,
   createPrivateKey,
   generateKeyPairSync,
-  randomBytes,
   sign,
 } from "node:crypto";
 
-import { RunnerConnectHeader, runnerConnectMessage } from "@diwan/contracts";
+import { runnerConnectMessage } from "@diwan/contracts";
 
 import type { KeyStore } from "./keystore.js";
 
@@ -42,26 +41,11 @@ export async function loadPrivateKey(store: KeyStore, keyId: string): Promise<Ke
   return createPrivateKey({ key: Buffer.from(value, "base64"), format: "der", type: "pkcs8" });
 }
 
-/**
- * Headers that open the runner channel: id, time, a fresh nonce and the signature over them
- * (docs/14 §3a). `clockOffsetMs` corrects a machine clock that is off from the server's.
- */
-export function signConnect(
-  runnerId: string,
-  privateKey: KeyObject,
-  clockOffsetMs = 0,
-): Record<string, string> {
-  const timestamp = new Date(Date.now() + clockOffsetMs).toISOString();
-  const nonce = randomBytes(32).toString("base64url");
-  const signature = sign(
+/** The signature that answers the server's challenge on the runner channel (docs/14 §3a). */
+export function signChallenge(runnerId: string, privateKey: KeyObject, nonce: string): string {
+  return sign(
     null,
-    Buffer.from(runnerConnectMessage(runnerId, timestamp, nonce), "utf8"),
+    Buffer.from(runnerConnectMessage(runnerId, nonce), "utf8"),
     privateKey,
   ).toString("base64url");
-  return {
-    [RunnerConnectHeader.runnerId]: runnerId,
-    [RunnerConnectHeader.timestamp]: timestamp,
-    [RunnerConnectHeader.nonce]: nonce,
-    [RunnerConnectHeader.signature]: signature,
-  };
 }
