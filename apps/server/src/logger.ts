@@ -99,10 +99,14 @@ export function serializeError(error: unknown, seen = new Set<unknown>()): unkno
  * The server logger. Credentials never reach the log: headers that carry them, any field
  * named like a secret, and request query strings are left out or redacted (docs/14).
  */
-export function createLogger(level: LogLevel, destination?: DestinationStream): Logger {
+export function createLogger(
+  level: LogLevel,
+  destination?: DestinationStream,
+  service = "diwan-server",
+): Logger {
   const options = {
     level,
-    base: { service: "diwan-server" },
+    base: { service },
     hooks: {
       // `logger.error(queryError)` alone would log its message, parameters included, as `msg`.
       logMethod(this: Logger, args: unknown[], method: (...args: unknown[]) => void) {
@@ -133,6 +137,8 @@ export function createLogger(level: LogLevel, destination?: DestinationStream): 
         "req.headers['sec-websocket-protocol']",
         "databaseUrl",
         "secretKey",
+        "setupCode",
+        "password",
         "*.password",
         "*.secret",
         "*.token",
@@ -142,6 +148,8 @@ export function createLogger(level: LogLevel, destination?: DestinationStream): 
         "*.recoveryCode",
         "*.twoStepCode",
         "*.setupCode",
+        "*.secretKey",
+        "*.databaseUrl",
       ],
       censor: "[redacted]",
     },

@@ -21,6 +21,8 @@ const allowedLatin = new Set([
   "GitHub",
   "GitLab",
   "argon2id",
+  // docs/19 §4: platform names stay Latin ("جهاز Mac هذا").
+  "Mac",
   "camelCase",
   "notifications.quietHours",
   "Asia/Dubai",

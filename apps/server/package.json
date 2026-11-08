@@ -9,6 +9,17 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./embedded": {
+      "default": "./dist/embedded/main.js"
+    },
+    "./embedded-protocol": {
+      "types": "./dist/embedded/protocol.d.ts",
+      "default": "./dist/embedded/protocol.js"
+    },
+    "./logger": {
+      "types": "./dist/logger.d.ts",
+      "default": "./dist/logger.js"
     }
   },
   "files": [

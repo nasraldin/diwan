@@ -3270,6 +3270,139 @@
       "expected": "View devices"
     },
     {
+      "id": "en controlPlane.phase.stopped",
+      "locale": "en-GB",
+      "message": "Diwan isn’t running on this Mac",
+      "args": {},
+      "expected": "Diwan isn’t running on this Mac"
+    },
+    {
+      "id": "en controlPlane.phase.starting",
+      "locale": "en-GB",
+      "message": "Starting Diwan on this Mac…",
+      "args": {},
+      "expected": "Starting Diwan on this Mac…"
+    },
+    {
+      "id": "en controlPlane.phase.ready",
+      "locale": "en-GB",
+      "message": "Diwan is running on this Mac",
+      "args": {},
+      "expected": "Diwan is running on this Mac"
+    },
+    {
+      "id": "en controlPlane.phase.degraded",
+      "locale": "en-GB",
+      "message": "Some parts of Diwan are restarting…",
+      "args": {},
+      "expected": "Some parts of Diwan are restarting…"
+    },
+    {
+      "id": "en controlPlane.phase.failed",
+      "locale": "en-GB",
+      "message": "Diwan couldn’t start on this Mac",
+      "args": {},
+      "expected": "Diwan couldn’t start on this Mac"
+    },
+    {
+      "id": "en controlPlane.phase.stopping",
+      "locale": "en-GB",
+      "message": "Stopping Diwan…",
+      "args": {},
+      "expected": "Stopping Diwan…"
+    },
+    {
+      "id": "en controlPlane.component.postgres",
+      "locale": "en-GB",
+      "message": "Database",
+      "args": {},
+      "expected": "Database"
+    },
+    {
+      "id": "en controlPlane.component.temporal",
+      "locale": "en-GB",
+      "message": "Workflow engine",
+      "args": {},
+      "expected": "Workflow engine"
+    },
+    {
+      "id": "en controlPlane.component.server",
+      "locale": "en-GB",
+      "message": "Diwan server",
+      "args": {},
+      "expected": "Diwan server"
+    },
+    {
+      "id": "en controlPlane.action.retry",
+      "locale": "en-GB",
+      "message": "Try again",
+      "args": {},
+      "expected": "Try again"
+    },
+    {
+      "id": "en controlPlane.error.data_dir_locked",
+      "locale": "en-GB",
+      "message": "Diwan is already running on this Mac with the same data folder. Switch to that window, or quit it and try again.",
+      "args": {},
+      "expected": "Diwan is already running on this Mac with the same data folder. Switch to that window, or quit it and try again."
+    },
+    {
+      "id": "en controlPlane.error.data_dir_unwritable",
+      "locale": "en-GB",
+      "message": "Diwan can’t write to its data folder. Check that the disk has space and the folder isn’t read-only.",
+      "args": {},
+      "expected": "Diwan can’t write to its data folder. Check that the disk has space and the folder isn’t read-only."
+    },
+    {
+      "id": "en controlPlane.error.binary_missing",
+      "locale": "en-GB",
+      "message": "Part of Diwan is missing from the app. Reinstall Diwan, then open it again.",
+      "args": {},
+      "expected": "Part of Diwan is missing from the app. Reinstall Diwan, then open it again."
+    },
+    {
+      "id": "en controlPlane.error.secret_key_unavailable",
+      "locale": "en-GB",
+      "message": "Diwan can’t use the Keychain to protect its secret key. Unlock your login keychain, then try again.",
+      "args": {},
+      "expected": "Diwan can’t use the Keychain to protect its secret key. Unlock your login keychain, then try again."
+    },
+    {
+      "id": "en controlPlane.error.secret_key_unreadable",
+      "locale": "en-GB",
+      "message": "Diwan can’t read its secret key from the Keychain. It won’t make a new one, because your saved secrets would be lost. Allow Diwan in Keychain Access, then try again.",
+      "args": {},
+      "expected": "Diwan can’t read its secret key from the Keychain. It won’t make a new one, because your saved secrets would be lost. Allow Diwan in Keychain Access, then try again."
+    },
+    {
+      "id": "en controlPlane.error.start_timeout",
+      "locale": "en-GB",
+      "message": "Part of Diwan took too long to start. Try again, and if it keeps happening, check the logs in the data folder.",
+      "args": {},
+      "expected": "Part of Diwan took too long to start. Try again, and if it keeps happening, check the logs in the data folder."
+    },
+    {
+      "id": "en controlPlane.error.crash_loop",
+      "locale": "en-GB",
+      "message": "Part of Diwan keeps stopping, so Diwan stopped restarting it. Try again, and if it keeps happening, check the logs in the data folder.",
+      "args": {},
+      "expected": "Part of Diwan keeps stopping, so Diwan stopped restarting it. Try again, and if it keeps happening, check the logs in the data folder."
+    },
+    {
+      "id": "en controlPlane.error.port_unavailable",
+      "locale": "en-GB",
+      "message": "Diwan can’t find a free port on this Mac. Quit apps you don’t need, then try again.",
+      "args": {},
+      "expected": "Diwan can’t find a free port on this Mac. Quit apps you don’t need, then try again."
+    },
+    {
+      "id": "en controlPlane.error.start_failed",
+      "locale": "en-GB",
+      "message": "Part of Diwan couldn’t start. Try again, and if it keeps happening, check the logs in the data folder.",
+      "args": {},
+      "expected": "Part of Diwan couldn’t start. Try again, and if it keeps happening, check the logs in the data folder."
+    },
+    {
       "id": "en textCheck.unknownKey",
       "locale": "en-GB",
       "message": "Diwan has no text with this key.",
@@ -6513,6 +6646,139 @@
       "message": "عرض الأجهزة المتصلة",
       "args": {},
       "expected": "عرض الأجهزة المتصلة"
+    },
+    {
+      "id": "ar controlPlane.phase.stopped",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان لا يعمل على جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "ديوان لا يعمل على جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar controlPlane.phase.starting",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ تشغيل ديوان على جهاز ⁦Mac⁩ هذا…",
+      "args": {},
+      "expected": "جارٍ تشغيل ديوان على جهاز ⁦Mac⁩ هذا…"
+    },
+    {
+      "id": "ar controlPlane.phase.ready",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان يعمل على جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "ديوان يعمل على جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar controlPlane.phase.degraded",
+      "locale": "ar-u-nu-latn",
+      "message": "يُعاد تشغيل بعض أجزاء ديوان…",
+      "args": {},
+      "expected": "يُعاد تشغيل بعض أجزاء ديوان…"
+    },
+    {
+      "id": "ar controlPlane.phase.failed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر تشغيل ديوان على جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "تعذّر تشغيل ديوان على جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar controlPlane.phase.stopping",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ إيقاف ديوان…",
+      "args": {},
+      "expected": "جارٍ إيقاف ديوان…"
+    },
+    {
+      "id": "ar controlPlane.component.postgres",
+      "locale": "ar-u-nu-latn",
+      "message": "قاعدة البيانات",
+      "args": {},
+      "expected": "قاعدة البيانات"
+    },
+    {
+      "id": "ar controlPlane.component.temporal",
+      "locale": "ar-u-nu-latn",
+      "message": "محرّك سير العمل",
+      "args": {},
+      "expected": "محرّك سير العمل"
+    },
+    {
+      "id": "ar controlPlane.component.server",
+      "locale": "ar-u-nu-latn",
+      "message": "خادم ديوان",
+      "args": {},
+      "expected": "خادم ديوان"
+    },
+    {
+      "id": "ar controlPlane.action.retry",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة المحاولة",
+      "args": {},
+      "expected": "إعادة المحاولة"
+    },
+    {
+      "id": "ar controlPlane.error.data_dir_locked",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان يعمل بالفعل على جهاز ⁦Mac⁩ هذا بمجلد البيانات نفسه. انتقل إلى نافذته، أو أغلقه ثم أعد المحاولة.",
+      "args": {},
+      "expected": "ديوان يعمل بالفعل على جهاز ⁦Mac⁩ هذا بمجلد البيانات نفسه. انتقل إلى نافذته، أو أغلقه ثم أعد المحاولة."
+    },
+    {
+      "id": "ar controlPlane.error.data_dir_unwritable",
+      "locale": "ar-u-nu-latn",
+      "message": "يتعذّر على ديوان الكتابة في مجلد بياناته. تأكّد من وجود مساحة كافية على القرص، وأن المجلد ليس للقراءة فقط.",
+      "args": {},
+      "expected": "يتعذّر على ديوان الكتابة في مجلد بياناته. تأكّد من وجود مساحة كافية على القرص، وأن المجلد ليس للقراءة فقط."
+    },
+    {
+      "id": "ar controlPlane.error.binary_missing",
+      "locale": "ar-u-nu-latn",
+      "message": "جزء من ديوان مفقود من التطبيق. أعد تثبيت ديوان ثم افتحه من جديد.",
+      "args": {},
+      "expected": "جزء من ديوان مفقود من التطبيق. أعد تثبيت ديوان ثم افتحه من جديد."
+    },
+    {
+      "id": "ar controlPlane.error.secret_key_unavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "يتعذّر على ديوان استخدام سلسلة المفاتيح لحماية مفتاحه السري. افتح قفل سلسلة مفاتيح تسجيل الدخول، ثم أعد المحاولة.",
+      "args": {},
+      "expected": "يتعذّر على ديوان استخدام سلسلة المفاتيح لحماية مفتاحه السري. افتح قفل سلسلة مفاتيح تسجيل الدخول، ثم أعد المحاولة."
+    },
+    {
+      "id": "ar controlPlane.error.secret_key_unreadable",
+      "locale": "ar-u-nu-latn",
+      "message": "يتعذّر على ديوان قراءة مفتاحه السري من سلسلة المفاتيح. لن ينشئ مفتاحًا جديدًا، لأن ذلك يُفقدك الأسرار المحفوظة. اسمح لديوان في تطبيق «الوصول إلى سلسلة المفاتيح»، ثم أعد المحاولة.",
+      "args": {},
+      "expected": "يتعذّر على ديوان قراءة مفتاحه السري من سلسلة المفاتيح. لن ينشئ مفتاحًا جديدًا، لأن ذلك يُفقدك الأسرار المحفوظة. اسمح لديوان في تطبيق «الوصول إلى سلسلة المفاتيح»، ثم أعد المحاولة."
+    },
+    {
+      "id": "ar controlPlane.error.start_timeout",
+      "locale": "ar-u-nu-latn",
+      "message": "استغرق جزء من ديوان وقتًا طويلًا ليبدأ. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات.",
+      "args": {},
+      "expected": "استغرق جزء من ديوان وقتًا طويلًا ليبدأ. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات."
+    },
+    {
+      "id": "ar controlPlane.error.crash_loop",
+      "locale": "ar-u-nu-latn",
+      "message": "يتوقّف جزء من ديوان مرة بعد أخرى، فتوقّف ديوان عن إعادة تشغيله. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات.",
+      "args": {},
+      "expected": "يتوقّف جزء من ديوان مرة بعد أخرى، فتوقّف ديوان عن إعادة تشغيله. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات."
+    },
+    {
+      "id": "ar controlPlane.error.port_unavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يجد ديوان منفذًا متاحًا على جهاز ⁦Mac⁩ هذا. أغلق التطبيقات التي لا تحتاج إليها، ثم أعد المحاولة.",
+      "args": {},
+      "expected": "لا يجد ديوان منفذًا متاحًا على جهاز ⁦Mac⁩ هذا. أغلق التطبيقات التي لا تحتاج إليها، ثم أعد المحاولة."
+    },
+    {
+      "id": "ar controlPlane.error.start_failed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر تشغيل جزء من ديوان. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات.",
+      "args": {},
+      "expected": "تعذّر تشغيل جزء من ديوان. أعد المحاولة، وإن تكرّر ذلك فراجع السجلّات في مجلد البيانات."
     },
     {
       "id": "ar textCheck.unknownKey",

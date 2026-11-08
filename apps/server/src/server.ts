@@ -47,6 +47,13 @@ export interface ServerOptions {
   webauthn?: { rpId: string; origins: readonly string[] };
   /** The clock; tests pass their own. Defaults to the real one. */
   now?: () => Date;
+  /**
+   * Ask for the setup code to create the owner even from a local request to a loopback-only
+   * server. The embedded control plane sets it: on a Mac any local process (an agent, a tool
+   * racing the owner on first launch) reaches loopback, so only the app window, which gets the
+   * code over IPC, may create the owner (docs/14 §3). Off by default (Compose).
+   */
+  requireSetupCode?: boolean;
   /** Called with the first-run setup code and when it expires, to show it to the owner. */
   onSetupCode?: (code: string, expiresAt: Date) => void;
   /** How often event streams are pinged and their session rechecked; 30 s by default (tests shorten it). */
@@ -136,6 +143,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         : { streamPingIntervalMs: options.streamPingIntervalMs }),
       ...(options.webauthn === undefined ? {} : { webauthn: options.webauthn }),
       setupCode,
+      requireSetupCode: options.requireSetupCode ?? false,
     });
     await app.listen({ host, port: options.port ?? DEFAULT_PORT });
     const address = app.server.address();
