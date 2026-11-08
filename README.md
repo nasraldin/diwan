@@ -92,22 +92,25 @@ Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
 | Product & architecture docs | ✅ v0.2 — first run, project lifecycle, Assistant |
 | Design system, brand, bilingual foundations | ✅ Published Figma library |
 | Screens (desktop) | ✅ Designed in Figma; iOS and iPadOS next |
-| Phase 1 code | 🚧 In progress: monorepo (DIW-101), contracts and OpenAPI (DIW-102) |
+| Phase 1 code | 🚧 In progress: monorepo, contracts and OpenAPI, tokens, i18n catalogs and the server with its event stream are done (DIW-101–105); owner auth (DIW-106) is next |
 
 ## Develop
 
-Needs Node (version in `.nvmrc`) and pnpm (version in `packageManager`; `corepack enable` provides it). The Swift packages also need a Swift 6 toolchain (Xcode on macOS).
+Needs Node (version in `.nvmrc`) and pnpm (any pnpm 12 switches itself to the version in `packageManager`; Node 26 no longer ships corepack). The Swift packages also need a Swift 6 toolchain (Xcode on macOS).
 
 ```sh
 nvm use                 # or any Node manager that reads .nvmrc
-corepack enable         # pnpm at the pinned version
+npm install -g pnpm@12  # pnpm then uses the pinned version
 pnpm install
 pnpm verify             # format check, then build, lint, typecheck and test in every workspace
 pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
 pnpm --filter @diwan/contracts swift     # build and test the Swift client
 pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
 pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
+pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
 ```
+
+Server tests start an embedded Postgres by themselves. To run them against another Postgres, such as the Compose one, set `DIWAN_TEST_DATABASE_URL`; `DIWAN_TEST_LOG=debug` shows the server logs (see `.env.example`).
 
 Before you change code, read [CLAUDE.md](CLAUDE.md) (the same rules apply to people) and [16 · Conventions](docs/16-conventions.md).
 

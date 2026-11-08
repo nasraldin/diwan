@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { publish } from "../registry.js";
 
-/** What went wrong, for clients to branch on. Clients show text from `packages/i18n`. */
+/** What went wrong, for clients to branch on. Clients show `error.<code>` from `packages/i18n`. */
 export const ApiErrorCode = publish(
   z.enum(["bad_request", "forbidden", "not_found", "cursor_ahead", "unavailable", "internal"]),
   "ApiErrorCode",

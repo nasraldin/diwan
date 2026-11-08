@@ -36,6 +36,8 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 
 ## 2. Repository layout
 
+A folder followed by a task key does not exist yet; that task creates it.
+
 ```
 diwan/
 ├─ apps/
@@ -43,24 +45,24 @@ diwan/
 │  ├─ workflows/       # Temporal workflows + server-side activities
 │  ├─ runner/          # Runner daemon (runs activities on dev machines)
 │  ├─ desktop/         # Electron shell + embedded runner (optional)
-│  ├─ web/             # Browser build of the UI
+│  ├─ web/             # Browser build of the UI (DIW-503)
 │  ├─ cli/             # `diwan` CLI
-│  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project)
+│  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project; DIW-303)
 │  └─ android/         # Kotlin + Compose app (Phase 6, on hold)
 ├─ packages/
 │  ├─ contracts/       # Zod schemas: entities, events, settings, actions, pricing → OpenAPI (+ swift/ DiwanAPI client)
 │  ├─ policy/          # Policy engine (pure TS)
 │  ├─ adapters/        # claude-code, codex, opencode, gemini-cli, pty-generic
 │  ├─ codehosts/       # github, gitlab, local (CodeHost interface)
-│  ├─ assistant/       # routing, basic-mode grammar (EN/AR), tool definitions
-│  ├─ templates/       # project templates (Node TS, Next.js, .NET, Python, SwiftUI, Terraform, Helm, docs)
+│  ├─ assistant/       # routing, basic-mode grammar (EN/AR), tool definitions (DIW-217)
+│  ├─ templates/       # project templates (Node TS, Next.js, .NET, Python, SwiftUI, Terraform, Helm, docs; DIW-207)
 │  ├─ ui/              # React components mirroring the Figma library
 │  ├─ i18n/            # Message catalogs en/ar + glossary keys
 │  ├─ tokens/          # Design tokens generated from the Figma variables (CSS vars, TS constants, + swift/ DiwanTokens)
 │  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
-│  └─ skills/          # Built-in Diwan skills
+│  └─ skills/          # Built-in Diwan skills (DIW-501)
 ├─ brand/              # Logo SVG/PNG
-├─ deploy/             # docker-compose.yaml, Temporal config, backups
+├─ deploy/             # docker-compose.yaml, Temporal config, backups (DIW-115)
 └─ docs/
 ```
 
@@ -85,7 +87,7 @@ To change a token: edit the variable in Figma (set its code syntax if it is new)
 ## 4. Message catalogs (`packages/i18n`)
 
 - `src/locales/en.json` and `src/locales/ar.json` (also exported as `@diwan/i18n/en.json` and `@diwan/i18n/ar.json`). Keys are flat and dotted, values are ICU MessageFormat. Both files have the same keys; a test fails otherwise.
-- Key namespaces: `glossary.<codeIdentifier>` for the [glossary](glossary.md) concepts (where one identifier names two concepts, or one concept has two terms, the key names the term: `glossary.machine` and `glossary.runner`, `glossary.dependsOn` and `glossary.blocks`). Terms that are values of a list have their own namespace: `mode.*`, `preset.*`, `approval.*`, `status.<StatusBadge id>`, `severity.<Severity id>`, `severityGroup.<Severity id>` (the plural group labels of the notification routing rows: Updates / «التحديثات»), `nav.*`, `layout.*`, `risk.*`, `count.<noun>` (plurals), `settings.<setting key>.label|description`, `validation.<ValidationMessage>` and `validation.issue.<Zod issue code>`.
+- Key namespaces: `glossary.<codeIdentifier>` for the [glossary](glossary.md) concepts (where one identifier names two concepts, or one concept has two terms, the key names the term: `glossary.machine` and `glossary.runner`, `glossary.dependsOn` and `glossary.blocks`). Terms that are values of a list have their own namespace: `mode.*`, `preset.*`, `approval.*`, `status.<StatusBadge id>`, `severity.<Severity id>`, `severityGroup.<Severity id>` (the plural group labels of the notification routing rows: Updates / «التحديثات»), `nav.*`, `layout.*`, `risk.*`, `count.<noun>` (plurals), `settings.<setting key>.label|description`, `validation.<ValidationMessage>`, `validation.issue.<Zod issue code>` and `error.<ApiErrorCode>` (what a failed API call says; tests tie each namespace to its contract list).
 - Bidi: in Arabic messages every Latin, code or symbol run (`Telegram`, `09:30`, `<50`, `a–f`, `https://`) sits in a left-to-right isolate, U+2066 … U+2069, written as `\u2066` / `\u2069` escapes in `ar.json`. Plain numbers and sentence punctuation stay outside. Setting descriptions are one-line helpers with no full stop.
 - Plurals: Arabic messages carry all six forms (`zero`, `one`, `two`, `few`, `many`, `other`); English uses `=0`, `one` and `other`, so both say "No projects" / «لا مشاريع» at zero.
 - `createI18n(locale)` returns a configured i18next instance (i18next-icu, flat keys, no fallback to English, Western digits). `intlLocale(locale)` gives the tag for `Intl` (`en-GB`, `ar-u-nu-latn`); `direction(locale)` the `dir`. `validationMessageKey(issue)` turns a Zod issue into a key: the contract's own `validation.*` key, or the generic one for its code.
