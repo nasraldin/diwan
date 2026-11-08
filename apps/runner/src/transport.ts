@@ -93,7 +93,16 @@ function isLoopback(host: string): boolean {
   return host === "::1";
 }
 
-const normalise = (ip: string): string => ip.toLowerCase();
+/** One spelling per address: IPv6 in its canonical compressed form (URL parsing gives it). */
+const normalise = (ip: string): string => {
+  const bare = ip.replace(/^\[|\]$/g, "");
+  if (!isIPv6(bare)) return bare;
+  try {
+    return new URL(`http://[${bare}]/`).hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  } catch {
+    return bare.toLowerCase();
+  }
+};
 
 /**
  * Where the runner may reach its server (docs/14 §3c, ADR-0015). The channel carries run events

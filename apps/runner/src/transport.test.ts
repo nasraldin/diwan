@@ -45,6 +45,20 @@ describe("resolveServerUrl (R1)", () => {
     });
   });
 
+  it("matches IPv6 addresses however they are spelt", async () => {
+    const expanded = () =>
+      Promise.resolve({
+        ...tailnet,
+        peers: [
+          { dnsName: "homelab.tail1234.ts.net", ips: ["fd7a:115c:a1e0:0000:0000:0000:0000:0003"] },
+        ],
+      });
+    await expect(resolveServerUrl("http://[fd7a:115c:a1e0::3]:4310", expanded)).resolves.toEqual({
+      url: "http://[fd7a:115c:a1e0::3]:4310",
+      verified: "tailnet",
+    });
+  });
+
   it("connects to the verified peer address of a MagicDNS name, with no second lookup", async () => {
     await expect(
       resolveServerUrl("http://homelab.tail1234.ts.net:4310/", confirms),

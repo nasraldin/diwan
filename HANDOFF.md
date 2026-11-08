@@ -131,6 +131,19 @@ Implemented and tested; docs updated; review pass and PR next.
   the next probe (PG1: needs pid wrap to that id within the termination window; probe→signal has no
   await in between). Docs corrected: docs/14 §2/§3c, ADR-0015, docs/03 §2.4/§2.5, docs/06.
 
+## Codex round 3 (fixed, tests failing first)
+- R14 adapter stream always closed (iterator.return) on finished/break/error/stop; agent process
+  ends. `runs.test.ts` › "R14: after finished, the adapter's cleanup runs…".
+- R8a per-stream unfinished lines; limit checked before a newline is taken; "paused ⇒ queue not
+  empty" enforced in the data path and in output(). `process.test.ts` › "R8: unfinished lines on
+  both streams never stall…", "R8: no piece is longer than the line limit…", "R8: a reader that
+  drained everything queued still gets the rest while output is paused".
+- R8b cap deadline starts when a cap is crossed (after append and by a periodic check), pause()
+  not awaited, deadline races next(). `runs.test.ts` › "R8: the stop deadline holds even when
+  pause() never answers" and "… when the agent stops yielding after the cap".
+- IPv6 addresses compared in canonical form (`transport.test.ts` › "matches IPv6 … however spelt").
+- D1 docs/14 PG1 window wording corrected (no fixed bound; nothing probes at leader exit).
+
 ## Environment note
 - While this branch was tested, 4 embedded Postgres and 4 Temporal dev servers from the DIW-107
   worktree were left running (ppid 1). Server tests intermittently saw “Connection terminated
