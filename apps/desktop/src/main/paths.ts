@@ -1,0 +1,30 @@
+import { isAbsolute, join } from "node:path";
+
+/** Folder name of the data folder: the packaged app's, or a separate one for development runs. */
+export const DATA_DIR_NAME = { packaged: "Diwan", development: "Diwan Dev" } as const;
+
+/**
+ * The data folder: `~/Library/Application Support/Diwan` (docs/17 A2), `Diwan Dev` for runs
+ * from source so they never touch the real one, or `DIWAN_DATA_DIR` (absolute) to point the app
+ * at another folder, such as an empty one in a test.
+ */
+export function resolveDataDir(
+  env: Readonly<Record<string, string | undefined>>,
+  where: { appData: string; packaged: boolean },
+): string {
+  const override = env["DIWAN_DATA_DIR"];
+  if (override !== undefined && override !== "") {
+    if (!isAbsolute(override)) throw new Error("DIWAN_DATA_DIR must be an absolute path");
+    return override;
+  }
+  return join(where.appData, where.packaged ? DATA_DIR_NAME.packaged : DATA_DIR_NAME.development);
+}
+
+/** Where the vendored programs are: the app's resources when packaged, `apps/desktop/vendor` from source. */
+export function vendorRoot(where: {
+  packaged: boolean;
+  resourcesPath: string;
+  appPath: string;
+}): string {
+  return join(where.packaged ? where.resourcesPath : where.appPath, "vendor");
+}

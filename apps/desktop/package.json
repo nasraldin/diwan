@@ -15,16 +15,30 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-static.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "vendor": "node scripts/vendor.mjs",
+    "start": "electron ."
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "electron": "catalog:",
     "eslint": "catalog:",
+    "playwright-core": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "main": "dist/main/main.js",
+  "productName": "Diwan",
+  "dependencies": {
+    "@diwan/server": "workspace:*",
+    "embedded-postgres": "catalog:",
+    "pg": "catalog:",
+    "pino": "catalog:",
+    "zod": "catalog:"
   }
 }

@@ -1,0 +1,450 @@
+import { type ChildProcess, execFile, spawn } from "node:child_process";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, inject, it } from "vitest";
+
+import {
+  GUARD_SOURCE,
+  MemoryKeyProtector,
+  allLogs,
+  emptyDataDir,
+  eventually,
+  processesMentioning,
+  testControlPlane,
+  waitForStatus,
+} from "../../test/helpers.js";
+import type { EmbeddedControlPlane } from "./control-plane.js";
+import { dataLayout } from "./layout.js";
+import type { ComponentName, ControlPlaneStatus } from "./status.js";
+
+/**
+ * Real processes end to end: embedded Postgres, the pinned Temporal dev server and the API in
+ * its own Node process, on a fresh data folder each time. No doubles except the key protector
+ * (Electron's safeStorage needs Electron; the e2e test covers it).
+ */
+
+const running: EmbeddedControlPlane[] = [];
+const fixtures: ChildProcess[] = [];
+
+afterEach(async () => {
+  for (const fixture of fixtures.splice(0)) fixture.kill("SIGKILL");
+  await Promise.all(running.splice(0).map((each) => each.stop()));
+});
+
+function track(controlPlane: EmbeddedControlPlane): EmbeddedControlPlane {
+  running.push(controlPlane);
+  return controlPlane;
+}
+
+function untrack(controlPlane: EmbeddedControlPlane): void {
+  running.splice(running.indexOf(controlPlane), 1);
+}
+
+const component = (status: ControlPlaneStatus, name: ComponentName) => {
+  const found = status.components.find((each) => each.name === name);
+  if (found === undefined) throw new Error(name);
+  return found;
+};
+
+function run(program: string, args: string[]): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(program, args, (error, stdout, stderr) => {
+      if (error === null) resolve(stdout);
+      else reject(new Error(`${error.message}\n${stderr}`));
+    });
+  });
+}
+
+const temporalCli = (args: string[]): Promise<string> => run(inject("temporalPath"), args);
+
+async function health(url: string | null): Promise<number> {
+  if (url === null) return 0;
+  try {
+    const response = await fetch(`${url}/v1/health`);
+    await response.body?.cancel();
+    return response.status;
+  } catch {
+    return 0;
+  }
+}
+
+function processAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The real Temporal, Postgres or API process (not its guard) of a data folder. */
+async function pidOf(dataDir: string, name: ComponentName): Promise<number> {
+  const layout = dataLayout(dataDir);
+  const lines = await processesMentioning(dataDir);
+  const match = lines.find((line) => {
+    switch (name) {
+      case "temporal":
+        return line.command.startsWith(inject("temporalPath"));
+      case "postgres":
+        // The program itself, not its guard (whose arguments name it too).
+        return (
+          /^\S*\/postgres -D /.test(line.command) && line.command.includes(layout.postgresData)
+        );
+      case "server":
+        return line.command.includes("--diwan-data-dir") && !line.command.includes(FIXTURE);
+    }
+  });
+  if (match === undefined) throw new Error(`no ${name} process`);
+  return match.pid;
+}
+
+const OWNER_BODY = {
+  fullName: "Layla Haddad",
+  preferredName: "Layla",
+  email: "layla@example.com",
+  timezone: "Asia/Dubai",
+  password: "correct horse battery staple",
+  device: { name: "Layla’s MacBook", platform: "macos", locale: "en" },
+  credential: null,
+};
+
+describe("embedded control plane on a fresh data folder", () => {
+  it("starts postgres, temporal and the server, in order, with no Docker", async () => {
+    const dataDir = await emptyDataDir();
+    const controlPlane = track(testControlPlane(dataDir));
+    const transitions: string[] = [];
+    controlPlane.subscribe((status) => {
+      const line = [status.phase, ...status.components.map((each) => `${each.name}:${each.state}`)];
+      if (transitions.at(-1) !== line.join(" ")) transitions.push(line.join(" "));
+    });
+
+    const status = await controlPlane.start();
+
+    expect(status.phase).toBe("ready");
+    expect(status.components.map((each) => [each.name, each.state])).toEqual([
+      ["postgres", "ready"],
+      ["temporal", "ready"],
+      ["server", "ready"],
+    ]);
+    expect(status.serverUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+    expect(await health(status.serverUrl)).toBe(200);
+    // Ordered: each component was ready before the next one started.
+    const first = (text: string) => transitions.findIndex((line) => line.includes(text));
+    expect(first("postgres:ready")).toBeLessThan(first("temporal:starting"));
+    expect(first("temporal:ready")).toBeLessThan(first("server:starting"));
+    expect(
+      await temporalCli([
+        "operator",
+        "cluster",
+        "health",
+        "--address",
+        controlPlane.temporalAddress(),
+      ]),
+    ).toMatch(/SERVING/);
+  });
+
+  it("listens on 127.0.0.1 only, and Temporal's HTTP API refuses a foreign Host", async () => {
+    const dataDir = await emptyDataDir();
+    const controlPlane = track(testControlPlane(dataDir));
+    await controlPlane.start();
+    const state = JSON.parse(await readFile(dataLayout(dataDir).stateFile, "utf8")) as {
+      ports: Record<string, number>;
+    };
+    const lsof = await run("lsof", ["-nP", "-iTCP", "-sTCP:LISTEN"]);
+    for (const port of Object.values(state.ports)) {
+      const lines = lsof.split("\n").filter((line) => line.includes(`:${String(port)} (LISTEN)`));
+      expect(lines.length, `port ${String(port)}`).toBeGreaterThan(0);
+      for (const line of lines) expect(line).toContain(`127.0.0.1:${String(port)}`);
+    }
+    const http = String(state.ports["temporalHttp"] ?? 0);
+    const url = `http://127.0.0.1:${http}/api/v1/namespaces/default`;
+    const local = await fetch(url);
+    await local.body?.cancel();
+    expect(local.status).toBe(200);
+    // A page that rebinds a domain to 127.0.0.1 sends its own Host. fetch() cannot set Host; curl can.
+    const rebound = await run("curl", [
+      "-s",
+      "-o",
+      "/dev/null",
+      "-w",
+      "%{http_code}",
+      "-H",
+      `Host: attacker.example:${http}`,
+      url,
+    ]);
+    expect(rebound).toBe("403");
+  });
+
+  it("hands the setup code to the app, never to a log; no secret reaches the logs", async () => {
+    const dataDir = await emptyDataDir();
+    const protector = new MemoryKeyProtector();
+    const controlPlane = track(testControlPlane(dataDir, { keyProtector: protector }));
+    const status = await controlPlane.start();
+    expect(status.setupCodeAvailable).toBe(true);
+    const code = controlPlane.setupCode()?.code ?? "";
+    expect(code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    expect(JSON.stringify(controlPlane.status())).not.toContain(code);
+
+    const layout = dataLayout(dataDir);
+    const encrypted = await readFile(layout.secretKeyFile);
+    const key = (await protector.decrypt(encrypted)).plainText;
+    expect(Buffer.from(key, "base64")).toHaveLength(32);
+    expect(encrypted.toString("latin1")).not.toContain(key);
+    const password = (await readFile(layout.postgresPasswordFile, "utf8")).trim();
+
+    await controlPlane.stop();
+    const logs = await allLogs(dataDir);
+    expect(logs).toContain("control plane phase");
+    for (const secret of [code, key, password, encodeURIComponent(password)]) {
+      expect(logs).not.toContain(secret);
+    }
+  });
+});
+
+describe("restart safety", () => {
+  it("keeps the owner, the ports and a running workflow across a restart", async () => {
+    const dataDir = await emptyDataDir();
+    const protector = new MemoryKeyProtector();
+    const first = track(testControlPlane(dataDir, { keyProtector: protector }));
+    const started = await first.start();
+    // Loopback server, local request: no setup code needed (docs/14 §3).
+    const created = await fetch(`${started.serverUrl ?? ""}/v1/owner`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(OWNER_BODY),
+    });
+    await created.body?.cancel();
+    expect(created.status).toBe(201);
+    const address = first.temporalAddress();
+    await temporalCli([
+      "workflow",
+      "start",
+      "--address",
+      address,
+      "--type",
+      "RestartProbe",
+      "--task-queue",
+      "diw-107",
+      "--workflow-id",
+      "restart-probe",
+    ]);
+    const keyBefore = await readFile(dataLayout(dataDir).secretKeyFile);
+    await first.stop();
+    untrack(first);
+
+    const second = track(testControlPlane(dataDir, { keyProtector: protector }));
+    const restarted = await second.start();
+    expect(restarted.phase).toBe("ready");
+    expect(restarted.serverUrl).toBe(started.serverUrl);
+    expect(second.temporalAddress()).toBe(address);
+    expect(restarted.setupCodeAvailable).toBe(false);
+    const auth = (await (await fetch(`${restarted.serverUrl ?? ""}/v1/auth/status`)).json()) as {
+      ownerExists: boolean;
+    };
+    expect(auth.ownerExists).toBe(true);
+    const described = await temporalCli([
+      "workflow",
+      "describe",
+      "--address",
+      address,
+      "--workflow-id",
+      "restart-probe",
+      "-o",
+      "json",
+    ]);
+    expect(described).toContain("WORKFLOW_EXECUTION_STATUS_RUNNING");
+    // The same key: made once, never replaced.
+    expect(await readFile(dataLayout(dataDir).secretKeyFile)).toEqual(keyBefore);
+  });
+
+  it("stops in order and leaves no process behind", async () => {
+    const dataDir = await emptyDataDir();
+    const controlPlane = track(testControlPlane(dataDir));
+    await controlPlane.start();
+    // Two guards, postgres (and its workers), temporal, the API.
+    expect((await processesMentioning(dataDir)).length).toBeGreaterThanOrEqual(5);
+    await controlPlane.stop();
+    expect(controlPlane.status().phase).toBe("stopped");
+    expect(await processesMentioning(dataDir)).toEqual([]);
+    expect(await readdir(dataLayout(dataDir).controlPlane)).not.toContain("lock");
+    const logs = await allLogs(dataDir);
+    const stopped = (name: string) => logs.indexOf(`"msg":"${name} stopped"`);
+    expect(stopped("API")).toBeGreaterThan(-1);
+    expect(stopped("API")).toBeLessThan(stopped("temporal"));
+    expect(stopped("temporal")).toBeLessThan(stopped("postgres"));
+  });
+
+  it("leaves no process behind when the app itself is killed with SIGKILL", async () => {
+    const dataDir = await emptyDataDir();
+    const app = startFixture(dataDir, new MemoryKeyProtector());
+    await fixtureReady(app);
+    expect((await processesMentioning(dataDir)).length).toBeGreaterThanOrEqual(6);
+
+    app.kill("SIGKILL");
+    // The guards and the API see their IPC channel close and stop everything.
+    await eventually(async () => (await processesMentioning(dataDir)).length === 0, 40_000);
+  });
+
+  it("recovers after an unclean exit that left postgres and temporal running", async () => {
+    const dataDir = await emptyDataDir();
+    const protector = new MemoryKeyProtector();
+    const app = startFixture(dataDir, protector);
+    await fixtureReady(app);
+    const postgres = await pidOf(dataDir, "postgres");
+    const temporal = await pidOf(dataDir, "temporal");
+    // Kill the app and both guards at once: postgres and temporal become real orphans.
+    const guards = (await processesMentioning(dataDir)).filter(
+      (line) => line.command.includes(GUARD_SOURCE) && !line.command.includes(FIXTURE),
+    );
+    expect(guards).toHaveLength(2);
+    // Guards first: killing the app first would let them see the channel close and clean up.
+    for (const guard of guards) process.kill(guard.pid, "SIGKILL");
+    app.kill("SIGKILL");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(processAlive(postgres)).toBe(true);
+    expect(processAlive(temporal)).toBe(true);
+
+    // Left behind: a stale lock, a live postgres on PGDATA and a live temporal on its store.
+    const controlPlane = track(testControlPlane(dataDir, { keyProtector: protector }));
+    const status = await controlPlane.start();
+    expect(status.phase).toBe("ready");
+    expect(processAlive(postgres)).toBe(false);
+    expect(processAlive(temporal)).toBe(false);
+    expect(await health(status.serverUrl)).toBe(200);
+    const logs = await allLogs(dataDir);
+    expect(logs).toContain("stopping a postgres left running by an earlier run");
+    expect(logs).toContain("stopping a temporal left running by an earlier run");
+  });
+
+  it("removes a postmaster.pid that names another program", async () => {
+    const dataDir = await emptyDataDir();
+    const protector = new MemoryKeyProtector();
+    const first = track(testControlPlane(dataDir, { keyProtector: protector }));
+    await first.start();
+    await first.stop();
+    untrack(first);
+    const layout = dataLayout(dataDir);
+    // This test's own pid: alive, and not a postgres.
+    await writeFile(
+      join(layout.postgresData, "postmaster.pid"),
+      `${String(process.pid)}\n${layout.postgresData}\n`,
+    );
+    const second = track(testControlPlane(dataDir, { keyProtector: protector }));
+    const status = await second.start();
+    expect(status.error).toBeNull();
+    expect(status.phase).toBe("ready");
+    expect(await allLogs(dataDir)).toContain("postmaster.pid names another program");
+  });
+
+  it("re-initialises a half-initialised database folder, keeping the old one aside", async () => {
+    const dataDir = await emptyDataDir();
+    const layout = dataLayout(dataDir);
+    // initdb was cut off: PGDATA exists, the ready marker does not.
+    await mkdir(layout.postgresData, { recursive: true });
+    await writeFile(join(layout.postgresData, "PG_VERSION"), "18\n");
+    const controlPlane = track(testControlPlane(dataDir));
+    expect((await controlPlane.start()).phase).toBe("ready");
+    const aside = (await readdir(layout.controlPlane)).filter((name) =>
+      name.startsWith("postgres.incomplete-"),
+    );
+    expect(aside).toHaveLength(1);
+  });
+
+  it("refuses a second control plane on the same data folder", async () => {
+    const dataDir = await emptyDataDir();
+    const first = track(testControlPlane(dataDir));
+    await first.start();
+    const second = track(testControlPlane(dataDir));
+    const refused = await second.start();
+    expect(refused.phase).toBe("failed");
+    expect(refused.error).toEqual({
+      code: "data_dir_locked",
+      component: null,
+      messageKey: "controlPlane.error.data_dir_locked",
+    });
+    expect(first.status().phase).toBe("ready");
+    expect(await health(first.status().serverUrl)).toBe(200);
+  });
+});
+
+describe("health supervision", () => {
+  it.each(["temporal", "postgres", "server"] as const)(
+    "restarts %s after kill -9 and comes back ready",
+    async (name) => {
+      const dataDir = await emptyDataDir();
+      const controlPlane = track(testControlPlane(dataDir));
+      await controlPlane.start();
+      const pid = await pidOf(dataDir, name);
+      process.kill(pid, "SIGKILL");
+
+      const recovered = await waitForStatus(
+        controlPlane,
+        (status) => status.phase === "ready" && component(status, name).restarts >= 1,
+      );
+      expect(component(recovered, name).state).toBe("ready");
+      expect(await pidOf(dataDir, name)).not.toBe(pid);
+      await eventually(async () => (await health(controlPlane.status().serverUrl)) === 200);
+      if (name === "server") expect(controlPlane.setupCode()).not.toBeNull();
+    },
+  );
+
+  it("fails with binary_missing, and stops what it started, when Temporal is missing", async () => {
+    const dataDir = await emptyDataDir();
+    const controlPlane = track(
+      testControlPlane(dataDir, { temporalPath: join(dataDir, "no-such-temporal") }),
+    );
+    const status = await controlPlane.start();
+    expect(status.phase).toBe("failed");
+    expect(status.error).toMatchObject({ code: "binary_missing", component: "temporal" });
+    expect(component(status, "postgres").state).toBe("stopped");
+    expect(await processesMentioning(dataDir)).toEqual([]);
+  });
+
+  it("fails with secret_key_unavailable when the Keychain cannot protect the key", async () => {
+    const dataDir = await emptyDataDir();
+    const protector = new MemoryKeyProtector();
+    protector.available = false;
+    const controlPlane = track(testControlPlane(dataDir, { keyProtector: protector }));
+    const status = await controlPlane.start();
+    expect(status.error).toMatchObject({ code: "secret_key_unavailable" });
+    expect(await processesMentioning(dataDir)).toEqual([]);
+    // The lock was given back.
+    expect(await readdir(dataLayout(dataDir).controlPlane)).not.toContain("lock");
+  });
+});
+
+const FIXTURE = fileURLToPath(
+  new URL("../../test/fixtures/run-control-plane.mjs", import.meta.url),
+);
+
+/** Runs a control plane in its own Node process, with `protector`'s key. */
+function startFixture(dataDir: string, protector: MemoryKeyProtector): ChildProcess {
+  const child = spawn(
+    process.execPath,
+    [FIXTURE, dataDir, inject("temporalPath"), GUARD_SOURCE, protector.key.toString("hex")],
+    { stdio: ["ignore", "pipe", "inherit"] },
+  );
+  fixtures.push(child);
+  return child;
+}
+
+function fixtureReady(child: ChildProcess): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let buffer = "";
+    child.stdout?.on("data", (chunk: Buffer) => {
+      buffer += chunk.toString("utf8");
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        const status = JSON.parse(line) as ControlPlaneStatus;
+        if (status.phase === "ready") resolve();
+        if (status.phase === "failed") reject(new Error(JSON.stringify(status.error)));
+      }
+    });
+    child.once("exit", () => {
+      reject(new Error("fixture exited"));
+    });
+  });
+}

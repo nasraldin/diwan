@@ -16,3 +16,5 @@ packages/contracts/openapi/
 packages/tokens/figma/
 packages/tokens/css/
 packages/tokens/src/generated/
+
+apps/desktop/vendor/

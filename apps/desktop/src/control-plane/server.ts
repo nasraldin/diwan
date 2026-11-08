@@ -1,0 +1,224 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { join } from "node:path";
+
+import {
+  EmbeddedChildMessage,
+  type EmbeddedFailure,
+  type EmbeddedStartInput,
+} from "@diwan/server/embedded-protocol";
+import type { Logger } from "pino";
+
+import { type Runtime, childEnvironment } from "./guarded.js";
+import type { DataLayout } from "./layout.js";
+import { isAlive, terminate } from "./processes.js";
+import { RotatingLog } from "./rotating-log.js";
+import type { ControlPlaneState } from "./state.js";
+import { ControlPlaneFailure, type SetupCodeInfo } from "./status.js";
+import type { Component } from "./supervisor.js";
+
+/** The port the API prefers, as in Compose (docs/03 §2.1); another free one if it is taken. */
+export const PREFERRED_SERVER_PORT = 4310;
+
+type LogLevel = EmbeddedStartInput["logLevel"];
+
+export interface ServerComponentOptions {
+  layout: DataLayout;
+  state: ControlPlaneState;
+  runtime: Pick<Runtime, "nodePath">;
+  logger: Logger;
+  /** `@diwan/server/embedded`, the server's child-process entry. */
+  embeddedEntry: string;
+  /** The embedded Postgres URL (holds its password: passed over IPC, never logged). */
+  databaseUrl: () => string;
+  /** The server secret key from the Keychain (passed over IPC, never logged). */
+  secretKey: () => Buffer;
+  logLevel: LogLevel;
+  allowedOrigins?: readonly string[];
+  webauthn?: { rpId: string; origins: readonly string[] };
+  /** The first-run setup code when the server makes one, and null when it is no longer valid. */
+  onSetupCode: (info: SetupCodeInfo | null) => void;
+  /** Called when the URL changes (null while it is not listening). */
+  onUrl: (url: string | null) => void;
+}
+
+const failureDetail: Record<EmbeddedFailure, string> = {
+  port_in_use: "the API port was taken",
+  database_unavailable: "the API could not reach the database",
+  bad_start: "the API refused its start message",
+  start_failed: "the API failed to start",
+};
+
+/**
+ * The API server (`startServer`) in its own Node.js process, because Electron's runtime has no
+ * argon2 (docs/03 §2.1 Modes). It listens on 127.0.0.1, gets its options over the IPC channel,
+ * and exits by itself when the app dies (the channel closes).
+ */
+export class ServerComponent implements Component {
+  readonly name = "server" as const;
+  private readonly options: ServerComponentOptions;
+  private readonly logger: Logger;
+  private child: ChildProcess | null = null;
+  private url: string | null = null;
+  private log: RotatingLog | null = null;
+  private exitListener: (() => void) | null = null;
+
+  constructor(options: ServerComponentOptions) {
+    this.options = options;
+    this.logger = options.logger.child({ component: "server" });
+  }
+
+  onExit(listener: () => void): void {
+    this.exitListener = listener;
+  }
+
+  async start(signal: AbortSignal): Promise<void> {
+    const { state, runtime, embeddedEntry } = this.options;
+    this.log ??= new RotatingLog(join(this.options.layout.logsDir, "server.log"));
+    const log = this.log;
+    const port = await state.port("server", PREFERRED_SERVER_PORT);
+    // The data folder in argv only names the process in `ps`; the server does not read it.
+    const child = spawn(
+      runtime.nodePath,
+      [embeddedEntry, "--diwan-data-dir", this.options.layout.root],
+      {
+        stdio: ["ignore", "pipe", "pipe", "ipc"],
+        env: childEnvironment(),
+      },
+    );
+    this.child = child;
+    child.stdout?.on("data", (chunk: Buffer) => log.write(chunk));
+    child.stderr?.on("data", (chunk: Buffer) => log.write(chunk));
+
+    const ready = new Promise<string>((resolve, reject) => {
+      const onAbort = () => {
+        reject(new ControlPlaneFailure("start_timeout", "server", "gave up waiting"));
+      };
+      signal.addEventListener("abort", onAbort, { once: true });
+      child.on("message", (raw: unknown) => {
+        const parsed = EmbeddedChildMessage.safeParse(raw);
+        if (!parsed.success) {
+          this.logger.warn("ignored a malformed message from the API process");
+          return;
+        }
+        const message = parsed.data;
+        switch (message.type) {
+          case "setup_code":
+            this.options.onSetupCode({ code: message.code, expiresAt: message.expiresAt });
+            break;
+          case "listening":
+            signal.removeEventListener("abort", onAbort);
+            resolve(message.url);
+            break;
+          case "failed":
+            signal.removeEventListener("abort", onAbort);
+            this.logger.error(
+              {
+                reason: message.reason,
+                errorType: message.errorType,
+                errorCode: message.errorCode,
+              },
+              "API failed to start",
+            );
+            if (message.reason === "port_in_use") {
+              void state.replacePort("server");
+            }
+            reject(
+              new ControlPlaneFailure("start_failed", "server", failureDetail[message.reason]),
+            );
+            break;
+        }
+      });
+      child.once("error", (error) => {
+        reject(
+          new ControlPlaneFailure("binary_missing", "server", "cannot run Node.js", {
+            cause: error,
+          }),
+        );
+      });
+      child.once("exit", (code, exitSignal) => {
+        reject(
+          new ControlPlaneFailure(
+            "start_failed",
+            "server",
+            `exited while starting (${String(code ?? exitSignal)})`,
+          ),
+        );
+      });
+    });
+    child.once("exit", (code, exitSignal) => {
+      if (this.child !== child) return;
+      this.child = null;
+      this.setUrl(null);
+      this.options.onSetupCode(null);
+      this.logger.warn({ code, signal: exitSignal }, "API exited");
+      this.exitListener?.();
+    });
+
+    const start: EmbeddedStartInput = {
+      type: "start",
+      databaseUrl: this.options.databaseUrl(),
+      host: "127.0.0.1",
+      port,
+      logLevel: this.options.logLevel,
+      secretKey: this.options.secretKey().toString("base64"),
+      allowedOrigins: [...(this.options.allowedOrigins ?? [])],
+      ...(this.options.webauthn === undefined
+        ? {}
+        : {
+            webauthn: {
+              rpId: this.options.webauthn.rpId,
+              origins: [...this.options.webauthn.origins],
+            },
+          }),
+    };
+    child.send(start);
+    const url = await ready;
+    this.setUrl(url);
+    this.logger.info({ url }, "API ready");
+  }
+
+  async stop(): Promise<void> {
+    const child = this.child;
+    this.child = null;
+    this.setUrl(null);
+    this.options.onSetupCode(null);
+    if (child === null) return;
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const exited = new Promise<void>((resolve) => {
+      child.once("exit", () => {
+        resolve();
+      });
+    });
+    if (child.connected) child.send({ type: "stop" });
+    else child.kill("SIGTERM");
+    const timeout = new Promise<"timeout">((resolve) => {
+      setTimeout(() => {
+        resolve("timeout");
+      }, 15_000).unref();
+    });
+    if ((await Promise.race([exited, timeout])) === "timeout" && child.pid !== undefined) {
+      this.logger.warn("API did not stop in time; killing it");
+      if (isAlive(child.pid)) await terminate(child.pid, [["SIGTERM", 5_000]]);
+    }
+    this.logger.info("API stopped");
+  }
+
+  async check(): Promise<boolean> {
+    if (this.child === null || this.url === null) return false;
+    try {
+      const response = await fetch(`${this.url}/v1/health`, {
+        signal: AbortSignal.timeout(2_000),
+      });
+      await response.body?.cancel();
+      return response.status === 200;
+    } catch {
+      return false;
+    }
+  }
+
+  private setUrl(url: string | null): void {
+    if (this.url === url) return;
+    this.url = url;
+    this.options.onUrl(url);
+  }
+}
