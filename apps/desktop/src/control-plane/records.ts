@@ -1,4 +1,5 @@
-import { readdir, rm } from "node:fs/promises";
+import type { Dirent } from "node:fs";
+import { readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 import { z } from "zod";
@@ -20,14 +21,40 @@ export async function readRecord(file: string): Promise<ProcessIdentity | null> 
   return parsed.success ? parsed.data : null;
 }
 
-/** The record files of one part (`<name>.<id>.json`; `<name>.json` from older builds). */
+const isRecordName = (file: string, name: string): boolean =>
+  file === `${name}.json` || (file.startsWith(`${name}.`) && file.endsWith(".json"));
+
+/** A guard's temporary record: `<record>.<guard pid>.tmp` (guard.ts publish()). */
+function isTemporaryRecordName(file: string, name: string): boolean {
+  const record = /^(.+)\.\d+\.tmp$/.exec(file)?.[1];
+  return record !== undefined && isRecordName(record, name);
+}
+
+async function entries(dir: string): Promise<Dirent[]> {
+  return readdir(dir, { withFileTypes: true }).catch(() => [] as Dirent[]);
+}
+
+/**
+ * The record files of one part (`<name>.<id>.json`; `<name>.json` from older builds). Only
+ * regular files: anything else with a record's name (a folder, a link) is not ours to judge.
+ */
 export async function recordFiles(dir: string, name: string): Promise<string[]> {
-  const names = await readdir(dir).catch(() => [] as string[]);
-  return names
-    .filter(
-      (each) => each === `${name}.json` || (each.startsWith(`${name}.`) && each.endsWith(".json")),
-    )
-    .map((each) => join(dir, each));
+  return (await entries(dir))
+    .filter((each) => each.isFile() && isRecordName(each.name, name))
+    .map((each) => join(dir, each.name));
+}
+
+/**
+ * Removes the part's temporary record files last changed before `before`: left by a guard that
+ * was killed between writing and renaming. A newer one may be a guard publishing right now.
+ */
+async function removeStaleTemporaries(dir: string, name: string, before: number): Promise<void> {
+  for (const each of await entries(dir)) {
+    if (!each.isFile() || !isTemporaryRecordName(each.name, name)) continue;
+    const file = join(dir, each.name);
+    const info = await stat(file).catch(() => null);
+    if (info !== null && info.mtimeMs < before) await rm(file, { force: true });
+  }
 }
 
 /**
@@ -35,8 +62,11 @@ export async function recordFiles(dir: string, name: string): Promise<string[]> 
  * in `dir`. A program that is still exactly what its record says and exactly `expectedCommand`
  * (rebuilt from the argv we would start, never trusted from the file) is stopped. A record whose
  * program is gone (or whose pid now runs something else) is removed. A record whose program is
- * still running but is not what we would start is kept and never signalled. Returns the pids
- * it stopped.
+ * still running but is not what we would start is kept and never signalled. A record whose pid
+ * runs a process that cannot be shown to be the recorded one (a reused pid, a time-zone change,
+ * a failed `ps` read) is removed without a signal: the accepted fail-safe residual (docs/03
+ * §2.7a). Temporary record files from before this pass are removed too. Returns the pids it
+ * stopped.
  */
 export async function reapRecords(
   dir: string,
@@ -44,7 +74,9 @@ export async function reapRecords(
   expectedCommand: string,
   steps: readonly (readonly [NodeJS.Signals, number])[],
 ): Promise<number[]> {
+  const passStarted = Date.now();
   const stopped: number[] = [];
+  await removeStaleTemporaries(dir, name, passStarted);
   for (const file of await recordFiles(dir, name)) {
     const recorded = await readRecord(file);
     if (recorded !== null && (await isSameProcess(recorded))) {

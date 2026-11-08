@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { readdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -150,5 +150,53 @@ describe("reapRecords goes through every record of a part (R12)", () => {
     expect(isAlive(a.pid)).toBe(false);
     expect(isAlive(b.pid)).toBe(true);
     expect((await readdir(dir)).sort()).toEqual(["initdb.ddd.json", "temporal.bbb.json"]);
+  });
+});
+
+describe("reapRecords and odd files in run/ (R13)", () => {
+  it("skips a folder named like a record instead of failing the part's start", async () => {
+    const dir = await emptyDataDir();
+    await mkdir(join(dir, "postgres.folder.json"));
+    await writeFile(
+      join(dir, "postgres.gone.json"),
+      JSON.stringify({ pid: 999_999, command: "x", startedAt: "Thu Jan  1 00:00:00 1970" }),
+    );
+    await expect(reapRecords(dir, "postgres", "x", [["SIGTERM", 100]])).resolves.toEqual([]);
+    expect((await readdir(dir)).sort()).toEqual(["postgres.folder.json"]);
+  });
+
+  it("removes the part's temporary record files left from before this pass, keeps newer ones", async () => {
+    const dir = await emptyDataDir();
+    const stale = join(dir, "postgres.aaa.json.4242.tmp");
+    const fresh = join(dir, "postgres.bbb.json.4343.tmp");
+    const otherPart = join(dir, "temporal.ccc.json.4444.tmp");
+    for (const file of [stale, fresh, otherPart]) await writeFile(file, "{");
+    const past = new Date(Date.now() - 60_000);
+    await utimes(stale, past, past);
+    await utimes(otherPart, past, past);
+    // Written after the pass began (a guard publishing right now): not ours to remove.
+    const future = new Date(Date.now() + 60_000);
+    await utimes(fresh, future, future);
+    await reapRecords(dir, "postgres", "x", [["SIGTERM", 100]]);
+    expect((await readdir(dir)).sort()).toEqual([
+      "postgres.bbb.json.4343.tmp",
+      "temporal.ccc.json.4444.tmp",
+    ]);
+  });
+});
+
+describe("a record whose pid now runs something else (R14)", () => {
+  it("is removed and its process is never signalled (fail-safe)", async () => {
+    const dir = await emptyDataDir();
+    const { program, pid } = await run([]);
+    const command = commandLine(program, []);
+    // Same pid and command, another start time: a reused pid, a time-zone change or a failed read.
+    await writeFile(
+      join(dir, "temporal.reused.json"),
+      JSON.stringify({ pid, command, startedAt: "Thu Jan  1 00:00:00 1970" }),
+    );
+    expect(await reapRecords(dir, "temporal", command, [["SIGTERM", 500]])).toEqual([]);
+    expect(isAlive(pid)).toBe(true);
+    expect(await readdir(dir)).toEqual([]);
   });
 });
