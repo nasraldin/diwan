@@ -64,3 +64,17 @@ Current top-edge/button correction: open-top-audit.json and activities-all-butto
 Workflow extension: see workflows/README.md for the108 new screens, linked prototype index, frame/copy fixtures, audit and representative render evidence. Existing notch design retained.
 
 Current canonical controls/icons: see consistency/README.md. This includes the shared-master fix, removal of legacy scaled Arabic actions, semantic icons and wide-control typography/overlap regressions. Older screenshots and audits remain historical evidence.
+
+## Mockups device, characters and styles (2026-11-08)
+
+- `macbook-swap/`: notch screens on the shared `Device/MacBook` from Diwan — Mockups, on the light 1920×1080 stage, grouped into state sections.
+- `variants/`:
+  - Robot v1, Monkey v1 and Donkey v1 in Graphite, Indigo, Violet and Ocean;
+  - identity marks and avatar poses;
+  - Ask Diwan with the full character;
+  - the Floating v1 shell;
+  - settings pickers (EN, and AR Floating);
+  - Monkey and Donkey startup and interaction frames.
+- `icons/`: development glyphs, brand marks and the Hugeicons map, including `Paint Board`.
+
+Rules and values live in [docs/22](../../22-diwan-notch.md), *Characters and notch styles*.

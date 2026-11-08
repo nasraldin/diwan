@@ -44,7 +44,7 @@ Body uses the same Bézier command topology in every pose. For width w, height h
 
 `M0,.40h C0,.13hc .05w,.04hc .18w,.06hc C.32w,.09hc .34w,.15hc .5w,.15hc C.66w,.15hc .68w,.09hc .82w,.06hc C.95w,.04hc w,.13hc w,.40h Lw,.65h Cw,.91h .94w,h .74w,h L.26w,h C.06w,h 0,.91h 0,.65h Z`.
 
-The crest factor flattens the top continuously into the camera attachment. Do not crossfade to a disconnected card. The camera/enclosure stays black; Light-mode expanded content keeps the continuous black-to-charcoal material defined in docs/21. Desktop remains visible.
+The crest factor flattens the top continuously into the camera attachment. Do not crossfade to a disconnected card. The camera/enclosure stays black; Light-mode expanded content keeps the continuous black-to-charcoal material defined in docs/22. Desktop remains visible.
 
 Use an eye expansion scalar independent of body width:0 at rest,1 fully awake. Eye height is `14 + 13.2*eyeExpansion`, width is height ×26/58 and centre separation is `17.5 + 17.7*eyeExpansion`. Interpolate the eye scalar with phase progress, rather than deriving it from body width. Eye centre y is `.55h` inside the floating body, interpolating to18px below the attached top during docking so it matches the expanded identity band. Scale eyelid height around that centre, independently of body flattening. Clamp motion/intermediate inputs. Final eye height14, width≈6.28, separation17.5. Hover shifts both eyes up to1.5px; press height multiplier .45; thinking briefly closes one eye to .2. Reduced motion uses the settled body/eyes and no intro loop.
 
@@ -119,12 +119,12 @@ Runtime motion still requires a captured playback comparison against this contra
 
 ## Satin material implementation
 
-Use the Character material section of docs/21 for gradient, rim, eye and shadow values. Render rim as a separate stroke-only path sharing the body geometry; never clone its body fill into the rim. Fade the large intro halo during docking; retain the static coloured rim specified in docs/21 on resting and expanded surfaces. Remove all active decorative frame callbacks after settle. Keep a static fallback for reduced motion. Verify both light and dark desktop contexts, not just a dark studio background.
+Use the Character material section of docs/22 for gradient, rim, eye and shadow values. Render rim as a separate stroke-only path sharing the body geometry; never clone its body fill into the rim. Fade the large intro halo during docking; retain the static coloured rim specified in docs/22 on resting and expanded surfaces. Remove all active decorative frame callbacks after settle. Keep a static fallback for reduced motion. Verify both light and dark desktop contexts, not just a dark studio background.
 
 ## Shared identity integration
 
-Use one reusable SatinEyes component in expanded, compact, search and settings attachment views. Centre its 44×28 design box in the top band. Final startup gaze and subsequent expansion share a single anchor; test that swapping from settled startup to activity has no gaze jump. Apply the layout contract in docs/21 for content/footer spacing and locale-aware trailing actions.
+Use one reusable SatinEyes component in expanded, compact, search and settings attachment views. Centre its 44×28 design box in the top band. Final startup gaze and subsequent expansion share a single anchor; test that swapping from settled startup to activity has no gaze jump. Apply the layout contract in docs/22 for content/footer spacing and locale-aware trailing actions.
 
 ## Shared attachment and settings
 
-Follow docs/21 hardware and shoulder geometry. Settings is a content state of the same attached surface (672×520), not another window. Search shares 672px width and the eye anchor. Runtime transition tests must cover activity→settings→section change→return in both themes and directions, without a detached intermediate surface or gaze jump.
+Follow docs/22 hardware and shoulder geometry. Settings is a content state of the same attached surface (672×520), not another window. Search shares 672px width and the eye anchor. Runtime transition tests must cover activity→settings→section change→return in both themes and directions, without a detached intermediate surface or gaze jump.
