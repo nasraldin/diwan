@@ -48,6 +48,8 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Assistant | Diwan Assistant | مساعد ديوان | `assistant` | The built-in agent you talk to |
 | Ask Diwan | Ask Diwan | اسأل ديوان | `askDiwan` | Entry point to the Assistant (⌘J) |
 | Diwan Notch | Diwan Notch | شريط ديوان | `notch` | Optional top-edge Mac activity surface for the Assistant and agent work |
+| Notch character | Notch character | شخصية الشريط | `notchCharacter` | The face shown in the notch and at startup: Robot, Monkey or Donkey |
+| Notch style | Notch style | نمط الشريط | `notchStyle` | How the notch sits on the display: attached to the top edge, or floating below it |
 | Basic mode | Basic mode | الوضع الأساسي | `basicMode` | Assistant without any model (deterministic commands) |
 | Answered by | Answered by | أجاب | `answeredBy` | Provider/model that produced an answer |
 | Credits | Credits | الرصيد | `credits` | Remaining quota (exact for API, estimated for plans) |

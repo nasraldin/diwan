@@ -333,3 +333,14 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - The Plugin API can't set Dev Mode status, so the user marks Sections **Ready for dev** in Figma.
 - Evidence: `docs/design-evidence/NOTCH/macbook-swap/`.
 - Dark screens now use the light stage too (user feedback: the dark stage hid the dark MacBook). A locked `Stage · background` frame pinned to Color → Light holds the `bg/canvas` fill and one indigo glow; the outer frame keeps Color → Dark for the device and notch. The Mockups "Mac + iPhone · Dark" scenes (EN/AR) got the same light stage.
+
+## 2026-11-08 · Notch characters and Floating style
+
+- New page **06 · Characters & styles** in Diwan — Notch.
+  - `Notch Character` (`111:870`): Robot v1 (original), Monkey v1 and Donkey v1. They share material, rim, glow and eyes.
+  - `Notch Identity` (`112:826`): the old satin-eyes component, now a set with the same three variants. Its 388 existing instances stay on Robot v1.
+- Awake screens per character (Dark/Light), plus Floating v1 versions of Resting, Running peek, Question peek and Character and motion (EN/AR × Dark/Light). Floating v1 has no shoulders, equal top/bottom radius, sits 40px below the display top with a closed rim and unclipped halo, and leaves the camera housing visible.
+- Page 03 Character and motion now has a Character picker (Robot/Monkey/Donkey) and a Notch style picker (Notch/Floating), replacing "Other characters · later". The style row uses the laptop icon.
+- docs/22 has the settings keys (`notch.character`, `notch.style`), copy and geometry. The glossary and i18n add `notchCharacter` and `notchStyle`.
+- Open: the other 290+ states exist only as Notch v1; they follow the same Floating rules at implementation. Startup choreography is designed for Robot v1 and reuses the shared eye anchor for the others.
+- Evidence: `docs/design-evidence/NOTCH/variants/`.

@@ -87,7 +87,7 @@ Notch settings replaces content inside the existing attached shell, preserving t
 
 - Presence: enable, display, attached/floating safe fallback, global shortcut, full-screen behaviour and startup animation.
 - Activities: visible pages/order; sessions, tools, usage, attachments and task summaries. Future widgets remain unavailable until implemented.
-- Character/motion: Diwan, static brand symbol, bundled variants later, expression preview, replay, follow system/reduce motion.
+- Character/motion: character picker (Robot, Monkey, Donkey), static brand symbol, follow system/reduce motion, replay in preview, and the notch style picker (Notch, Floating). See [Characters and notch styles](#characters-and-notch-styles).
 - Attention/privacy: allowed peeks, task grouping, notification routing/quiet-hours links, lock redaction and attachment recipient requirements.
 
 Device presentation preferences live in a versioned local store validated through narrow IPC. They are not a new policy scope. Authoritative routing and policies remain in the central settings model. Changing appearance never changes provider budgets, tool permissions or account selection. Corrupt values fall back safely; a removed display resolves to an available display.
@@ -139,7 +139,7 @@ During docking, the surface settles into a black upper attachment and dark graph
 
 ## Consistent identity and layout
 
-Every attached surface uses the same local `Notch Identity · Satin eyes` component (`34:290`) centred horizontally in a reserved top band. The face never competes with the title as a leading icon. Settings views show the same resting identity in the camera attachment. Docking finishes on the same vertical eye anchor used by expanded content. Product status remains a separate semantic dot/label.
+Every notch surface uses the local `Notch Identity` component set (`112:826`, Character = Robot v1 / Monkey v1 / Donkey v1) centred horizontally in a reserved top band. The face never competes with the title as a leading icon. Settings views show the same resting identity in the camera attachment. Docking finishes on the same vertical eye anchor used by expanded content. Product status remains a separate semantic dot/label.
 
 The current MacBook specimens use these design-space defaults; native placement still adapts to safe screen bounds:
 
@@ -153,11 +153,11 @@ Use auto-layout for header rows, detail lists, document tiles, search results an
 
 ### Shared MacBook attachment
 
-Activities is the reference for every attached surface. All mockups place the display and attachment at y36, centred at x720. Reuse hardware component `37:1343`: 184×20, black, square upper corners and 8px lower corners, behind expanded content and eyes. Activity, search and settings share outward upper shoulder joins and lower curves. Expanded width is 672px; content determines height. Compact activity deliberately retains 472px width.
+Activities is the reference for every attached surface. All mockups place the display and attachment at y36, centred at x720. The camera housing comes from `Device/MacBook` in Diwan — Mockups (184×20). Notch v1 covers it, so `Show camera housing` is off; Floating v1 leaves it visible. Activity, search and settings share outward upper shoulder joins and lower curves. Expanded width is 672px; content determines height. Compact activity deliberately retains 472px width.
 
 Settings is 672×520 with 44px insets, identity at top4, title at y44, four tabs at y84, five 44px control rows with 8px gaps starting y132, helper text y400, divider y444 and a trailing return action at y456. Long content scrolls within the body. Return is right in EN, left in AR.
 
-The final resting character is 224×44, with 8px shoulder joins and 16px lower curves, attached at y36. It covers hardware without a floating rounded pill. Floating character poses transition to this geometry without resizing physical hardware.
+The final resting character is 224×44, with 8px shoulder joins and 16px lower curves, attached at y36. In Notch v1 it covers the hardware. Floating v1 is the user-selected alternative described below. Floating character poses transition to the chosen geometry without resizing physical hardware.
 
 ### Soft glass controls
 
@@ -173,7 +173,7 @@ Switch tracks are44×24 with18×18 thumbs and equal3px insets at the active endp
 
 Every MacBook screen uses the `Device/MacBook` component from *Diwan — Mockups* (Language = English/Arabic), with `Screen` / `Screen AR` set to the matching `Screen/macOS Desktop` variant (Appearance × Language). Don't hand-build bezel, display, base or camera layers; change the device once in Mockups and accept the library update. The notch surface sits above the device at the y36 display edge, and `Show camera housing` is off because the notch covers it.
 
-Each screen is a 1920×1080 stage, following the Mockups scenes: a light stage for every screen, Dark included: a `Stage · background` layer pinned to the Light mode of `bg/canvas` with one blurred indigo glow (mirrored for Arabic). The screen frame keeps its Dark or Light mode for the device and notch. and the device at 240,80. Never put a device on a flat black or white box, or on a dark stage: the dark device disappears against it. Each state is one Section with four screens in a fixed order: EN Dark, EN Light, AR Dark, AR Light. Page 02 groups its screens as Reference, Character startup and Interaction. Notch surfaces inside screens are frames, not components. Mark a Section Ready for dev when the state is final.
+Each screen is a 1920×1080 stage, following the Mockups scenes: a light stage for every screen, Dark included: a `Stage · background` layer pinned to the Light mode of `bg/canvas` with one blurred indigo glow (mirrored for Arabic). The device sits at 240,80, and the screen frame keeps its Dark or Light mode for the device and notch. Never put a device on a flat black or white box, or on a dark stage: the dark device disappears against it. Each state is one Section with four screens in a fixed order: EN Dark, EN Light, AR Dark, AR Light. Page 02 groups its screens as Reference, Character startup and Interaction. Notch surfaces inside screens are frames, not components. Mark a Section Ready for dev when the state is final.
 
 Consistency checks must traverse every current screen: hardware anchor, child containment, action label centring and intrinsic width, switch dimensions/insets, tab centring and search row centring. Pair geometry checks with enlarged control renders and representative bilingual/theme compositions. A bounds check alone does not certify optical spacing.
 
@@ -217,3 +217,33 @@ When a row or header names a known provider or tool (for example the agent on a 
 Metric value/caption stacks share one alignment anchor. Arabic numeric blocks align right while preserving the order of numbers/code. Rebuild inherited overlapping metric stacks as fresh auto-layout groups. Account for icon width before assigning label width; do not compress text to preserve a specimen height.
 
 Required regression evidence now includes fixed and parent-fill widths, label changes after creation, correct family/size/leading in both languages, visible-group centring, sibling-overlap detection and the existing locale/theme layouts. The current evidence is in `docs/design-evidence/NOTCH/consistency/`; earlier box-only audits do not substitute for these checks.
+
+## Characters and notch styles
+
+Owners choose how the notch looks in **Settings → Character and motion**. Both choices are device presentation preferences (see Settings): they never change permissions, routing or behaviour.
+
+| Setting | Key | Values | Default |
+|---|---|---|---|
+| Character · الشخصية | `notch.character` | `robot-v1`, `monkey-v1`, `donkey-v1` | `robot-v1` |
+| Notch style · نمط الشريط | `notch.style` | `notch-v1`, `floating-v1` | `notch-v1` |
+
+| Option | English | Arabic |
+|---|---|---|
+| `robot-v1` | Robot | روبوت |
+| `monkey-v1` | Monkey | قرد |
+| `donkey-v1` | Donkey | حمار |
+| `notch-v1` | Notch | ملتصق |
+| `floating-v1` | Floating | عائم |
+
+**Characters.** `Notch Character` (`111:870`, 240×220) and `Notch Identity` (`112:826`, 44×28) have one variant per character. Every character shares the satin-graphite body, the 1.2px spectral rim, the brand glow and the two Diwan eyes at the same spacing, so the startup choreography and the eye anchor work unchanged. Robot v1 is the original body. Monkey v1 has a round head, side ears, a lighter heart-shaped face mask, nostrils and a small smile. Donkey v1 has tall tilted ears with lighter inner ears, a forelock, a long face and a lighter muzzle with nostrils. Face masks, inner ears and muzzles use one lighter satin gradient (RGB 84/89/133 → 51/59/87 → 26/33/51) with a soft upper highlight. In the 44×28 identity, Monkey adds two round ear outlines beside the eyes and Donkey two tilted ear outlines above them, both in the spectral rim stroke. The picker chips show the live identity mark at 72%.
+
+**Notch styles.** Notch v1 is the attached shell described above. Floating v1 keeps the same content, width, height, materials and controls, and changes only the shell:
+
+- the top shoulders are removed; the shell runs between the shoulder joins (20px in from each side);
+- the top corners use the same radius as the bottom corners;
+- the shell sits 40px below the display top, which is 10px below the 30px menu bar;
+- the spectral rim is a closed path, and the ambient halo is not clipped, so glow and border run all the way round;
+- the identity sits at y8 instead of y4;
+- the Mac camera housing stays visible above the shell.
+
+Figma page **06 · Characters & styles** holds the component sets, one Awake screen per character (Dark and Light), and Floating v1 versions of Resting, Running peek, Question peek and Character and motion in EN Dark, EN Light, AR Dark and AR Light. The Character and motion screens on page 03 show the pickers with Robot and Notch selected. Every other state uses the same Floating v1 shell rules.

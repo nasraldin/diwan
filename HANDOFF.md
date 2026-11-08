@@ -150,3 +150,7 @@ Branch: diwan/COMPANION-discovery. Date: 2026-11-08.
 ## 2026-11-08 · Notch staging
 - Done: Notch screens staged like the Mockups scenes, camera housing hidden, 70 state Sections, unused page-01 components turned into frames; docs/22 updated.
 - Next: user marks Sections Ready for dev and enables both libraries in Notch and Desktop; then `migrate.js` and brand marks.
+
+## 2026-11-08 · Notch characters and Floating style
+- Done: Robot v1 / Monkey v1 / Donkey v1 characters and identity marks, Floating v1 shell, settings pickers, docs/22 + glossary + i18n keys.
+- Next: owner review of the character designs and the Arabic option names (see PR).
