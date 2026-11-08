@@ -171,7 +171,7 @@
   "validation.severityForEvent": "لا يقبل هذا الإشعار هذا المستوى من الأهمية. اختر مستوى يسمح به الحدث.",
   "validation.timeZone": "اكتب اسم المنطقة الزمنية، مثل \u2066Asia/Dubai\u2069.",
   "validation.twoStepCode": "أدخل رمز التحقق بخطوتين من تطبيق المصادقة، وهو 6 أرقام.",
-  "validation.twoStepCodeWrong": "لم يُقبل هذا الرمز. انتظر الرمز التالي في تطبيق المصادقة ثم أدخله.",
+  "validation.twoStepCodeWrong": "لم يُقبل رمز التحقق بخطوتين الذي أدخلته. انتظر الرمز التالي في تطبيق المصادقة ثم أدخله.",
   "validation.workItemKey": "اكتب مفتاح المشروع ثم شرطة ثم رقمًا، مثل \u2066AJR-142\u2069.",
 
   "validation.issue.invalid_type": "يحتاج هذا الحقل إلى نوع آخر من القيم. راجع ما يتوقعه.",
@@ -211,5 +211,25 @@
 
   "notificationAction.itWasMe": "كنت أنا",
   "notificationAction.revoke": "إلغاء الوصول",
-  "notificationAction.openDevices": "عرض الأجهزة المتصلة"
+  "notificationAction.openDevices": "عرض الأجهزة المتصلة",
+
+  "textCheck.unknownKey": "لا يوجد في ديوان نص بهذا المفتاح.",
+  "textCheck.invalidIcu": "صيغة الرسالة غير سليمة هنا. تحقّق من إغلاق كل قوس معقوف.",
+  "textCheck.unsupportedIcu": "لا يستطيع ديوان عرض صيغة الرسالة هذه. استخدم المتغيّرات وصيغ الجمع والاختيار فقط.",
+  "textCheck.argumentMissing": "المتغيّر \u2068{argument}\u2069 غير موجود. أبقِ كل متغيّر من النص الأصلي.",
+  "textCheck.argumentUnknown": "المتغيّر \u2068{argument}\u2069 غير موجود في النص الأصلي. تحقّق من كتابته أو احذفه.",
+  "textCheck.formMissing": "أضف الصيغة \u2068{form}\u2069، فهذه اللغة تحتاج إليها.",
+  "textCheck.markup": "لا يمكن أن يحتوي النص على وسوم أو تنسيق. احذف الجزء الذي يبدأ بالعلامة \u2066<\u2069.",
+  "textCheck.bidiOverride": "احذف علامات فرض الاتجاه المخفية من هذا النص.",
+  "textCheck.isolateUnbalanced": "إحدى علامات عزل الاتجاه هنا غير مغلقة. أضف علامة الإغلاق لكل منها.",
+  "textCheck.empty": "اكتب نصًا، فلا يمكن أن يكون هذا الحقل فارغًا.",
+  "textCheck.tooLong": "اختصر هذا النص إلى 1000 حرف أو أقل.",
+  "textCheck.packTooLarge": "حجم حزمة اللغة هذه أكبر من 2 ميغابايت. اختصر بعض النصوص أو احذفها.",
+  "textCheck.protectedEmpty": "هذه تسمية خاصة بالأمان، فلا يمكن أن تكون فارغة.",
+  "textCheck.protectedDuplicate": "تطابق تسمية الأمان هذه التسمية \u2068{other}\u2069. يجب أن تختلف تسميات المجموعة الواحدة حتى لا تتشابه «موافقة» و«رفض».",
+  "textCheck.sameAsSource": "مطابق للنص الأصلي، فربما لم يُترجم بعد.",
+  "textCheck.overMaxLength": "أطول من {max, plural, zero {# حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، فقد يُقتطع أو ينتقل إلى سطر جديد.",
+  "textCheck.glossaryTerm": "يستخدم النص الأصلي «\u2068{term}\u2069»، وترجمته في مصطلحات هذه اللغة «\u2068{translation}\u2069».",
+  "textCheck.unisolatedRun": "ضع \u2068{run}\u2069 بين علامتي عزل من اليسار إلى اليمين ليظهر بالترتيب الصحيح.",
+  "textCheck.endPunctuation": "تختلف علامة الترقيم في نهاية النص عن النص الأصلي."
 }
