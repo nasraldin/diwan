@@ -211,7 +211,8 @@ describe("errors (block publish and import)", () => {
     expect(codes(check("fr", "nav.home", text)).errors).toEqual([]);
   });
 
-  it.each(["\u202A", "\u202B", "\u202C", "\u202D", "\u202E"])("bidiOverride: U+%s", (char) => {
+  it.each(["202A", "202B", "202C", "202D", "202E"])("bidiOverride: U+%s", (hex) => {
+    const char = String.fromCodePoint(Number.parseInt(hex, 16));
     expect(codes(check("fr", "nav.home", `Acc${char}ueil`)).errors).toEqual(["bidiOverride"]);
   });
 
