@@ -1,4 +1,4 @@
-import { access, constants, rm } from "node:fs/promises";
+import { access, constants } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -8,7 +8,7 @@ import { grpcHealthCheck } from "./grpc-health.js";
 import { type GuardedProcess, type Runtime, childEnvironment, spawnGuarded } from "./guarded.js";
 import type { DataLayout } from "./layout.js";
 import { commandLine } from "./processes.js";
-import { reapRecorded } from "./records.js";
+import { reapRecords } from "./records.js";
 import { RotatingLog } from "./rotating-log.js";
 import type { ControlPlaneState } from "./state.js";
 import { ControlPlaneFailure } from "./status.js";
@@ -33,7 +33,6 @@ export class TemporalComponent implements Component {
   readonly name = "temporal" as const;
   private readonly options: TemporalOptions;
   private readonly logger: Logger;
-  private readonly runFile: string;
   private process: GuardedProcess | null = null;
   private grpcPort: number | null = null;
   private log: RotatingLog | null = null;
@@ -42,7 +41,6 @@ export class TemporalComponent implements Component {
   constructor(options: TemporalOptions) {
     this.options = options;
     this.logger = options.logger.child({ component: "temporal" });
-    this.runFile = join(options.layout.runDir, "temporal.json");
   }
 
   /** The frontend's gRPC address, `127.0.0.1:<port>`, for workers and clients. */
@@ -81,7 +79,7 @@ export class TemporalComponent implements Component {
       graceMs: 15_000,
       env: childEnvironment(),
       log: this.log,
-      record: this.runFile,
+      record: { dir: this.options.layout.runDir, name: "temporal" },
     });
     this.process = process;
     void process.exited.then((exit) => {
@@ -149,16 +147,18 @@ export class TemporalComponent implements Component {
    */
   private async reapOrphan(): Promise<void> {
     const { temporal, temporalHttp, temporalMetrics } = this.options.state.ports;
+    // Without the recorded ports there is no command line to match exactly: signal nothing.
     if (temporal === undefined || temporalHttp === undefined || temporalMetrics === undefined) {
-      await rm(this.runFile, { force: true });
       return;
     }
     const expected = commandLine(
       this.options.temporalPath,
       this.args(temporal, temporalHttp, temporalMetrics),
     );
-    const pid = await reapRecorded(this.runFile, expected, [["SIGTERM", 15_000]]);
-    if (pid !== null) {
+    const stopped = await reapRecords(this.options.layout.runDir, "temporal", expected, [
+      ["SIGTERM", 15_000],
+    ]);
+    for (const pid of stopped) {
       this.logger.warn({ pid }, "stopping a temporal left running by an earlier run");
     }
   }

@@ -11,7 +11,8 @@
  * `{ pid, startedAt }` to the app. With --record it first publishes `{ pid, startedAt, command }`
  * to <file> atomically (temporary file in the same folder, fsync, rename), so a later start can
  * find the program if the app and this guard both die. If either step fails, the guard stops
- * the program and exits non-zero: it never leaves a program it cannot account for.
+ * the program and exits non-zero: it never leaves a program it cannot account for. The guard
+ * never deletes the record; the app that owns it does (each guard gets its own path).
  *
  * Self-contained (only `node:` imports, erasable TypeScript), so tests can run the source file
  * directly with Node's type stripping.
@@ -136,8 +137,9 @@ child.once("error", (error: NodeJS.ErrnoException) => {
 });
 child.once("exit", (code, signal) => {
   if (killTimer !== undefined) clearTimeout(killTimer);
-  // The program is gone. If the app is gone too, nobody else will remove its record.
-  if (record !== undefined && !process.connected) rmSync(record, { force: true });
+  // The record is never removed here: only the app that owns it removes it, after this guard
+  // exits. With the app gone, the next start's recovery reads it, sees the program is gone and
+  // removes it; deleting it here could hit a newer guard's record (R12).
   process.exitCode = forcedExitCode ?? code ?? 128 + (signal === null ? 0 : (signals[signal] ?? 0));
   // Closing the channel lets this process end once the output is flushed.
   if (process.connected) process.disconnect?.();

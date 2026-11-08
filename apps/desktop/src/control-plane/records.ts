@@ -1,4 +1,5 @@
-import { rm } from "node:fs/promises";
+import { readdir, rm } from "node:fs/promises";
+import { join } from "node:path";
 
 import { z } from "zod";
 
@@ -19,27 +20,39 @@ export async function readRecord(file: string): Promise<ProcessIdentity | null> 
   return parsed.success ? parsed.data : null;
 }
 
+/** The record files of one part (`<name>.<id>.json`; `<name>.json` from older builds). */
+export async function recordFiles(dir: string, name: string): Promise<string[]> {
+  const names = await readdir(dir).catch(() => [] as string[]);
+  return names
+    .filter(
+      (each) => each === `${name}.json` || (each.startsWith(`${name}.`) && each.endsWith(".json")),
+    )
+    .map((each) => join(dir, each));
+}
+
 /**
- * After an unclean exit (the app and the guard both killed): stops the program a `--record`
- * file names, but only if the record is for exactly `expectedCommand` (rebuilt from the argv we
- * would start, never trusted from the file) and that pid still runs exactly that command line
- * and started when recorded. Removes the record either way. Returns the pid it stopped, or null.
+ * After an unclean exit (the app and a guard both killed): goes through every record of `name`
+ * in `dir`. A program that is still exactly what its record says and exactly `expectedCommand`
+ * (rebuilt from the argv we would start, never trusted from the file) is stopped. A record whose
+ * program is gone (or whose pid now runs something else) is removed. A record whose program is
+ * still running but is not what we would start is kept and never signalled. Returns the pids
+ * it stopped.
  */
-export async function reapRecorded(
-  file: string,
+export async function reapRecords(
+  dir: string,
+  name: string,
   expectedCommand: string,
   steps: readonly (readonly [NodeJS.Signals, number])[],
-): Promise<number | null> {
-  const recorded = await readRecord(file);
-  let stopped: number | null = null;
-  if (
-    recorded !== null &&
-    recorded.command === expectedCommand &&
-    (await isSameProcess(recorded))
-  ) {
-    await terminateIdentified(recorded, steps);
-    stopped = recorded.pid;
+): Promise<number[]> {
+  const stopped: number[] = [];
+  for (const file of await recordFiles(dir, name)) {
+    const recorded = await readRecord(file);
+    if (recorded !== null && (await isSameProcess(recorded))) {
+      if (recorded.command !== expectedCommand) continue;
+      await terminateIdentified(recorded, steps);
+      stopped.push(recorded.pid);
+    }
+    await rm(file, { force: true });
   }
-  await rm(file, { force: true });
   return stopped;
 }

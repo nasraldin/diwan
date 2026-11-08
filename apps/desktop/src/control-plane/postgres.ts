@@ -13,7 +13,7 @@ import { writeFileAtomic } from "./files.js";
 import { type GuardedProcess, type Runtime, childEnvironment, spawnGuarded } from "./guarded.js";
 import type { DataLayout } from "./layout.js";
 import { commandLine, commandOf, isAlive } from "./processes.js";
-import { reapRecorded } from "./records.js";
+import { reapRecords } from "./records.js";
 import { RotatingLog } from "./rotating-log.js";
 import type { ControlPlaneState } from "./state.js";
 import { ControlPlaneFailure } from "./status.js";
@@ -300,12 +300,14 @@ export class PostgresComponent implements Component {
     ];
   }
 
-  private initdbRecord(): string {
-    return join(this.options.layout.runDir, "initdb.json");
+  /** Where initdb's guard publishes its record (`run/initdb.<id>.json`). */
+  private initdbRecord(): { dir: string; name: string } {
+    return { dir: this.options.layout.runDir, name: "initdb" };
   }
 
-  private postgresRecord(): string {
-    return join(this.options.layout.runDir, "postgres.json");
+  /** Where Postgres's guard publishes its record (`run/postgres.<id>.json`). */
+  private postgresRecord(): { dir: string; name: string } {
+    return { dir: this.options.layout.runDir, name: "postgres" };
   }
 
   /**
@@ -315,8 +317,8 @@ export class PostgresComponent implements Component {
    */
   private async reapInitdb(binaries: PostgresBinaries): Promise<void> {
     const expected = commandLine(binaries.initdb, this.initdbArgs());
-    const pid = await reapRecorded(this.initdbRecord(), expected, [["SIGTERM", 5_000]]);
-    if (pid !== null) {
+    const { dir, name } = this.initdbRecord();
+    for (const pid of await reapRecords(dir, name, expected, [["SIGTERM", 5_000]])) {
       this.logger.warn({ pid }, "stopping an initdb left running by an earlier run");
     }
   }
@@ -336,11 +338,12 @@ export class PostgresComponent implements Component {
     const recordedPort = this.options.state.ports.postgres;
     if (recordedPort !== undefined) {
       const expected = commandLine(binaries.postgres, this.postgresArgs(recordedPort));
-      const pid = await reapRecorded(this.postgresRecord(), expected, [
+      const { dir, name } = this.postgresRecord();
+      const stopped = await reapRecords(dir, name, expected, [
         ["SIGINT", 15_000],
         ["SIGQUIT", 5_000],
       ]);
-      if (pid !== null) {
+      for (const pid of stopped) {
         this.logger.warn({ pid }, "stopping a postgres left running by an earlier run");
       }
     }

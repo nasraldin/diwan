@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdir, readFile, readdir } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -161,24 +161,31 @@ describe("a record the guard cannot publish (R9 regression)", () => {
     );
   });
 
-  it("publishes a complete record (pid, start time, exact command line) atomically", async () => {
+  it("publishes a complete record (pid, start time, exact command line) at its own path", async () => {
     const dir = await emptyDataDir();
-    const record = join(dir, "record.json");
-    const child = spawnGuarded({
-      ...runtime,
-      program: "/bin/sleep",
-      args: ["30"],
-      stopSignal: "SIGTERM",
-      graceMs: 2_000,
-      env: childEnvironment(),
-      log: new RotatingLog(join(dir, "child.log")),
-      record,
-    });
-    const identity = await child.identity;
-    expect(JSON.parse(await readFile(record, "utf8"))).toEqual(identity);
+    const start = () =>
+      spawnGuarded({
+        ...runtime,
+        program: "/bin/sleep",
+        args: ["30"],
+        stopSignal: "SIGTERM",
+        graceMs: 2_000,
+        env: childEnvironment(),
+        log: new RotatingLog(join(dir, "child.log")),
+        record: { dir, name: "sleep" },
+      });
+    const first = start();
+    const second = start();
+    // Two guards for the same part never share a record file.
+    expect(first.recordPath).toMatch(/\/sleep\.[0-9a-f-]{36}\.json$/);
+    expect(first.recordPath).not.toBe(second.recordPath);
+    const identity = await first.identity;
+    await second.identity;
+    expect(JSON.parse(await readFile(first.recordPath ?? "", "utf8"))).toEqual(identity);
     expect(identity.command).toBe("/bin/sleep 30");
     expect(identity.startedAt).toBe(await startTimeOf(identity.pid));
-    await child.stop();
+    await Promise.all([first.stop(), second.stop()]);
+    // Each owner removed its own record once its guard had exited.
     expect(await readdir(dir)).toEqual(["child.log"]);
   });
 });
@@ -226,5 +233,77 @@ describe("the app dies before the guard reports its program (R11 regression)", (
     const leftover = [guardPid, programPid].filter((pid) => isAlive(pid));
     for (const pid of leftover) process.kill(pid, "SIGKILL");
     expect(leftover).toEqual([]);
+  });
+});
+
+const REMOVAL_BARRIER = fileURLToPath(
+  new URL("../../test/fixtures/record-removal-barrier.mjs", import.meta.url),
+);
+
+describe("a guard whose app is gone never deletes a record (R12 regression)", () => {
+  it("leaves a replacement guard's record at the same path untouched", async () => {
+    const dir = await emptyDataDir();
+    // The worst case on purpose: both guards get the same record path.
+    const record = join(dir, "temporal.json");
+    const paused = join(dir, "paused");
+    const resume = join(dir, "resume");
+    const launch = (barrier: boolean) => {
+      const guard = spawn(
+        process.execPath,
+        [
+          ...(barrier ? ["--import", REMOVAL_BARRIER] : []),
+          GUARD_SOURCE,
+          "--record",
+          record,
+          "SIGTERM",
+          "500",
+          "/bin/sleep",
+          "60",
+        ],
+        {
+          stdio: ["ignore", "ignore", "ignore", "ipc"],
+          env: {
+            ...process.env,
+            DIWAN_TEST_RECORD: record,
+            DIWAN_TEST_PAUSED: paused,
+            DIWAN_TEST_RESUME: resume,
+          },
+        },
+      );
+      const spawned = new Promise<number>((resolve) =>
+        guard.once("message", (message: { pid: number }) => {
+          resolve(message.pid);
+        }),
+      );
+      return { guard, spawned };
+    };
+
+    // The old guard: its app goes away; it stops its program.
+    const old = launch(true);
+    const oldProgram = await old.spawned;
+    const oldExit = new Promise((resolve) => old.guard.once("exit", resolve));
+    old.guard.disconnect();
+    for (let tries = 0; tries < 200 && isAlive(oldProgram); tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(isAlive(oldProgram)).toBe(false);
+
+    // The restarted app's replacement guard publishes its record at the same path.
+    const replacement = launch(false);
+    const newProgram = await replacement.spawned;
+    try {
+      // Let the old guard go on (if it was pinned at a removal) and finish.
+      await writeFile(resume, "go");
+      await oldExit;
+      const kept = JSON.parse(await readFile(record, "utf8").catch(() => "null")) as {
+        pid: number;
+      } | null;
+      expect(kept?.pid).toBe(newProgram);
+    } finally {
+      const exited = new Promise((resolve) => replacement.guard.once("exit", resolve));
+      replacement.guard.disconnect();
+      await exited;
+    }
+    expect(isAlive(newProgram)).toBe(false);
   });
 });

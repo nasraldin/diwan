@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
+import { join } from "node:path";
 
 import { type ProcessIdentity, commandLine, terminateIdentified } from "./processes.js";
 import { ControlPlaneFailure } from "./status.js";
@@ -28,11 +30,12 @@ export interface GuardedOptions extends Runtime {
   /** Gets the program's stdout and stderr. */
   log: RotatingLog;
   /**
-   * A file the guard publishes atomically right after the spawn, with the program's pid, start
-   * time and exact command line, so a later start can find it if both the app and the guard were
-   * killed. Removed once the program has exited.
+   * Where the guard publishes its record (pid, start time, exact command line) right after the
+   * spawn, so a later start can find the program if both the app and the guard were killed. Each
+   * guard gets its own file, `<dir>/<name>.<random id>.json`, so no two guards ever share one;
+   * this app removes it after the guard has exited, and the guard never does.
    */
-  record?: string;
+  record?: { dir: string; name: string };
 }
 
 export interface GuardedProcess {
@@ -40,6 +43,8 @@ export interface GuardedProcess {
   readonly pid: Promise<number>;
   /** The guard's pid. */
   readonly guardPid: Promise<number>;
+  /** This guard's own record file, when it has one. */
+  readonly recordPath: string | undefined;
   /** Who the program is (pid, exact command line, start time), once it started. */
   readonly identity: Promise<ProcessIdentity>;
   readonly exited: Promise<ExitInfo>;
@@ -55,11 +60,15 @@ export interface GuardedProcess {
  * the app.
  */
 export function spawnGuarded(options: GuardedOptions): GuardedProcess {
+  const recordPath =
+    options.record === undefined
+      ? undefined
+      : join(options.record.dir, `${options.record.name}.${randomUUID()}.json`);
   const guard = spawn(
     options.nodePath,
     [
       options.guardPath,
-      ...(options.record === undefined ? [] : ["--record", options.record]),
+      ...(recordPath === undefined ? [] : ["--record", recordPath]),
       options.stopSignal,
       String(options.graceMs),
       options.program,
@@ -87,7 +96,8 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
       void reapProgram()
         .catch(() => undefined)
         .then(async () => {
-          if (options.record !== undefined) await rm(options.record, { force: true });
+          // Ours alone (a unique path), and the guard has exited: safe to remove.
+          if (recordPath !== undefined) await rm(recordPath, { force: true });
         })
         .catch(() => undefined)
         .then(() => {
@@ -129,6 +139,7 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
   pid.catch(() => undefined);
 
   return {
+    recordPath,
     pid,
     identity: started,
     guardPid: Promise.resolve(guard.pid ?? -1),

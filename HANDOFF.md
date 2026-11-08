@@ -159,6 +159,16 @@ new `controlPlane.*` copy passes `validateCatalog`; ICU fixture regenerated. Coo
   `ps` call; old code left the program alive), and server run.test *stops the server on an IPC
   error event instead of crashing* (old code threw EPIPE).
 
+## Review round 6 (Codex at ea17e6a: R12)
+- **R12** a guard whose app died removed its record on exit; after a restart that path could
+  already hold the replacement guard's record. Now the guard never deletes a record; only the
+  owning app removes it after the guard has exited. Each guard gets its own path,
+  `run/<part>.<uuid>.json` (chosen by the app), and recovery (`reapRecords`) scans every
+  record of a part: exact match → stop; program gone → remove; still running but not what we
+  would start → keep, never signal. Regression test (failed first): guarded.test *leaves a
+  replacement guard's record at the same path untouched* (reviewer's interleaving, both guards
+  given the same path on purpose, a preload pinning the old guard at any removal).
+
 ## Dependencies added (exact, catalog)
 - `electron` 45.2.3 (desktop dev dependency; docs/13 Desktop; ADR-0014 needs ≥ 45)
 - `playwright-core` 1.65.0 (desktop dev dependency; docs/13 Tests: Playwright)
