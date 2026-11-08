@@ -25,3 +25,7 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the palette stays centred at 600 px; Home behind it reflows.
+
+## Diwan Notch search entry
+
+The optional desktop notch exposes the same search and command model, with ⌘K for search and ⌘J for Ask Diwan. The dedicated empty/typing/results/scoped/no-results/disconnected designs are in the single [Diwan — Notch file](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93?node-id=12-292). Behaviour, privacy and evidence requirements are in [21](../22-diwan-notch.md#search-and-command-entry). Commands retain their policy/confirmation gates.

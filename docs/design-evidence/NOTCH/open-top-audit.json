@@ -1,0 +1,30 @@
+[
+  {
+    "page": "01 \u00b7 Activities",
+    "openRims": 120,
+    "topClippedHalos": 120,
+    "buttons": 96,
+    "errors": []
+  },
+  {
+    "page": "03 \u00b7 Settings",
+    "openRims": 16,
+    "topClippedHalos": 16,
+    "buttons": 16,
+    "errors": []
+  },
+  {
+    "page": "04 \u00b7 Search & commands",
+    "openRims": 24,
+    "topClippedHalos": 24,
+    "buttons": 0,
+    "errors": []
+  },
+  {
+    "page": "02 \u00b7 Character startup & interaction",
+    "openRims": 14,
+    "topClippedHalos": 0,
+    "buttons": 0,
+    "errors": []
+  }
+]

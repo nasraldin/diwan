@@ -1,0 +1,13 @@
+const p=await figma.getNodeByIdAsync('2:147');await figma.setCurrentPageAsync(p);const changed=[],created=[];
+const gradient=(stops,vertical=false)=>({type:'GRADIENT_LINEAR',gradientTransform:vertical?[[0,1,0],[-1,0,1]]:[[.85,.35,-.08],[-.35,.85,.18]],gradientStops:stops.map(([position,r,g,b,a=1])=>({position,color:{r:r/255,g:g/255,b:b/255,a}}))});
+const satin=gradient([[0,48,48,76],[.34,30,36,55],[.72,15,24,36],[1,9,18,26]]);
+const docked=gradient([[0,0,0,0],[.30,0,0,0],[1,25,31,40]],true);
+const eyes=gradient([[0,231,253,255],[.38,113,239,249],[1,34,211,238]],true);
+const ring=gradient([[0,179,107,245,.6],[.35,106,125,246,.7],[.72,47,200,240,.75],[1,34,211,238,.45]]);
+for(const f of p.children.filter(n=>n.type==='FRAME'&&!n.name.startsWith('Search endpoint'))){const b=f.children.find(n=>n.name==='Diwan character · body');if(!b)continue;const w=b.width,h=b.height;const c=Math.max(0,Math.min(1,(h-46)/124));
+if(c>.05){b.vectorPaths=[{windingRule:'NONZERO',data:`M 0 ${h*.40} C 0 ${h*.13*c} ${w*.05} ${h*.04*c} ${w*.18} ${h*.06*c} C ${w*.32} ${h*.09*c} ${w*.34} ${h*.15*c} ${w*.5} ${h*.15*c} C ${w*.66} ${h*.15*c} ${w*.68} ${h*.09*c} ${w*.82} ${h*.06*c} C ${w*.95} ${h*.04*c} ${w} ${h*.13*c} ${w} ${h*.4} L ${w} ${h*.65} C ${w} ${h*.91} ${w*.94} ${h} ${w*.74} ${h} L ${w*.26} ${h} C ${w*.06} ${h} 0 ${h*.91} 0 ${h*.65} Z`}];}
+b.fills=[c>.05?satin:docked];b.strokes=[];b.effects=c>.05?[{type:'DROP_SHADOW',color:{r:.01,g:.015,b:.04,a:.5},offset:{x:0,y:14*c},radius:24*c,spread:0,visible:true,blendMode:'NORMAL'},{type:'INNER_SHADOW',color:{r:.8,g:.85,b:1,a:.10},offset:{x:0,y:1},radius:2,spread:0,visible:true,blendMode:'NORMAL'},{type:'INNER_SHADOW',color:{r:34/255,g:211/255,b:238/255,a:.09},offset:{x:-4,y:-6},radius:18,spread:0,visible:true,blendMode:'NORMAL'}]:[];
+const rim=b.clone();f.insertChild(f.children.indexOf(b)+1,rim);rim.name='Character · spectral rim';rim.fills=[];rim.strokes=[ring];rim.strokeWeight=c>.05?1.2:.6;rim.effects=[];rim.opacity=b.opacity*(c>.05?.7:.16);created.push(rim.id);
+for(const e of f.children.filter(n=>n.name.startsWith('Diwan eye'))){e.fills=[eyes];e.effects=[{type:'DROP_SHADOW',color:{r:34/255,g:211/255,b:238/255,a:.28},offset:{x:0,y:0},radius:c>.05?9:3,spread:0,visible:true,blendMode:'NORMAL'}];changed.push(e.id);}
+const glow=f.children.find(n=>n.name==='Character · brand glow');if(glow){glow.fills=[gradient([[0,106,125,246],[1,34,211,238]])];glow.opacity*=.65;glow.effects=[{type:'LAYER_BLUR',radius:40,visible:true}];changed.push(glow.id);}changed.push(b.id);}
+return {mutatedNodeIds:changed,createdNodeIds:created,material:'Satin graphite + native Diwan spectral rim and luminous capsule eyes'};

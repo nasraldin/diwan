@@ -1,0 +1,21 @@
+{
+  "page": "59:14",
+  "guide": "61:773",
+  "states": 27,
+  "screens": 108,
+  "buttons": 180,
+  "localScreenLinks": 228,
+  "approvalDesignHandoffs": 4,
+  "indexLinks": 44,
+  "reachableFramesIncludingGuide": 109,
+  "errors": [],
+  "checks": [
+    "shell 672x520 at 384,36",
+    "linked centred eye component34:290",
+    "open top border",
+    "auto-layout child bounds",
+    "40px button height and centred intrinsic labels",
+    "all local destinations exist",
+    "every screen reachable from index"
+  ]
+}

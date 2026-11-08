@@ -1,0 +1,758 @@
+[
+  {
+    "id": "59:15",
+    "key": "review-inbox",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Review"
+  },
+  {
+    "id": "59:87",
+    "key": "request-detail",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Review"
+  },
+  {
+    "id": "59:167",
+    "key": "review-evidence",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Review"
+  },
+  {
+    "id": "59:243",
+    "key": "approval-handoff",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Review"
+  },
+  {
+    "id": "59:317",
+    "key": "ci-pipeline",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Checks"
+  },
+  {
+    "id": "59:392",
+    "key": "check-failure",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Checks"
+  },
+  {
+    "id": "59:465",
+    "key": "recovery-confirm",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Checks"
+  },
+  {
+    "id": "59:538",
+    "key": "recovery-created",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Checks"
+  },
+  {
+    "id": "59:606",
+    "key": "agent-inbox",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Agents"
+  },
+  {
+    "id": "59:675",
+    "key": "run-detail",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Agents"
+  },
+  {
+    "id": "59:755",
+    "key": "tool-timeline",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Agents"
+  },
+  {
+    "id": "59:831",
+    "key": "run-usage",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Agents"
+  },
+  {
+    "id": "59:912",
+    "key": "notification-inbox",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "59:982",
+    "key": "question-detail",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "59:1055",
+    "key": "reply-draft",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "59:1127",
+    "key": "reply-sent",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "59:1195",
+    "key": "reply-failed",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "59:1262",
+    "key": "day-overview",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Daily progress"
+  },
+  {
+    "id": "59:1332",
+    "key": "next-task",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Daily progress"
+  },
+  {
+    "id": "59:1405",
+    "key": "resource-overview",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Resources"
+  },
+  {
+    "id": "59:1480",
+    "key": "resource-detail",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Resources"
+  },
+  {
+    "id": "59:1553",
+    "key": "feedback-compose",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Feedback"
+  },
+  {
+    "id": "59:1619",
+    "key": "feedback-review",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Feedback"
+  },
+  {
+    "id": "59:1692",
+    "key": "feedback-saved",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Feedback"
+  },
+  {
+    "id": "59:1754",
+    "key": "review-empty",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Shared states"
+  },
+  {
+    "id": "59:1822",
+    "key": "disconnected",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Shared states"
+  },
+  {
+    "id": "59:1884",
+    "key": "locked",
+    "locale": "en",
+    "theme": "dark",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:203",
+    "key": "review-inbox",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Review"
+  },
+  {
+    "id": "60:275",
+    "key": "request-detail",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Review"
+  },
+  {
+    "id": "60:355",
+    "key": "review-evidence",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Review"
+  },
+  {
+    "id": "60:431",
+    "key": "approval-handoff",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Review"
+  },
+  {
+    "id": "60:505",
+    "key": "ci-pipeline",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Checks"
+  },
+  {
+    "id": "60:580",
+    "key": "check-failure",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Checks"
+  },
+  {
+    "id": "60:653",
+    "key": "recovery-confirm",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Checks"
+  },
+  {
+    "id": "60:726",
+    "key": "recovery-created",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Checks"
+  },
+  {
+    "id": "60:794",
+    "key": "agent-inbox",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Agents"
+  },
+  {
+    "id": "60:863",
+    "key": "run-detail",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Agents"
+  },
+  {
+    "id": "60:943",
+    "key": "tool-timeline",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Agents"
+  },
+  {
+    "id": "60:1019",
+    "key": "run-usage",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Agents"
+  },
+  {
+    "id": "60:1100",
+    "key": "notification-inbox",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:1170",
+    "key": "question-detail",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:1243",
+    "key": "reply-draft",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:1315",
+    "key": "reply-sent",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:1383",
+    "key": "reply-failed",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:1450",
+    "key": "day-overview",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Daily progress"
+  },
+  {
+    "id": "60:1520",
+    "key": "next-task",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Daily progress"
+  },
+  {
+    "id": "60:1593",
+    "key": "resource-overview",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Resources"
+  },
+  {
+    "id": "60:1668",
+    "key": "resource-detail",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Resources"
+  },
+  {
+    "id": "60:1741",
+    "key": "feedback-compose",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:1807",
+    "key": "feedback-review",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:1880",
+    "key": "feedback-saved",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:1942",
+    "key": "review-empty",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:2010",
+    "key": "disconnected",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:2072",
+    "key": "locked",
+    "locale": "ar",
+    "theme": "dark",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:2187",
+    "key": "review-inbox",
+    "locale": "en",
+    "theme": "light",
+    "family": "Review"
+  },
+  {
+    "id": "60:2259",
+    "key": "request-detail",
+    "locale": "en",
+    "theme": "light",
+    "family": "Review"
+  },
+  {
+    "id": "60:2339",
+    "key": "review-evidence",
+    "locale": "en",
+    "theme": "light",
+    "family": "Review"
+  },
+  {
+    "id": "60:2415",
+    "key": "approval-handoff",
+    "locale": "en",
+    "theme": "light",
+    "family": "Review"
+  },
+  {
+    "id": "60:2489",
+    "key": "ci-pipeline",
+    "locale": "en",
+    "theme": "light",
+    "family": "Checks"
+  },
+  {
+    "id": "60:2564",
+    "key": "check-failure",
+    "locale": "en",
+    "theme": "light",
+    "family": "Checks"
+  },
+  {
+    "id": "60:2637",
+    "key": "recovery-confirm",
+    "locale": "en",
+    "theme": "light",
+    "family": "Checks"
+  },
+  {
+    "id": "60:2710",
+    "key": "recovery-created",
+    "locale": "en",
+    "theme": "light",
+    "family": "Checks"
+  },
+  {
+    "id": "60:2778",
+    "key": "agent-inbox",
+    "locale": "en",
+    "theme": "light",
+    "family": "Agents"
+  },
+  {
+    "id": "60:2847",
+    "key": "run-detail",
+    "locale": "en",
+    "theme": "light",
+    "family": "Agents"
+  },
+  {
+    "id": "60:2927",
+    "key": "tool-timeline",
+    "locale": "en",
+    "theme": "light",
+    "family": "Agents"
+  },
+  {
+    "id": "60:3003",
+    "key": "run-usage",
+    "locale": "en",
+    "theme": "light",
+    "family": "Agents"
+  },
+  {
+    "id": "60:3084",
+    "key": "notification-inbox",
+    "locale": "en",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:3154",
+    "key": "question-detail",
+    "locale": "en",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:3227",
+    "key": "reply-draft",
+    "locale": "en",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:3299",
+    "key": "reply-sent",
+    "locale": "en",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:3367",
+    "key": "reply-failed",
+    "locale": "en",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:3434",
+    "key": "day-overview",
+    "locale": "en",
+    "theme": "light",
+    "family": "Daily progress"
+  },
+  {
+    "id": "60:3504",
+    "key": "next-task",
+    "locale": "en",
+    "theme": "light",
+    "family": "Daily progress"
+  },
+  {
+    "id": "60:3577",
+    "key": "resource-overview",
+    "locale": "en",
+    "theme": "light",
+    "family": "Resources"
+  },
+  {
+    "id": "60:3652",
+    "key": "resource-detail",
+    "locale": "en",
+    "theme": "light",
+    "family": "Resources"
+  },
+  {
+    "id": "60:3725",
+    "key": "feedback-compose",
+    "locale": "en",
+    "theme": "light",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:3791",
+    "key": "feedback-review",
+    "locale": "en",
+    "theme": "light",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:3864",
+    "key": "feedback-saved",
+    "locale": "en",
+    "theme": "light",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:3926",
+    "key": "review-empty",
+    "locale": "en",
+    "theme": "light",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:3994",
+    "key": "disconnected",
+    "locale": "en",
+    "theme": "light",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:4056",
+    "key": "locked",
+    "locale": "en",
+    "theme": "light",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:4171",
+    "key": "review-inbox",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Review"
+  },
+  {
+    "id": "60:4241",
+    "key": "request-detail",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Review"
+  },
+  {
+    "id": "60:4321",
+    "key": "review-evidence",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Review"
+  },
+  {
+    "id": "60:4397",
+    "key": "approval-handoff",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Review"
+  },
+  {
+    "id": "60:4471",
+    "key": "ci-pipeline",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Checks"
+  },
+  {
+    "id": "60:4546",
+    "key": "check-failure",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Checks"
+  },
+  {
+    "id": "60:4619",
+    "key": "recovery-confirm",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Checks"
+  },
+  {
+    "id": "60:4692",
+    "key": "recovery-created",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Checks"
+  },
+  {
+    "id": "60:4760",
+    "key": "agent-inbox",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Agents"
+  },
+  {
+    "id": "60:4829",
+    "key": "run-detail",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Agents"
+  },
+  {
+    "id": "60:4909",
+    "key": "tool-timeline",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Agents"
+  },
+  {
+    "id": "60:4985",
+    "key": "run-usage",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Agents"
+  },
+  {
+    "id": "60:5066",
+    "key": "notification-inbox",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:5136",
+    "key": "question-detail",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:5209",
+    "key": "reply-draft",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:5281",
+    "key": "reply-sent",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:5349",
+    "key": "reply-failed",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Notifications"
+  },
+  {
+    "id": "60:5416",
+    "key": "day-overview",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Daily progress"
+  },
+  {
+    "id": "60:5486",
+    "key": "next-task",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Daily progress"
+  },
+  {
+    "id": "60:5559",
+    "key": "resource-overview",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Resources"
+  },
+  {
+    "id": "60:5634",
+    "key": "resource-detail",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Resources"
+  },
+  {
+    "id": "60:5707",
+    "key": "feedback-compose",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:5773",
+    "key": "feedback-review",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:5846",
+    "key": "feedback-saved",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Feedback"
+  },
+  {
+    "id": "60:5908",
+    "key": "review-empty",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:5976",
+    "key": "disconnected",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Shared states"
+  },
+  {
+    "id": "60:6038",
+    "key": "locked",
+    "locale": "ar",
+    "theme": "light",
+    "family": "Shared states"
+  }
+]

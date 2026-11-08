@@ -1,0 +1,20 @@
+[
+  {
+    "page": "01 \u00b7 Activities",
+    "buttons": 96,
+    "halos": 120,
+    "errors": []
+  },
+  {
+    "page": "03 \u00b7 Settings",
+    "buttons": 16,
+    "halos": 16,
+    "errors": []
+  },
+  {
+    "page": "04 \u00b7 Search & commands",
+    "buttons": 0,
+    "halos": 24,
+    "errors": []
+  }
+]

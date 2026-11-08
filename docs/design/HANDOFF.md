@@ -163,3 +163,191 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - No app code/package manifest exists in this checkout. Runtime tests, lint, type-check and CI were not run; evidence is Figma structure/font/geometry readback and four rendered screenshots.
 - API pitfalls: cloning can lose component-property references; rewire them explicitly, but do not recurse into protected instance sublayers. Setting text on a shared property can change defaults across languages; use separate AR text properties. Auto-layout wrappers can clip focus outlines; disable clipping on review wrappers.
 - Figma tools require loading the relevant skill before each `use_figma`; use local masters for unpublished changes rather than importing stale published assets. Keep writes sequential.
+
+## Diwan Notch · consolidated design · 2026-11-08
+
+- Sole feature file: [Diwan — Notch](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93). Activities `0:1`: 30 EN/AR cases. Startup `2:147`: 11 poses + reduced motion. Settings `3:175`: 8 EN/AR screens.
+- Real Diwan SVG symbol, imported brand accent and semantic status variables; existing Capsule Button/Toggle instances. Session, task estimate, provider reset and measured process progress are distinct.
+- Removed only this task’s four superseded pages from the shared Design System: 227:51, 228:14, 232:14, 235:14. Other library and desktop work preserved.
+- Source of truth: docs/22-diwan-notch.md. Startup plan: docs/superpowers/plans/2026-11-08-notch-startup.md. Current evidence: docs/design-evidence/NOTCH/README.md.
+- Proposed representative designs; further state coverage and native playback, accessibility, runtime/CI verification remain required. Future widgets are conceptual. No library publication or product implementation.
+
+### MacBook themes, search and native-brand motion · 2026-11-08
+
+- Continued in the same Notch file after owner moved it into the Diwan project. No new file or project move.
+- Activities now 120 EN/AR/Light/Dark MacBook views; Settings 16; new Search & commands page `12:292` has 24 views. Empty/typing/results/scoped/no-results/disconnected coverage.
+- Replaced generic startup geometry in `2:147` with native Diwan body and original eyes. 34 startup/interaction frames total. Dark start `13:563`, Light `13:865`. Hover/press/thinking/readiness/reduced-motion plus local search endpoints.
+- Light expanded content now uses light semantic surfaces and dark text; Dark uses dark surfaces/light text. Both shown inside editable MacBook chrome and branded desktop context.
+- Render evidence refreshed; native SVG parsing/outline/contrast issues fixed. Docs/21, S10 and startup plan updated. Prototype authoring is not runtime playback certification.
+
+### Continuous light-mode notch material · 2026-11-08
+
+- Light notch/search now joins the camera at y36 with black at the top, fading vertically into charcoal below; light text/icons and dark neutral result rows. No separate white card or gap.
+- Updated 60 Light activity cases, 12 Light search cases and the startup Light search endpoint. Dark and standalone Settings unchanged.
+- Locked/search/timer render evidence saved; requirements define the material stops and production token follow-up.
+
+### Eye character refinement · 2026-11-08
+
+- Owner prefers brand eyes in a separate character rather than the D glyph as body. Updated 32 startup/interaction frames in place, preserving IDs and transitions. Page `2:147` is Character startup & interaction.
+- Soft black body with shallow upper crest flattens into notch; native eye aspect/paired spacing uses brand cyan. Product logo assets unchanged.
+- Replaced D header icons with eye pairs in 120 activity views, 24 search views and 2 search endpoints. Light black-to-charcoal attachment retained.
+- Awake/docked/search renders inspected. Requirements and startup geometry updated; old D-awake evidence removed. No runtime implementation claim.
+
+### Soft satin character material · 2026-11-08
+
+- Replaced flat black floating-body material with satin graphite shading, softer cubic silhouette, violet/cyan rim, inner highlight, cast shadow and luminous gradient eyes across 32 character poses. Docking fades the rim/glow into a black attachment.
+- Verified Awake in Dark/Light MacBook views; close-up `25:290`. Removed a redundant unreliable light studio copy. Page 2 has 35 frames including the detail study.
+- Requirements/plan/evidence updated; runtime performance/interpolation remains to verify.
+
+### Shared eye identity and layout audit · 2026-11-08
+
+- Local master `34:290` reused by162 attached views:120 activities,24 search,16 settings,2 prototype endpoints. Eyes centred in reserved top band; docked gaze matches it.
+- Standardised identity/header/content/footer layout, meaningful trailing actions (EN right / AR left), readable type, mirrored document tiles and search spacing. Expanded shells320px high, compact136; search344.
+- Structural audit:162 centred linked identities,96 trailing action footers,0 direct shell-bound violations. Evidence saved in layout-audit.json and representative renders. Glyph/accessibility/runtime verification remains separate.
+- Current docs/22 contains the shared spatial contract. No new file or publication.
+
+### Unified attachment and in-notch settings · 2026-11-08
+
+- Activities is the geometry reference. All 194 MacBook mockups share hardware component 37:1343 (184×20, square upper corners), behind content. Resting character uses an attached 224×44 shoulder silhouette.
+- All 16 settings screens now open inside the 672×520 notch with section tabs, grouped controls and a trailing return action. No detached settings card remains. Search and prototype endpoints use 672px width and matching shoulders.
+- Audit: 194 hardware instances, 162 centred identities, zero anchor/stacking/settings-containment errors. Evidence: attachment-audit.json, Dark settings, AR Light settings, search and resting character renders.
+- Requirements/startup plan updated. Native runtime transitions, accessibility and CI remain pending implementation.
+
+### Soft glass actions and persistent brand light · 2026-11-08
+
+- Updated 112 Capsule Button instances with translucent glass gradients, reflective edges, 12px corners and upper highlights; retained labels, dimensions, actions and library links. Matched 64 settings tabs and72 search rows.
+- Added static cyan–indigo spectral rims to120 activities,16 settings and24 search views, plus14 docked character/interaction poses. Large startup halo remains separate.
+- Visually checked Light activity, Dark settings, AR Light settings and resting character. glass-audit.json verifies160 rims and112 action materials with zero errors (float tolerance .001). Saved refreshed renders and material script.
+- Requirements updated; no runtime implementation or accessibility certification.
+
+### Cover alignment · 2026-11-08
+
+- Updated existing Cover28:752 in place, matching Desktop cover2:2:1920×1080,140px left grid, logo/status at120px, title group at430.5px and metadata at914px.
+- Moved satin eye character to a transparent supporting visual on the right; retained the linked Diwan logo. Replaced stale date/component-count/platform metadata with actual platform, language/theme coverage and library attribution.
+- Final rendered cover inspected for spacing and legibility; evidence: docs/design-evidence/NOTCH/cover.png. Other covers unchanged.
+
+### Button balance and full ambient halo · 2026-11-08
+
+- Corrected112 action instances:40px height,18px side padding, intrinsic single-line labels, centred layout with1px optical vertical adjustment. Fixed-width label boxes were rejected after rendering exposed wrapping.
+- All160 attached activity/settings/search surfaces now have a separate ambient silhouette beneath the opaque shell; broad indigo/cyan light visibly surrounds the sides and lower edge. Border stops exactly match the floating character. Added matching filled-source halo to14 docked poses.
+- balance-halo-audit.json:112 labels and160 halos, zero alignment/auto-width/clipping/layer-order errors. Visually inspected button close-up, EN activity, Dark settings, AR Light settings and rest. Fresh renders saved.
+- Updated requirements and reproducible material script. No runtime product changes.
+
+### Whole-file control consistency audit · 2026-11-08
+
+- Fixed all52 switch instances: equal3px thumb insets rather than2px at the resting edge, with 44×24 tracks and18px thumbs. Mirrored on/off endpoints retained in AR.
+- Traversed every current MacBook screen:120 Activities,16 Settings,24 Search and32 startup/interaction views (192 total). Checked788 auto-layout containers,112 action labels,52 switches,64 tabs and72 search rows; zero geometry/overflow/centering errors. Current full-consistency-audit.json supersedes earlier screen-count snapshots.
+- Inspected enlarged LTR/RTL switches and full EN Dark/AR Light settings views with on/off controls. Saved render evidence. Requirements include the control geometry and future whole-file audit contract.
+- Structural checks cover all screens; visual checks cover representative control/state compositions. Runtime/accessibility verification remains separate.
+
+### Open top attachment and Activities button render pass · 2026-11-08
+
+- Removed the top closing segment from160 attached spectral borders and14 docked character borders; shoulders/sides/bottom retain the brand gradient. Expanded halo fields clip at display y0 so lighting cannot draw a top separator.
+- Reapplied equal8px vertical/18px side padding and geometric centring to all 112 actions, including all 96 Activities action. Intrinsic single-line labels retained.
+- Rendered and inspected all 96 Activities buttons in a four-column EN/AR ×Dark/Light contact sheet, saved as activities-all-buttons.png. Temporary audit board56:882 and its descendants removed after capture.
+- open-top-audit.json verifies174 open outlines,160 top-clipped halo fields and112 centred labels, zero errors. Activity/AR approval renders refreshed; requirements updated. No runtime implementation changes.
+
+### Workflow extension · 2026-11-08
+
+- Added only page 05 Workflows 59:14 in the existing Notch file. Preserved prior Activities/startup/Settings/Search/cover. Reused MacBook shell, linked eyes, glass actions, open top outline and clipped ambient halo.
+- 27 states ×EN/AR ×Light/Dark = 108 new screens: change requests/evidence/approval handoff, failed-check recovery, agent/run/tool/usage, grouped notifications/reply success+failure, daily progress, machine resources/stale readings, feedback compose/review/local save, empty/offline/locked.
+- Index 61:773 is the prototype starting point, with 44 variant links. 228 local screen links and 4 links to existing Desktop S05 designs. All 109 frames including the index are reachable. No real input/delivery/auth/action execution is claimed.
+- Structural audit: 108 shells/identities/open outlines and 180 buttons, no bounds/alignment/destination errors. Representative render evidence and bilingual fixtures saved under workflows/.
+- docs/22 and the workflow implementation plan document contracts, package ownership, privacy, stale/version handling and meaningful tests. Runtime desktop/server entry points remain scaffolds; production implementation and CI/accessibility/native tests remain next.
+
+### Canonical icon and control correction · 2026-11-08
+
+- Reproduced the shared master defect:320px-wide Capsule Button content was55px off centre. Corrected all 72 existing source variants in Design System set 68:1215 (file JxR18l6GTSHFpcfXbFd2I2), without publication or API changes.
+- Found legacy Arabic Activities actions reverting to scaled Geist 13.09px instead of Readex Pro 14px after label changes. Recreated all 336 Notch action/index instances cleanly from the shared masters with explicit language modes, preserving labels, glass appearance, icons and reactions. Button IDs changed; screen IDs stayed stable.
+- Reused Diwan icon components for 244 content headers, preferences/tabs, typed results, workflow items, metrics and 292 product actions. Directional glyphs mirror. Icons use text/on-accent.64 metric cards rebuilt as fresh stacks;16 AR activity values align with captions.
+- Verification:300 MacBook states and 336 controls pass font/leading, group-centre, bounds and sibling-overlap checks.144 source regressions (72 variants ×short/long) and 24 Notch intrinsic/fixed/fill cases pass. Inspected the full wide-control matrix; temporary boards removed. All 109 workflow/index frames remain reachable;4 approval design links preserved.
+- Current artifacts: consistency/ under docs/design-evidence/NOTCH, including source/wide regressions, audit, icon keys and PNGs. docs/12, docs/22 and workflow plan updated. Older instance-only checks were insufficient and are historical evidence.
+- Source library remains unpublished. Product runtime/accessibility/CI verification remains pending implementation.
+
+### Claude handover · 2026-11-08
+
+- Owner requested handover while development/brand icon expansion was in progress. That handover is complete; its notes are folded into this file.
+- Latest Figma-only change: removed196 clipped status-dot ellipses from Content role badges on Workflows59:14. Existing header status indicators retained. Catalog expansion and original-color brand reuse are not yet implemented.
+- Researched official Antigravity/OpenCode/OpenAI assets and Lobe Icons/Devicon/Simple Icons sources. No vendor asset catalog, package dependency or library publication added. Previous stable control/icon work is commit cd2a362.
+- Remaining: source/attribute vendor SVGs, expand existing Design System Icons page, reuse correct brand identities in Notch, verify removal/appearance/layout/links, save evidence and commit.
+
+### Development icons and brand marks · 2026-11-08 (Claude)
+
+- Design System Icons page `1:5`: added 30 development glyphs to the existing grid `4:7` (Code, Code Review, Merge Request, Merge Conflict, Compare, Fork, Tag, Release, Pipeline, Job, Issue, Bug, Security Check, Integration, File Code, Team, Handoff, API, MCP, Plugin, Skill, Workspace, Worktree, Database, Cloud, Offline, CPU, Memory, Disk, Activity). Existing 64 icons untouched.
+- New frame **Brand marks** `256:14`: 99 `Brand/*` sets with `Appearance=Light/Dark` and original artwork, including GitHub, GitLab, Codex, ChatGPT, OpenAI, Claude, Claude Code, OpenCode (official light/dark files), Antigravity (official SVG) and Antigravity CLI. Review sheet `259:74` uses instances only.
+- Provenance and keys: `docs/design-evidence/NOTCH/icons/manifest.json`. Rules: docs/12 §5.2, docs/22 icon contract.
+- Verified 0 status ellipses left in the 196 Workflow role badges.
+- **Blocked on publishing:** the Notch file can import only published library components. Existing icons import; the 129 new ones return "not found". After the owner publishes the Design System library, swap the role badges in Workflows `09 · agent-inbox` (Claude, Codex, Gemini rows, all four variants) and the "Codex reviewed Claude's changes" row in `03 · review-evidence` to `Brand/* Appearance=Dark`, then re-run the overlap/link checks.
+- Gaps: Continue (wordmark only), Aider, Amazon Q — no reliable mark sourced.
+
+### Hugeicons refresh · 2026-11-08 (Claude)
+
+- Owner asked for modern basic icons. Built a 12-family comparison (board removed after the decision; render kept in `design-evidence/NOTCH/icons/style-comparison.png`); owner chose Hugeicons Stroke Rounded (MIT).
+- Swapped artwork in place in all 94 `Icon/*` components (20 px, 1.25 stroke, `icon/default`). Names/keys unchanged; instance colour overrides survive. RTL icons mirror their LTR versions. Docs 12 §5.2; evidence in `docs/design-evidence/NOTCH/icons/`.
+- Desktop and Notch files pick up the new artwork once the library is published and the update is accepted there.
+- Pre-publish audit: 1,258 icon instances across 18 component pages all use the refreshed masters; Status Badge 12 px icons reset from 2.2 to 1.5 px stroke. Library is ready to publish.
+
+### Design System consistency pass · 2026-11-08 (Claude)
+
+- Icon states: 6 new `icon/*` tokens and the **Icon Slot** set (`280:10930`, Tone × State, icon swap) with a Light/Dark docs frame.
+- Arabic: 595 RTL variants on 15 pages switched to Arabic mode and Arabic copy; 125 `… AR` text properties; 121 RTL label overrides migrated. Only identifiers stay Latin.
+- Dark: `<Page> · Dark preview` frames on all 16 component pages.
+- Bugs fixed: Dark header switches in *Agent freedom · Conversation* (now Toolbar Controls instances); collapsed Nav/Project/Runner dots no longer overlap glyphs; Capsule Button row overlap on Flows (bad maxWidth).
+- Evidence and scripts: `docs/design-evidence/DS-CONSISTENCY/`. Rules: docs/12 §5.3–5.4.
+- After publishing: run `migrate.js` in Desktop App and Notch; export the new tokens; confirm Arabic role names for the glossary.
+
+### Diwan — Mockups file · 2026-11-08 (Claude)
+
+- New file in the Diwan project: https://www.figma.com/design/dlphG7gLp1ALTUU8nTCTpu (Cover, Devices, Screens, Scenes).
+- Devices: `Device/MacBook` (Notch geometry, camera housing toggle), `Device/iPhone` (402×874), `Device/iPad · Portrait` / `· Landscape` (820×1180), `Device/Browser window` (Light/Dark, Address text). Each has a `Screen` instance swap; defaults live on the Screens page (macOS Desktop Light/Dark, placeholders).
+- Scenes: Mac + iPhone (Dark), MacBook (Light), Browser (Light). Cover uses the published Diwan logo.
+- Next: publish the Mockups library; then the Notch file can replace its hand-built MacBook chrome with `Device/MacBook` instances (300+ screens, done after publish). An earlier empty copy was created in drafts by mistake (`H2exMat4UFMJfUhbXJcKpp`); delete it.
+- Arabic added to Mockups: `Screen/macOS Desktop` now has `Language=English/Arabic` (RTL menu bar «ديوان  ملف  تحرير  عرض», clock and Wi‑Fi on the left, mirrored wallpaper); `Device/Browser window` has `Direction=LTR/RTL` (window controls on the right in RTL); placeholders carry Arabic labels; each scene has an `· AR` mirrored version with an Arabic caption.
+- Mockups fixes: `Device/MacBook` is now a set with `Language=English/Arabic`; each language has its own swap (`Screen`, `Screen AR`) and default desktop. Arabic scenes use the Arabic MacBook. Screens page re-laid out (placeholders no longer overlap the 2×2 desktop set; labels and sizes added; dashed placeholder outlines; one text size). Devices page re-spaced after the MacBook set widened (no overlaps).
+- Mockups wallpaper redesigned: original vector layered waves in the Diwan palette (three soft gradient waves with light edges, two blurred depth glows, faint signal rings; calm top area for the notch), chosen by the owner over a crossing-ribbon variant. Separate Dark and Light colourways; Arabic variants mirrored. Menu bar day changed to Friday («الجمعة»).
+- Workspace Switcher RTL: Arabic initial optically centred (tile bottom padding 10 in RTL; «ع» ink now 8.2 / 8.1 px above/below in the 28 px tile) and new `Initial AR` property (default «م» for «المنزل»); Sidebar RTL instances keep «ع». The downstream migrate.js also copies `Initial` → `Initial AR`.
+- Rename and project colours (all Figma files + docs): ISKAN → Auvra; Arabic surfaces use «أجرلي» and «أوفرا» (DS 36 texts, Desktop ~1,080 texts; iOS/Web/Android/Notch/Mockups had none). Project Item master no longer uses `status/running`; projects get `tile/*` colours (Ajrly teal, Auvra orange, Diwan indigo, Homelab green): DS 26 + Desktop ~900 tiles. Rules in docs/12 §5.4 and docs/19 §4.
+- Pre-publish cleanup (2026-11-08): removed `.Deprecated/Icon Rail` (0 uses in Design System, Desktop App and Notch) and its stale section text. Fixed a rename side effect: Project Item `Name`, Approval Card Compact `Context`, Breadcrumb `Level 2` and Bottom Sheet `Body` were shared between LTR and RTL, so English showed «أجرلي»; each now has an `… AR` property (EN defaults restored, 3 RTL overrides migrated). Audit: no hidden/empty/temporary layers left (hidden layers that remain are property-driven optional parts), no temp variable collections, Mockups file clean (all components in use except the iPad frames, kept for other files).
+
+## 2026-11-08 · Arabic agent chips
+
+- Desktop App: 272 RTL Agent Chip instances showed «Builder منفّذ». They now use the Design System terms: Builder «المنفّذ», Implementer «المطوِّر», Reviewer «المراجِع», Planner «المخطِّط», QA «ضمان الجودة», Security «الأمان», Docs «التوثيق», Architect «المعماري». Brand roles (Claude) stay Latin.
+- Design System Agent Chip: both Focus variants had no property bindings. They are now bound to `Agent name` / `Role` (LTR) and `Agent name AR` / `Role AR` (RTL), and `Show role` controls visibility. **Republish the Design System** after the current publish so this reaches consumers.
+- After accepting the update in Desktop, run `migrate.js` so the RTL overrides move into `Agent name AR` / `Role AR` (the map now has every agent name).
+- Notch: no Agent Chip instances. Its ~300 MacBook screens still use hand-built chrome (1,501 `MacBook · …` layers on pages 01–05). Swap them to `Device/MacBook` once Mockups is published and enabled in the Notch file.
+- Publish blocker fixed: Key Value Row had a duplicate `Value Text AR AR` property, which left `Value Text AR` unused ("Unused properties"). The RTL layers are bound back to `Value Text AR` (default «المنزل») and the duplicate is deleted. A scan of every component finds no other unused or doubled properties.
+
+## 2026-11-08 · Notch MacBook screens on the Mockups library
+
+- All 300 Notch MacBook screens (pages 01–05) now use a `Device/MacBook` instance from Diwan — Mockups, replacing the hand-built bezel/desktop/base/bevel/recess layers and the `Camera cutout` instance. Geometry was identical (1440×920 device at 0,0), so the notch surfaces didn't move.
+- Language comes from the old menu bar (134 Arabic, 166 English) and Appearance from the frame name. The display uses the matching `Screen/macOS Desktop` variant, so screens get the layered-wave wallpaper and the Fri/«الجمعة» menu bar. All 300 showed 03:39 already.
+- Removed the now-unused local component `MacBook · Hardware anchor` (37:1343, no instances).
+- Evidence: `docs/design-evidence/NOTCH/macbook-swap/`.
+- Next: enable the Design System and Mockups libraries in the Notch and Desktop files (Assets → Libraries) so updates are offered, then run `migrate.js` in both.
+
+## 2026-11-08 · Notch staging and handoff cleanup
+
+- Every Notch screen moved from a flat 1440×980 black/white box to a 1920×1080 stage built like the Mockups scenes (`bg/canvas` fill, blurred indigo/cyan glows mirrored for Arabic, device at 240,80). The notch moved with the device, and `Show camera housing` is off on all 300 devices.
+- 70 Sections, one per state (01 · Resting … 27 · locked), each holding EN Dark, EN Light, AR Dark, AR Light. Page 02 is grouped as Reference / Character startup / Interaction. `Start here · Workflow journeys` stays above the page 05 sections.
+- Page 01's 120 notch surfaces were unused components; they are now identical frames. The file has no local components left except `Notch Identity · Satin eyes` (used).
+- The Plugin API can't set Dev Mode status, so the user marks Sections **Ready for dev** in Figma.
+- Evidence: `docs/design-evidence/NOTCH/macbook-swap/`.
+- Dark screens now use the light stage too (user feedback: the dark stage hid the dark MacBook). A locked `Stage · background` frame pinned to Color → Light holds the `bg/canvas` fill and one indigo glow; the outer frame keeps Color → Dark for the device and notch. The Mockups "Mac + iPhone · Dark" scenes (EN/AR) got the same light stage.
+
+## 2026-11-08 · Notch characters and Floating style
+
+- New page **06 · Characters & styles** in Diwan — Notch.
+  - `Notch Character` (`111:870`): Robot v1 (original), Monkey v1 and Donkey v1. They share material, rim, glow and eyes.
+  - `Notch Identity` (`112:826`): the old satin-eyes component, now a set with the same three variants. Its 388 existing instances stay on Robot v1.
+- Awake screens per character (Dark/Light), plus Floating v1 versions of Resting, Running peek, Question peek and Character and motion (EN/AR × Dark/Light). Floating v1 has no shoulders, equal top/bottom radius, sits 40px below the display top with a closed rim and unclipped halo, and leaves the camera housing visible.
+- Page 03 Character and motion now has a Character picker (Robot/Monkey/Donkey) and a Notch style picker (Notch/Floating), replacing "Other characters · later". The style row uses the laptop icon.
+- docs/22 has the settings keys (`notch.character`, `notch.style`), copy and geometry. The glossary and i18n add `notchCharacter` and `notchStyle`.
+- Open: the other 290+ states exist only as Notch v1; they follow the same Floating rules at implementation. Startup choreography is designed for Robot v1 and reuses the shared eye anchor for the others.
+- Evidence: `docs/design-evidence/NOTCH/variants/`.
+- Interaction: `Notch Avatar` (`119:944`, Character × Pose: Idle, Listening, Thinking, Speaking) replaces the eyes while the owner interacts. Prototype links: Idle → Listening on hover, then a Listening → Thinking → Speaking loop (Smart Animate 320ms) as a preview. Page 06 has Ask Diwan with each character in each pose (36 screens). The settings chips show the character faces (24px). `Notch Character` gained a `Glow` boolean.
+- Bigger interaction face: Ask Diwan screens on page 06 show `Notch Avatar` at 64×58 in a 66px top band; the shell outline, rim and halo are regenerated for the new height (helper keeps attached shoulders and floating corners exact).
+- Character colour: `Notch Character` has `Colour` = Graphite (default) / Indigo / Violet / Ocean, changing body and face parts only. `Notch Avatar` exposes the nested character. Settings (8 screens) has a Character colour row with four swatches. The section "Character colours · Ask Diwan" shows every character in every colour.
+- Design System: added `Icon/Paint Board` (Hugeicons paint-board, `305:1709`). **Publish the Design System**, then swap the sparkle placeholder on the 8 `Setting · Character colour` rows (layer `Role icon · Paint Board`) to it.
+- `Icon/Paint Board` is published and swapped into all eight `Setting · Character colour` rows.
+- Design gap for implementation (plan N3.6): Monkey v1 and Donkey v1 startup sequences are not designed yet; only Robot v1 has the 11-pose startup.
+- Page 02 now has Character startup and Interaction sections for Monkey v1 and Donkey v1 (Dark and Light, 32 frames each), mirroring Robot v1 on the shared eye anchor; Robot's sections are renamed "· Robot v1". Animals scale through Compress, cross-fade into the attachment in Rise, and show their identity mark when docked.

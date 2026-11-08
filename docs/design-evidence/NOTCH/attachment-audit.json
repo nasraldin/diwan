@@ -1,0 +1,34 @@
+{
+  "hardwareComponent": "37:1343",
+  "identityComponent": "34:290",
+  "pages": [
+    {
+      "page": "01 \u00b7 Activities",
+      "cameras": 120,
+      "shells": 120,
+      "eyes": 120,
+      "errors": []
+    },
+    {
+      "page": "02 \u00b7 Character startup & interaction",
+      "cameras": 34,
+      "shells": 2,
+      "eyes": 2,
+      "errors": []
+    },
+    {
+      "page": "03 \u00b7 Settings",
+      "cameras": 16,
+      "shells": 16,
+      "eyes": 16,
+      "errors": []
+    },
+    {
+      "page": "04 \u00b7 Search & commands",
+      "cameras": 24,
+      "shells": 24,
+      "eyes": 24,
+      "errors": []
+    }
+  ]
+}

@@ -66,6 +66,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | 19 | [Voice & UI copy](docs/19-voice-and-copy.md) | How every user-facing string is written in English and Modern Standard Arabic |
 | 20 | [Component coverage](docs/20-component-coverage.md) | Shared library assets versus screen compositions; documentation-derived gaps and evidence |
 | 21 | [Languages & text](docs/21-languages-and-text.md) | Owner-added languages, custom text for any string, preview, publish and Diwan translation (planned) |
+| 22 | [Diwan Notch](docs/22-diwan-notch.md) | Desktop activity surface, timers, progress, attachments and startup |
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |
 | — | [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repository |
@@ -76,6 +77,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | File | Link |
 |---|---|
 | Design System (library) | [Figma](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) |
+| Diwan Notch | [Figma](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93) |
 | Desktop App | [Figma](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU) |
 | iOS & iPadOS | [Figma](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) |
 | Android — phone & tablet (on hold, Phase 6) | [Figma](https://www.figma.com/design/djJVhNVMkKRFw7wMwjyLU6) |

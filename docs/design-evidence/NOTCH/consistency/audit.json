@@ -1,0 +1,50 @@
+{
+  "pages": [
+    {
+      "page": "01 \u00b7 Activities",
+      "screens": 120,
+      "buttons": 96,
+      "headers": 120,
+      "roleIcons": 120,
+      "errors": []
+    },
+    {
+      "page": "03 \u00b7 Settings",
+      "screens": 16,
+      "buttons": 16,
+      "headers": 16,
+      "roleIcons": 160,
+      "errors": []
+    },
+    {
+      "page": "04 \u00b7 Search & commands",
+      "screens": 24,
+      "buttons": 0,
+      "headers": 0,
+      "roleIcons": 72,
+      "errors": []
+    },
+    {
+      "page": "05 \u00b7 Workflows",
+      "screens": 108,
+      "buttons": 224,
+      "headers": 108,
+      "roleIcons": 420,
+      "errors": []
+    },
+    {
+      "page": "02 \u00b7 Character startup & interaction",
+      "screens": 32,
+      "buttons": 0,
+      "headers": 0,
+      "roleIcons": 0,
+      "errors": []
+    }
+  ],
+  "reachability": {
+    "frames": 109,
+    "reachable": 109,
+    "approvalLinks": 4,
+    "unreachable": []
+  }
+}

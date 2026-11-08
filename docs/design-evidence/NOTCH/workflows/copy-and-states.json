@@ -1,0 +1,1120 @@
+[
+  {
+    "key": "review-inbox",
+    "family": "Review",
+    "title": [
+      "Change requests",
+      "طلبات التغيير"
+    ],
+    "context": [
+      "Needs you · 3 requests",
+      "يحتاج إليك · 3 طلبات"
+    ],
+    "type": "list",
+    "rows": [
+      [
+        "Fix session recovery",
+        "إصلاح استعادة الجلسة",
+        "diwan #48 · Ready for your review",
+        "diwan #48 · جاهز لمراجعتك",
+        "request-detail"
+      ],
+      [
+        "Improve Arabic search",
+        "تحسين البحث بالعربية",
+        "diwan #51 · Checks running",
+        "diwan #51 · الفحوصات قيد التنفيذ",
+        "ci-pipeline"
+      ],
+      [
+        "Refresh setup guidance",
+        "تحديث إرشادات الإعداد",
+        "diwan #53 · Changes requested",
+        "diwan #53 · طُلبت تعديلات",
+        "request-detail"
+      ]
+    ],
+    "action": [
+      "Review request",
+      "مراجعة الطلب"
+    ],
+    "next": "request-detail",
+    "note": [
+      "Select a request to inspect its checks and evidence.",
+      "اختر طلبًا للاطلاع على فحوصاته وأدلته."
+    ]
+  },
+  {
+    "key": "request-detail",
+    "family": "Review",
+    "title": [
+      "Fix session recovery",
+      "إصلاح استعادة الجلسة"
+    ],
+    "context": [
+      "Change request #48 · diwan · GitHub",
+      "طلب التغيير #48 · diwan · GitHub"
+    ],
+    "type": "detail",
+    "hero": [
+      "Ready for your review",
+      "جاهز لمراجعتك"
+    ],
+    "description": [
+      "A saved checkpoint now restores the active run safely.",
+      "تستعيد نقطة الحفظ التشغيل النشط بأمان."
+    ],
+    "metrics": [
+      [
+        "6 / 6",
+        "Checks passed",
+        "فحوصات ناجحة"
+      ],
+      [
+        "4 / 4",
+        "Criteria verified",
+        "معايير تم التحقق منها"
+      ]
+    ],
+    "rows": [
+      [
+        "Independent review passed",
+        "اجتازت المراجعة المستقلة",
+        "Reviewer differs from builder",
+        "المراجع مختلف عن وكيل التنفيذ"
+      ],
+      [
+        "codex/session-recovery → main",
+        "codex/session-recovery → main",
+        "4 files · +64 / −21 · 3 commits",
+        "4 ملفات · +64 / −21 · 3 عمليات إيداع"
+      ]
+    ],
+    "action": [
+      "Review evidence",
+      "مراجعة الأدلة"
+    ],
+    "next": "review-evidence",
+    "back": "review-inbox"
+  },
+  {
+    "key": "review-evidence",
+    "family": "Review",
+    "title": [
+      "Evidence for request #48",
+      "أدلة طلب التغيير #48"
+    ],
+    "context": [
+      "Verified against commit a3f71c2",
+      "تم التحقق للإيداع a3f71c2"
+    ],
+    "type": "list",
+    "rows": [
+      [
+        "Session resumes from checkpoint",
+        "استئناف الجلسة من نقطة الحفظ",
+        "Test: checkpoint-resume · Passed",
+        "اختبار: checkpoint-resume · ناجح"
+      ],
+      [
+        "English and Arabic layouts",
+        "الواجهتان الإنجليزية والعربية",
+        "UI snapshots · Passed",
+        "لقطات الواجهة · ناجحة"
+      ],
+      [
+        "Independent review",
+        "المراجعة المستقلة",
+        "Codex reviewed Claude’s changes",
+        "راجع Codex تغييرات Claude"
+      ]
+    ],
+    "action": [
+      "Review merge approval",
+      "مراجعة الموافقة على الدمج"
+    ],
+    "next": "approval-handoff",
+    "back": "request-detail",
+    "note": [
+      "New commits invalidate this evidence snapshot.",
+      "أي إيداع جديد يستلزم تحديث التحقق من الأدلة."
+    ]
+  },
+  {
+    "key": "approval-handoff",
+    "family": "Review",
+    "title": [
+      "Merge needs your approval",
+      "الدمج يحتاج إلى موافقتك"
+    ],
+    "context": [
+      "Change request #48 · main · High risk",
+      "طلب التغيير #48 · main · مخاطر مرتفعة"
+    ],
+    "type": "detail",
+    "hero": [
+      "Continue securely in Diwan",
+      "متابعة آمنة في ديوان"
+    ],
+    "description": [
+      "Review the exact commit and authenticate before approval.",
+      "راجع الإيداع المحدد وأكّد هويتك قبل الموافقة."
+    ],
+    "rows": [
+      [
+        "git.merge → Ask",
+        "git.merge → Ask",
+        "Locked at global scope",
+        "مقفل على المستوى العام"
+      ],
+      [
+        "CI, review and evidence passed",
+        "اجتازت الفحوصات والمراجعة والأدلة",
+        "No merge has been performed",
+        "لم يُنفّذ الدمج"
+      ]
+    ],
+    "action": [
+      "Open approval in Diwan",
+      "فتح الموافقة في ديوان"
+    ],
+    "next": null,
+    "back": "review-inbox",
+    "note": [
+      "Merging requires authentication in Diwan.",
+      "يتطلب الدمج التحقق من الهوية في ديوان."
+    ],
+    "handoff": "Existing Desktop S05 approval designs, matched by language/theme"
+  },
+  {
+    "key": "ci-pipeline",
+    "family": "Checks",
+    "title": [
+      "Checks for request #51",
+      "فحوصات طلب التغيير #51"
+    ],
+    "context": [
+      "diwan · Commit b2e04d1 · Updated now",
+      "diwan · الإيداع b2e04d1 · تم التحديث الآن"
+    ],
+    "type": "list",
+    "rows": [
+      [
+        "Build completed",
+        "اكتمل البناء",
+        "2 min 14 sec · Passed",
+        "دقيقتان و14 ثانية · ناجح"
+      ],
+      [
+        "Arabic search tests failed",
+        "فشلت اختبارات البحث بالعربية",
+        "1 failed · 38 passed",
+        "فشل اختبار واحد · نجح 38 اختبارًا",
+        "check-failure"
+      ],
+      [
+        "Independent review waiting",
+        "المراجعة المستقلة قيد الانتظار",
+        "Waiting for passing checks",
+        "بانتظار نجاح الفحوصات"
+      ]
+    ],
+    "action": [
+      "Inspect failed check",
+      "فحص الاختبار الفاشل"
+    ],
+    "next": "check-failure",
+    "back": "review-inbox"
+  },
+  {
+    "key": "check-failure",
+    "family": "Checks",
+    "title": [
+      "Arabic search check failed",
+      "فشل فحص البحث بالعربية"
+    ],
+    "context": [
+      "Request #51 · Test search-normalization",
+      "الطلب #51 · الاختبار search-normalization"
+    ],
+    "type": "detail",
+    "hero": [
+      "One result was duplicated",
+      "تكررت إحدى النتائج"
+    ],
+    "description": [
+      "The normalized query returned the same task twice.",
+      "أعاد الاستعلام بعد توحيد صيغته المهمة نفسها مرتين."
+    ],
+    "rows": [
+      [
+        "Expected 1 match · Received 2",
+        "المتوقع نتيجة واحدة · ظهرت نتيجتان",
+        "Failure summary · Redacted log available in Diwan",
+        "ملخص الفشل · سجل منقّح متاح في ديوان"
+      ],
+      [
+        "No automatic retry",
+        "لا إعادة محاولة تلقائية",
+        "A recovery task can investigate the cause",
+        "يمكن لمهمة إصلاح تقصّي السبب"
+      ]
+    ],
+    "action": [
+      "Prepare recovery task",
+      "إعداد مهمة إصلاح"
+    ],
+    "next": "recovery-confirm",
+    "back": "ci-pipeline"
+  },
+  {
+    "key": "recovery-confirm",
+    "family": "Checks",
+    "title": [
+      "Prepare a recovery task",
+      "إعداد مهمة إصلاح"
+    ],
+    "context": [
+      "Review before creating · diwan",
+      "المراجعة قبل الإنشاء · diwan"
+    ],
+    "type": "detail",
+    "hero": [
+      "Fix duplicate Arabic results",
+      "إصلاح تكرار النتائج العربية"
+    ],
+    "description": [
+      "Investigate the failing test and propose the smallest fix.",
+      "تقصّ سبب فشل الاختبار واقترح أصغر إصلاح ممكن."
+    ],
+    "rows": [
+      [
+        "Linked to request #51",
+        "مرتبطة بطلب التغيير #51",
+        "No changes to the existing run",
+        "دون تغيير التشغيل الحالي"
+      ],
+      [
+        "Creation does not start a run",
+        "الإنشاء لا يبدأ تشغيلًا",
+        "Dispatcher and policy decide execution",
+        "الموزّع والسياسة يحددان التنفيذ"
+      ]
+    ],
+    "action": [
+      "Create task",
+      "إنشاء المهمة"
+    ],
+    "next": "recovery-created",
+    "back": "check-failure"
+  },
+  {
+    "key": "recovery-created",
+    "family": "Checks",
+    "title": [
+      "Recovery task created",
+      "تم إنشاء مهمة الإصلاح"
+    ],
+    "context": [
+      "TASK-152 · Saved just now",
+      "TASK-152 · حُفظت الآن"
+    ],
+    "type": "detail",
+    "hero": [
+      "Waiting for assignment",
+      "بانتظار الإسناد"
+    ],
+    "description": [
+      "The task is linked to the failed check. No run has started.",
+      "ارتبطت المهمة بالفحص الفاشل. لم يبدأ أي تشغيل."
+    ],
+    "rows": [
+      [
+        "Dependency and evidence preserved",
+        "تم حفظ الاعتماد والأدلة",
+        "Request #51 · search-normalization",
+        "الطلب #51 · search-normalization"
+      ]
+    ],
+    "action": [
+      "Return to checks",
+      "العودة إلى الفحوصات"
+    ],
+    "next": "ci-pipeline",
+    "back": "review-inbox"
+  },
+  {
+    "key": "agent-inbox",
+    "family": "Agents",
+    "title": [
+      "Agent activity",
+      "نشاط الوكلاء"
+    ],
+    "context": [
+      "2 running · 1 needs your answer",
+      "تشغيلان نشطان · تشغيل ينتظر إجابتك"
+    ],
+    "type": "list",
+    "rows": [
+      [
+        "Restore interrupted sessions",
+        "استعادة الجلسات المنقطعة",
+        "Claude · Builder · Editing · 02:14 elapsed",
+        "Claude · تنفيذ · تعديل · المنقضي 02:14",
+        "run-detail"
+      ],
+      [
+        "Review Arabic search",
+        "مراجعة البحث بالعربية",
+        "Codex · Reviewer · Waiting for your answer",
+        "Codex · مراجعة · بانتظار إجابتك",
+        "question-detail"
+      ],
+      [
+        "Verify setup guidance",
+        "التحقق من إرشادات الإعداد",
+        "Gemini · QA · Tests running",
+        "Gemini · ضمان الجودة · الاختبارات قيد التنفيذ",
+        "tool-timeline"
+      ]
+    ],
+    "action": [
+      "Inspect run",
+      "فحص التشغيل"
+    ],
+    "next": "run-detail"
+  },
+  {
+    "key": "run-detail",
+    "family": "Agents",
+    "title": [
+      "Restore interrupted sessions",
+      "استعادة الجلسات المنقطعة"
+    ],
+    "context": [
+      "RUN-208 · Claude · Builder · Running",
+      "RUN-208 · Claude · تنفيذ · نشط"
+    ],
+    "type": "detail",
+    "hero": [
+      "Updating checkpoint recovery",
+      "تحديث الاستعادة من نقطة الحفظ"
+    ],
+    "description": [
+      "Current tool: edit · SessionRecovery.ts",
+      "الأداة الحالية: تعديل · SessionRecovery.ts"
+    ],
+    "metrics": [
+      [
+        "02:14",
+        "Active elapsed",
+        "الوقت النشط المنقضي"
+      ],
+      [
+        "50.4k",
+        "Input + output tokens",
+        "رموز الإدخال والإخراج"
+      ]
+    ],
+    "rows": [
+      [
+        "Checkpoint saved 1 min ago",
+        "حُفظت نقطة الحفظ قبل دقيقة",
+        "Branch codex/session-recovery",
+        "الفرع codex/session-recovery"
+      ],
+      [
+        "3 files updated",
+        "تم تحديث 3 ملفات",
+        "Checks run after the current edit",
+        "تبدأ الفحوصات بعد التعديل الحالي"
+      ]
+    ],
+    "action": [
+      "View tool activity",
+      "عرض نشاط الأدوات"
+    ],
+    "next": "tool-timeline",
+    "back": "agent-inbox"
+  },
+  {
+    "key": "tool-timeline",
+    "family": "Agents",
+    "title": [
+      "Tool activity",
+      "نشاط الأدوات"
+    ],
+    "context": [
+      "RUN-208 · Latest reported events",
+      "RUN-208 · أحدث الأحداث المعلنة"
+    ],
+    "type": "list",
+    "rows": [
+      [
+        "Editing SessionRecovery.ts",
+        "تعديل SessionRecovery.ts",
+        "Now · Running · Safe path summary",
+        "الآن · نشط · ملخص مسار آمن"
+      ],
+      [
+        "Read checkpoint tests",
+        "قراءة اختبارات نقاط الحفظ",
+        "1 min ago · Completed",
+        "قبل دقيقة · مكتمل"
+      ],
+      [
+        "Run recovery tests",
+        "تشغيل اختبارات الاستعادة",
+        "2 min ago · Completed · 12 passed",
+        "قبل دقيقتين · مكتمل · نجح 12 اختبارًا"
+      ]
+    ],
+    "action": [
+      "View run usage",
+      "عرض استهلاك التشغيل"
+    ],
+    "next": "run-usage",
+    "back": "run-detail",
+    "note": [
+      "Open Diwan for the full tool output.",
+      "افتح ديوان للاطلاع على مخرجات الأداة كاملة."
+    ]
+  },
+  {
+    "key": "run-usage",
+    "family": "Agents",
+    "title": [
+      "Run usage",
+      "استهلاك التشغيل"
+    ],
+    "context": [
+      "RUN-208 · Reported by provider · Updated now",
+      "RUN-208 · بيانات المزوّد · تم التحديث الآن"
+    ],
+    "type": "metrics",
+    "metrics": [
+      [
+        "42.0k",
+        "Input tokens",
+        "رموز الإدخال"
+      ],
+      [
+        "8.4k",
+        "Output tokens",
+        "رموز الإخراج"
+      ],
+      [
+        "120k",
+        "Cache tokens",
+        "رموز التخزين المؤقت"
+      ],
+      [
+        "50.4k",
+        "Input + output",
+        "الإدخال والإخراج"
+      ],
+      [
+        "$0.42",
+        "Reported cost",
+        "التكلفة المعلنة"
+      ],
+      [
+        "≈ 62%",
+        "Account allowance left",
+        "المتبقي التقديري للحساب"
+      ]
+    ],
+    "note": [
+      "Cache tokens are separate. Account allowance is an estimate.",
+      "رموز التخزين المؤقت منفصلة. رصيد الحساب تقديري."
+    ],
+    "action": [
+      "Return to run",
+      "العودة إلى التشغيل"
+    ],
+    "next": "run-detail",
+    "back": "agent-inbox"
+  },
+  {
+    "key": "notification-inbox",
+    "family": "Notifications",
+    "title": [
+      "Notifications",
+      "الإشعارات"
+    ],
+    "context": [
+      "Needs you · Grouped by task",
+      "يحتاج إليك · مجمّعة حسب المهمة"
+    ],
+    "type": "list",
+    "rows": [
+      [
+        "Arabic search needs an answer",
+        "البحث بالعربية يحتاج إلى إجابة",
+        "TASK-148 · Agent question · Now",
+        "TASK-148 · سؤال الوكيل · الآن",
+        "question-detail"
+      ],
+      [
+        "Request #48 is ready for review",
+        "طلب التغيير #48 جاهز للمراجعة",
+        "TASK-147 · Evidence verified · 2 min ago",
+        "TASK-147 · تم التحقق من الأدلة · قبل دقيقتين",
+        "request-detail"
+      ],
+      [
+        "A machine went offline",
+        "أحد الأجهزة غير متصل",
+        "Mac mini · 2 runs paused · 5 min ago",
+        "Mac mini · تشغيلان متوقفان مؤقتًا · قبل 5 دقائق",
+        "resource-detail"
+      ]
+    ],
+    "action": [
+      "Answer question",
+      "الإجابة عن السؤال"
+    ],
+    "next": "question-detail",
+    "note": [
+      "Quiet hours affect peeks, not unresolved items.",
+      "تؤثر ساعات الهدوء في التنبيهات العابرة، لا في العناصر المعلّقة."
+    ]
+  },
+  {
+    "key": "question-detail",
+    "family": "Notifications",
+    "title": [
+      "A question about Arabic search",
+      "سؤال عن البحث بالعربية"
+    ],
+    "context": [
+      "TASK-148 · Codex · Waiting for you",
+      "TASK-148 · Codex · بانتظارك"
+    ],
+    "type": "detail",
+    "hero": [
+      "How should letter variants match?",
+      "كيف تُطابَق صيغ الحروف؟"
+    ],
+    "description": [
+      "Should searching for ا also match أ and إ in task titles?",
+      "هل يشمل البحث عن ا الحرفين أ وإ في عناوين المهام؟"
+    ],
+    "rows": [
+      [
+        "Your answer unblocks this run",
+        "إجابتك تتيح متابعة هذا التشغيل",
+        "Other runs continue independently",
+        "تستمر التشغيلات الأخرى بصورة مستقلة"
+      ],
+      [
+        "Question version 3 · Still open",
+        "إصدار السؤال 3 · ما زال مفتوحًا",
+        "Checked against current server state",
+        "تمت مراجعته وفق الحالة الحالية للخادم"
+      ]
+    ],
+    "action": [
+      "Write answer",
+      "كتابة الإجابة"
+    ],
+    "next": "reply-draft",
+    "back": "notification-inbox"
+  },
+  {
+    "key": "reply-draft",
+    "family": "Notifications",
+    "title": [
+      "Reply to the agent",
+      "الرد على الوكيل"
+    ],
+    "context": [
+      "TASK-148 · Recipient: Codex",
+      "TASK-148 · المستلِم: Codex"
+    ],
+    "type": "compose",
+    "draft": [
+      "Match ا, أ and إ in search. Keep the original spelling in the results.",
+      "طابِق ا وأ وإ عند البحث، مع الإبقاء على الكتابة الأصلية في النتائج."
+    ],
+    "rows": [
+      [
+        "Only this question will be answered",
+        "ستُرسل إجابة هذا السؤال فقط",
+        "No policy or budget changes",
+        "دون تغيير السياسة أو الميزانية"
+      ],
+      [
+        "Draft stays here if sending fails",
+        "تُحفظ المسودة هنا إذا تعذّر الإرسال",
+        "Revalidate the question before sending",
+        "يُعاد التحقق من السؤال قبل الإرسال"
+      ]
+    ],
+    "action": [
+      "Send answer",
+      "إرسال الإجابة"
+    ],
+    "next": "reply-sent",
+    "back": "question-detail",
+    "alternate": [
+      "Preview failure",
+      "معاينة الفشل",
+      "reply-failed"
+    ]
+  },
+  {
+    "key": "reply-sent",
+    "family": "Notifications",
+    "title": [
+      "Your answer was delivered",
+      "تم تسليم إجابتك"
+    ],
+    "context": [
+      "TASK-148 · Delivered just now",
+      "TASK-148 · تم التسليم الآن"
+    ],
+    "type": "detail",
+    "hero": [
+      "The run can continue",
+      "يمكن للتشغيل أن يتابع"
+    ],
+    "description": [
+      "Codex received your answer. The question is resolved.",
+      "تلقّى Codex إجابتك. تم حسم السؤال."
+    ],
+    "rows": [
+      [
+        "No duplicate notification",
+        "لن يتكرر الإشعار",
+        "Other views reflect the same resolved question",
+        "تعرض الواجهات الأخرى السؤال نفسه بوصفه محسومًا"
+      ]
+    ],
+    "action": [
+      "Back to notifications",
+      "العودة إلى الإشعارات"
+    ],
+    "next": "notification-inbox",
+    "back": "agent-inbox"
+  },
+  {
+    "key": "reply-failed",
+    "family": "Notifications",
+    "title": [
+      "Answer not sent",
+      "لم تُرسل الإجابة"
+    ],
+    "context": [
+      "TASK-148 · Connection interrupted",
+      "TASK-148 · انقطع الاتصال"
+    ],
+    "type": "compose",
+    "draft": [
+      "Match ا, أ and إ in search. Keep the original spelling in the results.",
+      "طابِق ا وأ وإ عند البحث، مع الإبقاء على الكتابة الأصلية في النتائج."
+    ],
+    "rows": [
+      [
+        "Your draft is preserved",
+        "تم حفظ مسودتك",
+        "Reconnect and check the question before retrying",
+        "أعد الاتصال وتحقق من السؤال قبل إعادة المحاولة"
+      ]
+    ],
+    "action": [
+      "Return to draft",
+      "العودة إلى المسودة"
+    ],
+    "next": "reply-draft",
+    "back": "notification-inbox"
+  },
+  {
+    "key": "day-overview",
+    "family": "Daily progress",
+    "title": [
+      "Your work today",
+      "عملك اليوم"
+    ],
+    "context": [
+      "Today · 4 done · 3 remaining",
+      "اليوم · 4 مكتملة · 3 متبقية"
+    ],
+    "type": "list",
+    "rows": [
+      [
+        "Review change request #48",
+        "مراجعة طلب التغيير #48",
+        "Next · Evidence ready · Needs you",
+        "التالي · الأدلة جاهزة · يحتاج إليك",
+        "request-detail"
+      ],
+      [
+        "Improve Arabic search",
+        "تحسين البحث بالعربية",
+        "Running · Waiting for an answer",
+        "نشطة · بانتظار إجابة",
+        "question-detail"
+      ],
+      [
+        "Verify setup guidance",
+        "التحقق من إرشادات الإعداد",
+        "Pending · Waiting for checks",
+        "معلّقة · بانتظار الفحوصات",
+        "next-task"
+      ]
+    ],
+    "action": [
+      "Inspect next task",
+      "فحص المهمة التالية"
+    ],
+    "next": "next-task",
+    "note": [
+      "Task progress only. No tracking of other desktop apps.",
+      "تقدم مهامك فقط، دون تتبّع تطبيقات سطح المكتب الأخرى."
+    ]
+  },
+  {
+    "key": "next-task",
+    "family": "Daily progress",
+    "title": [
+      "Next: verify setup guidance",
+      "التالي: التحقق من إرشادات الإعداد"
+    ],
+    "context": [
+      "TASK-153 · Pending",
+      "TASK-153 · معلّقة"
+    ],
+    "type": "detail",
+    "hero": [
+      "Waiting for passing checks",
+      "بانتظار نجاح الفحوصات"
+    ],
+    "description": [
+      "Verification starts when the build dependency is ready.",
+      "يبدأ التحقق عندما يصبح اعتماد البناء جاهزًا."
+    ],
+    "rows": [
+      [
+        "Completion time not available",
+        "وقت الانتهاء غير متاح",
+        "The dependency has not finished yet",
+        "لم يكتمل الاعتماد بعد"
+      ],
+      [
+        "Acceptance criteria",
+        "معايير القبول",
+        "Verify English and Arabic setup screens",
+        "التحقق من شاشات الإعداد بالإنجليزية والعربية"
+      ]
+    ],
+    "action": [
+      "View checks",
+      "عرض الفحوصات"
+    ],
+    "next": "ci-pipeline",
+    "back": "day-overview"
+  },
+  {
+    "key": "resource-overview",
+    "family": "Resources",
+    "title": [
+      "Machine resources",
+      "موارد الجهاز"
+    ],
+    "context": [
+      "Mac mini · Local runner · Updated now",
+      "Mac mini · المشغّل المحلي · تم التحديث الآن"
+    ],
+    "type": "metrics",
+    "metrics": [
+      [
+        "24%",
+        "CPU usage",
+        "استهلاك المعالج"
+      ],
+      [
+        "12 / 32 GB",
+        "Memory in use",
+        "الذاكرة المستخدمة"
+      ],
+      [
+        "184 GB",
+        "Free disk space",
+        "مساحة القرص المتاحة"
+      ],
+      [
+        "2 / 3",
+        "Run capacity in use",
+        "سعة التشغيل المستخدمة"
+      ],
+      [
+        "Connected",
+        "Control plane",
+        "مستوى التحكم"
+      ],
+      [
+        "1.2 MB/s",
+        "Runner transfer",
+        "نقل بيانات المشغّل"
+      ]
+    ],
+    "note": [
+      "Local machine metrics, separate from AI credits and cost.",
+      "مقاييس محلية للجهاز، منفصلة عن رصيد الذكاء الاصطناعي وتكلفته."
+    ],
+    "action": [
+      "Inspect machine",
+      "فحص الجهاز"
+    ],
+    "next": "resource-detail"
+  },
+  {
+    "key": "resource-detail",
+    "family": "Resources",
+    "title": [
+      "Mac mini is offline",
+      "Mac mini غير متصل"
+    ],
+    "context": [
+      "Last seen 5 min ago · Cached data",
+      "آخر اتصال قبل 5 دقائق · بيانات محفوظة"
+    ],
+    "type": "detail",
+    "hero": [
+      "Two runs are paused",
+      "تشغيلان متوقفان مؤقتًا"
+    ],
+    "description": [
+      "Resource readings are stale. They are not live measurements.",
+      "قراءات الموارد قديمة، وليست قياسات مباشرة."
+    ],
+    "rows": [
+      [
+        "Last CPU 24% · Memory 12 / 32 GB",
+        "آخر قراءة: المعالج 24% · الذاكرة 12 / 32 GB",
+        "Recorded 5 min ago",
+        "سُجّلت قبل 5 دقائق"
+      ],
+      [
+        "Checkpoint remains available",
+        "نقطة الحفظ ما زالت متاحة",
+        "Reconnect the machine before resuming work",
+        "أعد توصيل الجهاز قبل متابعة العمل"
+      ]
+    ],
+    "action": [
+      "Return to resources",
+      "العودة إلى الموارد"
+    ],
+    "next": "resource-overview",
+    "back": "notification-inbox"
+  },
+  {
+    "key": "feedback-compose",
+    "family": "Feedback",
+    "title": [
+      "Help improve Diwan",
+      "ساعد في تحسين ديوان"
+    ],
+    "context": [
+      "Bug report · Local draft",
+      "بلاغ خلل · مسودة محلية"
+    ],
+    "type": "compose",
+    "draft": [
+      "The notch did not reopen after my Mac woke from sleep.",
+      "لم يُفتح الشريط مجددًا بعد تنبيه جهاز Mac من السكون."
+    ],
+    "rows": [
+      [
+        "Diagnostics are not included",
+        "لن تُرفق بيانات التشخيص",
+        "No logs, screenshots or repository content",
+        "لا سجلات أو لقطات شاشة أو محتوى مستودعات"
+      ],
+      [
+        "Review before sharing",
+        "المراجعة قبل المشاركة",
+        "This draft stays on your device",
+        "تبقى هذه المسودة على جهازك"
+      ]
+    ],
+    "action": [
+      "Review report",
+      "مراجعة البلاغ"
+    ],
+    "next": "feedback-review"
+  },
+  {
+    "key": "feedback-review",
+    "family": "Feedback",
+    "title": [
+      "Review your report",
+      "مراجعة بلاغك"
+    ],
+    "context": [
+      "Nothing has been shared",
+      "لم تتم مشاركة أي شيء"
+    ],
+    "type": "detail",
+    "hero": [
+      "Notch does not reopen after sleep",
+      "الشريط لا يُفتح بعد السكون"
+    ],
+    "description": [
+      "Bug report · Your description only",
+      "بلاغ خلل · وصفك فقط"
+    ],
+    "rows": [
+      [
+        "Included: description",
+        "المرفق: الوصف",
+        "Excluded: logs, images and repository data",
+        "غير مرفق: السجلات والصور وبيانات المستودع"
+      ],
+      [
+        "Support delivery is not configured",
+        "لم تُضبط وجهة إرسال البلاغات",
+        "Save locally and choose a destination later",
+        "احفظ البلاغ محليًا واختر الوجهة لاحقًا"
+      ]
+    ],
+    "action": [
+      "Save draft",
+      "حفظ المسودة"
+    ],
+    "next": "feedback-saved",
+    "back": "feedback-compose"
+  },
+  {
+    "key": "feedback-saved",
+    "family": "Feedback",
+    "title": [
+      "Report saved on this device",
+      "حُفظ البلاغ على هذا الجهاز"
+    ],
+    "context": [
+      "Local draft · Not sent",
+      "مسودة محلية · لم تُرسل"
+    ],
+    "type": "detail",
+    "hero": [
+      "Your description is preserved",
+      "تم حفظ وصفك"
+    ],
+    "description": [
+      "Choose a support destination before sharing this report.",
+      "اختر وجهة الدعم قبل مشاركة هذا البلاغ."
+    ],
+    "rows": [
+      [
+        "No background upload",
+        "لا رفع في الخلفية",
+        "You control what is shared and where",
+        "أنت تحدد ما تشاركه والوجهة"
+      ]
+    ],
+    "action": [
+      "Edit draft",
+      "تعديل المسودة"
+    ],
+    "next": "feedback-compose"
+  },
+  {
+    "key": "review-empty",
+    "family": "Shared states",
+    "title": [
+      "No change requests need you",
+      "لا طلبات تغيير تحتاج إليك"
+    ],
+    "context": [
+      "diwan · Checked just now",
+      "diwan · تم التحقق الآن"
+    ],
+    "type": "detail",
+    "hero": [
+      "You are up to date",
+      "اطّلعت على كل المستجدات"
+    ],
+    "description": [
+      "New review requests will appear here when they need you.",
+      "ستظهر طلبات المراجعة الجديدة هنا عندما تحتاج إليك."
+    ],
+    "rows": [
+      [
+        "Running work continues",
+        "يستمر العمل الجاري",
+        "Open agent activity to see current runs",
+        "افتح نشاط الوكلاء للاطلاع على التشغيلات الحالية"
+      ]
+    ],
+    "action": [
+      "View agent activity",
+      "عرض نشاط الوكلاء"
+    ],
+    "next": "agent-inbox",
+    "back": "review-inbox"
+  },
+  {
+    "key": "disconnected",
+    "family": "Shared states",
+    "title": [
+      "Diwan is disconnected",
+      "ديوان غير متصل"
+    ],
+    "context": [
+      "Last update 5 min ago",
+      "آخر تحديث قبل 5 دقائق"
+    ],
+    "type": "detail",
+    "hero": [
+      "Showing saved activity",
+      "نعرض النشاط المحفوظ"
+    ],
+    "description": [
+      "Connect to refresh reviews, questions and run status.",
+      "اتصل لتحديث المراجعات والأسئلة وحالة التشغيلات."
+    ],
+    "rows": [
+      [
+        "Actions are unavailable offline",
+        "الإجراءات غير متاحة دون اتصال",
+        "Drafts remain on your device",
+        "تبقى المسودات على جهازك"
+      ]
+    ],
+    "action": [
+      "Reconnect",
+      "إعادة الاتصال"
+    ],
+    "next": "notification-inbox"
+  },
+  {
+    "key": "locked",
+    "family": "Shared states",
+    "title": [
+      "Diwan is locked",
+      "ديوان مقفل"
+    ],
+    "context": [
+      "Private activity is hidden",
+      "النشاط الخاص مخفي"
+    ],
+    "type": "detail",
+    "hero": [
+      "Unlock to view your work",
+      "افتح القفل للاطلاع على عملك"
+    ],
+    "description": [
+      "Task names, messages and approval details are hidden.",
+      "أُخفيت أسماء المهام والرسائل وتفاصيل الموافقات."
+    ],
+    "rows": [],
+    "action": [
+      "Unlock Diwan",
+      "فتح قفل ديوان"
+    ],
+    "next": "notification-inbox"
+  }
+]

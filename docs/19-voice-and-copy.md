@@ -54,6 +54,7 @@ Diwan never says "we". The product never says "I".
 - **Punctuation:** Arabic comma «،», semicolon «؛» and question mark «؟». Use «» for quoted names («المنزل»). Never use English quotes in Arabic text.
 - **Numbers and times:** Western digits (0–9), as in [16 §4](16-conventions.md). Write ranges with an en dash (09:00–18:00) and wrap them in bidi isolation in code. In the Arabic catalog, every Latin, code or symbol example inside a sentence (Telegram, 09:30, <50, a–f, https://) is wrapped in U+2066 … U+2069 so it reads left to right; a test fails on any run left bare.
 - **Arabic letters next to Latin:** never join an Arabic prefix to a Latin word (write «وفحوص CI», not «وCI»). Bidi rendering breaks the joined form.
+- **Project names:** sample projects have an Arabic display name used on every Arabic surface: Ajrly «أجرلي», Auvra «أوفرا». Their slugs, repo paths and task keys stay Latin (`ajrly`, `nasraldin/ajrly`, AJR-142).
 - **Latin inside Arabic:** product names, platforms and code stay in Latin: Touch ID, Mac, iPad, iPhone, Tailscale, Secure Enclave, CI, `main`, URLs, emails, codes. Write «جهاز Mac هذا», never «الـMac». Nothing else in an Arabic screen may be in English. The only exception is a control that offers to switch to English («Talk to me in English»), which is written in that language on purpose.
 - **Length:** Arabic lines are taller, so keep helpers to one line and descriptions to two lines at the designed width.
 

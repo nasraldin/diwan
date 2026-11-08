@@ -14,5 +14,6 @@
 | [0010](0010-ipad-and-android.md) | iPadOS in the iOS app; native Android on hold (Phase 6) | Accepted |
 | [0011](0011-layout-variants-and-rich-panels.md) | Guided flows: layout variants (Conversation, Step by step) and rich panels | Accepted |
 | [0012](0012-owner-languages-and-custom-text.md) | Owner-added languages and custom text, layered over the built-in catalogs | Accepted |
+| [0013](0013-notch-host.md) | Notch host: an Electron panel window with a thin native addon | Accepted |
 
 Template: Context · Decision · Consequences · Alternatives considered.

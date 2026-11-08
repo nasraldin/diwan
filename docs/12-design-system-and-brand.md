@@ -5,12 +5,16 @@
 | File | Role |
 |---|---|
 | [Diwan — Design System](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) | **Published library**: tokens, styles, components, brand, bilingual rules |
+| [Diwan — Notch](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93) | Sole notch feature file: activity cases, startup and settings; consumes the shared library |
 | [Diwan — Desktop App](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU) | Desktop screens (1440 × 900) |
 | [Diwan — iOS & iPadOS](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) | iPhone (402 × 874) and iPad (1032 × 1376 / 820 × 1180) side by side per screen + system surfaces |
 | [Diwan — Android (Phone & Tablet)](https://www.figma.com/design/djJVhNVMkKRFw7wMwjyLU6) | On hold (Phase 6) — phone 412 × 917, tablet 1280 × 800 |
 | [Diwan — Web](https://www.figma.com/design/ZFszKuWVvrpmZtWZzb3Pf7) | Responsive web + pairing |
+| [Diwan — Mockups](https://www.figma.com/design/dlphG7gLp1ALTUU8nTCTpu) | **Separate presentation library**: device frames (MacBook 1440×920 with `Language=English/Arabic` and `Screen` / `Screen AR` swaps, iPhone 402×874, iPad 820×1180 portrait/landscape, Browser window Light/Dark × LTR/RTL), each with a `Screen` instance-swap property; macOS Desktop screen in English and Arabic (mirrored menu bar, Readex Pro); bilingual placeholders; EN and AR scenes; cover. Uses the Design System; the Design System never uses it |
 
 Product files **only** use library components and variables. A new pattern is added to the library first.
+
+Mockups and device chrome never go into the Design System. Put a screen into a device by making the screen a component of the device's display size and swapping the device's `Screen` property; do not stretch devices. The MacBook matches the Notch file geometry (display 1336×836 at 52, 36; camera housing 184×20); hide the camera housing when a Notch surface is drawn on top.
 
 ## 2. Tokens
 
@@ -73,7 +77,7 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 
 | Page | Components |
 |---|---|
-| Icons | 62 icons, 1.75 px stroke (incl. Mic, Message, List, Ban, Hand, Paperclip, Package, Merge, Rocket, Commit, Flask, Arrow Up, Sliders) |
+| Icons | 94 functional icons, Hugeicons Stroke Rounded, 1.25 px stroke at 20 px (incl. Mic, Message, List, Ban, Hand, Paperclip, Package, Merge, Rocket, Commit, Flask, Arrow Up, Sliders and the 30 development glyphs in §5.2); 99 `Brand/*` marks with `Appearance=Light/Dark` (§5.2) |
 | Buttons | Button (Primary · Secondary · Ghost · Danger × MD/SM × Default/Hover/Focus/Pressed/Disabled/Loading) |
 | Badges & Chips | Status Badge (task, account and runner states), Avatar, Avatar Stack, Agent Chip, Tag, Kbd |
 | Inputs & Controls | Autonomy Control, Input, Toggle, Checkbox, Progress, Progress Ring, Criteria Progress |
@@ -82,7 +86,7 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | Cards | Task Card (+ Blocked, Not ready, Handoff, Dragging), Task Card Compact, Approval Card (Pending, Deny with note, Decided, Expired), Approval Card Compact |
 | Notifications | Notification Item (+ Selected, Reply), Channel Chip, Thread Count |
 | Feedback & Overlays | Banner, Inline Alert, Toast, Empty State, Error State, Skeleton, Dialog (Confirm/Destructive), Side Sheet Header, Menu Item, Menu, Tooltip, Popover |
-| App Shell | Sidebar (Mode=Expanded/Collapsed), Sidebar Flyout, Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Diwan Button, Panel Tabs, Command Result, Command Preview, Command Palette (Icon Rail is deprecated) |
+| App Shell | Sidebar (Mode=Expanded/Collapsed), Sidebar Flyout, Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Diwan Button, Panel Tabs, Command Result, Command Preview, Command Palette (the deprecated Icon Rail was removed on 2026-11-08) |
 | Work | Column Header, Dispatcher Strip, Table Header Cell, Table Row, Run Row, Timeline Event, Diff File Row, Diff Line, Review Comment, Terminal, Acceptance Criterion, Evidence Row, Policy Line, Graph Node, Proposed Task Row, Chain Row |
 | Assistant & Setup | Assistant Header, Confirmation Card, Source Chip, Answered By, Suggestion Chip, Setup Progress, Checklist Item, Provisioning Step, Project Card, Health Pill, Help Card, Repo Row, Template Tile |
 | Usage & Settings | Account Meter, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra; KPI Tile and Bar Chart masters now live on Analytics & Appearance |
@@ -111,6 +115,30 @@ The sidebar has two modes, both glass, on the start side (the end side in Arabic
 - **Fill:** boards, tables, charts and grids stretch to the window edge (Board columns, Agents tables, Usage charts).
 - **Reading pages** (Home, Task, Run, Settings, Plan, Workspace overview) grow up to a 1280 px content width (`layout/content-max`) and stay start-aligned. Side rails keep their width (Home rail 320, Run rail 320).
 - **Overlays** (dialogs, the command palette, the wizard, the Assistant panel) don't move. Sheets keep their width and dock to the end edge.
+
+### 5.2 Development glyphs and brand marks (unpublished · 2026-11-08)
+
+The Icons page (`1:5`) has two kinds of icon. Keep them apart.
+
+- **Functional glyphs** (`Icon/*`) say what something *is or does*: Code, Code Review, Merge Request, Merge Conflict, Compare, Fork, Tag, Release, Pipeline, Job, Issue, Bug, Security Check, Integration, File Code, Team, Handoff, API, MCP, Plugin, Skill, Workspace, Worktree, Database, Cloud, Offline, CPU, Memory, Disk, Activity were added to the existing grid (`4:7`). All 94 functional icons use **Hugeicons Stroke Rounded** (MIT) since 2026-11-08, chosen by the owner from a 12-family comparison (board removed after the decision; render kept in `design-evidence/NOTCH/icons/style-comparison.png`): 20 px grid, 1.25 px rounded stroke (Hugeicons' 1.5 at 24), bound to `icon/default`. The artwork was swapped inside the existing components, so names, keys and instance colour overrides are unchanged. RTL variants (Chevron Left, Arrow Left, Send RTL, Sidebar RTL) mirror their LTR icon. The Hugeicons name for each icon is in `design-evidence/NOTCH/icons/hugeicons-map.json`. Small icons may thicken the stroke for legibility: the 12 px icons in Status Badge use 1.5 px. Keyboard hints keep the ↵ and ⌘ characters as text; they are key labels, not icons.
+- **Brand marks** (`Brand/<Product>`) say *whose* product it is. 99 marks in six groups (AI providers & agents, code hosts, editors/terminals/shells, platform/CI/quality, languages & frameworks, collaboration) live in the **Brand marks** frame (`256:14`). Every mark is a component set with `Appearance=Light` (light surfaces) and `Appearance=Dark` (dark surfaces and the notch, which is black in both themes).
+- Brand artwork keeps its original geometry and colours. Monochrome brands use their black or white version. Dark-ink parts of colour marks use the brand's white reverse (AWS, Cypress, Sentry, Ansible, Bash, pnpm). Never tint a brand mark with a Diwan token, never mirror it in Arabic, never overprint a status dot or terminal badge on it.
+- Semantics stay separate: GitHub ≠ Pull Request, GitLab ≠ Merge Request, Claude (provider) ≠ Claude Code (tool), OpenAI ≠ ChatGPT ≠ Codex. A CLI without its own emblem (Antigravity CLI, GitHub Copilot CLI) is a separate component that nests the product mark. ChatGPT uses the OpenAI Blossom, black or white only.
+- Show a brand mark only where the product is actually known (the agent or provider on a run, the code host of a change request). Actions and content types use functional glyphs. A logo does not mean an integration exists.
+- Review sheet with instances in both appearances: **Development icons · Review** (`259:74`). Sources, licences, checksums, component IDs and keys: [`design-evidence/NOTCH/icons/manifest.json`](design-evidence/NOTCH/icons/manifest.json).
+
+### 5.3 Icon states (Icon Slot)
+
+Use **Icon Slot** (Icons page) when an icon carries meaning or interaction colour. `Tone` = Neutral, Brand, Success, Warning, Danger, On accent; `State` = Default, Hover, Active, Disabled; `Icon` swaps the glyph. Colours come only from `icon/*` tokens: `icon/default`, `icon/hover`, `icon/accent`, `icon/accent-hover`, `icon/disabled`, `icon/success`, `icon/warning`, `icon/danger`, `icon/on-accent`. Neutral Active uses the brand accent; Disabled uses `icon/disabled` for every tone except On accent, which fades to 50 %. Brand marks never go in an Icon Slot.
+
+### 5.4 Bilingual and Dark contract for every component
+
+- Every component set with `Direction` has Arabic copy in its RTL variants. RTL variants set the Language collection to Arabic, so text bound to `font/sans` renders in Readex Pro. Text properties come in pairs (`Label` / `Label AR`): LTR reads the English one, RTL the Arabic one. When you override a label on an RTL instance, override the `… AR` property.
+- Only identifiers stay Latin on an Arabic surface (docs/19 §4): task keys, project and product names, code, file names and the `EN` language toggle.
+- Colours are tokens, so Dark follows the Color mode. Each component page has a `<Page> · Dark preview` frame built from instances; rebuild it after adding a component.
+- Arabic letters in initial tiles are centred on their ink, not the text box: Readex Pro letters such as «ع» and «م» sit low, so RTL tiles add 10 px bottom padding.
+- Each project has its own colour from `tile/*`, never a status colour: Ajrly `tile/teal`, Auvra `tile/orange`, Diwan `tile/indigo`, Homelab `tile/green`. Project Item and Project Card tiles use it in every view (sidebar, collapsed rail, flyout, cards).
+- Collapsed rails: count and status dots sit outside the glyph or tile with at least a 1 px gap, mirrored in RTL; they never overlap the icon.
 
 ## 6. Brand
 
@@ -215,7 +243,7 @@ Evidence came from scripted inspection of every component set in *Diwan — Desi
 | 23 | P2 copy | Preset Tile default said “PRs alone, ask to merge”. Scope Switcher RTL showed English labels (Global, Home). | “Opens change requests alone, asks to merge”. RTL labels are in Arabic (عام · العمل), and the example workspace is “Work”. |
 | 24 | P2 icons | Every Command Result kind used the same pause icon. | Action ⚡ by default (screens swap it to match the verb), Task ▦, Navigate → (← in RTL), Ask ✦. |
 | 25 | P1 friction | The Destructive Dialog always asked you to type a word (fixed English text: “Type ajrly to confirm”), even for reversible actions. | New `Show confirm field`, `Confirm field label` and `Confirm word` properties. Turn the field on only for data that can't be recovered. |
-| 26 | P1 layout | The sidebar had one 272 px mode. On smaller windows content got squeezed, and Icon Rail (100 × 188) was an unused stub. | Sidebar set with Expanded and Collapsed modes, a `Mode` property on every sidebar part, the toggle icons, Sidebar Flyout and `layout/*` tokens (§5.1). Icon Rail is deprecated. |
+| 26 | P1 layout | The sidebar had one 272 px mode. On smaller windows content got squeezed, and Icon Rail (100 × 188) was an unused stub. | Sidebar set with Expanded and Collapsed modes, a `Mode` property on every sidebar part, the toggle icons, Sidebar Flyout and `layout/*` tokens (§5.1). Icon Rail was deprecated and was removed on 2026-11-08. |
 | 27 | P2 docs | The *Bar Chart* board on Usage & Settings was empty: the Bar Chart and KPI Tile sets had moved to Analytics & Appearance and left a 4,808 px empty frame behind. | Empty board removed; the KPI board is now titled *Account Meter* and points to Analytics & Appearance; the Bar Chart description moved into the component. The *Analytics & Appearance* page moved up from below Archive to sit after Usage & Settings, and it now has a header and a titled, described section for each chart (Bar, Line, Donut, Heatmap, KPI and Metric, Resource Meter and Key Value Row, Period Filter, chart building blocks, Theme and Loading). |
 | 28 | P1 RTL | 495 RTL variants had no Arabic Language mode, so their Arabic text fell back from Geist (Account Meter Disabled and Error rendered blank). Language-switch labels (عربي, العربية), mixed doc text and Arabic in Mono policy lines were also in Geist. | Every `Direction=RTL` variant sets Language = العربية, so `font/sans` resolves to Readex Pro. Fixed-language labels and Arabic runs in mixed text use Readex Pro directly. Re-scan: 0 Arabic glyphs outside Readex Pro in the library, and in the S12 and S10 desktop pages. |
 | 29 | P1 publish | The publish dialog rejected Chart Frame and Account Meter as *Unused properties*. Account Meter defined a `Status` text property that no layer used (its status labels are fixed per state and language), and Chart Frame defined `Value` text properties on its Empty, Loading, Error and Unavailable variants, which show no value. | The five unused properties were deleted. A scan of every component and set in the library now finds no unused properties. |
@@ -227,3 +255,7 @@ Re-check after the fixes: 0 unstyled text, 0 odd spacing, 0 unmirrored RTL arrow
 - **Focus:** every interactive component has `State=Focus`, a 2 px `border/focus` ring outside the shape.
 - **Scales:** radius 2·4·6·8·10·12·14·16·18·20·22·24·26·999; spacing on the 2-px grid; icons 12·14·16·18·20·24·28.
 - **Field borders** use `border/input`, never `border/default`.
+
+### Capsule Button alignment invariant
+
+Capsule Button centres the visible content group on both axes, including fixed-width and parent-fill instances. This holds across all 72 existing variants, icon/key visibility and short/long labels. HUG-only specimens are insufficient: verify stretched instances as well. Product-specific materials consume this same family; never rescale text-bearing instances to obtain a control size. Notch-specific icon/type dimensions are defined in docs/22.
