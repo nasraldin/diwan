@@ -31,7 +31,7 @@ Approved by the owner on 2026-11-08. Each is added to the pnpm `catalog:` with a
 - The app gains one native module, so builds need Xcode command-line tools and per-architecture (arm64, x64) prebuilds. CI must build the addon on macOS.
 - All notch UI is shared TypeScript; there is no second UI codebase.
 - Fidelity and frame pacing are bounded by Chromium compositing in a transparent window. The spike measures this before the plan proceeds.
-- New dependencies need owner approval through the pnpm catalog (listed in the plan).
+- The approved dependencies above enter the pnpm catalog only when first used; any further dependency still needs owner approval.
 
 ## Alternatives considered
 - **Pure Electron, no addon:** no notch metrics, unreliable menu-bar placement and focus behaviour on macOS. Rejected unless the spike shows the Electron APIs alone pass.
