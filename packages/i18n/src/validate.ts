@@ -8,6 +8,7 @@ import {
   renderVariant,
 } from "./icu.js";
 import { intlLocale } from "./locale.js";
+import { hasVisibleText, labelSkeleton } from "./skeleton.js";
 
 /** Longest message, in characters of its ICU source (docs/21 §5). */
 export const MAX_MESSAGE_LENGTH = 1000;
@@ -89,6 +90,20 @@ const numberLocale = (tag: string): string => (isBuiltIn(tag) ? intlLocale(tag) 
 /** Length in Unicode code points, as people count characters (not UTF-16 units). */
 function codePoints(text: string): number {
   return text.length - (text.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g)?.length ?? 0);
+}
+/** Bytes of a string in UTF-8 (no TextEncoder: this also runs where only ECMAScript is). */
+function utf8Length(text: string): number {
+  let bytes = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const unit = text.charCodeAt(i);
+    if (unit < 0x80) bytes += 1;
+    else if (unit < 0x800) bytes += 2;
+    else if (unit >= 0xd800 && unit <= 0xdbff) {
+      bytes += 4; // a surrogate pair is one code point of 4 bytes
+      i += 1;
+    } else bytes += 3;
+  }
+  return bytes;
 }
 const length = (text: string): number => codePoints(text.replace(FORMAT, ""));
 
@@ -205,10 +220,6 @@ const literalText = (structure: MessageStructure): string =>
     .map((variant) => renderVariant(variant, { argument: () => " ", pound: () => " " }))
     .join("\n");
 
-/** Folds protected labels for comparison: case, spacing and invisible characters don't count. */
-const labelOf = (text: string, tag: string): string =>
-  text.replace(FORMAT, "").normalize("NFC").trim().replaceAll(/\s+/g, " ").toLocaleLowerCase(tag);
-
 /**
  * Checks a language's messages (a whole catalog, a pack, an import file or one custom text)
  * against docs/21 §5. The same function runs in the package tests, the editor, the server, the
@@ -261,7 +272,7 @@ export function validateCatalog(
     return baseStructures.get(key) ?? null;
   };
 
-  const bytes = new TextEncoder().encode(JSON.stringify(messages)).length;
+  const bytes = utf8Length(JSON.stringify(messages));
   if (bytes > MAX_PACK_BYTES) error(null, "packTooLarge", { bytes });
 
   for (const [key, text] of Object.entries(messages)) {
@@ -296,9 +307,10 @@ export function validateCatalog(
 
     const shown = (variant: Variant): string =>
       renderVariant(variant, { argument: () => PLACEHOLDER, pound: () => "1" });
+    // Empty means nothing visible: spaces, isolates and invisible fillers don't count.
     const isEmpty =
-      text.replace(FORMAT, "").trim() === "" ||
-      structure.variants.some((variant) => shown(variant).replace(FORMAT, "").trim() === "");
+      !hasVisibleText(text) ||
+      structure.variants.some((variant) => !hasVisibleText(shown(variant)));
     if (isEmpty) error(key, meta.protected === true ? "protectedEmpty" : "empty");
     if (!structure.variants.every((variant) => balancedIsolates(shown(variant)))) {
       error(key, "isolateUnbalanced");
@@ -395,16 +407,38 @@ export function validateCatalog(
     if (meta.protected !== true || meta.group === undefined) continue;
     groups.set(meta.group, [...(groups.get(meta.group) ?? []), key]);
   }
+  // Each label is compared by what it shows: every plural and select form, rendered with a
+  // fixed marker for placeholders and a digit for `#`, folded to its confusable skeleton. Two
+  // labels clash when any form of one looks like any form of the other.
+  const reported = new Set(errors.map((issue) => `${issue.key ?? ""}\u0000${issue.code}`));
+  const once = (key: string, code: CatalogErrorCode, params?: Record<string, string>): void => {
+    if (!reported.has(`${key}\u0000${code}`)) error(key, code, params);
+  };
   for (const keys of groups.values()) {
-    const labels = keys
-      .filter((key) => merged[key] !== undefined)
-      .map((key) => ({ key, label: labelOf(merged[key] ?? "", tag) }));
-    for (const { key, label } of labels) {
-      if (label === "") {
-        if (!Object.hasOwn(messages, key)) error(key, "protectedEmpty");
+    const labels: { key: string; skeletons: Set<string> }[] = [];
+    for (const key of keys) {
+      const text = merged[key];
+      if (text === undefined) continue;
+      const structure = parseOrNull(text);
+      if (structure === null || structure.unsupported.length > 0) {
+        // Never compare raw source: a label that can't be rendered can't be checked.
+        once(key, structure === null ? "invalidIcu" : "unsupportedIcu");
         continue;
       }
-      const twin = labels.find((other) => other.key !== key && other.label === label);
+      const rendered = structure.variants.map((variant) =>
+        renderVariant(variant, { argument: () => PLACEHOLDER, pound: () => "1" }),
+      );
+      if (rendered.some((form) => !hasVisibleText(form))) {
+        once(key, "protectedEmpty");
+        continue;
+      }
+      labels.push({ key, skeletons: new Set(rendered.map((form) => labelSkeleton(form, tag))) });
+    }
+    for (const { key, skeletons } of labels) {
+      const twin = labels.find(
+        (other) =>
+          other.key !== key && [...other.skeletons].some((skeleton) => skeletons.has(skeleton)),
+      );
       if (twin !== undefined) error(key, "protectedDuplicate", { other: twin.key });
     }
   }

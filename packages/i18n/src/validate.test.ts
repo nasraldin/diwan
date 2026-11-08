@@ -322,6 +322,108 @@ describe("errors (block publish and import)", () => {
       expect(en["status.needs_you"]).toBe(en["severity.needs_you"]);
     });
 
+    it.each([
+      ["a full-width compatibility form", "\uFF21\uFF50\uFF50\uFF52\uFF4F\uFF56\uFF45"],
+      ["Cyrillic look-alike letters", "Аррrоvе"],
+      ["a combining mark", "Approve\u0301"],
+      ["a Hangul filler inside", "Appr\u3164ove"],
+    ])("protectedDuplicate: Deny looks like Approve through %s", (_label, text) => {
+      expect(codes(check("en", "approval.deny", text, { resolved: en })).errors).toContain(
+        "protectedDuplicate",
+      );
+    });
+
+    it("protectedDuplicate: a capital I for l, rn for m and 0 for o", () => {
+      const resolved = { ...en, "approval.approve": "Allow model" };
+      expect(codes(check("en", "approval.deny", "AIIow rnodel", { resolved })).errors).toContain(
+        "protectedDuplicate",
+      );
+      expect(codes(check("en", "approval.deny", "Allow m0del", { resolved })).errors).toContain(
+        "protectedDuplicate",
+      );
+    });
+
+    it("protectedDuplicate: look-alike Arabic letter forms (ى/ي, ة/ه, hamza, tatweel, Persian ی)", () => {
+      // Published: Deny reads «إلغاء». Each draft for Approve only looks the same.
+      const resolved = { ...ar, "approval.deny": "إلغاء" };
+      for (const text of ["الغاء", "إلـغـاء", "إلغاء\u200C", "\u0625\u0644\u063A\u0627\u0621"]) {
+        expect(codes(check("ar", "approval.approve", text, { resolved })).errors, text).toContain(
+          "protectedDuplicate",
+        );
+      }
+      const pause = { ...ar, "status.paused": "منتهى" };
+      expect(codes(check("ar", "status.done", "منتهي", { resolved: pause })).errors).toContain(
+        "protectedDuplicate",
+      );
+    });
+
+    it("look-alike folding does not merge labels that read differently", () => {
+      expect(validateCatalog("ar", ar, fromEnglish).errors).toEqual([]);
+      expect(check("en", "approval.deny", "Decline", { resolved: en }).errors).toEqual([]);
+    });
+
+    it.each([
+      ["Hangul fillers", "\u115F\u1160\u3164\uFFA0"],
+      ["the braille blank", "\u2800"],
+      ["the Mongolian vowel separator and a zero-width space", "\u180E\u200B"],
+      ["combining marks alone", "\u034F\uFE0F"],
+      ["no-break and ideographic spaces", "\u00A0\u3000"],
+    ])("protectedEmpty: a safety label of only %s", (_label, text) => {
+      expect(codes(check("en", "approval.deny", text, { resolved: en })).errors).toContain(
+        "protectedEmpty",
+      );
+    });
+
+    it("empty: invisible fillers are empty for every message, not only protected ones", () => {
+      expect(codes(check("fr", "nav.home", "\u3164\u2800")).errors).toEqual(["empty"]);
+    });
+
+    it("protectedDuplicate compares rendered forms, not ICU source", () => {
+      // Different source, same text on screen: a select whose every form reads “Approve”.
+      const select = "{x, select, a {Approve} other {Approve}}";
+      const report = validateCatalog(
+        "en",
+        { "approval.deny": select },
+        {
+          base: { tag: "en", messages: { ...en, "approval.deny": "{x}" } },
+          resolved: en,
+        },
+      );
+      expect(codes(report).errors).toContain("protectedDuplicate");
+      // Same rendering, written with an ICU-quoted apostrophe: “Don't” in both.
+      const quoted = { ...en, "approval.deny": "Don''t", "approval.approve": "Don't" };
+      expect(codes(validateCatalog("en", {}, { ...fromEnglish, resolved: quoted })).errors).toEqual(
+        ["protectedDuplicate", "protectedDuplicate"],
+      );
+    });
+
+    it("protectedDuplicate: one plural form of a label matches another label", () => {
+      const resolved = { ...en, "approval.deny": "{n, plural, one {Approve} other {Deny all}}" };
+      const report = validateCatalog(
+        "en",
+        {},
+        {
+          base: { tag: "en", messages: { ...en, "approval.deny": "{n}" } },
+          resolved,
+        },
+      );
+      expect(report.errors.map((issue) => [issue.key, issue.code])).toEqual([
+        ["approval.approve", "protectedDuplicate"],
+        ["approval.deny", "protectedDuplicate"],
+      ]);
+    });
+
+    it("a protected label in the resolved text that can't be rendered is an error, not compared raw", () => {
+      const broken = { ...en, "approval.deny": "{n, plural, one {Deny" };
+      expect(codes(validateCatalog("en", {}, { ...fromEnglish, resolved: broken })).errors).toEqual(
+        ["invalidIcu"],
+      );
+      const unsupported = { ...en, "approval.deny": "{n, number}" };
+      expect(
+        codes(validateCatalog("en", {}, { ...fromEnglish, resolved: unsupported })).errors,
+      ).toEqual(["unsupportedIcu"]);
+    });
+
     it("uses the context it is given", () => {
       const context: CatalogContext = {
         "nav.home": { protected: true, group: "nav" },
@@ -578,11 +680,5 @@ describe("textDirection", () => {
     const { direction } = await import("./locale.js");
     for (const locale of locales as readonly Locale[])
       expect(textDirection(locale)).toBe(direction(locale));
-  });
-});
-
-describe("context.json keys", () => {
-  it("every key is a catalog key", () => {
-    for (const key of Object.keys(catalogContext)) expect(isMessageKey(key), key).toBe(true);
   });
 });

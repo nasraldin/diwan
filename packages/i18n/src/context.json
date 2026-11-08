@@ -255,5 +255,90 @@
     "args": {
       "minutes": 15
     }
+  },
+  "textCheck.unknownKey": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.invalidIcu": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.unsupportedIcu": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.argumentMissing": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "argument": "{count}"
+    },
+    "note": "{argument} is a placeholder written in braces, such as {count}. Keep it left to right."
+  },
+  "textCheck.argumentUnknown": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "argument": "{devise}"
+    },
+    "note": "{argument} is a placeholder written in braces, such as {count}. Keep it left to right."
+  },
+  "textCheck.formMissing": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "form": "few"
+    },
+    "note": "{form} is a CLDR plural form name: zero, one, two, few, many or other."
+  },
+  "textCheck.markup": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.bidiOverride": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.isolateUnbalanced": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.empty": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.tooLong": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.packTooLarge": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.protectedEmpty": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.protectedDuplicate": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "other": "approval.approve"
+    },
+    "note": "{other} is the key of the other label."
+  },
+  "textCheck.sameAsSource": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "textCheck.overMaxLength": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "max": 24
+    }
+  },
+  "textCheck.glossaryTerm": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "term": "Device",
+      "translation": "جهاز متصل"
+    },
+    "note": "{term} is the English glossary term; {translation} is its translation in the language being checked."
+  },
+  "textCheck.unisolatedRun": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "args": {
+      "run": "09:30"
+    },
+    "note": "{run} is the Latin, code or symbol text found bare in right-to-left text."
+  },
+  "textCheck.endPunctuation": {
+    "where": ["S17 · Languages & text", "diwan i18n validate"]
   }
 }
