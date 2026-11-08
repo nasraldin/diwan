@@ -1,0 +1,588 @@
+import { describe, expect, it } from "vitest";
+
+import { type Locale, catalogs, isMessageKey, locales } from "./catalogs.js";
+import { type CatalogContext, catalogContext } from "./context.js";
+import { MAX_VARIANTS, parseMessage } from "./icu.js";
+import {
+  type CatalogReport,
+  MAX_MESSAGE_LENGTH,
+  MAX_PACK_BYTES,
+  type Messages,
+  type ValidateCatalogOptions,
+  catalogErrorCodes,
+  catalogWarningCodes,
+  textDirection,
+  unisolatedRuns,
+  validateCatalog,
+} from "./validate.js";
+
+const LRI = "\u2066";
+const FSI = "\u2068";
+const PDI = "\u2069";
+
+const en = catalogs.en as Messages;
+const ar = catalogs.ar as Messages;
+const fromEnglish: ValidateCatalogOptions = { base: { tag: "en", messages: en } };
+
+/** Validates one message as custom text or a pack entry. */
+const check = (
+  tag: string,
+  key: string,
+  text: string,
+  options: Partial<ValidateCatalogOptions> = {},
+): CatalogReport => validateCatalog(tag, { [key]: text }, { ...fromEnglish, ...options });
+
+const codes = (report: CatalogReport): { errors: string[]; warnings: string[] } => ({
+  errors: report.errors.map((issue) => issue.code),
+  warnings: report.warnings.map((issue) => issue.code),
+});
+
+describe("built-in catalogs (docs/21 §5)", () => {
+  it("English passes with no errors and no warnings", () => {
+    expect(validateCatalog("en", en, fromEnglish)).toEqual({ errors: [], warnings: [] });
+  });
+
+  it("Arabic passes with no errors and no warnings", () => {
+    expect(validateCatalog("ar", ar, fromEnglish)).toEqual({ errors: [], warnings: [] });
+  });
+
+  it("English also passes against Arabic as its source", () => {
+    expect(validateCatalog("en", en, { base: { tag: "ar", messages: ar } }).errors).toEqual([]);
+  });
+});
+
+describe("issues", () => {
+  it("each reason is a catalog key, textCheck.<code>, with text in both languages", () => {
+    for (const code of [...catalogErrorCodes, ...catalogWarningCodes]) {
+      const key = `textCheck.${code}`;
+      expect(isMessageKey(key), key).toBe(true);
+      for (const locale of locales)
+        expect((catalogs[locale] as Messages)[key], `${locale} ${key}`).toBeTruthy();
+    }
+  });
+
+  it("carry the key, the code, the reason and the parameters for the reason", () => {
+    expect(check("ar", "count.task", "{count, plural, other {# مهمة}}").errors[0]).toEqual({
+      key: "count.task",
+      code: "formMissing",
+      reason: "textCheck.formMissing",
+      params: { form: "zero", argument: "{count}" },
+    });
+  });
+
+  it("throws on a tag that is not BCP 47", () => {
+    expect(() => validateCatalog("not a tag", {}, fromEnglish)).toThrow(RangeError);
+  });
+});
+
+describe("errors (block publish and import)", () => {
+  it("unknownKey: a key the source does not have", () => {
+    expect(codes(check("fr", "nav.nowhere", "Nulle part")).errors).toEqual(["unknownKey"]);
+  });
+
+  it.each([
+    ["an unclosed brace", "{count, plural, one {# tâche} other {# tâches}"],
+    ["a misspelt keyword", "{count, plurl, one {# tâche} other {# tâches}}"],
+    ["a duplicate form", "{count, plural, one {a} one {b} other {c}}"],
+    ["a decimal exact value", "{count, plural, =1.5 {a} one {b} other {c}}"],
+  ])("invalidIcu: %s", (_label, text) => {
+    const report = check("fr", "count.task", text);
+    expect(codes(report).errors).toEqual(["invalidIcu"]);
+    expect(report.errors[0]?.params).toHaveProperty("position");
+  });
+
+  it.each([
+    ["a number format", "{count, number} tâches", "number"],
+    ["a date", "Le {count, date, short}", "date"],
+    ["a time", "À {count, time}", "time"],
+    ["an ordinal", "{count, selectordinal, one {#re} other {#e}}", "selectordinal"],
+    ["an offset", "{count, plural, offset:1 one {a} many {b} other {c}}", "offset"],
+    [
+      "a word that is not a CLDR category",
+      "{count, plural, one {a} lots {b} many {c} other {d}}",
+      "pluralSelector",
+    ],
+    [
+      "a negative exact value",
+      "{count, plural, =-1 {a} one {b} many {c} other {d}}",
+      "pluralSelector",
+    ],
+  ])("unsupportedIcu: %s", (_label, text, feature) => {
+    const report = check("fr", "count.task", text);
+    expect(codes(report).errors).toEqual(["unsupportedIcu"]);
+    expect(report.errors[0]?.params).toEqual({ features: feature });
+  });
+
+  it("unsupportedIcu: more combinations of forms than every client formats cheaply", () => {
+    // Two-form selects in a row multiply: 2^10 = 1024 combinations is the limit, 2^11 is over.
+    const selects = (count: number): string =>
+      Array.from({ length: count }, (_, n) => `{s${String(n)}, select, a {x} other {y}}`).join(" ");
+    expect(parseMessage(selects(10)).variants).toHaveLength(MAX_VARIANTS);
+    expect(parseMessage(selects(11)).unsupported).toEqual(["tooManyVariants"]);
+    expect(
+      codes(
+        check("fr", "nav.home", selects(11), {
+          base: { tag: "en", messages: { "nav.home": selects(11) } },
+        }),
+      ).errors,
+    ).toEqual(["unsupportedIcu"]);
+  });
+
+  it("accepts the subset: arguments, cardinal plural with categories and =N, select, #", () => {
+    const text =
+      "{count, plural, =0 {Aucune tâche} one {# tâche pour {name}} many {# tâches} other {{kind, select, bug {# bogues} other {# tâches}}}}";
+    const report = validateCatalog(
+      "fr",
+      { "count.task": text },
+      { base: { tag: "en", messages: { "count.task": "{count} {name} {kind}" } } },
+    );
+    expect(report.errors).toEqual([]);
+  });
+
+  it("argumentMissing: a placeholder of the source is not used", () => {
+    const report = check("fr", "notification.auth.new_device.title", "Nouvelle connexion");
+    expect(report.errors).toEqual([
+      {
+        key: "notification.auth.new_device.title",
+        code: "argumentMissing",
+        reason: "textCheck.argumentMissing",
+        params: { argument: "{device}" },
+      },
+    ]);
+  });
+
+  it("argumentUnknown: a misspelt placeholder", () => {
+    const report = check(
+      "fr",
+      "notification.auth.new_device.title",
+      "Nouvelle connexion sur {devise}",
+    );
+    expect(codes(report).errors).toEqual(["argumentMissing", "argumentUnknown"]);
+    expect(report.errors[1]?.params).toEqual({ argument: "{devise}" });
+  });
+
+  it("formMissing: a plural lacks a category Intl.PluralRules requires", () => {
+    // Arabic needs zero, one, two, few, many and other; `=0` does not stand in for `zero`.
+    const report = check(
+      "ar",
+      "count.task",
+      "{count, plural, =0 {لا مهام} one {مهمة واحدة} other {# مهمة}}",
+    );
+    expect(report.errors.map((issue) => issue.params?.["form"])).toEqual([
+      "zero",
+      "two",
+      "few",
+      "many",
+    ]);
+  });
+
+  it("formMissing: a plural or a select lacks other", () => {
+    expect(check("en", "count.task", "{count, plural, one {# task}}").errors[0]?.params).toEqual({
+      form: "other",
+      argument: "{count}",
+    });
+    const select = check("fr", "nav.home", "{x, select, a {Accueil}}", {
+      base: { tag: "en", messages: { "nav.home": "{x}" } },
+    });
+    expect(select.errors.map((issue) => [issue.code, issue.params?.["form"]])).toEqual([
+      ["formMissing", "other"],
+    ]);
+  });
+
+  it("formMissing follows the language: French needs many, Japanese only other", () => {
+    expect(
+      check("fr", "count.task", "{count, plural, one {# tâche} other {# tâches}}").errors[0]
+        ?.params,
+    ).toEqual({
+      form: "many",
+      argument: "{count}",
+    });
+    expect(check("ja", "count.task", "{count, plural, other {#件のタスク}}").errors).toEqual([]);
+  });
+
+  it.each(["<b>Tâche</b>", "Tâche</a>", "Tâche <!-- note -->", "<script>x</script>", "<é>"])(
+    "markup: %s",
+    (text) => {
+      expect(codes(check("fr", "nav.home", text)).errors).toEqual(["markup"]);
+    },
+  );
+
+  it.each(["moins de <50", "<= 3", "< 10", "a <=b", "x<3"])("not markup: %s", (text) => {
+    expect(codes(check("fr", "nav.home", text)).errors).toEqual([]);
+  });
+
+  it.each(["\u202A", "\u202B", "\u202C", "\u202D", "\u202E"])("bidiOverride: U+%s", (char) => {
+    expect(codes(check("fr", "nav.home", `Acc${char}ueil`)).errors).toEqual(["bidiOverride"]);
+  });
+
+  it("allows ZWNJ and ZWJ (Persian needs them) and balanced isolates", () => {
+    expect(check("fa", "nav.home", "می\u200Cخواهم").errors).toEqual([]);
+    expect(check("fa", "nav.home", "a\u200Db").errors).toEqual([]);
+    expect(
+      check("fa", "nav.home", `خانه ${LRI}Home${PDI} ${FSI}x${LRI}y${PDI}${PDI}`).errors,
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["an opener with no close", `${LRI}Home`],
+    ["a close with no opener", `Home${PDI}`],
+    ["closed before opened", `${PDI}Home${LRI}`],
+    [
+      "unbalanced in one plural form only",
+      `{count, plural, one {${LRI}#} many {#} other {#${PDI}}}`,
+    ],
+  ])("isolateUnbalanced: %s", (_label, text) => {
+    const key = text.includes("plural") ? "count.task" : "nav.home";
+    expect(codes(check("fr", key, text)).errors).toContain("isolateUnbalanced");
+  });
+
+  it.each([
+    ["nothing", ""],
+    ["spaces", "   "],
+    ["only invisible marks", `${LRI}${PDI}`],
+    ["an empty plural form", "{count, plural, one {} many {#} other {# tâches}}"],
+  ])("empty: %s", (_label, text) => {
+    const key = text.includes("plural") ? "count.task" : "nav.home";
+    expect(codes(check("fr", key, text)).errors).toContain("empty");
+  });
+
+  it("a placeholder alone is not empty", () => {
+    expect(check("fr", "notification.auth.new_device.title", "{device}").errors).toEqual([]);
+  });
+
+  it("tooLong: more than 1,000 characters", () => {
+    expect(check("fr", "nav.home", "é".repeat(MAX_MESSAGE_LENGTH)).errors).toEqual([]);
+    expect(check("fr", "nav.home", "é".repeat(MAX_MESSAGE_LENGTH + 1)).errors).toEqual([
+      { key: "nav.home", code: "tooLong", reason: "textCheck.tooLong", params: { max: 1000 } },
+    ]);
+  });
+
+  it("packTooLarge: the whole pack over 2 MB", () => {
+    // 1,100 messages of 999 “é” (2 bytes each in UTF-8) are about 2.2 MB.
+    const big = Object.fromEntries(
+      Array.from({ length: 1100 }, (_, n) => [`x.${String(n)}`, "é".repeat(999)]),
+    );
+    expect(new TextEncoder().encode(JSON.stringify(big)).length).toBeGreaterThan(MAX_PACK_BYTES);
+    const report = validateCatalog("fr", big, fromEnglish);
+    expect(report.errors.filter((issue) => issue.code === "packTooLarge")).toEqual([
+      expect.objectContaining({
+        key: null,
+        code: "packTooLarge",
+        reason: "textCheck.packTooLarge",
+      }),
+    ]);
+    expect(codes(validateCatalog("fr", { "nav.home": "Accueil" }, fromEnglish)).errors).toEqual([]);
+  });
+
+  describe("protected keys (docs/21 §9)", () => {
+    it("protectedEmpty: a safety label is empty", () => {
+      expect(codes(check("fr", "approval.deny", " ")).errors).toEqual(["protectedEmpty"]);
+    });
+
+    it("protectedDuplicate: Deny reads the same as Approve", () => {
+      const report = check("en", "approval.deny", "Approve", {
+        base: { tag: "en", messages: en },
+        resolved: en,
+      });
+      expect(report.errors).toEqual([
+        {
+          key: "approval.approve",
+          code: "protectedDuplicate",
+          reason: "textCheck.protectedDuplicate",
+          params: { other: "approval.deny" },
+        },
+        {
+          key: "approval.deny",
+          code: "protectedDuplicate",
+          reason: "textCheck.protectedDuplicate",
+          params: { other: "approval.approve" },
+        },
+      ]);
+    });
+
+    it("compares labels without case, spacing or invisible marks", () => {
+      expect(
+        codes(check("en", "approval.deny", ` approve${LRI}${PDI} `, { resolved: en })).errors,
+      ).toContain("protectedDuplicate");
+    });
+
+    it("runs on the resolved bundle: a draft clashes with published custom text", () => {
+      // Published custom text made Deny read «إيقاف»; a draft that sets Approve to the same
+      // text clashes with it, though the draft alone holds no duplicate.
+      const resolved = { ...ar, "approval.deny": "إيقاف" };
+      const report = check("ar", "approval.approve", "إيقاف", { resolved });
+      expect(report.errors.map((issue) => [issue.key, issue.code])).toEqual([
+        ["approval.approve", "protectedDuplicate"],
+        ["approval.deny", "protectedDuplicate"],
+      ]);
+    });
+
+    it("a label equal to one in another group is fine (status and severity both say Needs you)", () => {
+      expect(validateCatalog("en", en, fromEnglish).errors).toEqual([]);
+      expect(en["status.needs_you"]).toBe(en["severity.needs_you"]);
+    });
+
+    it("uses the context it is given", () => {
+      const context: CatalogContext = {
+        "nav.home": { protected: true, group: "nav" },
+        "nav.board": { protected: true, group: "nav" },
+      };
+      const report = validateCatalog(
+        "en",
+        { "nav.home": "Board" },
+        { ...fromEnglish, context, resolved: en },
+      );
+      expect(codes(report).errors).toEqual(["protectedDuplicate", "protectedDuplicate"]);
+    });
+  });
+});
+
+describe("warnings (never block)", () => {
+  it("sameAsSource: the text is the source text", () => {
+    expect(codes(check("fr", "nav.home", "Home")).warnings).toEqual(["sameAsSource"]);
+  });
+
+  it("sameAsSource does not apply to custom text in the source language itself", () => {
+    expect(check("en", "nav.home", "Home").warnings).toEqual([]);
+  });
+
+  it("overMaxLength: longer than maxLength in context.json, with sample values", () => {
+    const context: CatalogContext = {
+      "nav.home": { maxLength: 8 },
+      "notification.auth.new_device.title": { maxLength: 30, args: { device: "MacBook Pro" } },
+      "count.task": { maxLength: 9, args: { count: 1234 } },
+    };
+    const options = { context };
+    expect(check("fr", "nav.home", "Accueil", options).warnings).toEqual([]);
+    expect(check("fr", "nav.home", "Page d’accueil", options).warnings).toEqual([
+      {
+        key: "nav.home",
+        code: "overMaxLength",
+        reason: "textCheck.overMaxLength",
+        params: { max: 8, length: 14 },
+      },
+    ]);
+    // “Nouvelle connexion sur MacBook Pro” is 34 characters with the sample device.
+    expect(
+      codes(
+        check(
+          "fr",
+          "notification.auth.new_device.title",
+          "Nouvelle connexion sur {device}",
+          options,
+        ),
+      ).warnings,
+    ).toEqual(["overMaxLength"]);
+    // `#` is the sample count formatted for the language: “1 234 tâches” is 12.
+    const plural = check(
+      "fr",
+      "count.task",
+      "{count, plural, =0 {Aucune} one {# tâche} many {# tâches} other {# tâches}}",
+      options,
+    );
+    expect(plural.warnings[0]?.params).toMatchObject({ max: 9 });
+  });
+
+  it("overMaxLength does not count invisible isolates", () => {
+    const context: CatalogContext = { "nav.home": { maxLength: 4 } };
+    expect(check("ar", "nav.home", `${LRI}Home${PDI}`, { context }).warnings).toEqual([]);
+  });
+
+  describe("glossaryTerm", () => {
+    it("the English source uses a glossary term and the translation does not", () => {
+      // “Sign in again on this device.”: Arabic must use «جهاز متصل», the glossary’s Device.
+      const text = "تعذّر على ديوان قراءة مفتاح هذه الآلة. سجّل الدخول من جديد عليها.";
+      expect(check("ar", "validation.deviceKey", text).warnings).toEqual([
+        {
+          key: "validation.deviceKey",
+          code: "glossaryTerm",
+          reason: "textCheck.glossaryTerm",
+          params: { term: "Device", translation: "جهاز متصل" },
+        },
+      ]);
+    });
+
+    it("uses the pack’s own glossary translation", () => {
+      const resolved = { "glossary.task": "Tâche", "glossary.project": "Projet" };
+      expect(
+        check(
+          "fr",
+          "count.task",
+          "{count, plural, one {# travail} many {# travaux} other {# travaux}}",
+          { resolved },
+        ).warnings,
+      ).toEqual([
+        expect.objectContaining({
+          code: "glossaryTerm",
+          params: { term: "Task", translation: "Tâche" },
+        }),
+      ]);
+      expect(
+        check(
+          "fr",
+          "count.task",
+          "{count, plural, =0 {Aucune tâche} one {# tâche} many {# tâches} other {# tâches}}",
+          { resolved },
+        ).warnings,
+      ).toEqual([]);
+    });
+
+    it("matches Arabic with the article, attached letters and ة/ت folded", () => {
+      // «جلستك» and «لهذه الجلسة» both use «جلسة».
+      expect(check("ar", "error.unauthorized", ar["error.unauthorized"] ?? "").warnings).toEqual(
+        [],
+      );
+      expect(
+        check("ar", "validation.accessToken", ar["validation.accessToken"] ?? "").warnings,
+      ).toEqual([]);
+    });
+
+    it("accepts other forms of a term from context.json (an Arabic broken plural)", () => {
+      expect(catalogContext["glossary.device"]?.forms?.["ar"]).toContain("الأجهزة المتصلة");
+      expect(check("ar", "notificationAction.openDevices", "عرض الأجهزة المتصلة").warnings).toEqual(
+        [],
+      );
+      expect(
+        codes(check("ar", "notificationAction.openDevices", "عرض الأجهزة", { context: {} }))
+          .warnings,
+      ).toEqual(["glossaryTerm"]);
+    });
+
+    it("skips a term the message uses in another sense (unrelatedTerms)", () => {
+      expect(catalogContext["error.session_locked"]?.unrelatedTerms).toEqual(["glossary.locked"]);
+      const text = ar["error.session_locked"] ?? "";
+      expect(codes(check("ar", "error.session_locked", text, { context: {} })).warnings).toEqual([
+        "glossaryTerm",
+      ]);
+      expect(check("ar", "error.session_locked", text).warnings).toEqual([]);
+    });
+
+    it("does not run on English, which is where the terms come from", () => {
+      expect(
+        check("en", "validation.deviceKey", "Sign in again on this computer.").warnings,
+      ).toEqual([]);
+    });
+  });
+
+  describe("unisolatedRun (right-to-left languages)", () => {
+    it("warns for a Latin, code or symbol run left bare, in Arabic, Hebrew and Persian", () => {
+      expect(
+        check("ar", "validation.clockTime", "اكتب الوقت بنظام 24 ساعة، مثل 09:30.").warnings,
+      ).toEqual([
+        {
+          key: "validation.clockTime",
+          code: "unisolatedRun",
+          reason: "textCheck.unisolatedRun",
+          params: { run: "09:30." },
+        },
+      ]);
+      expect(codes(check("he", "nav.home", "בית Diwan")).warnings).toEqual(["unisolatedRun"]);
+      expect(codes(check("fa", "nav.home", "خانه Diwan")).warnings).toEqual(["unisolatedRun"]);
+    });
+
+    it("accepts isolated runs, numbers, punctuation and placeholders", () => {
+      expect(
+        check("ar", "validation.clockTime", ar["validation.clockTime"] ?? "").warnings,
+      ).toEqual([]);
+      expect(check("he", "nav.home", `בית ${LRI}Diwan${PDI} 24`).warnings).toEqual([]);
+      expect(
+        check("ar", "notification.auth.new_device.title", `تسجيل دخول جديد من ${FSI}{device}${PDI}`)
+          .warnings,
+      ).toEqual([]);
+    });
+
+    it("does not run on left-to-right languages", () => {
+      expect(
+        check("fr", "validation.clockTime", "Saisissez une heure sur 24 heures, comme 09:30.")
+          .warnings,
+      ).toEqual([]);
+    });
+
+    it.each([
+      "مثل <50.",
+      "مثل 09:30.",
+      "من Telegram",
+      "بالحروف a–f",
+      "الأرقام 0–9",
+      "أوله https://",
+      `مثل ${LRI}AJR${PDI} أو AJR-142.`,
+    ])("unisolatedRuns finds the bare run in %s", (text) => {
+      expect(unisolatedRuns(text)).not.toEqual([]);
+    });
+
+    it.each([
+      `مثل ${LRI}<50${PDI}.`,
+      `بنظام 24 ساعة، مثل ${LRI}09:30${PDI}.`,
+      `من ${LRI}Telegram${PDI} أو ${LRI}WhatsApp${PDI}`,
+      `(${LRI}<${PDI} أو ${LRI}>=${PDI})، مثل ${LRI}<50${PDI}.`,
+      "جارٍ التحقّق من الاتصال…",
+      "3 مشاريع",
+    ])("unisolatedRuns accepts %s", (text) => {
+      expect(unisolatedRuns(text)).toEqual([]);
+    });
+  });
+
+  describe("endPunctuation", () => {
+    it("a sentence that loses its full stop, or a helper that gains one", () => {
+      expect(
+        codes(check("fr", "validation.clockTime", "Saisissez une heure sur 24 heures, comme 09:30"))
+          .warnings,
+      ).toEqual(["endPunctuation"]);
+      // Setting descriptions are one-line helpers with no full stop (docs/19 §3).
+      expect(
+        codes(
+          check(
+            "fr",
+            "settings.notifications.quietHours.description",
+            "Seules les notifications critiques passent.",
+          ),
+        ).warnings,
+      ).toEqual(["endPunctuation"]);
+    });
+
+    it("treats the punctuation of other scripts as the same mark", () => {
+      expect(check("ar", "validation.issue.custom", "تحقّق من هذه القيمة.").warnings).toEqual([]);
+      expect(check("ja", "validation.issue.custom", "この値を確認してください。").warnings).toEqual(
+        [],
+      );
+      expect(check("ar", "error.not_found", "أين هو؟").warnings.map((issue) => issue.code)).toEqual(
+        ["endPunctuation"],
+      );
+    });
+
+    it("looks through closing quotes and isolates", () => {
+      expect(check("fr", "validation.issue.custom", "Vérifiez « cette valeur ».").warnings).toEqual(
+        [],
+      );
+      expect(check("ar", "validation.issue.custom", `تحقّق من ${LRI}x.${PDI}`).warnings).toEqual(
+        [],
+      );
+    });
+  });
+});
+
+describe("textDirection", () => {
+  it.each([
+    ["ar", "rtl"],
+    ["he", "rtl"],
+    ["fa", "rtl"],
+    ["ur", "rtl"],
+    ["en", "ltr"],
+    ["fr", "ltr"],
+    ["pt-BR", "ltr"],
+  ] as const)("%s is %s", (tag, dir) => {
+    expect(textDirection(tag)).toBe(dir);
+  });
+
+  it("agrees with direction() for the built-in languages", async () => {
+    const { direction } = await import("./locale.js");
+    for (const locale of locales as readonly Locale[])
+      expect(textDirection(locale)).toBe(direction(locale));
+  });
+});
+
+describe("context.json keys", () => {
+  it("every key is a catalog key", () => {
+    for (const key of Object.keys(catalogContext)) expect(isMessageKey(key), key).toBe(true);
+  });
+});
