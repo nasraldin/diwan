@@ -95,7 +95,7 @@ Custom text applies everywhere the key is used: every screen, every device, noti
 - `base` is the text being translated from, `{ tag, messages }`: English for Arabic, the resolved base language for a pack, the built-in catalog itself for custom text in a built-in language. Unknown keys and arguments are checked against it.
 - `context` defaults to the built-in `context.json`.
 - `resolved` is the text already in force for the language (built-in + custom text + draft) without `messages`. The protected checks run on what the screen would show: the base messages (the fallback), then the built-in catalog of a built-in language, then `resolved`, then `messages`. So leaving `resolved` out still compares against the built-in labels, and a protected key with no text anywhere is `protectedEmpty`.
-- An invalid BCP 47 `tag` throws `RangeError`.
+- Tags are read without case and canonicalised first (`canonicalTag`: `AR` → `ar`, `AR-eg` → `ar-EG`, RFC 5646 §2.1.1), for `tag` and `base.tag` alike. Only `en` and `ar` themselves are built-in; a regional tag such as `ar-EG` is a pack. An invalid BCP 47 tag throws `RangeError`.
 
 **Errors** (block publish and import):
 

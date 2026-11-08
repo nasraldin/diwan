@@ -24,6 +24,7 @@ export {
   MAX_MESSAGE_LENGTH,
   MAX_PACK_BYTES,
   catalogErrorCodes,
+  canonicalTag,
   catalogWarningCodes,
   textDirection,
   unisolatedRuns,

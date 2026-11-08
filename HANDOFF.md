@@ -67,6 +67,14 @@ Branch `diwan/DIW-512-validate-catalog`. Spec: docs/21 §3, §5, §8.1, §9; ADR
   length and skeleton; spaces count in length. Test “overMaxLength does not count characters the empty check
   treats as invisible”.
 
+## Codex round 2 (fa8661f): R1–R6 resolved; R7 fixed
+- R7 tags compared case-sensitively (`AR` missed the built-in Arabic) → `validateCatalog` canonicalises `tag` and
+  `base.tag` with `Intl.getCanonicalLocales` (`canonicalTag`, exported) before anything else; invalid → RangeError.
+  Only canonical `en`/`ar` are built-in; `ar-EG` is a pack. Audit: `textDirection` (Intl.Locale) and the glossary
+  skip (`Intl.Locale#language`) are case-insensitive already; `createI18n`/`direction`/`intlLocale` take the typed
+  `Locale` (`"en" | "ar"`), so no free-form tag reaches them. Tests: “reads the tag %s as ar…” (AR, Ar, aR),
+  “reads the base tag without case…”, “a regional tag such as AR-eg is a pack”, “canonicalTag fixes case…”.
+
 ## Open questions
 - None.
 

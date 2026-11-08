@@ -85,6 +85,13 @@ const ISOLATE_CLOSE = "\u2069";
 const FORMAT = /\p{Cf}/gu;
 const PLACEHOLDER = "\uFFFC";
 
+/** The canonical form of a BCP 47 tag (`AR-eg` → `ar-EG`); `RangeError` if it isn't one. */
+export function canonicalTag(tag: string): string {
+  const [canonical] = Intl.getCanonicalLocales(tag);
+  if (canonical === undefined) throw new RangeError(`Not a language tag: ${tag}`);
+  return canonical;
+}
+
 const isBuiltIn = (tag: string): tag is Locale => (locales as readonly string[]).includes(tag);
 const numberLocale = (tag: string): string => (isBuiltIn(tag) ? intlLocale(tag) : tag);
 /** Length in Unicode code points, as people count characters (not UTF-16 units). */
@@ -241,18 +248,23 @@ const literalText = (structure: MessageStructure): string =>
  * against docs/21 §5. The same function runs in the package tests, the editor, the server, the
  * CLI and the translation loop (L2). Built-in catalogs pass with no errors and no warnings.
  *
- * Throws `RangeError` if `tag` is not a valid BCP 47 tag.
+ * The tag is read case-insensitively and canonicalised (`AR` → `ar`); only `en` and `ar`
+ * themselves are the built-in languages, so `ar-EG` is a pack. Throws `RangeError` if `tag`
+ * (or `base.tag`) is not a valid BCP 47 tag.
  */
 export function validateCatalog(
-  tag: string,
+  languageTag: string,
   messages: Messages,
   options: ValidateCatalogOptions,
 ): CatalogReport {
+  // BCP 47 tags ignore case (RFC 5646 §2.1.1): `AR` is `ar`, `AR-eg` is `ar-EG`. Everything
+  // below (built-in lookup, plural rules, glossary forms) uses the canonical form.
+  const tag = canonicalTag(languageTag);
   const pluralRules = new Intl.PluralRules(tag);
   const required = new Set([...pluralRules.resolvedOptions().pluralCategories, "other"]);
   const context = options.context ?? catalogContext;
   const { base } = options;
-  const sameLanguage = base.tag === tag;
+  const sameLanguage = canonicalTag(base.tag) === tag;
   const rtl = textDirection(tag) === "rtl";
   const numbers = new Intl.NumberFormat(numberLocale(tag));
   const merged: Messages = { ...options.resolved, ...messages };

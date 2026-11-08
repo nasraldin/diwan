@@ -10,6 +10,7 @@ import {
   type Messages,
   type ValidateCatalogOptions,
   catalogErrorCodes,
+  canonicalTag,
   catalogWarningCodes,
   textDirection,
   unisolatedRuns,
@@ -68,6 +69,61 @@ describe("issues", () => {
       reason: "textCheck.formMissing",
       params: { form: "zero", argument: "{count}" },
     });
+  });
+
+  it.each(["AR", "Ar", "aR"])(
+    "reads the tag %s as ar: BCP 47 tags ignore case (RFC 5646 §2.1.1)",
+    (tag) => {
+      const deny = { "approval.deny": "موافقة" };
+      expect(validateCatalog(tag, deny, fromEnglish)).toEqual(
+        validateCatalog("ar", deny, fromEnglish),
+      );
+      expect(codes(validateCatalog(tag, deny, fromEnglish)).errors).toEqual([
+        "protectedDuplicate",
+        "protectedDuplicate",
+      ]);
+      // The built-in Arabic glossary and its forms are found too.
+      expect(check(tag, "notificationAction.openDevices", "عرض الأجهزة المتصلة").warnings).toEqual(
+        [],
+      );
+    },
+  );
+
+  it("reads the base tag without case: EN custom text in en is not “same as source”", () => {
+    const report = validateCatalog(
+      "en",
+      { "nav.home": "Home" },
+      {
+        base: { tag: "EN", messages: en },
+      },
+    );
+    expect(report.warnings).toEqual([]);
+  });
+
+  it("a regional tag such as AR-eg is a pack (ar-EG), not the built-in Arabic", () => {
+    // Canonical case, Arabic plural rules and direction, but no built-in Arabic text under it:
+    // labels it doesn't have fall back to its base.
+    const report = validateCatalog(
+      "AR-eg",
+      { "count.task": "{count, plural, one {مهمة} other {# مهام}}" },
+      fromEnglish,
+    );
+    expect(report.errors.map((issue) => issue.params?.["form"])).toEqual([
+      "zero",
+      "two",
+      "few",
+      "many",
+    ]);
+    expect(codes(validateCatalog("AR-eg", { "nav.home": "Home" }, fromEnglish)).warnings).toContain(
+      "unisolatedRun",
+    );
+  });
+
+  it("canonicalTag fixes case and rejects what isn't a tag", () => {
+    expect(canonicalTag("AR")).toBe("ar");
+    expect(canonicalTag("AR-eg")).toBe("ar-EG");
+    expect(canonicalTag("pt-br")).toBe("pt-BR");
+    expect(() => canonicalTag("not a tag")).toThrow(RangeError);
   });
 
   it("throws on a tag that is not BCP 47", () => {
