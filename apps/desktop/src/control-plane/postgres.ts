@@ -5,7 +5,6 @@ import { createRequire } from "node:module";
 import { arch, platform } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 import type { Logger } from "pino";
@@ -41,7 +40,7 @@ export interface PostgresBinaries {
  * cut the control plane's ordered shutdown short.
  */
 export function postgresBinaries(): PostgresBinaries {
-  const entry = fileURLToPath(import.meta.resolve("embedded-postgres"));
+  const entry = createRequire(import.meta.url).resolve("embedded-postgres");
   const require = createRequire(entry);
   const name = `@embedded-postgres/${platform()}-${arch()}`;
   let platformEntry: string;
