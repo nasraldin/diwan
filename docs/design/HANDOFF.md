@@ -350,3 +350,4 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Design System: added `Icon/Paint Board` (Hugeicons paint-board, `305:1709`). **Publish the Design System**, then swap the sparkle placeholder on the 8 `Setting · Character colour` rows (layer `Role icon · Paint Board`) to it.
 - `Icon/Paint Board` is published and swapped into all eight `Setting · Character colour` rows.
 - Design gap for implementation (plan N3.6): Monkey v1 and Donkey v1 startup sequences are not designed yet; only Robot v1 has the 11-pose startup.
+- Page 02 now has Character startup and Interaction sections for Monkey v1 and Donkey v1 (Dark and Light, 32 frames each), mirroring Robot v1 on the shared eye anchor; Robot's sections are renamed "· Robot v1". Animals scale through Compress, cross-fade into the attachment in Rise, and show their identity mark when docked.

@@ -173,7 +173,7 @@ Switch tracks are44×24 with18×18 thumbs and equal3px insets at the active endp
 
 Every MacBook screen uses the `Device/MacBook` component from *Diwan — Mockups* (Language = English/Arabic), with `Screen` / `Screen AR` set to the matching `Screen/macOS Desktop` variant (Appearance × Language). Don't hand-build bezel, display, base or camera layers; change the device once in Mockups and accept the library update. The notch surface sits above the device at the y36 display edge, and `Show camera housing` is off because the notch covers it.
 
-Each screen is a 1920×1080 stage, following the Mockups scenes: a light stage for every screen, Dark included: a `Stage · background` layer pinned to the Light mode of `bg/canvas` with one blurred indigo glow (mirrored for Arabic). The device sits at 240,80, and the screen frame keeps its Dark or Light mode for the device and notch. Never put a device on a flat black or white box, or on a dark stage: the dark device disappears against it. Each state is one Section with four screens in a fixed order: EN Dark, EN Light, AR Dark, AR Light. Page 02 groups its screens as Reference, Character startup and Interaction. Notch surfaces inside screens are frames, not components. Mark a Section Ready for dev when the state is final.
+Each screen is a 1920×1080 stage, following the Mockups scenes: a light stage for every screen, Dark included: a `Stage · background` layer pinned to the Light mode of `bg/canvas` with one blurred indigo glow (mirrored for Arabic). The device sits at 240,80, and the screen frame keeps its Dark or Light mode for the device and notch. Never put a device on a flat black or white box, or on a dark stage: the dark device disappears against it. Each state is one Section with four screens in a fixed order: EN Dark, EN Light, AR Dark, AR Light. Page 02 has a Reference section, then one Character startup and one Interaction section per character (Robot v1, Monkey v1, Donkey v1), stacked in a column per character. Notch surfaces inside screens are frames, not components. Mark a Section Ready for dev when the state is final.
 
 Consistency checks must traverse every current screen: hardware anchor, child containment, action label centring and intrinsic width, switch dimensions/insets, tab centring and search row centring. Pair geometry checks with enlarged control renders and representative bilingual/theme compositions. A bounds check alone does not certify optical spacing.
 
@@ -259,6 +259,15 @@ Transitions use a 320ms ease-in-out between poses (Smart Animate in the Figma pr
 | `ocean` | Ocean | أزرق محيطي | #1C5668 → #123E4E → #0B2834 → #071820 | #4096AA → #28687A → #163E4C |
 
 `Notch Character` has a `Colour` variant (Graphite, Indigo, Violet, Ocean), and `Notch Avatar` exposes its nested character, so a screen sets the colour on the avatar directly. In settings, the colour row shows four 20px swatches in 28px targets, with a 1.5px spectral ring on the selected one. Each swatch has its colour name as its accessible label. The row icon is `Icon/Paint Board` from the Design System; until the next library publish, the Notch file shows the sparkle icon in its place.
+
+**Startup and compact interaction per character.** Monkey v1 and Donkey v1 follow the Robot v1 startup timeline (2600 ms, eleven poses) and its compact interaction states. Each animal's eyes sit exactly on the Robot's eye positions in every pose, so the eye anchor never moves between characters.
+
+- **Before → Reopen:** the full animal uses the Robot's body opacity, rim opacity, glow and eye geometry for that pose.
+- **Compress:** the animal scales uniformly with its eyes (eye height 19 of 27).
+- **Rise:** the animal (eye height 15 of 27, 60% opacity) cross-fades over the black attachment (50%).
+- **Dock and Rest:** only the attachment remains, with that character's `Notch Identity` (eyes plus ear outlines).
+
+The compact interaction states (hover gaze, pressed, asymmetric blink, answer ready, reduced motion) change only the identity eyes. The full avatar appears when the notch opens (click, shortcut, Ask Diwan or a question), as described above.
 
 **Notch styles.** Notch v1 is the attached shell described above. Floating v1 keeps the same content, width, height, materials and controls, and changes only the shell:
 

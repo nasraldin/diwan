@@ -119,7 +119,8 @@ Hidden ─show─► Resting(eyes) ─event─► Peek(eyes) ─timeout─► Re
 
 | Trigger | Transition |
 |---|---|
-| Pointer enters shell, global shortcut, or Ask Diwan opens | Resting → Interacting.Idle (eyes grow into the avatar) |
+| Pointer enters the compact notch | Gaze only: identity eyes follow the pointer (≤ 1.5 px); no avatar |
+| Click on the notch, global shortcut, Ask Diwan opens, or a question needs the owner | Resting → Interacting.Idle (eyes grow into the avatar) |
 | Input focused and a keystroke within 1.5 s, or voice input active | → Listening |
 | Message sent, awaiting first token or tool result | → Thinking |
 | Tokens streaming | → Speaking (eye flicker follows token cadence, at most 6 Hz) |
@@ -335,8 +336,8 @@ onDisplaysChanged(cb: () => void): () => void;
 - [ ] Playwright captures at grow 0, 0.25, 0.5, 0.75 and 1 for each character, in EN/AR × Light/Dark. Compare 1.0 with the page-06 interaction frames.
 
 #### N3.6 Startup per character (M) — extends the startup plan
-- [ ] **Design gap first:** Figma has the startup sequence for Robot v1 only. Design Monkey and Donkey startup poses on page 02/06 (same 2600 ms timeline; the silhouette contracts into the attachment while the eyes stay continuous) and get owner sign-off.
-- [ ] Implement the startup plan tasks 1–4 inside `notch-geometry` and `ui`. Monkey and Donkey cross-fade their silhouettes into the shared attachment topology during the contract phase (1650–1900 ms).
+- [x] **Design:** Monkey v1 and Donkey v1 startup (eleven poses) and compact interaction states are on page 02, Dark and Light, built on the Robot eye anchor (docs/22, *Startup and compact interaction per character*). Owner sign-off pending.
+- [ ] Implement the startup plan tasks 1–4 inside `notch-geometry` and `ui`. Monkey and Donkey scale uniformly through Compress, then cross-fade into the shared attachment during Rise (1650–2200 ms), ending with their identity mark.
 - [ ] The startup ends in Resting (eyes) of the selected character and colour.
 
 #### N3.7 Settings: character, colour, style (M)
@@ -400,6 +401,20 @@ onDisplaysChanged(cb: () => void): () => void;
 - [ ] macOS: hardened runtime, notarisation and stapling. No Screen Recording or Accessibility entitlements; login item via `app.setLoginItemSettings`.
 - [ ] Feature flag `notch.enabled` default off until owner sign-off; dogfood for one week of daily use (docs/15: phases are used daily before the next).
 - [ ] Release notes in EN/AR, updated docs/22 and docs/13, and ADR-0013 marked Accepted.
+
+## 6a. Test machines and VMs
+
+This Mac has [Tart](https://tart.run) 2.41 and UTM installed. Apple's Virtualization framework (Tart) runs macOS and Linux guests only, so Windows uses UTM.
+
+| Target | Tool | Setup |
+|---|---|---|
+| macOS (notched) | This MacBook | Real hardware is required for notch metrics, ProMotion and focus evidence |
+| macOS (clean, no notch) | Tart macOS image (`ghcr.io/cirruslabs/macos-tahoe-xcode`, already pulled) | Fresh-install, permission and notarisation checks; the virtual display has no notch, so it tests the simulated attachment |
+| Ubuntu (latest LTS) | Tart | `tart clone ghcr.io/cirruslabs/ubuntu:latest diwan-ubuntu`, then install a desktop (`ubuntu-desktop-minimal`) to test GNOME Wayland, the XWayland opt-in and the tray fallback |
+| Fedora Workstation (latest) | Tart | `tart create --linux diwan-fedora`, then `tart run diwan-fedora --disk <Fedora Workstation aarch64 ISO>` to install. GNOME on Fedora is Wayland-only, so it tests the XWayland path and the fallback |
+| Windows 11 | UTM (Windows 11 on ARM) | Build `win-arm64` and `win-x64`; x64 runs under Windows emulation. Sign off on one real x64 PC before release |
+
+Linux and Windows images are created when Phase 4 starts; they are not part of the repository. Record each image version in the test evidence.
 
 ## 7. Dependency order
 
