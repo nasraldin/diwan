@@ -613,5 +613,97 @@ describe("RunManager", () => {
       expect(lines.join("")).not.toContain(secret);
       expect(JSON.stringify(result)).not.toContain(secret);
     });
+
+    it("R14: after finished, the adapter's cleanup runs and the agent process is gone", async () => {
+      // Reports finished, then keeps running.
+      const { runs, adapter } = await setup(
+        () => `${STARTED} ${WRITE_HANDOFF} ${SUCCEEDED} ${WAIT}`,
+      );
+      const spec = runSpec();
+      await runs.start(spec);
+      await expect.poll(() => adapter.processes.get(spec.runId)?.pid).toBeDefined();
+      const pid = adapter.processes.get(spec.runId)?.pid ?? 0;
+      await runs.settled(spec.runId);
+      expect(runs.activeRuns()).toEqual([]);
+      await expect
+        .poll(() => {
+          try {
+            process.kill(pid, 0);
+            return "alive";
+          } catch {
+            return "gone";
+          }
+        })
+        .toBe("gone");
+    });
+
+    it("R8: the stop deadline holds even when pause() never answers", async () => {
+      let stops = 0;
+      const stuckPause: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        async *start() {
+          for (let step = 0; ; step += 1) {
+            yield {
+              type: "activity",
+              payload: { summary: `step ${String(step)} ${"x".repeat(100)}` },
+            };
+            await Promise.resolve();
+          }
+        },
+        send: () => Promise.resolve(),
+        pause: () => new Promise<void>(() => undefined),
+        stop: () => {
+          stops += 1;
+          return Promise.resolve();
+        },
+      };
+      const { runs, events } = await setup(() => "", {
+        adapters: [stuckPause],
+        extra: { outboxRunMaxBytes: 2_000, outboxPauseGraceMs: 80 },
+      });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      expect(stops).toBeGreaterThan(0);
+      expect(events(spec.runId).at(-1)?.payload).toEqual({ outcome: "failed" });
+    });
+
+    it("R8: the stop deadline holds even when the agent stops yielding after the cap", async () => {
+      let stops = 0;
+      const stuckNext: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        async *start() {
+          // One event that by itself crosses the cap, then nothing, ever.
+          yield { type: "activity", payload: { summary: "x".repeat(3_000) } };
+          await new Promise(() => undefined);
+        },
+        send: () => Promise.resolve(),
+        pause: () => Promise.resolve(),
+        stop: () => {
+          stops += 1;
+          return Promise.resolve();
+        },
+      };
+      const { runs, events } = await setup(() => "", {
+        adapters: [stuckNext],
+        extra: { outboxRunMaxBytes: 2_000, outboxPauseGraceMs: 80 },
+      });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      expect(stops).toBeGreaterThan(0);
+      const stored = events(spec.runId);
+      expect(stored.find((event) => event.type === "error")?.payload).toEqual({
+        message: OUTBOX_FULL,
+        retryable: true,
+      });
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+    });
   });
 });

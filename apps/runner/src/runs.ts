@@ -27,6 +27,9 @@ import { Redactor, SecretRegistry, redactingLogger } from "./redact.js";
 export const OUTBOX_RUN_MAX_BYTES = 64 * 1024 * 1024;
 /** Unacked event bytes all runs together may hold before new output pauses its run (256 MiB). */
 export const OUTBOX_TOTAL_MAX_BYTES = 256 * 1024 * 1024;
+/** How long a run waits for its adapter's stream to close (its cleanup) after it ended. */
+const ITERATOR_CLOSE_MS = 10_000;
+
 /** Largest run log on the machine (256 MiB); past it lines are dropped with one notice. */
 export const RUN_LOG_MAX_BYTES = 256 * 1024 * 1024;
 
@@ -61,6 +64,17 @@ export interface RunManagerOptions {
   secretRegistry?: SecretRegistry;
   outboxTotalMaxBytes?: number;
   logMaxBytes?: number;
+}
+
+/** A run's watch over the outbox caps (see RunManager.capGuard). */
+interface CapGuard {
+  /** Call after every append: starts the pause and deadline if a cap was crossed. */
+  check(): void;
+  /** Resolves when the run stayed over a cap past its deadline. */
+  expired: Promise<"expired">;
+  /** Waits until acks bring the run under the caps, or the deadline passes. */
+  waitForRoom(): Promise<"room" | "expired">;
+  dispose(): void;
 }
 
 /** A run that was accepted: starting (sandbox, secrets) or running. */
@@ -514,26 +528,64 @@ export class RunManager {
   }
 
   /**
-   * Over an outbox cap: pause the run once (with the reason as an event), then read nothing
-   * more from it until the server acks enough to get back under the caps. False when the grace
-   * period passes first.
+   * Watches one run against the outbox caps for as long as it runs. The moment a cap is crossed
+   * (seen after an append, or by a periodic check while the adapter is busy), the run is paused
+   * once, with the reason as an event, and a deadline starts. Neither depends on the adapter:
+   * `pause()` is not awaited, and the deadline fires even while `next()` or `pause()` never
+   * settle. Back under the caps before it, the deadline is cancelled.
    */
-  private async holdUntilRoom(run: ActiveRun, log: Logger): Promise<boolean> {
-    if (!run.pausing) {
-      log.warn({ unackedBytes: run.outbox.unackedBytes }, "outbox full; pausing the run");
-      await this.emit(run.outbox, run.redactor, {
-        type: "error",
-        payload: { message: OUTBOX_FULL, retryable: true },
-      });
-      run.pausing = true;
-      await run.adapter.pause(run.spec.runId).catch(() => {
-        run.abort.abort();
-      });
-    }
-    return this.options.outbox.waitUntil(
-      () => !this.overCap(run),
-      Date.now() + this.options.outboxPauseGraceMs,
-    );
+  private capGuard(run: ActiveRun, log: Logger): CapGuard {
+    let deadline: NodeJS.Timeout | undefined;
+    let expire: () => void = () => undefined;
+    const expired = new Promise<"expired">((resolve) => {
+      expire = () => {
+        resolve("expired");
+      };
+    });
+    const check = (): void => {
+      if (!this.overCap(run)) {
+        if (deadline !== undefined) clearTimeout(deadline);
+        deadline = undefined;
+        return;
+      }
+      if (deadline !== undefined) return;
+      deadline = setTimeout(() => {
+        if (this.overCap(run)) expire();
+        else deadline = undefined;
+      }, this.options.outboxPauseGraceMs);
+      deadline.unref();
+      if (!run.pausing) {
+        run.pausing = true;
+        log.warn({ unackedBytes: run.outbox.unackedBytes }, "outbox full; pausing the run");
+        void this.emit(run.outbox, run.redactor, {
+          type: "error",
+          payload: { message: OUTBOX_FULL, retryable: true },
+        }).catch((error: unknown) => {
+          log.error({ err: error }, "could not record the outbox-full reason");
+        });
+        run.adapter.pause(run.spec.runId).catch(() => {
+          run.abort.abort();
+        });
+      }
+    };
+    // The other runs' appends count toward the total cap too, and they do not call us.
+    const poll = setInterval(check, Math.min(250, this.options.outboxPauseGraceMs));
+    poll.unref();
+    return {
+      check,
+      expired,
+      waitForRoom: () =>
+        Promise.race([
+          this.options.outbox
+            .waitUntil(() => !this.overCap(run), Date.now() + this.options.outboxPauseGraceMs)
+            .then((room) => (room ? ("room" as const) : ("expired" as const))),
+          expired,
+        ]),
+      dispose: () => {
+        clearInterval(poll);
+        if (deadline !== undefined) clearTimeout(deadline);
+      },
+    };
   }
 
   /** Runs the adapter to its end and records the outcome; returns it (undefined when paused). */
@@ -548,30 +600,57 @@ export class RunManager {
     let limited = false;
     let full = false;
     const iterator = events[Symbol.asyncIterator]();
+    const guard = this.capGuard(run, log);
+    let nextPending = false;
     try {
       for (;;) {
-        const next = await iterator.next();
-        if (next.done === true) break;
-        const event = next.value;
+        // Over a cap: read nothing more until acks bring the run under it, or the deadline.
+        if (this.overCap(run)) {
+          guard.check();
+          if ((await guard.waitForRoom()) === "expired") {
+            full = true;
+            break;
+          }
+        }
+        nextPending = true;
+        const step = await Promise.race([iterator.next(), guard.expired]);
+        if (step === "expired") {
+          full = true;
+          break;
+        }
+        nextPending = false;
+        if (step.done === true) break;
+        const event = step.value;
         if (event.type === "finished") {
           finished = event.payload.outcome;
           break;
         }
         if (event.type === "rate_limited") limited = true;
-        if (this.overCap(run) && !(await this.holdUntilRoom(run, log))) {
-          // Paused, given its grace, and still over the cap: stop it. What it still yields is
-          // read and dropped (never stored), so the cap holds (R8).
-          full = true;
-          run.abort.abort();
-          await run.adapter.stop(run.spec.runId).catch(() => undefined);
-          await iterator.return?.();
-          break;
-        }
         await this.emit(outbox, redactor, event);
+        guard.check();
       }
     } catch (error) {
+      nextPending = false;
       problem = redactor.text(errorText(error));
       log.warn({ err: problem }, "adapter failed");
+    } finally {
+      guard.dispose();
+      if (full) {
+        // Paused, given its grace, still over the cap: stop it, whatever its pending promises
+        // are doing. The abort signal makes the adapter end its process (R8).
+        run.abort.abort();
+        void run.adapter.stop(run.spec.runId).catch(() => undefined);
+      }
+      // Always close the adapter's stream so its cleanup (ending the agent process) runs: after
+      // finished, a break, an error or a stop (R14). Waited for, within a bound, unless a next()
+      // never came back (its return() would queue behind it).
+      const closing = Promise.resolve(iterator.return?.()).catch(() => undefined);
+      if (!nextPending) {
+        await Promise.race([
+          closing,
+          new Promise((resolve) => setTimeout(resolve, ITERATOR_CLOSE_MS).unref()),
+        ]);
+      }
     }
     if (full) {
       problem = OUTBOX_FULL;
