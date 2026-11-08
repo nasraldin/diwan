@@ -58,3 +58,8 @@ overrides:
   # dot/flipNegate options, which 11 keeps. Remove once ESLint depends on minimatch 11:
   # https://github.com/nasraldin/diwan/issues/13
   minimatch: 11.0.5
+  # GHSA-67mh-4wv8-2f99 (any website can read esbuild's dev server responses) is fixed in
+  # esbuild 0.25.0+. drizzle-kit's legacy @esbuild-kit loader still asks for 0.18; it only
+  # uses transform, which 0.25 keeps, and never starts esbuild's dev server. Remove once
+  # drizzle-kit drops @esbuild-kit: https://github.com/nasraldin/diwan/issues/22
+  "@esbuild-kit/core-utils>esbuild": 0.25.12
