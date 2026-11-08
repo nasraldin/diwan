@@ -126,16 +126,16 @@ describe("devices", () => {
     expect((await server.eventLog.list(head, 100)).events).toHaveLength(1);
   });
 
-  it("revoking a device deletes its platform-bound passkeys, not synced ones or security keys", async () => {
+  it("revoking a device deletes every single-device passkey bound to it, not synced ones", async () => {
     const { server, owner, second, headers } = await setup();
     const bound = passkey(second.device.id, "singleDevice");
     const synced = passkey(second.device.id, "multiDevice");
     const elsewhere = passkey(owner.device.id, "singleDevice");
-    // Roaming security keys are single-device too, but they go with the owner, not the device.
+    // Transports are client hints: a passkey that claims usb or nfc goes too (fail closed).
     const usbKey = passkey(second.device.id, "singleDevice", ["usb"]);
     const nfcKey = passkey(second.device.id, "singleDevice", ["internal", "nfc"]);
-    const kept = [synced, elsewhere, usbKey, nfcKey].map((key) => key.id).sort();
-    for (const key of [bound, ...[synced, elsewhere, usbKey, nfcKey]]) {
+    const kept = [synced, elsewhere].map((key) => key.id).sort();
+    for (const key of [bound, usbKey, nfcKey, synced, elsewhere]) {
       expect(await server.auth.store.insertPasskey(key)).toBe(true);
     }
     const head = await server.eventLog.head();

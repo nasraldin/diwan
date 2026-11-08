@@ -35,7 +35,7 @@ export const revokeDevice = defineRoute({
   path: "/v1/devices/{deviceId}/revoke",
   summary: "Revoke a device",
   description:
-    "Ends its sessions and its device key, closes its event streams (4401) and deletes the passkeys in its own authenticator (single-device, internal transport); synced passkeys and security keys (usb, nfc, ble, smart-card) stay. It must sign in again as a new device. Revoking the calling device signs it out. A device revoked already is answered as it is.",
+    "Ends its sessions and its device key, closes its event streams (4401) and deletes every single-device passkey bound to it, whatever its transports (a hardware security key used on it must be added again); synced passkeys stay. It must sign in again as a new device. Revoking the calling device signs it out. A device revoked already is answered as it is.",
   tags,
   auth: "owner",
   params: DeviceParams,
