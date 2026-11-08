@@ -160,7 +160,7 @@
   "validation.projectKey": "Use 2 to 5 capital letters or digits, starting with a letter, like AJR.",
   "validation.recoveryCode": "Enter a recovery code as it’s written, like ABCDE-FGHJK.",
   "validation.refreshToken": "Diwan can’t renew this session. Sign in again on this device.",
-  "validation.runnerPublicKey": "Diwan can’t read this machine’s key. Run the install command on it again.",
+  "validation.runnerPublicKey": "Diwan can’t read this machine’s key. Use the install command on it again.",
   "validation.scopeRefId": "Global applies everywhere, so it has no target. Every other scope needs one.",
   "validation.setupCode": "Enter the setup code as the server printed it, like ABCD-EFGH-JKMN.",
   "validation.setupItemsUnique": "A setup item is listed twice. Remove the extra one.",

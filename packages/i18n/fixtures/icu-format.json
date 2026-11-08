@@ -2656,6 +2656,13 @@
       "expected": "Enter a number followed by m, h or d (minutes, hours or days), like 30m."
     },
     {
+      "id": "en validation.enrollmentToken",
+      "locale": "en-GB",
+      "message": "Paste the whole one-time code from Add machine, exactly as it was shown.",
+      "args": {},
+      "expected": "Paste the whole one-time code from Add machine, exactly as it was shown."
+    },
+    {
       "id": "en validation.gitSha",
       "locale": "en-GB",
       "message": "Enter a commit ID of 7 to 64 characters, using 0–9 and a–f, like 3f9a2c1.",
@@ -2724,6 +2731,13 @@
       "message": "Diwan can’t renew this session. Sign in again on this device.",
       "args": {},
       "expected": "Diwan can’t renew this session. Sign in again on this device."
+    },
+    {
+      "id": "en validation.runnerPublicKey",
+      "locale": "en-GB",
+      "message": "Diwan can’t read this machine’s key. Use the install command on it again.",
+      "args": {},
+      "expected": "Diwan can’t read this machine’s key. Use the install command on it again."
     },
     {
       "id": "en validation.scopeRefId",
@@ -2997,6 +3011,13 @@
       "message": "Two-step sign-in is already on. To use a new authenticator app, turn it off with a current two-step code, then set it up again.",
       "args": {},
       "expected": "Two-step sign-in is already on. To use a new authenticator app, turn it off with a current two-step code, then set it up again."
+    },
+    {
+      "id": "en error.enrollment_invalid",
+      "locale": "en-GB",
+      "message": "This one-time code is wrong, used or expired. Create a new one in Add machine and try again.",
+      "args": {},
+      "expected": "This one-time code is wrong, used or expired. Create a new one in Add machine and try again."
     },
     {
       "id": "en notification.auth.new_device.title",
@@ -5901,6 +5922,13 @@
       "expected": "اكتب رقمًا يليه ⁦m⁩ أو ⁦h⁩ أو ⁦d⁩ (دقائق أو ساعات أو أيام)، مثل ⁦30m⁩."
     },
     {
+      "id": "ar validation.enrollmentToken",
+      "locale": "ar-u-nu-latn",
+      "message": "الصق الرمز الذي يُستخدم مرة واحدة كاملًا كما ظهر في نافذة «إضافة جهاز».",
+      "args": {},
+      "expected": "الصق الرمز الذي يُستخدم مرة واحدة كاملًا كما ظهر في نافذة «إضافة جهاز»."
+    },
+    {
       "id": "ar validation.gitSha",
       "locale": "ar-u-nu-latn",
       "message": "اكتب معرّفًا من 7 إلى 64 خانة بالحروف ⁦a–f⁩ والأرقام ⁦0–9⁩، مثل ⁦3f9a2c1⁩.",
@@ -5969,6 +5997,13 @@
       "message": "تعذّر على ديوان تجديد هذه الجلسة. سجّل الدخول من جديد على هذا الجهاز المتصل.",
       "args": {},
       "expected": "تعذّر على ديوان تجديد هذه الجلسة. سجّل الدخول من جديد على هذا الجهاز المتصل."
+    },
+    {
+      "id": "ar validation.runnerPublicKey",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر على ديوان قراءة مفتاح هذا الجهاز. شغّل أمر التثبيت عليه من جديد.",
+      "args": {},
+      "expected": "تعذّر على ديوان قراءة مفتاح هذا الجهاز. شغّل أمر التثبيت عليه من جديد."
     },
     {
       "id": "ar validation.scopeRefId",
@@ -6242,6 +6277,13 @@
       "message": "تسجيل الدخول بخطوتين مفعّل بالفعل. لاستخدام تطبيق مصادقة جديد، أوقفه بإدخال رمز التحقق بخطوتين الحالي، ثم أعد إعداده.",
       "args": {},
       "expected": "تسجيل الدخول بخطوتين مفعّل بالفعل. لاستخدام تطبيق مصادقة جديد، أوقفه بإدخال رمز التحقق بخطوتين الحالي، ثم أعد إعداده."
+    },
+    {
+      "id": "ar error.enrollment_invalid",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا الرمز غير صحيح، أو استُخدم من قبل، أو انتهت صلاحيته. أنشئ رمزًا جديدًا من نافذة «إضافة جهاز» وحاول مرة أخرى.",
+      "args": {},
+      "expected": "هذا الرمز غير صحيح، أو استُخدم من قبل، أو انتهت صلاحيته. أنشئ رمزًا جديدًا من نافذة «إضافة جهاز» وحاول مرة أخرى."
     },
     {
       "id": "ar notification.auth.new_device.title",
