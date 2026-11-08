@@ -66,6 +66,10 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Severity groups (S09 routing rows, S06 filter tabs): "FYI" / «للعلم» became "Info" / «معلومات», to match the glossary severity Info / «معلومة». "Updates" / «التحديثات» stays as the plural group label of Update / «تحديث». Badges use the singular glossary names; groups use the plural.
 - Still to sweep: other single-line helpers on S09 that end with a full stop (e.g. Away mode).
 
+## Pre-DIW-106 audit fixes (2026-11-08)
+- New variable `font/mono` in the Language collection: Geist Mono in both modes, code syntax `var(--dw-font-mono)` / `dwLanguage.fontMono`, scope Font family. Bound on all 752 Geist Mono text layers in the Design System. Needs a library publish, then a fresh token export (packages/tokens) to pick it up together with the six icon colour tokens added after the DIW-103 export.
+- S09 stall-timeout helper (Arabic) was ambiguous: now «يتفقّد ديوان الوكيل إذا مضت هذه المدة دون أي تقدّم». English unchanged: "Diwan checks on an agent that hasn’t made progress for this long".
+
 ## Next
 - Every desktop screen (S01–S12, S14–S16) is designed; S17 is partly designed (DIW-018). Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
 
