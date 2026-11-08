@@ -226,6 +226,7 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 |---|---|---|---|
 | Character · الشخصية | `notch.character` | `robot-v1`, `monkey-v1`, `donkey-v1` | `robot-v1` |
 | Notch style · نمط الشريط | `notch.style` | `notch-v1`, `floating-v1` | `notch-v1` |
+| Character colour · لون الشخصية | `notch.characterColour` | `graphite`, `indigo`, `violet`, `ocean` | `graphite` |
 
 | Option | English | Arabic |
 |---|---|---|
@@ -237,7 +238,7 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 
 **Characters.** `Notch Character` (`111:870`, 240×220) and `Notch Identity` (`112:826`, 44×28) have one variant per character. Every character shares the satin-graphite body, the 1.2px spectral rim, the brand glow and the two Diwan eyes at the same spacing, so the startup choreography and the eye anchor work unchanged. Robot v1 is the original body. Monkey v1 has a round head, side ears, a lighter heart-shaped face mask, nostrils and a small smile. Donkey v1 has tall tilted ears with lighter inner ears, a forelock, a long face and a lighter muzzle with nostrils. Face masks, inner ears and muzzles use one lighter satin gradient (RGB 84/89/133 → 51/59/87 → 26/33/51) with a soft upper highlight. In the 44×28 identity, Monkey adds two round ear outlines beside the eyes and Donkey two tilted ear outlines above them, both in the spectral rim stroke. 
 
-**Idle versus interacting.** At rest and in passive peeks (Resting, Running peek, progress, completion), the notch shows only the eyes (`Notch Identity`). As soon as the owner interacts (hover, press, Ask Diwan, typing, a question reply), the eyes grow into the full character (`Notch Avatar`, `119:944`, 44×40, centred in the 44px top band). The face then follows the real conversation state:
+**Idle versus interacting.** At rest and in passive peeks (Resting, Running peek, progress, completion), the notch shows only the eyes (`Notch Identity`). As soon as the owner interacts (hover, press, Ask Diwan, typing, a question reply), the eyes grow into the full character (`Notch Avatar`, `119:944`). In the notch it is shown at 64×58, centred in a top band that grows from 44px to 66px; the content below moves down 22px and the shell outline is redrawn at the new height (never stretched). The face then follows the real conversation state:
 
 | Pose | When | Motion |
 |---|---|---|
@@ -247,6 +248,17 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 | Speaking | The answer is streaming | Lifts 1.5px; eyes at 82%, alternating with Listening |
 
 Transitions use a 320ms ease-in-out between poses (Smart Animate in the Figma prototype). The pose is driven by state, never by a timer: the Figma prototype loops Listening → Thinking → Speaking only as a preview. When interaction ends, the face settles back into the eyes. Reduced motion shows the poses without tilt or travel. The small faces keep the character glow (55%) and a 1.1px rim so they stay readable on the black shell. The settings picker chips show the same faces at 24px.
+
+**Character colour.** Owners pick one of four preset colours; there is no free colour picker. Only the body and its lighter face parts (mask, inner ears, forelock, muzzle) change. The cyan eyes, the spectral rim and the brand glow stay the same in every colour, so the character stays recognisably Diwan. Status hues (saffron, emerald, rose) are excluded so a character colour never reads as a task status.
+
+| Colour | English | Arabic | Body gradient (4 stops) | Face parts (3 stops) |
+|---|---|---|---|---|
+| `graphite` | Graphite | جرافيت | #30304C → #1E2437 → #0F1824 → #09121A | #545985 → #333B57 → #1A2133 |
+| `indigo` | Indigo | نيلي | #3A4096 → #242A68 → #151942 → #0C0F2A | #6A74D6 → #444CA0 → #262C64 |
+| `violet` | Violet | بنفسجي | #54348C → #382262 → #21143E → #140C28 | #966AD6 → #6644A0 → #3C2664 |
+| `ocean` | Ocean | أزرق محيطي | #1C5668 → #123E4E → #0B2834 → #071820 | #4096AA → #28687A → #163E4C |
+
+`Notch Character` has a `Colour` variant (Graphite, Indigo, Violet, Ocean), and `Notch Avatar` exposes its nested character, so a screen sets the colour on the avatar directly. In settings, the colour row shows four 20px swatches in 28px targets, with a 1.5px spectral ring on the selected one. Each swatch has its colour name as its accessible label. The row icon is `Icon/Paint Board` from the Design System; until the next library publish, the Notch file shows the sparkle icon in its place.
 
 **Notch styles.** Notch v1 is the attached shell described above. Floating v1 keeps the same content, width, height, materials and controls, and changes only the shell:
 

@@ -92,5 +92,6 @@
  "CPU": "cpu",
  "Memory": "ram-memory",
  "Disk": "hard-drive",
- "Activity": "activity-01"
+ "Activity": "activity-01",
+ "Paint Board": "paint-board"
 }
