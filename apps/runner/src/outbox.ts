@@ -39,6 +39,21 @@ export class OutboxCorruptError extends Error {
   }
 }
 
+/**
+ * Makes a folder's entries durable: after a rename or a new file, fsync of the file alone does
+ * not guarantee the name survives a power loss (fsync(2)). A seam so tests can see every call.
+ */
+export const durability = {
+  async syncDirectory(folder: string): Promise<void> {
+    const handle = await open(folder, "r");
+    try {
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+  },
+};
+
 async function writeAtomic(path: string, text: string): Promise<void> {
   const temporary = `${path}.${randomUUID()}.tmp`;
   const handle = await open(temporary, "w", 0o600);
@@ -49,6 +64,7 @@ async function writeAtomic(path: string, text: string): Promise<void> {
     await handle.close();
   }
   await rename(temporary, path);
+  await durability.syncDirectory(dirname(path));
 }
 
 const lineBytes = (event: RunEvent): number => Buffer.byteLength(JSON.stringify(event), "utf8") + 1;
@@ -152,6 +168,8 @@ export class RunOutbox {
   nextSeq: number;
   /** Called when events become durable (safe to send). */
   onDurable: () => void = () => undefined;
+  /** Called when the server acked events (room under the outbox caps may have opened). */
+  onAcked: () => void = () => undefined;
 
   private constructor(
     folder: string,
@@ -181,6 +199,7 @@ export class RunOutbox {
     await mkdir(folder, { recursive: true, mode: 0o700 });
     await writeAtomic(join(folder, "meta.json"), JSON.stringify(RunMeta.parse(meta)));
     const handle = await open(join(folder, "events.jsonl"), "a", 0o600);
+    await durability.syncDirectory(folder);
     return new RunOutbox(
       folder,
       meta,
@@ -304,6 +323,7 @@ export class RunOutbox {
       if (event !== undefined) this.unackedSize -= lineBytes(event);
     }
     const acked = this.ackedSeq;
+    this.onAcked();
     // Serialised with remove(): a cursor is never written into a folder being deleted.
     const write = this.cursor.then(async () => {
       if (!this.removed) await writeAtomic(join(this.folder, "acked"), String(acked));
@@ -427,7 +447,37 @@ export class Outbox {
     run.onDurable = () => {
       this.onDurable();
     };
+    run.onAcked = () => {
+      for (const listener of [...this.ackListeners]) listener();
+    };
     this.runs.set(run.runId, run);
+  }
+
+  private readonly ackListeners = new Set<() => void>();
+
+  /**
+   * Resolves true once `ready()` holds (checked whenever the server acks something), or false
+   * when `deadline` passes first.
+   */
+  waitUntil(ready: () => boolean, deadline: number): Promise<boolean> {
+    if (ready()) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const done = (result: boolean) => {
+        clearTimeout(timer);
+        this.ackListeners.delete(listener);
+        resolve(result);
+      };
+      const listener = () => {
+        if (ready()) done(true);
+      };
+      const timer = setTimeout(
+        () => {
+          done(ready());
+        },
+        Math.max(0, deadline - Date.now()),
+      );
+      this.ackListeners.add(listener);
+    });
   }
 
   /** Bytes the server has not acked yet, across every run: what the global cap measures. */

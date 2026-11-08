@@ -284,7 +284,9 @@ describe("AgentProcess", () => {
     let total = 0;
     let longest = 0;
     let last = "";
+    let cuts = 0;
     for await (const line of agent.output()) {
+      if (line.cut === true) cuts += 1;
       expect(agent.bufferedBytes).toBeLessThanOrEqual(
         OUTPUT_BUFFER_MAX_BYTES + OUTPUT_LINE_MAX_CHARS,
       );
@@ -295,5 +297,6 @@ describe("AgentProcess", () => {
     expect(longest).toBeLessThanOrEqual(OUTPUT_LINE_MAX_CHARS);
     expect(total).toBe(8 * 1024 * 1024 + "end".length);
     expect(last).toBe("end");
+    expect(cuts).toBe(8);
   });
 });

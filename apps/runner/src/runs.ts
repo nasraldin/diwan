@@ -21,7 +21,7 @@ import { type HomeFolder, PathGuardError, WorktreeError, git } from "./home.js";
 import { type KeyStore, KeyStoreError } from "./keystore.js";
 import type { Outbox, RunOutbox } from "./outbox.js";
 import { runProgram } from "./program.js";
-import { Redactor } from "./redact.js";
+import { Redactor, SecretRegistry, redactingLogger } from "./redact.js";
 
 /** Unacked event bytes one run may hold before it is paused (64 MiB). */
 export const OUTBOX_RUN_MAX_BYTES = 64 * 1024 * 1024;
@@ -52,6 +52,13 @@ export interface RunManagerOptions {
   shutdownGraceMs?: number;
   /** Caps (tests lower them); see the constants above. */
   outboxRunMaxBytes?: number;
+  /**
+   * How long a run over an outbox cap may take to stop after being paused before it is stopped
+   * (30 s). Meanwhile nothing more is read from it.
+   */
+  outboxPauseGraceMs?: number;
+  /** Shared with the runner's connection and logger; one is made when not given. */
+  secretRegistry?: SecretRegistry;
   outboxTotalMaxBytes?: number;
   logMaxBytes?: number;
 }
@@ -184,17 +191,22 @@ export class RunManager {
   /** Every accepted run, from the moment it is accepted until it has ended. */
   private readonly runs = new Map<string, Reservation>();
   /** Every secret value this process injected, for redacting anything that leaves the machine. */
-  private readonly secretsSeen = new Set<string>();
-  private redactor = new Redactor([]);
+  private readonly secrets: SecretRegistry;
 
   constructor(options: RunManagerOptions) {
+    const secrets = options.secretRegistry ?? new SecretRegistry();
+    this.secrets = secrets;
     this.options = {
       now: () => new Date(),
       shutdownGraceMs: 30_000,
       outboxRunMaxBytes: OUTBOX_RUN_MAX_BYTES,
       outboxTotalMaxBytes: OUTBOX_TOTAL_MAX_BYTES,
+      outboxPauseGraceMs: 30_000,
       logMaxBytes: RUN_LOG_MAX_BYTES,
       ...options,
+      secretRegistry: secrets,
+      // Every log line from here on is scrubbed of every injected secret (R11).
+      logger: redactingLogger(options.logger, (text) => secrets.text(text)),
     };
     this.adapters = new Map(options.adapters.map((adapter) => [adapter.id, adapter]));
   }
@@ -209,7 +221,7 @@ export class RunManager {
    * everything it sends through this, so no error text can carry a provider key out.
    */
   redact(text: string): string {
-    return this.redactor.text(text);
+    return this.secrets.text(text);
   }
 
   /**
@@ -267,11 +279,12 @@ export class RunManager {
         this.runs.delete(spec.runId);
         // Anything unexpected is answered as a typed refusal, never a dropped connection.
         this.options.logger.error({ err: error, runId: spec.runId }, "run could not start");
-        if (error instanceof KeyStoreError) return failure("secret_missing", error.message);
+        const message = this.redact(errorText(error));
+        if (error instanceof KeyStoreError) return failure("secret_missing", message);
         if (error instanceof WorktreeError || error instanceof PathGuardError) {
-          return failure("worktree_failed", error.message);
+          return failure("worktree_failed", message);
         }
-        return failure("runner_failed", errorText(error));
+        return failure("runner_failed", message);
       },
     );
     return reservation.started;
@@ -296,11 +309,11 @@ export class RunManager {
       if (value === null) {
         return failure("secret_missing", `${secret.ref} is not in this machine’s keychain`);
       }
+      // Known before anything else can fail, so even a failure right after is scrubbed.
+      this.secrets.add(value);
       injected[secret.env] = value;
     }
     const secretValues = Object.values(injected);
-    for (const value of secretValues) this.secretsSeen.add(value);
-    this.redactor = new Redactor(this.secretsSeen);
     // An allow-list, never the runner's whole environment (docs/14 §2).
     const env = agentEnvironment(process.env, adapter.envAllowlist ?? [], injected);
     const workdir = (await home.prepareWorktree(spec)).path;
@@ -370,7 +383,7 @@ export class RunManager {
   }
 
   async send(runId: string, message: string): Promise<RunnerCommandError | null> {
-    return this.forward(runId, (run) => run.adapter.send(runId, message));
+    return this.forward(runId, "send", (run) => run.adapter.send(runId, message));
   }
 
   /**
@@ -378,7 +391,7 @@ export class RunManager {
    * A run still starting is stopped before its agent runs.
    */
   async pause(runId: string): Promise<RunnerCommandError | null> {
-    return this.forward(runId, (run) => {
+    return this.forward(runId, "pause", (run) => {
       run.pausing = true;
       return run.adapter.pause(runId);
     });
@@ -390,7 +403,7 @@ export class RunManager {
    * and a run still starting never starts its agent.
    */
   async stop(runId: string): Promise<RunnerCommandError | null> {
-    return this.forward(runId, async (run) => {
+    return this.forward(runId, "stop", async (run) => {
       run.abort.abort();
       await run.adapter.stop(runId);
     });
@@ -438,6 +451,7 @@ export class RunManager {
 
   private async forward(
     runId: string,
+    kind: "send" | "pause" | "stop",
     action: (run: ActiveRun) => Promise<void>,
   ): Promise<RunnerCommandError | null> {
     const reservation = this.runs.get(runId);
@@ -446,7 +460,11 @@ export class RunManager {
     }
     const run = reservation.run;
     if (run === undefined) {
-      // Still starting: its agent will not start (send has nothing to talk to yet).
+      // Still starting. A message has nothing to go to yet: refused, the run goes on (R13).
+      // Stop and pause end it before its agent starts.
+      if (kind === "send") {
+        return failure("run_not_ready", `Run ${runId} is still starting; send the message again`);
+      }
       reservation.abort.abort();
       return null;
     }
@@ -454,7 +472,7 @@ export class RunManager {
       await action(run);
       return null;
     } catch (error) {
-      return failure("adapter_failed", errorText(error));
+      return failure("adapter_failed", this.redact(errorText(error)));
     }
   }
 
@@ -495,6 +513,29 @@ export class RunManager {
     );
   }
 
+  /**
+   * Over an outbox cap: pause the run once (with the reason as an event), then read nothing
+   * more from it until the server acks enough to get back under the caps. False when the grace
+   * period passes first.
+   */
+  private async holdUntilRoom(run: ActiveRun, log: Logger): Promise<boolean> {
+    if (!run.pausing) {
+      log.warn({ unackedBytes: run.outbox.unackedBytes }, "outbox full; pausing the run");
+      await this.emit(run.outbox, run.redactor, {
+        type: "error",
+        payload: { message: OUTBOX_FULL, retryable: true },
+      });
+      run.pausing = true;
+      await run.adapter.pause(run.spec.runId).catch(() => {
+        run.abort.abort();
+      });
+    }
+    return this.options.outbox.waitUntil(
+      () => !this.overCap(run),
+      Date.now() + this.options.outboxPauseGraceMs,
+    );
+  }
+
   /** Runs the adapter to its end and records the outcome; returns it (undefined when paused). */
   private async drive(
     run: ActiveRun,
@@ -505,30 +546,36 @@ export class RunManager {
     let finished: RunOutcome | undefined;
     let problem: string | undefined;
     let limited = false;
+    let full = false;
+    const iterator = events[Symbol.asyncIterator]();
     try {
-      for await (const event of events) {
+      for (;;) {
+        const next = await iterator.next();
+        if (next.done === true) break;
+        const event = next.value;
         if (event.type === "finished") {
           finished = event.payload.outcome;
           break;
         }
         if (event.type === "rate_limited") limited = true;
-        await this.emit(outbox, redactor, event);
-        if (!run.pausing && this.overCap(run)) {
-          // The server has not taken events for a while: stop producing more (R8).
-          log.warn({ unackedBytes: outbox.unackedBytes }, "outbox full; pausing the run");
-          await this.emit(outbox, redactor, {
-            type: "error",
-            payload: { message: OUTBOX_FULL, retryable: true },
-          });
-          run.pausing = true;
-          await run.adapter.pause(run.spec.runId).catch(() => {
-            run.abort.abort();
-          });
+        if (this.overCap(run) && !(await this.holdUntilRoom(run, log))) {
+          // Paused, given its grace, and still over the cap: stop it. What it still yields is
+          // read and dropped (never stored), so the cap holds (R8).
+          full = true;
+          run.abort.abort();
+          await run.adapter.stop(run.spec.runId).catch(() => undefined);
+          await iterator.return?.();
+          break;
         }
+        await this.emit(outbox, redactor, event);
       }
     } catch (error) {
       problem = redactor.text(errorText(error));
       log.warn({ err: problem }, "adapter failed");
+    }
+    if (full) {
+      problem = OUTBOX_FULL;
+      finished = undefined;
     }
     if (run.log.failure !== undefined) {
       problem = `Diwan can’t write this run's log at ${run.log.path} (${(run.log.failure as NodeJS.ErrnoException).code ?? run.log.failure.message}). Free up space or fix the folder's permissions, then retry the run.`;

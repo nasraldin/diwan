@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { RunEvent } from "@diwan/contracts";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { Outbox, OutboxCorruptError } from "./outbox.js";
+import { Outbox, OutboxCorruptError, durability } from "./outbox.js";
 
 const folders: string[] = [];
 afterEach(async () => {
@@ -182,5 +182,32 @@ describe("Outbox", () => {
     const reopened = await Outbox.open(folder);
     expect(reopened.get(runId)?.nextSeq).toBe(1201);
     await reopened.release();
+  });
+
+  it("R12: syncs the run folder after every rename and after creating the event file", async () => {
+    const folder = await root();
+    const synced = vi.spyOn(durability, "syncDirectory");
+    try {
+      const runId = crypto.randomUUID();
+      const outbox = await Outbox.open(folder);
+      const run = await outbox.create(runId, "ajrly");
+      const runFolder = join(folder, runId);
+      // meta.json renamed into place, events.jsonl created.
+      expect(synced.mock.calls.filter(([dir]) => dir === runFolder).length).toBeGreaterThanOrEqual(
+        2,
+      );
+      synced.mockClear();
+      for (let seq = 0; seq < 1100; seq += 1) void run.append(event(runId, seq));
+      await run.append(event(runId, 1100));
+      await run.ack(1100);
+      await run.flushed();
+      // The acked cursor and the compacted events file: both renames are synced.
+      expect(synced.mock.calls.filter(([dir]) => dir === runFolder).length).toBeGreaterThanOrEqual(
+        2,
+      );
+      await outbox.release();
+    } finally {
+      synced.mockRestore();
+    }
   });
 });

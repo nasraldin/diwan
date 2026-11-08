@@ -17,6 +17,7 @@ import { HomeFolder, type MachineFile } from "./home.js";
 import { loadPrivateKey, newKeyPair, storePrivateKey } from "./identity.js";
 import { KEYCHAIN_SERVICE, type KeyStore, openKeyStore } from "./keystore.js";
 import { Outbox } from "./outbox.js";
+import { SecretRegistry, redactingLogger } from "./redact.js";
 import { RunManager } from "./runs.js";
 import { type ScanOptions, scanTools } from "./scan.js";
 import { type TailnetStatus, resolveServerUrl } from "./transport.js";
@@ -195,9 +196,12 @@ export class RunnerDaemon {
     if (machine === null) {
       throw new Error(`${home.root} has no enrolled runner; run diwan-runner enroll first`);
     }
-    const logger = (options.logger ?? pino({ level: "info" })).child({
-      runnerId: machine.runnerId,
-    });
+    // One registry of injected secrets, and a runner logger scrubbed against it everywhere.
+    const secretRegistry = new SecretRegistry();
+    const logger = redactingLogger(
+      (options.logger ?? pino({ level: "info" })).child({ runnerId: machine.runnerId }),
+      (text) => secretRegistry.text(text),
+    );
     const stores = options.keyStores ?? keyStoresFor(machine.keyStore, home);
     const privateKey = await loadPrivateKey(stores.identity, machine.keyId);
     const adapters = options.adapters ?? [];
@@ -211,6 +215,7 @@ export class RunnerDaemon {
       secrets: stores.secrets,
       logger,
       machineName: machine.name,
+      secretRegistry,
     });
     await runs.recover();
     const tools = await scanTools(options.scan);

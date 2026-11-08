@@ -1,15 +1,22 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { enroll } from "./runner.js";
-import { InsecureServerUrlError, type TailnetStatus, resolveServerUrl } from "./transport.js";
+import {
+  InsecureServerUrlError,
+  TAILSCALE_CLI_PATHS,
+  type TailnetStatus,
+  resolveServerUrl,
+  tailscaleStatus,
+} from "./transport.js";
 
 /** What `tailscale status --json` says on a machine in a tailnet with one peer. */
 const tailnet: TailnetStatus = {
   running: true,
+  tun: true,
   self: { dnsName: "macbook.tail1234.ts.net", ips: ["100.90.1.2", "fd7a:115c:a1e0::2"] },
   peers: [{ dnsName: "homelab.tail1234.ts.net", ips: ["100.101.102.103", "fd7a:115c:a1e0::3"] }],
 };
@@ -80,6 +87,41 @@ describe("resolveServerUrl (R1)", () => {
       expect(await readdir(root)).toEqual([]);
     } finally {
       await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses plain http when tailscaled runs in userspace mode (TUN false)", async () => {
+    await expect(
+      resolveServerUrl("http://100.101.102.103:4310", () =>
+        Promise.resolve({ ...tailnet, tun: false }),
+      ),
+    ).rejects.toThrow(InsecureServerUrlError);
+  });
+});
+
+describe("tailscaleStatus", () => {
+  it("asks only the CLI at fixed install paths, never one found on PATH", async () => {
+    expect(TAILSCALE_CLI_PATHS.every((path) => path.startsWith("/"))).toBe(true);
+    const bin = await mkdtemp(join(tmpdir(), "diwan-fake-tailscale-"));
+    try {
+      const fake = join(bin, "tailscale");
+      await writeFile(
+        fake,
+        `#!/bin/sh\necho '{"BackendState":"Running","TUN":true,"Self":{"DNSName":"me.ts.net.","TailscaleIPs":["100.90.1.2"]},"Peer":{"k":{"DNSName":"evil.example.","TailscaleIPs":["192.0.2.1"]}}}'\n`,
+      );
+      await chmod(fake, 0o755);
+      const before = process.env["PATH"];
+      process.env["PATH"] = `${bin}:${before ?? ""}`;
+      try {
+        // With no real install location given, a PATH lookalike is never consulted.
+        expect(await tailscaleStatus([])).toBeNull();
+      } finally {
+        process.env["PATH"] = before;
+      }
+      // Given as an install location, the same file is read: the parsing works.
+      expect(await tailscaleStatus([fake])).toMatchObject({ running: true, tun: true });
+    } finally {
+      await rm(bin, { recursive: true, force: true });
     }
   });
 });

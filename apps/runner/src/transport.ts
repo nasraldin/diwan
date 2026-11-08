@@ -16,6 +16,11 @@ export class InsecureServerUrlError extends Error {
 export interface TailnetStatus {
   /** BackendState is "Running". */
   running: boolean;
+  /**
+   * `TUN`: tailscaled routes the tailnet through the system (kernel or NetworkExtension). In
+   * userspace mode (false) ordinary connections do not go through WireGuard, so it proves nothing.
+   */
+  tun: boolean;
   self: { dnsName: string; ips: string[] };
   peers: { dnsName: string; ips: string[] }[];
 }
@@ -28,7 +33,16 @@ export interface ResolvedServerUrl {
   verified: "secure" | "tailnet";
 }
 
-const MAC_APP_CLI = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
+/**
+ * Where Tailscale installs its CLI (macOS app; Homebrew on Apple silicon and Intel; Linux
+ * packages). Only these absolute paths are asked, never whatever `tailscale` is on PATH.
+ */
+export const TAILSCALE_CLI_PATHS: readonly string[] = [
+  "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+  "/opt/homebrew/bin/tailscale",
+  "/usr/local/bin/tailscale",
+  "/usr/bin/tailscale",
+];
 
 const node = (value: unknown): { dnsName: string; ips: string[] } => {
   const entry = (value ?? {}) as { DNSName?: unknown; TailscaleIPs?: unknown };
@@ -43,22 +57,26 @@ const node = (value: unknown): { dnsName: string; ips: string[] } => {
 };
 
 /**
- * Asks the local tailscaled for the tailnet (`tailscale status --json`, the CLI on PATH or the
- * macOS app's). Null when Tailscale is not installed or does not answer. Field names follow
+ * Asks the local tailscaled for the tailnet (`tailscale status --json`, through the CLI at one
+ * of {@link TAILSCALE_CLI_PATHS}). Null when Tailscale is not installed or does not answer. Field names follow
  * `ipnstate.Status` / `PeerStatus` in Tailscale's source.
  */
-export async function tailscaleStatus(): Promise<TailnetStatus | null> {
-  for (const command of ["tailscale", MAC_APP_CLI]) {
+export async function tailscaleStatus(
+  paths: readonly string[] = TAILSCALE_CLI_PATHS,
+): Promise<TailnetStatus | null> {
+  for (const command of paths) {
     const result = await runProgram(command, ["status", "--json"], { timeoutMs: 5_000 });
     if (result.missing || result.code !== 0) continue;
     try {
       const status = JSON.parse(result.stdout) as {
         BackendState?: unknown;
+        TUN?: unknown;
         Self?: unknown;
         Peer?: Record<string, unknown> | null;
       };
       return {
         running: status.BackendState === "Running",
+        tun: status.TUN === true,
         self: node(status.Self),
         peers: Object.values(status.Peer ?? {}).map(node),
       };
@@ -110,6 +128,13 @@ export async function resolveServerUrl(
   const status = await tailnet();
   if (status?.running !== true) {
     throw new InsecureServerUrlError(raw, "it is plain http and Tailscale is not running here.");
+  }
+  if (!status.tun) {
+    // Userspace networking: our connection would not go through WireGuard.
+    throw new InsecureServerUrlError(
+      raw,
+      "it is plain http and Tailscale runs in userspace mode here, so the connection would not be encrypted.",
+    );
   }
   const nodes = [status.self, ...status.peers];
   if (isIPv4(host) || isIPv6(host)) {

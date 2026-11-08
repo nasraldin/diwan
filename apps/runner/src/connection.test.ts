@@ -102,4 +102,51 @@ describe("RunnerConnection", () => {
       error: { message: `401 for key ${REDACTED}` },
     });
   });
+
+  it("R11: its log never holds a secret from a failed command", async () => {
+    const secret = "sk-ant-api03-logged-key-value";
+    const lines: string[] = [];
+    const { url, received } = await fakeServer({
+      kind: "run.stop",
+      commandId: crypto.randomUUID(),
+      runId: crypto.randomUUID(),
+    });
+    const outbox = await Outbox.open(
+      `${process.env["TMPDIR"] ?? "/tmp"}/diwan-conn-${crypto.randomUUID()}`,
+    );
+    cleanups.push(() => outbox.release());
+    const connection = new RunnerConnection({
+      serverUrl: url,
+      runnerId: crypto.randomUUID(),
+      privateKey: generateKeyPairSync("ed25519").privateKey,
+      outbox,
+      logger: pino({ level: "debug" }, { write: (line: string) => lines.push(line) }),
+      redact: (text) => text.replaceAll(secret, REDACTED),
+      handlers: {
+        hello: () =>
+          Promise.resolve({
+            kind: "hello",
+            runnerVersion: "0.0.0",
+            name: "MacBook",
+            os: "macos",
+            homeFolder: "/tmp/Diwan",
+            maxConcurrency: 1,
+            tools: [],
+            adapters: [],
+            activeRuns: [],
+          }),
+        activeRuns: () => [],
+        scan: () => Promise.resolve({ kind: "scan", tools: [] }),
+        refused: () => Promise.resolve(),
+        command: () => Promise.reject(new Error(`provider said no to ${secret}`)),
+      },
+    });
+    connection.start();
+    cleanups.push(() => connection.stop());
+    await expect
+      .poll(() => received.find((message) => message.kind === "command.result"))
+      .toBeDefined();
+    expect(lines.join("")).toContain("a server command failed");
+    expect(lines.join("")).not.toContain(secret);
+  });
 });

@@ -32,6 +32,8 @@ export interface AgentProcessOptions {
 export interface OutputLine {
   stream: OutputStream;
   line: string;
+  /** Set on every piece of a line longer than OUTPUT_LINE_MAX_CHARS that had to be cut. */
+  cut?: true;
 }
 
 const isWindows = process.platform === "win32";
@@ -45,8 +47,12 @@ export const OUTPUT_BUFFER_MAX_BYTES = 1024 * 1024;
 /** How long terminate() waits for refused group members to be reaped before failing. */
 const REAP_WAIT_MS = 1_000;
 
-/** Longest output line handed to the reader; a longer one arrives in pieces of this length. */
-export const OUTPUT_LINE_MAX_CHARS = 64 * 1024;
+/**
+ * Longest output line handed to the reader (1 Mi characters); a longer one arrives in pieces of
+ * this length, each marked `cut`. Agent CLIs print whole JSON events per line, some large (file
+ * contents), so this is generous while still bounding memory.
+ */
+export const OUTPUT_LINE_MAX_CHARS = 1024 * 1024;
 
 /**
  * An agent CLI process with the lifecycle every adapter needs. It runs in its own process group,
@@ -98,8 +104,9 @@ export class AgentProcess {
       stream.setEncoding("utf8");
       this.readers.add(stream);
       let partial = "";
-      const push = (line: string) => {
-        this.queue.push({ stream: name, line });
+      let cutting = false;
+      const push = (line: string, cut: boolean) => {
+        this.queue.push(cut ? { stream: name, line, cut: true } : { stream: name, line });
         this.queuedBytes += line.length + 1;
       };
       stream.on("data", (chunk: string) => {
@@ -108,12 +115,16 @@ export class AgentProcess {
         let newline = partial.indexOf("\n");
         while (newline >= 0) {
           const line = partial.slice(0, newline);
-          push(line.endsWith("\r") ? line.slice(0, -1) : line);
+          const text = line.endsWith("\r") ? line.slice(0, -1) : line;
+          // The tail of a cut line is marked too; a cut that ended exactly at the newline has none.
+          if (!(cutting && text === "")) push(text, cutting);
+          cutting = false;
           partial = partial.slice(newline + 1);
           newline = partial.indexOf("\n");
         }
         while (partial.length >= OUTPUT_LINE_MAX_CHARS) {
-          push(partial.slice(0, OUTPUT_LINE_MAX_CHARS));
+          push(partial.slice(0, OUTPUT_LINE_MAX_CHARS), true);
+          cutting = true;
           partial = partial.slice(OUTPUT_LINE_MAX_CHARS);
         }
         this.queuedBytes += partial.length;
@@ -128,7 +139,7 @@ export class AgentProcess {
         if (ended) return;
         ended = true;
         this.queuedBytes -= partial.length;
-        if (partial !== "") push(partial);
+        if (partial !== "") push(partial, cutting);
         partial = "";
         this.readers.delete(stream);
         this.openStreams -= 1;

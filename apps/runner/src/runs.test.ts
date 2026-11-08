@@ -448,17 +448,23 @@ describe("RunManager", () => {
       const { runs, events, outbox } = await setup(
         () =>
           `process.on('SIGINT', () => process.exit(0)); ${STARTED} ${WRITE_HANDOFF} let i = 0; setInterval(() => { for (let k = 0; k < 50; k += 1) console.log(JSON.stringify({ type: 'activity', payload: { summary: 'step ' + (i += 1) + ' ' + 'x'.repeat(1000) } })); }, 5);`,
-        { extra: { outboxRunMaxBytes: 200_000, outboxTotalMaxBytes: 10_000_000 } },
+        {
+          extra: {
+            outboxRunMaxBytes: 200_000,
+            outboxTotalMaxBytes: 10_000_000,
+            outboxPauseGraceMs: 200,
+          },
+        },
       );
       const spec = runSpec();
       await runs.start(spec);
       await runs.settled(spec.runId);
       const stored = events(spec.runId);
-      expect(stored.some((event) => event.type === "finished")).toBe(false);
       const reason = stored.find((event) => event.type === "error")?.payload;
       expect(reason).toEqual({ message: OUTBOX_FULL, retryable: true });
-      // Paused well before the agent could run away with the disk.
-      expect(outbox.get(spec.runId)?.unackedBytes ?? 0).toBeLessThan(2_000_000);
+      // The server never acked: the run is stopped at the cap, not left to grow.
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+      expect(outbox.get(spec.runId)?.unackedBytes ?? 0).toBeLessThan(200_000 + 5_000);
     });
 
     it("R8: the run log stops growing at its cap", async () => {
@@ -500,6 +506,112 @@ describe("RunManager", () => {
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
       const error = stored.find((event) => event.type === "error")?.payload as { message: string };
       expect(error.message).toMatch(/could not be stopped/);
+    });
+
+    it("R8: the outbox cap is hard even when the agent ignores the pause", async () => {
+      let stops = 0;
+      const ignoring: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        async *start() {
+          // Acknowledges pause, keeps producing anyway.
+          for (let step = 0; ; step += 1) {
+            yield {
+              type: "activity",
+              payload: { summary: `step ${String(step)} ${"x".repeat(100)}` },
+            };
+            await Promise.resolve();
+            if (stops > 0 && step > 1_000_000) return;
+          }
+        },
+        send: () => Promise.resolve(),
+        pause: () => Promise.resolve(),
+        stop: () => {
+          stops += 1;
+          return Promise.resolve();
+        },
+      };
+      const { runs, events, outbox } = await setup(() => "", {
+        adapters: [ignoring],
+        extra: { outboxRunMaxBytes: 2_000, outboxPauseGraceMs: 100 },
+      });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      expect(stops).toBeGreaterThan(0);
+      const stored = events(spec.runId);
+      expect(stored.find((event) => event.type === "error")?.payload).toEqual({
+        message: OUTBOX_FULL,
+        retryable: true,
+      });
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+      // The cap, plus at most the reason, the checkpoint and finished.
+      expect(outbox.get(spec.runId)?.unackedBytes ?? 0).toBeLessThan(2_000 + 1_500);
+    });
+
+    it("R13: a message sent while the run is starting is refused as not ready, never aborts it", async () => {
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const { runs, adapter } = await setup(() => `${STARTED} ${WRITE_HANDOFF} ${SUCCEEDED}`, {
+        extra: {
+          secrets: {
+            kind: "keychain",
+            get: async () => {
+              await gate;
+              return "sk-test-0123456789abcdef";
+            },
+            set: () => Promise.resolve(),
+            delete: () => Promise.resolve(),
+          },
+        },
+      });
+      const spec = runSpec({ secrets: [{ env: "PROVIDER_KEY", ref: "k" }] });
+      const starting = runs.start(spec);
+      expect(await runs.send(spec.runId, "hello")).toMatchObject({ code: "run_not_ready" });
+      release();
+      expect(await starting).toBeNull();
+      await runs.settled(spec.runId);
+      expect(adapter.starts).toBe(1);
+    });
+
+    it("R11: the runner's own log never holds an injected secret", async () => {
+      const secret = "sk-test-secret-0123456789";
+      const lines: string[] = [];
+      const capture = pino({ level: "debug" }, { write: (line: string) => lines.push(line) });
+      let calls = 0;
+      const { runs } = await setup(() => "", {
+        extra: {
+          logger: capture,
+          secrets: {
+            kind: "keychain",
+            // The second lookup fails with an error that quotes the first secret.
+            get: () => {
+              calls += 1;
+              return calls === 1
+                ? Promise.resolve(secret)
+                : Promise.reject(new Error(`keychain answered: ${secret}`));
+            },
+            set: () => Promise.resolve(),
+            delete: () => Promise.resolve(),
+          },
+        },
+      });
+      const result = await runs.start(
+        runSpec({
+          secrets: [
+            { env: "FIRST_KEY", ref: "a" },
+            { env: "SECOND_KEY", ref: "b" },
+          ],
+        }),
+      );
+      expect(result).toMatchObject({ code: "runner_failed" });
+      expect(lines.join("")).toContain("run could not start");
+      expect(lines.join("")).not.toContain(secret);
+      expect(JSON.stringify(result)).not.toContain(secret);
     });
   });
 });

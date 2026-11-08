@@ -14,6 +14,7 @@ import type { Logger } from "pino";
 import { WebSocket } from "ws";
 
 import { signChallenge } from "./identity.js";
+import { redactingLogger } from "./redact.js";
 import type { Outbox } from "./outbox.js";
 
 /** What the connection asks the rest of the runner for. */
@@ -102,11 +103,14 @@ export class RunnerConnection {
   onState: (state: ConnectionState) => void = () => undefined;
 
   constructor(options: RunnerConnectionOptions) {
+    const redact = options.redact ?? ((text: string) => text);
     this.options = {
       minBackoffMs: 500,
       maxBackoffMs: 30_000,
-      redact: (text: string) => text,
       ...options,
+      redact,
+      // Its log is scrubbed like its messages, so a failed command's error cannot leak (R11).
+      logger: redactingLogger(options.logger, redact),
     };
     options.outbox.onDurable = () => {
       this.flush();
