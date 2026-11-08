@@ -17,7 +17,7 @@ const notFound = { code: "not_found" as const, issues: [], retryAfterSeconds: nu
 
 /**
  * The owner's devices: list them, revoke one (its sessions end, its streams close with 4401 and
- * its single-device passkeys go), or confirm a new sign-in was the owner (docs/14 §3).
+ * the passkeys in its own authenticator go), or confirm a new sign-in was the owner (docs/14 §3).
  */
 export function registerDeviceRoutes(app: FastifyInstance, options: DeviceRouteOptions): void {
   const { store, sessions, eventLog, now } = options;
@@ -37,8 +37,9 @@ export function registerDeviceRoutes(app: FastifyInstance, options: DeviceRouteO
       // Revoked already: answered as it is, and nothing new to publish.
       if (current.revokedAt !== null) return current;
       afterCommit = await sessions.revokeDevice(current.id, tx);
-      // A synced (multiDevice) passkey lives on the owner's other devices too, so it stays.
-      const deleted = await store.deleteSingleDevicePasskeys(current.id, tx);
+      // Only passkeys in the device's own authenticator: a synced (multiDevice) passkey lives
+      // on the owner's other devices too, and a security key goes with the owner, so both stay.
+      const deleted = await store.deletePlatformPasskeys(current.id, tx);
       const revoked = await store.findDevice(current.id, tx);
       if (revoked === null) throw new Error("revoked device disappeared");
       const ownerRecord = deleted > 0 ? await store.getOwnerRecord(tx) : null;

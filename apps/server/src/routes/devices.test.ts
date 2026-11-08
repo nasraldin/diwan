@@ -58,12 +58,16 @@ async function sql<T>(server: TestServer, text: string, values: unknown[] = []):
   }
 }
 
-const passkey = (deviceId: string, deviceType: Passkey["deviceType"]): Passkey => ({
+const passkey = (
+  deviceId: string,
+  deviceType: Passkey["deviceType"],
+  transports: Passkey["transports"] = ["internal"],
+): Passkey => ({
   id: randomBytes(16).toString("base64url"),
   name: deviceType,
   publicKey: randomBytes(32).toString("base64url"),
   counter: 0,
-  transports: ["internal"],
+  transports,
   deviceId,
   deviceType,
   backedUp: deviceType === "multiDevice",
@@ -122,12 +126,16 @@ describe("devices", () => {
     expect((await server.eventLog.list(head, 100)).events).toHaveLength(1);
   });
 
-  it("revoking a device deletes its single-device passkeys, not synced ones", async () => {
+  it("revoking a device deletes its platform-bound passkeys, not synced ones or security keys", async () => {
     const { server, owner, second, headers } = await setup();
     const bound = passkey(second.device.id, "singleDevice");
     const synced = passkey(second.device.id, "multiDevice");
     const elsewhere = passkey(owner.device.id, "singleDevice");
-    for (const key of [bound, synced, elsewhere]) {
+    // Roaming security keys are single-device too, but they go with the owner, not the device.
+    const usbKey = passkey(second.device.id, "singleDevice", ["usb"]);
+    const nfcKey = passkey(second.device.id, "singleDevice", ["internal", "nfc"]);
+    const kept = [synced, elsewhere, usbKey, nfcKey].map((key) => key.id).sort();
+    for (const key of [bound, ...[synced, elsewhere, usbKey, nfcKey]]) {
       expect(await server.auth.store.insertPasskey(key)).toBe(true);
     }
     const head = await server.eventLog.head();
@@ -135,13 +143,11 @@ describe("devices", () => {
       Device.parse(v),
     );
     const left = await sql<{ id: string }>(server, "SELECT id FROM passkeys ORDER BY id");
-    expect(left.map((row) => row.id).sort()).toEqual([synced.id, elsewhere.id].sort());
+    expect(left.map((row) => row.id).sort()).toEqual(kept);
     const { events } = await server.eventLog.list(head, 100);
     expect(events.map((event) => event.type)).toEqual(["device.updated", "owner.updated"]);
     const published = Owner.parse(events[1]?.payload);
-    expect(published.passkeys.map((key) => key.id).sort()).toEqual(
-      [synced.id, elsewhere.id].sort(),
-    );
+    expect(published.passkeys.map((key) => key.id).sort()).toEqual(kept);
   });
 
   it("revoking this device signs it out", async () => {

@@ -7,7 +7,21 @@ import {
   type UpdatePreference,
   type WorkingHours,
 } from "@diwan/contracts";
-import { and, asc, count, eq, gt, isNull, lt, lte, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  arrayContains,
+  arrayOverlaps,
+  asc,
+  count,
+  eq,
+  gt,
+  isNull,
+  lt,
+  lte,
+  not,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";
 import {
@@ -23,6 +37,9 @@ import type { ChallengePurpose } from "./webauthn.js";
 type DeviceRow = typeof devices.$inferSelect;
 type SessionRow = typeof sessions.$inferSelect;
 type PasskeyRow = typeof passkeys.$inferSelect;
+
+/** Transports of a roaming authenticator (a security key), which the owner carries. */
+const ROAMING_TRANSPORTS = ["usb", "nfc", "ble", "smart-card"] as const;
 
 /** The owner's profile and password hash, as `createOwner` writes them. */
 export interface NewOwner {
@@ -535,11 +552,22 @@ export class AuthStore {
     return rows.length > 0;
   }
 
-  /** Deletes the passkeys bound to this device alone (`singleDevice`); returns how many. */
-  async deleteSingleDevicePasskeys(deviceId: string, tx: Executor = this.db): Promise<number> {
+  /**
+   * Deletes the passkeys that live in this device's own authenticator: `singleDevice`, with the
+   * `internal` transport and none of a roaming key's (`usb`, `nfc`, `ble`, `smart-card`). A
+   * security key registered on the device goes with the owner, so it stays. Returns how many.
+   */
+  async deletePlatformPasskeys(deviceId: string, tx: Executor = this.db): Promise<number> {
     const rows = await tx
       .delete(passkeys)
-      .where(and(eq(passkeys.deviceId, deviceId), eq(passkeys.deviceType, "singleDevice")))
+      .where(
+        and(
+          eq(passkeys.deviceId, deviceId),
+          eq(passkeys.deviceType, "singleDevice"),
+          arrayContains(passkeys.transports, ["internal"]),
+          not(arrayOverlaps(passkeys.transports, [...ROAMING_TRANSPORTS])),
+        ),
+      )
       .returning({ id: passkeys.id });
     return rows.length;
   }
