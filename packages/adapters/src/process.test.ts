@@ -299,4 +299,36 @@ describe("AgentProcess", () => {
     expect(last).toBe("end");
     expect(cuts).toBe(8);
   });
+
+  it("R8: unfinished lines on both streams never stall the reader", async () => {
+    // 650,000 characters with no newline on each stream: together over the cap, each under the
+    // line limit.
+    const agent = await start(
+      "const x = 'x'.repeat(650000); process.stdout.write(x); process.stderr.write(x);",
+    );
+    let total = 0;
+    for await (const line of agent.output()) {
+      total += line.line.length;
+      expect(agent.bufferedBytes).toBeLessThanOrEqual(
+        OUTPUT_BUFFER_MAX_BYTES + OUTPUT_LINE_MAX_CHARS,
+      );
+    }
+    expect(total).toBe(1_300_000);
+  });
+
+  it("R8: no piece is longer than the line limit, even when its newline comes late", async () => {
+    // Just under the limit, then (in a later write) 20 more characters and the newline.
+    const agent = await start(
+      `process.stdout.write('a'.repeat(${String(1024 * 1024 - 10)})); setTimeout(() => process.stdout.write('b'.repeat(20) + '\\n'), 100);`,
+    );
+    const pieces: { length: number; cut: boolean }[] = [];
+    for await (const line of agent.output()) {
+      pieces.push({ length: line.line.length, cut: line.cut === true });
+    }
+    expect(Math.max(...pieces.map((piece) => piece.length))).toBeLessThanOrEqual(
+      OUTPUT_LINE_MAX_CHARS,
+    );
+    expect(pieces.reduce((sum, piece) => sum + piece.length, 0)).toBe(1024 * 1024 + 10);
+    expect(pieces.every((piece) => piece.cut)).toBe(true);
+  });
 });

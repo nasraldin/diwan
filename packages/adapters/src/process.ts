@@ -17,6 +17,14 @@ export class ProcessGroupError extends Error {
   }
 }
 
+/** One stream's line that has not ended yet. */
+interface PartialLine {
+  stream: OutputStream;
+  text: string;
+  /** Part of this line was already handed out as a cut piece. */
+  cutting: boolean;
+}
+
 /** How a process ended: an exit code, or the signal that killed it. */
 export interface ExitStatus {
   code: number | null;
@@ -69,6 +77,8 @@ export class AgentProcess {
   private paused = false;
   /** Line readers still open; a closed one is never paused or resumed again. */
   private readonly readers = new Set<NodeJS.ReadableStream>();
+  /** Each stream's unfinished line. */
+  private readonly partials = new Set<PartialLine>();
   private wake: (() => void) | undefined;
   private openStreams = 2;
   private status: ExitStatus | undefined;
@@ -99,38 +109,52 @@ export class AgentProcess {
     ] as const) {
       if (stream === null) throw new Error(`process has no ${name}`);
       // Our own splitter, not readline: readline holds an unterminated line in full, however
-      // long. Here a line longer than OUTPUT_LINE_MAX_CHARS is cut into pieces of that length,
-      // and the unfinished part counts toward the buffer cap like everything else.
+      // long. Every piece handed out is at most OUTPUT_LINE_MAX_CHARS long (longer lines arrive
+      // cut), and unfinished lines count toward the buffer cap like everything else.
       stream.setEncoding("utf8");
       this.readers.add(stream);
-      let partial = "";
-      let cutting = false;
-      const push = (line: string, cut: boolean) => {
-        this.queue.push(cut ? { stream: name, line, cut: true } : { stream: name, line });
-        this.queuedBytes += line.length + 1;
-      };
+      const state: PartialLine = { stream: name, text: "", cutting: false };
+      this.partials.add(state);
       stream.on("data", (chunk: string) => {
-        this.queuedBytes -= partial.length;
-        partial += chunk;
-        let newline = partial.indexOf("\n");
-        while (newline >= 0) {
-          const line = partial.slice(0, newline);
+        this.queuedBytes += chunk.length;
+        state.text += chunk;
+        for (;;) {
+          const newline = state.text.indexOf("\n");
+          const limit = OUTPUT_LINE_MAX_CHARS;
+          if (newline > limit || (newline === -1 && state.text.length >= limit)) {
+            // The line is longer than the limit: hand out a piece now, before its newline.
+            this.cutPiece(state, limit);
+            continue;
+          }
+          if (newline === -1) break;
+          const line = state.text.slice(0, newline);
+          state.text = state.text.slice(newline + 1);
+          this.queuedBytes -= 1;
           const text = line.endsWith("\r") ? line.slice(0, -1) : line;
+          this.queuedBytes -= line.length - text.length;
           // The tail of a cut line is marked too; a cut that ended exactly at the newline has none.
-          if (!(cutting && text === "")) push(text, cutting);
-          cutting = false;
-          partial = partial.slice(newline + 1);
-          newline = partial.indexOf("\n");
+          if (!(state.cutting && text === "")) {
+            this.queue.push(
+              state.cutting
+                ? { stream: name, line: text, cut: true }
+                : { stream: name, line: text },
+            );
+            this.queuedBytes += 1;
+          }
+          state.cutting = false;
         }
-        while (partial.length >= OUTPUT_LINE_MAX_CHARS) {
-          push(partial.slice(0, OUTPUT_LINE_MAX_CHARS), true);
-          cutting = true;
-          partial = partial.slice(OUTPUT_LINE_MAX_CHARS);
-        }
-        this.queuedBytes += partial.length;
-        if (!this.paused && this.queuedBytes > OUTPUT_BUFFER_MAX_BYTES) {
-          this.paused = true;
-          for (const reader of this.readers) reader.pause();
+        if (this.queuedBytes > OUTPUT_BUFFER_MAX_BYTES) {
+          // Over the cap with nothing queued, the reader could never drain what would let us
+          // resume: hand out the unfinished lines as cut pieces first.
+          if (this.queue.length === 0) {
+            for (const partial of this.partials) {
+              if (partial.text !== "") this.cutPiece(partial, partial.text.length);
+            }
+          }
+          if (!this.paused) {
+            this.paused = true;
+            for (const reader of this.readers) reader.pause();
+          }
         }
         this.notify();
       });
@@ -138,9 +162,8 @@ export class AgentProcess {
       const end = () => {
         if (ended) return;
         ended = true;
-        this.queuedBytes -= partial.length;
-        if (partial !== "") push(partial, cutting);
-        partial = "";
+        if (state.text !== "") this.cutPiece(state, state.text.length, state.cutting);
+        this.partials.delete(state);
         this.readers.delete(stream);
         this.openStreams -= 1;
         if (this.openStreams === 0) drained();
@@ -209,6 +232,24 @@ export class AgentProcess {
         this.wake = resolve;
       });
     }
+  }
+
+  /**
+   * Moves the first `length` characters of an unfinished line to the queue as a piece. A piece
+   * cut before its newline is marked `cut` (as is the rest of that line later); `cut` false is
+   * only for the final remainder of a stream that never had its line cut.
+   */
+  private cutPiece(state: PartialLine, length: number, cut = true): void {
+    const piece = state.text.slice(0, length);
+    state.text = state.text.slice(length);
+    this.queue.push(
+      cut
+        ? { stream: state.stream, line: piece, cut: true }
+        : { stream: state.stream, line: piece },
+    );
+    // A piece costs what it held, plus the separator the reader counts per line.
+    this.queuedBytes += 1;
+    if (cut) state.cutting = true;
   }
 
   /** Output read from the process and not yet taken by the reader, in characters. */
