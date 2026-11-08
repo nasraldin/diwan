@@ -560,6 +560,35 @@ describe("review regressions", () => {
     await until(async () => (await getRunners(server, accessToken))[0]?.state === "online");
   });
 
+  it("R3: sockets stay counted while their signature is verified, so lookups stay bounded", async () => {
+    const server = await start({ runnerHub: { pendingAuthMax: 2, pendingAuthPerAddress: 1 } });
+    const { runnerId, keys } = await enrollTestRunner(server);
+    const store = server.runners.store;
+    const realFind = store.find.bind(store);
+    let inFlight = 0;
+    let most = 0;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    store.find = async (...args: Parameters<typeof store.find>) => {
+      inFlight += 1;
+      most = Math.max(most, inFlight);
+      await gate;
+      inFlight -= 1;
+      return realFind(...args);
+    };
+    // One after another: each socket has answered (its lookup is held) before the next arrives.
+    for (let index = 0; index < 25; index += 1) {
+      const socket = connect(server, signedAnswer(runnerId, keys.privateKey));
+      await socket.until(() => socket.messages.length > 0);
+      await expect.poll(() => inFlight + (socket.closed === undefined ? 0 : 1)).toBeGreaterThan(0);
+    }
+    expect(most).toBeLessThanOrEqual(2);
+    release();
+    store.find = realFind;
+  });
+
   it("a runner still gets in while a flood of sockets is going on", async () => {
     const server = await start({ runnerHub: { pendingAuthMax: 16 } });
     const { runnerId, keys } = await enrollTestRunner(server);

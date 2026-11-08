@@ -122,6 +122,9 @@ export class RunnerHub {
   private readonly connections = new Map<string, Connection>();
   /** Sockets that got a challenge and have not answered yet, oldest first, with their address. */
   private readonly pending = new Map<WebSocket, string>();
+  /** Signature verifications running, and those waiting for a slot. */
+  private verifying = 0;
+  private readonly slotWaiters: (() => void)[] = [];
   private sweeper: NodeJS.Timeout | undefined;
   private stopped = false;
 
@@ -177,7 +180,8 @@ export class RunnerHub {
   /**
    * Takes a new socket on the runner channel and challenges it (docs/14 §3c): a fresh nonce for
    * this socket only, which the runner must sign with its enrolled key within
-   * `authTimeoutMs`. Nothing is stored before the signature checks, and every failure looks
+   * `authTimeoutMs`, verification included. Nothing is stored before the signature checks, and
+   * a socket counts against the caps until its verification is done. Every failure looks
    * the same (4401). Waiting sockets are capped per remote address and in all; to make room the
    * oldest socket of the busiest address is dropped, so a flood from one address mostly evicts
    * itself rather than runners on other machines.
@@ -207,20 +211,50 @@ export class RunnerHub {
       this.pending.delete(socket);
     });
     socket.once("message", (data: Buffer, isBinary: boolean) => {
-      clearTimeout(timer);
-      if (!this.pending.delete(socket)) return;
-      void this.verifyAuth(data, isBinary, nonce).then(
+      // Still counted as pending, and still under its deadline, while the signature is
+      // verified: the caps bound lookups too, and a slow lookup cannot hold a socket forever.
+      if (!this.pending.has(socket)) return;
+      void this.verifySlot(() =>
+        // Dropped while waiting for a slot: no lookup for it at all.
+        this.pending.has(socket) ? this.verifyAuth(data, isBinary, nonce) : Promise.resolve(null),
+      ).then(
         (runner) => {
+          // Evicted or timed out meanwhile: nothing more to do.
+          if (!this.pending.delete(socket)) return;
+          clearTimeout(timer);
           if (runner === null || socket.readyState !== socket.OPEN) refuse();
           else this.attach(socket, runner);
         },
         (error: unknown) => {
+          if (!this.pending.delete(socket)) return;
+          clearTimeout(timer);
           this.options.logger.warn({ err: error }, "runner authentication failed");
           socket.close(1011, "server error");
         },
       );
     });
     socket.send(JSON.stringify(ServerMessage.parse({ kind: "challenge", nonce })));
+  }
+
+  /**
+   * Runs `work` once a verification slot is free. Slots match the pending cap, so the database
+   * lookups unauthenticated sockets cause are bounded even when evicted sockets' lookups are
+   * still finishing.
+   */
+  private async verifySlot<T>(work: () => Promise<T>): Promise<T> {
+    if (this.verifying >= this.options.pendingAuthMax) {
+      await new Promise<void>((resolve) => this.slotWaiters.push(resolve));
+    } else {
+      this.verifying += 1;
+    }
+    try {
+      return await work();
+    } finally {
+      const next = this.slotWaiters.shift();
+      // The slot passes straight to the next waiter; otherwise it is freed.
+      if (next !== undefined) next();
+      else this.verifying -= 1;
+    }
   }
 
   private evict(socket: WebSocket | undefined): void {
