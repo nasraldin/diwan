@@ -7,10 +7,18 @@ import {
   type UpdatePreference,
   type WorkingHours,
 } from "@diwan/contracts";
-import { and, asc, count, eq, isNull, lt, type SQL, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, isNull, lt, lte, type SQL, sql } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";
-import { devices, owner, passkeys, recoveryCodes, sessions } from "../db/schema.js";
+import {
+  devices,
+  owner,
+  passkeys,
+  recoveryCodes,
+  sessions,
+  webauthnChallenges,
+} from "../db/schema.js";
+import type { ChallengePurpose } from "./webauthn.js";
 
 type DeviceRow = typeof devices.$inferSelect;
 type SessionRow = typeof sessions.$inferSelect;
@@ -28,7 +36,7 @@ export interface NewOwner {
   passwordHash: string;
 }
 
-/** The owner's failed-attempt lock state (docs/14 §2). */
+/** The owner's failed-attempt lock state (docs/14 §3). */
 export interface AttemptState {
   failedAttempts: number;
   lockCount: number;
@@ -107,8 +115,19 @@ function toPasskey(row: PasskeyRow): Passkey {
   };
 }
 
+/** A WebAuthn challenge as `insertChallenge` writes it. */
+export interface NewChallenge {
+  id: string;
+  purpose: ChallengePurpose;
+  /** base64url, as the options carry it. */
+  challenge: string;
+  /** The session an unlock or registration challenge belongs to; null for sign-in. */
+  sessionId: string | null;
+  expiresAt: Date;
+}
+
 /**
- * All auth SQL: owner, devices, sessions, passkeys and recovery codes. Timestamps come from
+ * All auth SQL: owner, devices, sessions, passkeys, WebAuthn challenges and recovery codes. Timestamps come from
  * the caller's clock (never a database default), so the test clock drives every auth rule.
  * Methods take an optional transaction.
  */
@@ -411,5 +430,81 @@ export class AuthStore {
       .where(and(match, isNull(sessions.revokedAt)))
       .returning({ id: sessions.id });
     return rows.map((row) => row.id);
+  }
+
+  // ── Passkeys ─────────────────────────────────────────────────────────────
+
+  /** Pass `lock` inside a transaction to hold the row until it commits. */
+  async findPasskey(id: string, tx: Executor = this.db, lock = false): Promise<Passkey | null> {
+    const query = tx.select().from(passkeys).where(eq(passkeys.id, id));
+    const [row] = lock ? await query.for("update") : await query;
+    return row === undefined ? null : toPasskey(row);
+  }
+
+  /** Saves a passkey; false when one with this credential id exists already. */
+  async insertPasskey(passkey: Passkey, tx: Executor = this.db): Promise<boolean> {
+    const rows = await tx
+      .insert(passkeys)
+      .values({
+        id: passkey.id,
+        name: passkey.name,
+        publicKey: passkey.publicKey,
+        counter: passkey.counter,
+        transports: passkey.transports,
+        deviceId: passkey.deviceId,
+        deviceType: passkey.deviceType,
+        backedUp: passkey.backedUp,
+        createdAt: new Date(passkey.createdAt),
+        lastUsedAt: passkey.lastUsedAt === null ? null : new Date(passkey.lastUsedAt),
+      })
+      .onConflictDoNothing({ target: passkeys.id })
+      .returning({ id: passkeys.id });
+    return rows.length > 0;
+  }
+
+  /** A successful assertion: the new signature counter and the time of use. */
+  async usePasskey(id: string, counter: number, at: Date, tx: Executor = this.db): Promise<void> {
+    await tx.update(passkeys).set({ counter, lastUsedAt: at }).where(eq(passkeys.id, id));
+  }
+
+  // ── WebAuthn challenges ──────────────────────────────────────────────────
+
+  /** Stores a challenge, first deleting every expired one, in one transaction. */
+  async insertChallenge(challenge: NewChallenge, now: Date, tx?: Executor): Promise<void> {
+    const work = async (executor: Executor) => {
+      await executor.delete(webauthnChallenges).where(lte(webauthnChallenges.expiresAt, now));
+      await executor.insert(webauthnChallenges).values({ ...challenge, createdAt: now });
+    };
+    await (tx === undefined ? this.db.transaction(work) : work(tx));
+  }
+
+  /**
+   * Uses up an unused, unexpired challenge with this id and purpose (and session, for unlock and
+   * registration) in one UPDATE, so of two concurrent uses one wins. Returns the challenge, or
+   * null when there is no such challenge.
+   */
+  async consumeChallenge(
+    id: string,
+    purpose: ChallengePurpose,
+    sessionId: string | null,
+    now: Date,
+    tx: Executor = this.db,
+  ): Promise<string | null> {
+    const [row] = await tx
+      .update(webauthnChallenges)
+      .set({ usedAt: now })
+      .where(
+        and(
+          eq(webauthnChallenges.id, id),
+          eq(webauthnChallenges.purpose, purpose),
+          sessionId === null
+            ? isNull(webauthnChallenges.sessionId)
+            : eq(webauthnChallenges.sessionId, sessionId),
+          isNull(webauthnChallenges.usedAt),
+          gt(webauthnChallenges.expiresAt, now),
+        ),
+      )
+      .returning({ challenge: webauthnChallenges.challenge });
+    return row?.challenge ?? null;
   }
 }

@@ -418,6 +418,11 @@ export const addPasskey = defineRoute({
   responses: {
     201: { description: "The new passkey", schema: Passkey },
     ...commonErrors,
+    400: {
+      description:
+        "The request failed validation, the passkey check failed, the challenge is expired, used or another session's, or the passkey is added already (bad_request)",
+      schema: ApiError,
+    },
     ...stepUpUnauthorized,
   },
 });

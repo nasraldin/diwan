@@ -222,7 +222,7 @@ export const webauthnChallenges = pgTable(
     id: uuid("id").primaryKey(),
     purpose: text("purpose").notNull(),
     challenge: text("challenge").notNull(),
-    /** The session an unlock challenge belongs to; null for register and sign-in. */
+    /** The session an unlock or register challenge belongs to; null for sign-in. */
     sessionId: uuid("session_id").references(() => sessions.id, { onDelete: "cascade" }),
     expiresAt: timestamptz("expires_at").notNull(),
     usedAt: timestamptz("used_at"),

@@ -10,6 +10,8 @@ import type { SetupCode } from "./auth/setup-code.js";
 import type { SignInService } from "./auth/sign-in.js";
 import type { AuthStore } from "./auth/store.js";
 import type { StreamRegistry } from "./auth/streams.js";
+import { Webauthn } from "./auth/webauthn.js";
+import { DEFAULT_RP_ID } from "./config.js";
 import type { EventLog } from "./events/log.js";
 import type { EventNotifier } from "./events/notifier.js";
 import { registerErrorHandling } from "./http/errors.js";
@@ -39,7 +41,10 @@ export interface AppDependencies {
   streamPingIntervalMs?: number;
   /** The clock every auth decision uses; tests pass their own. */
   now: () => Date;
-  /** WebAuthn relying party: rpID and the web origins ceremonies may come from. */
+  /**
+   * WebAuthn relying party: rpID and the web origins ceremonies may come from. Without it the
+   * rpID is `localhost` with no origins, so every passkey check fails.
+   */
   webauthn?: { rpId: string; origins: readonly string[] };
   /** The first-run setup code; null when the owner existed when the server started. */
   setupCode: SetupCode | null;
@@ -145,6 +150,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     sessions: deps.auth.sessions,
     signIn: deps.auth.signIn,
     secrets: deps.secrets,
+    webauthn: new Webauthn(deps.webauthn ?? { rpId: DEFAULT_RP_ID, origins: [] }),
+    eventLog: deps.eventLog,
     now: deps.now,
   });
   registerEventRoutes(app, {

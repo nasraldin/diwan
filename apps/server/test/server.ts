@@ -7,6 +7,10 @@ import { type RunningServer, startServer } from "../src/server.js";
 import type { TestClock } from "./clock.js";
 import { createTestDatabase, testLogger, type TestDatabase } from "./database.js";
 
+/** The WebAuthn relying party test servers use; native Apple clients report `https://<rpId>`. */
+export const TEST_RP_ID = "diwan.example.test";
+export const TEST_RP_ORIGIN = `https://${TEST_RP_ID}`;
+
 export interface TestServer extends RunningServer {
   database: TestDatabase;
   stop(): Promise<void>;
@@ -21,6 +25,8 @@ export interface TestServerOptions {
   streamPingIntervalMs?: number;
   /** Receives the first-run setup code the server prints. */
   onSetupCode?: (code: string, expiresAt: Date) => void;
+  /** The WebAuthn relying party; {@link TEST_RP_ID} and {@link TEST_RP_ORIGIN} by default. */
+  webauthn?: { rpId: string; origins: readonly string[] };
 }
 
 /** The server started in-process, the way the desktop app's embedded control plane starts it. */
@@ -32,6 +38,7 @@ export async function startTestServer(options: TestServerOptions = {}): Promise<
     logger: testLogger,
     secretKey: randomBytes(32),
     now: options.clock?.now ?? (() => new Date()),
+    webauthn: options.webauthn ?? { rpId: TEST_RP_ID, origins: [TEST_RP_ORIGIN] },
     ...(options.host === undefined ? {} : { host: options.host }),
     ...(options.streamPingIntervalMs === undefined
       ? {}

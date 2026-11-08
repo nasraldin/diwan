@@ -136,7 +136,7 @@ export class SignInService {
   }
 
   /**
-   * Runs a password or recovery-code attempt under the failed-attempt lock (docs/14 §2):
+   * Runs a password or recovery-code attempt under the failed-attempt lock (docs/14 §3):
    * - While sign-in is locked it answers `{ locked }` without running `attempt`, so no password
    *   is hashed. The check is repeated under the owner row lock inside the transaction.
    * - `"failed"` adds one failure in one UPDATE. The fifth in a row locks sign-in for
