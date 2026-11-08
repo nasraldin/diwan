@@ -2,7 +2,12 @@ import { tmpdir } from "node:os";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { AgentProcess, OUTPUT_BUFFER_MAX_BYTES, type OutputLine } from "./process.js";
+import {
+  AgentProcess,
+  OUTPUT_BUFFER_MAX_BYTES,
+  type OutputLine,
+  ProcessGroupError,
+} from "./process.js";
 
 const env = { PATH: process.env["PATH"] ?? "" };
 const node = process.execPath;
@@ -196,28 +201,44 @@ describe("AgentProcess", () => {
   );
 
   it.skipIf(process.platform === "win32")(
-    "a group answering EPERM (only a zombie leader left) counts as gone, before exit is reported",
+    "EPERM from the group while the leader lives: the leader still gets SIGKILL, and terminate fails",
     async () => {
-      const agent = await start("setInterval(() => {}, 1000)");
+      const agent = await start(
+        "process.on('SIGTERM', () => {}); console.log('ready'); setInterval(() => {}, 1000)",
+      );
+      await agent.output().next();
       const real = process.kill.bind(process);
-      // What macOS answers for a group whose only member is the exited, unreaped leader.
+      // A member the runner may not signal (another uid, a sandbox denial).
       const kill = vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
         if (pid === -agent.pid) {
-          const error = Object.assign(new Error("kill EPERM"), { code: "EPERM" });
-          throw error;
+          throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
         }
         return real(pid, signal);
       });
       try {
-        // Must not throw, and must not keep signalling the group afterwards.
-        const settled = agent.terminate(50).then(() => "done");
-        kill.mockClear();
-        agent.interrupt();
-        expect(kill.mock.calls.filter(([pid]) => pid === -agent.pid)).toEqual([]);
+        await expect(agent.terminate(100)).rejects.toBeInstanceOf(ProcessGroupError);
+        // The leader itself was killed regardless.
+        expect((await agent.exited).signal).toBe("SIGKILL");
+      } finally {
         kill.mockRestore();
-        // Clean up the real process.
-        real(agent.pid, "SIGKILL");
-        await expect(settled).resolves.toBe("done");
+      }
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "EPERM after the leader's exit was reported means only the zombie leader is left: success",
+    async () => {
+      const agent = await start("process.exit(0)");
+      await collect(agent);
+      const real = process.kill.bind(process);
+      const kill = vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
+        if (pid === -agent.pid) {
+          throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+        }
+        return real(pid, signal);
+      });
+      try {
+        await expect(agent.terminate(50)).resolves.toMatchObject({ code: 0 });
       } finally {
         kill.mockRestore();
       }

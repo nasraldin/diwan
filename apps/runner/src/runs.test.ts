@@ -2,7 +2,7 @@ import { mkdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { AgentAdapter } from "@diwan/adapters";
+import { type AgentAdapter, ProcessGroupError } from "@diwan/adapters";
 import { RUN_EVENT_TEXT_MAX, type RunEvent, type RunSpec } from "@diwan/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
@@ -475,6 +475,31 @@ describe("RunManager", () => {
       expect(await readFile(home.logFile("ajrly", spec.runId), "utf8")).toMatch(
         /log reached its limit/,
       );
+    });
+
+    it("processes the agent left that cannot be stopped fail the run with the reason", async () => {
+      const stubborn: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        start: () => ({
+          [Symbol.asyncIterator]: () => ({
+            next: () => Promise.reject(new ProcessGroupError(4242)),
+          }),
+        }),
+        send: () => Promise.resolve(),
+        pause: () => Promise.resolve(),
+        stop: () => Promise.resolve(),
+      };
+      const { runs, events } = await setup(() => "", { adapters: [stubborn] });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      const stored = events(spec.runId);
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+      const error = stored.find((event) => event.type === "error")?.payload as { message: string };
+      expect(error.message).toMatch(/could not be stopped/);
     });
   });
 });

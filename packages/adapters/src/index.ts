@@ -13,6 +13,7 @@ export type {
 export {
   AgentProcess,
   OUTPUT_BUFFER_MAX_BYTES,
+  ProcessGroupError,
   type AgentProcessOptions,
   type ExitStatus,
   type OutputLine,

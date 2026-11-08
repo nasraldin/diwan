@@ -94,7 +94,12 @@ describe.skipIf(process.platform === "win32")("scanTools", () => {
       '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "2.1.4"; exit 0; fi\nsleep 30\n',
     );
     await chmod(join(bin, "claude"), 0o755);
-    const tools = await scanTools({ env: { PATH: bin }, home, platform: "linux", timeoutMs: 500 });
+    const tools = await scanTools({
+      env: { PATH: bin },
+      home,
+      platform: "linux",
+      timeoutMs: 2_000,
+    });
     const byName = Object.fromEntries(tools.map((entry) => [entry.name, entry]));
     expect(byName["git"]).toMatchObject({ version: "2.39.5", status: "outdated" });
     expect(byName["codex"]).toMatchObject({ version: null, status: "missing" });

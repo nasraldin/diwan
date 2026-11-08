@@ -3,6 +3,21 @@ import { createInterface } from "node:readline";
 
 import type { OutputStream } from "./adapter.js";
 
+/**
+ * Some processes the agent started could not be signalled (permission denied) and may still be
+ * running. The run fails with this reason instead of reporting a clean stop.
+ */
+export class ProcessGroupError extends Error {
+  readonly pid: number;
+  constructor(pid: number) {
+    super(
+      `Some processes this agent started (process group ${String(pid)}) could not be stopped: permission denied. Look for them with \`ps -g ${String(pid)}\` and stop them by hand.`,
+    );
+    this.name = "ProcessGroupError";
+    this.pid = pid;
+  }
+}
+
 /** How a process ended: an exit code, or the signal that killed it. */
 export interface ExitStatus {
   code: number | null;
@@ -53,6 +68,8 @@ export class AgentProcess {
    * unrelated group, so it is never signalled again.
    */
   private groupGone = false;
+  /** A group signal was refused (EPERM) while the leader was alive. */
+  private denied = false;
 
   private constructor(child: ChildProcess) {
     if (child.pid === undefined) throw new Error("process has no pid");
@@ -182,6 +199,8 @@ export class AgentProcess {
   async terminate(graceMs = 5_000): Promise<ExitStatus> {
     if (this.groupGone) return this.exited;
     this.signal("SIGTERM");
+    // The leader is signalled directly too, whatever the group signal did.
+    if (!this.leaderExited) this.child.kill("SIGTERM");
     const leader = this.leaderExited
       ? Promise.resolve()
       : new Promise<void>((resolve) => {
@@ -192,12 +211,30 @@ export class AgentProcess {
     await Promise.race([leader, new Promise((resolve) => setTimeout(resolve, graceMs).unref())]);
     // Whatever is left in the group (children that ignored SIGTERM, or outlived the leader).
     this.signal("SIGKILL");
+    if (!this.leaderExited) this.child.kill("SIGKILL");
     // Paused readers would keep the streams open; the reader is going away.
     if (this.paused) {
       this.paused = false;
       for (const reader of this.readers) reader.resume();
     }
-    return this.exited;
+    const status = await this.exited;
+    if (this.refused()) {
+      // Now the leader is reaped, EPERM can no longer mean "only a zombie leader left": ask the
+      // group once more. Empty: it was that zombie window after all. Members we may signal: kill
+      // them. Still refused: members we may not signal remain; never report a clean stop.
+      try {
+        process.kill(-this.pid, 0);
+        this.denied = false;
+        this.signal("SIGKILL");
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ESRCH") {
+          this.denied = false;
+          this.groupGone = true;
+        }
+      }
+    }
+    if (this.refused()) throw new ProcessGroupError(this.pid);
+    return status;
   }
 
   /**
@@ -220,25 +257,38 @@ export class AgentProcess {
       process.kill(-this.pid, signal);
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      // ESRCH: the group is empty. EPERM: macOS answers it for a group whose only member is the
-      // exited leader not yet reported to us (a zombie), and the only other way to get it is a
-      // reused id owned by someone else. Either way nothing of ours is left to signal.
-      if (code === "ESRCH" || code === "EPERM") {
-        if (code === "EPERM" || this.leaderExited) this.groupGone = true;
+      if (code === "ESRCH") {
+        // The group is empty.
+        if (this.leaderExited) this.groupGone = true;
+        return;
+      }
+      if (code === "EPERM") {
+        // After the leader's exit was reported, macOS answers EPERM for a group left with only
+        // the exited leader: gone. While the leader lives it means a member we may not signal
+        // (another uid, a sandbox denial): fail closed, terminate() reports it.
+        if (this.leaderExited) this.groupGone = true;
+        else this.denied = true;
         return;
       }
       throw error;
     }
   }
 
-  /** True while the group has a live member. */
+  /**
+   * A group signal was refused while the leader lived, and the group is not known to be gone.
+   * Read through a method: another terminate() running at the same time may change either.
+   */
+  private refused(): boolean {
+    return this.denied && !this.groupGone;
+  }
+
+  /** True while the group has a live member (only asked after the leader's exit was reported). */
   private groupAlive(): boolean {
     try {
       process.kill(-this.pid, 0);
       return true;
     } catch {
-      // EPERM after the leader exited: macOS answers it for a group left with only the exited
-      // leader, which is no member we could or should signal.
+      // ESRCH: empty. EPERM after the leader exited: only the exited leader is left.
       return false;
     }
   }
