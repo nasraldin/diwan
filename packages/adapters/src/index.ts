@@ -1,6 +1,17 @@
 /**
- * @diwan/adapters: Agent adapters (claude-code, codex, opencode, gemini-cli, pty-generic) behind AgentAdapter.
- *
- * Public API is added by the tasks in docs/15-roadmap-and-tasks.md.
+ * @diwan/adapters: the AgentAdapter seam every agent adapter implements (claude-code, codex,
+ * opencode, gemini-cli, pty-generic), and the process lifecycle they share.
  */
-export {};
+export type {
+  AdapterEvent,
+  AdapterInfo,
+  AgentAdapter,
+  OutputStream,
+  RunContext,
+} from "./adapter.js";
+export {
+  AgentProcess,
+  type AgentProcessOptions,
+  type ExitStatus,
+  type OutputLine,
+} from "./process.js";

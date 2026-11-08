@@ -1,0 +1,175 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+
+import type { OutputStream } from "./adapter.js";
+
+/** How a process ended: an exit code, or the signal that killed it. */
+export interface ExitStatus {
+  code: number | null;
+  signal: NodeJS.Signals | null;
+}
+
+export interface AgentProcessOptions {
+  cwd: string;
+  env: Readonly<Record<string, string>>;
+}
+
+/** One line of output, in the order the process wrote it on that stream. */
+export interface OutputLine {
+  stream: OutputStream;
+  line: string;
+}
+
+const isWindows = process.platform === "win32";
+
+/**
+ * An agent CLI process with the lifecycle every adapter needs. It runs in its own process group,
+ * so `interrupt` and `terminate` reach everything it started (shells, test runners, language
+ * servers), not just the CLI itself.
+ */
+export class AgentProcess {
+  readonly pid: number;
+  /** Resolves when the process has exited and its output is fully read. */
+  readonly exited: Promise<ExitStatus>;
+  private readonly child: ChildProcess;
+  private readonly queue: OutputLine[] = [];
+  private wake: (() => void) | undefined;
+  private openStreams = 2;
+  private status: ExitStatus | undefined;
+
+  private constructor(child: ChildProcess) {
+    if (child.pid === undefined) throw new Error("process has no pid");
+    this.child = child;
+    this.pid = child.pid;
+    let drained: () => void = () => undefined;
+    const outputDone = new Promise<void>((resolve) => {
+      drained = resolve;
+    });
+    for (const [name, stream] of [
+      ["stdout", child.stdout],
+      ["stderr", child.stderr],
+    ] as const) {
+      if (stream === null) throw new Error(`process has no ${name}`);
+      const lines = createInterface({ input: stream, crlfDelay: Infinity });
+      lines.on("line", (line) => {
+        this.queue.push({ stream: name, line });
+        this.notify();
+      });
+      lines.on("close", () => {
+        this.openStreams -= 1;
+        if (this.openStreams === 0) drained();
+        this.notify();
+      });
+    }
+    const exit = new Promise<ExitStatus>((resolve) => {
+      child.once("exit", (code, signal) => {
+        resolve({ code, signal });
+      });
+    });
+    this.exited = Promise.all([exit, outputDone]).then(([status]) => {
+      this.status = status;
+      this.notify();
+      return status;
+    });
+  }
+
+  /**
+   * Starts `command` with `args` (no shell: arguments are never interpreted). Rejects when the
+   * executable cannot be started at all (`ENOENT`, `EACCES`).
+   */
+  static start(
+    command: string,
+    args: readonly string[],
+    options: AgentProcessOptions,
+  ): Promise<AgentProcess> {
+    const child = spawn(command, args, {
+      cwd: options.cwd,
+      env: options.env,
+      stdio: ["pipe", "pipe", "pipe"],
+      // Its own process group on POSIX, so signals reach its children too.
+      detached: !isWindows,
+      windowsHide: true,
+    });
+    return new Promise((resolve, reject) => {
+      child.once("error", reject);
+      child.once("spawn", () => {
+        child.off("error", reject);
+        // Errors after spawn (a write to closed stdin) surface through write().
+        child.on("error", () => undefined);
+        resolve(new AgentProcess(child));
+      });
+    });
+  }
+
+  /** Output lines as they arrive; ends once the process has exited and both streams are drained. */
+  async *output(): AsyncGenerator<OutputLine> {
+    for (;;) {
+      const next = this.queue.shift();
+      if (next !== undefined) {
+        yield next;
+        continue;
+      }
+      if (this.status !== undefined && this.openStreams === 0) return;
+      await new Promise<void>((resolve) => {
+        this.wake = resolve;
+      });
+    }
+  }
+
+  /** Writes to the process's standard input. */
+  write(text: string): Promise<void> {
+    const stdin = this.child.stdin;
+    if (stdin === null || stdin.destroyed) return Promise.reject(new Error("stdin is closed"));
+    return new Promise((resolve, reject) => {
+      stdin.write(text, (error) => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+  }
+
+  /** Closes standard input (end of the conversation for CLIs that read until EOF). */
+  endInput(): void {
+    this.child.stdin?.end();
+  }
+
+  /** Sends SIGINT to the whole group: most agent CLIs stop the current turn and exit cleanly. */
+  interrupt(): void {
+    this.signal("SIGINT");
+  }
+
+  /**
+   * Ends the process and everything it started: SIGTERM to the group, then SIGKILL to the group
+   * if it has not exited after `graceMs`. Resolves with the exit status.
+   */
+  async terminate(graceMs = 5_000): Promise<ExitStatus> {
+    if (this.status !== undefined) return this.status;
+    this.signal("SIGTERM");
+    const timer = setTimeout(() => {
+      this.signal("SIGKILL");
+    }, graceMs);
+    try {
+      return await this.exited;
+    } finally {
+      clearTimeout(timer);
+      // Children that ignored SIGTERM and outlived the leader are still in the group.
+      this.signal("SIGKILL");
+    }
+  }
+
+  private signal(signal: NodeJS.Signals): void {
+    try {
+      if (isWindows) this.child.kill(signal);
+      else process.kill(-this.pid, signal);
+    } catch (error) {
+      // ESRCH: the group is gone already.
+      if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+    }
+  }
+
+  private notify(): void {
+    const wake = this.wake;
+    this.wake = undefined;
+    wake?.();
+  }
+}

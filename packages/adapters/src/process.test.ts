@@ -1,0 +1,111 @@
+import { tmpdir } from "node:os";
+
+import { describe, expect, it } from "vitest";
+
+import { AgentProcess, type OutputLine } from "./process.js";
+
+const env = { PATH: process.env["PATH"] ?? "" };
+const node = process.execPath;
+
+const start = (script: string) => AgentProcess.start(node, ["-e", script], { cwd: tmpdir(), env });
+
+async function collect(agent: AgentProcess): Promise<OutputLine[]> {
+  const lines: OutputLine[] = [];
+  for await (const line of agent.output()) lines.push(line);
+  return lines;
+}
+
+const alive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+async function waitFor(predicate: () => boolean, ms = 5_000): Promise<void> {
+  const deadline = Date.now() + ms;
+  while (!predicate()) {
+    if (Date.now() > deadline) throw new Error("timed out");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+describe("AgentProcess", () => {
+  it("streams stdout and stderr line by line and reports the exit code", async () => {
+    const agent = await start(
+      "console.log('one'); console.error('warn'); process.stdout.write('two\\nthree'); process.exitCode = 3;",
+    );
+    const lines = await collect(agent);
+    expect(lines.filter((l) => l.stream === "stdout").map((l) => l.line)).toEqual([
+      "one",
+      "two",
+      "three",
+    ]);
+    expect(lines.filter((l) => l.stream === "stderr").map((l) => l.line)).toEqual(["warn"]);
+    expect(await agent.exited).toEqual({ code: 3, signal: null });
+  });
+
+  it("reads standard input", async () => {
+    const agent = await start(
+      "process.stdin.on('data', (d) => { console.log('got ' + d.toString().trim()); process.exit(0); });",
+    );
+    await agent.write("answer\n");
+    expect((await collect(agent)).map((l) => l.line)).toEqual(["got answer"]);
+  });
+
+  it("refuses to start a missing executable", async () => {
+    await expect(
+      AgentProcess.start("/nonexistent/agent-cli", [], { cwd: tmpdir(), env }),
+    ).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "terminate ends the whole process group, children included",
+    async () => {
+      // The CLI starts a child that would outlive it, like a test runner it launched.
+      const agent = await start(
+        "const c = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' }); console.log(c.pid); setInterval(() => {}, 1000);",
+      );
+      const lines = agent.output();
+      const first = await lines.next();
+      const childPid = Number((first.value as OutputLine).line);
+      expect(alive(childPid)).toBe(true);
+      const status = await agent.terminate(2_000);
+      expect(status.signal).toBe("SIGTERM");
+      await waitFor(() => !alive(childPid));
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "kills a process that ignores SIGTERM once the grace period is over",
+    async () => {
+      const agent = await start(
+        "process.on('SIGTERM', () => {}); console.log('ready'); setInterval(() => {}, 1000);",
+      );
+      await agent.output().next();
+      const started = Date.now();
+      const status = await agent.terminate(300);
+      expect(status.signal).toBe("SIGKILL");
+      expect(Date.now() - started).toBeGreaterThanOrEqual(250);
+    },
+  );
+
+  it.skipIf(process.platform === "win32")("interrupt sends SIGINT", async () => {
+    const agent = await start(
+      "process.on('SIGINT', () => { console.log('interrupted'); process.exit(130); }); console.log('ready'); setInterval(() => {}, 1000);",
+    );
+    const lines = agent.output();
+    await lines.next();
+    agent.interrupt();
+    expect((await lines.next()).value).toEqual({ stream: "stdout", line: "interrupted" });
+    expect((await agent.exited).code).toBe(130);
+  });
+
+  it("terminate after exit just returns the status", async () => {
+    const agent = await start("process.exit(0)");
+    await collect(agent);
+    expect(await agent.terminate()).toEqual({ code: 0, signal: null });
+  });
+});
