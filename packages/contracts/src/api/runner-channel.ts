@@ -116,6 +116,7 @@ export const RunnerCommandError = z.object({
     "secret_missing",
     "adapter_failed",
     "runner_failed",
+    "run_not_ready",
   ]),
   message: z.string().min(1),
 });

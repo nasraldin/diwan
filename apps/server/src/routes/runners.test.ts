@@ -589,6 +589,34 @@ describe("review regressions", () => {
     store.find = realFind;
   });
 
+  it("R3: waiters for a verification slot go when their socket goes, and on stop", async () => {
+    const server = await start({
+      runnerHub: { pendingAuthMax: 2, pendingAuthPerAddress: 1, authTimeoutMs: 100 },
+    });
+    const { runnerId, keys } = await enrollTestRunner(server);
+    const store = server.runners.store;
+    const realFind = store.find.bind(store);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    store.find = async (...args: Parameters<typeof store.find>) => {
+      await gate;
+      return realFind(...args);
+    };
+    const sockets: ChannelClient[] = [];
+    for (let index = 0; index < 40; index += 1) {
+      const socket = connect(server, signedAnswer(runnerId, keys.privateKey));
+      sockets.push(socket);
+      await socket.until(() => socket.messages.length > 0);
+    }
+    // Every socket is evicted or past its deadline: nothing may still wait for a slot.
+    await Promise.all(sockets.map((socket) => socket.until(() => socket.closed !== undefined)));
+    expect(server.runners.hub.waitingForVerification).toBe(0);
+    release();
+    store.find = realFind;
+  });
+
   it("a runner still gets in while a flood of sockets is going on", async () => {
     const server = await start({ runnerHub: { pendingAuthMax: 16 } });
     const { runnerId, keys } = await enrollTestRunner(server);

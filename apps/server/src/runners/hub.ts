@@ -124,7 +124,12 @@ export class RunnerHub {
   private readonly pending = new Map<WebSocket, string>();
   /** Signature verifications running, and those waiting for a slot. */
   private verifying = 0;
-  private readonly slotWaiters: (() => void)[] = [];
+  /**
+   * Sockets waiting for a verification slot, oldest first. An entry leaves when it gets a slot,
+   * or when its socket stops being pending (evicted, timed out, closed, server stopping), so the
+   * queue never outgrows the pending caps.
+   */
+  private readonly slotWaiters = new Map<WebSocket, (granted: boolean) => void>();
   private sweeper: NodeJS.Timeout | undefined;
   private stopped = false;
 
@@ -163,6 +168,7 @@ export class RunnerHub {
     this.stopped = true;
     for (const socket of this.pending.keys()) socket.terminate();
     this.pending.clear();
+    for (const socket of [...this.slotWaiters.keys()]) this.dropWaiter(socket);
     if (this.sweeper !== undefined) clearInterval(this.sweeper);
     for (const connection of this.connections.values()) {
       for (const pending of connection.pending.values()) {
@@ -171,6 +177,11 @@ export class RunnerHub {
       }
       connection.pending.clear();
     }
+  }
+
+  /** Sockets waiting for a verification slot (bounded by the pending caps). */
+  get waitingForVerification(): number {
+    return this.slotWaiters.size;
   }
 
   isConnected(runnerId: string): boolean {
@@ -201,6 +212,7 @@ export class RunnerHub {
     const nonce = randomBytes(32).toString("base64url");
     const refuse = () => {
       this.pending.delete(socket);
+      this.dropWaiter(socket);
       socket.close(RunnerCloseCode.unauthorized, "unauthorized");
     };
     const timer = setTimeout(refuse, this.options.authTimeoutMs);
@@ -209,12 +221,13 @@ export class RunnerHub {
     socket.once("close", () => {
       clearTimeout(timer);
       this.pending.delete(socket);
+      this.dropWaiter(socket);
     });
     socket.once("message", (data: Buffer, isBinary: boolean) => {
       // Still counted as pending, and still under its deadline, while the signature is
       // verified: the caps bound lookups too, and a slow lookup cannot hold a socket forever.
       if (!this.pending.has(socket)) return;
-      void this.verifySlot(() =>
+      void this.verifySlot(socket, () =>
         // Dropped while waiting for a slot: no lookup for it at all.
         this.pending.has(socket) ? this.verifyAuth(data, isBinary, nonce) : Promise.resolve(null),
       ).then(
@@ -241,25 +254,45 @@ export class RunnerHub {
    * lookups unauthenticated sockets cause are bounded even when evicted sockets' lookups are
    * still finishing.
    */
-  private async verifySlot<T>(work: () => Promise<T>): Promise<T> {
+  private async verifySlot(
+    socket: WebSocket,
+    work: () => Promise<RunnerRecord | null>,
+  ): Promise<RunnerRecord | null> {
     if (this.verifying >= this.options.pendingAuthMax) {
-      await new Promise<void>((resolve) => this.slotWaiters.push(resolve));
+      const granted = await new Promise<boolean>((resolve) => {
+        this.slotWaiters.set(socket, resolve);
+      });
+      // Its socket went while it waited: no slot was handed over, no lookup.
+      if (!granted) return null;
     } else {
       this.verifying += 1;
     }
     try {
       return await work();
     } finally {
-      const next = this.slotWaiters.shift();
-      // The slot passes straight to the next waiter; otherwise it is freed.
-      if (next !== undefined) next();
-      else this.verifying -= 1;
+      const [next] = this.slotWaiters;
+      if (next === undefined) {
+        this.verifying -= 1;
+      } else {
+        // The slot passes straight to the oldest waiter.
+        this.slotWaiters.delete(next[0]);
+        next[1](true);
+      }
     }
+  }
+
+  /** Removes a socket's place in the slot queue, if it has one. */
+  private dropWaiter(socket: WebSocket): void {
+    const waiter = this.slotWaiters.get(socket);
+    if (waiter === undefined) return;
+    this.slotWaiters.delete(socket);
+    waiter(false);
   }
 
   private evict(socket: WebSocket | undefined): void {
     if (socket === undefined) return;
     this.pending.delete(socket);
+    this.dropWaiter(socket);
     socket.terminate();
   }
 
