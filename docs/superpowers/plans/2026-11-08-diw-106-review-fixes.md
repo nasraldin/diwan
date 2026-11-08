@@ -16,20 +16,22 @@
 ## Task 1 — current base and durable regression coverage
 - [x] Merge main after #21 and #23, preserving the security override.
 - [x] Verify baseline: pnpm verify, 49/49 tasks, server 292.
-- [ ] Write HTTP tests that queue real protected requests behind a database owner lock, commit revocation/expiry first, and verify denied writes and unchanged records/events.
-- [ ] Watch the tests fail for the expected security behaviour.
+- [x] Write HTTP tests that queue real protected requests behind a database owner lock, commit revocation/expiry first, and verify denied writes and unchanged records/events.
+- [x] Watch the tests fail for the expected security behaviour.
 
 ## Task 2 — transactional authorization
-- [ ] Add a shared transaction guard using the existing decideAccess rule and current access token hash.
-- [ ] Apply it to registration/options, unlock/options, TOTP changes, recovery codes, revoke and confirm; keep public sign-in and refresh semantics.
-- [ ] Verify revoked, signed-out, expired, idle-locked and stale step-up sessions are rejected without side effects; test self-revoke and concurrent refresh/sign-in.
-- [ ] Update docs/03 and docs/14; commit with HANDOFF updated.
+- [x] Add a shared transaction guard using the existing decideAccess rule and current access token hash.
+- [x] Apply it to registration/options, unlock/options, TOTP changes, recovery codes, revoke and confirm; keep public sign-in and refresh semantics.
+- [x] Verify revoked, signed-out, expired, idle-locked and stale step-up sessions are rejected without side effects; test self-revoke and concurrent refresh/sign-in.
+- [x] Update docs/03 and docs/14; commit with HANDOFF updated.
 
 ## Task 3 — anonymous challenge budget
-- [ ] Add real HTTP/database tests for budget exhaustion, Retry-After, rolling expiry, concurrent callers, and independent server instances sharing a database.
-- [ ] Add a global rolling limit of 60 anonymous sign-in challenges per 60 seconds; reject before insertion, retaining at most 300 recent anonymous rows with the existing 5-minute TTL. Keep authenticated unlock independent of anonymous exhaustion.
-- [ ] Return 429 challenge_rate_limited with retryAfterSeconds and Retry-After. Add native EN/AR text, contract and OpenAPI documentation.
-- [ ] Verify existing failed-password locks still permit passkey sign-in; commit with HANDOFF updated.
+- [x] Add real HTTP/database tests for budget exhaustion, Retry-After, rolling expiry, concurrent callers, and independent server instances sharing a database.
+- [x] Add a global rolling limit of 60 anonymous sign-in challenges per 60 seconds; reject before insertion, retaining at most 300 recent anonymous rows with the existing 5-minute TTL. Keep authenticated unlock independent of anonymous exhaustion.
+- [x] Return 429 challenge_rate_limited with retryAfterSeconds and Retry-After. Add native EN/AR text, contract and OpenAPI documentation.
+- [x] Verify existing failed-password locks still permit passkey sign-in; commit with HANDOFF updated.
+
+Evidence: the permanent route suites add 12 transaction-boundary tests and 2 challenge-budget tests. All were observed failing before their fix; `pnpm verify` passes all 49 tasks (server 306, contracts 310, i18n 2,915). TOTP confirmation also samples its clock under the owner lock, with a regression for an expired code that waited behind another transaction.
 
 ## Task 4 — review and merge
 - [ ] Run pnpm verify and pnpm --filter @diwan/contracts swift.

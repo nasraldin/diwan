@@ -6,11 +6,17 @@
 - Baseline with main included: pnpm verify, 49/49 tasks; server 292 tests.
 - Confirmed a credential persistence race after device revoke; posted review 5818342950 on #24.
 
+- Added a shared transaction guard to all credential/device mutations and authenticated challenge creation.
+- Permanent concurrency tests use real HTTP and Postgres row locks: 11 regressions RED→GREEN.
+- Found and reproduced stale-time TOTP confirmation; now samples time under the owner lock.
+- Anonymous challenge budget tests RED→GREEN (60/minute across 2 instances, restart persistence, retry time, cleanup, unlock independence).
+
+- Full verification after fixes: pnpm verify, 49/49 tasks; server 306, contracts 310, i18n 2,915 tests. Typecheck, lint and formatting passed.
+
 ## Next
-- Add permanent HTTP/Postgres concurrency tests for authorization at commit time.
-- Revalidate sensitive changes under owner → device → session locks; preserve unlock and self-revoke semantics.
-- Bound public WebAuthn challenge issuance across processes; document contract, EN/AR errors and retry semantics.
-- Run full verification, Swift tests, independent review, push updates, wait for green CI, remove HANDOFF in final commit, squash-merge #24.
+- Finish the local Swift client build/tests (running).
+- Independent review of the full DIW-106 branch and fix any findings.
+- Push updates, wait for green CI, resolve review discussion, remove HANDOFF in final commit, squash-merge #24.
 
 ## Decisions
 - User requested security fixes and updating PRs from main after earlier merges.

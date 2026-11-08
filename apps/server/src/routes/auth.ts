@@ -36,6 +36,7 @@ import type { SecretStore } from "../auth/secrets.js";
 import type { SessionService } from "../auth/sessions.js";
 import type { CompletedSignIn, Locked, SignInInput, SignInService } from "../auth/sign-in.js";
 import type { AuthStore } from "../auth/store.js";
+import { withAuthTransaction } from "../auth/transaction.js";
 import { base32Encode, newTotpSecret, otpauthUri, verifyTotp } from "../auth/totp.js";
 import { CHALLENGE_TTL_MS, type ChallengePurpose, type Webauthn } from "../auth/webauthn.js";
 import type { Executor } from "../db/client.js";
@@ -155,6 +156,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     purpose: ChallengePurpose,
     sessionId: string | null,
     options: O,
+    tx?: Executor,
   ): Promise<{ challengeId: string; options: O }> => {
     const at = now();
     const challengeId = randomUUID();
@@ -166,7 +168,8 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
         sessionId,
         expiresAt: new Date(at.getTime() + CHALLENGE_TTL_MS),
       },
-      at,
+      now,
+      tx,
     );
     return { challengeId, options };
   };
@@ -211,10 +214,15 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
 
   registerRoute(app, getUnlockOptions, async ({ auth }) => {
     if (auth === undefined) throw new Error("unlock without a session");
-    const { passkeys } = await ownerRecord();
-    if (passkeys.length === 0) return { status: 409, body: error("no_passkey") };
-    const options = await webauthn.signInOptions(passkeys);
-    return { status: 200, body: await challenge("unlock", auth.session.id, options) };
+    return withAuthTransaction(store, auth, now, async (tx) => {
+      const { passkeys } = await ownerRecord(tx);
+      if (passkeys.length === 0) return { status: 409 as const, body: error("no_passkey") };
+      const options = await webauthn.signInOptions(passkeys);
+      return {
+        status: 200 as const,
+        body: await challenge("unlock", auth.session.id, options, tx),
+      };
+    });
   });
 
   registerRoute(app, unlockSession, async ({ auth, body }) => {
@@ -222,12 +230,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     const sessionId = auth.session.id;
     const expected = await store.consumeChallenge(body.challengeId, "unlock", sessionId, now());
     if (expected === null) return { status: 401, body: error("unauthorized") };
-    const unlocked = await store.transaction(async (tx) => {
-      // The owner row first (lock order: owner → device → passkey), then the session again:
-      // it may have been signed out or its device revoked since the auth hook let it in.
-      if ((await store.getAttemptState(tx, true)) === null) return null;
-      const current = await store.findSessionById(sessionId, tx, true);
-      if (current?.revokedAt !== null) return null;
+    const unlocked = await withAuthTransaction(store, auth, now, async (tx) => {
       // As for sign-in: a user handle, when the authenticator sends one, must be the owner's.
       if (!(await ownerHandle(body.response.response.userHandle, tx))) return null;
       const passkey = await store.findPasskey(body.response.id, tx, true);
@@ -245,12 +248,17 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
 
   registerRoute(app, getPasskeyRegistrationOptions, async ({ auth }) => {
     if (auth === undefined) throw new Error("passkey registration without a session");
-    const owner = await ownerRecord();
-    const options: PublicKeyCredentialCreationOptionsJSON = await webauthn.registrationOptions(
-      owner,
-      owner.passkeys,
-    );
-    return { status: 200, body: await challenge("register", auth.session.id, options) };
+    return withAuthTransaction(store, auth, now, async (tx) => {
+      const owner = await ownerRecord(tx);
+      const options: PublicKeyCredentialCreationOptionsJSON = await webauthn.registrationOptions(
+        owner,
+        owner.passkeys,
+      );
+      return {
+        status: 200 as const,
+        body: await challenge("register", auth.session.id, options, tx),
+      };
+    });
   });
 
   registerRoute(app, addPasskey, async ({ auth, body }) => {
@@ -272,9 +280,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
       createdAt: at.toISOString(),
       lastUsedAt: null,
     };
-    const saved = await store.transaction(async (tx) => {
-      // The owner row first (lock order: owner → device → event log head).
-      if ((await store.getAttemptState(tx, true)) === null) return false;
+    const saved = await withAuthTransaction(store, auth, now, async (tx) => {
       if (!(await store.insertPasskey(passkey, tx))) return false;
       const owner = store.toOwner(await ownerRecord(tx));
       // Appended last: the append holds the event log head until commit.
@@ -303,9 +309,9 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     return state;
   };
 
-  registerRoute(app, startTotpEnrolment, async () => {
+  registerRoute(app, startTotpEnrolment, async ({ auth }) => {
     const secret = newTotpSecret();
-    const email = await store.transaction(async (tx) => {
+    const email = await withAuthTransaction(store, auth, now, async (tx) => {
       const state = await totpState(tx);
       // Replacing an active secret must prove it first: turning it off needs a current code.
       if (state.secretRef !== null) return null;
@@ -320,10 +326,10 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     return { status: 200, body: { otpauthUri: otpauthUri(base32, email), secret: base32 } };
   });
 
-  registerRoute(app, confirmTotp, async ({ body }) => {
-    const at = now();
-    const owner = await store.transaction(async (tx) => {
+  registerRoute(app, confirmTotp, async ({ auth, body }) => {
+    const owner = await withAuthTransaction(store, auth, now, async (tx) => {
       const state = await totpState(tx);
+      const at = now();
       const pendingRef = state.pendingSecretRef;
       if (pendingRef === null) return null;
       const secret = await secrets.get(pendingRef, tx);
@@ -341,8 +347,8 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     return { status: 200, body: owner };
   });
 
-  registerRoute(app, disableTotp, async ({ body }) => {
-    const owner = await store.transaction(async (tx) => {
+  registerRoute(app, disableTotp, async ({ auth, body }) => {
+    const owner = await withAuthTransaction(store, auth, now, async (tx) => {
       const { secretRef, pendingSecretRef, lastUsedStep } = await totpState(tx);
       if (secretRef === null) return null;
       const secret = await secrets.get(secretRef, tx);
@@ -356,12 +362,9 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     return { status: 200, body: owner };
   });
 
-  registerRoute(app, regenerateRecoveryCodes, async () => {
+  registerRoute(app, regenerateRecoveryCodes, async ({ auth }) => {
     const codes = newRecoveryCodes();
-    await store.transaction(async (tx) => {
-      if ((await store.getAttemptState(tx, true)) === null) {
-        throw new Error("a signed-in session without an owner");
-      }
+    await withAuthTransaction(store, auth, now, async (tx) => {
       await store.replaceRecoveryCodes(
         codes.map((code) => hashRecoveryCode(code, recoveryCodeKey)),
         now(),

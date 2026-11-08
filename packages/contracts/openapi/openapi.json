@@ -519,6 +519,7 @@
         "tags": [
           "auth"
         ],
+        "description": "At most 60 anonymous challenges per rolling 60 seconds across this server's database. Exhaustion does not affect authenticated unlock or verification of an already issued challenge. Retry after retryAfterSeconds (also in Retry-After).",
         "responses": {
           "200": {
             "description": "A new challenge",
@@ -532,6 +533,16 @@
           },
           "400": {
             "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Anonymous challenge budget exhausted (challenge_rate_limited); retry after retryAfterSeconds",
             "content": {
               "application/json": {
                 "schema": {
@@ -1859,7 +1870,7 @@
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991,
             "default": null,
-            "description": "Set when code is too_many_attempts: seconds until sign-in unlocks"
+            "description": "Set for too_many_attempts or challenge_rate_limited: seconds until retry is allowed"
           }
         },
         "required": [
@@ -1868,7 +1879,7 @@
       },
       "ApiErrorCode": {
         "type": "string",
-        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner needs the setup code the server printed (unless the request is local and the server listens only on loopback). no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. two_step_enabled: two-step sign-in is already on; turn it off with a current code, then set it up again. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, totp_required, setup_code_required, no_passkey, reauth_required, two_step_enabled. More may be added; treat unknown values gracefully.",
+        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). challenge_rate_limited: too many anonymous passkey challenges; retry after retryAfterSeconds or use the password (authenticated unlock and issued challenges still work). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner needs the setup code the server printed (unless the request is local and the server listens only on loopback). no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. two_step_enabled: two-step sign-in is already on; turn it off with a current code, then set it up again. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, challenge_rate_limited, totp_required, setup_code_required, no_passkey, reauth_required, two_step_enabled. More may be added; treat unknown values gracefully.",
         "examples": [
           "bad_request",
           "forbidden",
@@ -1880,6 +1891,7 @@
           "session_locked",
           "owner_exists",
           "too_many_attempts",
+          "challenge_rate_limited",
           "totp_required",
           "setup_code_required",
           "no_passkey",

@@ -10,6 +10,8 @@ import { type SessionService, sessionState } from "./sessions.js";
 export interface RequestAuth {
   session: SessionRecord;
   deviceId: string;
+  /** The rule already checked by the hook, rechecked under locks before protected writes. */
+  access: RouteAccess;
 }
 
 declare module "fastify" {
@@ -109,14 +111,12 @@ export function registerAuth(app: FastifyInstance, { sessions }: AuthHookOptions
     if (auth === "public") return undefined;
     const token = bearerToken(request.headers);
     const found = token === undefined ? null : await sessions.authenticate(token);
-    const decision = decideAccess(found?.session ?? null, sessions.now(), {
-      auth,
-      stepUp: config.stepUp === true,
-    });
+    const access = { auth, stepUp: config.stepUp === true };
+    const decision = decideAccess(found?.session ?? null, sessions.now(), access);
     if (decision !== "ok" || found === null) {
       return sendUnauthorized(reply, decision === "ok" ? "unauthorized" : decision);
     }
-    request.auth = { session: found.session, deviceId: found.session.deviceId };
+    request.auth = { session: found.session, deviceId: found.session.deviceId, access };
     if (auth === "owner" && config.activity !== false)
       await sessions.touch(found.session.id, found.session.lastActiveAt);
     return undefined;

@@ -193,6 +193,7 @@
   "error.unauthorized": "Diwan couldn’t confirm it’s you, or your session has ended. Sign in again.",
   "error.session_locked": "This session locked after a while without use. Unlock it with your passkey.",
   "error.owner_exists": "This server already has an owner. Sign in instead.",
+  "error.challenge_rate_limited": "Too many passkey sign-in requests. Try again shortly, or use your password.",
   "error.too_many_attempts": "Sign-in is locked after too many failed attempts. Try again later, or sign in with your passkey.",
   "error.totp_required": "This sign-in needs a two-step code. Enter it from your authenticator app.",
   "error.setup_code_required": "To create the owner account, enter the setup code the server printed when it started.",

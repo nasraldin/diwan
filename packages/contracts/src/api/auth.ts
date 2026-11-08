@@ -295,11 +295,18 @@ export const getPasskeySignInOptions = defineRoute({
   method: "POST",
   path: "/v1/auth/sign-in/passkey/options",
   summary: "Start a passkey sign-in",
+  description:
+    "At most 60 anonymous challenges per rolling 60 seconds across this server's database. Exhaustion does not affect authenticated unlock or verification of an already issued challenge. Retry after retryAfterSeconds (also in Retry-After).",
   tags,
   auth: "public",
   responses: {
     200: { description: "A new challenge", schema: PasskeySignInOptions },
     ...commonErrors,
+    429: {
+      description:
+        "Anonymous challenge budget exhausted (challenge_rate_limited); retry after retryAfterSeconds",
+      schema: ApiError,
+    },
   },
 });
 

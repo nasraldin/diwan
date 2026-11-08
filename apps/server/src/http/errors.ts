@@ -2,6 +2,8 @@ import { ApiError, type ApiErrorCode, type ApiIssue } from "@diwan/contracts";
 import { validationMessageKey } from "@diwan/i18n";
 import type { FastifyError, FastifyInstance, FastifyReply } from "fastify";
 
+import { AuthorizationError, ChallengeRateLimitError } from "../auth/errors.js";
+
 import { type HttpPart, RequestValidationError } from "./zod.js";
 
 const PART: Record<HttpPart, string> = {
@@ -17,12 +19,13 @@ export function sendError(
   status: number,
   code: ApiErrorCode,
   issues: ApiIssue[] = [],
+  retryAfterSeconds: number | null = null,
 ): FastifyReply {
   return reply
     .code(status)
     .type("application/json; charset=utf-8")
     .serializer((payload: unknown) => JSON.stringify(ApiError.parse(payload)))
-    .send({ code, issues });
+    .send({ code, issues, retryAfterSeconds });
 }
 
 /** The 401 answers of the auth hook, with the challenge RFC 6750 asks for. */
@@ -59,6 +62,16 @@ export function registerErrorHandling(app: FastifyInstance): void {
   app.setNotFoundHandler((_request, reply) => sendError(reply, 404, "not_found"));
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
+    if (error instanceof ChallengeRateLimitError) {
+      return sendError(
+        reply.header("retry-after", String(error.retryAfterSeconds)),
+        429,
+        "challenge_rate_limited",
+        [],
+        error.retryAfterSeconds,
+      );
+    }
+    if (error instanceof AuthorizationError) return sendUnauthorized(reply, error.code);
     if (error instanceof RequestValidationError) {
       const prefix = PART[error.part];
       return sendError(

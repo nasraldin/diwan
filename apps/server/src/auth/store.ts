@@ -18,7 +18,13 @@ import {
   sessions,
   webauthnChallenges,
 } from "../db/schema.js";
+import { ChallengeRateLimitError } from "./errors.js";
 import type { ChallengePurpose } from "./webauthn.js";
+
+// Different from the migration lock. Shared by every process serving this database.
+const CHALLENGE_LOCK = 0x64697763; // "diwc"
+const CHALLENGE_WINDOW_MS = 60_000;
+const CHALLENGES_PER_WINDOW = 60;
 
 type DeviceRow = typeof devices.$inferSelect;
 type SessionRow = typeof sessions.$inferSelect;
@@ -560,11 +566,39 @@ export class AuthStore {
 
   // ── WebAuthn challenges ──────────────────────────────────────────────────
 
-  /** Stores a challenge, first deleting every expired one, in one transaction. */
-  async insertChallenge(challenge: NewChallenge, now: Date, tx?: Executor): Promise<void> {
+  /**
+   * Stores a challenge and prunes expired ones. Anonymous sign-in issuance has a persistent
+   * rolling budget, checked and inserted under one transaction lock across server processes.
+   * Used challenges still count until the window passes. Authenticated unlock/registration
+   * use their caller's transaction and are independent of the anonymous budget.
+   */
+  async insertChallenge(challenge: NewChallenge, now: () => Date, tx?: Executor): Promise<void> {
     const work = async (executor: Executor) => {
-      await executor.delete(webauthnChallenges).where(lte(webauthnChallenges.expiresAt, now));
-      await executor.insert(webauthnChallenges).values({ ...challenge, createdAt: now });
+      if (challenge.purpose === "sign_in") {
+        await executor.execute(sql`SELECT pg_advisory_xact_lock(${CHALLENGE_LOCK})`);
+      }
+      // Read the clock after waiting for the budget lock, not before entering its queue.
+      const at = now();
+      await executor.delete(webauthnChallenges).where(lte(webauthnChallenges.expiresAt, at));
+      if (challenge.purpose === "sign_in") {
+        const recent = await executor
+          .select({ createdAt: webauthnChallenges.createdAt })
+          .from(webauthnChallenges)
+          .where(
+            and(
+              eq(webauthnChallenges.purpose, "sign_in"),
+              gt(webauthnChallenges.createdAt, new Date(at.getTime() - CHALLENGE_WINDOW_MS)),
+            ),
+          )
+          .orderBy(asc(webauthnChallenges.createdAt))
+          .limit(CHALLENGES_PER_WINDOW);
+        const oldest = recent[0];
+        if (recent.length >= CHALLENGES_PER_WINDOW && oldest !== undefined) {
+          const wait = oldest.createdAt.getTime() + CHALLENGE_WINDOW_MS - at.getTime();
+          throw new ChallengeRateLimitError(Math.max(1, Math.ceil(wait / 1000)));
+        }
+      }
+      await executor.insert(webauthnChallenges).values({ ...challenge, createdAt: at });
     };
     await (tx === undefined ? this.db.transaction(work) : work(tx));
   }

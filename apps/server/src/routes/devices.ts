@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 
 import type { AfterCommit, SessionService } from "../auth/sessions.js";
 import type { AuthStore } from "../auth/store.js";
+import { withAuthTransaction } from "../auth/transaction.js";
 import type { EventLog } from "../events/log.js";
 import { registerRoute } from "../http/route.js";
 
@@ -27,11 +28,10 @@ export function registerDeviceRoutes(app: FastifyInstance, options: DeviceRouteO
     return { status: 200, body: { devices: devices.map((device) => Device.parse(device)) } };
   });
 
-  registerRoute(app, revokeDevice, async ({ params }) => {
+  registerRoute(app, revokeDevice, async ({ auth, params }) => {
     let afterCommit: AfterCommit | undefined;
-    const device = await store.transaction(async (tx) => {
-      // Lock order: owner → device → sessions → passkeys → event log head.
-      if ((await store.getAttemptState(tx, true)) === null) return null;
+    const device = await withAuthTransaction(store, auth, now, async (tx) => {
+      // The caller is locked by withAuthTransaction; lock the target before changing it.
       const current = await store.findDevice(params.deviceId, tx, true);
       if (current === null) return null;
       // Revoked already: answered as it is, and nothing new to publish.
@@ -60,8 +60,8 @@ export function registerDeviceRoutes(app: FastifyInstance, options: DeviceRouteO
     return { status: 200, body: Device.parse(device) };
   });
 
-  registerRoute(app, confirmDevice, async ({ params }) => {
-    const device = await store.transaction(async (tx) => {
+  registerRoute(app, confirmDevice, async ({ auth, params }) => {
+    const device = await withAuthTransaction(store, auth, now, async (tx) => {
       const current = await store.findDevice(params.deviceId, tx, true);
       // Unknown, or revoked or confirmed already: answered as it is.
       if (current === null) return null;
