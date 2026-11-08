@@ -191,6 +191,25 @@ describe("devices", () => {
     expect((await server.eventLog.list(head, 100)).events).toHaveLength(1);
   });
 
+  it("confirming a revoked device leaves it as it is", async () => {
+    const { server, second, headers } = await setup();
+    await sql(server, "UPDATE devices SET confirmed_at = NULL WHERE id = $1", [second.device.id]);
+    const revoked = await json(
+      await post(server, `/v1/devices/${second.device.id}/revoke`, headers),
+      200,
+      (v) => Device.parse(v),
+    );
+    const head = await server.eventLog.head();
+    const answered = await json(
+      await post(server, `/v1/devices/${second.device.id}/confirm`, headers),
+      200,
+      (v) => Device.parse(v),
+    );
+    expect(answered).toEqual(revoked);
+    expect(answered.confirmedAt).toBeNull();
+    expect((await server.eventLog.list(head, 100)).events).toEqual([]);
+  });
+
   it("listDevices shows revokedAt", async () => {
     const { server, clock, owner, second, headers } = await setup();
     await post(server, `/v1/devices/${second.device.id}/revoke`, headers);

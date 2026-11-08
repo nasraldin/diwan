@@ -62,8 +62,9 @@ export function registerDeviceRoutes(app: FastifyInstance, options: DeviceRouteO
   registerRoute(app, confirmDevice, async ({ params }) => {
     const device = await store.transaction(async (tx) => {
       const current = await store.findDevice(params.deviceId, tx, true);
-      // Unknown, or confirmed already: answered as it is.
-      if (current?.confirmedAt !== null) return current;
+      // Unknown, or revoked or confirmed already: answered as it is.
+      if (current === null) return null;
+      if (current.revokedAt !== null || current.confirmedAt !== null) return current;
       const confirmed = await store.updateDevice(current.id, { confirmedAt: now() }, tx);
       if (confirmed === null) throw new Error("confirmed device disappeared");
       await eventLog.append([{ type: "device.updated", payload: Device.parse(confirmed) }], tx);

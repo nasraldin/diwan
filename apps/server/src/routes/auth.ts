@@ -299,12 +299,15 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
     const secret = newTotpSecret();
     const email = await store.transaction(async (tx) => {
       const state = await totpState(tx);
+      // Replacing an active secret must prove it first: turning it off needs a current code.
+      if (state.secretRef !== null) return null;
       const ref = await secrets.put("totp_pending", secret, tx);
       await store.setTotpPending(ref, tx);
       // After the owner row points at the new one: the old row is no longer referenced.
       if (state.pendingSecretRef !== null) await secrets.delete(state.pendingSecretRef, tx);
       return (await ownerRecord(tx)).email;
     });
+    if (email === null) return { status: 409, body: error("two_step_enabled") };
     const base32 = base32Encode(secret);
     return { status: 200, body: { otpauthUri: otpauthUri(base32, email), secret: base32 } };
   });
@@ -322,6 +325,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRouteOptio
       const secretRef = await secrets.put("totp", secret, tx);
       await store.setTotp({ secretRef, confirmedAt: at, lastUsedStep: step }, tx);
       await secrets.delete(pendingRef, tx);
+      // None while setup is refused for an active secret; kept so no secret row is ever orphaned.
       if (state.secretRef !== null) await secrets.delete(state.secretRef, tx);
       return ownerUpdated(tx);
     });

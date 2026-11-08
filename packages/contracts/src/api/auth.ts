@@ -432,13 +432,17 @@ export const startTotpEnrolment = defineRoute({
   method: "POST",
   path: "/v1/auth/totp",
   summary: "Start setting up two-step sign-in",
-  description: `Returns a new secret, once; it replaces any setup not yet confirmed. Two-step sign-in stays as it is until confirmTotp, which also replaces an older secret. ${STEP_UP}`,
+  description: `Returns a new secret, once; it replaces any setup not yet confirmed. Two-step sign-in stays off until confirmTotp. To replace the secret of two-step sign-in that is on, turn it off first with disableTotp. ${STEP_UP}`,
   tags,
   auth: "owner",
   responses: {
     200: { description: "The secret to add to an authenticator app", schema: TotpEnrolment },
     ...commonErrors,
     ...stepUpUnauthorized,
+    409: {
+      description: "Two-step sign-in is already on; turn it off first (two_step_enabled)",
+      schema: ApiError,
+    },
   },
 });
 

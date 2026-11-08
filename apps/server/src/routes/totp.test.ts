@@ -117,15 +117,23 @@ function newDeviceSignIn(server: TestServer, twoStepCode: string): Promise<Respo
   });
 }
 
-/** Every row of every text, jsonb and bytea column in `public` that contains one of these. */
+/**
+ * Every text-like (text, varchar, char, json, jsonb, array) and bytea column in `public` that
+ * contains one of these; text-like columns are compared as `::text`.
+ */
 async function findEverywhere(server: TestServer, text: string[], bytes: Buffer[]) {
   const columns = await sql<{ table_name: string; column_name: string; data_type: string }>(
     server,
     `SELECT table_name, column_name, data_type FROM information_schema.columns
-     WHERE table_schema = 'public' AND data_type IN ('text', 'character varying', 'jsonb', 'bytea')`,
+     WHERE table_schema = 'public'
+       AND data_type IN ('text', 'character varying', 'character', 'json', 'jsonb', 'ARRAY', 'bytea')`,
   );
-  expect(columns.some((column) => column.data_type === "bytea")).toBe(true);
-  expect(columns.some((column) => column.data_type === "jsonb")).toBe(true);
+  for (const type of ["bytea", "jsonb", "ARRAY"]) {
+    expect(
+      columns.some((column) => column.data_type === type),
+      type,
+    ).toBe(true);
+  }
   const hits: string[] = [];
   for (const { table_name: table, column_name: column, data_type: type } of columns) {
     const needles: unknown[] = type === "bytea" ? bytes : text.map((value) => `%${value}%`);
@@ -313,16 +321,30 @@ describe("two-step sign-in setup", () => {
     expect(owner.twoStepEnabled).toBe(true);
   });
 
-  it("confirming a new secret replaces the old one", async () => {
+  it("a new secret needs two-step sign-in turned off first", async () => {
     const context = await setup();
     const { server, clock, headers } = context;
     const old = await enableTotp(context);
     const oldRef = OwnerRecord.parse(await server.auth.store.getOwnerRecord()).totp?.secretRef;
+    // While it is on, a fresh session cannot swap the secret without a current code.
+    const again = await post(server, "/v1/auth/totp", undefined, headers);
+    expect(again.status).toBe(409);
+    expect(await again.json()).toEqual({
+      code: "two_step_enabled",
+      issues: [],
+      retryAfterSeconds: null,
+    });
+    expect(await sql(server, "SELECT id, purpose FROM secrets")).toEqual([
+      { id: oldRef, purpose: "totp" },
+    ]);
+
+    clock.advance(STEP_MS);
+    await json(
+      await post(server, "/v1/auth/totp/disable", { code: codeAt(old.secret, clock) }, headers),
+      200,
+      (v) => Owner.parse(v),
+    );
     const fresh = await enrol(server, headers);
-    // Until the new one is confirmed, the old one still guards sign-in.
-    clock.advance(STEP_MS);
-    expect((await newDeviceSignIn(server, codeAt(old.secret, clock))).status).toBe(200);
-    clock.advance(STEP_MS);
     await json(
       await post(server, "/v1/auth/totp/confirm", { code: codeAt(fresh.secret, clock) }, headers),
       200,
