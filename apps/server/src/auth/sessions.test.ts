@@ -204,4 +204,80 @@ describe("SessionService.revoke", () => {
     expect(streamB.closed?.code).toBe(StreamCloseCode.sessionEnded);
     expect(await eventsStatus(b.tokens.accessToken)).toBe(401);
   });
+
+  it("revokeDevice marks the device revoked, cuts its access token and its refresh", async () => {
+    const signedIn = await signInNewDevice(server);
+    await server.auth.sessions.revokeDevice(signedIn.device.id);
+    expect((await server.auth.store.findDevice(signedIn.device.id))?.revokedAt).toBe(
+      clock.now().toISOString(),
+    );
+    expect(await eventsStatus(signedIn.tokens.accessToken)).toBe(401);
+    expect(
+      await server.auth.sessions.refresh(signedIn.tokens.refreshToken, credentialOf(signedIn)),
+    ).toBeNull();
+  });
+
+  it("a device revoked by any path is cut off at once, even with its session row live", async () => {
+    const signedIn = await signInNewDevice(server);
+    expect(await eventsStatus(signedIn.tokens.accessToken)).toBe(200);
+    await server.auth.store.updateDevice(signedIn.device.id, { revokedAt: clock.now() });
+    expect(await eventsStatus(signedIn.tokens.accessToken)).toBe(401);
+    expect(await server.auth.sessions.state(signedIn.session.id)).toBe("ended");
+  });
+
+  it("with a caller's transaction, streams close only after it commits", async () => {
+    const signedIn = await signInNewDevice(server);
+    const stream = new StreamClient(server.url, "", {
+      headers: authHeaders(signedIn.tokens.accessToken),
+    });
+    await stream.until(() => stream.frames.some((frame) => frame.kind === "caught_up"));
+
+    const afterCommit = await server.auth.store.transaction(async (tx) => {
+      const close = await server.auth.sessions.revoke(signedIn.session.id, tx);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(stream.closed).toBeUndefined();
+      return close;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(stream.closed).toBeUndefined();
+    afterCommit();
+    await stream.until(() => stream.closed !== undefined);
+    expect(stream.closed?.code).toBe(StreamCloseCode.sessionEnded);
+  });
+
+  it("a rolled-back revoke closes nothing and leaves the session working", async () => {
+    const signedIn = await signInNewDevice(server);
+    const stream = new StreamClient(server.url, "", {
+      headers: authHeaders(signedIn.tokens.accessToken),
+    });
+    await stream.until(() => stream.frames.some((frame) => frame.kind === "caught_up"));
+    await expect(
+      server.auth.store.transaction(async (tx) => {
+        await server.auth.sessions.revokeDevice(signedIn.device.id, tx);
+        throw new Error("roll back");
+      }),
+    ).rejects.toThrow("roll back");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(stream.closed).toBeUndefined();
+    expect(await eventsStatus(signedIn.tokens.accessToken)).toBe(200);
+    await stream.close();
+  });
+});
+
+describe("concurrent refresh", () => {
+  it("two parallel refreshes with the same token and device both succeed; the later pair is live", async () => {
+    const signedIn = await signInNewDevice(server);
+    const credential = credentialOf(signedIn);
+    const [a, b] = await Promise.all([
+      server.auth.sessions.refresh(signedIn.tokens.refreshToken, credential),
+      server.auth.sessions.refresh(signedIn.tokens.refreshToken, credential),
+    ]);
+    const pairs = [pair(a), pair(b)];
+    const statuses = await Promise.all(pairs.map((tokens) => eventsStatus(tokens.accessToken)));
+    expect([...statuses].sort()).toEqual([200, 401]);
+    const stored = await server.auth.store.findSessionById(signedIn.session.id);
+    expect(stored?.revokedAt).toBeNull();
+    const live = pairs[statuses.indexOf(200)];
+    expect(stored?.refreshTokenHash).toBe(hashToken(live?.refreshToken ?? ""));
+  });
 });

@@ -238,4 +238,22 @@ describe("session checks on an open stream", () => {
       await own.stop();
     }
   });
+
+  it("an open stream closes with 4401 at the next ping once its device is revoked by any path", async () => {
+    const own = await startTestServer({ streamPingIntervalMs: 50 });
+    try {
+      const { tokens, device } = await signUpOwner(own);
+      const client = new StreamClient(own.url, "", { headers: authHeaders(tokens.accessToken) });
+      await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
+      // Straight in SQL: no registry close, so only the ping recheck can find it.
+      const admin = new pg.Client({ connectionString: own.database.url });
+      await admin.connect();
+      await admin.query("UPDATE devices SET revoked_at = now() WHERE id = $1", [device.id]);
+      await admin.end();
+      await client.until(() => client.closed !== undefined);
+      expect(client.closed?.code).toBe(StreamCloseCode.sessionEnded);
+    } finally {
+      await own.stop();
+    }
+  });
 });

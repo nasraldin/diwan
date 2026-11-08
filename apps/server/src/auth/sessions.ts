@@ -27,6 +27,12 @@ export const TOUCH_INTERVAL_MS = 30_000;
 const ACCESS_TOKEN = /^dwa_[A-Za-z0-9_-]{43}$/;
 const REFRESH_TOKEN = /^dwr_[A-Za-z0-9_-]{43}$/;
 
+/**
+ * Closes the streams of sessions a call ended. Call it once the transaction commits; it does
+ * nothing the second time. Methods that own their transaction call it themselves.
+ */
+export type AfterCommit = () => void;
+
 /** `ended`: revoked or past `expiresAt`. `locked`: idle for more than its lock minutes. */
 export type SessionState = "active" | "locked" | "ended";
 
@@ -68,13 +74,26 @@ export class SessionService {
 
   /**
    * Signs a device in: a new session that is authenticated now, with fresh tokens. The device's
-   * earlier sessions are revoked (one session per device) and their streams closed.
+   * earlier sessions are revoked (one session per device). Their streams close after commit:
+   * here when no `tx` is passed, otherwise when the caller runs `afterCommit`.
    */
   async issue(
     deviceId: string,
     platform: Platform,
-    tx: Executor = this.db,
-  ): Promise<{ session: SessionRecord; tokens: TokenPair }> {
+    tx?: Executor,
+  ): Promise<{ session: SessionRecord; tokens: TokenPair; afterCommit: AfterCommit }> {
+    return this.inTransaction(
+      tx,
+      (executor) => this.issueIn(deviceId, platform, executor),
+      (result) => result.afterCommit,
+    );
+  }
+
+  private async issueIn(
+    deviceId: string,
+    platform: Platform,
+    tx: Executor,
+  ): Promise<{ session: SessionRecord; tokens: TokenPair; afterCommit: AfterCommit }> {
     const now = this.now();
     const revoked = await this.store.revokeSessions({ deviceId }, now, tx);
     const { tokens, hashes } = mint(now);
@@ -95,8 +114,7 @@ export class SessionService {
       revokedAt: null,
     };
     await this.store.insertSession(session, tx);
-    this.closeStreams(revoked);
-    return { session, tokens };
+    return { session, tokens, afterCommit: this.closer({ sessionIds: revoked }) };
   }
 
   /**
@@ -122,10 +140,16 @@ export class SessionService {
     return session === null ? "ended" : sessionState(session, this.now());
   }
 
-  /** Records activity: moves `lastActiveAt` to now when it is older than 30 s. */
-  async touch(sessionId: string): Promise<void> {
+  /**
+   * Records activity: moves `lastActiveAt` to now when it is older than 30 s. Pass the
+   * `lastActiveAt` already read to skip the write when it is recent; the UPDATE is still
+   * conditional, so a stale value only costs a no-op statement.
+   */
+  async touch(sessionId: string, lastActiveAt?: string): Promise<void> {
     const now = this.now();
-    await this.store.touchSession(sessionId, now, new Date(now.getTime() - TOUCH_INTERVAL_MS));
+    const before = new Date(now.getTime() - TOUCH_INTERVAL_MS);
+    if (lastActiveAt !== undefined && ms(lastActiveAt) >= before.getTime()) return;
+    await this.store.touchSession(sessionId, now, before);
   }
 
   /** A sign-in or passkey unlock on this session: it may change credentials for a while. */
@@ -173,16 +197,65 @@ export class SessionService {
     return result;
   }
 
-  /** Ends one session (sign-out) and closes its streams. */
-  async revoke(sessionId: string, tx: Executor = this.db): Promise<void> {
-    const revoked = await this.store.revokeSessions({ sessionId }, this.now(), tx);
-    this.closeStreams(revoked);
+  /**
+   * Ends one session (sign-out). Its streams close after commit: here when no `tx` is passed,
+   * otherwise when the caller runs the returned `afterCommit`.
+   */
+  async revoke(sessionId: string, tx?: Executor): Promise<AfterCommit> {
+    return this.inTransaction(
+      tx,
+      async (executor) => {
+        const revoked = await this.store.revokeSessions({ sessionId }, this.now(), executor);
+        return this.closer({ sessionIds: revoked });
+      },
+      self,
+    );
   }
 
-  /** Ends every session of a device (device revoked) and closes their streams. */
-  async revokeDevice(deviceId: string, tx: Executor = this.db): Promise<void> {
-    await this.store.revokeSessions({ deviceId }, this.now(), tx);
-    this.streams.close({ deviceId }, StreamCloseCode.sessionEnded);
+  /**
+   * Revokes a device: sets its `revokedAt` and ends all its sessions, in one transaction. The
+   * only way to revoke a device. Streams close after commit, as for {@link revoke}.
+   */
+  async revokeDevice(deviceId: string, tx?: Executor): Promise<AfterCommit> {
+    return this.inTransaction(
+      tx,
+      async (executor) => {
+        const now = this.now();
+        await this.store.updateDevice(deviceId, { revokedAt: now }, executor);
+        await this.store.revokeSessions({ deviceId }, now, executor);
+        return this.closer({ deviceId });
+      },
+      self,
+    );
+  }
+
+  /**
+   * Runs `work` in the caller's transaction, or in its own and then runs the returned
+   * `afterCommit` once it has committed.
+   */
+  private async inTransaction<T>(
+    tx: Executor | undefined,
+    work: (tx: Executor) => Promise<T>,
+    afterCommit: (result: T) => AfterCommit,
+  ): Promise<T> {
+    if (tx !== undefined) return work(tx);
+    const result = await this.db.transaction(work);
+    afterCommit(result)();
+    return result;
+  }
+
+  /** A once-only closure that closes the streams of these sessions or this device with 4401. */
+  private closer(where: { sessionIds: readonly string[] } | { deviceId: string }): AfterCommit {
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      if ("deviceId" in where) {
+        this.streams.close({ deviceId: where.deviceId }, StreamCloseCode.sessionEnded);
+      } else {
+        this.closeStreams(where.sessionIds);
+      }
+    };
   }
 
   private async isSessionDevice(
@@ -223,6 +296,8 @@ export class SessionService {
     }
   }
 }
+
+const self = (close: AfterCommit): AfterCommit => close;
 
 function mint(now: Date): { tokens: TokenPair; hashes: { access: string; refresh: string } } {
   const accessToken = newToken("access");

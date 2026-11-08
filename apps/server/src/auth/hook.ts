@@ -117,7 +117,8 @@ export function registerAuth(app: FastifyInstance, { sessions }: AuthHookOptions
       return sendUnauthorized(reply, decision === "ok" ? "unauthorized" : decision);
     }
     request.auth = { session: found.session, deviceId: found.session.deviceId };
-    if (auth === "owner" && config.activity !== false) await sessions.touch(found.session.id);
+    if (auth === "owner" && config.activity !== false)
+      await sessions.touch(found.session.id, found.session.lastActiveAt);
     return undefined;
   });
 }

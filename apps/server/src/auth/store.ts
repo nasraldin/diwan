@@ -112,6 +112,11 @@ export class AuthStore {
     this.db = db;
   }
 
+  /** Runs `work` in one transaction (routes that change several auth tables at once). */
+  transaction<T>(work: (tx: Executor) => Promise<T>): Promise<T> {
+    return this.db.transaction(work);
+  }
+
   // ── Owner ────────────────────────────────────────────────────────────────
 
   async ownerExists(tx: Executor = this.db): Promise<boolean> {
@@ -260,12 +265,24 @@ export class AuthStore {
     return row === undefined ? null : toSessionRecord(row);
   }
 
-  findSessionById(id: string, tx: Executor = this.db, lock = false): Promise<SessionRecord | null> {
-    return this.findSession(eq(sessions.id, id), tx, lock);
+  /** A session whose device is not revoked: revoking a device cuts its sessions whatever the path. */
+  private async findLiveDeviceSession(where: SQL, tx: Executor): Promise<SessionRecord | null> {
+    const [row] = await tx
+      .select({ session: sessions })
+      .from(sessions)
+      .innerJoin(devices, and(eq(devices.id, sessions.deviceId), isNull(devices.revokedAt)))
+      .where(where);
+    return row === undefined ? null : toSessionRecord(row.session);
   }
 
+  /** The session, or null when it is unknown or its device is revoked. */
+  findSessionById(id: string, tx: Executor = this.db): Promise<SessionRecord | null> {
+    return this.findLiveDeviceSession(eq(sessions.id, id), tx);
+  }
+
+  /** The session holding this access token, or null when unknown or its device is revoked. */
   findSessionByAccessHash(hash: string, tx: Executor = this.db): Promise<SessionRecord | null> {
-    return this.findSession(eq(sessions.accessTokenHash, hash), tx, false);
+    return this.findLiveDeviceSession(eq(sessions.accessTokenHash, hash), tx);
   }
 
   /** Pass `lock` inside a transaction to hold the row until it commits. */
