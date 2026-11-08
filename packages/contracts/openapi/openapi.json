@@ -932,6 +932,7 @@
         "tags": [
           "auth"
         ],
+        "description": "Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
         "security": [
           {
             "bearer": []
@@ -959,7 +960,7 @@
             }
           },
           "401": {
-            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
             "content": {
               "application/json": {
                 "schema": {
@@ -998,6 +999,7 @@
         "tags": [
           "auth"
         ],
+        "description": "Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1035,7 +1037,7 @@
             }
           },
           "401": {
-            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1074,7 +1076,7 @@
         "tags": [
           "auth"
         ],
-        "description": "Returns a new secret. Two-step sign-in stays off until confirmTotp.",
+        "description": "Returns a new secret. Two-step sign-in stays off until confirmTotp. Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
         "security": [
           {
             "bearer": []
@@ -1102,7 +1104,7 @@
             }
           },
           "401": {
-            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1141,6 +1143,7 @@
         "tags": [
           "auth"
         ],
+        "description": "Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1178,7 +1181,7 @@
             }
           },
           "401": {
-            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1217,6 +1220,7 @@
         "tags": [
           "auth"
         ],
+        "description": "Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1254,7 +1258,7 @@
             }
           },
           "401": {
-            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1293,7 +1297,7 @@
         "tags": [
           "auth"
         ],
-        "description": "The old codes stop working.",
+        "description": "The old codes stop working. Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
         "security": [
           {
             "bearer": []
@@ -1321,7 +1325,7 @@
             }
           },
           "401": {
-            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1854,7 +1858,7 @@
       },
       "ApiErrorCode": {
         "type": "string",
-        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner from a request that is not local needs the setup code the server printed. no_passkey: the owner has no passkey; sign in with the password. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, totp_required, setup_code_required, no_passkey. More may be added; treat unknown values gracefully.",
+        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner from a request that is not local needs the setup code the server printed. no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, totp_required, setup_code_required, no_passkey, reauth_required. More may be added; treat unknown values gracefully.",
         "examples": [
           "bad_request",
           "forbidden",
@@ -1868,7 +1872,8 @@
           "too_many_attempts",
           "totp_required",
           "setup_code_required",
-          "no_passkey"
+          "no_passkey",
+          "reauth_required"
         ]
       },
       "ApiIssue": {
@@ -2672,7 +2677,7 @@
               "deviceId",
               "deviceKey"
             ],
-            "description": "The device id and the device key the server gave it at its first sign-in",
+            "description": "Set on a device that signed in before; null on a new device",
             "default": null
           },
           "setupCode": {
@@ -5709,6 +5714,12 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "description": "Last request on this session; idle lock counts from here"
           },
+          "authenticatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "When the owner last proved who they are on this session: sign-in or passkey unlock"
+          },
           "expiresAt": {
             "type": "string",
             "format": "date-time",
@@ -5725,6 +5736,7 @@
           "deviceId",
           "createdAt",
           "lastActiveAt",
+          "authenticatedAt",
           "expiresAt",
           "idleLockMinutes"
         ]

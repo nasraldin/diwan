@@ -8,6 +8,9 @@ import {
   AuthenticationResponseJSON,
   CreateOwnerRequest,
   DeviceCredential,
+  NewPassword,
+  REAUTH_WINDOW_MINUTES,
+  STEP_UP_OPERATIONS,
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   RecoveryCodeSet,
@@ -110,6 +113,38 @@ describe("auth routes", () => {
   });
 });
 
+describe("step-up for credential changes", () => {
+  const byId = new Map(routes.map((route) => [route.operationId, route]));
+
+  it("covers exactly the operations that change sign-in credentials", () => {
+    expect([...STEP_UP_OPERATIONS].sort()).toEqual(
+      [
+        "addPasskey",
+        "confirmTotp",
+        "disableTotp",
+        "getPasskeyRegistrationOptions",
+        "regenerateRecoveryCodes",
+        "startTotpEnrolment",
+      ].sort(),
+    );
+    expect(REAUTH_WINDOW_MINUTES).toBe(10);
+  });
+
+  it.each([...STEP_UP_OPERATIONS])("%s documents reauth_required and the 10-minute rule", (id) => {
+    const route = byId.get(id);
+    expect(route?.auth).toBe("owner");
+    expect(route?.responses[401]?.description).toContain("reauth_required");
+    expect(route?.description).toMatch(/10 minutes/);
+  });
+
+  it("no other route answers reauth_required", () => {
+    for (const route of routes) {
+      if ((STEP_UP_OPERATIONS as readonly string[]).includes(route.operationId)) continue;
+      expect(route.responses[401]?.description ?? "", route.operationId).not.toContain("reauth");
+    }
+  });
+});
+
 describe("auth wire shapes", () => {
   const deviceKey = `dwd_${"a".repeat(43)}`;
   const deviceId = "00000000-0000-4000-8000-000000000002";
@@ -131,6 +166,56 @@ describe("auth wire shapes", () => {
     expect(TokenPair.safeParse({ ...tokens, accessToken: tokens.refreshToken }).success).toBe(
       false,
     );
+  });
+
+  describe("a new password", () => {
+    const messages = (value: string): string[] =>
+      CreateOwnerRequest.safeParse({ ...ownerBody, password: value }).error?.issues.map(
+        (issue) => `${issue.path.join(".")}: ${issue.message}`,
+      ) ?? [];
+    const ownerBody = {
+      fullName: "Layla Haddad",
+      preferredName: "Layla",
+      email: "owner@example.com",
+      timezone: "Asia/Dubai",
+      ...signInDevice,
+    };
+    // "e" + COMBINING ACUTE ACCENT: two code points that NFC joins into one "é".
+    const decomposedE = "e\u0301";
+
+    it("needs at least 12 code points", () => {
+      expect(messages("a".repeat(11))).toEqual(["password: validation.passwordTooShort"]);
+      expect(messages("a".repeat(12))).toEqual([]);
+    });
+
+    it("counts an emoji as one character, not two UTF-16 units", () => {
+      const emoji = "🔑".repeat(12);
+      expect(emoji).toHaveLength(24);
+      expect(messages(emoji)).toEqual([]);
+      expect(messages("🔑".repeat(11))).toEqual(["password: validation.passwordTooShort"]);
+    });
+
+    it("counts after NFC", () => {
+      // 6 decomposed é (12 code points as typed) + 6 letters → 12 code points after NFC.
+      expect(messages(decomposedE.repeat(6) + "a".repeat(6))).toEqual([]);
+      // 6 decomposed é + 5 letters: 17 code points as typed, 11 after NFC.
+      expect(messages(decomposedE.repeat(6) + "a".repeat(5))).toEqual([
+        "password: validation.passwordTooShort",
+      ]);
+    });
+
+    it("allows at most 1,024 code points", () => {
+      expect(messages("a".repeat(1024))).toEqual([]);
+      expect(messages("a".repeat(1025))).toEqual(["password: validation.passwordTooLong"]);
+    });
+
+    it("reports one issue per bound, even past the transport limit", () => {
+      expect(NewPassword.safeParse("a".repeat(5000)).error?.issues).toHaveLength(1);
+      expect(messages("a".repeat(5000))).toEqual(["password: validation.passwordTooLong"]);
+      expect(NewPassword.safeParse("").error?.issues.map((issue) => issue.message)).toEqual([
+        "validation.passwordTooShort",
+      ]);
+    });
   });
 
   it("gives ten recovery codes, no more and no fewer", () => {

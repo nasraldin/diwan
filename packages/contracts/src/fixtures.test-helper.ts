@@ -121,6 +121,7 @@ export const samples = {
     deviceId: id(2),
     createdAt: at,
     lastActiveAt: at,
+    authenticatedAt: at,
     expiresAt: at,
     idleLockMinutes: 30,
   },

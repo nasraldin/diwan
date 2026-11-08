@@ -103,6 +103,12 @@ export const idleLockMinutes: Readonly<Record<Platform, number>> = Object.freeze
   cli: 30,
 });
 
+/**
+ * Minutes after a sign-in or passkey unlock (`Session.authenticatedAt`) during which the
+ * session may change sign-in credentials (`STEP_UP_OPERATIONS`).
+ */
+export const REAUTH_WINDOW_MINUTES = 10;
+
 const deviceFields = {
   id: Id,
   name: z.string().trim().min(1),
@@ -135,6 +141,9 @@ const sessionFields = {
   deviceId: Id,
   createdAt: Timestamp,
   lastActiveAt: Timestamp.describe("Last request on this session; idle lock counts from here"),
+  authenticatedAt: Timestamp.describe(
+    "When the owner last proved who they are on this session: sign-in or passkey unlock",
+  ),
   expiresAt: Timestamp,
   idleLockMinutes: z.int().positive(),
 };

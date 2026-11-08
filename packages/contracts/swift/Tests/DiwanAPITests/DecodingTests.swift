@@ -159,6 +159,7 @@ import Testing
         "deviceId": "00000000-0000-4000-8000-000000000002",
         "createdAt": "2026-11-07T07:13:00.000Z",
         "lastActiveAt": "2026-11-07T07:13:00.000Z",
+        "authenticatedAt": "2026-11-07T07:13:00.000Z",
         "expiresAt": "2026-12-07T07:13:00.000Z",
         "idleLockMinutes": 30
       }
@@ -198,6 +199,7 @@ import Testing
     #expect(decodedDevice.createdAt == Date(timeIntervalSince1970: 1_794_035_580))
     #expect(decodedSession.idleLockMinutes == 30)
     #expect(decodedSession.lastActiveAt == Date(timeIntervalSince1970: 1_794_035_580))
+    #expect(decodedSession.authenticatedAt == Date(timeIntervalSince1970: 1_794_035_580))
     #expect(decodedOwner.twoStepEnabled)
     #expect(decodedOwner.passkeys.first?.deviceType == .multiDevice)
     #expect(decodedOwner.passkeys.first?.lastUsedAt == nil)
@@ -291,6 +293,7 @@ import Testing
           "deviceId": "00000000-0000-4000-8000-000000000002",
           "createdAt": "2026-11-07T07:13:00.000Z",
           "lastActiveAt": "2026-11-07T07:13:00.000Z",
+          "authenticatedAt": "2026-11-07T07:13:00.000Z",
           "expiresAt": "2026-12-07T07:13:00.000Z",
           "idleLockMinutes": 30
         },

@@ -336,6 +336,13 @@ describe("server records and public views", () => {
     expect(contracts.idleLockMinutes.ios).toBe(5);
   });
 
+  it("asks for a fresh sign-in or unlock within 10 minutes before credential changes", () => {
+    expect(contracts.REAUTH_WINDOW_MINUTES).toBe(10);
+    const withoutAuthenticatedAt: Record<string, unknown> = { ...samples.Session };
+    delete withoutAuthenticatedAt["authenticatedAt"];
+    expect(contracts.Session.safeParse(withoutAuthenticatedAt).success).toBe(false);
+  });
+
   it("keeps code host secret refs off the public view", () => {
     const connection = contracts.CodeHostConnection.parse({
       ...samples.CodeHostConnection,
@@ -400,7 +407,15 @@ const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> 
     "createdAt",
     "confirmedAt",
   ],
-  Session: ["id", "deviceId", "createdAt", "lastActiveAt", "expiresAt", "idleLockMinutes"],
+  Session: [
+    "id",
+    "deviceId",
+    "createdAt",
+    "lastActiveAt",
+    "authenticatedAt",
+    "expiresAt",
+    "idleLockMinutes",
+  ],
   SetupChecklist: ["workspaceId", "items"],
   CodeHostConnection: ["id", "kind", "baseUrl", "account", "scopes", "state"],
   WorkspaceCodeHostDefaults: [

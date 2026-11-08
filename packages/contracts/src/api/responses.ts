@@ -22,3 +22,12 @@ export const sessionUnauthorized = {
     schema: ApiError,
   },
 } as const;
+
+/** 401 for an `owner` route that changes sign-in credentials (`STEP_UP_OPERATIONS`). */
+export const stepUpUnauthorized = {
+  401: {
+    description:
+      "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
+    schema: ApiError,
+  },
+} as const;

@@ -2,13 +2,7 @@ import { z } from "zod";
 
 import { Owner } from "../entities/owner.js";
 import { publish } from "../registry.js";
-import {
-  CreateOwnerResult,
-  DeviceCredential,
-  DeviceInfo,
-  NewPassword,
-  SetupCodeInput,
-} from "./auth.js";
+import { CreateOwnerResult, NewPassword, SetupCodeInput, SignInDevice } from "./auth.js";
 import { ApiError } from "./errors.js";
 import { commonErrors, ownerUnauthorized } from "./responses.js";
 import { defineRoute } from "./route.js";
@@ -18,8 +12,7 @@ export const CreateOwnerRequest = publish(
   z.object({
     ...Owner.pick({ fullName: true, preferredName: true, email: true, timezone: true }).shape,
     password: NewPassword,
-    device: DeviceInfo,
-    credential: DeviceCredential.nullable().default(null),
+    ...SignInDevice.shape,
     setupCode: SetupCodeInput.nullable()
       .default(null)
       .describe("Needed when the request is not local (AuthStatus.setupCodeRequired)"),

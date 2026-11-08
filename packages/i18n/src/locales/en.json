@@ -196,6 +196,7 @@
   "error.totp_required": "This sign-in needs a two-step code. Enter it from your authenticator app.",
   "error.setup_code_required": "To create the owner account, enter the setup code the server printed when it started.",
   "error.no_passkey": "There’s no passkey on this account. Sign in with your password.",
+  "error.reauth_required": "Changing how you sign in needs a recent sign-in. Confirm it’s you with your passkey or sign in again, then try again.",
 
   "notification.auth.new_device.title": "New sign-in on {device}",
   "notification.auth.new_device.body": "If this wasn’t you, revoke it now.",

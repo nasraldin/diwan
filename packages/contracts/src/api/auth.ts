@@ -1,11 +1,18 @@
 import { z } from "zod";
 
-import { Device, Owner, Passkey, Platform, Session } from "../entities/owner.js";
+import {
+  Device,
+  Owner,
+  Passkey,
+  Platform,
+  REAUTH_WINDOW_MINUTES,
+  Session,
+} from "../entities/owner.js";
 import { ValidationMessage as M } from "../messages.js";
 import { Id, Locale, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 import { ApiError } from "./errors.js";
-import { commonErrors, ownerUnauthorized, sessionUnauthorized } from "./responses.js";
+import { commonErrors, sessionUnauthorized, stepUpUnauthorized } from "./responses.js";
 import { defineRoute } from "./route.js";
 import {
   AuthenticationResponseJSON,
@@ -20,15 +27,22 @@ const secret = (prefix: string): RegExp => new RegExp(`^${prefix}_[A-Za-z0-9_-]{
 // Counting code points, not UTF-16 units, is the point here: an emoji is one character.
 const codePoints = (value: string): number => Array.from(value.normalize("NFC")).length;
 
+const PASSWORD_TRANSPORT_MAX = 4096;
+
 /**
- * A new password: 12 to 1,024 Unicode code points after NFC. The length bounds in the
- * published schema are only a transport limit; the server also refuses breached passwords.
+ * A new password: 12 to 1,024 Unicode code points after NFC. The `maxLength` in the published
+ * schema is only a transport limit; the server also refuses breached passwords. Each bound
+ * reports one issue: past the transport limit the code-point check does not run.
  */
 export const NewPassword = z
   .string()
-  .max(4096, M.passwordTooLong)
-  .refine((value) => codePoints(value) >= 12, M.passwordTooShort)
-  .refine((value) => codePoints(value) <= 1024, M.passwordTooLong);
+  .max(PASSWORD_TRANSPORT_MAX, M.passwordTooLong)
+  .superRefine((value, context) => {
+    if (value.length > PASSWORD_TRANSPORT_MAX) return;
+    const length = codePoints(value);
+    if (length < 12) context.addIssue({ code: "custom", message: M.passwordTooShort });
+    else if (length > 1024) context.addIssue({ code: "custom", message: M.passwordTooLong });
+  });
 
 /** The password typed at sign-in. Never checked for length here, so no rule leaks. */
 const SignInPassword = z.string().min(1).max(4096);
@@ -222,6 +236,7 @@ export const AddPasskeyRequest = publish(
 export type AddPasskeyRequest = z.infer<typeof AddPasskeyRequest>;
 
 const tags = ["auth"] as const;
+const STEP_UP = `Changes sign-in credentials, so it needs a sign-in or passkey unlock on this session in the last ${String(REAUTH_WINDOW_MINUTES)} minutes (reauth_required otherwise).`;
 const signedIn = { description: "Signed in", schema: SignInResult } as const;
 const locked = {
   description:
@@ -381,12 +396,13 @@ export const getPasskeyRegistrationOptions = defineRoute({
   method: "POST",
   path: "/v1/auth/passkeys/options",
   summary: "Start adding a passkey",
+  description: STEP_UP,
   tags,
   auth: "owner",
   responses: {
     200: { description: "A new challenge", schema: PasskeyRegistrationOptions },
     ...commonErrors,
-    ...ownerUnauthorized,
+    ...stepUpUnauthorized,
   },
 });
 
@@ -395,13 +411,14 @@ export const addPasskey = defineRoute({
   method: "POST",
   path: "/v1/auth/passkeys",
   summary: "Add a passkey",
+  description: STEP_UP,
   tags,
   auth: "owner",
   body: AddPasskeyRequest,
   responses: {
     201: { description: "The new passkey", schema: Passkey },
     ...commonErrors,
-    ...ownerUnauthorized,
+    ...stepUpUnauthorized,
   },
 });
 
@@ -410,13 +427,13 @@ export const startTotpEnrolment = defineRoute({
   method: "POST",
   path: "/v1/auth/totp",
   summary: "Start setting up two-step sign-in",
-  description: "Returns a new secret. Two-step sign-in stays off until confirmTotp.",
+  description: `Returns a new secret. Two-step sign-in stays off until confirmTotp. ${STEP_UP}`,
   tags,
   auth: "owner",
   responses: {
     200: { description: "The secret to add to an authenticator app", schema: TotpEnrolment },
     ...commonErrors,
-    ...ownerUnauthorized,
+    ...stepUpUnauthorized,
   },
 });
 
@@ -425,13 +442,14 @@ export const confirmTotp = defineRoute({
   method: "POST",
   path: "/v1/auth/totp/confirm",
   summary: "Turn on two-step sign-in with a code from the new secret",
+  description: STEP_UP,
   tags,
   auth: "owner",
   body: TotpCodeRequest,
   responses: {
     200: { description: "The owner, with twoStepEnabled", schema: Owner },
     ...commonErrors,
-    ...ownerUnauthorized,
+    ...stepUpUnauthorized,
   },
 });
 
@@ -440,13 +458,14 @@ export const disableTotp = defineRoute({
   method: "POST",
   path: "/v1/auth/totp/disable",
   summary: "Turn off two-step sign-in with a current code",
+  description: STEP_UP,
   tags,
   auth: "owner",
   body: TotpCodeRequest,
   responses: {
     200: { description: "The owner, without twoStepEnabled", schema: Owner },
     ...commonErrors,
-    ...ownerUnauthorized,
+    ...stepUpUnauthorized,
   },
 });
 
@@ -455,12 +474,26 @@ export const regenerateRecoveryCodes = defineRoute({
   method: "POST",
   path: "/v1/auth/recovery-codes",
   summary: "Replace every recovery code",
-  description: "The old codes stop working.",
+  description: `The old codes stop working. ${STEP_UP}`,
   tags,
   auth: "owner",
   responses: {
     200: { description: "Ten new codes, shown once", schema: RecoveryCodeSet },
     ...commonErrors,
-    ...ownerUnauthorized,
+    ...stepUpUnauthorized,
   },
 });
+
+/**
+ * Operations that change sign-in credentials. A stolen session that is still unlocked must not
+ * mint lasting credentials, so the server refuses these with 401 `reauth_required` unless the
+ * session's `authenticatedAt` is within {@link REAUTH_WINDOW_MINUTES}.
+ */
+export const STEP_UP_OPERATIONS = [
+  getPasskeyRegistrationOptions.operationId,
+  addPasskey.operationId,
+  startTotpEnrolment.operationId,
+  confirmTotp.operationId,
+  disableTotp.operationId,
+  regenerateRecoveryCodes.operationId,
+] as const;
