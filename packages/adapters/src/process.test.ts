@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   AgentProcess,
   OUTPUT_BUFFER_MAX_BYTES,
+  OUTPUT_LINE_MAX_CHARS,
   type OutputLine,
   ProcessGroupError,
 } from "./process.js";
@@ -226,7 +227,7 @@ describe("AgentProcess", () => {
   );
 
   it.skipIf(process.platform === "win32")(
-    "EPERM after the leader's exit was reported means only the zombie leader is left: success",
+    "PG2: EPERM first seen after the leader's exit cannot confirm the group is gone: fails closed",
     async () => {
       const agent = await start("process.exit(0)");
       await collect(agent);
@@ -238,7 +239,7 @@ describe("AgentProcess", () => {
         return real(pid, signal);
       });
       try {
-        await expect(agent.terminate(50)).resolves.toMatchObject({ code: 0 });
+        await expect(agent.terminate(50)).rejects.toBeInstanceOf(ProcessGroupError);
       } finally {
         kill.mockRestore();
       }
@@ -269,4 +270,30 @@ describe("AgentProcess", () => {
       }
     },
   );
+
+  it("R8: a line with no newline is split at the line limit and never buffers past the cap", async () => {
+    // 8 MiB with no newline at all, then a short line.
+    const agent = await start(
+      "process.stdout.write('z'.repeat(8 * 1024 * 1024)); process.stdout.write('\\nend\\n');",
+    );
+    await waitFor(() => agent.bufferedBytes > 0);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(agent.bufferedBytes).toBeLessThanOrEqual(
+      OUTPUT_BUFFER_MAX_BYTES + OUTPUT_LINE_MAX_CHARS,
+    );
+    let total = 0;
+    let longest = 0;
+    let last = "";
+    for await (const line of agent.output()) {
+      expect(agent.bufferedBytes).toBeLessThanOrEqual(
+        OUTPUT_BUFFER_MAX_BYTES + OUTPUT_LINE_MAX_CHARS,
+      );
+      total += line.line.length;
+      longest = Math.max(longest, line.line.length);
+      last = line.line;
+    }
+    expect(longest).toBeLessThanOrEqual(OUTPUT_LINE_MAX_CHARS);
+    expect(total).toBe(8 * 1024 * 1024 + "end".length);
+    expect(last).toBe("end");
+  });
 });

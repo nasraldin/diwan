@@ -1,5 +1,4 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { createInterface } from "node:readline";
 
 import type { OutputStream } from "./adapter.js";
 
@@ -43,6 +42,12 @@ const isWindows = process.platform === "win32";
  */
 export const OUTPUT_BUFFER_MAX_BYTES = 1024 * 1024;
 
+/** How long terminate() waits for refused group members to be reaped before failing. */
+const REAP_WAIT_MS = 1_000;
+
+/** Longest output line handed to the reader; a longer one arrives in pieces of this length. */
+export const OUTPUT_LINE_MAX_CHARS = 64 * 1024;
+
 /**
  * An agent CLI process with the lifecycle every adapter needs. It runs in its own process group,
  * so `interrupt` and `terminate` reach everything it started (shells, test runners, language
@@ -57,7 +62,7 @@ export class AgentProcess {
   private queuedBytes = 0;
   private paused = false;
   /** Line readers still open; a closed one is never paused or resumed again. */
-  private readonly readers = new Set<{ pause(): void; resume(): void }>();
+  private readonly readers = new Set<NodeJS.ReadableStream>();
   private wake: (() => void) | undefined;
   private openStreams = 2;
   private status: ExitStatus | undefined;
@@ -87,23 +92,52 @@ export class AgentProcess {
       ["stderr", child.stderr],
     ] as const) {
       if (stream === null) throw new Error(`process has no ${name}`);
-      const lines = createInterface({ input: stream, crlfDelay: Infinity });
-      this.readers.add(lines);
-      lines.on("line", (line) => {
+      // Our own splitter, not readline: readline holds an unterminated line in full, however
+      // long. Here a line longer than OUTPUT_LINE_MAX_CHARS is cut into pieces of that length,
+      // and the unfinished part counts toward the buffer cap like everything else.
+      stream.setEncoding("utf8");
+      this.readers.add(stream);
+      let partial = "";
+      const push = (line: string) => {
         this.queue.push({ stream: name, line });
         this.queuedBytes += line.length + 1;
+      };
+      stream.on("data", (chunk: string) => {
+        this.queuedBytes -= partial.length;
+        partial += chunk;
+        let newline = partial.indexOf("\n");
+        while (newline >= 0) {
+          const line = partial.slice(0, newline);
+          push(line.endsWith("\r") ? line.slice(0, -1) : line);
+          partial = partial.slice(newline + 1);
+          newline = partial.indexOf("\n");
+        }
+        while (partial.length >= OUTPUT_LINE_MAX_CHARS) {
+          push(partial.slice(0, OUTPUT_LINE_MAX_CHARS));
+          partial = partial.slice(OUTPUT_LINE_MAX_CHARS);
+        }
+        this.queuedBytes += partial.length;
         if (!this.paused && this.queuedBytes > OUTPUT_BUFFER_MAX_BYTES) {
           this.paused = true;
           for (const reader of this.readers) reader.pause();
         }
         this.notify();
       });
-      lines.on("close", () => {
-        this.readers.delete(lines);
+      let ended = false;
+      const end = () => {
+        if (ended) return;
+        ended = true;
+        this.queuedBytes -= partial.length;
+        if (partial !== "") push(partial);
+        partial = "";
+        this.readers.delete(stream);
         this.openStreams -= 1;
         if (this.openStreams === 0) drained();
         this.notify();
-      });
+      };
+      stream.once("end", end);
+      stream.once("close", end);
+      stream.once("error", end);
     }
     const exit = new Promise<ExitStatus>((resolve) => {
       child.once("exit", (code, signal) => {
@@ -222,12 +256,15 @@ export class AgentProcess {
     }
     const status = await this.exited;
     if (this.state() === "denied") {
-      // The leader is reaped now. Ask the group once more: ESRCH clears the refusal (it was the
-      // zombie window after all); members we may signal get SIGKILL; anything else stays refused.
-      if (this.probe() === "ok") {
-        this.send("SIGKILL");
-        await new Promise((resolve) => setTimeout(resolve, 50).unref());
-        this.probe();
+      // The leader is reaped. A member that just died is a zombie until launchd/init reaps it, and
+      // macOS answers EPERM for a group of zombies, so ask again for a short while: ESRCH means
+      // gone; members we may signal get SIGKILL; still refused at the end means members we may
+      // not signal remain.
+      const deadline = Date.now() + REAP_WAIT_MS;
+      while (this.state() === "denied" && Date.now() < deadline) {
+        if (this.probeAfterDenial() === "ok") process.kill(-this.pid, "SIGKILL");
+        if (this.state() !== "denied") break;
+        await new Promise((resolve) => setTimeout(resolve, 25).unref());
       }
     }
     // Members we may not signal may still run: never report a clean stop.
@@ -263,6 +300,25 @@ export class AgentProcess {
     }
   }
 
+  /**
+   * Probes the group after a refusal. Only ESRCH changes the state (to gone): a refusal is never
+   * cleared by anything else, and a successful probe means members we may signal are left.
+   */
+  private probeAfterDenial(): "ok" | "ESRCH" | "EPERM" {
+    try {
+      process.kill(-this.pid, 0);
+      return "ok";
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ESRCH") {
+        this.group = "gone";
+        return "ESRCH";
+      }
+      if (code === "EPERM") return "EPERM";
+      throw error;
+    }
+  }
+
   /** Probes the group (signal 0) and records what it says. */
   private probe(): "ok" | "ESRCH" | "EPERM" {
     try {
@@ -279,10 +335,12 @@ export class AgentProcess {
 
   /**
    * The only place the group state changes.
-   * - ESRCH after the leader exited: gone (this alone ever clears `denied`).
-   * - EPERM while the leader lives: denied (a member we may not signal).
-   * - EPERM after the leader exited: macOS answers it for a group left with only the exited,
-   *   unreaped leader, so `alive` becomes gone, but `denied` stays denied (fail closed).
+   * - ESRCH after the leader exited: gone. This alone ever marks the group gone or clears
+   *   `denied`.
+   * - EPERM, at any time: denied. It cannot tell a member we may not signal from anything else,
+   *   so it never counts as gone (fail closed). The one benign case, the instant between the
+   *   leader dying and Node reaping it, ends with the ESRCH probe terminate() makes after the
+   *   exit is reported.
    * - ok: no change.
    */
   private observe(result: "ok" | "ESRCH" | "EPERM"): void {
@@ -291,8 +349,7 @@ export class AgentProcess {
       if (this.leaderExited) this.group = "gone";
       return;
     }
-    if (!this.leaderExited) this.group = "denied";
-    else if (this.group === "alive") this.group = "gone";
+    this.group = "denied";
   }
 
   /** Read through a method: a terminate() running at the same time may change it. */
