@@ -47,6 +47,11 @@ export class AgentProcess {
   private status: ExitStatus | undefined;
   /** Set as soon as the leader exits, before its output has drained. */
   private leaderExited = false;
+  /**
+   * Set once a probe found the process group empty. From then on its id may be reused by an
+   * unrelated group, so it is never signalled again.
+   */
+  private groupGone = false;
 
   private constructor(child: ChildProcess) {
     if (child.pid === undefined) throw new Error("process has no pid");
@@ -173,6 +178,7 @@ export class AgentProcess {
    * Resolves with the leader's exit status.
    */
   async terminate(graceMs = 5_000): Promise<ExitStatus> {
+    if (this.groupGone) return this.exited;
     this.signal("SIGTERM");
     const leader = this.leaderExited
       ? Promise.resolve()
@@ -192,16 +198,45 @@ export class AgentProcess {
     return this.exited;
   }
 
+  /**
+   * Signals the whole group, but only while it still has members. POSIX keeps a process group
+   * (and so its id) while any member is alive, and an id is reused only after the group is gone:
+   * probing with signal 0 right before each signal means a reused id is never hit. Once a probe
+   * finds the group empty, it is marked gone for good.
+   */
   private signal(signal: NodeJS.Signals): void {
+    if (isWindows) {
+      if (!this.leaderExited) this.child.kill(signal);
+      return;
+    }
+    if (this.groupGone) return;
+    if (this.leaderExited && !this.groupAlive()) {
+      this.groupGone = true;
+      return;
+    }
     try {
-      if (isWindows) this.child.kill(signal);
-      else process.kill(-this.pid, signal);
+      process.kill(-this.pid, signal);
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       // ESRCH: the group is gone. EPERM after the leader exited: macOS answers it for a group
       // left with only the exited leader, so there is nothing left to signal either.
-      if (code === "ESRCH" || (code === "EPERM" && this.leaderExited)) return;
+      if (code === "ESRCH" || (code === "EPERM" && this.leaderExited)) {
+        if (this.leaderExited) this.groupGone = true;
+        return;
+      }
       throw error;
+    }
+  }
+
+  /** True while the group has a live member. */
+  private groupAlive(): boolean {
+    try {
+      process.kill(-this.pid, 0);
+      return true;
+    } catch {
+      // EPERM after the leader exited: macOS answers it for a group left with only the exited
+      // leader, which is no member we could or should signal.
+      return false;
     }
   }
 

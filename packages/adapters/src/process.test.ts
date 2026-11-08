@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { AgentProcess, OUTPUT_BUFFER_MAX_BYTES, type OutputLine } from "./process.js";
 
@@ -152,4 +152,28 @@ describe("AgentProcess", () => {
     }
     expect(count).toBe(20000);
   });
+
+  it.skipIf(process.platform === "win32")(
+    "never signals a group again once it is gone, however late terminate is called",
+    async () => {
+      const agent = await start("process.exit(0)");
+      await collect(agent);
+      await agent.terminate(100);
+      const kill = vi.spyOn(process, "kill");
+      try {
+        await agent.terminate(100);
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        await agent.terminate(100);
+        agent.interrupt();
+        // Only liveness probes (signal 0) at most, never a real signal to a reusable PGID.
+        const signals = kill.mock.calls.filter(
+          ([, signal]) => signal !== 0 && signal !== undefined,
+        );
+        expect(signals).toEqual([]);
+        expect(kill.mock.calls.length).toBe(0);
+      } finally {
+        kill.mockRestore();
+      }
+    },
+  );
 });
