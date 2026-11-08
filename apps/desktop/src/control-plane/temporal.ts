@@ -1,16 +1,13 @@
-import { existsSync } from "node:fs";
 import { access, constants } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import type { Logger } from "pino";
-import { z } from "zod";
 
-import { readJson, writeFileAtomic } from "./files.js";
 import { grpcHealthCheck } from "./grpc-health.js";
 import { type GuardedProcess, type Runtime, childEnvironment, spawnGuarded } from "./guarded.js";
 import type { DataLayout } from "./layout.js";
-import { commandOf, isAlive, terminate } from "./processes.js";
+import { reapRecorded } from "./records.js";
 import { RotatingLog } from "./rotating-log.js";
 import type { ControlPlaneState } from "./state.js";
 import { ControlPlaneFailure } from "./status.js";
@@ -24,8 +21,6 @@ export interface TemporalOptions {
   /** The pinned Temporal CLI binary (vendored, see src/vendor). */
   temporalPath: string;
 }
-
-const RunFile = z.object({ pid: z.number().int().positive() });
 
 /**
  * The Temporal dev server (`temporal server start-dev`, docs/13) with its SQLite store in the
@@ -105,6 +100,8 @@ export class TemporalComponent implements Component {
       graceMs: 15_000,
       env: childEnvironment(),
       log: this.log,
+      marker: this.marker(),
+      record: this.runFile,
     });
     this.process = process;
     void process.exited.then((exit) => {
@@ -113,8 +110,6 @@ export class TemporalComponent implements Component {
       this.logger.warn({ exit }, "temporal exited");
       this.exitListener?.();
     });
-    const pid = await process.pid.catch(() => null);
-    if (pid !== null) await writeFileAtomic(this.runFile, JSON.stringify({ pid }));
     for (;;) {
       if (process.done) {
         throw new ControlPlaneFailure("start_failed", "temporal", "exited while starting");
@@ -147,20 +142,15 @@ export class TemporalComponent implements Component {
    * opens the same SQLite file.
    */
   private async reapOrphan(): Promise<void> {
-    if (!existsSync(this.runFile)) return;
-    const recorded = RunFile.safeParse(await readJson(this.runFile));
-    if (recorded.success && isAlive(recorded.data.pid)) {
-      const command = await commandOf(recorded.data.pid);
-      if (
-        command?.includes(this.options.temporalPath) === true &&
-        command.includes(this.options.layout.temporalDb)
-      ) {
-        this.logger.warn(
-          { pid: recorded.data.pid },
-          "stopping a temporal left running by an earlier run",
-        );
-        await terminate(recorded.data.pid, [["SIGTERM", 15_000]]);
-      }
-    }
+    const pid = await reapRecorded(this.runFile, this.options.temporalPath, this.marker(), [
+      ["SIGTERM", 15_000],
+    ]);
+    if (pid !== null)
+      this.logger.warn({ pid }, "stopping a temporal left running by an earlier run");
+  }
+
+  /** Ties a Temporal process to this data folder's store. */
+  private marker(): string {
+    return `--db-filename ${this.options.layout.temporalDb}`;
   }
 }

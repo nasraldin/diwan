@@ -5,18 +5,25 @@
  * crashed or was killed with SIGKILL — or when this guard gets SIGTERM/SIGINT, it sends the
  * program its stop signal, then SIGKILL after the grace period, and exits with the program.
  *
- * Usage: node guard.js <stop signal> <grace ms> <program> [args…]
+ * Usage: node guard.js [--record <file>] <stop signal> <grace ms> <program> [args…]
+ *
+ * With --record, the program's pid is written to <file> synchronously, right after the spawn,
+ * so it is on disk before anything else can happen (the app then adds its start time).
  *
  * Self-contained (only `node:` imports, erasable TypeScript), so tests can run the source file
  * directly with Node's type stripping.
  */
 import { spawn } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { constants } from "node:os";
 
-const [stopSignalArg, graceArg, program, ...args] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const record = argv[0] === "--record" ? argv[1] : undefined;
+const [stopSignalArg, graceArg, program, ...args] = record === undefined ? argv : argv.slice(2);
 const signals = constants.signals as Record<string, number | undefined>;
 
 if (
+  (argv[0] === "--record" && record === undefined) ||
   stopSignalArg === undefined ||
   signals[stopSignalArg] === undefined ||
   graceArg === undefined ||
@@ -31,6 +38,9 @@ const stopSignal = stopSignalArg as NodeJS.Signals;
 const graceMs = Number(graceArg);
 
 const child = spawn(program, args, { stdio: ["ignore", "inherit", "inherit"] });
+if (record !== undefined && child.pid !== undefined) {
+  writeFileSync(record, JSON.stringify({ pid: child.pid }), { mode: 0o600 });
+}
 let stopping = false;
 let killTimer: NodeJS.Timeout | undefined;
 

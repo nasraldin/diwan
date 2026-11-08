@@ -95,6 +95,31 @@ new `controlPlane.*` copy passes `validateCatalog`; ICU fixture regenerated. Coo
   shared machine; it passed 5/5 in isolation and in the next full `verify`. If it recurs in CI,
   give that test's fetch more time rather than retrying.
 
+## Review round 3 (Codex at e9e7742: R5–R7)
+- **R5** teardown selected by `command.includes(root)`. Now `test/teardown.ts`
+  `selectLeftovers`: only programs the tests start (node, postgres, temporal, `/bin/sh`) with a
+  path argument inside the run root (path boundary), and each signal re-checks the identity
+  (pid + `lstart` + program + exact path argument). `test/teardown.test.ts` failed on the old
+  rule (selected `<root>-outside` and a `tail -f` observer).
+- **R6** guard-death cleanup checked only `command.includes(program)`. `ProcessIdentity`
+  (processes.ts): pid, start time captured at spawn, program (first word, or second after an
+  interpreter), and a whole-word data-folder marker; `terminateIdentified` re-validates before
+  every signal including SIGKILL. Used by the guard-death cleanup, the stop fallback, postgres and
+  temporal reaping and test teardown. Test *never signals a process that runs the same program
+  for another data folder* failed on the old code.
+- **R7** an initdb orphaned when the app and its guard both die. The guard writes the initdb pid
+  to `run/initdb.json` synchronously at spawn (`--record`); the app adds the start time; the
+  next start reaps it (identity-checked) before judging or moving PGDATA. Integration test *is
+  stopped before the next start moves PGDATA aside and initialises again* failed on the old
+  code. Residual window: between `spawn()` returning in the guard and its synchronous write
+  (microseconds).
+- **CI skip:** the one skipped desktop test on ubuntu is the Electron e2e
+  (`e2e/app.e2e.test.ts`, `describe.skipIf(process.platform !== "darwin")`, logs
+  `app.e2e: skipped on linux; the embedded control plane is macOS-only`). Legitimate: embedded
+  mode is the Mac mode (docs/13) and needs the Keychain via safeStorage, which on Linux would
+  use the `basic_text` fallback that the app refuses; the runner also has no display. Covered
+  locally on macOS (evidence in the PR).
+
 ## Dependencies added (exact, catalog)
 - `electron` 45.2.3 (desktop dev dependency; docs/13 Desktop; ADR-0014 needs ≥ 45)
 - `playwright-core` 1.65.0 (desktop dev dependency; docs/13 Tests: Playwright)

@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 
 import type { TestProject } from "vitest/node";
 
-import { terminate } from "../src/control-plane/processes.js";
+import { startTimeOf, terminateIdentified } from "../src/control-plane/processes.js";
+import { postgresBinaries } from "../src/control-plane/postgres.js";
+import { type ProcessLine, selectLeftovers } from "./teardown.js";
 import { ensureVendored } from "../src/vendor/vendor.js";
 
 declare module "vitest" {
@@ -27,7 +29,7 @@ declare module "vitest" {
 /** `apps/desktop/vendor`, where `pnpm --filter @diwan/desktop vendor` puts the binaries. */
 export const VENDOR_ROOT = fileURLToPath(new URL("../vendor", import.meta.url));
 
-function processesUnder(root: string): Promise<{ pid: number; command: string }[]> {
+function allProcesses(): Promise<ProcessLine[]> {
   return new Promise((resolve) => {
     execFile(
       "ps",
@@ -40,7 +42,7 @@ function processesUnder(root: string): Promise<{ pid: number; command: string }[
             .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line))
             .filter((match) => match !== null)
             .map((match) => ({ pid: Number(match[1]), command: match[2] ?? "" }))
-            .filter((each) => each.command.includes(root) && each.pid !== process.pid),
+            .filter((each) => each.pid !== process.pid),
         );
       },
     );
@@ -67,14 +69,22 @@ export default async function setup(project: TestProject): Promise<() => Promise
   project.provide("testRoot", testRoot);
 
   return async () => {
-    const leftovers = await processesUnder(testRoot);
+    // Only programs these tests start, with a path argument inside this run's root; each
+    // signal re-checks the identity (start time captured now), so no stranger is touched.
+    const programs = [process.execPath, postgresBinaries().postgres, temporalPath, "/bin/sh"];
+    const leftovers = selectLeftovers(await allProcesses(), testRoot, programs);
     if (leftovers.length > 0) {
       console.warn(
-        `desktop tests left ${String(leftovers.length)} process(es) running; stopping them:\n${leftovers
-          .map((each) => `  ${String(each.pid)} ${each.command.slice(0, 160)}`)
-          .join("\n")}`,
+        `desktop tests left ${String(leftovers.length)} process(es) running; stopping them: ${leftovers
+          .map((each) => `${String(each.pid)} (${each.program})`)
+          .join(", ")}`,
       );
-      await Promise.all(leftovers.map((each) => terminate(each.pid, [["SIGTERM", 5_000]])));
+      await Promise.all(
+        leftovers.map(async (each) => {
+          const identity = { ...each, startedAt: await startTimeOf(each.pid) };
+          await terminateIdentified(identity, [["SIGTERM", 5_000]]);
+        }),
+      );
     }
     await rm(testRoot, { recursive: true, force: true });
   };

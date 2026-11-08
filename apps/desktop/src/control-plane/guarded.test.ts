@@ -9,7 +9,7 @@ import { RotatingLog } from "./rotating-log.js";
 
 const runtime = { nodePath: process.execPath, guardPath: GUARD_SOURCE };
 
-async function guardedShell(script: string, graceMs = 5_000) {
+async function guardedShell(script: string, graceMs = 5_000, marker: string | null = null) {
   const log = new RotatingLog(join(await emptyDataDir(), "child.log"));
   return spawnGuarded({
     ...runtime,
@@ -19,6 +19,7 @@ async function guardedShell(script: string, graceMs = 5_000) {
     graceMs,
     env: childEnvironment(),
     log,
+    marker,
   });
 }
 
@@ -85,5 +86,26 @@ describe("spawnGuarded when the guard itself dies (R4 regression)", () => {
     process.kill(await child.guardPid, "SIGKILL");
     await child.stop();
     expect(isAlive(pid)).toBe(false);
+  });
+});
+
+describe("guard-death cleanup checks identity first (R6 regression)", () => {
+  it("never signals a process that runs the same program for another data folder", async () => {
+    // The pid's command line has the program, but not this run's data-folder marker: a reused
+    // pid running the same executable for another control plane must be left alone.
+    const child = await guardedShell(
+      "while :; do sleep 0.1; done",
+      5_000,
+      "-D /data/of/this/control-plane",
+    );
+    const pid = await child.pid;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    try {
+      process.kill(await child.guardPid, "SIGKILL");
+      await child.exited;
+      expect(isAlive(pid)).toBe(true);
+    } finally {
+      process.kill(pid, "SIGKILL");
+    }
   });
 });

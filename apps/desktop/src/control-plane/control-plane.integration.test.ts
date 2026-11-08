@@ -1,5 +1,5 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
-import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -473,6 +473,58 @@ describe("first-run initdb is supervised (R2 regression)", () => {
     await eventually(isInitdb(initdb));
     app.kill("SIGKILL");
     await eventually(async () => (await processesMentioning(dataDir)).length === 0, 30_000);
+  });
+});
+
+/**
+ * The same initdb program on both starts: slow (never finishes) while `<script>.slow` exists,
+ * the real initdb otherwise.
+ */
+async function slowOnceInitdb(dataDir: string): Promise<string> {
+  const script = join(dataDir, "initdb-wrapper.sh");
+  await writeFile(
+    script,
+    `#!/bin/sh\nif [ -f "$0.slow" ]; then\n  d="\${1#--pgdata=}"\n  mkdir -p "$d"\n  echo 18 > "$d/PG_VERSION"\n  while :; do sleep 0.2; done\nfi\nexec ${postgresBinaries().initdb} "$@"\n`,
+    { mode: 0o755 },
+  );
+  await writeFile(`${script}.slow`, "");
+  return script;
+}
+
+describe("an initdb orphaned by an unclean first run (R7 regression)", () => {
+  it("is stopped before the next start moves PGDATA aside and initialises again", async () => {
+    const dataDir = await emptyDataDir();
+    const protector = new MemoryKeyProtector();
+    const initdb = await slowOnceInitdb(dataDir);
+    const app = startFixture(dataDir, protector, initdb);
+    await eventually(isInitdb(initdb));
+    const old = (await processesMentioning(initdb)).find((line) =>
+      line.command.startsWith("/bin/sh"),
+    );
+    const guard = (await processesMentioning(initdb)).find(
+      (line) => line.command.includes(GUARD_SOURCE) && !line.command.includes(FIXTURE),
+    );
+    if (old === undefined || guard === undefined) throw new Error("no initdb or guard");
+    onTestFinished(async () => {
+      await terminate(old.pid, [["SIGTERM", 2_000]]);
+    });
+    // The app and initdb's guard die together: nothing is left to stop initdb.
+    process.kill(guard.pid, "SIGKILL");
+    app.kill("SIGKILL");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(processAlive(old.pid)).toBe(true);
+
+    // Next launch, same initdb program, now fast.
+    await rm(`${initdb}.slow`);
+    const controlPlane = track(
+      testControlPlane(dataDir, {
+        keyProtector: protector,
+        postgresBinaries: () => ({ ...postgresBinaries(), initdb }),
+      }),
+    );
+    expect((await controlPlane.start()).phase).toBe("ready");
+    expect(processAlive(old.pid)).toBe(false);
+    expect(await allLogs(dataDir)).toContain("stopping an initdb left running by an earlier run");
   });
 });
 

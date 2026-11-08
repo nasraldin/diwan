@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
+import { rm } from "node:fs/promises";
 
-import { commandOf, isAlive, terminate } from "./processes.js";
+import { writeFileAtomic } from "./files.js";
+import { type ProcessIdentity, startTimeOf, terminateIdentified } from "./processes.js";
 import type { RotatingLog } from "./rotating-log.js";
 
 export interface ExitInfo {
@@ -25,6 +27,17 @@ export interface GuardedOptions extends Runtime {
   env: NodeJS.ProcessEnv;
   /** Gets the program's stdout and stderr. */
   log: RotatingLog;
+  /**
+   * The argument (whole words) that ties this run to its data folder, e.g. `-D <pgdata>`; with
+   * the program and start time it identifies the process before any signal is sent to it.
+   */
+  marker: string | null;
+  /**
+   * A file that holds the program's pid from the moment it is spawned (the guard writes it
+   * synchronously), then its start time too, so a later start can find it if both the app and
+   * the guard were killed. Removed once the program has exited.
+   */
+  record?: string;
 }
 
 export interface GuardedProcess {
@@ -32,6 +45,8 @@ export interface GuardedProcess {
   readonly pid: Promise<number>;
   /** The guard's pid. */
   readonly guardPid: Promise<number>;
+  /** Who the program is (pid, start time, program, marker), once it started. */
+  readonly identity: Promise<ProcessIdentity>;
   readonly exited: Promise<ExitInfo>;
   /** Whether it has exited. */
   readonly done: boolean;
@@ -49,6 +64,7 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
     options.nodePath,
     [
       options.guardPath,
+      ...(options.record === undefined ? [] : ["--record", options.record]),
       options.stopSignal,
       String(options.graceMs),
       options.program,
@@ -60,21 +76,24 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
   guard.stderr?.on("data", (chunk: Buffer) => options.log.write(chunk));
 
   let done = false;
-  let childPid: number | undefined;
+  let identity: Promise<ProcessIdentity> | undefined;
   /**
    * The guard is gone. Normally its program went first; if the guard itself was killed, the
    * program is still running with nobody watching it, so stop it from here (after checking the
    * pid still belongs to it). `exited` resolves only once the program is gone too.
    */
   const reapProgram = async (): Promise<void> => {
-    if (childPid === undefined || !isAlive(childPid)) return;
-    const command = await commandOf(childPid);
-    if (command?.includes(options.program) !== true) return;
-    await terminate(childPid, [[options.stopSignal, options.graceMs]]);
+    if (identity === undefined) return;
+    // Checked against the identity before every signal: a reused pid is never touched.
+    await terminateIdentified(await identity, [[options.stopSignal, options.graceMs]]);
   };
   const exited = new Promise<ExitInfo>((resolve) => {
     const finish = (info: ExitInfo) => {
       void reapProgram()
+        .catch(() => undefined)
+        .then(async () => {
+          if (options.record !== undefined) await rm(options.record, { force: true });
+        })
         .catch(() => undefined)
         .then(() => {
           done = true;
@@ -92,7 +111,18 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
     guard.on("message", (message: unknown) => {
       const { type, pid: spawned } = (message ?? {}) as { type?: unknown; pid?: unknown };
       if (type === "spawned" && typeof spawned === "number") {
-        childPid = spawned;
+        identity = startTimeOf(spawned).then(async (startedAt) => {
+          const known = {
+            pid: spawned,
+            program: options.program,
+            marker: options.marker,
+            startedAt,
+          };
+          if (options.record !== undefined) {
+            await writeFileAtomic(options.record, JSON.stringify(known)).catch(() => undefined);
+          }
+          return known;
+        });
         resolve(spawned);
       }
     });
@@ -105,6 +135,7 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
 
   return {
     pid,
+    identity: pid.then(() => identity ?? Promise.reject(new Error("not started"))),
     guardPid: Promise.resolve(guard.pid ?? -1),
     exited,
     get done() {
@@ -120,7 +151,7 @@ export function spawnGuarded(options: GuardedOptions): GuardedProcess {
       });
       const result = await Promise.race([exited, timeout]);
       if (result !== null) return result;
-      if (childPid !== undefined && isAlive(childPid)) await terminate(childPid, []);
+      if (identity !== undefined) await terminateIdentified(await identity, []);
       guard.kill("SIGKILL");
       return exited;
     },

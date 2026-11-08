@@ -13,7 +13,14 @@ import type { Logger } from "pino";
 import { writeFileAtomic } from "./files.js";
 import { type GuardedProcess, type Runtime, childEnvironment, spawnGuarded } from "./guarded.js";
 import type { DataLayout } from "./layout.js";
-import { commandOf, isAlive, terminate } from "./processes.js";
+import {
+  type ProcessIdentity,
+  isAlive,
+  isSameProcess,
+  startTimeOf,
+  terminateIdentified,
+} from "./processes.js";
+import { reapRecorded } from "./records.js";
 import { RotatingLog } from "./rotating-log.js";
 import type { ControlPlaneState } from "./state.js";
 import { ControlPlaneFailure } from "./status.js";
@@ -100,6 +107,8 @@ export class PostgresComponent implements Component {
   async start(signal: AbortSignal): Promise<void> {
     const binaries = (this.options.binaries ?? postgresBinaries)();
     this.log ??= new RotatingLog(join(this.options.layout.logsDir, "postgres.log"));
+    // An initdb left running by an unclean exit must be gone before PGDATA is judged or moved.
+    await this.reapInitdb(binaries);
     this.password = await this.ensureInitialised(binaries, this.log, signal);
     await this.reapOrphan(binaries);
     this.port = await this.options.state.port("postgres");
@@ -126,6 +135,7 @@ export class PostgresComponent implements Component {
       graceMs: 20_000,
       env: childEnvironment(),
       log: this.log,
+      marker: `-D ${postgresData}`,
     });
     this.process = process;
     void process.exited.then((exit) => {
@@ -257,6 +267,10 @@ export class PostgresComponent implements Component {
       graceMs: 5_000,
       env: childEnvironment(),
       log,
+      marker: `--pgdata=${postgresData}`,
+      // On disk from the moment it is spawned: if the app and this guard both die, the next
+      // start finds it (reapInitdb) before it touches PGDATA.
+      record: this.initdbRecord(),
     });
     this.initdb = initdb;
     const onAbort = () => {
@@ -284,6 +298,25 @@ export class PostgresComponent implements Component {
     return password;
   }
 
+  private initdbRecord(): string {
+    return join(this.options.layout.runDir, "initdb.json");
+  }
+
+  /**
+   * After an unclean exit during the first run (the app and initdb's guard both killed): stops
+   * the initdb the guard recorded, if that pid still runs initdb on this PGDATA.
+   */
+  private async reapInitdb(binaries: PostgresBinaries): Promise<void> {
+    const pid = await reapRecorded(
+      this.initdbRecord(),
+      binaries.initdb,
+      `--pgdata=${this.options.layout.postgresData}`,
+      [["SIGTERM", 5_000]],
+    );
+    if (pid !== null)
+      this.logger.warn({ pid }, "stopping an initdb left running by an earlier run");
+  }
+
   /**
    * After an unclean exit: a Postgres still running on this PGDATA (its guard was killed) is
    * stopped; a `postmaster.pid` naming a process that is gone, or a different program that
@@ -300,10 +333,15 @@ export class PostgresComponent implements Component {
     }
     const pid = Number.parseInt(text.split("\n")[0] ?? "", 10);
     if (Number.isInteger(pid) && pid > 0 && isAlive(pid)) {
-      const command = await commandOf(pid);
-      if (command?.includes(binaries.postgres) === true && command.includes(postgresData)) {
+      const identity: ProcessIdentity = {
+        pid,
+        program: binaries.postgres,
+        marker: `-D ${postgresData}`,
+        startedAt: await startTimeOf(pid),
+      };
+      if (await isSameProcess(identity)) {
         this.logger.warn({ pid }, "stopping a postgres left running by an earlier run");
-        await terminate(pid, [
+        await terminateIdentified(identity, [
           ["SIGINT", 15_000],
           ["SIGQUIT", 5_000],
         ]);

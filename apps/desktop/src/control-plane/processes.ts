@@ -104,3 +104,66 @@ export function freePort(host = "127.0.0.1"): Promise<number> {
     });
   });
 }
+
+/**
+ * Who a process is, beyond its pid (pids are reused): the program it runs, one exact argument
+ * that ties it to a data folder (`-D <pgdata>`, `--db-filename <db>`, `--pgdata=<pgdata>`), and
+ * its start time when known. Signals go only to a process that still matches all three.
+ */
+export interface ProcessIdentity {
+  pid: number;
+  program: string;
+  /** Must appear as whole words in its command line; null when the program alone identifies it. */
+  marker: string | null;
+  /** `ps -o lstart=` when it was identified; null when only the pid was recorded. */
+  startedAt: string | null;
+}
+
+const startsWithWord = (text: string, word: string): boolean =>
+  text === word || text.startsWith(`${word} `);
+
+/**
+ * Whether `command` (as `ps -o command=` prints it) runs `program` (first word, or second after
+ * an interpreter such as `/bin/sh` for a script) and carries `marker` as whole words, not as a
+ * prefix of a longer path (`/data` must not match `/data-other`).
+ */
+export function commandMatches(command: string, program: string, marker: string | null): boolean {
+  const space = command.indexOf(" ");
+  const runs =
+    startsWithWord(command, program) ||
+    (space > 0 && startsWithWord(command.slice(space + 1), program));
+  if (!runs) return false;
+  return marker === null || ` ${command} `.includes(` ${marker} `);
+}
+
+/** Whether `identity.pid` is still the process it names. */
+export async function isSameProcess(identity: ProcessIdentity): Promise<boolean> {
+  if (!isAlive(identity.pid)) return false;
+  const [command, started] = await Promise.all([
+    commandOf(identity.pid),
+    identity.startedAt === null ? Promise.resolve(null) : startTimeOf(identity.pid),
+  ]);
+  if (command === null || !commandMatches(command, identity.program, identity.marker)) {
+    return false;
+  }
+  return identity.startedAt === null || started === identity.startedAt;
+}
+
+/**
+ * {@link terminate} for a process known by its identity: before every signal, SIGKILL included,
+ * it checks the pid still is that process, so a reused pid is never signalled.
+ */
+export async function terminateIdentified(
+  identity: ProcessIdentity,
+  steps: readonly (readonly [NodeJS.Signals, number])[],
+): Promise<void> {
+  for (const [signal, waitMs] of [...steps, ["SIGKILL", 5_000] as const]) {
+    if (!(await isSameProcess(identity))) return;
+    try {
+      process.kill(identity.pid, signal);
+    } catch {
+      return;
+    }
+    if (await waitForExit(identity.pid, waitMs)) return;
+  }
+}
