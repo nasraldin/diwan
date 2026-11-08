@@ -102,6 +102,21 @@ describe.skipIf(process.platform === "win32")("scanTools", () => {
     expect(byName["gemini-cli"]).toMatchObject({ status: "missing" });
   });
 
+  it("does not wait for a probe that ignores SIGTERM", async () => {
+    const bin = await folder();
+    await writeFile(join(bin, "git"), "#!/bin/sh\ntrap '' TERM\nsleep 30\n");
+    await chmod(join(bin, "git"), 0o755);
+    const started = Date.now();
+    const tools = await scanTools({
+      env: { PATH: bin },
+      home: bin,
+      platform: "linux",
+      timeoutMs: 300,
+    });
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(tools.find((entry) => entry.name === "git")?.status).toBe("missing");
+  });
+
   it("matches the tools really installed on this machine (git and node)", async () => {
     const tools = await scanTools();
     const byName = Object.fromEntries(tools.map((entry) => [entry.name, entry]));

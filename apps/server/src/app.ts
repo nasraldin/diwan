@@ -1,3 +1,4 @@
+import { RUNNER_FRAME_MAX_BYTES } from "@diwan/contracts";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import type pg from "pg";
@@ -108,7 +109,9 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
 
   await app.register(websocket, {
     // The stream answers the subprotocol `diwan`, never the token-bearing `diwan.bearer.*`.
-    options: { maxPayload: 64 * 1024, handleProtocols: selectStreamProtocol },
+    // Runner channel frames carry batches of run events (RUNNER_FRAME_MAX_BYTES, 1 MiB); owner
+    // clients never send anything large on the event stream.
+    options: { maxPayload: RUNNER_FRAME_MAX_BYTES, handleProtocols: selectStreamProtocol },
     // Bad cursors are answered before the upgrade (HTTP 400/409); this catches handler faults.
     errorHandler: (error, socket) => {
       deps.logger.warn({ err: error }, "event stream failed");

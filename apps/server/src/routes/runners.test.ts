@@ -8,6 +8,7 @@ import {
   RunnerEnrollment,
   RunnerList,
   type RunSpec,
+  RUNNER_FRAME_MAX_BYTES,
   type RunnerMessage,
 } from "@diwan/contracts";
 import pg from "pg";
@@ -460,12 +461,120 @@ describe("runs", () => {
       "commandId" in message
         ? { kind: "command.result", commandId: message.commandId, error: null }
         : undefined;
+    // The refused run is free again; this time the runner accepts it.
+    await server.runners.hub.startRun(runnerId, spec(runId));
     await server.runners.hub.pauseRun(runId);
     await server.runners.hub.sendToRun(runId, "Use the 30-day window.");
     await server.runners.hub.stopRun(runId);
     expect(client.messages.map((message) => message.kind)).toEqual(
       expect.arrayContaining(["run.pause", "run.send", "run.stop"]),
     );
+  });
+});
+
+describe("review regressions", () => {
+  it("accepts a full batch of large events (frames up to 1 MiB)", async () => {
+    const server = await start();
+    const { runnerId, client } = await online(server);
+    const runId = randomUUID();
+    await server.runners.hub.startRun(runnerId, spec(runId));
+    const big = "x".repeat(4_000);
+    const events: RunEvent[] = Array.from({ length: 100 }, (_, seq) => ({
+      runId,
+      seq,
+      at: new Date().toISOString(),
+      type: "activity",
+      payload: { summary: `${big} ${String(seq)}` },
+    }));
+    client.send({ kind: "run.events", runId, events });
+    await client.until(() => client.messages.some((m) => m.kind === "run.ack" && m.seq === 99));
+    expect(client.closed).toBeUndefined();
+  });
+
+  it("closes a frame over 1 MiB with 1009, so runners must batch by size", async () => {
+    const server = await start();
+    const { client } = await online(server);
+    client.socket.send("x".repeat(RUNNER_FRAME_MAX_BYTES + 1));
+    await client.until(() => client.closed !== undefined);
+    expect(client.closed?.code).toBe(1009);
+  });
+
+  it("does not send a run again once it has events, even if retried", async () => {
+    const server = await start();
+    const { runnerId, client } = await online(server);
+    const runId = randomUUID();
+    await server.runners.hub.startRun(runnerId, spec(runId));
+    client.send({ kind: "run.events", runId, events: [runEvent(runId, 0)] });
+    await client.until(() => client.messages.some((m) => m.kind === "run.ack"));
+    await server.runners.hub.startRun(runnerId, spec(runId));
+    expect(client.messages.filter((m) => m.kind === "run.start")).toHaveLength(1);
+  });
+
+  it("frees a run its runner refused, so another runner can take it", async () => {
+    const server = await start();
+    const first = await online(server);
+    first.client.onCommand = (message) =>
+      message.kind === "run.start"
+        ? {
+            kind: "command.result",
+            commandId: message.commandId,
+            error: { code: "unknown_adapter", message: "no fake adapter" },
+          }
+        : undefined;
+    const second = await enrollTestRunner(server, first.accessToken);
+    const other = connect(server, signedAnswer(second.runnerId, second.keys.privateKey));
+    expect(await other.settled()).toBe("welcome");
+    other.send(hello());
+    await until(async () =>
+      (await getRunners(server, first.accessToken)).every((r) => r.state === "online"),
+    );
+    const runId = randomUUID();
+    await expect(server.runners.hub.startRun(first.runnerId, spec(runId))).rejects.toBeInstanceOf(
+      RunnerCommandFailedError,
+    );
+    await server.runners.hub.startRun(second.runnerId, spec(runId));
+  });
+
+  it("a revoked runner's messages are no longer handled", async () => {
+    const server = await start();
+    const { runnerId, accessToken, client } = await online(server);
+    const runId = randomUUID();
+    await server.runners.hub.startRun(runnerId, spec(runId));
+    await fetch(`${server.url}/v1/runners/${runnerId}/revoke`, {
+      method: "POST",
+      headers: authHeaders(accessToken),
+    });
+    client.send({ kind: "run.events", runId, events: [runEvent(runId, 0)] });
+    await client.until(() => client.closed !== undefined);
+    const stored = (await server.eventLog.list(0, 100)).events.filter(
+      (e) => e.type === "run.event",
+    );
+    expect(stored).toEqual([]);
+  });
+
+  it("a heartbeat puts back online a runner a late update marked offline", async () => {
+    const server = await start();
+    const { runnerId, accessToken, client } = await online(server);
+    await query(server, "UPDATE runners SET state = 'offline' WHERE id = $1", [runnerId]);
+    client.send({ kind: "heartbeat", activeRuns: [] });
+    await until(async () => (await getRunners(server, accessToken))[0]?.state === "online");
+  });
+
+  it("a runner still gets in while a flood of sockets is going on", async () => {
+    const server = await start({ runnerHub: { pendingAuthMax: 16 } });
+    const { runnerId, keys } = await enrollTestRunner(server);
+    let flooding = true;
+    const flood = (async () => {
+      while (flooding) {
+        connect(server, () => undefined);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    })();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const real = connect(server, signedAnswer(runnerId, keys.privateKey));
+    expect(await real.settled()).toBe("welcome");
+    flooding = false;
+    await flood;
   });
 });
 

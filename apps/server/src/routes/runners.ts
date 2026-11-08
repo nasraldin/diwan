@@ -2,7 +2,6 @@ import { createPublicKey, randomUUID } from "node:crypto";
 
 import {
   RUNNER_ENROLLMENT_MINUTES,
-  RunnerCloseCode,
   createRunnerEnrollment,
   enrollRunner,
   listProviderAccounts,
@@ -124,8 +123,8 @@ export function registerRunnerRoutes(app: FastifyInstance, options: RunnerRouteO
     if (revoked === null) {
       return { status: 404, body: { code: "not_found", issues: [], retryAfterSeconds: null } };
     }
-    // Committed: the key no longer opens a connection; close the one that is open.
-    hub.disconnect(revoked.id, RunnerCloseCode.unauthorized, "runner revoked");
+    // Committed: the key no longer opens a connection; cut off the one that is open.
+    hub.revoked(revoked.id);
     return { status: 200, body: toRunner(revoked) };
   });
 
@@ -141,8 +140,8 @@ export function registerRunnerRoutes(app: FastifyInstance, options: RunnerRouteO
       // Not a session route: the runner proves who it is on the socket, by signing a challenge.
       config: { auth: "public", activity: false },
     },
-    (socket) => {
-      hub.accept(socket);
+    (socket, request) => {
+      hub.accept(socket, request.socket.remoteAddress ?? "unknown");
     },
   );
 }

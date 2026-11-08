@@ -63,6 +63,7 @@ export interface ServerOptions {
     | "helloTimeoutMs"
     | "authTimeoutMs"
     | "pendingAuthMax"
+    | "pendingAuthPerAddress"
   >;
 }
 

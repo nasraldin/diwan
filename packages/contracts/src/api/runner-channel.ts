@@ -53,16 +53,36 @@ export const RUNNER_HEARTBEAT_SECONDS = 15;
 export const RUNNER_OFFLINE_SECONDS = 60;
 /** Largest batch of run events in one `run.events` message. */
 export const RUN_EVENT_BATCH_MAX = 100;
+/** Largest frame the server accepts on the runner channel (1 MiB, like an HTTP body). */
+export const RUNNER_FRAME_MAX_BYTES = 1_048_576;
+/**
+ * A runner stops adding events to a batch past this size, so a batch always fits a frame: one
+ * event is at most a few times {@link RUN_EVENT_TEXT_MAX} characters.
+ */
+export const RUN_EVENT_BATCH_BYTES = 512 * 1024;
+/** Sockets one remote address may have waiting for their `auth`. */
+export const RUNNER_PENDING_AUTH_PER_ADDRESS = 8;
 
 const Slug = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]{0,62}$/)
   .describe("Folder-safe slug: lower-case letters, digits and hyphens");
 
+/** Variables a run's secrets may not set: the agent's base environment and loader controls. */
+const RESERVED_ENV =
+  /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_[A-Z]+|TERM|TMPDIR|TZ|XDG_[A-Z_]+|NODE_OPTIONS|NODE_PATH|LD_[A-Z_]+|DYLD_[A-Z_]+|GIT_[A-Z_]+)$/;
+
 /** An environment variable the runner fills from its own keychain; the value never leaves it. */
 export const RunSecret = z.object({
-  env: z.string().regex(/^[A-Z_][A-Z0-9_]*$/),
-  ref: z.string().min(1).max(256).describe("Keychain reference (secretRef) on this runner"),
+  env: z
+    .string()
+    .regex(/^[A-Z_][A-Z0-9_]*$/)
+    // A secret never replaces what the runner sets up for the agent or changes how it loads code.
+    .refine((name) => !RESERVED_ENV.test(name)),
+  ref: z
+    .string()
+    .regex(/^[A-Za-z0-9._:/@-]{1,200}$/)
+    .describe("Keychain reference (secretRef) on this runner"),
 });
 export type RunSecret = z.infer<typeof RunSecret>;
 
@@ -95,6 +115,7 @@ export const RunnerCommandError = z.object({
     "worktree_failed",
     "secret_missing",
     "adapter_failed",
+    "runner_failed",
   ]),
   message: z.string().min(1),
 });

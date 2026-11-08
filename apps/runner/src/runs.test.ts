@@ -3,13 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { AgentAdapter } from "@diwan/adapters";
-import type { RunEvent, RunSpec } from "@diwan/contracts";
+import { RUN_EVENT_TEXT_MAX, type RunEvent, type RunSpec } from "@diwan/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { FakeAdapter, emit } from "../test/fake-adapter.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
-import { FileKeyStore } from "./keystore.js";
+import { FileKeyStore, KeyStoreError } from "./keystore.js";
 import { Outbox } from "./outbox.js";
 import { REDACTED } from "./redact.js";
 import { RunManager } from "./runs.js";
@@ -129,7 +129,7 @@ describe("RunManager", () => {
   it("delivers messages to the agent", async () => {
     const { runs, events } = await setup(
       () =>
-        `${STARTED} ${WRITE_HANDOFF} process.stdin.on('data', (d) => { console.log(JSON.stringify({ type: 'activity', payload: { summary: 'Heard: ' + d.toString().trim() } })); ${SUCCEEDED} process.exit(0); });`,
+        `${STARTED} ${WRITE_HANDOFF} process.stdin.on('data', (d) => { console.log(JSON.stringify({ type: 'activity', payload: { summary: 'Heard: ' + d.toString().trim() } })); ${SUCCEEDED} process.stdin.destroy(); });`,
     );
     const spec = runSpec();
     await runs.start(spec);
@@ -192,6 +192,57 @@ describe("RunManager", () => {
     expect(await runs.stop(spec.runId)).toBeNull();
     await runs.settled(spec.runId);
     expect(events(spec.runId).at(-1)?.payload).toEqual({ outcome: "cancelled" });
+  });
+
+  it("shortens text past the event limit, so any event fits the channel", async () => {
+    const { runs, events } = await setup(
+      () =>
+        `${STARTED} console.log(JSON.stringify({ type: 'activity', payload: { summary: 'x'.repeat(200000) } })); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+    );
+    const spec = runSpec();
+    await runs.start(spec);
+    await runs.settled(spec.runId);
+    const summary = (events(spec.runId)[1]?.payload as { summary: string }).summary;
+    expect(summary).toHaveLength(RUN_EVENT_TEXT_MAX);
+    expect(summary.endsWith("…")).toBe(true);
+  });
+
+  it("answers a keychain failure or any other start failure as a typed refusal", async () => {
+    const { home, outbox } = await setup(() => "");
+    const failing = (error: Error): RunManager =>
+      new RunManager({
+        home,
+        outbox,
+        adapters: [new FakeAdapter(() => "")],
+        maxConcurrency: 2,
+        secrets: {
+          kind: "keychain",
+          get: () => Promise.reject(error),
+          set: () => Promise.resolve(),
+          delete: () => Promise.resolve(),
+        },
+        logger,
+        machineName: "MacBook",
+      });
+    const withSecret = runSpec({ secrets: [{ env: "PROVIDER_KEY", ref: "claude-api" }] });
+    expect(await failing(new KeyStoreError("keychain locked")).start(withSecret)).toMatchObject({
+      code: "secret_missing",
+    });
+    const manager = failing(new Error("disk on fire"));
+    expect(await manager.start(withSecret)).toMatchObject({ code: "runner_failed" });
+    // The slot was given back.
+    expect(manager.activeRuns()).toEqual([]);
+  });
+
+  it("refuses to start again a run this machine already finished", async () => {
+    const { runs, outbox, events } = await setup(() => `${STARTED} ${WRITE_HANDOFF} ${SUCCEEDED}`);
+    const spec = runSpec();
+    await runs.start(spec);
+    await runs.settled(spec.runId);
+    const last = events(spec.runId).at(-1)?.seq ?? 0;
+    await outbox.get(spec.runId)?.ack(last);
+    await outbox.remove(spec.runId);
+    expect(await runs.start(spec)).toMatchObject({ code: "invalid_run" });
   });
 
   it("refuses unknown adapters, runs over capacity and a missing main copy; repeats are no-ops", async () => {
@@ -264,5 +315,33 @@ describe("RunManager", () => {
     expect(stored[1]?.payload).toMatchObject({ retryable: true });
     expect(reopened.get(runId)?.closed).toBe(true);
     await rm(join(tmpdir(), "unused"), { recursive: true, force: true });
+  });
+
+  it("closes without a second finished a run that crashed after finishing", async () => {
+    const { home, outbox } = await setup(() => "");
+    const runId = crypto.randomUUID();
+    const open = await outbox.create(runId, "ajrly");
+    await open.append({
+      runId,
+      seq: 0,
+      at: new Date().toISOString(),
+      type: "finished",
+      payload: { outcome: "succeeded" },
+    });
+    await outbox.release();
+    const reopened = await Outbox.open(home.outbox);
+    cleanups.push(() => reopened.release());
+    const runs = new RunManager({
+      home,
+      outbox: reopened,
+      adapters: [],
+      maxConcurrency: 1,
+      secrets: new FileKeyStore(join(home.internal, "unused")),
+      logger,
+      machineName: "MacBook",
+    });
+    await runs.recover();
+    expect(types(reopened.get(runId)?.pending(10) ?? [])).toEqual(["finished"]);
+    expect(reopened.get(runId)?.closed).toBe(true);
   });
 });

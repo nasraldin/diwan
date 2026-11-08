@@ -233,6 +233,7 @@ export class RunnerDaemon {
             activeRuns: runs.activeRuns(),
           }),
         activeRuns: () => runs.activeRuns(),
+        refused: (runId) => runs.discard(runId),
         scan: async () => ({
           kind: "scan" as const,
           tools: await (ref.daemon?.rescan() ?? scanTools(options.scan)),

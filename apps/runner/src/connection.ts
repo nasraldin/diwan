@@ -1,8 +1,10 @@
 import type { KeyObject } from "node:crypto";
 
 import {
+  RUN_EVENT_BATCH_BYTES,
   RUN_EVENT_BATCH_MAX,
   RunnerCloseCode,
+  type RunEvent,
   type RunnerCommandError,
   RunnerMessage,
   ServerMessage,
@@ -26,6 +28,8 @@ export interface ConnectionHandlers {
   ): Promise<RunnerCommandError | null>;
   /** A fresh scan, for `scan.request`. */
   scan(): Promise<Extract<RunnerMessage, { kind: "scan" }>>;
+  /** The server will never take this run's events: stop it before its outbox is dropped. */
+  refused(runId: string): Promise<void>;
 }
 
 export interface RunnerConnectionOptions {
@@ -38,6 +42,19 @@ export interface RunnerConnectionOptions {
   /** First reconnect delay; doubles up to {@link maxBackoffMs}, with jitter. */
   minBackoffMs?: number;
   maxBackoffMs?: number;
+}
+
+/** As many events as fit {@link RUN_EVENT_BATCH_BYTES}, at least one. */
+function batch(events: RunEvent[]): RunEvent[] {
+  let bytes = 0;
+  const taken: RunEvent[] = [];
+  for (const event of events) {
+    const size = Buffer.byteLength(JSON.stringify(event), "utf8");
+    if (taken.length > 0 && bytes + size > RUN_EVENT_BATCH_BYTES) break;
+    taken.push(event);
+    bytes += size;
+  }
+  return taken;
 }
 
 export type ConnectionState = "connecting" | "online" | "offline" | "stopped";
@@ -112,6 +129,8 @@ export class RunnerConnection {
     const socket = new WebSocket(url, { handshakeTimeout: 10_000 });
     this.socket = socket;
     this.ready = false;
+    // One queue per socket: nothing left over from an earlier socket delays this one.
+    this.queue = Promise.resolve();
     this.inFlight.clear();
 
     socket.on("unexpected-response", (_request, response) => {
@@ -145,7 +164,7 @@ export class RunnerConnection {
       if (code === RunnerCloseCode.unauthorized) {
         logger.error(
           { reason: reason.toString() },
-          "the server closed the channel: this machine was revoked",
+          "the server did not accept this machine: it may be revoked (enroll it again if this persists)",
         );
       } else if (code !== 1006) {
         logger.warn({ code, reason: reason.toString() }, "runner channel closed");
@@ -229,22 +248,42 @@ export class RunnerConnection {
           "the server refused this run’s events; dropping them",
         );
         this.inFlight.delete(message.runId);
+        await handlers.refused(message.runId);
         await outbox.remove(message.runId);
         return;
-      case "scan.request": {
-        this.send(socket, await handlers.scan());
-        this.send(socket, { kind: "command.result", commandId: message.commandId, error: null });
-        return;
-      }
+      case "scan.request":
       case "run.start":
       case "run.send":
       case "run.pause":
-      case "run.stop": {
-        const error = await handlers.command(message);
-        this.send(socket, { kind: "command.result", commandId: message.commandId, error });
+      case "run.stop":
+        // Commands can take a while (a worktree, a scan); they run beside the message queue, so
+        // acks and heartbeats keep flowing meanwhile.
+        void this.carryOut(socket, message);
         return;
-      }
     }
+  }
+
+  private async carryOut(
+    socket: WebSocket,
+    message: Extract<ServerMessage, { commandId: string }>,
+  ): Promise<void> {
+    const { handlers, logger } = this.options;
+    let error: RunnerCommandError | null;
+    try {
+      if (message.kind === "scan.request") {
+        this.send(socket, await handlers.scan());
+        error = null;
+      } else {
+        error = await handlers.command(message);
+      }
+    } catch (failure) {
+      logger.error({ err: failure, kind: message.kind }, "a server command failed");
+      error = {
+        code: "runner_failed",
+        message: failure instanceof Error ? failure.message : String(failure),
+      };
+    }
+    this.send(socket, { kind: "command.result", commandId: message.commandId, error });
   }
 
   /** Sends the next batch of every run that has durable, unacked events and none in flight. */
@@ -253,7 +292,7 @@ export class RunnerConnection {
     if (!this.ready || socket?.readyState !== WebSocket.OPEN) return;
     for (const run of this.options.outbox.list()) {
       if (this.inFlight.has(run.runId)) continue;
-      const events = run.pending(RUN_EVENT_BATCH_MAX);
+      const events = batch(run.pending(RUN_EVENT_BATCH_MAX));
       if (events.length === 0) {
         // Closed with nothing left to send (e.g. its last ack arrived before it closed).
         if (run.done) void this.options.outbox.remove(run.runId);

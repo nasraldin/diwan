@@ -8,11 +8,16 @@ import {
   type RunContext,
   agentEnvironment,
 } from "@diwan/adapters";
-import type { RunOutcome, RunSpec, RunnerCommandError } from "@diwan/contracts";
+import {
+  RUN_EVENT_TEXT_MAX,
+  type RunOutcome,
+  type RunSpec,
+  type RunnerCommandError,
+} from "@diwan/contracts";
 import type { Logger } from "pino";
 
 import { type HomeFolder, WorktreeError, git } from "./home.js";
-import type { KeyStore } from "./keystore.js";
+import { type KeyStore, KeyStoreError } from "./keystore.js";
 import type { Outbox, RunOutbox } from "./outbox.js";
 import { runProgram } from "./program.js";
 import { Redactor } from "./redact.js";
@@ -43,6 +48,22 @@ interface ActiveRun {
   log: WriteStream;
   pausing: boolean;
   done: Promise<void>;
+}
+
+/** Keeps every text field within RUN_EVENT_TEXT_MAX, so any event fits a frame and the log. */
+function shorten<T>(value: T): T {
+  if (typeof value === "string") {
+    return (
+      value.length > RUN_EVENT_TEXT_MAX ? `${value.slice(0, RUN_EVENT_TEXT_MAX - 1)}…` : value
+    ) as T;
+  }
+  if (Array.isArray(value)) return value.map((item: unknown) => shorten(item)) as T;
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, shorten(item)]),
+    ) as T;
+  }
+  return value;
 }
 
 const failure = (code: RunnerCommandError["code"], message: string): RunnerCommandError => ({
@@ -85,6 +106,11 @@ export class RunManager {
   async recover(): Promise<void> {
     for (const run of this.options.outbox.list()) {
       if (run.closed || this.active.has(run.runId)) continue;
+      // Crashed after its last event but before it was marked closed: just close it.
+      if (run.last?.type === "finished") {
+        await run.close();
+        continue;
+      }
       this.options.logger.warn({ runId: run.runId }, "closing a run the previous runner left open");
       await this.emit(run, new Redactor([]), {
         type: "error",
@@ -100,9 +126,12 @@ export class RunManager {
    * the reason it could not start. Starting a run this runner already has is a no-op.
    */
   async start(spec: RunSpec): Promise<RunnerCommandError | null> {
-    const { home, outbox, secrets, logger, maxConcurrency } = this.options;
+    const { outbox, maxConcurrency } = this.options;
     if (this.active.has(spec.runId) || this.starting.has(spec.runId)) return null;
     if (outbox.get(spec.runId) !== undefined) return null;
+    if (await outbox.ended(spec.runId)) {
+      return failure("invalid_run", `Run ${spec.runId} already ended on this machine`);
+    }
     const adapter = this.adapters.get(spec.adapter);
     if (adapter === undefined) {
       return failure("unknown_adapter", `This machine has no ${spec.adapter} adapter`);
@@ -112,6 +141,21 @@ export class RunManager {
     }
     this.starting.add(spec.runId);
     try {
+      return await this.launch(spec, adapter);
+    } catch (error) {
+      // Anything unexpected is answered as a typed refusal, never a dropped connection.
+      this.options.logger.error({ err: error, runId: spec.runId }, "run could not start");
+      if (error instanceof KeyStoreError) return failure("secret_missing", error.message);
+      if (error instanceof WorktreeError) return failure("worktree_failed", error.message);
+      return failure("runner_failed", error instanceof Error ? error.message : String(error));
+    } finally {
+      this.starting.delete(spec.runId);
+    }
+  }
+
+  private async launch(spec: RunSpec, adapter: AgentAdapter): Promise<RunnerCommandError | null> {
+    const { home, outbox, secrets, logger } = this.options;
+    {
       const injected: Record<string, string> = {};
       for (const secret of spec.secrets) {
         const value = await secrets.get(secret.ref);
@@ -123,21 +167,16 @@ export class RunManager {
       const secretValues = Object.values(injected);
       // An allow-list, never the runner's whole environment (docs/14 §2).
       const env = agentEnvironment(process.env, adapter.envAllowlist ?? [], injected);
-      let workdir: string;
-      try {
-        workdir = (await home.prepareWorktree(spec)).path;
-      } catch (error) {
-        if (error instanceof WorktreeError) return failure("worktree_failed", error.message);
-        throw error;
-      }
+      const workdir = (await home.prepareWorktree(spec)).path;
       const baseline = (await git(workdir, ["rev-parse", "HEAD"])).trim();
       const logPath = home.logFile(spec.project, spec.runId);
       await mkdir(dirname(logPath), { recursive: true, mode: 0o700 });
+      const runOutbox = await outbox.create(spec.runId, spec.project);
       const log = createWriteStream(logPath, { flags: "a", mode: 0o600 });
       const run: ActiveRun = {
         spec,
         adapter,
-        outbox: await outbox.create(spec.runId, spec.project),
+        outbox: runOutbox,
         workdir,
         baseline,
         redactor: new Redactor(secretValues),
@@ -168,9 +207,19 @@ export class RunManager {
       });
       logger.info({ runId: spec.runId, taskKey: spec.taskKey, adapter: adapter.id }, "run started");
       return null;
-    } finally {
-      this.starting.delete(spec.runId);
     }
+  }
+
+  /**
+   * The server refused this run's events (it was never sent here): stop the agent and wait for
+   * the run to end, so its outbox can go.
+   */
+  async discard(runId: string): Promise<void> {
+    const run = this.active.get(runId);
+    if (run === undefined) return;
+    run.abort.abort();
+    await run.adapter.stop(runId).catch(() => undefined);
+    await run.done;
   }
 
   async send(runId: string, message: string): Promise<RunnerCommandError | null> {
@@ -244,7 +293,7 @@ export class RunManager {
   private emit(run: RunOutbox, redactor: Redactor, event: AdapterEvent): Promise<void> {
     // seq is taken and the append starts in the same tick, so seqs stay in order without a lock.
     return run.append({
-      ...redactor.value(event),
+      ...shorten(redactor.value(event)),
       runId: run.runId,
       seq: run.nextSeq,
       at: this.options.now().toISOString(),
@@ -252,8 +301,31 @@ export class RunManager {
   }
 
   private async execute(run: ActiveRun, events: AsyncIterable<AdapterEvent>): Promise<void> {
-    const { spec, outbox, redactor } = run;
-    const log = this.options.logger.child({ runId: spec.runId, taskKey: spec.taskKey });
+    const log = this.options.logger.child({ runId: run.spec.runId, taskKey: run.spec.taskKey });
+    let outcome: RunOutcome | undefined;
+    try {
+      outcome = await this.drive(run, events, log);
+    } catch (error) {
+      // The outbox could not take an event (disk full, removed): the run still ends here.
+      log.error({ err: error }, "run events could not be stored");
+      run.abort.abort();
+    } finally {
+      await run.outbox.close().catch((error: unknown) => {
+        log.error({ err: error }, "run outbox could not be closed");
+      });
+      await new Promise<void>((resolve) => run.log.end(resolve));
+      this.active.delete(run.spec.runId);
+    }
+    log.info({ outcome: outcome ?? "paused" }, "run ended");
+  }
+
+  /** Runs the adapter to its end and records the outcome; returns it (undefined when paused). */
+  private async drive(
+    run: ActiveRun,
+    events: AsyncIterable<AdapterEvent>,
+    log: Logger,
+  ): Promise<RunOutcome | undefined> {
+    const { outbox, redactor } = run;
     let finished: RunOutcome | undefined;
     let problem: string | undefined;
     let limited = false;
@@ -303,10 +375,7 @@ export class RunManager {
     if (outcome !== undefined) {
       await this.emit(outbox, redactor, { type: "finished", payload: { outcome } });
     }
-    await outbox.close();
-    await new Promise<void>((resolve) => run.log.end(resolve));
-    this.active.delete(spec.runId);
-    log.info({ outcome: outcome ?? "paused" }, "run ended");
+    return outcome;
   }
 
   /** Commits whatever the agent left uncommitted, and returns the sandbox's HEAD. */

@@ -15,7 +15,7 @@ import { and, asc, eq, isNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Database, Executor } from "../db/client.js";
-import { providerAccounts, runnerEnrollments, runnerRuns, runners } from "../db/schema.js";
+import { events, providerAccounts, runnerEnrollments, runnerRuns, runners } from "../db/schema.js";
 
 type RunnerRow = typeof runners.$inferSelect;
 type AccountRow = typeof providerAccounts.$inferSelect;
@@ -270,6 +270,31 @@ export class RunnerStore {
       })
       .returning({ runnerId: runnerRuns.runnerId });
     return rows[0]?.runnerId === runnerId;
+  }
+
+  /** True once the run has stored events or ended: it must not be started again. */
+  async runStarted(runId: string, tx: Executor = this.db): Promise<boolean> {
+    const [run] = await tx
+      .select({ endedAt: runnerRuns.endedAt })
+      .from(runnerRuns)
+      .where(eq(runnerRuns.runId, runId));
+    if (run !== undefined && run.endedAt !== null) return true;
+    const [event] = await tx
+      .select({ seq: events.seq })
+      .from(events)
+      .where(eq(events.runId, runId))
+      .limit(1);
+    return event !== undefined;
+  }
+
+  /** Frees a run a runner refused, unless events of it were stored meanwhile. */
+  async releaseRun(runId: string, runnerId: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      if (await this.runStarted(runId, tx)) return;
+      await tx
+        .delete(runnerRuns)
+        .where(and(eq(runnerRuns.runId, runId), eq(runnerRuns.runnerId, runnerId)));
+    });
   }
 
   async runOwner(runId: string, tx: Executor = this.db): Promise<string | null> {

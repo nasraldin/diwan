@@ -5454,6 +5454,7 @@
               "summary": {
                 "type": "string",
                 "minLength": 1,
+                "maxLength": 16384,
                 "description": "Plain-language summary"
               }
             },
@@ -5542,7 +5543,8 @@
             "properties": {
               "command": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               },
               "exitCode": {
                 "type": [
@@ -5595,7 +5597,8 @@
             "properties": {
               "message": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               },
               "retryable": {
                 "type": "boolean"
@@ -5643,7 +5646,8 @@
             "properties": {
               "path": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               },
               "change": {
                 "type": "string",
@@ -5660,6 +5664,7 @@
                   "null"
                 ],
                 "minLength": 1,
+                "maxLength": 16384,
                 "default": null,
                 "description": "Set when renamed"
               }
@@ -5754,7 +5759,8 @@
               },
               "text": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               }
             },
             "required": [
@@ -5846,11 +5852,13 @@
             "properties": {
               "adapter": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 200
               },
               "adapterVersion": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 200
               }
             },
             "required": [
@@ -5895,11 +5903,13 @@
             "properties": {
               "tool": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               },
               "summary": {
                 "type": "string",
                 "minLength": 1,
+                "maxLength": 16384,
                 "description": "Plain-language summary"
               }
             },

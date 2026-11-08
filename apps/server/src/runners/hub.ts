@@ -6,6 +6,7 @@ import {
   RUNNER_HEARTBEAT_SECONDS,
   RUNNER_OFFLINE_SECONDS,
   RUNNER_PENDING_AUTH_MAX,
+  RUNNER_PENDING_AUTH_PER_ADDRESS,
   type RunSpec,
   RunnerCloseCode,
   type RunnerCommandError,
@@ -76,8 +77,9 @@ export interface RunnerHubOptions {
   helloTimeoutMs?: number;
   /** How long a new socket has to answer its challenge. */
   authTimeoutMs?: number;
-  /** Sockets that may wait for their `auth` at once; the oldest is dropped beyond it. */
+  /** Sockets that may wait for their `auth` at once, in all and per remote address. */
   pendingAuthMax?: number;
+  pendingAuthPerAddress?: number;
 }
 
 interface Pending {
@@ -118,8 +120,8 @@ class Connection {
 export class RunnerHub {
   private readonly options: Required<RunnerHubOptions>;
   private readonly connections = new Map<string, Connection>();
-  /** Sockets that got a challenge and have not answered yet, oldest first. */
-  private readonly pending = new Set<WebSocket>();
+  /** Sockets that got a challenge and have not answered yet, oldest first, with their address. */
+  private readonly pending = new Map<WebSocket, string>();
   private sweeper: NodeJS.Timeout | undefined;
   private stopped = false;
 
@@ -132,6 +134,7 @@ export class RunnerHub {
       helloTimeoutMs: 10_000,
       authTimeoutMs: RUNNER_AUTH_TIMEOUT_SECONDS * 1000,
       pendingAuthMax: RUNNER_PENDING_AUTH_MAX,
+      pendingAuthPerAddress: RUNNER_PENDING_AUTH_PER_ADDRESS,
       ...options,
     };
   }
@@ -155,7 +158,7 @@ export class RunnerHub {
   /** Stops the sweeper. Open sockets are closed by the WebSocket server on shutdown. */
   stop(): void {
     this.stopped = true;
-    for (const socket of this.pending) socket.terminate();
+    for (const socket of this.pending.keys()) socket.terminate();
     this.pending.clear();
     if (this.sweeper !== undefined) clearInterval(this.sweeper);
     for (const connection of this.connections.values()) {
@@ -175,22 +178,22 @@ export class RunnerHub {
    * Takes a new socket on the runner channel and challenges it (docs/14 §3c): a fresh nonce for
    * this socket only, which the runner must sign with its enrolled key within
    * `authTimeoutMs`. Nothing is stored before the signature checks, and every failure looks
-   * the same (4401). When too many sockets are waiting, the oldest is dropped, so idle sockets
-   * cannot keep a real runner out.
+   * the same (4401). Waiting sockets are capped per remote address and in all; to make room the
+   * oldest socket of the busiest address is dropped, so a flood from one address mostly evicts
+   * itself rather than runners on other machines.
    */
-  accept(socket: WebSocket): void {
+  accept(socket: WebSocket, address: string): void {
     if (this.stopped) {
       socket.close(1001, "server shutting down");
       return;
     }
-    if (this.pending.size >= this.options.pendingAuthMax) {
-      const oldest = this.pending.values().next().value;
-      if (oldest !== undefined) {
-        this.pending.delete(oldest);
-        oldest.terminate();
-      }
+    const fromHere = [...this.pending].filter(([, from]) => from === address);
+    if (fromHere.length >= this.options.pendingAuthPerAddress) {
+      this.evict(fromHere[0]?.[0]);
+    } else if (this.pending.size >= this.options.pendingAuthMax) {
+      this.evict(this.oldestOfBusiestAddress());
     }
-    this.pending.add(socket);
+    this.pending.set(socket, address);
     const nonce = randomBytes(32).toString("base64url");
     const refuse = () => {
       this.pending.delete(socket);
@@ -218,6 +221,25 @@ export class RunnerHub {
       );
     });
     socket.send(JSON.stringify(ServerMessage.parse({ kind: "challenge", nonce })));
+  }
+
+  private evict(socket: WebSocket | undefined): void {
+    if (socket === undefined) return;
+    this.pending.delete(socket);
+    socket.terminate();
+  }
+
+  private oldestOfBusiestAddress(): WebSocket | undefined {
+    const counts = new Map<string, number>();
+    for (const address of this.pending.values()) {
+      counts.set(address, (counts.get(address) ?? 0) + 1);
+    }
+    let busiest: string | undefined;
+    for (const [address, count] of counts) {
+      if (busiest === undefined || count > (counts.get(busiest) ?? 0)) busiest = address;
+    }
+    for (const [socket, address] of this.pending) if (address === busiest) return socket;
+    return undefined;
   }
 
   /** The runner a signed `auth` proves, or null for any kind of failure. */
@@ -306,22 +328,43 @@ export class RunnerHub {
     });
   }
 
-  /** Closes a runner's connection, e.g. after it was revoked. */
-  disconnect(runnerId: string, code: number, reason: string): void {
-    this.connections.get(runnerId)?.socket.close(code, reason);
+  /**
+   * Cuts a revoked runner off at once: nothing more it sends is handled, it is told why (4401),
+   * and the socket is terminated if it does not answer the close within a second.
+   */
+  revoked(runnerId: string): void {
+    const connection = this.connections.get(runnerId);
+    if (connection === undefined) return;
+    this.connections.delete(runnerId);
+    this.failPending(connection);
+    connection.socket.close(RunnerCloseCode.unauthorized, "runner revoked");
+    setTimeout(() => {
+      connection.socket.terminate();
+    }, 1_000).unref();
   }
 
   /**
    * Sends a run to a runner and waits until it has started (worktree ready, adapter running).
-   * Safe to retry with the same spec: a runner that has the run already answers success, and a
-   * run stays with the runner it was first sent to.
+   * Safe to retry with the same spec: a run that already has events (it started) or has ended is
+   * not sent again, and a runner that has the run answers success. A run belongs to the runner
+   * that accepted it; one the runner refused can be sent elsewhere.
    */
   async startRun(runnerId: string, spec: RunSpec): Promise<void> {
-    const connection = this.connected(runnerId);
-    if (!(await this.options.store.assignRun(spec.runId, runnerId, spec.adapter))) {
+    const { store } = this.options;
+    this.connected(runnerId);
+    if (!(await store.assignRun(spec.runId, runnerId, spec.adapter))) {
       throw new RunOwnershipError(spec.runId, `Run ${spec.runId} belongs to another runner`);
     }
-    await this.command(connection, (commandId) => ({ kind: "run.start", commandId, spec }));
+    if (await store.runStarted(spec.runId)) return;
+    // Looked up again: the connection may have been replaced while the assignment was written.
+    const connection = this.connected(runnerId);
+    try {
+      await this.command(connection, (commandId) => ({ kind: "run.start", commandId, spec }));
+    } catch (error) {
+      // A definite refusal leaves the run free for another runner.
+      if (error instanceof RunnerCommandFailedError) await store.releaseRun(spec.runId, runnerId);
+      throw error;
+    }
   }
 
   /** Delivers an answer or a redirect to a running agent. */
@@ -353,9 +396,10 @@ export class RunnerHub {
     }));
   }
 
+  /** The runner's live connection, once it has said hello. */
   private connected(runnerId: string): Connection {
     const connection = this.connections.get(runnerId);
-    if (connection === undefined) throw new RunnerUnavailableError(runnerId);
+    if (connection?.helloed !== true) throw new RunnerUnavailableError(runnerId);
     return connection;
   }
 
@@ -429,12 +473,17 @@ export class RunnerHub {
       case "hello":
         await this.onHello(connection, message);
         return;
-      case "heartbeat":
-        await this.options.store.update(connection.runnerId, {
+      case "heartbeat": {
+        const updated = await this.options.store.update(connection.runnerId, {
           lastHeartbeatAt: this.options.now(),
         });
+        // A late offline update from an earlier socket is corrected by the next heartbeat.
+        if (updated !== null && updated.state !== "online") {
+          await this.updateRunner(connection, { state: "online" });
+        }
         connection.send({ kind: "heartbeat.ack" });
         return;
+      }
       case "scan":
         await this.updateRunner(connection, { tools: message.tools });
         return;
@@ -583,7 +632,8 @@ export class RunnerHub {
     const { store, eventLog } = this.options;
     await store.transaction(async (tx) => {
       const current = await store.find(runnerId, tx, true);
-      if (current === null || current.state === "offline") return;
+      // A newer connection may have said hello while this one was closing.
+      if (current === null || current.state === "offline" || this.connections.has(runnerId)) return;
       const updated = await store.update(runnerId, { state: "offline" }, tx);
       if (updated === null) return;
       await eventLog.append([{ type: "runner.updated", payload: toRunner(updated) }], tx);

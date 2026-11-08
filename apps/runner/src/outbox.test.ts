@@ -1,4 +1,4 @@
-import { appendFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -93,5 +93,57 @@ describe("Outbox", () => {
     lines[0] = "garbage";
     await writeFile(file, lines.join("\n"));
     await expect(Outbox.open(folder)).rejects.toThrow(OutboxCorruptError);
+  });
+
+  it("keeps a whole last event whose newline was lost, and stays loadable", async () => {
+    const folder = await root();
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(folder);
+    const run = await outbox.create(runId, "ajrly");
+    await run.append(event(runId, 0));
+    await outbox.release();
+    const file = join(folder, runId, "events.jsonl");
+    await appendFile(file, JSON.stringify(event(runId, 1)));
+    const reopened = await Outbox.open(folder);
+    expect(reopened.get(runId)?.nextSeq).toBe(2);
+    await reopened.get(runId)?.append(event(runId, 2));
+    await reopened.release();
+    const again = await Outbox.open(folder);
+    expect(
+      again
+        .get(runId)
+        ?.pending(10)
+        .map((e) => e.seq),
+    ).toEqual([0, 1, 2]);
+    await again.release();
+  });
+
+  it("clears a folder a crash left before any event, and loads one whose meta.json is missing", async () => {
+    const folder = await root();
+    const empty = crypto.randomUUID();
+    await mkdir(join(folder, empty));
+    const orphan = crypto.randomUUID();
+    const outbox = await Outbox.open(folder);
+    const run = await outbox.create(orphan, "ajrly");
+    await run.append(event(orphan, 0));
+    await outbox.release();
+    await rm(join(folder, orphan, "meta.json"));
+    const reopened = await Outbox.open(folder);
+    expect(reopened.get(empty)).toBeUndefined();
+    expect(reopened.get(orphan)?.pending(10)).toHaveLength(1);
+    await reopened.release();
+  });
+
+  it("after a failed write refuses further events but still closes and removes", async () => {
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(await root());
+    const run = await outbox.create(runId, "ajrly");
+    await run.append(event(runId, 0));
+    await run.release(); // the file handle is gone, so the next write fails
+    await expect(run.append(event(runId, 1))).rejects.toThrow();
+    await expect(run.append(event(runId, 2))).rejects.toThrow();
+    await run.close();
+    await outbox.remove(runId);
+    expect(await outbox.ended(runId)).toBe(true);
   });
 });

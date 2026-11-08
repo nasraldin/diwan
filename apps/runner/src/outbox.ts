@@ -1,16 +1,18 @@
 import { randomUUID } from "node:crypto";
 import {
   type FileHandle,
+  appendFile,
   mkdir,
   open,
   readFile,
   readdir,
   rename,
   rm,
+  stat,
   truncate,
   writeFile,
 } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 import { RunEvent } from "@diwan/contracts";
 import { z } from "zod";
@@ -18,6 +20,10 @@ import { z } from "zod";
 /** What the outbox keeps about a run besides its events. */
 const RunMeta = z.object({ runId: z.uuid(), project: z.string().min(1), createdAt: z.string() });
 type RunMeta = z.infer<typeof RunMeta>;
+
+/** Where tombstones of removed runs live, inside the outbox folder. */
+const ENDED = ".ended";
+const TOMBSTONE_DAYS = 30;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -60,6 +66,12 @@ export class RunOutbox {
   private written: number;
   private ackedSeq: number;
   private isClosed: boolean;
+  /** Set when a write failed: the file may hold part of a batch, so nothing more is appended. */
+  private failure: Error | undefined;
+  private lastEvent: RunEvent | undefined;
+  /** Ack cursor writes, in order. */
+  private cursor: Promise<void> = Promise.resolve();
+  private removed = false;
   /** The next seq to hand out. */
   nextSeq: number;
   /** Called when events become durable (safe to send). */
@@ -82,6 +94,7 @@ export class RunOutbox {
     this.nextSeq = (events.at(-1)?.seq ?? -1) + 1;
     this.written = this.nextSeq - 1;
     this.isClosed = closed;
+    this.lastEvent = events.at(-1);
   }
 
   static async create(root: string, meta: RunMeta): Promise<RunOutbox> {
@@ -92,13 +105,24 @@ export class RunOutbox {
     return new RunOutbox(folder, meta, handle, [], -1, false);
   }
 
-  static async load(folder: string): Promise<RunOutbox> {
-    const meta = RunMeta.parse(JSON.parse(await readFile(join(folder, "meta.json"), "utf8")));
+  /** Loads a run's outbox, or null for a folder a crash left before anything was written. */
+  static async load(folder: string): Promise<RunOutbox | null> {
     const file = join(folder, "events.jsonl");
     const text = await readFile(file, "utf8").catch((error: unknown) => {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return "";
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
       throw error;
     });
+    const metaText = await readFile(join(folder, "meta.json"), "utf8").catch(() => null);
+    if (text === null) {
+      // Created (mkdir, meta) but no event file yet: nothing was ever written.
+      await rm(folder, { recursive: true, force: true });
+      return null;
+    }
+    const runId = basename(folder);
+    const meta =
+      metaText === null
+        ? { runId, project: "unknown", createdAt: new Date().toISOString() }
+        : RunMeta.parse(JSON.parse(metaText));
     const events: RunEvent[] = [];
     let good = 0;
     const lines = text.split("\n");
@@ -118,7 +142,13 @@ export class RunOutbox {
         throw new OutboxCorruptError(file, index + 1);
       }
     }
-    if (good !== Buffer.byteLength(text, "utf8")) await truncate(file, good);
+    const size = Buffer.byteLength(text, "utf8");
+    if (good > size) {
+      // The last event is whole but its newline was lost: restore the newline, keep the event.
+      await appendFile(file, "\n");
+    } else if (good < size) {
+      await truncate(file, good);
+    }
     events.forEach((event, index) => {
       if (event.seq !== index) throw new OutboxCorruptError(file, index + 1);
     });
@@ -151,6 +181,7 @@ export class RunOutbox {
    */
   append(event: RunEvent): Promise<void> {
     if (this.isClosed) return Promise.reject(new Error(`run ${this.runId} is closed`));
+    if (this.failure !== undefined) return Promise.reject(this.failure);
     if (event.seq !== this.nextSeq) {
       return Promise.reject(
         new Error(`expected seq ${String(this.nextSeq)}, got ${String(event.seq)}`),
@@ -158,16 +189,28 @@ export class RunOutbox {
     }
     this.nextSeq += 1;
     this.unacked.push(event);
+    this.lastEvent = event;
     this.buffer.push(`${JSON.stringify(RunEvent.parse(event))}\n`);
-    this.scheduled ??= this.flushing = this.flushing.then(async () => {
-      this.scheduled = undefined;
-      const lines = this.buffer;
-      this.buffer = [];
-      await this.handle.appendFile(lines.join(""));
-      await this.handle.datasync();
-      this.written += lines.length;
-      this.onDurable();
-    });
+    if (this.scheduled === undefined) {
+      const write = this.flushing.then(async () => {
+        this.scheduled = undefined;
+        const lines = this.buffer;
+        this.buffer = [];
+        if (this.failure !== undefined) throw this.failure;
+        try {
+          await this.handle.appendFile(lines.join(""));
+          await this.handle.datasync();
+        } catch (error) {
+          this.failure = error instanceof Error ? error : new Error(String(error));
+          throw this.failure;
+        }
+        this.written += lines.length;
+        this.onDurable();
+      });
+      this.scheduled = write;
+      // The chain itself never rejects, so close() and remove() still work after a failure.
+      this.flushing = write.catch(() => undefined);
+    }
     return this.scheduled;
   }
 
@@ -177,27 +220,47 @@ export class RunOutbox {
   }
 
   /** Records that the server stored every event up to `seq`. */
-  async ack(seq: number): Promise<void> {
-    if (seq <= this.ackedSeq) return;
+  ack(seq: number): Promise<void> {
+    if (seq <= this.ackedSeq || this.removed) return Promise.resolve();
     this.ackedSeq = Math.min(seq, this.written);
     this.unacked = this.unacked.filter((event) => event.seq > this.ackedSeq);
-    await writeAtomic(join(this.folder, "acked"), String(this.ackedSeq));
+    const acked = this.ackedSeq;
+    // Serialised with remove(): a cursor is never written into a folder being deleted.
+    const write = this.cursor.then(async () => {
+      if (!this.removed) await writeAtomic(join(this.folder, "acked"), String(acked));
+    });
+    this.cursor = write.catch(() => undefined);
+    return write;
   }
 
   /** The run writes nothing more; waits for pending writes first. */
   async close(): Promise<void> {
     await this.flushing;
     this.isClosed = true;
-    await writeFile(join(this.folder, "closed"), new Date().toISOString(), { mode: 0o600 });
+    await writeAtomic(join(this.folder, "closed"), new Date().toISOString());
     // Lets the sender drop a run whose events were all acked before it closed.
     this.onDurable();
   }
 
-  /** Deletes the run's outbox (done, or refused by the server). */
+  /**
+   * Deletes the run's outbox (done, or refused by the server), leaving a tombstone so a late
+   * or repeated start of the same run is refused instead of run again.
+   */
   async remove(): Promise<void> {
+    if (this.removed) return;
+    this.removed = true;
     await this.flushing;
+    await this.cursor;
     await this.handle.close().catch(() => undefined);
+    const ended = join(dirname(this.folder), ENDED);
+    await mkdir(ended, { recursive: true, mode: 0o700 });
+    await writeFile(join(ended, this.runId), new Date().toISOString(), { mode: 0o600 });
     await rm(this.folder, { recursive: true, force: true });
+  }
+
+  /** The last event stored, if any (recovery checks whether it was `finished`). */
+  get last(): RunEvent | undefined {
+    return this.lastEvent;
   }
 
   /** Closes the file handle without changing anything (runner shutdown). */
@@ -221,9 +284,11 @@ export class Outbox {
   static async open(root: string): Promise<Outbox> {
     const outbox = new Outbox(root);
     await mkdir(root, { recursive: true, mode: 0o700 });
+    await outbox.pruneTombstones();
     for (const entry of await readdir(root, { withFileTypes: true })) {
       if (!entry.isDirectory() || !UUID.test(entry.name)) continue;
       const run = await RunOutbox.load(join(root, entry.name));
+      if (run === null) continue;
       if (run.done) {
         await run.remove();
         continue;
@@ -238,6 +303,26 @@ export class Outbox {
       this.onDurable();
     };
     this.runs.set(run.runId, run);
+  }
+
+  /** True when this machine already ran the run to its end and the server stored it all. */
+  async ended(runId: string): Promise<boolean> {
+    if (!UUID.test(runId)) return false;
+    return stat(join(this.root, ENDED, runId)).then(
+      () => true,
+      () => false,
+    );
+  }
+
+  /** Tombstones older than {@link TOMBSTONE_DAYS} go: no run is retried that late. */
+  private async pruneTombstones(): Promise<void> {
+    const folder = join(this.root, ENDED);
+    const entries = await readdir(folder).catch(() => [] as string[]);
+    const cutoff = Date.now() - TOMBSTONE_DAYS * 86_400_000;
+    for (const name of entries) {
+      const info = await stat(join(folder, name)).catch(() => null);
+      if (info !== null && info.mtimeMs < cutoff) await rm(join(folder, name), { force: true });
+    }
   }
 
   get(runId: string): RunOutbox | undefined {

@@ -67,6 +67,30 @@ Implemented and tested; docs updated; review pass and PR next.
 10. **Checkpoint + HANDOFF.md check** implemented here (docs/06 §5); DIW-212 still owns pushing
    and anything further.
 
+## Review fixes (fresh-context review, all addressed in this PR)
+- B1 frames: 1 MiB server frame limit, runner batches ≤ 512 KiB, event text ≤ 16,384 chars
+  (runner shortens). Tests: server “closes a frame over 1 MiB with 1009 …”, “accepts a full batch
+  of large events …”; e2e “replays a large backlog after an outage …” (fails without batching).
+- B2 torn line without newline: newline restored (test fails without the fix).
+- S1 outbox write failure: run still ends, slot freed; outbox refuses further appends but closes
+  and removes; `run.refused` stops the run first. S2 every start failure is a typed refusal
+  (`secret_missing`, `worktree_failed`, `runner_failed`); `RunSecret.ref` matches the keychain
+  name rule. S3 `startRun` never resends a run with events or that ended; runner tombstones.
+  S4 a refused run is freed. S5 waiting sockets capped per address (8) + per server (64),
+  evicting from the busiest address; docs softened. S6 offline update skipped when a newer
+  connection exists; heartbeat restores online. S7 revoke cuts the connection off at once.
+  S8 commands run beside the message queue; one queue per socket. N1 probes killed with SIGKILL
+  (the regression test does not isolate this on macOS). N2 no second `finished` on recovery.
+  N3 missing meta.json tolerated. N4 reserved env names refused for secrets. N5 commands only to
+  connections that said hello; connection re-read after assignment.
+- Also found: ack cursor write racing outbox removal (serialised now); test agents used
+  `process.exit()`, which truncates piped stdout.
+
+## Environment note
+- While this branch was tested, 4 embedded Postgres and 4 Temporal dev servers from the DIW-107
+  worktree were left running (ppid 1). Server tests intermittently saw “Connection terminated
+  unexpectedly” then; a later full run passed 333/333. Not touched (another builder's worktree).
+
 ## Open questions / items
 - **DIW-402**: agents run as the runner's OS user and can read the keychain themselves (runner
   key, provider keys). Recorded in docs/14 §2 and ADR-0015; needs a separate user or sandbox.

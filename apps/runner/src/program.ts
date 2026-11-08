@@ -35,6 +35,8 @@ export function runProgram(
         cwd: options.cwd,
         env: options.env ?? process.env,
         timeout: options.timeoutMs ?? 10_000,
+        // SIGKILL: a probe that ignores SIGTERM must not outlive its timeout.
+        killSignal: "SIGKILL",
         maxBuffer: 4 * 1024 * 1024,
         windowsHide: true,
         encoding: "utf8",

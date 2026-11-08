@@ -123,6 +123,11 @@ class ServerProcess {
   }
 }
 
+/** Run folders still in the outbox (the `.ended` tombstones do not count). */
+async function pendingRuns(outbox: string): Promise<number> {
+  return (await readdir(outbox)).filter((name) => !name.startsWith(".")).length;
+}
+
 async function storedRunSeqs(databaseUrl: string, runId: string): Promise<number[]> {
   const client = new pg.Client({ connectionString: databaseUrl });
   await client.connect();
@@ -245,7 +250,7 @@ describe("reconnect without losing events", () => {
     // The run goes on and ends while the server is down; its events wait on disk.
     await daemon.runs.settled(spec.runId);
     expect(daemon.state).not.toBe("online");
-    expect((await readdir(context.home.outbox)).length).toBe(1);
+    expect(await pendingRuns(context.home.outbox)).toBe(1);
 
     const restarted = await ServerProcess.start(
       context.databaseUrl,
@@ -259,7 +264,7 @@ describe("reconnect without losing events", () => {
     expect(await storedRunSeqs(context.databaseUrl, spec.runId)).toEqual(
       Array.from({ length: steps + 3 }, (_, index) => index),
     );
-    await until(async () => (await readdir(context.home.outbox)).length === 0);
+    await until(async () => (await pendingRuns(context.home.outbox)) === 0);
     await until(async () => (await context.runnerState()) === "online");
     await restarted.kill();
   });
@@ -290,7 +295,46 @@ describe("reconnect without losing events", () => {
     expect(await storedRunSeqs(context.databaseUrl, spec.runId)).toEqual(
       Array.from({ length: steps + 3 }, (_, index) => index),
     );
-    await until(async () => (await readdir(context.home.outbox)).length === 0);
+    await until(async () => (await pendingRuns(context.home.outbox)) === 0);
+    await restarted.kill();
+  });
+
+  it("replays a large backlog after an outage: batches stay within a frame", async () => {
+    const context = await setup();
+    const steps = 120;
+    const agent = new FakeAdapter(
+      () => `
+        ${emit({ type: "started", payload: { adapter: "fake", adapterVersion: "1.0.0" } })}
+        process.stdin.once("data", () => {
+          for (let step = 1; step <= ${String(steps)}; step += 1) {
+            console.log(JSON.stringify({ type: "activity", payload: { summary: String(step).padEnd(16000, "x") } }));
+          }
+          require("node:fs").writeFileSync("HANDOFF.md", "# Handoff\\n\\nDone.\\n");
+          ${emit({ type: "finished", payload: { outcome: "succeeded" } })}
+          // Not process.exit(): it would cut off stdout still in the pipe.
+          process.stdin.destroy();
+        });`,
+    );
+    const daemon = await startDaemon(context.home.root, context.keyStores, agent);
+    cleanups.push(() => daemon.stop());
+    await until(async () => (await context.runnerState()) === "online");
+    const spec = runSpec();
+    await context.server.startRun(context.runnerId, spec);
+    await until(async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length === 1);
+    // About 2 MB of output piles up while the server is down …
+    await context.server.kill();
+    expect(await daemon.runs.send(spec.runId, "go")).toBeNull();
+    await daemon.runs.settled(spec.runId);
+    // … and goes out in frames the server accepts once it is back.
+    const restarted = await ServerProcess.start(
+      context.databaseUrl,
+      context.port,
+      context.secretKey,
+    );
+    await until(
+      async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length === steps + 3,
+    );
+    await until(async () => (await context.runnerState()) === "online");
     await restarted.kill();
   });
 });
