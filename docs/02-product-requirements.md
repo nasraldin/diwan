@@ -71,7 +71,7 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 - **FR-34** Approval timeout behaviour per policy: deny, auto, or escalate.
 
 ### 2.8 Notifications
-- **FR-35** In-app notification centre (desktop panel, iOS inbox, web) with Needs you / Updates / FYI, grouped per task, read state synced everywhere.
+- **FR-35** In-app notification centre (desktop panel, iOS inbox, web) with Needs you / Updates / Info, grouped per task, read state synced everywhere.
 - **FR-36** Channels: APNs push, Telegram bot, WhatsApp Business, email, webhook. Routing rules by severity, workspace, project and event, with escalation and digests.
 - **FR-37** Delivery log for every notification.
 

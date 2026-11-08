@@ -28,7 +28,7 @@
 │ ▦ Board      │              Main view                   │ (collapsible)  │
 │ ◎ Agents     │                                          │ Needs you │    │
 │ ▥ Usage      │                                          │ Updates   │    │
-│ ⚙ Settings   │                                          │ FYI            │
+│ ⚙ Settings   │                                          │ Info           │
 │ ──────────── │                                          │                │
 │ WORK         │                                          │                │
 │  ■ Ajrly  •2 │                                          │                │
