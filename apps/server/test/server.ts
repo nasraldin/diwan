@@ -1,7 +1,10 @@
+import { randomBytes } from "node:crypto";
+
 import { EventStreamFrame } from "@diwan/contracts";
 import { WebSocket } from "ws";
 
 import { type RunningServer, startServer } from "../src/server.js";
+import type { TestClock } from "./clock.js";
 import { createTestDatabase, testLogger, type TestDatabase } from "./database.js";
 
 export interface TestServer extends RunningServer {
@@ -9,10 +12,24 @@ export interface TestServer extends RunningServer {
   stop(): Promise<void>;
 }
 
+export interface TestServerOptions {
+  /** The server's clock; the real one by default. */
+  clock?: TestClock;
+  /** Interface to listen on; 127.0.0.1 by default. */
+  host?: string;
+}
+
 /** The server started in-process, the way the desktop app's embedded control plane starts it. */
-export async function startTestServer(): Promise<TestServer> {
+export async function startTestServer(options: TestServerOptions = {}): Promise<TestServer> {
   const database = await createTestDatabase();
-  const server = await startServer({ databaseUrl: database.url, port: 0, logger: testLogger });
+  const server = await startServer({
+    databaseUrl: database.url,
+    port: 0,
+    logger: testLogger,
+    secretKey: randomBytes(32),
+    now: options.clock?.now ?? (() => new Date()),
+    ...(options.host === undefined ? {} : { host: options.host }),
+  });
   return {
     ...server,
     database,

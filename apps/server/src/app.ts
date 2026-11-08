@@ -3,6 +3,7 @@ import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import type pg from "pg";
 import type { Logger } from "pino";
 
+import type { SecretStore } from "./auth/secrets.js";
 import type { EventLog } from "./events/log.js";
 import type { EventNotifier } from "./events/notifier.js";
 import { registerErrorHandling } from "./http/errors.js";
@@ -22,6 +23,14 @@ export interface AppDependencies {
   host: string;
   allowedOrigins: readonly string[];
   allowedHosts: readonly string[];
+  /** Encrypted secrets (TOTP, code host tokens) under the server secret key. */
+  secrets: SecretStore;
+  /** The clock every auth decision uses; tests pass their own. */
+  now: () => Date;
+  /** WebAuthn relying party: rpID and the web origins ceremonies may come from. */
+  webauthn?: { rpId: string; origins: readonly string[] };
+  /** Shows the first-run setup code to the owner (stderr in Compose, the app's window embedded). */
+  onSetupCode?: (code: string, expiresAt: Date) => void;
 }
 
 /** Largest request body accepted (1 MiB). Event payloads are summaries, never files. */

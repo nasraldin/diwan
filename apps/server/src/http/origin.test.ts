@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 
@@ -14,6 +15,7 @@ beforeAll(async () => {
     databaseUrl: database.url,
     port: 0,
     logger: testLogger,
+    secretKey: randomBytes(32),
     allowedOrigins: ["https://diwan.tail.ts.net"],
   });
 });
@@ -69,6 +71,7 @@ describe("Host check with allowed hosts and origins", () => {
       host: "127.0.0.1",
       port: 0,
       logger: testLogger,
+      secretKey: randomBytes(32),
       allowedHosts: ["100.64.0.7", "diwan.tail.ts.net"],
       allowedOrigins: ["https://web.tail.ts.net"],
     });
@@ -93,7 +96,12 @@ describe("request guard (no web page can use the API behind the owner's back)", 
   });
 
   it("keeps shutdown quick after refusing an upgrade (the refused socket is ended)", async () => {
-    const own = await startServer({ databaseUrl: database.url, port: 0, logger: testLogger });
+    const own = await startServer({
+      databaseUrl: database.url,
+      port: 0,
+      logger: testLogger,
+      secretKey: randomBytes(32),
+    });
     const socket = new WebSocket(`${own.url.replace(/^http/, "ws")}/v1/events/stream`, {
       headers: { origin: "https://evil.example" },
     });

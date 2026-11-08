@@ -4,7 +4,8 @@ import type { Logger } from "pino";
 
 import manifest from "../package.json" with { type: "json" };
 import { buildApp } from "./app.js";
-import { DEFAULT_HOST, DEFAULT_PORT, type LogLevel, requireLoopbackHost } from "./config.js";
+import { SecretStore } from "./auth/secrets.js";
+import { DEFAULT_HOST, DEFAULT_PORT, type LogLevel, SECRET_KEY_BYTES } from "./config.js";
 import { createDatabase, createPool } from "./db/client.js";
 import { MIGRATIONS_FOLDER, expectedMigrationCount, runMigrations } from "./db/migrate.js";
 import { EventLog } from "./events/log.js";
@@ -14,7 +15,10 @@ import { createLogger } from "./logger.js";
 export interface ServerOptions {
   /** `postgres://…` — the Compose Postgres, or the embedded one the desktop app starts. */
   databaseUrl: string;
-  /** Defaults to 127.0.0.1. Must be loopback until owner auth (DIW-106): see `requireLoopbackHost`. */
+  /**
+   * Defaults to 127.0.0.1. Any interface is allowed (0.0.0.0, a Tailscale address): every
+   * route except health and first-run setup needs owner auth (docs/14).
+   */
   host?: string;
   /** Defaults to 4310; 0 picks a free port. */
   port?: number;
@@ -27,6 +31,17 @@ export interface ServerOptions {
   logger?: Logger;
   /** Where the SQL migrations are; the default is the copy shipped with this package. */
   migrationsFolder?: string;
+  /**
+   * The 32-byte server secret key that encrypts secrets at rest. Compose reads it from
+   * `DIWAN_SECRET_KEY_FILE`; the desktop app from the macOS Keychain (DIW-107).
+   */
+  secretKey: Buffer;
+  /** WebAuthn relying party: rpID and the web origins ceremonies may come from. */
+  webauthn?: { rpId: string; origins: readonly string[] };
+  /** The clock; tests pass their own. Defaults to the real one. */
+  now?: () => Date;
+  /** Called with the first-run setup code and when it expires, to show it to the owner. */
+  onSetupCode?: (code: string, expiresAt: Date) => void;
 }
 
 export interface RunningServer {
@@ -49,7 +64,9 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const migrationsFolder = options.migrationsFolder ?? MIGRATIONS_FOLDER;
   const host = options.host ?? DEFAULT_HOST;
   // Before anything opens: no database connection, no port.
-  requireLoopbackHost(host);
+  if (options.secretKey.length !== SECRET_KEY_BYTES) {
+    throw new Error(`secretKey must be ${String(SECRET_KEY_BYTES)} bytes`);
+  }
   const pool: pg.Pool = createPool(options.databaseUrl, logger);
   const notifier = new EventNotifier(options.databaseUrl, logger);
   let app: FastifyInstance | undefined;
@@ -63,7 +80,9 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   try {
     await runMigrations(pool, logger, migrationsFolder);
     await notifier.start();
-    const eventLog = new EventLog(createDatabase(pool));
+    const db = createDatabase(pool);
+    const eventLog = new EventLog(db);
+    const secrets = new SecretStore(db, options.secretKey);
     app = await buildApp({
       logger,
       pool,
@@ -74,6 +93,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       host,
       allowedOrigins: options.allowedOrigins ?? [],
       allowedHosts: options.allowedHosts ?? [],
+      secrets,
+      now: options.now ?? (() => new Date()),
+      ...(options.webauthn === undefined ? {} : { webauthn: options.webauthn }),
+      ...(options.onSetupCode === undefined ? {} : { onSetupCode: options.onSetupCode }),
     });
     await app.listen({ host, port: options.port ?? DEFAULT_PORT });
     const address = app.server.address();

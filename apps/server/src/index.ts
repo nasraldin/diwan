@@ -7,13 +7,11 @@
 export { type RunningServer, type ServerOptions, startServer } from "./server.js";
 export {
   ConfigError,
-  LoopbackOnlyError,
-  REMOTE_ACCESS_NEEDS_AUTH,
-  requireLoopbackHost,
   DEFAULT_HOST,
   DEFAULT_PORT,
   type ServerConfig,
   loadConfig,
+  loadSecretKey,
 } from "./config.js";
 export { type DomainEventInput, EVENTS_CHANNEL, EventLog } from "./events/log.js";
 export { MIGRATIONS_FOLDER, runMigrations } from "./db/migrate.js";
