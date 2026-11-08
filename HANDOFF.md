@@ -195,3 +195,11 @@ new `controlPlane.*` copy passes `validateCatalog`; ICU fixture regenerated. Coo
 
 ## Evidence
 See the PR description (test names, e2e status transitions, `pnpm verify` summary).
+
+## Final state (coordinator, 2026-11-09)
+- Round 6 independent review at bcccc89: **APPROVE**. R1–R12 resolved across six rounds.
+- Coordinator verification at bcccc89: desktop 15 files / 110 tests pass (no skips, macOS); server 324 pass at ea17e6a; CI green.
+- Non-blocking follow-ups carried to DIW-107b:
+  - R13 (nit): `records.ts:55` — a directory named like a record (`run/<part>.*.json`) makes `rm` throw and aborts that part's start; skip non-files in the scan. Also clean old `<record>.<pid>.tmp` files.
+  - R14 (nit, docs): docs/03 §2.7a should say a record is also removed when its pid now runs something else (reused pid, timezone change, `ps` failure) — the accepted fail-safe residual.
+- Owner-only: notarised signing; fresh-Mac VM run of the packaged app (DIW-107b); delete Keychain item "Diwan Probe DIW-107 Safe Storage".
