@@ -10,6 +10,7 @@ import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createTestDatabase, testLogger, type TestDatabase } from "../../test/database.js";
+import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { StreamClient } from "../../test/server.js";
 import { main } from "../main.js";
 import { startServer } from "../server.js";
@@ -138,7 +139,8 @@ describe("migrations", () => {
       logger: testLogger,
       secretKey: randomBytes(32),
     });
-    const client = new StreamClient(server.url);
+    const { tokens } = await signUpOwner(server);
+    const client = new StreamClient(server.url, "", { headers: authHeaders(tokens.accessToken) });
     await client.until(() => client.frames.length === 1);
 
     const started = Date.now();

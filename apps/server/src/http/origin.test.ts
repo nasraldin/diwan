@@ -4,10 +4,12 @@ import { WebSocket } from "ws";
 
 import { startServer } from "../server.js";
 import { hostName, isLoopback } from "./origin.js";
+import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { createTestDatabase, testLogger, type TestDatabase } from "../../test/database.js";
 
 let database: TestDatabase;
 let server: Awaited<ReturnType<typeof startServer>>;
+let headers: Record<string, string>;
 
 beforeAll(async () => {
   database = await createTestDatabase();
@@ -18,6 +20,7 @@ beforeAll(async () => {
     secretKey: randomBytes(32),
     allowedOrigins: ["https://diwan.tail.ts.net"],
   });
+  headers = authHeaders((await signUpOwner(server)).tokens.accessToken);
 });
 
 afterAll(async () => {
@@ -117,8 +120,8 @@ describe("request guard (no web page can use the API behind the owner's back)", 
   });
 
   it("accepts native clients (no Origin) and allowed origins", async () => {
-    expect(await upgradeStatus({})).toBe(101);
-    expect(await upgradeStatus({ origin: "https://diwan.tail.ts.net" })).toBe(101);
+    expect(await upgradeStatus(headers)).toBe(101);
+    expect(await upgradeStatus({ ...headers, origin: "https://diwan.tail.ts.net" })).toBe(101);
   });
 
   it("refuses HTTP from a foreign origin with a 403 ApiError", async () => {

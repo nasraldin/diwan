@@ -3,8 +3,11 @@ import type pg from "pg";
 import type { Logger } from "pino";
 
 import manifest from "../package.json" with { type: "json" };
-import { buildApp } from "./app.js";
+import { type AuthServices, buildApp } from "./app.js";
 import { SecretStore } from "./auth/secrets.js";
+import { SessionService } from "./auth/sessions.js";
+import { AuthStore } from "./auth/store.js";
+import { StreamRegistry } from "./auth/streams.js";
 import { DEFAULT_HOST, DEFAULT_PORT, type LogLevel, SECRET_KEY_BYTES } from "./config.js";
 import { createDatabase, createPool } from "./db/client.js";
 import { MIGRATIONS_FOLDER, expectedMigrationCount, runMigrations } from "./db/migrate.js";
@@ -42,6 +45,8 @@ export interface ServerOptions {
   now?: () => Date;
   /** Called with the first-run setup code and when it expires, to show it to the owner. */
   onSetupCode?: (code: string, expiresAt: Date) => void;
+  /** How often event streams are pinged and their session rechecked; 30 s by default (tests shorten it). */
+  streamPingIntervalMs?: number;
 }
 
 export interface RunningServer {
@@ -49,6 +54,8 @@ export interface RunningServer {
   url: string;
   app: FastifyInstance;
   eventLog: EventLog;
+  /** Owner, devices, sessions and open streams. */
+  auth: AuthServices;
   logger: Logger;
   /** Stops accepting requests, ends every stream, and closes the database connections. */
   close(): Promise<void>;
@@ -83,6 +90,14 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const db = createDatabase(pool);
     const eventLog = new EventLog(db);
     const secrets = new SecretStore(db, options.secretKey);
+    const now = options.now ?? (() => new Date());
+    const store = new AuthStore(db);
+    const streams = new StreamRegistry();
+    const auth: AuthServices = {
+      store,
+      streams,
+      sessions: new SessionService({ db, store, streams, now }),
+    };
     app = await buildApp({
       logger,
       pool,
@@ -94,7 +109,11 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       allowedOrigins: options.allowedOrigins ?? [],
       allowedHosts: options.allowedHosts ?? [],
       secrets,
-      now: options.now ?? (() => new Date()),
+      auth,
+      now,
+      ...(options.streamPingIntervalMs === undefined
+        ? {}
+        : { streamPingIntervalMs: options.streamPingIntervalMs }),
       ...(options.webauthn === undefined ? {} : { webauthn: options.webauthn }),
       ...(options.onSetupCode === undefined ? {} : { onSetupCode: options.onSetupCode }),
     });
@@ -111,6 +130,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       url,
       app,
       eventLog,
+      auth,
       logger,
       close: () => (closing ??= cleanup()),
     };

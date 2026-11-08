@@ -25,6 +25,14 @@ export function sendError(
     .send({ code, issues });
 }
 
+/** The 401 answers of the auth hook, with the challenge RFC 6750 asks for. */
+export function sendUnauthorized(
+  reply: FastifyReply,
+  code: Extract<ApiErrorCode, "unauthorized" | "session_locked" | "reauth_required">,
+): FastifyReply {
+  return sendError(reply.header("www-authenticate", "Bearer"), 401, code);
+}
+
 // node-postgres and Postgres codes that mean "the database is not reachable right now".
 const UNAVAILABLE_CODES = new Set([
   "ECONNREFUSED",

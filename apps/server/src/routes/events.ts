@@ -1,7 +1,10 @@
-import { EventStreamFrame, eventStream, listEvents } from "@diwan/contracts";
+import { EventStreamFrame, StreamCloseCode, eventStream, listEvents } from "@diwan/contracts";
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import type { WebSocket } from "ws";
 
+import type { RequestAuth } from "../auth/hook.js";
+import type { SessionService } from "../auth/sessions.js";
+import type { StreamRegistry } from "../auth/streams.js";
 import type { EventLog } from "../events/log.js";
 import type { EventNotifier } from "../events/notifier.js";
 import { sendError } from "../http/errors.js";
@@ -9,7 +12,10 @@ import { registerRoute } from "../http/route.js";
 
 /** Events read from the log per query while a stream catches up. */
 const STREAM_PAGE = 500;
-/** A client that misses one ping interval is dropped (it reconnects with its cursor). */
+/**
+ * A client that misses one ping interval is dropped (it reconnects with its cursor). Each
+ * ping also rechecks the stream's session.
+ */
 const PING_INTERVAL_MS = 30_000;
 
 /** WebSocket close code (RFC 6455 §7.4). Shutdown closes with 1001 in app.ts. */
@@ -20,22 +26,36 @@ export interface EventRouteOptions {
   notifier: EventNotifier;
   /** Aborted when the server shuts down; every stream stops reading with it. */
   shutdown: AbortSignal;
+  sessions: SessionService;
+  /** Where open streams are registered, so ending a session closes them. */
+  streams: StreamRegistry;
+  /** How often streams are pinged and their session rechecked; 30 s by default. */
+  pingIntervalMs?: number;
 }
 
 export function registerEventRoutes(app: FastifyInstance, options: EventRouteOptions): void {
-  registerRoute(app, listEvents, async ({ query }) => {
-    const page = await options.eventLog.list(query.after, query.limit);
-    if (page.events.length === 0 && (await isAhead(options.eventLog, query.after))) {
-      return { status: 409, body: { code: "cursor_ahead", issues: [] } };
-    }
-    return { status: 200, body: page };
-  });
+  // Polling the log (iOS in the background) must not hold off the idle lock.
+  registerRoute(
+    app,
+    listEvents,
+    async ({ query }) => {
+      const page = await options.eventLog.list(query.after, query.limit);
+      if (page.events.length === 0 && (await isAhead(options.eventLog, query.after))) {
+        return { status: 409, body: { code: "cursor_ahead", issues: [] } };
+      }
+      return { status: 200, body: page };
+    },
+    { activity: false },
+  );
 
   app.get(
     eventStream.path,
     {
       websocket: true,
       schema: { querystring: eventStream.query },
+      // The auth hook runs before the upgrade: no valid, unlocked session, no stream. An open
+      // stream does not count as activity.
+      config: { auth: "owner", activity: false },
       // Runs before the upgrade, so the client gets an HTTP answer it can act on.
       preHandler: async (request, reply) => {
         const { after } = request.query as { after: number };
@@ -47,7 +67,13 @@ export function registerEventRoutes(app: FastifyInstance, options: EventRouteOpt
     },
     (socket, request) => {
       const { after } = request.query as { after: number };
-      void stream(socket, after, options, request.log);
+      const auth = request.auth;
+      if (auth === undefined) {
+        // Unreachable: the hook refuses the upgrade first.
+        socket.close(StreamCloseCode.sessionEnded, "session ended");
+        return;
+      }
+      void stream(socket, after, auth, options, request.log);
     },
   );
 }
@@ -82,14 +108,33 @@ function send(socket: WebSocket, frame: EventStreamFrame): Promise<void> {
 async function stream(
   socket: WebSocket,
   after: number,
-  { eventLog, notifier, shutdown }: EventRouteOptions,
+  auth: RequestAuth,
+  { eventLog, notifier, shutdown, sessions, streams, pingIntervalMs }: EventRouteOptions,
   log: FastifyBaseLogger,
 ): Promise<void> {
   const closed = new AbortController();
   const signal = AbortSignal.any([closed.signal, shutdown]);
+  const sessionId = auth.session.id;
+  streams.add(sessionId, socket, auth.deviceId);
   socket.on("close", () => {
+    streams.remove(socket);
     closed.abort();
   });
+  // Revoke and sign-out close registered streams at once; expiry and the idle lock are found
+  // here, on open (a revoke may have landed since the hook ran) and at every ping.
+  const recheck = () => {
+    sessions.state(sessionId).then(
+      (state) => {
+        if (socket.readyState !== socket.OPEN) return;
+        if (state === "ended") socket.close(StreamCloseCode.sessionEnded, "session ended");
+        else if (state === "locked") socket.close(StreamCloseCode.sessionLocked, "session locked");
+      },
+      (error: unknown) => {
+        log.debug({ err: error }, "event stream could not recheck its session");
+      },
+    );
+  };
+  recheck();
   socket.on("error", (error) => {
     log.debug({ err: error }, "event stream socket error");
   });
@@ -105,7 +150,8 @@ async function stream(
     }
     alive = false;
     socket.ping();
-  }, PING_INTERVAL_MS);
+    recheck();
+  }, pingIntervalMs ?? PING_INTERVAL_MS);
   ping.unref();
 
   let cursor = after;

@@ -1,0 +1,324 @@
+import {
+  type DeviceRecord,
+  Owner,
+  OwnerRecord,
+  type Passkey,
+  type SessionRecord,
+  type UpdatePreference,
+  type WorkingHours,
+} from "@diwan/contracts";
+import { and, asc, eq, isNull, lt, type SQL } from "drizzle-orm";
+
+import type { Database, Executor } from "../db/client.js";
+import { devices, owner, passkeys, recoveryCodes, sessions } from "../db/schema.js";
+
+type DeviceRow = typeof devices.$inferSelect;
+type SessionRow = typeof sessions.$inferSelect;
+type PasskeyRow = typeof passkeys.$inferSelect;
+
+/** The owner's profile and password hash, as `createOwner` writes them. */
+export interface NewOwner {
+  id: string;
+  fullName: string;
+  preferredName: string;
+  email: string;
+  timezone: string;
+  workingHours: WorkingHours;
+  updatePreference: UpdatePreference;
+  passwordHash: string;
+}
+
+/** Device fields that change after it is created. */
+export type DevicePatch = Partial<{
+  name: string;
+  locale: DeviceRecord["locale"];
+  lastSeenAt: Date;
+  confirmedAt: Date;
+  revokedAt: Date;
+}>;
+
+/** Session fields that change after it is issued. */
+export type SessionPatch = Partial<{
+  accessTokenHash: string;
+  accessExpiresAt: Date;
+  refreshTokenHash: string;
+  previousRefreshTokenHash: string | null;
+  refreshedAt: Date;
+  authenticatedAt: Date;
+  lastActiveAt: Date;
+  expiresAt: Date;
+  revokedAt: Date;
+}>;
+
+const iso = (value: Date): string => value.toISOString();
+const isoOrNull = (value: Date | null): string | null => (value === null ? null : iso(value));
+
+function toDeviceRecord(row: DeviceRow): DeviceRecord {
+  return {
+    id: row.id,
+    name: row.name,
+    platform: row.platform as DeviceRecord["platform"],
+    locale: row.locale as DeviceRecord["locale"],
+    keyHash: row.keyHash,
+    lastSeenAt: iso(row.lastSeenAt),
+    revokedAt: isoOrNull(row.revokedAt),
+    createdAt: iso(row.createdAt),
+    confirmedAt: isoOrNull(row.confirmedAt),
+  };
+}
+
+function toSessionRecord(row: SessionRow): SessionRecord {
+  return {
+    id: row.id,
+    deviceId: row.deviceId,
+    createdAt: iso(row.createdAt),
+    lastActiveAt: iso(row.lastActiveAt),
+    authenticatedAt: iso(row.authenticatedAt),
+    expiresAt: iso(row.expiresAt),
+    idleLockMinutes: row.idleLockMinutes,
+    accessTokenHash: row.accessTokenHash,
+    accessExpiresAt: iso(row.accessExpiresAt),
+    refreshTokenHash: row.refreshTokenHash,
+    previousRefreshTokenHash: row.previousRefreshTokenHash,
+    refreshedAt: iso(row.refreshedAt),
+    revokedAt: isoOrNull(row.revokedAt),
+  };
+}
+
+function toPasskey(row: PasskeyRow): Passkey {
+  return {
+    id: row.id,
+    name: row.name,
+    publicKey: row.publicKey,
+    counter: row.counter,
+    transports: row.transports as Passkey["transports"],
+    deviceId: row.deviceId,
+    deviceType: row.deviceType as Passkey["deviceType"],
+    backedUp: row.backedUp,
+    createdAt: iso(row.createdAt),
+    lastUsedAt: isoOrNull(row.lastUsedAt),
+  };
+}
+
+/**
+ * All auth SQL: owner, devices, sessions, passkeys and recovery codes. Timestamps come from
+ * the caller's clock (never a database default), so the test clock drives every auth rule.
+ * Methods take an optional transaction.
+ */
+export class AuthStore {
+  private readonly db: Database;
+
+  constructor(db: Database) {
+    this.db = db;
+  }
+
+  // ── Owner ────────────────────────────────────────────────────────────────
+
+  async ownerExists(tx: Executor = this.db): Promise<boolean> {
+    const rows = await tx.select({ id: owner.id }).from(owner).limit(1);
+    return rows.length > 0;
+  }
+
+  /** Inserts the one owner row. A second insert fails on the singleton key. */
+  async insertOwner(values: NewOwner, at: Date, tx: Executor = this.db): Promise<void> {
+    await tx.insert(owner).values({
+      ownerId: values.id,
+      fullName: values.fullName,
+      preferredName: values.preferredName,
+      email: values.email,
+      timezone: values.timezone,
+      workingHours: values.workingHours,
+      updatePreference: values.updatePreference,
+      passwordHash: values.passwordHash,
+      createdAt: at,
+    });
+  }
+
+  /** The owner with passkeys and recovery codes, or null before the owner is created. */
+  async getOwnerRecord(tx: Executor = this.db): Promise<OwnerRecord | null> {
+    const [row] = await tx.select().from(owner).limit(1);
+    if (row === undefined) return null;
+    const keys = await tx.select().from(passkeys).orderBy(asc(passkeys.createdAt));
+    const codes = await tx.select().from(recoveryCodes).orderBy(asc(recoveryCodes.createdAt));
+    return OwnerRecord.parse({
+      id: row.ownerId,
+      fullName: row.fullName,
+      preferredName: row.preferredName,
+      email: row.email,
+      passkeys: keys.map(toPasskey),
+      timezone: row.timezone,
+      workingHours: row.workingHours,
+      updatePreference: row.updatePreference,
+      createdAt: iso(row.createdAt),
+      passwordHash: row.passwordHash,
+      totp:
+        row.totpSecretRef === null || row.totpConfirmedAt === null
+          ? null
+          : {
+              secretRef: row.totpSecretRef,
+              confirmedAt: iso(row.totpConfirmedAt),
+              lastUsedStep: row.totpLastUsedStep,
+            },
+      recoveryCodes: codes.map((code) => ({ hash: code.hash, usedAt: isoOrNull(code.usedAt) })),
+      failedAttempts: row.failedAttempts,
+      lockCount: row.lockCount,
+      lockedUntil: isoOrNull(row.lockedUntil),
+    });
+  }
+
+  /** The public view of the owner: no hashes, secrets or lock state. */
+  toOwner(record: OwnerRecord): Owner {
+    return Owner.parse({ ...record, twoStepEnabled: record.totp !== null });
+  }
+
+  // ── Recovery codes ───────────────────────────────────────────────────────
+
+  async insertRecoveryCodes(
+    hashes: readonly string[],
+    at: Date,
+    tx: Executor = this.db,
+  ): Promise<void> {
+    if (hashes.length === 0) return;
+    await tx.insert(recoveryCodes).values(hashes.map((hash) => ({ hash, createdAt: at })));
+  }
+
+  // ── Devices ──────────────────────────────────────────────────────────────
+
+  async insertDevice(device: DeviceRecord, tx: Executor = this.db): Promise<void> {
+    await tx.insert(devices).values({
+      id: device.id,
+      name: device.name,
+      platform: device.platform,
+      locale: device.locale,
+      keyHash: device.keyHash,
+      createdAt: new Date(device.createdAt),
+      lastSeenAt: new Date(device.lastSeenAt),
+      confirmedAt: device.confirmedAt === null ? null : new Date(device.confirmedAt),
+      revokedAt: device.revokedAt === null ? null : new Date(device.revokedAt),
+    });
+  }
+
+  async findDevice(id: string, tx: Executor = this.db): Promise<DeviceRecord | null> {
+    const [row] = await tx.select().from(devices).where(eq(devices.id, id));
+    return row === undefined ? null : toDeviceRecord(row);
+  }
+
+  /** The device with this id and key hash, revoked or not; null if either does not match. */
+  async findDeviceByKey(
+    deviceId: string,
+    keyHash: string,
+    tx: Executor = this.db,
+  ): Promise<DeviceRecord | null> {
+    const [row] = await tx
+      .select()
+      .from(devices)
+      .where(and(eq(devices.id, deviceId), eq(devices.keyHash, keyHash)));
+    return row === undefined ? null : toDeviceRecord(row);
+  }
+
+  async listDevices(tx: Executor = this.db): Promise<DeviceRecord[]> {
+    const rows = await tx.select().from(devices).orderBy(asc(devices.createdAt), asc(devices.id));
+    return rows.map(toDeviceRecord);
+  }
+
+  async updateDevice(
+    id: string,
+    patch: DevicePatch,
+    tx: Executor = this.db,
+  ): Promise<DeviceRecord | null> {
+    const [row] = await tx.update(devices).set(patch).where(eq(devices.id, id)).returning();
+    return row === undefined ? null : toDeviceRecord(row);
+  }
+
+  // ── Sessions ─────────────────────────────────────────────────────────────
+
+  async insertSession(session: SessionRecord, tx: Executor = this.db): Promise<void> {
+    await tx.insert(sessions).values({
+      id: session.id,
+      deviceId: session.deviceId,
+      accessTokenHash: session.accessTokenHash,
+      accessExpiresAt: new Date(session.accessExpiresAt),
+      refreshTokenHash: session.refreshTokenHash,
+      previousRefreshTokenHash: session.previousRefreshTokenHash,
+      refreshedAt: new Date(session.refreshedAt),
+      authenticatedAt: new Date(session.authenticatedAt),
+      lastActiveAt: new Date(session.lastActiveAt),
+      expiresAt: new Date(session.expiresAt),
+      idleLockMinutes: session.idleLockMinutes,
+      createdAt: new Date(session.createdAt),
+      revokedAt: session.revokedAt === null ? null : new Date(session.revokedAt),
+    });
+  }
+
+  private async findSession(
+    where: SQL,
+    tx: Executor,
+    lock: boolean,
+  ): Promise<SessionRecord | null> {
+    const query = tx.select().from(sessions).where(where);
+    const [row] = lock ? await query.for("update") : await query;
+    return row === undefined ? null : toSessionRecord(row);
+  }
+
+  findSessionById(id: string, tx: Executor = this.db, lock = false): Promise<SessionRecord | null> {
+    return this.findSession(eq(sessions.id, id), tx, lock);
+  }
+
+  findSessionByAccessHash(hash: string, tx: Executor = this.db): Promise<SessionRecord | null> {
+    return this.findSession(eq(sessions.accessTokenHash, hash), tx, false);
+  }
+
+  /** Pass `lock` inside a transaction to hold the row until it commits. */
+  findSessionByRefreshHash(
+    hash: string,
+    tx: Executor = this.db,
+    lock = false,
+  ): Promise<SessionRecord | null> {
+    return this.findSession(eq(sessions.refreshTokenHash, hash), tx, lock);
+  }
+
+  findSessionByPreviousRefreshHash(
+    hash: string,
+    tx: Executor = this.db,
+    lock = false,
+  ): Promise<SessionRecord | null> {
+    return this.findSession(eq(sessions.previousRefreshTokenHash, hash), tx, lock);
+  }
+
+  async updateSession(
+    id: string,
+    patch: SessionPatch,
+    tx: Executor = this.db,
+  ): Promise<SessionRecord | null> {
+    const [row] = await tx.update(sessions).set(patch).where(eq(sessions.id, id)).returning();
+    return row === undefined ? null : toSessionRecord(row);
+  }
+
+  /** Sets `last_active_at` to `at` only if it is older than `before`; one statement, no read. */
+  async touchSession(id: string, at: Date, before: Date, tx: Executor = this.db): Promise<void> {
+    await tx
+      .update(sessions)
+      .set({ lastActiveAt: at })
+      .where(
+        and(eq(sessions.id, id), lt(sessions.lastActiveAt, before), isNull(sessions.revokedAt)),
+      );
+  }
+
+  /** Revokes the live sessions of a device or one session; returns the ids it revoked. */
+  async revokeSessions(
+    where: { deviceId: string } | { sessionId: string },
+    at: Date,
+    tx: Executor = this.db,
+  ): Promise<string[]> {
+    const match =
+      "deviceId" in where
+        ? eq(sessions.deviceId, where.deviceId)
+        : eq(sessions.id, where.sessionId);
+    const rows = await tx
+      .update(sessions)
+      .set({ revokedAt: at })
+      .where(and(match, isNull(sessions.revokedAt)))
+      .returning({ id: sessions.id });
+    return rows.map((row) => row.id);
+  }
+}

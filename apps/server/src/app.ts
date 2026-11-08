@@ -3,7 +3,11 @@ import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import type pg from "pg";
 import type { Logger } from "pino";
 
+import { registerAuth, selectStreamProtocol } from "./auth/hook.js";
 import type { SecretStore } from "./auth/secrets.js";
+import type { SessionService } from "./auth/sessions.js";
+import type { AuthStore } from "./auth/store.js";
+import type { StreamRegistry } from "./auth/streams.js";
 import type { EventLog } from "./events/log.js";
 import type { EventNotifier } from "./events/notifier.js";
 import { registerErrorHandling } from "./http/errors.js";
@@ -25,12 +29,22 @@ export interface AppDependencies {
   allowedHosts: readonly string[];
   /** Encrypted secrets (TOTP, code host tokens) under the server secret key. */
   secrets: SecretStore;
+  /** Owner, devices and sessions; one stream registry per server. */
+  auth: AuthServices;
+  /** How often event streams are pinged and their session rechecked; 30 s by default. */
+  streamPingIntervalMs?: number;
   /** The clock every auth decision uses; tests pass their own. */
   now: () => Date;
   /** WebAuthn relying party: rpID and the web origins ceremonies may come from. */
   webauthn?: { rpId: string; origins: readonly string[] };
   /** Shows the first-run setup code to the owner (stderr in Compose, the app's window embedded). */
   onSetupCode?: (code: string, expiresAt: Date) => void;
+}
+
+export interface AuthServices {
+  store: AuthStore;
+  sessions: SessionService;
+  streams: StreamRegistry;
 }
 
 /** Largest request body accepted (1 MiB). Event payloads are summaries, never files. */
@@ -60,6 +74,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     allowedOrigins: deps.allowedOrigins,
     allowedHosts: deps.allowedHosts,
   });
+  // After the request guard: a refused Origin or Host is 403 with or without a token.
+  registerAuth(app, { sessions: deps.auth.sessions });
   // An upgrade request answered with an error (bad cursor, refused origin) is written to a socket
   // Node's HTTP server no longer manages; end it here, or a client could hold it open and stall
   // shutdown.
@@ -70,7 +86,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   });
 
   await app.register(websocket, {
-    options: { maxPayload: 64 * 1024 },
+    // The stream answers the subprotocol `diwan`, never the token-bearing `diwan.bearer.*`.
+    options: { maxPayload: 64 * 1024, handleProtocols: selectStreamProtocol },
     // Bad cursors are answered before the upgrade (HTTP 400/409); this catches handler faults.
     errorHandler: (error, socket) => {
       deps.logger.warn({ err: error }, "event stream failed");
@@ -112,6 +129,11 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     eventLog: deps.eventLog,
     notifier: deps.notifier,
     shutdown: shutdown.signal,
+    sessions: deps.auth.sessions,
+    streams: deps.auth.streams,
+    ...(deps.streamPingIntervalMs === undefined
+      ? {}
+      : { pingIntervalMs: deps.streamPingIntervalMs }),
   });
   return app;
 }

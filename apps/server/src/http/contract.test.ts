@@ -9,6 +9,7 @@ import {
 import Fastify from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { notification } from "../../test/samples.js";
 import { type TestServer, startTestServer } from "../../test/server.js";
 import { registerErrorHandling } from "./errors.js";
@@ -16,9 +17,11 @@ import { registerRoute } from "./route.js";
 import { serializerCompiler, validatorCompiler } from "./zod.js";
 
 let server: TestServer;
+let headers: Record<string, string>;
 
 beforeAll(async () => {
   server = await startTestServer();
+  headers = authHeaders((await signUpOwner(server)).tokens.accessToken);
   await server.eventLog.append([notification("for conformance")]);
 });
 
@@ -90,9 +93,15 @@ describe("contract conformance", () => {
   });
 
   it("listEvents answers as documented, with and without a query", async () => {
-    const body = await expectConforms(listEvents, await fetch(`${server.url}/v1/events`));
+    const body = await expectConforms(
+      listEvents,
+      await fetch(`${server.url}/v1/events`, { headers }),
+    );
     expect(body).toMatchObject({ lastSeq: 1, hasMore: false });
-    await expectConforms(listEvents, await fetch(`${server.url}/v1/events?after=1&limit=500`));
+    await expectConforms(
+      listEvents,
+      await fetch(`${server.url}/v1/events?after=1&limit=500`, { headers }),
+    );
   });
 
   it.each([
@@ -100,7 +109,7 @@ describe("contract conformance", () => {
     ["limit=501", ["query", "limit"], "validation.issue.too_big"],
     ["after=abc", ["query", "after"], "validation.issue.invalid_type"],
   ])("refuses %s with a 400 ApiError carrying i18n keys", async (query, path, message) => {
-    const response = await fetch(`${server.url}/v1/events?${query}`);
+    const response = await fetch(`${server.url}/v1/events?${query}`, { headers });
     expect(response.status).toBe(400);
     expect(await expectConforms(listEvents, response)).toEqual({
       code: "bad_request",
@@ -110,7 +119,7 @@ describe("contract conformance", () => {
   });
 
   it("answers unknown routes with a 404 ApiError", async () => {
-    const response = await fetch(`${server.url}/v1/nope`);
+    const response = await fetch(`${server.url}/v1/nope`, { headers });
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({
       code: "not_found",
