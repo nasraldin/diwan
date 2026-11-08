@@ -6,7 +6,7 @@ Depends on PR #21 (Phase 1 follow-ups: `error.*` keys, DIW-106 row duties). Reba
 
 ## Status
 - [x] Plan written (11 tasks)
-- [ ] Owner reviews the plan and picks how to run it
+- [x] Owner approved the plan (2026-11-08); run subagent-driven
 - [ ] Tasks 1–11
 - [ ] PR, CI green, review, HANDOFF removed
 
@@ -18,6 +18,11 @@ Depends on PR #21 (Phase 1 follow-ups: `error.*` keys, DIW-106 row duties). Reba
 5. One-time setup code for non-local first-owner creation, single-use and expiring.
 6. Server enforces the idle lock (30/15/5 min); unlock uses the passkey (Touch ID / Face ID), not the password.
 7. Device is «جهاز متصل» / «الأجهزة المتصلة»; Machine keeps «الجهاز».
+
+## Owner changes to the plan (2026-11-08, verbatim)
+1. Refresh grace: the immediately previous refresh token, reused within 60 s from the same device, rotates again instead of revoking; reuse after that still revokes. Add a test.
+2. Lockout escalates 1 → 5 → 15 → 60 min, resetting on success, still one notification per lock; delete expired WebAuthn challenges.
+3. Before Task 9: check whether the planned Electron version supports Touch ID platform passkeys on macOS, and write the RP ID approach into ADR-0014: a public domain the owner controls, hosting the apple-app-site-association file for iOS; the server stays Tailscale-only. Keep DIW-106 server-side with RP ID from config, and report back if desktop or iOS passkeys aren’t feasible, because unlock-by-passkey depends on it. (Plan Task 8b.)
 
 ## Decisions made in the plan (owner may overrule)
 - TOTP: RFC 6238 on `node:crypto` instead of otplib (no extra dependency; RFC test vectors). Only new dependency: `@simplewebauthn/server`.

@@ -30,9 +30,10 @@
 - **Password:** at least 12 Unicode code points after NFC; at most 1,024. Hashed with argon2id `m=65536, t=3, p=4`, a 16-byte salt and a 32-byte tag, stored as a PHC string `$argon2id$v=19$m=65536,t=3,p=4$<salt b64>$<hash b64>` (unpadded standard base64).
 - **Breached list:** SHA-1 of every entry in the NCSC "100k most used passwords" list (derived from HIBP Pwned Passwords) that is at least 12 code points after NFC: 1,212 entries. Source: SecLists `Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt`, sha256 `c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0`. Credit "Pwned Passwords by Troy Hunt (haveibeenpwned.com), CC BY 4.0".
 - **Tokens:** 32 random bytes, base64url, with a prefix: access `dwa_`, refresh `dwr_`, device key `dwd_`. Stored only as SHA-256 hex.
-- **Token lifetimes:** access tokens last 15 min. Refresh tokens last 30 days, sliding on each refresh. Device keys never expire; revoking the device ends them. WebAuthn challenges last 5 min and are single use. The setup code lasts 60 min, is single use, and is printed again only on restart.
+- **Token lifetimes:** access tokens last 15 min. Refresh tokens last 30 days, sliding on each refresh. Device keys never expire; revoking the device ends them. WebAuthn challenges last 5 min and are single use; expired challenges are deleted whenever a new challenge is created. The setup code lasts 60 min, is single use, and is printed again only on restart.
 - **Idle lock (minutes per platform):** `macos` 30, `web` 15, `ios` 5, `cli` 30.
-- **Failed attempts:** after 5 failed password, TOTP or recovery-code attempts, sign-in locks for 60 s and one Critical `auth.failed_attempts` notification is sent per lock. A success resets the counter. Passkey sign-in still works during a lock, and passkey failures don't count.
+- **Failed attempts:** after 5 failed password, TOTP or recovery-code attempts, sign-in locks. Consecutive locks escalate 1 → 5 → 15 → 60 min (the 4th and later locks stay at 60). One Critical `auth.failed_attempts` notification is sent per lock. A successful sign-in resets both the failure counter and the escalation. Passkey sign-in still works during a lock, and passkey failures don't count. (Owner change, 2026-11-08.)
+- **Refresh grace:** if the immediately previous refresh token is presented within 60 s of its rotation, with the session's own device credential, the session rotates again. Any other reuse, or a reuse after 60 s, revokes the session. (Owner change, 2026-11-08.)
 - **Recovery codes:** 10 codes, Crockford base32, `XXXXX-XXXXX` (50 bits each), stored as SHA-256 hex. Input is accepted with any case, spaces or hyphens, and `O→0`, `I/L→1`.
 - **TOTP:** RFC 6238 (SHA-1, 6 digits, 30 s period, a window of ±1 step), with a 20-byte secret and an unpadded RFC 4648 base32 secret. A step that has been used once is refused. It is required only for a password sign-in on a new device (docs/17 §4). Passkey and recovery-code sign-ins skip it.
 - **WebAuthn:** `rpName` "Diwan"; `rpID` from `DIWAN_RP_ID` (default `localhost`); origins from `DIWAN_RP_ORIGINS` (default `DIWAN_ALLOWED_ORIGINS`), each with a host equal to the rpID or under it. `userVerification: "required"`, `residentKey: "required"`, `attestationType: "none"`.
@@ -42,7 +43,7 @@
 
 ## Review Focus
 
-1. **Refresh retry after a network drop.** A client that resends the refresh token it already rotated gets its session revoked (reuse detection). Test `refresh reuse revokes the session and closes its stream`. Document "clients serialise refresh" in docs/03 §2.1a.
+1. **Refresh retry after a network drop.** A client that lost the refresh response resends the previous token. Within 60 s, from the same device, it gets a fresh pair; later, or from another device, the session is revoked. Tests `refresh grace: the previous token within 60 s from the same device rotates again`, `refresh reuse after 60 s revokes the session and closes its stream` and `refresh reuse with another device's credential revokes`. Document the grace in docs/03 §2.1a.
 2. **Unicode passwords.** An Arabic or accented password typed on Mac (NFD) and on iPhone (NFC) must match. Test `a password signs in whether typed as NFC or NFD` (Task 4).
 3. **Tailscale serve makes every request look local.** A proxied request (it has `X-Forwarded-For`, `Forwarded` or `Tailscale-User-Login`) is not local and needs the setup code. Test `a proxied first-owner request needs the setup code` (Task 7).
 4. **Concurrent failures race the counter.** Five wrong passwords sent at once still lock, and exactly one notification is sent. Test `five concurrent wrong passwords lock once with one notification` (Task 8).
@@ -136,11 +137,11 @@
 **Interfaces (produces):**
 - `Passkey` public: `{ id, name: string(1..64), publicKey, counter, transports, deviceId, deviceType: "singleDevice"|"multiDevice", backedUp: boolean, createdAt, lastUsedAt: Timestamp|null }`.
 - `Owner` public: `ownerFields` plus `createdAt`, and `twoStepEnabled: boolean`. It exposes no other TOTP state; the name must avoid the secret-name regex.
-- `OwnerRecord`: as now, plus `createdAt`, `failedAttempts: int≥0`, `lockedUntil: Timestamp|null`, and `totp.lastUsedStep: int|null`.
+- `OwnerRecord`: as now, plus `createdAt`, `failedAttempts: int≥0`, `lockCount: int≥0` (consecutive locks since the last success), `lockedUntil: Timestamp|null`, and `totp.lastUsedStep: int|null`.
 - `Device` public: plus `createdAt`, `confirmedAt: Timestamp|null`.
 - `DeviceRecord`: `Device` plus `keyHash: string` (never published).
 - `Session` public: `{ id, deviceId, createdAt, lastActiveAt, expiresAt, idleLockMinutes }`.
-- `SessionRecord`: plus `accessTokenHash`, `accessExpiresAt`, `refreshTokenHash`, `previousRefreshTokenHash: string|null`, `revokedAt: Timestamp|null`.
+- `SessionRecord`: plus `accessTokenHash`, `accessExpiresAt`, `refreshTokenHash`, `previousRefreshTokenHash: string|null`, `refreshedAt: Timestamp` (when the current refresh token was issued), `revokedAt: Timestamp|null`.
 - `idleLockMinutes: Readonly<Record<Platform, number>>`, with the values from Global Constraints.
 - `Notification.deviceId: Id|null` (default null).
 - `DomainEvent` variants `device.updated` (payload `Device`) and `owner.updated` (payload `Owner`).
@@ -205,7 +206,7 @@
   | `signInWithRecoveryCode` | POST | `/v1/auth/sign-in/recovery-code` | public | 200 SignInResult (`{ recoveryCode, ...SignInDevice }`) |
   | `getPasskeySignInOptions` | POST | `/v1/auth/sign-in/passkey/options` | public | 200 PasskeySignInOptions |
   | `signInWithPasskey` | POST | `/v1/auth/sign-in/passkey` | public | 200 SignInResult (`{ challengeId, response: AuthenticationResponseJSON, ...SignInDevice }`) |
-  | `refreshSession` | POST | `/v1/auth/refresh` | public | 200 TokenPair (`{ refreshToken }`) |
+  | `refreshSession` | POST | `/v1/auth/refresh` | public | 200 TokenPair (`RefreshSessionRequest { refreshToken, credential: DeviceCredential }`) |
   | `signOut` | POST | `/v1/auth/sign-out` | session | 200 Session |
   | `getUnlockOptions` | POST | `/v1/auth/unlock/options` | session | 200 PasskeySignInOptions (409 `no_passkey`) |
   | `unlockSession` | POST | `/v1/auth/unlock` | session | 200 Session (`{ challengeId, response }`) |
@@ -228,7 +229,7 @@
   - `notification.auth.new_device.title` = "New sign-in on {device}" / «تسجيل دخول جديد من ⁨{device}⁩»
   - `notification.auth.new_device.body` = "If this wasn’t you, revoke it now." / «إن لم تكن أنت، فألغِ وصوله الآن.»
   - `notification.auth.failed_attempts.title` = ICU plural on `{count}` ("{count} failed sign-in attempts", with all six Arabic forms)
-  - `notification.auth.failed_attempts.body` = "Sign-in is locked for a minute." / «تسجيل الدخول مقفل لمدة دقيقة.»
+  - `notification.auth.failed_attempts.body` = ICU plural on `{minutes}`: "Sign-in is locked for {minutes, plural, one {# minute} other {# minutes}}.", with all six Arabic forms of «دقيقة» (e.g. «تسجيل الدخول مقفل لمدة دقيقة واحدة» / «… # دقائق» / «… # دقيقة»). `notify.failedAttempts(count, minutes)` passes both.
   - `notificationAction.{itWasMe,revoke,openDevices}` (follow the docs/19 §4 button rule)
 
 - [ ] **Step 1: Write the failing tests.**
@@ -356,7 +357,7 @@
     - `issue(deviceId: string, platform: Platform, tx: Executor): Promise<{ session: SessionRecord; tokens: TokenPair }>` (revokes the device's earlier sessions);
     - `authenticate(accessToken: string): Promise<{ session: SessionRecord; locked: boolean } | null>`;
     - `touch(sessionId)` updates `lastActiveAt` when it is older than 30 s;
-    - `refresh(refreshToken): Promise<TokenPair | "reused" | null>`;
+    - `refresh(refreshToken: string, credential: DeviceCredential): Promise<TokenPair | "reused" | null>`. The current token rotates. The previous token rotates again only when `now - refreshedAt ≤ 60 s` and the credential is the session's device; otherwise it is `"reused"` and the session is revoked. A credential that doesn't match the session's device is `null` (401);
     - `revoke(sessionId)` / `revokeDevice(deviceId)`. Each also calls `StreamRegistry.close(…, 4401)`.
   - `request.auth: { session: SessionRecord; deviceId: string } | undefined` (a Fastify decoration).
   - `registerAuth(app, { sessions, streams })` adds one `onRequest` hook. It reads `request.routeOptions.config.auth` (default `"owner"` for any unregistered route) and `config.activity` (default true).
@@ -379,7 +380,10 @@
     - "listEvents does not count as activity" (poll every 5 min for 31 min → locked).
   - `sessions.test.ts`:
     - "refresh rotates both tokens";
-    - "refresh reuse revokes the session and closes its stream" (code 4401);
+    - "refresh grace: the previous token within 60 s from the same device rotates again" (clock +30 s; a new pair; the pair returned first can no longer refresh);
+    - "refresh reuse after 60 s revokes the session and closes its stream" (clock +61 s; code 4401);
+    - "refresh reuse with another device's credential revokes";
+    - "refresh with the current token but another device's credential is 401";
     - "a refresh token expires after 30 days without use";
     - "a new session revokes the device's previous one".
   - `events.test.ts`: existing tests sign up first and pass headers. Add "an open stream closes with 4423 once the session idles past its lock" (clock +31 min, advance the ping).
@@ -402,7 +406,7 @@
     - a valid credential means a known device: update name, locale and `lastSeenAt`;
     - otherwise insert a new device with a new `dwd_` key;
     - a new device after the owner exists appends `device.updated`, plus `notification.created` from `notify.newDevice(device)`.
-  - `notify.newDevice(device: DeviceRecord): Notification` (actions `device.confirm` / `device.revoke`, `threadKey` `device:<id>`) and `notify.failedAttempts(count: number): Notification` (action `devices.open`, `threadKey` `auth`) render EN and AR with `createI18n`.
+  - `notify.newDevice(device: DeviceRecord): Notification` (actions `device.confirm` / `device.revoke`, `threadKey` `device:<id>`) and `notify.failedAttempts(count: number, minutes: number): Notification` (action `devices.open`, `threadKey` `auth`) render EN and AR with `createI18n`.
 - Behaviour:
   - `createOwner` checks the password policy (400 with issue `validation.passwordTooShort`, `passwordTooLong` or `passwordBreached` on `["body","password"]`).
   - A non-local request with no owner needs a valid setup code (else 403 `setup_code_required`).
@@ -434,8 +438,8 @@
 - **Produces:**
   - `SignInService.withAttemptLimit<T>(attempt: (tx) => Promise<T | "failed">): Promise<T | { locked: Date }>`:
     - checks `lockedUntil` first (no argon2 while locked);
-    - on `"failed"` it runs `UPDATE owner SET failed_attempts = failed_attempts + 1 … RETURNING`. At 5 it sets `locked_until = now + 60 s`, resets the counter to 0, and appends one `auth.failed_attempts` notification in the same transaction;
-    - on success it resets the counter to 0.
+    - on `"failed"` it runs `UPDATE owner SET failed_attempts = failed_attempts + 1 … RETURNING`. At 5 it sets `locked_until = now + LOCK_STEPS[min(lock_count, 3)]` with `LOCK_STEPS = [1, 5, 15, 60]` minutes, increments `lock_count`, resets `failed_attempts` to 0, and appends one `auth.failed_attempts` notification in the same transaction;
+    - on success it resets `failed_attempts` and `lock_count` to 0.
   - Routes: `signInWithPassword`, `signInWithRecoveryCode`, `refreshSession`, `signOut`.
 - Rules:
   - TOTP is required only when the owner has TOTP and the device is not known (401 `totp_required` does not count as a failure; a wrong TOTP does).
@@ -448,6 +452,8 @@
   - "Arabic new-device title isolates the device name" (device `"Nasr’s MacBook"`; `title.ar` contains `⁨Nasr’s MacBook⁩`).
   - "five wrong passwords lock for a minute": the 5th → 429 with `retryAfterSeconds` 60; the right password at +30 s → 429; at +61 s → 200.
   - "five concurrent wrong passwords lock once with one notification".
+  - "consecutive locks escalate 1, 5, 15, then 60 minutes": four rounds of 5 wrong passwords, each after the previous lock ends; `retryAfterSeconds` 60, 300, 900, 3600, and a fifth round stays at 3600. Exactly one notification per lock.
+  - "a successful sign-in resets the escalation" (lock twice, sign in, then the next lock is 1 min again).
   - "TOTP is asked for on a new device only": a new device without a code → 401 `totp_required`; with a code → 200; a known device without a code → 200.
   - "a recovery code works once, ignores case and hyphens, and reports codes left" (9).
   - "a wrong recovery code counts toward the lock".
@@ -458,6 +464,20 @@
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run them and confirm they pass.** Same command. Expected: PASS.
 - [ ] **Step 5: Commit.** `feat(server): password and recovery-code sign-in with failed-attempt lock (DIW-106)`
+
+### Task 8b (gate before Task 9): Passkey feasibility and RP ID approach
+
+Controller-run research, not a code task (owner change, 2026-11-08).
+
+- [ ] **Step 1: Desktop.** Find out whether the latest stable Electron (no version is pinned; owner rule: latest) supports WebAuthn platform passkeys (Touch ID) on macOS: `navigator.credentials.create`/`get` with a platform authenticator. Note which version, what entitlements or signing it needs (e.g. `com.apple.developer.web-browser.public-key-credential`, associated domains), and whether it works for an `https` origin on a domain the owner controls, or only from the main process. Cite primary sources: Electron release notes, docs, issues, and Apple docs.
+- [ ] **Step 2: iOS.** Confirm what a native app needs for passkeys on an RP ID: Associated Domains `webcredentials:<rpId>` and `apple-app-site-association` served over public HTTPS at `https://<rpId>/.well-known/apple-app-site-association`. Confirm that the API server can stay Tailscale-only while the RP ID is a public domain that serves only that file.
+- [ ] **Step 3: Write the RP ID approach into ADR-0014.**
+  - The RP ID is a public domain the owner controls, and it hosts `apple-app-site-association` for iOS.
+  - The server stays Tailscale-only.
+  - `DIWAN_RP_ID` and `DIWAN_RP_ORIGINS` come from config.
+  - Desktop uses what Step 1 found.
+  - Embedded Mac mode: which RP ID it uses, and how passkeys move when the owner moves to a server (docs/17 §10).
+- [ ] **Step 4: Gate.** If desktop or iOS passkeys are not feasible, stop and report to the owner before Task 9, because unlock-by-passkey depends on them. Otherwise continue. DIW-106 stays server-side either way.
 
 ### Task 9: Passkeys — register, sign in, unlock
 
@@ -484,6 +504,7 @@
   - "passkey sign-in works while password sign-in is locked".
   - "a challenge cannot be used twice".
   - "a challenge expires after 5 minutes".
+  - "creating a challenge deletes the expired ones" (create, clock +6 min, create again; the table holds one row).
   - "an assertion for another origin is refused".
   - "unlock with the passkey after the idle lock" (clock +31 min → `getOwner` 401 `session_locked` → options and unlock → `getOwner` 200).
   - "unlock needs a passkey" (409 `no_passkey`).
