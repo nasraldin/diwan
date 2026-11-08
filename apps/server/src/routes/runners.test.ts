@@ -563,9 +563,9 @@ describe("review regressions", () => {
   it("a runner still gets in while a flood of sockets is going on", async () => {
     const server = await start({ runnerHub: { pendingAuthMax: 16 } });
     const { runnerId, keys } = await enrollTestRunner(server);
-    let flooding = true;
-    const flood = (async () => {
-      while (flooding) {
+    const flood = new AbortController();
+    const flooding = (async () => {
+      while (!flood.signal.aborted) {
         connect(server, () => undefined);
         await new Promise((resolve) => setTimeout(resolve, 5));
       }
@@ -573,8 +573,8 @@ describe("review regressions", () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     const real = connect(server, signedAnswer(runnerId, keys.privateKey));
     expect(await real.settled()).toBe("welcome");
-    flooding = false;
-    await flood;
+    flood.abort();
+    await flooding;
   });
 });
 
