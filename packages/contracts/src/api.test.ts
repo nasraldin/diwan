@@ -97,7 +97,6 @@ describe("auth routes", () => {
       "confirmDevice",
       "createRunnerEnrollment",
       "enrollRunner",
-      "createRunnerChallenge",
       "listRunners",
       "revokeRunner",
       "listProviderAccounts",

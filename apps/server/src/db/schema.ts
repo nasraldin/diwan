@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -237,4 +238,135 @@ export const webauthnChallenges = pgTable(
       sql`${table.purpose} IN ('register', 'sign_in', 'unlock')`,
     ),
   ],
+);
+
+/**
+ * Machines that run agents (`Runner`). A runner proves who it is with an Ed25519 signature; the
+ * server keeps only the public key (docs/14 §3a, ADR-0015). `tools`, `adapters` and the rest come
+ * from the runner's latest hello or scan.
+ */
+export const runners = pgTable(
+  "runners",
+  {
+    id: uuid("id").primaryKey(),
+    name: text("name").notNull(),
+    os: text("os").notNull(),
+    /** Ed25519 public key, SPKI DER in base64url. */
+    publicKey: text("public_key").notNull(),
+    homeFolder: text("home_folder").notNull(),
+    tools: jsonb("tools")
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    adapters: jsonb("adapters")
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    maxConcurrency: integer("max_concurrency").notNull().default(1),
+    runnerVersion: text("runner_version"),
+    state: text("state").notNull().default("offline"),
+    lastHeartbeatAt: timestamptz("last_heartbeat_at"),
+    createdAt: timestamptz("created_at")
+      .notNull()
+      .default(sql`clock_timestamp()`),
+    revokedAt: timestamptz("revoked_at"),
+  },
+  (table) => [
+    check("runners_os", sql`${table.os} IN ('macos', 'linux', 'windows')`),
+    check("runners_state", sql`${table.state} IN ('online', 'offline', 'draining')`),
+    check("runners_max_concurrency", sql`${table.maxConcurrency} > 0`),
+  ],
+);
+
+/** One-time tokens that let one new machine enroll. SHA-256 hex only; 15 minutes; used once. */
+export const runnerEnrollments = pgTable(
+  "runner_enrollments",
+  {
+    id: uuid("id").primaryKey(),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamptz("expires_at").notNull(),
+    /** The device whose session created it. */
+    deviceId: uuid("device_id").references(() => devices.id, { onDelete: "set null" }),
+    usedAt: timestamptz("used_at"),
+    runnerId: uuid("runner_id").references(() => runners.id, { onDelete: "set null" }),
+    createdAt: timestamptz("created_at")
+      .notNull()
+      .default(sql`clock_timestamp()`),
+  },
+  (table) => [index("runner_enrollments_expires_at_idx").on(table.expiresAt)],
+);
+
+/**
+ * Connect nonces already accepted, kept until their signed time leaves the acceptance window, so
+ * a captured signed upgrade cannot be replayed. A row is written only after its signature checks.
+ */
+export const runnerConnectNonces = pgTable(
+  "runner_connect_nonces",
+  {
+    runnerId: uuid("runner_id")
+      .notNull()
+      .references(() => runners.id, { onDelete: "cascade" }),
+    nonce: text("nonce").notNull(),
+    expiresAt: timestamptz("expires_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.runnerId, table.nonce] }),
+    index("runner_connect_nonces_expires_at_idx").on(table.expiresAt),
+  ],
+);
+
+/**
+ * Provider accounts (`ProviderAccountRecord`). Implicit `localCli` accounts belong to one runner
+ * and one tool; `secret_ref` never holds a secret.
+ */
+export const providerAccounts = pgTable(
+  "provider_accounts",
+  {
+    id: uuid("id").primaryKey(),
+    provider: text("provider").notNull(),
+    kind: text("kind").notNull(),
+    label: text("label").notNull(),
+    state: text("state").notNull(),
+    resetAt: timestamptz("reset_at"),
+    limits: jsonb("limits")
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    secretRef: text("secret_ref").notNull(),
+    runnerId: uuid("runner_id").references(() => runners.id, { onDelete: "cascade" }),
+    /** The scanned tool behind a `localCli` account (`claude-code`). */
+    tool: text("tool"),
+    createdAt: timestamptz("created_at")
+      .notNull()
+      .default(sql`clock_timestamp()`),
+  },
+  (table) => [
+    uniqueIndex("provider_accounts_runner_tool_key").on(table.runnerId, table.tool),
+    check("provider_accounts_kind", sql`${table.kind} IN ('subscription', 'apiKey', 'localCli')`),
+    check(
+      "provider_accounts_state",
+      sql`${table.state} IN ('active', 'cooling', 'exhausted', 'disabled', 'error')`,
+    ),
+    check(
+      "provider_accounts_local_cli",
+      sql`(${table.kind} = 'localCli') = (${table.runnerId} IS NOT NULL AND ${table.tool} IS NOT NULL)`,
+    ),
+  ],
+);
+
+/**
+ * Which runner each run was dispatched to. A runner may only publish events for its own runs.
+ */
+export const runnerRuns = pgTable(
+  "runner_runs",
+  {
+    runId: uuid("run_id").primaryKey(),
+    runnerId: uuid("runner_id")
+      .notNull()
+      .references(() => runners.id, { onDelete: "cascade" }),
+    adapter: text("adapter").notNull(),
+    createdAt: timestamptz("created_at")
+      .notNull()
+      .default(sql`clock_timestamp()`),
+    /** Set when the run's `finished` event is stored. */
+    endedAt: timestamptz("ended_at"),
+  },
+  (table) => [index("runner_runs_runner_id_idx").on(table.runnerId)],
 );

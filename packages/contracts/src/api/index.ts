@@ -19,7 +19,6 @@ import { confirmDevice, listDevices, revokeDevice } from "./devices.js";
 import { listEvents } from "./events.js";
 import { createOwner, getOwner } from "./owner.js";
 import {
-  createRunnerChallenge,
   createRunnerEnrollment,
   enrollRunner,
   listProviderAccounts,
@@ -65,7 +64,6 @@ export const apiRoutes = [
   confirmDevice,
   createRunnerEnrollment,
   enrollRunner,
-  createRunnerChallenge,
   listRunners,
   revokeRunner,
   listProviderAccounts,

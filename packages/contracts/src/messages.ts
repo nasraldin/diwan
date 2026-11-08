@@ -27,6 +27,7 @@ export const ValidationMessage = {
   projectKey: "validation.projectKey",
   recoveryCode: "validation.recoveryCode",
   refreshToken: "validation.refreshToken",
+  runnerPublicKey: "validation.runnerPublicKey",
   scopeRefId: "validation.scopeRefId",
   setupCode: "validation.setupCode",
   setupItemsUnique: "validation.setupItemsUnique",

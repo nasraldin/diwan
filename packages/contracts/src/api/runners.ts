@@ -11,8 +11,6 @@ import { defineRoute } from "./route.js";
 
 /** Minutes an enrollment token is valid (docs/14 §3a). */
 export const RUNNER_ENROLLMENT_MINUTES = 15;
-/** Seconds a connect challenge is valid. */
-export const RUNNER_CHALLENGE_SECONDS = 60;
 
 /** An enrollment token: `dwe_` and 32 random bytes in base64url. */
 export const EnrollmentToken = z.string().regex(/^dwe_[A-Za-z0-9_-]{43}$/, M.enrollmentToken);
@@ -39,22 +37,13 @@ export const EnrollRunnerRequest = publish(
     token: EnrollmentToken,
     name: z.string().trim().min(1).max(64),
     os: RunnerOs,
-    publicKey: Base64Url.max(128).describe("Ed25519 public key, SPKI DER in base64url"),
+    publicKey: Base64Url.max(128, M.runnerPublicKey).describe(
+      "Ed25519 public key, SPKI DER in base64url",
+    ),
   }),
   "EnrollRunnerRequest",
 );
 export type EnrollRunnerRequest = z.infer<typeof EnrollRunnerRequest>;
-
-/** A single-use nonce the runner signs to open its connection. */
-export const RunnerChallenge = publish(
-  z.object({
-    challengeId: Id,
-    nonce: Base64Url.describe("32 random bytes"),
-    expiresAt: Timestamp,
-  }),
-  "RunnerChallenge",
-);
-export type RunnerChallenge = z.infer<typeof RunnerChallenge>;
 
 export const RunnerList = publish(z.object({ runners: z.array(Runner) }), "RunnerList");
 export type RunnerList = z.infer<typeof RunnerList>;
@@ -89,7 +78,7 @@ export const enrollRunner = defineRoute({
   path: "/v1/runners",
   summary: "Enroll this machine as a runner",
   description:
-    "Uses up the enrollment token and registers the runner with its Ed25519 public key. The runner then opens its connection with a signed challenge.",
+    "Uses up the enrollment token and registers the runner with its Ed25519 public key. The runner then opens /v1/runners/connect with a signed, single-use request (no bearer secret).",
   tags,
   auth: "public",
   body: EnrollRunnerRequest,
@@ -100,22 +89,6 @@ export const enrollRunner = defineRoute({
       description: "The token is wrong, used or expired (enrollment_invalid)",
       schema: ApiError,
     },
-  },
-});
-
-export const createRunnerChallenge = defineRoute({
-  operationId: "createRunnerChallenge",
-  method: "POST",
-  path: "/v1/runners/{runnerId}/challenge",
-  summary: "Get a nonce to sign for the runner connection",
-  description: `Valid for ${String(RUNNER_CHALLENGE_SECONDS)} s and once; a new challenge replaces the runner's previous one. The runner signs \`runnerConnectMessage\` with its private key and opens /v1/runners/connect.`,
-  tags,
-  auth: "public",
-  params: RunnerParams,
-  responses: {
-    200: { description: "The challenge", schema: RunnerChallenge },
-    ...commonErrors,
-    401: { description: "No such runner, or it was revoked (unauthorized)", schema: ApiError },
   },
 });
 

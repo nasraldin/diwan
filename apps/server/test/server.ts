@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { EventStreamFrame } from "@diwan/contracts";
 import { WebSocket } from "ws";
 
-import { type RunningServer, startServer } from "../src/server.js";
+import { type RunningServer, type ServerOptions, startServer } from "../src/server.js";
 import type { TestClock } from "./clock.js";
 import { createTestDatabase, testLogger, type TestDatabase } from "./database.js";
 
@@ -29,6 +29,8 @@ export interface TestServerOptions {
   onSetupCode?: (code: string, expiresAt: Date) => void;
   /** The WebAuthn relying party; {@link TEST_RP_ID} and {@link TEST_RP_ORIGIN} by default. */
   webauthn?: { rpId: string; origins: readonly string[] };
+  /** Runner channel timings (heartbeat, offline cut-off, sweep). */
+  runnerHub?: ServerOptions["runnerHub"];
 }
 
 /** The server started in-process, the way the desktop app's embedded control plane starts it. */
@@ -47,6 +49,7 @@ export async function startTestServer(options: TestServerOptions = {}): Promise<
       ? {}
       : { streamPingIntervalMs: options.streamPingIntervalMs }),
     ...(options.onSetupCode === undefined ? {} : { onSetupCode: options.onSetupCode }),
+    ...(options.runnerHub === undefined ? {} : { runnerHub: options.runnerHub }),
   });
   return {
     ...server,

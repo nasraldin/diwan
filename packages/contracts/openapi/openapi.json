@@ -1696,7 +1696,7 @@
         "tags": [
           "runners"
         ],
-        "description": "Uses up the enrollment token and registers the runner with its Ed25519 public key. The runner then opens its connection with a signed challenge.",
+        "description": "Uses up the enrollment token and registers the runner with its Ed25519 public key. The runner then opens /v1/runners/connect with a signed, single-use request (no bearer secret).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1795,80 +1795,6 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server fault",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Database unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/runners/{runnerId}/challenge": {
-      "post": {
-        "operationId": "createRunnerChallenge",
-        "summary": "Get a nonce to sign for the runner connection",
-        "tags": [
-          "runners"
-        ],
-        "description": "Valid for 60 s and once; a new challenge replaces the runner's previous one. The runner signs `runnerConnectMessage` with its private key and opens /v1/runners/connect.",
-        "parameters": [
-          {
-            "name": "runnerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The challenge",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RunnerChallenge"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation (bad_request)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No such runner, or it was revoked (unauthorized)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2346,7 +2272,7 @@
           },
           "message": {
             "type": "string",
-            "pattern": "^validation\\.[A-Za-z_.]+$",
+            "pattern": "^validation\\.[A-Za-z0-9_.]+$",
             "description": "i18n key in packages/i18n (validation.*), never English text"
           }
         },
@@ -6194,31 +6120,6 @@
         "required": [
           "id",
           "version"
-        ]
-      },
-      "RunnerChallenge": {
-        "type": "object",
-        "properties": {
-          "challengeId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "nonce": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_-]+$",
-            "description": "32 random bytes"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          }
-        },
-        "required": [
-          "challengeId",
-          "nonce",
-          "expiresAt"
         ]
       },
       "RunnerEnrollment": {

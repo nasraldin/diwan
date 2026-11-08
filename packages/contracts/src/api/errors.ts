@@ -38,7 +38,7 @@ export const ApiIssue = publish(
     path: z.array(z.string()).describe('Where the problem is, e.g. ["query", "limit"]'),
     message: z
       .string()
-      .regex(/^validation\.[A-Za-z_.]+$/)
+      .regex(/^validation\.[A-Za-z0-9_.]+$/)
       .describe("i18n key in packages/i18n (validation.*), never English text"),
   }),
   "ApiIssue",

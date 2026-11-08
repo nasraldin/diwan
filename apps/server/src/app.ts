@@ -21,6 +21,9 @@ import { registerAuthRoutes } from "./routes/auth.js";
 import { registerDeviceRoutes } from "./routes/devices.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerOwnerRoutes } from "./routes/owner.js";
+import { registerRunnerRoutes } from "./routes/runners.js";
+import type { RunnerHub } from "./runners/hub.js";
+import type { RunnerStore } from "./runners/store.js";
 import { registerSystemRoutes } from "./routes/system.js";
 
 export interface AppDependencies {
@@ -51,6 +54,8 @@ export interface AppDependencies {
   webauthn?: { rpId: string; origins: readonly string[] };
   /** The first-run setup code; null when the owner existed when the server started. */
   setupCode: SetupCode | null;
+  /** Machines: their store and the hub that holds their connections. */
+  runners: { store: RunnerStore; hub: RunnerHub };
 }
 
 export interface AuthServices {
@@ -162,6 +167,13 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   registerDeviceRoutes(app, {
     store: deps.auth.store,
     sessions: deps.auth.sessions,
+    eventLog: deps.eventLog,
+    now: deps.now,
+  });
+  registerRunnerRoutes(app, {
+    store: deps.runners.store,
+    auth: deps.auth.store,
+    hub: deps.runners.hub,
     eventLog: deps.eventLog,
     now: deps.now,
   });

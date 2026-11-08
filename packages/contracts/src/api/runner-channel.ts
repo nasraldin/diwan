@@ -12,19 +12,32 @@ import { Id } from "../primitives.js";
  */
 export const runnerChannel = { path: "/v1/runners/connect" } as const;
 
-/** Request headers that authenticate the upgrade. */
+/**
+ * Request headers that authenticate the upgrade. There is no challenge to fetch first, so no
+ * unauthenticated request can create state or lock a runner out: the runner signs its id, the
+ * time and a fresh random nonce, and the server accepts each nonce once, within
+ * {@link RUNNER_CONNECT_WINDOW_SECONDS} of its own clock. Every refusal is the same 401, whether
+ * the runner is unknown, revoked or the signature is wrong.
+ */
 export const RunnerConnectHeader = {
   runnerId: "x-diwan-runner",
-  challengeId: "x-diwan-challenge",
+  timestamp: "x-diwan-timestamp",
+  nonce: "x-diwan-nonce",
   signature: "x-diwan-signature",
 } as const;
 
 /**
- * The exact bytes a runner signs with its Ed25519 private key to open the channel. The prefix
+ * How far the signed time may be from the server's clock. A runner whose clock is further off
+ * corrects by the server's `Date` header and retries.
+ */
+export const RUNNER_CONNECT_WINDOW_SECONDS = 60;
+
+/**
+ * The exact text a runner signs with its Ed25519 private key to open the channel. The prefix
  * keeps the signature from meaning anything anywhere else.
  */
-export function runnerConnectMessage(runnerId: string, challengeId: string, nonce: string): string {
-  return `diwan-runner-connect:v1\n${runnerId}\n${challengeId}\n${nonce}`;
+export function runnerConnectMessage(runnerId: string, timestamp: string, nonce: string): string {
+  return `diwan-runner-connect:v1\n${runnerId}\n${timestamp}\n${nonce}`;
 }
 
 /** WebSocket close codes on the runner channel. */
