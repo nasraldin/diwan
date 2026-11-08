@@ -235,7 +235,18 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 | `notch-v1` | Notch | ملتصق |
 | `floating-v1` | Floating | عائم |
 
-**Characters.** `Notch Character` (`111:870`, 240×220) and `Notch Identity` (`112:826`, 44×28) have one variant per character. Every character shares the satin-graphite body, the 1.2px spectral rim, the brand glow and the two Diwan eyes at the same spacing, so the startup choreography and the eye anchor work unchanged. Robot v1 is the original body. Monkey v1 has a round head, side ears, a lighter heart-shaped face mask, nostrils and a small smile. Donkey v1 has tall tilted ears with lighter inner ears, a forelock, a long face and a lighter muzzle with nostrils. Face masks, inner ears and muzzles use one lighter satin gradient (RGB 84/89/133 → 51/59/87 → 26/33/51) with a soft upper highlight. In the 44×28 identity, Monkey adds two round ear outlines beside the eyes and Donkey two tilted ear outlines above them, both in the spectral rim stroke. The picker chips show the live identity mark at 72%.
+**Characters.** `Notch Character` (`111:870`, 240×220) and `Notch Identity` (`112:826`, 44×28) have one variant per character. Every character shares the satin-graphite body, the 1.2px spectral rim, the brand glow and the two Diwan eyes at the same spacing, so the startup choreography and the eye anchor work unchanged. Robot v1 is the original body. Monkey v1 has a round head, side ears, a lighter heart-shaped face mask, nostrils and a small smile. Donkey v1 has tall tilted ears with lighter inner ears, a forelock, a long face and a lighter muzzle with nostrils. Face masks, inner ears and muzzles use one lighter satin gradient (RGB 84/89/133 → 51/59/87 → 26/33/51) with a soft upper highlight. In the 44×28 identity, Monkey adds two round ear outlines beside the eyes and Donkey two tilted ear outlines above them, both in the spectral rim stroke. 
+
+**Idle versus interacting.** At rest and in passive peeks (Resting, Running peek, progress, completion), the notch shows only the eyes (`Notch Identity`). As soon as the owner interacts (hover, press, Ask Diwan, typing, a question reply), the eyes grow into the full character (`Notch Avatar`, `119:944`, 44×40, centred in the 44px top band). The face then follows the real conversation state:
+
+| Pose | When | Motion |
+|---|---|---|
+| Idle | Interaction just started (hover) | Full face, upright |
+| Listening | The owner is typing or speaking | Tilts −6° toward the owner, lifts 1px |
+| Thinking | The agent is working on the answer | Tilts +5°; eyes shorten to 70% (looking up) |
+| Speaking | The answer is streaming | Lifts 1.5px; eyes at 82%, alternating with Listening |
+
+Transitions use a 320ms ease-in-out between poses (Smart Animate in the Figma prototype). The pose is driven by state, never by a timer: the Figma prototype loops Listening → Thinking → Speaking only as a preview. When interaction ends, the face settles back into the eyes. Reduced motion shows the poses without tilt or travel. The small faces keep the character glow (55%) and a 1.1px rim so they stay readable on the black shell. The settings picker chips show the same faces at 24px.
 
 **Notch styles.** Notch v1 is the attached shell described above. Floating v1 keeps the same content, width, height, materials and controls, and changes only the shell:
 
@@ -246,4 +257,4 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 - the identity sits at y8 instead of y4;
 - the Mac camera housing stays visible above the shell.
 
-Figma page **06 · Characters & styles** holds the component sets, one Awake screen per character (Dark and Light), and Floating v1 versions of Resting, Running peek, Question peek and Character and motion in EN Dark, EN Light, AR Dark and AR Light. The Character and motion screens on page 03 show the pickers with Robot and Notch selected. Every other state uses the same Floating v1 shell rules.
+Figma page **06 · Characters & styles** holds the component sets, one Awake screen per character (Dark and Light), Ask Diwan with each character in Listening, Thinking and Speaking (EN/AR × Dark/Light), and Floating v1 versions of Resting, Running peek, Question peek and Character and motion in EN Dark, EN Light, AR Dark and AR Light. The Character and motion screens on page 03 show the pickers with Robot and Notch selected. Every other state uses the same Floating v1 shell rules.

@@ -344,3 +344,4 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - docs/22 has the settings keys (`notch.character`, `notch.style`), copy and geometry. The glossary and i18n add `notchCharacter` and `notchStyle`.
 - Open: the other 290+ states exist only as Notch v1; they follow the same Floating rules at implementation. Startup choreography is designed for Robot v1 and reuses the shared eye anchor for the others.
 - Evidence: `docs/design-evidence/NOTCH/variants/`.
+- Interaction: `Notch Avatar` (`119:944`, Character × Pose: Idle, Listening, Thinking, Speaking) replaces the eyes while the owner interacts. Prototype links: Idle → Listening on hover, then a Listening → Thinking → Speaking loop (Smart Animate 320ms) as a preview. Page 06 has Ask Diwan with each character in each pose (36 screens). The settings chips show the character faces (24px). `Notch Character` gained a `Glow` boolean.
