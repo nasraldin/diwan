@@ -11,7 +11,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Monorepo | **pnpm + Turborepo** | Shared contracts across server, runner, desktop, web |
 | API | **Fastify + Zod**, OpenAPI generated | Fast, mature; one schema source |
 | Realtime | **WebSocket** (`@fastify/websocket`) | Live runs, board, notifications |
-| Database | **PostgreSQL + Drizzle ORM** | Relational state + append-only events |
+| Database | **PostgreSQL + Drizzle ORM** (driver `pg`; `drizzle-kit` generates migrations) | Relational state + append-only events; `LISTEN/NOTIFY` wakes the event stream ([03 §2.1](03-architecture.md)) |
 | Orchestration | **Temporal** (TypeScript SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
 | Auth | **argon2id** (passwords), **SimpleWebAuthn** (passkeys/Touch ID), `otplib` (TOTP), rotating refresh tokens | Single owner, strong defaults |
@@ -30,7 +30,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Email | SMTP / Resend + **React Email** | |
 | Logs/tracing | **pino + OpenTelemetry** | |
 | Lint & format | **ESLint** (flat config) + **typescript-eslint** (strict, type-aware), **Prettier** | One shared config in `packages/eslint-config` |
-| Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots), Swift Testing | |
+| Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots), Swift Testing | Server tests run against a real Postgres: `embedded-postgres` (the same engine the desktop embeds), or `DIWAN_TEST_DATABASE_URL` for another one such as the Compose container |
 | Packaging | Docker Compose (server), electron-builder (desktop), Xcode Cloud / TestFlight (iOS) | |
 | Network | **Tailscale** | No public exposure |
 
@@ -102,4 +102,6 @@ Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan its
 - Swift packages (`packages/contracts/swift`) are pinned with `exact:` in `Package.swift`, and `Package.resolved` is committed. CI tests them in the `swift:` image pinned by digest.
 - Node.js version: `.nvmrc` (current LTS). pnpm version: `packageManager` in the root `package.json`.
 - pnpm refuses releases younger than 24 hours (`minimumReleaseAge`); Renovate uses the same delay.
+- Install scripts run only for packages set to `true` under `allowBuilds` in `pnpm-workspace.yaml` (`strictDepBuilds` fails the install on any other). Today: `@embedded-postgres/*` (restores the symlinks in its Postgres binaries). esbuild is set to `false`: its script only re-checks a binary that is already in place.
+- Schema changes: edit `apps/server/src/db/schema.ts`, run `pnpm --filter @diwan/server db:generate`, commit the SQL in `apps/server/drizzle`. A test fails when the schema and the migrations differ.
 - TypeScript 7 builds and type-checks every workspace. `packages/eslint-config` alone uses TypeScript 6.0 (catalog `lint`), because typescript-eslint needs the classic compiler API that TypeScript 7 no longer ships. Move it to 7 when typescript-eslint supports it.

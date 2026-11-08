@@ -1,7 +1,9 @@
 import { z } from "zod";
 
+import { apiRoutes } from "../api/index.js";
+import type { RouteDefinition } from "../api/route.js";
 import "../schemas.js";
-import { apiRegistry, extensibleIds } from "../registry.js";
+import { apiRegistry, extensibleIds, publishedDescriptions } from "../registry.js";
 import { type JsonSchema, addDiscriminators, normaliseNullable, openEnums } from "./normalise.js";
 
 export type { JsonSchema };
@@ -12,7 +14,7 @@ export interface OpenApiDocument {
   openapi: typeof OPENAPI_VERSION;
   info: { title: string; version: string; description: string };
   jsonSchemaDialect: string;
-  paths: Record<string, never>;
+  paths: Record<string, Record<string, JsonSchema>>;
   components: { schemas: Record<string, JsonSchema> };
 }
 
@@ -22,7 +24,7 @@ const COMPONENT_PREFIX = "#/components/schemas/";
  * Builds the OpenAPI 3.1 document from every schema published with `publish()`.
  * OpenAPI 3.1 schemas are JSON Schema 2020-12, which Zod emits natively. Objects stay open
  * (no `additionalProperties: false`) so older clients keep working when fields are added.
- * `paths` stays empty until the server task (DIW-105) adds endpoints.
+ * `paths` lists every route in `apiRoutes`.
  */
 export function buildOpenApiDocument(version: string): OpenApiDocument {
   const { schemas } = z.toJSONSchema(apiRegistry, {
@@ -42,6 +44,10 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
     const schema: JsonSchema = { ...(schemas[id] as JsonSchema) };
     delete schema["$schema"];
     delete schema["$id"];
+    const description = publishedDescriptions().get(id);
+    if (description !== undefined && schema["description"] === undefined) {
+      schema["description"] = description;
+    }
     raw[id] = schema;
   }
   // Any JSON value. An empty schema says that directly, and the Swift generator maps it to
@@ -58,7 +64,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
       description: "Generated from @diwan/contracts. Do not edit by hand.",
     },
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
-    paths: {},
+    paths: buildPaths(),
     components: { schemas: components },
   };
 }
@@ -66,4 +72,69 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
 /** Serialises the document the way it is committed: two-space JSON with a final newline. */
 export function serialiseOpenApiDocument(document: OpenApiDocument): string {
   return `${JSON.stringify(document, null, 2)}\n`;
+}
+
+const refTo = (schema: z.ZodType): JsonSchema => {
+  const meta = apiRegistry.get(schema);
+  if (meta === undefined) throw new Error("Route schemas must be published components");
+  return { $ref: `${COMPONENT_PREFIX}${meta.id}` };
+};
+
+const json = (schema: z.ZodType): JsonSchema => ({
+  "application/json": { schema: refTo(schema) },
+});
+
+/** Query and path parameters, one per field, with inline schemas (they are plain values). */
+function parameters(location: "query" | "path", object: z.ZodObject | undefined): JsonSchema[] {
+  if (object === undefined) return [];
+  return Object.entries(object.shape).map(([name, field]) => {
+    const schema: JsonSchema = {
+      ...(z.toJSONSchema(field as z.ZodType, {
+        target: "draft-2020-12",
+        io: "input",
+        unrepresentable: "throw",
+      }) as JsonSchema),
+    };
+    delete schema["$schema"];
+    const description = schema["description"];
+    delete schema["description"];
+    const parameter: JsonSchema = {
+      name,
+      in: location,
+      required: location === "path" || !(field as z.ZodType).safeParse(undefined).success,
+      schema,
+    };
+    if (typeof description === "string") parameter["description"] = description;
+    return parameter;
+  });
+}
+
+function operation(route: RouteDefinition): JsonSchema {
+  const responses: Record<string, JsonSchema> = {};
+  for (const [status, spec] of Object.entries(route.responses)) {
+    responses[status] = { description: spec.description, content: json(spec.schema) };
+  }
+  const op: JsonSchema = {
+    operationId: route.operationId,
+    summary: route.summary,
+    tags: [...route.tags],
+  };
+  if (route.description !== undefined) op["description"] = route.description;
+  const params = [...parameters("path", route.params), ...parameters("query", route.query)];
+  if (params.length > 0) op["parameters"] = params;
+  if (route.body !== undefined) op["requestBody"] = { required: true, content: json(route.body) };
+  op["responses"] = responses;
+  return op;
+}
+
+function buildPaths(): Record<string, Record<string, JsonSchema>> {
+  const paths: Record<string, Record<string, JsonSchema>> = {};
+  for (const route of apiRoutes as readonly RouteDefinition[]) {
+    const item = (paths[route.path] ??= {});
+    const method = route.method.toLowerCase();
+    if (item[method] !== undefined)
+      throw new Error(`Duplicate route ${route.method} ${route.path}`);
+    item[method] = operation(route);
+  }
+  return paths;
 }

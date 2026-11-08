@@ -83,6 +83,68 @@ import Testing
     #expect(limited.payload.resetAt == nil)
   }
 
+  @Test func eventStreamFramesAreNamedCases() throws {
+    let event = Data(
+      """
+      {
+        "kind": "event",
+        "event": {
+          "seq": 12,
+          "at": "2026-11-07T07:13:00.000Z",
+          "type": "run.event",
+          "payload": {
+            "runId": "00000000-0000-4000-8000-000000000020",
+            "seq": 3,
+            "at": "2026-11-07T07:13:00.000Z",
+            "type": "activity",
+            "payload": { "summary": "Writing tests for refund rules" }
+          }
+        }
+      }
+      """.utf8)
+    let caughtUp = Data(#"{ "kind": "caught_up", "lastSeq": 12 }"#.utf8)
+
+    let first = try decoder().decode(Components.Schemas.EventStreamFrame.self, from: event)
+    let second = try decoder().decode(Components.Schemas.EventStreamFrame.self, from: caughtUp)
+
+    guard case .event(let frame) = first, case .run_event(let domain) = frame.event,
+      case .activity(let activity) = domain.payload
+    else {
+      Issue.record("Expected an event frame with a run activity, got \(first)")
+      return
+    }
+    #expect(domain.seq == 12)
+    #expect(activity.payload.summary == "Writing tests for refund rules")
+    guard case .caughtUp(let marker) = second else {
+      Issue.record("Expected .caughtUp, got \(second)")
+      return
+    }
+    #expect(marker.lastSeq == 12)
+  }
+
+  @Test func eventPageAndErrorsDecode() throws {
+    let page = try decoder().decode(
+      Components.Schemas.EventPage.self,
+      from: Data(#"{ "events": [], "lastSeq": 40, "hasMore": false }"#.utf8))
+    let error = try decoder().decode(
+      Components.Schemas.ApiError.self,
+      from: Data(
+        #"{ "code": "bad_request", "issues": [{ "path": ["query", "limit"], "message": "validation.issue.too_big" }] }"#
+          .utf8))
+
+    #expect(page.lastSeq == 40)
+    #expect(page.hasMore == false)
+    #expect(error.code == "bad_request")
+    #expect(error.issues?.first?.message == "validation.issue.too_big")
+  }
+
+  @Test func clientHasTheServerOperations() {
+    // Compile-time check that the generated client exposes each route by its operationId.
+    let operations: [Any] = [Client.getHealth, Client.listEvents]
+    #expect(operations.count == 2)
+    #expect(Operations.ListEvents.Input.Query(after: 40, limit: 100).after == 40)
+  }
+
   @Test func valuesAddedLaterStillDecode() throws {
     let json = Data(
       """

@@ -12,19 +12,41 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "drizzle"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start": "node dist/main.js",
+    "migrate": "node dist/main.js migrate",
+    "db:generate": "drizzle-kit generate"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@types/ws": "catalog:",
+    "drizzle-kit": "catalog:",
+    "embedded-postgres": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "ws": "catalog:"
+  },
+  "dependencies": {
+    "@diwan/contracts": "workspace:*",
+    "@diwan/i18n": "workspace:*",
+    "@fastify/websocket": "catalog:",
+    "drizzle-orm": "catalog:",
+    "fastify": "catalog:",
+    "pg": "catalog:",
+    "pino": "catalog:",
+    "zod": "catalog:"
+  },
+  "bin": {
+    "diwan-server": "./dist/main.js"
   }
 }

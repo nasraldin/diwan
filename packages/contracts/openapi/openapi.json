@@ -6,7 +6,138 @@
     "description": "Generated from @diwan/contracts. Do not edit by hand."
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
-  "paths": {},
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Server readiness",
+        "tags": [
+          "system"
+        ],
+        "description": "200 when the server can serve requests; 503 while the database is down or not migrated.",
+        "responses": {
+          "200": {
+            "description": "Ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "listEvents",
+        "summary": "Read the event log",
+        "tags": [
+          "events"
+        ],
+        "description": "Events after a seq, oldest first. Clients that cannot hold a WebSocket open (iOS in the background) catch up with this.",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "Return events with seq greater than this (the last seq the client has seen)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "description": "At most this many events"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`after` is past the end of the log (cursor_ahead): read again from 0",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "components": {
     "schemas": {
       "AcceptanceCriterion": {
@@ -206,6 +337,58 @@
         },
         "required": [
           "tier"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ApiErrorCode"
+          },
+          "issues": {
+            "default": [],
+            "description": "Set when code is bad_request",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiIssue"
+            }
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "ApiErrorCode": {
+        "type": "string",
+        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal. More may be added; treat unknown values gracefully.",
+        "examples": [
+          "bad_request",
+          "forbidden",
+          "not_found",
+          "cursor_ahead",
+          "unavailable",
+          "internal"
+        ]
+      },
+      "ApiIssue": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Where the problem is, e.g. [\"query\", \"limit\"]"
+          },
+          "message": {
+            "type": "string",
+            "pattern": "^validation\\.[A-Za-z_.]+$",
+            "description": "i18n key in packages/i18n (validation.*), never English text"
+          }
+        },
+        "required": [
+          "path",
+          "message"
         ]
       },
       "Approval": {
@@ -1105,6 +1288,115 @@
           "at",
           "type",
           "payload"
+        ]
+      },
+      "EventPage": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainEvent"
+            }
+          },
+          "lastSeq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "seq of the last event in this page, or `after` when empty; pass it as `after` next"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "More events follow; fetch again straight away"
+          }
+        },
+        "required": [
+          "events",
+          "lastSeq",
+          "hasMore"
+        ]
+      },
+      "EventStreamFrame": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/EventStreamFrameEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EventStreamFrameCaughtUp"
+          }
+        ],
+        "description": "One WebSocket message on /v1/events/stream",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "event": "#/components/schemas/EventStreamFrameEvent",
+            "caught_up": "#/components/schemas/EventStreamFrameCaughtUp"
+          }
+        }
+      },
+      "EventStreamFrameCaughtUp": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "caught_up"
+          },
+          "lastSeq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Every event up to this seq has been sent"
+          }
+        },
+        "required": [
+          "kind",
+          "lastSeq"
+        ]
+      },
+      "EventStreamFrameEvent": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "event"
+          },
+          "event": {
+            "$ref": "#/components/schemas/DomainEvent"
+          }
+        },
+        "required": [
+          "kind",
+          "event"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "up = reachable and fully migrated"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Server version"
+          }
+        },
+        "required": [
+          "status",
+          "database",
+          "version"
         ]
       },
       "JsonValue": {
