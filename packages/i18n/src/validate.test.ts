@@ -476,14 +476,35 @@ describe("warnings (never block)", () => {
         ),
       ).warnings,
     ).toEqual(["overMaxLength"]);
-    // `#` is the sample count formatted for the language: “1 234 tâches” is 12.
+    // `#` is the sample count formatted for the language, with its grouping: 12 characters.
     const plural = check(
       "fr",
       "count.task",
       "{count, plural, =0 {Aucune} one {# tâche} many {# tâches} other {# tâches}}",
       options,
     );
-    expect(plural.warnings[0]?.params).toMatchObject({ max: 9 });
+    const grouped = `${new Intl.NumberFormat("fr").format(1234)} tâches`;
+    expect(grouped).toHaveLength(12);
+    expect(plural.warnings).toEqual([
+      {
+        key: "count.task",
+        code: "overMaxLength",
+        reason: "textCheck.overMaxLength",
+        params: { max: 9, length: 12 },
+      },
+    ]);
+    // Grouped (12) is over 11; ungrouped “1234 tâches” (11) would not be.
+    const eleven: CatalogContext = { "count.task": { maxLength: 11, args: { count: 1234 } } };
+    expect(
+      codes(
+        check(
+          "fr",
+          "count.task",
+          "{count, plural, =0 {Aucune} one {# tâche} many {# tâches} other {# tâches}}",
+          { context: eleven },
+        ),
+      ).warnings,
+    ).toEqual(["overMaxLength"]);
   });
 
   it("overMaxLength does not count invisible isolates", () => {

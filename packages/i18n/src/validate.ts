@@ -107,6 +107,20 @@ function utf8Length(text: string): number {
 }
 const length = (text: string): number => codePoints(text.replace(FORMAT, ""));
 
+/** Scripts written right to left (ISO 15924), for runtimes without `getTextInfo`. */
+const RTL_SCRIPTS = new Set([
+  "Arab",
+  "Hebr",
+  "Syrc",
+  "Thaa",
+  "Nkoo",
+  "Adlm",
+  "Rohg",
+  "Mand",
+  "Samr",
+  "Yezi",
+]);
+
 /** Text direction of a language, from its script (`Intl.Locale#getTextInfo`). */
 export function textDirection(tag: string): "ltr" | "rtl" {
   const locale = new Intl.Locale(tag) as Intl.Locale & {
@@ -114,7 +128,10 @@ export function textDirection(tag: string): "ltr" | "rtl" {
     textInfo?: { direction?: string };
   };
   const info = locale.getTextInfo?.() ?? locale.textInfo;
-  return info?.direction === "rtl" ? "rtl" : "ltr";
+  if (info?.direction !== undefined) return info.direction === "rtl" ? "rtl" : "ltr";
+  // Runtimes without text info: decide from the likely script.
+  const script = locale.maximize().script ?? "";
+  return RTL_SCRIPTS.has(script) ? "rtl" : "ltr";
 }
 
 /**
@@ -240,7 +257,7 @@ export function validateCatalog(
   const rtl = textDirection(tag) === "rtl";
   const numbers = new Intl.NumberFormat(numberLocale(tag));
   const merged: Messages = { ...options.resolved, ...messages };
-  const checkGlossary = !tag.toLowerCase().startsWith("en");
+  const checkGlossary = new Intl.Locale(tag).language !== "en";
 
   const errors: CatalogIssue<CatalogErrorCode>[] = [];
   const warnings: CatalogIssue<CatalogWarningCode>[] = [];

@@ -60,4 +60,9 @@ Branch `diwan/DIW-512-validate-catalog`. Spec: docs/21 §3, §5, §8.1, §9; ADR
 - If a UTS #39 data package is ever approved in docs/13, swap `skeleton.ts` HOMOGLYPHS for it.
 
 ## Verification
-- (see PR)
+- `pnpm verify` → Tasks: 49 successful, 49 total; @diwan/i18n Test Files 9 passed, Tests 3078 passed.
+- CI on PR #25: verify pass, swift client pass.
+- Fresh-context review: fixed the overMaxLength plural test (now pins length 12 and a max-11 case), glossary
+  skip uses `Intl.Locale#language`, `textDirection` falls back to the likely script.
+- Note: the fixture records `process.versions.cldr`; a Node upgrade that changes CLDR needs `pnpm --filter
+  @diwan/i18n fixture` (CI uses .nvmrc, so local and CI agree).
