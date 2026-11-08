@@ -7,11 +7,15 @@ const usage = { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd: 0
 
 const passkey = {
   id: "Y3JlZGVudGlhbA",
+  name: "MacBook Touch ID",
   publicKey: "cHVibGljLWtleQ",
   counter: 3,
   transports: ["internal", "hybrid"],
   deviceId: id(2),
+  deviceType: "multiDevice",
+  backedUp: true,
   createdAt: at,
+  lastUsedAt: null,
 };
 
 const owner = {
@@ -23,6 +27,8 @@ const owner = {
   timezone: "Asia/Dubai",
   workingHours: { days: [1, 2, 3, 4, 5], start: "09:00", end: "18:00" },
   updatePreference: "balanced",
+  createdAt: at,
+  twoStepEnabled: true,
 };
 
 const repo = {
@@ -90,6 +96,7 @@ const notification = {
   title: { en: "Approve: Merge PR #48 into main", ar: "وافق على دمج طلب التغيير #48 في main" },
   body: { en: "", ar: "" },
   workItemId: id(11),
+  deviceId: null,
   threadKey: "AJR-142",
   actions: [{ id: "approve", labelKey: "notifications.actions.approve" }],
   readAt: null,
@@ -106,8 +113,18 @@ export const samples = {
     locale: "ar",
     lastSeenAt: at,
     revokedAt: null,
+    createdAt: at,
+    confirmedAt: at,
   },
-  Session: { id: id(3), deviceId: id(2), expiresAt: at, idleLockMinutes: 15 },
+  Session: {
+    id: id(3),
+    deviceId: id(2),
+    createdAt: at,
+    lastActiveAt: at,
+    authenticatedAt: at,
+    expiresAt: at,
+    idleLockMinutes: 30,
+  },
   SetupChecklist: {
     workspaceId: id(5),
     items: ["C1", "C2", "C3", "C4", "C5", "C6"].map((item, index) => ({

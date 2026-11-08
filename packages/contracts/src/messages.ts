@@ -8,18 +8,26 @@
  * (`validationMessageKey` in @diwan/i18n).
  */
 export const ValidationMessage = {
+  accessToken: "validation.accessToken",
   base64url: "validation.base64url",
   basicModeAnswer: "validation.basicModeAnswer",
   clockTime: "validation.clockTime",
   codeHostBaseUrl: "validation.codeHostBaseUrl",
   criteriaProgress: "validation.criteriaProgress",
+  deviceKey: "validation.deviceKey",
   duration: "validation.duration",
   gitSha: "validation.gitSha",
   httpUrl: "validation.httpUrl",
   numericComparison: "validation.numericComparison",
+  passwordBreached: "validation.passwordBreached",
   passwordHash: "validation.passwordHash",
+  passwordTooLong: "validation.passwordTooLong",
+  passwordTooShort: "validation.passwordTooShort",
   projectKey: "validation.projectKey",
+  recoveryCode: "validation.recoveryCode",
+  refreshToken: "validation.refreshToken",
   scopeRefId: "validation.scopeRefId",
+  setupCode: "validation.setupCode",
   setupItemsUnique: "validation.setupItemsUnique",
   settingKey: "validation.settingKey",
   settingScope: "validation.settingScope",
@@ -27,6 +35,8 @@ export const ValidationMessage = {
   settingValue: "validation.settingValue",
   severityForEvent: "validation.severityForEvent",
   timeZone: "validation.timeZone",
+  twoStepCode: "validation.twoStepCode",
+  twoStepCodeWrong: "validation.twoStepCodeWrong",
   workItemKey: "validation.workItemKey",
 } as const;
 

@@ -243,20 +243,57 @@ describe("server records and public views", () => {
   const ownerRecord = {
     ...samples.Owner,
     passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$aGFzaA",
-    totp: { secretRef: "sealed:owner-totp", confirmedAt: at },
+    totp: { secretRef: "sealed:owner-totp", confirmedAt: at, lastUsedStep: 59_000_000 },
     recoveryCodes: [{ hash: "h1", usedAt: null }],
+    failedAttempts: 2,
+    lockCount: 1,
+    lockedUntil: null,
   };
 
+  const sessionRecord = {
+    ...samples.Session,
+    accessTokenHash: "a".repeat(64),
+    accessExpiresAt: at,
+    refreshTokenHash: "b".repeat(64),
+    previousRefreshTokenHash: null,
+    refreshedAt: at,
+    revokedAt: null,
+  };
+
+  const deviceRecord = { ...samples.Device, keyHash: "c".repeat(64) };
+
   it("stores the owner's secrets only on the record", () => {
-    expect(contracts.OwnerRecord.safeParse(ownerRecord).success).toBe(true);
+    expect(contracts.OwnerRecord.safeParse(ownerRecord).error).toBeUndefined();
     const publicOwner = contracts.Owner.parse(ownerRecord);
-    expect(publicOwner).not.toHaveProperty("passwordHash");
-    expect(publicOwner).not.toHaveProperty("totp");
-    expect(publicOwner).not.toHaveProperty("recoveryCodes");
+    for (const field of [
+      "passwordHash",
+      "totp",
+      "recoveryCodes",
+      "failedAttempts",
+      "lockCount",
+      "lockedUntil",
+    ]) {
+      expect(publicOwner).not.toHaveProperty(field);
+    }
+    expect(publicOwner.twoStepEnabled).toBe(true);
+  });
+
+  it("derives two-step state from the TOTP record instead of storing it", () => {
+    expect(contracts.OwnerRecord.parse(ownerRecord)).not.toHaveProperty("twoStepEnabled");
+  });
+
+  it("counts failed attempts and escalating locks on the owner record", () => {
+    const parsed = contracts.OwnerRecord.parse(ownerRecord);
+    expect(parsed).toMatchObject({ failedAttempts: 2, lockCount: 1, lockedUntil: null });
+    expect(parsed.totp?.lastUsedStep).toBe(59_000_000);
+    expect(contracts.OwnerRecord.safeParse({ ...ownerRecord, failedAttempts: -1 }).success).toBe(
+      false,
+    );
+    expect(contracts.OwnerRecord.safeParse({ ...ownerRecord, lockCount: 1.5 }).success).toBe(false);
   });
 
   it("never stores the TOTP secret itself, only a reference to the encrypted value", () => {
-    const plain = { secret: "JBSWY3DPEHPK3PXP", confirmedAt: at };
+    const plain = { secret: "JBSWY3DPEHPK3PXP", confirmedAt: at, lastUsedStep: null };
     expect(contracts.OwnerRecord.safeParse({ ...ownerRecord, totp: plain }).success).toBe(false);
     expect(
       contracts.OwnerRecord.safeParse({
@@ -273,13 +310,40 @@ describe("server records and public views", () => {
     ).toBe(false);
   });
 
-  it("keeps session token hashes and code host secret refs off the public views", () => {
-    const session = contracts.Session.parse({ ...samples.Session, refreshTokenHash: "h" });
-    expect(session).not.toHaveProperty("refreshTokenHash");
-    expect(
-      contracts.SessionRecord.safeParse({ ...samples.Session, refreshTokenHash: "h" }).success,
-    ).toBe(true);
+  it("keeps session token hashes off the public session", () => {
+    expect(contracts.SessionRecord.safeParse(sessionRecord).error).toBeUndefined();
+    const session = contracts.Session.parse(sessionRecord);
+    for (const field of [
+      "accessTokenHash",
+      "accessExpiresAt",
+      "refreshTokenHash",
+      "previousRefreshTokenHash",
+      "refreshedAt",
+      "revokedAt",
+    ]) {
+      expect(session).not.toHaveProperty(field);
+    }
+  });
 
+  it("keeps the device key hash off the public device", () => {
+    expect(contracts.DeviceRecord.safeParse(deviceRecord).error).toBeUndefined();
+    expect(contracts.Device.parse(deviceRecord)).not.toHaveProperty("keyHash");
+    expect(contracts.apiRegistry.get(contracts.DeviceRecord)).toBeUndefined();
+  });
+
+  it("locks an idle session after the per-platform minutes", () => {
+    expect(contracts.idleLockMinutes).toEqual({ macos: 30, web: 15, ios: 5, cli: 30 });
+    expect(contracts.idleLockMinutes.ios).toBe(5);
+  });
+
+  it("asks for a fresh sign-in or unlock within 10 minutes before credential changes", () => {
+    expect(contracts.REAUTH_WINDOW_MINUTES).toBe(10);
+    const withoutAuthenticatedAt: Record<string, unknown> = { ...samples.Session };
+    delete withoutAuthenticatedAt["authenticatedAt"];
+    expect(contracts.Session.safeParse(withoutAuthenticatedAt).success).toBe(false);
+  });
+
+  it("keeps code host secret refs off the public view", () => {
     const connection = contracts.CodeHostConnection.parse({
       ...samples.CodeHostConnection,
       secretRef: "vault:gh",
@@ -294,6 +358,31 @@ describe("server records and public views", () => {
   });
 });
 
+describe("auth fields", () => {
+  const passkey = samples.Owner.passkeys[0];
+
+  it("names each passkey and records whether it syncs", () => {
+    expect(contracts.Passkey.safeParse(passkey).error).toBeUndefined();
+    expect(contracts.Passkey.safeParse({ ...passkey, name: "" }).success).toBe(false);
+    expect(contracts.Passkey.safeParse({ ...passkey, name: "x".repeat(65) }).success).toBe(false);
+    expect(contracts.Passkey.safeParse({ ...passkey, deviceType: "roaming" }).success).toBe(false);
+    expect(contracts.Passkey.parse({ ...passkey, lastUsedAt: at }).lastUsedAt).toBe(at);
+  });
+
+  it("ties a notification to a device only when it is about one", () => {
+    const withoutDevice: Record<string, unknown> = { ...samples.Notification };
+    delete withoutDevice["deviceId"];
+    expect(contracts.Notification.parse(withoutDevice).deviceId).toBeNull();
+    expect(
+      contracts.Notification.parse({ ...samples.Notification, deviceId: id(2) }).deviceId,
+    ).toBe(id(2));
+  });
+
+  it("leaves a new device unconfirmed until its first sign-in completes", () => {
+    expect(contracts.Device.parse({ ...samples.Device, confirmedAt: null }).confirmedAt).toBeNull();
+  });
+});
+
 /** Top-level fields per entity, copied from docs/04 §2 (public views, see docs/04 §5). */
 const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> = {
   Owner: [
@@ -305,9 +394,28 @@ const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> 
     "timezone",
     "workingHours",
     "updatePreference",
+    "createdAt",
+    "twoStepEnabled",
   ],
-  Device: ["id", "name", "platform", "locale", "lastSeenAt", "revokedAt"],
-  Session: ["id", "deviceId", "expiresAt", "idleLockMinutes"],
+  Device: [
+    "id",
+    "name",
+    "platform",
+    "locale",
+    "lastSeenAt",
+    "revokedAt",
+    "createdAt",
+    "confirmedAt",
+  ],
+  Session: [
+    "id",
+    "deviceId",
+    "createdAt",
+    "lastActiveAt",
+    "authenticatedAt",
+    "expiresAt",
+    "idleLockMinutes",
+  ],
   SetupChecklist: ["workspaceId", "items"],
   CodeHostConnection: ["id", "kind", "baseUrl", "account", "scopes", "state"],
   WorkspaceCodeHostDefaults: [
@@ -447,6 +555,7 @@ const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> 
     "title",
     "body",
     "workItemId",
+    "deviceId",
     "threadKey",
     "actions",
     "readAt",
@@ -477,7 +586,19 @@ describe("canonical field names (docs/04 §2)", () => {
     expect(Object.keys(contracts.OwnerRecord.shape)).toEqual(
       expect.arrayContaining(["passwordHash", "totp", "recoveryCodes"]),
     );
-    expect(Object.keys(contracts.SessionRecord.shape)).toContain("refreshTokenHash");
+    expect(Object.keys(contracts.OwnerRecord.shape)).toEqual(
+      expect.arrayContaining(["failedAttempts", "lockCount", "lockedUntil"]),
+    );
+    expect(Object.keys(contracts.SessionRecord.shape)).toEqual(
+      expect.arrayContaining([
+        "accessTokenHash",
+        "refreshTokenHash",
+        "previousRefreshTokenHash",
+        "refreshedAt",
+        "revokedAt",
+      ]),
+    );
+    expect(Object.keys(contracts.DeviceRecord.shape)).toContain("keyHash");
     expect(Object.keys(contracts.ProviderAccountRecord.shape)).toContain("secretRef");
   });
 });

@@ -13,6 +13,39 @@ import { normaliseNullable } from "./openapi/normalise.js";
 
 const document = buildOpenApiDocument(manifest.version);
 const schemas = document.components.schemas;
+const COMPONENT = "#/components/schemas/";
+const SECRET_NAME = /secret|password|hash|totp|recovery|token/i;
+
+/**
+ * Request and response bodies of the auth routes, which carry a password, a token or a code by
+ * design. The secret-name check skips them; no other component may reference one.
+ */
+const CREDENTIAL_CARRIERS = new Set([
+  "CreateOwnerRequest",
+  "CreateOwnerResult",
+  "PasswordSignInRequest",
+  "RecoveryCodeSignInRequest",
+  "RefreshSessionRequest",
+  "TokenPair",
+  "SignInResult",
+  "RecoveryCodeSet",
+  "TotpEnrolment",
+]);
+
+/**
+ * The only operations whose request or response is a credential carrier: they create the
+ * owner, sign in, refresh a session, or hand out recovery codes or a TOTP secret. No other
+ * operation (listEvents, getHealth, the device list …) may send or receive one.
+ */
+const CREDENTIAL_OPERATIONS = new Set([
+  "createOwner",
+  "signInWithPassword",
+  "signInWithRecoveryCode",
+  "signInWithPasskey",
+  "refreshSession",
+  "startTotpEnrolment",
+  "regenerateRecoveryCodes",
+]);
 
 function collectRefs(value: unknown, refs: string[] = []): string[] {
   if (Array.isArray(value)) {
@@ -73,10 +106,45 @@ describe("OpenAPI document", () => {
   it("publishes no secret material", () => {
     // Token *counts* are usage numbers, not credentials.
     const allowed = new Set(["inputTokens", "outputTokens", "cacheTokens", "tokens"]);
-    const suspicious = [...propertyNames(schemas)].filter(
-      (name) => !allowed.has(name) && /secret|password|hash|totp|recovery|token/i.test(name),
+    const checked = Object.entries(schemas).filter(([name]) => !CREDENTIAL_CARRIERS.has(name));
+    const suspicious = [...propertyNames(Object.fromEntries(checked))].filter(
+      (name) => !allowed.has(name) && SECRET_NAME.test(name),
     );
     expect(suspicious).toEqual([]);
+  });
+
+  it("no entity references a credential carrier", () => {
+    for (const [name, schema] of Object.entries(schemas)) {
+      if (CREDENTIAL_CARRIERS.has(name)) continue;
+      const carriers = collectRefs(schema)
+        .map((ref) => ref.slice(COMPONENT.length))
+        .filter((target) => CREDENTIAL_CARRIERS.has(target));
+      expect(carriers, name).toEqual([]);
+    }
+  });
+
+  it("only the sign-in, owner, refresh, recovery-code and TOTP operations carry credentials", () => {
+    const carrying = new Set<string>();
+    for (const item of Object.values(document.paths)) {
+      for (const operation of Object.values(item)) {
+        const bodies = { request: operation["requestBody"], responses: operation["responses"] };
+        const carries = collectRefs(bodies).some((ref) =>
+          CREDENTIAL_CARRIERS.has(ref.slice(COMPONENT.length)),
+        );
+        if (carries) carrying.add(operation["operationId"] as string);
+      }
+    }
+    expect([...carrying].sort()).toEqual([...CREDENTIAL_OPERATIONS].sort());
+    expect(carrying.has("listEvents")).toBe(false);
+    expect(carrying.has("getHealth")).toBe(false);
+  });
+
+  it("owner routes carry bearer security", () => {
+    expect(document.components.securitySchemes).toEqual({
+      bearer: { type: "http", scheme: "bearer" },
+    });
+    expect(document.paths["/v1/events"]?.["get"]?.["security"]).toEqual([{ bearer: [] }]);
+    expect(document.paths["/v1/health"]?.["get"]?.["security"]).toBeUndefined();
   });
 
   it("publishes none of the server-only records", () => {
@@ -170,7 +238,7 @@ describe("nullable fields for the Swift generator", () => {
 describe("generated clients", () => {
   it.each([
     ["RunEvent", "type", 11],
-    ["DomainEvent", "type", 4],
+    ["DomainEvent", "type", 6],
     ["EventStreamFrame", "kind", 2],
     ["AssistantSource", "kind", 4],
   ] as const)(

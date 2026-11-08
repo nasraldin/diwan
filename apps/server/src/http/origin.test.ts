@@ -1,12 +1,15 @@
+import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 
 import { startServer } from "../server.js";
 import { hostName, isLoopback } from "./origin.js";
+import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { createTestDatabase, testLogger, type TestDatabase } from "../../test/database.js";
 
 let database: TestDatabase;
 let server: Awaited<ReturnType<typeof startServer>>;
+let headers: Record<string, string>;
 
 beforeAll(async () => {
   database = await createTestDatabase();
@@ -14,8 +17,10 @@ beforeAll(async () => {
     databaseUrl: database.url,
     port: 0,
     logger: testLogger,
+    secretKey: randomBytes(32),
     allowedOrigins: ["https://diwan.tail.ts.net"],
   });
+  headers = authHeaders((await signUpOwner(server)).tokens.accessToken);
 });
 
 afterAll(async () => {
@@ -69,6 +74,7 @@ describe("Host check with allowed hosts and origins", () => {
       host: "127.0.0.1",
       port: 0,
       logger: testLogger,
+      secretKey: randomBytes(32),
       allowedHosts: ["100.64.0.7", "diwan.tail.ts.net"],
       allowedOrigins: ["https://web.tail.ts.net"],
     });
@@ -93,7 +99,12 @@ describe("request guard (no web page can use the API behind the owner's back)", 
   });
 
   it("keeps shutdown quick after refusing an upgrade (the refused socket is ended)", async () => {
-    const own = await startServer({ databaseUrl: database.url, port: 0, logger: testLogger });
+    const own = await startServer({
+      databaseUrl: database.url,
+      port: 0,
+      logger: testLogger,
+      secretKey: randomBytes(32),
+    });
     const socket = new WebSocket(`${own.url.replace(/^http/, "ws")}/v1/events/stream`, {
       headers: { origin: "https://evil.example" },
     });
@@ -109,8 +120,8 @@ describe("request guard (no web page can use the API behind the owner's back)", 
   });
 
   it("accepts native clients (no Origin) and allowed origins", async () => {
-    expect(await upgradeStatus({})).toBe(101);
-    expect(await upgradeStatus({ origin: "https://diwan.tail.ts.net" })).toBe(101);
+    expect(await upgradeStatus(headers)).toBe(101);
+    expect(await upgradeStatus({ ...headers, origin: "https://diwan.tail.ts.net" })).toBe(101);
   });
 
   it("refuses HTTP from a foreign origin with a 403 ApiError", async () => {
@@ -118,7 +129,11 @@ describe("request guard (no web page can use the API behind the owner's back)", 
       headers: { origin: "https://evil.example" },
     });
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ code: "forbidden", issues: [] });
+    expect(await response.json()).toEqual({
+      code: "forbidden",
+      issues: [],
+      retryAfterSeconds: null,
+    });
   });
 
   it("refuses a non-loopback Host while listening on loopback (DNS rebinding)", async () => {

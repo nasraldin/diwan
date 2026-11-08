@@ -1,8 +1,16 @@
 import type { z } from "zod";
 
 import { apiRegistry } from "../registry.js";
+import { ApiError } from "./errors.js";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+/**
+ * Who may call a route. `public`: anyone (health, sign-in). `session`: a signed-in session,
+ * even one that is idle-locked (unlock, sign-out). `owner`: an unlocked session.
+ */
+export type RouteAuth = "public" | "session" | "owner";
+const ROUTE_AUTH: readonly RouteAuth[] = ["public", "session", "owner"];
 
 /** One documented response: the HTTP status maps to a published schema. */
 export interface ResponseSpec<S extends z.ZodType = z.ZodType> {
@@ -28,6 +36,8 @@ export interface RouteDefinition<
   summary: string;
   description?: string;
   tags: readonly string[];
+  /** Non-public routes must document a 401 `ApiError`, and publish bearer security. */
+  auth: RouteAuth;
   query?: Query;
   params?: Params;
   /** Request body; must be a published schema. */
@@ -44,6 +54,7 @@ const isPublished = (schema: z.ZodType): boolean => apiRegistry.get(schema) !== 
 /**
  * Checks a route and returns it unchanged. Bodies and responses must be published components:
  * server-only `*Record` schemas are never published, so no route can return one (docs/04 §5).
+ * A route that needs a session must document its 401 `ApiError`.
  */
 export function defineRoute<const R extends RouteDefinition>(route: R): R {
   const where = `${route.method} ${route.path}`;
@@ -69,6 +80,12 @@ export function defineRoute<const R extends RouteDefinition>(route: R): R {
     if (spec === undefined || !isPublished(spec.schema)) {
       throw new Error(`${where}: response ${status} must be a published schema`);
     }
+  }
+  if (!ROUTE_AUTH.includes(route.auth)) {
+    throw new Error(`${where}: auth must be one of ${ROUTE_AUTH.join(", ")}`);
+  }
+  if (route.auth !== "public" && route.responses[401]?.schema !== ApiError) {
+    throw new Error(`${where}: a route that needs a session must document 401 with ApiError`);
   }
   return route;
 }

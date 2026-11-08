@@ -3,7 +3,21 @@ import { describe, expect, it } from "vitest";
 
 import manifest from "../package.json" with { type: "json" };
 import {
+  ApiError,
   ApiIssue,
+  AuthenticationResponseJSON,
+  CreateOwnerRequest,
+  DeviceCredential,
+  NewPassword,
+  REAUTH_WINDOW_MINUTES,
+  STEP_UP_OPERATIONS,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RecoveryCodeSet,
+  RegistrationResponseJSON,
+  TokenPair,
+  createOwner,
+  revokeDevice,
   EventStreamFrame,
   ListEventsQuery,
   ProviderAccount,
@@ -13,6 +27,7 @@ import {
   buildOpenApiDocument,
   defineRoute,
   eventStream,
+  StreamCloseCode,
   type RouteDefinition,
 } from "./index.js";
 
@@ -45,9 +60,249 @@ describe("API routes", () => {
     expect(Object.keys(document.paths)).toHaveLength(new Set(routes.map((r) => r.path)).size);
   });
 
+  it("every route declares auth", () => {
+    expect(routes.every((route) => ["public", "session", "owner"].includes(route.auth))).toBe(true);
+  });
+
   it("keep the WebSocket stream out of paths (OpenAPI cannot describe it)", () => {
     expect(document.paths).not.toHaveProperty(eventStream.path);
     expect(document.components.schemas).toHaveProperty("EventStreamFrame");
+  });
+});
+
+describe("auth routes", () => {
+  it("are listed in order after getHealth and listEvents", () => {
+    expect(routes.map((route) => route.operationId)).toEqual([
+      "getHealth",
+      "listEvents",
+      "getAuthStatus",
+      "createOwner",
+      "getOwner",
+      "signInWithPassword",
+      "signInWithRecoveryCode",
+      "getPasskeySignInOptions",
+      "signInWithPasskey",
+      "refreshSession",
+      "signOut",
+      "getUnlockOptions",
+      "unlockSession",
+      "getPasskeyRegistrationOptions",
+      "addPasskey",
+      "startTotpEnrolment",
+      "confirmTotp",
+      "disableTotp",
+      "regenerateRecoveryCodes",
+      "listDevices",
+      "revokeDevice",
+      "confirmDevice",
+    ]);
+  });
+
+  it("let anyone create the first owner, and revoke a device by id", () => {
+    expect(createOwner.auth).toBe("public");
+    expect(Object.keys(revokeDevice.params.shape)).toEqual(["deviceId"]);
+  });
+
+  it("document 400 and 500 everywhere, and 401 on every route that needs a session", () => {
+    for (const route of routes.slice(2)) {
+      expect(route.responses, route.operationId).toHaveProperty("400");
+      expect(route.responses, route.operationId).toHaveProperty("500");
+      expect(route.responses, route.operationId).toHaveProperty("503");
+      if (route.auth !== "public") expect(route.responses, route.operationId).toHaveProperty("401");
+    }
+  });
+});
+
+describe("step-up for credential changes", () => {
+  const byId = new Map(routes.map((route) => [route.operationId, route]));
+
+  it("covers exactly the operations that change sign-in credentials or revoke a device", () => {
+    expect([...STEP_UP_OPERATIONS].sort()).toEqual(
+      [
+        "addPasskey",
+        "confirmTotp",
+        "disableTotp",
+        "getPasskeyRegistrationOptions",
+        "regenerateRecoveryCodes",
+        "revokeDevice",
+        "startTotpEnrolment",
+      ].sort(),
+    );
+    expect(REAUTH_WINDOW_MINUTES).toBe(10);
+  });
+
+  it.each([...STEP_UP_OPERATIONS])("%s documents reauth_required and the 10-minute rule", (id) => {
+    const route = byId.get(id);
+    expect(route?.auth).toBe("owner");
+    expect(route?.responses[401]?.description).toContain("reauth_required");
+    expect(route?.description).toMatch(/10 minutes/);
+  });
+
+  it("no other route answers reauth_required", () => {
+    for (const route of routes) {
+      if ((STEP_UP_OPERATIONS as readonly string[]).includes(route.operationId)) continue;
+      expect(route.responses[401]?.description ?? "", route.operationId).not.toContain("reauth");
+    }
+  });
+});
+
+describe("auth wire shapes", () => {
+  const deviceKey = `dwd_${"a".repeat(43)}`;
+  const deviceId = "00000000-0000-4000-8000-000000000002";
+  const signInDevice = {
+    device: { name: "MacBook", platform: "macos", locale: "ar" },
+    credential: null,
+  };
+
+  it("checks the device key and token prefixes", () => {
+    expect(DeviceCredential.safeParse({ deviceId, deviceKey }).success).toBe(true);
+    expect(DeviceCredential.safeParse({ deviceId, deviceKey: "dwd_short" }).success).toBe(false);
+    const tokens = {
+      accessToken: `dwa_${"b".repeat(43)}`,
+      accessExpiresAt: "2026-11-07T07:28:00.000Z",
+      refreshToken: `dwr_${"c".repeat(43)}`,
+      refreshExpiresAt: "2026-12-07T07:13:00.000Z",
+    };
+    expect(TokenPair.safeParse(tokens).success).toBe(true);
+    expect(TokenPair.safeParse({ ...tokens, accessToken: tokens.refreshToken }).success).toBe(
+      false,
+    );
+  });
+
+  describe("a new password", () => {
+    const messages = (value: string): string[] =>
+      CreateOwnerRequest.safeParse({ ...ownerBody, password: value }).error?.issues.map(
+        (issue) => `${issue.path.join(".")}: ${issue.message}`,
+      ) ?? [];
+    const ownerBody = {
+      fullName: "Layla Haddad",
+      preferredName: "Layla",
+      email: "owner@example.com",
+      timezone: "Asia/Dubai",
+      ...signInDevice,
+    };
+    // "e" + COMBINING ACUTE ACCENT: two code points that NFC joins into one "é".
+    const decomposedE = "e\u0301";
+
+    it("needs at least 12 code points", () => {
+      expect(messages("a".repeat(11))).toEqual(["password: validation.passwordTooShort"]);
+      expect(messages("a".repeat(12))).toEqual([]);
+    });
+
+    it("counts an emoji as one character, not two UTF-16 units", () => {
+      const emoji = "🔑".repeat(12);
+      expect(emoji).toHaveLength(24);
+      expect(messages(emoji)).toEqual([]);
+      expect(messages("🔑".repeat(11))).toEqual(["password: validation.passwordTooShort"]);
+    });
+
+    it("counts after NFC", () => {
+      // 6 decomposed é (12 code points as typed) + 6 letters → 12 code points after NFC.
+      expect(messages(decomposedE.repeat(6) + "a".repeat(6))).toEqual([]);
+      // 6 decomposed é + 5 letters: 17 code points as typed, 11 after NFC.
+      expect(messages(decomposedE.repeat(6) + "a".repeat(5))).toEqual([
+        "password: validation.passwordTooShort",
+      ]);
+    });
+
+    it("allows at most 1,024 code points", () => {
+      expect(messages("a".repeat(1024))).toEqual([]);
+      expect(messages("a".repeat(1025))).toEqual(["password: validation.passwordTooLong"]);
+    });
+
+    it("reports one issue per bound, even past the transport limit", () => {
+      expect(NewPassword.safeParse("a".repeat(5000)).error?.issues).toHaveLength(1);
+      expect(messages("a".repeat(5000))).toEqual(["password: validation.passwordTooLong"]);
+      expect(NewPassword.safeParse("").error?.issues.map((issue) => issue.message)).toEqual([
+        "validation.passwordTooShort",
+      ]);
+    });
+  });
+
+  it("gives ten recovery codes, no more and no fewer", () => {
+    const codes = Array.from({ length: 10 }, (_, i) => `ABCDE-FGH${String(i).padStart(2, "0")}`);
+    expect(RecoveryCodeSet.safeParse({ codes }).success).toBe(true);
+    expect(RecoveryCodeSet.safeParse({ codes: codes.slice(1) }).success).toBe(false);
+  });
+
+  it("creates an owner with device details and a nullable setup code", () => {
+    const body = {
+      fullName: "Layla Haddad",
+      preferredName: "Layla",
+      email: "owner@example.com",
+      password: "correct horse battery",
+      timezone: "Asia/Dubai",
+      ...signInDevice,
+      setupCode: null,
+    };
+    expect(CreateOwnerRequest.safeParse(body).error).toBeUndefined();
+    expect(CreateOwnerRequest.safeParse({ ...body, device: undefined }).success).toBe(false);
+  });
+
+  // Shapes @simplewebauthn/server v14 generates, and browsers send back (WebAuthn L3 JSON).
+  it("accepts WebAuthn options with their optional members and extras", () => {
+    const creation = {
+      challenge: "Y2hhbGxlbmdl",
+      rp: { name: "Diwan", id: "diwan.local" },
+      user: { id: "dXNlcg", name: "owner@example.com", displayName: "Layla" },
+      pubKeyCredParams: [
+        { alg: -8, type: "public-key" },
+        { alg: -7, type: "public-key" },
+      ],
+      timeout: 60000,
+      attestation: "none",
+      excludeCredentials: [{ id: "Y3JlZA", type: "public-key", transports: ["internal"] }],
+      authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+      extensions: { credProps: true },
+      hints: [],
+      somethingNew: 1,
+    };
+    expect(PublicKeyCredentialCreationOptionsJSON.parse(creation)).toEqual(creation);
+    const request = {
+      challenge: "Y2hhbGxlbmdl",
+      allowCredentials: [{ id: "Y3JlZA", type: "public-key" }],
+      timeout: 60000,
+      userVerification: "preferred",
+      rpId: "diwan.local",
+    };
+    expect(PublicKeyCredentialRequestOptionsJSON.parse(request)).toEqual(request);
+    expect(
+      PublicKeyCredentialCreationOptionsJSON.safeParse({ ...creation, challenge: "not base64!" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("accepts WebAuthn responses and requires their L3 members", () => {
+    const registration = {
+      id: "Y3JlZA",
+      rawId: "Y3JlZA",
+      response: {
+        clientDataJSON: "eyJ9",
+        attestationObject: "o2N",
+        transports: ["internal", "hybrid"],
+        publicKeyAlgorithm: -7,
+      },
+      authenticatorAttachment: "platform",
+      clientExtensionResults: { credProps: { rk: true } },
+      type: "public-key",
+    };
+    expect(RegistrationResponseJSON.parse(registration)).toEqual(registration);
+    const authentication = {
+      id: "Y3JlZA",
+      rawId: "Y3JlZA",
+      response: {
+        clientDataJSON: "eyJ9",
+        authenticatorData: "SZY",
+        signature: "MEU",
+        userHandle: "dXNlcg",
+      },
+      clientExtensionResults: {},
+      type: "public-key",
+    };
+    expect(AuthenticationResponseJSON.parse(authentication)).toEqual(authentication);
+    const withoutResults: Record<string, unknown> = { ...authentication };
+    delete withoutResults["clientExtensionResults"];
+    expect(AuthenticationResponseJSON.safeParse(withoutResults).success).toBe(false);
   });
 });
 
@@ -58,7 +313,28 @@ describe("defineRoute", () => {
     path: "/v1/things",
     summary: "Thing",
     tags: ["test"],
+    auth: "public",
   } as const;
+  const ok = { description: "ok", schema: ProviderAccount };
+  const unauthorized = { description: "Not signed in", schema: ApiError };
+
+  it("a non-public route must document 401", () => {
+    expect(() => defineRoute({ ...base, auth: "owner", responses: { 200: ok } })).toThrow(/401/);
+    expect(() => defineRoute({ ...base, auth: "session", responses: { 200: ok } })).toThrow(/401/);
+    expect(() => defineRoute({ ...base, auth: "owner", responses: { 200: ok, 401: ok } })).toThrow(
+      /401/,
+    );
+    expect(
+      defineRoute({ ...base, auth: "owner", responses: { 200: ok, 401: unauthorized } }).auth,
+    ).toBe("owner");
+    expect(defineRoute({ ...base, responses: { 200: ok } }).auth).toBe("public");
+  });
+
+  it("refuses a route without a known auth level", () => {
+    expect(() =>
+      defineRoute({ ...base, auth: "anyone" as "public", responses: { 200: ok } }),
+    ).toThrow(/auth/);
+  });
 
   it("refuses a server-only record as a response", () => {
     expect(() =>
@@ -121,6 +397,24 @@ describe("wire shapes", () => {
       lastSeq: 9,
     });
     expect(EventStreamFrame.safeParse({ kind: "event", event: { seq: 1 } }).success).toBe(false);
+  });
+
+  it("tells a locked-out client when to try again", () => {
+    expect(ApiError.parse({ code: "unauthorized" })).toEqual({
+      code: "unauthorized",
+      issues: [],
+      retryAfterSeconds: null,
+    });
+    expect(ApiError.parse({ code: "too_many_attempts", retryAfterSeconds: 60 })).toMatchObject({
+      retryAfterSeconds: 60,
+    });
+    expect(ApiError.safeParse({ code: "too_many_attempts", retryAfterSeconds: 0 }).success).toBe(
+      false,
+    );
+  });
+
+  it("closes the stream with a session code the client can branch on", () => {
+    expect(StreamCloseCode).toEqual({ sessionEnded: 4401, sessionLocked: 4423 });
   });
 
   it("carries i18n keys, not English, in API issues", () => {

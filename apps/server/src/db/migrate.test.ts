@@ -1,5 +1,6 @@
+import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
-import { cp, mkdtemp, readdir, rm } from "node:fs/promises";
+import { cp, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -9,7 +10,9 @@ import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createTestDatabase, testLogger, type TestDatabase } from "../../test/database.js";
+import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { StreamClient } from "../../test/server.js";
+import { ConfigError } from "../config.js";
 import { main } from "../main.js";
 import { startServer } from "../server.js";
 import {
@@ -34,6 +37,27 @@ async function freshDatabase(): Promise<TestDatabase> {
   return database;
 }
 
+/** A key file as `openssl rand -base64 32` writes it, for the process configured by the environment. */
+async function secretKeyFile(): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), "diwan-key-"));
+  cleanups.push(() => rm(dir, { recursive: true, force: true }));
+  const path = join(dir, "secret-key");
+  await writeFile(path, `${randomBytes(32).toString("base64")}\n`);
+  return path;
+}
+
+const ALL_TABLES = [
+  "devices",
+  "event_log_head",
+  "events",
+  "owner",
+  "passkeys",
+  "recovery_codes",
+  "secrets",
+  "sessions",
+  "webauthn_challenges",
+];
+
 async function tables(url: string): Promise<string[]> {
   const client = new pg.Client({ connectionString: url });
   await client.connect();
@@ -54,10 +78,15 @@ describe("migrations", () => {
     const database = await freshDatabase();
     expect(await tables(database.url)).toEqual([]);
 
-    const server = await startServer({ databaseUrl: database.url, port: 0, logger: testLogger });
+    const server = await startServer({
+      databaseUrl: database.url,
+      port: 0,
+      logger: testLogger,
+      secretKey: randomBytes(32),
+    });
     cleanups.push(() => server.close());
 
-    expect(await tables(database.url)).toEqual(["event_log_head", "events"]);
+    expect(await tables(database.url)).toEqual(ALL_TABLES);
     expect(await health(server.url)).toEqual({
       status: 200,
       body: { status: "ok", database: "up", version: "0.0.0" },
@@ -66,15 +95,25 @@ describe("migrations", () => {
 
   it("run when the server is a process configured by the environment (Compose)", async () => {
     const database = await freshDatabase();
+    const keyFile = await secretKeyFile();
 
-    // One-shot migration step, then the server itself; both read DATABASE_URL.
+    // One-shot migration step, then the server itself; both read DATABASE_URL. Only serve
+    // needs the secret key.
     await expect(
       main(["migrate"], { DATABASE_URL: database.url, DIWAN_LOG_LEVEL: "silent" }),
     ).resolves.toBeUndefined();
-    expect(await tables(database.url)).toEqual(["event_log_head", "events"]);
+    expect(await tables(database.url)).toEqual(ALL_TABLES);
+    const missingKey = await main([], {
+      DATABASE_URL: database.url,
+      DIWAN_PORT: "0",
+      DIWAN_LOG_LEVEL: "silent",
+    }).catch((error: unknown) => error);
+    expect(missingKey).toBeInstanceOf(ConfigError);
+    expect((missingKey as ConfigError).variables).toEqual(["DIWAN_SECRET_KEY_FILE"]);
 
     const server = await main([], {
       DATABASE_URL: database.url,
+      DIWAN_SECRET_KEY_FILE: keyFile,
       DIWAN_PORT: "0",
       DIWAN_LOG_LEVEL: "silent",
     });
@@ -94,13 +133,19 @@ describe("migrations", () => {
     await runMigrations(first, testLogger);
 
     expect(await appliedMigrationCount(first)).toBe(expectedMigrationCount());
-    expect(expectedMigrationCount()).toBe(2);
+    expect(expectedMigrationCount()).toBe(3);
   });
 
   it("let shutdown finish quickly with a stream open: the client gets 1001", async () => {
     const database = await freshDatabase();
-    const server = await startServer({ databaseUrl: database.url, port: 0, logger: testLogger });
-    const client = new StreamClient(server.url);
+    const server = await startServer({
+      databaseUrl: database.url,
+      port: 0,
+      logger: testLogger,
+      secretKey: randomBytes(32),
+    });
+    const { tokens } = await signUpOwner(server);
+    const client = new StreamClient(server.url, "", { headers: authHeaders(tokens.accessToken) });
     await client.until(() => client.frames.length === 1);
 
     const started = Date.now();
@@ -112,7 +157,12 @@ describe("migrations", () => {
 
   it("make health report the database down when the database lacks them", async () => {
     const database = await freshDatabase();
-    const server = await startServer({ databaseUrl: database.url, port: 0, logger: testLogger });
+    const server = await startServer({
+      databaseUrl: database.url,
+      port: 0,
+      logger: testLogger,
+      secretKey: randomBytes(32),
+    });
     cleanups.push(() => server.close());
 
     const admin = new pg.Client({ connectionString: database.url });

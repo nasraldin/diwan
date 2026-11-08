@@ -13,7 +13,8 @@
   },
   "files": [
     "dist",
-    "drizzle"
+    "drizzle",
+    "data"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -40,6 +41,7 @@
     "@diwan/contracts": "workspace:*",
     "@diwan/i18n": "workspace:*",
     "@fastify/websocket": "catalog:",
+    "@simplewebauthn/server": "catalog:",
     "drizzle-orm": "catalog:",
     "fastify": "catalog:",
     "pg": "catalog:",

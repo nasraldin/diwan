@@ -110,6 +110,15 @@ pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
 pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
 ```
 
+To run the server yourself (`node apps/server/dist/main.js` after `pnpm --filter @diwan/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
+
+```sh
+mkdir -p ~/.config/diwan && (umask 077 && openssl rand -base64 32 > ~/.config/diwan/secret.key)   # 32 random bytes, base64
+export DIWAN_SECRET_KEY_FILE=~/.config/diwan/secret.key
+```
+
+While no owner exists, the server prints a one-time setup code on stderr; creating the owner from another machine needs it ([14 §3](docs/14-security-and-privacy.md)). `.env.example` lists every variable.
+
 Server tests start an embedded Postgres by themselves. To run them against another Postgres, such as the Compose one, set `DIWAN_TEST_DATABASE_URL`; `DIWAN_TEST_LOG=debug` shows the server logs (see `.env.example`).
 
 Before you change code, read [CLAUDE.md](CLAUDE.md) (the same rules apply to people) and [16 · Conventions](docs/16-conventions.md).

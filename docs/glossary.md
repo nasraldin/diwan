@@ -18,8 +18,15 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Acceptance criteria | Acceptance criteria | معايير القبول | `acceptanceCriteria` | Checklist that defines done for an item |
 | Dependency | Depends on / Blocks | يعتمد على / يحجب | `dependency` | Ordering between items |
 | Owner | Owner | المالك | `owner` | The single user account of a Diwan server |
+| Device | Device | جهاز متصل | `device` | A phone, Mac or browser the owner signs in on; can be revoked. Plural: الأجهزة المتصلة. Not a Machine |
+| Session | Session | جلسة | `session` | One signed-in period on one device |
+| Passkey | Passkey | مفتاح المرور | `passkey` | Touch ID / Face ID credential |
+| Recovery code | Recovery code | رمز الاسترداد | `recoveryCode` | One of 10 single-use codes |
+| Two-step code | Two-step code | رمز التحقق بخطوتين | `twoStepCode` | 6-digit code from an authenticator app |
+| Idle lock | Idle lock | القفل عند الخمول | `idleLock` | Session locks after minutes without use; unlock with the passkey |
+| Setup code | Setup code | رمز الإعداد | `setupCode` | One-time code a new server prints for first-owner creation |
 | Setup checklist | Setup | الإعداد | `setupChecklist` | Resumable workspace setup items C1–C6 |
-| Machine | Machine | الجهاز | `runner` | A computer that runs agents (UI says machine; code says runner) |
+| Machine | Machine | الجهاز | `runner` | A computer that runs agents (UI says machine; code says runner). Not a Device |
 | Home folder | Diwan folder | مجلد ديوان | `homeFolder` | `~/Diwan` on each machine |
 | Main clone | Main copy | النسخة الرئيسية | `mainClone` | `~/Diwan/<Workspace>/<project>` — yours; agents never write here |
 | Sandbox | Sandbox | بيئة معزولة | `worktree` | Per-task git worktree where an agent works |

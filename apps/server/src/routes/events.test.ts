@@ -2,13 +2,19 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { WebSocket } from "ws";
 
+import { StreamCloseCode } from "@diwan/contracts";
+
+import { authHeaders, signUpOwner } from "../../test/auth.js";
+import { createTestClock } from "../../test/clock.js";
 import { StreamClient, type TestServer, startTestServer } from "../../test/server.js";
 import { notification, runActivity } from "../../test/samples.js";
 
 let server: TestServer;
+let headers: Record<string, string>;
 
 beforeAll(async () => {
   server = await startTestServer();
+  headers = authHeaders((await signUpOwner(server)).tokens.accessToken);
 });
 
 afterAll(async () => {
@@ -19,7 +25,7 @@ describe("GET /v1/events/stream (WebSocket)", () => {
   it("replays the log, says caught_up, then streams new events live", async () => {
     const before = await server.eventLog.head();
     const written = await server.eventLog.append([notification("one"), notification("two")]);
-    const client = new StreamClient(server.url, `?after=${String(before)}`);
+    const client = new StreamClient(server.url, `?after=${String(before)}`, { headers });
 
     await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
     expect(client.frames).toEqual([
@@ -39,8 +45,8 @@ describe("GET /v1/events/stream (WebSocket)", () => {
   it("delivers every event in seq order to several clients during a burst", async () => {
     const before = await server.eventLog.head();
     const clients = [
-      new StreamClient(server.url, `?after=${String(before)}`),
-      new StreamClient(server.url, `?after=${String(before)}`),
+      new StreamClient(server.url, `?after=${String(before)}`, { headers }),
+      new StreamClient(server.url, `?after=${String(before)}`, { headers }),
     ];
     await Promise.all(clients.map((client) => client.until(() => client.frames.length > 0)));
 
@@ -60,21 +66,21 @@ describe("GET /v1/events/stream (WebSocket)", () => {
 
   it("resumes after a disconnect from the last seq received, without repeats or gaps", async () => {
     const before = await server.eventLog.head();
-    const first = new StreamClient(server.url, `?after=${String(before)}`);
+    const first = new StreamClient(server.url, `?after=${String(before)}`, { headers });
     await server.eventLog.append([notification("a"), notification("b")]);
     await first.until(() => first.seqs().length === 2);
     const last = first.seqs().at(-1) ?? 0;
     await first.close();
 
     await server.eventLog.append([notification("c")]); // written while away
-    const second = new StreamClient(server.url, `?after=${String(last)}`);
+    const second = new StreamClient(server.url, `?after=${String(last)}`, { headers });
     await second.until(() => second.frames.some((frame) => frame.kind === "caught_up"));
     expect(second.seqs()).toEqual([last + 1]);
     await second.close();
   });
 
   it("starts from the beginning when after is left out", async () => {
-    const client = new StreamClient(server.url);
+    const client = new StreamClient(server.url, "", { headers });
     await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
     expect(client.seqs()[0]).toBe(1);
     await client.close();
@@ -86,6 +92,7 @@ describe("GET /v1/events/stream (WebSocket)", () => {
   ])("refuses after=%s before upgrading, with a 400 ApiError", async (after, message) => {
     const socket = new WebSocket(
       `${server.url.replace(/^http/, "ws")}/v1/events/stream?after=${after}`,
+      { headers },
     );
     socket.on("error", () => undefined);
     const { status, body } = await new Promise<{ status: number; body: unknown }>((resolve) => {
@@ -98,7 +105,11 @@ describe("GET /v1/events/stream (WebSocket)", () => {
       });
     });
     expect(status).toBe(400);
-    expect(body).toEqual({ code: "bad_request", issues: [{ path: ["query", "after"], message }] });
+    expect(body).toEqual({
+      code: "bad_request",
+      issues: [{ path: ["query", "after"], message }],
+      retryAfterSeconds: null,
+    });
   });
 });
 
@@ -107,6 +118,7 @@ describe("cursor past the end of the log (restored or reset database)", () => {
     const ahead = (await server.eventLog.head()) + 1000;
     const socket = new WebSocket(
       `${server.url.replace(/^http/, "ws")}/v1/events/stream?after=${String(ahead)}`,
+      { headers },
     );
     socket.on("error", () => undefined);
     const status = await new Promise<number>((resolve) => {
@@ -119,21 +131,27 @@ describe("cursor past the end of the log (restored or reset database)", () => {
 
   it("is answered over HTTP with 409 cursor_ahead", async () => {
     const ahead = (await server.eventLog.head()) + 1000;
-    const response = await fetch(`${server.url}/v1/events?after=${String(ahead)}`);
+    const response = await fetch(`${server.url}/v1/events?after=${String(ahead)}`, { headers });
     expect(response.status).toBe(409);
-    expect(await response.json()).toEqual({ code: "cursor_ahead", issues: [] });
+    expect(await response.json()).toEqual({
+      code: "cursor_ahead",
+      issues: [],
+      retryAfterSeconds: null,
+    });
   });
 });
 
 describe("live delivery when the listener connection drops", () => {
   it("reconnects and still delivers what was written meanwhile", async () => {
-    const client = new StreamClient(server.url, `?after=${String(await server.eventLog.head())}`);
+    const client = new StreamClient(server.url, `?after=${String(await server.eventLog.head())}`, {
+      headers,
+    });
     await client.until(() => client.frames.length === 1); // caught_up
 
     const admin = new pg.Client({ connectionString: server.database.url });
     await admin.connect();
     const killed = await admin.query(
-      "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'diwan-server-listener'",
+      "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'diwan-server-listener' AND datname = current_database()",
     );
     await admin.end();
     expect(killed.rowCount).toBe(1);
@@ -148,15 +166,20 @@ describe("GET /v1/events", () => {
   it("answers 500 internal, never a partial page, when a stored event breaks its contract", async () => {
     const fresh = await startTestServer();
     try {
+      const freshHeaders = authHeaders((await signUpOwner(fresh)).tokens.accessToken);
       const admin = new pg.Client({ connectionString: fresh.database.url });
       await admin.connect();
       await admin.query(
         `INSERT INTO events (seq, type, payload) VALUES (1, 'task.updated', '{"id": "not-a-work-item"}')`,
       );
       await admin.end();
-      const response = await fetch(`${fresh.url}/v1/events`);
+      const response = await fetch(`${fresh.url}/v1/events`, { headers: freshHeaders });
       expect(response.status).toBe(500);
-      expect(await response.json()).toEqual({ code: "internal", issues: [] });
+      expect(await response.json()).toEqual({
+        code: "internal",
+        issues: [],
+        retryAfterSeconds: null,
+      });
     } finally {
       await fresh.stop();
     }
@@ -169,12 +192,68 @@ describe("GET /v1/events", () => {
       notification("p2"),
       notification("p3"),
     ]);
-    const response = await fetch(`${server.url}/v1/events?after=${String(before)}&limit=2`);
+    const response = await fetch(`${server.url}/v1/events?after=${String(before)}&limit=2`, {
+      headers,
+    });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       events: written.slice(0, 2),
       lastSeq: before + 2,
       hasMore: true,
     });
+  });
+});
+
+describe("session checks on an open stream", () => {
+  it("an open stream closes with 4423 once the session idles past its lock", async () => {
+    const clock = createTestClock();
+    const own = await startTestServer({ clock, streamPingIntervalMs: 50 });
+    try {
+      const { tokens } = await signUpOwner(own);
+      const client = new StreamClient(own.url, "", { headers: authHeaders(tokens.accessToken) });
+      await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
+      // Pings go by; the session is still fresh, so the stream stays open.
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect(client.closed).toBeUndefined();
+
+      clock.advance(31 * 60_000);
+      await client.until(() => client.closed !== undefined);
+      expect(client.closed?.code).toBe(StreamCloseCode.sessionLocked);
+    } finally {
+      await own.stop();
+    }
+  });
+
+  it("an open stream closes with 4401 once the session expires", async () => {
+    const clock = createTestClock();
+    const own = await startTestServer({ clock, streamPingIntervalMs: 50 });
+    try {
+      const { tokens } = await signUpOwner(own);
+      const client = new StreamClient(own.url, "", { headers: authHeaders(tokens.accessToken) });
+      await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
+      clock.advance(31 * 24 * 60 * 60_000);
+      await client.until(() => client.closed !== undefined);
+      expect(client.closed?.code).toBe(StreamCloseCode.sessionEnded);
+    } finally {
+      await own.stop();
+    }
+  });
+
+  it("an open stream closes with 4401 at the next ping once its device is revoked by any path", async () => {
+    const own = await startTestServer({ streamPingIntervalMs: 50 });
+    try {
+      const { tokens, device } = await signUpOwner(own);
+      const client = new StreamClient(own.url, "", { headers: authHeaders(tokens.accessToken) });
+      await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
+      // Straight in SQL: no registry close, so only the ping recheck can find it.
+      const admin = new pg.Client({ connectionString: own.database.url });
+      await admin.connect();
+      await admin.query("UPDATE devices SET revoked_at = now() WHERE id = $1", [device.id]);
+      await admin.end();
+      await client.until(() => client.closed !== undefined);
+      expect(client.closed?.code).toBe(StreamCloseCode.sessionEnded);
+    } finally {
+      await own.stop();
+    }
   });
 });

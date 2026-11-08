@@ -15,7 +15,10 @@ export interface OpenApiDocument {
   info: { title: string; version: string; description: string };
   jsonSchemaDialect: string;
   paths: Record<string, Record<string, JsonSchema>>;
-  components: { schemas: Record<string, JsonSchema> };
+  components: {
+    schemas: Record<string, JsonSchema>;
+    securitySchemes: Record<string, JsonSchema>;
+  };
 }
 
 const COMPONENT_PREFIX = "#/components/schemas/";
@@ -24,7 +27,8 @@ const COMPONENT_PREFIX = "#/components/schemas/";
  * Builds the OpenAPI 3.1 document from every schema published with `publish()`.
  * OpenAPI 3.1 schemas are JSON Schema 2020-12, which Zod emits natively. Objects stay open
  * (no `additionalProperties: false`) so older clients keep working when fields are added.
- * `paths` lists every route in `apiRoutes`.
+ * `paths` lists every route in `apiRoutes`; every route that is not public carries
+ * `security: [{ bearer: [] }]` (the session's access token, docs/03 §2.1a).
  */
 export function buildOpenApiDocument(version: string): OpenApiDocument {
   const { schemas } = z.toJSONSchema(apiRegistry, {
@@ -65,7 +69,10 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
     },
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
     paths: buildPaths(),
-    components: { schemas: components },
+    components: {
+      schemas: components,
+      securitySchemes: { bearer: { type: "http", scheme: "bearer" } },
+    },
   };
 }
 
@@ -123,6 +130,7 @@ function operation(route: RouteDefinition): JsonSchema {
   const params = [...parameters("path", route.params), ...parameters("query", route.query)];
   if (params.length > 0) op["parameters"] = params;
   if (route.body !== undefined) op["requestBody"] = { required: true, content: json(route.body) };
+  if (route.auth !== "public") op["security"] = [{ bearer: [] }];
   op["responses"] = responses;
   return op;
 }

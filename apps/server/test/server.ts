@@ -1,21 +1,57 @@
+import { randomBytes } from "node:crypto";
+
 import { EventStreamFrame } from "@diwan/contracts";
 import { WebSocket } from "ws";
 
 import { type RunningServer, startServer } from "../src/server.js";
+import type { TestClock } from "./clock.js";
 import { createTestDatabase, testLogger, type TestDatabase } from "./database.js";
+
+/** The WebAuthn relying party test servers use; native Apple clients report `https://<rpId>`. */
+export const TEST_RP_ID = "diwan.example.test";
+export const TEST_RP_ORIGIN = `https://${TEST_RP_ID}`;
 
 export interface TestServer extends RunningServer {
   database: TestDatabase;
+  /** The server secret key it was started with (random per server). */
+  secretKey: Buffer;
   stop(): Promise<void>;
 }
 
+export interface TestServerOptions {
+  /** The server's clock; the real one by default. */
+  clock?: TestClock;
+  /** Interface to listen on; 127.0.0.1 by default. */
+  host?: string;
+  /** How often open streams are pinged and their session rechecked; 30 s by default. */
+  streamPingIntervalMs?: number;
+  /** Receives the first-run setup code the server prints. */
+  onSetupCode?: (code: string, expiresAt: Date) => void;
+  /** The WebAuthn relying party; {@link TEST_RP_ID} and {@link TEST_RP_ORIGIN} by default. */
+  webauthn?: { rpId: string; origins: readonly string[] };
+}
+
 /** The server started in-process, the way the desktop app's embedded control plane starts it. */
-export async function startTestServer(): Promise<TestServer> {
+export async function startTestServer(options: TestServerOptions = {}): Promise<TestServer> {
   const database = await createTestDatabase();
-  const server = await startServer({ databaseUrl: database.url, port: 0, logger: testLogger });
+  const secretKey = randomBytes(32);
+  const server = await startServer({
+    databaseUrl: database.url,
+    port: 0,
+    logger: testLogger,
+    secretKey,
+    now: options.clock?.now ?? (() => new Date()),
+    webauthn: options.webauthn ?? { rpId: TEST_RP_ID, origins: [TEST_RP_ORIGIN] },
+    ...(options.host === undefined ? {} : { host: options.host }),
+    ...(options.streamPingIntervalMs === undefined
+      ? {}
+      : { streamPingIntervalMs: options.streamPingIntervalMs }),
+    ...(options.onSetupCode === undefined ? {} : { onSetupCode: options.onSetupCode }),
+  });
   return {
     ...server,
     database,
+    secretKey,
     async stop() {
       await server.close();
       await database.drop();
@@ -23,15 +59,56 @@ export async function startTestServer(): Promise<TestServer> {
   };
 }
 
+export interface StreamClientOptions {
+  /** Request headers, e.g. `authHeaders(token)` or an `origin`. */
+  headers?: Record<string, string>;
+  /** Subprotocols to offer, e.g. `bearerProtocols(token)`. */
+  protocols?: string[];
+}
+
+/** The subprotocols a client offers to authenticate the stream without an Authorization header. */
+export const bearerProtocols = (accessToken: string): string[] => [
+  "diwan",
+  `diwan.bearer.${accessToken}`,
+];
+
 /** A WebSocket client on /v1/events/stream that collects frames in order. */
 export class StreamClient {
   readonly frames: EventStreamFrame[] = [];
   readonly socket: WebSocket;
   closed: { code: number; reason: string } | undefined;
+  /** True once the upgrade succeeded. */
+  opened = false;
+  /** The HTTP status when the server refused the upgrade. */
+  refusedStatus: number | undefined;
+  /** The HTTP body when the server refused the upgrade. */
+  refusedBody: unknown;
   private waiters: (() => void)[] = [];
 
-  constructor(baseUrl: string, query = "") {
-    this.socket = new WebSocket(`${baseUrl.replace(/^http/, "ws")}/v1/events/stream${query}`);
+  constructor(baseUrl: string, query = "", options: StreamClientOptions = {}) {
+    this.socket = new WebSocket(
+      `${baseUrl.replace(/^http/, "ws")}/v1/events/stream${query}`,
+      options.protocols ?? [],
+      options.headers === undefined ? {} : { headers: options.headers },
+    );
+    this.socket.on("open", () => {
+      this.opened = true;
+      this.notify();
+    });
+    this.socket.on("error", () => undefined);
+    this.socket.on("unexpected-response", (_request, response) => {
+      let text = "";
+      response.on("data", (chunk: Buffer) => (text += chunk.toString("utf8")));
+      response.on("end", () => {
+        this.refusedBody = text === "" ? undefined : (JSON.parse(text) as unknown);
+        this.refusedStatus = response.statusCode ?? 0;
+        this.notify();
+      });
+      response.on("error", () => {
+        this.refusedStatus = response.statusCode ?? 0;
+        this.notify();
+      });
+    });
     this.socket.on("message", (data: Buffer) => {
       this.frames.push(EventStreamFrame.parse(JSON.parse(data.toString("utf8"))));
       this.notify();
@@ -67,7 +144,7 @@ export class StreamClient {
   }
 
   close(): Promise<void> {
-    if (this.closed !== undefined) return Promise.resolve();
+    if (this.closed !== undefined || this.refusedStatus !== undefined) return Promise.resolve();
     return new Promise((resolve) => {
       this.socket.once("close", () => {
         resolve();

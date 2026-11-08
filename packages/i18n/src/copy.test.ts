@@ -30,10 +30,19 @@ const allowedLatin = new Set([
   "30m",
   "a–f",
   "3f9a2c1",
+  "ABCDE-FGHJK",
+  "ABCD-EFGH-JKMN",
 ]);
 
 const LRI = "\u2066";
+const FSI = "\u2068";
 const PDI = "\u2069";
+
+/**
+ * A placeholder whose value may be Latin or Arabic (a device name) is wrapped in a first-strong
+ * isolate, U+2068 {name} U+2069, written straight around the ICU argument.
+ */
+const ISOLATED_PLACEHOLDER = /\u2068\{[A-Za-z]+\}\u2069/g;
 
 /**
  * Latin, code or symbol runs in an Arabic string that are not wrapped in a left-to-right
@@ -74,7 +83,15 @@ describe("unisolatedRuns", () => {
 
 describe("Arabic copy (docs/19 §4)", () => {
   describe.each(keys)("%s", (key) => {
-    const ar = text("ar", key);
+    const raw = catalogs.ar[key];
+    // The literals of `من ⁨{device}⁩` join to `من ⁨⁩`; drop the empty first-strong isolate.
+    const ar = text("ar", key).replaceAll(`${FSI}${PDI}`, "");
+
+    it("uses U+2068 only straight around a {placeholder}", () => {
+      const placed = raw.match(ISOLATED_PLACEHOLDER)?.length ?? 0;
+      expect(raw.split(FSI).length - 1, "every U+2068 wraps a {placeholder}").toBe(placed);
+      expect(ar).not.toContain(FSI);
+    });
 
     it("wraps every Latin, code or symbol run in U+2066 … U+2069", () => {
       expect(unisolatedRuns(ar)).toEqual([]);

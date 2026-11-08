@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
 
-import { ConfigError, loadConfig } from "./config.js";
+import { ConfigError, configWarnings, loadConfig, loadSecretKey } from "./config.js";
 import { createPool } from "./db/client.js";
 import { runMigrations } from "./db/migrate.js";
 import { createLogger } from "./logger.js";
@@ -33,7 +33,30 @@ export async function main(
     }
     return undefined;
   }
-  return startServer({ ...config, logger });
+  if (config.secretKeyFile === null) throw new ConfigError(["DIWAN_SECRET_KEY_FILE"]);
+  for (const warning of configWarnings(config)) {
+    logger.warn(warning.origins === undefined ? {} : { origins: warning.origins }, warning.message);
+  }
+  const { secretKeyFile, rpId, rpOrigins } = config;
+  return startServer({
+    databaseUrl: config.databaseUrl,
+    host: config.host,
+    port: config.port,
+    logLevel: config.logLevel,
+    allowedOrigins: config.allowedOrigins,
+    allowedHosts: config.allowedHosts,
+    logger,
+    secretKey: loadSecretKey(secretKeyFile),
+    webauthn: { rpId, origins: rpOrigins },
+    onSetupCode: writeSetupCode,
+  });
+}
+
+/** Compose mode shows the first-run setup code on stderr, where only the operator sees it. */
+function writeSetupCode(code: string, expiresAt: Date): void {
+  process.stderr.write(
+    `diwan-server: setup code ${code} (valid until ${expiresAt.toISOString()})\n`,
+  );
 }
 
 const isEntry =

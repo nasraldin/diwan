@@ -3,12 +3,24 @@ import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import type pg from "pg";
 import type { Logger } from "pino";
 
+import { registerAuth, selectStreamProtocol } from "./auth/hook.js";
+import type { SecretStore } from "./auth/secrets.js";
+import type { SessionService } from "./auth/sessions.js";
+import type { SetupCode } from "./auth/setup-code.js";
+import type { SignInService } from "./auth/sign-in.js";
+import type { AuthStore } from "./auth/store.js";
+import type { StreamRegistry } from "./auth/streams.js";
+import { Webauthn } from "./auth/webauthn.js";
+import { DEFAULT_RP_ID } from "./config.js";
 import type { EventLog } from "./events/log.js";
 import type { EventNotifier } from "./events/notifier.js";
 import { registerErrorHandling } from "./http/errors.js";
 import { registerRequestGuard } from "./http/origin.js";
 import { serializerCompiler, validatorCompiler } from "./http/zod.js";
+import { registerAuthRoutes } from "./routes/auth.js";
+import { registerDeviceRoutes } from "./routes/devices.js";
 import { registerEventRoutes } from "./routes/events.js";
+import { registerOwnerRoutes } from "./routes/owner.js";
 import { registerSystemRoutes } from "./routes/system.js";
 
 export interface AppDependencies {
@@ -22,6 +34,33 @@ export interface AppDependencies {
   host: string;
   allowedOrigins: readonly string[];
   allowedHosts: readonly string[];
+  /** Encrypted secrets (TOTP, code host tokens) under the server secret key. */
+  secrets: SecretStore;
+  /** The key recovery codes are hashed under, derived from the server secret key. */
+  recoveryCodeKey: Buffer;
+  /** Owner, devices and sessions; one stream registry per server. */
+  auth: AuthServices;
+  /** How often event streams are pinged and their session rechecked; 30 s by default. */
+  streamPingIntervalMs?: number;
+  /** The clock every auth decision uses; tests pass their own. */
+  now: () => Date;
+  /**
+   * WebAuthn relying party: rpID and the web origins ceremonies may come from. Without it the
+   * rpID is `localhost` with no origins, so every passkey check fails.
+   */
+  webauthn?: { rpId: string; origins: readonly string[] };
+  /** The first-run setup code; null when the owner existed when the server started. */
+  setupCode: SetupCode | null;
+}
+
+export interface AuthServices {
+  store: AuthStore;
+  sessions: SessionService;
+  streams: StreamRegistry;
+  /** The device part of every sign-in, and the failed-attempt lock. */
+  signIn: SignInService;
+  /** Encrypted secrets (TOTP); the same store as {@link AppDependencies.secrets}. */
+  secrets: SecretStore;
 }
 
 /** Largest request body accepted (1 MiB). Event payloads are summaries, never files. */
@@ -51,6 +90,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     allowedOrigins: deps.allowedOrigins,
     allowedHosts: deps.allowedHosts,
   });
+  // After the request guard: a refused Origin or Host is 403 with or without a token.
+  registerAuth(app, { sessions: deps.auth.sessions });
   // An upgrade request answered with an error (bad cursor, refused origin) is written to a socket
   // Node's HTTP server no longer manages; end it here, or a client could hold it open and stall
   // shutdown.
@@ -61,7 +102,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   });
 
   await app.register(websocket, {
-    options: { maxPayload: 64 * 1024 },
+    // The stream answers the subprotocol `diwan`, never the token-bearing `diwan.bearer.*`.
+    options: { maxPayload: 64 * 1024, handleProtocols: selectStreamProtocol },
     // Bad cursors are answered before the upgrade (HTTP 400/409); this catches handler faults.
     errorHandler: (error, socket) => {
       deps.logger.warn({ err: error }, "event stream failed");
@@ -99,10 +141,39 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     version: deps.version,
     expectedMigrations: deps.expectedMigrations,
   });
+  registerOwnerRoutes(app, {
+    store: deps.auth.store,
+    signIn: deps.auth.signIn,
+    setupCode: deps.setupCode,
+    recoveryCodeKey: deps.recoveryCodeKey,
+    now: deps.now,
+    host: deps.host,
+  });
+  registerAuthRoutes(app, {
+    store: deps.auth.store,
+    sessions: deps.auth.sessions,
+    signIn: deps.auth.signIn,
+    secrets: deps.secrets,
+    recoveryCodeKey: deps.recoveryCodeKey,
+    webauthn: new Webauthn(deps.webauthn ?? { rpId: DEFAULT_RP_ID, origins: [] }),
+    eventLog: deps.eventLog,
+    now: deps.now,
+  });
+  registerDeviceRoutes(app, {
+    store: deps.auth.store,
+    sessions: deps.auth.sessions,
+    eventLog: deps.eventLog,
+    now: deps.now,
+  });
   registerEventRoutes(app, {
     eventLog: deps.eventLog,
     notifier: deps.notifier,
     shutdown: shutdown.signal,
+    sessions: deps.auth.sessions,
+    streams: deps.auth.streams,
+    ...(deps.streamPingIntervalMs === undefined
+      ? {}
+      : { pingIntervalMs: deps.streamPingIntervalMs }),
   });
   return app;
 }
