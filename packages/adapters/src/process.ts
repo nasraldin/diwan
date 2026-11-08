@@ -36,6 +36,8 @@ export class AgentProcess {
   private wake: (() => void) | undefined;
   private openStreams = 2;
   private status: ExitStatus | undefined;
+  /** Set as soon as the leader exits, before its output has drained. */
+  private leaderExited = false;
 
   private constructor(child: ChildProcess) {
     if (child.pid === undefined) throw new Error("process has no pid");
@@ -63,6 +65,7 @@ export class AgentProcess {
     }
     const exit = new Promise<ExitStatus>((resolve) => {
       child.once("exit", (code, signal) => {
+        this.leaderExited = true;
         resolve({ code, signal });
       });
     });
@@ -162,8 +165,11 @@ export class AgentProcess {
       if (isWindows) this.child.kill(signal);
       else process.kill(-this.pid, signal);
     } catch (error) {
-      // ESRCH: the group is gone already.
-      if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      // ESRCH: the group is gone. EPERM after the leader exited: macOS answers it for a group
+      // left with only the exited leader, so there is nothing left to signal either.
+      if (code === "ESRCH" || (code === "EPERM" && this.leaderExited)) return;
+      throw error;
     }
   }
 

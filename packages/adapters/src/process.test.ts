@@ -103,6 +103,19 @@ describe("AgentProcess", () => {
     expect((await agent.exited).code).toBe(130);
   });
 
+  it.skipIf(process.platform === "win32")(
+    "terminate twice at once (a stop racing the abort signal) is safe",
+    async () => {
+      const agent = await start("console.log('ready'); setInterval(() => {}, 1000);");
+      await agent.output().next();
+      const [first, second] = await Promise.all([agent.terminate(500), agent.terminate(500)]);
+      expect(first.signal).toBe("SIGTERM");
+      expect(second).toEqual(first);
+      // And once more after it has gone.
+      expect(await agent.terminate()).toEqual(first);
+    },
+  );
+
   it("terminate after exit just returns the status", async () => {
     const agent = await start("process.exit(0)");
     await collect(agent);
