@@ -261,4 +261,44 @@ describe("authorization at the credential/device transaction boundary", () => {
       await confirming;
     }
   });
+  it.each(["expiry", "grace"])(
+    "refresh rechecks %s after acquiring its session lock",
+    async (boundary) => {
+      const clock = createTestClock();
+      const server = await startTestServer({ clock });
+      servers.push(server);
+      const caller = await signUpOwner(server);
+      const credential = { deviceId: caller.device.id, deviceKey: caller.deviceKey };
+      const refresh = () =>
+        post(server, "/v1/auth/refresh", "", {
+          refreshToken: caller.tokens.refreshToken,
+          credential,
+        });
+      if (boundary === "grace") {
+        expect((await refresh()).status).toBe(200);
+        clock.advance(59_000);
+      } else clock.advance(30 * 24 * 60 * 60_000 - 1_000);
+      const gate = new pg.Client({ connectionString: server.database.url });
+      await gate.connect();
+      let refreshing: Promise<Response> | undefined;
+      try {
+        await gate.query("BEGIN");
+        await gate.query("SELECT id FROM sessions WHERE id = $1 FOR UPDATE", [caller.session.id]);
+        refreshing = refresh();
+        await blockedRequests(gate, 1);
+        clock.advance(boundary === "grace" ? 1_001 : 1_000);
+        await gate.query("COMMIT");
+        const result = await refreshing;
+        expect(result.status).toBe(401);
+        expect(await result.json()).toMatchObject({ code: "unauthorized" });
+        const session = await server.auth.store.findAnySessionById(caller.session.id);
+        if (boundary === "grace") expect(session?.revokedAt).toBe(clock.now().toISOString());
+        else expect(session?.expiresAt).toBe(caller.session.expiresAt);
+      } finally {
+        await gate.query("ROLLBACK");
+        await gate.end();
+        await refreshing;
+      }
+    },
+  );
 });

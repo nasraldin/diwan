@@ -174,14 +174,16 @@ export class SessionService {
     if (!REFRESH_TOKEN.test(refreshToken)) return null;
     const hash = hashToken(refreshToken);
     const result = await this.db.transaction(async (tx) => {
-      const now = this.now();
       const current = await this.store.findSessionByRefreshHash(hash, tx, true);
       if (current !== null) {
+        // A refresh can wait behind another session write until its deadline has passed.
+        const now = this.now();
         if (sessionState(current, now) === "ended") return null;
         if (!(await this.isSessionDevice(current, credential, tx))) return null;
         return this.rotate(current, now, tx);
       }
       const previous = await this.store.findSessionByPreviousRefreshHash(hash, tx, true);
+      const now = this.now();
       if (previous === null || sessionState(previous, now) === "ended") return null;
       const inGrace = now.getTime() - ms(previous.refreshedAt) <= REFRESH_GRACE_MS;
       if (inGrace && (await this.isSessionDevice(previous, credential, tx))) {

@@ -11,11 +11,12 @@
 - Found and reproduced stale-time TOTP confirmation; now samples time under the owner lock.
 - Anonymous challenge budget tests RED→GREEN (60/minute across 2 instances, restart persistence, retry time, cleanup, unlock independence).
 
-- Full verification after fixes: pnpm verify, 49/49 tasks; server 306, contracts 310, i18n 2,915 tests. Typecheck, lint and formatting passed.
+- Independent reviewer found a stale refresh clock across session-row waits. Two permanent HTTP/Postgres tests reproduced expiry/grace extension (200 instead of 401); clock now sampled after the locking reads.
+- Final verification: pnpm verify, 49/49 tasks; server 308, contracts 310, i18n 2,915 tests. Typecheck, lint and formatting passed.
+- Swift generation/build/tests passed: DiwanAPI up to date, 14 tests.
+- Independent whole-branch security review completed; its sole P2 refresh-clock finding is fixed with 2 permanent RED→GREEN tests.
 
 ## Next
-- Finish the local Swift client build/tests (running).
-- Independent review of the full DIW-106 branch and fix any findings.
 - Push updates, wait for green CI, resolve review discussion, remove HANDOFF in final commit, squash-merge #24.
 
 ## Decisions
@@ -25,3 +26,8 @@
 
 ## Open
 - DIW-111 still owns the Electron Associated Domains/HTTPS renderer feasibility spike.
+
+## Review decisions
+- Global anonymous issuance cap is intentional: it bounds storage across processes/restarts; sustained API-reachable flooding can temporarily delay new passkey options. Documented this cost and removed an overly broad availability claim. Authenticated unlock and issued assertions remain available.
+- Existing streams intentionally outlive access-token expiry and check session/idle state at pings; same-process revoke/sign-out closes streams immediately after commit. No change to this existing contract.
+- Synced-passkey retention and S09 deletion deferral remain as explicitly requested.

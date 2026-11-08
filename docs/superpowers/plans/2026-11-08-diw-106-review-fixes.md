@@ -31,11 +31,11 @@
 - [x] Return 429 challenge_rate_limited with retryAfterSeconds and Retry-After. Add native EN/AR text, contract and OpenAPI documentation.
 - [x] Verify existing failed-password locks still permit passkey sign-in; commit with HANDOFF updated.
 
-Evidence: the permanent route suites add 12 transaction-boundary tests and 2 challenge-budget tests. All were observed failing before their fix; `pnpm verify` passes all 49 tasks (server 306, contracts 310, i18n 2,915). TOTP confirmation also samples its clock under the owner lock, with a regression for an expired code that waited behind another transaction.
+Evidence: the permanent route suites add 14 transaction-boundary tests and 2 challenge-budget tests. All were observed failing before their fix; `pnpm verify` passes all 49 tasks (server 308, contracts 310, i18n 2,915). TOTP confirmation also samples its clock under the owner lock, with a regression for an expired code that waited behind another transaction. The independent whole-branch review found stale refresh time: expiry and grace are now checked after the relevant session-row lock, with 2 further RED→GREEN tests. No other security blockers were found.
 
 ## Task 4 — review and merge
-- [ ] Run pnpm verify and pnpm --filter @diwan/contracts swift.
-- [ ] Review the full diff, lock ordering, rollback, event publication and secret logging; fix findings.
+- [x] Run pnpm verify and pnpm --filter @diwan/contracts swift.
+- [x] Review the full diff, lock ordering, rollback, event publication and secret logging; fix findings.
 - [ ] Push to #24, verify updated CI, resolve the review discussion with evidence.
 - [ ] Remove root HANDOFF in a final commit, push, wait for CI, squash-merge #24 against its verified head.
 
