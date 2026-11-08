@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import manifest from "../package.json" with { type: "json" };
 import {
+  ApiError,
   ApiIssue,
   EventStreamFrame,
   ListEventsQuery,
@@ -13,6 +14,7 @@ import {
   buildOpenApiDocument,
   defineRoute,
   eventStream,
+  StreamCloseCode,
   type RouteDefinition,
 } from "./index.js";
 
@@ -45,6 +47,10 @@ describe("API routes", () => {
     expect(Object.keys(document.paths)).toHaveLength(new Set(routes.map((r) => r.path)).size);
   });
 
+  it("every route declares auth", () => {
+    expect(routes.every((route) => ["public", "session", "owner"].includes(route.auth))).toBe(true);
+  });
+
   it("keep the WebSocket stream out of paths (OpenAPI cannot describe it)", () => {
     expect(document.paths).not.toHaveProperty(eventStream.path);
     expect(document.components.schemas).toHaveProperty("EventStreamFrame");
@@ -58,7 +64,28 @@ describe("defineRoute", () => {
     path: "/v1/things",
     summary: "Thing",
     tags: ["test"],
+    auth: "public",
   } as const;
+  const ok = { description: "ok", schema: ProviderAccount };
+  const unauthorized = { description: "Not signed in", schema: ApiError };
+
+  it("a non-public route must document 401", () => {
+    expect(() => defineRoute({ ...base, auth: "owner", responses: { 200: ok } })).toThrow(/401/);
+    expect(() => defineRoute({ ...base, auth: "session", responses: { 200: ok } })).toThrow(/401/);
+    expect(() => defineRoute({ ...base, auth: "owner", responses: { 200: ok, 401: ok } })).toThrow(
+      /401/,
+    );
+    expect(
+      defineRoute({ ...base, auth: "owner", responses: { 200: ok, 401: unauthorized } }).auth,
+    ).toBe("owner");
+    expect(defineRoute({ ...base, responses: { 200: ok } }).auth).toBe("public");
+  });
+
+  it("refuses a route without a known auth level", () => {
+    expect(() =>
+      defineRoute({ ...base, auth: "anyone" as "public", responses: { 200: ok } }),
+    ).toThrow(/auth/);
+  });
 
   it("refuses a server-only record as a response", () => {
     expect(() =>
@@ -121,6 +148,24 @@ describe("wire shapes", () => {
       lastSeq: 9,
     });
     expect(EventStreamFrame.safeParse({ kind: "event", event: { seq: 1 } }).success).toBe(false);
+  });
+
+  it("tells a locked-out client when to try again", () => {
+    expect(ApiError.parse({ code: "unauthorized" })).toEqual({
+      code: "unauthorized",
+      issues: [],
+      retryAfterSeconds: null,
+    });
+    expect(ApiError.parse({ code: "too_many_attempts", retryAfterSeconds: 60 })).toMatchObject({
+      retryAfterSeconds: 60,
+    });
+    expect(ApiError.safeParse({ code: "too_many_attempts", retryAfterSeconds: 0 }).success).toBe(
+      false,
+    );
+  });
+
+  it("closes the stream with a session code the client can branch on", () => {
+    expect(StreamCloseCode).toEqual({ sessionEnded: 4401, sessionLocked: 4423 });
   });
 
   it("carries i18n keys, not English, in API issues", () => {

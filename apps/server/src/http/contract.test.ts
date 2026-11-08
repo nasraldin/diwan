@@ -72,13 +72,18 @@ describe("contract conformance", () => {
     expect(await expectConforms(listEvents, response)).toEqual({
       code: "bad_request",
       issues: [{ path, message }],
+      retryAfterSeconds: null,
     });
   });
 
   it("answers unknown routes with a 404 ApiError", async () => {
     const response = await fetch(`${server.url}/v1/nope`);
     expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ code: "not_found", issues: [] });
+    expect(await response.json()).toEqual({
+      code: "not_found",
+      issues: [],
+      retryAfterSeconds: null,
+    });
   });
 });
 
@@ -90,6 +95,7 @@ describe("public views", () => {
     path: "/v1/test-accounts",
     summary: "Test",
     tags: ["test"],
+    auth: "public",
     responses: { 200: { description: "Account", schema: ProviderAccount } },
   });
   const record = {
@@ -130,7 +136,7 @@ describe("public views", () => {
     const instance = await app({ ...record, state: "not-a-state" });
     const response = await instance.inject({ method: "GET", url: "/v1/test-accounts" });
     expect(response.statusCode).toBe(500);
-    expect(response.json()).toEqual({ code: "internal", issues: [] });
+    expect(response.json()).toEqual({ code: "internal", issues: [], retryAfterSeconds: null });
     await instance.close();
   });
 });

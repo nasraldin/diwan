@@ -43,10 +43,16 @@ export const listEvents = defineRoute({
   description:
     "Events after a seq, oldest first. Clients that cannot hold a WebSocket open (iOS in the background) catch up with this.",
   tags: ["events"],
+  auth: "owner",
   query: ListEventsQuery,
   responses: {
     200: { description: "A page of events", schema: EventPage },
     400: { description: "Invalid query", schema: ApiError },
+    401: {
+      description:
+        "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+      schema: ApiError,
+    },
     409: {
       description: "`after` is past the end of the log (cursor_ahead): read again from 0",
       schema: ApiError,
@@ -69,6 +75,14 @@ export const eventStream = {
   query: z.object({ after }),
 } as const;
 export type EventStreamQuery = z.output<typeof eventStream.query>;
+
+/**
+ * WebSocket close codes the server uses on /v1/events/stream when a session stops being valid.
+ * `sessionEnded`: revoked, expired or signed out; sign in again. `sessionLocked`: idle-locked;
+ * unlock, then reconnect with the last seq received.
+ */
+export const StreamCloseCode = { sessionEnded: 4401, sessionLocked: 4423 } as const;
+export type StreamCloseCode = (typeof StreamCloseCode)[keyof typeof StreamCloseCode];
 
 export const EventStreamFrame = publish(
   z.discriminatedUnion("kind", [

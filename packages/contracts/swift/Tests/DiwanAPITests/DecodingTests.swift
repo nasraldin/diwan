@@ -138,6 +138,128 @@ import Testing
     #expect(error.issues?.first?.message == "validation.issue.too_big")
   }
 
+  @Test func authShapesDecode() throws {
+    let device = Data(
+      """
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "MacBook",
+        "platform": "macos",
+        "locale": "ar",
+        "lastSeenAt": "2026-11-07T07:13:00.000Z",
+        "revokedAt": null,
+        "createdAt": "2026-11-07T07:13:00.000Z",
+        "confirmedAt": null
+      }
+      """.utf8)
+    let session = Data(
+      """
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "deviceId": "00000000-0000-4000-8000-000000000002",
+        "createdAt": "2026-11-07T07:13:00.000Z",
+        "lastActiveAt": "2026-11-07T07:13:00.000Z",
+        "expiresAt": "2026-12-07T07:13:00.000Z",
+        "idleLockMinutes": 30
+      }
+      """.utf8)
+    let owner = Data(
+      """
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "fullName": "Layla Haddad",
+        "preferredName": "Layla",
+        "email": "owner@example.com",
+        "passkeys": [{
+          "id": "Y3JlZGVudGlhbA",
+          "name": "MacBook Touch ID",
+          "publicKey": "cHVibGljLWtleQ",
+          "counter": 3,
+          "transports": ["internal", "hybrid"],
+          "deviceId": "00000000-0000-4000-8000-000000000002",
+          "deviceType": "multiDevice",
+          "backedUp": true,
+          "createdAt": "2026-11-07T07:13:00.000Z",
+          "lastUsedAt": null
+        }],
+        "timezone": "Asia/Dubai",
+        "workingHours": { "days": [1, 2, 3, 4, 5], "start": "09:00", "end": "18:00" },
+        "updatePreference": "balanced",
+        "createdAt": "2026-11-07T07:13:00.000Z",
+        "twoStepEnabled": true
+      }
+      """.utf8)
+
+    let decodedDevice = try decoder().decode(Components.Schemas.Device.self, from: device)
+    let decodedSession = try decoder().decode(Components.Schemas.Session.self, from: session)
+    let decodedOwner = try decoder().decode(Components.Schemas.Owner.self, from: owner)
+
+    #expect(decodedDevice.confirmedAt == nil)
+    #expect(decodedDevice.createdAt == Date(timeIntervalSince1970: 1_794_035_580))
+    #expect(decodedSession.idleLockMinutes == 30)
+    #expect(decodedSession.lastActiveAt == Date(timeIntervalSince1970: 1_794_035_580))
+    #expect(decodedOwner.twoStepEnabled)
+    #expect(decodedOwner.passkeys.first?.deviceType == .multiDevice)
+    #expect(decodedOwner.passkeys.first?.lastUsedAt == nil)
+  }
+
+  @Test func deviceEventsAndNotificationsDecode() throws {
+    let event = Data(
+      """
+      {
+        "seq": 41,
+        "at": "2026-11-07T07:13:00.000Z",
+        "type": "device.updated",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "name": "MacBook",
+          "platform": "macos",
+          "locale": "en",
+          "lastSeenAt": "2026-11-07T07:13:00.000Z",
+          "revokedAt": "2026-11-07T07:13:00.000Z",
+          "createdAt": "2026-11-07T07:13:00.000Z"
+        }
+      }
+      """.utf8)
+    let notification = Data(
+      """
+      {
+        "id": "00000000-0000-4000-8000-000000000040",
+        "event": "auth.new_device",
+        "severity": "critical",
+        "title": { "en": "New sign-in", "ar": "تسجيل دخول جديد" },
+        "body": { "en": "", "ar": "" },
+        "workItemId": null,
+        "deviceId": "00000000-0000-4000-8000-000000000002",
+        "threadKey": "auth",
+        "actions": [],
+        "readAt": null,
+        "deliveries": []
+      }
+      """.utf8)
+
+    let decodedEvent = try decoder().decode(Components.Schemas.DomainEvent.self, from: event)
+    let decodedNotification = try decoder().decode(
+      Components.Schemas.Notification.self, from: notification)
+
+    guard case .device_updated(let updated) = decodedEvent else {
+      Issue.record("Expected .device_updated, got \(decodedEvent)")
+      return
+    }
+    #expect(updated.payload.revokedAt != nil)
+    #expect(updated.payload.confirmedAt == nil)  // key left out entirely
+    #expect(decodedNotification.deviceId == "00000000-0000-4000-8000-000000000002")
+  }
+
+  @Test func lockedSignInSaysWhenToRetry() throws {
+    let error = try decoder().decode(
+      Components.Schemas.ApiError.self,
+      from: Data(#"{ "code": "too_many_attempts", "issues": [], "retryAfterSeconds": 300 }"#.utf8))
+
+    #expect(error.code == "too_many_attempts")
+    #expect(error.retryAfterSeconds == 300)
+  }
+
   @Test func clientHasTheServerOperations() {
     // Compile-time check that the generated client exposes each route by its operationId.
     let operations: [Any] = [Client.getHealth, Client.listEvents]

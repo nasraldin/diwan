@@ -30,6 +30,11 @@ const allowedLatin = new Set([
   "30m",
   "a–f",
   "3f9a2c1",
+  "Touch",
+  "Face",
+  "ID",
+  "ABCDE-FGHJK",
+  "ABCD-EFGH-JKMN",
 ]);
 
 const LRI = "\u2066";

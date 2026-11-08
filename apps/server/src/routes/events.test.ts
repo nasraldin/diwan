@@ -98,7 +98,11 @@ describe("GET /v1/events/stream (WebSocket)", () => {
       });
     });
     expect(status).toBe(400);
-    expect(body).toEqual({ code: "bad_request", issues: [{ path: ["query", "after"], message }] });
+    expect(body).toEqual({
+      code: "bad_request",
+      issues: [{ path: ["query", "after"], message }],
+      retryAfterSeconds: null,
+    });
   });
 });
 
@@ -121,7 +125,11 @@ describe("cursor past the end of the log (restored or reset database)", () => {
     const ahead = (await server.eventLog.head()) + 1000;
     const response = await fetch(`${server.url}/v1/events?after=${String(ahead)}`);
     expect(response.status).toBe(409);
-    expect(await response.json()).toEqual({ code: "cursor_ahead", issues: [] });
+    expect(await response.json()).toEqual({
+      code: "cursor_ahead",
+      issues: [],
+      retryAfterSeconds: null,
+    });
   });
 });
 
@@ -156,7 +164,11 @@ describe("GET /v1/events", () => {
       await admin.end();
       const response = await fetch(`${fresh.url}/v1/events`);
       expect(response.status).toBe(500);
-      expect(await response.json()).toEqual({ code: "internal", issues: [] });
+      expect(await response.json()).toEqual({
+        code: "internal",
+        issues: [],
+        retryAfterSeconds: null,
+      });
     } finally {
       await fresh.stop();
     }

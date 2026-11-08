@@ -23,6 +23,7 @@ export const getHealth = defineRoute({
   description:
     "200 when the server can serve requests; 503 while the database is down or not migrated.",
   tags: ["system"],
+  auth: "public",
   responses: {
     200: { description: "Ready", schema: Health },
     503: { description: "Not ready", schema: Health },

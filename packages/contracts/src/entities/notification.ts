@@ -48,6 +48,9 @@ export const Notification = publish(
       title: LocalizedText,
       body: LocalizedText,
       workItemId: Id.nullable().default(null),
+      deviceId: Id.nullable()
+        .default(null)
+        .describe("The device this is about (new sign-in, revoked device), if any"),
       threadKey: z.string().min(1).describe("Groups notifications per task"),
       actions: z.array(NotificationAction),
       readAt: Timestamp.nullable().default(null),

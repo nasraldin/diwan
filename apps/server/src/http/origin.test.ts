@@ -118,7 +118,11 @@ describe("request guard (no web page can use the API behind the owner's back)", 
       headers: { origin: "https://evil.example" },
     });
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ code: "forbidden", issues: [] });
+    expect(await response.json()).toEqual({
+      code: "forbidden",
+      issues: [],
+      retryAfterSeconds: null,
+    });
   });
 
   it("refuses a non-loopback Host while listening on loopback (DNS rebinding)", async () => {
