@@ -147,6 +147,20 @@ describe("SignInService.completeSignIn", () => {
     expect(result.session.id).not.toBe(known.session.id);
   });
 
+  it("two concurrent sign-ins of one known device leave exactly one live session", async () => {
+    const known = await signInNewDevice(server);
+    const results = await Promise.all([
+      signIn({ device: MAC, credential: credentialOf(known) }),
+      signIn({ device: MAC, credential: credentialOf(known) }),
+    ]);
+    const live = [];
+    for (const result of results) {
+      const session = await server.auth.store.findSessionById(result.session.id);
+      if (session?.revokedAt === null) live.push(session.id);
+    }
+    expect(live).toHaveLength(1);
+  });
+
   it("the first device, created with the owner, is confirmed and announced to no one", async () => {
     const head = await server.eventLog.head();
     const result = await signIn({ device: MAC, credential: null, ownerCreated: true });

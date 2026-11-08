@@ -35,7 +35,7 @@ Error states: weak password, breached password, passkey cancelled (can skip).
 - Primary: **Create workspace** → transition into S14 with the sidebar appearing.
 
 ## Sign-in (returning)
-Card: lockup, "Welcome back, Nasr" · **Sign in with Touch ID** (primary) · "Use password" · "Use recovery code". After 5 failed attempts: 1-minute lock + Critical notification to other devices.
+Card: lockup, "Welcome back, Nasr" · **Sign in with Touch ID** (primary) · "Use password" · "Use recovery code". After 5 failed attempts: a lock (1 minute, longer if it happens again) + Critical notification to other devices.
 
 ## iOS / web
 Same steps for **server pairing**: iOS starts with A1 → "Connect to your Diwan" (scan QR from desktop Settings → Devices, or enter server URL + sign in) → Face ID enable → notifications permission. iOS never creates the owner.

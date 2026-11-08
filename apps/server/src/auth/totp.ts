@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const PERIOD_SECONDS = 30;
@@ -48,9 +48,11 @@ export function verifyTotp(
 ): number | null {
   if (!/^\d{6}$/.test(code)) return null;
   const current = Math.floor(now.getTime() / 1000 / PERIOD_SECONDS);
+  const given = Buffer.from(code, "utf8");
   for (const step of [current - 1, current, current + 1]) {
     if (lastUsedStep !== null && step <= lastUsedStep) continue;
-    if (totpCode(secret, step) === code) return step;
+    // Both are 6 ASCII digits, so the buffers have equal length.
+    if (timingSafeEqual(Buffer.from(totpCode(secret, step), "utf8"), given)) return step;
   }
   return null;
 }

@@ -34,7 +34,7 @@ Diwan executes code-writing agents with access to repositories and credentials. 
 - Password: argon2id, ≥ 12 chars, offline breached-password check. Passkeys (Touch ID / Face ID) recommended as default sign-in. Optional TOTP. 10 hashed single-use recovery codes.
 - TOTP secret: encrypted at rest the same way as code host tokens (libsodium sealed box, key from the server secret, §3a), because it cannot be hashed: the server must read it to check each code. The owner record stores only a reference (`secretRef`). The secret is shown once, as the enrolment QR code, and never again.
 - Sessions per device with rotating refresh tokens; idle lock (desktop 30 min, web 15 min, iOS on app background > 5 min for approval screens).
-- 5 failed attempts → 1-minute lock + Critical notification; new-device sign-in → Critical notification with Revoke.
+- 5 failed password, two-step-code or recovery-code attempts in a row → sign-in lock + one Critical notification per lock. Consecutive locks last 1, 5, 15, then 60 minutes (60 from the 4th on); a successful sign-in resets the count and the escalation. A locked attempt answers 429 `too_many_attempts` with `retryAfterSeconds` and `Retry-After`, without checking the password. Asking for the two-step code is not a failure. Passkey sign-in still works during a lock. New-device sign-in → Critical notification with Revoke.
 - The Assistant never reads or fills auth fields, tokens or secrets.
 
 ## 3a. Code host credentials

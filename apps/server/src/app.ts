@@ -15,6 +15,7 @@ import type { EventNotifier } from "./events/notifier.js";
 import { registerErrorHandling } from "./http/errors.js";
 import { registerRequestGuard } from "./http/origin.js";
 import { serializerCompiler, validatorCompiler } from "./http/zod.js";
+import { registerAuthRoutes } from "./routes/auth.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerOwnerRoutes } from "./routes/owner.js";
 import { registerSystemRoutes } from "./routes/system.js";
@@ -48,8 +49,10 @@ export interface AuthServices {
   store: AuthStore;
   sessions: SessionService;
   streams: StreamRegistry;
-  /** The device part of every sign-in. */
+  /** The device part of every sign-in, and the failed-attempt lock. */
   signIn: SignInService;
+  /** Encrypted secrets (TOTP); the same store as {@link AppDependencies.secrets}. */
+  secrets: SecretStore;
 }
 
 /** Largest request body accepted (1 MiB). Event payloads are summaries, never files. */
@@ -136,6 +139,13 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     setupCode: deps.setupCode,
     now: deps.now,
     host: deps.host,
+  });
+  registerAuthRoutes(app, {
+    store: deps.auth.store,
+    sessions: deps.auth.sessions,
+    signIn: deps.auth.signIn,
+    secrets: deps.secrets,
+    now: deps.now,
   });
   registerEventRoutes(app, {
     eventLog: deps.eventLog,

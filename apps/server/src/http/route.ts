@@ -47,9 +47,16 @@ export function isLocalRequest(request: FastifyRequest): boolean {
 
 const STEP_UP: ReadonlySet<string> = new Set(STEP_UP_OPERATIONS);
 
-/** A status the route documents, with a body that status's schema accepts. */
+/**
+ * A status the route documents, with a body that status's schema accepts, and any response
+ * headers to set (e.g. `Retry-After`).
+ */
 export type RouteResult<R extends RouteDefinition> = {
-  [S in keyof R["responses"] & number]: { status: S; body: RouteReply<R, S> };
+  [S in keyof R["responses"] & number]: {
+    status: S;
+    body: RouteReply<R, S>;
+    headers?: Record<string, string>;
+  };
 }[keyof R["responses"] & number];
 
 export type RouteHandler<R extends RouteDefinition> = (
@@ -101,6 +108,7 @@ export function registerRoute<R extends RouteDefinition>(
       // Plain types here: the serializer compiler checks the body against this status's schema.
       const status: number = result.status;
       const body: unknown = result.body;
+      if (result.headers !== undefined) void reply.headers(result.headers);
       return reply.code(status).send(body);
     },
   });

@@ -51,12 +51,8 @@ async function expectConforms(route: RouteDefinition, response: Response): Promi
 /** Routes in @diwan/contracts the server does not serve yet. */
 // DIW-106 Tasks 7–10 remove entries; must be empty when DIW-106 is done.
 const NOT_YET_SERVED = new Set([
-  "signInWithPassword",
-  "signInWithRecoveryCode",
   "getPasskeySignInOptions",
   "signInWithPasskey",
-  "refreshSession",
-  "signOut",
   "getUnlockOptions",
   "unlockSession",
   "getPasskeyRegistrationOptions",

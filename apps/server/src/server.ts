@@ -103,6 +103,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       streams,
       sessions,
       signIn: new SignInService({ store, sessions, eventLog, notify }),
+      secrets,
     };
     // Only while there is no owner. Shown once the port is open, and never logged.
     let announce: (() => void) | undefined;

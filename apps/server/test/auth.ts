@@ -43,7 +43,7 @@ export const authHeaders = (accessToken: string): Record<string, string> => ({
 
 /**
  * Inserts a device and signs it in, straight through `AuthStore` and `SessionService`
- * (the sign-in routes arrive in DIW-106 Task 8).
+ * (quicker than the sign-in routes when a test only needs a signed-in device).
  */
 export async function signInNewDevice(
   server: RunningServer,

@@ -7,7 +7,7 @@ import {
   type UpdatePreference,
   type WorkingHours,
 } from "@diwan/contracts";
-import { and, asc, eq, isNull, lt, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, isNull, lt, type SQL, sql } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";
 import { devices, owner, passkeys, recoveryCodes, sessions } from "../db/schema.js";
@@ -26,6 +26,13 @@ export interface NewOwner {
   workingHours: WorkingHours;
   updatePreference: UpdatePreference;
   passwordHash: string;
+}
+
+/** The owner's failed-attempt lock state (docs/14 §2). */
+export interface AttemptState {
+  failedAttempts: number;
+  lockCount: number;
+  lockedUntil: Date | null;
 }
 
 /** Device fields that change after it is created. */
@@ -176,7 +183,69 @@ export class AuthStore {
     return Owner.parse({ ...record, twoStepEnabled: record.totp !== null });
   }
 
+  /** The lock state; pass `lock` inside a transaction to hold the owner row until it commits. */
+  async getAttemptState(tx: Executor = this.db, lock = false): Promise<AttemptState | null> {
+    const query = tx
+      .select({
+        failedAttempts: owner.failedAttempts,
+        lockCount: owner.lockCount,
+        lockedUntil: owner.lockedUntil,
+      })
+      .from(owner);
+    const [row] = lock ? await query.for("update") : await query;
+    return row ?? null;
+  }
+
+  /** Adds one failed attempt in a single statement; returns the state after it. */
+  async addFailedAttempt(tx: Executor = this.db): Promise<AttemptState> {
+    const [row] = await tx
+      .update(owner)
+      .set({ failedAttempts: sql`${owner.failedAttempts} + 1` })
+      .returning({
+        failedAttempts: owner.failedAttempts,
+        lockCount: owner.lockCount,
+        lockedUntil: owner.lockedUntil,
+      });
+    if (row === undefined) throw new Error("no owner to count a failed attempt for");
+    return row;
+  }
+
+  /** Locks sign-in until `until`: one more lock, and the failure count starts again. */
+  async lockSignIn(until: Date, tx: Executor = this.db): Promise<void> {
+    await tx
+      .update(owner)
+      .set({ lockedUntil: until, lockCount: sql`${owner.lockCount} + 1`, failedAttempts: 0 });
+  }
+
+  /** A successful sign-in: no failures, and the next lock is the shortest again. */
+  async resetFailedAttempts(tx: Executor = this.db): Promise<void> {
+    await tx.update(owner).set({ failedAttempts: 0, lockCount: 0 });
+  }
+
+  /** Records the TOTP step just used, so its code cannot be used again. */
+  async setTotpLastUsedStep(step: number, tx: Executor = this.db): Promise<void> {
+    await tx.update(owner).set({ totpLastUsedStep: step });
+  }
+
   // ── Recovery codes ───────────────────────────────────────────────────────
+
+  /** Marks the unused code with this hash used, atomically; false when there is none. */
+  async useRecoveryCode(hash: string, at: Date, tx: Executor = this.db): Promise<boolean> {
+    const rows = await tx
+      .update(recoveryCodes)
+      .set({ usedAt: at })
+      .where(and(eq(recoveryCodes.hash, hash), isNull(recoveryCodes.usedAt)))
+      .returning({ id: recoveryCodes.id });
+    return rows.length > 0;
+  }
+
+  async countUnusedRecoveryCodes(tx: Executor = this.db): Promise<number> {
+    const [row] = await tx
+      .select({ left: count() })
+      .from(recoveryCodes)
+      .where(isNull(recoveryCodes.usedAt));
+    return row?.left ?? 0;
+  }
 
   async insertRecoveryCodes(
     hashes: readonly string[],
@@ -208,16 +277,21 @@ export class AuthStore {
     return row === undefined ? null : toDeviceRecord(row);
   }
 
-  /** The device with this id and key hash, revoked or not; null if either does not match. */
+  /**
+   * The device with this id and key hash, revoked or not; null if either does not match. Pass
+   * `lock` inside a transaction to hold the device row until it commits.
+   */
   async findDeviceByKey(
     deviceId: string,
     keyHash: string,
     tx: Executor = this.db,
+    lock = false,
   ): Promise<DeviceRecord | null> {
-    const [row] = await tx
+    const query = tx
       .select()
       .from(devices)
       .where(and(eq(devices.id, deviceId), eq(devices.keyHash, keyHash)));
+    const [row] = lock ? await query.for("update") : await query;
     return row === undefined ? null : toDeviceRecord(row);
   }
 
