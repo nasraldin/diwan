@@ -8,10 +8,11 @@ Depends on PR #21 (Phase 1 follow-ups: `error.*` keys, DIW-106 row duties), stil
 - [x] Plan written (11 tasks)
 - [x] Owner approved the plan (2026-11-08); run subagent-driven
 - [x] Tasks 1–11 (Task 11: docs match the build; Compose-path check passed, see Evidence)
+- [x] Final whole-branch review; its findings fixed (2026-11-08, see "Decisions made during the run")
 - [ ] PR, CI green, review, HANDOFF removed
 
 ## Next
-Final whole-branch review, then PR "DIW-106 Owner auth" (AC checklist below, Compose-path log lines in the PR body). Remove this file in a final commit once CI is green and the review is done.
+Final review fixes are done (`pnpm verify` green). Next: the owner merges #21 and #23; then merge `main` into this branch, and open PR "DIW-106 Owner auth" (AC checklist below, Compose-path log lines in the PR body). Remove this file in a final commit once CI is green and the review is done.
 
 ## Evidence (docs/15 › DIW-106 acceptance criteria → tests)
 - US-13 owner creation, first run only: `routes/owner.test.ts` › "creates the owner and signs in on the first device", "status before and after owner creation".
@@ -49,6 +50,13 @@ Final whole-branch review, then PR "DIW-106 Owner auth" (AC checklist below, Com
 - Owner without a passkey whose session idle-locks signs in again with password on the same device (no new-device alert); unlock itself is passkey-only.
 - Stream closes with 4401 (session ended) or 4423 (idle-locked); the event routes don't count as activity.
 - `createOwner` takes timezone; working hours and update preference get defaults until DIW-111 adds the B2 update.
+
+## Decisions made during the run (final review, 2026-11-08)
+- Logged errors never carry query parameters: the logger's `err` serializer keeps only the type, SQL text and scrubbed cause of a drizzle `DrizzleQueryError`, and only the code and names (constraint, table, column) of a Postgres error (`logger.test.ts` › "logs a failed query's SQL and cause code, never its parameters").
+- Controller ruling: recovery codes are stored as HMAC-SHA256 hex under `HKDF-SHA256(secretKey, no salt, info "diwan:recovery-code", 32 bytes)`, derived once at start, instead of plain SHA-256. No migration (no live data). docs/14 §3, docs/04 and the plan updated.
+- Controller ruling, reversed after a security review: revoking a device deletes every `singleDevice` passkey bound to it, whatever transports it claims. A transport filter (keep usb/nfc/ble/smart-card keys) was tried and reverted, because transports are unauthenticated client hints; a hardware security key used on a revoked device must be registered again.
+- Controller ruling: `revokeDevice` is a step-up operation (`STEP_UP_OPERATIONS`); 401 `reauth_required` after 10 minutes. The new-device notification's Revoke therefore asks for the passkey first on an older session (docs/03, docs/08, docs/14).
+- Unlock applies the same user-handle check as passkey sign-in; sign-out reads the ended session whatever its device's state, so a concurrent device revoke cannot turn it into a 500.
 
 ## Open questions
 - None blocking. Risk for DIW-111: WebAuthn Touch ID inside Electron needs checking early.
