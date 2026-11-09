@@ -75,10 +75,20 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
    *Usage today* (S01). They need data this task doesn't have (projects, tasks, budgets, history).
 
 ## Done
-- (nothing yet — plan only)
+- Contracts: nullable `RunUsage.costUsd` / `UsageRecord.costUsd`, `getUsage` + `UsageSummary` family,
+  OpenAPI regenerated, Swift client builds and its tests pass.
+- Codex adapter: usage `costUsd: null`.
+- Server: migration `0005_usage` (+ backfill, tested), usage records / limit events written with the
+  events, `dayBounds` (DST, midnight gap, date line), `summary.ts`, `UsageStore`, `GET /v1/usage`
+  (route tests: today in Dubai, rollover, subscription ≈, unpriced, replay, limits, remaining, 401).
 
 ## Next
-- Contracts → server → desktop → e2e → docs.
+- Usage overflow hardening (coordinator's security finding): per-event bounds in the contract,
+  flagged at the runner with a typed, logged reason; numeric aggregation with safe conversion and an
+  explicit capped state; red-first tests.
+- Desktop (Run view, Home rows, Usage view), i18n, e2e screenshots, docs.
+- After PR #46 (DIW-111) lands: merge main and renumber `0005_usage` → `0006_usage` (it adds
+  `0005_workspaces`); regenerate the i18n fixture.
 
 ## Open questions
 - None blocking. Design questions for the owner are listed in the PR (Usage view “today” frame,
