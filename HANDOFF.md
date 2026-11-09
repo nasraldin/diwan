@@ -1,7 +1,7 @@
 # HANDOFF — DIW-113 Desktop shell
 
 Branch `diwan/DIW-113-desktop-shell` (worktree `/Users/nasr/Sources/diwan-wt/DIW-113`), merged with
-origin/main 77613ab (DIW-109). **No PR yet** — checkpoint at the coordinator's request.
+origin/main 27194ff (DIW-110). PR open (see the PR for AC → evidence and the Figma difference list).
 
 AC: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder ·
 pause/stop · EN/AR switch · DOM types only in `apps/desktop` and `packages/ui` tsconfigs · page from a
@@ -22,35 +22,29 @@ custom protocol and `grantFileProtocolExtraPrivileges` off.
 - Renderer (React + Vite, `src/renderer`, own tsconfig with DOM): starting surface, S12 sign-in
   (password, wrong password), shell (sidebar expanded/collapsed/auto-collapse overlay, ⌘\, machines),
   Home Running now (rows, empty, loading, error, offline banner, paused rows, Pause per row), Start-run
-  dialog, Run view (header Pause/Stop, summary, Timeline, Terminal = xterm.js transcript, Files changed,
-  Paused + Resume, Failed + Retry + log tail, details rail), Language Switch EN/AR live.
+  dialog, Run view (header across both columns with Pause/Stop, summary, Timeline, Terminal = xterm.js
+  transcript, Files changed, Paused + Resume under the tabs, Failed + Retry + log tail with tabs kept,
+  details rail), Language Switch EN/AR live.
 - Contracts: `RunSpec.folder`, `Run` gains adapter/taskKey/title/branch/folder (workItemId/profileId
   nullable), routes listRuns/startRun/getRun/listRunEvents/pauseRun/resumeRun/stopRun, `run.updated`
   event, error codes runner_unavailable/run_refused/run_not_active, `validation.runRefused*`, OpenAPI.
 - Server: `runs` table (migration 0004_runs), pure projection `applyRunEvent`, run routes; resume =
   continuation run on the same branch (paused or failed → handed_off).
 - Runner: local folder as main clone (validated: absolute, git top folder, not inside .diwan), base HEAD.
-- i18n: all strings EN + MSA, validateCatalog clean, context args, fixture regenerated.
-- Docs: 03 (routes, runs, §2.7b fuse, new §2.7c desktop shell), 04 Run, 13 deps, S01/S04 implementation notes.
-- Tests: server `runs.test.ts` (5) + `projection.test.ts`; runner local-folder tests; desktop
-  protocol/preferences/ipc/fuses tests; **e2e `apps/desktop/e2e/shell.e2e.test.ts` passed 6/6** (real
-  Electron + embedded control plane + real RunnerDaemon with a test-only fake claude-code adapter:
-  diwan:// page, file:// refused, sign-in, Home, start a run on a temp git folder, live timeline/terminal/
-  files, pause, resume, stop, failed run), screenshots in `apps/desktop/e2e/screenshots/*.jpg`
-  (EN/AR × light/dark per state, collapsed sidebar).
+- i18n, docs (03, 04, 13, S01/S04 notes), tests (server, runner, desktop units, e2e).
+- Session 2 (this builder): errors are kept as message keys so they follow a live EN/AR switch
+  (sign-in, Home, Start a run, Run view — a real bug); e2e now covers Offline for real (kills the
+  control plane's server, banner, reconnect), Start a run and Wrong password in all four variants;
+  Figma comparison fixes (S04 layout, failed keeps tabs, banners under tabs, folder by name, Arabic
+  terminal status isolated + Readex Pro fallback); 52 screenshots (13 states × EN/AR × light/dark);
+  packaged app fuses read and diwan:// checked in the packaged build.
 
-## Not verified yet / unfinished
-- `pnpm verify` on the merged head: **green, 49/49 tasks** (after adding `folder: null` to the adapters contract harness).
-- The e2e was last run before switching screenshots to CSS-scale JPEG and before the Retry change; the
-  committed JPGs were down-converted from the 2× PNGs. Re-run the e2e to regenerate them.
-- Packaged-app fuse evidence: run `pnpm turbo run package --filter @diwan/desktop` and read the fuses
-  (`npx @electron/fuses read --app apps/desktop/release/mac-arm64/Diwan.app`) — not done.
-- Figma-vs-screenshot difference list for the PR — not written. Known: toolbar Search/Pause all/Ask
-  Diwan, Needs you, Since you last looked, rail, workspace switcher/projects not built (no data source);
-  Language Switch placed in the app toolbar (no Figma frame); Start-run dialog composed from library
-  parts (no Figma frame); terminal ANSI colours use nearest tokens (lapis/emerald/rose-300) instead of
-  Figma's raw hex; aurora uses the Figma SVG assets.
-- Independent review pass not done.
+## Verification (merged head)
+- `pnpm verify --force`: 49/49 tasks; `e2e/shell.e2e.test.ts` 7/7; `e2e/app.e2e.test.ts` 1/1.
+- Packaged `release/mac-arm64/Diwan.app` (`@electron/fuses` 1.8.0 read): GrantFileProtocolExtraPrivileges
+  Disabled, RunAsNode Disabled, OnlyLoadAppFromAsar Enabled, EmbeddedAsarIntegrityValidation Enabled.
+  Launched over CDP: page `diwan://app/index.html`, `fetch("file:///etc/hosts")` refused, bridge present,
+  no process left after quit.
 
 ## Decisions (cost if wrong)
 1. Session in the main process, page never holds tokens (cost: DIW-111 must use `window.diwan.session`).
@@ -62,14 +56,15 @@ custom protocol and `grantFileProtocolExtraPrivileges` off.
 7. Plain CSS instead of Tailwind; Figma effect styles kept once in `packages/ui/src/styles/effects.css`
    (effect styles have no token export) and Mono font family literal (`font/mono` not exported yet).
 8. Language autonyms (EN / عربي) are fixed in the Language Switch component, as in the library.
+9. Offline banner body says “Diwan reconnects on its own” instead of Figma's “Changes are saved and
+   sent when the connection is back”: nothing is queued offline yet, so Figma's line would be untrue
+   (cost: copy change when an outbox exists).
+10. Run details show the folder's name with the full path on hover (a long path wrapped to 7 lines).
 
 ## Open questions (owner)
 - Figma frames for: Start a run dialog, Language Switch in the app toolbar, signed-out state before an
   owner exists (until DIW-111 the app cannot create the owner).
 - Brand aurora colours and effect styles as tokens?
 
-## Next (exact)
-1. `git fetch && git merge origin/main`, then `pnpm verify` again.
-2. `pnpm turbo run build --filter=@diwan/desktop... && cd apps/desktop && rm -rf e2e/screenshots && npx vitest run e2e/shell.e2e.test.ts`; commit screenshots.
-3. Package and read fuses (above) for AC evidence.
-4. Fresh-context review, Figma comparison list, then open PR `DIW-113 Desktop shell: sidebar, Home, Run view, start a run on a local folder`.
+## Next
+- Independent review (coordinator), then HANDOFF removal and merge by the coordinator.
