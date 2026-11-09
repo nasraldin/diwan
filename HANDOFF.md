@@ -131,3 +131,6 @@ US-14 timings under load (s from launch): workspaceCreated 12.5
 | UI-N4 | EN `unknownPrivate` "While you set up your account…"; AR `timeLeft` «تتبقّى دقيقتان» | catalogs |
 
 Decision (UI-N3, cost if wrong): a Mac with no first-run record for a place never rotates codes; if the owner in fact never saved the codes shown on another device, they must regenerate them later (Settings › Account, not built yet) — cheaper than silently invalidating codes someone saved.
+
+### Verification after N1/N2/UI-N1–N4 (merged with origin/main 840226d)
+`pnpm verify --force` with `yes` × ncpu/2 (trap-killed, 0 left): Tasks 49 successful, 49 total (0 cached); desktop ✓ first-run.e2e (15) ✓ shell.e2e (10) ✓ app.e2e (1) ✓ webauthn-origin.e2e (1) ✓ session.integration (2) ✓ session.test (7), Tests 419 passed | 11 skipped; server 382; i18n 9520; ui 62. US-14 under load: workspace created at 14.4 s.
