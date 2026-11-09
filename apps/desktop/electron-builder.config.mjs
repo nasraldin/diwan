@@ -1,0 +1,91 @@
+// electron-builder (docs/13 §1 Packaging): the macOS app with the embedded control plane.
+// `pnpm turbo run package --filter @diwan/desktop` builds, vendors and runs this. docs/03 §2.7b has the layout.
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+import { postgresBinaries } from "./dist/control-plane/postgres.js";
+import { withEntitlementsPerFile } from "./dist/packaging/entitlements.js";
+import { minimumMacOS } from "./dist/packaging/macho.js";
+import { VENDOR } from "./dist/vendor/manifest.js";
+import { ensureVendored } from "./dist/vendor/vendor.js";
+
+/** electron-builder's own signer (@electron/osx-sign with retries), wrapped below. */
+const { sign } = createRequire(createRequire(import.meta.url).resolve("electron-builder"))(
+  "app-builder-lib/out/codeSign/macCodeSign.js",
+);
+
+// A certificate without its name would silently give an ad-hoc build: refuse instead.
+if (process.env["CSC_LINK"] && !process.env["CSC_NAME"]) {
+  throw new Error("CSC_LINK is set without CSC_NAME: name the Developer ID identity to sign with");
+}
+const identity = process.env["CSC_NAME"] ?? "-";
+
+// The vendored programs (checked against their pinned SHA-256; a stale or altered copy fails
+// here, before anything is signed) and Postgres set the lowest macOS the app runs on.
+const vendorRoot = fileURLToPath(new URL("vendor/", import.meta.url));
+const programs = await Promise.all(
+  Object.keys(VENDOR).map((tool) => ensureVendored(vendorRoot, tool)),
+);
+const minimumSystemVersion = await minimumMacOS([...programs, postgresBinaries().postgres]);
+
+/** `vendor/<tool>/<version>/darwin-<arch>/` → `Contents/Resources/vendor/…`, where vendorRoot() looks. */
+const vendored = Object.entries(VENDOR).map(([tool, spec]) => ({
+  from: `vendor/${tool}/${spec.version}/darwin-\${arch}`,
+  to: `vendor/${tool}/${spec.version}/darwin-\${arch}`,
+}));
+
+/** @type {import("electron-builder").Configuration} */
+export default {
+  appId: "io.github.nasraldin.diwan",
+  productName: "Diwan",
+  directories: { output: "release", buildResources: "build" },
+  // Compiled main, preload, guard and renderer page; sources, tests and vendor/ stay out.
+  // The workspace packages are copied whole; keep only what their `files` publish.
+  files: [
+    "dist/**/*",
+    "!dist/packaging/**",
+    "package.json",
+    "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
+    "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
+    // Build logs and caches.
+    "!node_modules/@diwan/*/{.turbo,coverage}/**",
+    "!**/*.{log,tsbuildinfo}",
+  ],
+  extraResources: vendored,
+  asar: true,
+  // The vendored Node.js runs the guard and the API, and spawn(2) runs Postgres: none of them can
+  // read an asar, so they get real files (src/main/paths.ts unpackedPath).
+  // package.json goes too, so the vendored Node.js reads `"type": "module"` for the guard.
+  asarUnpack: ["package.json", "dist/control-plane/**", "node_modules/**"],
+  // No native Node modules: the API runs on the vendored Node.js, and nothing is rebuilt for Electron.
+  npmRebuild: false,
+  nodeGypRebuild: false,
+  electronFuses: {
+    // The app is never a general Node.js interpreter, and takes no Node options or debugger flags.
+    runAsNode: false,
+    enableNodeOptionsEnvironmentVariable: false,
+    enableNodeCliInspectArguments: false,
+    enableCookieEncryption: true,
+    onlyLoadAppFromAsar: true,
+    enableEmbeddedAsarIntegrityValidation: true,
+  },
+  mac: {
+    target: [{ target: "dir" }],
+    category: "public.app-category.developer-tools",
+    // Highest `minos` of the programs above (Node.js 26: 13.5), so an older macOS gets Apple's
+    // "not supported" message instead of a control plane that cannot start.
+    minimumSystemVersion,
+    // Every Mach-O in the bundle (Electron, the vendored Node.js and Temporal CLI, Postgres and
+    // its libraries) is signed with the hardened runtime and its own entitlements. Without
+    // CSC_NAME the signature is ad-hoc (no Team ID); the owner's Developer ID build sets CSC_NAME
+    // and notarises (docs/14 §5).
+    identity,
+    hardenedRuntime: true,
+    // Each program signed with only its own entitlements (src/packaging/entitlements.ts).
+    sign: withEntitlementsPerFile(sign, {
+      adHoc: identity === "-",
+      plistDir: fileURLToPath(new URL("build/entitlements/", import.meta.url)),
+    }),
+    notarize: false,
+  },
+};
