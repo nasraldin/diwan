@@ -96,9 +96,14 @@ interface ClaudeRun {
   early: string[];
   /** Interrupt requests sent so far, for unique request ids. */
   interrupts: number;
+  /** The prompt and early messages are still being written: new messages queue behind them. */
+  draining: boolean;
   /** Diwan's settings, MCP config and project instructions for this run. */
   session: ClaudeSession | undefined;
 }
+
+/** What `claude --version` said: its version (null when none), or nothing in time. */
+type Probe = { version: string | null } | { timedOut: true };
 
 /** What one run's output loop has seen. */
 interface Outcome {
@@ -171,6 +176,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       early: [],
       interrupts: 0,
       session: undefined,
+      draining: true,
     };
     // Registered now, not when the stream is first read: pause and stop may come before that.
     this.runs.set(spec.runId, run);
@@ -191,7 +197,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       });
       return;
     }
-    if (run.agent === undefined) {
+    if (run.agent === undefined || run.draining) {
       run.early.push(message);
       return;
     }
@@ -227,7 +233,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     const { context } = run;
     const onAbort = () => {
       run.stopping = true;
-      void this.halt(run);
+      void this.halt(run).catch(() => undefined);
     };
     context.signal.addEventListener("abort", onAbort, { once: true });
     try {
@@ -237,9 +243,9 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       }
       if (pausing(run)) return;
 
-      let version: string | null;
+      let probe: Probe;
       try {
-        version = await this.probeVersion(run);
+        probe = await this.probeVersion(run);
       } catch (error) {
         yield* this.notStarted(error);
         return;
@@ -249,6 +255,18 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         return;
       }
       if (pausing(run)) return;
+      if ("timedOut" in probe) {
+        yield {
+          type: "error",
+          payload: {
+            message: `\`claude --version\` didn’t answer within ${String(this.probeTimeoutMs / 1000)} s, so the run didn’t start. Check that Claude Code starts in a terminal on this machine, then retry the run.`,
+            retryable: true,
+          },
+        };
+        yield { type: "finished", payload: { outcome: "failed" } };
+        return;
+      }
+      const { version } = probe;
       if (version === null || !isSupportedClaudeCode(version)) {
         yield {
           type: "error",
@@ -288,8 +306,13 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       run.agent = agent;
       run.inputOpen = true;
       // The prompt goes first, before anything a send() right after `started` could write.
-      await this.say(run, run.spec.prompt);
-      for (const message of run.early.splice(0)) await this.say(run, message);
+      await this.quietly(run, () => this.say(run, run.spec.prompt));
+      // Messages sent meanwhile queue behind the prompt until the queue is empty (send()).
+      while (run.early.length > 0) {
+        const message = run.early.shift() ?? "";
+        await this.quietly(run, () => this.say(run, message));
+      }
+      run.draining = false;
       yield {
         type: "started",
         payload: { adapter: this.id, adapterVersion: `${this.version} (Claude Code ${version})` },
@@ -359,11 +382,14 @@ export class ClaudeCodeAdapter implements AgentAdapter {
           events.push(effect.event);
           break;
         case "deny":
-          await this.respond(run, effect.requestId, {
-            behavior: "deny",
-            message: effect.message,
-            ...(effect.toolUseId === undefined ? {} : { toolUseID: effect.toolUseId }),
-          });
+          // After an interrupt stdin is closed and Claude Code is ending the turn anyway.
+          await this.quietly(run, () =>
+            this.respond(run, effect.requestId, {
+              behavior: "deny",
+              message: effect.message,
+              ...(effect.toolUseId === undefined ? {} : { toolUseID: effect.toolUseId }),
+            }),
+          );
           break;
         case "ask":
           run.questions.push(effect.question);
@@ -441,7 +467,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
   }
 
   /** `claude --version`, run inside the worktree with the run's environment. */
-  private async probeVersion(run: ClaudeRun): Promise<string | null> {
+  private async probeVersion(run: ClaudeRun): Promise<Probe> {
     const { context } = run;
     const probe = await AgentProcess.start(this.executable, ["--version"], {
       cwd: context.workdir,
@@ -449,7 +475,9 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     });
     context.register(probe);
     run.probe = probe;
+    const clock = { late: false };
     const timer = setTimeout(() => {
+      clock.late = true;
       void probe.terminate(0).catch(() => undefined);
     }, this.probeTimeoutMs);
     timer.unref();
@@ -461,11 +489,27 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
       }
       const status = await probe.exited;
-      return status.code === 0 ? parseClaudeCodeVersion(output) : null;
+      if (clock.late) return { timedOut: true };
+      return { version: status.code === 0 ? parseClaudeCodeVersion(output) : null };
     } finally {
       clearTimeout(timer);
       run.probe = undefined;
       await this.terminate(probe);
+    }
+  }
+
+  /**
+   * A write from the run's own loop (the prompt, a denial). It fails only when Claude Code's
+   * input is closed or the process is gone: after a stop or pause that is expected, and
+   * otherwise the process's exit decides how the run ends, so the failure itself is not an
+   * error of the run.
+   */
+  private async quietly(run: ClaudeRun, write: () => Promise<void>): Promise<void> {
+    if (!run.inputOpen) return;
+    try {
+      await write();
+    } catch {
+      // See above: the exit status reports what happened.
     }
   }
 
@@ -525,7 +569,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       this.endInput(run);
     }
     const timer = setTimeout(() => {
-      void this.terminate(agent);
+      void this.terminate(agent).catch(() => undefined);
     }, this.interruptGraceMs);
     timer.unref();
     void agent.exited.then(() => {

@@ -51,11 +51,11 @@ export const UserMessage = z.looseObject({
 });
 
 const ModelUsage = z.looseObject({
-  inputTokens: z.number().nonnegative(),
-  outputTokens: z.number().nonnegative(),
+  inputTokens: z.number().nonnegative().default(0),
+  outputTokens: z.number().nonnegative().default(0),
   cacheReadInputTokens: z.number().nonnegative().default(0),
   cacheCreationInputTokens: z.number().nonnegative().default(0),
-  costUSD: z.number().nonnegative(),
+  costUSD: z.number().nonnegative().default(0),
 });
 
 export const ResultMessage = z.looseObject({

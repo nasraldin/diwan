@@ -217,6 +217,63 @@ describe("ClaudeCodeAdapter", () => {
     await r.rest();
   });
 
+  for (const action of ["stop", "pause"] as const) {
+    it(`a permission request that arrives after ${action}() doesn't fail the run`, async () => {
+      // Claude Code had already written the request when the interrupt reached it.
+      const steps = [
+        VERSION,
+        { stdin: { contains: ['"type":"user"'] } },
+        { stdin: { contains: ['"interrupt"'] } },
+        { stdinEnd: true },
+        {
+          stdout: JSON.stringify({
+            type: "control_request",
+            request_id: "late-1",
+            request: {
+              subtype: "can_use_tool",
+              tool_name: "Bash",
+              input: { command: "ls" },
+              tool_use_id: "t9",
+            },
+          }),
+        },
+        {
+          stdout: JSON.stringify({
+            type: "result",
+            subtype: "error_during_execution",
+            is_error: true,
+            modelUsage: {},
+          }),
+        },
+        { exit: 1 },
+      ];
+      const { adapter, run: r } = await run(await script(steps));
+      await r.until("started");
+      await adapter[action](r.spec.runId);
+      const events = await r.rest();
+      expect(events.filter((event) => event.type === "error")).toEqual([]);
+      expect(events).toEqual(
+        action === "stop" ? [{ type: "finished", payload: { outcome: "cancelled" } }] : [],
+      );
+    });
+  }
+
+  it("a version probe that times out is a retryable failure", async () => {
+    const steps = [{ hang: true }];
+    const { run: r } = await run(await script(steps), { probeTimeoutMs: 300 });
+    const events = await r.rest();
+    expect(events).toEqual([
+      {
+        type: "error",
+        payload: {
+          message: expect.stringContaining("didn’t answer within") as string,
+          retryable: true,
+        },
+      },
+      { type: "finished", payload: { outcome: "failed" } },
+    ]);
+  });
+
   it("a crash's error carries the CLI's last stderr lines", async () => {
     const { run: r } = await run(fixture("crash.synthesised"));
     const events = await r.rest();

@@ -210,7 +210,19 @@ export class ClaudeTranslator {
 
   private result(message: object): Effect[] {
     const parsed = ResultMessage.safeParse(message);
-    if (!parsed.success) return [];
+    if (!parsed.success) {
+      // The turn is over even if its result is not what we expect: say so rather than wait.
+      return [
+        {
+          kind: "turnEnded",
+          failure: {
+            message:
+              "Claude Code ended its turn with a result Diwan couldn’t read. The run log has the full output.",
+            retryable: true,
+          },
+        },
+      ];
+    }
     const result = parsed.data;
     const effects: Effect[] = [];
     const usage = this.usage(result);

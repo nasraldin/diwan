@@ -185,6 +185,37 @@ describe("ClaudeTranslator · rate limits and errors", () => {
   });
 });
 
+describe("ClaudeTranslator · unreadable results", () => {
+  it("a result it can't read still ends the turn, as a retryable failure", () => {
+    const t = new ClaudeTranslator([WORKDIR]);
+    expect(t.handle({ type: "result", subtype: 42 })).toEqual([
+      {
+        kind: "turnEnded",
+        failure: { message: expect.stringContaining("couldn’t read") as string, retryable: true },
+      },
+    ]);
+  });
+
+  it("missing usage fields count as zero", () => {
+    const t = new ClaudeTranslator([WORKDIR]);
+    expect(
+      events(
+        t.handle({
+          type: "result",
+          subtype: "success",
+          is_error: false,
+          modelUsage: { a: { outputTokens: 3 } },
+        }),
+      ),
+    ).toEqual([
+      {
+        type: "usage",
+        payload: { inputTokens: 0, outputTokens: 3, cacheTokens: 0, costUsd: 0, exact: false },
+      },
+    ]);
+  });
+});
+
 describe("ClaudeTranslator · tools and files", () => {
   const toolUse = (id: string, name: string, input: Record<string, unknown>) => ({
     type: "assistant",

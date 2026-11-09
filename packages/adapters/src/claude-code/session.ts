@@ -1,4 +1,4 @@
-import { lstat, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdtemp, open, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
 
@@ -70,64 +70,122 @@ export async function prepareSession(workdir: string, runId: string): Promise<Cl
   }
 }
 
+/** Most `@path` imports followed in all; further import lines stay as they are. */
+export const PROJECT_IMPORTS_MAX = 32;
+
 /**
  * The repository's own instructions, which `--setting-sources user` keeps Claude Code from
  * loading: they are task content (docs/06 §4), not permissions. Like Claude Code's default
  * (code.claude.com/docs/en/memory): `CLAUDE.md` and `.claude/CLAUDE.md` at the worktree root,
  * or `AGENTS.md` when there is neither. A line that is only `@path` (an import) is replaced by
- * that file, one level deep. Only regular files inside the worktree count, so a link can't pull
- * in a file from elsewhere on the machine. Rules (`.claude/rules`) and nested CLAUDE.md files are
- * not loaded; the agent can still read them.
+ * that file, one level deep (imports inside imported files are left as text), each file at most
+ * once, at most {@link PROJECT_IMPORTS_MAX} imports. Only regular files inside the worktree
+ * count, so a link can't pull in a file from elsewhere on the machine. Everything shares one
+ * budget of {@link PROJECT_INSTRUCTIONS_MAX_CHARS}: no file is read past what is left of it, and
+ * once it is spent the rest is left out with a note. Rules (`.claude/rules`) and nested
+ * CLAUDE.md files are not loaded; the agent can still read them.
  */
 export async function projectInstructions(
   workdir: string,
 ): Promise<{ text: string; files: string[] }> {
   const root = await realpath(workdir);
+  const budget = new Budget(PROJECT_INSTRUCTIONS_MAX_CHARS);
   const files: string[] = [];
-  const sections: string[] = [];
-  const chosen: { name: string; text: string }[] = [];
-  for (const name of ["CLAUDE.md", ".claude/CLAUDE.md"]) {
-    const text = await readInside(root, name);
-    if (text !== undefined) chosen.push({ name, text });
-  }
-  if (chosen.length === 0) {
-    const agents = await readInside(root, "AGENTS.md");
-    if (agents !== undefined) chosen.push({ name: "AGENTS.md", text: agents });
-  }
-  for (const { name, text } of chosen) {
+  const seen = new Set<string>();
+  const read = async (name: string) => {
+    const file = await readInside(root, name, budget.left);
+    if (file === undefined || seen.has(file.real)) return undefined;
+    seen.add(file.real);
     files.push(name);
+    if (file.truncated) budget.exhaust();
+    return file.text;
+  };
+
+  const tops: { name: string; text: string }[] = [];
+  for (const name of ["CLAUDE.md", ".claude/CLAUDE.md"]) {
+    const text = await read(name);
+    if (text !== undefined) tops.push({ name, text: budget.take(text) });
+  }
+  if (tops.length === 0) {
+    const text = await read("AGENTS.md");
+    if (text !== undefined) tops.push({ name: "AGENTS.md", text: budget.take(text) });
+  }
+  if (tops.length === 0) return { text: "", files };
+
+  let imports = 0;
+  const sections: string[] = [];
+  for (const { name, text } of tops) {
     const lines: string[] = [];
     for (const line of text.split("\n")) {
-      const match = /^@(\S+)\s*$/.exec(line.trim());
-      const imported = match?.[1] === undefined ? undefined : await readInside(root, match[1]);
-      if (imported !== undefined && match?.[1] !== undefined) {
-        files.push(match[1]);
-        lines.push(imported);
-      } else {
+      const target = /^@(\S+)$/.exec(line.trim())?.[1];
+      if (target === undefined || imports >= PROJECT_IMPORTS_MAX || budget.spent) {
         lines.push(line);
+        continue;
       }
+      imports += 1;
+      const imported = await read(target);
+      lines.push(imported === undefined ? line : budget.take(imported));
     }
     sections.push(`## ${name}\n\n${lines.join("\n").trim()}\n`);
   }
-  if (sections.length === 0) return { text: "", files };
-  let text = `# Project instructions\n\nThe repository's own instructions, loaded by Diwan from the files below.\n\n${sections.join("\n")}`;
-  if (text.length > PROJECT_INSTRUCTIONS_MAX_CHARS) {
-    text = `${text.slice(0, PROJECT_INSTRUCTIONS_MAX_CHARS)}\n\n[Diwan left out the rest: the instructions are longer than ${String(PROJECT_INSTRUCTIONS_MAX_CHARS / 1024)} KiB. Read the files themselves for the rest.]\n`;
+  let result = `# Project instructions\n\nThe repository's own instructions, loaded by Diwan from the files below.\n\n${sections.join("\n")}`;
+  if (budget.spent) {
+    result += `\n[Diwan left out the rest: the instructions are longer than ${String(PROJECT_INSTRUCTIONS_MAX_CHARS / 1024)} KiB. Read the files themselves for the rest.]\n`;
   }
-  return { text, files };
+  return { text: result, files };
 }
 
-/** A regular file at `name` inside `root` (links allowed only to files inside it), or undefined. */
-async function readInside(root: string, name: string): Promise<string | undefined> {
-  if (isAbsolute(name)) return undefined;
-  const path = join(root, name);
+/** What is left of the instructions' size budget. */
+class Budget {
+  left: number;
+  spent = false;
+  constructor(size: number) {
+    this.left = size;
+  }
+  /** Takes as much of `text` as the budget allows. */
+  take(text: string): string {
+    if (text.length >= this.left) {
+      const part = text.slice(0, this.left);
+      this.exhaust();
+      return part;
+    }
+    this.left -= text.length;
+    return text;
+  }
+  exhaust(): void {
+    this.left = 0;
+    this.spent = true;
+  }
+}
+
+/**
+ * A regular file at `name` inside `root` (links allowed only to files inside it), read up to
+ * `limit` bytes, or undefined. `real` is its resolved path, so a file is read only once.
+ */
+async function readInside(
+  root: string,
+  name: string,
+  limit: number,
+): Promise<{ text: string; real: string; truncated: boolean } | undefined> {
+  if (isAbsolute(name) || limit <= 0) return undefined;
   try {
-    const target = await realpath(path);
-    const inside = relative(root, target);
+    const real = await realpath(join(root, name));
+    const inside = relative(root, real);
     if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return undefined;
-    const info = await lstat(target);
-    if (!info.isFile() || info.size > PROJECT_INSTRUCTIONS_MAX_CHARS) return undefined;
-    return await readFile(target, "utf8");
+    const info = await lstat(real);
+    if (!info.isFile()) return undefined;
+    const handle = await open(real, "r");
+    try {
+      const buffer = Buffer.alloc(Math.min(info.size, limit));
+      const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+      return {
+        text: buffer.subarray(0, bytesRead).toString("utf8"),
+        real,
+        truncated: info.size > limit,
+      };
+    } finally {
+      await handle.close();
+    }
   } catch {
     // Missing or unreadable: there is no such instruction file.
     return undefined;

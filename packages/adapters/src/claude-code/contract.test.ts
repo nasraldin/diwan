@@ -32,15 +32,23 @@ describeAdapterContract({
     },
     question: { script: fixture("question"), answer: "Tea", text: "Do you prefer tea or coffee?" },
     usage: {
-      script: fixture("ok"),
-      // ok.jsonl result.modelUsage["claude-haiku-5-5"]: 2 in, 4 out, 12,932 cache reads and
-      // 18,231 cache writes, $0.0037777200000000005; signed in with a subscription (apiKeySource none).
+      script: fixture("usage-two-turns.synthesised"),
+      // Turn 1 is ok.jsonl's real result (claude-haiku-5-5: 2 in, 4 out, 12,932 cache reads,
+      // 18,231 cache writes, $0.0037777200000000005, subscription). Turn 2's cumulative totals
+      // are 10 in, 30 out, 68,231 cache tokens, $0.01, so it reports the difference.
       expect: [
         {
           inputTokens: 2,
           outputTokens: 4,
           cacheTokens: 31_163,
           costUsd: 0.0037777200000000005,
+          exact: false,
+        },
+        {
+          inputTokens: 8,
+          outputTokens: 26,
+          cacheTokens: 37_068,
+          costUsd: 0.01 - 0.0037777200000000005,
           exact: false,
         },
       ],
@@ -57,6 +65,7 @@ describeAdapterContract({
       expect: { type: "activity", payload: { summary: `Long: ${"a".repeat(1_572_864)}` } },
     },
     cancel: fixture("interrupt"),
+    cancelUnresponsive: fixture("unresponsive.synthesised"),
     pause: fixture("interrupt"),
     unsupportedVersion: fixture("unsupported-version.synthesised"),
   },

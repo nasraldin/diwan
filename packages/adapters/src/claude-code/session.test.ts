@@ -4,7 +4,12 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { PROJECT_INSTRUCTIONS_MAX_CHARS, prepareSession, projectInstructions } from "./session.js";
+import {
+  PROJECT_IMPORTS_MAX,
+  PROJECT_INSTRUCTIONS_MAX_CHARS,
+  prepareSession,
+  projectInstructions,
+} from "./session.js";
 
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -103,9 +108,44 @@ describe("projectInstructions", () => {
 
   it("caps the instructions at their limit", async () => {
     const workdir = await folder();
-    await writeFile(join(workdir, "CLAUDE.md"), "x".repeat(PROJECT_INSTRUCTIONS_MAX_CHARS - 10));
+    await writeFile(join(workdir, "CLAUDE.md"), "x".repeat(PROJECT_INSTRUCTIONS_MAX_CHARS * 4));
     const { text } = await projectInstructions(workdir);
-    expect(text.length).toBeLessThan(PROJECT_INSTRUCTIONS_MAX_CHARS + 300);
+    expect(text.length).toBeLessThan(PROJECT_INSTRUCTIONS_MAX_CHARS + 400);
+    expect(text).toContain("Diwan left out the rest");
+  });
+
+  it("reads each imported file once, however often it is imported", async () => {
+    const workdir = await folder();
+    await writeFile(join(workdir, "big.md"), "B".repeat(100_000));
+    await writeFile(join(workdir, "CLAUDE.md"), "@big.md\n".repeat(5_000));
+    const { text, files } = await projectInstructions(workdir);
+    expect(files).toEqual(["CLAUDE.md", "big.md"]);
+    expect(text.split("B".repeat(100_000)).length - 1).toBe(1);
+    expect(text.length).toBeLessThan(PROJECT_INSTRUCTIONS_MAX_CHARS + 400);
+  });
+
+  it("follows at most a fixed number of imports", async () => {
+    const workdir = await folder();
+    const names = Array.from(
+      { length: PROJECT_IMPORTS_MAX + 10 },
+      (_, index) => `r${String(index)}.md`,
+    );
+    for (const name of names) await writeFile(join(workdir, name), `rule ${name}`);
+    await writeFile(join(workdir, "CLAUDE.md"), names.map((name) => `@${name}`).join("\n"));
+    const { files, text } = await projectInstructions(workdir);
+    expect(files).toHaveLength(1 + PROJECT_IMPORTS_MAX);
+    expect(text).toContain(`@${names.at(-1) ?? ""}`);
+  });
+
+  it("never reads more of a huge imported file than the budget left", async () => {
+    const workdir = await folder();
+    await writeFile(join(workdir, "huge.md"), "H".repeat(PROJECT_INSTRUCTIONS_MAX_CHARS * 8));
+    await writeFile(join(workdir, "CLAUDE.md"), "Intro.\n@huge.md\n@other.md\n");
+    await writeFile(join(workdir, "other.md"), "Never reached.");
+    const { text, files } = await projectInstructions(workdir);
+    expect(files).toEqual(["CLAUDE.md", "huge.md"]);
+    expect(text.length).toBeLessThan(PROJECT_INSTRUCTIONS_MAX_CHARS + 400);
+    expect(text).not.toContain("Never reached.");
     expect(text).toContain("Diwan left out the rest");
   });
 });

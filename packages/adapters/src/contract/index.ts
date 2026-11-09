@@ -43,10 +43,15 @@ export interface AdapterContractSubject {
     activity: { script: Script; expect: AdapterEvent[] };
     /**
      * The agent asks the owner a question, waits for `answer` (the script should check that it
-     * arrived), then finishes successfully.
+     * arrived), then finishes successfully. `null` only for a CLI with no way to ask the owner
+     * while it runs; the cases that need it are then skipped, visibly.
      */
-    question: { script: Script; answer: string; text: string | RegExp };
-    /** Exactly these `usage` events, in order: each is the usage since the previous one. */
+    question: { script: Script; answer: string; text: string | RegExp } | null;
+    /**
+     * Exactly these `usage` events, in order: each is the usage since the previous one. The
+     * script must report usage at least twice (two turns, or cumulative totals that grow), so
+     * the delta rule is really exercised.
+     */
     usage: { script: Script; expect: RunUsage[] };
     /** The provider's usage limit: `rate_limited`, then the stream ends without `finished`. */
     rateLimited: { script: Script; resetAt: string | null };
@@ -63,10 +68,12 @@ export interface AdapterContractSubject {
     longLine: { script: Script; expect: AdapterEvent };
     /** A run that keeps going until it is stopped (`stop`, or the run's abort signal). */
     cancel: Script;
+    /** A CLI that ignores every polite request to stop (`hang`): stop must still end it. */
+    cancelUnresponsive: Script;
     /** A run that keeps going until it is paused. */
     pause: Script;
-    /** The CLI reports a version the adapter doesn't support. */
-    unsupportedVersion: Script;
+    /** The CLI reports a version the adapter doesn't support; `null` when it pins none. */
+    unsupportedVersion: Script | null;
   };
 }
 
@@ -153,26 +160,45 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
       expect(last(events)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
     });
 
-    it("question: asks the owner, takes the answer through send(), and carries on", async () => {
-      const { run, adapter, cli } = await begin(scenarios.question.script);
-      const event = await run.until("question");
-      if (event.type !== "question") throw new Error("unreachable");
-      expect(event.payload.questionId).toMatch(
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
-      );
-      const { text } = scenarios.question;
-      if (typeof text === "string") expect(event.payload.text).toContain(text);
-      else expect(event.payload.text).toMatch(text);
-      await adapter.send(run.spec.runId, scenarios.question.answer);
-      const rest = await run.rest();
-      expect(last(rest)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
-      expect((await cli.read()).stdin.join("\n")).toContain(scenarios.question.answer);
-    });
+    const question = scenarios.question;
+    it.skipIf(question === null)(
+      "question: asks the owner, takes the answer through send(), and carries on",
+      async () => {
+        if (question === null) return;
+        const { run, adapter, cli } = await begin(question.script);
+        const event = await run.until("question");
+        if (event.type !== "question") throw new Error("unreachable");
+        expect(event.payload.questionId).toMatch(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+        );
+        const { text } = question;
+        if (typeof text === "string") expect(event.payload.text).toContain(text);
+        else expect(event.payload.text).toMatch(text);
+        await adapter.send(run.spec.runId, question.answer);
+        const rest = await run.rest();
+        expect(last(rest)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
+        expect((await cli.read()).stdin.join("\n")).toContain(question.answer);
+      },
+    );
+
+    it.skipIf(question === null)(
+      "question: a stop while a question is open cancels the run",
+      async () => {
+        if (question === null) return;
+        const { run, adapter } = await begin(question.script);
+        await run.until("question");
+        await adapter.stop(run.spec.runId);
+        const events = await run.rest();
+        expect(last(events)).toEqual({ type: "finished", payload: { outcome: "cancelled" } });
+        expect(await allExited(run.registered)).toBe(true);
+      },
+    );
 
     it("usage: reports token counts and cost as usage events (deltas that sum to the run's total)", async () => {
       const { run } = await begin(scenarios.usage.script);
       const events = await run.rest();
       const usage = events.flatMap((event) => (event.type === "usage" ? [event.payload] : []));
+      expect(scenarios.usage.expect.length).toBeGreaterThanOrEqual(2);
       expect(usage).toEqual(scenarios.usage.expect);
     });
 
@@ -223,17 +249,22 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
       });
     });
 
-    it("failure: an unsupported CLI version fails the run before the agent gets the task", async () => {
-      const { run, cli } = await begin(scenarios.unsupportedVersion);
-      const events = await run.rest();
-      expect(last(events)).toEqual({ type: "finished", payload: { outcome: "failed" } });
-      expect(events.find((event) => event.type === "error")).toMatchObject({
-        payload: { retryable: false },
-      });
-      const record = await cli.read();
-      const sent = [...record.starts.flatMap((start) => start.argv), ...record.stdin].join("\n");
-      expect(sent).not.toContain(CONTRACT_PROMPT);
-    });
+    const unsupported = scenarios.unsupportedVersion;
+    it.skipIf(unsupported === null)(
+      "failure: an unsupported CLI version fails the run before the agent gets the task",
+      async () => {
+        if (unsupported === null) return;
+        const { run, cli } = await begin(unsupported);
+        const events = await run.rest();
+        expect(last(events)).toEqual({ type: "finished", payload: { outcome: "failed" } });
+        expect(events.find((event) => event.type === "error")).toMatchObject({
+          payload: { retryable: false },
+        });
+        const record = await cli.read();
+        const sent = [...record.starts.flatMap((start) => start.argv), ...record.stdin].join("\n");
+        expect(sent).not.toContain(CONTRACT_PROMPT);
+      },
+    );
 
     it("failure: a CLI that crashes without finishing fails the run", async () => {
       const { run } = await begin(scenarios.crash);
@@ -254,13 +285,22 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
 
     it("failure: a line longer than the line limit (cut pieces) is put back together", async () => {
       const { run } = await begin(scenarios.longLine.script);
-      const events = await run.rest(30_000);
+      const events = await run.rest(20_000);
       expect(events.some((event) => matches(event, scenarios.longLine.expect))).toBe(true);
       expect(last(events)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
     });
 
     it("cancel: stop() ends the agent and the stream with finished { cancelled }", async () => {
       const { run, adapter } = await begin(scenarios.cancel);
+      await run.until("started");
+      await adapter.stop(run.spec.runId);
+      const events = await run.rest();
+      expect(last(events)).toEqual({ type: "finished", payload: { outcome: "cancelled" } });
+      expect(await allExited(run.registered)).toBe(true);
+    });
+
+    it("cancel: stop() ends a CLI that ignores it, after the adapter's grace period", async () => {
+      const { run, adapter } = await begin(scenarios.cancelUnresponsive);
       await run.until("started");
       await adapter.stop(run.spec.runId);
       const events = await run.rest();
