@@ -2,7 +2,7 @@
   "name": "@diwan/runner",
   "version": "0.0.0",
   "private": true,
-  "description": "Runner daemon that runs activities and agent sessions on dev machines.",
+  "description": "Runner daemon: enrolls a machine, scans its tools, owns its Diwan folder and runs agents for the control plane.",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
@@ -18,13 +18,29 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start": "node dist/cli.js start"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
+    "@diwan/server": "workspace:*",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@types/ws": "catalog:",
+    "embedded-postgres": "catalog:",
     "eslint": "catalog:",
+    "pg": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "bin": {
+    "diwan-runner": "./dist/cli.js"
+  },
+  "dependencies": {
+    "@diwan/adapters": "workspace:*",
+    "@diwan/contracts": "workspace:*",
+    "pino": "catalog:",
+    "ws": "catalog:",
+    "zod": "catalog:"
   }
 }

@@ -16,5 +16,6 @@
 | [0012](0012-owner-languages-and-custom-text.md) | Owner-added languages and custom text, layered over the built-in catalogs | Accepted |
 | [0013](0013-notch-host.md) | Notch host: an Electron panel window with a thin native addon | Accepted |
 | [0014](0014-owner-account-and-device-sessions.md) | Owner account and per-device sessions | Accepted |
+| [0015](0015-runner-identity-and-channel.md) | Runner identity (Ed25519 key) and the runner channel | Accepted |
 
 Template: Context · Decision · Consequences · Alternatives considered.

@@ -24,7 +24,9 @@
 You can create custom profiles (e.g. "Swift specialist", "Terraform builder") by cloning one and changing instructions, skills or chain.
 
 ## 2a. Implicit local CLI accounts
-A signed-in agent CLI found by the machine scan (Claude Code, Codex, …) is registered as a `localCli` provider account (`local:claude-code@MacBook`). It is usable immediately — including by the Assistant during first run — and can later be converted into a named account with limits and labels.
+A signed-in agent CLI found by the machine scan (Claude Code, Codex, …) is registered as a `localCli` provider account (`local:claude-code@MacBook`, `runnerId` set). It is usable immediately — including by the Assistant during first run — and can later be converted into a named account with limits and labels.
+
+The server keeps it in step with each scan: a CLI that signs out or is uninstalled turns the account to **Error**, and signing in again turns it back to **Active**. A **Disabled** account (the owner's choice, or a revoked machine) is never changed by a scan. The account is created only once its CLI is seen signed in. Tools that map to providers: `claude-code` → claude, `codex` → codex, `opencode` → opencode, `gemini-cli` → gemini.
 
 ## 3. Adapters
 
@@ -36,7 +38,7 @@ A signed-in agent CLI found by the machine scan (Claude Code, Codex, …) is reg
 | `gemini-cli` | Headless mode | |
 | `pty-generic` | PTY wrapper | Fallback for interactive-only tools; limited event fidelity |
 
-Adapters must translate every agent-specific output into the normalised `RunEvent` stream ([03 §2.5](03-architecture.md)). Adapter versions are pinned per runner and shown in **Agents → Runners**.
+Adapters must translate every agent-specific output into the normalised `RunEvent` stream ([03 §2.5](03-architecture.md)). They implement `AgentAdapter` from `packages/adapters` and run their CLI with `AgentProcess`; the runner owns `seq`, the outbox, the run log, secrets and the checkpoint. The agent gets only the environment the runner gives it (an allow-list plus the run's secrets); an adapter names any extra variable its CLI needs in `envAllowlist`. Adapters register every agent process with `RunContext.register` as soon as it starts, await `RunContext.output` (backpressure from the run log) and end every run with `AgentProcess.terminate()`, which stops everything left in the agent's process group or fails the run with `ProcessGroupError`; a process that left the group on purpose (`setsid`) is not reached (docs/14 §2, DIW-402). The runner does not rely on that: when a run ends it closes the adapter's stream, waits up to 10 s for its cleanup, then terminates every registered process group itself. A cleanup that fails (`CLEANUP_FAILED`, also for a synchronous throw from `return()`), does not finish in time (`CLEANUP_TIMEOUT`), or a group that cannot be stopped (`PROCESS_GROUP`, one per group, with its id) fails the run, and every such failure is reported, never hidden behind another ([03 §2.5](03-architecture.md)); a run is only reported as succeeded once its registered groups are confirmed gone. Adapter versions are pinned per runner and shown in **Agents → Runners**.
 
 > Agent CLIs change quickly. Each adapter has a contract test suite (fake run, question, limit, finish) that runs on every adapter upgrade.
 
@@ -76,7 +78,7 @@ Implementing refund rules; endpoint and validation done. 3/5 criteria met.
 codex · Builder · run 7f3c… · checkpoint a3f9c21
 ```
 
-The runner refuses to finish a run (success, pause, limit) without a checkpoint commit and an updated `HANDOFF.md`.
+The runner refuses to finish a run without a checkpoint commit and an updated `HANDOFF.md`: a run that reports success without them fails. A run that pauses (owner pause, rate limit, runner shutdown) without them is not failed: it stays paused and resumable, with a retryable error saying what is missing, and the requirement applies again when it finishes.
 
 ## 6. Failover
 

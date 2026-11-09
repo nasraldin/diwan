@@ -3,6 +3,8 @@ import { z } from "zod";
 import { Approval } from "../entities/approval.js";
 import { Notification } from "../entities/notification.js";
 import { Device, Owner } from "../entities/owner.js";
+import { ProviderAccount } from "../entities/provider-account.js";
+import { Runner } from "../entities/runner.js";
 import { WorkItem } from "../entities/work-item.js";
 import { Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
@@ -42,6 +44,18 @@ export const DomainEvent = publish(
     publish(
       z.object({ ...envelope, type: z.literal("owner.updated"), payload: Owner }),
       "DomainEventOwnerUpdated",
+    ),
+    publish(
+      z.object({ ...envelope, type: z.literal("runner.updated"), payload: Runner }),
+      "DomainEventRunnerUpdated",
+    ),
+    publish(
+      z.object({
+        ...envelope,
+        type: z.literal("provider_account.updated"),
+        payload: ProviderAccount,
+      }),
+      "DomainEventProviderAccountUpdated",
     ),
   ]),
   "DomainEvent",

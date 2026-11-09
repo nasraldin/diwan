@@ -2,7 +2,7 @@
   "name": "@diwan/adapters",
   "version": "0.0.0",
   "private": true,
-  "description": "Agent adapters (claude-code, codex, opencode, gemini-cli, pty-generic) behind AgentAdapter.",
+  "description": "AgentAdapter seam and shared agent process lifecycle; adapters (claude-code, codex, opencode, gemini-cli, pty-generic) implement it.",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
@@ -26,5 +26,8 @@
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@diwan/contracts": "workspace:*"
   }
 }

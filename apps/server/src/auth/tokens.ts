@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 
-const PREFIX = { access: "dwa_", refresh: "dwr_", device: "dwd_" } as const;
+const PREFIX = { access: "dwa_", refresh: "dwr_", device: "dwd_", enrollment: "dwe_" } as const;
 
 export type TokenKind = keyof typeof PREFIX;
 

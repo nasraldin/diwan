@@ -18,6 +18,8 @@ import { MIGRATIONS_FOLDER, expectedMigrationCount, runMigrations } from "./db/m
 import { EventLog } from "./events/log.js";
 import { EventNotifier } from "./events/notifier.js";
 import { createLogger } from "./logger.js";
+import { RunnerHub, type RunnerHubOptions } from "./runners/hub.js";
+import { RunnerStore } from "./runners/store.js";
 
 export interface ServerOptions {
   /** `postgres://…` — the Compose Postgres, or the embedded one the desktop app starts. */
@@ -58,6 +60,18 @@ export interface ServerOptions {
   onSetupCode?: (code: string, expiresAt: Date) => void;
   /** How often event streams are pinged and their session rechecked; 30 s by default (tests shorten it). */
   streamPingIntervalMs?: number;
+  /** Runner channel timings; the defaults follow docs/06 §6 (tests shorten them). */
+  runnerHub?: Pick<
+    RunnerHubOptions,
+    | "heartbeatSeconds"
+    | "offlineAfterMs"
+    | "sweepIntervalMs"
+    | "commandTimeoutMs"
+    | "helloTimeoutMs"
+    | "authTimeoutMs"
+    | "pendingAuthMax"
+    | "pendingAuthPerAddress"
+  >;
 }
 
 export interface RunningServer {
@@ -67,6 +81,8 @@ export interface RunningServer {
   eventLog: EventLog;
   /** Owner, devices, sessions and open streams. */
   auth: AuthServices;
+  /** Machines and their connections; workflows start runs through `runners.hub`. */
+  runners: { store: RunnerStore; hub: RunnerHub };
   logger: Logger;
   /** Stops accepting requests, ends every stream, and closes the database connections. */
   close(): Promise<void>;
@@ -88,8 +104,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const pool: pg.Pool = createPool(options.databaseUrl, logger);
   const notifier = new EventNotifier(options.databaseUrl, logger);
   let app: FastifyInstance | undefined;
+  let hub: RunnerHub | undefined;
 
   const cleanup = async () => {
+    hub?.stop();
     await app?.close();
     await notifier.stop();
     await pool.end();
@@ -107,6 +125,9 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const streams = new StreamRegistry();
     const sessions = new SessionService({ db, store, streams, now });
     const notify = await createAuthNotify();
+    const runnerStore = new RunnerStore(db);
+    hub = new RunnerHub({ store: runnerStore, eventLog, logger, now, ...options.runnerHub });
+    await hub.start();
     const auth: AuthServices = {
       store,
       streams,
@@ -143,6 +164,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         : { streamPingIntervalMs: options.streamPingIntervalMs }),
       ...(options.webauthn === undefined ? {} : { webauthn: options.webauthn }),
       setupCode,
+      runners: { store: runnerStore, hub },
       requireSetupCode: options.requireSetupCode ?? false,
     });
     await app.listen({ host, port: options.port ?? DEFAULT_PORT });
@@ -161,6 +183,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       app,
       eventLog,
       auth,
+      runners: { store: runnerStore, hub },
       logger,
       close: () => (closing ??= cleanup()),
     };
