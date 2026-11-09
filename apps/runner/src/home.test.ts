@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, realpath as realpathOf, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -131,5 +131,49 @@ describe("HomeFolder (FR-54)", () => {
     await expect(home.prepareWorktree(runSpec())).rejects.toThrow(PathGuardError);
     expect(await readdir(elsewhere)).toEqual([]);
     expect(git(mainClone, "status", "--porcelain")).toBe("");
+  });
+
+  describe("a run on a local folder", () => {
+    async function localRepo(): Promise<string> {
+      const root = await mkdtemp(join(tmpdir(), "diwan-local-"));
+      cleanups.push(() => rm(root, { recursive: true, force: true }));
+      const folder = join(root, "my project");
+      await mkdir(folder);
+      git(folder, "init", "--quiet");
+      await writeFile(join(folder, "README.md"), "# Mine\n");
+      git(folder, "add", "--all");
+      git(folder, "commit", "--quiet", "-m", "Initial commit");
+      return folder;
+    }
+
+    it("uses the folder as the main clone and works in a sandbox, never in the folder", async () => {
+      const { home } = await setup();
+      const folder = await localRepo();
+      const headBefore = git(folder, "rev-parse", "HEAD");
+      const worktree = await home.prepareWorktree(
+        runSpec({ workspace: "local", project: "my-project", folder }),
+      );
+      expect(worktree.mainClone).toBe(await realpathOf(folder));
+      expect(worktree.path).toBe(join(home.worktrees, "my-project", "AJR-142-refund-rules"));
+      expect(git(worktree.path, "rev-parse", "--abbrev-ref", "HEAD")).toBe(
+        "diwan/AJR-142-refund-rules",
+      );
+      expect(git(folder, "rev-parse", "HEAD")).toBe(headBefore);
+      expect(git(folder, "status", "--porcelain")).toBe("");
+    });
+
+    it("refuses a folder that is missing, not a repository's top, or inside .diwan", async () => {
+      const { home } = await setup();
+      const folder = await localRepo();
+      await mkdir(join(folder, "sub"));
+      const attempt = (path: string) =>
+        home.prepareWorktree(runSpec({ workspace: "local", project: "p", folder: path }));
+      await expect(attempt(join(folder, "nope"))).rejects.toThrow(WorktreeError);
+      await expect(attempt(join(folder, "sub"))).rejects.toThrow(/top folder of a git repository/);
+      await expect(attempt(home.worktrees)).rejects.toThrow(/inside Diwan/);
+      const plain = await mkdtemp(join(tmpdir(), "diwan-plain-"));
+      cleanups.push(() => rm(plain, { recursive: true, force: true }));
+      await expect(attempt(plain)).rejects.toThrow(/git repository/);
+    });
   });
 });

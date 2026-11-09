@@ -195,7 +195,10 @@ export class HomeFolder {
    * clone's working tree is never touched; only git's worktree metadata in it changes.
    */
   async prepareWorktree(spec: RunSpec): Promise<Worktree> {
-    const mainClone = this.mainClone(spec.workspace, spec.project);
+    const mainClone =
+      spec.folder === null
+        ? this.mainClone(spec.workspace, spec.project)
+        : await this.localFolder(spec.folder);
     const branch = `diwan/${spec.taskKey}-${spec.slug}`;
     const path = this.worktreePath(spec.project, spec.taskKey, spec.slug);
     // Before anything is written: no component on the way to the sandbox may be a link.
@@ -268,6 +271,30 @@ export class HomeFolder {
       if (info === null) return;
       if (info.isSymbolicLink() || !info.isDirectory()) throw new PathGuardError(path);
     }
+  }
+
+  /**
+   * The main clone of a run on a local folder: an existing git repository's top-level folder,
+   * outside Diwan's own `.diwan` folder. The folder itself is only read; the run's sandbox is a
+   * worktree under `.diwan/worktrees`, like any other.
+   */
+  private async localFolder(folder: string): Promise<string> {
+    if (!isAbsolute(folder)) throw new WorktreeError(`${folder} is not an absolute path`);
+    const real = await realpath(folder).catch(() => {
+      throw new WorktreeError(`The folder ${folder} doesn’t exist on this machine`);
+    });
+    const inside = relative(this.internal, real);
+    if (inside === "" || (!inside.startsWith("..") && !isAbsolute(inside))) {
+      throw new WorktreeError(`${folder} is inside Diwan’s own folder; choose a project folder`);
+    }
+    const top = await runProgram("git", ["rev-parse", "--show-toplevel"], { cwd: real }).catch(
+      () => null,
+    );
+    if (top?.missing === true) throw new WorktreeError("Git is not installed on this machine");
+    if (top?.code !== 0 || (await realpath(top.stdout.trim()).catch(() => "")) !== real) {
+      throw new WorktreeError(`${folder} is not the top folder of a git repository`);
+    }
+    return real;
   }
 
   private async resolveBase(mainClone: string, baseBranch: string): Promise<string> {

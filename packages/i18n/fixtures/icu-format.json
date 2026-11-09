@@ -2607,6 +2607,13 @@
       "expected": "Diwan can’t read this session’s sign-in details. Sign in again on this device."
     },
     {
+      "id": "en validation.absolutePath",
+      "locale": "en-GB",
+      "message": "Enter the folder’s full path, starting with /.",
+      "args": {},
+      "expected": "Enter the folder’s full path, starting with /."
+    },
+    {
       "id": "en validation.base64url",
       "locale": "en-GB",
       "message": "Use only Latin letters, digits, hyphens and underscores.",
@@ -2738,6 +2745,69 @@
       "message": "Diwan can’t read this machine’s key. Use the install command on it again.",
       "args": {},
       "expected": "Diwan can’t read this machine’s key. Use the install command on it again."
+    },
+    {
+      "id": "en validation.runRefusedAtCapacity",
+      "locale": "en-GB",
+      "message": "This machine is already running as many agents as it can. Try again when one finishes.",
+      "args": {},
+      "expected": "This machine is already running as many agents as it can. Try again when one finishes."
+    },
+    {
+      "id": "en validation.runRefusedUnknownAdapter",
+      "locale": "en-GB",
+      "message": "This agent isn’t set up on that machine.",
+      "args": {},
+      "expected": "This agent isn’t set up on that machine."
+    },
+    {
+      "id": "en validation.runRefusedUnknownRun",
+      "locale": "en-GB",
+      "message": "That machine doesn’t know this run.",
+      "args": {},
+      "expected": "That machine doesn’t know this run."
+    },
+    {
+      "id": "en validation.runRefusedInvalidRun",
+      "locale": "en-GB",
+      "message": "This run already ended on that machine.",
+      "args": {},
+      "expected": "This run already ended on that machine."
+    },
+    {
+      "id": "en validation.runRefusedWorktreeFailed",
+      "locale": "en-GB",
+      "message": "Diwan couldn’t prepare a sandbox from that folder. Check that it’s the top folder of a repository.",
+      "args": {},
+      "expected": "Diwan couldn’t prepare a sandbox from that folder. Check that it’s the top folder of a repository."
+    },
+    {
+      "id": "en validation.runRefusedSecretMissing",
+      "locale": "en-GB",
+      "message": "A key this run needs is missing from that machine’s keychain.",
+      "args": {},
+      "expected": "A key this run needs is missing from that machine’s keychain."
+    },
+    {
+      "id": "en validation.runRefusedAdapterFailed",
+      "locale": "en-GB",
+      "message": "The agent couldn’t start on that machine.",
+      "args": {},
+      "expected": "The agent couldn’t start on that machine."
+    },
+    {
+      "id": "en validation.runRefusedRunnerFailed",
+      "locale": "en-GB",
+      "message": "That machine hit a problem starting the run. Check its logs.",
+      "args": {},
+      "expected": "That machine hit a problem starting the run. Check its logs."
+    },
+    {
+      "id": "en validation.runRefusedRunNotReady",
+      "locale": "en-GB",
+      "message": "The run is still starting. Try again in a moment.",
+      "args": {},
+      "expected": "The run is still starting. Try again in a moment."
     },
     {
       "id": "en validation.scopeRefId",
@@ -3018,6 +3088,27 @@
       "message": "This one-time code is wrong, used or expired. Create a new one in Add machine and try again.",
       "args": {},
       "expected": "This one-time code is wrong, used or expired. Create a new one in Add machine and try again."
+    },
+    {
+      "id": "en error.runner_unavailable",
+      "locale": "en-GB",
+      "message": "That machine isn’t connected right now. Check that it’s on and try again.",
+      "args": {},
+      "expected": "That machine isn’t connected right now. Check that it’s on and try again."
+    },
+    {
+      "id": "en error.run_refused",
+      "locale": "en-GB",
+      "message": "The machine couldn’t start this run.",
+      "args": {},
+      "expected": "The machine couldn’t start this run."
+    },
+    {
+      "id": "en error.run_not_active",
+      "locale": "en-GB",
+      "message": "This run has already ended, so it can’t be changed.",
+      "args": {},
+      "expected": "This run has already ended, so it can’t be changed."
     },
     {
       "id": "en notification.auth.new_device.title",
@@ -6006,6 +6097,13 @@
       "expected": "تعذّر على ديوان قراءة بيانات الدخول لهذه الجلسة. سجّل الدخول من جديد على هذا الجهاز المتصل."
     },
     {
+      "id": "ar validation.absolutePath",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب المسار الكامل للمجلد، ويبدأ بالرمز ⁦/⁩.",
+      "args": {},
+      "expected": "اكتب المسار الكامل للمجلد، ويبدأ بالرمز ⁦/⁩."
+    },
+    {
       "id": "ar validation.base64url",
       "locale": "ar-u-nu-latn",
       "message": "استخدم الحروف اللاتينية والأرقام والشرطة والشرطة السفلية فقط.",
@@ -6137,6 +6235,69 @@
       "message": "تعذّر على ديوان قراءة مفتاح هذا الجهاز. شغّل أمر التثبيت عليه من جديد.",
       "args": {},
       "expected": "تعذّر على ديوان قراءة مفتاح هذا الجهاز. شغّل أمر التثبيت عليه من جديد."
+    },
+    {
+      "id": "ar validation.runRefusedAtCapacity",
+      "locale": "ar-u-nu-latn",
+      "message": "يشغّل هذا الجهاز أقصى عدد ممكن من الوكلاء. حاول مرة أخرى بعد أن ينتهي أحدهم.",
+      "args": {},
+      "expected": "يشغّل هذا الجهاز أقصى عدد ممكن من الوكلاء. حاول مرة أخرى بعد أن ينتهي أحدهم."
+    },
+    {
+      "id": "ar validation.runRefusedUnknownAdapter",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا الوكيل غير مُعدّ على ذلك الجهاز.",
+      "args": {},
+      "expected": "هذا الوكيل غير مُعدّ على ذلك الجهاز."
+    },
+    {
+      "id": "ar validation.runRefusedUnknownRun",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يعرف ذلك الجهاز هذا التشغيل.",
+      "args": {},
+      "expected": "لا يعرف ذلك الجهاز هذا التشغيل."
+    },
+    {
+      "id": "ar validation.runRefusedInvalidRun",
+      "locale": "ar-u-nu-latn",
+      "message": "انتهى هذا التشغيل على ذلك الجهاز.",
+      "args": {},
+      "expected": "انتهى هذا التشغيل على ذلك الجهاز."
+    },
+    {
+      "id": "ar validation.runRefusedWorktreeFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر على ديوان تجهيز بيئة معزولة من هذا المجلد. تحقّق من أنه المجلد الأعلى لمستودع.",
+      "args": {},
+      "expected": "تعذّر على ديوان تجهيز بيئة معزولة من هذا المجلد. تحقّق من أنه المجلد الأعلى لمستودع."
+    },
+    {
+      "id": "ar validation.runRefusedSecretMissing",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتاح يحتاج إليه هذا التشغيل غير موجود في سلسلة المفاتيح على ذلك الجهاز.",
+      "args": {},
+      "expected": "مفتاح يحتاج إليه هذا التشغيل غير موجود في سلسلة المفاتيح على ذلك الجهاز."
+    },
+    {
+      "id": "ar validation.runRefusedAdapterFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر بدء الوكيل على ذلك الجهاز.",
+      "args": {},
+      "expected": "تعذّر بدء الوكيل على ذلك الجهاز."
+    },
+    {
+      "id": "ar validation.runRefusedRunnerFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "واجه ذلك الجهاز مشكلة في بدء التشغيل. راجع سجلاته.",
+      "args": {},
+      "expected": "واجه ذلك الجهاز مشكلة في بدء التشغيل. راجع سجلاته."
+    },
+    {
+      "id": "ar validation.runRefusedRunNotReady",
+      "locale": "ar-u-nu-latn",
+      "message": "ما زال التشغيل في طور البدء. حاول مرة أخرى بعد قليل.",
+      "args": {},
+      "expected": "ما زال التشغيل في طور البدء. حاول مرة أخرى بعد قليل."
     },
     {
       "id": "ar validation.scopeRefId",
@@ -6417,6 +6578,27 @@
       "message": "هذا الرمز غير صحيح، أو استُخدم من قبل، أو انتهت صلاحيته. أنشئ رمزًا جديدًا من نافذة «إضافة جهاز» وحاول مرة أخرى.",
       "args": {},
       "expected": "هذا الرمز غير صحيح، أو استُخدم من قبل، أو انتهت صلاحيته. أنشئ رمزًا جديدًا من نافذة «إضافة جهاز» وحاول مرة أخرى."
+    },
+    {
+      "id": "ar error.runner_unavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "ذلك الجهاز غير متصل الآن. تحقّق من أنه يعمل وحاول مرة أخرى.",
+      "args": {},
+      "expected": "ذلك الجهاز غير متصل الآن. تحقّق من أنه يعمل وحاول مرة أخرى."
+    },
+    {
+      "id": "ar error.run_refused",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر على الجهاز بدء هذا التشغيل.",
+      "args": {},
+      "expected": "تعذّر على الجهاز بدء هذا التشغيل."
+    },
+    {
+      "id": "ar error.run_not_active",
+      "locale": "ar-u-nu-latn",
+      "message": "انتهى هذا التشغيل، فلا يمكن تغييره.",
+      "args": {},
+      "expected": "انتهى هذا التشغيل، فلا يمكن تغييره."
     },
     {
       "id": "ar notification.auth.new_device.title",

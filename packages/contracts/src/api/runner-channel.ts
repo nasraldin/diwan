@@ -89,7 +89,8 @@ export type RunSecret = z.infer<typeof RunSecret>;
 /**
  * What a runner needs to start one run (docs/06 §4). The worktree is
  * `<home>/.diwan/worktrees/<project>/<taskKey>-<slug>` on branch `diwan/<taskKey>-<slug>`, made
- * from the main clone `<home>/<workspace>/<project>`, which agents never write to (docs/17 §5).
+ * from the main clone `<home>/<workspace>/<project>` (or `folder`, for a run on a local folder),
+ * which agents never write to (docs/17 §5).
  */
 export const RunSpec = z.object({
   runId: Id,
@@ -102,6 +103,16 @@ export const RunSpec = z.object({
   baseBranch: z.string().min(1).max(255).describe("Branch a new task branch starts from"),
   prompt: z.string().min(1).describe("Task, handoff note, instructions and contract (docs/06 §4)"),
   secrets: z.array(RunSecret).max(32).default([]),
+  folder: z
+    .string()
+    .min(1)
+    .max(1024)
+    .refine((path) => path.startsWith("/") && !path.includes("\0"))
+    .nullable()
+    .default(null)
+    .describe(
+      "A run on a local folder: the absolute path of a git repository on the runner, used as the main clone instead of <home>/<workspace>/<project>. Agents still work only in their sandbox.",
+    ),
 });
 export type RunSpec = z.infer<typeof RunSpec>;
 

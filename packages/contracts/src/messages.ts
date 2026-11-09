@@ -8,6 +8,7 @@
  * (`validationMessageKey` in @diwan/i18n).
  */
 export const ValidationMessage = {
+  absolutePath: "validation.absolutePath",
   accessToken: "validation.accessToken",
   base64url: "validation.base64url",
   basicModeAnswer: "validation.basicModeAnswer",
@@ -28,6 +29,16 @@ export const ValidationMessage = {
   recoveryCode: "validation.recoveryCode",
   refreshToken: "validation.refreshToken",
   runnerPublicKey: "validation.runnerPublicKey",
+  // Why a machine refused a run (RunnerCommandError codes), carried by a run_refused error.
+  runRefusedAtCapacity: "validation.runRefusedAtCapacity",
+  runRefusedUnknownAdapter: "validation.runRefusedUnknownAdapter",
+  runRefusedUnknownRun: "validation.runRefusedUnknownRun",
+  runRefusedInvalidRun: "validation.runRefusedInvalidRun",
+  runRefusedWorktreeFailed: "validation.runRefusedWorktreeFailed",
+  runRefusedSecretMissing: "validation.runRefusedSecretMissing",
+  runRefusedAdapterFailed: "validation.runRefusedAdapterFailed",
+  runRefusedRunnerFailed: "validation.runRefusedRunnerFailed",
+  runRefusedRunNotReady: "validation.runRefusedRunNotReady",
   scopeRefId: "validation.scopeRefId",
   setupCode: "validation.setupCode",
   setupItemsUnique: "validation.setupItemsUnique",
