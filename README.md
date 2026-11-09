@@ -96,6 +96,8 @@ Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
 
 ## Develop
 
+For security reports and maintainer information, read the [security policy](SECURITY.md).
+
 Needs Node (version in `.nvmrc`) and pnpm (any pnpm 12 switches itself to the version in `packageManager`; Node 26 no longer ships corepack). The Swift packages also need a Swift 6 toolchain (Xcode on macOS).
 
 ```sh
