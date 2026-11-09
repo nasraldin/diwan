@@ -12,6 +12,7 @@ import {
   GitFilterError,
   GitSettingsChangedError,
   HardenedGit,
+  UnfinishedSandboxError,
   UntrustedSandboxError,
   gitEnvironment,
 } from "./git.js";
@@ -181,6 +182,18 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       expect(await readFile(join(worktree.path, "README.md"), "utf8")).toBe("# Ajrly\n");
     });
 
+    it("keeps files in a sandbox an earlier start left without Git's files, and refuses it", async () => {
+      const { home, mainClone } = await mainCloneWithPayload();
+      const path = home.worktreePath("ajrly", "AJR-142", "refund-rules");
+      await mkdir(join(home.worktrees, "ajrly"));
+      git(mainClone, "worktree", "add", "--no-checkout", "-b", "diwan/AJR-142-refund-rules", path);
+      await writeFile(join(path, "notes.md"), "keep me\n");
+      await writeFile(join(path, ".gitattributes"), "* filter=late\n");
+      await expect(home.prepareWorktree(runSpec())).rejects.toThrow(UnfinishedSandboxError);
+      expect(await readFile(join(path, "notes.md"), "utf8")).toBe("keep me\n");
+      expect(git(mainClone, "worktree", "list", "--porcelain")).toContain(path);
+    });
+
     it("never runs a filter driver included only for the sandbox's branch", async () => {
       const { home, mainClone, payload, marker } = await mainCloneWithPayload();
       await writeFile(join(mainClone, ".gitattributes"), "*.ts filter=branchonly\n");
@@ -195,6 +208,45 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       const worktree = await home.prepareWorktree(runSpec());
       expect(await marker()).toBe("");
       expect(await readFile(join(worktree.path, "refund.ts"), "utf8")).toBe("export {};\n");
+    });
+  });
+
+  describe("attribute sources", () => {
+    it("ignores a repository's attr.tree, so Git and the runner read the same attributes", async () => {
+      const { worktree, mainClone } = await sandbox();
+      const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+        cwd: mainClone,
+        env: { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" },
+        input: "*.ts filter=fromtree\n",
+        encoding: "utf8",
+      }).trim();
+      const attrTree = execFileSync("git", ["mktree"], {
+        cwd: mainClone,
+        env: { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" },
+        input: `100644 blob ${blob}\t.gitattributes\n`,
+        encoding: "utf8",
+      }).trim();
+      git(mainClone, "config", "attr.tree", attrTree);
+      // Plain Git would take the attributes from that tree.
+      expect(git(mainClone, "check-attr", "filter", "a.ts")).toBe("a.ts: filter: fromtree");
+      expect((await worktree.git.run(["check-attr", "filter", "a.ts"])).trim()).toBe(
+        "a.ts: filter: unspecified",
+      );
+    });
+
+    it("gives Git the tree a call reads its attributes from", async () => {
+      const { worktree, mainClone } = await sandbox();
+      await writeFile(join(mainClone, ".gitattributes"), "*.ts diff=fromhead\n");
+      git(mainClone, "add", ".gitattributes");
+      git(mainClone, "commit", "--quiet", "-m", "Attributes");
+      const head = git(mainClone, "rev-parse", "HEAD");
+      await writeFile(join(worktree.path, ".gitattributes"), "*.ts diff=fromworktree\n");
+      expect(
+        (await worktree.git.run(["check-attr", "diff", "a.ts"], { attributesFrom: head })).trim(),
+      ).toBe("a.ts: diff: fromhead");
+      expect((await worktree.git.run(["check-attr", "diff", "a.ts"])).trim()).toBe(
+        "a.ts: diff: fromworktree",
+      );
     });
   });
 

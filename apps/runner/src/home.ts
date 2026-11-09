@@ -5,6 +5,7 @@ import {
   lstat,
   mkdir,
   readFile,
+  readdir,
   realpath,
   rename,
   stat,
@@ -16,7 +17,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { RunSpec } from "@diwan/contracts";
 import { z } from "zod";
 
-import { HardenedGit, WorktreeError, ownerGitDefaults } from "./git.js";
+import { HardenedGit, UnfinishedSandboxError, WorktreeError, ownerGitDefaults } from "./git.js";
 
 export { WorktreeError } from "./git.js";
 
@@ -208,7 +209,10 @@ export class HomeFolder {
       await this.assertSandbox(path);
       const git = await this.sandboxGit(path, mainClone);
       // No index yet: an earlier start stopped between creating the sandbox and writing its files.
+      // Only an untouched folder is filled in; anything else in it is kept and the start refused.
       if ((await lstat(join(git.gitDir, "index")).catch(() => null)) === null) {
+        const entries = await readdir(path);
+        if (entries.some((entry) => entry !== ".git")) throw new UnfinishedSandboxError(path);
         await this.checkOut(main, git, path);
       }
       return { path, branch, mainClone, git };
@@ -238,9 +242,11 @@ export class HomeFolder {
   }
 
   /**
-   * Writes a new sandbox's files with its own {@link HardenedGit}: the same settings, driver
-   * turn-off and checks as every other call. A sandbox whose files could not be written is
-   * removed, so the next run does not reuse a half-written one.
+   * Writes the files of a sandbox that holds none yet (only its `.git` file) with its own
+   * {@link HardenedGit}: the same settings, driver turn-off and checks as every other call.
+   * Attributes come from HEAD for both the runner's check and Git (`--attr-source`). A sandbox
+   * whose files could not be written held nothing but what Git just wrote, so it is removed and
+   * the next run does not reuse a half-written one.
    */
   private async checkOut(main: HardenedGit, git: HardenedGit, path: string): Promise<void> {
     try {

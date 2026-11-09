@@ -59,6 +59,22 @@ export class GitSettingsChangedError extends WorktreeError {
   }
 }
 
+/**
+ * A sandbox an earlier start left unfinished (Git never wrote its files) holds files Git has no
+ * record of. The runner won't overwrite or delete them.
+ */
+export class UnfinishedSandboxError extends WorktreeError {
+  readonly path: string;
+
+  constructor(path: string) {
+    super(
+      `Diwan didn’t reuse the sandbox at ${path}: an earlier start stopped before Git wrote its files, and the folder now holds files Git has no record of. Move anything you need out of that folder, delete it, and start the task again.`,
+    );
+    this.name = "UnfinishedSandboxError";
+    this.path = path;
+  }
+}
+
 /** One setting as Git reads it: where it came from, its name (section and key lower-case), value. */
 export interface GitSetting {
   scope: string;
@@ -78,7 +94,10 @@ export interface GitCall {
    * `attributesFrom`). Leave it out for calls that read no file content.
    */
   paths?: readonly string[] | "all";
-  /** Read attributes and paths from this tree (a checkout of it) instead of the work tree. */
+  /**
+   * Read attributes and paths from this tree (a checkout of it) instead of the work tree: Git
+   * gets `--attr-source`, the runner's `check-attr` gets `--source`.
+   */
   attributesFrom?: string;
 }
 
@@ -103,6 +122,10 @@ const LOCKED_SETTINGS: readonly (readonly [string, string])[] = [
   ["protocol.allow", "never"],
   ["color.ui", "false"],
   ["worktree.useRelativePaths", "false"],
+  // No default tree for attributes (git 2.42+; an unusable value is ignored, checked with 2.56):
+  // attributes come from the work tree and index, or from the tree a call names, and the
+  // runner's own `check-attr` reads the same ones.
+  ["attr.tree", ""],
 ];
 
 /**
@@ -120,10 +143,7 @@ const DRIVER_KEYS: Readonly<Record<string, readonly string[]>> = {
   merge: ["driver"],
 };
 
-/** Paths per `check-attr` call, so its output stays well under the output limit. */
-const ATTRIBUTE_BATCH = 5000;
-
-/** Output limit for listing every path of a large repository. */
+/** Output limit for listing every path of a large repository and their attributes. */
 const LISTING_BUFFER = 256 * 1024 * 1024;
 
 /**
@@ -387,8 +407,8 @@ export class HardenedGit {
       if (paths.some((path) => !before.has(path))) hash.update("\0new path\0");
     }
     const checked = known ?? paths;
-    for (let start = 0; start < checked.length; start += ATTRIBUTE_BATCH) {
-      const batch = checked.slice(start, start + ATTRIBUTE_BATCH);
+    if (checked.length > 0) {
+      // One call over standard input, however many paths.
       const output = await this.internal(
         [
           "check-attr",
@@ -399,7 +419,7 @@ export class HardenedGit {
           "diff",
           "merge",
         ],
-        `${batch.join("\0")}\0`,
+        `${checked.join("\0")}\0`,
       );
       hash.update(output);
       const fields = output.split("\0");
@@ -461,7 +481,14 @@ export class HardenedGit {
   ): Promise<ProgramResult> {
     const result = await runProgram(
       "git",
-      ["--no-pager", `--git-dir=${this.gitDir}`, `--work-tree=${this.workTree}`, ...args],
+      [
+        "--no-pager",
+        `--git-dir=${this.gitDir}`,
+        `--work-tree=${this.workTree}`,
+        // The same attributes the runner read for this call (`check-attr --source`).
+        ...(call.attributesFrom === undefined ? [] : [`--attr-source=${call.attributesFrom}`]),
+        ...args,
+      ],
       {
         cwd: this.workTree,
         timeoutMs: call.timeoutMs ?? 60_000,

@@ -142,6 +142,14 @@ Defensive changes only, each with an ordinary regression test.
   is turned off as `<attr>.<value>.<role>` (test: `turns off drivers named like Git's own states
   and built-in drivers too`); (2) the after-snapshot re-lists the paths and a new one counts as a
   change (test: `fails when a path appears during the call`). Both seen failing on aa695b4.
+- Approval notes on 2d67189 (coordinator): N1 `attr.tree=` locked at command scope (empty is
+  ignored, checked with 2.56) and calls with `attributesFrom` get `--attr-source`, so Git and
+  the runner's `check-attr --source` read the same attributes; N2 a reused sandbox with no index
+  is filled in only if it holds nothing but `.git`, else `UnfinishedSandboxError` (folder kept,
+  nothing reset or removed); perf: one `check-attr --stdin` per snapshot (no batches). Tests:
+  `keeps files in a sandbox an earlier start left without Git's files, and refuses it`, attribute
+  sources › `ignores a repository's attr.tree…`, `gives Git the tree a call reads its attributes
+  from`; all three seen failing on 2d67189.
 
 ## Decisions
 - **Checkpoint staging stays on `add`/`commit` behind the snapshot, not plumbing** (review note
