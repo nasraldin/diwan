@@ -24,6 +24,8 @@ import {
   usageSince,
 } from "./events.js";
 import { classifyFailure } from "./limits.js";
+// The run-log joiner DIW-109 wrote for claude-code: the same rule holds for every adapter.
+import { LogJoiner } from "../claude-code/lines.js";
 import { JsonlAssembler } from "./lines.js";
 import {
   SUPPORTED_CODEX_VERSION,
@@ -46,6 +48,8 @@ export interface CodexAdapterOptions {
   model?: string;
   /** How long a paused turn may take to stop after SIGINT before it is terminated (10 s). */
   interruptGraceMs?: number;
+  /** How long a stopped Codex gets after SIGTERM before SIGKILL (5 s). */
+  graceMs?: number;
   /** For `detect()` and the version probe (10 s). */
   probeTimeoutMs?: number;
   /** The clock used to read reset times in limit messages. */
@@ -110,6 +114,8 @@ class CodexRun {
   probe: AgentProcess | undefined;
   /** Messages from `send` not yet delivered to Codex. */
   readonly inbox: string[] = [];
+  /** `started` was reported. */
+  started = false;
   /** The current turn was interrupted to deliver a message. */
   redirected = false;
   private wake: (() => void) | undefined;
@@ -159,6 +165,7 @@ export class CodexAdapter implements AgentAdapter {
   private readonly networkAccess: boolean;
   private readonly model: string | undefined;
   private readonly interruptGraceMs: number;
+  private readonly graceMs: number;
   private readonly probeTimeoutMs: number;
   private readonly now: () => Date;
   private readonly runs = new Map<string, CodexRun>();
@@ -169,6 +176,7 @@ export class CodexAdapter implements AgentAdapter {
     this.networkAccess = options.networkAccess ?? false;
     this.model = options.model;
     this.interruptGraceMs = options.interruptGraceMs ?? 10_000;
+    this.graceMs = options.graceMs ?? 5_000;
     this.probeTimeoutMs = options.probeTimeoutMs ?? 10_000;
     this.now = options.now ?? (() => new Date());
   }
@@ -222,7 +230,7 @@ export class CodexAdapter implements AgentAdapter {
     return this.withRun(runId, async (run) => {
       run.intent = "stop";
       run.notify();
-      await Promise.all([run.probe?.terminate(), run.agent?.terminate()]);
+      await Promise.all([run.probe?.terminate(this.graceMs), run.agent?.terminate(this.graceMs)]);
     });
   }
 
@@ -244,7 +252,7 @@ export class CodexAdapter implements AgentAdapter {
   private interruptThenTerminate(agent: AgentProcess): void {
     agent.interrupt();
     const timer = setTimeout(() => {
-      void agent.terminate().catch(() => undefined);
+      void agent.terminate(this.graceMs).catch(() => undefined);
     }, this.interruptGraceMs);
     timer.unref();
     void agent.exited.then(() => {
@@ -260,8 +268,8 @@ export class CodexAdapter implements AgentAdapter {
     const onAbort = () => {
       run.intent = "stop";
       run.notify();
-      void run.probe?.terminate().catch(() => undefined);
-      void run.agent?.terminate().catch(() => undefined);
+      void run.probe?.terminate(this.graceMs).catch(() => undefined);
+      void run.agent?.terminate(this.graceMs).catch(() => undefined);
     };
     context.signal.addEventListener("abort", onAbort, { once: true });
     if (context.signal.aborted) onAbort();
@@ -290,7 +298,6 @@ export class CodexAdapter implements AgentAdapter {
         yield { type: "finished", payload: { outcome: "cancelled" } };
         return;
       }
-      yield { type: "started", payload: { adapter: this.id, adapterVersion: this.version } };
 
       // Outside the worktree, so the checkpoint commit never picks it up.
       schemaDir = await mkdtemp(join(tmpdir(), "diwan-codex-"));
@@ -345,7 +352,7 @@ export class CodexAdapter implements AgentAdapter {
                     message:
                       message === null
                         ? `Codex exited (${exitText(exit)}) before it finished its turn. The run log has its output.`
-                        : `Codex stopped: ${summarise(message)}`,
+                        : `Codex stopped: ${summarise(context.redact(message))}`,
                     retryable: true,
                   },
           };
@@ -364,7 +371,8 @@ export class CodexAdapter implements AgentAdapter {
 
         if (run.inbox.length > 0) {
           // A message arrived during the turn (an answer or a redirect): deliver it now.
-          if (final !== null && final.status === "done") yield* activity(final.message);
+          if (final !== null && final.status === "done")
+            yield* activity(context.redact(final.message));
           input = run.inbox.splice(0).join("\n\n");
           if (threadId === null) throw new Error("Codex did not report its thread id");
           continue;
@@ -374,7 +382,7 @@ export class CodexAdapter implements AgentAdapter {
         if (final === null || final.status === "done") {
           // Done (a turn with no final message has nothing to ask either). A pause that came
           // too late to interrupt the turn does not hide that the work is finished.
-          if (final !== null) yield* activity(final.message);
+          if (final !== null) yield* activity(context.redact(final.message));
           yield { type: "finished", payload: { outcome: "succeeded" } };
           return;
         }
@@ -400,7 +408,7 @@ export class CodexAdapter implements AgentAdapter {
       if (schemaDir !== undefined) await rm(schemaDir, { recursive: true, force: true });
       // Everything this turn started goes with it (docs/06 §3). Throws ProcessGroupError when
       // part of the group could not be stopped, which fails the run.
-      if (agent !== undefined) await agent.terminate();
+      if (agent !== undefined) await agent.terminate(this.graceMs);
     }
   }
 
@@ -417,31 +425,44 @@ export class CodexAdapter implements AgentAdapter {
     input: string,
   ): AsyncGenerator<AdapterEvent, TurnResult, undefined> {
     const args = this.execArgs(context.workdir, schemaFile, threadId);
-    const mapper = new CodexTurnMapper(context.workdir, await realpath(context.workdir));
+    const mapper = new CodexTurnMapper([context.workdir, await realpath(context.workdir)], (text) =>
+      context.redact(text),
+    );
     const agent = await this.spawn(args, context);
     run.agent = agent;
     try {
       // Checked after spawning: a stop or pause may have landed while it started.
       const intent = run.current();
-      if (intent === "stop") void agent.terminate().catch(() => undefined);
+      if (intent === "stop") void agent.terminate(this.graceMs).catch(() => undefined);
       else if (intent === "pause") this.interruptThenTerminate(agent);
       // The prompt goes through stdin, never argv (visible to `ps`, and length-limited).
+      // `started` once the first turn's Codex is running (and registered), so a stop that
+      // follows it really has a process to end.
+      if (!run.started) {
+        run.started = true;
+        yield { type: "started", payload: { adapter: this.id, adapterVersion: this.version } };
+      }
       // A write fails only when Codex has already exited; its exit and output say why.
       await agent.write(input).catch(() => undefined);
       agent.endInput();
 
       const lines = new JsonlAssembler();
+      // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
+      const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
       for await (const piece of agent.output()) {
-        await context.output(piece.stream, piece.line);
+        for (const text of log[piece.stream].push(piece)) await context.output(piece.stream, text);
         if (piece.stream !== "stdout") continue;
         for (const line of lines.push(piece)) yield* this.mapLine(mapper, line);
+      }
+      for (const stream of ["stdout", "stderr"] as const) {
+        for (const text of log[stream].flush()) await context.output(stream, text);
       }
       for (const line of lines.flush()) yield* this.mapLine(mapper, line);
       const exit = await agent.exited;
       return { mapper, exit };
     } finally {
       run.agent = undefined;
-      await agent.terminate();
+      await agent.terminate(this.graceMs);
     }
   }
 
@@ -479,14 +500,10 @@ export class CodexAdapter implements AgentAdapter {
     return args;
   }
 
-  private async spawn(
-    args: readonly string[],
-    context: RunContext,
-    cwd = context.workdir,
-  ): Promise<AgentProcess> {
+  private async spawn(args: readonly string[], context: RunContext): Promise<AgentProcess> {
     try {
       const agent = await AgentProcess.start(this.command, args, {
-        cwd,
+        cwd: context.workdir,
         env: context.env,
       });
       context.register(agent);
@@ -499,11 +516,11 @@ export class CodexAdapter implements AgentAdapter {
 
   /** `codex --version` as an agent process of this run, so it is stopped with the run. */
   private async checkVersion(context: RunContext, run: CodexRun): Promise<void> {
-    // Not in the worktree: the probe needs nothing from it, and the worktree is untrusted.
-    const agent = await this.spawn(["--version"], context, tmpdir());
+    // Codex itself, in the worktree like every Codex start; `--version` reads nothing there.
+    const agent = await this.spawn(["--version"], context);
     run.probe = agent;
     const timer = setTimeout(() => {
-      void agent.terminate().catch(() => undefined);
+      void agent.terminate(this.graceMs).catch(() => undefined);
     }, this.probeTimeoutMs);
     timer.unref();
     try {
@@ -519,7 +536,7 @@ export class CodexAdapter implements AgentAdapter {
     } finally {
       clearTimeout(timer);
       run.probe = undefined;
-      await agent.terminate();
+      await agent.terminate(this.graceMs);
     }
   }
 

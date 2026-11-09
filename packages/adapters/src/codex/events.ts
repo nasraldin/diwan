@@ -138,8 +138,25 @@ export class CodexTurnMapper {
   /** The worktree, as given and as resolved (Codex may report either). */
   private readonly roots: readonly string[];
 
-  constructor(...roots: readonly string[]) {
+  /**
+   * The run's redaction (`RunContext.redact`). Applied to the whole text before the mapper
+   * shortens it: a cut through a secret would leave a fragment no later redaction recognises.
+   */
+  private readonly redact: (text: string) => string;
+
+  constructor(roots: readonly string[], redact: (text: string) => string = (text) => text) {
     this.roots = roots;
+    this.redact = redact;
+  }
+
+  /** Redacted, then shortened. */
+  private say(text: string, max?: number): string {
+    return summarise(this.redact(text), max);
+  }
+
+  private activity(text: string): AdapterEvent[] {
+    const summary = this.say(text);
+    return summary === "" ? [] : [{ type: "activity", payload: { summary } }];
   }
 
   /** The Diwan events for one Codex event. */
@@ -175,7 +192,7 @@ export class CodexTurnMapper {
   private flushMessage(): AdapterEvent[] {
     const text = this.pendingMessage;
     this.pendingMessage = null;
-    return text === null ? [] : activity(text);
+    return text === null ? [] : this.activity(text);
   }
 
   private mapItem(
@@ -190,10 +207,15 @@ export class CodexTurnMapper {
         return before;
       }
       case "reasoning":
-        return phase === "item.completed" ? activity(reasoningSummary(item.text)) : [];
+        return phase === "item.completed"
+          ? this.activity(reasoningSummary(this.redact(item.text)))
+          : [];
       case "command_execution":
         if (phase === "item.started") {
-          return [...this.flushMessage(), ...activity(`Running ${summarise(item.command, 200)}`)];
+          return [
+            ...this.flushMessage(),
+            ...this.activity(`Running ${this.say(item.command, 200)}`),
+          ];
         }
         if (phase !== "item.completed") return [];
         return [
@@ -211,7 +233,7 @@ export class CodexTurnMapper {
         if (item.status !== "completed") {
           return [
             ...this.flushMessage(),
-            ...activity("A change to the files could not be applied"),
+            ...this.activity("A change to the files could not be applied"),
           ];
         }
         return [
@@ -237,7 +259,7 @@ export class CodexTurnMapper {
         const tool = `${item.server}.${item.tool}`;
         const summary =
           item.status === "failed"
-            ? `${tool} failed${item.error ? `: ${summarise(item.error.message, 300)}` : ""}`
+            ? `${tool} failed${item.error ? `: ${this.say(item.error.message, 300)}` : ""}`
             : `Used ${tool}`;
         return [...this.flushMessage(), { type: "tool_call", payload: { tool, summary } }];
       }
@@ -264,7 +286,7 @@ export class CodexTurnMapper {
               summary:
                 item.query === ""
                   ? "Searched the web"
-                  : `Searched the web: ${summarise(item.query, 300)}`,
+                  : `Searched the web: ${this.say(item.query, 300)}`,
             },
           },
         ];
@@ -274,10 +296,10 @@ export class CodexTurnMapper {
         const summary =
           next === undefined
             ? `Plan: all ${String(item.items.length)} steps done`
-            : `Plan: ${String(done)} of ${String(item.items.length)} steps done; next: ${summarise(next.text, 300)}`;
+            : `Plan: ${String(done)} of ${String(item.items.length)} steps done; next: ${this.say(next.text, 300)}`;
         if (item.items.length === 0 || summary === this.lastTodo) return [];
         this.lastTodo = summary;
-        return activity(summary);
+        return this.activity(summary);
       }
       case "error":
         // Non-fatal by Codex's own definition (warnings, model reroutes); the run log has them.
@@ -310,11 +332,6 @@ const COLLAB_SUMMARIES: Readonly<Record<string, string>> = {
   wait: "Waited for a sub-agent",
   close_agent: "Closed a sub-agent",
 };
-
-function activity(text: string): AdapterEvent[] {
-  const summary = summarise(text);
-  return summary === "" ? [] : [{ type: "activity", payload: { summary } }];
-}
 
 /**
  * One turn's usage. `turn.completed` carries the thread's running total (`ThreadTokenUsage.total`

@@ -53,6 +53,7 @@ async function realRun(
       return Promise.resolve();
     },
     signal: new AbortController().signal,
+    redact: (text) => text,
     register: () => undefined,
   };
   const events: AdapterEvent[] = [];

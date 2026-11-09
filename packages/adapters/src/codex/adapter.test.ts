@@ -75,6 +75,7 @@ async function harness(
       return Promise.resolve();
     },
     signal: abort.signal,
+    redact: (text) => text,
     register: (agent) => {
       registered.push(agent);
     },

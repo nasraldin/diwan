@@ -58,7 +58,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-110 | Adapter: codex (exec/SDK, events, usage, rate-limit detection) | M | Same contract tests pass |
 | DIW-111 | Desktop **first run** S12 (A1–B3, sign-in) | M | US-14 timings; EN/AR; passkey works with Touch ID |
 | DIW-112 | Desktop **workspace overview** S14 with checklist C1–C3 (C4–C5 placeholders) | M | Items unlock in order; resumable after app restart |
-| DIW-113 | Desktop shell: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder | M | Pause/stop; EN/AR switch; DOM types added in `apps/desktop` and `packages/ui` tsconfigs only (not `tsconfig.base.json`) |
+| DIW-113 | Desktop shell: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder | M | Pause/stop; EN/AR switch; DOM types added in `apps/desktop` and `packages/ui` tsconfigs only (not `tsconfig.base.json`); the page is served from a custom protocol and the `grantFileProtocolExtraPrivileges` fuse is turned off ([03 §2.7b](03-architecture.md)) |
 | DIW-114 | Usage capture + Usage view (today, by account) | S | Every run shows tokens/cost; subscription remaining marked ≈ |
 | DIW-115 | Server deploy: docker-compose (postgres, temporal, server), Tailscale notes, backups | S | One command up; nightly pg_dump; desktop can connect to it (A2 "On my server") |
 

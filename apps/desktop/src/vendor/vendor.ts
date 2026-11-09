@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import { access, chmod, constants, mkdir, rename, rm } from "node:fs/promises";
 import { arch, platform } from "node:os";
 import { dirname, join } from "node:path";
@@ -18,12 +18,18 @@ import {
 /** Largest archive accepted; the real ones are well under it. */
 const MAX_ARCHIVE_BYTES = 300 * 1024 * 1024;
 
-/** A download did not match its pinned checksum; nothing was extracted or run. */
+/** A download or a program did not match its pinned checksum; it is not used. */
 export class VendorChecksumError extends Error {
-  constructor(url: string) {
-    super(`checksum mismatch for ${url}; refusing to extract it`);
+  constructor(what: string) {
+    super(`checksum mismatch for ${what}; refusing to use it`);
     this.name = "VendorChecksumError";
   }
+}
+
+async function sha256Of(file: string): Promise<string> {
+  const hash = createHash("sha256");
+  await pipeline(createReadStream(file), hash);
+  return hash.digest("hex");
 }
 
 export function currentPlatform(): VendorPlatform {
@@ -77,12 +83,17 @@ function extract(archive: string, into: string, member: string): Promise<void> {
 }
 
 /**
- * Makes sure `binary` exists: downloads `archive`, checks its SHA-256 against the pinned one,
- * and only then extracts the one member and marks it executable. Work happens in a scratch
- * folder that is renamed into place, so a half-finished fetch is never mistaken for a tool.
+ * Makes sure `binary` exists and is exactly the pinned program: downloads `archive`, checks its
+ * SHA-256 against the pinned one, and only then extracts the one member, checks the program's own
+ * SHA-256 and marks it executable. Work happens in a scratch folder that is renamed into place, so
+ * a half-finished fetch is never mistaken for a tool. A copy already there is checked against the
+ * program's pin and refused (VendorChecksumError) if it differs: delete it to fetch it again.
  */
 export async function ensureArchive(binary: string, archive: VendorArchive): Promise<string> {
-  if (await isExecutable(binary)) return binary;
+  if (await isExecutable(binary)) {
+    if ((await sha256Of(binary)) !== archive.programSha256) throw new VendorChecksumError(binary);
+    return binary;
+  }
   const folder = dirname(binary);
   await mkdir(dirname(folder), { recursive: true });
   const scratch = `${folder}.${randomBytes(6).toString("hex")}.partial`;
@@ -94,6 +105,9 @@ export async function ensureArchive(binary: string, archive: VendorArchive): Pro
     await extract(archiveFile, scratch, archive.member);
     const extracted = join(scratch, archive.member);
     const target = join(scratch, binary.slice(folder.length + 1));
+    if ((await sha256Of(extracted)) !== archive.programSha256) {
+      throw new VendorChecksumError(`${archive.url} (${archive.member})`);
+    }
     if (extracted !== target) await rename(extracted, target);
     // Only the program stays: drop the folders the member came in (`node-v…/bin/`).
     const [top] = archive.member.split("/");

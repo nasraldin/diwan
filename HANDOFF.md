@@ -1,7 +1,7 @@
 # Handoff · DIW-110 · Adapter: codex (exec/SDK, events, usage, rate-limit detection)
 
 ## Status
-The codex adapter is built and tested against real Codex CLI 0.167.0 transcripts. **Waiting for DIW-109** to merge the shared contract suite (`packages/adapters/src/contract/`). After that, wire `CodexAdapter` into it (see Next) and open the PR.
+Merged origin/main (DIW-109, 77613ab). `CodexAdapter` passes the shared contract suite (`src/codex/contract.test.ts`, 21 cases). PR open; waiting for review.
 
 ## Done
 - `packages/adapters/src/codex/`:
@@ -12,14 +12,22 @@ The codex adapter is built and tested against real Codex CLI 0.167.0 transcripts
   - `lines.ts`: `JsonlAssembler`, which puts `cut` pieces back together with bounded memory (8 Mi characters).
   - `fixtures/`: real redacted transcripts, `fake-codex.mjs` and a README.
 - Exported from `index.ts`. `zod` (catalog 4.6.7) added to `@diwan/adapters`.
-- Docs: docs/06 §3 row and the new §3a; docs/14 §2 has a row on repository agent config.
+- Docs: docs/06 §3 row and "`codex` in detail"; docs/14 §2 has a row on repository agent config.
 - Real CLI, real account. These were captured: rate limited (while the owner's account was at its limit), signed out (empty `CODEX_HOME`), command (read-only), question → answer (resume), file change (workspace-write, apply_patch). Also checked with the real CLI: a repo `.codex/config.toml` asking for `danger-full-access` + writable roots + MCP server + self-trust, plus `.codex/hooks.json`, can't loosen anything. The agent's write outside the worktree was refused ("Operation not permitted"), and no hook or MCP marker appeared.
 
 ## Next
-1. When DIW-109 is on main: `git fetch origin && git merge origin/main`, then add `CodexAdapter` to the shared contract suite. It should run on the fake CLI: `fixtures/fake-codex.mjs` with `FAKE_CODEX_TURNS`, `FAKE_CODEX_LOG`, `FAKE_CODEX_HOLD`, transcripts `command`, `question` + `answer`, `rate-limited`, `signed-out`. Then make "start, activity, question, usage, rate_limited, finish" pass for codex.
-2. `pnpm verify` on the merged result, then open the PR (`DIW-110 Adapter: codex (exec/SDK, events, usage, rate-limit detection)`).
-3. Usage rule already agreed with DIW-109 (PR #32): per-turn deltas that sum to the run total, `exact: false` when price or account kind is unknown (their docs/06 §7 and docs/03 §2.5). On merge, align docs/06 §3a wording with theirs.
-4. If the runner's hardened git helper (fix/runner-git-untrusted-worktree) lands, nothing changes here: the adapter runs no git.
+- Review fixes, if any. Then the coordinator removes HANDOFF.md and merges.
+
+## Merge with DIW-109 (what changed here)
+- Seam: `RunContext.redact` is used before every cut. The mapper redacts agent text and then summarises it, and error excerpts are redacted the same way (`events.test.ts` › "redaction before shortening", mutation-checked).
+- Run log: whole lines through DIW-109's `LogJoiner` (imported from `claude-code/lines.ts`). A line over 16 Mi characters is left out, with a note in its place.
+- `started` is reported once the first turn's Codex is running and registered, so the contract's stop/pause cases end a real process.
+- Version probe runs in the worktree again. The contract requires every CLI start to run in `RunContext.workdir`, and `codex --version` reads nothing there.
+- Shared suite, two minimal additions:
+  - `fake-cli.ts` gets `when` sections (`argsInclude` / `argsExclude`), so one script can play each turn of a one-process-per-turn CLI.
+  - The usage case takes an optional `answer`, because Codex reports usage once per turn and only starts a second turn when the owner answers. Both are documented in contract/README.md.
+- Contract scripts are built in `contract.test.ts` from the real captures in `fixtures/0.167.0/`. The crash, malformed-line, long-line, hang and other-version cases are those captures with one step changed, and each says so in its header.
+- docs/06: the codex section follows DIW-109's "in detail" style and its usage wording ("the change since the previous `usage`").
 
 ## Decisions (tradeoff · cost if wrong)
 1. **`codex exec --json` under `AgentProcess`, not the Codex SDK.** At `rust-v0.167.0`, the SDK spawns `codex exec --experimental-json` itself: no process group, an unbounded `readline`, and its own CLI copy from npm. So `RunContext.register`, group termination and the read-ahead cap would all be bypassed. Its event types are a copy of `exec_events.rs`. *Tradeoff:* we track the JSONL ourselves (version pin + fixtures). *Cost if wrong:* small; only the line source changes.
@@ -29,7 +37,7 @@ The codex adapter is built and tested against real Codex CLI 0.167.0 transcripts
 5. **Usage**: `inputTokens = input − cached`, `cacheTokens = cached`, `outputTokens = output` (reasoning included). `costUsd 0`, `exact false`, because the adapter knows neither the account kind nor prices (no `pricing.ts` yet). Codex reports the thread's running total, as the real question/answer transcripts show (23,764 → 47,574 input). So the adapter emits per-turn deltas.
 6. **Rate limits**: usage limit (reset parsed in local time; Codex prints `4:50 AM` or `Nov 10th, 2026 4:50 AM`), credits, spend cap, quota and 429 all become `rate_limited`, and the stream ends without `finished`. 401, an expired refresh token or a plan without Codex become a non-retryable `error` (“run `codex login`”). `Reconnecting… n/5` errors are not terminal and go to the log only.
 7. **Version pin is exact (0.167.0)**, per docs/13 (“upgraded only after adapter contract tests pass”). *Cost:* each Codex upgrade needs an adapter bump.
-8. **Nothing runs in the worktree from the runner process except Codex itself** (no git). The version probe runs with `cwd = os.tmpdir()`.
+8. **Nothing runs in the worktree from the runner process except Codex itself** (the version probe and the turns). There is no git.
 
 ## Verification (so far)
 - `pnpm verify`: `Tasks: 49 successful, 49 total`; `@diwan/adapters:test  Tests 71 passed | 4 skipped (75)`.

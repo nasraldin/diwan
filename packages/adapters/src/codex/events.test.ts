@@ -14,7 +14,7 @@ const fixtureDir = fileURLToPath(
 );
 
 function mapAll(lines: readonly object[]): { mapper: CodexTurnMapper; events: AdapterEvent[] } {
-  const mapper = new CodexTurnMapper(workdir);
+  const mapper = new CodexTurnMapper([workdir]);
   const events = lines.flatMap((line) => {
     const event = parseCodexLine(JSON.stringify(line));
     if (event === null) throw new Error(`not a Codex event: ${JSON.stringify(line)}`);
@@ -260,7 +260,7 @@ describe("summarise", () => {
 
 describe("real transcripts", () => {
   const replay = (file: string, root: string) => {
-    const mapper = new CodexTurnMapper(root);
+    const mapper = new CodexTurnMapper([root]);
     const events = readFileSync(join(fixtureDir, file), "utf8")
       .split("\n")
       .filter(Boolean)
@@ -321,5 +321,33 @@ describe("real transcripts", () => {
     });
     expect(usageSince(first, undefined)).toBe(first);
     expect(usageSince(first, total).input_tokens).toBe(0);
+  });
+});
+
+describe("redaction before shortening", () => {
+  it("never leaves a fragment of a secret where a summary is cut", () => {
+    const secret = "sk-diwan-secret-0123456789";
+    const redact = (text: string) => text.replaceAll(secret, "[redacted]");
+    const mapper = new CodexTurnMapper([workdir], redact);
+    // The secret straddles the 1,000-character summary bound.
+    const text = `${"x".repeat(990)}${secret} tail`;
+    const events = [
+      { type: "item.completed", item: { id: "item_0", type: "agent_message", text } },
+      { type: "item.completed", item: { id: "item_1", type: "reasoning", text } },
+      {
+        type: "item.started",
+        item: {
+          id: "item_2",
+          type: "command_execution",
+          command: `${"y".repeat(190)}${secret}`,
+          status: "in_progress",
+        },
+      },
+    ].flatMap((line) => mapper.map(parseCodexLine(JSON.stringify(line)) ?? (undefined as never)));
+    const summaries = events.flatMap((event) =>
+      event.type === "activity" ? [event.payload.summary] : [],
+    );
+    expect(summaries).toHaveLength(3);
+    for (const summary of summaries) expect(summary).not.toMatch(/sk-diwan|secret-0/);
   });
 });

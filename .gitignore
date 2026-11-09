@@ -15,3 +15,6 @@ coverage/
 
 # Pinned third-party binaries fetched by `pnpm --filter @diwan/desktop vendor` (apps/desktop/src/vendor/manifest.ts).
 apps/desktop/vendor/
+
+# Packaged desktop app (electron-builder output).
+apps/desktop/release/

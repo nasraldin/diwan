@@ -20,7 +20,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "vendor": "node dist/vendor/cli.js",
-    "start": "node dist/vendor/cli.js && electron ."
+    "start": "node dist/vendor/cli.js && electron .",
+    "package": "node dist/vendor/cli.js && electron-builder --config electron-builder.config.mjs --mac"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
@@ -28,6 +29,7 @@
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "electron": "catalog:",
+    "electron-builder": "catalog:",
     "eslint": "catalog:",
     "playwright-core": "catalog:",
     "typescript": "catalog:",
@@ -36,6 +38,8 @@
   "main": "dist/main/main.js",
   "productName": "Diwan",
   "dependencies": {
+    "@diwan/contracts": "workspace:*",
+    "@diwan/runner": "workspace:*",
     "@diwan/server": "workspace:*",
     "embedded-postgres": "catalog:",
     "pg": "catalog:",
