@@ -194,7 +194,7 @@
   "validation.twoStepCode": "أدخل رمز التحقق بخطوتين من تطبيق المصادقة، وهو 6 أرقام.",
   "validation.twoStepCodeWrong": "لم يُقبل رمز التحقق بخطوتين الذي أدخلته. انتظر الرمز التالي في تطبيق المصادقة ثم أدخله.",
   "validation.workItemKey": "اكتب مفتاح المشروع ثم شرطة ثم رقمًا، مثل \u2066AJR-142\u2069.",
-  "validation.workspaceName": "اختر لمساحة العمل اسمًا لا يزيد على 40 حرفًا.",
+  "validation.workspaceName": "اختر لمساحة العمل اسمًا لا يزيد على 40 حرفًا، من دون شرطات مائلة أو نقطتين رأسيتين، ولا يبدأ بنقطة.",
 
   "validation.issue.invalid_type": "يحتاج هذا الحقل إلى نوع آخر من القيم. راجع ما يتوقعه.",
   "validation.issue.too_small": "هذه القيمة أقصر أو أصغر من الحد المسموح به.",
@@ -529,6 +529,7 @@
   "firstRun.owner.passwordMismatch": "كلمتا المرور غير متطابقتين",
   "firstRun.owner.setupCodeNeeded": "اكتب رمز الإعداد المكوّن من 12 خانة",
   "firstRun.owner.setupCodeWrong": "رمز الإعداد غير صحيح. تحقّق منه في سجلات الخادم وأعد المحاولة",
+  "firstRun.owner.setupCodeExpired": "انتهت صلاحية رمز الإعداد في جهاز Mac هذا. أغلق ديوان ثم افتحه من جديد للحصول على رمز جديد.",
   "firstRun.owner.ownerExists": "لهذا الديوان مالك بالفعل. سجّل الدخول بدلًا من ذلك.",
   "firstRun.owner.notReady": "ما زال ديوان قيد التشغيل على جهاز \u2066Mac\u2069 هذا. أعد المحاولة بعد قليل.",
   "firstRun.owner.starting": "جارٍ تشغيل ديوان…",

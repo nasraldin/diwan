@@ -26,8 +26,11 @@ export interface ConnectionsOptions {
     setConnection(connection: Connection | null): Promise<Preferences>;
   };
   embedded: EmbeddedPlane;
-  /** Points the session and the event stream at an API (null: none). */
-  onServerUrl: (url: string | null) => void;
+  /**
+   * Points the session and the event stream at an API (null: none) and says which place it is:
+   * "this_mac" or the server's URL (null with no choice yet).
+   */
+  onServerUrl: (url: string | null, place: string | null) => void;
   onChange: (state: ConnectionState) => void;
   /** Whether the owner is signed in on this Mac: then the place Diwan runs no longer changes here. */
   signedIn: () => boolean;
@@ -149,16 +152,22 @@ export class Connections {
     const connection = this.current;
     this.options.onChange(this.state());
     if (connection?.kind === "server") {
-      this.options.onServerUrl(connection.url);
+      this.options.onServerUrl(connection.url, connection.url);
       return;
     }
     // The embedded API's URL reaches the session through the control plane's status updates.
-    this.options.onServerUrl(this.options.embedded.serverUrl());
+    this.options.onServerUrl(this.options.embedded.serverUrl(), placeOf(connection));
     // Not awaited: the window follows its progress (controlPlane.phase.*) and B1 waits for it.
     if (connection?.kind === "this_mac") {
       this.options.embedded.start().catch(this.options.onError);
     }
   }
+}
+
+/** "this_mac", the server's URL, or null with no choice yet (`Stored.place` in session.ts). */
+export function placeOf(connection: Connection | null): string | null {
+  if (connection === null) return null;
+  return connection.kind === "this_mac" ? "this_mac" : connection.url;
 }
 
 function toOutcome(check: ServerCheck): ServerCheckOutcome {

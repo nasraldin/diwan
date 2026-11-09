@@ -11,7 +11,8 @@ import { z } from "zod";
  * `https://<rpId>` (platform passkeys: Apple reports the associated domain).
  *
  * Where the RP ID comes from, first match wins:
- * 1. `DIWAN_RP_ID` in the environment (development and tests);
+ * 1. `DIWAN_RP_ID` in the environment, in runs from source only (development and tests; a
+ *    packaged app ignores the environment, so nothing can move its passkeys elsewhere);
  * 2. `diwan.rpId` in the app's package.json, written by packaging (electron-builder
  *    `extraMetadata`) from the same variable, so a signed build carries the owner's domain;
  * 3. `diwan.localhost`, a name that never leaves this Mac. Passkeys made under it work only

@@ -11,7 +11,7 @@ import type { IpcMain, IpcMainInvokeEvent, WebContents } from "electron";
 import { z } from "zod";
 
 import type { EmbeddedControlPlane } from "../control-plane/control-plane.js";
-import { PAGE_ROUTES, type PageOperation, isPageOperation } from "./api-shapes.js";
+import { PAGE_ROUTES, type PageOperation, type Refusal, isPageOperation } from "./api-shapes.js";
 import {
   CONNECTION_CHANNELS,
   CONTROL_PLANE_CHANNELS,
@@ -161,6 +161,21 @@ const CreateOwnerShape = z.object({
   setupCode: SetupCodeInput.nullable(),
 });
 
+/**
+ * A refusal for input that failed its schema: `bad_request` with the issues' validation keys
+ * (`validation.*`; a Zod message that is not one becomes `validation.issue.<code>`).
+ */
+export function refused(error: z.ZodError): Refusal {
+  return {
+    ok: false,
+    code: "bad_request",
+    issues: error.issues.map((issue) =>
+      issue.message.startsWith("validation.") ? issue.message : `validation.issue.${issue.code}`,
+    ),
+    retryAfterSeconds: null,
+  };
+}
+
 /** Text the page saves or copies (the recovery codes): bounded plain text. */
 const PlainText = z.string().min(1).max(16_384);
 /** A bare .txt file name for the save panel. */
@@ -191,20 +206,28 @@ export function registerSessionIpc(
     SESSION_CHANNELS.getSession,
     guard(() => session.state()),
   );
+  // What the page types is checked here too; a value the server would refuse is answered as
+  // the server would (bad_request with its validation keys), never thrown at the page.
   ipcMain.handle(
     SESSION_CHANNELS.signInWithPassword,
-    guard((password: unknown) =>
-      session.signInWithPassword(z.string().min(1).max(1024).parse(password)),
-    ),
+    guard((password: unknown) => {
+      const parsed = z.string().min(1).max(4096).safeParse(password);
+      return parsed.success ? session.signInWithPassword(parsed.data) : refused(parsed.error);
+    }),
   );
   ipcMain.handle(
     SESSION_CHANNELS.signInWithRecoveryCode,
-    guard((code: unknown) => session.signInWithRecoveryCode(RecoveryCodeInput.parse(code))),
+    guard((code: unknown) => {
+      const parsed = RecoveryCodeInput.safeParse(code);
+      return parsed.success ? session.signInWithRecoveryCode(parsed.data) : refused(parsed.error);
+    }),
   );
   ipcMain.handle(
     SESSION_CHANNELS.createOwner,
     guard((input: unknown) => {
-      const { setupCode, ...owner } = CreateOwnerShape.parse(input);
+      const parsed = CreateOwnerShape.safeParse(input);
+      if (!parsed.success) return refused(parsed.error);
+      const { setupCode, ...owner } = parsed.data;
       // On this Mac the app hands over the embedded server's code itself (docs/17 A2).
       return session.createOwner(owner, options.embeddedSetupCode() ?? setupCode);
     }),
@@ -215,9 +238,10 @@ export function registerSessionIpc(
   );
   ipcMain.handle(
     SESSION_CHANNELS.signInWithPasskey,
-    guard((response: unknown) =>
-      session.signInWithPasskey(AuthenticationResponseJSON.parse(response)),
-    ),
+    guard((response: unknown) => {
+      const parsed = AuthenticationResponseJSON.safeParse(response);
+      return parsed.success ? session.signInWithPasskey(parsed.data) : refused(parsed.error);
+    }),
   );
   ipcMain.handle(
     SESSION_CHANNELS.passkeyRegistrationOptions,
@@ -225,7 +249,10 @@ export function registerSessionIpc(
   );
   ipcMain.handle(
     SESSION_CHANNELS.addPasskey,
-    guard((response: unknown) => session.addPasskey(RegistrationResponseJSON.parse(response))),
+    guard((response: unknown) => {
+      const parsed = RegistrationResponseJSON.safeParse(response);
+      return parsed.success ? session.addPasskey(parsed.data) : refused(parsed.error);
+    }),
   );
   ipcMain.handle(
     SESSION_CHANNELS.signOut,

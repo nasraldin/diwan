@@ -85,7 +85,7 @@ export default {
     enableCookieEncryption: true,
     onlyLoadAppFromAsar: true,
     enableEmbeddedAsarIntegrityValidation: true,
-    // The page is served from diwan://app/ (src/main/protocol.ts), so no page needs the extra
+    // The page is served at https://app.<rpId>/ by the main process (src/main/protocol.ts), so no page needs the extra
     // privileges Chromium gives file:// (docs/03 §2.7b).
     grantFileProtocolExtraPrivileges: false,
   },

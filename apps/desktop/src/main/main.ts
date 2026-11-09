@@ -50,7 +50,7 @@ const rendererRoot = join(here, "..", "renderer");
 const packagedMetadata = (
   JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8")) as { diwan?: unknown }
 ).diwan;
-const rp = relyingParty(process.env, packagedMetadata);
+const rp = relyingParty(app.isPackaged ? {} : process.env, packagedMetadata);
 const guard = pageGuard(rp.pageOrigin);
 
 const preferences = new PreferencesStore(dataDir, app.getPreferredSystemLanguages());
@@ -162,6 +162,13 @@ if (!app.requestSingleInstanceLock()) {
       serveAppRequest(rendererRoot, rp.pageOrigin, request),
     );
     pageSession.protocol.handle("http", () => new Response(null, { status: 404 }));
+    // The page needs no browser permission (camera, location, notifications, devices…): its
+    // clipboard and file saves go through the bridge. Refuse every request and check.
+    pageSession.setPermissionRequestHandler((_contents, _permission, callback) => {
+      callback(false);
+    });
+    pageSession.setPermissionCheckHandler(() => false);
+    pageSession.setDevicePermissionHandler(() => false);
     // Passkeys (ADR-0014). Touch ID needs the `keychain-access-groups` entitlement and platform
     // passkeys Associated Domains: both only in a build the owner signs (docs/14 §3).
     if (process.platform === "darwin" && (rp.keychainAccessGroup !== null || rp.platformPasskeys)) {
@@ -244,8 +251,8 @@ if (!app.requestSingleInstanceLock()) {
         send(SESSION_CHANNELS.connected, connected);
       },
     });
-    const pointAt = (url: string | null) => {
-      void ownerSession.setServer(url).catch((error: unknown) => {
+    const pointAt = (url: string | null, place: string | null) => {
+      void ownerSession.setServer(url, place).catch((error: unknown) => {
         running.logger.error({ err: error }, "session restore failed");
       });
       stream.setServer(url);
@@ -303,7 +310,7 @@ if (!app.requestSingleInstanceLock()) {
     // On this Mac, the session and the event stream follow the embedded API: usable only while
     // it is ready. On a server they stay on its URL.
     running.subscribe(() => {
-      if (connections.state().kind === "this_mac") pointAt(embeddedUrl());
+      if (connections.state().kind === "this_mac") pointAt(embeddedUrl(), "this_mac");
     });
     registerControlPlaneIpc(ipcMain, running, {
       targets: () => (window === null ? [] : [window.webContents]),

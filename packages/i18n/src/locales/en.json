@@ -194,7 +194,7 @@
   "validation.twoStepCode": "Enter the 6-digit two-step code from your authenticator app.",
   "validation.twoStepCodeWrong": "That two-step code didn’t work. Wait for the next code in your authenticator app and enter it.",
   "validation.workItemKey": "Enter the project key, a hyphen and a number, like AJR-142.",
-  "validation.workspaceName": "Give the workspace a name of up to 40 characters.",
+  "validation.workspaceName": "Give the workspace a name of up to 40 characters, without slashes or colons, that doesn’t start with a dot.",
 
   "validation.issue.invalid_type": "This field needs a different kind of value. Check what it expects.",
   "validation.issue.too_small": "This value is shorter or smaller than allowed.",
@@ -529,6 +529,7 @@
   "firstRun.owner.passwordMismatch": "The two passwords don’t match",
   "firstRun.owner.setupCodeNeeded": "Enter the 12-character setup code",
   "firstRun.owner.setupCodeWrong": "That setup code isn’t right. Check the server’s logs and try again",
+  "firstRun.owner.setupCodeExpired": "Diwan’s setup code on this Mac has expired. Quit Diwan and open it again to get a new one.",
   "firstRun.owner.ownerExists": "This Diwan already has an owner. Sign in instead.",
   "firstRun.owner.notReady": "Diwan is still starting on this Mac. Try again in a moment.",
   "firstRun.owner.starting": "Diwan is starting…",

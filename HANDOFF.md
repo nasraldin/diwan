@@ -10,7 +10,7 @@ Both layouts from the toolbar: **Conversation** (default; scripted, deterministi
 
 ### Server + contracts (apps/server, packages/contracts)
 - `updateOwner` `PATCH /v1/owner` (owner): `UpdateOwnerRequest { timezone?, workingHours?, updatePreference? }` → `Owner`; publishes `owner.updated`. (B2)
-- Workspaces: `Workspace` gets `createdAt`; `listWorkspaces` `GET /v1/workspaces`, `createWorkspace` `POST /v1/workspaces` (`CreateWorkspaceRequest { name, color, icon, defaultPresetId }`; colour and icon from the library's swatch and icon sets) → 201 `Workspace`; `workspace.updated` event. Migration `0005_workspaces`. (B3/B3b)
+- Workspaces (the table keeps `created_at` for ordering; the `Workspace` entity is unchanged): `listWorkspaces` `GET /v1/workspaces`, `createWorkspace` `POST /v1/workspaces` (`CreateWorkspaceRequest { name, color, icon, defaultPresetId }`; colour and icon from the library's swatch and icon sets) → 201 `Workspace`; `workspace.updated` event. Migration `0005_workspaces`. (B3/B3b)
 - Tests: route tests on embedded Postgres (auth, validation, event published).
 
 ### Desktop main process (apps/desktop/src/main)

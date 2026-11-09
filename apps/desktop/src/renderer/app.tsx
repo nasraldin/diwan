@@ -9,7 +9,7 @@ import { type FlowState, initialState, resumeState } from "./first-run/flow.js";
 import { Home } from "./home.js";
 import { useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
-import { SignIn, StartingSurface } from "./sign-in.js";
+import { SignIn, StartingSurface, UnreachableSurface } from "./sign-in.js";
 
 /** The Mac's own timezone, for B1 and B2 (the owner can change it in B2). */
 const systemTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -26,7 +26,9 @@ type Screen =
   | { kind: "loading" }
   | { kind: "first_run"; initial: FlowState }
   | { kind: "sign_in" }
-  | { kind: "shell" };
+  | { kind: "shell" }
+  /** The API did not answer while deciding; `message` is the i18n key of why. */
+  | { kind: "unreachable"; message: string };
 
 export function App(): React.JSX.Element {
   const [status, setStatus] = useState<ControlPlaneStatus | null>(null);
@@ -34,6 +36,8 @@ export function App(): React.JSX.Element {
   const [connection, setConnection] = useState<ConnectionState | null>(null);
   const [layout, setLayoutState] = useState<FlowLayout>("conversation");
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
+  /** Bumped by Try again: decides the screen again. */
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     void desktop.controlPlane.getStatus().then(setStatus);
@@ -65,18 +69,26 @@ export function App(): React.JSX.Element {
 
   // Decide the screen, unless a first run is on screen (it ends itself).
   useEffect(() => {
-    if (screen.kind === "first_run" || connection === null || session === null) return;
+    if (screen.kind !== "loading" || connection === null || session === null) return;
     if (connection.kind === "none") {
       setScreen({ kind: "first_run", initial: initialState(systemTimeZone()) });
       return;
     }
-    if (!apiReady) return;
+    // Decide once the saved session has been checked against the API.
+    if (!apiReady || session.status === "restoring") return;
     const run = { cancelled: false };
     void (async () => {
       const where = connection.kind;
       if (session.status === "signed_in") {
-        const workspaces = await api.listWorkspaces().catch(() => null);
-        if (run.cancelled || workspaces === null) return;
+        const workspaces = await api.listWorkspaces().catch((error: unknown) => {
+          console.error("listing workspaces failed", error);
+          return null;
+        });
+        if (run.cancelled) return;
+        if (workspaces === null) {
+          setScreen({ kind: "unreachable", message: "error.unavailable" });
+          return;
+        }
         setScreen(
           workspaces.length === 0
             ? {
@@ -92,7 +104,14 @@ export function App(): React.JSX.Element {
         return;
       }
       const auth = await desktop.connection.authStatus();
-      if (run.cancelled || auth === null) return;
+      if (run.cancelled) return;
+      if (auth === null) {
+        setScreen({
+          kind: "unreachable",
+          message: where === "server" ? "firstRun.server.error.unreachable" : "error.unavailable",
+        });
+        return;
+      }
       setScreen(
         auth.ownerExists
           ? { kind: "sign_in" }
@@ -105,7 +124,7 @@ export function App(): React.JSX.Element {
     return () => {
       run.cancelled = true;
     };
-  }, [screen.kind, connection, session, apiReady]);
+  }, [screen.kind, connection, session, apiReady, attempt]);
 
   // Signing out (or the server ending the session) leaves the shell for Sign in; signing in
   // decides again (a workspace may still be missing).
@@ -130,6 +149,26 @@ export function App(): React.JSX.Element {
         onSignIn={() => {
           setScreen({ kind: "sign_in" });
         }}
+      />
+    );
+  }
+  if (screen.kind === "unreachable") {
+    return (
+      <UnreachableSurface
+        message={screen.message}
+        onRetry={() => {
+          setScreen({ kind: "loading" });
+          setAttempt((count) => count + 1);
+        }}
+        onChangeServer={
+          connection?.kind === "server" && session?.status !== "signed_in"
+            ? () => {
+                void desktop.connection.reset().then(() => {
+                  setScreen({ kind: "loading" });
+                });
+              }
+            : null
+        }
       />
     );
   }

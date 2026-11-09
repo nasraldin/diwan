@@ -143,4 +143,18 @@ describe("B1b and B2", () => {
     expect(workingDays({ ...about, days: "mon_fri" })).toEqual([1, 2, 3, 4, 5]);
     expect(workingDays({ ...about, days: "custom", customDays: [3, 7, 1] })).toEqual([7, 1, 3]);
   });
+
+  it("settles whatever was waiting when a bridge call fails", () => {
+    const waiting = {
+      ...fresh(),
+      busy: true,
+      touchId: "waiting" as const,
+      server: { state: "checking" as const },
+    };
+    expect(reduce(waiting, { type: "touch_id_settle" })).toMatchObject({
+      busy: false,
+      touchId: "cancelled",
+      server: { state: "idle" },
+    });
+  });
 });

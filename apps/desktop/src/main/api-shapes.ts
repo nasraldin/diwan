@@ -22,6 +22,8 @@ import {
 
 /** Whether this Mac has the owner's session. The page never sees its tokens. */
 export type SessionState =
+  /** The saved session is being read and checked (decide nothing yet). */
+  | { status: "restoring" }
   | {
       status: "signed_out";
       reason: "expired" | "locked" | null;

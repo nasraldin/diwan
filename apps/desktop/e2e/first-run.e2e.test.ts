@@ -178,7 +178,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     await Promise.all(running.splice(0).map((app) => app.close().catch(() => undefined)));
   });
 
-  it("US-14: owner and workspace on this Mac in under 3 minutes, Touch ID included (Conversation)", async () => {
+  it("US-14: owner and workspace on this Mac in under 3 minutes, passkey added with a virtual authenticator (Conversation)", async () => {
     const dataDir = await emptyAppDataDir();
     const t0 = performance.now();
     const { app, page } = await launch(dataDir);
@@ -244,6 +244,35 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     expect(timings.workspaceCreated).toBeLessThan(180);
     await close(app);
   }, 300_000);
+
+  it("resumes after a restart: at B1 before the owner exists, at B2 after it", async () => {
+    const dataDir = await emptyAppDataDir();
+    let { app, page } = await launch(dataDir);
+    await page.getByRole("button", { name: "Let’s start" }).click();
+    await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+    await page.getByRole("textbox", { name: "Message Diwan" }).waitFor();
+    await close(app);
+
+    // A2 was answered, no owner yet: back at B1 on this Mac.
+    ({ app, page } = await launch(dataDir));
+    await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
+      timeout: 120_000,
+    });
+    await say(page, OWNER.fullName);
+    await panel(page).getByLabel("Email").fill(OWNER.email);
+    await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
+    await panel(page).getByLabel("Confirm password").fill(OWNER.password);
+    await panel(page).getByRole("button", { name: "Continue" }).click();
+    await panel(page)
+      .getByRole("button", { name: "Set up Touch ID" })
+      .waitFor({ timeout: 150_000 });
+    await close(app);
+
+    // The owner exists and this Mac is signed in, but there is no workspace: back at B2.
+    ({ app, page } = await launch(dataDir));
+    await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 120_000 });
+    await close(app);
+  }, 420_000);
 
   describe("Conversation, every state", () => {
     let app: ElectronApplication;

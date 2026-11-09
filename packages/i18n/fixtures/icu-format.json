@@ -2973,9 +2973,9 @@
     {
       "id": "en validation.workspaceName",
       "locale": "en-GB",
-      "message": "Give the workspace a name of up to 40 characters.",
+      "message": "Give the workspace a name of up to 40 characters, without slashes or colons, that doesn’t start with a dot.",
       "args": {},
-      "expected": "Give the workspace a name of up to 40 characters."
+      "expected": "Give the workspace a name of up to 40 characters, without slashes or colons, that doesn’t start with a dot."
     },
     {
       "id": "en validation.issue.invalid_type",
@@ -11928,9 +11928,9 @@
     {
       "id": "ar validation.workspaceName",
       "locale": "ar-u-nu-latn",
-      "message": "اختر لمساحة العمل اسمًا لا يزيد على 40 حرفًا.",
+      "message": "اختر لمساحة العمل اسمًا لا يزيد على 40 حرفًا، من دون شرطات مائلة أو نقطتين رأسيتين، ولا يبدأ بنقطة.",
       "args": {},
-      "expected": "اختر لمساحة العمل اسمًا لا يزيد على 40 حرفًا."
+      "expected": "اختر لمساحة العمل اسمًا لا يزيد على 40 حرفًا، من دون شرطات مائلة أو نقطتين رأسيتين، ولا يبدأ بنقطة."
     },
     {
       "id": "ar validation.issue.invalid_type",

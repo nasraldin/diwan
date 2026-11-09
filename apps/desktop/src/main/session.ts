@@ -57,6 +57,12 @@ const Stored = z.object({
   /** Null while signed out. */
   refreshToken: z.string().min(1).nullable(),
   ownerName: z.string(),
+  /**
+   * Where the credential belongs: "this_mac" (the embedded API, whatever port it has) or the
+   * server's URL. A credential is never sent to another place. Files from DIW-113 had no
+   * field and were the embedded API's.
+   */
+  place: z.string().min(1).default("this_mac"),
 });
 type Stored = z.infer<typeof Stored>;
 
@@ -86,7 +92,10 @@ export class OwnerSession {
   /** A device credential kept after sign-out, so signing in again is not a new device. */
   private credential: DeviceCredential | null = null;
   private access: { token: string; expiresAt: number } | null = null;
-  private current: SessionState = { status: "signed_out", reason: null, ownerName: null };
+  /** Until the saved session has been read and checked against its API. */
+  private current: SessionState = { status: "restoring" };
+  /** Where the API in use is (see `Stored.place`). */
+  private place: string | null = null;
   /** The owner's preferred name from the last sign-in on this Mac, kept after signing out. */
   private ownerName: string | null = null;
   /** The challenge of the passkey ceremony the page is running, by purpose. */
@@ -103,23 +112,44 @@ export class OwnerSession {
     return this.current;
   }
 
-  /** The API the session talks to (the embedded control plane's, once it is ready). */
-  async setServer(url: string | null): Promise<void> {
-    if (url === this.serverUrl) return;
+  /**
+   * The API the session talks to (the embedded control plane's once it is ready, or a server)
+   * and its place: "this_mac" or the server's URL. Moving to another place while signed out
+   * forgets the old place's device credential and owner name (never sent elsewhere).
+   */
+  async setServer(url: string | null, place: string | null): Promise<void> {
+    if (url === this.serverUrl && place === this.place) return;
+    if (place !== this.place && this.place !== null && place !== null) await this.leave();
     this.serverUrl = url;
+    this.place = place;
     this.access = null;
     if (url !== null) await this.restore();
+  }
+
+  /** Forgets everything about the place being left (only while signed out: see Connections). */
+  private async leave(): Promise<void> {
+    this.stored = null;
+    this.credential = null;
+    this.ownerName = null;
+    this.challenges.clear();
+    await rm(this.file, { force: true });
+    this.set({ status: "signed_out", reason: null, ownerName: null });
   }
 
   /** Loads the saved session and checks it with a refresh; a dead one signs out. */
   private async restore(): Promise<void> {
     if (!this.loaded) {
       this.loaded = true;
-      const saved = await this.load();
+      let saved = await this.load();
+      if (saved !== null && saved.place !== this.place) {
+        // Saved for another place (the owner moved this Mac to another Diwan): drop it.
+        await rm(this.file, { force: true });
+        saved = null;
+      }
       this.credential = saved?.credential ?? null;
       this.ownerName = saved?.ownerName ?? null;
       this.stored = saved?.refreshToken === null ? null : saved;
-      if (this.stored === null && this.current.status === "signed_out") {
+      if (this.stored === null) {
         this.set({ status: "signed_out", reason: null, ownerName: this.ownerName });
       }
     }
@@ -236,6 +266,7 @@ export class OwnerSession {
       credential,
       refreshToken: result.tokens.refreshToken,
       ownerName: result.owner.preferredName,
+      place: this.place ?? "this_mac",
     });
     this.useTokens(result.tokens);
     this.set({ status: "signed_in", ownerName: result.owner.preferredName });

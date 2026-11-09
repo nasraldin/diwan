@@ -86,7 +86,7 @@ Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or M
 Name, colour, icon, default autonomy preset (Supervised / **Balanced** / Autopilot).
 On **Create**, the user lands on the workspace **Overview** (S14) with the setup checklist.
 
-**Resuming.** Quitting during first run resumes where it stopped: before the owner exists, at B1 on the place chosen in A2; after it (signed in, no workspace yet), at B2. The recovery codes are shown once and are not shown again on resume; regenerate them in Settings → Account if they were not saved.
+**Resuming.** Quitting during first run resumes where it stopped: before the owner exists, at B1 on the place chosen in A2; after it (signed in, no workspace yet), at B2. The recovery codes are shown once and are not shown again on resume. Codes that were not saved can be replaced with new ones (`regenerateRecoveryCodes`); the desktop screen that offers it (Settings › Account) is not built yet.
 
 ## 5. Part C · Setup checklist (inside the workspace)
 

@@ -125,6 +125,14 @@ describe("workspaces (first run B3)", () => {
     expect(again.status).toBe(409);
     expect(ApiError.parse(await again.json()).code).toBe("workspace_exists");
     expect(await eventsAfter(server, before)).toEqual([]);
+    // The same name typed with a decomposed accent is the same folder name (NFC).
+    expect(
+      (await send(server, "POST", "/v1/workspaces", { ...HOME, name: "Café" }, headers)).status,
+    ).toBe(201);
+    expect(
+      (await send(server, "POST", "/v1/workspaces", { ...HOME, name: "Cafe\u0301" }, headers))
+        .status,
+    ).toBe(409);
   });
 
   it("accepts only the library's colours and icons, a name of 1–40 characters and a preset", async () => {
@@ -135,6 +143,11 @@ describe("workspaces (first run B3)", () => {
       { ...HOME, name: "  " },
       { ...HOME, name: "x".repeat(41) },
       { ...HOME, defaultPresetId: "yolo" },
+      { ...HOME, name: "Work/Home" },
+      { ...HOME, name: ".." },
+      { ...HOME, name: ".hidden" },
+      { ...HOME, name: "C:" },
+      { ...HOME, name: "Tab\there" },
     ]) {
       expect((await send(server, "POST", "/v1/workspaces", body, headers)).status).toBe(400);
     }

@@ -201,15 +201,31 @@ describe("registerSessionIpc", () => {
     ["an unknown timezone", { ...OWNER, timezone: "Mars/Olympus", setupCode: null }],
     ["no email", { ...OWNER, email: "nasr", setupCode: null }],
     ["a malformed setup code", { ...OWNER, setupCode: "1234" }],
-  ])("refuses to create the owner with %s", (_name, input) => {
+  ])("answers bad_request instead of creating the owner with %s", async (_name, input) => {
     const { invoke, owners } = setupSession();
-    expect(() => invoke(SESSION_CHANNELS.createOwner, PAGE, input)).toThrow();
+    expect(await invoke(SESSION_CHANNELS.createOwner, PAGE, input)).toMatchObject({
+      ok: false,
+      code: "bad_request",
+    });
     expect(owners).toEqual([]);
+  });
+
+  it("answers a malformed recovery code as the server would, so the page never hangs", async () => {
+    const { invoke } = setupSession();
+    expect(await invoke(SESSION_CHANNELS.signInWithRecoveryCode, PAGE, "K7QM-2XP")).toEqual({
+      ok: false,
+      code: "bad_request",
+      issues: ["validation.recoveryCode"],
+      retryAfterSeconds: null,
+    });
   });
 
   it("passes on only passkey responses shaped like WebAuthn JSON", async () => {
     const { invoke, calls } = setupSession();
-    expect(() => invoke(SESSION_CHANNELS.addPasskey, PAGE, { id: "x" })).toThrow();
+    expect(await invoke(SESSION_CHANNELS.addPasskey, PAGE, { id: "x" })).toMatchObject({
+      ok: false,
+      code: "bad_request",
+    });
     await invoke(SESSION_CHANNELS.addPasskey, PAGE, {
       id: "AAAA",
       rawId: "AAAA",

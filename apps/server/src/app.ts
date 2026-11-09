@@ -204,7 +204,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   registerWorkspaceRoutes(app, {
     store: deps.workspaces,
     eventLog: deps.eventLog,
-    transaction: (work) => deps.auth.store.transaction(work),
+    auth: deps.auth.store,
     now: deps.now,
   });
   registerEventRoutes(app, {

@@ -812,6 +812,10 @@
   "firstRun.owner.setupCodeWrong": {
     "where": ["S12 · First run"]
   },
+  "firstRun.owner.setupCodeExpired": {
+    "where": ["S12 · First run › B1"],
+    "note": "The embedded server’s one-time setup code expired before the owner was created; restarting the app makes a new one."
+  },
   "firstRun.owner.ownerExists": {
     "where": ["S12 · First run"]
   },

@@ -34,6 +34,44 @@ function CornerLanguage({ className }: { className: string }): React.JSX.Element
 }
 
 /** While the embedded control plane starts (or after it failed): what it is doing, and retry. */
+/**
+ * The API in use does not answer (a server that is down or off the tailnet, or the embedded API
+ * failing a call): say so, try again, and — signed out on a server — use a different one.
+ */
+export function UnreachableSurface({
+  message,
+  onRetry,
+  onChangeServer,
+}: {
+  /** i18n key of what is wrong. */
+  message: string;
+  onRetry: () => void;
+  /** Only while signed out on a server. */
+  onChangeServer: (() => void) | null;
+}): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <div className="dw-centre">
+      <Aurora />
+      <CornerLanguage className="dw-centre__toolbar" />
+      <div className="dw-sign-in" role="alert">
+        <img className="dw-sign-in__logo" src={logo} alt="" />
+        <p className="dw-form-error">{t(message)}</p>
+        <div className="dw-sign-in-screen__buttons">
+          <CapsuleButton variant="Prominent" size="LG" onClick={onRetry}>
+            {t("controlPlane.action.retry")}
+          </CapsuleButton>
+          {onChangeServer !== null && (
+            <CapsuleButton variant="Glass" size="LG" onClick={onChangeServer}>
+              {t("firstRun.server.useDifferent")}
+            </CapsuleButton>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StartingSurface({
   status,
 }: {
@@ -307,7 +345,12 @@ export function SignIn({
     const failed = (reason: SignInFailure) => {
       dispatch({ type: "failed", attempt: "passkey", failure: reason, now: Date.now() });
     };
-    const options = await desktop.session.passkeySignInOptions();
+    // A bridge call that throws (the main process refused or went away) ends the attempt.
+    const internal = { code: "internal" as const, retryAfterSeconds: null };
+    const options = await desktop.session.passkeySignInOptions().catch((error: unknown) => {
+      console.error("passkey sign-in options failed", error);
+      return { ok: false as const, ...internal, issues: [] };
+    });
     if (!options.ok) {
       failed(options);
       return;
@@ -319,7 +362,12 @@ export function SignIn({
       return;
     }
     // Signed in: the app leaves this screen when the session changes.
-    const outcome = await desktop.session.signInWithPasskey(assertion.value);
+    const outcome = await desktop.session
+      .signInWithPasskey(assertion.value)
+      .catch((error: unknown) => {
+        console.error("passkey sign-in failed", error);
+        return { ok: false as const, ...internal };
+      });
     if (!outcome.ok) failed(outcome);
   };
 
@@ -328,10 +376,14 @@ export function SignIn({
     const value = attempt === "password" ? password : code.trim();
     if (value === "" || busy || locked) return;
     dispatch({ type: "start", attempt });
-    const outcome =
+    const outcome = await (
       attempt === "password"
-        ? await desktop.session.signInWithPassword(value)
-        : await desktop.session.signInWithRecoveryCode(value);
+        ? desktop.session.signInWithPassword(value)
+        : desktop.session.signInWithRecoveryCode(value)
+    ).catch((error: unknown) => {
+      console.error("sign-in failed", error);
+      return { ok: false as const, code: "internal" as const, retryAfterSeconds: null };
+    });
     if (!outcome.ok) dispatch({ type: "failed", attempt, failure: outcome, now: Date.now() });
   };
 

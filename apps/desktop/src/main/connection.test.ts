@@ -9,6 +9,7 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
   let saved: Connection | null = options.saved ?? null;
   const log: string[] = [];
   const urls: (string | null)[] = [];
+  const places: (string | null)[] = [];
   const states: ConnectionState[] = [];
   let embeddedUrl: string | null = null;
   const embedded: EmbeddedPlane = {
@@ -35,7 +36,10 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
       },
     },
     embedded,
-    onServerUrl: (url) => urls.push(url),
+    onServerUrl: (url, place) => {
+      urls.push(url);
+      places.push(place);
+    },
     onChange: (state) => states.push(state),
     signedIn: () => options.signedIn ?? false,
     onError: (error) => {
@@ -57,7 +61,7 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
       );
     },
   });
-  return { connections, log, urls, states, saved: () => saved };
+  return { connections, log, urls, places, states, saved: () => saved };
 }
 
 describe("Connections (first run A2)", () => {
@@ -85,6 +89,8 @@ describe("Connections (first run A2)", () => {
     const server = setup({ saved: { kind: "server", url: "https://diwan.tail4e2a.ts.net" } });
     await server.connections.start();
     expect(server.urls).toEqual(["https://diwan.tail4e2a.ts.net"]);
+    expect(server.places).toEqual(["https://diwan.tail4e2a.ts.net"]);
+    expect(mac.places).toEqual(["this_mac"]);
     expect(server.connections.state()).toEqual({
       kind: "server",
       url: "https://diwan.tail4e2a.ts.net",

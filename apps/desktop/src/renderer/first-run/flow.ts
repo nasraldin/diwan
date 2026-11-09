@@ -229,7 +229,9 @@ export type Action =
   | { type: "hours_answered" }
   | { type: "workspace"; change: Partial<FlowState["workspace"]> }
   | { type: "workspace_named" }
-  | { type: "error"; key: string | null };
+  | { type: "error"; key: string | null }
+  /** A bridge call failed: nothing is left waiting (Touch ID, a server check). */
+  | { type: "touch_id_settle" };
 
 /** The next step after `step` in the order of docs/17 (B1b/B1c follow B1). */
 export function nextStep(step: Step): Step {
@@ -325,5 +327,12 @@ export function reduce(state: FlowState, action: Action): FlowState {
       return { ...state, workspaceNamed: true };
     case "error":
       return { ...state, error: action.key, busy: false };
+    case "touch_id_settle":
+      return {
+        ...state,
+        busy: false,
+        touchId: state.touchId === "waiting" ? "cancelled" : state.touchId,
+        server: state.server.state === "checking" ? { state: "idle" } : state.server,
+      };
   }
 }

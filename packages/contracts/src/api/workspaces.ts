@@ -29,8 +29,19 @@ export const WorkspaceIcon = publish(
 );
 export type WorkspaceIcon = z.infer<typeof WorkspaceIcon>;
 
-/** A workspace name: what the sidebar and the folder `~/Diwan/<Workspace>` show. */
-export const WorkspaceName = z.string().trim().min(1, M.workspaceName).max(40, M.workspaceName);
+/**
+ * A workspace name: what the sidebar and the folder `~/Diwan/<Workspace>` show. NFC, 1–40
+ * characters, and safe as a folder name on macOS and Linux: no `/`, `\`, `:`, control
+ * characters, and no leading dot (no hidden folder, no `.` or `..`).
+ */
+export const WorkspaceName = z
+  .string()
+  .trim()
+  .normalize("NFC")
+  .min(1, M.workspaceName)
+  .max(40, M.workspaceName)
+  // eslint-disable-next-line no-control-regex -- control characters are what it refuses
+  .regex(/^(?!\.)[^/\\:\u0000-\u001f\u007f]+$/u, M.workspaceName);
 
 /** First run B3 "Your first workspace" (and later, New workspace). */
 export const CreateWorkspaceRequest = publish(
