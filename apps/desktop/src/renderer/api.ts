@@ -130,6 +130,16 @@ export function toApiError(error: unknown): ApiError {
     : { code: "internal", issues: [], retryAfterSeconds: null };
 }
 
+/**
+ * The message key for a failed call: the first issue's (a machine's refusal reason, a field
+ * problem) when there is one, else the error code's. Kept as a key so it follows a live
+ * language switch.
+ */
+export function problemKey(error: unknown): string {
+  const apiError = toApiError(error);
+  return apiError.issues[0]?.message ?? `error.${apiError.code}`;
+}
+
 /** A run's events, oldest first, kept live from the event stream. */
 export function useRunEvents(runId: string): RunEvent[] {
   const [events, setEvents] = useState<RunEvent[]>([]);

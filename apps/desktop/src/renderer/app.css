@@ -407,3 +407,21 @@ body {
   color: var(--dw-text-danger);
   font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
 }
+
+/* A run error the desktop has no text for: a general sentence, the original under Details. */
+.dw-run-error {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dw-run-error__details summary {
+  color: var(--dw-text-secondary);
+  cursor: pointer;
+}
+.dw-run-error__text {
+  margin-block-start: 4px;
+  color: var(--dw-text-secondary);
+  overflow-wrap: anywhere;
+  text-align: start;
+  unicode-bidi: isolate;
+}

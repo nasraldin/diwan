@@ -1,0 +1,50 @@
+import { Provider, RunPauseReason } from "@diwan/contracts";
+import { catalogs, locales } from "@diwan/i18n";
+import { describe, expect, it } from "vitest";
+
+import { KNOWN_RUN_ERRORS, agentOfProvider, runErrorKey } from "./present.js";
+
+describe("run errors in the page's language (DIW-113 R4)", () => {
+  it("has English and Arabic text for every failure code it claims to know", () => {
+    for (const code of KNOWN_RUN_ERRORS) {
+      const key = runErrorKey(code);
+      expect(key, code).not.toBeNull();
+      for (const locale of locales) {
+        expect(
+          catalogs[locale][key as keyof (typeof catalogs)["en"]],
+          `${locale} ${code}`,
+        ).toBeTruthy();
+      }
+    }
+    expect(runErrorKey("HANDOFF_MISSING")).toBe("run.error.handoffMissing");
+  });
+
+  it("falls back for an unknown code and for errors without one", () => {
+    expect(runErrorKey("SOMETHING_NEW")).toBeNull();
+    expect(runErrorKey(undefined)).toBeNull();
+    for (const locale of locales) {
+      expect(catalogs[locale]["run.error.unknown"]).toBeTruthy();
+      expect(catalogs[locale]["run.error.details"]).toBeTruthy();
+    }
+  });
+
+  it("has text for every pause reason", () => {
+    for (const reason of RunPauseReason.options) {
+      for (const locale of locales) {
+        const key = `run.paused.reason.${reason}` as keyof (typeof catalogs)["en"];
+        expect(catalogs[locale][key], `${locale} ${reason}`).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe("agent names (DIW-113 R9)", () => {
+  it("come from the account's provider, never from parsing its label", () => {
+    expect(Provider.options.map((provider) => agentOfProvider(provider).name)).toEqual([
+      "Claude Code",
+      "Codex",
+      "Gemini CLI",
+      "opencode",
+    ]);
+  });
+});

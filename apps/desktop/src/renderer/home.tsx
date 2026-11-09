@@ -10,7 +10,7 @@ import {
 } from "@diwan/ui";
 import { useState } from "react";
 
-import { api, toApiError, useConnection } from "./api.js";
+import { api, problemKey, useConnection } from "./api.js";
 import { useT } from "./i18n.js";
 import { agentOf, formatCost } from "./present.js";
 import { navigate } from "./route.js";
@@ -52,7 +52,7 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
     try {
       await api.pauseRun(run.id);
     } catch (error) {
-      setProblem(`error.${toApiError(error).code}`);
+      setProblem(problemKey(error));
     }
   };
   return (

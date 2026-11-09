@@ -8,7 +8,7 @@ import {
   SidebarGroupHeader,
   SidebarSpacer,
 } from "@diwan/ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import auroraBlue from "../assets/aurora-blue.svg";
 import auroraCyan from "../assets/aurora-cyan.svg";
@@ -35,6 +35,43 @@ const NAV = [
   { id: "usage", icon: "Usage", key: "nav.usage" },
   { id: "settings", icon: "Settings", key: "nav.settings" },
 ] as const;
+
+const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex="0"]';
+
+/**
+ * While the sidebar is open as an overlay (narrow windows), focus stays in it: it moves in on
+ * opening, Tab and Shift-Tab wrap inside it, and closing it (Escape, the scrim, a destination)
+ * gives focus back to where it was.
+ */
+function useOverlayFocus(open: boolean, container: React.RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    const root = container.current;
+    if (!open || root === null) return;
+    const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusables = () => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)];
+    focusables()[0]?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      const first = items[0];
+      const last = items.at(-1);
+      if (first === undefined || last === undefined) return;
+      const inside = root.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      returnTo?.focus();
+    };
+  }, [open, container]);
+}
 
 export interface AppShellProps {
   /** The breadcrumb, from the top level down. */
@@ -63,6 +100,8 @@ export function AppShell({
   const { t, dir, locale, setLocale } = useT();
   const sidebar = useSidebarMode();
   const collapsed = sidebar.mode === "Collapsed";
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  useOverlayFocus(sidebar.overlay, sidebarRef);
   return (
     <div
       className="dw-app"
@@ -70,7 +109,7 @@ export function AppShell({
       data-overlay={sidebar.overlay || undefined}
     >
       <Aurora />
-      <div className="dw-app__sidebar">
+      <div className="dw-app__sidebar" ref={sidebarRef}>
         <Sidebar
           mode={sidebar.mode}
           direction={dir}

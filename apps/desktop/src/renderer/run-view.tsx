@@ -13,7 +13,7 @@ import {
 } from "@diwan/ui";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { api, toApiError, useLoad, useRunEvents, useServerEvents } from "./api.js";
+import { api, problemKey, useLoad, useRunEvents, useServerEvents } from "./api.js";
 import { useT } from "./i18n.js";
 import {
   agentOf,
@@ -23,6 +23,7 @@ import {
   formatTime,
   isActive,
   isLive,
+  runErrorKey,
 } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
@@ -45,10 +46,42 @@ function useNow(live: boolean): number {
   return now;
 }
 
+type Translate = (key: string, values?: Record<string, unknown>) => string;
+
+/**
+ * A run error in the page's language: the desktop's own text for a failure code it knows;
+ * otherwise a general sentence, with the original English under Details, kept left to right as
+ * its own block so its punctuation stays in place.
+ */
+export function RunErrorText({
+  payload,
+  t,
+}: {
+  payload: Extract<RunEvent, { type: "error" }>["payload"];
+  t: Translate;
+}): React.JSX.Element {
+  const key = runErrorKey(payload.code);
+  if (key !== null) return <span>{t(key)}</span>;
+  return (
+    <span className="dw-run-error">
+      <span>{t("run.error.unknown")}</span>
+      <details className="dw-run-error__details">
+        <summary>{t("run.error.details")}</summary>
+        <div className="dw-run-error__text" dir="ltr" lang="en">
+          {payload.message}
+        </div>
+      </details>
+    </span>
+  );
+}
+
+/** Agent text (titles, summaries) in either language: its own direction, isolated. */
+const free = (text: string) => <bdi>{text}</bdi>;
+
 /** One timeline row per run event, in plain language (U3); usage is not a step. */
 function timelineOf(
   events: readonly RunEvent[],
-  t: (key: string, values?: Record<string, unknown>) => string,
+  t: Translate,
   intl: string,
 ): {
   key: number;
@@ -79,10 +112,10 @@ function timelineOf(
         );
         break;
       case "activity":
-        rows.push(row("Step", event.payload.summary));
+        rows.push(row("Step", free(event.payload.summary)));
         break;
       case "tool_call":
-        rows.push(row("Tool", event.payload.summary, ltr(event.payload.tool)));
+        rows.push(row("Tool", free(event.payload.summary), ltr(event.payload.tool)));
         break;
       case "command":
         rows.push(row("Tool", t("run.event.command"), ltr(event.payload.command)));
@@ -93,7 +126,7 @@ function timelineOf(
         );
         break;
       case "question":
-        rows.push(row("Step", t("run.event.question"), event.payload.text));
+        rows.push(row("Step", t("run.event.question"), free(event.payload.text)));
         break;
       case "rate_limited":
         rows.push(row("Step", t("run.event.rateLimited")));
@@ -101,11 +134,16 @@ function timelineOf(
       case "checkpoint":
         rows.push(row("Step", t("run.event.checkpoint"), ltr(event.payload.sha.slice(0, 7))));
         break;
+      case "paused":
+        rows.push(row("Step", t("run.event.paused")));
+        break;
       case "finished":
         rows.push(row("Step", t(`run.event.finished.${event.payload.outcome}`)));
         break;
       case "error":
-        rows.push(row("Step", t("run.event.error"), ltr(event.payload.message)));
+        rows.push(
+          row("Step", t("run.event.error"), <RunErrorText payload={event.payload} t={t} />),
+        );
         break;
       case "usage":
         break;
@@ -160,9 +198,7 @@ export function RunView({
       if (open && next.id !== runId) navigate({ page: "run", runId: next.id });
       else setRun(next);
     } catch (error) {
-      const apiError = toApiError(error);
-      const issue = apiError.issues[0];
-      setProblem(issue === undefined ? `error.${apiError.code}` : issue.message);
+      setProblem(problemKey(error));
     } finally {
       setBusy(false);
     }
@@ -255,7 +291,7 @@ export function RunView({
             <bdi className="dw-run-title__key" dir="ltr">
               {run.taskKey}
             </bdi>
-            <span>{run.title}</span>
+            <bdi>{run.title}</bdi>
           </h1>
           <div className="dw-summary-strip">
             <span className="dw-summary-strip__activity">
@@ -264,7 +300,7 @@ export function RunView({
                 {paused
                   ? t("run.paused.activity")
                   : run.activity !== ""
-                    ? run.activity
+                    ? free(run.activity)
                     : t(ended ? badge.key : "run.activity.starting")}
               </span>
             </span>
@@ -325,12 +361,17 @@ export function RunView({
                   <Banner
                     tone="Warning"
                     title={t("run.paused.title")}
-                    body={t("run.paused.body")}
-                    action={{
-                      label: t("run.resume"),
-                      disabled: busy,
-                      onClick: () => void act(() => api.resumeRun(run.id), true),
-                    }}
+                    body={t(`run.paused.reason.${run.pauseReason ?? "requested"}`)}
+                    action={
+                      // A machine removed from Diwan can't continue it: Stop is what is left.
+                      run.pauseReason === "machine_revoked"
+                        ? undefined
+                        : {
+                            label: t("run.resume"),
+                            disabled: busy,
+                            onClick: () => void act(() => api.resumeRun(run.id), true),
+                          }
+                    }
                   />
                 )}
                 {run.state === "handed_off" && (
@@ -345,7 +386,7 @@ export function RunView({
                       lastError === undefined ? (
                         t("run.failed.body")
                       ) : (
-                        <bdi dir="ltr">{lastError.payload.message}</bdi>
+                        <RunErrorText payload={lastError.payload} t={t} />
                       )
                     }
                     primary={{

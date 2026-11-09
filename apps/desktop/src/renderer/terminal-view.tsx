@@ -44,6 +44,7 @@ export function transcript(events: readonly RunEvent[]): string[] {
       case "usage":
       case "rate_limited":
       case "checkpoint":
+      case "paused":
       case "finished":
         break;
     }

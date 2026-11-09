@@ -10,6 +10,7 @@ import { vendoredPath } from "../vendor/vendor.js";
 import { SESSION_CHANNELS } from "./channels.js";
 import { EventStream } from "./event-stream.js";
 import { registerControlPlaneIpc, registerPreferencesIpc, registerSessionIpc } from "./ipc.js";
+import { FileStreamCursor } from "./stream-cursor.js";
 import { DATA_DIR_NAME, resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
 import { type Preferences, PreferencesStore } from "./preferences.js";
 import { APP_SCHEME, PAGE_URL, serveAppRequest } from "./protocol.js";
@@ -189,6 +190,10 @@ if (!app.requestSingleInstanceLock()) {
     });
     const stream = new EventStream({
       session,
+      cursor: new FileStreamCursor(dataDir),
+      onMalformed: (detail) => {
+        running.logger.warn({ detail }, "ignored a malformed event stream frame");
+      },
       onEvent: (event) => {
         send(SESSION_CHANNELS.event, event);
       },

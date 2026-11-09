@@ -66,7 +66,8 @@ export function Tabs<T extends string>({
               role="tab"
               className="dw-tab"
               aria-selected={active}
-              aria-controls={`${idPrefix}-panel-${item.id}`}
+              // Only the selected tab's panel exists; the others are not rendered.
+              aria-controls={active ? `${idPrefix}-panel-${item.id}` : undefined}
               tabIndex={active ? 0 : -1}
               onClick={() => {
                 onSelect(item.id);

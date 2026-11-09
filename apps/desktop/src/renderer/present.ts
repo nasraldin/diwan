@@ -1,4 +1,4 @@
-import type { Run, RunState } from "@diwan/contracts";
+import type { Provider, Run, RunState } from "@diwan/contracts";
 import type { AvatarProvider, Status } from "@diwan/ui";
 
 /**
@@ -20,6 +20,49 @@ export function agentOf(adapter: string): { provider: AvatarProvider; name: stri
     default:
       return { provider: "System", name: adapter };
   }
+}
+
+/** The agent an account signs in to, from its structured provider (never its label). */
+export function agentOfProvider(provider: Provider): { provider: AvatarProvider; name: string } {
+  switch (provider) {
+    case "claude":
+      return agentOf("claude-code");
+    case "codex":
+      return agentOf("codex");
+    case "gemini":
+      return agentOf("gemini-cli");
+    case "opencode":
+      return agentOf("opencode");
+    default:
+      return { provider: "System", name: provider };
+  }
+}
+
+/**
+ * Failure codes of run `error` events (docs/03 §2.5) the desktop has its own text for, in
+ * `run.error.<camelCase code>`. Any other code, and errors without one, read as
+ * `run.error.unknown` with the original English under Details.
+ */
+export const KNOWN_RUN_ERRORS = [
+  "OUTBOX_FULL_PAUSED",
+  "OUTBOX_FULL",
+  "ADAPTER_FAILED",
+  "CLEANUP_FAILED",
+  "CLEANUP_TIMEOUT",
+  "PROCESS_GROUP",
+  "LOG_FAILED",
+  "NO_FINISH",
+  "HANDOFF_MISSING",
+  "CHECKPOINT_FAILED",
+  "RUNNER_RESTARTED",
+  "RUNNER_FAILED",
+] as const;
+
+/** The catalog key for a run error's code, or null when the desktop has no text for it. */
+export function runErrorKey(code: string | undefined): string | null {
+  if (code === undefined || !(KNOWN_RUN_ERRORS as readonly string[]).includes(code)) return null;
+  const [first = "", ...rest] = code.toLowerCase().split("_");
+  return `run.error.${first}${rest.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("")}`;
 }
 
 /** The Status Badge for a run state (docs/04 §4). */

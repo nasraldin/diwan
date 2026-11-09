@@ -2,10 +2,10 @@ import type { ProviderAccount, Runner } from "@diwan/contracts";
 import { CapsuleButton, Dialog, TextField } from "@diwan/ui";
 import { type SyntheticEvent, useEffect, useId, useState } from "react";
 
-import { api, toApiError } from "./api.js";
+import { api, problemKey } from "./api.js";
 import { desktop } from "./bridge.js";
 import { useT } from "./i18n.js";
-import { agentOf } from "./present.js";
+import { agentOfProvider } from "./present.js";
 import { navigate } from "./route.js";
 
 export interface StartRunDialogProps {
@@ -68,9 +68,7 @@ export function StartRunDialog({
       setPrompt("");
       navigate({ page: "run", runId: run.id });
     } catch (caught) {
-      const apiError = toApiError(caught);
-      const issue = apiError.issues[0];
-      setError(issue === undefined ? `error.${apiError.code}` : issue.message);
+      setError(problemKey(caught));
     } finally {
       setBusy(false);
     }
@@ -142,14 +140,11 @@ export function StartRunDialog({
               setAccountId(event.target.value);
             }}
           >
-            {agents.map((account) => {
-              const tool = account.label.replace(/^local:/, "").split("@")[0] ?? account.provider;
-              return (
-                <option key={account.id} value={account.id}>
-                  {agentOf(tool).name}
-                </option>
-              );
-            })}
+            {agents.map((account) => (
+              <option key={account.id} value={account.id}>
+                {agentOfProvider(account.provider).name}
+              </option>
+            ))}
           </select>
         </div>
         {online.length === 0 ? (
@@ -180,6 +175,7 @@ export function StartRunDialog({
         </div>
         <TextField
           label={t("start.taskTitle")}
+          dir="auto"
           value={title}
           maxLength={200}
           onChange={(event) => {
@@ -193,6 +189,7 @@ export function StartRunDialog({
           <textarea
             id={ids.prompt}
             className="dw-textarea"
+            dir="auto"
             value={prompt}
             maxLength={20_000}
             onChange={(event) => {

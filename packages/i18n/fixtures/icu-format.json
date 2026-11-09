@@ -2810,6 +2810,13 @@
       "expected": "The run is still starting. Try again in a moment."
     },
     {
+      "id": "en validation.runRefusedBranchExists",
+      "locale": "en-GB",
+      "message": "That folder’s repository already has a branch with this run’s name from an earlier run. Start the run again to get a new name.",
+      "args": {},
+      "expected": "That folder’s repository already has a branch with this run’s name from an earlier run. Start the run again to get a new name."
+    },
+    {
       "id": "en validation.scopeRefId",
       "locale": "en-GB",
       "message": "Global applies everywhere, so it has no target. Every other scope needs one.",
@@ -3109,6 +3116,27 @@
       "message": "This run has already ended, so it can’t be changed.",
       "args": {},
       "expected": "This run has already ended, so it can’t be changed."
+    },
+    {
+      "id": "en error.run_already_paused",
+      "locale": "en-GB",
+      "message": "This run is already paused.",
+      "args": {},
+      "expected": "This run is already paused."
+    },
+    {
+      "id": "en error.run_not_paused",
+      "locale": "en-GB",
+      "message": "This run is still going. Pause it first, or wait until it stops.",
+      "args": {},
+      "expected": "This run is still going. Pause it first, or wait until it stops."
+    },
+    {
+      "id": "en error.run_still_stopping",
+      "locale": "en-GB",
+      "message": "The machine is still saving this run’s checkpoint. Try again in a moment.",
+      "args": {},
+      "expected": "The machine is still saving this run’s checkpoint. Try again in a moment."
     },
     {
       "id": "en notification.auth.new_device.title",
@@ -5798,6 +5826,55 @@
       "expected": "The agent finished its current step and is waiting."
     },
     {
+      "id": "en run.paused.reason.requested",
+      "locale": "en-GB",
+      "message": "The agent finished its current step and is waiting.",
+      "args": {},
+      "expected": "The agent finished its current step and is waiting."
+    },
+    {
+      "id": "en run.paused.reason.runner_stopping",
+      "locale": "en-GB",
+      "message": "Diwan on its machine was shutting down, so the run stopped at a checkpoint. Resume continues from there.",
+      "args": {},
+      "expected": "Diwan on its machine was shutting down, so the run stopped at a checkpoint. Resume continues from there."
+    },
+    {
+      "id": "en run.paused.reason.outbox_full",
+      "locale": "en-GB",
+      "message": "The server didn’t receive this run’s updates for too long, so its machine paused it. Resume continues from the last checkpoint.",
+      "args": {},
+      "expected": "The server didn’t receive this run’s updates for too long, so its machine paused it. Resume continues from the last checkpoint."
+    },
+    {
+      "id": "en run.paused.reason.rate_limited",
+      "locale": "en-GB",
+      "message": "The account reached its limit. Resume continues from the last checkpoint.",
+      "args": {},
+      "expected": "The account reached its limit. Resume continues from the last checkpoint."
+    },
+    {
+      "id": "en run.paused.reason.machine_lost",
+      "locale": "en-GB",
+      "message": "Its machine restarted or no longer has this run. Resume continues from the last checkpoint.",
+      "args": {},
+      "expected": "Its machine restarted or no longer has this run. Resume continues from the last checkpoint."
+    },
+    {
+      "id": "en run.paused.reason.machine_revoked",
+      "locale": "en-GB",
+      "message": "Its machine was removed from Diwan. You can stop this run.",
+      "args": {},
+      "expected": "Its machine was removed from Diwan. You can stop this run."
+    },
+    {
+      "id": "en run.paused.stopping",
+      "locale": "en-GB",
+      "message": "Its machine is still saving the checkpoint.",
+      "args": {},
+      "expected": "Its machine is still saving the checkpoint."
+    },
+    {
       "id": "en run.handedOff.title",
       "locale": "en-GB",
       "message": "This run was continued in a new run.",
@@ -5990,6 +6067,111 @@
       "expected": "Hit a problem"
     },
     {
+      "id": "en run.event.paused",
+      "locale": "en-GB",
+      "message": "Paused at a checkpoint",
+      "args": {},
+      "expected": "Paused at a checkpoint"
+    },
+    {
+      "id": "en run.error.unknown",
+      "locale": "en-GB",
+      "message": "The agent or its machine reported a problem.",
+      "args": {},
+      "expected": "The agent or its machine reported a problem."
+    },
+    {
+      "id": "en run.error.details",
+      "locale": "en-GB",
+      "message": "Details",
+      "args": {},
+      "expected": "Details"
+    },
+    {
+      "id": "en run.error.outboxFullPaused",
+      "locale": "en-GB",
+      "message": "The server hasn’t received this run’s updates for a while, so its machine paused it. It continues from its checkpoint once the server is back.",
+      "args": {},
+      "expected": "The server hasn’t received this run’s updates for a while, so its machine paused it. It continues from its checkpoint once the server is back."
+    },
+    {
+      "id": "en run.error.outboxFull",
+      "locale": "en-GB",
+      "message": "The server didn’t receive this run’s updates for too long, and its machine had no room to keep more. Retry it from its checkpoint once the server is back.",
+      "args": {},
+      "expected": "The server didn’t receive this run’s updates for too long, and its machine had no room to keep more. Retry it from its checkpoint once the server is back."
+    },
+    {
+      "id": "en run.error.adapterFailed",
+      "locale": "en-GB",
+      "message": "The agent stopped with an error.",
+      "args": {},
+      "expected": "The agent stopped with an error."
+    },
+    {
+      "id": "en run.error.cleanupFailed",
+      "locale": "en-GB",
+      "message": "The agent didn’t shut down cleanly.",
+      "args": {},
+      "expected": "The agent didn’t shut down cleanly."
+    },
+    {
+      "id": "en run.error.cleanupTimeout",
+      "locale": "en-GB",
+      "message": "The agent took too long to shut down, so Diwan ended it.",
+      "args": {},
+      "expected": "The agent took too long to shut down, so Diwan ended it."
+    },
+    {
+      "id": "en run.error.processGroup",
+      "locale": "en-GB",
+      "message": "Diwan couldn’t end all of the agent’s processes. Check the machine for leftover processes.",
+      "args": {},
+      "expected": "Diwan couldn’t end all of the agent’s processes. Check the machine for leftover processes."
+    },
+    {
+      "id": "en run.error.logFailed",
+      "locale": "en-GB",
+      "message": "Diwan couldn’t write this run’s log on its machine. Free up space or fix the folder’s permissions, then retry.",
+      "args": {},
+      "expected": "Diwan couldn’t write this run’s log on its machine. Free up space or fix the folder’s permissions, then retry."
+    },
+    {
+      "id": "en run.error.noFinish",
+      "locale": "en-GB",
+      "message": "The agent stopped without saying it was done.",
+      "args": {},
+      "expected": "The agent stopped without saying it was done."
+    },
+    {
+      "id": "en run.error.handoffMissing",
+      "locale": "en-GB",
+      "message": "The agent didn’t update HANDOFF.md. Every run must leave an updated handoff note.",
+      "args": {},
+      "expected": "The agent didn’t update HANDOFF.md. Every run must leave an updated handoff note."
+    },
+    {
+      "id": "en run.error.checkpointFailed",
+      "locale": "en-GB",
+      "message": "Diwan couldn’t save a checkpoint of the run’s work.",
+      "args": {},
+      "expected": "Diwan couldn’t save a checkpoint of the run’s work."
+    },
+    {
+      "id": "en run.error.runnerRestarted",
+      "locale": "en-GB",
+      "message": "Diwan on this run’s machine restarted while the run was going. Retry continues from the last checkpoint.",
+      "args": {},
+      "expected": "Diwan on this run’s machine restarted while the run was going. Retry continues from the last checkpoint."
+    },
+    {
+      "id": "en run.error.runnerFailed",
+      "locale": "en-GB",
+      "message": "Diwan on this run’s machine hit a problem while ending the run.",
+      "args": {},
+      "expected": "Diwan on this run’s machine hit a problem while ending the run."
+    },
+    {
       "id": "en run.terminal.live",
       "locale": "en-GB",
       "message": "Live · {adapter} · {branch}",
@@ -6025,9 +6207,9 @@
     {
       "id": "en run.detail.runner",
       "locale": "en-GB",
-      "message": "Runner",
+      "message": "Machine",
       "args": {},
-      "expected": "Runner"
+      "expected": "Machine"
     },
     {
       "id": "en run.detail.folder",
@@ -6074,9 +6256,9 @@
     {
       "id": "en start.body",
       "locale": "en-GB",
-      "message": "An agent works on a copy of the folder, on its own branch. The folder itself doesn’t change.",
+      "message": "The agent works on its own branch, in a separate worktree that Diwan adds to the folder’s Git repository. The files you have checked out don’t change.",
       "args": {},
-      "expected": "An agent works on a copy of the folder, on its own branch. The folder itself doesn’t change."
+      "expected": "The agent works on its own branch, in a separate worktree that Diwan adds to the folder’s Git repository. The files you have checked out don’t change."
     },
     {
       "id": "en start.machine",
@@ -8706,6 +8888,13 @@
       "expected": "ما زال التشغيل في طور البدء. حاول مرة أخرى بعد قليل."
     },
     {
+      "id": "ar validation.runRefusedBranchExists",
+      "locale": "ar-u-nu-latn",
+      "message": "يحتوي مستودع هذا المجلد بالفعل على فرع بهذا الاسم من تشغيل سابق. ابدأ التشغيل مرة أخرى ليحصل على اسم جديد.",
+      "args": {},
+      "expected": "يحتوي مستودع هذا المجلد بالفعل على فرع بهذا الاسم من تشغيل سابق. ابدأ التشغيل مرة أخرى ليحصل على اسم جديد."
+    },
+    {
       "id": "ar validation.scopeRefId",
       "locale": "ar-u-nu-latn",
       "message": "النطاق العام يشمل كل شيء فلا هدف له، وكل نطاق آخر يحتاج إلى هدف.",
@@ -9005,6 +9194,27 @@
       "message": "انتهى هذا التشغيل، فلا يمكن تغييره.",
       "args": {},
       "expected": "انتهى هذا التشغيل، فلا يمكن تغييره."
+    },
+    {
+      "id": "ar error.run_already_paused",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا التشغيل متوقف مؤقتًا بالفعل.",
+      "args": {},
+      "expected": "هذا التشغيل متوقف مؤقتًا بالفعل."
+    },
+    {
+      "id": "ar error.run_not_paused",
+      "locale": "ar-u-nu-latn",
+      "message": "ما زال هذا التشغيل جاريًا. أوقفه مؤقتًا أولًا، أو انتظر حتى يتوقف.",
+      "args": {},
+      "expected": "ما زال هذا التشغيل جاريًا. أوقفه مؤقتًا أولًا، أو انتظر حتى يتوقف."
+    },
+    {
+      "id": "ar error.run_still_stopping",
+      "locale": "ar-u-nu-latn",
+      "message": "ما زال الجهاز يحفظ نقطة الحفظ لهذا التشغيل. حاول مرة أخرى بعد قليل.",
+      "args": {},
+      "expected": "ما زال الجهاز يحفظ نقطة الحفظ لهذا التشغيل. حاول مرة أخرى بعد قليل."
     },
     {
       "id": "ar notification.auth.new_device.title",
@@ -11694,6 +11904,55 @@
       "expected": "أنهى الوكيل خطوته الحالية وهو ينتظر."
     },
     {
+      "id": "ar run.paused.reason.requested",
+      "locale": "ar-u-nu-latn",
+      "message": "أنهى الوكيل خطوته الحالية وهو ينتظر.",
+      "args": {},
+      "expected": "أنهى الوكيل خطوته الحالية وهو ينتظر."
+    },
+    {
+      "id": "ar run.paused.reason.runner_stopping",
+      "locale": "ar-u-nu-latn",
+      "message": "كان ديوان يتوقف على الجهاز، فتوقّف التشغيل عند نقطة حفظ. يُكمل الاستئناف من هناك.",
+      "args": {},
+      "expected": "كان ديوان يتوقف على الجهاز، فتوقّف التشغيل عند نقطة حفظ. يُكمل الاستئناف من هناك."
+    },
+    {
+      "id": "ar run.paused.reason.outbox_full",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يتلقَّ الخادم تحديثات هذا التشغيل مدةً طويلة، فأوقفه الجهاز مؤقتًا. يُكمل الاستئناف من آخر نقطة حفظ.",
+      "args": {},
+      "expected": "لم يتلقَّ الخادم تحديثات هذا التشغيل مدةً طويلة، فأوقفه الجهاز مؤقتًا. يُكمل الاستئناف من آخر نقطة حفظ."
+    },
+    {
+      "id": "ar run.paused.reason.rate_limited",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ الحساب حدّه. يُكمل الاستئناف من آخر نقطة حفظ.",
+      "args": {},
+      "expected": "بلغ الحساب حدّه. يُكمل الاستئناف من آخر نقطة حفظ."
+    },
+    {
+      "id": "ar run.paused.reason.machine_lost",
+      "locale": "ar-u-nu-latn",
+      "message": "أُعيد تشغيل الجهاز أو لم يعد هذا التشغيل عليه. يُكمل الاستئناف من آخر نقطة حفظ.",
+      "args": {},
+      "expected": "أُعيد تشغيل الجهاز أو لم يعد هذا التشغيل عليه. يُكمل الاستئناف من آخر نقطة حفظ."
+    },
+    {
+      "id": "ar run.paused.reason.machine_revoked",
+      "locale": "ar-u-nu-latn",
+      "message": "أُزيل الجهاز من ديوان. يمكنك إيقاف هذا التشغيل.",
+      "args": {},
+      "expected": "أُزيل الجهاز من ديوان. يمكنك إيقاف هذا التشغيل."
+    },
+    {
+      "id": "ar run.paused.stopping",
+      "locale": "ar-u-nu-latn",
+      "message": "ما زال الجهاز يحفظ نقطة الحفظ.",
+      "args": {},
+      "expected": "ما زال الجهاز يحفظ نقطة الحفظ."
+    },
+    {
       "id": "ar run.handedOff.title",
       "locale": "ar-u-nu-latn",
       "message": "استُكمل هذا التشغيل في تشغيل جديد.",
@@ -11886,6 +12145,111 @@
       "expected": "واجه مشكلة"
     },
     {
+      "id": "ar run.event.paused",
+      "locale": "ar-u-nu-latn",
+      "message": "توقّف مؤقتًا عند نقطة حفظ",
+      "args": {},
+      "expected": "توقّف مؤقتًا عند نقطة حفظ"
+    },
+    {
+      "id": "ar run.error.unknown",
+      "locale": "ar-u-nu-latn",
+      "message": "أبلغ الوكيل أو جهازه عن مشكلة.",
+      "args": {},
+      "expected": "أبلغ الوكيل أو جهازه عن مشكلة."
+    },
+    {
+      "id": "ar run.error.details",
+      "locale": "ar-u-nu-latn",
+      "message": "التفاصيل",
+      "args": {},
+      "expected": "التفاصيل"
+    },
+    {
+      "id": "ar run.error.outboxFullPaused",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يتلقَّ الخادم تحديثات هذا التشغيل منذ مدة، فأوقفه الجهاز مؤقتًا. سيُكمل من نقطة الحفظ عند عودة الخادم.",
+      "args": {},
+      "expected": "لم يتلقَّ الخادم تحديثات هذا التشغيل منذ مدة، فأوقفه الجهاز مؤقتًا. سيُكمل من نقطة الحفظ عند عودة الخادم."
+    },
+    {
+      "id": "ar run.error.outboxFull",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يتلقَّ الخادم تحديثات هذا التشغيل مدةً طويلة، ولم يبقَ على الجهاز مكان لحفظ المزيد. أعد المحاولة من نقطة الحفظ عند عودة الخادم.",
+      "args": {},
+      "expected": "لم يتلقَّ الخادم تحديثات هذا التشغيل مدةً طويلة، ولم يبقَ على الجهاز مكان لحفظ المزيد. أعد المحاولة من نقطة الحفظ عند عودة الخادم."
+    },
+    {
+      "id": "ar run.error.adapterFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "توقّف الوكيل بسبب خطأ.",
+      "args": {},
+      "expected": "توقّف الوكيل بسبب خطأ."
+    },
+    {
+      "id": "ar run.error.cleanupFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُغلق الوكيل بشكل سليم.",
+      "args": {},
+      "expected": "لم يُغلق الوكيل بشكل سليم."
+    },
+    {
+      "id": "ar run.error.cleanupTimeout",
+      "locale": "ar-u-nu-latn",
+      "message": "استغرق الوكيل وقتًا طويلًا في الإغلاق، فأنهاه ديوان.",
+      "args": {},
+      "expected": "استغرق الوكيل وقتًا طويلًا في الإغلاق، فأنهاه ديوان."
+    },
+    {
+      "id": "ar run.error.processGroup",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر على ديوان إنهاء جميع عمليات الوكيل. تحقّق من الجهاز بحثًا عن عمليات متبقية.",
+      "args": {},
+      "expected": "تعذّر على ديوان إنهاء جميع عمليات الوكيل. تحقّق من الجهاز بحثًا عن عمليات متبقية."
+    },
+    {
+      "id": "ar run.error.logFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر على ديوان كتابة سجل هذا التشغيل على الجهاز. أفرغ بعض المساحة أو أصلح أذونات المجلد، ثم أعد المحاولة.",
+      "args": {},
+      "expected": "تعذّر على ديوان كتابة سجل هذا التشغيل على الجهاز. أفرغ بعض المساحة أو أصلح أذونات المجلد، ثم أعد المحاولة."
+    },
+    {
+      "id": "ar run.error.noFinish",
+      "locale": "ar-u-nu-latn",
+      "message": "توقّف الوكيل دون أن يُعلن انتهاءه.",
+      "args": {},
+      "expected": "توقّف الوكيل دون أن يُعلن انتهاءه."
+    },
+    {
+      "id": "ar run.error.handoffMissing",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يحدّث الوكيل ملاحظة التسليم، ويجب أن يترك كل تشغيل ملاحظة تسليم محدّثة.",
+      "args": {},
+      "expected": "لم يحدّث الوكيل ملاحظة التسليم، ويجب أن يترك كل تشغيل ملاحظة تسليم محدّثة."
+    },
+    {
+      "id": "ar run.error.checkpointFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر على ديوان حفظ نقطة حفظ لعمل التشغيل.",
+      "args": {},
+      "expected": "تعذّر على ديوان حفظ نقطة حفظ لعمل التشغيل."
+    },
+    {
+      "id": "ar run.error.runnerRestarted",
+      "locale": "ar-u-nu-latn",
+      "message": "أُعيد تشغيل ديوان على جهاز هذا التشغيل أثناء عمله. تُكمل إعادة المحاولة من آخر نقطة حفظ.",
+      "args": {},
+      "expected": "أُعيد تشغيل ديوان على جهاز هذا التشغيل أثناء عمله. تُكمل إعادة المحاولة من آخر نقطة حفظ."
+    },
+    {
+      "id": "ar run.error.runnerFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "واجه ديوان على جهاز هذا التشغيل مشكلة أثناء إنهائه.",
+      "args": {},
+      "expected": "واجه ديوان على جهاز هذا التشغيل مشكلة أثناء إنهائه."
+    },
+    {
       "id": "ar run.terminal.live",
       "locale": "ar-u-nu-latn",
       "message": "مباشر ⁦·⁩ ⁨{adapter}⁩ ⁦·⁩ ⁨{branch}⁩",
@@ -11921,9 +12285,9 @@
     {
       "id": "ar run.detail.runner",
       "locale": "ar-u-nu-latn",
-      "message": "المشغّل",
+      "message": "الجهاز",
       "args": {},
-      "expected": "المشغّل"
+      "expected": "الجهاز"
     },
     {
       "id": "ar run.detail.folder",
@@ -11970,9 +12334,9 @@
     {
       "id": "ar start.body",
       "locale": "ar-u-nu-latn",
-      "message": "يعمل الوكيل على نسخة من المجلد في فرع خاص به، ولا يتغيّر المجلد نفسه.",
+      "message": "يعمل الوكيل على فرع خاص به، في نسخة عمل منفصلة يضيفها ديوان إلى مستودع المجلد. لا تتغيّر الملفات التي سحبتها.",
       "args": {},
-      "expected": "يعمل الوكيل على نسخة من المجلد في فرع خاص به، ولا يتغيّر المجلد نفسه."
+      "expected": "يعمل الوكيل على فرع خاص به، في نسخة عمل منفصلة يضيفها ديوان إلى مستودع المجلد. لا تتغيّر الملفات التي سحبتها."
     },
     {
       "id": "ar start.machine",

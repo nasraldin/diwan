@@ -46,11 +46,12 @@ export function RunRow({
             <bdi className="dw-run-row__key" dir="ltr">
               {taskKey}
             </bdi>
-            <span className="dw-run-row__title">{title}</span>
+            {/* The agent's or owner's own words: their direction, isolated (Arabic or English). */}
+            <bdi className="dw-run-row__title">{title}</bdi>
           </span>
           <span className="dw-run-row__activity">
             <span className="dw-run-row__dot" aria-hidden="true" />
-            <span className="dw-run-row__activity-text">{activity}</span>
+            <bdi className="dw-run-row__activity-text">{activity}</bdi>
           </span>
         </span>
         {criteria !== null && criteria.total > 0 && (

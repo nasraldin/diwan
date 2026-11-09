@@ -1,7 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { Breadcrumb, CountBadge, Icon, ICONS, NavItem, RunnerItem, Sidebar } from "./index.js";
+import {
+  Breadcrumb,
+  CountBadge,
+  Icon,
+  ICONS,
+  LanguageSwitch,
+  NavItem,
+  RunRow,
+  RunnerItem,
+  Sidebar,
+  Tabs,
+} from "./index.js";
 
 const html = (element: React.JSX.Element) => renderToStaticMarkup(element);
 
@@ -97,5 +108,47 @@ describe("Breadcrumb", () => {
 describe("CountBadge", () => {
   it("carries its Figma tone", () => {
     expect(html(<CountBadge count="3" tone="Attention" />)).toContain('data-tone="attention"');
+  });
+});
+
+describe("review fixes (DIW-113 R5, R7)", () => {
+  it("Tabs point aria-controls only at the panel that exists (the selected one)", () => {
+    const markup = html(
+      <Tabs
+        items={[
+          { id: "timeline", label: "Timeline" },
+          { id: "terminal", label: "Terminal" },
+        ]}
+        selected="timeline"
+        onSelect={() => undefined}
+        label="Run"
+        idPrefix="run"
+      />,
+    );
+    expect(markup.match(/aria-controls=/g)).toHaveLength(1);
+    expect(markup).toContain('aria-controls="run-panel-timeline"');
+  });
+
+  it("Language Switch is one tab stop: only the chosen language is focusable", () => {
+    const markup = html(<LanguageSwitch value="ar" onChange={() => undefined} label="Language" />);
+    expect(markup).toMatch(/aria-checked="true" tabindex="0"[^>]*data-value="ar"/);
+    expect(markup).toMatch(/aria-checked="false" tabindex="-1"[^>]*data-value="en"/);
+  });
+
+  it("Run Row isolates the title and activity, which may be in either language", () => {
+    const markup = html(
+      <RunRow
+        agent={<span />}
+        taskKey="RUN-1"
+        title="قواعد الاسترداد"
+        activity="Writing tests"
+        state="Running"
+        criteria={null}
+        cost="$0.42"
+        onOpen={() => undefined}
+      />,
+    );
+    expect(markup).toContain('<bdi class="dw-run-row__title">قواعد الاسترداد</bdi>');
+    expect(markup).toContain('<bdi class="dw-run-row__activity-text">Writing tests</bdi>');
   });
 });

@@ -83,6 +83,8 @@ let daemon: RunnerDaemon | undefined;
 let folder: string;
 let serverUrl: string;
 let dataDir: string;
+/** Starts this Mac's runner again (same home, keys and fake agent), as after a restart. */
+let startRunner: () => Promise<RunnerDaemon>;
 
 async function shot(name: string): Promise<void> {
   await page.waitForTimeout(250);
@@ -93,6 +95,20 @@ async function shot(name: string): Promise<void> {
     quality: 82,
     scale: "css",
   });
+}
+
+/** True when `element` has the focus (run in the page; no DOM types in this tsconfig). */
+const isFocused = (element: unknown): boolean =>
+  element ===
+  (globalThis as unknown as { document: { activeElement: unknown } }).document.activeElement;
+
+/** The page's text direction (`ltr` or `rtl`). */
+function pageDirection(): Promise<string> {
+  return page.evaluate(
+    () =>
+      (globalThis as unknown as { document: { documentElement: { dir: string } } }).document
+        .documentElement.dir,
+  );
 }
 
 async function setTheme(theme: "light" | "dark"): Promise<void> {
@@ -189,13 +205,15 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
       name: "This Mac",
       keyStores,
     });
-    daemon = await RunnerDaemon.start({
-      home: join(runnerHome, "Diwan"),
-      adapters: [fakeClaude()],
-      keyStores,
-      logger: pino({ level: "silent" }),
-      scan: { env: { PATH: `${bin}:/usr/bin:/bin` } },
-    });
+    startRunner = () =>
+      RunnerDaemon.start({
+        home: join(runnerHome, "Diwan"),
+        adapters: [fakeClaude()],
+        keyStores,
+        logger: pino({ level: "silent" }),
+        scan: { env: { PATH: `${bin}:/usr/bin:/bin` } },
+      });
+    daemon = await startRunner();
 
     // The local folder: a git repository with one commit.
     folder = join(runnerHome, "Ajrly");
@@ -237,6 +255,16 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
 
   it("signs in with the owner's password, in English or Arabic", async () => {
     await page.getByLabel("Password").waitFor();
+    // The Language Switch is one tab stop; the arrow keys move the choice (R7).
+    await page.getByRole("radio", { name: "EN" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(pageDirection).toBe("rtl");
+    const arabic = page.getByRole("radio", { name: "عربي" });
+    await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
+    expect(await arabic.getAttribute("tabindex")).toBe("0");
+    expect(await page.getByRole("radio", { name: "EN" }).getAttribute("tabindex")).toBe("-1");
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(pageDirection).toBe("ltr");
     await shots("s12-sign-in");
     await page.getByLabel("Password").fill("not the password");
     await page.getByRole("button", { name: /Sign in/ }).click();
@@ -323,6 +351,8 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await shots("s01-home-paused");
     await page.getByText("Refund rules for partial cancellations").click();
     const pausedUrl = page.url();
+    // Resume waits for the machine's last event of the run, its checkpoint (R2).
+    await page.getByText("Paused at a checkpoint").waitFor({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "Resume" }).click();
     await expect.poll(() => page.url()).not.toBe(pausedUrl);
@@ -347,6 +377,26 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByRole("tab", { name: "Terminal" }).waitFor();
     await page.getByTitle(folder).getByText("Ajrly").waitFor();
     await shots("s04-run-failed");
+  });
+
+  it("pauses a run its machine dropped (the runner restarted) instead of showing it Running (R1)", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Webhook retries");
+    await page.getByLabel("What should the agent do?").fill("work on the webhook retries");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
+    // The runner shuts down mid-run: it pauses the run at a checkpoint and goes away.
+    await daemon?.stop();
+    daemon = await startRunner();
+    await page.getByText("Run paused").waitFor({ timeout: 30_000 });
+    await expect
+      .poll(() => page.locator(".dw-banner").first().textContent(), { timeout: 30_000 })
+      .toMatch(/shutting down|restarted/);
+    await shots("s04-run-paused-machine");
+    await page.getByRole("button", { name: "Stop" }).click();
+    await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
   });
 
   it("shows Offline while the server is away, keeps the page readable, and reconnects", async () => {

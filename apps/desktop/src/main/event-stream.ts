@@ -1,4 +1,10 @@
-import { type DomainEvent, EventStreamFrame, StreamCloseCode, eventStream } from "@diwan/contracts";
+import {
+  type DomainEvent,
+  EventStreamFrame,
+  StreamCloseCode,
+  eventStream,
+  listEvents,
+} from "@diwan/contracts";
 
 import { FORWARDED_EVENTS } from "./api-shapes.js";
 
@@ -17,7 +23,26 @@ export interface EventStreamOptions {
   /** Backoff bounds; tests shorten them. */
   minBackoffMs?: number;
   maxBackoffMs?: number;
+  /**
+   * Where the last seen seq is kept between launches, so a start reads only what it missed
+   * instead of the whole log. Without it every start begins at 0.
+   */
+  cursor?: StreamCursor;
+  /** A frame that is not valid JSON or not a frame: logged, then ignored. */
+  onMalformed?: (detail: string) => void;
+  /** The WebSocket and fetch to use; tests pass doubles. */
+  webSocket?: typeof WebSocket;
+  fetch?: typeof fetch;
 }
+
+/** The stream's position in a server's event log, kept on disk (src/main/stream-cursor.ts). */
+export interface StreamCursor {
+  load(serverUrl: string): Promise<number | null>;
+  save(serverUrl: string, seq: number): Promise<void>;
+}
+
+/** How often the position is written while events arrive. */
+const SAVE_EVERY_MS = 2_000;
 
 const FORWARDED: ReadonlySet<string> = new Set(FORWARDED_EVENTS);
 
@@ -36,6 +61,10 @@ export class EventStream {
   private timer: NodeJS.Timeout | null = null;
   private attempt = 0;
   private running = false;
+  /** Seq to start from on this server's first connection, from the saved cursor. */
+  private startAt: number | null = null;
+  private cursorChecked = false;
+  private saveTimer: NodeJS.Timeout | null = null;
 
   constructor(options: EventStreamOptions) {
     this.options = options;
@@ -46,6 +75,8 @@ export class EventStream {
     if (url === this.serverUrl) return;
     this.serverUrl = url;
     this.lastSeq = null;
+    this.startAt = null;
+    this.cursorChecked = false;
     this.restart();
   }
 
@@ -87,6 +118,43 @@ export class EventStream {
     }, delay);
   }
 
+  /**
+   * The seq this server's first connection starts after: the saved cursor, once checked against
+   * the server (a log that was reset or restored answers cursor_ahead: start again from 0).
+   */
+  private async firstCursor(base: string, token: string): Promise<number> {
+    if (this.cursorChecked) return this.startAt ?? 0;
+    const saved = await this.options.cursor?.load(base).catch(() => null);
+    let start = saved ?? 0;
+    if (start > 0) {
+      const probe = new URL(listEvents.path, base);
+      probe.searchParams.set("after", String(start));
+      probe.searchParams.set("limit", "1");
+      const response = await (this.options.fetch ?? fetch)(probe, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      if (response.status === 409) start = 0;
+      else if (!response.ok) throw new Error(`event log answered ${String(response.status)}`);
+    }
+    this.startAt = start;
+    this.cursorChecked = true;
+    return start;
+  }
+
+  private isStale(base: string): boolean {
+    return base !== this.serverUrl || !this.running;
+  }
+
+  private saveSoon(base: string): void {
+    if (this.saveTimer !== null || this.options.cursor === undefined) return;
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      const seq = this.lastSeq;
+      if (seq !== null && base === this.serverUrl) void this.options.cursor?.save(base, seq);
+    }, SAVE_EVERY_MS);
+    this.saveTimer.unref();
+  }
+
   private async connect(): Promise<void> {
     const base = this.serverUrl;
     if (base === null) return;
@@ -95,24 +163,48 @@ export class EventStream {
       if (token !== null) this.scheduleReconnect();
       return;
     }
+    let after: number;
+    try {
+      after = this.lastSeq ?? (await this.firstCursor(base, token));
+    } catch {
+      this.scheduleReconnect();
+      return;
+    }
+    // Read afresh: the server or the session may have changed while the cursor was checked.
+    if (this.isStale(base)) return;
     const url = new URL(eventStream.path, base);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    url.searchParams.set("after", String(this.lastSeq ?? 0));
+    url.searchParams.set("after", String(after));
+    // A reconnect forwards what it missed; a first connection (from 0 or the saved cursor) only
+    // reads up to now: the page loads current state through the API.
     const resuming = this.lastSeq !== null;
-    const socket = new WebSocket(url, ["diwan", `diwan.bearer.${token}`]);
+    const Socket = this.options.webSocket ?? WebSocket;
+    const socket = new Socket(url, ["diwan", `diwan.bearer.${token}`]);
     this.socket = socket;
     socket.addEventListener("message", (message) => {
       if (this.socket !== socket || typeof message.data !== "string") return;
-      const frame = EventStreamFrame.safeParse(JSON.parse(message.data));
-      if (!frame.success) return;
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(message.data);
+      } catch {
+        this.options.onMalformed?.("frame is not JSON");
+        return;
+      }
+      const frame = EventStreamFrame.safeParse(parsed);
+      if (!frame.success) {
+        this.options.onMalformed?.(frame.error.message);
+        return;
+      }
       if (frame.data.kind === "caught_up") {
         this.lastSeq = frame.data.lastSeq;
         this.attempt = 0;
         this.setCaughtUp(true);
+        void this.options.cursor?.save(base, frame.data.lastSeq);
         return;
       }
       const event = frame.data.event;
       this.lastSeq = event.seq;
+      this.saveSoon(base);
       if ((resuming || this.caughtUp) && FORWARDED.has(event.type)) this.options.onEvent(event);
     });
     socket.addEventListener("close", (closed) => {
