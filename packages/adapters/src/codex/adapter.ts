@@ -357,22 +357,18 @@ export class CodexAdapter implements AgentAdapter {
           if (threadId === null) throw new Error("Codex did not report its thread id");
           continue;
         }
-        if (after === "pause") {
-          if (final?.status === "question") yield this.question(final.message);
-          return;
-        }
-        if (final === null) {
-          // Completed with no final message at all: nothing to ask, the work is what it is.
-          yield { type: "finished", payload: { outcome: "succeeded" } };
-          return;
-        }
-        if (final.status === "done") {
-          yield* activity(final.message);
+        // Interrupted for a pause: the stream ends without `finished` (docs/03 §2.5).
+        if (end === undefined) return;
+        if (final === null || final.status === "done") {
+          // Done (a turn with no final message has nothing to ask either). A pause that came
+          // too late to interrupt the turn does not hide that the work is finished.
+          if (final !== null) yield* activity(final.message);
           yield { type: "finished", payload: { outcome: "succeeded" } };
           return;
         }
 
         yield this.question(final.message);
+        if (after === "pause") return;
         // Wait for the answer, or for the run to be paused or stopped.
         while (run.inbox.length === 0 && run.current() === "run") await run.changed();
         const waited = run.current();

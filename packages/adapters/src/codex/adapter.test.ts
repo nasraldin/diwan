@@ -112,6 +112,24 @@ async function collect(
   return events;
 }
 
+/** What every turn runs with, the prompt read from stdin (`-`). */
+const execArgs = (workdir: string, schema: string) => [
+  "exec",
+  "--json",
+  "--ignore-user-config",
+  "--sandbox",
+  "workspace-write",
+  "--cd",
+  workdir,
+  "--output-schema",
+  schema,
+  "--config",
+  'approval_policy="never"',
+  "--config",
+  "sandbox_workspace_write.network_access=false",
+  "-",
+];
+
 const types = (events: AdapterEvent[]) => events.map((event) => event.type);
 
 function gone(agent: AgentProcess): boolean {
@@ -137,21 +155,11 @@ describe("CodexAdapter", () => {
     expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
 
     const [call] = await h.calls();
-    expect(call?.args.slice(0, 7)).toEqual([
-      "exec",
-      "--json",
-      "--ignore-user-config",
-      "--sandbox",
-      "workspace-write",
-      "--cd",
-      h.context.workdir,
-    ]);
-    expect(call?.args).toContain('approval_policy="never"');
-    expect(call?.args).toContain("sandbox_workspace_write.network_access=false");
-    expect(call?.args.at(-1)).toBe("-");
-    expect(call?.stdin).toBe(`${h.spec.prompt}${DIWAN_CODEX_NOTE}`);
-    // The schema file lived outside the worktree and is gone with the run.
     const schema = call?.args[call.args.indexOf("--output-schema") + 1] ?? "";
+    // The exact argv: only Diwan's flags decide sandbox, approvals and config (docs/06 §3a).
+    expect(call?.args).toEqual(execArgs(h.context.workdir, schema));
+    // The prompt (task content, AGENTS.md instructions included) arrives on stdin.
+    expect(call?.stdin).toBe(`${h.spec.prompt}${DIWAN_CODEX_NOTE}`);
     expect(schema.startsWith(h.context.workdir)).toBe(false);
     await expect(access(schema)).rejects.toThrow();
     // The version probe and the turn were both registered, and both are gone.
@@ -176,8 +184,13 @@ describe("CodexAdapter", () => {
       (await readFile(transcript("question"), "utf8")).split("\n")[0] ?? "{}",
     ) as { thread_id: string };
     const resume = calls[1]?.args ?? [];
-    expect(resume.slice(-3)).toEqual(["resume", threadId.thread_id, "-"]);
-    expect(resume).toContain("--output-schema");
+    const schema = resume[resume.indexOf("--output-schema") + 1] ?? "";
+    expect(resume).toEqual([
+      ...execArgs(h.context.workdir, schema).slice(0, -1),
+      "resume",
+      threadId.thread_id,
+      "-",
+    ]);
     expect(calls[1]?.stdin).toBe("Call it hello.txt.");
   });
 
