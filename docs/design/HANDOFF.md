@@ -359,10 +359,18 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 ## 2026-11-09 · Full-body characters
 
 - New section **Characters · Full body** (`169:3228`) on page 06, to the right of the other sections. The original `Notch Character` set and every screen using it are unchanged.
-- `Notch Character · Full body` (`169:3229`): Character (Robot v1, Monkey v1, Donkey v1) × Colour (Graphite, Indigo, Violet, Ocean), 240×420 each.
+- `Notch Character · Full body` (`169:3229`): Character (Robot v1, Monkey v1, Donkey v1, Man v1, Woman v1) × Colour (Graphite, Indigo, Violet, Ocean), 240×420 each.
 - The head is a linked `Notch Character` instance, so head edits flow into the full body. Each character has its own silhouette and style (owner feedback: the first pass gave all three the same body):
   - Robot: floats with no legs. Egg-shaped body, chest visor light, shoulder joints, detached hover hands (one waving), cyan thruster and a faint floor shadow.
   - Monkey: slim hoodie with cyan drawstrings, pocket and hem, one arm waving, joggers, light sneakers with cyan soles and an S-curl tail.
   - Donkey: chunky pear body, brand-gradient scarf, messenger bag on a strap, hooves and a tufted tail.
 - For animation, each moving part is its own `Rig · …` layer (arms or hover hands, legs, tail, thruster, scarf, bag). Rotate it around its top centre (shoulder, hip or tail root). Start and end follow reading direction, like the eyes.
 - Open: the bodies are not used in any screen yet. Poses (walk, wave, sit) and Light-stage checks come next if the owner wants them.
+
+## 2026-11-10 · Human characters
+
+- Added Man v1 and Woman v1 (4 colours each) to `Notch Character` (`111:870`) and `Notch Character · Full body` (`169:3229`). Inspired by an owner reference of soft toy-like figures, redrawn in Diwan's satin style; nothing copied.
+- Made room in `Components · characters`: the set grew 600px, so `Notch Identity`, `Notch Avatar` and every page 06 section below moved down 600px. Positions only; contents unchanged. Existing variants untouched.
+- Man: curly hair, brows, jaw beard, smile; full body has a brand-gradient tee with a small Diwan-eyes logo, trousers, dark shoes and a mug with cyan steam (a thumbs-up was dropped because it could read as a rude gesture at small sizes). Woman: two buns, cyan flower clip, blush, open smile; full body has a spectral puff-sleeve dress with a frill, collar, leggings, sneakers with cyan soles, waving.
+- docs/22 settings values add `man-v1` / `woman-v1` (Man · رجل, Woman · امرأة); glossary updated.
+- Open: humans have no `Notch Identity` mark, `Notch Avatar` poses, startup sequence or settings chip yet. Owner to confirm the names before i18n keys are added.
