@@ -30,3 +30,10 @@ export {
   isSupportedClaudeCode,
   parseClaudeCodeVersion,
 } from "./claude-code/version.js";
+export {
+  CodexAdapter,
+  CodexNotInstalledError,
+  type CodexAdapterOptions,
+  type CodexSandbox,
+} from "./codex/adapter.js";
+export { SUPPORTED_CODEX_VERSION, UnsupportedCodexVersionError } from "./codex/version.js";

@@ -64,7 +64,7 @@ runner adds and its text shortening), so whatever passes here is accepted by the
 `fake-cli.ts` plays a `.jsonl` script, one step per line (full format in the file's header):
 `respond` (answer a probe such as `--version` and exit), `stdout`/`stderr` lines (`{{CWD}}` is the
 working folder, `{{PAD:n}}` is `n` letters), `stdin` waits (`{ "contains": [...] }`), `stdinEnd`,
-`sleep`, `exit`, `hang`. It records argv, cwd, env names and every stdin line, so the suite checks
+`sleep`, `exit`, `hang`, and `when` (steps for starts whose arguments include or lack one argument, for CLIs that start one process per turn). It records argv, cwd, env names and every stdin line, so the suite checks
 what the adapter really sent. A wait that isn't met within 10 s exits 98 with the reason on
 stderr.
 

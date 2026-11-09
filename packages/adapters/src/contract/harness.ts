@@ -75,20 +75,22 @@ export async function fakeCli(script: string): Promise<FakeCli> {
   };
 }
 
-/** How often the barrier looks again when the folder can't be watched (EMFILE, say). */
+/** How often the barrier looks again at the latest, watched or not. */
 const POLL_MS = 20;
 
 /**
  * Resolves once `ready(record)` holds. Every change in the folder is counted by a watcher set
  * up *before* each read, so a change that lands during a read is never lost: the barrier
- * reads again whenever the count moved. If the folder can't be watched, it looks again every
- * {@link POLL_MS} ms instead. Bounded by `timeoutMs`; the watcher and timer are always cleaned up.
+ * reads again whenever the count moved. Either way it looks again every {@link POLL_MS} ms, so a
+ * watcher that misses an event (or a folder that can't be watched) only costs one poll. Bounded by `timeoutMs`; the watcher and timer are always cleaned up.
  */
 export async function waitForRecord(
   folder: string,
   read: () => Promise<FakeRecord>,
   ready: (record: FakeRecord) => boolean,
   timeoutMs: number,
+  /** `fs.watch`; a test passes a watcher that misbehaves. */
+  watchFolder: typeof watch = watch,
 ): Promise<FakeRecord> {
   let changes = 0;
   let wake: (() => void) | undefined;
@@ -98,7 +100,7 @@ export async function waitForRecord(
   };
   let watcher: FSWatcher | undefined;
   try {
-    watcher = watch(folder, bump);
+    watcher = watchFolder(folder, bump);
     watcher.on("error", () => {
       // From here on, poll.
       watcher?.close();
@@ -124,7 +126,10 @@ export async function waitForRecord(
       // A change during the read: read again at once. Otherwise wait for one (or the poll).
       if (changes !== seen) continue;
       await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, watcher === undefined ? Math.min(POLL_MS, left) : left);
+        // Always a bounded look again: a watcher can miss or delay an event (macOS FSEvents
+        // under load), and then only the deadline would end the wait. Its notifications only
+        // wake the barrier early.
+        const timer = setTimeout(resolve, Math.min(POLL_MS, left));
         wake = () => {
           clearTimeout(timer);
           resolve();

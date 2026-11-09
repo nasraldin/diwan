@@ -15,6 +15,10 @@
  * - `{ "stdin": { "contains": ["…", …] } }`: wait for a stdin line containing every string.
  * - `{ "stdinEnd": true }`: wait until stdin is closed.
  * - `{ "sleep": ms }`, `{ "exit": code }`, `{ "hang": true }` (wait to be killed).
+ * - `{ "when": { "argsInclude"?: "…", "argsExclude"?: "…" } }`: the steps after it, up to the
+ *   next `when`, run only for a start whose arguments include (or lack) that argument; `{}` runs
+ *   them for every start. For CLIs that start one process per turn (Codex resumes a thread with
+ *   `exec … resume <id>`), so one script can play each turn.
  * A wait that is not met within 10 s ends the fake with exit code 98 and a reason on stderr, so a
  * test fails with a message instead of hanging.
  *
@@ -39,7 +43,8 @@ type Step =
   | { stdinEnd: true }
   | { sleep: number }
   | { exit: number }
-  | { hang: true };
+  | { hang: true }
+  | { when: { argsInclude?: string; argsExclude?: string } };
 
 const WAIT_LIMIT_MS = 10_000;
 
@@ -119,8 +124,16 @@ const write = (stream: NodeJS.WriteStream, text: string): Promise<void> =>
     else stream.once("drain", resolve);
   });
 
+let active = true;
 for (const step of steps) {
-  if ("fake" in step || "respond" in step) continue;
+  if ("when" in step) {
+    const { argsInclude, argsExclude } = step.when;
+    active =
+      (argsInclude === undefined || args.includes(argsInclude)) &&
+      (argsExclude === undefined || !args.includes(argsExclude));
+    continue;
+  }
+  if (!active || "fake" in step || "respond" in step) continue;
   if ("stdout" in step) {
     const cwd = JSON.stringify(process.cwd()).slice(1, -1);
     const line = step.stdout
