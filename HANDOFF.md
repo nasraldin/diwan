@@ -76,6 +76,30 @@ reproduced with real git in the regression tests.
 docs/14 threat table (new row), docs/03 §2.4 run lifecycle + §2.5 failure codes. ADR-0015 is
 about runner identity and the channel: not affected.
 
+## Plan — review round (R1–R4, coordinator status comment on PR #33)
+
+Defensive changes only, each with an ordinary regression test.
+1. Merge origin/main (27194ff); `pnpm verify --force` green. **Done** (5c6b287).
+2. **R1 worktree creation:** `git worktree add --no-checkout`, then the files are written by the
+   sandbox's own `HardenedGit` (`reset --hard` with the sandbox's git-dir), so its settings, its
+   driver turn-off and its layout check apply to the checkout too. Test: the checkout goes
+   through `HardenedGit` on the sandbox target; a filter driver defined only through an
+   `includeIf "onbranch:diwan/**"` include is not used while the sandbox is created.
+3. **R2 transports:** `GIT_ALLOW_PROTOCOL=` (empty list) in the runner's Git environment:
+   git(1) "behave as if protocol.allow is set to never, and each of the listed protocols has
+   protocol.<name>.allow set to always (overriding any existing configuration)"; checked with git
+   2.56 that the empty list refuses `file` even with `-c protocol.file.allow=always`. Keep
+   `GIT_NO_LAZY_FETCH=1`. Tests: environment unit test; a partial clone's missing object is not
+   fetched.
+4. **R3 narrower window:** right before each call, driver names from the settings listing *and*
+   from the `filter`/`diff`/`merge` attributes of the paths the call touches are turned off at
+   command scope; after the call the listing and those attributes are read again and a change
+   fails the run (`GitSettingsChangedError` → `GIT_CHANGED`, not retryable). docs/14 and docs/03
+   state that a concurrent agent can still race this until DIW-402; docs/15 DIW-402 row gets the
+   requirement that agents can't write the shared gitdir's `config`, `config.worktree`, `info/`,
+   `hooks/`.
+5. **R4 docs:** docs/14 and docs/03 say exactly what is and isn't covered.
+
 ## Done
 - `apps/runner/src/git.ts`: `HardenedGit` (+ `UntrustedSandboxError`, `GitFilterError`,
   `ownerGitDefaults`); `WorktreeError` moved here (re-exported from home.ts).
