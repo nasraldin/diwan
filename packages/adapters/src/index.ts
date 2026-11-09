@@ -18,3 +18,10 @@ export {
   type ExitStatus,
   type OutputLine,
 } from "./process.js";
+export {
+  CodexAdapter,
+  CodexNotInstalledError,
+  type CodexAdapterOptions,
+  type CodexSandbox,
+} from "./codex/adapter.js";
+export { SUPPORTED_CODEX_VERSION, UnsupportedCodexVersionError } from "./codex/version.js";

@@ -33,7 +33,7 @@ The server keeps it in step with each scan: a CLI that signs out or is uninstall
 | Adapter | Mode | Notes |
 |---|---|---|
 | `claude-code` | Claude Agent SDK / `claude -p --output-format stream-json` | Hooks (`PreToolUse`, `PostToolUse`) used to enforce policies; permission modes set from policy |
-| `codex` | Codex SDK / `codex exec --json` | Sandbox + approval modes set from policy |
+| `codex` | `codex exec --json` (Codex CLI pinned to 0.167.0) | Sandbox mode set from policy; approvals off (exec cannot ask); questions through the final-message schema (§3a) |
 | `opencode` | opencode server mode + SDK | Multiple underlying models |
 | `gemini-cli` | Headless mode | |
 | `pty-generic` | PTY wrapper | Fallback for interactive-only tools; limited event fidelity |
@@ -41,6 +41,17 @@ The server keeps it in step with each scan: a CLI that signs out or is uninstall
 Adapters must translate every agent-specific output into the normalised `RunEvent` stream ([03 §2.5](03-architecture.md)). They implement `AgentAdapter` from `packages/adapters` and run their CLI with `AgentProcess`; the runner owns `seq`, the outbox, the run log, secrets and the checkpoint. The agent gets only the environment the runner gives it (an allow-list plus the run's secrets); an adapter names any extra variable its CLI needs in `envAllowlist`. Adapters register every agent process with `RunContext.register` as soon as it starts, await `RunContext.output` (backpressure from the run log) and end every run with `AgentProcess.terminate()`, which stops everything left in the agent's process group or fails the run with `ProcessGroupError`; a process that left the group on purpose (`setsid`) is not reached (docs/14 §2, DIW-402). The runner does not rely on that: when a run ends it closes the adapter's stream, waits up to 10 s for its cleanup, then terminates every registered process group itself. A cleanup that fails (`CLEANUP_FAILED`, also for a synchronous throw from `return()`), does not finish in time (`CLEANUP_TIMEOUT`), or a group that cannot be stopped (`PROCESS_GROUP`, one per group, with its id) fails the run, and every such failure is reported, never hidden behind another ([03 §2.5](03-architecture.md)); a run is only reported as succeeded once its registered groups are confirmed gone. Adapter versions are pinned per runner and shown in **Agents → Runners**.
 
 > Agent CLIs change quickly. Each adapter has a contract test suite (fake run, question, limit, finish) that runs on every adapter upgrade.
+
+### 3a. Codex adapter
+The `codex` adapter runs `codex exec --json` under `AgentProcess`, one process per turn, and resumes the same Codex thread (`codex exec … resume <thread id> -`) to deliver an answer or a redirect. It does not use the Codex SDK: the SDK spawns the CLI itself (no process group, unbounded lines, its own copy of the CLI), so the runner could not register or bound it, and its events are the same JSONL.
+
+- **Pinned CLI.** Only Codex CLI 0.167.0 is accepted. `start` checks `codex --version` first; any other version, or no Codex on PATH, fails the run with an error that says what to install (`UnsupportedCodexVersionError`, `CodexNotInstalledError`). Real transcripts of that version are the adapter's test fixtures.
+- **Isolation.** Runs use `--ignore-user-config` (the owner's own MCP servers, plugins and hooks are not loaded; sign-in still comes from `CODEX_HOME`, the one extra allow-listed variable), `--sandbox workspace-write` (or `read-only`) with network off, and `approval_policy="never"`. The prompt goes through stdin. Codex keeps `.git` read-only in its sandbox, so the runner's checkpoint commit is what saves its work.
+- **Questions.** `codex exec` refuses every approval and user-input request, so Codex cannot ask mid-turn. Each turn runs with `--output-schema`: the final message is `{ status: "done" | "question", message }`, checked with Zod. `question` becomes a `question` event and the run waits for `send`; a final message that does not match counts as `done`. A message sent during a turn interrupts it (SIGINT) and resumes the thread with that message.
+- **Events.** Commands → `command` (with `activity` when they start), file changes → `file_changed` (paths relative to the worktree), MCP tools, web search and sub-agents → `tool_call`, reasoning, plan updates and interim messages → `activity`. Codex's own retries and warnings go to the run log only.
+- **Usage.** Each turn's `usage`: input without cached input, cached input as `cacheTokens`, output (reasoning included). `costUsd` is 0 and `exact` false: the adapter knows neither the account kind nor prices.
+- **Limits and sign-in.** Codex prints no error codes, so the adapter reads its messages (`codex-rs/protocol/src/error.rs`): a usage limit, out of credits, spend cap, quota or HTTP 429 → `rate_limited` with the reset time Codex printed (its local time; `null` when none), and the stream ends without `finished`; HTTP 401 or an expired sign-in → a non-retryable `error` that says to run `codex login`.
+- **Pause / stop.** Pause sends SIGINT (terminated after 10 s); stop terminates the process group and ends with `finished { cancelled }`.
 
 ## 4. Context given to every run
 
