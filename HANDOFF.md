@@ -85,10 +85,22 @@ docs-only PR. That spends the owner's private-repo Actions minutes.
   - depth-2 clone of a simulated merge commit: `--affected` works (glossary → i18n only)
 - This branch vs main: 52 tasks (turbo.json changed).
 
+- PR #38 opened. Real runs (throwaway draft PRs #39–#41 based on this branch, now closed):
+  | Case | changes | verify (turbo step) | swift client |
+  | --- | --- | --- | --- |
+  | #38 itself (ci.yml + turbo.json → all) | 16 s | 311 s (280 s, 49 tasks) | 127 s |
+  | docs-only (README.md), #39 | 10 s | 32 s (0 s, 0 tasks) | skipped |
+  | one package (packages/policy), #40 | 19 s | 34 s (2 s, 4 tasks) | skipped |
+  | contracts (packages/contracts/src), #41 | 11 s | 259 s (222 s, 24 tasks) | 124 s |
+- Merged origin/main 25bd950 (#33 runner git hardening, #36 packages/policy). No new
+  out-of-package reads. Re-probed on the merged tree: docs 0, glossary 3, policy src 7 (policy now
+  depends on contracts + i18n, so their builds), policy test-helper 6 (no build), contracts 29
+  (now includes policy), tsconfig.base 52, deploy 8; branch vs main 52.
+- `pnpm verify` on the merged tree: `Tasks: 49 successful, 49 total`, exit 0.
+
 ## Next
 
-- `pnpm verify`, push, open PR; real runs for docs-only / one package / contracts via throwaway
-  draft PRs based on this branch; record timings.
+- Independent review; coordinator removes HANDOFF.md and merges.
 
 ## Open questions
 
