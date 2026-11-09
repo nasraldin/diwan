@@ -360,6 +360,9 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 
 - New section **Characters · Full body** (`169:3228`) on page 06, to the right of the other sections. The original `Notch Character` set and every screen using it are unchanged.
 - `Notch Character · Full body` (`169:3229`): Character (Robot v1, Monkey v1, Donkey v1) × Colour (Graphite, Indigo, Violet, Ocean), 240×420 each.
-- The head is a linked `Notch Character` instance, so head edits flow into the full body. The body copies the head's colours, shading, rim and glow. Robot has a chest panel with a cyan core light, Monkey a belly, long arms and a curled tail, Donkey a belly, hooves and a tufted tail.
-- For animation, each limb is its own `Rig · arm/leg start/end` and `Rig · tail` layer. Rotate it around its top centre (shoulder, hip or tail root). Start and end follow reading direction, like the eyes.
+- The head is a linked `Notch Character` instance, so head edits flow into the full body. Each character has its own silhouette and style (owner feedback: the first pass gave all three the same body):
+  - Robot: floats with no legs. Egg-shaped body, chest visor light, shoulder joints, detached hover hands (one waving), cyan thruster and a faint floor shadow.
+  - Monkey: slim hoodie with cyan drawstrings, pocket and hem, one arm waving, joggers, light sneakers with cyan soles and an S-curl tail.
+  - Donkey: chunky pear body, brand-gradient scarf, messenger bag on a strap, hooves and a tufted tail.
+- For animation, each moving part is its own `Rig · …` layer (arms or hover hands, legs, tail, thruster, scarf, bag). Rotate it around its top centre (shoulder, hip or tail root). Start and end follow reading direction, like the eyes.
 - Open: the bodies are not used in any screen yet. Poses (walk, wave, sit) and Light-stage checks come next if the owner wants them.
