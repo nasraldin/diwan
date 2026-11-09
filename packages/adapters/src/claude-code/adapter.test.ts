@@ -6,9 +6,10 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { allExited, type ContractRun, fakeCli, startRun } from "../contract/harness.js";
+import { allExited, type ContractRun, fakeCli, REDACTED, startRun } from "../contract/harness.js";
 import { OUTPUT_LINE_MAX_CHARS } from "../process.js";
 import { ClaudeCodeAdapter, type ClaudeCodeAdapterOptions } from "./adapter.js";
+import { ASSEMBLED_LINE_MAX_CHARS, omittedLine } from "./lines.js";
 import { PERMISSION_DENIED_MESSAGE } from "./translate.js";
 
 const fixture = (name: string) =>
@@ -299,21 +300,63 @@ describe("ClaudeCodeAdapter", () => {
     expect(record.stdin.join("\n")).not.toContain(r.spec.prompt);
   });
 
+  const SECRET = "sk-ant-DIWANTESTSECRET-0123456789abcdef";
+  /** Every 10-character piece of SECRET, to catch a fragment anywhere. */
+  const FRAGMENTS = Array.from({ length: SECRET.length - 9 }, (_, at) => SECRET.slice(at, at + 10));
+
+  async function runWithSecret(steps: Record<string, unknown>[]) {
+    const cli = await fakeCli(await script(steps));
+    cleanup.push(() => cli.dispose());
+    const adapter = new ClaudeCodeAdapter({ executable: cli.executable, interruptGraceMs: 500 });
+    const r = await startRun(adapter, { secrets: [SECRET] });
+    cleanup.push(() => r.dispose());
+    return r;
+  }
+
   for (const stream of ["stdout", "stderr"] as const) {
-    it(`a secret across the 1 Mi line limit reaches the run log whole (${stream})`, async () => {
-      const secret = "sk-ant-DIWANTESTSECRET-0123456789abcdef";
-      const line = `{"type":"noise","text":"{{PAD:${String(OUTPUT_LINE_MAX_CHARS - 30)}}}${secret}tail"}`;
+    it(`a secret across the 1 Mi line limit is redacted in the run log (${stream})`, async () => {
+      const line = `{"type":"noise","text":"{{PAD:${String(OUTPUT_LINE_MAX_CHARS - 30)}}}${SECRET}tail"}`;
       const steps = await okSteps();
       steps.splice(steps.findIndex((step) => "stdin" in step) + 1, 0, { [stream]: line });
-      const { run: r } = await run(await script(steps));
+      const r = await runWithSecret(steps);
       expect((await r.rest()).at(-1)).toEqual({
         type: "finished",
         payload: { outcome: "succeeded" },
       });
-      const logged = r.output.filter((entry) => entry.stream === stream);
-      expect(logged.some((entry) => entry.line.includes(secret))).toBe(true);
+      const logged = r.output.filter((entry) => entry.stream === stream).map((entry) => entry.line);
+      expect(logged.some((line) => line.includes(REDACTED))).toBe(true);
+      for (const fragment of FRAGMENTS) expect(logged.join("\n")).not.toContain(fragment);
     });
   }
+
+  it("a line over the run log's limit is left out of it entirely", async () => {
+    const pad = ASSEMBLED_LINE_MAX_CHARS + 1024 * 1024 - 8;
+    const steps = await okSteps();
+    steps.splice(steps.findIndex((step) => "stdin" in step) + 1, 0, {
+      stderr: `{{PAD:${String(pad)}}}${SECRET}`,
+    });
+    const r = await runWithSecret(steps);
+    await r.rest(30_000);
+    const logged = r.output.filter((entry) => entry.stream === "stderr").map((entry) => entry.line);
+    expect(logged).toEqual([omittedLine(pad + SECRET.length)]);
+  }, 60_000);
+
+  it("the stderr excerpt in a crash error is cut only after redaction", async () => {
+    // The reviewer's case: 600 characters, the secret, 490 characters, exit 1.
+    const steps = [
+      VERSION,
+      { stdin: { contains: ['"type":"user"'] } },
+      { stderr: `${"x".repeat(600)}${SECRET}${"y".repeat(490)}` },
+      { exit: 1 },
+    ];
+    const r = await runWithSecret(steps);
+    const events = await r.rest();
+    const error = events.find((event) => event.type === "error");
+    expect(error?.type).toBe("error");
+    const message = error?.type === "error" ? error.payload.message : "";
+    for (const fragment of FRAGMENTS) expect(message).not.toContain(fragment);
+    expect(message).toContain("y".repeat(490));
+  });
 
   it("a crash's error carries the CLI's last stderr lines", async () => {
     const { run: r } = await run(fixture("crash.synthesised"));

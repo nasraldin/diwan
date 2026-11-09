@@ -343,8 +343,9 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         for (const text of texts) {
           await context.output(stream, text);
           if (stream === "stderr") {
-            // The tail keeps whole lines too: it goes into an event, redacted the same way.
-            outcome.stderr.push(text.slice(-STDERR_LINE_MAX_CHARS));
+            // The excerpt goes into an event: redact the whole line first, then cut the
+            // redacted text (a cut through a secret would leave a fragment redaction can't see).
+            outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
             if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
           }
         }

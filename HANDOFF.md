@@ -60,6 +60,22 @@ Implementation, review fixes (fresh review and Codex R1–R7), two security fixe
 - R7: the contract start test checks that the registered pids equal the fake's recorded
   starts.
 
+## Codex review round 2, fixed with regression tests seen failing first
+The rule: redact the whole text first, then bound or cut the redacted result.
+- R1: `LogJoiner` no longer writes chunks of lines over 16 Mi. Such a line is replaced in the
+  log by `omittedLine(n)`. Tests: `lines.test.ts` › LogJoiner (secrets placed at the old chunk
+  and overlap boundaries); `adapter.test.ts` › “a line over the run log's limit is left out of
+  it entirely”.
+- R8: seam addition `RunContext.redact(text)`, provided by the runner from the run's
+  `Redactor`. The stderr excerpt is redacted before it is cut. Test: “the stderr excerpt in a
+  crash error is cut only after redaction” (the reviewer's 600 + secret + 490 case).
+- R5: `waitForRecord` counts folder changes with a watcher attached before each read, and
+  reads again when a change landed during the read. It falls back to a bounded poll if the
+  folder can't be watched (EMFILE, error) and always closes the watcher. Tests:
+  `harness.test.ts` › three barrier cases.
+- DIW-110 must provide nothing new; it gets `RunContext.redact` from the runner and the
+  harness.
+
 ## Open questions / follow-ups
 - DIW-402: hooks and policy decisions for permission prompts, an audit entry per denial, and
   OS-user isolation. The agent can still edit `~/.claude/settings.json` or the private folder

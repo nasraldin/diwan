@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { OUTPUT_LINE_MAX_CHARS } from "../process.js";
-import { ASSEMBLED_LINE_MAX_CHARS, LineAssembler } from "./lines.js";
+import { ASSEMBLED_LINE_MAX_CHARS, LineAssembler, LogJoiner, omittedLine } from "./lines.js";
 import {
   isSupportedClaudeCode,
   parseClaudeCodeVersion,
@@ -89,6 +89,52 @@ describe("LineAssembler", () => {
     const lines = new LineAssembler();
     lines.push(cut('{"partial":'));
     expect(texts(lines.flush())).toEqual(['{"partial":']);
+  });
+});
+
+describe("LogJoiner", () => {
+  const SECRET = "sk-ant-DIWAN-LOG-SECRET-0123456789";
+  const redact = (text: string) => text.replaceAll(SECRET, "[redacted]");
+  /** Every write, redacted the way the runner redacts each RunContext.output call. */
+  const logged = (writes: string[]) => writes.map(redact).join("\n");
+  /** Each 10-character piece of the secret, to catch a fragment anywhere. */
+  const fragments = Array.from({ length: SECRET.length - 9 }, (_, at) => SECRET.slice(at, at + 10));
+
+  it("writes a cut line whole, so a secret across the cut is redacted", () => {
+    const joiner = new LogJoiner();
+    const line = `${"a".repeat(LIMIT - 10)}${SECRET}${"b".repeat(100)}`;
+    const writes = [
+      ...pieces(line).flatMap((piece) => joiner.push(cut(piece))),
+      ...joiner.push(whole("next")),
+    ];
+    expect(writes).toEqual([line, "next"]);
+    for (const fragment of fragments) expect(logged(writes)).not.toContain(fragment);
+  });
+
+  it("writes nothing of a line over the limit, only a note with its length", () => {
+    for (const offset of [-8, 8, -LIMIT + 3]) {
+      // A secret right at the old chunk boundaries (16 Mi, and 64 Ki before it).
+      const before = ASSEMBLED_LINE_MAX_CHARS + offset;
+      const line = `${"a".repeat(before)}${SECRET}${"b".repeat(LIMIT)}`;
+      const joiner = new LogJoiner();
+      const writes = [
+        ...pieces(line).flatMap((piece) => joiner.push(cut(piece))),
+        ...joiner.flush(),
+      ];
+      expect(writes).toEqual([omittedLine(line.length)]);
+      for (const fragment of fragments) expect(logged(writes)).not.toContain(fragment);
+    }
+  });
+
+  it("carries on normally after an omitted line", () => {
+    const joiner = new LogJoiner();
+    const big = "z".repeat(ASSEMBLED_LINE_MAX_CHARS + LIMIT);
+    const writes = [
+      ...pieces(big).flatMap((piece) => joiner.push(cut(piece))),
+      ...joiner.push(whole("after")),
+    ];
+    expect(writes).toEqual([omittedLine(big.length), "after"]);
+    expect([...joiner.push(cut("x")), ...joiner.flush()]).toEqual(["x"]);
   });
 });
 

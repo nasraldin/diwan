@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { watch } from "node:fs";
+import { type FSWatcher, watch } from "node:fs";
 import { chmod, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -70,39 +70,71 @@ export async function fakeCli(script: string): Promise<FakeCli> {
   return {
     executable,
     read,
-    until: async (ready, timeoutMs = 15_000) => {
-      // Woken by every change in the folder (the fake appends to its record), and checked once
-      // at the start in case it is already true.
-      const watcher = watch(folder);
-      try {
-        const deadline = AbortSignal.timeout(timeoutMs);
-        for (;;) {
-          const record = await read();
-          if (ready(record)) return record;
-          const changed = new Promise<void>((resolve, reject) => {
-            watcher.once("change", () => {
-              resolve();
-            });
-            deadline.addEventListener(
-              "abort",
-              () => {
-                reject(
-                  new Error(
-                    `the fake CLI's record didn't get there within ${String(timeoutMs)} ms: ${JSON.stringify(record).slice(0, 500)}`,
-                  ),
-                );
-              },
-              { once: true },
-            );
-          });
-          await changed;
-        }
-      } finally {
-        watcher.close();
-      }
-    },
+    until: (ready, timeoutMs = 15_000) => waitForRecord(folder, read, ready, timeoutMs),
     dispose: () => rm(folder, { recursive: true, force: true }),
   };
+}
+
+/** How often the barrier looks again when the folder can't be watched (EMFILE, say). */
+const POLL_MS = 20;
+
+/**
+ * Resolves once `ready(record)` holds. Every change in the folder is counted by a watcher set
+ * up *before* each read, so a change that lands during a read is never lost: the barrier
+ * reads again whenever the count moved. If the folder can't be watched, it looks again every
+ * {@link POLL_MS} ms instead. Bounded by `timeoutMs`; the watcher and timer are always cleaned up.
+ */
+export async function waitForRecord(
+  folder: string,
+  read: () => Promise<FakeRecord>,
+  ready: (record: FakeRecord) => boolean,
+  timeoutMs: number,
+): Promise<FakeRecord> {
+  let changes = 0;
+  let wake: (() => void) | undefined;
+  const bump = () => {
+    changes += 1;
+    wake?.();
+  };
+  let watcher: FSWatcher | undefined;
+  try {
+    watcher = watch(folder, bump);
+    watcher.on("error", () => {
+      // From here on, poll.
+      watcher?.close();
+      watcher = undefined;
+      wake?.();
+    });
+  } catch {
+    // Too many watchers open (EMFILE) or no watch support: poll instead.
+    watcher = undefined;
+  }
+  const deadline = Date.now() + timeoutMs;
+  try {
+    for (;;) {
+      const seen = changes;
+      const record = await read();
+      if (ready(record)) return record;
+      const left = deadline - Date.now();
+      if (left <= 0) {
+        throw new Error(
+          `the fake CLI's record didn't get there within ${String(timeoutMs)} ms: ${JSON.stringify(record).slice(0, 500)}`,
+        );
+      }
+      // A change during the read: read again at once. Otherwise wait for one (or the poll).
+      if (changes !== seen) continue;
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, watcher === undefined ? Math.min(POLL_MS, left) : left);
+        wake = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+      });
+      wake = undefined;
+    }
+  } finally {
+    watcher?.close();
+  }
 }
 
 /** One run of an adapter outside the runner, with everything the runner would give it. */
@@ -131,6 +163,8 @@ export const CONTRACT_PROMPT = "Diwan contract prompt 7f3c: reply with OK";
 
 export interface StartOptions {
   prompt?: string;
+  /** The run's secret values: `RunContext.redact` replaces them, as the runner's Redactor does. */
+  secrets?: readonly string[];
   /** Called as each process is registered (the n-th, from 0), before the adapter goes on. */
   onRegister?: (agent: AgentProcess, index: number) => void;
 }
@@ -167,9 +201,11 @@ export async function startRun(
     env,
     signal: abort.signal,
     output: (stream, line) => {
-      output.push({ stream, line });
+      // As the runner's run log stores it: each write redacted on its own.
+      output.push({ stream, line: redactWith(options.secrets ?? [], line) });
       return Promise.resolve();
     },
+    redact: (text) => redactWith(options.secrets ?? [], text),
     register: (agent) => {
       registered.push(agent);
       options.onRegister?.(agent, registered.length - 1);
@@ -234,6 +270,18 @@ export async function startRun(
       await rm(workdir, { recursive: true, force: true });
     },
   };
+}
+
+/** What the runner's redaction marker is replaced with in tests. */
+export const REDACTED = "[redacted]";
+
+/** Replaces each secret, longest first (like the runner's Redactor). */
+export function redactWith(secrets: readonly string[], text: string): string {
+  let result = text;
+  for (const secret of [...secrets].sort((a, b) => b.length - a.length)) {
+    if (secret !== "") result = result.replaceAll(secret, REDACTED);
+  }
+  return result;
 }
 
 const types = (events: readonly AdapterEvent[]) => events.map((event) => event.type).join(", ");

@@ -72,21 +72,18 @@ export class LineAssembler {
 }
 
 /**
- * Longest secret the run log is guaranteed to redact even inside a line too long to log in one
- * piece (64 Ki characters; API keys and tokens are a few hundred at most). See {@link LogJoiner}.
- */
-export const LOG_OVERLAP_CHARS = 64 * 1024;
-
-/**
  * Joins one stream's `cut` pieces back into whole lines for the run log. The runner redacts
- * every `RunContext.output` call on its own, so a secret split across two calls would survive
- * as two harmless-looking halves: a cut line is written in one call once it is complete (the
- * next whole line or the end of the stream), up to {@link ASSEMBLED_LINE_MAX_CHARS}. A longer
- * line is written in chunks that repeat the last {@link LOG_OVERLAP_CHARS} characters of the
- * previous chunk, so any secret up to that length is whole in at least one call.
+ * each `RunContext.output` call on its own, so every write must hold a complete line: a secret
+ * cut across two writes would leave fragments no redaction recognises (redact the whole text
+ * first, then bound it, never the other way round). A cut line is written in one call once it
+ * is complete (at the next whole line or the end of the stream), up to
+ * {@link ASSEMBLED_LINE_MAX_CHARS}. Nothing of a longer line is written: it can't be redacted
+ * whole within the bound, so the log gets only {@link omittedLine} in its place.
  */
 export class LogJoiner {
   private buffer: string | undefined;
+  /** Characters of a line being left out for its length, or undefined. */
+  private omitting: number | undefined;
 
   /** Takes one piece; returns the log writes it completes, in order. */
   push(piece: OutputLine): string[] {
@@ -95,17 +92,34 @@ export class LogJoiner {
       done.push(piece.line);
       return done;
     }
-    this.buffer = (this.buffer ?? "") + piece.line;
-    if (this.buffer.length <= ASSEMBLED_LINE_MAX_CHARS) return [];
-    const chunk = this.buffer;
-    this.buffer = chunk.slice(-LOG_OVERLAP_CHARS);
-    return [chunk];
+    if (this.omitting !== undefined) {
+      this.omitting += piece.line.length;
+      return [];
+    }
+    const text = (this.buffer ?? "") + piece.line;
+    if (text.length > ASSEMBLED_LINE_MAX_CHARS) {
+      this.buffer = undefined;
+      this.omitting = text.length;
+      return [];
+    }
+    this.buffer = text;
+    return [];
   }
 
   /** The cut line still being joined (at a whole line or the end of the stream). */
   flush(): string[] {
+    if (this.omitting !== undefined) {
+      const length = this.omitting;
+      this.omitting = undefined;
+      return [omittedLine(length)];
+    }
     const text = this.buffer;
     this.buffer = undefined;
     return text === undefined ? [] : [text];
   }
+}
+
+/** What the run log gets instead of a line longer than {@link ASSEMBLED_LINE_MAX_CHARS}. */
+export function omittedLine(length: number): string {
+  return `[Diwan left out a line of ${String(length)} characters: longer than the run log's limit of ${String(ASSEMBLED_LINE_MAX_CHARS)} characters per line]`;
 }
