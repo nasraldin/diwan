@@ -1,0 +1,76 @@
+name: Bug report
+description: Something in Diwan doesn't work as the docs describe.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. For a security problem, don't use this form: report it privately from the **Security** tab, as described in [SECURITY.md](https://github.com/nasraldin/diwan/blob/main/SECURITY.md).
+
+        Don't paste API keys, tokens, personal data or unredacted logs.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, including any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What should have happened. Link the doc that describes it if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that shows the problem.
+      placeholder: |
+        1. Run `pnpm install`
+        2. Run `pnpm verify`
+        3. See the error in …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Server (apps/server)
+        - Desktop app (apps/desktop)
+        - Runner (apps/runner)
+        - Workflows (apps/workflows)
+        - Adapters (packages/adapters)
+        - Contracts, tokens or i18n (packages/*)
+        - Server deploy (deploy/)
+        - Docs or design
+        - Build, CI or tooling
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The commit you are on (`git rev-parse --short HEAD`).
+      placeholder: 27194ff
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Node and pnpm versions, and the agent CLI versions if it involves a run.
+      placeholder: |
+        macOS …, Node …, pnpm …, Claude Code …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant output, with secrets and personal data removed.
+      render: text

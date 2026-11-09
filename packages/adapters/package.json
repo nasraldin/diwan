@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "AgentAdapter seam and shared agent process lifecycle; adapters (claude-code, codex, opencode, gemini-cli, pty-generic) implement it.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": {

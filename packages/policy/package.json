@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Policy engine: pure functions that decide Off, Ask, Notify or Auto for each action.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": {

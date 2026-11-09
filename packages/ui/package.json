@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "React components that mirror the Figma library Diwan — Design System.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": {
