@@ -38,3 +38,21 @@ untrusted), so agent text must render inertly; only the app's own fixed SGR cons
   U+2066–U+2069) become U+FFFD `�` — no Control Picture exists for them. xterm.js has no bidi algorithm, so
   these are invisible there and only useful for spoofing; the terminal is always LTR (S04).
 - Exit code is a `number` from the contract (`z.number().int()`): `String(number)` is safe.
+
+## Done
+- `transcript()` moved to `apps/desktop/src/renderer/transcript.ts`; `inertText()` added there and applied
+  to `command`, `tool`, `summary` and `message`. `terminal-view.tsx` only imports it.
+- Regression tests `apps/desktop/src/renderer/transcript.test.ts` (23): written first; 20 failed against
+  the old code (identity `inertText`), all pass with the fix. (The U+2028 case passed vacuously at first
+  because the check missed separators; the check was tightened before the fix.)
+- Docs: `docs/14-security-and-privacy.md` §2 new threat row; `docs/screens/S04-run.md` built-state sentence.
+
+## Sweep
+- No other xterm/`writeln` writer in `apps/desktop/src/renderer` or `packages/ui` (`packages/ui` *Terminal*
+  is only the frame). Timeline / error alert render event text as React text nodes (inert; wrapped in
+  `<bdi>`, which isolates bidi to the element). Server `projection.ts` stores `activity` text only.
+- `apps/ios` does not exist on `main` yet: nothing to check. SwiftUI `Text` renders inertly anyway.
+
+## Follow-up proposals
+- Consider stripping bidi overrides (U+202A–U+202E) in Timeline text too: `<bdi>` contains them to the
+  element but they can still reorder text within it (e.g. `txt.exe` spoofing). Out of scope here.
