@@ -1,0 +1,178 @@
+#!/bin/sh
+# Nightly backups of the Compose stack (docs/03 §5): one set per night with a custom-format
+# pg_dump of each database (Diwan's and Temporal's two), checked and checksummed.
+#
+#   diwan-backup run          the service: a first set at start when there is none, then one
+#                             every night at DIWAN_BACKUP_AT (HH:MM in TZ, default 02:30 UTC)
+#   diwan-backup now [label]  take a set now
+#   diwan-backup list         the sets, newest first
+#   diwan-backup export SET   write SET as a tar to stdout (to move it to another host)
+#   diwan-backup check        healthcheck: the newest set is younger than
+#                             DIWAN_BACKUP_MAX_AGE_HOURS (26)
+#   diwan-backup next-run [EPOCH]  when the next nightly set is due (seconds since the epoch)
+#
+# A set is a folder /backups/<UTC time>Z[-label] holding <database>.dump, SHA256SUMS and
+# MANIFEST. It is written under a .partial- name and renamed only when every dump has been
+# read back with pg_restore --list, so a set that exists is complete. The newest
+# DIWAN_BACKUP_KEEP (14) sets are kept. The server secret key is never in a set: keep it
+# apart (deploy/README.md).
+set -eu
+
+BACKUPS=${DIWAN_BACKUPS_DIR:-/backups}
+SECRETS=${DIWAN_SECRETS_DIR:-/run/diwan-secrets}
+AT=${DIWAN_BACKUP_AT:-02:30}
+KEEP=${DIWAN_BACKUP_KEEP:-14}
+MAX_AGE_HOURS=${DIWAN_BACKUP_MAX_AGE_HOURS:-26}
+RETRY_SECONDS=${DIWAN_BACKUP_RETRY_SECONDS:-3600}
+DATABASES="diwan temporal temporal_visibility"
+SET_PATTERN='[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z*'
+
+log() { echo "diwan-backup: $*" >&2; }
+fail() {
+  log "$*"
+  exit 1
+}
+
+check_settings() {
+  echo "$AT" | grep -Eq '^([01][0-9]|2[0-3]):[0-5][0-9]$' || fail "DIWAN_BACKUP_AT must be HH:MM"
+  echo "$KEEP" | grep -Eq '^[1-9][0-9]*$' || fail "DIWAN_BACKUP_KEEP must be a whole number from 1"
+}
+
+connect() {
+  export PGHOST=${PGHOST:-postgres} PGPORT=${PGPORT:-5432} PGUSER=${PGUSER:-postgres}
+  # libpq reads PGPASSWORD; it is set in this process only, never in Docker's environment.
+  PGPASSWORD=$(cat "$SECRETS/postgres-password")
+  export PGPASSWORD
+}
+
+# Sets, newest first (names sort by time).
+sets() {
+  find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name "$SET_PATTERN" -printf '%f\n' | sort -r
+}
+
+# next_run NOW: the epoch of the first DIWAN_BACKUP_AT strictly after NOW, in TZ.
+next_run() {
+  now=$1
+  day=$(date -d "@$now" +%F)
+  next=$(date -d "$day $AT" +%s)
+  if [ "$next" -le "$now" ]; then
+    next=$(date -d "$(date -d "$day +1 day" +%F) $AT" +%s)
+  fi
+  echo "$next"
+}
+
+prune() {
+  sets | tail -n "+$((KEEP + 1))" | while read -r name; do
+    rm -rf "${BACKUPS:?}/$name"
+    log "removed old set $name"
+  done
+  # A .partial- folder is a set that never finished (the service stopped mid-dump).
+  find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name '.partial-*' -mmin +60 \
+    -exec rm -rf {} + 2>/dev/null || true
+}
+
+take() {
+  label=${1:-}
+  if [ -n "$label" ] && ! echo "$label" | grep -Eq '^[a-z0-9-]{1,32}$'; then
+    fail "a label is up to 32 lowercase letters, digits and hyphens"
+  fi
+  connect
+  name=$(date -u +%Y%m%dT%H%M%SZ)${label:+-$label}
+  partial="$BACKUPS/.partial-$name"
+  umask 077
+  rm -rf "$partial"
+  mkdir -p "$partial"
+  for database in $DATABASES; do
+    if ! pg_dump --format=custom --compress=6 --dbname="$database" --file="$partial/$database.dump"; then
+      rm -rf "$partial"
+      fail "pg_dump of $database failed; no set was written"
+    fi
+    if ! pg_restore --list "$partial/$database.dump" >/dev/null; then
+      rm -rf "$partial"
+      fail "the dump of $database does not read back; no set was written"
+    fi
+  done
+  (cd "$partial" && sha256sum -- *.dump >SHA256SUMS)
+  {
+    echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "databases=$DATABASES"
+    echo "server_version=$(psql --no-psqlrc --tuples-only --no-align --dbname=postgres -c 'SHOW server_version')"
+    echo "pg_dump=$(pg_dump --version)"
+  } >"$partial/MANIFEST"
+  sync "$partial"/* 2>/dev/null || sync
+  mv "$partial" "$BACKUPS/$name"
+  log "wrote set $name ($(du -sh "$BACKUPS/$name" | cut -f1))"
+  # diwan-restore keeps every set while it restores one of them.
+  [ "${DIWAN_BACKUP_NO_PRUNE:-}" = 1 ] || prune
+}
+
+# Only one set at a time, whether the nightly run or `now`.
+locked() {
+  exec 9>"$BACKUPS/.lock"
+  flock 9
+  "$@"
+}
+
+run() {
+  check_settings
+  log "nightly sets at $AT (${TZ:-UTC}), keeping the newest $KEEP, in $BACKUPS"
+  trap 'log "stopping"; exit 0' TERM INT
+  if [ -z "$(sets | head -n 1)" ]; then
+    log "no set yet; taking the first one now"
+    if ! (locked take); then
+      log "the first set failed; trying again in $RETRY_SECONDS s"
+    fi
+  fi
+  due=$(next_run "$(date +%s)")
+  while :; do
+    now=$(date +%s)
+    if [ "$now" -lt "$due" ]; then
+      # Sleep in the background so a stop signal is handled at once.
+      sleep "$((due - now))" &
+      wait $! || true
+      continue
+    fi
+    if (locked take); then
+      due=$(next_run "$(date +%s)")
+    else
+      log "the nightly set failed; trying again in $RETRY_SECONDS s"
+      due=$(($(date +%s) + RETRY_SECONDS))
+    fi
+  done
+}
+
+check() {
+  newest=$(sets | head -n 1)
+  [ -n "$newest" ] || fail "no backup set yet"
+  # The name is the set's UTC time: 20261109T023000Z → 2026-11-09 02:30:00.
+  stamp=$(echo "$newest" | sed -E 's/^(....)(..)(..)T(..)(..)(..)Z.*/\1-\2-\3 \4:\5:\6/')
+  age=$(($(date +%s) - $(date -u -d "$stamp" +%s)))
+  [ "$age" -lt "$((MAX_AGE_HOURS * 3600))" ] || fail "the newest set $newest is older than $MAX_AGE_HOURS h"
+  echo "newest set $newest"
+}
+
+export_set() {
+  name=${1:?name the set to export (diwan-backup list)}
+  [ -d "$BACKUPS/$name" ] && echo "$name" | grep -q '^[0-9]' || fail "no set $name"
+  tar -C "$BACKUPS" -cf - "$name"
+}
+
+case "${1:-run}" in
+  run) run ;;
+  now)
+    check_settings
+    locked take "${2:-}"
+    ;;
+  list) sets ;;
+  export) export_set "${2:-}" ;;
+  check) check ;;
+  prune)
+    check_settings
+    locked prune
+    ;;
+  next-run)
+    check_settings
+    next_run "${2:-$(date +%s)}"
+    ;;
+  *) fail "unknown command $1 (run, now, list, export, check, next-run)" ;;
+esac

@@ -1,0 +1,19 @@
+# Build context for deploy/server/Dockerfile (BuildKit reads <Dockerfile>.dockerignore).
+# Only what the server build needs; never local secrets, data or build output.
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+.git
+.env*
+!.env.example
+deploy/secrets/*
+deploy/backups
+apps/desktop/vendor
+apps/ios
+packages/contracts/swift/.build
+packages/tokens/swift/.build
+docs
+brand
+.DS_Store
