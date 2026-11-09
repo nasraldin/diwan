@@ -98,8 +98,10 @@ if [[ -e "$DATA" ]]; then fail "the data folder already exists: $DATA"; fi
 echo "no data folder yet"
 
 step "signature"
-codesign --verify --deep --strict "$APP" && echo "codesign --verify --deep --strict: valid"
+codesign --verify --deep --strict "$APP" || fail "the signature does not verify"
+echo "codesign --verify --deep --strict: valid"
 codesign -dv "$APP" 2>&1 | grep -E '^(Identifier|Signature|TeamIdentifier|Runtime Version)'
+team=$(codesign -dv "$APP" 2>&1 | sed -n 's/^TeamIdentifier=//p')
 echo "quarantine: $(xattr -p com.apple.quarantine "$APP" 2>/dev/null || echo none)"
 
 step "entitlements per program (docs/14 §5)"
@@ -117,6 +119,26 @@ for file in "$APP" "$APP/Contents/Frameworks/"*.app \
   "$PG/bin/postgres" "$PG/bin/initdb" "$PG/lib/libpq.5.dylib"; do
   printf '%s: %s\n' "${file#"$APP"/}" "$(entitlements "$file")"
 done
+[[ "$(entitlements "$(echo "$RES"/vendor/node/*/*/node)")" == '{"allow-jit":true}' ]] ||
+  fail "the vendored Node.js must have exactly allow-jit"
+[[ "$(entitlements "$(echo "$RES"/vendor/temporal/*/*/temporal)")" == '{}' ]] ||
+  fail "the Temporal CLI must have no entitlements"
+
+# Every Mach-O in the bundle: who may lift library validation (docs/14 §5).
+lifted=0 machos=0
+while IFS= read -r -d '' file; do
+  file -b "$file" | grep -q 'Mach-O' || continue
+  machos=$((machos + 1))
+  codesign -d --entitlements - --xml "$file" 2>/dev/null | grep -q disable-library-validation || continue
+  lifted=$((lifted + 1))
+  relative="${file#"$APP"/}"
+  if [[ "$team" != "not set" ]]; then fail "a Developer ID build lifts library validation: $relative"; fi
+  [[ "$relative" =~ ^Contents/MacOS/Diwan$ ||
+    "$relative" =~ ^Contents/Frameworks/Diwan\ Helper[^/]*\.app/Contents/MacOS/ ||
+    "$relative" =~ /@embedded-postgres/darwin-[^/]+/native/bin/ ]] ||
+    fail "library validation lifted for an unexpected program: $relative"
+done < <(find "$APP" -type f \( -perm +111 -o -name '*.dylib' -o -name '*.so' \) -print0)
+echo "Mach-O files: $machos; library validation lifted for $lifted (TeamIdentifier=$team)"
 
 step "first start"
 open_app
@@ -149,10 +171,27 @@ pkill -KILL -x Diwan
 wait_gone
 echo "nothing left running"
 
-step "third start after the force quit"
+step "third start after the force quit: same data, ports, and no stale records"
 open_app
 [[ "$(port_line)" == "$first_ports" ]] || fail "ports changed: $(port_line)"
 port_line
+[[ "$(shasum -a 256 "$KEY" | cut -d' ' -f1)" == "$first_key" ]] || fail "secret key changed"
+echo "secret key unchanged"
+inits=$(grep -c '"msg":"initialising the database folder"' "$LOG" || true)
+((inits == 1)) || fail "the database folder was initialised $inits times"
+echo "database folder initialised once, reused"
+# The killed guards' records were cleared by recovery: one per running part, each alive.
+RUN="$DATA/control-plane/run"
+if compgen -G "$RUN/*.tmp" >/dev/null; then fail "temporary records left in run/"; fi
+records=0
+for record in "$RUN"/*.json; do
+  [[ -e "$record" ]] || continue
+  records=$((records + 1))
+  pid=$(plutil -extract pid raw -o - "$record")
+  kill -0 "$pid" 2>/dev/null || fail "stale record: ${record#"$DATA"/} (pid $pid is gone)"
+done
+((records == 2)) || fail "expected 2 records (postgres, temporal) in run/, found $records"
+echo "run/: $records records, each for a running program"
 health
 pkill -TERM -x Diwan
 wait_gone

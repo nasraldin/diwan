@@ -3,15 +3,30 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
+import { postgresBinaries } from "./dist/control-plane/postgres.js";
 import { withEntitlementsPerFile } from "./dist/packaging/entitlements.js";
+import { minimumMacOS } from "./dist/packaging/macho.js";
 import { VENDOR } from "./dist/vendor/manifest.js";
+import { ensureVendored } from "./dist/vendor/vendor.js";
 
 /** electron-builder's own signer (@electron/osx-sign with retries), wrapped below. */
 const { sign } = createRequire(createRequire(import.meta.url).resolve("electron-builder"))(
   "app-builder-lib/out/codeSign/macCodeSign.js",
 );
 
+// A certificate without its name would silently give an ad-hoc build: refuse instead.
+if (process.env["CSC_LINK"] && !process.env["CSC_NAME"]) {
+  throw new Error("CSC_LINK is set without CSC_NAME: name the Developer ID identity to sign with");
+}
 const identity = process.env["CSC_NAME"] ?? "-";
+
+// The vendored programs (checked against their pinned SHA-256; a stale or altered copy fails
+// here, before anything is signed) and Postgres set the lowest macOS the app runs on.
+const vendorRoot = fileURLToPath(new URL("vendor/", import.meta.url));
+const programs = await Promise.all(
+  Object.keys(VENDOR).map((tool) => ensureVendored(vendorRoot, tool)),
+);
+const minimumSystemVersion = await minimumMacOS([...programs, postgresBinaries().postgres]);
 
 /** `vendor/<tool>/<version>/darwin-<arch>/` → `Contents/Resources/vendor/…`, where vendorRoot() looks. */
 const vendored = Object.entries(VENDOR).map(([tool, spec]) => ({
@@ -32,6 +47,9 @@ export default {
     "package.json",
     "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
     "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
+    // Build logs and caches.
+    "!node_modules/@diwan/*/{.turbo,coverage}/**",
+    "!**/*.{log,tsbuildinfo}",
   ],
   extraResources: vendored,
   asar: true,
@@ -54,7 +72,9 @@ export default {
   mac: {
     target: [{ target: "dir" }],
     category: "public.app-category.developer-tools",
-    minimumSystemVersion: "13.0",
+    // Highest `minos` of the programs above (Node.js 26: 13.5), so an older macOS gets Apple's
+    // "not supported" message instead of a control plane that cannot start.
+    minimumSystemVersion,
     // Every Mach-O in the bundle (Electron, the vendored Node.js and Temporal CLI, Postgres and
     // its libraries) is signed with the hardened runtime and its own entitlements. Without
     // CSC_NAME the signature is ad-hoc (no Team ID); the owner's Developer ID build sets CSC_NAME

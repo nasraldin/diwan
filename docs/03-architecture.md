@@ -237,8 +237,12 @@ Plain Node (no Electron import); the Electron main process (`src/main`) only pas
 | `vendor/<tool>/<version>/darwin-<arch>/` | Node.js, Temporal CLI (§2.7a) | `vendorRoot()` when packaged |
 
 - The main process maps each path it hands to another program from `app.asar/…` to `app.asar.unpacked/…` (`unpackedPath`); runs from source are unchanged.
-- Workspace packages are copied without sources or tests, only what their `files` publish.
+- Workspace packages are copied without sources, tests, build logs or caches (`.turbo`), only what their `files` publish.
+- The lowest macOS is the highest `minos` of the vendored programs and Postgres (`src/packaging/macho.ts`; today 13.5, from Node.js 26), written to `LSMinimumSystemVersion`: an older macOS gets Apple's "not supported" message instead of a control plane that cannot start.
+- Packaging uses only the pinned programs: each one already in `vendor/` is checked against its own SHA-256 (`programSha256`) before electron-builder copies and signs it, so a stale or altered copy fails the build.
 - Electron fuses: no `ELECTRON_RUN_AS_NODE`, no `NODE_OPTIONS`, no `--inspect`, the app loads only from its asar and checks the asar's integrity, cookies encrypted.
+- The asar integrity check covers only `app.asar`. The unpacked parts (the guard and the rest of the control plane, `@diwan/server` and its dependencies, Postgres) and `vendor/` rely on the app's code signature instead: they are sealed resources of the bundle, so `codesign --verify --deep --strict` fails, and a notarised build is refused by Gatekeeper, if one changes.
+- `grantFileProtocolExtraPrivileges` stays on: the window is a `file://` page inside the asar, and with the fuse off it does not load. Mitigations meanwhile: the page is static with `default-src 'none'`, the window is sandboxed with context isolation and no Node integration, every navigation (`will-navigate`) is blocked, `window.open` is denied, and the IPC bridge answers only that exact page URL in its main frame. DIW-113 moves the page to a custom protocol and turns the fuse off.
 - Signing and Gatekeeper: [14 §5](14-security-and-privacy.md). `apps/desktop/scripts/fresh-mac-check.sh` is the check for a fresh Mac (no Homebrew, Node.js or Docker; start, quit, start again, force-quit, start again).
 - Limits: one architecture per build (the vendored programs are fetched for the build Mac). The Postgres libraries are copied as files, not links (their package ships them that way), so the app is about 875 MB unpacked, 333 MB zipped.
 
