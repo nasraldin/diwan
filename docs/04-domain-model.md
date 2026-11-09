@@ -154,7 +154,11 @@ Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `crea
 ### Run
 | Field | Type | Notes |
 |---|---|---|
-| `id`, `workItemId`, `profileId`, `providerAccountId`, `runnerId` | | |
+| `id`, `workItemId`, `profileId`, `providerAccountId`, `runnerId` | | `workItemId` and `profileId` are null for a run started on a local folder (DIW-113, before the board) |
+| `adapter` | string | The AgentAdapter id (`claude-code`) |
+| `taskKey`, `title` | | The work item's key and title; a run on a folder has its own (`RUN-12`) |
+| `branch` | string | `diwan/<taskKey>-<slug>` |
+| `folder` | path? | The local folder of a run on a folder |
 | `stage` | `plan` · `implement` · `review` · `qa` · `fix` | |
 | `state` | see §3.2 | |
 | `activity` | string | Latest plain-language summary ("Writing tests for refund rules") |

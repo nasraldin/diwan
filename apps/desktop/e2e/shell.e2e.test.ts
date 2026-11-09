@@ -86,7 +86,13 @@ let dataDir: string;
 
 async function shot(name: string): Promise<void> {
   await page.waitForTimeout(250);
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
+  // CSS pixels (1440 × 900, the Figma frame size), JPEG: small enough to keep in the repo.
+  await page.screenshot({
+    path: join(SHOTS, `${name}.jpg`),
+    type: "jpeg",
+    quality: 82,
+    scale: "css",
+  });
 }
 
 async function setTheme(theme: "light" | "dark"): Promise<void> {

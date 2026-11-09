@@ -47,3 +47,6 @@ Arabic diff stats are written as words («أُضيف 125 سطرًا وحُذف 2
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the timeline column grows from 760 to 928; the rail stays 320.
+
+## Implementation (DIW-113)
+Built in `apps/desktop` from section `101:53202`: header (Agent Chip, Status Badge, elapsed, cost, *Pause*, *Stop*), title with its Mono key, summary strip (activity, criteria when there are any, checkpoint, machine), Timeline (one Timeline Event per run event), Terminal (xterm.js, read-only, left to right in Arabic: the run's commands, tool calls and errors — raw agent output stays in the run log on the machine), Files changed (the list; no diff yet), Paused (banner with *Resume*: a new run continues on the same branch from the checkpoint), Failed (Inline Alert with *Retry* and the log tail), the run details rail, EN/AR × Light/Dark. Not yet: the composer, Take over, Waiting for an answer, the handoff alert with *Open new run*, acceptance criteria (folder runs have none) and the file diff. Screenshots: `apps/desktop/e2e/screenshots/s04-*`.
