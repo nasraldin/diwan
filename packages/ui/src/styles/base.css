@@ -1,0 +1,19 @@
+/* Document defaults for an app page that uses @diwan/ui. */
+html {
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  background: var(--dw-bg-canvas);
+  color: var(--dw-text-primary);
+  font-family: var(--dw-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--dw-border-focus);
+  outline-offset: 2px;
+}
+button {
+  font: inherit;
+  color: inherit;
+}

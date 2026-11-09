@@ -42,6 +42,7 @@ async function realRun(
     baseBranch: "main",
     prompt,
     secrets: [],
+    folder: null,
   };
   let turn = 0;
   const stdout: string[][] = [[]];

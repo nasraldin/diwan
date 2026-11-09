@@ -154,7 +154,11 @@ Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `crea
 ### Run
 | Field | Type | Notes |
 |---|---|---|
-| `id`, `workItemId`, `profileId`, `providerAccountId`, `runnerId` | | |
+| `id`, `workItemId`, `profileId`, `providerAccountId`, `runnerId` | | `workItemId` and `profileId` are null for a run started on a local folder (DIW-113, before the board) |
+| `adapter` | string | The AgentAdapter id (`claude-code`) |
+| `taskKey`, `title` | | The work item's key and title; a run on a folder has its own (`RUN-12`) |
+| `branch` | string | `diwan/<taskKey>-<slug>` |
+| `folder` | path? | The local folder of a run on a folder |
 | `stage` | `plan` · `implement` · `review` · `qa` · `fix` | |
 | `state` | see §3.2 | |
 | `activity` | string | Latest plain-language summary ("Writing tests for refund rules") |
@@ -163,6 +167,7 @@ Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `crea
 | `usage` | { inputTokens, outputTokens, cacheTokens, costUsd, exact: bool } | |
 | `handoffFrom` | runId? | Previous run this continues |
 | `checkpointSha` | string | |
+| `pauseReason` | `requested` · `runner_stopping` · `outbox_full` · `rate_limited` · `machine_lost` · `machine_revoked`? | Why a paused run is paused; null otherwise (§3.2) |
 
 ### RunEvent
 Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `payload`, `at`.
@@ -171,7 +176,7 @@ Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `paylo
 `id`, `workItemId?`, `runId?`, `action` (catalog id), `context` (branch, paths, diff stats, cost), `risk` (`low` · `medium` · `high`), `policyRuleId`, `lockedAt?`, `state` (§3.3), `decidedBy` (device id/channel), `decidedAt`, `note`, `expiresAt`.
 
 ### PolicyRule
-`id`, `scope` ({ level, refId }), `action`, `conditions` (paths, labels, branch, diffLines, costUsd, timeWindow), `mode`, `requireReview[]` (roles that must pass review first, default none), `perTaskUsd?` (per-task limit for `budget.exceed`), `locked: bool`, `version`, `createdBy` (`user` · `approval:allowAlways`), `createdAt`. These carry the per-rule options of the [07 §5](07-settings-and-policies.md) config.
+`id`, `scope` ({ level, refId }), `action`, `conditions` (paths, labels, branch, diffLines, costUsd, timeWindow), `mode`, `requireReview[]` (roles that must pass review first, default none), `perTaskUsd?` (per-task limit for `budget.exceed`), `locked: bool`, `version`, `createdBy` (`user` · `approval:allowAlways` · `approval:proposal`, set by the server from who asked, never by the proposal), `createdAt`. These carry the per-rule options of the [07 §5](07-settings-and-policies.md) config.
 
 ### Setting
 `key` (schema id), `scope`, `value`, `locked`, `version`. The key must be in the settings catalog, the value must match that setting's type and the scope must be one it allows. Effective value resolved per [07](07-settings-and-policies.md).
@@ -227,6 +232,8 @@ stateDiagram-v2
   Failed --> [*]
   Cancelled --> [*]
 ```
+
+A paused run records why (`pauseReason`): the owner (`requested`), its runner shutting down (`runner_stopping`), the outbox cap (`outbox_full`), a provider limit (`rate_limited`), its machine coming back without it (`machine_lost`) or being removed (`machine_revoked`). A machine pausing at a provider limit pauses the run with `rate_limited` (its banner gives the reset time when the provider said). It can be resumed once its machine has sent its last event (or holds nothing of it), except on a removed machine, where it can only be stopped ([03 §2.1 Runs](03-architecture.md)).
 
 ### 3.3 Approval
 

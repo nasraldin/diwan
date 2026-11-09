@@ -1,0 +1,427 @@
+/*
+ * The window's layout (docs/12 §5.1): sidebar 272 / 72 px at the window inset, content 16 px
+ * after it, toolbar on top. Tokens only, logical properties only.
+ */
+html,
+body,
+#root {
+  block-size: 100%;
+}
+body {
+  overflow: hidden;
+}
+
+.dw-app {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--dw-bg-canvas);
+  --dw-app-sidebar: var(--dw-layout-sidebar-expanded);
+}
+.dw-app[data-sidebar="collapsed"] {
+  --dw-app-sidebar: var(--dw-layout-sidebar-collapsed);
+}
+/* The overlay sidebar (narrow windows) floats over the page, which keeps the collapsed width. */
+.dw-app[data-overlay] {
+  --dw-app-sidebar: var(--dw-layout-sidebar-collapsed);
+}
+.dw-app {
+  --dw-app-start: calc(
+    var(--dw-layout-window-inset) + var(--dw-app-sidebar) + var(--dw-layout-content-gutter)
+  );
+}
+
+.dw-app-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dw-app-aurora img {
+  position: absolute;
+  display: block;
+}
+/* Figma: ellipses at (-160,-220) 760×620, (-220,520) 700×560 and 980,-260 640×520 from the end;
+   each asset adds 200 px of blur on every side. */
+.dw-app-aurora__violet {
+  inset-block-start: -420px;
+  inset-inline-start: -360px;
+  inline-size: 1160px;
+  block-size: 1020px;
+}
+.dw-app-aurora__cyan {
+  inset-block-start: 320px;
+  inset-inline-start: -420px;
+  inline-size: 1100px;
+  block-size: 960px;
+}
+.dw-app-aurora__blue {
+  inset-block-start: -460px;
+  inset-inline-end: -380px;
+  inline-size: 1040px;
+  block-size: 920px;
+}
+
+.dw-app__sidebar {
+  position: absolute;
+  z-index: 2;
+  inset-block: var(--dw-layout-window-inset);
+  inset-inline-start: var(--dw-layout-window-inset);
+}
+.dw-app__scrim {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 0;
+  background: var(--dw-material-hairline);
+}
+.dw-app__toolbar {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline: var(--dw-app-start) var(--dw-layout-content-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: 40px;
+  /* The window can be dragged by its toolbar, like a native title bar. */
+  -webkit-app-region: drag;
+}
+.dw-app__toolbar > * {
+  -webkit-app-region: no-drag;
+}
+.dw-app__page {
+  position: absolute;
+  inset-block: 72px 0;
+  inset-inline: var(--dw-app-start) 0;
+  overflow-y: auto;
+  padding-inline-end: 32px;
+  padding-block-end: 32px;
+}
+
+/* Reading pages grow up to layout/content-max and stay start-aligned. */
+.dw-page {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  max-inline-size: var(--dw-layout-content-max);
+}
+.dw-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 0 1 760px;
+  min-inline-size: 0;
+}
+.dw-app[data-sidebar="collapsed"] .dw-page__main {
+  flex-basis: 928px;
+}
+.dw-page__rail {
+  display: flex;
+  flex: 0 0 320px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dw-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Title/XL: Geist SemiBold 40 (the line height and spacing follow the language). */
+.dw-title-xl {
+  margin: 0;
+  color: var(--dw-text-primary);
+  font: 600 40px / var(--dw-title-xl-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-title-xl-ls);
+}
+.dw-subtitle {
+  margin: 0;
+  color: var(--dw-text-secondary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dw-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 36px;
+}
+.dw-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--dw-text-primary);
+  font: 600 15px / var(--dw-title-s-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-title-s-ls);
+}
+.dw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dw-skeleton {
+  block-size: 58px;
+  border-radius: var(--dw-radius-lg);
+  background: var(--dw-bg-subtle);
+}
+.dw-mono {
+  font:
+    400 13px / 20px "Geist Mono",
+    ui-monospace,
+    monospace;
+}
+.dw-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Run view. */
+.dw-run {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-inline-size: min(var(--dw-layout-content-max), calc(760px + 32px + 320px));
+}
+.dw-app[data-sidebar="collapsed"] .dw-run {
+  max-inline-size: min(var(--dw-layout-content-max), calc(928px + 32px + 320px));
+}
+.dw-run__top {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dw-run-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dw-run-header__start,
+.dw-run-header__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dw-run-header__end {
+  gap: 10px;
+}
+.dw-run-header__provider {
+  color: var(--dw-text-secondary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+}
+.dw-run-header__elapsed {
+  color: var(--dw-text-secondary);
+}
+.dw-run-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  color: var(--dw-text-primary);
+  font: 600 22px / var(--dw-title-l-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-title-l-ls);
+}
+.dw-run-title__key {
+  color: var(--dw-text-tertiary);
+  font:
+    400 22px / var(--dw-title-l-lh) "Geist Mono",
+    ui-monospace,
+    monospace;
+}
+.dw-summary-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  overflow: hidden;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-material-group);
+}
+.dw-summary-strip__activity {
+  display: flex;
+  flex: 1 0 0;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  color: var(--dw-text-primary);
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+}
+.dw-summary-strip__activity > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dw-summary-strip__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  white-space: nowrap;
+}
+.dw-summary-strip__item .dw-mono {
+  color: var(--dw-text-primary);
+}
+.dw-icon-muted {
+  flex-shrink: 0;
+  color: var(--dw-icon-default);
+}
+.dw-run-body,
+.dw-run-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dw-files {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-material-group);
+  list-style: none;
+}
+.dw-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  color: var(--dw-text-primary);
+}
+.dw-files__change {
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+}
+.dw-empty-note {
+  margin: 0;
+  padding-block: 24px;
+  color: var(--dw-text-secondary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+}
+.dw-xterm {
+  min-block-size: 0;
+}
+
+/* Sign in (S12) and the start surface. */
+.dw-centre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  block-size: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.dw-centre__toolbar {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 16px;
+  -webkit-app-region: no-drag;
+}
+.dw-sign-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 360px;
+}
+.dw-sign-in form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  inline-size: 100%;
+  margin-block-start: 32px;
+}
+.dw-sign-in__logo {
+  inline-size: 96px;
+  block-size: 96px;
+  margin-block-end: 32px;
+}
+.dw-sign-in .dw-title-xl {
+  text-align: center;
+}
+.dw-sign-in .dw-capsule-button {
+  inline-size: 100%;
+}
+.dw-start-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  inline-size: 100%;
+}
+.dw-start-form__folder {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.dw-start-form__folder > :first-child {
+  flex: 1 0 0;
+}
+.dw-select {
+  box-sizing: border-box;
+  block-size: 40px;
+  padding-inline: var(--dw-space-12);
+  border: 1px solid var(--dw-border-input);
+  border-radius: 10px;
+  background: var(--dw-material-group);
+  color: var(--dw-text-primary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+}
+.dw-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dw-space-6);
+}
+.dw-field__label {
+  color: var(--dw-text-primary);
+  font: 500 13px / var(--dw-body-s-strong-lh) var(--dw-font-sans);
+}
+.dw-textarea {
+  box-sizing: border-box;
+  min-block-size: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--dw-border-input);
+  border-radius: 10px;
+  background: var(--dw-material-group);
+  color: var(--dw-text-primary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  resize: vertical;
+}
+.dw-form-error {
+  margin: 0;
+  color: var(--dw-text-danger);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+}
+
+/* A run error the desktop has no text for: a general sentence, the original under Details. */
+.dw-run-error {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dw-run-error__details summary {
+  color: var(--dw-text-secondary);
+  cursor: pointer;
+}
+.dw-run-error__text {
+  margin-block-start: 4px;
+  color: var(--dw-text-secondary);
+  overflow-wrap: anywhere;
+  text-align: start;
+  unicode-bidi: isolate;
+}

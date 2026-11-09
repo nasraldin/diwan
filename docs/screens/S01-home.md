@@ -57,3 +57,6 @@ Library fix included: the RTL Run Row progress fill now starts on the right. Loc
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here both rows: collapsed, and collapsed with the Board tooltip and the projects flyout. The main column grows from 760 to 928; the rail stays 320.
+
+## Implementation (DIW-113)
+Built in `apps/desktop` from section `79:2`: the greeting, the summary line, **Running now** (Run Row with Agent Chip, key, title, activity with the pulsing dot, cost and Pause), its empty state (*Nothing is running* with *Start a run*), the loading skeleton, a load error, the Offline banner, paused rows, the sidebar (expanded, collapsed, auto-collapse below 1200 px as an overlay) and EN/AR × Light/Dark. Not yet built, because nothing makes their data yet: Needs you, Since you last looked, the rail (Usage today, Ready queue), the workspace switcher and projects, Toolbar Search, Ask Diwan and Pause all (with its confirm and the Paused banner). *Start a run* and the Language Switch in the toolbar are composed from library parts; they have no Figma frame yet. Screenshots: `apps/desktop/e2e/screenshots/s01-*`.

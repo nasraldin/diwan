@@ -46,6 +46,17 @@ export const MachineFile = z.object({
 });
 export type MachineFile = z.infer<typeof MachineFile>;
 
+/**
+ * A new run's branch (or its sandbox) already exists in the main clone: another run used the same
+ * key, typically before the server's data was reset. Refused rather than continuing its work.
+ */
+export class BranchExistsError extends WorktreeError {
+  constructor(branch: string) {
+    super(`The branch ${branch} already exists in this repository from an earlier run`);
+    this.name = "BranchExistsError";
+  }
+}
+
 /** A run directory outside the sandboxes was asked for (FR-54: agents never write elsewhere). */
 export class PathGuardError extends Error {
   constructor(path: string) {
@@ -174,11 +185,15 @@ export class HomeFolder {
 
   /**
    * The run's sandbox: a git worktree of the main clone on `diwan/<KEY>-<slug>`, created from
-   * `baseBranch` when the branch is new and reused when it exists (a continued task). The main
+   * `baseBranch` when the branch is new and reused when it exists (a continued task; a run marked
+   * `newBranch` is refused instead, so it never picks up another run's work). The main
    * clone's working tree is never touched; only git's worktree metadata in it changes.
    */
   async prepareWorktree(spec: RunSpec): Promise<Worktree> {
-    const mainClone = this.mainClone(spec.workspace, spec.project);
+    const mainClone =
+      spec.folder === null
+        ? this.mainClone(spec.workspace, spec.project)
+        : await this.localFolder(spec.folder);
     const branch = `diwan/${spec.taskKey}-${spec.slug}`;
     const path = this.worktreePath(spec.project, spec.taskKey, spec.slug);
     // Before anything is written: no component on the way to the sandbox may be a link.
@@ -187,7 +202,9 @@ export class HomeFolder {
     const main = await HardenedGit.forMainClone(
       mainClone,
       this.gitHome,
-      `The main copy of ${spec.project} is missing at ${mainClone}; clone it there first`,
+      spec.folder === null
+        ? `The main copy of ${spec.project} is missing at ${mainClone}; clone it there first`
+        : `${spec.folder} is not the top folder of a git repository`,
     );
     const listed = await main.run(["worktree", "list", "--porcelain", "-z"]);
     const registered = listed
@@ -200,6 +217,7 @@ export class HomeFolder {
           ?.slice("branch refs/heads/".length),
       }))
       .find((entry) => entry.path !== undefined && resolve(entry.path) === path);
+    if (registered !== undefined && spec.newBranch === true) throw new BranchExistsError(branch);
     if (registered !== undefined) {
       if (registered.branch !== branch) {
         throw new WorktreeError(
@@ -228,6 +246,7 @@ export class HomeFolder {
     // `--no-checkout`: Git would otherwise write the files in a child Git that reads settings
     // for the new branch (`includeIf "onbranch:…"`) the main clone's listing never saw. The files
     // are written below by the sandbox's own HardenedGit instead.
+    if (branchExists && spec.newBranch === true) throw new BranchExistsError(branch);
     if (branchExists) {
       await main.run(["worktree", "add", "--no-checkout", path, branch]);
     } else {
@@ -299,7 +318,32 @@ export class HomeFolder {
     }
   }
 
+  /**
+   * The main clone of a run on a local folder: an existing git repository's top-level folder,
+   * outside Diwan's own `.diwan` folder. The folder itself is only read; the run's sandbox is a
+   * worktree under `.diwan/worktrees`, like any other.
+   */
+  private async localFolder(folder: string): Promise<string> {
+    if (!isAbsolute(folder)) throw new WorktreeError(`${folder} is not an absolute path`);
+    const real = await realpath(folder).catch(() => {
+      throw new WorktreeError(`The folder ${folder} doesn’t exist on this machine`);
+    });
+    // Path semantics, not string prefixes: a folder named "..x" is inside, "../x" is not.
+    const inside = relative(this.internal, real);
+    const outside = isAbsolute(inside) || inside.split(sep)[0] === "..";
+    if (!outside) {
+      throw new WorktreeError(`${folder} is inside Diwan’s own folder; choose a project folder`);
+    }
+    // That it is a repository's top folder (a real `.git` folder in it) is checked when its
+    // HardenedGit is made: Git itself is never run in the owner's folder before that.
+    return real;
+  }
+
   private async resolveBase(main: HardenedGit, baseBranch: string): Promise<string> {
+    // A run on a local folder starts from whatever the folder has checked out.
+    if (baseBranch === "HEAD") {
+      return (await main.run(["rev-parse", "--verify", "HEAD^{commit}"])).trim();
+    }
     for (const ref of [`refs/heads/${baseBranch}`, `refs/remotes/origin/${baseBranch}`]) {
       if ((await main.exec(["show-ref", "--verify", "--quiet", ref])).code === 0) return ref;
     }

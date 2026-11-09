@@ -1,0 +1,458 @@
+import { execFileSync } from "node:child_process";
+import { chmod, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { RunnerEnrollment, type RunSpec } from "@diwan/contracts";
+import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
+import { type ElectronApplication, type Page, _electron } from "playwright-core";
+import { pino } from "pino";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import type { ControlPlaneStatus } from "../src/control-plane/status.js";
+import type { DiwanDesktopApi } from "../src/main/api.js";
+import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
+import { emptyDataDir, eventually, processesMentioning } from "../test/helpers.js";
+
+/**
+ * DIW-113 end to end, on the real app: the page served from diwan://app/, sign-in with the
+ * owner's password, Home › Running now, starting a run on a local git folder through the
+ * embedded control plane and a real runner (with a test-only fake agent), pause, resume, stop, a
+ * failed run, the EN/AR switch, light and dark. Each state is saved as a screenshot under
+ * e2e/screenshots/ (the PR compares them with the Figma frames). macOS only, like app.e2e.
+ */
+const onMac = process.platform === "darwin";
+const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
+const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
+const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
+
+interface AppWindow {
+  diwan: DiwanDesktopApi;
+}
+
+const OWNER = {
+  fullName: "Nasr Aldin",
+  preferredName: "Nasr",
+  email: "nasr@example.com",
+  timezone: "Asia/Dubai",
+  password: "correct horse battery staple",
+  device: { name: "Test harness", platform: "cli", locale: "en" },
+  credential: null,
+};
+
+/**
+ * The fake agent: its prompt says how it behaves. “work” reports steps and then waits for its
+ * input (a pause or stop ends it); “fail” reports a command that fails and exits non-zero.
+ */
+type Adapter = NonNullable<RunnerDaemonOptions["adapters"]>[number];
+/** The fake agent behind the claude-code adapter id, so the machine's signed-in Claude Code account picks it. */
+function fakeClaude(): Adapter {
+  const fake = new FakeAdapter(script);
+  return {
+    id: "claude-code",
+    version: fake.version,
+    detect: () => fake.detect(),
+    start: (spec, context) => fake.start(spec, context),
+    send: (runId, message) => fake.send(runId, message),
+    pause: (runId) => fake.pause(runId),
+    stop: (runId) => fake.stop(runId),
+  };
+}
+const script = (spec: RunSpec) =>
+  spec.prompt.includes("limit")
+    ? `
+      ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
+      ${emit({ type: "activity", payload: { summary: "Reading the receipts" } })}
+      ${emit({ type: "rate_limited", payload: { resetAt: "2026-11-09T14:00:00.000Z" } })}
+      process.exit(0);`
+    : spec.prompt.includes("fail")
+      ? `
+      ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
+      ${emit({ type: "command", payload: { command: "pnpm test --filter booking", exitCode: 1 } })}
+      ${emit({ type: "error", payload: { message: "1 of 43 tests failed: refund_partial_spec", retryable: true } })}
+      ${emit({ type: "finished", payload: { outcome: "failed" } })}
+      process.exit(1);`
+      : `
+      ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
+      ${emit({ type: "activity", payload: { summary: "Reading the refund rules" } })}
+      ${emit({ type: "tool_call", payload: { tool: "read_file", summary: "Read cancel.ts and refund.ts" } })}
+      ${emit({ type: "file_changed", payload: { path: "src/refund.ts", change: "modified", previousPath: null } })}
+      ${emit({ type: "command", payload: { command: "pnpm test --filter booking", exitCode: 0 } })}
+      ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd: 0.42, exact: true } })}
+      ${emit({ type: "activity", payload: { summary: "Writing tests for refund rules" } })}
+      process.stdin.resume();`;
+
+let app: ElectronApplication | undefined;
+let page: Page;
+let daemon: RunnerDaemon | undefined;
+let folder: string;
+let serverUrl: string;
+let dataDir: string;
+/** Starts this Mac's runner again (same home, keys and fake agent), as after a restart. */
+let startRunner: () => Promise<RunnerDaemon>;
+
+async function shot(name: string): Promise<void> {
+  await page.waitForTimeout(250);
+  // CSS pixels (1440 × 900, the Figma frame size), JPEG: small enough to keep in the repo.
+  await page.screenshot({
+    path: join(SHOTS, `${name}.jpg`),
+    type: "jpeg",
+    quality: 82,
+    scale: "css",
+  });
+}
+
+/** True when `element` has the focus (run in the page; no DOM types in this tsconfig). */
+const isFocused = (element: unknown): boolean =>
+  element ===
+  (globalThis as unknown as { document: { activeElement: unknown } }).document.activeElement;
+
+/** The page's text direction (`ltr` or `rtl`). */
+function pageDirection(): Promise<string> {
+  return page.evaluate(
+    () =>
+      (globalThis as unknown as { document: { documentElement: { dir: string } } }).document
+        .documentElement.dir,
+  );
+}
+
+async function setTheme(theme: "light" | "dark"): Promise<void> {
+  // What the OS appearance does: the tokens follow prefers-color-scheme.
+  await page.emulateMedia({ colorScheme: theme });
+}
+
+async function setLanguage(locale: "en" | "ar"): Promise<void> {
+  await page.getByRole("radio", { name: locale === "en" ? "EN" : "عربي" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (globalThis as unknown as { document: { documentElement: { dir: string } } }).document
+            .documentElement.dir,
+      ),
+    )
+    .toBe(locale === "ar" ? "rtl" : "ltr");
+}
+
+/** Saves `name` in EN·Light, EN·Dark, AR·Light and AR·Dark, and returns to EN·Light. */
+async function shots(name: string): Promise<void> {
+  for (const locale of ["en", "ar"] as const) {
+    await setLanguage(locale);
+    for (const theme of ["light", "dark"] as const) {
+      await setTheme(theme);
+      await shot(`${name}.${locale}.${theme}`);
+    }
+  }
+  await setLanguage("en");
+  await setTheme("light");
+}
+
+describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
+  beforeAll(async () => {
+    await mkdir(SHOTS, { recursive: true });
+    dataDir = await emptyDataDir();
+    app = await _electron.launch({
+      executablePath: ELECTRON,
+      args: [APP_DIR],
+      env: { ...process.env, DIWAN_DATA_DIR: dataDir },
+      timeout: 60_000,
+    });
+    page = await app.firstWindow();
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
+    });
+    const status = await eventually(async () => {
+      const current: ControlPlaneStatus = await page.evaluate(() =>
+        (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus(),
+      );
+      if (current.phase === "failed") throw new Error(JSON.stringify(current.error));
+      return current.phase === "ready" ? current : undefined;
+    }, 120_000);
+    serverUrl = status.serverUrl ?? "";
+
+    // The owner (first run is DIW-111; here the harness creates it with the setup code).
+    const setup = await page.evaluate(() =>
+      (globalThis as unknown as AppWindow).diwan.controlPlane.getSetupCode(),
+    );
+    const created = await fetch(`${serverUrl}/v1/owner`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...OWNER, setupCode: setup?.code ?? null }),
+    });
+    expect(created.status).toBe(201);
+    const { tokens } = (await created.json()) as { tokens: { accessToken: string } };
+
+    // A machine with Claude Code signed in: a real runner, the fake agent behind the adapter id.
+    const runnerHome = await mkdtemp(join(dataDir, "..", "runner-"));
+    const bin = join(runnerHome, "bin");
+    await mkdir(bin);
+    await writeFile(
+      join(bin, "claude"),
+      `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "2.1.0 (Claude Code)"; else echo '{"loggedIn":true}'; fi\n`,
+    );
+    await chmod(join(bin, "claude"), 0o755);
+    const enrollment = RunnerEnrollment.parse(
+      await (
+        await fetch(`${serverUrl}/v1/runners/enrollments`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${tokens.accessToken}` },
+        })
+      ).json(),
+    );
+    const keyStores = {
+      identity: new FileKeyStore(join(runnerHome, "keys", "identity")),
+      secrets: new FileKeyStore(join(runnerHome, "keys", "secrets")),
+    };
+    await enroll({
+      serverUrl,
+      token: enrollment.token,
+      home: join(runnerHome, "Diwan"),
+      name: "This Mac",
+      keyStores,
+    });
+    startRunner = () =>
+      RunnerDaemon.start({
+        home: join(runnerHome, "Diwan"),
+        adapters: [fakeClaude()],
+        keyStores,
+        logger: pino({ level: "silent" }),
+        scan: { env: { PATH: `${bin}:/usr/bin:/bin` } },
+      });
+    daemon = await startRunner();
+
+    // The local folder: a git repository with one commit.
+    folder = join(runnerHome, "Ajrly");
+    await mkdir(folder);
+    const git = (...args: string[]) =>
+      execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.com", ...args], {
+        cwd: folder,
+        env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null" },
+      });
+    git("init", "--quiet", "--initial-branch=main");
+    await writeFile(join(folder, "README.md"), "# Ajrly\n");
+    await writeFile(join(folder, "HANDOFF.md"), "# Handoff\n");
+    git("add", "--all");
+    git("commit", "--quiet", "-m", "Initial commit");
+  }, 240_000);
+
+  afterAll(async () => {
+    await daemon?.stop();
+    await app?.close();
+  });
+
+  it("serves the page from diwan://app/ and gives it no file:// access", async () => {
+    expect(page.url()).toBe("diwan://app/index.html");
+    const fileFetch = await page.evaluate(() =>
+      fetch("file:///etc/hosts").then(
+        () => "loaded",
+        () => "refused",
+      ),
+    );
+    expect(fileFetch).toBe("refused");
+    const escape = await page.evaluate(() =>
+      fetch("diwan://app/../../../../etc/hosts").then(
+        (response) => response.status,
+        () => 0,
+      ),
+    );
+    expect([0, 404]).toContain(escape);
+  });
+
+  it("signs in with the owner's password, in English or Arabic", async () => {
+    await page.getByLabel("Password").waitFor();
+    // The Language Switch is one tab stop; the arrow keys move the choice (R7).
+    await page.getByRole("radio", { name: "EN" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(pageDirection).toBe("rtl");
+    const arabic = page.getByRole("radio", { name: "عربي" });
+    await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
+    expect(await arabic.getAttribute("tabindex")).toBe("0");
+    expect(await page.getByRole("radio", { name: "EN" }).getAttribute("tabindex")).toBe("-1");
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(pageDirection).toBe("ltr");
+    await shots("s12-sign-in");
+    await page.getByLabel("Password").fill("not the password");
+    await page.getByRole("button", { name: /Sign in/ }).click();
+    await page.getByText("That password isn’t right. Try again.").waitFor();
+    // The error follows a live language switch (it is kept as a message key, not as text).
+    await setLanguage("ar");
+    await page.getByText("كلمة المرور غير صحيحة. حاول مرة أخرى.").waitFor();
+    await setLanguage("en");
+    await shots("s12-sign-in-wrong");
+    await page.getByLabel("Password").fill(OWNER.password);
+    await page.getByRole("button", { name: /Sign in/ }).click();
+    await page.getByRole("heading", { name: /Nasr\./ }).waitFor();
+    // The session is kept only encrypted (Keychain-held key); the page never sees a token.
+    const stored = await readFile(join(dataDir, "session.bin"));
+    expect(stored.toString("latin1")).not.toMatch(/dw[rad]_/);
+    const leaked = await page.evaluate(() => JSON.stringify(Object.keys(globalThis)));
+    expect(leaked).not.toMatch(/dw[ra]_/);
+  });
+
+  it("Home shows Running now, empty at first, in all four variants and with the sidebar collapsed", async () => {
+    await page.getByText("Nothing is running").waitFor();
+    await page.getByText("This Mac").waitFor();
+    await shots("s01-home-empty");
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await shots("s01-home-empty-collapsed");
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+  });
+
+  it("starts a run on a local folder and follows it live", async () => {
+    // The dialog in Arabic (light and dark), cancelled: nothing starts.
+    await setLanguage("ar");
+    await page.getByRole("button", { name: "بدء تشغيل", exact: true }).click();
+    await page.getByLabel("المجلد").fill(folder);
+    await page.getByLabel("العنوان").fill("قواعد الاسترداد عند الإلغاء الجزئي");
+    await page.getByLabel("ما المطلوب من الوكيل؟").fill("work on the refund rules");
+    for (const theme of ["light", "dark"] as const) {
+      await setTheme(theme);
+      await shot(`start-run.ar.${theme}`);
+    }
+    await page.getByRole("button", { name: "إلغاء" }).click();
+    await setTheme("light");
+    await setLanguage("en");
+
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Refund rules for partial cancellations");
+    await page.getByLabel("What should the agent do?").fill("work on the refund rules");
+    for (const theme of ["light", "dark"] as const) {
+      await setTheme(theme);
+      await shot(`start-run.en.${theme}`);
+    }
+    await setTheme("light");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByRole("heading", { name: /Refund rules for partial cancellations/ }).waitFor();
+    expect(page.url()).toMatch(/^diwan:\/\/app\/index\.html#\/runs\/[0-9a-f-]{36}$/);
+    await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
+    await page.getByText("$0.42").first().waitFor();
+    await shots("s04-run-timeline");
+    await page.getByRole("tab", { name: "Terminal" }).click();
+    await page.locator(".xterm-rows").getByText("pnpm test --filter booking").waitFor();
+    await shots("s04-run-terminal");
+    await page.getByRole("tab", { name: /Files changed/ }).click();
+    await page.getByText("src/refund.ts").waitFor();
+    await shots("s04-run-files");
+    await page.getByRole("tab", { name: "Timeline" }).click();
+
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Running now").waitFor();
+    await page.getByText("Refund rules for partial cancellations").waitFor();
+    await shots("s01-home-running");
+    await page.getByText("Refund rules for partial cancellations").click();
+  });
+
+  it("pauses, resumes from the checkpoint, and stops", async () => {
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await page.getByText("Run paused").waitFor({ timeout: 30_000 });
+    await expect
+      .poll(() => page.getByRole("button", { name: "Pause", exact: true }).count())
+      .toBe(0);
+    await shots("s04-run-paused");
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Refund rules for partial cancellations").waitFor();
+    await expect.poll(() => page.getByRole("button", { name: /^Pause Refund/ }).count()).toBe(0);
+    await shots("s01-home-paused");
+    await page.getByText("Refund rules for partial cancellations").click();
+    const pausedUrl = page.url();
+    // Resume waits for the machine's last event of the run, its checkpoint (R2).
+    await page.getByText("Paused at a checkpoint").waitFor({ timeout: 30_000 });
+
+    await page.getByRole("button", { name: "Resume" }).click();
+    await expect.poll(() => page.url()).not.toBe(pausedUrl);
+    await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
+
+    await page.getByRole("button", { name: "Stop" }).click();
+    await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
+    await expect.poll(() => page.getByRole("button", { name: "Stop" }).count()).toBe(0);
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+  });
+
+  it("shows a failed run with its error and the log tail", async () => {
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Email receipt template");
+    await page.getByLabel("What should the agent do?").fill("fail on purpose");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByText("Run failed").waitFor({ timeout: 30_000 });
+    await page.locator(".xterm-rows").getByText("exit 1").waitFor();
+    // The run's details stay reachable after a failure: the tabs remain, the folder is named.
+    await page.getByRole("tab", { name: "Terminal" }).waitFor();
+    await page.getByTitle(folder).getByText("Ajrly").waitFor();
+    await shots("s04-run-failed");
+  });
+
+  it("pauses a run at its account's limit with the reset time, and resumes it (R10)", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    // Home settles first: with no run left there is one Start a run button.
+    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Receipt totals");
+    await page.getByLabel("What should the agent do?").fill("hit the limit");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByText("Run paused").waitFor({ timeout: 30_000 });
+    await page.getByText("Paused: the account reached its limit").waitFor();
+    await expect
+      .poll(() => page.locator(".dw-banner").first().textContent())
+      .toMatch(/resets at \d\d:\d\d/);
+    await shots("s04-run-paused-limit");
+    const pausedUrl = page.url();
+    await page.getByRole("button", { name: "Resume" }).click();
+    await expect.poll(() => page.url()).not.toBe(pausedUrl);
+    await page.getByText("Run paused").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Stop" }).click();
+    await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
+  });
+
+  it("pauses a run its machine dropped (the runner restarted) instead of showing it Running (R1)", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    // Home settles first: with no run left there is one Start a run button.
+    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Webhook retries");
+    await page.getByLabel("What should the agent do?").fill("work on the webhook retries");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
+    // The runner shuts down mid-run: it pauses the run at a checkpoint and goes away.
+    await daemon?.stop();
+    daemon = await startRunner();
+    await page.getByText("Run paused").waitFor({ timeout: 30_000 });
+    await expect
+      .poll(() => page.locator(".dw-banner").first().textContent(), { timeout: 30_000 })
+      .toMatch(/shutting down|restarted/);
+    await shots("s04-run-paused-machine");
+    await page.getByRole("button", { name: "Stop" }).click();
+    await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
+  });
+
+  it("shows Offline while the server is away, keeps the page readable, and reconnects", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Running now").waitFor();
+    const banner = page.locator('.dw-banner[data-tone="offline"]');
+    for (const locale of ["en", "ar"] as const) {
+      await setLanguage(locale);
+      for (const theme of ["light", "dark"] as const) {
+        await setTheme(theme);
+        // The real thing: the control plane's server dies; the supervisor restarts it.
+        const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
+          line.command.includes("embedded"),
+        );
+        expect(server).toBeDefined();
+        process.kill(server?.pid ?? 0, "SIGKILL");
+        await banner.waitFor({ timeout: 10_000 });
+        await expect
+          .poll(() => banner.textContent())
+          .toContain(locale === "en" ? "Last synced" : "آخر مزامنة");
+        await shot(`s01-home-offline.${locale}.${theme}`);
+        await banner.waitFor({ state: "detached", timeout: 60_000 });
+      }
+    }
+    await setLanguage("en");
+    await setTheme("light");
+  });
+});

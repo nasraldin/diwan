@@ -1,0 +1,25 @@
+/* Breadcrumb (library node 83:1007). */
+.dw-breadcrumb__list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+.dw-breadcrumb__item {
+  color: var(--dw-text-secondary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-breadcrumb__item[aria-current="page"] {
+  color: var(--dw-text-primary);
+  font-weight: 500;
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+.dw-breadcrumb__sep {
+  display: flex;
+  color: var(--dw-text-tertiary);
+}

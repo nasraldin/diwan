@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Electron desktop shell, with the embedded control plane and an optional local runner.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": {
@@ -15,8 +15,8 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-static.mjs",
-    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json && vite build",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/renderer/tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
     "vendor": "node dist/vendor/cli.js",
@@ -26,13 +26,21 @@
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
     "@diwan/i18n": "workspace:*",
+    "@diwan/tokens": "workspace:*",
+    "@diwan/ui": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@xterm/xterm": "catalog:",
     "electron": "catalog:",
     "electron-builder": "catalog:",
     "eslint": "catalog:",
     "playwright-core": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   },
   "main": "dist/main/main.js",

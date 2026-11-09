@@ -1,0 +1,19 @@
+/*
+ * Figma effect styles of *Diwan — Design System*. Effect styles are not variables, so
+ * @diwan/tokens has no CSS for them yet (HANDOFF open question); they are defined once here,
+ * by their Figma names, and components use only these properties.
+ *
+ * Figma's background-blur radius is twice the CSS blur() radius.
+ */
+:root {
+  /* Glass/Pane: background blur 40, drop shadows (0,1) r2 #0A0D170A and (0,16) r48 #0A0D171A. */
+  --dw-ui-glass-pane-blur: blur(20px);
+  --dw-ui-glass-pane-shadow: 0 1px 2px rgb(10 13 23 / 0.04), 0 16px 48px rgb(10 13 23 / 0.1);
+  /* Glass/Control: background blur 24, drop shadows (0,1) r1 #0A0D170D and (0,6) r20 #0A0D1714. */
+  --dw-ui-glass-control-blur: blur(12px);
+  --dw-ui-glass-control-shadow: 0 1px 1px rgb(10 13 23 / 0.05), 0 6px 20px rgb(10 13 23 / 0.08);
+  /* Shadow/LG: drop shadows (0,4) r8 s-2 #0D0F1714 and (0,24) r48 s-8 #0D0F172E. */
+  --dw-ui-shadow-lg: 0 4px 8px -2px rgb(13 15 23 / 0.08), 0 24px 48px -8px rgb(13 15 23 / 0.18);
+  /* Shadow/XS: drop shadow (0,1) r2 #0D0F170F. */
+  --dw-ui-shadow-xs: 0 1px 2px rgb(13 15 23 / 0.06);
+}

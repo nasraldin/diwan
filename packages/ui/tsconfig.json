@@ -2,7 +2,12 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    // React components run in the browser and the Electron renderer: DOM types here only
+    // (docs/15 DIW-113), never in tsconfig.base.json.
+    "lib": ["es2025", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"]
   },
   "include": ["src"]
 }

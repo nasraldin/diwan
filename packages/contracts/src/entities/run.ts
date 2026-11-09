@@ -25,14 +25,50 @@ export const RunState = publish(
 );
 export type RunState = z.infer<typeof RunState>;
 
-/** One attempt by one agent on one task. */
+/**
+ * Why a run is paused. `requested`: the owner paused it. `runner_stopping`: its machine's
+ * runner shut down. `outbox_full`: the server did not take its events for too long.
+ * `rate_limited`: its provider's limit was reached. `machine_lost`: its machine came back
+ * without it (restarted, reset) or answered that it does not have it. `machine_revoked`: its
+ * machine was removed from Diwan.
+ */
+export const RunPauseReason = publish(
+  z.enum([
+    "requested",
+    "runner_stopping",
+    "outbox_full",
+    "rate_limited",
+    "machine_lost",
+    "machine_revoked",
+  ]),
+  "RunPauseReason",
+);
+export type RunPauseReason = z.infer<typeof RunPauseReason>;
+
+/**
+ * One attempt by one agent on one task. A run started on a local folder (DIW-113, before the
+ * board exists) has no work item or agent profile: its title and key are its own.
+ */
 export const Run = publish(
   z.object({
     id: Id,
-    workItemId: Id,
-    profileId: Id,
+    workItemId: Id.nullable().describe("Null for a run started on a local folder"),
+    profileId: Id.nullable().describe("Null for a run started on a local folder"),
     providerAccountId: Id,
     runnerId: Id,
+    adapter: z.string().min(1).describe("AgentAdapter id, e.g. claude-code"),
+    taskKey: z
+      .string()
+      .regex(/^[A-Z]{2,5}-[1-9]\d*$/)
+      .describe("e.g. AJR-147, or RUN-12 for a run on a folder"),
+    title: z.string().trim().min(1).max(200).describe("The task's title"),
+    branch: z.string().min(1).describe("diwan/<taskKey>-<slug>"),
+    folder: z
+      .string()
+      .min(1)
+      .nullable()
+      .default(null)
+      .describe("The local folder of a run on a folder"),
     stage: RunStage,
     state: RunState,
     activity: z.string().describe("Latest plain-language summary"),
@@ -48,6 +84,9 @@ export const Run = publish(
     usage: RunUsage,
     handoffFrom: Id.nullable().default(null).describe("Previous run this continues"),
     checkpointSha: GitSha.nullable().default(null),
+    pauseReason: RunPauseReason.nullable()
+      .default(null)
+      .describe("Why the run is paused; null unless state is paused"),
   }),
   "Run",
 );

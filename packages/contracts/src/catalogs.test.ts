@@ -5,6 +5,7 @@ import {
   ActionId,
   SettingDefinitionError,
   actionCatalog,
+  catalogEntry,
   defaultForAction,
   defineSetting,
   settingsCatalog,
@@ -44,6 +45,7 @@ describe("action catalog (docs/07 §4)", () => {
     ["repo.delete", "ask", true],
     ["assistant.act", "ask", false],
     ["assistant.run_command", "ask", false],
+    ["language.change", "ask", true],
   ] as const)("%s defaults to %s (locked at Global: %s)", (id, mode, lockedAtGlobal) => {
     expect(defaultForAction(id)).toEqual({ mode, lockedAtGlobal });
   });
@@ -68,6 +70,26 @@ describe("action catalog (docs/07 §4)", () => {
       .filter((entry) => entry.requiresTypedConfirmation === true)
       .map((entry) => entry.id);
     expect(typed).toEqual(["repo.delete"]);
+  });
+
+  it("puts a floor of Ask, locked at Global, only on policy and text changes", () => {
+    const floored = actionCatalog.filter((entry) => entry.minimumMode !== undefined);
+    expect(floored.map((entry) => [entry.id, entry.minimumMode, entry.lockedAtGlobal])).toEqual([
+      ["policy.change", "ask", true],
+      ["language.change", "ask", true],
+    ]);
+  });
+
+  it("rates every locked action high risk", () => {
+    for (const entry of actionCatalog) {
+      if (entry.lockedAtGlobal) expect(entry.risk, entry.id).toBe("high");
+    }
+    expect(catalogEntry("git.merge")?.onDefaultBranch?.risk).toBe("high");
+  });
+
+  it("finds an entry by id, and nothing for an unknown id", () => {
+    expect(catalogEntry("repo.delete")?.requiresTypedConfirmation).toBe(true);
+    expect(catalogEntry("cloud.bill.pay")).toBeUndefined();
   });
 
   it("is frozen", () => {

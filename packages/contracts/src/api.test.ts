@@ -100,6 +100,13 @@ describe("auth routes", () => {
       "listRunners",
       "revokeRunner",
       "listProviderAccounts",
+      "listRuns",
+      "startRun",
+      "getRun",
+      "listRunEvents",
+      "pauseRun",
+      "resumeRun",
+      "stopRun",
     ]);
   });
 

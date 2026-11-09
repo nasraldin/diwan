@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a feature or a change to how Diwan works.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Diwan is designed in its [docs](https://github.com/nasraldin/diwan/tree/main/docs) before it is built, so check the [roadmap](https://github.com/nasraldin/diwan/blob/main/docs/15-roadmap-and-tasks.md) first: it may already be planned.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: How Diwan could solve it. Screens, flows or API sketches are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: docs
+    attributes:
+      label: Related docs and principles
+      description: Which docs or roadmap tasks this touches, and how it fits the principles in docs/01.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to work on this myself.

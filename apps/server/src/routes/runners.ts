@@ -14,6 +14,7 @@ import type { FastifyInstance } from "fastify";
 import type { AuthStore } from "../auth/store.js";
 import { hashToken, newToken } from "../auth/tokens.js";
 import { withAuthTransaction } from "../auth/transaction.js";
+import type { Executor } from "../db/client.js";
 import type { EventLog } from "../events/log.js";
 import { registerRoute } from "../http/route.js";
 import type { RunnerHub } from "../runners/hub.js";
@@ -25,6 +26,8 @@ export interface RunnerRouteOptions {
   hub: RunnerHub;
   eventLog: EventLog;
   now: () => Date;
+  /** Runs in the revoking transaction: settles the machine's runs that can never report again. */
+  onRevoked?: (runnerId: string, tx: Executor) => Promise<void>;
 }
 
 const MINUTE = 60_000;
@@ -118,6 +121,7 @@ export function registerRunnerRoutes(app: FastifyInstance, options: RunnerRouteO
         ],
         tx,
       );
+      await options.onRevoked?.(current.id, tx);
       return updated;
     });
     if (revoked === null) {
