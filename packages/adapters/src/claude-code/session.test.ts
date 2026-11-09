@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   PROJECT_IMPORTS_MAX,
-  PROJECT_INSTRUCTIONS_MAX_CHARS,
+  PROJECT_INSTRUCTIONS_MAX_BYTES,
   prepareSession,
   projectInstructions,
 } from "./session.js";
@@ -108,9 +108,9 @@ describe("projectInstructions", () => {
 
   it("caps the instructions at their limit", async () => {
     const workdir = await folder();
-    await writeFile(join(workdir, "CLAUDE.md"), "x".repeat(PROJECT_INSTRUCTIONS_MAX_CHARS * 4));
+    await writeFile(join(workdir, "CLAUDE.md"), "x".repeat(PROJECT_INSTRUCTIONS_MAX_BYTES * 4));
     const { text } = await projectInstructions(workdir);
-    expect(text.length).toBeLessThan(PROJECT_INSTRUCTIONS_MAX_CHARS + 400);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(PROJECT_INSTRUCTIONS_MAX_BYTES);
     expect(text).toContain("Diwan left out the rest");
   });
 
@@ -121,7 +121,7 @@ describe("projectInstructions", () => {
     const { text, files } = await projectInstructions(workdir);
     expect(files).toEqual(["CLAUDE.md", "big.md"]);
     expect(text.split("B".repeat(100_000)).length - 1).toBe(1);
-    expect(text.length).toBeLessThan(PROJECT_INSTRUCTIONS_MAX_CHARS + 400);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(PROJECT_INSTRUCTIONS_MAX_BYTES);
   });
 
   it("follows at most a fixed number of imports", async () => {
@@ -139,13 +139,47 @@ describe("projectInstructions", () => {
 
   it("never reads more of a huge imported file than the budget left", async () => {
     const workdir = await folder();
-    await writeFile(join(workdir, "huge.md"), "H".repeat(PROJECT_INSTRUCTIONS_MAX_CHARS * 8));
+    await writeFile(join(workdir, "huge.md"), "H".repeat(PROJECT_INSTRUCTIONS_MAX_BYTES * 8));
     await writeFile(join(workdir, "CLAUDE.md"), "Intro.\n@huge.md\n@other.md\n");
     await writeFile(join(workdir, "other.md"), "Never reached.");
     const { text, files } = await projectInstructions(workdir);
     expect(files).toEqual(["CLAUDE.md", "huge.md"]);
-    expect(text.length).toBeLessThan(PROJECT_INSTRUCTIONS_MAX_CHARS + 400);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(PROJECT_INSTRUCTIONS_MAX_BYTES);
     expect(text).not.toContain("Never reached.");
     expect(text).toContain("Diwan left out the rest");
+  });
+
+  it("a file longer than the budget still gives its beginning: the first rules survive", async () => {
+    const workdir = await folder();
+    await writeFile(
+      join(workdir, "CLAUDE.md"),
+      `Rule 1: never push to main.\n${"filler ".repeat(PROJECT_INSTRUCTIONS_MAX_BYTES)}`,
+    );
+    const { text, files } = await projectInstructions(workdir);
+    expect(files).toEqual(["CLAUDE.md"]);
+    expect(text).toContain("Rule 1: never push to main.");
+    expect(text).toContain("Diwan left out the rest");
+  });
+
+  it("an imported file longer than what is left gives its beginning too", async () => {
+    const workdir = await folder();
+    await writeFile(
+      join(workdir, "big.md"),
+      `Imported rule A.\n${"z".repeat(PROJECT_INSTRUCTIONS_MAX_BYTES)}`,
+    );
+    await writeFile(join(workdir, "CLAUDE.md"), "Top rule.\n@big.md\n");
+    const { text } = await projectInstructions(workdir);
+    expect(text).toContain("Top rule.");
+    expect(text).toContain("Imported rule A.");
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(PROJECT_INSTRUCTIONS_MAX_BYTES);
+  });
+
+  it("counts the budget in UTF-8 bytes and never splits a character", async () => {
+    const workdir = await folder();
+    await writeFile(join(workdir, "CLAUDE.md"), "قاعدة ".repeat(PROJECT_INSTRUCTIONS_MAX_BYTES));
+    const { text } = await projectInstructions(workdir);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(PROJECT_INSTRUCTIONS_MAX_BYTES);
+    expect(text).not.toContain("\uFFFD");
+    expect(text).toContain("قاعدة");
   });
 });

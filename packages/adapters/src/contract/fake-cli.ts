@@ -18,7 +18,7 @@
  * A wait that is not met within 10 s ends the fake with exit code 98 and a reason on stderr, so a
  * test fails with a message instead of hanging.
  *
- * The record file gets `{ "argv", "cwd", "env" }` first (env names only, never values), then
+ * The record file gets `{ "argv", "cwd", "env", "pid" }` first (env names only, never values), then
  * `{ "stdin": line }` per line read, then `{ "stdinEnd": true }`.
  */
 import { appendFileSync, readFileSync } from "node:fs";
@@ -58,7 +58,7 @@ const steps = readFileSync(scriptPath, "utf8")
   .filter((line) => line.trim() !== "")
   .map((line) => JSON.parse(line) as Step);
 
-record({ argv: args, cwd: process.cwd(), env: Object.keys(process.env).sort() });
+record({ argv: args, cwd: process.cwd(), env: Object.keys(process.env).sort(), pid: process.pid });
 
 for (const step of steps) {
   if ("respond" in step && JSON.stringify(step.respond.args) === JSON.stringify(args)) {
@@ -128,7 +128,10 @@ for (const step of steps) {
       .replace(/\{\{PAD:(\d+)\}\}/g, (_match, count: string) => "a".repeat(Number(count)));
     await write(process.stdout, `${line}\n`);
   } else if ("stderr" in step) {
-    await write(process.stderr, `${step.stderr}\n`);
+    const line = step.stderr.replace(/\{\{PAD:(\d+)\}\}/g, (_match, count: string) =>
+      "a".repeat(Number(count)),
+    );
+    await write(process.stderr, `${line}\n`);
   } else if ("stdin" in step) {
     const wanted = step.stdin.contains;
     let found = -1;

@@ -8,10 +8,11 @@ import {
   type AdapterInfo,
   type AgentAdapter,
   agentEnvironment,
+  type OutputStream,
   type RunContext,
 } from "../adapter.js";
 import { AgentProcess, type ExitStatus, ProcessGroupError } from "../process.js";
-import { LineAssembler } from "./lines.js";
+import { LineAssembler, LogJoiner } from "./lines.js";
 import { type ClaudeSession, prepareSession } from "./session.js";
 import { answerInput, ClaudeTranslator, type PendingQuestion } from "./translate.js";
 import {
@@ -292,6 +293,12 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         return;
       }
       run.session = session;
+      // A stop or pause can land during any await above: check again right before the start.
+      if (stopping(run)) {
+        yield { type: "finished", payload: { outcome: "cancelled" } };
+        return;
+      }
+      if (pausing(run)) return;
       let agent: AgentProcess;
       try {
         agent = await AgentProcess.start(this.executable, this.args(run.spec, session), {
@@ -305,12 +312,17 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       context.register(agent);
       run.agent = agent;
       run.inputOpen = true;
-      // The prompt goes first, before anything a send() right after `started` could write.
-      await this.quietly(run, () => this.say(run, run.spec.prompt));
-      // Messages sent meanwhile queue behind the prompt until the queue is empty (send()).
-      while (run.early.length > 0) {
-        const message = run.early.shift() ?? "";
-        await this.quietly(run, () => this.say(run, message));
+      if (stopping(run) || pausing(run)) {
+        // Stopped while the process was starting: it never gets the task.
+        this.interrupt(run);
+      } else {
+        // The prompt goes first, before anything a send() right after `started` could write.
+        await this.quietly(run, () => this.say(run, run.spec.prompt));
+        // Messages sent meanwhile queue behind the prompt until the queue is empty (send()).
+        while (run.early.length > 0 && !stopping(run) && !pausing(run)) {
+          const message = run.early.shift() ?? "";
+          await this.quietly(run, () => this.say(run, message));
+        }
       }
       run.draining = false;
       yield {
@@ -318,7 +330,6 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         payload: { adapter: this.id, adapterVersion: `${this.version} (Claude Code ${version})` },
       };
       if (stopping(run) || pausing(run)) this.interrupt(run);
-
       const outcome: Outcome = { turnOk: false, limited: false, failed: false, stderr: [] };
       const workdirs = [
         context.workdir,
@@ -326,17 +337,27 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       ];
       const translator = new ClaudeTranslator(workdirs);
       const lines = new LineAssembler();
-      for await (const piece of agent.output()) {
-        await context.output(piece.stream, piece.line);
-        if (piece.stream === "stderr") {
-          outcome.stderr.push(piece.line.slice(0, STDERR_LINE_MAX_CHARS));
-          if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
-          continue;
+      // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
+      const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
+      const write = async (stream: OutputStream, texts: string[]) => {
+        for (const text of texts) {
+          await context.output(stream, text);
+          if (stream === "stderr") {
+            // The tail keeps whole lines too: it goes into an event, redacted the same way.
+            outcome.stderr.push(text.slice(-STDERR_LINE_MAX_CHARS));
+            if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
+          }
         }
+      };
+      for await (const piece of agent.output()) {
+        await write(piece.stream, log[piece.stream].push(piece));
+        if (piece.stream === "stderr") continue;
         for (const line of lines.push(piece)) {
           yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
         }
       }
+      await write("stdout", log.stdout.flush());
+      await write("stderr", log.stderr.flush());
       for (const line of lines.flush()) {
         yield* await this.handle(run, translator, parse(line.text), outcome);
       }
@@ -484,9 +505,13 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     try {
       probe.endInput();
       let output = "";
+      const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
       for await (const line of probe.output()) {
-        await context.output(line.stream, line.line);
+        for (const text of log[line.stream].push(line)) await context.output(line.stream, text);
         if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
+      }
+      for (const stream of ["stdout", "stderr"] as const) {
+        for (const text of log[stream].flush()) await context.output(stream, text);
       }
       const status = await probe.exited;
       if (clock.late) return { timedOut: true };

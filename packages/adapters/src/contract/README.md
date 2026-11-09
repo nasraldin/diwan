@@ -40,7 +40,7 @@ complete example.
 
 | Case                | The adapter must                                                                                                                                                                                                                                                                         |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| start               | yield `started { adapter: id, adapterVersion ⊇ version }` first; run the CLI in `RunContext.workdir` with `RunContext.env` (a runner-only variable must not reach it); get `CONTRACT_PROMPT` to the CLI (argv or stdin); register every process; write raw output to `RunContext.output` |
+| start               | yield `started { adapter: id, adapterVersion ⊇ version }` first; run the CLI in `RunContext.workdir` with `RunContext.env` (a runner-only variable must not reach it); get `CONTRACT_PROMPT` to the CLI (argv or stdin); register every process it starts, and only those (registered pids = recorded CLI starts); write raw output to `RunContext.output` |
 | activity            | yield the scenario's expected events in order (partial match)                                                                                                                                                                                                                            |
 | question            | (optional: `null` for a CLI that can't ask the owner) yield `question { questionId (uuid), text }`, deliver `send(runId, answer)` to the CLI, finish `succeeded`; a `stop()` while the question is open cancels the run                                                                  |
 | usage               | yield exactly the expected `usage` events (the script reports usage at least twice). **Each is the usage since the previous one**, so the run's total is their sum (UsageRecord per event)                                                                                               |
@@ -67,6 +67,14 @@ working folder, `{{PAD:n}}` is `n` letters), `stdin` waits (`{ "contains": [...]
 `sleep`, `exit`, `hang`. It records argv, cwd, env names and every stdin line, so the suite checks
 what the adapter really sent. A wait that isn't met within 10 s exits 98 with the reason on
 stderr.
+
+## Harness
+
+`startRun(adapter, { prompt?, onRegister? })` gives an adapter what the runner would and reads
+its stream with per-event timeouts; `dispose()` ends registered processes first, then closes the
+stream with a bound, like the runner's `finalizeRun`. `fakeCli(script).until(ready)` is a
+barrier on the fake's record (for example, “it has read the prompt”), driven by file changes:
+use it instead of sleeps before acting on a running fake.
 
 ## Transcripts
 

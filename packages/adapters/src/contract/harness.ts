@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { watch } from "node:fs";
 import { chmod, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,7 +27,7 @@ export const RUNNER_ENV_MARKER = "DIWAN_CONTRACT_RUNNER_ONLY";
 /** What the fake CLI recorded about its runs (see fake-cli.ts). */
 export interface FakeRecord {
   /** One entry per time the fake was started: its arguments, folder and env names. */
-  starts: { argv: string[]; cwd: string; env: string[] }[];
+  starts: { argv: string[]; cwd: string; env: string[]; pid: number }[];
   /** Every stdin line any start read, in order. */
   stdin: string[];
   stdinEnded: boolean;
@@ -36,6 +37,11 @@ export interface FakeRecord {
 export interface FakeCli {
   executable: string;
   read(): Promise<FakeRecord>;
+  /**
+   * Resolves once the record satisfies `ready` (say, the fake has read the prompt), so a test
+   * acts only when the fake CLI is really there: a barrier on what it recorded, not a sleep.
+   */
+  until(ready: (record: FakeRecord) => boolean, timeoutMs?: number): Promise<FakeRecord>;
   dispose(): Promise<void>;
 }
 
@@ -49,19 +55,51 @@ export async function fakeCli(script: string): Promise<FakeCli> {
     `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(FAKE_CLI)} ${quote(script)} ${quote(record)} "$@"\n`,
   );
   await chmod(executable, 0o755);
+  const read = async (): Promise<FakeRecord> => {
+    const text = await readFile(record, "utf8").catch(() => "");
+    const result: FakeRecord = { starts: [], stdin: [], stdinEnded: false };
+    for (const line of text.split("\n")) {
+      if (line === "") continue;
+      const entry = JSON.parse(line) as Record<string, unknown>;
+      if ("argv" in entry) result.starts.push(entry as FakeRecord["starts"][number]);
+      else if (typeof entry["stdin"] === "string") result.stdin.push(entry["stdin"]);
+      else if (entry["stdinEnd"] === true) result.stdinEnded = true;
+    }
+    return result;
+  };
   return {
     executable,
-    read: async () => {
-      const text = await readFile(record, "utf8").catch(() => "");
-      const result: FakeRecord = { starts: [], stdin: [], stdinEnded: false };
-      for (const line of text.split("\n")) {
-        if (line === "") continue;
-        const entry = JSON.parse(line) as Record<string, unknown>;
-        if ("argv" in entry) result.starts.push(entry as FakeRecord["starts"][number]);
-        else if (typeof entry["stdin"] === "string") result.stdin.push(entry["stdin"]);
-        else if (entry["stdinEnd"] === true) result.stdinEnded = true;
+    read,
+    until: async (ready, timeoutMs = 15_000) => {
+      // Woken by every change in the folder (the fake appends to its record), and checked once
+      // at the start in case it is already true.
+      const watcher = watch(folder);
+      try {
+        const deadline = AbortSignal.timeout(timeoutMs);
+        for (;;) {
+          const record = await read();
+          if (ready(record)) return record;
+          const changed = new Promise<void>((resolve, reject) => {
+            watcher.once("change", () => {
+              resolve();
+            });
+            deadline.addEventListener(
+              "abort",
+              () => {
+                reject(
+                  new Error(
+                    `the fake CLI's record didn't get there within ${String(timeoutMs)} ms: ${JSON.stringify(record).slice(0, 500)}`,
+                  ),
+                );
+              },
+              { once: true },
+            );
+          });
+          await changed;
+        }
+      } finally {
+        watcher.close();
       }
-      return result;
     },
     dispose: () => rm(folder, { recursive: true, force: true }),
   };
@@ -91,10 +129,17 @@ export interface ContractRun {
 
 export const CONTRACT_PROMPT = "Diwan contract prompt 7f3c: reply with OK";
 
+export interface StartOptions {
+  prompt?: string;
+  /** Called as each process is registered (the n-th, from 0), before the adapter goes on. */
+  onRegister?: (agent: AgentProcess, index: number) => void;
+}
+
 export async function startRun(
   adapter: AgentAdapter,
-  prompt: string = CONTRACT_PROMPT,
+  options: StartOptions = {},
 ): Promise<ContractRun> {
+  const prompt = options.prompt ?? CONTRACT_PROMPT;
   const workdir = await realpath(await mkdtemp(join(tmpdir(), "diwan-contract-run-")));
   const abort = new AbortController();
   const output: ContractRun["output"] = [];
@@ -127,6 +172,7 @@ export async function startRun(
     },
     register: (agent) => {
       registered.push(agent);
+      options.onRegister?.(agent, registered.length - 1);
     },
   };
   const iterator = adapter.start(spec, context)[Symbol.asyncIterator]();
@@ -174,7 +220,15 @@ export async function startRun(
       return events.slice(start);
     },
     dispose: async () => {
-      await iterator.return?.().catch(() => undefined);
+      // The runner's order (finalizeRun): end the processes first, so a read still pending
+      // after a timeout can finish; then close the stream, bounded, since its return() queues
+      // behind that read.
+      abort.abort();
+      for (const agent of registered) await agent.terminate(1_000).catch(() => undefined);
+      await Promise.race([
+        (async () => iterator.return?.())().catch(() => undefined),
+        new Promise((resolve) => setTimeout(resolve, 2_000).unref()),
+      ]);
       for (const agent of registered) await agent.terminate(1_000).catch(() => undefined);
       Reflect.deleteProperty(process.env, RUNNER_ENV_MARKER);
       await rm(workdir, { recursive: true, force: true });

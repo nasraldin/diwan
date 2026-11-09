@@ -128,7 +128,11 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
       }
       const sent = [...record.starts.flatMap((start) => start.argv), ...record.stdin].join("\n");
       expect(sent).toContain(CONTRACT_PROMPT);
-      expect(run.registered.length).toBeGreaterThan(0);
+      // Every process the CLI was started as was registered, and nothing else was.
+      expect(run.registered.length).toBe(record.starts.length);
+      expect(run.registered.map((agent) => agent.pid).sort()).toEqual(
+        record.starts.map((start) => start.pid).sort(),
+      );
     });
 
     it("start: every process it started is registered and gone when the stream ends", async () => {

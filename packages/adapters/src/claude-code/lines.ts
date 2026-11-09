@@ -70,3 +70,42 @@ export class LineAssembler {
     return text === undefined ? [] : [{ text }];
   }
 }
+
+/**
+ * Longest secret the run log is guaranteed to redact even inside a line too long to log in one
+ * piece (64 Ki characters; API keys and tokens are a few hundred at most). See {@link LogJoiner}.
+ */
+export const LOG_OVERLAP_CHARS = 64 * 1024;
+
+/**
+ * Joins one stream's `cut` pieces back into whole lines for the run log. The runner redacts
+ * every `RunContext.output` call on its own, so a secret split across two calls would survive
+ * as two harmless-looking halves: a cut line is written in one call once it is complete (the
+ * next whole line or the end of the stream), up to {@link ASSEMBLED_LINE_MAX_CHARS}. A longer
+ * line is written in chunks that repeat the last {@link LOG_OVERLAP_CHARS} characters of the
+ * previous chunk, so any secret up to that length is whole in at least one call.
+ */
+export class LogJoiner {
+  private buffer: string | undefined;
+
+  /** Takes one piece; returns the log writes it completes, in order. */
+  push(piece: OutputLine): string[] {
+    if (piece.cut !== true) {
+      const done = this.flush();
+      done.push(piece.line);
+      return done;
+    }
+    this.buffer = (this.buffer ?? "") + piece.line;
+    if (this.buffer.length <= ASSEMBLED_LINE_MAX_CHARS) return [];
+    const chunk = this.buffer;
+    this.buffer = chunk.slice(-LOG_OVERLAP_CHARS);
+    return [chunk];
+  }
+
+  /** The cut line still being joined (at a whole line or the end of the stream). */
+  flush(): string[] {
+    const text = this.buffer;
+    this.buffer = undefined;
+    return text === undefined ? [] : [text];
+  }
+}

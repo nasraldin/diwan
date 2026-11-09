@@ -3,10 +3,14 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
 
 /**
- * Most project instructions put into one run's system prompt (256 KiB). Past it the rest is
- * left out with a note, so a huge file can't crowd out the task.
+ * Largest project instructions file for one run's system prompt, in UTF-8 bytes (256 KiB),
+ * headings and notes included. Past it the rest is left out with a note, so a huge file can't
+ * crowd out the task.
  */
-export const PROJECT_INSTRUCTIONS_MAX_CHARS = 256 * 1024;
+export const PROJECT_INSTRUCTIONS_MAX_BYTES = 256 * 1024;
+
+/** Bytes kept back from the budget for the heading, the section headings and the note. */
+const FRAME_RESERVE_BYTES = 4 * 1024;
 
 /**
  * What Claude Code is configured from, for one run. Only the owner's own user settings
@@ -79,36 +83,40 @@ export const PROJECT_IMPORTS_MAX = 32;
  * (code.claude.com/docs/en/memory): `CLAUDE.md` and `.claude/CLAUDE.md` at the worktree root,
  * or `AGENTS.md` when there is neither. A line that is only `@path` (an import) is replaced by
  * that file, one level deep (imports inside imported files are left as text), each file at most
- * once, at most {@link PROJECT_IMPORTS_MAX} imports. Only regular files inside the worktree
- * count, so a link can't pull in a file from elsewhere on the machine. Everything shares one
- * budget of {@link PROJECT_INSTRUCTIONS_MAX_CHARS}: no file is read past what is left of it, and
- * once it is spent the rest is left out with a note. Rules (`.claude/rules`) and nested
+ * once (checked before it is opened), at most {@link PROJECT_IMPORTS_MAX} imports. Only regular
+ * files inside the worktree count, so a link can't pull in a file from elsewhere on the
+ * machine. Everything shares one budget of {@link PROJECT_INSTRUCTIONS_MAX_BYTES}: no file is
+ * read past what is left of it, a file that doesn't fit gives what does (its beginning), and
+ * once the budget is spent the rest is left out with a note. Rules (`.claude/rules`) and nested
  * CLAUDE.md files are not loaded; the agent can still read them.
  */
 export async function projectInstructions(
   workdir: string,
 ): Promise<{ text: string; files: string[] }> {
   const root = await realpath(workdir);
-  const budget = new Budget(PROJECT_INSTRUCTIONS_MAX_CHARS);
+  const budget = new Budget(PROJECT_INSTRUCTIONS_MAX_BYTES - FRAME_RESERVE_BYTES);
   const files: string[] = [];
   const seen = new Set<string>();
-  const read = async (name: string) => {
-    const file = await readInside(root, name, budget.left);
-    if (file === undefined || seen.has(file.real)) return undefined;
-    seen.add(file.real);
+  /** The file's text within the budget (spending it), or undefined: missing, outside, seen. */
+  const read = async (name: string): Promise<string | undefined> => {
+    const real = await resolveInside(root, name);
+    if (real === undefined || seen.has(real)) return undefined;
+    seen.add(real);
+    if (budget.spent) return undefined;
+    const text = await readPrefix(real, budget.left);
+    if (text === undefined) return undefined;
     files.push(name);
-    if (file.truncated) budget.exhaust();
-    return file.text;
+    return budget.take(text.text, text.whole);
   };
 
   const tops: { name: string; text: string }[] = [];
   for (const name of ["CLAUDE.md", ".claude/CLAUDE.md"]) {
     const text = await read(name);
-    if (text !== undefined) tops.push({ name, text: budget.take(text) });
+    if (text !== undefined) tops.push({ name, text });
   }
   if (tops.length === 0) {
     const text = await read("AGENTS.md");
-    if (text !== undefined) tops.push({ name: "AGENTS.md", text: budget.take(text) });
+    if (text !== undefined) tops.push({ name: "AGENTS.md", text });
   }
   if (tops.length === 0) return { text: "", files };
 
@@ -124,70 +132,76 @@ export async function projectInstructions(
       }
       imports += 1;
       const imported = await read(target);
-      lines.push(imported === undefined ? line : budget.take(imported));
+      lines.push(imported ?? line);
     }
     sections.push(`## ${name}\n\n${lines.join("\n").trim()}\n`);
   }
   let result = `# Project instructions\n\nThe repository's own instructions, loaded by Diwan from the files below.\n\n${sections.join("\n")}`;
   if (budget.spent) {
-    result += `\n[Diwan left out the rest: the instructions are longer than ${String(PROJECT_INSTRUCTIONS_MAX_CHARS / 1024)} KiB. Read the files themselves for the rest.]\n`;
+    result += `\n[Diwan left out the rest: the instructions are longer than ${String(PROJECT_INSTRUCTIONS_MAX_BYTES / 1024)} KiB. Read the files themselves for the rest.]\n`;
   }
   return { text: result, files };
 }
 
-/** What is left of the instructions' size budget. */
+/** What is left of the instructions' budget, in UTF-8 bytes. */
 class Budget {
   left: number;
   spent = false;
-  constructor(size: number) {
-    this.left = size;
+  constructor(bytes: number) {
+    this.left = bytes;
   }
-  /** Takes as much of `text` as the budget allows. */
-  take(text: string): string {
-    if (text.length >= this.left) {
-      const part = text.slice(0, this.left);
-      this.exhaust();
+  /**
+   * Takes as much of `text` as fits and returns it. `whole` is false when the file was longer
+   * than what was read: then the budget is spent after this file.
+   */
+  take(text: string, whole: boolean): string {
+    const bytes = Buffer.from(text, "utf8");
+    if (bytes.length > this.left || !whole) {
+      // Cut on a character boundary: a split character decodes as U+FFFD, which is dropped.
+      const part = bytes
+        .subarray(0, this.left)
+        .toString("utf8")
+        .replace(/\uFFFD+$/, "");
+      this.left = 0;
+      this.spent = true;
       return part;
     }
-    this.left -= text.length;
+    this.left -= bytes.length;
     return text;
-  }
-  exhaust(): void {
-    this.left = 0;
-    this.spent = true;
   }
 }
 
-/**
- * A regular file at `name` inside `root` (links allowed only to files inside it), read up to
- * `limit` bytes, or undefined. `real` is its resolved path, so a file is read only once.
- */
-async function readInside(
-  root: string,
-  name: string,
-  limit: number,
-): Promise<{ text: string; real: string; truncated: boolean } | undefined> {
-  if (isAbsolute(name) || limit <= 0) return undefined;
+/** The real path of `name` when it is a regular file inside `root` (links included), or undefined. */
+async function resolveInside(root: string, name: string): Promise<string | undefined> {
+  if (isAbsolute(name)) return undefined;
   try {
     const real = await realpath(join(root, name));
     const inside = relative(root, real);
     if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return undefined;
-    const info = await lstat(real);
-    if (!info.isFile()) return undefined;
-    const handle = await open(real, "r");
+    return (await lstat(real)).isFile() ? real : undefined;
+  } catch {
+    // Missing or unreadable: there is no such instruction file.
+    return undefined;
+  }
+}
+
+/** The first `limit` bytes of a file, and whether that was all of it. */
+async function readPrefix(
+  path: string,
+  limit: number,
+): Promise<{ text: string; whole: boolean } | undefined> {
+  try {
+    const handle = await open(path, "r");
     try {
-      const buffer = Buffer.alloc(Math.min(info.size, limit));
+      const size = (await handle.stat()).size;
+      const buffer = Buffer.alloc(Math.min(size, limit));
       const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
-      return {
-        text: buffer.subarray(0, bytesRead).toString("utf8"),
-        real,
-        truncated: info.size > limit,
-      };
+      return { text: buffer.subarray(0, bytesRead).toString("utf8"), whole: size <= limit };
     } finally {
       await handle.close();
     }
   } catch {
-    // Missing or unreadable: there is no such instruction file.
+    // Gone or unreadable since it was found: treat it as missing.
     return undefined;
   }
 }

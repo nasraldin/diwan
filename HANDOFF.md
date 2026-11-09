@@ -1,7 +1,7 @@
 # Handoff · DIW-109 · Adapter: claude-code (headless, events, usage, rate-limit detection)
 
 ## Status
-Implementation, review fixes, two security fixes and docs are done. The PR is open for coordinator review.
+Implementation, review fixes (fresh review and Codex R1–R7), two security fixes and docs are done. PR #32 is open.
 
 ## Done
 - `packages/adapters/src/claude-code/`: `ClaudeCodeAdapter` (adapter.ts), stream-json schemas
@@ -40,6 +40,25 @@ Implementation, review fixes, two security fixes and docs are done. The PR is op
    of `@imports`. *Tradeoff:* `.claude/rules`, nested CLAUDE.md, and project skills, commands
    and subagents don't load.
 7. The session id is the run id (`--session-id <runId>`), so a later resume can find it.
+
+## Codex review round (R1–R7), fixed with regression tests seen failing first
+- R1: run-log writes go through `LogJoiner`. Each whole `cut` line is written in one call, and
+  lines over 16 Mi are written in chunks with a 64 Ki overlap, so redaction sees whole secrets.
+  The stderr tail is built the same way. Test: “a secret across the 1 Mi line limit reaches
+  the run log whole (stdout|stderr)”.
+- R2: stop and pause are checked again after `prepareSession` and before the prompt is
+  written. Test: “a stop that lands while the agent starts means it never gets the task”.
+- R3/R6: loader budget is in UTF-8 bytes with headings reserved. A file that doesn't fit gives
+  its beginning. Duplicates are found by real path before the file is opened. Tests: “the first
+  rules survive”, “an imported file longer than what is left…”, “counts the budget in UTF-8
+  bytes”.
+- R4: harness `dispose()` aborts and terminates first, then closes the stream with a bound.
+  Test: `contract/harness.test.ts`.
+- R5 (CI red): `FakeCli.until()` is a barrier driven by fs.watch. The pause test waits until
+  the fake has read the prompt and uses a long grace. Proof: with a fake that starts 1 s late,
+  the old test fails and the new one passes.
+- R7: the contract start test checks that the registered pids equal the fake's recorded
+  starts.
 
 ## Open questions / follow-ups
 - DIW-402: hooks and policy decisions for permission prompts, an audit entry per denial, and

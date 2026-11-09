@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { allExited, type ContractRun, fakeCli, startRun } from "../contract/harness.js";
+import { OUTPUT_LINE_MAX_CHARS } from "../process.js";
 import { ClaudeCodeAdapter, type ClaudeCodeAdapterOptions } from "./adapter.js";
 import { PERMISSION_DENIED_MESSAGE } from "./translate.js";
 
@@ -196,8 +197,11 @@ describe("ClaudeCodeAdapter", () => {
   });
 
   it("pause() sends Claude Code's interrupt request and closes its input", async () => {
-    const { adapter, cli, run: r } = await run(fixture("interrupt"));
+    // A long grace: the fake exits by itself once stdin closes, however slow the machine is.
+    const { adapter, cli, run: r } = await run(fixture("interrupt"), { interruptGraceMs: 10_000 });
     await r.until("started");
+    // Barrier: the fake CLI has read the prompt, so it is up and reading stdin.
+    await cli.until((record) => record.stdin.length > 0);
     await adapter.pause(r.spec.runId);
     expect(await r.rest()).toEqual([]);
     const record = await cli.read();
@@ -273,6 +277,43 @@ describe("ClaudeCodeAdapter", () => {
       { type: "finished", payload: { outcome: "failed" } },
     ]);
   });
+
+  it("a stop that lands while the agent starts means it never gets the task", async () => {
+    const holder: { adapter?: ClaudeCodeAdapter; runId?: string } = {};
+    const cli = await fakeCli(fixture("interrupt"));
+    cleanup.push(() => cli.dispose());
+    const adapter = new ClaudeCodeAdapter({ executable: cli.executable, interruptGraceMs: 2_000 });
+    holder.adapter = adapter;
+    const r = await startRun(adapter, {
+      // The agent is the second process (the first is `claude --version`): stop as it registers.
+      onRegister: (_agent, index) => {
+        if (index === 1) void holder.adapter?.stop(holder.runId ?? "").catch(() => undefined);
+      },
+    });
+    holder.runId = r.spec.runId;
+    cleanup.push(() => r.dispose());
+    const events = await r.rest();
+    expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "cancelled" } });
+    const record = await cli.read();
+    expect(record.starts).toHaveLength(2);
+    expect(record.stdin.join("\n")).not.toContain(r.spec.prompt);
+  });
+
+  for (const stream of ["stdout", "stderr"] as const) {
+    it(`a secret across the 1 Mi line limit reaches the run log whole (${stream})`, async () => {
+      const secret = "sk-ant-DIWANTESTSECRET-0123456789abcdef";
+      const line = `{"type":"noise","text":"{{PAD:${String(OUTPUT_LINE_MAX_CHARS - 30)}}}${secret}tail"}`;
+      const steps = await okSteps();
+      steps.splice(steps.findIndex((step) => "stdin" in step) + 1, 0, { [stream]: line });
+      const { run: r } = await run(await script(steps));
+      expect((await r.rest()).at(-1)).toEqual({
+        type: "finished",
+        payload: { outcome: "succeeded" },
+      });
+      const logged = r.output.filter((entry) => entry.stream === stream);
+      expect(logged.some((entry) => entry.line.includes(secret))).toBe(true);
+    });
+  }
 
   it("a crash's error carries the CLI's last stderr lines", async () => {
     const { run: r } = await run(fixture("crash.synthesised"));
@@ -393,7 +434,7 @@ describe.skipIf(process.env["DIWAN_LIVE_CLAUDE"] !== "1")("ClaudeCodeAdapter · 
 
       // The adapter: no repository hook or MCP server runs; CLAUDE.md still reaches Claude.
       const adapter = new ClaudeCodeAdapter({ model: "haiku" });
-      const r: ContractRun = await startRun(adapter, prompt);
+      const r: ContractRun = await startRun(adapter, { prompt });
       cleanup.push(() => r.dispose());
       await prepare(r.context.workdir);
       const events = await r.rest(110_000);
