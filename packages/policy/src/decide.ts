@@ -356,18 +356,21 @@ function evaluate(
         status = "ignoredLocked";
       } else status = "overridden";
     }
-    chain.push({
-      scope: scopeOf(level),
-      mode: value?.mode ?? null,
-      ruleId: value?.candidate?.rule.id ?? null,
-      locked: value?.locked ?? false,
-      source: value === undefined ? null : value.candidate === null ? "catalog" : "rule",
-      status,
-      assumed: value?.candidate?.certain === false ? value.candidate.unsure : [],
-    });
     const skipped = ignored
       .filter((item) => item.candidate.rule.scope.level === level)
       .sort((a, b) => (a.candidate.rule.id < b.candidate.rule.id ? -1 : 1));
+    // A level whose only rules were ignored shows them instead of an empty row.
+    if (value !== undefined || skipped.length === 0) {
+      chain.push({
+        scope: scopeOf(level),
+        mode: value?.mode ?? null,
+        ruleId: value?.candidate?.rule.id ?? null,
+        locked: value?.locked ?? false,
+        source: value === undefined ? null : value.candidate === null ? "catalog" : "rule",
+        status,
+        assumed: value?.candidate?.certain === false ? value.candidate.unsure : [],
+      });
+    }
     for (const item of skipped) {
       chain.push({
         scope: scopeOf(level),
