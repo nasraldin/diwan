@@ -30,11 +30,15 @@ const CREDENTIAL_CARRIERS = new Set([
   "SignInResult",
   "RecoveryCodeSet",
   "TotpEnrolment",
+  // A machine enrollment token: shown once to the owner, used up once by the new runner.
+  "RunnerEnrollment",
+  "EnrollRunnerRequest",
 ]);
 
 /**
  * The only operations whose request or response is a credential carrier: they create the
- * owner, sign in, refresh a session, or hand out recovery codes or a TOTP secret. No other
+ * owner, sign in, refresh a session, hand out recovery codes or a TOTP secret, or mint and use a
+ * machine enrollment token. No other
  * operation (listEvents, getHealth, the device list …) may send or receive one.
  */
 const CREDENTIAL_OPERATIONS = new Set([
@@ -45,6 +49,8 @@ const CREDENTIAL_OPERATIONS = new Set([
   "refreshSession",
   "startTotpEnrolment",
   "regenerateRecoveryCodes",
+  "createRunnerEnrollment",
+  "enrollRunner",
 ]);
 
 function collectRefs(value: unknown, refs: string[] = []): string[] {
@@ -238,7 +244,7 @@ describe("nullable fields for the Swift generator", () => {
 describe("generated clients", () => {
   it.each([
     ["RunEvent", "type", 11],
-    ["DomainEvent", "type", 6],
+    ["DomainEvent", "type", 8],
     ["EventStreamFrame", "kind", 2],
     ["AssistantSource", "kind", 4],
   ] as const)(

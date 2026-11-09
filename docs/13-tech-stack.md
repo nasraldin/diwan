@@ -18,7 +18,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Code hosts | **Octokit** + GitHub App (manifest flow), **@gitbeaker/rest** (GitLab REST v4, self-hosted), `simple-git` + git CLI | `packages/codehosts` behind one interface — ADR-0008 |
 | Embedded control plane | Electron main process supervises the API (in a vendored **Node.js** child, because Electron's BoringSSL has no argon2), embedded Postgres (`embedded-postgres`) and the Temporal dev server (**Temporal CLI** `temporal server start-dev`, vendored); Electron **45.2.3** | Mac-only mode without Docker ([03 §2.7a](03-architecture.md)) |
 | Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
-| Runner | Node daemon (launchd/systemd) + adapters | |
+| Runner | Node daemon (launchd/systemd, or embedded in the desktop app) + adapters; **`ws`** for its outbound channel (Node's built-in WebSocket cannot set request options the runner needs), **pino** logs, keys in the OS keychain via `security` / `secret-tool` | [ADR-0015](adr/0015-runner-identity-and-channel.md) |
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
 | UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js | Accessible primitives with RTL support |
 | i18n (web/desktop) | **i18next** + ICU messages, `dir="rtl"`, CSS logical properties | Arabic/English |

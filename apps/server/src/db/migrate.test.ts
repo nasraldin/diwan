@@ -52,7 +52,11 @@ const ALL_TABLES = [
   "events",
   "owner",
   "passkeys",
+  "provider_accounts",
   "recovery_codes",
+  "runner_enrollments",
+  "runner_runs",
+  "runners",
   "secrets",
   "sessions",
   "webauthn_challenges",
@@ -133,7 +137,7 @@ describe("migrations", () => {
     await runMigrations(first, testLogger);
 
     expect(await appliedMigrationCount(first)).toBe(expectedMigrationCount());
-    expect(expectedMigrationCount()).toBe(3);
+    expect(expectedMigrationCount()).toBe(4);
   });
 
   it("let shutdown finish quickly with a stream open: the client gets 1001", async () => {

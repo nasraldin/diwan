@@ -228,13 +228,17 @@ export const samples = {
     state: "cooling",
     resetAt: at,
     limits: [{ window: "5h", limit: 900000, unit: "tokens", confidence: 0.6 }],
+    runnerId: id(6),
   },
   Runner: {
     id: id(6),
     name: "MacBook",
     os: "macos",
     homeFolder: "~/Diwan",
-    tools: [{ name: "claude", version: "2.3.1", signedIn: true }],
+    tools: [
+      { name: "claude-code", kind: "agent", version: "2.3.1", signedIn: true, status: "signed_in" },
+      { name: "gemini-cli", kind: "agent", version: null, signedIn: false, status: "missing" },
+    ],
     adapters: [{ id: "claude-code", version: "0.1.0" }],
     maxConcurrency: 3,
     workspaces: [id(5)],

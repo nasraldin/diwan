@@ -104,12 +104,15 @@ The runner detects and reports:
 
 | Tool | Detection | Shown as |
 |---|---|---|
-| Claude Code | `claude --version`, auth status | ✓ signed in / ⚠ not signed in / ✕ missing → install link |
-| Codex | `codex --version`, auth status | same |
-| opencode, Gemini CLI | version + auth | same |
-| Git | version ≥ 2.40 | required |
+| Claude Code | `claude --version`, `claude auth status --json` (`loggedIn`) | ✓ signed in / ⚠ not signed in / ✕ missing → install link |
+| Codex | `codex --version`, `codex login status` | same |
+| opencode | `opencode --version`, `opencode auth list` (a stored credential) | same |
+| Gemini CLI | `gemini --version`; signed in when `~/.gemini/oauth_creds.json` exists or `GEMINI_API_KEY` is set (it has no status command) | same |
+| Git | version ≥ 2.40 | required: ready / outdated / missing |
 | GitHub CLI / glab | optional helpers | info |
-| Package managers | node, pnpm, python, dotnet, swift… | info (used for templates) |
+| Package managers | node, pnpm, python (`python3`, then `python`), dotnet, swift | info (used for templates) |
+
+Each row is a `RunnerTool` (`name`, `kind`, `version`, `signedIn`, `status`: `signed_in` · `signed_out` · `ready` · `outdated` · `missing`, [04](04-domain-model.md)). Probes run in parallel without stdin, 10 s each; a probe that fails or hangs counts as missing or signed out, never as a failed scan. Sign-in probes keep only yes or no: the account names and emails the CLIs print are dropped. On macOS, `/usr/bin/git`, `swift` and `python3` are stubs that open the developer-tools install dialog, so the scan asks `xcode-select -p` first and counts them as missing without one. `diwan-runner scan` prints the same table on the machine.
 
 **A detected, signed-in agent CLI can be used immediately** by the Assistant through the runner, before any account is added in C3 (it appears as an implicit "local CLI session" account, see [18 §4](18-diwan-assistant.md)).
 
@@ -124,6 +127,7 @@ Default `~/Diwan` (configurable per machine). Layout:
 │  ├─ worktrees/<project-slug>/<TASK-KEY>-<slug>/   # one sandbox per task (git worktree)
 │  ├─ logs/<project-slug>/<run-id>.log
 │  ├─ cache/                    # adapter caches, templates
+│  ├─ outbox/<run-id>/          # run events not yet stored by the server (survives restarts)
 │  └─ machine.json              # runner identity (no secrets)
 ```
 

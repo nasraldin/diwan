@@ -6,6 +6,7 @@ import { Id, Locale, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 import { ApiError } from "./errors.js";
 import { revokeDevice } from "./devices.js";
+import { createRunnerEnrollment, revokeRunner } from "./runners.js";
 import {
   STEP_UP_RULE,
   commonErrors,
@@ -523,4 +524,6 @@ export const STEP_UP_OPERATIONS = [
   disableTotp.operationId,
   regenerateRecoveryCodes.operationId,
   revokeDevice.operationId,
+  createRunnerEnrollment.operationId,
+  revokeRunner.operationId,
 ] as const;

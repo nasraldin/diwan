@@ -22,6 +22,13 @@ export const RunEventType = publish(
 );
 export type RunEventType = z.infer<typeof RunEventType>;
 
+/**
+ * Longest text any run event field may hold. Adapters' output is unbounded; the runner shortens
+ * longer text before it stores the event, so every event fits the runner channel and the log.
+ */
+export const RUN_EVENT_TEXT_MAX = 16_384;
+const Text = z.string().min(1).max(RUN_EVENT_TEXT_MAX);
+
 /** How a run ended. */
 export const RunOutcome = publish(z.enum(["succeeded", "failed", "cancelled"]), "RunOutcome");
 export type RunOutcome = z.infer<typeof RunOutcome>;
@@ -41,35 +48,32 @@ const event = <T extends RunEventType, P extends z.ZodType>(type: T, payload: P)
 
 export const RunEventStarted = event(
   "started",
-  z.object({ adapter: z.string().min(1), adapterVersion: z.string().min(1) }),
+  z.object({ adapter: z.string().min(1).max(200), adapterVersion: z.string().min(1).max(200) }),
 );
 export const RunEventActivity = event(
   "activity",
-  z.object({ summary: z.string().min(1).describe("Plain-language summary") }),
+  z.object({ summary: Text.describe("Plain-language summary") }),
 );
 export const RunEventToolCall = event(
   "tool_call",
   z.object({
-    tool: z.string().min(1),
-    summary: z.string().min(1).describe("Plain-language summary"),
+    tool: Text,
+    summary: Text.describe("Plain-language summary"),
   }),
 );
 export const RunEventFileChanged = event(
   "file_changed",
   z.object({
-    path: z.string().min(1),
+    path: Text,
     change: z.enum(["added", "modified", "deleted", "renamed"]),
-    previousPath: z.string().min(1).nullable().default(null).describe("Set when renamed"),
+    previousPath: Text.nullable().default(null).describe("Set when renamed"),
   }),
 );
 export const RunEventCommand = event(
   "command",
-  z.object({ command: z.string().min(1), exitCode: z.int().nullable().default(null) }),
+  z.object({ command: Text, exitCode: z.int().nullable().default(null) }),
 );
-export const RunEventQuestion = event(
-  "question",
-  z.object({ questionId: Id, text: z.string().min(1) }),
-);
+export const RunEventQuestion = event("question", z.object({ questionId: Id, text: Text }));
 export const RunEventUsage = event("usage", RunUsage);
 export const RunEventRateLimited = event(
   "rate_limited",
@@ -79,10 +83,7 @@ export const RunEventRateLimited = event(
 );
 export const RunEventCheckpoint = event("checkpoint", z.object({ sha: GitSha }));
 export const RunEventFinished = event("finished", z.object({ outcome: RunOutcome }));
-export const RunEventError = event(
-  "error",
-  z.object({ message: z.string().min(1), retryable: z.boolean() }),
-);
+export const RunEventError = event("error", z.object({ message: Text, retryable: z.boolean() }));
 
 export const RunEvent = publish(
   z.discriminatedUnion("type", [
