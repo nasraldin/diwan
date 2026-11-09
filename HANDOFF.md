@@ -1,46 +1,45 @@
-# Handoff — security policy
+# Handoff — open-source Diwan (PR #37)
 
 ## Task
 
-Unplanned documentation maintenance requested by the owner: create `SECURITY.md`
-with accurate maintainer and reporting information, and fill only verifiable CVP
-application details. No task key was supplied.
+Owner request: prepare nasraldin/diwan to go public as an open-source project. Extends the
+earlier security-policy work on this branch. No task key.
+
+## Owner decisions (final)
+
+- Licence Apache-2.0, open-core: a planned enterprise edition (SSO, team/org management,
+  audit export, hosted service) lives apart (own repo or `ee/` folder) under a commercial
+  licence. No pricing, dates or feature promises.
+- Contributions under the DCO (`git commit -s`); no CLA.
+- Security reports through GitHub private vulnerability reporting; no email published.
 
 ## Done
 
-- Added `SECURITY.md`, naming Nasr Aldin (`@nasraldin`) as security maintainer,
-  describing reporting, scope, development support and handling expectations.
-- Linked the policy from README and the security and privacy documentation.
-- Verified GitHub reports the repository as private with no detected licence;
-  root `package.json` declares `UNLICENSED`.
-- Inspected the portal: the current account is the Console organisation, and the
-  Evidence step requires open-source maintainer and adoption evidence. Left the
-  fields unchanged; a new policy cannot establish open-source status or adoption.
+- `LICENSE`: unmodified Apache-2.0 text from apache.org (SHA-256 `cfc7749b…3d30`), identical to
+  the SPDX text after whitespace normalisation. Appendix template left as is; the copyright
+  line lives in `NOTICE`.
+- `NOTICE`: Diwan, Copyright 2026 Nasr Aldin, Apache-2.0 pointer, third-party and trademark notes.
+- 14 `package.json` files: `"license": "Apache-2.0"`, `"private": true` kept.
+- `README.md` rewritten for newcomers: pitch, status, what works today, quick start, docs map,
+  contributing, security, licence and open-core note.
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1 verbatim, contact = maintainer
+  on GitHub), `SECURITY.md` (GitHub private reporting, `main` supported).
+- `.github/ISSUE_TEMPLATE/` (bug, feature, config with blank issues off and a security link) and
+  `.github/pull_request_template.md`. Workflows untouched.
+- docs/16 §2 DCO and PR template lines, new §7 Licence; docs/14 link text.
 
 ## Decisions
 
-- No licence, visibility, account or security-setting changes.
-- No unverified reporting email or claim that GitHub private reporting is enabled.
-  Reporters use a previously agreed private channel, or request one without
-  disclosing vulnerability details.
-- No adoption, certification, CVE, bounty or response-time claims.
+- `ee/` wording: "Everything else in this repository is Apache-2.0" so an `ee/` folder stays
+  possible; cost if wrong: one sentence in README, CONTRIBUTING and docs/16.
+- CoC keeps the upstream US spelling (verbatim text); only the contact placeholder changed.
+- CLAUDE.md / AGENTS.md not changed (agent config); docs/16 carries the DCO rule.
 
 ## Verification
 
-- Prettier check passed for all 4 changed Markdown files.
-- Local Markdown links resolve in all 3 documentation files (Python path check).
-- Policy content check confirms the maintainer and verified private/unlicensed status.
-- `git diff --check` passed; documentation content and links reviewed.
-- Fetched `origin` and merged `origin/main` on 2026-11-09: already up to date
-  at `27194ff`. An ancestry check confirms the branch contains that main commit.
-- No runtime behaviour changed; application tests are not needed for these docs.
+See the PR description.
 
 ## Next
 
-- Owner requested publishing a PR against `main`; branch is `docs/security-policy`.
-  CI and independent review are pending. Use the PR's hosted policy link for
-  review only; the policy is not on `main` yet.
-- CVP application remains unsubmitted. The owner needs qualifying evidence or
-  clarification from Anthropic about eligibility for a project under development.
-- Remove this root handoff in a final commit only when the PR is otherwise ready
-  to merge, as required by `AGENTS.md`.
+- Owner-only: make the repo public, enable private vulnerability reporting, optionally the DCO
+  GitHub App and branch protection.

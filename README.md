@@ -9,6 +9,10 @@ A personal control room for AI coding agents — plan, delegate, supervise and a
 
 ---
 
+Diwan is an open-source, self-hosted control plane for the coding agents you already use. You run it on your Mac or your own server; it keeps the plan, the runs and the approvals in one place, so agents become interchangeable workers instead of terminal windows you have to watch.
+
+> **Status: early development.** Phase 1 (Foundation) is in progress. There is no release, no installer and no user interface yet. Read [What works today](#what-works-today) before you try it.
+
 ## Why Diwan exists
 
 Working with several coding agents today means:
@@ -38,6 +42,61 @@ Because the three are separate, any agent can be swapped for another without cha
 5. **Attention first.** Every screen answers "what needs me right now?" before anything else. Arabic and English are equal citizens.
 6. **Diwan owns your projects.** It creates or imports the repository on GitHub, GitLab or locally, provisions it properly and keeps an organised clone on every machine — agents only ever work in their own sandboxes.
 7. **Ask Diwan anything.** A built-in Assistant answers and acts through conversation, switches provider when credits run out, and still works in basic mode with no AI at all.
+
+Most of this is still design. The [roadmap](docs/15-roadmap-and-tasks.md) shows what is built and in which order the rest arrives.
+
+## What works today
+
+Phase 1 builds the foundation. Done so far (DIW-101 to DIW-110, DIW-107b and DIW-115 in the [roadmap](docs/15-roadmap-and-tasks.md)):
+
+- **Monorepo and contracts:** pnpm and Turborepo workspace, Zod schemas for every entity, generated OpenAPI and a Swift client, design tokens from Figma (CSS and Swift), and English and Arabic message catalogs.
+- **Server:** Fastify API on PostgreSQL (Drizzle) with an event stream over WebSocket, and owner authentication: a single owner account, passkeys, TOTP, recovery codes and device sessions.
+- **Embedded control plane:** the Electron desktop app starts the server, an embedded Postgres and a Temporal dev server by itself, with no Docker. It can be packaged as an ad-hoc signed macOS app.
+- **Runner daemon:** registers a machine, sends heartbeats, scans the installed agent CLIs, creates the home folder, runs agents and streams their logs.
+- **Adapters:** Claude Code and Codex, with live events, token usage and rate-limit detection.
+- **Server deploy:** Docker Compose for Postgres, Temporal and the API, with nightly backups ([deploy/README.md](deploy/README.md)).
+
+Not built yet: the desktop screens (first run, workspace overview, Run view, Usage view — DIW-111 to DIW-114), then projects, the board, the Assistant, mobile apps and notifications in later phases. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
+
+## Quick start (for contributors)
+
+You need Node (version in `.nvmrc`) and pnpm (any pnpm 12 switches itself to the version in `packageManager`; Node 26 no longer ships corepack). The Swift packages also need a Swift 6 toolchain (Xcode on macOS).
+
+```sh
+git clone https://github.com/nasraldin/diwan.git
+cd diwan
+nvm use                 # or any Node manager that reads .nvmrc
+npm install -g pnpm@12  # pnpm then uses the pinned version
+pnpm install
+pnpm verify             # format check, then build, lint, typecheck and test in every workspace
+```
+
+Server tests start an embedded Postgres by themselves, so `pnpm verify` needs no database or Docker.
+
+Then read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
+
+### More commands
+
+```sh
+pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
+pnpm --filter @diwan/contracts swift     # build and test the Swift client
+pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
+pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
+pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
+```
+
+### Run the server yourself
+
+To run the server (`node apps/server/dist/main.js` after `pnpm --filter @diwan/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
+
+```sh
+mkdir -p ~/.config/diwan && (umask 077 && openssl rand -base64 32 > ~/.config/diwan/secret.key)   # 32 random bytes, base64
+export DIWAN_SECRET_KEY_FILE=~/.config/diwan/secret.key
+```
+
+While no owner exists, the server prints a one-time setup code on stderr; creating the owner from another machine needs it ([14 §3](docs/14-security-and-privacy.md)). `.env.example` lists every variable.
+
+To run server tests against another Postgres, such as the Compose one, set `DIWAN_TEST_DATABASE_URL`; `DIWAN_TEST_LOG=debug` shows the server logs (see `.env.example`). To run the whole control plane on a server, follow [deploy/README.md](deploy/README.md).
 
 ## Documentation map
 
@@ -85,44 +144,20 @@ Start with the vision, then read in order. Every screen and every line of code s
 
 Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
 
-## Status
+## Contributing
 
-| Area | Status |
-|---|---|
-| Product & architecture docs | ✅ v0.2 — first run, project lifecycle, Assistant |
-| Design system, brand, bilingual foundations | ✅ Published Figma library |
-| Screens (desktop) | ✅ Designed in Figma; iOS and iPadOS next |
-| Phase 1 code | 🚧 In progress: monorepo, contracts and OpenAPI, tokens, i18n catalogs and the server with its event stream are done (DIW-101–105); owner auth (DIW-106) is next |
+Contributions are welcome: code, docs, Arabic and English copy, and bug reports. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Every commit needs a [Developer Certificate of Origin](https://developercertificate.org) sign-off (`git commit -s`); there is no CLA.
 
-## Develop
+AI coding agents follow the same rules as people, written for them in [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md).
 
-For security reports and maintainer information, read the [security policy](SECURITY.md).
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Needs Node (version in `.nvmrc`) and pnpm (any pnpm 12 switches itself to the version in `packageManager`; Node 26 no longer ships corepack). The Swift packages also need a Swift 6 toolchain (Xcode on macOS).
+## Security
 
-```sh
-nvm use                 # or any Node manager that reads .nvmrc
-npm install -g pnpm@12  # pnpm then uses the pinned version
-pnpm install
-pnpm verify             # format check, then build, lint, typecheck and test in every workspace
-pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
-pnpm --filter @diwan/contracts swift     # build and test the Swift client
-pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
-pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
-pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
-```
+Please don't report vulnerabilities in public issues. Use GitHub's private vulnerability reporting, as described in the [security policy](SECURITY.md).
 
-To run the server yourself (`node apps/server/dist/main.js` after `pnpm --filter @diwan/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
+## Licence
 
-```sh
-mkdir -p ~/.config/diwan && (umask 077 && openssl rand -base64 32 > ~/.config/diwan/secret.key)   # 32 random bytes, base64
-export DIWAN_SECRET_KEY_FILE=~/.config/diwan/secret.key
-```
+Diwan is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Nasr Aldin; see [NOTICE](NOTICE).
 
-While no owner exists, the server prints a one-time setup code on stderr; creating the owner from another machine needs it ([14 §3](docs/14-security-and-privacy.md)). `.env.example` lists every variable.
-
-Server tests start an embedded Postgres by themselves. To run them against another Postgres, such as the Compose one, set `DIWAN_TEST_DATABASE_URL`; `DIWAN_TEST_LOG=debug` shows the server logs (see `.env.example`).
-
-Before you change code, read [CLAUDE.md](CLAUDE.md) (the same rules apply to people) and [16 · Conventions](docs/16-conventions.md).
-
-Diwan is a personal tool, built by and for one developer. It is not a SaaS product.
+Diwan follows an open-core model. A separate enterprise edition is planned for features aimed at teams and organisations, such as single sign-on, team and organisation management, audit export and a hosted service. Its code will be kept apart from the open project, in its own repository or a clearly marked `ee/` folder with its own commercial licence. Everything else in this repository is Apache-2.0 and stays that way, and contributions to it are accepted under Apache-2.0. Nothing about the enterprise edition is final yet.

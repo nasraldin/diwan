@@ -2,7 +2,7 @@
 
 Diwan executes code-writing agents with access to repositories and credentials. Security is a product feature, not an add-on.
 
-Security maintainer and reporting process: [security policy](../SECURITY.md).
+Security maintainer, supported versions and how to report a vulnerability (GitHub private vulnerability reporting): [security policy](../SECURITY.md).
 
 ## 1. Assets
 

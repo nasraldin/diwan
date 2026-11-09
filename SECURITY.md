@@ -7,31 +7,36 @@ handles security reports, vulnerability triage, fixes and coordinated disclosure
 
 Repository: [nasraldin/diwan](https://github.com/nasraldin/diwan).
 
-## Project status and supported versions
+## Supported versions
 
-Diwan is under active development. Security fixes target the current `main`
-branch; there is no commitment to maintain earlier development snapshots.
+Diwan is in early development and has no releases yet. Security fixes target the
+`main` branch only; there is no commitment to maintain earlier commits or snapshots.
 
-The repository is currently private, and its root package declares `UNLICENSED`.
-This policy does not grant an open-source licence or claim external adoption.
+| Version       | Supported |
+| ------------- | --------- |
+| `main`        | Yes       |
+| Anything else | No        |
 
 ## Reporting a vulnerability
 
-Send sensitive details to Nasr Aldin through a private contact channel you have
-already agreed with him. If you do not have one, request a private reporting
-channel in a repository issue you can access. Include only the contact request,
-without vulnerability details, logs or credentials.
+Report vulnerabilities privately through GitHub:
 
-Include the following in the private report:
+1. Open the repository's [**Security** tab](https://github.com/nasraldin/diwan/security).
+2. Choose **Report a vulnerability**.
+3. Fill in the form and submit it.
 
-- The affected component and commit or version.
+Only you and the maintainer can see the report. Don't report security problems in
+public issues, pull requests or discussions.
+
+Include in the report:
+
+- The affected component and commit.
 - A description of the issue, its impact and the conditions needed to encounter it.
 - Minimal reproduction steps using a local environment you own or are authorised
   to test, with synthetic data and no real credentials.
 - Any proposed mitigation and how you would like to be credited.
 
-Do not put sensitive vulnerability details in issues or pull requests. Do not
-send API keys, access tokens, personal data or unredacted logs.
+Don't send API keys, access tokens, personal data or unredacted logs.
 
 ## Scope
 
@@ -46,8 +51,8 @@ infrastructure.
 ## Handling reports
 
 The maintainer will assess reports, coordinate any fix and discuss disclosure and
-credit with the reporter. There is no guaranteed response or remediation deadline,
-and no paid bug-bounty programme is offered by this policy.
+credit with the reporter, normally in a GitHub security advisory. There is no
+guaranteed response or remediation deadline, and no paid bug-bounty programme.
 
 The [security and privacy documentation](docs/14-security-and-privacy.md) describes
 the threat model, implemented controls and tracked limitations. This policy does
