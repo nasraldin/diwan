@@ -5,52 +5,7 @@ import { Terminal } from "@diwan/ui";
 import { Terminal as XTerm } from "@xterm/xterm";
 import { useEffect, useRef } from "react";
 
-/** ANSI styles for the transcript; colours come from the terminal theme below. */
-const CYAN = "\x1b[36m";
-const GREEN = "\x1b[32m";
-const RED = "\x1b[31m";
-const DIM = "\x1b[2m";
-const RESET = "\x1b[0m";
-
-/**
- * The terminal transcript of a run, from its run events: each command with its result, each tool
- * call, and errors. Raw agent output stays on the machine in the run log (docs/03 §2.4); the
- * control plane only has the events.
- */
-export function transcript(events: readonly RunEvent[]): string[] {
-  const lines: string[] = [];
-  for (const event of events) {
-    switch (event.type) {
-      case "command":
-        lines.push(`${CYAN}$ ${event.payload.command}${RESET}`);
-        if (event.payload.exitCode !== null) {
-          lines.push(
-            event.payload.exitCode === 0
-              ? `${GREEN}  ✓ exit 0${RESET}`
-              : `${RED}  ✗ exit ${String(event.payload.exitCode)}${RESET}`,
-          );
-        }
-        break;
-      case "tool_call":
-        lines.push(`${DIM}› ${event.payload.tool}: ${event.payload.summary}${RESET}`);
-        break;
-      case "error":
-        lines.push(`${RED}${event.payload.message}${RESET}`);
-        break;
-      case "started":
-      case "activity":
-      case "file_changed":
-      case "question":
-      case "usage":
-      case "rate_limited":
-      case "checkpoint":
-      case "paused":
-      case "finished":
-        break;
-    }
-  }
-  return lines;
-}
+import { transcript } from "./transcript.js";
 
 /** A token's value in this theme, for xterm's canvas (it cannot read CSS variables itself). */
 function token(name: string): string {
