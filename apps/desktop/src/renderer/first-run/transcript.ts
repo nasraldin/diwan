@@ -329,6 +329,7 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
   // B2 · About you (51:15276): working hours, then how much to hear.
   if (reached("about")) {
     let replies: Reply[] | null = null;
+    if (state.codesElsewhere) say("firstRun.chat.codesElsewhere");
     const name = state.owner.preferredName.trim();
     if (name === "") say("firstRun.chat.about.askHoursUnnamed");
     else say("firstRun.chat.about.askHours", { name: lit(name) });

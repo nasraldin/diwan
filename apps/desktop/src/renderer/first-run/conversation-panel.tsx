@@ -17,6 +17,7 @@ import {
   ownerReady,
 } from "./forms.js";
 import type { FirstRunActions } from "./use-first-run.js";
+import { flowOwnsKey } from "./keys.js";
 
 /** Whether the inspector panel is open: B1 once the name is given, then B1b … B3b (not A2). */
 export function hasPanel(state: FlowState): boolean {
@@ -80,6 +81,7 @@ export function ConversationPanel({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Enter" || !event.metaKey || event.defaultPrevented) return;
+      if (!flowOwnsKey(event)) return;
       const action = primary.current;
       if (action === null || action.disabled === true || action.loading === true) return;
       event.preventDefault();

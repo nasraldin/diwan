@@ -218,6 +218,7 @@ describe("createOwner after a lost answer (S5)", () => {
   async function owned(password: string) {
     const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
     const paths: string[] = [];
+    let creates = 0;
     const session = new OwnerSession({
       dataDir,
       protector: new MemoryKeyProtector(),
@@ -230,6 +231,9 @@ describe("createOwner after a lost answer (S5)", () => {
           password?: string;
         };
         if (url.pathname === "/v1/owner") {
+          creates += 1;
+          // The first try was created on the server, but its answer never arrived.
+          if (creates === 1) return Promise.reject(new TypeError("fetch failed"));
           return Promise.resolve(
             Response.json(
               { code: "owner_exists", issues: [], retryAfterSeconds: null },
@@ -267,19 +271,102 @@ describe("createOwner after a lost answer (S5)", () => {
 
   it("signs in with the same password and hands out new codes when the owner it created already exists", async () => {
     const { session, paths } = await owned(input.password);
+    expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toMatchObject({
+      ok: false,
+      code: "unavailable",
+    });
     expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toEqual({
       ok: true,
       recoveryCodes: CODES,
     });
-    expect(paths).toEqual(["/v1/owner", "/v1/auth/sign-in/password", "/v1/auth/recovery-codes"]);
+    expect(paths).toEqual([
+      "/v1/owner",
+      "/v1/owner",
+      "/v1/auth/sign-in/password",
+      "/v1/auth/recovery-codes",
+    ]);
     expect(session.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
   });
 
   it("still says owner_exists when the password is not the owner's (someone else's Diwan)", async () => {
     const { session } = await owned("another owner's password");
+    await session.createOwner(input, "ABCD-EFGH-JKMN");
     expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toMatchObject({
       ok: false,
       code: "owner_exists",
     });
+  });
+});
+
+describe("a refresh whose save is still running when the session moves (N1)", () => {
+  it("never sends A's access token to B", async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
+    const base = new MemoryKeyProtector();
+    let holdSave: Promise<void> | null = null;
+    let releaseSave: () => void = () => undefined;
+    const protector = {
+      isAvailable: () => base.isAvailable(),
+      decrypt: (data: Buffer) => base.decrypt(data),
+      encrypt: async (text: string) => {
+        if (holdSave !== null) await holdSave;
+        return base.encrypt(text);
+      },
+    };
+    const sent: { url: string; authorization: string }[] = [];
+    let ownerCalls = 0;
+    const session = new OwnerSession({
+      dataDir,
+      protector,
+      device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
+      onChange: () => undefined,
+      fetch: (input, init) => {
+        const url = input instanceof Request ? input.url : input.toString();
+        sent.push({ url, authorization: new Headers(init?.headers).get("authorization") ?? "" });
+        if (url.endsWith("/v1/owner") && url.startsWith(A.url)) {
+          ownerCalls += 1;
+          // The first owner call finds an expired access token: refresh, then retry.
+          if (ownerCalls === 1) {
+            return Promise.resolve(
+              Response.json(
+                { code: "unauthorized", issues: [], retryAfterSeconds: null },
+                { status: 401 },
+              ),
+            );
+          }
+        }
+        return Promise.resolve(Response.json(tokens(url.startsWith(A.url) ? "a" : "n")));
+      },
+    });
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(
+      join(dataDir, "session.bin"),
+      await base.encrypt(
+        JSON.stringify({
+          version: 1,
+          credential: DEVICE,
+          refreshToken: secret("dwr", "s"),
+          ownerName: "Nasr",
+          place: A.place,
+        }),
+      ),
+    );
+    await session.setServer(A.url, A.place);
+    sent.length = 0;
+    // The next refresh's save waits; meanwhile the session moves to B.
+    holdSave = new Promise<void>((resolve) => {
+      releaseSave = resolve;
+    });
+    const { getOwner } = await import("@diwan/contracts");
+    const calling = session.call(getOwner, {});
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    const moving = session.setServer(B.url, B.place);
+    holdSave = null;
+    releaseSave();
+    await Promise.all([calling, moving]);
+    await session.call(getOwner, {});
+    for (const request of sent.filter((each) => each.url.startsWith(B.url))) {
+      expect(request.authorization).not.toContain(secret("dwa", "a"));
+    }
+    expect(await session.accessToken()).toBeNull();
   });
 });

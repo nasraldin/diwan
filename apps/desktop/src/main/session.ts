@@ -115,6 +115,11 @@ export class OwnerSession {
   private generation = 0;
   /** setServer calls run one after another. */
   private changing: Promise<void> = Promise.resolve();
+  /**
+   * The place where this window's last owner creation went unanswered (timeout, network): the
+   * server may have created the owner. Only then does `owner_exists` mean "ours" (N2).
+   */
+  private unansweredCreate: string | null = null;
   /** A saved session is being checked against its API (see {@link checking}). */
   private checkingSaved = false;
   /** The owner's preferred name from the last sign-in on this Mac, kept after signing out. */
@@ -251,14 +256,19 @@ export class OwnerSession {
     if (generation !== this.generation) return { ...this.moved(), issues: [] };
     if (answer.status === 201) {
       const result = CreateOwnerResult.parse(answer.body);
-      await this.useSignIn(result);
+      await this.useSignIn(result, generation);
+      if (generation !== this.generation) return { ...this.moved(), issues: [] };
       return { ok: true, recoveryCodes: result.recoveryCodes.codes };
     }
     const refusal = this.failure(answer);
-    // owner_exists after an earlier try from this window that the server did complete (its
-    // answer was lost to a timeout or a quit, S5): the same password signs in, and new codes
-    // replace the ones never shown. Someone else's owner refuses the password, as before.
-    if (refusal.code === "owner_exists") {
+    const lostEarlier = this.unansweredCreate !== null && this.unansweredCreate === this.place;
+    // No answer at all: the server may have created the owner (S5).
+    this.unansweredCreate = refusal.code === "unavailable" ? this.place : null;
+    // owner_exists right after this window's own create went unanswered (S5, N2): it is ours,
+    // so the same password signs in and new codes replace the ones never shown. Any other
+    // owner_exists (an owner made on another device, whose codes may be saved there) is left
+    // alone: the owner signs in, and the codes are not rotated.
+    if (refusal.code === "owner_exists" && lostEarlier) {
       const signedIn = await this.signInWithPassword(input.password);
       if (signedIn.ok) {
         const codes = await this.regenerateRecoveryCodes();
@@ -338,7 +348,8 @@ export class OwnerSession {
   private async finishSignIn(answer: ApiAnswer, generation: number): Promise<SignInOutcome> {
     if (generation !== this.generation) return this.moved();
     if (answer.status === 200) {
-      await this.useSignIn(SignInResult.parse(answer.body));
+      await this.useSignIn(SignInResult.parse(answer.body), generation);
+      if (generation !== this.generation) return this.moved();
       return { ok: true };
     }
     const { code, retryAfterSeconds } = this.failure(answer);
@@ -351,12 +362,15 @@ export class OwnerSession {
   }
 
   /** Keeps a new sign-in: the device credential, the refresh token and the access token. */
-  private async useSignIn(result: SignInResult): Promise<void> {
+  private async useSignIn(
+    result: SignInResult,
+    generation: number = this.generation,
+  ): Promise<void> {
     const credential: DeviceCredential = {
       deviceId: result.device.id,
       deviceKey: result.deviceKey ?? this.credential?.deviceKey ?? "",
     };
-    await this.save({
+    const stored: Stored = {
       version: 1,
       credential,
       refreshToken: result.tokens.refreshToken,
@@ -366,7 +380,8 @@ export class OwnerSession {
       passkeyHere: result.owner.passkeys.some(
         (passkey) => passkey.deviceId === result.device.id || passkey.deviceType === "multiDevice",
       ),
-    });
+    };
+    if (!(await this.save(stored, generation)) || generation !== this.generation) return;
     this.useTokens(result.tokens);
     this.set({ status: "signed_in", ownerName: result.owner.preferredName });
   }
@@ -417,7 +432,10 @@ export class OwnerSession {
     if (answer.status === 401) {
       const code = ApiError.safeParse(answer.body).data?.code;
       if (code === "unauthorized" && (await this.refresh())) {
+        // The retry goes only to the place the refreshed token came from (N1).
+        if (generation !== this.generation) return this.unauthorized();
         answer = await this.send(route, input, this.access?.token ?? "");
+        if (generation !== this.generation) return this.unauthorized();
       }
       if (answer.status === 401) {
         const final = ApiError.safeParse(answer.body).data?.code;
@@ -463,7 +481,11 @@ export class OwnerSession {
       return false;
     }
     const tokens = TokenPair.parse(answer.body);
-    await this.save({ ...stored, refreshToken: tokens.refreshToken });
+    if (!(await this.save({ ...stored, refreshToken: tokens.refreshToken }, generation))) {
+      return false;
+    }
+    // Checked again after the save: a move while it ran must not get these tokens (N1).
+    if (generation !== this.generation) return false;
     this.useTokens(tokens);
     return true;
   }
@@ -511,20 +533,33 @@ export class OwnerSession {
     }
   }
 
-  private async save(stored: Stored): Promise<void> {
+  /**
+   * Keeps `stored` on disk and in memory, unless the place changed since `generation` (while
+   * encrypting or writing, N1): then nothing of it is kept and the answer is false. A file
+   * that still lands after a move belongs to the old place and is dropped at the next load.
+   */
+  private async save(stored: Stored, generation: number = this.generation): Promise<boolean> {
+    if (!(await this.write(stored, generation))) return false;
+    if (generation !== this.generation) return false;
     this.stored = stored;
     this.credential = stored.credential;
     this.ownerName = stored.ownerName;
     this.credentialPlace = stored.place;
     this.passkeyHere = stored.passkeyHere;
-    await this.write(stored);
+    return true;
   }
 
-  private async write(stored: Stored): Promise<void> {
+  private async write(stored: Stored, generation: number = this.generation): Promise<boolean> {
     const encrypted = await this.options.protector.encrypt(JSON.stringify(stored));
+    if (generation !== this.generation) return false;
     const temporary = `${this.file}.${randomUUID()}.tmp`;
     await writeFile(temporary, encrypted, { mode: 0o600 });
+    if (generation !== this.generation) {
+      await rm(temporary, { force: true });
+      return false;
+    }
     await rename(temporary, this.file);
+    return true;
   }
 
   /** One request, parsed with the schema the route documents for its status. */

@@ -394,7 +394,14 @@ function pageFor(
             ? t("firstRun.about.titleNoName")
             : t("firstRun.about.title", { name: preferred }),
         lead: t("firstRun.about.lead"),
-        body: <AboutFields state={state} actions={actions} variant="page" hear="cards" />,
+        body: (
+          <>
+            {state.codesElsewhere && (
+              <InlineAlert tone="Info" title={t("firstRun.about.codesElsewhere")} />
+            )}
+            <AboutFields state={state} actions={actions} variant="page" hear="cards" />
+          </>
+        ),
         hint: t("firstRun.steps.changeLater"),
         primary: {
           label: cont,

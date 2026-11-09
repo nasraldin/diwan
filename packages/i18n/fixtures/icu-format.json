@@ -8712,9 +8712,9 @@
     {
       "id": "en firstRun.chat.unknownPrivate",
       "locale": "en-GB",
-      "message": "I haven’t kept what you typed. While your account is set up, use the panel on the right, so nothing private ends up in this chat.",
+      "message": "I haven’t kept what you typed. While you set up your account, use the panel on the right, so nothing private ends up in this chat.",
       "args": {},
-      "expected": "I haven’t kept what you typed. While your account is set up, use the panel on the right, so nothing private ends up in this chat."
+      "expected": "I haven’t kept what you typed. While you set up your account, use the panel on the right, so nothing private ends up in this chat."
     },
     {
       "id": "en firstRun.chat.resumed",
@@ -9274,6 +9274,27 @@
         "preset": "Balanced"
       },
       "expected": "Home · freedom: Balanced?"
+    },
+    {
+      "id": "en firstRun.chat.codesElsewhere",
+      "locale": "en-GB",
+      "message": "Welcome back. Your account was set up on another device, so your recovery codes are there. Keep them safe.",
+      "args": {},
+      "expected": "Welcome back. Your account was set up on another device, so your recovery codes are there. Keep them safe."
+    },
+    {
+      "id": "en firstRun.about.codesElsewhere",
+      "locale": "en-GB",
+      "message": "Your account was set up on another device. Your recovery codes are the ones you saved there.",
+      "args": {},
+      "expected": "Your account was set up on another device. Your recovery codes are the ones you saved there."
+    },
+    {
+      "id": "en firstRun.sessionEnded",
+      "locale": "en-GB",
+      "message": "Sign in again to carry on setting up Diwan",
+      "args": {},
+      "expected": "Sign in again to carry on setting up Diwan"
     },
     {
       "id": "ar glossary.notch",
@@ -15946,9 +15967,9 @@
     {
       "id": "ar firstRun.chrome.timeLeft",
       "locale": "ar-u-nu-latn",
-      "message": "يتبقّى دقيقتان تقريبًا",
+      "message": "تتبقّى دقيقتان",
       "args": {},
-      "expected": "يتبقّى دقيقتان تقريبًا"
+      "expected": "تتبقّى دقيقتان"
     },
     {
       "id": "ar firstRun.chrome.minuteLeft",
@@ -18269,6 +18290,27 @@
         "preset": "Balanced"
       },
       "expected": "⁨Home⁩ ⁦·⁩ الحرية «⁨Balanced⁩»؟"
+    },
+    {
+      "id": "ar firstRun.chat.codesElsewhere",
+      "locale": "ar-u-nu-latn",
+      "message": "أهلًا بعودتك. أُعِدّ حسابك على جهاز متصل آخر، فرموز الاسترداد محفوظة هناك. احتفظ بها في مكان آمن.",
+      "args": {},
+      "expected": "أهلًا بعودتك. أُعِدّ حسابك على جهاز متصل آخر، فرموز الاسترداد محفوظة هناك. احتفظ بها في مكان آمن."
+    },
+    {
+      "id": "ar firstRun.about.codesElsewhere",
+      "locale": "ar-u-nu-latn",
+      "message": "أُعِدّ حسابك على جهاز متصل آخر، ورموز الاسترداد هي التي حفظتها هناك.",
+      "args": {},
+      "expected": "أُعِدّ حسابك على جهاز متصل آخر، ورموز الاسترداد هي التي حفظتها هناك."
+    },
+    {
+      "id": "ar firstRun.sessionEnded",
+      "locale": "ar-u-nu-latn",
+      "message": "سجّل الدخول مجددًا لمتابعة إعداد ديوان",
+      "args": {},
+      "expected": "سجّل الدخول مجددًا لمتابعة إعداد ديوان"
     },
     {
       "id": "en syntax: exact value wins over its category",

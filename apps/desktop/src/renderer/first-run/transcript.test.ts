@@ -293,8 +293,12 @@ describe("transcript (S12 Conversation)", () => {
       ]);
     });
 
+    it("with no progress on this Mac: B2, saying the codes were set up elsewhere (UI-N3)", () => {
+      expect(lines(transcript(resume(null)))).toContain("Diwan: firstRun.chat.codesElsewhere");
+    });
+
     it("at B1b: Touch ID offered again, then new codes", () => {
-      const atTouchId = resume(null);
+      const atTouchId = resume({ codesSaved: false, touchIdDecided: false });
       expect(lines(transcript(atTouchId))).toEqual([
         "time",
         "Diwan*: firstRun.chat.resumed",

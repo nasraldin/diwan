@@ -4,6 +4,11 @@
       "ar": ["الأجهزة المتصلة"]
     }
   },
+  "glossary.recoveryCode": {
+    "forms": {
+      "ar": ["رموز الاسترداد"]
+    }
+  },
   "glossary.machine": {
     "forms": {
       "ar": ["الأجهزة", "أجهزتك"]
@@ -1519,5 +1524,17 @@
       "name": "Home",
       "preset": "Balanced"
     }
+  },
+  "firstRun.chat.codesElsewhere": {
+    "where": ["S12 · First run › B2 (resumed)"],
+    "note": "This Mac has no first-run record for this Diwan: the owner was created elsewhere, so its recovery codes are not shown or replaced here."
+  },
+  "firstRun.about.codesElsewhere": {
+    "where": ["S12 · First run › B2 Step by step (resumed)"]
+  },
+  "firstRun.sessionEnded": {
+    "where": ["S12 · First run (session ended)"],
+    "unrelatedTerms": ["glossary.provisioning"],
+    "note": "Accessible name of the Sign in dialog that covers first run when the session ends (idle lock, expiry)."
   }
 }

@@ -105,6 +105,8 @@ export interface FlowState {
    * resume at B1c), so nothing is said about it.
    */
   resumedAt: Step | null;
+  /** Resumed with no progress kept on this Mac: the recovery codes were set up elsewhere. */
+  codesElsewhere: boolean;
 }
 
 export function initialState(timezone: string): FlowState {
@@ -135,6 +137,7 @@ export function initialState(timezone: string): FlowState {
     error: null,
     reauth: null,
     resumedAt: null,
+    codesElsewhere: false,
   };
 }
 
@@ -155,6 +158,22 @@ export function resumeState(
   },
 ): FlowState {
   const state = initialState(timezone);
+  if (at.signedIn && (at.progress ?? null) === null) {
+    // Nothing recorded on this Mac for this place: the owner was set up elsewhere (or before
+    // this Mac kept progress), and its codes may be saved there. Never replace them (UI-N3):
+    // continue at B2 and say where the codes are. Touch ID can be added later.
+    return {
+      ...state,
+      step: "about",
+      resumedAt: "about",
+      codesElsewhere: true,
+      where: at.where,
+      nameGiven: true,
+      touchId: "skipped",
+      codesSaved: true,
+      owner: { ...state.owner, preferredName: at.ownerName ?? "" },
+    };
+  }
   if (at.signedIn) {
     const progress = at.progress ?? { codesSaved: false, touchIdDecided: false };
     const step: Step = !progress.touchIdDecided

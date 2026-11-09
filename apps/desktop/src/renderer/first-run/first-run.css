@@ -177,3 +177,7 @@
   inset: 0;
   background: var(--dw-bg-canvas);
 }
+
+.dw-flow-host {
+  display: contents;
+}

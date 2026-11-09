@@ -22,6 +22,7 @@ import { GuidedWindow, timeLeftKey } from "./chrome.js";
 import { ConversationPanel, hasPanel } from "./conversation-panel.js";
 import type { LayoutProps } from "./first-run.js";
 import { STEP_NUMBER } from "./flow.js";
+import { flowOwnsKey } from "./keys.js";
 import {
   type Aside,
   type Message,
@@ -245,7 +246,7 @@ export function ConversationLayout({
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (isTyping(event.target)) return;
+      if (isTyping(event.target) || !flowOwnsKey(event)) return;
       const { options: now, prominent: first, pick: choose } = keys.current;
       if (/^[1-9]$/u.test(event.key)) {
         const option = now[Number(event.key) - 1];

@@ -12,6 +12,7 @@ import { api, useServerEvents } from "./api.js";
 import { desktop } from "./bridge.js";
 import { FirstRun } from "./first-run/first-run.js";
 import { type FlowState, initialState, resumeState } from "./first-run/flow.js";
+import { SessionCover } from "./first-run/session-cover.js";
 import { Home } from "./home.js";
 import { useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
@@ -154,31 +155,33 @@ export function App(): React.JSX.Element {
     // which stays at its step (U4).
     const ended = session?.status === "signed_out" && session.reason !== null ? session : null;
     return (
-      <>
-        <FirstRun
-          initial={screen.initial}
-          layout={layout}
-          onLayout={setLayout}
-          controlPlane={status}
-          connection={connection ?? { kind: "none" }}
-          onDone={() => {
-            setScreen({ kind: "shell" });
-          }}
-          onSignIn={() => {
-            setScreen({ kind: "sign_in" });
-          }}
-        />
-        {ended !== null && (
-          <div className="dw-flow-reauth">
+      <SessionCover
+        flow={
+          <FirstRun
+            initial={screen.initial}
+            layout={layout}
+            onLayout={setLayout}
+            controlPlane={status}
+            connection={connection ?? { kind: "none" }}
+            onDone={() => {
+              setScreen({ kind: "shell" });
+            }}
+            onSignIn={() => {
+              setScreen({ kind: "sign_in" });
+            }}
+          />
+        }
+        cover={
+          ended === null ? null : (
             <SignIn
               reason={ended.reason}
               ownerName={ended.ownerName}
               passkeyHere={ended.passkeyHere}
               host={connection?.kind === "server" ? connection.host : null}
             />
-          </div>
-        )}
-      </>
+          )
+        }
+      />
     );
   }
   if (screen.kind === "unreachable") {

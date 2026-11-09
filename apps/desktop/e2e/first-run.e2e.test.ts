@@ -377,6 +377,80 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     await close(app);
   }, 600_000);
 
+  it("covers the flow with Sign in when the session ends mid-flow; the flow is inert and resumes at its step (U4, UI-N1)", async () => {
+    const { app, page } = await launch(await emptyAppDataDir());
+    await page.getByRole("button", { name: "Let’s start" }).click();
+    await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+    await say(page, OWNER.fullName);
+    await createOwner(page);
+    await panel(page).getByRole("button", { name: "Skip for now" }).click({ timeout: 150_000 });
+    await panel(page)
+      .getByLabel("I’ve saved my recovery codes somewhere safe")
+      .check({ force: true });
+    await panel(page).getByRole("button", { name: "Continue" }).click();
+    await reply(page, "Sun–Thu, 9 to 6").waitFor();
+
+    // A second device signs in and revokes this Mac: its session ends (stream closed 4401).
+    const serverUrl = await page.evaluate(
+      async () =>
+        (await (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus()).serverUrl ?? "",
+    );
+    const phone = (await (
+      await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          password: OWNER.password,
+          twoStepCode: null,
+          device: { name: "Phone", platform: "ios", locale: "en" },
+          credential: null,
+        }),
+      })
+    ).json()) as { tokens: { accessToken: string }; device: { id: string } };
+    const bearer = { authorization: `Bearer ${phone.tokens.accessToken}` };
+    const { devices } = (await (
+      await fetch(`${serverUrl}/v1/devices`, { headers: bearer })
+    ).json()) as {
+      devices: { id: string; name: string }[];
+    };
+    const mac = devices.find((device) => device.id !== phone.device.id);
+    expect(mac).toBeDefined();
+    const revoked = await fetch(`${serverUrl}/v1/devices/${mac?.id ?? ""}/revoke`, {
+      method: "POST",
+      headers: bearer,
+    });
+    expect(revoked.status).toBe(200);
+
+    const dialog = page.getByRole("dialog", { name: "Sign in again to carry on setting up Diwan" });
+    await dialog.waitFor({ timeout: 30_000 });
+    // Focus is in the cover, and the flow underneath does not take keys.
+    expect(
+      await page.evaluate(() => {
+        const doc = (
+          globalThis as unknown as {
+            document: { activeElement: { closest: (s: string) => unknown } | null };
+          }
+        ).document;
+        return doc.activeElement?.closest("[role='dialog']") !== null;
+      }),
+    ).toBe(true);
+    await page.keyboard.press("1");
+    await page.keyboard.press("Meta+Enter");
+    await page.waitForTimeout(500);
+    const owner = await fetch(`${serverUrl}/v1/owner`, { headers: bearer });
+    expect(
+      ((await owner.json()) as { workingHours: { days: number[] } }).workingHours.days,
+    ).toEqual([7, 1, 2, 3, 4]);
+    expect(await page.locator(".dw-flow-host").getAttribute("inert")).not.toBeNull();
+
+    // Signing in again lifts the cover; the flow is still at B2.
+    await dialog.getByLabel("Password", { exact: true }).fill(OWNER.password);
+    await dialog.getByLabel("Password", { exact: true }).press("Enter");
+    await dialog.waitFor({ state: "detached", timeout: 30_000 });
+    await reply(page, "Sun–Thu, 9 to 6").waitFor();
+    await close(app);
+  }, 300_000);
+
   it("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
     const { app, page } = await launch(await emptyAppDataDir());
     await page.getByRole("button", { name: "Let’s start" }).waitFor();

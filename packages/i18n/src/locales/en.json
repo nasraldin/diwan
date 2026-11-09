@@ -646,7 +646,7 @@
   "firstRun.chat.send": "Send",
   "firstRun.chat.panelOverline": "Opened by Diwan",
   "firstRun.chat.unknown": "During setup I can only take the answers shown here. If you’d rather fill in forms, switch to “Step by step” at the top.",
-  "firstRun.chat.unknownPrivate": "I haven’t kept what you typed. While your account is set up, use the panel on the right, so nothing private ends up in this chat.",
+  "firstRun.chat.unknownPrivate": "I haven’t kept what you typed. While you set up your account, use the panel on the right, so nothing private ends up in this chat.",
   "firstRun.chat.resumed": "Welcome back. Your owner account already exists, so let’s pick up where you left off.",
   "firstRun.chat.where.ask": "First question: where should I run?",
   "firstRun.chat.where.explain": "That’s where I keep your boards, agents and approvals. This Mac is the quickest start, and you can move me to a server later without losing anything.",
@@ -722,5 +722,10 @@
   "firstRun.chat.soFar.hoursWaiting": "Quiet hours · waiting for your answer…",
   "firstRun.chat.soFar.hoursHearing": "{days} · {hours} · notifications…",
   "firstRun.chat.soFar.workspaceWaiting": "Waiting for a name…",
-  "firstRun.chat.soFar.workspaceFreedom": "{name} · freedom: {preset}?"
+  "firstRun.chat.soFar.workspaceFreedom": "{name} · freedom: {preset}?",
+
+  "firstRun.chat.codesElsewhere": "Welcome back. Your account was set up on another device, so your recovery codes are there. Keep them safe.",
+  "firstRun.about.codesElsewhere": "Your account was set up on another device. Your recovery codes are the ones you saved there.",
+
+  "firstRun.sessionEnded": "Sign in again to carry on setting up Diwan"
 }

@@ -49,13 +49,25 @@ export function flowKey(event: {
   return null;
 }
 
+/**
+ * Whether a key press belongs to the first run: not while the session-ended cover is up
+ * (`inert` hides the flow from focus and screen readers, but not from window listeners), and
+ * never for a key pressed inside another layer such as that cover (UI-N1).
+ */
+export function flowOwnsKey(event: KeyboardEvent): boolean {
+  if (typeof document === "undefined") return true;
+  if (document.querySelector("[data-flow-blocked]") !== null) return false;
+  const target = event.target;
+  return !(target instanceof Element) || target.closest("[role='dialog']") === null;
+}
+
 /** Calls `handler` for each first-run shortcut pressed while the component is shown. */
 export function useFlowKeys(handler: (key: FlowKey, event: KeyboardEvent) => void): void {
   const latest = useRef(handler);
   latest.current = handler;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || !flowOwnsKey(event)) return;
       const key = flowKey(event);
       if (key !== null) latest.current(key, event);
     };

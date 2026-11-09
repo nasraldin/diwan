@@ -443,7 +443,7 @@
   "firstRun.chrome.diwan": "ديوان",
   "firstRun.chrome.settingUp": "الإعداد \u2066·\u2069 \u2068{step}\u2069 من 4",
   "firstRun.chrome.title": "إعداد ديوان",
-  "firstRun.chrome.timeLeft": "يتبقّى دقيقتان تقريبًا",
+  "firstRun.chrome.timeLeft": "تتبقّى دقيقتان",
   "firstRun.chrome.minuteLeft": "تتبقّى دقيقة تقريبًا",
   "firstRun.chrome.almostDone": "أوشكنا على الانتهاء",
   "firstRun.chrome.privacyTitle": "الخصوصية أولًا",
@@ -722,5 +722,10 @@
   "firstRun.chat.soFar.hoursWaiting": "ساعات الهدوء \u2066·\u2069 بانتظار إجابتك…",
   "firstRun.chat.soFar.hoursHearing": "\u2068{days}\u2069 \u2066·\u2069 \u2068{hours}\u2069 \u2066·\u2069 الإشعارات…",
   "firstRun.chat.soFar.workspaceWaiting": "بانتظار الاسم…",
-  "firstRun.chat.soFar.workspaceFreedom": "\u2068{name}\u2069 \u2066·\u2069 الحرية «\u2068{preset}\u2069»؟"
+  "firstRun.chat.soFar.workspaceFreedom": "\u2068{name}\u2069 \u2066·\u2069 الحرية «\u2068{preset}\u2069»؟",
+
+  "firstRun.chat.codesElsewhere": "أهلًا بعودتك. أُعِدّ حسابك على جهاز متصل آخر، فرموز الاسترداد محفوظة هناك. احتفظ بها في مكان آمن.",
+  "firstRun.about.codesElsewhere": "أُعِدّ حسابك على جهاز متصل آخر، ورموز الاسترداد هي التي حفظتها هناك.",
+
+  "firstRun.sessionEnded": "سجّل الدخول مجددًا لمتابعة إعداد ديوان"
 }

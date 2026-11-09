@@ -119,3 +119,15 @@ After merging a8d0471: `pnpm verify` green except one run of the DIW-113 shell e
 @diwan/ui:test:       Tests  62 passed (62)
 US-14 timings under load (s from launch): workspaceCreated 12.5
 ```
+
+## Fix-verification round (@f60dbef): N1, N2, nit, UI-N1–N4
+| # | Fix | Evidence |
+|---|---|---|
+| N1 | `save()` takes the generation and keeps nothing if the place changed while encrypting/writing; refresh re-checks after the save before `useTokens`; `call()` re-checks before and after the retry | `session.test.ts` › "a refresh whose save is still running when the session moves (N1)" (held encrypt; seen failing: B got `Bearer dwa_a…`) |
+| N2 + UI-N3 [D] | Rotating codes on `owner_exists` only after this window's own create went unanswered (`unansweredCreate`); resume with no record on this Mac goes to B2 with "codes set up on another device", never rotating | `session.integration.test.ts` on the real embedded server: other device (seen failing: it rotated), lost answer, second-Mac sign-in keeps the codes; `flow.test.ts`, `transcript.test.ts` |
+| nit (re-auth orphan) | No change needed: re-auth signs in with this Mac's device credential and the server replaces that device's session (`sessions.ts` `issueIn` → `revokeSessions({deviceId})`; server test `sign-in.test.ts` › "a sign-in that replaces a device's previous session…") | `session.integration.test.ts`: after a second sign-in the Mac is one device |
+| UI-N1 | `SessionCover`: flow `inert` + `data-flow-blocked`, every window key handler checks `flowOwnsKey`, cover is `role="dialog"` `aria-modal` labelled, focus in and back | `session-cover.test.ts`; e2e "covers the flow with Sign in when the session ends mid-flow…" (device revoked from a second device; "1" and ⌘↵ change nothing on the server; focus in the dialog; sign in → same step) |
+| UI-N2 | docs/17 §4 and S12 Implementation describe the cover | docs |
+| UI-N4 | EN `unknownPrivate` "While you set up your account…"; AR `timeLeft` «تتبقّى دقيقتان» | catalogs |
+
+Decision (UI-N3, cost if wrong): a Mac with no first-run record for a place never rotates codes; if the owner in fact never saved the codes shown on another device, they must regenerate them later (Settings › Account, not built yet) — cheaper than silently invalidating codes someone saved.

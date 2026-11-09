@@ -90,6 +90,10 @@ On **Create**, the user lands on the workspace **Overview** (S14) with the setup
 - **B1b** when Touch ID was neither added nor skipped: it is offered again.
 - **B1c** when the codes were never confirmed saved: they were shown once and are not shown again, so **new codes replace them** (`regenerateRecoveryCodes`) and the old ones stop working. Adding a passkey or new codes needs a recent sign-in (14 §3); after a longer pause the owner types the password again in the step.
 - **B2** otherwise.
+- **No record on this Mac for that Diwan** (the owner was created on another device, or on this Mac before it kept progress): first run goes on at **B2** after sign-in and says the recovery codes were set up on the other device. Codes are **never** replaced then: they may be saved there. Touch ID can be added later.
+- **Creating the owner when one already exists.** Only when this window's own earlier create went unanswered (timeout, network: the server may have made the owner) does the same password sign in and new codes replace the ones never shown. Any other `owner_exists` (an owner made elsewhere) is left alone: the owner signs in, codes unchanged.
+
+**Session ending during first run.** If the session ends after the owner exists (the idle lock, or the device revoked from another device), Sign in covers the flow as a modal dialog: the flow underneath is inert (no focus, no screen reader, no keys), focus moves into the dialog and comes back after. Signing in lifts it and first run goes on at the same step.
 
 The conversation says only what this window knows: it greets the owner back and does not repeat earlier answers, nor claim whether Touch ID was added before a restart.
 

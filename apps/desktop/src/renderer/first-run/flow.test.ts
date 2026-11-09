@@ -51,13 +51,20 @@ describe("first-run steps", () => {
   it("resumes where this Mac's progress stopped, at B1 when only the place is chosen (U5)", () => {
     const at = (progress: { codesSaved: boolean; touchIdDecided: boolean } | null) =>
       resumeState("Asia/Dubai", { signedIn: true, where: "this_mac", ownerName: "Nasr", progress });
-    // Nothing recorded: everything after the owner is offered again.
+    // Nothing recorded on this Mac: the codes may be saved on another device, so they are
+    // never replaced; B2 says where they are (UI-N3).
     expect(at(null)).toMatchObject({
-      step: "touch_id",
-      resumedAt: "touch_id",
-      touchId: "offer",
+      step: "about",
+      resumedAt: "about",
+      codesElsewhere: true,
       recoveryCodes: [],
       owner: { preferredName: "Nasr" },
+    });
+    // Codes shown here and never confirmed: B1b first (if not decided), then new codes.
+    expect(at({ codesSaved: false, touchIdDecided: false })).toMatchObject({
+      step: "touch_id",
+      touchId: "offer",
+      codesElsewhere: false,
     });
     expect(at({ codesSaved: false, touchIdDecided: true })).toMatchObject({
       step: "recovery",
