@@ -39,6 +39,18 @@ async function waitFor(predicate: () => boolean, ms = 5_000): Promise<void> {
 }
 
 describe("AgentProcess", () => {
+  it("a write to an agent that already exited rejects, with no unhandled stream error", async () => {
+    const agent = await start("process.exit(0)");
+    await agent.exited;
+    const big = "x".repeat(4 * 1024 * 1024);
+    await expect(
+      (async () => {
+        await agent.write(big);
+        await agent.write(big);
+      })(),
+    ).rejects.toThrow();
+  });
+
   it("streams stdout and stderr line by line and reports the exit code", async () => {
     const agent = await start(
       "console.log('one'); console.error('warn'); process.stdout.write('two\\nthree'); process.exitCode = 3;",

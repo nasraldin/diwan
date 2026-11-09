@@ -79,6 +79,14 @@ export interface RunContext {
    */
   output(stream: OutputStream, line: string): Promise<void>;
   /**
+   * The text with every secret value of this run replaced, as the runner redacts events. Events
+   * are redacted again by the runner and then shortened, which is safe; but an adapter that
+   * shortens or cuts agent output itself (a stderr excerpt, say) must redact the whole text
+   * first and cut the redacted result, never the other way round: a cut through a secret
+   * leaves a fragment no later redaction can recognise.
+   */
+  redact(text: string): string;
+  /**
    * Aborted when the run must end now (stop, or the runner shutting down after its grace
    * period). It may be aborted before the agent process exists: check it after spawning.
    */
