@@ -218,6 +218,19 @@ describe("runs on a local folder (DIW-113)", () => {
     const [failed] = RunList.parse(await (await call("/v1/runs?scope=recent")).json()).runs;
     expect((await getRun(failed?.id ?? "")).state).toBe("failed");
 
+    // Retry: a failed run continues from its checkpoint in a new run on the same branch.
+    client.onCommand = (message) =>
+      "commandId" in message
+        ? { kind: "command.result", commandId: message.commandId, error: null }
+        : undefined;
+    const retried = await call(`/v1/runs/${failed?.id ?? ""}/resume`, { method: "POST" });
+    expect(retried.status).toBe(201);
+    expect(Run.parse(await retried.json())).toMatchObject({
+      handoffFrom: failed?.id,
+      branch: failed?.branch,
+    });
+    expect((await getRun(failed?.id ?? "")).state).toBe("handed_off");
+
     await client.close();
     const offline = await start();
     expect(offline.status).toBe(502);

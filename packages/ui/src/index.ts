@@ -21,3 +21,19 @@ export {
   type SidebarProps,
   SidebarSpacer,
 } from "./sidebar.js";
+export { AgentChip, type AgentChipProps } from "./agent-chip.js";
+export { Avatar, type AvatarProps, type AvatarProvider } from "./avatar.js";
+export { Banner, type BannerProps } from "./banner.js";
+export { CapsuleButton, type CapsuleButtonProps } from "./capsule-button.js";
+export { CriteriaProgress, type CriteriaProgressProps } from "./criteria-progress.js";
+export { Dialog, type DialogProps } from "./dialog.js";
+export { EmptyState, type EmptyStateProps } from "./empty-state.js";
+export { InlineAlert, type InlineAlertProps } from "./inline-alert.js";
+export { KeyValueRow, type KeyValueRowProps } from "./key-value-row.js";
+export { LanguageSwitch, type LanguageSwitchProps } from "./language-switch.js";
+export { RunRow, type RunRowProps } from "./run-row.js";
+export { type Status, StatusBadge, type StatusBadgeProps } from "./status-badge.js";
+export { type TabItem, Tabs, type TabsProps } from "./tabs.js";
+export { Terminal, type TerminalProps } from "./terminal.js";
+export { TextField, type TextFieldProps } from "./text-field.js";
+export { TimelineEvent, type TimelineEventProps } from "./timeline-event.js";

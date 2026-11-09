@@ -1,0 +1,113 @@
+/* Tab (132:166375), Text Field (132:8903), Language Switch (132:38273). */
+.dw-tabs__list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dw-tabs__rule {
+  block-size: 1px;
+  background: var(--dw-border-default);
+}
+.dw-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--dw-radius-full);
+  background: none;
+  color: var(--dw-text-secondary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-ls);
+  white-space: nowrap;
+  cursor: default;
+}
+.dw-tab[aria-selected="true"] {
+  background: var(--dw-material-group);
+  box-shadow: var(--dw-ui-shadow-xs);
+  color: var(--dw-text-primary);
+  font-weight: 500;
+}
+.dw-tab__count {
+  padding: 1px 6px;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-bg-muted);
+  color: var(--dw-text-secondary);
+  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
+}
+
+.dw-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dw-space-6);
+}
+.dw-text-field__label {
+  color: var(--dw-text-primary);
+  font: 500 13px / var(--dw-body-s-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-strong-ls);
+}
+.dw-text-field__input {
+  box-sizing: border-box;
+  block-size: 40px;
+  padding-inline: var(--dw-space-12);
+  border: 1px solid var(--dw-border-input);
+  border-radius: 10px;
+  background: var(--dw-material-group);
+  box-shadow: var(--dw-ui-shadow-xs);
+  color: var(--dw-text-primary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-text-field__input::placeholder {
+  color: var(--dw-text-tertiary);
+}
+.dw-text-field__input:focus-visible {
+  outline: none;
+  border: 1.5px solid var(--dw-border-focus);
+  box-shadow: 0 0 0 2px var(--dw-border-focus);
+}
+.dw-text-field[data-invalid] .dw-text-field__input {
+  border-color: var(--dw-text-danger);
+}
+.dw-text-field__note {
+  margin: 0;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-text-field[data-invalid] .dw-text-field__note {
+  color: var(--dw-text-danger);
+}
+
+.dw-language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dw-space-2);
+  padding: 4px;
+  border: 1px solid var(--dw-material-glass-edge);
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-material-glass-thick);
+  backdrop-filter: var(--dw-ui-glass-control-blur);
+  box-shadow: var(--dw-ui-glass-control-shadow);
+}
+.dw-language-switch__option {
+  padding: 6px 12px;
+  border: 0.5px solid transparent;
+  border-radius: var(--dw-radius-full);
+  background: none;
+  color: var(--dw-text-secondary);
+  font:
+    500 12px / 16px "Geist",
+    "Readex Pro",
+    sans-serif;
+  cursor: default;
+}
+.dw-language-switch__option[lang="ar"] {
+  font-family: "Readex Pro", sans-serif;
+}
+.dw-language-switch__option[aria-checked="true"] {
+  border-color: var(--dw-material-glass-edge);
+  background: var(--dw-material-selected);
+  box-shadow: var(--dw-ui-shadow-xs);
+  color: var(--dw-text-primary);
+}

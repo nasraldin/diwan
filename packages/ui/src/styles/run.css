@@ -1,0 +1,275 @@
+/* Run Row (132:862), Timeline Event (132:166574), Key Value Row (132:166404), Terminal (132:219745). */
+.dw-run-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dw-space-12);
+  padding-block: var(--dw-space-10);
+  padding-inline: 14px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: var(--dw-radius-lg);
+  background: var(--dw-material-group);
+}
+.dw-run-row__open {
+  display: flex;
+  flex: 1 0 0;
+  align-items: center;
+  gap: var(--dw-space-12);
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: default;
+}
+.dw-run-row__main {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.dw-run-row__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+.dw-run-row__key {
+  color: var(--dw-text-tertiary);
+  font:
+    400 12px / 18px "Geist Mono",
+    ui-monospace,
+    monospace;
+}
+.dw-run-row__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--dw-text-primary);
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+.dw-run-row__activity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+.dw-run-row__activity-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-run-row__dot {
+  flex-shrink: 0;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-status-running);
+}
+.dw-run-row[data-state="running"] .dw-run-row__dot {
+  animation: dw-pulse 1.6s ease-in-out infinite;
+}
+.dw-run-row[data-state="paused"] .dw-run-row__dot,
+.dw-run-row[data-state="queued"] .dw-run-row__dot {
+  background: var(--dw-status-idle);
+}
+.dw-run-row[data-state="waiting"] .dw-run-row__dot {
+  background: var(--dw-status-needs-you);
+}
+/* Motion only for live state (U7), and none for people who turn it off. */
+@keyframes dw-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dw-status-running) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--dw-status-running) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dw-run-row[data-state="running"] .dw-run-row__dot {
+    animation: none;
+  }
+}
+.dw-run-row__criteria {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  color: var(--dw-text-secondary);
+  font:
+    400 12px / 18px "Geist Mono",
+    ui-monospace,
+    monospace;
+}
+.dw-run-row__criteria .dw-progress {
+  inline-size: 80px;
+}
+.dw-run-row__cost {
+  color: var(--dw-text-secondary);
+  font:
+    400 12px / 18px "Geist Mono",
+    ui-monospace,
+    monospace;
+  white-space: nowrap;
+}
+.dw-run-row__control {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--dw-bg-subtle);
+  color: var(--dw-icon-default);
+  cursor: default;
+}
+.dw-run-row__control:hover:not(:disabled) {
+  color: var(--dw-icon-strong);
+}
+
+.dw-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dw-timeline-event {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dw-space-12);
+}
+.dw-timeline-event__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  align-self: stretch;
+}
+.dw-timeline-event__tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 8px;
+  color: var(--dw-icon-on-accent);
+}
+.dw-timeline-event[data-kind="step"] .dw-timeline-event__tile {
+  background: var(--dw-tile-blue);
+}
+.dw-timeline-event[data-kind="tool"] .dw-timeline-event__tile {
+  background: var(--dw-tile-gray);
+}
+.dw-timeline-event[data-kind="test"] .dw-timeline-event__tile {
+  background: var(--dw-tile-green);
+}
+.dw-timeline-event__line {
+  flex: 1 0 0;
+  inline-size: 2px;
+  min-block-size: 28px;
+  background: var(--dw-border-default);
+}
+.dw-timeline-event__body {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+  padding-block-end: 14px;
+}
+.dw-timeline-event__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dw-timeline-event__title {
+  color: var(--dw-text-primary);
+  font: 500 13px / var(--dw-body-s-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-strong-ls);
+}
+.dw-timeline-event__time {
+  color: var(--dw-text-tertiary);
+  font:
+    400 12px / 18px "Geist Mono",
+    ui-monospace,
+    monospace;
+}
+.dw-timeline-event__detail {
+  overflow-wrap: anywhere;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+
+.dw-key-value-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-material-group);
+}
+.dw-key-value-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dw-space-12);
+  padding: var(--dw-space-12);
+  border-radius: var(--dw-radius-xl);
+  color: var(--dw-text-primary);
+}
+.dw-key-value-row__key {
+  flex: 1 0 0;
+  min-inline-size: 0;
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-ls);
+}
+.dw-key-value-row__value {
+  flex: 1 0 0;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+
+.dw-terminal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dw-ink-950);
+}
+.dw-terminal__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--dw-bg-surface);
+  color: var(--dw-text-tertiary);
+  font:
+    400 12px / 18px "Geist Mono",
+    ui-monospace,
+    monospace;
+}
+.dw-terminal__dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-status-idle);
+}
+.dw-terminal[data-state="live"] .dw-terminal__dot {
+  background: var(--dw-status-done);
+}
+.dw-terminal__screen {
+  padding: 12px 14px;
+}

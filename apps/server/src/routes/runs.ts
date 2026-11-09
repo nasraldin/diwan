@@ -38,6 +38,9 @@ export interface RunRouteOptions {
   now: () => Date;
 }
 
+/** A paused run resumes; a failed one is retried from its last checkpoint (S04 Retry). */
+const RESUMABLE: ReadonlySet<string> = new Set(["paused", "failed"]);
+
 const REFUSAL_MESSAGES: Record<RunnerCommandError["code"], string> = {
   at_capacity: M.runRefusedAtCapacity,
   unknown_adapter: M.runRefusedUnknownAdapter,
@@ -220,10 +223,10 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
   registerRoute(app, resumeRun, async ({ params }) => {
     const paused = await runs.get(params.runId);
     if (paused === null) return { status: 404, body: apiError("not_found") };
-    if (paused.run.state !== "paused") return { status: 409, body: apiError("run_not_active") };
+    if (!RESUMABLE.has(paused.run.state)) return { status: 409, body: apiError("run_not_active") };
     const record = await runs.transaction(async (tx) => {
       const locked = await runs.get(paused.run.id, tx, true);
-      if (locked?.run.state !== "paused") return null;
+      if (locked === null || !RESUMABLE.has(locked.run.state)) return null;
       const continued = await runs.create(
         {
           id: randomUUID(),
@@ -254,8 +257,8 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
     if (record === null) return { status: 409, body: apiError("run_not_active") };
     const failure = await dispatch(record);
     if (failure !== null) {
-      // Nothing continues the paused run, so it stays paused and can be resumed again.
-      await publishState(paused.run.id, "paused", false);
+      // Nothing continues the run, so it goes back to how it was and can be resumed again.
+      await publishState(paused.run.id, paused.run.state, paused.run.state === "failed");
       return failure;
     }
     return { status: 201, body: (await runs.get(record.run.id))?.run ?? record.run };

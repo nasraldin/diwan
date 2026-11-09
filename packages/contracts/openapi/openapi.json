@@ -2482,11 +2482,11 @@
     "/v1/runs/{runId}/resume": {
       "post": {
         "operationId": "resumeRun",
-        "summary": "Resume a paused run",
+        "summary": "Resume a paused run, or retry a failed one",
         "tags": [
           "runs"
         ],
-        "description": "Starts a new run on the same branch, sandbox and machine that continues from the paused run's checkpoint and handoff note (`handoffFrom`). The paused run is then handed off.",
+        "description": "Starts a new run on the same branch, sandbox and machine that continues from the run's last checkpoint and handoff note (`handoffFrom`). The paused or failed run is then handed off.",
         "parameters": [
           {
             "name": "runId",

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { Run, RunState } from "../entities/run.js";
+import type { RunState } from "../entities/run.js";
+import { Run } from "../entities/run.js";
 import { RunEvent } from "../events/run-events.js";
 import { ValidationMessage as M } from "../messages.js";
 import { Id } from "../primitives.js";
@@ -195,9 +196,9 @@ export const resumeRun = defineRoute({
   operationId: "resumeRun",
   method: "POST",
   path: "/v1/runs/{runId}/resume",
-  summary: "Resume a paused run",
+  summary: "Resume a paused run, or retry a failed one",
   description:
-    "Starts a new run on the same branch, sandbox and machine that continues from the paused run's checkpoint and handoff note (`handoffFrom`). The paused run is then handed off.",
+    "Starts a new run on the same branch, sandbox and machine that continues from the run's last checkpoint and handoff note (`handoffFrom`). The paused or failed run is then handed off.",
   tags,
   auth: "owner",
   params: RunParams,

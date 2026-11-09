@@ -1,20 +1,25 @@
+import { hostname } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
-import { BrowserWindow, app, ipcMain, safeStorage } from "electron";
+import { BrowserWindow, app, dialog, ipcMain, protocol, safeStorage } from "electron";
 
 import { EmbeddedControlPlane } from "../control-plane/control-plane.js";
 import { postgresBinaries } from "../control-plane/postgres.js";
 import { vendoredPath } from "../vendor/vendor.js";
-import { registerControlPlaneIpc } from "./ipc.js";
+import { SESSION_CHANNELS } from "./channels.js";
+import { EventStream } from "./event-stream.js";
+import { registerControlPlaneIpc, registerPreferencesIpc, registerSessionIpc } from "./ipc.js";
 import { DATA_DIR_NAME, resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
+import { type Preferences, PreferencesStore } from "./preferences.js";
+import { APP_SCHEME, PAGE_URL, serveAppRequest } from "./protocol.js";
+import { OwnerSession } from "./session.js";
 import { safeStorageProtector } from "./safe-storage.js";
 
 /**
  * Electron main process: the thin layer around the embedded control plane. It picks the data
  * folder, keeps one app per folder, wires the Keychain and the IPC bridge, and stops everything
- * in order before the app quits. The renderer page is DIW-113's; this one only carries the
- * preload bridge.
+ * in order before the app quits. The page is served from `diwan://app/` (src/main/protocol.ts).
  */
 
 app.setName(app.isPackaged ? DATA_DIR_NAME.packaged : DATA_DIR_NAME.development);
@@ -26,15 +31,38 @@ const dataDir = resolveDataDir(process.env, {
 app.setPath("userData", dataDir);
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const pageFile = join(here, "..", "renderer", "index.html");
-const pageUrl = pathToFileURL(pageFile).href;
+const rendererRoot = join(here, "..", "renderer");
 
+// Before ready: the app scheme is a standard, secure origin (fetch, relative URLs, storage).
+protocol.registerSchemesAsPrivileged([
+  { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
+]);
+
+const preferences = new PreferencesStore(dataDir, app.getPreferredSystemLanguages());
 let window: BrowserWindow | null = null;
+let locale: Preferences["locale"] = "en";
+
+/**
+ * The window controls sit inside the sidebar on the start side (docs/12 §5.1): top-left in
+ * English, top-right in Arabic, 24 px from the window's corner as in the Figma frames.
+ */
+const TRAFFIC_LIGHTS = { inset: 24, width: 52 } as const;
+function placeWindowButtons(target: BrowserWindow): void {
+  if (process.platform !== "darwin" || target.isDestroyed()) return;
+  const [width = 0] = target.getContentSize();
+  const x =
+    locale === "ar" ? width - TRAFFIC_LIGHTS.inset - TRAFFIC_LIGHTS.width : TRAFFIC_LIGHTS.inset;
+  target.setWindowButtonPosition({ x, y: TRAFFIC_LIGHTS.inset });
+}
 
 function createWindow(): BrowserWindow {
   const created = new BrowserWindow({
     width: 1280,
     height: 800,
+    minWidth: 960,
+    minHeight: 640,
+    titleBarStyle: "hiddenInset",
+    trafficLightPosition: { x: TRAFFIC_LIGHTS.inset, y: TRAFFIC_LIGHTS.inset },
     webPreferences: {
       preload: join(here, "preload.cjs"),
       sandbox: true,
@@ -49,7 +77,11 @@ function createWindow(): BrowserWindow {
   created.on("closed", () => {
     if (window === created) window = null;
   });
-  void created.loadURL(pageUrl);
+  created.on("resize", () => {
+    placeWindowButtons(created);
+  });
+  placeWindowButtons(created);
+  void created.loadURL(PAGE_URL);
   return created;
 }
 
@@ -106,7 +138,13 @@ if (!app.requestSingleInstanceLock()) {
     });
   }
 
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
+    protocol.handle(APP_SCHEME, (request) => serveAppRequest(rendererRoot, request));
+    locale = (await preferences.get()).locale;
+    registerPreferencesIpc(ipcMain, preferences, (saved) => {
+      locale = saved.locale;
+      if (window !== null) placeWindowButtons(window);
+    });
     const running = new EmbeddedControlPlane({
       dataDir,
       // The guard, the API and Postgres run outside Electron, so packaged they are the
@@ -127,8 +165,54 @@ if (!app.requestSingleInstanceLock()) {
       logLevel: app.isPackaged ? "info" : "debug",
     });
     controlPlane = running;
+
+    const send = (channel: string, value: unknown) => {
+      if (window !== null && !window.webContents.isDestroyed())
+        window.webContents.send(channel, value);
+    };
+    const session = new OwnerSession({
+      dataDir,
+      protector: safeStorageProtector(safeStorage),
+      device: () => ({
+        name:
+          hostname()
+            .replace(/\.local$/, "")
+            .slice(0, 80) || "Mac",
+        platform: "macos",
+        locale,
+      }),
+      onChange: (state) => {
+        send(SESSION_CHANNELS.session, state);
+        if (state.status === "signed_in") stream.start();
+        else stream.stop();
+      },
+    });
+    const stream = new EventStream({
+      session,
+      onEvent: (event) => {
+        send(SESSION_CHANNELS.event, event);
+      },
+      onConnected: (connected) => {
+        send(SESSION_CHANNELS.connected, connected);
+      },
+    });
+    registerSessionIpc(ipcMain, session, async () => {
+      const options = { properties: ["openDirectory" as const] };
+      const picked =
+        window === null
+          ? await dialog.showOpenDialog(options)
+          : await dialog.showOpenDialog(window, options);
+      return picked.canceled ? null : (picked.filePaths[0] ?? null);
+    });
+    // The session and the event stream follow the embedded API: usable only while it is ready.
+    running.subscribe((status) => {
+      const url = status.phase === "ready" || status.phase === "degraded" ? status.serverUrl : null;
+      void session.setServer(url).catch((error: unknown) => {
+        running.logger.error({ err: error }, "session restore failed");
+      });
+      stream.setServer(url);
+    });
     registerControlPlaneIpc(ipcMain, running, {
-      trustedUrl: pageUrl,
       targets: () => (window === null ? [] : [window.webContents]),
     });
     running.logger.info({ packaged: app.isPackaged }, "app ready");

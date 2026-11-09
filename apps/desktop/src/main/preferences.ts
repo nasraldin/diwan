@@ -1,0 +1,61 @@
+import { randomUUID } from "node:crypto";
+import { readFile, rename, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { Locale } from "@diwan/contracts";
+
+import { Preferences } from "./preferences-schema.js";
+
+export { Preferences } from "./preferences-schema.js";
+
+/** The first language: the Mac's own when it prefers Arabic, otherwise English. */
+export function defaultLocale(systemLanguages: readonly string[]): Locale {
+  const first = systemLanguages[0]?.toLowerCase() ?? "";
+  return first === "ar" || first.startsWith("ar-") ? "ar" : "en";
+}
+
+export class PreferencesStore {
+  readonly file: string;
+  private current: Preferences | null = null;
+  private readonly systemLanguages: readonly string[];
+  private writing: Promise<void> = Promise.resolve();
+
+  constructor(dataDir: string, systemLanguages: readonly string[]) {
+    this.file = join(dataDir, "preferences.json");
+    this.systemLanguages = systemLanguages;
+  }
+
+  /** The saved preferences; defaults when there is no file. A damaged file is replaced by defaults. */
+  async get(): Promise<Preferences> {
+    if (this.current !== null) return this.current;
+    const text = await readFile(this.file, "utf8").catch((error: unknown) => {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    });
+    let parsed: Preferences | null = null;
+    if (text !== null) {
+      try {
+        const result = Preferences.safeParse(JSON.parse(text));
+        parsed = result.success ? result.data : null;
+      } catch {
+        parsed = null;
+      }
+    }
+    this.current = parsed ?? { version: 1, locale: defaultLocale(this.systemLanguages) };
+    return this.current;
+  }
+
+  /** Saves the UI language (atomically: a crash never leaves half a file). */
+  async setLocale(locale: Locale): Promise<Preferences> {
+    const next: Preferences = { ...(await this.get()), locale: Locale.parse(locale) };
+    this.current = next;
+    const write = async () => {
+      const temporary = `${this.file}.${randomUUID()}.tmp`;
+      await writeFile(temporary, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
+      await rename(temporary, this.file);
+    };
+    this.writing = this.writing.then(write, write);
+    await this.writing;
+    return next;
+  }
+}

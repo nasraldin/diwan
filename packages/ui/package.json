@@ -37,7 +37,8 @@
     "@diwan/tokens": "workspace:*",
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/geist-mono": "catalog:",
-    "@fontsource-variable/readex-pro": "catalog:"
+    "@fontsource-variable/readex-pro": "catalog:",
+    "@radix-ui/react-dialog": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:"

@@ -5,5 +5,7 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "test", "e2e", "scripts", "vitest.config.ts"]
+  "include": ["src", "test", "e2e", "scripts", "vitest.config.ts", "vite.config.ts"],
+  // The page has its own config with DOM types (src/renderer/tsconfig.json).
+  "exclude": ["src/renderer"]
 }
