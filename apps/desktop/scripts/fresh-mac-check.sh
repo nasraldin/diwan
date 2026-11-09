@@ -108,7 +108,9 @@ entitlements() {
     plutil -convert json -o - - 2>/dev/null | sed 's/com\.apple\.security\.cs\.//g' || true
 }
 RES="$APP/Contents/Resources"
-PG="$RES/app.asar.unpacked/node_modules/@embedded-postgres/darwin-$(uname -m)/native"
+arch=$(uname -m)
+if [[ "$arch" == x86_64 ]]; then arch=x64; fi
+PG="$RES/app.asar.unpacked/node_modules/@embedded-postgres/darwin-$arch/native"
 for file in "$APP" "$APP/Contents/Frameworks/"*.app \
   "$APP/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler" \
   "$RES"/vendor/node/*/*/node "$RES"/vendor/temporal/*/*/temporal \
@@ -137,7 +139,7 @@ open_app
 port_line
 [[ "$(shasum -a 256 "$KEY" | cut -d' ' -f1)" == "$first_key" ]] || fail "secret key changed"
 echo "secret key unchanged"
-inits=$(grep -c '"msg":"initialising the database folder"' "$LOG")
+inits=$(grep -c '"msg":"initialising the database folder"' "$LOG" || true)
 ((inits == 1)) || fail "the database folder was initialised $inits times"
 echo "database folder initialised once, reused"
 health

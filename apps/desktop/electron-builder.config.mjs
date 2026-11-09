@@ -37,7 +37,8 @@ export default {
   asar: true,
   // The vendored Node.js runs the guard and the API, and spawn(2) runs Postgres: none of them can
   // read an asar, so they get real files (src/main/paths.ts unpackedPath).
-  asarUnpack: ["dist/control-plane/**", "node_modules/**"],
+  // package.json goes too, so the vendored Node.js reads `"type": "module"` for the guard.
+  asarUnpack: ["package.json", "dist/control-plane/**", "node_modules/**"],
   // No native Node modules: the API runs on the vendored Node.js, and nothing is rebuilt for Electron.
   npmRebuild: false,
   nodeGypRebuild: false,
