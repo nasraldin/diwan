@@ -120,3 +120,7 @@ docs-only PR. That spends the owner's private-repo Actions minutes.
 ## Open questions
 
 - None.
+
+## Final state (coordinator, 2026-11-09)
+- Codex r1 CHANGES REQUIRED (R1 quoted non-ASCII names skip Swift; R2 stale outputs) → r2 APPROVE at 9f008e6. Main 8f49f52 (DIW-113) merged in; coordinator checked new cross-package reads (tsconfig.base.json global, deploy/** declared, server drizzle journal via dependency). ci-changes.test.sh 15/15; dry-run selects 52 on this branch (ci.yml changed → full).
+- Owner decision pending: make `verify` and `swift client` required checks once public (both report success when skipped).
