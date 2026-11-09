@@ -6,8 +6,8 @@ import type { RunnerTool, RunnerToolKind, RunnerToolName } from "@diwan/contract
 
 import { type ProgramResult, runProgram } from "./program.js";
 
-/** Git older than this cannot do what Diwan needs (worktree features, docs/17 §5 C1). */
-export const MIN_GIT_VERSION = [2, 40] as const;
+/** Git 2.41 adds --attr-source, required for the runner's hardened checkout (docs/17 §5 C1). */
+export const MIN_GIT_VERSION = [2, 41] as const;
 
 export interface ScanOptions {
   /** The environment the probes run in; PATH decides what is installed. Defaults to this process's. */

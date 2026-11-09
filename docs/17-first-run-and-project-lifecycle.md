@@ -108,7 +108,7 @@ The runner detects and reports:
 | Codex | `codex --version`, `codex login status` | same |
 | opencode | `opencode --version`, `opencode auth list` (a stored credential) | same |
 | Gemini CLI | `gemini --version`; signed in when `~/.gemini/oauth_creds.json` exists or `GEMINI_API_KEY` is set (it has no status command) | same |
-| Git | version ≥ 2.40 | required: ready / outdated / missing |
+| Git | version ≥ 2.41 (`--attr-source` is required for the runner’s hardened checkout) | required: ready / outdated / missing |
 | GitHub CLI / glab | optional helpers | info |
 | Package managers | node, pnpm, python (`python3`, then `python`), dotnet, swift | info (used for templates) |
 
