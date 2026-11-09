@@ -226,6 +226,22 @@ Plain Node (no Electron import); the Electron main process (`src/main`) only pas
 - **Restart-safe.** Ports are chosen on the first run and kept (replaced only when another program took one), so URLs survive restarts. A PGDATA without the ready marker (initdb was cut off) is moved aside, never deleted, and initialised again. Before that, an initdb still running from the cut-off first run is stopped from its records (`run/initdb.*.json`) if its identity still matches; Postgres and Temporal are found the same way (`run/postgres.*.json`, `run/temporal.*.json`, checked against the ports recorded in `state.json`, before new ports are chosen). Recovery goes through every record of a part (regular files only: a folder or link with a record's name is skipped, never removed): an exact match is stopped, a record whose program is gone is removed, and a record whose program still runs but is not exactly what we would start is kept and never signalled. A record whose pid now runs a process that cannot be shown to be the recorded one (a reused pid, a time-zone change, a failed `ps` read) is removed without a signal; if that process was in fact ours, it is no longer tracked — the accepted fail-safe residual of the identity check below. A guard's temporary record (`<record>.<guard pid>.tmp`) left by a kill between write and rename is removed by the next recovery pass of its part when it is older than that pass. A live process named by `postmaster.pid` that mentions this PGDATA but is not exactly ours is left alone (Postgres then refuses to start and says why); one that is an unrelated program, or gone, has the stale file removed.
 - **Secret key.** 32 random bytes, made once, stored only as `safeStorage.encryptStringAsync` output (its key is in the macOS Keychain). A key file that cannot be decrypted stops the start with `secret_key_unreadable`; a new key is never made over it, because that would lose every secret the old one encrypted.
 - **Logs.** pino, with the server's redaction, to `logs/control-plane.log`; each child's output to `logs/<part>.log`. Each file rotates at 10 MB and keeps 3 old ones.
+#### 2.7b Packaged desktop app (`apps/desktop/electron-builder.config.mjs`, DIW-107b)
+`pnpm turbo run package --filter @diwan/desktop` builds the workspaces, fetches the pinned programs (`vendor`) and runs electron-builder: `apps/desktop/release/mac-<arch>/Diwan.app` for the build Mac's architecture (bundle id `io.github.nasraldin.diwan`).
+
+| Where in `Diwan.app/Contents/Resources` | What | Why there |
+|---|---|---|
+| `app.asar` | Electron main process, preload, renderer page | Read by Electron only |
+| `app.asar.unpacked/dist/control-plane/` | The control plane, the guard | The vendored Node.js runs the guard; it cannot read an asar |
+| `app.asar.unpacked/node_modules/` | `@diwan/server` and its dependencies, `@embedded-postgres/darwin-<arch>` | The vendored Node.js runs the API; spawn(2) runs Postgres |
+| `vendor/<tool>/<version>/darwin-<arch>/` | Node.js, Temporal CLI (§2.7a) | `vendorRoot()` when packaged |
+
+- The main process maps each path it hands to another program from `app.asar/…` to `app.asar.unpacked/…` (`unpackedPath`); runs from source are unchanged.
+- Workspace packages are copied without sources or tests, only what their `files` publish.
+- Electron fuses: no `ELECTRON_RUN_AS_NODE`, no `NODE_OPTIONS`, no `--inspect`, the app loads only from its asar and checks the asar's integrity, cookies encrypted.
+- Signing and Gatekeeper: [14 §5](14-security-and-privacy.md). `apps/desktop/scripts/fresh-mac-check.sh` is the check for a fresh Mac (no Homebrew, Node.js or Docker; start, quit, start again, force-quit, start again).
+- Limits: one architecture per build (the vendored programs are fetched for the build Mac). The Postgres libraries are copied as files, not links (their package ships them that way), so the app is about 875 MB unpacked, 333 MB zipped.
+
 - **Web** (`apps/web`): the same React app (shared `packages/ui`) built for the browser; no terminals.
 - **iOS** (`apps/ios`): SwiftUI; generated Swift client from OpenAPI; APNs; ActivityKit; WidgetKit.
 - **CLI** (`apps/cli`): thin client over the same API.

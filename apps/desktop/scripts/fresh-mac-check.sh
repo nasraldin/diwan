@@ -23,8 +23,10 @@ fail() {
 }
 
 # Every process of ours names the data folder in its arguments (postgres -D, temporal
-# --db-filename, the API's --diwan-data-dir, the guards), plus the app itself.
-leftovers() { pgrep -fl "$DATA/control-plane" || true; }
+# --db-filename, the API's --diwan-data-dir, the guards, Electron's helpers' --user-data-dir).
+leftovers() { pgrep -fl -- "$DATA" || true; }
+# The control plane's processes alone (no Electron helpers).
+control_plane() { leftovers | grep -v ' Helper' || true; }
 app_pids() { pgrep -x Diwan || true; }
 
 ready_count() {
@@ -100,7 +102,7 @@ codesign --verify --deep --strict "$APP" && echo "codesign --verify --deep --str
 codesign -dv "$APP" 2>&1 | grep -E '^(Identifier|Signature|TeamIdentifier|Runtime Version)'
 echo "quarantine: $(xattr -p com.apple.quarantine "$APP" 2>/dev/null || echo none)"
 
-step "entitlements per program (docs/14 §6)"
+step "entitlements per program (docs/14 §5)"
 entitlements() {
   codesign -d --entitlements - --xml "$1" 2>/dev/null |
     plutil -convert json -o - - 2>/dev/null | sed 's/com\.apple\.security\.cs\.//g' || true
@@ -121,7 +123,7 @@ first_ports=$(port_line)
 first_key=$(shasum -a 256 "$KEY" | cut -d' ' -f1)
 health
 echo "running:"
-leftovers
+control_plane
 
 step "quit (SIGTERM, the same ordered stop as Quit)"
 pkill -TERM -x Diwan

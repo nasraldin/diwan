@@ -1,65 +1,58 @@
 # HANDOFF — DIW-107b Package the desktop app
 
-Branch `diwan/DIW-107b-package-desktop` (from main a7777c8). AC (docs/15): *Packaged app on a fresh
-macOS VM with no Homebrew/Node/Docker starts everything; restart-safe.*
+Branch `diwan/DIW-107b-package-desktop` (from main a7777c8, merged with main 2985faa). AC (docs/15):
+_Packaged app on a fresh macOS VM with no Homebrew/Node/Docker starts everything; restart-safe._
 
-## Plan
+## Plan (as committed first)
 
-### Packaging (`apps/desktop`)
-- **electron-builder** (named by docs/13 §1 Packaging) as an exact-pinned devDependency of
-  `@diwan/desktop` (catalog entry). Install scripts: record what `strictDepBuilds` reports and set
-  each in `allowBuilds` with a reason (docs/13 §6).
-- `apps/desktop/electron-builder.config.*`: macOS `dir` target (the `.app`), arm64 + x64 by host.
-  - `extraResources`: `vendor/<tool>/<version>/<platform>/` → `Contents/Resources/vendor/…`
-    (the path `vendorRoot()` already uses when packaged).
-  - `asarUnpack`: everything the vendored Node.js runs (it cannot read an asar):
-    `dist/control-plane/**` (the guard), `node_modules/**` (`@diwan/server` and its closure,
-    `@embedded-postgres/<platform>` binaries). The asar keeps the Electron main/preload/renderer.
-  - Ad-hoc signing (`identity: "-"`), hardened runtime off (an ad-hoc signature has no team id,
-    so library validation would refuse Electron's own frameworks). Every Mach-O in the bundle
-    (vendored node/temporal, Postgres binaries and dylibs) gets signed by electron-builder's
-    signer; verified with `codesign --verify --deep --strict`.
-- `src/main/unpacked.ts`: maps a path inside `app.asar` to `app.asar.unpacked` for the guard,
-  `@diwan/server/embedded` and the Postgres binaries (spawn cannot run a file inside an asar).
-  Unit test.
-- Scripts: `pnpm --filter @diwan/desktop package` = build + vendor + electron-builder.
-- A packaged-app check (`test/packaged.test.ts`, runs only when `DIWAN_PACKAGED_APP` points at a
-  built `.app`): launches the packaged binary with an empty `DIWAN_DATA_DIR`, waits for `ready`
-  through the preload bridge, quits, relaunches, same ports/data, no orphans.
-
-### Fresh-Mac evidence
-- Tart: pull a vanilla macOS image (no Xcode/Homebrew), clone to `diwan-107b-fresh`, copy the
-  `.app` in, prove `brew`/`node`/`docker` absent, launch with the default data folder, read
-  `logs/control-plane.log` + `/v1/health`, quit, relaunch, same ports/data, no orphans. Delete the
-  VM afterwards (keep the image). `clenvra-ui` is never touched.
-- Quarantine: the ad-hoc app copied in gets `xattr -dr com.apple.quarantine`; record what the
-  owner's notarised build removes.
-
-### Review nits from DIW-107
-- **R13** `records.ts`: the scan takes regular files only (a directory named like a record is
-  skipped, not `rm`-ed); stale `<record>.<pid>.tmp` files of that part older than the recovery
-  pass are removed. Tests in `src/control-plane/records.test.ts`, seen failing first.
-- **R14** docs/03 §2.7a: a record is also removed when its pid now runs something else (reused
-  pid, time-zone change, failed `ps` read) — the accepted fail-safe residual. Test asserting it.
-
-### Docs
-docs/03 §2.7a (packaging layout, R14), docs/13 (electron-builder pin, allowBuilds, packaging),
-docs/14 (ad-hoc vs notarised), docs/15 row unchanged.
-
-### Unknowns
-- How electron-builder 26 collects a pnpm workspace's prod deps (`@diwan/server` is `workspace:*`)
-  and whether it keeps the Postgres dylib symlinks — verified by inspecting the built `.app`.
-- Keychain/safeStorage in a Tart VM GUI session launched over SSH.
+Packaging with electron-builder (docs/13), vendored programs in `Resources/vendor`, guard +
+`@diwan/server` + Postgres unpacked from the asar, ad-hoc signing; fresh-Mac evidence in a Tart VM;
+review nits R13/R14 from DIW-107.
 
 ## Done
-- (nothing yet)
 
-## Next
-- R13/R14, then packaging.
+- **Packaging** `apps/desktop/electron-builder.config.mjs`, `pnpm turbo run package --filter @diwan/desktop`
+  → `apps/desktop/release/mac-arm64/Diwan.app`. Layout in docs/03 §2.7b. `unpackedPath()`
+  (`src/main/paths.ts`) maps the guard, the API entry and the Postgres binaries to `app.asar.unpacked`.
+  Electron fuses set (no RunAsNode / NODE_OPTIONS / --inspect, asar-only + integrity, cookie encryption).
+- **Per-program entitlements** (security review finding): `src/packaging/entitlements.ts` +
+  `build/entitlements/*.plist`, wired through electron-builder's own signer. Developer ID build never has
+  `disable-library-validation`; ad-hoc adds it only to the app/helpers and the Postgres programs. Each
+  need was tested: Node aborts without `allow-jit`; ad-hoc Postgres fails dyld without DLV; Temporal runs
+  with none. Table in docs/14 §5.
+- **Fresh-Mac evidence**: `apps/desktop/scripts/fresh-mac-check.sh`, run on a fresh clone of
+  `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (macOS 26.6.2, Gatekeeper turned on) → PASS
+  (transcript in the PR). VM `diwan-107b-fresh` deleted afterwards; base image kept; `clenvra-ui` untouched.
+- **Gatekeeper**: tested in a separate fresh VM — a download-quarantined ad-hoc copy is held at launch
+  (stopped before dyld, no data folder); removing the quarantine afterwards does not free that copy;
+  removing it before the first open works (ready). docs/14 §5.
+- **R13** `records.ts`: regular files only; stale `<record>.<pid>.tmp` removed by the part's next pass.
+  Tests `reapRecords and odd files in run/ (R13)` (seen failing first).
+- **R14** docs/03 §2.7a + test `a record whose pid now runs something else (R14)`.
+- electron-builder 26.18.0 (catalog, exact); `electron-winstaller: false` in allowBuilds (Windows-only script).
 
 ## Decisions
 
-## Open questions
+- Bundle id `io.github.nasraldin.diwan` (no domain named in the docs). Cost if wrong: change before the
+  first notarised release; after it, Keychain items and preferences are tied to it.
+- Whole `node_modules` unpacked (everything the vendored Node.js runs must be real files); asar keeps only
+  the Electron main/preload/renderer.
+- `grantFileProtocolExtraPrivileges` fuse left on: the window loads `file://…/app.asar/dist/renderer`
+  and the IPC trust check compares that URL; turning it off needs a custom protocol (DIW-113's page).
+- `mac` target `dir` only; a dmg/zip for distribution comes with the notarised build.
+
+## Open questions / limitations
+
+- One architecture per build (vendor CLI fetches the build Mac's platform).
+- Ad-hoc Keychain access is bound to the build: each new ad-hoc build prompts once for "Diwan Safe
+  Storage"; while that prompt is open, Quit waits (stop waits for the pending start). Developer ID removes it.
+- No packaged-app test in CI (needs macOS + a GUI session + Keychain); the VM script is the check.
 
 ## Owner-only
-- Developer ID signing + notarisation (identity, Apple ID/app-specific password or API key).
+
+- Developer ID Application certificate (`CSC_NAME`), notarisation credentials, then `notarize: true`.
+
+## Verification
+
+- `pnpm verify` on the merged result: 49/49 tasks; desktop 16 files / 119 tests.
+- VM: `fresh-mac-check.sh` → `== PASS`.

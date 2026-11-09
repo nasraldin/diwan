@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entitlementsFor } from "./entitlements.js";
+import { type SignOptions, entitlementsFor, withEntitlementsPerFile } from "./entitlements.js";
 
 const app = "/out/mac-arm64/Diwan.app";
 const resources = `${app}/Contents/Resources`;
@@ -47,5 +47,32 @@ describe("entitlementsFor", () => {
     expect(of(files.temporal)).toBe("none");
     expect(of(files.crashpad)).toBe("none");
     expect(of(files.libpq)).toBe("none");
+  });
+});
+
+describe("withEntitlementsPerFile", () => {
+  it("keeps electron-builder's per-file options and swaps in each file's own plist", async () => {
+    const seen: SignOptions[] = [];
+    const sign = withEntitlementsPerFile(
+      (options) => {
+        seen.push(options);
+        return Promise.resolve();
+      },
+      { adHoc: false, plistDir: "/plists" },
+    );
+    await sign({
+      app,
+      optionsForFile: () => ({ hardenedRuntime: true, entitlements: "/default.plist" }),
+    });
+    const perFile = seen[0]?.optionsForFile;
+    expect(seen[0]?.["app"]).toBe(app);
+    expect(perFile?.(files.node)).toEqual({
+      hardenedRuntime: true,
+      entitlements: "/plists/jit.plist",
+    });
+    expect(perFile?.(files.temporal)).toEqual({
+      hardenedRuntime: true,
+      entitlements: "/plists/none.plist",
+    });
   });
 });
