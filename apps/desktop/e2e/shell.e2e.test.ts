@@ -387,6 +387,8 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
 
   it("pauses a run at its account's limit with the reset time, and resumes it (R10)", async () => {
     await page.getByRole("button", { name: "Home" }).click();
+    // Home settles first: with no run left there is one Start a run button.
+    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: "Start a run" }).click();
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Receipt totals");
@@ -408,6 +410,8 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
 
   it("pauses a run its machine dropped (the runner restarted) instead of showing it Running (R1)", async () => {
     await page.getByRole("button", { name: "Home" }).click();
+    // Home settles first: with no run left there is one Start a run button.
+    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: "Start a run" }).click();
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Webhook retries");

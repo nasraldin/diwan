@@ -75,6 +75,10 @@ custom protocol and `grantFileProtocolExtraPrivileges` off.
 - Cosmetic: summary strip per pause reason (`run.paused.summary.*`); a paused run's elapsed
   time stops at its last event.
 - All six new tests seen failing on the previous code (stash check).
+- Verification: CI green on 26d4c14; shell e2e 9/9 (four runs in a row after the Home-settle
+  wait); desktop suite 176 passed / 11 skipped. Local `pnpm verify --force` failed twice on
+  desktop control-plane integration tests (start timeouts, different test each time) while the
+  machine's load average was ~40 from other agents; they pass alone and in CI.
 
 ## Verification (merged head)
 - `pnpm verify --force`: 49/49 tasks; `e2e/shell.e2e.test.ts` 7/7; `e2e/app.e2e.test.ts` 1/1.
