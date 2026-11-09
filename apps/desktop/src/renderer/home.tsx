@@ -43,6 +43,7 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
   const { t, intl } = useT();
   const connection = useConnection();
   const [starting, setStarting] = useState(false);
+  // A message key, translated when shown, so it follows a live language switch.
   const [problem, setProblem] = useState<string | null>(null);
   const online = runners.filter((runner) => runner.state === "online").length;
   const running = runs?.filter((run) => run.state !== "paused").length ?? 0;
@@ -51,7 +52,7 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
     try {
       await api.pauseRun(run.id);
     } catch (error) {
-      setProblem(t(`error.${toApiError(error).code}`));
+      setProblem(`error.${toApiError(error).code}`);
     }
   };
   return (
@@ -96,7 +97,7 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
                 </CapsuleButton>
               )}
             </div>
-            {problem !== null && <InlineAlert tone="Error" title={problem} />}
+            {problem !== null && <InlineAlert tone="Error" title={t(problem)} />}
             {failed && runs === null ? (
               <InlineAlert
                 tone="Error"

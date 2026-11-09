@@ -141,6 +141,7 @@ export function RunView({
   const [run, setRun] = useState<Run | null>(null);
   const [tab, setTab] = useState<Tab>("timeline");
   const [busy, setBusy] = useState(false);
+  // A message key, translated when shown, so it follows a live language switch.
   const [problem, setProblem] = useState<string | null>(null);
   const events = useRunEvents(runId);
   useEffect(() => {
@@ -161,7 +162,7 @@ export function RunView({
     } catch (error) {
       const apiError = toApiError(error);
       const issue = apiError.issues[0];
-      setProblem(issue === undefined ? t(`error.${apiError.code}`) : t(issue.message));
+      setProblem(issue === undefined ? `error.${apiError.code}` : issue.message);
     } finally {
       setBusy(false);
     }
@@ -293,7 +294,7 @@ export function RunView({
             )}
           </div>
           <div className="dw-run-body">
-            {problem !== null && <InlineAlert tone="Error" title={problem} />}
+            {problem !== null && <InlineAlert tone="Error" title={t(problem)} />}
             {paused && (
               <Banner
                 tone="Warning"

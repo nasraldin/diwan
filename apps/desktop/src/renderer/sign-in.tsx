@@ -65,11 +65,12 @@ export function StartingSurface({
 export function SignIn({ reason }: { reason: "expired" | "locked" | null }): React.JSX.Element {
   const { t } = useT();
   const [password, setPassword] = useState("");
+  // The message key, not its text, so the error follows a live language switch.
   const [error, setError] = useState<string | null>(
     reason === "locked"
-      ? t("error.session_locked")
+      ? "error.session_locked"
       : reason === "expired"
-        ? t("error.unauthorized")
+        ? "error.unauthorized"
         : null,
   );
   const [busy, setBusy] = useState(false);
@@ -81,9 +82,7 @@ export function SignIn({ reason }: { reason: "expired" | "locked" | null }): Rea
     setBusy(false);
     if (outcome.ok) return;
     setPassword("");
-    setError(
-      outcome.code === "unauthorized" ? t("signIn.wrongPassword") : t(`error.${outcome.code}`),
-    );
+    setError(outcome.code === "unauthorized" ? "signIn.wrongPassword" : `error.${outcome.code}`);
   };
   return (
     <div className="dw-centre">
@@ -99,7 +98,7 @@ export function SignIn({ reason }: { reason: "expired" | "locked" | null }): Rea
             autoComplete="current-password"
             autoFocus
             value={password}
-            error={error ?? undefined}
+            error={error === null ? undefined : t(error)}
             onChange={(event) => {
               setPassword(event.target.value);
             }}

@@ -32,6 +32,7 @@ export function StartRunDialog({
   const [folder, setFolder] = useState("");
   const [title, setTitle] = useState("");
   const [prompt, setPrompt] = useState("");
+  // A message key, translated when shown, so it follows a live language switch.
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -69,7 +70,7 @@ export function StartRunDialog({
     } catch (caught) {
       const apiError = toApiError(caught);
       const issue = apiError.issues[0];
-      setError(issue === undefined ? t(`error.${apiError.code}`) : t(issue.message));
+      setError(issue === undefined ? `error.${apiError.code}` : issue.message);
     } finally {
       setBusy(false);
     }
@@ -201,7 +202,7 @@ export function StartRunDialog({
         </div>
         {error !== null && (
           <p className="dw-form-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
       </form>

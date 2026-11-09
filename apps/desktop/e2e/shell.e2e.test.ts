@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ControlPlaneStatus } from "../src/control-plane/status.js";
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
-import { emptyDataDir, eventually } from "../test/helpers.js";
+import { emptyDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
 /**
  * DIW-113 end to end, on the real app: the page served from diwan://app/, sign-in with the
@@ -241,7 +241,11 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByLabel("Password").fill("not the password");
     await page.getByRole("button", { name: /Sign in/ }).click();
     await page.getByText("That password isn’t right. Try again.").waitFor();
-    await shot("s12-sign-in-wrong.en.light");
+    // The error follows a live language switch (it is kept as a message key, not as text).
+    await setLanguage("ar");
+    await page.getByText("كلمة المرور غير صحيحة. حاول مرة أخرى.").waitFor();
+    await setLanguage("en");
+    await shots("s12-sign-in-wrong");
     await page.getByLabel("Password").fill(OWNER.password);
     await page.getByRole("button", { name: /Sign in/ }).click();
     await page.getByRole("heading", { name: /Nasr\./ }).waitFor();
@@ -262,11 +266,29 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
   });
 
   it("starts a run on a local folder and follows it live", async () => {
+    // The dialog in Arabic (light and dark), cancelled: nothing starts.
+    await setLanguage("ar");
+    await page.getByRole("button", { name: "بدء تشغيل", exact: true }).click();
+    await page.getByLabel("المجلد").fill(folder);
+    await page.getByLabel("العنوان").fill("قواعد الاسترداد عند الإلغاء الجزئي");
+    await page.getByLabel("ما المطلوب من الوكيل؟").fill("work on the refund rules");
+    for (const theme of ["light", "dark"] as const) {
+      await setTheme(theme);
+      await shot(`start-run.ar.${theme}`);
+    }
+    await page.getByRole("button", { name: "إلغاء" }).click();
+    await setTheme("light");
+    await setLanguage("en");
+
     await page.getByRole("button", { name: "Start a run" }).click();
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Refund rules for partial cancellations");
     await page.getByLabel("What should the agent do?").fill("work on the refund rules");
-    await shot("start-run.en.light");
+    for (const theme of ["light", "dark"] as const) {
+      await setTheme(theme);
+      await shot(`start-run.en.${theme}`);
+    }
+    await setTheme("light");
     await page.getByRole("button", { name: "Start run" }).click();
     await page.getByRole("heading", { name: /Refund rules for partial cancellations/ }).waitFor();
     expect(page.url()).toMatch(/^diwan:\/\/app\/index\.html#\/runs\/[0-9a-f-]{36}$/);
@@ -322,5 +344,31 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
     await page.locator(".xterm-rows").getByText("exit 1").waitFor();
     await shots("s04-run-failed");
+  });
+
+  it("shows Offline while the server is away, keeps the page readable, and reconnects", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Running now").waitFor();
+    const banner = page.locator('.dw-banner[data-tone="offline"]');
+    for (const locale of ["en", "ar"] as const) {
+      await setLanguage(locale);
+      for (const theme of ["light", "dark"] as const) {
+        await setTheme(theme);
+        // The real thing: the control plane's server dies; the supervisor restarts it.
+        const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter(
+          (line) => line.command.includes("embedded"),
+        );
+        expect(server).toBeDefined();
+        process.kill(server?.pid ?? 0, "SIGKILL");
+        await banner.waitFor({ timeout: 10_000 });
+        await expect
+          .poll(() => banner.textContent())
+          .toContain(locale === "en" ? "Last synced" : "آخر مزامنة");
+        await shot(`s01-home-offline.${locale}.${theme}`);
+        await banner.waitFor({ state: "detached", timeout: 60_000 });
+      }
+    }
+    await setLanguage("en");
+    await setTheme("light");
   });
 });
