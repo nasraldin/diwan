@@ -22,6 +22,7 @@ export {
   PathGuardError,
   WorktreeError,
 } from "./home.js";
+export { GitFilterError, HardenedGit, UntrustedSandboxError } from "./git.js";
 export {
   FileKeyStore,
   KEYCHAIN_SERVICE,

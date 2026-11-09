@@ -16,6 +16,8 @@ export interface ProgramOptions {
   timeoutMs?: number;
   /** Written to standard input, then closed. Without it stdin is closed at once. */
   input?: string;
+  /** Most output kept per stream before the program counts as failed (default 4 MiB). */
+  maxBuffer?: number;
 }
 
 /**
@@ -37,7 +39,7 @@ export function runProgram(
         timeout: options.timeoutMs ?? 10_000,
         // SIGKILL: a probe that ignores SIGTERM must not outlive its timeout.
         killSignal: "SIGKILL",
-        maxBuffer: 4 * 1024 * 1024,
+        maxBuffer: options.maxBuffer ?? 4 * 1024 * 1024,
         windowsHide: true,
         encoding: "utf8",
       },
