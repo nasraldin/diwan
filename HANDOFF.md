@@ -77,16 +77,40 @@ docs/14 threat table (new row), docs/03 §2.4 run lifecycle + §2.5 failure code
 about runner identity and the channel: not affected.
 
 ## Done
-- Plan.
+- `apps/runner/src/git.ts`: `HardenedGit` (+ `UntrustedSandboxError`, `GitFilterError`,
+  `ownerGitDefaults`); `WorktreeError` moved here (re-exported from home.ts).
+- Every git call in home.ts (main clone) and runs.ts (sandbox) moved to it; old `git()` helper
+  and raw `runProgram("git", …)` calls removed. scan.ts `git --version` unchanged (no repo).
+- New run failure code `GIT_REFUSED` (not retryable).
+- Tests: runs.test.ts "the worktree is untrusted input to git" (a)–(d), seen failing first on
+  2985faa (commit `test(runner): reproduce …`); git.test.ts (10 tests: layout, drivers by any
+  name incl. `=` in the name, fsmonitor/hooks/pager incl. `config.worktree`, filter refusal,
+  prepareWorktree refusal).
+- Docs: docs/14 §2 threat row; docs/03 §2.4 run lifecycle and §2.5 failure codes.
 
 ## Next
-- Tests first, then implementation, docs, PR.
+- Coordinator review; then remove HANDOFF.md before merge.
 
 ## Decisions
-- See Plan. Cost-if-wrong noted in the PR.
+- **Turn drivers off by name rather than refuse repos that define them.** Verified with git
+  2.56 that an empty `filter.<d>.clean/smudge/process` (command scope) disables the driver for
+  add and checkout. Refusing would block every repo with `git lfs install --local`. Cost if
+  wrong: a driver key shape not in the list runs (list follows git-config(1) and gitattributes(5)).
+- **Refuse a checkpoint that needs a filter** (`CHECKPOINT_FAILED`, retryable) instead of
+  committing raw content. Cost: LFS repos must commit LFS files during the run.
+- **No global/system config at all**; identity and global ignore file read as values. Cost: owner
+  global settings that changed checkpoint behaviour (e.g. `core.autocrlf` in global) no longer
+  apply to checkpoints.
+- **Accept both `gitdir:` spellings** (absolute or the relative form) computed from the runner's
+  records, since owners may set `worktree.useRelativePaths`; new sandboxes are created absolute.
+- No ADR: ADR-0015 is identity/channel; this is a runner rule documented in docs/03 and docs/14.
 
 ## Open questions
-- None yet.
+- None. Follow-up proposal: an owner-approved filter allow-list (e.g. `git-lfs` at a fixed
+  path) so LFS sandboxes get real content.
 
 ## Verification
-- Pending.
+- `pnpm verify` on the branch (origin/main 2985faa already merged): `Tasks: 49 successful, 49 total`.
+- Runner: `Test Files 11 passed (11)`, `Tests 113 passed (113)`.
+- Fail-first on the old runner: (a)–(c) `expected '<marker path…>' to be ''` (payload ran),
+  (d) `expected 'MODE=test…' not to contain 'runner-only-value-7f3a'`.
