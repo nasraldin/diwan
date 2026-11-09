@@ -52,6 +52,7 @@ const REFUSAL_MESSAGES: Record<RunnerCommandError["code"], string> = {
   runner_failed: M.runRefusedRunnerFailed,
   run_not_ready: M.runRefusedRunNotReady,
   branch_exists: M.runRefusedBranchExists,
+  git_unsupported: M.runRefusedGitUnsupported,
 };
 
 const apiError = (code: ApiError["code"], issues: ApiError["issues"] = []): ApiError => ({

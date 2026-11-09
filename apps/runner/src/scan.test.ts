@@ -82,7 +82,17 @@ describe.skipIf(process.platform === "win32")("scanTools", () => {
     ]);
   });
 
-  it("marks Git before 2.40 as outdated, and a CLI that fails or hangs as missing or signed out", async () => {
+  it.each([
+    ["2.40.9", "outdated"],
+    ["2.41.0", "ready"],
+  ])("reports Git %s as %s at the checkout attribute-source boundary", async (version, status) => {
+    const bin = await folder();
+    await tool(bin, "git", { "--version": { out: `git version ${version}` } });
+    const tools = await scanTools({ env: { PATH: bin }, home: bin, platform: "linux" });
+    expect(tools.find((entry) => entry.name === "git")).toMatchObject({ version, status });
+  });
+
+  it("marks Git before 2.41 as outdated, and a CLI that fails or hangs as missing or signed out", async () => {
     const bin = await folder();
     const home = await folder();
     await tool(bin, "git", { "--version": { out: "git version 2.39.5" } });

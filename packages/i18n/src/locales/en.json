@@ -180,6 +180,7 @@
   "validation.runRefusedRunnerFailed": "That machine hit a problem starting the run. Check its logs.",
   "validation.runRefusedRunNotReady": "The run is still starting. Try again in a moment.",
   "validation.runRefusedBranchExists": "That folder’s repository already has a branch with this run’s name from an earlier run. Start the run again to get a new name.",
+  "validation.runRefusedGitUnsupported": "That machine needs Git 2.41 or later. Update Git there, then start the run again.",
   "validation.ruleIdsUnique": "Each rule needs its own id. Another rule here already uses this one.",
   "validation.scopeChain": "Fill this in too. A project needs its workspace, a work item its project, and a run its work item and agent.",
   "validation.scopeRefId": "Global applies everywhere, so it has no target. Every other scope needs one.",

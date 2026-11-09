@@ -42,6 +42,7 @@ export const ValidationMessage = {
   runRefusedRunnerFailed: "validation.runRefusedRunnerFailed",
   runRefusedRunNotReady: "validation.runRefusedRunNotReady",
   runRefusedBranchExists: "validation.runRefusedBranchExists",
+  runRefusedGitUnsupported: "validation.runRefusedGitUnsupported",
   ruleIdsUnique: "validation.ruleIdsUnique",
   scopeChain: "validation.scopeChain",
   scopeRefId: "validation.scopeRefId",
