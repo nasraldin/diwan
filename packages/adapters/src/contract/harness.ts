@@ -189,6 +189,7 @@ export async function startRun(
     baseBranch: "main",
     prompt,
     secrets: [],
+    folder: null,
   };
   // Built the way RunManager builds it: an allow-list of the runner's environment plus the run's
   // own values, with a runner-only variable present that must not reach the agent.
