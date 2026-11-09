@@ -408,6 +408,52 @@
       "time": "14:20"
     }
   },
+  "signIn.titleNamed": {
+    "where": ["S12 · Sign in"],
+    "args": {
+      "name": "Nasr"
+    },
+    "note": "Greeting on Sign in with the owner’s preferred name from the last sign-in on this Mac. Without a name, signIn.title is shown."
+  },
+  "signIn.thisMac": {
+    "where": ["S12 · Sign in"],
+    "note": "Under the greeting, where a server connection shows the server’s host: Diwan runs on this Mac. No Figma frame."
+  },
+  "signIn.touchIdWaiting": {
+    "where": ["S12 · Sign in"],
+    "note": "Loading label of the Touch ID button while macOS waits for the fingerprint."
+  },
+  "signIn.showPassword": {
+    "where": ["S12 · Sign in"],
+    "note": "Tooltip and name of the eye toggle in the password field; it stays the same, pressed or not."
+  },
+  "signIn.recoveryHelper": {
+    "where": ["S12 · Sign in"],
+    "note": "Helper under the recovery code field. The number left is only known after sign-in, so it isn’t shown."
+  },
+  "signIn.backToPassword": {
+    "where": ["S12 · Sign in"],
+    "note": "Recovery code state when this Mac has no Touch ID. No Figma frame."
+  },
+  "signIn.wrongRecoveryCode": {
+    "where": ["S12 · Sign in"],
+    "note": "Field error when the server refuses a recovery code. No Figma frame."
+  },
+  "signIn.passkeyFailed": {
+    "where": ["S12 · Sign in"],
+    "note": "The Touch ID sheet failed (not cancelled). No Figma frame."
+  },
+  "signIn.passkeyNotRecognised": {
+    "where": ["S12 · Sign in"],
+    "note": "The server refused the passkey assertion. No Figma frame."
+  },
+  "signIn.lockedBody": {
+    "where": ["S12 · Sign in"],
+    "args": {
+      "minutes": 1
+    },
+    "note": "Body of the Too many attempts alert. Minutes come from the server (1, 5, 15 or 60); the owner’s other devices get a notification."
+  },
   "policy.explain.mode": {
     "where": ["CLI · diwan config explain"],
     "note": "First line of the explain output: the mode in force.",
@@ -465,6 +511,993 @@
     "where": ["S05 · Approval", "S09 · Settings"],
     "args": {
       "scope": "Global"
+    }
+  },
+  "firstRun.chrome.settingUp": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.provisioning"],
+    "note": "Setting up Diwan itself (first run), not provisioning a project.",
+    "args": {
+      "step": "2"
+    }
+  },
+  "firstRun.chrome.privacyBody": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.run"],
+    "note": "“Runs” is the verb (Diwan runs on your machines), not an agent run."
+  },
+  "firstRun.chrome.footer": {
+    "where": ["S12 · First run", "S12 · Sign in"],
+    "unrelatedTerms": ["glossary.run"],
+    "note": "Footer of the brand screens (A1 Welcome, Sign in). “Runs” is the verb, not an agent run."
+  },
+  "firstRun.welcome.hero": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.welcome.lead": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.run"]
+  },
+  "firstRun.welcome.start": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.welcome.talkInThisLanguage": {
+    "where": ["S12 · First run"],
+    "note": "Shown in the OTHER language's screen: the English text appears on the Arabic welcome and the Arabic text on the English one (docs/19 §4 exception). Write it in this catalog's own language."
+  },
+  "firstRun.welcome.haveDiwan": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.welcome.hintConversation": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.welcome.footerConversation": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.run"]
+  },
+  "firstRun.welcome.overline": {
+    "where": ["S12 · First run"],
+    "note": "Overline: shown in capitals in English by the style; write it in sentence case."
+  },
+  "firstRun.welcome.heroSteps": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.agent"]
+  },
+  "firstRun.welcome.leadSteps": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.welcome.chooseLanguage": {
+    "where": ["S12 · First run"],
+    "note": "Shown in both languages side by side (“Choose your language · اختر لغتك”)."
+  },
+  "firstRun.welcome.languageName": {
+    "where": ["S12 · First run"],
+    "note": "The name of this catalog's language, in that language. Each option of the language picker shows its own catalog's text."
+  },
+  "firstRun.welcome.getStarted": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.welcome.hintSteps": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.step"]
+  },
+  "firstRun.welcome.footerSteps": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.run"]
+  },
+  "firstRun.steps.overline": {
+    "where": ["S12 · First run"],
+    "args": {
+      "step": 2
+    },
+    "note": "Overline over each step page: shown in capitals in English."
+  },
+  "firstRun.steps.back": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.steps.continue": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.steps.changeLater": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.steps.working": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.overline": {
+    "where": ["S12 · First run"],
+    "note": "Overline over the step list (capitals in English)."
+  },
+  "firstRun.sidebar.where": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.run"]
+  },
+  "firstRun.sidebar.account": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.about": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.workspace": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.thisMac": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.myServer": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.accountTouchId": {
+    "where": ["S12 · First run"],
+    "args": {
+      "count": 10
+    },
+    "note": "Done value of “Your account”: Touch ID was added and how many recovery codes were shown."
+  },
+  "firstRun.sidebar.accountPassword": {
+    "where": ["S12 · First run"],
+    "args": {
+      "count": 10
+    },
+    "note": "Done value of “Your account” when Touch ID was skipped."
+  },
+  "firstRun.sidebar.aboutValue": {
+    "where": ["S12 · First run"],
+    "args": {
+      "days": "Sun–Thu",
+      "hours": "09:00–18:00"
+    }
+  },
+  "firstRun.sidebar.workspaceValue": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home",
+      "preset": "Balanced"
+    },
+    "unrelatedTerms": ["glossary.preset"]
+  },
+  "firstRun.sidebar.done": {
+    "where": ["S12 · First run"],
+    "note": "Read by screen readers after a done step's name."
+  },
+  "firstRun.sidebar.upcoming": {
+    "where": ["S12 · First run"],
+    "note": "Read by screen readers after an upcoming step's name."
+  },
+  "firstRun.where.title": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.run"]
+  },
+  "firstRun.where.lead": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.board", "glossary.agent", "glossary.approval"]
+  },
+  "firstRun.where.thisMac": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.where.thisMacDescription": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.where.recommended": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.where.server": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.where.serverDescription": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.address": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.check": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.checking": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.statusChecking": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.statusReachable": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.statusTaken": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.error.invalid_url": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.error.insecure_url": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.error.unreachable": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.error.tls_failed": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.error.not_diwan": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.error.not_ready": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.error.forbidden": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.signInInstead": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.useThisMac": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.useDifferent": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.server.checkAgain": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.title": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.lead": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.approval"]
+  },
+  "firstRun.owner.panelDescription": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.fullName": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.preferredName": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.email": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.emailHelper": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.password": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.confirm": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.showPassword": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.hidePassword": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.strengthWeak": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.strengthFair": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.strengthStrong": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.setupCode": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.setupCodeHelper": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.footnote": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.recoveryCode"]
+  },
+  "firstRun.owner.required": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.emailInvalid": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.passwordShort": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.passwordBreached": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.passwordMismatch": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.setupCodeNeeded": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.setupCodeWrong": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.ownerExists": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.notReady": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.starting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.owner.creating": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.title": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.lead": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.panelDescription": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.touchSensor": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.factEnclave": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.factApprovals": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.approval"]
+  },
+  "firstRun.touchId.cancelledTitle": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.cancelledBody": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.unavailableTitle": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.unavailableBody": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.setUp": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.tryAgain": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.touchId.skip": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.recovery.title": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.recoveryCode"]
+  },
+  "firstRun.recovery.lead": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.recovery.panelDescription": {
+    "where": ["S12 · First run"],
+    "args": {
+      "count": 10
+    }
+  },
+  "firstRun.recovery.listLabel": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.recoveryCode"]
+  },
+  "firstRun.recovery.download": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.recovery.copy": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.recovery.saved": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.recoveryCode"]
+  },
+  "firstRun.recovery.savedHelper": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.recovery.fileTitle": {
+    "where": ["S12 · First run"],
+    "args": {
+      "email": "nasr@example.com"
+    },
+    "unrelatedTerms": ["glossary.recoveryCode"],
+    "note": "First line of the downloaded .txt file, above the codes."
+  },
+  "firstRun.recovery.fileNote": {
+    "where": ["S12 · First run"],
+    "note": "Second line of the downloaded .txt file."
+  },
+  "firstRun.about.title": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Nasr"
+    }
+  },
+  "firstRun.about.titleNoName": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.lead": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.panelDescription": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.timezone": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.timezoneHelper": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.daysHours": {
+    "where": ["S12 · First run"],
+    "note": "Section overline (capitals in English)."
+  },
+  "firstRun.about.days": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.sunThu": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.monFri": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.custom": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.customDays": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.noDays": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.dayRemove": {
+    "where": ["S12 · First run"],
+    "args": {
+      "day": "Friday"
+    },
+    "note": "Takes a day out of the custom working days (the × of its chip)."
+  },
+  "firstRun.about.hours": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.start": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.end": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.timeInvalid": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.quietCaption": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.hear": {
+    "where": ["S12 · First run"],
+    "note": "Section overline (capitals in English)."
+  },
+  "firstRun.about.hear.needs_me_only": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.hear.needs_me_only.description": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.approval"]
+  },
+  "firstRun.about.hear.balanced": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.hear.balanced.description": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.task", "glossary.changeRequest"]
+  },
+  "firstRun.about.hear.everything": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.hear.everything.description": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.title": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.workspace"]
+  },
+  "firstRun.workspace.lead": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.workspace", "glossary.project", "glossary.machine"]
+  },
+  "firstRun.workspace.panelTitle": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.workspace"]
+  },
+  "firstRun.workspace.panelDescription": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.name": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.nameNeeded": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.suggestions": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.suggestWork": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.suggestHome": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.suggestPersonal": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.remove": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home"
+    }
+  },
+  "firstRun.workspace.colour": {
+    "where": ["S12 · First run"],
+    "note": "Section overline (capitals in English)."
+  },
+  "firstRun.workspace.icon": {
+    "where": ["S12 · First run"],
+    "note": "Section overline (capitals in English)."
+  },
+  "firstRun.workspace.colour.indigo": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace colour, read by screen readers."
+  },
+  "firstRun.workspace.colour.green": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace colour, read by screen readers."
+  },
+  "firstRun.workspace.colour.orange": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace colour, read by screen readers."
+  },
+  "firstRun.workspace.colour.red": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace colour, read by screen readers."
+  },
+  "firstRun.workspace.colour.teal": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace colour, read by screen readers."
+  },
+  "firstRun.workspace.colour.blue": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace colour, read by screen readers."
+  },
+  "firstRun.workspace.colour.gray": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace colour, read by screen readers."
+  },
+  "firstRun.workspace.icon.home": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace icon (the picture), read by screen readers."
+  },
+  "firstRun.workspace.icon.board": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace icon (the picture), read by screen readers."
+  },
+  "firstRun.workspace.icon.folder": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace icon (the picture), read by screen readers."
+  },
+  "firstRun.workspace.icon.rocket": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace icon (the picture), read by screen readers."
+  },
+  "firstRun.workspace.icon.sparkle": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace icon (the picture), read by screen readers."
+  },
+  "firstRun.workspace.icon.terminal": {
+    "where": ["S12 · First run"],
+    "note": "Name of a workspace icon (the picture), read by screen readers."
+  },
+  "firstRun.workspace.freedom": {
+    "where": ["S12 · First run"],
+    "note": "Section overline (capitals in English)."
+  },
+  "firstRun.workspace.preset.supervised": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.preset.balanced": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.changeRequest"]
+  },
+  "firstRun.workspace.preset.autopilot": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.fineTune": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.create": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.workspace.creating": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home"
+    }
+  },
+  "firstRun.freedom.overline": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home"
+    },
+    "note": "Overline (capitals in English)."
+  },
+  "firstRun.freedom.title": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.lead": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.panelTitle": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.panelDescription": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home"
+    },
+    "unrelatedTerms": ["glossary.project"]
+  },
+  "firstRun.freedom.preset.supervised": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.preset.balanced": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.changeRequest"]
+  },
+  "firstRun.freedom.preset.autopilot": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.protected": {
+    "where": ["S12 · First run"],
+    "note": "Section header (capitals in English)."
+  },
+  "firstRun.freedom.protectedLocked": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.preset"],
+    "note": "Section header (capitals in English)."
+  },
+  "firstRun.freedom.lockedCaption": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.policy", "glossary.preset"]
+  },
+  "firstRun.freedom.action.secrets.read": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.deploy.production": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.changeAnyTime": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.policy"]
+  },
+  "firstRun.freedom.create": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home"
+    }
+  },
+  "firstRun.freedom.customiseLater": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.overline": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.today": {
+    "where": ["S12 · First run"],
+    "args": {
+      "time": "10:24"
+    },
+    "note": "Above the setup conversation: the time it started."
+  },
+  "firstRun.chat.log": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.diwanSaid": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.youSaid": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.answers": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.placeholder": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.hint": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.message": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.send": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.panelOverline": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.unknown": {
+    "where": ["S12 · First run"],
+    "note": "Scripted reply when the owner types something setup cannot take (no AI in setup)."
+  },
+  "firstRun.chat.where.ask": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.run"],
+    "note": "“Run” is the verb (where Diwan itself runs), not an agent run."
+  },
+  "firstRun.chat.where.explain": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.agent", "glossary.approval", "glossary.board"]
+  },
+  "firstRun.chat.where.done": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.server.ask": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.server.checking": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.server.found": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.server.unreachable": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.server.refused": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.server.taken": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.owner.askName": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.owner.niceToMeet": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Nasr Aldin"
+    }
+  },
+  "firstRun.chat.owner.panelOpened": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.approval"]
+  },
+  "firstRun.chat.owner.passwordShort": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.owner.passwordBreached": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.touchId.created": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.touchId.offer": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.touchId.cancelled": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.touchId.unavailable": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.recovery.touchIdOn": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.recovery.passwordOnly": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.recovery.save": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.recoveryCode"]
+  },
+  "firstRun.chat.recovery.ready": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.askHours": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Nasr"
+    }
+  },
+  "firstRun.chat.about.askHoursUnnamed": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.sunThuReply": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.monFriReply": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.customHours": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.sunThuAnswer": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.monFriAnswer": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.sunThuSet": {
+    "where": ["S12 · First run"],
+    "args": {
+      "hours": "09:00–18:00"
+    }
+  },
+  "firstRun.chat.about.monFriSet": {
+    "where": ["S12 · First run"],
+    "args": {
+      "hours": "09:00–18:00"
+    }
+  },
+  "firstRun.chat.about.customSet": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.askHear": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.about.heard.balanced": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.approval", "glossary.changeRequest", "glossary.task"]
+  },
+  "firstRun.chat.about.heard.needs_me_only": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.approval"]
+  },
+  "firstRun.chat.about.heard.everything": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.workspace.ask": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.project"]
+  },
+  "firstRun.chat.workspace.named": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home"
+    }
+  },
+  "firstRun.chat.freedom.ask": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home"
+    }
+  },
+  "firstRun.chat.freedom.goWith": {
+    "where": ["S12 · First run"],
+    "args": {
+      "preset": "Balanced"
+    },
+    "note": "Quick reply: accept the agent-freedom preset shown."
+  },
+  "firstRun.chat.freedom.explain": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.preset"]
+  },
+  "firstRun.chat.freedom.stricter": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.freedom.explanation": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.changeRequest"],
+    "note": "Scripted answer to “Explain the presets”."
+  },
+  "firstRun.chat.freedom.madeStricter": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.freedom.creating": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home"
+    }
+  },
+  "firstRun.chat.soFar.language": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.languageValue": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.runsOn": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.owner": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.signIn": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.quietHours": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.workspace": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.stateDone": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.stateCurrent": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.stateUpcoming": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.waiting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.serverChecking": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.serverConnected": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.serverUnreachable": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.serverTaken": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.ownerWaiting": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Nasr Aldin"
+    }
+  },
+  "firstRun.chat.soFar.ownerDone": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Nasr Aldin",
+      "email": "nasr@example.com"
+    }
+  },
+  "firstRun.chat.soFar.signInReady": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.touchIdSettingUp": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.provisioning"],
+    "note": "Touch ID is being set up for sign-in; not project provisioning."
+  },
+  "firstRun.chat.soFar.passwordOnly": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.touchIdCodesWaiting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.passwordCodesWaiting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.touchIdAndCodes": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.recoveryCode"]
+  },
+  "firstRun.chat.soFar.passwordAndCodes": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.recoveryCode"]
+  },
+  "firstRun.chat.soFar.hoursWaiting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.hoursHearing": {
+    "where": ["S12 · First run"],
+    "args": {
+      "days": "Sun–Thu",
+      "hours": "09:00–18:00"
+    }
+  },
+  "firstRun.chat.soFar.workspaceWaiting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.workspaceFreedom": {
+    "where": ["S12 · First run"],
+    "args": {
+      "name": "Home",
+      "preset": "Balanced"
     }
   }
 }

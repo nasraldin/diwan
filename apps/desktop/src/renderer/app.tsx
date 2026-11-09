@@ -1,35 +1,151 @@
 import type { DomainEvent, Run, Runner } from "@diwan/contracts";
 import { useCallback, useEffect, useState } from "react";
 
-import type { ControlPlaneStatus, SessionState } from "../main/api.js";
+import type { ConnectionState, ControlPlaneStatus, FlowLayout, SessionState } from "../main/api.js";
 import { api, useServerEvents } from "./api.js";
 import { desktop } from "./bridge.js";
+import { FirstRun } from "./first-run/first-run.js";
+import { type FlowState, initialState, resumeState } from "./first-run/flow.js";
 import { Home } from "./home.js";
 import { useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
 import { SignIn, StartingSurface } from "./sign-in.js";
 
+/** The Mac's own timezone, for B1 and B2 (the owner can change it in B2). */
+const systemTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 /**
- * The window: the embedded control plane must be running, then the owner signed in on this
- * Mac (tokens stay in the main process), then the shell with Home or a run.
+ * What the window shows, decided once the place Diwan runs, the API and the session are known:
+ * - first run (S12) while there is no owner, or the owner has no workspace yet (resumes at B2);
+ * - Sign in when the owner exists and this Mac is signed out;
+ * - the shell otherwise.
+ * A first run started in this window stays on screen until its workspace exists, even though
+ * the session signs in at B1.
  */
+type Screen =
+  | { kind: "loading" }
+  | { kind: "first_run"; initial: FlowState }
+  | { kind: "sign_in" }
+  | { kind: "shell" };
+
 export function App(): React.JSX.Element {
   const [status, setStatus] = useState<ControlPlaneStatus | null>(null);
   const [session, setSession] = useState<SessionState | null>(null);
+  const [connection, setConnection] = useState<ConnectionState | null>(null);
+  const [layout, setLayoutState] = useState<FlowLayout>("conversation");
+  const [screen, setScreen] = useState<Screen>({ kind: "loading" });
+
   useEffect(() => {
     void desktop.controlPlane.getStatus().then(setStatus);
     void desktop.session.get().then(setSession);
+    void desktop.connection.get().then(setConnection);
+    void desktop.preferences.get().then((saved) => {
+      setLayoutState(saved.layout);
+    });
     const offStatus = desktop.controlPlane.onStatus(setStatus);
     const offSession = desktop.session.onChange(setSession);
+    const offConnection = desktop.connection.onChange(setConnection);
     return () => {
       offStatus();
       offSession();
+      offConnection();
     };
   }, []);
-  const ready = status !== null && (status.phase === "ready" || status.phase === "degraded");
-  if (!ready || session === null) return <StartingSurface status={status} />;
-  if (session.status === "signed_out") return <SignIn reason={session.reason} />;
-  return <SignedIn ownerName={session.ownerName} />;
+
+  const setLayout = useCallback((next: FlowLayout) => {
+    setLayoutState(next);
+    void desktop.preferences.setLayout(next);
+  }, []);
+
+  const apiReady =
+    connection?.kind === "server" ||
+    (connection?.kind === "this_mac" &&
+      status !== null &&
+      (status.phase === "ready" || status.phase === "degraded"));
+
+  // Decide the screen, unless a first run is on screen (it ends itself).
+  useEffect(() => {
+    if (screen.kind === "first_run" || connection === null || session === null) return;
+    if (connection.kind === "none") {
+      setScreen({ kind: "first_run", initial: initialState(systemTimeZone()) });
+      return;
+    }
+    if (!apiReady) return;
+    const run = { cancelled: false };
+    void (async () => {
+      const where = connection.kind;
+      if (session.status === "signed_in") {
+        const workspaces = await api.listWorkspaces().catch(() => null);
+        if (run.cancelled || workspaces === null) return;
+        setScreen(
+          workspaces.length === 0
+            ? {
+                kind: "first_run",
+                initial: resumeState(systemTimeZone(), {
+                  signedIn: true,
+                  where,
+                  ownerName: session.ownerName,
+                }),
+              }
+            : { kind: "shell" },
+        );
+        return;
+      }
+      const auth = await desktop.connection.authStatus();
+      if (run.cancelled || auth === null) return;
+      setScreen(
+        auth.ownerExists
+          ? { kind: "sign_in" }
+          : {
+              kind: "first_run",
+              initial: resumeState(systemTimeZone(), { signedIn: false, where }),
+            },
+      );
+    })();
+    return () => {
+      run.cancelled = true;
+    };
+  }, [screen.kind, connection, session, apiReady]);
+
+  // Signing out (or the server ending the session) leaves the shell for Sign in; signing in
+  // decides again (a workspace may still be missing).
+  useEffect(() => {
+    if (screen.kind === "shell" && session?.status === "signed_out") setScreen({ kind: "sign_in" });
+    if (screen.kind === "sign_in" && session?.status === "signed_in") {
+      setScreen({ kind: "loading" });
+    }
+  }, [screen.kind, session]);
+
+  if (screen.kind === "first_run") {
+    return (
+      <FirstRun
+        initial={screen.initial}
+        layout={layout}
+        onLayout={setLayout}
+        controlPlane={status}
+        connection={connection ?? { kind: "none" }}
+        onDone={() => {
+          setScreen({ kind: "shell" });
+        }}
+        onSignIn={() => {
+          setScreen({ kind: "sign_in" });
+        }}
+      />
+    );
+  }
+  if (screen.kind === "sign_in" && session?.status === "signed_out") {
+    return (
+      <SignIn
+        reason={session.reason}
+        ownerName={session.ownerName}
+        host={connection?.kind === "server" ? connection.host : null}
+      />
+    );
+  }
+  if (screen.kind === "shell" && session?.status === "signed_in") {
+    return <SignedIn ownerName={session.ownerName} />;
+  }
+  return <StartingSurface status={connection?.kind === "server" ? null : status} />;
 }
 
 /** Runs and machines, kept live from the event stream, for the shell and its pages. */

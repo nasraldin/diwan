@@ -88,3 +88,21 @@ Section *S12 · First run & sign-in — EN/AR × Light/Dark*. Rows: **EN·Light*
 | Sign in | `11:647` | `12:721` | `16:1370` | `19:1440` |
 
 Arabic copy notes: write "جهاز Mac هذا" (never "الـMac" — bidi breaks it); product names (Touch ID, Secure Enclave, Tailscale, `main`) stay Latin; URLs, codes, times stay LTR.
+
+## Implementation (DIW-111)
+Desktop: `apps/desktop/src/renderer/first-run/` (one flow state in `flow.ts`, rendered by `conversation-layout.tsx` or `steps-layout.tsx`; form bodies in `forms.tsx`), Sign in in `sign-in.tsx`. Bridge and main process: [03 §2.7c](../03-architecture.md). Screenshots of every state in EN·Light, EN·Dark, AR·Light and AR·Dark: `apps/desktop/e2e/screenshots/s12-*` (from `e2e/first-run.e2e.test.ts`).
+
+- **Scripted conversation.** Diwan's messages, quick replies and the "So far" sidebar are derived from the flow state (`transcript.ts`); nothing goes to an AI (P2, [17 L1–L2](../17-first-run-and-project-lifecycle.md)). Typed text answers only the open question (the owner's name in B1, the server address in A2, the workspace name in B3); a digit or a reply's label picks a reply; anything else gets one fixed answer pointing to Step by step. Switching layouts keeps every answer.
+- **A2.** The embedded control plane starts when the owner picks *On this Mac*; B1's Continue waits for it ("Diwan is starting…"). *On my server* checks the URL (`checkServer`); each `ServerConnectionErrorCode` has its own message.
+- **B1.** Weak (< 12 characters) is checked as the owner types; *breached* is the server's answer (the bundled list), shown on the field and, in Conversation, as a Diwan message. On a server that asks for it, a setup-code field appears (no Figma frame).
+- **B1b.** Touch ID through WebAuthn in the page (`webauthn.ts`), the passkey is added with `addPasskey`. Cancelled (the sheet was closed) offers *Try again* and *Skip for now*. A build without Touch ID (unsigned) says so and offers *Skip for now* only.
+- **B1c.** The server's 10 codes (`XXXXX-XXXXX`), *Download .txt* through the macOS save panel, *Copy* to the clipboard; Continue only after the box is ticked. Shown once: a restart after B1 resumes at B2.
+- **B2–B3b.** `updateOwner` saves timezone, hours and how much to hear; `createWorkspace` creates the workspace with its colour, icon and preset, then the window opens Home (S14 comes with DIW-112).
+- **Sign in.** Touch ID first when this build can use it, else the password. Wrong password, the lock (with its length from `retryAfterSeconds`; Touch ID stays available because the server allows passkey sign-in during a lock; recovery codes are locked like the password), recovery code.
+
+**Differences from Figma** (each also in the DIW-111 PR):
+- B3b shows the preset tiles and the *Protected* actions (from the docs/07 §4 catalog: `deploy.production` is Ask, Figma shows Off); the *What agents do alone* / *Building* / *Shipping* lists are left out until docs/07 §8 defines per-action modes for each preset (Figma's values also disagree with the catalog).
+- Not shown because nothing answers them yet: the toolbar *More* button, the panel close button, the composer's attach and microphone buttons, and the replies *Why only one account?*, *Where should I keep them?*, *How do I set up Tailscale?*. B3b no longer invites free text ("just tell me…").
+- Sign in shows no "attempts left" or "codes left" counts (the server does not expose them).
+- Real recovery codes are `XXXXX-XXXXX` (Figma samples `XXXX-XXXX`); the timezone shows its IANA name without the offset.
+- New copy without a Figma frame (owner design questions): password mismatch, setup code, Touch ID unavailable, the six other server errors, custom working days (weekday chips), Sign in on this Mac ("This Mac"), Back to password, wrong recovery code, passkey failures, the lock body with its length, the Conversation fallback answer.

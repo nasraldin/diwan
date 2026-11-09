@@ -45,8 +45,8 @@ flowchart LR
 ### A2 · Where should Diwan run?
 | Option | What happens |
 |---|---|
-| **On this Mac** (recommended to start) | The desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
-| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
+| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never runs one), the desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
+| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). A1 *I already have a Diwan* starts here. The choice is remembered on this Mac (`preferences.json`) and is not changed from first run once an owner is signed in (moving is §10). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
 
 Data folder on the Mac (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`):
 
@@ -85,6 +85,8 @@ Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or M
 ### B3 · First workspace
 Name, colour, icon, default autonomy preset (Supervised / **Balanced** / Autopilot).
 On **Create**, the user lands on the workspace **Overview** (S14) with the setup checklist.
+
+**Resuming.** Quitting during first run resumes where it stopped: before the owner exists, at B1 on the place chosen in A2; after it (signed in, no workspace yet), at B2. The recovery codes are shown once and are not shown again on resume; regenerate them in Settings → Account if they were not saved.
 
 ## 5. Part C · Setup checklist (inside the workspace)
 

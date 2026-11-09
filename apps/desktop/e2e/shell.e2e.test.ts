@@ -16,7 +16,7 @@ import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { emptyDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
 /**
- * DIW-113 end to end, on the real app: the page served from diwan://app/, sign-in with the
+ * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
  * owner's password, Home › Running now, starting a run on a local git folder through the
  * embedded control plane and a real runner (with a test-only fake agent), pause, resume, stop, a
  * failed run, the EN/AR switch, light and dark. Each state is saved as a screenshot under
@@ -152,6 +152,11 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyDataDir();
+    // This Mac runs Diwan (first run A2 answered; first run itself is first-run.e2e).
+    await writeFile(
+      join(dataDir, "preferences.json"),
+      JSON.stringify({ version: 1, locale: "en", connection: { kind: "this_mac" } }),
+    );
     app = await _electron.launch({
       executablePath: ELECTRON,
       args: [APP_DIR],
@@ -241,8 +246,8 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await app?.close();
   });
 
-  it("serves the page from diwan://app/ and gives it no file:// access", async () => {
-    expect(page.url()).toBe("diwan://app/index.html");
+  it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {
+    expect(page.url()).toBe("https://app.diwan.localhost/index.html");
     const fileFetch = await page.evaluate(() =>
       fetch("file:///etc/hosts").then(
         () => "loaded",
@@ -251,7 +256,7 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     );
     expect(fileFetch).toBe("refused");
     const escape = await page.evaluate(() =>
-      fetch("diwan://app/../../../../etc/hosts").then(
+      fetch("https://app.diwan.localhost/../../../../etc/hosts").then(
         (response) => response.status,
         () => 0,
       ),

@@ -91,6 +91,13 @@ describe.skipIf(!onMac)("Diwan app on a fresh data folder", () => {
       });
     });
 
+    // Nothing starts until the owner picks "On this Mac" (first run A2, docs/17 §3).
+    expect((await getStatus(first.page)).phase).toBe("stopped");
+    expect(await processesMentioning(join(dataDir, "control-plane"))).toEqual([]);
+    await first.page.evaluate(() =>
+      (globalThis as unknown as AppWindow).diwan.connection.useThisMac(),
+    );
+
     const status = await ready(first.page);
     expect(status.components.map((each) => each.state)).toEqual(["ready", "ready", "ready"]);
     expect(pushed).toContain("ready");
@@ -122,7 +129,7 @@ describe.skipIf(!onMac)("Diwan app on a fresh data folder", () => {
     expect(children.length).toBeGreaterThanOrEqual(5);
     await quit(first.app, dataDir);
 
-    // Same folder again: same API address, the owner is still there, nothing to set up.
+    // Same folder again: the choice is remembered, same API address, the owner is still there.
     const second = await launch(dataDir);
     const again = await ready(second.page);
     expect(again.serverUrl).toBe(status.serverUrl);

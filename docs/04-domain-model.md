@@ -74,8 +74,8 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | Field | Type | Notes |
 |---|---|---|
 | `id` | uuid | |
-| `name` | string | "Work", "Home" |
-| `color`, `icon` | token, icon name | Sidebar identity |
+| `name` | string | "Work", "Home"; 1–40 characters, unique ignoring case (each workspace has its folder `~/Diwan/<Workspace>`) |
+| `color`, `icon` | token, icon name | Sidebar identity: a `tile/*` token (`WorkspaceColor`: indigo, green, orange, red, teal, blue, gray) and an icon of the first-run picker (`WorkspaceIcon`: Home, Board, Folder, Rocket, Sparkle, Terminal) |
 | `defaultPresetId` | id | Supervised / Balanced / Autopilot |
 | `archivedAt` | timestamp? | |
 

@@ -1,0 +1,430 @@
+import {
+  CapsuleButton,
+  ChatBubble,
+  ChoiceCard,
+  ChoiceCardGroup,
+  Composer,
+  FieldStatus,
+  SoFarItem,
+} from "@diwan/ui";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import { useT } from "../i18n.js";
+import { GuidedWindow } from "./chrome.js";
+import { ConversationPanel, hasPanel } from "./conversation-panel.js";
+import type { LayoutProps } from "./first-run.js";
+import { STEP_NUMBER } from "./flow.js";
+import {
+  type Aside,
+  type Message,
+  NAME_REPLIES,
+  type ReplyId,
+  SHARED,
+  type Text,
+  formatDays,
+  interpret,
+  pickable,
+  soFar,
+  transcript,
+} from "./transcript.js";
+import "./conversation.css";
+
+/**
+ * When the flow started, for the “Today 10:24” line. Kept outside the component so switching
+ * layouts (which remounts it) keeps the same time.
+ */
+let startedAt: Date | undefined;
+
+const HEAR = {
+  hear_balanced: "balanced",
+  hear_needs_me_only: "needs_me_only",
+  hear_everything: "everything",
+} as const;
+
+/** Resolves a transcript text in the current language. */
+function useSay(): (text: Text) => string {
+  const { t, intl } = useT();
+  return useCallback(
+    function say(text: Text): string {
+      if ("literal" in text) return text.literal;
+      if ("days" in text) return formatDays(text.days, intl);
+      const values =
+        text.values === undefined
+          ? undefined
+          : Object.fromEntries(
+              Object.entries(text.values).map(([name, value]) => [name, say(value)]),
+            );
+      return t(text.key, values);
+    },
+    [t, intl],
+  );
+}
+
+/** Text boxes keep their digits and Enter; radios, checkboxes and buttons do not type. */
+function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target instanceof HTMLInputElement) {
+    return !["radio", "checkbox", "button", "submit", "reset"].includes(target.type);
+  }
+  return target instanceof HTMLTextAreaElement || target.isContentEditable;
+}
+
+/**
+ * The Conversation layout of first run S12 (default; Figma 47:2226, 48:3675, 49:7805, 50:10848,
+ * 50:16645, 51:15276, 52:17024, 53:18269). Diwan asks in a scripted chat derived from the flow
+ * state (`transcript.ts`); answers arrive as quick replies or inline choice cards, “Your Diwan
+ * so far” fills in the sidebar, and forms open in the inspector panel on the end side. Nothing
+ * typed leaves this page: it answers the open question or picks an answer (P2, docs/17 L1–L2).
+ */
+export function ConversationLayout({
+  state,
+  actions,
+  toolbar,
+  onSignIn,
+}: LayoutProps): React.JSX.Element {
+  const { t, intl } = useT();
+  const say = useSay();
+  const [asides, setAsides] = useState<readonly Aside[]>([]);
+  const [draft, setDraft] = useState("");
+  const [time] = useState(() => (startedAt ??= new Date()));
+
+  const messages = useMemo(() => transcript(state, asides), [state, asides]);
+  const options = useMemo(
+    () => pickable(messages).map((reply) => ({ id: reply.id, label: say(reply.text) })),
+    [messages, say],
+  );
+  const last = messages.at(-1);
+  const prominent = last?.kind === "replies" && !last.disabled ? last.replies[0] : undefined;
+
+  const { dispatch } = actions;
+  const step = state.step;
+  const aside = useCallback(
+    (you: Text, ...diwan: Text[]) => {
+      setAsides((current) => [...current, { step, you, diwan }]);
+    },
+    [step],
+  );
+
+  const pick = useCallback(
+    (id: ReplyId) => {
+      switch (id) {
+        case "this_mac":
+        case "use_this_mac":
+          void actions.useThisMac();
+          return;
+        case "server":
+          dispatch({ type: "choose_where", where: "server" });
+          return;
+        case "continue_server":
+          void actions.useServer();
+          return;
+        case "check_again":
+          void actions.checkServer();
+          return;
+        case "sign_in":
+          void actions.useServer().then((next) => {
+            if (next === "sign_in") onSignIn();
+          });
+          return;
+        case "different_server":
+          dispatch({ type: "server_input", value: "" });
+          setDraft("");
+          return;
+        case "touch_id":
+          void actions.setUpTouchId();
+          return;
+        case "skip_touch_id":
+          actions.skipTouchId();
+          return;
+        case "hours_sun_thu":
+        case "hours_mon_fri":
+          dispatch({
+            type: "about",
+            change: {
+              days: id === "hours_sun_thu" ? "sun_thu" : "mon_fri",
+              start: "09:00",
+              end: "18:00",
+            },
+          });
+          dispatch({ type: "hours_answered" });
+          return;
+        case "hours_custom":
+          dispatch({ type: "about", change: { days: "custom" } });
+          dispatch({ type: "hours_answered" });
+          return;
+        case "hear_balanced":
+        case "hear_needs_me_only":
+        case "hear_everything":
+          dispatch({ type: "about", change: { hear: HEAR[id] } });
+          void actions.saveAbout();
+          return;
+        case "name_home":
+        case "name_work":
+        case "name_personal":
+          dispatch({ type: "workspace", change: { name: t(NAME_REPLIES[id]) } });
+          dispatch({ type: "workspace_named" });
+          return;
+        case "go_with":
+          void actions.createWorkspace();
+          return;
+        case "explain":
+          aside(
+            { key: "firstRun.chat.freedom.explain" },
+            { key: "firstRun.chat.freedom.explanation" },
+          );
+          return;
+        case "stricter":
+          dispatch({ type: "workspace", change: { preset: "supervised" } });
+          aside(
+            { key: "firstRun.chat.freedom.stricter" },
+            { key: "firstRun.chat.freedom.madeStricter" },
+          );
+          return;
+      }
+    },
+    [actions, dispatch, onSignIn, t, aside],
+  );
+
+  // A2 server: a typed address is checked once the flow holds it (`checkServer` reads the state).
+  const checkTyped = useRef<string | null>(null);
+  useEffect(() => {
+    if (checkTyped.current !== null && state.serverInput === checkTyped.current) {
+      checkTyped.current = null;
+      void actions.checkServer();
+    }
+  }, [state, actions]);
+
+  // Unreachable: the composer gets the address back, to fix and send again (48:6501).
+  const latestInput = useRef(state.serverInput);
+  latestInput.current = state.serverInput;
+  const serverState = state.server.state;
+  useEffect(() => {
+    if (serverState === "unreachable") setDraft(latestInput.current);
+  }, [serverState]);
+
+  const send = (typed: string) => {
+    const intent = interpret(state, typed, options);
+    setDraft("");
+    switch (intent.kind) {
+      case "reply":
+        pick(intent.id);
+        return;
+      case "name":
+        dispatch({ type: "give_name", fullName: intent.value });
+        return;
+      case "server":
+        checkTyped.current = intent.value;
+        dispatch({ type: "server_input", value: intent.value });
+        return;
+      case "workspace":
+        dispatch({ type: "workspace", change: { name: intent.value } });
+        dispatch({ type: "workspace_named" });
+        return;
+      case "unknown":
+        aside({ literal: typed.trim() }, { key: "firstRun.chat.unknown" });
+        return;
+    }
+  };
+
+  // Digits 1–9 pick an answer and ↵ the default one, unless focus is in a text box.
+  const keys = useRef({ options, prominent, pick });
+  keys.current = { options, prominent, pick };
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isTyping(event.target)) return;
+      const { options: now, prominent: first, pick: choose } = keys.current;
+      if (/^[1-9]$/u.test(event.key)) {
+        const option = now[Number(event.key) - 1];
+        if (option === undefined) return;
+        event.preventDefault();
+        choose(option.id);
+        return;
+      }
+      const onControl =
+        event.target instanceof Element &&
+        event.target.closest("button, a, input, select, [role='button']") !== null;
+      if (event.key === "Enter" && first !== undefined && !onControl) {
+        event.preventDefault();
+        choose(first.id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  /** ↵ in an empty composer picks the default answer. */
+  const composerKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Enter" || event.metaKey || draft.trim() !== "" || prominent === undefined) {
+      return;
+    }
+    event.preventDefault();
+    pick(prominent.id);
+  };
+
+  // The newest message stays in view (the column is anchored at the bottom).
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    if (element !== null) element.scrollTop = element.scrollHeight;
+  }, [messages]);
+
+  const composerInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    composerInput.current?.focus();
+  }, []);
+
+  const items = soFar(state).map((item, i, all) => (
+    <SoFarItem
+      key={item.label}
+      state={item.state}
+      label={t(item.label)}
+      value={say(item.value)}
+      last={i === all.length - 1}
+      stateLabel={t(`firstRun.chat.soFar.state${item.state}`)}
+    />
+  ));
+  const clock = new Intl.DateTimeFormat(intl, { hour: "2-digit", minute: "2-digit" }).format(time);
+  const panel = hasPanel(state);
+
+  const render = (message: Message, i: number) => {
+    switch (message.kind) {
+      case "time":
+        return (
+          <p key={i} className="dw-chat__time">
+            {t("firstRun.chat.today", { time: clock })}
+          </p>
+        );
+      case "diwan":
+        return (
+          <ChatBubble
+            key={i}
+            sender="Diwan"
+            showAvatar={message.avatar}
+            senderLabel={t("firstRun.chat.diwanSaid")}
+          >
+            {say(message.text)}
+          </ChatBubble>
+        );
+      case "you":
+        return (
+          <ChatBubble key={i} sender="You" senderLabel={t("firstRun.chat.youSaid")}>
+            {say(message.text)}
+          </ChatBubble>
+        );
+      case "where":
+        return (
+          <div key={i} className="dw-chat__inline">
+            <ChoiceCardGroup label={t("firstRun.where.title")} className="dw-chat__cards">
+              <ChoiceCard
+                name="dw-chat-where"
+                value="this_mac"
+                checked={message.selected === "this_mac"}
+                disabled={!message.active}
+                onChange={() => {
+                  pick("this_mac");
+                }}
+                icon="Laptop"
+                title={t(SHARED.thisMac)}
+                description={t(SHARED.thisMacDescription)}
+                tag={t(SHARED.recommended)}
+                shortcut={message.active ? "1" : undefined}
+              />
+              <ChoiceCard
+                name="dw-chat-where"
+                value="server"
+                checked={message.selected === "server"}
+                disabled={!message.active}
+                onChange={() => {
+                  pick("server");
+                }}
+                icon="Server"
+                title={t(SHARED.server)}
+                description={t(SHARED.serverDescription)}
+                shortcut={message.active ? "2" : undefined}
+              />
+            </ChoiceCardGroup>
+          </div>
+        );
+      case "status":
+        return (
+          <div key={i} className="dw-chat__inline">
+            <FieldStatus state={message.tone} message={say(message.text)} />
+          </div>
+        );
+      case "replies":
+        return (
+          <div
+            key={i}
+            className="dw-chat__inline dw-chat__replies"
+            role="group"
+            aria-label={t("firstRun.chat.answers")}
+          >
+            {message.replies.map((reply, n) => (
+              <CapsuleButton
+                key={reply.id}
+                variant={n === 0 ? "Prominent" : "Glass"}
+                size="MD"
+                shortcut={n === 0 ? "↵" : String(n + 1)}
+                disabled={message.disabled}
+                onClick={() => {
+                  pick(reply.id);
+                }}
+              >
+                {say(reply.text)}
+              </CapsuleButton>
+            ))}
+          </div>
+        );
+    }
+  };
+
+  return (
+    <GuidedWindow
+      toolbar={toolbar}
+      step={Math.max(1, STEP_NUMBER[state.step])}
+      subtitle={t(
+        state.step === "freedom" && state.busy
+          ? "firstRun.chrome.almostDone"
+          : "firstRun.chrome.timeLeft",
+      )}
+      overline={t("firstRun.chat.overline")}
+      items={items}
+      page="conversation"
+    >
+      <main className="dw-chat" data-panel={panel || undefined}>
+        <div className="dw-chat__column">
+          <div className="dw-chat__scroll" ref={scroller}>
+            <div className="dw-chat__log" role="log" aria-label={t("firstRun.chat.log")}>
+              {messages.map(render)}
+            </div>
+          </div>
+          {/* ↵ on an empty composer picks the default answer (keys bubble up from its box). */}
+          <div className="dw-chat__composer" onKeyDown={composerKey}>
+            <Composer
+              value={draft}
+              onChange={setDraft}
+              onSubmit={send}
+              placeholder={t("firstRun.chat.placeholder")}
+              label={t("firstRun.chat.message")}
+              sendLabel={t("firstRun.chat.send")}
+              hint={t("firstRun.chat.hint")}
+              inputRef={composerInput}
+            />
+          </div>
+        </div>
+      </main>
+      {panel && <ConversationPanel state={state} actions={actions} />}
+    </GuidedWindow>
+  );
+}

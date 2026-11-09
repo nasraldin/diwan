@@ -1,0 +1,300 @@
+import type { Workspace } from "@diwan/contracts";
+import { useCallback, useMemo, useReducer, useRef } from "react";
+
+import type { ControlPlaneStatus, Refusal } from "../../main/api.js";
+import { CallError, api } from "../api.js";
+import { desktop } from "../bridge.js";
+import { createPasskey, platformAuthenticatorAvailable } from "../webauthn.js";
+import {
+  type Action,
+  type FieldError,
+  type FlowState,
+  type Step,
+  ownerFormProblem,
+  reduce,
+  workingDays,
+} from "./flow.js";
+
+/** What the layouts call. Every bridge call lives here; the layouts only render and dispatch. */
+export interface FirstRunActions {
+  dispatch: (action: Action) => void;
+  /** A1 → A2. */
+  start: () => void;
+  /** A2 "On this Mac": starts the embedded control plane, then B1. */
+  useThisMac: () => Promise<void>;
+  /** A2 server: checks the URL in `serverInput`. */
+  checkServer: () => Promise<void>;
+  /**
+   * A2 server "Continue" / "Sign in instead": uses the checked server. Resolves with what comes
+   * next: B1 (`owner`), Sign in (`sign_in`, the server has an owner), or `refused` (it can't be used).
+   */
+  useServer: () => Promise<"owner" | "sign_in" | "refused">;
+  /** A2 server "Use a different server" / A1 "I already have a Diwan". */
+  resetServer: () => Promise<void>;
+  /** B1 Continue: creates the owner. */
+  createOwner: () => Promise<void>;
+  /** B1b: adds a passkey with Touch ID. */
+  setUpTouchId: () => Promise<void>;
+  skipTouchId: () => void;
+  /** B1c. */
+  downloadCodes: (fileName: string, text: string) => Promise<void>;
+  copyCodes: (text: string) => Promise<void>;
+  /** B2 Continue: saves timezone, hours and how much to hear. */
+  saveAbout: () => Promise<void>;
+  /** B3/B3b: creates the workspace; `onCreated` hands over to the workspace. */
+  createWorkspace: () => Promise<void>;
+  back: () => void;
+  /** After the embedded control plane failed: start it again. */
+  retryControlPlane: () => Promise<void>;
+}
+
+/** Why the owner could not be created, as a field error the form shows. */
+export function ownerRefusal(refusal: Refusal): { error: FieldError; breached: boolean } {
+  if (refusal.issues.includes("validation.passwordBreached")) {
+    return { error: { field: "password", key: "firstRun.owner.passwordBreached" }, breached: true };
+  }
+  if (refusal.issues.includes("validation.passwordTooShort")) {
+    return { error: { field: "password", key: "firstRun.owner.passwordShort" }, breached: false };
+  }
+  if (refusal.code === "setup_code_required") {
+    return { error: { field: "setupCode", key: "firstRun.owner.setupCodeWrong" }, breached: false };
+  }
+  if (refusal.code === "owner_exists") {
+    return { error: { field: "form", key: "firstRun.owner.ownerExists" }, breached: false };
+  }
+  return { error: { field: "form", key: `error.${refusal.code}` }, breached: false };
+}
+
+/** Where Back goes from each step that has one (B1b–B2 have none: the owner exists). */
+export const BACK: Partial<Record<Step, Step>> = {
+  where: "welcome",
+  owner: "where",
+  workspace: "about",
+  freedom: "workspace",
+};
+
+export function useFirstRun(
+  initial: FlowState,
+  options: {
+    controlPlane: ControlPlaneStatus | null;
+    onWorkspace: (workspace: Workspace) => void;
+  },
+): [FlowState, FirstRunActions] {
+  const [state, dispatch] = useReducer(reduce, initial);
+  // The latest state and status for async actions, without re-creating them on every render.
+  const latest = useRef({ state, options });
+  latest.current = { state, options };
+
+  const checkServer = useCallback(async () => {
+    const input = latest.current.state.serverInput.trim();
+    if (input === "") return;
+    dispatch({ type: "server_checking" });
+    const outcome = await desktop.connection.check(input);
+    if (!outcome.ok) {
+      dispatch({ type: "server_checked", status: { state: "unreachable", code: outcome.code } });
+      return;
+    }
+    dispatch({
+      type: "server_checked",
+      status:
+        outcome.next === "sign_in"
+          ? { state: "taken", url: outcome.url }
+          : { state: "reachable", url: outcome.url, setupCodeRequired: outcome.setupCodeRequired },
+    });
+  }, []);
+
+  const actions = useMemo<FirstRunActions>(
+    () => ({
+      dispatch,
+      start: () => {
+        dispatch({ type: "start" });
+      },
+      useThisMac: async () => {
+        dispatch({ type: "choose_where", where: "this_mac" });
+        await desktop.connection.useThisMac();
+        dispatch({ type: "go", step: "owner" });
+      },
+      checkServer,
+      useServer: async () => {
+        const { state: current } = latest.current;
+        dispatch({ type: "server_checking" });
+        const outcome = await desktop.connection.useServer(current.serverInput.trim());
+        if (!outcome.ok) {
+          dispatch({
+            type: "server_checked",
+            status: { state: "unreachable", code: outcome.code },
+          });
+          return "refused";
+        }
+        if (outcome.next === "sign_in") {
+          dispatch({ type: "server_checked", status: { state: "taken", url: outcome.url } });
+          return "sign_in";
+        }
+        dispatch({
+          type: "server_checked",
+          status: {
+            state: "reachable",
+            url: outcome.url,
+            setupCodeRequired: outcome.setupCodeRequired,
+          },
+        });
+        dispatch({ type: "go", step: "owner" });
+        return "owner";
+      },
+      resetServer: async () => {
+        await desktop.connection.reset();
+        dispatch({ type: "server_input", value: "" });
+      },
+      createOwner: async () => {
+        const { state: current, options: now } = latest.current;
+        const needsCode = current.server.state === "reachable" && current.server.setupCodeRequired;
+        const problem = ownerFormProblem(current, needsCode);
+        if (problem !== null) {
+          dispatch({ type: "owner_refused", error: problem });
+          return;
+        }
+        dispatch({ type: "busy", busy: true });
+        // On this Mac the owner may finish B1 before the embedded control plane is up: wait
+        // for it (the button shows it is starting), unless it failed.
+        if (current.where === "this_mac" && !(await embeddedUp(now.controlPlane))) {
+          dispatch({
+            type: "owner_refused",
+            error: { field: "form", key: "firstRun.owner.notReady" },
+          });
+          return;
+        }
+        const outcome = await desktop.session.createOwner({
+          fullName: current.owner.fullName.trim(),
+          preferredName: current.owner.preferredName.trim(),
+          email: current.owner.email.trim(),
+          password: current.owner.password,
+          timezone: current.about.timezone,
+          setupCode: needsCode ? current.owner.setupCode : null,
+        });
+        if (outcome.ok) {
+          dispatch({ type: "owner_created", recoveryCodes: outcome.recoveryCodes });
+          if (!(await platformAuthenticatorAvailable())) {
+            dispatch({ type: "touch_id", state: "unavailable" });
+          }
+          return;
+        }
+        const { error, breached } = ownerRefusal(outcome);
+        dispatch({ type: "owner_refused", error, breached });
+      },
+      setUpTouchId: async () => {
+        dispatch({ type: "touch_id", state: "waiting" });
+        const options = await desktop.session.passkeyRegistrationOptions();
+        if (!options.ok) {
+          dispatch({ type: "touch_id", state: "cancelled" });
+          dispatch({ type: "error", key: `error.${options.code}` });
+          return;
+        }
+        const created = await createPasskey(options.options);
+        if (!created.ok) {
+          dispatch({
+            type: "touch_id",
+            state: created.failure === "unavailable" ? "unavailable" : "cancelled",
+          });
+          return;
+        }
+        const added = await desktop.session.addPasskey(created.value);
+        if (!added.ok) {
+          dispatch({ type: "touch_id", state: "cancelled" });
+          dispatch({ type: "error", key: `error.${added.code}` });
+          return;
+        }
+        dispatch({ type: "error", key: null });
+        dispatch({ type: "touch_id", state: "added" });
+      },
+      skipTouchId: () => {
+        dispatch({ type: "error", key: null });
+        dispatch({ type: "touch_id", state: "skipped" });
+      },
+      downloadCodes: async (fileName, text) => {
+        await desktop.dialog.saveText(fileName, text);
+      },
+      copyCodes: async (text) => {
+        await desktop.dialog.copyText(text);
+      },
+      saveAbout: async () => {
+        const { about } = latest.current.state;
+        dispatch({ type: "busy", busy: true });
+        try {
+          await api.updateOwner({
+            timezone: about.timezone,
+            workingHours: { days: workingDays(about), start: about.start, end: about.end },
+            updatePreference: about.hear,
+          });
+        } catch (error) {
+          dispatch({ type: "error", key: callErrorKey(error) });
+          return;
+        }
+        dispatch({ type: "busy", busy: false });
+        dispatch({ type: "go", step: "workspace" });
+      },
+      createWorkspace: async () => {
+        const { workspace } = latest.current.state;
+        dispatch({ type: "busy", busy: true });
+        try {
+          const created = await api.createWorkspace({
+            name: workspace.name.trim(),
+            color: workspace.color,
+            icon: workspace.icon,
+            defaultPresetId: workspace.preset,
+          });
+          dispatch({ type: "go", step: "done" });
+          latest.current.options.onWorkspace(created);
+        } catch (error) {
+          dispatch({ type: "error", key: callErrorKey(error) });
+        }
+      },
+      retryControlPlane: async () => {
+        await desktop.controlPlane.retry();
+      },
+      back: () => {
+        const previous = BACK[latest.current.state.step];
+        if (previous !== undefined) dispatch({ type: "go", step: previous });
+      },
+    }),
+    [checkServer],
+  );
+  return [state, actions];
+}
+
+/** Resolves true once the embedded control plane is ready, false if it fails first. */
+function embeddedUp(status: ControlPlaneStatus | null): Promise<boolean> {
+  const settled = (each: ControlPlaneStatus | null): boolean | null =>
+    each === null
+      ? null
+      : each.phase === "ready" || each.phase === "degraded"
+        ? true
+        : each.phase === "failed"
+          ? false
+          : null;
+  const now = settled(status);
+  if (now !== null) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    const off = desktop.controlPlane.onStatus((next) => {
+      const result = settled(next);
+      if (result === null) return;
+      off();
+      resolve(result);
+    });
+    // A status that changed between the render and the subscription.
+    void desktop.controlPlane.getStatus().then((current) => {
+      const result = settled(current);
+      if (result === null) return;
+      off();
+      resolve(result);
+    });
+  });
+}
+
+/** The i18n key for a failed owner call. */
+function callErrorKey(error: unknown): string {
+  if (error instanceof CallError) {
+    const issue = error.error.issues[0]?.message;
+    return issue ?? `error.${error.error.code}`;
+  }
+  throw error;
+}

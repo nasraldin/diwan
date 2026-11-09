@@ -38,13 +38,27 @@ New: Toolbar Controls, Layout Switch, Logo/Symbol, Diwan Avatar, Chat Bubble, Co
 - States without Figma frames become owner design questions (not invented visuals).
 
 ## Done
-- (nothing yet)
+- Server/contracts: `updateOwner`, `listWorkspaces`, `createWorkspace`, migration `0005_workspaces`, `workspace.updated`, `workspace_exists` (commit 3acb5d0; `apps/server/src/routes/workspaces.test.ts`).
+- packages/ui: the 23 first-run library components + Capsule Button / Glass Icon Button / Text Field / Inline Alert extensions (commit 97dc94a).
+- Main process: page at `https://app.<rpId>/` on its own partition (`protocol.ts`, `relying-party.ts`), `Connections` (A2; control plane starts only on "On this Mac"), `OwnerSession` create-owner / recovery code / passkey ceremonies, remembered device after sign-out, new IPC + preload, packaging passkey entitlements (`src/packaging/passkeys.ts`). Unit tests: relying-party, connection, ipc, preferences, passkeys.
+- Renderer foundation: `first-run/flow.ts` (+tests), `use-first-run.ts`, `webauthn.ts` (+tests), `app.tsx` routing, `first-run/chrome.tsx`.
+- Docs: 03 §2.1 routes, §2.7b, §2.7c; 04 Workspace; 14 §5 owner passkey steps; 17 A2 + resume.
 
 ## Next
-- Plan commit, then server routes, main process, ui components, flow, e2e.
+- Screens (in progress by sub-builders): Step by step + A1 + forms, Conversation, Sign in.
+- e2e `first-run.e2e.test.ts`: timings, every state × EN/AR × light/dark, passkey register + sign-in with Playwright's virtual authenticator; update S12 spec "Implementation (DIW-111)".
 
-## Decisions
-(see PR)
+## Decisions (cost if wrong)
+1. **Page origin `https://app.<rpId>/`** (replaces `diwan://app/`), intercepted on the window's own partition; every other request 404. Spike: Chromium refuses WebAuthn from a custom scheme and refuses RP ID `localhost` from `https://app.localhost`; `diwan.test`/`diwan.localhost` from `https://app.<rpId>` pass the RP ID check. Cost: none known; the `diwan://` fuse rationale is unchanged (no file://).
+2. **Development RP ID `diwan.localhost`**; a signed build carries the owner's domain (`DIWAN_RP_ID` at packaging → package.json `diwan.rpId`). Cost if wrong: passkeys made in dev builds don't carry over (expected).
+3. **Embedded control plane starts only after A2 "On this Mac"**, then at every launch. Cost: the first run waits for it at B1 (filled in meanwhile).
+4. **Signed out keeps the device credential + preferred name** in `session.bin` (no refresh token): "Welcome back, Nasr" after restart and no new-device alert. Cost: a device key stays on disk encrypted (it already did until restart).
+5. **Conversation is scripted from state** (no AI, P2/L1/L2). Typed text answers only the current question (name, server address, workspace name); other text gets a fixed reply.
+6. **B3b shows preset tiles + the Protected (locked) actions only**; per-action modes for Supervised/Autopilot are not defined in docs/07 §8 and the Figma rows disagree with the docs/07 §4 catalog (owner question).
+7. **Password hint**: Weak < 12, Strong ≥ 16 or ≥ 12 with 3 kinds, Fair otherwise; Continue enabled at ≥ 12 (the server's rule) when not breached and confirmed.
+8. **Sign in**: no "attempts left" / "codes left" counts (the server does not expose them); Touch ID stays enabled while locked (the server allows passkey sign-in during a lock).
+9. Virtual authenticator: Chromium's CDP virtual authenticator does not service requests in Electron 45 (spike); the e2e uses Playwright 1.65 `context.credentials` (real P-256 keys, origin = page origin; server verification real).
 
-## Open questions
-(see PR)
+## Open questions (owner)
+- Real Touch ID proof needs the owner's Developer ID build with a provisioning profile (docs/14 §5 steps).
+- Figma has no frames for: confirm-password mismatch, setup-code field on a server, Touch ID unavailable, server errors other than unreachable, B2 custom days, sign-in on this Mac (no host), the toolbar "More" menu.
