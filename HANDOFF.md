@@ -117,7 +117,7 @@ AC (docs/15): unit tests for every catalog action; explain output as in docs/07.
     a refusal's `lock: null` is never read as unlocked. Agent proposals were already covered by the
     structural `strictestLock`.
 18. **R6:** every refusal keeps the effective risk: `undecidable` and `invalid_policy` use the
-    computed/baseline risk raised by the context; `invalid_context` uses the highest catalog row.
+    computed/baseline risk raised by the context; `invalid_context` uses the highest catalog row, raised by the context's `risk` when that field alone reads as a risk (round 3).
 
 ## Open questions
 None blocking.

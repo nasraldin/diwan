@@ -8,6 +8,7 @@ import {
   type PolicyRule,
   PolicyRuleSet,
   type Risk,
+  Risk as RiskSchema,
   type Scope,
   type ScopeLevel,
   catalogEntry,
@@ -144,6 +145,13 @@ const raise = (a: Risk, b: Risk | null): Risk =>
 function refusalRisk(entry: ActionCatalogEntry | undefined, contextRisk: Risk | null): Risk {
   if (entry === undefined) return "high";
   return raise(raise(entry.risk, entry.onDefaultBranch?.risk ?? null), contextRisk);
+}
+
+/** The context's `risk` if that one field reads as a risk, even when the rest doesn't. */
+function readableRisk(context: unknown): Risk | null {
+  if (typeof context !== "object" || context === null || !("risk" in context)) return null;
+  const parsed = RiskSchema.safeParse(context.risk);
+  return parsed.success ? parsed.data : null;
 }
 
 function refuse(
@@ -292,6 +300,7 @@ export function decide(action: unknown, context: unknown, rules: unknown): Decis
       "invalid_context",
       "policy.refusal.invalidContext",
       toIssues("context", parsedContext.error.issues),
+      refusalRisk(catalogEntry(actionId.data), readableRisk(context)),
     );
   }
   const entry = catalogEntry(actionId.data);

@@ -727,3 +727,20 @@ describe("refusals keep the effective risk (PR #36 R6)", () => {
     });
   });
 });
+
+describe("an invalid context keeps a readable risk (PR #36 round 3)", () => {
+  it("keeps risk high when another field is what's wrong", () => {
+    expect(
+      decide("git.push", projectContext({ risk: "high", paths: ["../outside"] }), []),
+    ).toMatchObject({ mode: "off", risk: "high", refusal: { code: "invalid_context" } });
+  });
+
+  it("falls back to the catalog's highest risk when risk itself can't be read", () => {
+    expect(decide("git.merge", projectContext({ risk: "extreme" }), [])).toMatchObject({
+      mode: "off",
+      risk: "high",
+      refusal: { code: "invalid_context" },
+    });
+    expect(decide("git.push", projectContext({ risk: "extreme" }), []).risk).toBe("low");
+  });
+});
