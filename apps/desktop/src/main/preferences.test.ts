@@ -25,6 +25,8 @@ describe("PreferencesStore", () => {
     expect(JSON.parse(await readFile(join(dir, "preferences.json"), "utf8"))).toEqual({
       version: 1,
       locale: "ar",
+      connection: null,
+      layout: "conversation",
     });
     expect((await new PreferencesStore(dir, ["en-GB"]).get()).locale).toBe("ar");
   });
@@ -35,5 +37,29 @@ describe("PreferencesStore", () => {
     const store = new PreferencesStore(dir, ["ar"]);
     expect((await store.get()).locale).toBe("ar");
     await expect(store.setLocale("fr" as "en")).rejects.toThrow();
+  });
+
+  it("reads a file from before first run existed (DIW-113): no connection yet", async () => {
+    const dir = await folder();
+    await writeFile(join(dir, "preferences.json"), JSON.stringify({ version: 1, locale: "ar" }));
+    expect(await new PreferencesStore(dir, ["en"]).get()).toEqual({
+      version: 1,
+      locale: "ar",
+      connection: null,
+      layout: "conversation",
+    });
+  });
+
+  it("remembers where Diwan runs and the layout, and refuses a server URL that is not http(s)", async () => {
+    const dir = await folder();
+    const store = new PreferencesStore(dir, ["en"]);
+    await store.setConnection({ kind: "server", url: "https://diwan.tail4e2a.ts.net" });
+    await store.setLayout("step-by-step");
+    const again = await new PreferencesStore(dir, ["en"]).get();
+    expect(again.connection).toEqual({ kind: "server", url: "https://diwan.tail4e2a.ts.net" });
+    expect(again.layout).toBe("step-by-step");
+    await expect(store.setConnection({ kind: "server", url: "file:///etc" })).rejects.toThrow();
+    await store.setConnection({ kind: "this_mac" });
+    expect((await store.get()).connection).toEqual({ kind: "this_mac" });
   });
 });

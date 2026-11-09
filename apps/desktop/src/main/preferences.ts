@@ -4,9 +4,9 @@ import { join } from "node:path";
 
 import { Locale } from "@diwan/contracts";
 
-import { Preferences } from "./preferences-schema.js";
+import { Connection, FlowLayout, Preferences } from "./preferences-schema.js";
 
-export { Preferences } from "./preferences-schema.js";
+export { Connection, FlowLayout, Preferences } from "./preferences-schema.js";
 
 /** The first language: the Mac's own when it prefers Arabic, otherwise English. */
 export function defaultLocale(systemLanguages: readonly string[]): Locale {
@@ -41,13 +41,32 @@ export class PreferencesStore {
         parsed = null;
       }
     }
-    this.current = parsed ?? { version: 1, locale: defaultLocale(this.systemLanguages) };
+    this.current = parsed ?? {
+      version: 1,
+      locale: defaultLocale(this.systemLanguages),
+      connection: null,
+      layout: "conversation",
+    };
     return this.current;
   }
 
   /** Saves the UI language (atomically: a crash never leaves half a file). */
   async setLocale(locale: Locale): Promise<Preferences> {
-    const next: Preferences = { ...(await this.get()), locale: Locale.parse(locale) };
+    return this.update({ locale: Locale.parse(locale) });
+  }
+
+  /** Saves where Diwan runs (A2). */
+  async setConnection(connection: Connection | null): Promise<Preferences> {
+    return this.update({ connection: connection === null ? null : Connection.parse(connection) });
+  }
+
+  /** Saves the first-run layout the owner picked in the toolbar. */
+  async setLayout(layout: FlowLayout): Promise<Preferences> {
+    return this.update({ layout: FlowLayout.parse(layout) });
+  }
+
+  private async update(change: Partial<Preferences>): Promise<Preferences> {
+    const next: Preferences = { ...(await this.get()), ...change };
     this.current = next;
     const write = async () => {
       const temporary = `${this.file}.${randomUUID()}.tmp`;

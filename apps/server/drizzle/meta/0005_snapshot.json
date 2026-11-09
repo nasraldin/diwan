@@ -71,9 +71,7 @@
         "devices_key_hash_unique": {
           "name": "devices_key_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "key_hash"
-          ]
+          "columns": ["key_hash"]
         }
       },
       "policies": {},
@@ -310,12 +308,8 @@
           "name": "owner_totp_secret_ref_secrets_id_fk",
           "tableFrom": "owner",
           "tableTo": "secrets",
-          "columnsFrom": [
-            "totp_secret_ref"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["totp_secret_ref"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -323,12 +317,8 @@
           "name": "owner_totp_pending_secret_ref_secrets_id_fk",
           "tableFrom": "owner",
           "tableTo": "secrets",
-          "columnsFrom": [
-            "totp_pending_secret_ref"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["totp_pending_secret_ref"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -338,9 +328,7 @@
         "owner_owner_id_unique": {
           "name": "owner_owner_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id"
-          ]
+          "columns": ["owner_id"]
         }
       },
       "policies": {},
@@ -438,12 +426,8 @@
           "name": "passkeys_device_id_devices_id_fk",
           "tableFrom": "passkeys",
           "tableTo": "devices",
-          "columnsFrom": [
-            "device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["device_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -564,12 +548,8 @@
           "name": "provider_accounts_runner_id_runners_id_fk",
           "tableFrom": "provider_accounts",
           "tableTo": "runners",
-          "columnsFrom": [
-            "runner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["runner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -631,9 +611,7 @@
         "recovery_codes_hash_unique": {
           "name": "recovery_codes_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "hash"
-          ]
+          "columns": ["hash"]
         }
       },
       "policies": {},
@@ -710,12 +688,8 @@
           "name": "runner_enrollments_device_id_devices_id_fk",
           "tableFrom": "runner_enrollments",
           "tableTo": "devices",
-          "columnsFrom": [
-            "device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["device_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -723,12 +697,8 @@
           "name": "runner_enrollments_runner_id_runners_id_fk",
           "tableFrom": "runner_enrollments",
           "tableTo": "runners",
-          "columnsFrom": [
-            "runner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["runner_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -738,9 +708,7 @@
         "runner_enrollments_token_hash_unique": {
           "name": "runner_enrollments_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -805,12 +773,8 @@
           "name": "runner_runs_runner_id_runners_id_fk",
           "tableFrom": "runner_runs",
           "tableTo": "runners",
-          "columnsFrom": [
-            "runner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["runner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1191,12 +1155,8 @@
           "name": "runs_runner_id_runners_id_fk",
           "tableFrom": "runs",
           "tableTo": "runners",
-          "columnsFrom": [
-            "runner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["runner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1392,12 +1352,8 @@
           "name": "sessions_device_id_devices_id_fk",
           "tableFrom": "sessions",
           "tableTo": "devices",
-          "columnsFrom": [
-            "device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["device_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1407,16 +1363,12 @@
         "sessions_access_token_hash_unique": {
           "name": "sessions_access_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "access_token_hash"
-          ]
+          "columns": ["access_token_hash"]
         },
         "sessions_refresh_token_hash_unique": {
           "name": "sessions_refresh_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "refresh_token_hash"
-          ]
+          "columns": ["refresh_token_hash"]
         }
       },
       "policies": {},
@@ -1498,12 +1450,8 @@
           "name": "webauthn_challenges_session_id_sessions_id_fk",
           "tableFrom": "webauthn_challenges",
           "tableTo": "sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }

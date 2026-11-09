@@ -1,10 +1,14 @@
 // electron-builder (docs/13 §1 Packaging): the macOS app with the embedded control plane.
 // `pnpm turbo run package --filter @diwan/desktop` builds, vendors and runs this. docs/03 §2.7b has the layout.
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { postgresBinaries } from "./dist/control-plane/postgres.js";
 import { withEntitlementsPerFile } from "./dist/packaging/entitlements.js";
+import { appEntitlementsPlist, packagedPasskeys, passkeyBuild } from "./dist/packaging/passkeys.js";
 import { minimumMacOS } from "./dist/packaging/macho.js";
 import { VENDOR } from "./dist/vendor/manifest.js";
 import { ensureVendored } from "./dist/vendor/vendor.js";
@@ -28,6 +32,17 @@ const programs = await Promise.all(
 );
 const minimumSystemVersion = await minimumMacOS([...programs, postgresBinaries().postgres]);
 
+// Passkeys (Touch ID, optional iCloud Keychain passkeys) only in a build the owner signs with
+// a provisioning profile; otherwise the app has password and recovery codes only
+// (src/packaging/passkeys.ts, docs/14 §3).
+const APP_ID = "io.github.nasraldin.diwan";
+const passkeys = passkeyBuild(process.env, APP_ID);
+let appEntitlements;
+if (passkeys !== null) {
+  appEntitlements = join(mkdtempSync(join(tmpdir(), "diwan-entitlements-")), "app.plist");
+  writeFileSync(appEntitlements, appEntitlementsPlist(passkeys));
+}
+
 /** `vendor/<tool>/<version>/darwin-<arch>/` → `Contents/Resources/vendor/…`, where vendorRoot() looks. */
 const vendored = Object.entries(VENDOR).map(([tool, spec]) => ({
   from: `vendor/${tool}/${spec.version}/darwin-\${arch}`,
@@ -36,7 +51,9 @@ const vendored = Object.entries(VENDOR).map(([tool, spec]) => ({
 
 /** @type {import("electron-builder").Configuration} */
 export default {
-  appId: "io.github.nasraldin.diwan",
+  appId: APP_ID,
+  // Read by the app at start (src/main/relying-party.ts): the RP ID and the Touch ID keychain group.
+  extraMetadata: { diwan: packagedPasskeys(passkeys) },
   productName: "Diwan",
   directories: { output: "release", buildResources: "build" },
   // Compiled main, preload, guard and renderer page; sources, tests and vendor/ stay out.
@@ -88,7 +105,9 @@ export default {
     sign: withEntitlementsPerFile(sign, {
       adHoc: identity === "-",
       plistDir: fileURLToPath(new URL("build/entitlements/", import.meta.url)),
+      ...(appEntitlements === undefined ? {} : { appEntitlements }),
     }),
+    ...(passkeys === null ? {} : { provisioningProfile: passkeys.provisioningProfile }),
     notarize: false,
   },
 };

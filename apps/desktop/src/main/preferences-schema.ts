@@ -6,8 +6,24 @@ import { z } from "zod";
  * language is chosen per device (docs/04 Device.locale), so it lives here, and the window needs
  * it before anyone signs in. No secrets. Plain module: the renderer imports its type.
  */
+/**
+ * Where this Mac's Diwan runs (first run A2): the embedded control plane, or a server the owner
+ * runs (its URL after the transport check). Null until A2 is answered.
+ */
+export const Connection = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("this_mac") }),
+  z.object({ kind: z.literal("server"), url: z.url({ protocol: /^https?$/ }) }),
+]);
+export type Connection = z.infer<typeof Connection>;
+
+/** How the owner prefers to set up: talking with Diwan, or forms (S12 layout switch). */
+export const FlowLayout = z.enum(["conversation", "step-by-step"]);
+export type FlowLayout = z.infer<typeof FlowLayout>;
+
 export const Preferences = z.object({
   version: z.literal(1),
   locale: Locale,
+  connection: Connection.nullable().default(null),
+  layout: FlowLayout.default("conversation"),
 });
 export type Preferences = z.infer<typeof Preferences>;
