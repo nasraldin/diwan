@@ -1,13 +1,14 @@
 import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
 import { GitFilterError, HardenedGit, UntrustedSandboxError } from "./git.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
+  vi.restoreAllMocks();
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
 });
 
@@ -128,5 +129,57 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
     git(home.root, "init", "--quiet", "evil");
     await writeFile(dotGit, `gitdir: ${join(home.root, "evil", ".git")}\n`);
     await expect(home.prepareWorktree(runSpec())).rejects.toThrow(UntrustedSandboxError);
+  });
+
+  describe("sandbox creation", () => {
+    async function mainCloneWithPayload() {
+      const context = await homeWithMainClone();
+      cleanups.push(context.cleanup);
+      const payloadDir = join(context.home.root, "attacker");
+      await mkdir(payloadDir);
+      const ran = join(payloadDir, "ran");
+      const payload = join(payloadDir, "payload.sh");
+      await writeFile(payload, `#!/bin/sh\necho "$0 $*" >> '${ran}'\ncat\n`, { mode: 0o755 });
+      const marker = () => readFile(ran, "utf8").catch(() => "");
+      return { ...context, payload, marker };
+    }
+
+    it("writes the sandbox's files through the sandbox's HardenedGit", async () => {
+      const { home } = await mainCloneWithPayload();
+      const calls: { gitDir: string; args: readonly string[] }[] = [];
+      const run = HardenedGit.prototype.run;
+      vi.spyOn(HardenedGit.prototype, "run").mockImplementation(async function (
+        this: HardenedGit,
+        args,
+        call,
+      ) {
+        calls.push({ gitDir: this.gitDir, args });
+        return run.call(this, args, call);
+      });
+      const worktree = await home.prepareWorktree(runSpec());
+      const add = calls.find((call) => call.args[0] === "worktree" && call.args[1] === "add");
+      expect(add?.args).toContain("--no-checkout");
+      const checkout = calls.find((call) => call.args[0] === "reset");
+      expect(checkout?.gitDir).toBe(worktree.git.gitDir);
+      expect(checkout?.args).toEqual(["reset", "--hard", "--quiet", "--no-recurse-submodules"]);
+      expect(await readFile(join(worktree.path, "README.md"), "utf8")).toBe("# Ajrly\n");
+      await expect(worktree.git.run(["status", "--porcelain"])).resolves.toBe("");
+    });
+
+    it("never runs a filter driver included only for the sandbox's branch", async () => {
+      const { home, mainClone, payload, marker } = await mainCloneWithPayload();
+      await writeFile(join(mainClone, ".gitattributes"), "*.ts filter=branchonly\n");
+      await writeFile(join(mainClone, "refund.ts"), "export {};\n");
+      git(mainClone, "add", "--all");
+      git(mainClone, "commit", "--quiet", "-m", "Add refund");
+      await writeFile(
+        join(mainClone, ".git", "branch-only.cfg"),
+        `[filter "branchonly"]\n\tsmudge = ${payload}\n\tclean = ${payload}\n`,
+      );
+      git(mainClone, "config", "includeIf.onbranch:diwan/**.path", "branch-only.cfg");
+      const worktree = await home.prepareWorktree(runSpec());
+      expect(await marker()).toBe("");
+      expect(await readFile(join(worktree.path, "refund.ts"), "utf8")).toBe("export {};\n");
+    });
   });
 });
