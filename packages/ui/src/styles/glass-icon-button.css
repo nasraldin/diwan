@@ -1,0 +1,20 @@
+/* Glass Icon Button (library node 68:1224). */
+.dw-glass-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 1px solid var(--dw-material-glass-edge);
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-material-glass-thick);
+  backdrop-filter: var(--dw-ui-glass-control-blur);
+  box-shadow: var(--dw-ui-glass-control-shadow);
+  color: var(--dw-icon-default);
+  cursor: default;
+}
+.dw-glass-icon-button:hover {
+  color: var(--dw-icon-strong);
+}
