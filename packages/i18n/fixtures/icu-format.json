@@ -1009,6 +1009,48 @@
       "expected": "High"
     },
     {
+      "id": "en scope.global",
+      "locale": "en-GB",
+      "message": "Global",
+      "args": {},
+      "expected": "Global"
+    },
+    {
+      "id": "en scope.workspace",
+      "locale": "en-GB",
+      "message": "Workspace",
+      "args": {},
+      "expected": "Workspace"
+    },
+    {
+      "id": "en scope.project",
+      "locale": "en-GB",
+      "message": "Project",
+      "args": {},
+      "expected": "Project"
+    },
+    {
+      "id": "en scope.agentProfile",
+      "locale": "en-GB",
+      "message": "Agent",
+      "args": {},
+      "expected": "Agent"
+    },
+    {
+      "id": "en scope.workItem",
+      "locale": "en-GB",
+      "message": "Work item",
+      "args": {},
+      "expected": "Work item"
+    },
+    {
+      "id": "en scope.run",
+      "locale": "en-GB",
+      "message": "Run",
+      "args": {},
+      "expected": "Run"
+    },
+    {
       "id": "en count.workspace count=0",
       "locale": "en-GB",
       "message": "{count, plural, =0 {No workspaces} one {# workspace} other {# workspaces}}",
@@ -2740,6 +2782,13 @@
       "expected": "Diwan can’t renew this session. Sign in again on this device."
     },
     {
+      "id": "en validation.repoPath",
+      "locale": "en-GB",
+      "message": "Use a path inside the repository, with no line breaks or other control characters. Absolute paths and paths that climb out with .. aren’t allowed.",
+      "args": {},
+      "expected": "Use a path inside the repository, with no line breaks or other control characters. Absolute paths and paths that climb out with .. aren’t allowed."
+    },
+    {
       "id": "en validation.runnerPublicKey",
       "locale": "en-GB",
       "message": "Diwan can’t read this machine’s key. Use the install command on it again.",
@@ -2815,6 +2864,20 @@
       "message": "That folder’s repository already has a branch with this run’s name from an earlier run. Start the run again to get a new name.",
       "args": {},
       "expected": "That folder’s repository already has a branch with this run’s name from an earlier run. Start the run again to get a new name."
+    },
+    {
+      "id": "en validation.ruleIdsUnique",
+      "locale": "en-GB",
+      "message": "Each rule needs its own id. Another rule here already uses this one.",
+      "args": {},
+      "expected": "Each rule needs its own id. Another rule here already uses this one."
+    },
+    {
+      "id": "en validation.scopeChain",
+      "locale": "en-GB",
+      "message": "Fill this in too. A project needs its workspace, a work item its project, and a run its work item and agent.",
+      "args": {},
+      "expected": "Fill this in too. A project needs its workspace, a work item its project, and a run its work item and agent."
     },
     {
       "id": "en validation.scopeRefId",
@@ -6209,6 +6272,20 @@
       "expected": "Diwan on this run’s machine hit a problem while ending the run."
     },
     {
+      "id": "en run.error.gitRefused",
+      "locale": "en-GB",
+      "message": "The sandbox’s link to its repository was changed, so Diwan stopped using Git there. Start the task again in a new sandbox.",
+      "args": {},
+      "expected": "The sandbox’s link to its repository was changed, so Diwan stopped using Git there. Start the task again in a new sandbox."
+    },
+    {
+      "id": "en run.error.gitChanged",
+      "locale": "en-GB",
+      "message": "Someone edited the repository’s Git settings while Diwan was using them, so it stopped. Check the repository’s settings, then retry.",
+      "args": {},
+      "expected": "Someone edited the repository’s Git settings while Diwan was using them, so it stopped. Check the repository’s settings, then retry."
+    },
+    {
       "id": "en run.terminal.live",
       "locale": "en-GB",
       "message": "Live · {adapter} · {branch}",
@@ -6394,6 +6471,172 @@
       "message": "That password isn’t right. Try again.",
       "args": {},
       "expected": "That password isn’t right. Try again."
+    },
+    {
+      "id": "en policy.explain.mode",
+      "locale": "en-GB",
+      "message": "mode: {mode}",
+      "args": {
+        "mode": "ask"
+      },
+      "expected": "mode: ask"
+    },
+    {
+      "id": "en policy.explain.modeName",
+      "locale": "en-GB",
+      "message": "{mode, select, off {off} ask {ask} notify {notify} auto {auto} other {{mode}}}",
+      "args": {
+        "mode": "ask"
+      },
+      "expected": "ask"
+    },
+    {
+      "id": "en policy.explain.lockedByOwner",
+      "locale": "en-GB",
+      "message": "locked at {scope} by you on {date}",
+      "args": {
+        "scope": "Global",
+        "date": "2026-10-29"
+      },
+      "expected": "locked at Global by you on 2026-10-29"
+    },
+    {
+      "id": "en policy.explain.lockedByDefault",
+      "locale": "en-GB",
+      "message": "locked at {scope} by default",
+      "args": {
+        "scope": "Global"
+      },
+      "expected": "locked at Global by default"
+    },
+    {
+      "id": "en policy.explain.setAt",
+      "locale": "en-GB",
+      "message": "set at {scope}",
+      "args": {
+        "scope": "Project"
+      },
+      "expected": "set at Project"
+    },
+    {
+      "id": "en policy.explain.default",
+      "locale": "en-GB",
+      "message": "default",
+      "args": {},
+      "expected": "default"
+    },
+    {
+      "id": "en policy.explain.ignoredLocked",
+      "locale": "en-GB",
+      "message": "ignored: locked above",
+      "args": {},
+      "expected": "ignored: locked above"
+    },
+    {
+      "id": "en policy.explain.ignoredFloor",
+      "locale": "en-GB",
+      "message": "ignored: this action can only be Ask or Off",
+      "args": {},
+      "expected": "ignored: this action can only be Ask or Off"
+    },
+    {
+      "id": "en policy.explain.ignoredOwnerOnly",
+      "locale": "en-GB",
+      "message": "ignored: only you can unlock this",
+      "args": {},
+      "expected": "ignored: only you can unlock this"
+    },
+    {
+      "id": "en policy.explain.assumed",
+      "locale": "en-GB",
+      "message": "applied to be safe: unsure of {facts}",
+      "args": {
+        "facts": "diffLines, paths"
+      },
+      "expected": "applied to be safe: unsure of diffLines, paths"
+    },
+    {
+      "id": "en policy.explain.refused",
+      "locale": "en-GB",
+      "message": "refused: {reason}",
+      "args": {
+        "reason": "A policy rule can’t be read."
+      },
+      "expected": "refused: A policy rule can’t be read."
+    },
+    {
+      "id": "en policy.refusal.unknownAction",
+      "locale": "en-GB",
+      "message": "Diwan doesn’t know the action {action}. Use one of the catalogued action ids.",
+      "args": {
+        "action": "cloud.bill.pay"
+      },
+      "expected": "Diwan doesn’t know the action cloud.bill.pay. Use one of the catalogued action ids."
+    },
+    {
+      "id": "en policy.refusal.invalidContext",
+      "locale": "en-GB",
+      "message": "The details sent with this action don’t check out, so it’s refused. Fix the fields listed and try again.",
+      "args": {},
+      "expected": "The details sent with this action don’t check out, so it’s refused. Fix the fields listed and try again."
+    },
+    {
+      "id": "en policy.refusal.invalidPolicy",
+      "locale": "en-GB",
+      "message": "A policy rule can’t be read, so Diwan refuses actions until it’s fixed. Fix it in Settings › Policies.",
+      "args": {},
+      "expected": "A policy rule can’t be read, so Diwan refuses actions until it’s fixed. Fix it in Settings › Policies."
+    },
+    {
+      "id": "en policy.refusal.undecidable",
+      "locale": "en-GB",
+      "message": "Too many rules depend on details this action didn’t send, so it’s refused to be safe. Send the missing details and try again.",
+      "args": {},
+      "expected": "Too many rules depend on details this action didn’t send, so it’s refused to be safe. Send the missing details and try again."
+    },
+    {
+      "id": "en policy.changeRefusal.invalid",
+      "locale": "en-GB",
+      "message": "This change can’t be read. Fix the fields listed and try again.",
+      "args": {},
+      "expected": "This change can’t be read. Fix the fields listed and try again."
+    },
+    {
+      "id": "en policy.changeRefusal.unknownRule",
+      "locale": "en-GB",
+      "message": "There’s no rule with this id. It may have been removed already.",
+      "args": {},
+      "expected": "There’s no rule with this id. It may have been removed already."
+    },
+    {
+      "id": "en policy.changeRefusal.scopeMismatch",
+      "locale": "en-GB",
+      "message": "This rule’s scope doesn’t match where the change is made. Check the rule’s scope and try again.",
+      "args": {},
+      "expected": "This rule’s scope doesn’t match where the change is made. Check the rule’s scope and try again."
+    },
+    {
+      "id": "en policy.changeRefusal.lockedAbove",
+      "locale": "en-GB",
+      "message": "This is locked at {scope}, so a narrower scope can’t change it.",
+      "args": {
+        "scope": "Global"
+      },
+      "expected": "This is locked at Global, so a narrower scope can’t change it."
+    },
+    {
+      "id": "en policy.changeRefusal.ownerOnly",
+      "locale": "en-GB",
+      "message": "Only you can loosen a locked policy. Change it yourself in Settings › Policies.",
+      "args": {},
+      "expected": "Only you can loosen a locked policy. Change it yourself in Settings › Policies."
+    },
+    {
+      "id": "en policy.changeRefusal.floor",
+      "locale": "en-GB",
+      "message": "This action can only be Ask or Off, locked at Global.",
+      "args": {},
+      "expected": "This action can only be Ask or Off, locked at Global."
     },
     {
       "id": "ar glossary.notch",
@@ -7122,6 +7365,48 @@
       "message": "عالية",
       "args": {},
       "expected": "عالية"
+    },
+    {
+      "id": "ar scope.global",
+      "locale": "ar-u-nu-latn",
+      "message": "عام",
+      "args": {},
+      "expected": "عام"
+    },
+    {
+      "id": "ar scope.workspace",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة العمل",
+      "args": {},
+      "expected": "مساحة العمل"
+    },
+    {
+      "id": "ar scope.project",
+      "locale": "ar-u-nu-latn",
+      "message": "المشروع",
+      "args": {},
+      "expected": "المشروع"
+    },
+    {
+      "id": "ar scope.agentProfile",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكيل",
+      "args": {},
+      "expected": "الوكيل"
+    },
+    {
+      "id": "ar scope.workItem",
+      "locale": "ar-u-nu-latn",
+      "message": "عنصر عمل",
+      "args": {},
+      "expected": "عنصر عمل"
+    },
+    {
+      "id": "ar scope.run",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيل",
+      "args": {},
+      "expected": "التشغيل"
     },
     {
       "id": "ar count.workspace count=0",
@@ -8855,6 +9140,13 @@
       "expected": "تعذّر على ديوان تجديد هذه الجلسة. سجّل الدخول من جديد على هذا الجهاز المتصل."
     },
     {
+      "id": "ar validation.repoPath",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم مسارًا داخل المستودع بلا فواصل أسطر أو محارف تحكّم أخرى. المسار المطلق والمسار الذي يخرج منه عبر ⁦..⁩ غير مقبولين.",
+      "args": {},
+      "expected": "استخدم مسارًا داخل المستودع بلا فواصل أسطر أو محارف تحكّم أخرى. المسار المطلق والمسار الذي يخرج منه عبر ⁦..⁩ غير مقبولين."
+    },
+    {
       "id": "ar validation.runnerPublicKey",
       "locale": "ar-u-nu-latn",
       "message": "تعذّر على ديوان قراءة مفتاح هذا الجهاز. شغّل أمر التثبيت عليه من جديد.",
@@ -8930,6 +9222,20 @@
       "message": "يحتوي مستودع هذا المجلد بالفعل على فرع بهذا الاسم من تشغيل سابق. ابدأ التشغيل مرة أخرى ليحصل على اسم جديد.",
       "args": {},
       "expected": "يحتوي مستودع هذا المجلد بالفعل على فرع بهذا الاسم من تشغيل سابق. ابدأ التشغيل مرة أخرى ليحصل على اسم جديد."
+    },
+    {
+      "id": "ar validation.ruleIdsUnique",
+      "locale": "ar-u-nu-latn",
+      "message": "لكل قاعدة معرّف خاص بها، وهذا المعرّف تستخدمه قاعدة أخرى هنا.",
+      "args": {},
+      "expected": "لكل قاعدة معرّف خاص بها، وهذا المعرّف تستخدمه قاعدة أخرى هنا."
+    },
+    {
+      "id": "ar validation.scopeChain",
+      "locale": "ar-u-nu-latn",
+      "message": "أكمل هذا الحقل أيضًا، فالمشروع يحتاج إلى مساحة العمل، وعنصر العمل إلى المشروع، والتشغيل إلى عنصر العمل والوكيل.",
+      "args": {},
+      "expected": "أكمل هذا الحقل أيضًا، فالمشروع يحتاج إلى مساحة العمل، وعنصر العمل إلى المشروع، والتشغيل إلى عنصر العمل والوكيل."
     },
     {
       "id": "ar validation.scopeRefId",
@@ -12324,6 +12630,20 @@
       "expected": "واجه ديوان على جهاز هذا التشغيل مشكلة أثناء إنهائه."
     },
     {
+      "id": "ar run.error.gitRefused",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّر ارتباط البيئة المعزولة بمستودعها، فتوقّف ديوان عن التعامل مع المستودع فيها. ابدأ المهمة مجددًا في بيئة معزولة جديدة.",
+      "args": {},
+      "expected": "تغيّر ارتباط البيئة المعزولة بمستودعها، فتوقّف ديوان عن التعامل مع المستودع فيها. ابدأ المهمة مجددًا في بيئة معزولة جديدة."
+    },
+    {
+      "id": "ar run.error.gitChanged",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّرت إعدادات المستودع أثناء استخدام ديوان لها، فتوقّف. راجع إعدادات المستودع ثم أعد المحاولة.",
+      "args": {},
+      "expected": "تغيّرت إعدادات المستودع أثناء استخدام ديوان لها، فتوقّف. راجع إعدادات المستودع ثم أعد المحاولة."
+    },
+    {
       "id": "ar run.terminal.live",
       "locale": "ar-u-nu-latn",
       "message": "مباشر ⁦·⁩ ⁨{adapter}⁩ ⁦·⁩ ⁨{branch}⁩",
@@ -12509,6 +12829,172 @@
       "message": "كلمة المرور غير صحيحة. حاول مرة أخرى.",
       "args": {},
       "expected": "كلمة المرور غير صحيحة. حاول مرة أخرى."
+    },
+    {
+      "id": "ar policy.explain.mode",
+      "locale": "ar-u-nu-latn",
+      "message": "الوضع «{mode}»",
+      "args": {
+        "mode": "ask"
+      },
+      "expected": "الوضع «ask»"
+    },
+    {
+      "id": "ar policy.explain.modeName",
+      "locale": "ar-u-nu-latn",
+      "message": "{mode, select, off {إيقاف} ask {اسأل} notify {أبلغ} auto {تلقائي} other {{mode}}}",
+      "args": {
+        "mode": "ask"
+      },
+      "expected": "اسأل"
+    },
+    {
+      "id": "ar policy.explain.lockedByOwner",
+      "locale": "ar-u-nu-latn",
+      "message": "مقفل في نطاق «{scope}»، أقفلتَه في ⁨{date}⁩",
+      "args": {
+        "scope": "Global",
+        "date": "2026-10-29"
+      },
+      "expected": "مقفل في نطاق «Global»، أقفلتَه في ⁨2026-10-29⁩"
+    },
+    {
+      "id": "ar policy.explain.lockedByDefault",
+      "locale": "ar-u-nu-latn",
+      "message": "مقفل افتراضيًا في نطاق «{scope}»",
+      "args": {
+        "scope": "Global"
+      },
+      "expected": "مقفل افتراضيًا في نطاق «Global»"
+    },
+    {
+      "id": "ar policy.explain.setAt",
+      "locale": "ar-u-nu-latn",
+      "message": "مضبوط في نطاق «{scope}»",
+      "args": {
+        "scope": "Project"
+      },
+      "expected": "مضبوط في نطاق «Project»"
+    },
+    {
+      "id": "ar policy.explain.default",
+      "locale": "ar-u-nu-latn",
+      "message": "الافتراضي",
+      "args": {},
+      "expected": "الافتراضي"
+    },
+    {
+      "id": "ar policy.explain.ignoredLocked",
+      "locale": "ar-u-nu-latn",
+      "message": "متجاهَل لأنه مقفل في نطاق أعلى",
+      "args": {},
+      "expected": "متجاهَل لأنه مقفل في نطاق أعلى"
+    },
+    {
+      "id": "ar policy.explain.ignoredFloor",
+      "locale": "ar-u-nu-latn",
+      "message": "متجاهَل لأن هذا الإجراء لا يكون إلا «اسأل» أو «إيقاف»",
+      "args": {},
+      "expected": "متجاهَل لأن هذا الإجراء لا يكون إلا «اسأل» أو «إيقاف»"
+    },
+    {
+      "id": "ar policy.explain.ignoredOwnerOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "متجاهَل لأن هذا القفل لا يفتحه غيرك",
+      "args": {},
+      "expected": "متجاهَل لأن هذا القفل لا يفتحه غيرك"
+    },
+    {
+      "id": "ar policy.explain.assumed",
+      "locale": "ar-u-nu-latn",
+      "message": "طُبّق احتياطًا لعدم التأكد من ⁨{facts}⁩",
+      "args": {
+        "facts": "diffLines, paths"
+      },
+      "expected": "طُبّق احتياطًا لعدم التأكد من ⁨diffLines, paths⁩"
+    },
+    {
+      "id": "ar policy.explain.refused",
+      "locale": "ar-u-nu-latn",
+      "message": "مرفوض. {reason}",
+      "args": {
+        "reason": "A policy rule can’t be read."
+      },
+      "expected": "مرفوض. A policy rule can’t be read."
+    },
+    {
+      "id": "ar policy.refusal.unknownAction",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يعرف ديوان الإجراء ⁨{action}⁩. استخدم أحد معرّفات الإجراءات المعروفة.",
+      "args": {
+        "action": "cloud.bill.pay"
+      },
+      "expected": "لا يعرف ديوان الإجراء ⁨cloud.bill.pay⁩. استخدم أحد معرّفات الإجراءات المعروفة."
+    },
+    {
+      "id": "ar policy.refusal.invalidContext",
+      "locale": "ar-u-nu-latn",
+      "message": "تفاصيل هذا الإجراء غير صحيحة، لذا رُفض. صحّح الحقول المذكورة وحاول مرة أخرى.",
+      "args": {},
+      "expected": "تفاصيل هذا الإجراء غير صحيحة، لذا رُفض. صحّح الحقول المذكورة وحاول مرة أخرى."
+    },
+    {
+      "id": "ar policy.refusal.invalidPolicy",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّرت قراءة قاعدة من قواعد السياسة، فسيرفض ديوان الإجراءات حتى تُصلَح. أصلحها من صفحة السياسات في الإعدادات.",
+      "args": {},
+      "expected": "تعذّرت قراءة قاعدة من قواعد السياسة، فسيرفض ديوان الإجراءات حتى تُصلَح. أصلحها من صفحة السياسات في الإعدادات."
+    },
+    {
+      "id": "ar policy.refusal.undecidable",
+      "locale": "ar-u-nu-latn",
+      "message": "تعتمد قواعد كثيرة على تفاصيل لم تُرسَل مع هذا الإجراء، فرُفض احتياطًا. أرسل التفاصيل الناقصة وحاول مرة أخرى.",
+      "args": {},
+      "expected": "تعتمد قواعد كثيرة على تفاصيل لم تُرسَل مع هذا الإجراء، فرُفض احتياطًا. أرسل التفاصيل الناقصة وحاول مرة أخرى."
+    },
+    {
+      "id": "ar policy.changeRefusal.invalid",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّرت قراءة هذا التغيير. صحّح الحقول المذكورة وحاول مرة أخرى.",
+      "args": {},
+      "expected": "تعذّرت قراءة هذا التغيير. صحّح الحقول المذكورة وحاول مرة أخرى."
+    },
+    {
+      "id": "ar policy.changeRefusal.unknownRule",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد قاعدة بهذا المعرّف، وربما حُذفت من قبل.",
+      "args": {},
+      "expected": "لا توجد قاعدة بهذا المعرّف، وربما حُذفت من قبل."
+    },
+    {
+      "id": "ar policy.changeRefusal.scopeMismatch",
+      "locale": "ar-u-nu-latn",
+      "message": "نطاق هذه القاعدة لا يطابق مكان التغيير. راجع نطاق القاعدة وحاول مرة أخرى.",
+      "args": {},
+      "expected": "نطاق هذه القاعدة لا يطابق مكان التغيير. راجع نطاق القاعدة وحاول مرة أخرى."
+    },
+    {
+      "id": "ar policy.changeRefusal.lockedAbove",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا مقفل في نطاق «{scope}»، فلا يغيّره نطاق أضيق منه.",
+      "args": {
+        "scope": "Global"
+      },
+      "expected": "هذا مقفل في نطاق «Global»، فلا يغيّره نطاق أضيق منه."
+    },
+    {
+      "id": "ar policy.changeRefusal.ownerOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يخفّف سياسةً مقفلة غيرك. غيّرها بنفسك من صفحة السياسات في الإعدادات.",
+      "args": {},
+      "expected": "لا يخفّف سياسةً مقفلة غيرك. غيّرها بنفسك من صفحة السياسات في الإعدادات."
+    },
+    {
+      "id": "ar policy.changeRefusal.floor",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يكون هذا الإجراء إلا «اسأل» أو «إيقاف»، مقفلًا في النطاق العام.",
+      "args": {},
+      "expected": "لا يكون هذا الإجراء إلا «اسأل» أو «إيقاف»، مقفلًا في النطاق العام."
     },
     {
       "id": "en syntax: exact value wins over its category",

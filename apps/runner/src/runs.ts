@@ -18,10 +18,15 @@ import {
 } from "@diwan/contracts";
 import type { Logger } from "pino";
 
-import { BranchExistsError, type HomeFolder, PathGuardError, WorktreeError, git } from "./home.js";
+import {
+  GitSettingsChangedError,
+  type HardenedGit,
+  UntrustedSandboxError,
+  ownerGitDefaults,
+} from "./git.js";
+import { BranchExistsError, type HomeFolder, PathGuardError, WorktreeError } from "./home.js";
 import { type KeyStore, KeyStoreError } from "./keystore.js";
 import type { Outbox, RunOutbox } from "./outbox.js";
-import { runProgram } from "./program.js";
 import { Redactor, SecretRegistry, redactingLogger } from "./redact.js";
 
 /** Unacked event bytes one run may hold before it is paused (64 MiB). */
@@ -120,7 +125,9 @@ export interface RunFailure {
     | "LOG_FAILED"
     | "NO_FINISH"
     | "HANDOFF_MISSING"
-    | "CHECKPOINT_FAILED";
+    | "CHECKPOINT_FAILED"
+    | "GIT_REFUSED"
+    | "GIT_CHANGED";
   message: string;
   retryable: boolean;
 }
@@ -165,6 +172,8 @@ interface ActiveRun {
   adapter: AgentAdapter;
   outbox: RunOutbox;
   workdir: string;
+  /** Git for the sandbox: the worktree is untrusted input to Git (docs/14 §2). */
+  git: HardenedGit;
   baseline: string;
   redactor: Redactor;
   abort: AbortController;
@@ -415,9 +424,10 @@ export class RunManager {
     const secretValues = Object.values(injected);
     // An allow-list, never the runner's whole environment (docs/14 §2).
     const env = agentEnvironment(process.env, adapter.envAllowlist ?? [], injected);
-    const workdir = (await home.prepareWorktree(spec)).path;
+    const worktree = await home.prepareWorktree(spec);
+    const workdir = worktree.path;
     if (isStopped()) return stopped();
-    const baseline = (await git(workdir, ["rev-parse", "HEAD"])).trim();
+    const baseline = (await worktree.git.run(["rev-parse", "HEAD"])).trim();
     const logPath = home.logFile(spec.project, spec.runId);
     await mkdir(dirname(logPath), { recursive: true, mode: 0o700 });
     if (isStopped()) return stopped();
@@ -427,6 +437,7 @@ export class RunManager {
       adapter,
       outbox: runOutbox,
       workdir,
+      git: worktree.git,
       baseline,
       redactor: new Redactor(secretValues),
       abort,
@@ -879,10 +890,14 @@ export class RunManager {
           notes.push({ code: "HANDOFF_MISSING", message: HANDOFF_MISSING, retryable: paused });
         }
       } catch (error) {
+        // A sandbox whose Git link was changed fails the run for good: a retry meets it again.
+        // So does one whose Git settings changed while the runner was using Git there.
+        const refused = error instanceof UntrustedSandboxError;
+        const changed = error instanceof GitSettingsChangedError;
         notes.push({
-          code: "CHECKPOINT_FAILED",
+          code: refused ? "GIT_REFUSED" : changed ? "GIT_CHANGED" : "CHECKPOINT_FAILED",
           message: redactor.text(errorText(error)),
-          retryable: true,
+          retryable: !refused && !changed,
         });
       }
     }
@@ -955,32 +970,57 @@ export class RunManager {
     }
   }
 
-  /** Commits whatever the agent left uncommitted, and returns the sandbox's HEAD. */
+  /**
+   * Commits whatever the agent left uncommitted, and returns the sandbox's HEAD. Every Git call
+   * goes through the run's {@link HardenedGit}: no hook, filter, diff driver, pager or signing
+   * program runs, and a change that needs a filter is refused rather than stored wrong.
+   */
   private async checkpoint(run: ActiveRun): Promise<string> {
-    const { workdir, spec } = run;
-    const status = await git(workdir, ["status", "--porcelain"]);
-    if (status.trim() !== "") {
-      const identity = await runProgram("git", ["config", "--get", "user.email"], { cwd: workdir });
-      const author =
-        identity.code === 0 && identity.stdout.trim() !== ""
-          ? []
-          : [
-              "-c",
-              "user.name=Diwan runner",
-              "-c",
-              `user.email=runner@${this.machineSlug()}.diwan.invalid`,
-            ];
-      await git(workdir, ["add", "--all"]);
-      await git(workdir, [
-        ...author,
-        "commit",
-        "--no-verify",
-        "--quiet",
-        "-m",
-        `chore(${spec.taskKey}): checkpoint\n\nRun ${spec.runId}`,
-      ]);
+    const { git, spec } = run;
+    const status = await git.run(
+      ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=all"],
+      { paths: "all" },
+    );
+    if (status !== "") {
+      await git.refuseFiltered(changedPaths(status));
+      const identity = await this.identity(git);
+      await git.run(["add", "--all"], { settings: identity, paths: "all" });
+      await git.run(
+        [
+          "commit",
+          "--no-verify",
+          "--no-gpg-sign",
+          "--quiet",
+          "-m",
+          `chore(${spec.taskKey}): checkpoint\n\nRun ${spec.runId}`,
+        ],
+        { settings: identity, paths: "all" },
+      );
     }
-    return (await git(workdir, ["rev-parse", "HEAD"])).trim();
+    return (await git.run(["rev-parse", "HEAD"])).trim();
+  }
+
+  /**
+   * Who the checkpoint commit is by: the repository's identity, else the owner's global one (read
+   * by the runner, since Git does not read global settings here), else the runner's own.
+   */
+  private async identity(git: HardenedGit): Promise<Record<string, string>> {
+    const local = new Map(
+      (await git.settings()).map((setting) => [setting.key, setting.value ?? ""] as const),
+    );
+    const owner = await ownerGitDefaults(this.options.home.gitHome);
+    const email = local.get("user.email") ?? owner.email;
+    if (email === undefined || email === "") {
+      return {
+        "user.name": "Diwan runner",
+        "user.email": `runner@${this.machineSlug()}.diwan.invalid`,
+      };
+    }
+    const settings: Record<string, string> = {};
+    if (!local.has("user.email")) settings["user.email"] = email;
+    const name = local.get("user.name") ?? owner.name;
+    if (!local.has("user.name") && name !== undefined) settings["user.name"] = name;
+    return settings;
   }
 
   /**
@@ -989,20 +1029,48 @@ export class RunManager {
    */
   private async handoffUpdated(run: ActiveRun, head: string): Promise<boolean> {
     if (head === run.baseline) return false;
-    const size = await runProgram("git", ["cat-file", "-s", `${head}:HANDOFF.md`], {
-      cwd: run.workdir,
-    });
+    const size = await run.git.exec(["cat-file", "-s", `${head}:HANDOFF.md`]);
     if (size.code !== 0 || Number(size.stdout.trim()) <= 0) return false;
-    const result = await runProgram(
-      "git",
-      ["diff", "--quiet", run.baseline, head, "--", "HANDOFF.md"],
-      { cwd: run.workdir },
+    const result = await run.git.exec(
+      [
+        "diff",
+        "--quiet",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--ignore-submodules=all",
+        run.baseline,
+        head,
+        "--",
+        "HANDOFF.md",
+      ],
+      { paths: ["HANDOFF.md"] },
     );
-    // --quiet: 1 means it differs, 0 means unchanged.
+    // --quiet: 1 means it differs, 0 means unchanged, anything else is Git failing.
+    if (result.code !== 0 && result.code !== 1) {
+      const detail = (result.stderr || result.stdout).trim().split("\n").at(-1) ?? "";
+      throw new WorktreeError(`git diff failed: ${detail}`);
+    }
     return result.code === 1;
   }
 
   private machineSlug(): string {
     return this.options.machineName.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-") || "machine";
   }
+}
+
+/**
+ * The paths `git status --porcelain=v1 -z` lists that Git will store content for: a rename or
+ * copy is followed by its old path, and deletions store nothing.
+ */
+function changedPaths(status: string): string[] {
+  const fields = status.split("\0");
+  const paths: string[] = [];
+  for (let index = 0; index < fields.length; index += 1) {
+    const field = fields[index] ?? "";
+    if (field.length < 4) continue;
+    const [x, y] = [field[0], field[1]];
+    if (x === "R" || x === "C") index += 1;
+    if (x !== "D" && y !== "D") paths.push(field.slice(3));
+  }
+  return paths;
 }

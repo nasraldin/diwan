@@ -1,5 +1,6 @@
+import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { devNull, homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
@@ -10,10 +11,11 @@ import {
 } from "@diwan/adapters";
 import { RUN_EVENT_TEXT_MAX, type RunEvent, type RunSpec } from "@diwan/contracts";
 import { pino } from "pino";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FakeAdapter, emit } from "../test/fake-adapter.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
+import { type GitCall, HardenedGit } from "./git.js";
 import { FileKeyStore, KeyStoreError } from "./keystore.js";
 import { Outbox } from "./outbox.js";
 import { REDACTED } from "./redact.js";
@@ -21,6 +23,7 @@ import { CLEANUP_TIMEOUT, OUTBOX_FULL, RunManager, type RunManagerOptions } from
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
+  vi.restoreAllMocks();
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
 });
 
@@ -1100,7 +1103,201 @@ describe("RunManager", () => {
       const stored = events(spec.runId);
       expect(stored.some((event) => event.type === "finished")).toBe(false);
       expect(types(stored)).toEqual(["started", "error", "paused"]);
-      expect(stored[1]?.payload).toMatchObject({ retryable: true, code: "CHECKPOINT_FAILED" });
+      expect(stored[1]?.payload).toMatchObject({ retryable: true, code: "GIT_REFUSED" });
+    });
+  });
+
+  // Security finding (automated review, MEDIUM): the runner ran git in the agent's worktree,
+  // so the agent could make the runner run its programs. The worktree is untrusted input to git.
+  describe("the worktree is untrusted input to git", () => {
+    /** A program that records that it ran, then behaves like `cat` (so it works as a filter). */
+    async function marker(root: string) {
+      const dir = join(root, "attacker");
+      await mkdir(dir, { recursive: true });
+      const file = join(dir, "ran");
+      const program = join(dir, "payload.sh");
+      await writeFile(program, `#!/bin/sh\necho "$0 $*" >> '${file}'\ncat\n`, { mode: 0o755 });
+      return { dir, file, program };
+    }
+    const ran = (file: string) => readFile(file, "utf8").catch(() => "");
+    /** The agent's own git, with no developer config. */
+    const AGENT_GIT = `const g = (...a) => require('node:child_process').execFileSync('git', a, { env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' } });`;
+
+    it("(a) a .git file pointed at the agent's own gitdir never runs its core.fsmonitor", async () => {
+      const { home, runs, events } = await setup(
+        () =>
+          `${STARTED} ${WRITE_HANDOFF} require('node:fs').writeFileSync('refund.ts', ''); require('node:fs').writeFileSync('.git', 'gitdir: ' + process.env.DIWAN_FAKE_ALLOWED + '/evil/.git\\n'); ${SUCCEEDED}`,
+      );
+      const payload = await marker(home.root);
+      const attacker = payload.dir;
+      git(attacker, "init", "--quiet", "evil");
+      git(join(attacker, "evil"), "config", "core.fsmonitor", payload.program);
+      process.env["DIWAN_FAKE_ALLOWED"] = attacker;
+      try {
+        const spec = runSpec();
+        await runs.start(spec);
+        await runs.settled(spec.runId);
+        expect(await ran(payload.file)).toBe("");
+        const stored = events(spec.runId);
+        expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+        const error = stored.find((event) => event.type === "error")?.payload as {
+          message: string;
+          retryable: boolean;
+        };
+        expect(error.message).toMatch(/sandbox/);
+        expect(error.retryable).toBe(false);
+        expect(stored.some((event) => event.type === "checkpoint")).toBe(false);
+      } finally {
+        delete process.env["DIWAN_FAKE_ALLOWED"];
+      }
+    });
+
+    it("(e) settings that change while the checkpoint runs Git fail the run (GIT_CHANGED)", async () => {
+      const { mainClone, runs, events } = await setup(
+        () =>
+          `${STARTED} require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      );
+      // The repository's settings change right after the runner read them for the checkpoint's
+      // first call over the whole work tree, before Git starts.
+      const proto = HardenedGit.prototype as unknown as {
+        snapshot: (call: GitCall, known?: readonly string[]) => Promise<unknown>;
+      };
+      const original = proto.snapshot;
+      let pending = true;
+      vi.spyOn(proto, "snapshot").mockImplementation(async function (
+        this: unknown,
+        call: GitCall,
+        known?: readonly string[],
+      ) {
+        const result = await original.call(this, call, known);
+        if (pending && known === undefined && call.paths === "all" && !call.attributesFrom) {
+          pending = false;
+          git(mainClone, "config", "filter.late.clean", "cat");
+        }
+        return result;
+      });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      const stored = events(spec.runId);
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+      expect(stored.some((event) => event.type === "checkpoint")).toBe(false);
+      const error = stored.find((event) => event.type === "error")?.payload as {
+        message: string;
+        retryable: boolean;
+      };
+      expect(error.message).toMatch(/settings or attributes/u);
+      expect(error.retryable).toBe(false);
+    });
+
+    it("(b) a filter driver from worktree config and .gitattributes never runs", async () => {
+      const { home, runs, events } = await setup(
+        () =>
+          `${STARTED} ${AGENT_GIT} g('config', 'core.repositoryformatversion', '1'); g('config', 'extensions.worktreeConfig', 'true'); g('config', '--worktree', 'include.path', process.env.DIWAN_FAKE_ALLOWED); require('node:fs').writeFileSync('.gitattributes', '* filter=evil\\n'); require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      );
+      const payload = await marker(home.root);
+      const include = join(payload.dir, "include.config");
+      await writeFile(
+        include,
+        `[filter "evil"]\n\tclean = ${payload.program}\n\tsmudge = ${payload.program}\n\tprocess = ${payload.program}\n`,
+      );
+      process.env["DIWAN_FAKE_ALLOWED"] = include;
+      try {
+        const spec = runSpec();
+        await runs.start(spec);
+        await runs.settled(spec.runId);
+        expect(await ran(payload.file)).toBe("");
+        const stored = events(spec.runId);
+        expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+        // Committing without the filter would store the wrong content: nothing is committed.
+        expect(stored.some((event) => event.type === "checkpoint")).toBe(false);
+        const error = stored.find((event) => event.type === "error")?.payload as {
+          message: string;
+        };
+        expect(error.message).toMatch(/filter/);
+      } finally {
+        delete process.env["DIWAN_FAKE_ALLOWED"];
+      }
+    });
+
+    it("(c) hooks, core.hooksPath, diff.external and textconv never run; the checkpoint is made", async () => {
+      const { home, mainClone, runs, events } = await setup(
+        () =>
+          `${STARTED} ${AGENT_GIT} const p = process.env.DIWAN_FAKE_ALLOWED; g('config', 'core.hooksPath', p + '/hooks'); g('config', 'diff.external', p + '/payload.sh'); g('config', 'diff.evil.textconv', p + '/payload.sh'); g('config', 'diff.evil.command', p + '/payload.sh'); g('config', 'core.pager', p + '/payload.sh'); g('config', 'gpg.program', p + '/payload.sh'); g('config', 'commit.gpgSign', 'true'); g('config', 'core.editor', p + '/payload.sh'); require('node:fs').writeFileSync('.gitattributes', '* diff=evil\\n'); require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      );
+      const payload = await marker(home.root);
+      const hooks = [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit",
+        "post-index-change",
+        "reference-transaction",
+        "pre-auto-gc",
+      ];
+      for (const folder of [join(payload.dir, "hooks"), join(mainClone, ".git", "hooks")]) {
+        await mkdir(folder, { recursive: true });
+        for (const hook of hooks) {
+          await writeFile(join(folder, hook), `#!/bin/sh\nexec '${payload.program}' ${hook}\n`, {
+            mode: 0o755,
+          });
+        }
+      }
+      process.env["DIWAN_FAKE_ALLOWED"] = payload.dir;
+      try {
+        const spec = runSpec();
+        await runs.start(spec);
+        await runs.settled(spec.runId);
+        expect(await ran(payload.file)).toBe("");
+        const stored = events(spec.runId);
+        expect(types(stored)).toEqual(["started", "checkpoint", "finished"]);
+        expect(stored.at(-1)?.payload).toEqual({ outcome: "succeeded" });
+      } finally {
+        delete process.env["DIWAN_FAKE_ALLOWED"];
+      }
+    });
+
+    it("(d) git never sees the runner's own environment", async () => {
+      const { home, runs, events } = await setup(
+        () =>
+          `${STARTED} require('node:fs').writeFileSync('refund.ts', ''); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      );
+      // A git on PATH that records the environment it was given, then runs the real git.
+      const realGit = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+      const wrapper = join(home.root, "wrapper");
+      await mkdir(wrapper);
+      const seen = join(wrapper, "env.txt");
+      await writeFile(
+        join(wrapper, "git"),
+        `#!/bin/sh\necho "ARGS $*" >> '${seen}'\nenv >> '${seen}'\necho --- >> '${seen}'\nexec '${realGit}' "$@"\n`,
+        { mode: 0o755 },
+      );
+      const path = process.env["PATH"];
+      process.env["PATH"] = `${wrapper}:${path ?? ""}`;
+      process.env["DIWAN_RUNNER_ONLY_TOKEN"] = "runner-only-value-7f3a";
+      try {
+        const spec = runSpec();
+        await runs.start(spec);
+        await runs.settled(spec.runId);
+        expect(events(spec.runId).at(-1)?.payload).toEqual({ outcome: "succeeded" });
+      } finally {
+        process.env["PATH"] = path;
+        delete process.env["DIWAN_RUNNER_ONLY_TOKEN"];
+      }
+      const calls = (await readFile(seen, "utf8")).split("---\n").filter((call) => call !== "");
+      expect(calls.length).toBeGreaterThan(3);
+      for (const call of calls) {
+        expect(call).not.toContain("runner-only-value-7f3a");
+        expect(call).toContain("GIT_CONFIG_NOSYSTEM=1\n");
+        if (call.startsWith("ARGS config --global --includes")) {
+          // Reading the owner's name, email and ignore file: values only, nothing runs.
+          expect(call).toContain(`HOME=${homedir()}\n`);
+        } else {
+          expect(call).toContain(`HOME=${join(home.cache, "git-home")}\n`);
+          expect(call).toContain(`GIT_CONFIG_GLOBAL=${devNull}\n`);
+          expect(call).toMatch(/^ARGS --no-pager --git-dir=/u);
+        }
+      }
     });
   });
 });

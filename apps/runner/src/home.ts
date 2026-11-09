@@ -5,6 +5,7 @@ import {
   lstat,
   mkdir,
   readFile,
+  readdir,
   realpath,
   rename,
   stat,
@@ -16,7 +17,9 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { RunSpec } from "@diwan/contracts";
 import { z } from "zod";
 
-import { runProgram } from "./program.js";
+import { HardenedGit, UnfinishedSandboxError, WorktreeError, ownerGitDefaults } from "./git.js";
+
+export { WorktreeError } from "./git.js";
 
 /** The default Diwan home folder on every machine (docs/17 §5). */
 export const DEFAULT_HOME = join(homedir(), "Diwan");
@@ -43,14 +46,6 @@ export const MachineFile = z.object({
 });
 export type MachineFile = z.infer<typeof MachineFile>;
 
-/** Why a run's sandbox could not be prepared. */
-export class WorktreeError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "WorktreeError";
-  }
-}
-
 /**
  * A new run's branch (or its sandbox) already exists in the main clone: another run used the same
  * key, typically before the server's data was reset. Refused rather than continuing its work.
@@ -74,25 +69,8 @@ export interface Worktree {
   path: string;
   branch: string;
   mainClone: string;
-}
-
-/** Runs git and returns stdout, or throws a {@link WorktreeError} with git's own message. */
-export async function git(
-  cwd: string,
-  args: readonly string[],
-  timeoutMs = 60_000,
-): Promise<string> {
-  const result = await runProgram("git", args, {
-    cwd,
-    timeoutMs,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
-  });
-  if (result.missing) throw new WorktreeError("Git is not installed on this machine");
-  if (result.code !== 0) {
-    const detail = (result.stderr || result.stdout).trim().split("\n").at(-1) ?? "";
-    throw new WorktreeError(`git ${args[0] ?? ""} failed: ${detail}`);
-  }
-  return result.stdout;
+  /** The only way to run Git in this sandbox (the worktree is untrusted input to Git). */
+  git: HardenedGit;
 }
 
 /**
@@ -136,6 +114,7 @@ export class HomeFolder {
     for (const folder of ["worktrees", "logs", "cache", "outbox"]) {
       await mkdir(join(home.internal, folder), { recursive: true, mode: 0o700 });
     }
+    await mkdir(home.gitHome, { recursive: true, mode: 0o700 });
     return home;
   }
 
@@ -150,6 +129,10 @@ export class HomeFolder {
   }
   get cache(): string {
     return join(this.internal, "cache");
+  }
+  /** HOME for every Git the runner runs: empty, the runner's own, never the owner's. */
+  get gitHome(): string {
+    return join(this.cache, "git-home");
   }
   get machineFile(): string {
     return join(this.internal, "machine.json");
@@ -216,20 +199,22 @@ export class HomeFolder {
     // Before anything is written: no component on the way to the sandbox may be a link.
     await this.assertRealPath(path);
 
-    const isRepo = await runProgram("git", ["rev-parse", "--is-inside-work-tree"], {
-      cwd: mainClone,
-    }).catch(() => null);
-    if (isRepo?.code !== 0 || isRepo.stdout.trim() !== "true") {
-      throw new WorktreeError(
-        `The main copy of ${spec.project} is missing at ${mainClone}; clone it there first`,
-      );
-    }
-    const listed = await git(mainClone, ["worktree", "list", "--porcelain"]);
+    const main = await HardenedGit.forMainClone(
+      mainClone,
+      this.gitHome,
+      spec.folder === null
+        ? `The main copy of ${spec.project} is missing at ${mainClone}; clone it there first`
+        : `${spec.folder} is not the top folder of a git repository`,
+    );
+    const listed = await main.run(["worktree", "list", "--porcelain", "-z"]);
     const registered = listed
-      .split("\n\n")
-      .map((block) => ({
-        path: /^worktree (.+)$/m.exec(block)?.[1],
-        branch: /^branch refs\/heads\/(.+)$/m.exec(block)?.[1],
+      .split("\0\0")
+      .map((block) => block.split("\0"))
+      .map((lines) => ({
+        path: lines.find((line) => line.startsWith("worktree "))?.slice("worktree ".length),
+        branch: lines
+          .find((line) => line.startsWith("branch refs/heads/"))
+          ?.slice("branch refs/heads/".length),
       }))
       .find((entry) => entry.path !== undefined && resolve(entry.path) === path);
     if (registered !== undefined && spec.newBranch === true) throw new BranchExistsError(branch);
@@ -240,29 +225,75 @@ export class HomeFolder {
         );
       }
       await this.assertSandbox(path);
-      return { path, branch, mainClone };
+      const git = await this.sandboxGit(path, mainClone);
+      // No index yet: an earlier start stopped between creating the sandbox and writing its files.
+      // Only an untouched folder is filled in; anything else in it is kept and the start refused.
+      if ((await lstat(join(git.gitDir, "index")).catch(() => null)) === null) {
+        const entries = await readdir(path);
+        if (entries.some((entry) => entry !== ".git")) throw new UnfinishedSandboxError(path);
+        await this.checkOut(main, git, path);
+      }
+      return { path, branch, mainClone, git };
     }
-    await git(mainClone, ["worktree", "prune"]);
+    await main.run(["worktree", "prune"]);
     // One level at a time, so a link created meanwhile is not followed by a recursive mkdir.
     await mkdir(join(this.worktrees, spec.project), { mode: 0o700 }).catch((error: unknown) => {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     });
     await this.assertRealPath(path);
     const branchExists =
-      (
-        await runProgram("git", ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`], {
-          cwd: mainClone,
-        })
-      ).code === 0;
+      (await main.exec(["show-ref", "--verify", "--quiet", `refs/heads/${branch}`])).code === 0;
+    // `--no-checkout`: Git would otherwise write the files in a child Git that reads settings
+    // for the new branch (`includeIf "onbranch:…"`) the main clone's listing never saw. The files
+    // are written below by the sandbox's own HardenedGit instead.
     if (branchExists && spec.newBranch === true) throw new BranchExistsError(branch);
     if (branchExists) {
-      await git(mainClone, ["worktree", "add", path, branch]);
+      await main.run(["worktree", "add", "--no-checkout", path, branch]);
     } else {
-      const base = await this.resolveBase(mainClone, spec.baseBranch);
-      await git(mainClone, ["worktree", "add", "-b", branch, path, base]);
+      const base = await this.resolveBase(main, spec.baseBranch);
+      // `--no-track`: the sandbox's branch gets no upstream, so creating it writes no settings.
+      await main.run(["worktree", "add", "--no-checkout", "--no-track", "-b", branch, path, base]);
     }
     await this.assertSandbox(path);
-    return { path, branch, mainClone };
+    const git = await this.sandboxGit(path, mainClone);
+    await this.checkOut(main, git, path);
+    return { path, branch, mainClone, git };
+  }
+
+  /**
+   * Writes the files of a sandbox that holds none yet (only its `.git` file) with its own
+   * {@link HardenedGit}: the same settings, driver turn-off and checks as every other call.
+   * Attributes come from HEAD for both the runner's check and Git (`--attr-source`). A sandbox
+   * whose files could not be written held nothing but what Git just wrote, so it is removed and
+   * the next run does not reuse a half-written one.
+   */
+  private async checkOut(main: HardenedGit, git: HardenedGit, path: string): Promise<void> {
+    try {
+      await git.run(["reset", "--hard", "--quiet", "--no-recurse-submodules"], {
+        paths: "all",
+        attributesFrom: "HEAD",
+      });
+    } catch (error) {
+      const removed = await main.exec(["worktree", "remove", "--force", path]).then(
+        (result) => result.code === 0,
+        () => false,
+      );
+      if (removed) throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new WorktreeError(
+        `${reason}. Diwan couldn’t remove the unfinished sandbox at ${path}; delete that folder and start the task again.`,
+      );
+    }
+  }
+
+  private async sandboxGit(workdir: string, mainClone: string): Promise<HardenedGit> {
+    const owner = await ownerGitDefaults(this.gitHome);
+    return HardenedGit.forSandbox({
+      workdir,
+      mainClone,
+      gitHome: this.gitHome,
+      excludesFile: owner.excludesFile,
+    });
   }
 
   /**
@@ -303,26 +334,18 @@ export class HomeFolder {
     if (!outside) {
       throw new WorktreeError(`${folder} is inside Diwan’s own folder; choose a project folder`);
     }
-    const top = await runProgram("git", ["rev-parse", "--show-toplevel"], { cwd: real }).catch(
-      () => null,
-    );
-    if (top?.missing === true) throw new WorktreeError("Git is not installed on this machine");
-    if (top?.code !== 0 || (await realpath(top.stdout.trim()).catch(() => "")) !== real) {
-      throw new WorktreeError(`${folder} is not the top folder of a git repository`);
-    }
+    // That it is a repository's top folder (a real `.git` folder in it) is checked when its
+    // HardenedGit is made: Git itself is never run in the owner's folder before that.
     return real;
   }
 
-  private async resolveBase(mainClone: string, baseBranch: string): Promise<string> {
+  private async resolveBase(main: HardenedGit, baseBranch: string): Promise<string> {
     // A run on a local folder starts from whatever the folder has checked out.
     if (baseBranch === "HEAD") {
-      return (await git(mainClone, ["rev-parse", "--verify", "HEAD^{commit}"])).trim();
+      return (await main.run(["rev-parse", "--verify", "HEAD^{commit}"])).trim();
     }
     for (const ref of [`refs/heads/${baseBranch}`, `refs/remotes/origin/${baseBranch}`]) {
-      const found = await runProgram("git", ["show-ref", "--verify", "--quiet", ref], {
-        cwd: mainClone,
-      });
-      if (found.code === 0) return ref;
+      if ((await main.exec(["show-ref", "--verify", "--quiet", ref])).code === 0) return ref;
     }
     throw new WorktreeError(`Branch ${baseBranch} does not exist in the main copy`);
   }

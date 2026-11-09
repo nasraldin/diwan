@@ -56,6 +56,8 @@ export const KNOWN_RUN_ERRORS = [
   "CHECKPOINT_FAILED",
   "RUNNER_RESTARTED",
   "RUNNER_FAILED",
+  "GIT_REFUSED",
+  "GIT_CHANGED",
 ] as const;
 
 /** The catalog key for a run error's code, or null when the desktop has no text for it. */

@@ -28,6 +28,7 @@ export const ValidationMessage = {
   projectKey: "validation.projectKey",
   recoveryCode: "validation.recoveryCode",
   refreshToken: "validation.refreshToken",
+  repoPath: "validation.repoPath",
   runnerPublicKey: "validation.runnerPublicKey",
   // Why a machine refused a run (RunnerCommandError codes), carried by a run_refused error.
   runRefusedAtCapacity: "validation.runRefusedAtCapacity",
@@ -40,6 +41,8 @@ export const ValidationMessage = {
   runRefusedRunnerFailed: "validation.runRefusedRunnerFailed",
   runRefusedRunNotReady: "validation.runRefusedRunNotReady",
   runRefusedBranchExists: "validation.runRefusedBranchExists",
+  ruleIdsUnique: "validation.ruleIdsUnique",
+  scopeChain: "validation.scopeChain",
   scopeRefId: "validation.scopeRefId",
   setupCode: "validation.setupCode",
   setupItemsUnique: "validation.setupItemsUnique",
