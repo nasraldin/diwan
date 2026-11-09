@@ -80,3 +80,42 @@ US-14 timings (s from launch): {"windowShown":0.8,"whereAnswered":0.9,"ownerCrea
 ```
 
 After merging a8d0471: `pnpm verify` green except one run of the DIW-113 shell e2e "pauses a run its machine dropped (R1)": ENOENT on the restarted runner's `.diwan/outbox/<run>/events.jsonl` under full-suite load. The same file passed 2/2 in isolation right after (`Tests 9 passed (9)` twice). Not touched by DIW-111; a runner outbox/restart race to look at (follow-up). US-14 under full-suite load: workspace created 11.6 s after launch.
+
+## Reviews of PR #46 @6be601f (security/backend S1–S7, UI/product U1–U12) — fixes
+| # | Fix | Evidence |
+|---|---|---|
+| S1 | `setServer` serialised; `generation` drops answers (refresh, sign-in, call) after a place change; no place change while a saved session is checked | `src/main/session.test.ts` › "never lets A's refresh, finishing after a move to B…" (deferred fetch; seen failing: state signed_in at B) |
+| S2/U11 | Root cause: `launch()` reloaded the page after `firstWindow()`; under load the reload landed while the test drove A1 (detached "Let’s start"). Now waits for the first load and installs the authenticator on the current page | full `pnpm verify --force` under CPU load (`yes` × ncpu/2, trap-killed) — see Verification |
+| S3 | docs/14 §5 says what the virtual authenticator does and does not prove; new `e2e/webauthn-origin.e2e.test.ts` runs Chromium's real RP ID check (diwan.localhost accepted; localhost, example.com, other subdomain → SecurityError). Custom-scheme refusal stays a manual spike | that e2e |
+| S4 | `webRequest.onBeforeRequest` cancels everything but the page origin (WebSockets included) | `protocol.test.ts` › pageRequestAllowed; `shell.e2e` › fetch API / external, WebSocket, Notification, clipboard all refused (CSP already blocked fetch/ws, so the e2e passes without the filter too: defence in depth) |
+| S5 | createOwner on `owner_exists`: same password signs in, regenerate codes; createWorkspace treats its own `workspace_exists` as done | `session.test.ts` › "createOwner after a lost answer (S5)" (written with the fix, not seen failing); `sameWorkspace` helper |
+| S6 | typed refusals for page-typed input (URLs → invalid_url, route input → 400, save/copy → false); rule documented in ipc.ts | `ipc.test.ts` › "answers a route input of the wrong shape with 400…", saveText refusals |
+| S7 | `isMainApp` judged inside the bundle; clipboard cleared after 2 min if unchanged | `passkeys.test.ts` (Contents output folder), `clipboard.test.ts` |
+| U1 | `saveAbout({ hear })` | e2e US-14 picks Everything, every-state run picks Only what needs me; `getOwner` asserted |
+| U2 | control-plane failure + Try again and "Diwan is starting…" in Conversation B1 | forms/conversation unit test "B1 on this Mac waits for Diwan to start (U2)" |
+| U3 | ResizeObserver + locale re-anchor | screenshots s12-b1c-conv-unsaved.ar.dark, s12-a2-server-conv-unreachable.ar.light, s12-b3b-conv-choosing.ar.light checked |
+| U4 | password re-auth prompt for step-up (B1b, B1c); Sign in over the flow when the session ends (`.dw-flow-reauth`) | forms.test re-auth; overlay not e2e-tested (no cheap way to end the session mid-flow) |
+| U5 | [D] progress per place in preferences.json `firstRun`; resume re-offers Touch ID, replaces unconfirmed codes (regenerate, step-up) | e2e "resumes after a restart…" (B1 / B1b → new codes ≠ old → B2) |
+| U6 | focus first empty B1 field; no echo of typed text during B1–B1c | transcript.test "never shows back…" |
+| U7 | placeholder / hint / changeLater rewritten (no AI promised) | catalogs |
+| U8 | [D] no Fine-tune page; no Settings › Policies promises | catalogs, steps-layout tests |
+| U9 | Touch ID first only with `passkeyHere`; two-step code at sign-in; 2FA link at B1 left unbuilt (owner question) | sign-in.test (3 reducer tests); TOTP not e2e (TOTP routes not in PAGE_ROUTES) |
+| U10 | focus shots keep focus; all-Arabic e2e; workspace name follows language | e2e "…in Arabic…", s12-a1-*-focus |
+| U12 | AR nits, h23, time left per step, shared radio keys | packages/ui radio-keys.test |
+
+"Checklist resumable" (US-14 / FR-52, docs/17 §5) is S14 Part C = DIW-112; this PR proves first-run resume.
+
+### Verification after the review fixes (merged with origin/main 840226d)
+`pnpm verify --force` with `yes` × ncpu/2 loading the CPU (trap-killed, 0 left):
+```
+ Tasks:    49 successful, 49 total (0 cached)
+@diwan/desktop:test:  ✓ e2e/first-run.e2e.test.ts (14 tests)
+@diwan/desktop:test:  ✓ e2e/shell.e2e.test.ts (10 tests)
+@diwan/desktop:test:  ✓ e2e/app.e2e.test.ts (1 test)
+@diwan/desktop:test:  ✓ e2e/webauthn-origin.e2e.test.ts (1 test)
+@diwan/desktop:test:       Tests  411 passed | 11 skipped (422)
+@diwan/server:test:       Tests  382 passed (382)
+@diwan/i18n:test:       Tests  9481 passed (9481)
+@diwan/ui:test:       Tests  62 passed (62)
+US-14 timings under load (s from launch): workspaceCreated 12.5
+```
