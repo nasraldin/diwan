@@ -1,0 +1,21 @@
+Diwan
+Copyright 2026 Nasr Aldin
+
+This product is licensed under the Apache License, Version 2.0 (the "License").
+You may not use this product except in compliance with the License. A copy of
+the License is in the LICENSE file, and at
+http://www.apache.org/licenses/LICENSE-2.0
+
+This product includes software developed by Nasr Aldin and the Diwan
+contributors (https://github.com/nasraldin/diwan).
+
+Third-party material:
+
+- Dependencies installed by the package manager keep their own licences; see
+  each package's own licence file.
+- Product names, logos and icons of third-party tools shown in the design
+  evidence under docs/design-evidence/ belong to their owners. Their sources and
+  licences are listed in docs/design-evidence/NOTCH/icons/manifest.json. They
+  are not covered by the License.
+- The name "Diwan" and the Diwan logo in brand/ identify this project. Section 6
+  of the License does not grant permission to use them as trademarks.

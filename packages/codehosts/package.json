@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Code host connectors (GitHub, GitLab, local) behind the CodeHost interface.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": {

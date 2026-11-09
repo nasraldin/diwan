@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Electron desktop shell, with the embedded control plane and an optional local runner.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": {

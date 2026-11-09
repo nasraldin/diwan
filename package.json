@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Diwan · ديوان — a personal control room for AI coding agents.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "engines": {
