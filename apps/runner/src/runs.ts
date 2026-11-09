@@ -18,7 +18,12 @@ import {
 } from "@diwan/contracts";
 import type { Logger } from "pino";
 
-import { type HardenedGit, UntrustedSandboxError, ownerGitDefaults } from "./git.js";
+import {
+  GitSettingsChangedError,
+  type HardenedGit,
+  UntrustedSandboxError,
+  ownerGitDefaults,
+} from "./git.js";
 import { type HomeFolder, PathGuardError, WorktreeError } from "./home.js";
 import { type KeyStore, KeyStoreError } from "./keystore.js";
 import type { Outbox, RunOutbox } from "./outbox.js";
@@ -121,7 +126,8 @@ export interface RunFailure {
     | "NO_FINISH"
     | "HANDOFF_MISSING"
     | "CHECKPOINT_FAILED"
-    | "GIT_REFUSED";
+    | "GIT_REFUSED"
+    | "GIT_CHANGED";
   message: string;
   retryable: boolean;
 }
@@ -863,11 +869,13 @@ export class RunManager {
         }
       } catch (error) {
         // A sandbox whose Git link was changed fails the run for good: a retry meets it again.
+        // So does one whose Git settings changed while the runner was using Git there.
         const refused = error instanceof UntrustedSandboxError;
+        const changed = error instanceof GitSettingsChangedError;
         notes.push({
-          code: refused ? "GIT_REFUSED" : "CHECKPOINT_FAILED",
+          code: refused ? "GIT_REFUSED" : changed ? "GIT_CHANGED" : "CHECKPOINT_FAILED",
           message: redactor.text(errorText(error)),
-          retryable: !refused,
+          retryable: !refused && !changed,
         });
       }
     }
@@ -938,17 +946,14 @@ export class RunManager {
    */
   private async checkpoint(run: ActiveRun): Promise<string> {
     const { git, spec } = run;
-    const status = await git.run([
-      "status",
-      "--porcelain=v1",
-      "-z",
-      "--untracked-files=all",
-      "--ignore-submodules=all",
-    ]);
+    const status = await git.run(
+      ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=all"],
+      { paths: "all" },
+    );
     if (status !== "") {
       await git.refuseFiltered(changedPaths(status));
       const identity = await this.identity(git);
-      await git.run(["add", "--all"], { settings: identity });
+      await git.run(["add", "--all"], { settings: identity, paths: "all" });
       await git.run(
         [
           "commit",
@@ -958,7 +963,7 @@ export class RunManager {
           "-m",
           `chore(${spec.taskKey}): checkpoint\n\nRun ${spec.runId}`,
         ],
-        { settings: identity },
+        { settings: identity, paths: "all" },
       );
     }
     return (await git.run(["rev-parse", "HEAD"])).trim();
@@ -995,17 +1000,20 @@ export class RunManager {
     if (head === run.baseline) return false;
     const size = await run.git.exec(["cat-file", "-s", `${head}:HANDOFF.md`]);
     if (size.code !== 0 || Number(size.stdout.trim()) <= 0) return false;
-    const result = await run.git.exec([
-      "diff",
-      "--quiet",
-      "--no-ext-diff",
-      "--no-textconv",
-      "--ignore-submodules=all",
-      run.baseline,
-      head,
-      "--",
-      "HANDOFF.md",
-    ]);
+    const result = await run.git.exec(
+      [
+        "diff",
+        "--quiet",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--ignore-submodules=all",
+        run.baseline,
+        head,
+        "--",
+        "HANDOFF.md",
+      ],
+      { paths: ["HANDOFF.md"] },
+    );
     // --quiet: 1 means it differs, 0 means unchanged, anything else is Git failing.
     if (result.code !== 0 && result.code !== 1) {
       const detail = (result.stderr || result.stdout).trim().split("\n").at(-1) ?? "";

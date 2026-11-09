@@ -7,7 +7,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
 import { HomeFolder } from "./home.js";
-import { GitFilterError, HardenedGit, UntrustedSandboxError, gitEnvironment } from "./git.js";
+import {
+  type GitCall,
+  GitFilterError,
+  GitSettingsChangedError,
+  HardenedGit,
+  UntrustedSandboxError,
+  gitEnvironment,
+} from "./git.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -255,6 +262,62 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       const result = await main.exec(["fetch", "--quiet", "origin"]);
       expect(result.code).not.toBe(0);
       expect(result.stderr).toMatch(/transport 'file' not allowed/u);
+    });
+  });
+
+  describe("settings or attributes that change during a call", () => {
+    /**
+     * Runs `change` once, right after the runner has read the settings and attributes for the
+     * next call and before Git starts: what a process writing at that moment would do.
+     */
+    function changeAfterReading(change: () => Promise<void> | void) {
+      const proto = HardenedGit.prototype as unknown as {
+        snapshot: (call: GitCall, known?: readonly string[]) => Promise<unknown>;
+      };
+      const original = proto.snapshot;
+      let pending = true;
+      vi.spyOn(proto, "snapshot").mockImplementation(async function (
+        this: unknown,
+        call: GitCall,
+        known?: readonly string[],
+      ) {
+        const result = await original.call(this, call, known);
+        if (pending && known === undefined && call.paths !== undefined) {
+          pending = false;
+          await change();
+        }
+        return result;
+      });
+    }
+
+    it("turns off a driver its attributes name before any setting defines it", async () => {
+      const { worktree, mainClone, payload, marker } = await sandbox();
+      await writeFile(join(worktree.path, ".gitattributes"), "*.ts filter=late\n");
+      await writeFile(join(worktree.path, "refund.ts"), "export {};\n");
+      changeAfterReading(() => {
+        git(mainClone, "config", "filter.late.clean", payload);
+      });
+      await expect(worktree.git.run(["add", "--all"], { paths: "all" })).rejects.toThrow(
+        GitSettingsChangedError,
+      );
+      expect(await marker()).toBe("");
+    });
+
+    it("fails when the attributes change during the call", async () => {
+      const { worktree } = await sandbox();
+      await writeFile(join(worktree.path, "refund.ts"), "export {};\n");
+      changeAfterReading(() =>
+        writeFile(join(worktree.path, ".gitattributes"), "*.ts filter=late\n"),
+      );
+      await expect(
+        worktree.git.run(["add", "refund.ts"], { paths: ["refund.ts"] }),
+      ).rejects.toThrow(GitSettingsChangedError);
+    });
+
+    it("passes when nothing changes", async () => {
+      const { worktree } = await sandbox();
+      await writeFile(join(worktree.path, "refund.ts"), "export {};\n");
+      await expect(worktree.git.run(["add", "--all"], { paths: "all" })).resolves.toBe("");
     });
   });
 });

@@ -11,10 +11,11 @@ import {
 } from "@diwan/adapters";
 import { RUN_EVENT_TEXT_MAX, type RunEvent, type RunSpec } from "@diwan/contracts";
 import { pino } from "pino";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FakeAdapter, emit } from "../test/fake-adapter.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
+import { type GitCall, HardenedGit } from "./git.js";
 import { FileKeyStore, KeyStoreError } from "./keystore.js";
 import { Outbox } from "./outbox.js";
 import { REDACTED } from "./redact.js";
@@ -22,6 +23,7 @@ import { CLEANUP_TIMEOUT, OUTBOX_FULL, RunManager, type RunManagerOptions } from
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
+  vi.restoreAllMocks();
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
 });
 
@@ -1099,6 +1101,44 @@ describe("RunManager", () => {
       } finally {
         delete process.env["DIWAN_FAKE_ALLOWED"];
       }
+    });
+
+    it("(e) settings that change while the checkpoint runs Git fail the run (GIT_CHANGED)", async () => {
+      const { mainClone, runs, events } = await setup(
+        () =>
+          `${STARTED} require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      );
+      // The repository's settings change right after the runner read them for the checkpoint's
+      // first call over the whole work tree, before Git starts.
+      const proto = HardenedGit.prototype as unknown as {
+        snapshot: (call: GitCall, known?: readonly string[]) => Promise<unknown>;
+      };
+      const original = proto.snapshot;
+      let pending = true;
+      vi.spyOn(proto, "snapshot").mockImplementation(async function (
+        this: unknown,
+        call: GitCall,
+        known?: readonly string[],
+      ) {
+        const result = await original.call(this, call, known);
+        if (pending && known === undefined && call.paths === "all" && !call.attributesFrom) {
+          pending = false;
+          git(mainClone, "config", "filter.late.clean", "cat");
+        }
+        return result;
+      });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      const stored = events(spec.runId);
+      expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
+      expect(stored.some((event) => event.type === "checkpoint")).toBe(false);
+      const error = stored.find((event) => event.type === "error")?.payload as {
+        message: string;
+        retryable: boolean;
+      };
+      expect(error.message).toMatch(/settings or attributes/u);
+      expect(error.retryable).toBe(false);
     });
 
     it("(b) a filter driver from worktree config and .gitattributes never runs", async () => {

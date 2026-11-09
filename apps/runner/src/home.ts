@@ -228,7 +228,8 @@ export class HomeFolder {
       await main.run(["worktree", "add", "--no-checkout", path, branch]);
     } else {
       const base = await this.resolveBase(main, spec.baseBranch);
-      await main.run(["worktree", "add", "--no-checkout", "-b", branch, path, base]);
+      // `--no-track`: the sandbox's branch gets no upstream, so creating it writes no settings.
+      await main.run(["worktree", "add", "--no-checkout", "--no-track", "-b", branch, path, base]);
     }
     await this.assertSandbox(path);
     const git = await this.sandboxGit(path, mainClone);
@@ -243,7 +244,10 @@ export class HomeFolder {
    */
   private async checkOut(main: HardenedGit, git: HardenedGit, path: string): Promise<void> {
     try {
-      await git.run(["reset", "--hard", "--quiet", "--no-recurse-submodules"]);
+      await git.run(["reset", "--hard", "--quiet", "--no-recurse-submodules"], {
+        paths: "all",
+        attributesFrom: "HEAD",
+      });
     } catch (error) {
       const removed = await main.exec(["worktree", "remove", "--force", path]).then(
         (result) => result.code === 0,

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { devNull, homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -42,6 +43,22 @@ export class GitFilterError extends WorktreeError {
   }
 }
 
+/**
+ * The repository's settings or attributes changed while the runner was running Git in it. Git may
+ * have read the changed ones, so the runner stops instead of trusting what that call did.
+ */
+export class GitSettingsChangedError extends WorktreeError {
+  readonly path: string;
+
+  constructor(path: string) {
+    super(
+      `Diwan stopped this run: the Git settings or attributes of the repository at ${path} changed while the runner was using Git there. Check the repository’s .git/config and .gitattributes files, then start the task again.`,
+    );
+    this.name = "GitSettingsChangedError";
+    this.path = path;
+  }
+}
+
 /** One setting as Git reads it: where it came from, its name (section and key lower-case), value. */
 export interface GitSetting {
   scope: string;
@@ -55,6 +72,14 @@ export interface GitCall {
   input?: string;
   /** Extra settings for this call only (command scope). */
   settings?: Readonly<Record<string, string>>;
+  /**
+   * The paths whose attributes can pick a driver during this call, so their drivers are turned
+   * off too: a list, or `"all"` for every path in the index and the work tree (or in
+   * `attributesFrom`). Leave it out for calls that read no file content.
+   */
+  paths?: readonly string[] | "all";
+  /** Read attributes and paths from this tree (a checkout of it) instead of the work tree. */
+  attributesFrom?: string;
 }
 
 /**
@@ -87,6 +112,23 @@ const LOCKED_SETTINGS: readonly (readonly [string, string])[] = [
  */
 const DRIVER_KEY =
   /^(?:filter\..+\.(?:clean|smudge|process)|diff\..+\.(?:textconv|command)|merge\..+\.driver)$/su;
+
+/** Which keys name a program for a driver an attribute selects (gitattributes(5)). */
+const DRIVER_KEYS: Readonly<Record<string, readonly string[]>> = {
+  filter: ["clean", "smudge", "process"],
+  diff: ["textconv", "command"],
+  merge: ["driver"],
+};
+
+/** Attribute values that are not driver names: Git's own states and built-in merge drivers. */
+const NOT_A_DRIVER = new Set(["unspecified", "unset", "set"]);
+const BUILT_IN_MERGE = new Set(["text", "binary", "union"]);
+
+/** Paths per `check-attr` call, so its output stays well under the output limit. */
+const ATTRIBUTE_BATCH = 5000;
+
+/** Output limit for listing every path of a large repository. */
+const LISTING_BUFFER = 256 * 1024 * 1024;
 
 /**
  * The only variables Git gets: never the runner's own environment. HOME points at a folder the
@@ -273,19 +315,29 @@ export class HardenedGit {
     return result.stdout;
   }
 
-  /** Runs Git and returns its result whatever the exit code (`diff --quiet`, `cat-file`). */
+  /**
+   * Runs Git and returns its result whatever the exit code (`diff --quiet`, `cat-file`).
+   *
+   * Right before the call, every driver named in the settings Git reads or in the attributes of
+   * the call's paths is turned off for it. Right after, the settings and those attributes are read
+   * again: if they changed during the call, {@link GitSettingsChangedError}.
+   */
   async exec(args: readonly string[], call: GitCall = {}): Promise<ProgramResult> {
     await this.target.check();
-    const drivers = (await this.read()).filter(
-      (setting) => setting.scope !== "command" && DRIVER_KEY.test(setting.key),
-    );
+    const before = await this.snapshot(call);
     const settings: (readonly [string, string])[] = [
       ...LOCKED_SETTINGS,
       ...this.target.settings,
-      ...drivers.map((setting) => [setting.key, ""] as const),
+      ...[...before.drivers].map((key) => [key, ""] as const),
       ...Object.entries(call.settings ?? {}),
     ];
-    return this.spawn(args, settings, call);
+    const result = await this.spawn(args, settings, call);
+    await this.target.check();
+    const after = await this.snapshot(call, before.paths);
+    if (after.fingerprint !== before.fingerprint) {
+      throw new GitSettingsChangedError(this.workTree);
+    }
+    return result;
   }
 
   /** Every setting Git reads for this repository, includes followed, outside command scope. */
@@ -316,6 +368,76 @@ export class HardenedGit {
       throw new GitFilterError(first.path, first.filter, filtered.length - 1);
   }
 
+  /**
+   * The driver keys to turn off for a call, and a fingerprint of everything they came from: the
+   * settings outside command scope, and the `filter`, `diff` and `merge` attributes of its paths.
+   */
+  private async snapshot(
+    call: GitCall,
+    known?: readonly string[],
+  ): Promise<{ drivers: Set<string>; fingerprint: string; paths: readonly string[] }> {
+    const hash = createHash("sha256");
+    const drivers = new Set<string>();
+    for (const setting of await this.read()) {
+      if (setting.scope === "command") continue;
+      hash.update(`${setting.scope}\0${setting.key}\0${setting.value ?? "\u0001"}\0`);
+      if (DRIVER_KEY.test(setting.key)) drivers.add(setting.key);
+    }
+    hash.update("\0\0");
+    const paths = known ?? (await this.paths(call));
+    for (let start = 0; start < paths.length; start += ATTRIBUTE_BATCH) {
+      const batch = paths.slice(start, start + ATTRIBUTE_BATCH);
+      const output = await this.internal(
+        [
+          "check-attr",
+          ...(call.attributesFrom === undefined ? [] : [`--source=${call.attributesFrom}`]),
+          "-z",
+          "--stdin",
+          "filter",
+          "diff",
+          "merge",
+        ],
+        `${batch.join("\0")}\0`,
+      );
+      hash.update(output);
+      const fields = output.split("\0");
+      for (let index = 0; index + 2 < fields.length; index += 3) {
+        const attribute = fields[index + 1] ?? "";
+        const name = fields[index + 2] ?? "unspecified";
+        if (NOT_A_DRIVER.has(name)) continue;
+        if (attribute === "merge" && BUILT_IN_MERGE.has(name)) continue;
+        for (const role of DRIVER_KEYS[attribute] ?? [])
+          drivers.add(`${attribute}.${name}.${role}`);
+      }
+    }
+    return { drivers, fingerprint: hash.digest("hex"), paths };
+  }
+
+  /** The paths a call names; for `"all"`, every path in the index and work tree (or the tree). */
+  private async paths(call: GitCall): Promise<readonly string[]> {
+    if (call.paths === undefined) return [];
+    if (call.paths !== "all") return call.paths;
+    const args =
+      call.attributesFrom === undefined
+        ? ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+        : ["ls-tree", "-r", "-z", "--name-only", "--full-tree", call.attributesFrom];
+    const output = await this.internal(args);
+    return [...new Set(output.split("\0").filter((path) => path !== ""))];
+  }
+
+  /** A read-only Git call the runner makes for itself: no driver can run in it. */
+  private async internal(args: readonly string[], input?: string): Promise<string> {
+    const result = await this.spawn(args, [...LOCKED_SETTINGS, ...this.target.settings], {
+      ...(input === undefined ? {} : { input }),
+      maxBuffer: LISTING_BUFFER,
+    });
+    if (result.code !== 0) {
+      const detail = (result.stderr || result.stdout).trim().split("\n").at(-1) ?? "";
+      throw new WorktreeError(`git ${args[0] ?? ""} failed: ${detail}`);
+    }
+    return result.stdout;
+  }
+
   private async read(): Promise<GitSetting[]> {
     const result = await this.spawn(
       ["config", "--list", "--show-scope", "--includes", "-z"],
@@ -332,7 +454,7 @@ export class HardenedGit {
   private async spawn(
     args: readonly string[],
     settings: readonly (readonly [string, string])[],
-    call: GitCall,
+    call: GitCall & { maxBuffer?: number },
   ): Promise<ProgramResult> {
     const result = await runProgram(
       "git",
@@ -342,6 +464,7 @@ export class HardenedGit {
         timeoutMs: call.timeoutMs ?? 60_000,
         env: gitEnvironment(this.gitHome, settings),
         ...(call.input === undefined ? {} : { input: call.input }),
+        ...(call.maxBuffer === undefined ? {} : { maxBuffer: call.maxBuffer }),
       },
     );
     if (result.missing) throw new WorktreeError("Git is not installed on this machine");
