@@ -55,4 +55,7 @@ review nits R13/R14 from DIW-107.
 ## Verification
 
 - `pnpm verify` on the merged result: 49/49 tasks; desktop 16 files / 119 tests.
-- VM: `fresh-mac-check.sh` → `== PASS`.
+- VM: `fresh-mac-check.sh` on the build of a8b8631 (Diwan.zip sha256 `548798845c31…cedac3`), fresh clone of
+  `macos-tahoe-vanilla:26.6.2` with Gatekeeper on → `== PASS`. VM deleted afterwards.
+- Review pass (fresh context): nothing blocking; 3 minor notes fixed in a8b8631 (unpack package.json for the
+  guard's ESM, Intel arch name and zero-count grep in the script).
