@@ -31,12 +31,15 @@ application details. No task key was supplied.
 - Local Markdown links resolve in all 3 documentation files (Python path check).
 - Policy content check confirms the maintainer and verified private/unlicensed status.
 - `git diff --check` passed; documentation content and links reviewed.
+- Fetched `origin` and merged `origin/main` on 2026-11-09: already up to date
+  at `27194ff`. An ancestry check confirms the branch contains that main commit.
 - No runtime behaviour changed; application tests are not needed for these docs.
 
 ## Next
 
-- Review the documentation and publish through a PR before using a hosted policy
-  link. CI and independent review have not run.
+- Owner requested publishing a PR against `main`; branch is `docs/security-policy`.
+  CI and independent review are pending. Use the PR's hosted policy link for
+  review only; the policy is not on `main` yet.
 - CVP application remains unsubmitted. The owner needs qualifying evidence or
   clarification from Anthropic about eligibility for a project under development.
 - Remove this root handoff in a final commit only when the PR is otherwise ready
