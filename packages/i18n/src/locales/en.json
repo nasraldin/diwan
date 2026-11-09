@@ -166,6 +166,7 @@
   "validation.projectKey": "Use 2 to 5 capital letters or digits, starting with a letter, like AJR.",
   "validation.recoveryCode": "Enter a recovery code as it’s written, like ABCDE-FGHJK.",
   "validation.refreshToken": "Diwan can’t renew this session. Sign in again on this device.",
+  "validation.repoPath": "Use a path inside the repository. Absolute paths and paths that climb out with .. aren’t allowed.",
   "validation.runnerPublicKey": "Diwan can’t read this machine’s key. Use the install command on it again.",
   "validation.ruleIdsUnique": "Each rule needs its own id. Another rule here already uses this one.",
   "validation.scopeChain": "Fill this in too. A project needs its workspace, a work item its project, and a run its work item and agent.",

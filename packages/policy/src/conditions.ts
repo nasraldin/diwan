@@ -1,4 +1,10 @@
-import type { ActionContext, PolicyConditions, Risk, WeeklyWindow } from "@diwan/contracts";
+import {
+  type ActionContext,
+  type PolicyConditions,
+  type Risk,
+  type WeeklyWindow,
+  normaliseRepoPath,
+} from "@diwan/contracts";
 
 /** A condition fact a rule can test (docs/07 §5). */
 export type Fact = keyof PolicyConditions;
@@ -44,16 +50,25 @@ export function globToRegExp(glob: string): RegExp {
   return new RegExp(`^${source}$`);
 }
 
-/**
- * Whether `path` matches `glob`. As in `.gitignore`, a glob without `/` also matches the last
- * segment at any depth, so `*.env*` matches `apps/server/.env`.
- */
-export function pathMatches(glob: string, path: string): boolean {
-  const pattern = globToRegExp(glob);
+const testGlob = (glob: string, path: string, flags: string): boolean => {
+  const pattern = new RegExp(globToRegExp(glob).source, flags);
   if (pattern.test(path)) return true;
   if (glob.includes("/")) return false;
-  const name = path.slice(path.lastIndexOf("/") + 1);
-  return pattern.test(name);
+  return pattern.test(path.slice(path.lastIndexOf("/") + 1));
+};
+
+/**
+ * Whether `path` matches `glob`, after both are normalised (`./`, `//`, `..`, `\\`). As in
+ * `.gitignore`, a glob without `/` also matches the last segment at any depth, so `*.env*`
+ * matches `apps/server/.env`. A path that matches only when case is ignored (macOS file systems
+ * ignore case by default) or can't be normalised is `unknown`: it tightens, never loosens.
+ */
+export function pathMatches(glob: string, path: string): Match {
+  const normalPath = normaliseRepoPath(path);
+  if (normalPath === null) return "unknown";
+  const normalGlob = normaliseRepoPath(glob) ?? glob;
+  if (testGlob(normalGlob, normalPath, "")) return "yes";
+  return testGlob(normalGlob, normalPath, "i") ? "unknown" : "no";
 }
 
 const COMPARISON = /^(<=|>=|<|>|=)?(\d+(?:\.\d+)?)$/;
@@ -165,8 +180,14 @@ export function evaluateConditions(
     const touched = context.paths;
     if (touched === null) check("paths", "unknown");
     else {
-      const hits = touched.filter((path) => globs.some((glob) => pathMatches(glob, path))).length;
-      check("paths", hits === 0 ? "no" : hits === touched.length ? "yes" : "unknown");
+      // Each path matches if any glob matches it; unsure paths and partial matches are unknown.
+      const perPath = touched.map((path): Match => {
+        const results = globs.map((glob) => pathMatches(glob, path));
+        if (results.includes("yes")) return "yes";
+        return results.includes("unknown") ? "unknown" : "no";
+      });
+      const all = (value: Match): boolean => perPath.every((result) => result === value);
+      check("paths", all("no") ? "no" : all("yes") ? "yes" : "unknown");
     }
   }
   if (conditions.labels !== undefined) {

@@ -78,5 +78,5 @@ export function rule(
 /** `t` for one language, from the real catalogs. */
 export async function translator(locale: "en" | "ar"): Promise<Translate> {
   const i18n = await createI18n(locale);
-  return (key, values) => i18n.t(key, values);
+  return (key, values) => (values === undefined ? i18n.t(key) : i18n.t(key, { ...values }));
 }

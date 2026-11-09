@@ -5,6 +5,7 @@ import { ValidationMessage as M } from "../messages.js";
 import {
   Id,
   NumericComparison,
+  RepoPath,
   Risk,
   TimeZone,
   Timestamp,
@@ -132,7 +133,11 @@ export const ActionContext = z.strictObject({
     .nullable()
     .default(null)
     .describe("Whether `branch` is the repository's default branch; unknown counts as yes"),
-  paths: z.array(z.string().min(1)).nullable().default(null).describe("Paths the action touches"),
+  paths: z
+    .array(RepoPath)
+    .nullable()
+    .default(null)
+    .describe("Repository-relative paths the action touches"),
   labels: z.array(z.string().min(1)).nullable().default(null).describe("Labels of the work item"),
   diffLines: z.int().nonnegative().nullable().default(null),
   filesChanged: z.int().nonnegative().nullable().default(null),

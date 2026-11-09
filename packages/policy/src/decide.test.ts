@@ -3,6 +3,7 @@ import {
   type AutonomyMode,
   type Risk,
   type ScopeLevel,
+  type WeeklyWindow,
   actionCatalog,
 } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
@@ -371,9 +372,16 @@ describe("conditions (docs/07 §5)", () => {
 
   describe("time windows, read in the owner's time zone", () => {
     // 2026-11-09 is a Monday. Asia/Dubai is UTC+4.
-    const at = (now: string, window: object): AutonomyMode =>
+    const at = (
+      now: string,
+      window:
+        | Readonly<WeeklyWindow>
+        | { readonly days: readonly number[]; readonly start: string; readonly end: string },
+    ): AutonomyMode =>
       decide("deps.add", projectContext({ now }), [
-        rule("deps.add", "project", "auto", { conditions: { timeWindow: window } }),
+        rule("deps.add", "project", "auto", {
+          conditions: { timeWindow: { ...window, days: [...window.days] } },
+        }),
       ]).mode;
     const workHours = { days: [1, 2, 3, 4, 5], start: "09:00", end: "18:00" };
     const overnight = { days: [1], start: "22:00", end: "06:00" };
@@ -547,6 +555,8 @@ describe("fails closed (docs/07 §6)", () => {
   });
 });
 
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
 describe("purity", () => {
   const rules = () => [
     rule("git.merge", "workspace", "ask", { conditions: { labels: ["security"] } }),
@@ -559,13 +569,13 @@ describe("purity", () => {
     const context = fullContext({ isDefaultBranch: false, diffLines: 10 });
     const first = decide("git.merge", context, [a, b, c]);
     expect(decide("git.merge", context, [c, a, b])).toEqual(first);
-    expect(decide("git.merge", structuredClone(context), [b, c, a])).toEqual(first);
+    expect(decide("git.merge", clone(context), [b, c, a])).toEqual(first);
   });
 
   it("never changes its input", () => {
     const input = rules();
     const context = fullContext({ isDefaultBranch: false });
-    const frozen = structuredClone({ input, context });
+    const frozen = clone({ input, context });
     decide("git.merge", context, input);
     expect({ input, context }).toEqual(frozen);
   });
@@ -574,7 +584,9 @@ describe("purity", () => {
     const window = { days: [1], start: "09:00", end: "10:00" };
     const decideAt = (now: string) =>
       decide("deps.add", projectContext({ now }), [
-        rule("deps.add", "project", "auto", { conditions: { timeWindow: window } }),
+        rule("deps.add", "project", "auto", {
+          conditions: { timeWindow: { ...window, days: [...window.days] } },
+        }),
       ]).mode;
     expect(decideAt("2026-11-09T05:30:00Z")).toBe("auto");
     expect(decideAt("2026-11-16T05:30:00Z")).toBe("auto");

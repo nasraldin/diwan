@@ -118,3 +118,28 @@ export const RunUsage = publish(
   "RunUsage",
 );
 export type RunUsage = z.infer<typeof RunUsage>;
+
+/**
+ * A repository-relative path in one canonical form: `\\` becomes `/`, empty and `.` segments go,
+ * `..` is resolved. `null` when the path is absolute, a drive or UNC path, escapes the
+ * repository root, or names no file, so a path rule can't be dodged by spelling.
+ */
+export function normaliseRepoPath(path: string): string | null {
+  const slashed = path.replaceAll("\\", "/");
+  if (slashed.startsWith("/") || /^[A-Za-z]:/.test(slashed) || slashed.includes("\0")) return null;
+  const segments: string[] = [];
+  for (const segment of slashed.split("/")) {
+    if (segment === "" || segment === ".") continue;
+    if (segment === "..") {
+      if (segments.length === 0) return null;
+      segments.pop();
+    } else segments.push(segment);
+  }
+  return segments.length === 0 ? null : segments.join("/");
+}
+
+/** A path inside a repository; see {@link normaliseRepoPath}. Kept as given. */
+export const RepoPath = z
+  .string()
+  .min(1)
+  .refine((path) => normaliseRepoPath(path) !== null, M.repoPath);

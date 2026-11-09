@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { ActionContext, PolicyChange, ScopeChain, ValidationMessage } from "./index.js";
+import {
+  ActionContext,
+  PolicyChange,
+  ScopeChain,
+  ValidationMessage,
+  normaliseRepoPath,
+} from "./index.js";
 
 const W = "00000000-0000-4000-8000-000000000001";
 const P = "00000000-0000-4000-8000-000000000002";
@@ -77,4 +83,30 @@ describe("PolicyChange", () => {
     ).toBe(false);
     expect(PolicyChange.safeParse({ kind: "rename", proposedBy: "owner" }).success).toBe(false);
   });
+});
+
+describe("repository paths in ActionContext (review fix)", () => {
+  const minimal = { scope: {}, now: "2026-11-09T10:00:00Z", timeZone: "Asia/Dubai" };
+
+  it.each([
+    ["./infra/main.tf", "infra/main.tf"],
+    ["infra//main.tf", "infra/main.tf"],
+    ["src/../infra/main.tf", "infra/main.tf"],
+    ["infra\\main.tf", "infra/main.tf"],
+    ["infra/./main.tf", "infra/main.tf"],
+  ])("normalises %s to %s", (path, normalised) => {
+    expect(normaliseRepoPath(path)).toBe(normalised);
+    expect(ActionContext.safeParse({ ...minimal, paths: [path] }).success).toBe(true);
+  });
+
+  it.each(["/etc/passwd", "\\\\server\\share", "C:/repo/a", "../outside", "a/../../b", ".", "./"])(
+    "refuses %s: absolute, escaping the repository, or no file at all",
+    (path) => {
+      expect(normaliseRepoPath(path)).toBeNull();
+      const issues = ActionContext.safeParse({ ...minimal, paths: [path] }).error?.issues ?? [];
+      expect(issues).toContainEqual(
+        expect.objectContaining({ path: ["paths", 0], message: ValidationMessage.repoPath }),
+      );
+    },
+  );
 });

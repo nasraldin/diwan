@@ -2775,6 +2775,13 @@
       "expected": "Diwan can’t renew this session. Sign in again on this device."
     },
     {
+      "id": "en validation.repoPath",
+      "locale": "en-GB",
+      "message": "Use a path inside the repository. Absolute paths and paths that climb out with .. aren’t allowed.",
+      "args": {},
+      "expected": "Use a path inside the repository. Absolute paths and paths that climb out with .. aren’t allowed."
+    },
+    {
       "id": "en validation.runnerPublicKey",
       "locale": "en-GB",
       "message": "Diwan can’t read this machine’s key. Use the install command on it again.",
@@ -6387,6 +6394,13 @@
       "message": "تعذّر على ديوان تجديد هذه الجلسة. سجّل الدخول من جديد على هذا الجهاز المتصل.",
       "args": {},
       "expected": "تعذّر على ديوان تجديد هذه الجلسة. سجّل الدخول من جديد على هذا الجهاز المتصل."
+    },
+    {
+      "id": "ar validation.repoPath",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم مسارًا داخل المستودع. المسار المطلق والمسار الذي يخرج منه عبر ⁦..⁩ غير مقبولين.",
+      "args": {},
+      "expected": "استخدم مسارًا داخل المستودع. المسار المطلق والمسار الذي يخرج منه عبر ⁦..⁩ غير مقبولين."
     },
     {
       "id": "ar validation.runnerPublicKey",
