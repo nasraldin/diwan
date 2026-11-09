@@ -1,5 +1,7 @@
 import {
+  type ActionCatalogEntry,
   ActionContext,
+  type AutonomyMode,
   MODE_STRICTNESS,
   PolicyChange,
   type PolicyRule,
@@ -19,13 +21,21 @@ export type ChangeRefusalCode =
   "invalid" | "unknown_rule" | "scope_mismatch" | "locked_above" | "owner_only" | "floor";
 
 export type PolicyChangeVerdict =
-  /** You made the change yourself and nothing forbids it: apply it (and audit it). */
-  | { readonly outcome: "apply" }
+  /**
+   * You made the change yourself and nothing forbids it: apply it (and audit it). `rule` is the
+   * rule to store, with its provenance and version set here; `null` for a removal.
+   */
+  | { readonly outcome: "apply"; readonly rule: PolicyRule | null }
   /**
    * An agent or the Assistant proposed it: it is a `policy.change` action, decided like any
    * other. That action is Ask or Off and locked at Global, so this is an approval or a refusal.
    */
-  | { readonly outcome: "decide"; readonly decision: Decision }
+  | {
+      readonly outcome: "decide";
+      readonly decision: Decision;
+      /** The rule to store if the approval is granted; `null` for a removal. */
+      readonly rule: PolicyRule | null;
+    }
   | {
       readonly outcome: "refused";
       readonly code: ChangeRefusalCode;
@@ -69,16 +79,18 @@ function contextAt(context: ActionContext, scope: Scope): ActionContext {
   return { ...context, scope: chain };
 }
 
-const looser = (after: Decision, before: Decision): boolean =>
-  MODE_STRICTNESS[after.mode] < MODE_STRICTNESS[before.mode];
-
 /**
  * Checks a proposed change to the policy rules (docs/07 §2, §10, P4).
  *
  * - A rule below a lock is refused (`locked_above`): a narrower scope can never change it.
  * - Floors hold (`floor`): `policy.change` and `language.change` are Ask or Off, locked at Global.
  * - An agent or the Assistant can never loosen a lock (`owner_only`), not even through an
- *   approval: you do that yourself in Settings › Policies.
+ *   approval: you do that yourself in Settings › Policies. This is judged against every lock that
+ *   could cover the rule, whatever its conditions, not just under `context`. They can't lock a
+ *   rule either, or remove or loosen one you locked.
+ * - `createdBy`, `createdAt` and `version` are set here from who is asking: `user` for you,
+ *   `approval:proposal` for an approved proposal (which, like any non-`user` rule, can never
+ *   loosen a catalog lock).
  * - Anything else from an agent or the Assistant is a `policy.change` action, decided by the
  *   engine (Ask, locked at Global). Your own change applies directly.
  *
@@ -109,19 +121,23 @@ export function checkPolicyChange(
   const proposal = parsedChange.data;
   const ctx = parsedContext.data;
   const current = parsedRules.data;
+  const owner = proposal.proposedBy === "owner";
 
   const existing = current.find(
     (rule) => rule.id === (proposal.kind === "set" ? proposal.rule.id : proposal.ruleId),
   );
   let target: PolicyRule;
-  if (proposal.kind === "set") target = proposal.rule;
-  else if (existing === undefined)
+  if (proposal.kind === "set") {
+    // Provenance and version are the server's: from who is asking, never from the proposal.
+    target = {
+      ...proposal.rule,
+      createdBy: owner ? "user" : "approval:proposal",
+      createdAt: ctx.now,
+      version: (existing?.version ?? 0) + 1,
+    };
+  } else if (existing === undefined) {
     return refused("unknown_rule", "policy.changeRefusal.unknownRule");
-  else target = existing;
-  const after: PolicyRule[] =
-    proposal.kind === "set"
-      ? [...current.filter((rule) => rule.id !== target.id), proposal.rule]
-      : current.filter((rule) => rule.id !== target.id);
+  } else target = existing;
   const others = current.filter((rule) => rule.id !== target.id);
 
   // The rule must sit in the context's chain, and a replaced rule keeps its action and scope.
@@ -134,6 +150,11 @@ export function checkPolicyChange(
     return refused("scope_mismatch", "policy.changeRefusal.scopeMismatch");
   }
 
+  // Only you lock rules, and only you change or remove a rule you locked.
+  if (!owner && ((proposal.kind === "set" && target.locked) || existing?.locked === true)) {
+    return refused("owner_only", "policy.changeRefusal.ownerOnly");
+  }
+
   const entry = catalogEntry(target.action);
   if (
     proposal.kind === "set" &&
@@ -141,12 +162,14 @@ export function checkPolicyChange(
     target.scope.level === "global" &&
     (MODE_STRICTNESS[target.mode] < MODE_STRICTNESS[entry.minimumMode] || !target.locked)
   ) {
-    return refused("floor", "policy.changeRefusal.floor");
+    return refused(
+      owner ? "floor" : "owner_only",
+      owner ? "policy.changeRefusal.floor" : "policy.changeRefusal.ownerOnly",
+    );
   }
 
-  const at = contextAt(ctx, target.scope);
   if (proposal.kind === "set") {
-    const above = decide(target.action, at, others);
+    const above = decide(target.action, contextAt(ctx, target.scope), others);
     if (
       above.lock !== null &&
       SCOPE_LEVELS.indexOf(above.lock.scope.level) < SCOPE_LEVELS.indexOf(target.scope.level)
@@ -155,23 +178,47 @@ export function checkPolicyChange(
         scope: above.lock.scope,
       });
     }
-  }
-
-  if (proposal.proposedBy !== "owner") {
-    const before = decide(target.action, at, current);
-    const next = decide(target.action, at, after);
-    const unlocksRule =
-      existing?.locked === true &&
-      (proposal.kind === "remove" ||
-        !target.locked ||
-        MODE_STRICTNESS[target.mode] < MODE_STRICTNESS[existing.mode]);
-    const loosensLock = before.lock !== null && (next.lock === null || looser(next, before));
-    if (unlocksRule || loosensLock) {
+    // A proposal is judged against every lock that could cover the rule, whatever their
+    // conditions and whatever this context says: if any context could make it loosen a lock,
+    // only you can make it.
+    if (!owner && MODE_STRICTNESS[target.mode] < strictestLock(target, entry, ctx, others)) {
       return refused("owner_only", "policy.changeRefusal.ownerOnly");
     }
-    return { outcome: "decide", decision: decide("policy.change", ctx, current) };
   }
-  return { outcome: "apply" };
+
+  const stored = proposal.kind === "set" ? target : null;
+  if (!owner) {
+    return { outcome: "decide", decision: decide("policy.change", ctx, current), rule: stored };
+  }
+  return { outcome: "apply", rule: stored };
+}
+
+/**
+ * The strictness of the strictest lock that could ever cover `target`: catalog locks of the
+ * action (every row, the default-branch one included) and locked rules for the action at the
+ * rule's level or above in the context's chain, ignoring their conditions. -1 when none.
+ */
+function strictestLock(
+  target: PolicyRule,
+  entry: ActionCatalogEntry | undefined,
+  ctx: ActionContext,
+  others: readonly PolicyRule[],
+): number {
+  const modes: AutonomyMode[] = [];
+  if (entry?.lockedAtGlobal === true) modes.push(entry.mode);
+  if (entry?.onDefaultBranch?.lockedAtGlobal === true) modes.push(entry.onDefaultBranch.mode);
+  const depth = SCOPE_LEVELS.indexOf(target.scope.level);
+  for (const rule of others) {
+    if (
+      rule.action === target.action &&
+      rule.locked &&
+      SCOPE_LEVELS.indexOf(rule.scope.level) <= depth &&
+      idAt(ctx.scope, rule.scope.level) === rule.scope.refId
+    ) {
+      modes.push(rule.mode);
+    }
+  }
+  return Math.max(-1, ...modes.map((mode) => MODE_STRICTNESS[mode]));
 }
 
 /** The text of a refused change in one language, with the lock's scope named. */

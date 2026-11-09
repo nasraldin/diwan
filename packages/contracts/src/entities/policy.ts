@@ -72,7 +72,11 @@ export const PolicyRule = publish(
       .describe("Per-task spending limit for budget.exceed (docs/07 §5)"),
     locked: z.boolean(),
     version: z.int().positive(),
-    createdBy: z.enum(["user", "approval:allowAlways"]),
+    createdBy: z
+      .enum(["user", "approval:allowAlways", "approval:proposal"])
+      .describe(
+        "You; an approval's “Always allow here”; or an approved proposal from an agent or the Assistant",
+      ),
     createdAt: Timestamp,
   }),
   "PolicyRule",
@@ -152,9 +156,18 @@ export type ActionContext = z.infer<typeof ActionContext>;
 export const PolicyChangeSource = z.enum(["owner", "assistant", "agent"]);
 export type PolicyChangeSource = z.infer<typeof PolicyChangeSource>;
 
+/**
+ * A rule as proposed. Provenance (`createdBy`, `createdAt`) and `version` are assigned by the
+ * server from who is asking, never taken from the proposal, so they are refused here.
+ */
+export const PolicyRuleDraft = z.strictObject(
+  PolicyRule.omit({ createdBy: true, createdAt: true, version: true }).shape,
+);
+export type PolicyRuleDraft = z.infer<typeof PolicyRuleDraft>;
+
 /** A proposed change to the policy rules: add or replace one rule, or remove one. */
 export const PolicyChange = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("set"), proposedBy: PolicyChangeSource, rule: PolicyRule }),
+  z.strictObject({ kind: z.literal("set"), proposedBy: PolicyChangeSource, rule: PolicyRuleDraft }),
   z.strictObject({ kind: z.literal("remove"), proposedBy: PolicyChangeSource, ruleId: Id }),
 ]);
 export type PolicyChange = z.infer<typeof PolicyChange>;

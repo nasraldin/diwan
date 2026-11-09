@@ -4270,8 +4270,10 @@
             "type": "string",
             "enum": [
               "user",
-              "approval:allowAlways"
-            ]
+              "approval:allowAlways",
+              "approval:proposal"
+            ],
+            "description": "You; an approval's “Always allow here”; or an approved proposal from an agent or the Assistant"
           },
           "createdAt": {
             "type": "string",
