@@ -47,3 +47,12 @@
 - Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"` and keeps `"private": true`, which only stops the packages being published to npm.
 - Contributions are accepted under Apache-2.0 (section 5 of the licence). Everything in this repository is Apache-2.0. Any future enterprise-edition code lives in a separate repository under its own commercial licence, never in this one ([README](../README.md#licence)).
 - Code copied from elsewhere keeps its licence and attribution; check it is compatible with Apache-2.0 before you add it, and say where it came from in the PR.
+
+## 8. CI
+- `.github/workflows/ci.yml` runs on every pull request and on every push to `main`. A pull request runs only the checks its change can break; `main` runs all of them.
+- The `changes` job compares the pull request's merge commit with its first parent (the base it merges into), using `.github/scripts/ci-changes.sh` (NUL-separated paths, so no file name is misread; tested by `ci-changes.test.sh` in the same job). It decides two things:
+  - **verify** always runs `pnpm format:check`, then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects none.
+  - **swift client** runs only when `packages/contracts/**` changes.
+- A change to `ci.yml` or those scripts runs everything, and so does a change to a Turborepo global dependency (`turbo.json`, the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `tsconfig.base.json`, `eslint.config.js`). If the `changes` job does not succeed, both jobs ignore its outputs and run in full.
+- `turbo.json` is the one list of what each task reads (`futureFlags.affectedUsingTaskInputs`). **A task that reads a file outside its package must declare it** in its `inputs` (`$TURBO_ROOT$/…`), or `--affected` will skip it when only that file changes: the i18n glossary test declares `docs/glossary.md`, the desktop tests declare `deploy/**`. Check with `TURBO_SCM_BASE=origin/main pnpm turbo run test --affected --dry-run`.
+- Skipped jobs report success, so `verify` and `swift client` can be required checks. `swift-tokens.yml` keeps its own `paths` filter and is not required ([13](13-tech-stack.md)).
