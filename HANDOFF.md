@@ -202,3 +202,8 @@ Implemented and tested; docs updated; review pass and PR next.
 - Orphaned agent processes after a runner crash are not killed by pgid on restart (pid reuse risk);
   they die on SIGPIPE when they next write. DIW-107's guard process could close this (follow-up).
 - A child that leaves its process group on purpose (`setsid`) escapes terminate (DIW-402).
+
+## Final state (coordinator, 2026-11-09)
+- Round 7 independent review at 2c2607d: **APPROVE** (seven rounds; R1–R22 + PG1–PG3 resolved or accepted as documented DIW-402 residuals).
+- Coordinator verification at 2c2607d, uncached: server 352, runner 99, desktop 110 pass; reconnect e2e 12/12 (coordinator) + 12/12 (reviewer); CI green.
+- Follow-ups (non-blocking): N1 docs/14 §2 should say failure codes appear in the runner log only; N2 drop the redundant `retryable` on paused notes. DIW-109/110 seam: adapters call `RunContext.register(agent)`, handle `cut` line pieces, declare `envAllowlist`. DIW-2xx workflow activities start runs via `hub.startRun`. Consider DIW-107's guard for agents orphaned by a runner crash.
