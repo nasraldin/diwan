@@ -34,6 +34,8 @@ const controlPlane = new EmbeddedControlPlane({
   embeddedEntry: fileURLToPath(import.meta.resolve("@diwan/server/embedded")),
   keyProtector,
   logLevel: "debug",
+  // Any free port, never the app's fixed 4310 (see testControlPlane).
+  preferredServerPort: null,
   ...(initdbPath === undefined
     ? {}
     : { postgresBinaries: () => ({ ...postgresBinaries(), initdb: initdbPath }) }),

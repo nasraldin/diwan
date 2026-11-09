@@ -235,7 +235,7 @@ Plain Node (no Electron import); the Electron main process (`src/main`) only pas
 |---|---|---|---|
 | `postgres` | `postgres` from `embedded-postgres`, PGDATA in the data folder, initdb on the first run (scram-sha-256, password in a 0600 file), TCP on 127.0.0.1 only, no Unix socket | `SELECT 1` answers; the `diwan` database exists | `SELECT 1` |
 | `temporal` | `temporal server start-dev` (pinned CLI) with `--db-filename` in the data folder, every port on 127.0.0.1, `--headless`, HTTP API limited to its own loopback `Host` (`frontend.httpAllowedHosts`) | gRPC `grpc.health.v1.Health/Check` answers SERVING | the same |
-| `server` | `startServer` in a vendored Node.js child (§2.1 Modes), 127.0.0.1, port 4310 if free | it reports `listening` | `GET /v1/health` is 200 |
+| `server` | `startServer` in a vendored Node.js child (§2.1 Modes), 127.0.0.1, port 4310 if free; if another program binds the chosen port before the API does (it listens only after its migrations), the start moves to another free port, up to 3 ports | it reports `listening` | `GET /v1/health` is 200 |
 
 - **Order.** Start postgres → temporal → server, each behind its readiness gate (120 s limit, then `start_timeout`); stop in reverse. Before the first part starts: create the data folder (0700), take its lock, load the secret key.
 - **Supervision.** Health checks every 5 s; a part is only judged while everything before it is ready. A part that exits, or fails 3 checks in a row, restarts after a backoff of 1 s × 2ⁿ⁻¹ (at most 30 s), once the parts it needs are ready. More than 5 restarts of one part in 5 minutes is a crash loop: everything stops and the status is `failed` with `crash_loop` until the owner chooses **Try again** (`retry()`).

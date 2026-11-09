@@ -71,6 +71,9 @@ export function testControlPlane(
     embeddedEntry: fileURLToPath(import.meta.resolve("@diwan/server/embedded")),
     keyProtector: new MemoryKeyProtector(),
     logLevel: "debug",
+    // Any free port, never the app's fixed 4310: test runs (and other checkouts' runs, and the
+    // app itself) start control planes side by side.
+    preferredServerPort: null,
     timing: {
       healthIntervalMs: 250,
       unhealthyAfter: 2,
