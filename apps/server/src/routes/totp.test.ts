@@ -429,6 +429,8 @@ describe("recovery codes", () => {
     const rows = await sql<{ hash: string }>(server, "SELECT hash FROM recovery_codes");
     expect(rows).toHaveLength(10);
     expect(await findEverywhere(server, set.codes, [])).toEqual([]);
-    expect(await findEverywhere(server, [rows[0]?.hash ?? "-"], [])).toEqual(["recovery_codes.hash"]);
+    expect(await findEverywhere(server, [rows[0]?.hash ?? "-"], [])).toEqual([
+      "recovery_codes.hash",
+    ]);
   });
 });
