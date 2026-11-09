@@ -53,9 +53,39 @@ untrusted), so agent text must render inertly; only the app's own fixed SGR cons
   `<bdi>`, which isolates bidi to the element). Server `projection.ts` stores `activity` text only.
 - `apps/ios` does not exist on `main` yet: nothing to check. SwiftUI `Text` renders inertly anyway.
 
+## Review round 1 (PR #45 @00f9404): all four findings fixed here
+Shared helpers in `apps/desktop/src/renderer/agent-text.ts`: `inertText` (terminal), `displayText` (page), `fitRow`.
+Timeline code moved from `run-view.tsx` to `timeline.tsx` (no `window`/xterm imports, so Node can render it in tests).
+Red first: the 16 new or changed unit tests failed against the reviewed behaviour (stubbed `agent-text.ts` that
+re-exported the old `inertText`, with `displayText` passing text through unchanged); R4 cases passed (they are guards).
+
+- **R1 (bidi reordering on the page).** `displayText` turns U+202A–U+202E and U+2066–U+2069 into `�` and caps
+  combining marks. It is applied to every agent-derived string the page shows: Timeline rows (summary, tool,
+  command, path, question, error), error *Details*, Files changed paths, the summary-strip activity, the run
+  title, the branch in the Terminal header, and Home's run rows. *Decision:* the page keeps LRM/RLM/ALM,
+  ZWNJ and ZWJ. Arabic (and Persian) text needs them, they only place neutral characters, and `<bdi>` keeps
+  their effect inside the element. Tradeoff: an agent can still nudge a neutral character's position within
+  its own `<bdi>`, but it cannot reorder letters. Cost if wrong: small, and stripping them later is a
+  one-line change. The terminal still neutralises all of them. docs/14 row rewritten (no more "React never
+  interprets it").
+  Tests: `timeline.test.ts` `keeps bidi overrides and isolates out of every Timeline row`, `keeps them out
+  of an error's Details`, `keeps the bidi marks, joiners and harakat Arabic needs`, `caps combining marks`.
+- **R2 (soft-wrap fake rows).** Two layers: the app writes `NO_WRAP` (DECAWM off, `CSI ? 7 l`) after
+  `open()` and after each `reset()`, so xterm.js never carries text onto another row. `transcript(events,
+  columns)` also cuts each line to `xterm.cols` cells with `…` (wide characters count two, marks and ZWJ
+  count zero), so the owner can see where it was cut; the Timeline keeps the full text. *Decision:*
+  whitespace is not collapsed. With wrap off, padding cannot reach another row, and collapsing would change
+  how commands read. Cost if wrong: a padded line shows less before the `…`.
+  Tests: `cuts a line that would wrap, with an ellipsis…`, `counts wide characters as two cells…`, the
+  `soft-wrap fake line` cases. E2E (real Electron + xterm.js): `shows a hostile agent's text inertly: no
+  rewritten lines, fake rows, title or reordering` checks the exact rendered rows, the window title and the
+  Timeline.
+- **R3 (invisible printables).** The terminal turns U+00AD, U+180E, U+200B, U+200C, U+2060–U+2064, U+FEFF
+  and tags U+E0000–U+E007F into `�`, and marks past 4 on one character into one `�`. ZWJ stays (emoji).
+- **R4.** Explicit cases for SO/SI, VT/FF, 7-bit DCS (ESC P), ESC ( 0, 8-bit DCS/SOS/PM/APC.
+
 ## Follow-up proposals
-- Consider stripping bidi overrides (U+202A–U+202E) in Timeline text too: `<bdi>` contains them to the
-  element but they can still reorder text within it (e.g. `txt.exe` spoofing). Out of scope here.
+- None outstanding from review round 1.
 
 ## Verification
 - `pnpm verify` on the merged result (origin/main 0b1df03, already up to date): `Tasks: 49 successful, 49 total`.
