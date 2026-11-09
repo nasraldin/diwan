@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import type { CreateOwnerResult, RecoveryCodeSignInRequest } from "@diwan/contracts";
@@ -57,17 +58,22 @@ function exec(
 /** One Compose project from deploy/docker-compose.yaml on its own loopback port. */
 class Stack {
   readonly project = `diwan-it-${randomBytes(4).toString("hex")}`;
-  readonly port = 20_000 + Math.floor(Math.random() * 20_000);
-  readonly url = `http://127.0.0.1:${String(this.port)}`;
+  /** Set by {@link up}: Docker picks a free loopback port (DIWAN_PUBLISH_PORT=0). */
+  url = "";
 
-  async compose(args: string[], input?: Buffer | string): Promise<Result> {
+  async compose(
+    args: string[],
+    input?: Buffer | string,
+    env: NodeJS.ProcessEnv = {},
+  ): Promise<Result> {
     return exec("docker", ["compose", "-f", COMPOSE_FILE, "-p", this.project, ...args], input, {
-      DIWAN_PUBLISH_PORT: String(this.port),
+      DIWAN_PUBLISH_PORT: "0",
+      ...env,
     });
   }
 
-  async ok(args: string[], input?: Buffer | string): Promise<string> {
-    const result = await this.compose(args, input);
+  async ok(args: string[], input?: Buffer | string, env?: NodeJS.ProcessEnv): Promise<string> {
+    const result = await this.compose(args, input, env);
     if (result.code !== 0) {
       throw new Error(
         `docker compose ${args.join(" ")} failed (${String(result.code)}):\n${result.stderr}`,
@@ -77,8 +83,11 @@ class Stack {
   }
 
   /** The one command of deploy/README.md. */
-  up(): Promise<string> {
-    return this.ok(["up", "-d", "--wait", "--wait-timeout", "300"]);
+  async up(): Promise<void> {
+    await this.ok(["up", "-d", "--wait", "--wait-timeout", "300"]);
+    const published = (await this.ok(["port", "server", "4310"])).trim();
+    expect(published).toMatch(/^127\.0\.0\.1:\d+$/);
+    this.url = `http://${published}`;
   }
 
   /** A secret file, read the way only an operator can (root in the one-shot secrets service). */
@@ -193,10 +202,17 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     const health = await fetch(`${first.url}/v1/health`);
     expect(health.status).toBe(200);
     expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
-    // Every migration in apps/server/drizzle is applied, 0003_runners included.
+    // Every migration in apps/server/drizzle's journal is applied.
+    const journal = JSON.parse(
+      await readFile(
+        new URL("../../../server/drizzle/meta/_journal.json", import.meta.url),
+        "utf8",
+      ),
+    ) as { entries: unknown[] };
+    expect(journal.entries.length).toBeGreaterThanOrEqual(4);
     expect(
       (await first.psql("diwan", "SELECT count(*) FROM drizzle.__drizzle_migrations")).trim(),
-    ).toBe("4");
+    ).toBe(String(journal.entries.length));
 
     // The setup code goes to the server's stderr only (docs/14 §3).
     const container = (await first.ok(["ps", "-q", "server"])).trim();
@@ -257,7 +273,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     });
   }, 120_000);
 
-  it("schedules the nightly set at DIWAN_BACKUP_AT in TZ and keeps the newest DIWAN_BACKUP_KEEP", async () => {
+  it("takes the nightly set at DIWAN_BACKUP_AT in TZ and keeps the newest DIWAN_BACKUP_KEEP", async () => {
     const nextRun = async (tz: string, at: string, now: number) =>
       Number(
         (
@@ -306,7 +322,25 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     expect(sets).toHaveLength(2);
     expect(sets.every((name) => name.endsWith("Z-keep"))).toBe(true);
     await first.ok(["exec", "-T", "backup", "diwan-backup", "check"]);
-  }, 300_000);
+
+    // The service itself: due a minute or two from now, it takes the nightly set on its own.
+    const due = new Date(Date.now() + 120_000);
+    const at = `${String(due.getUTCHours()).padStart(2, "0")}:${String(due.getUTCMinutes()).padStart(2, "0")}`;
+    await first.ok(["up", "-d", "--no-deps", "backup"], undefined, { DIWAN_BACKUP_AT: at });
+    expect(await first.ok(["logs", "backup"])).toContain(`nightly sets at ${at} (UTC)`);
+    const deadline = Date.now() + 240_000;
+    let nightly: string | undefined;
+    while (nightly === undefined && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+      const listed = (await first.ok(["exec", "-T", "backup", "diwan-backup", "list"]))
+        .trim()
+        .split("\n");
+      nightly = listed.find((name) => /^\d{8}T\d{6}Z$/.test(name));
+    }
+    expect(nightly).toBeDefined();
+    // Taken at the scheduled minute (the set is named by its UTC start time).
+    expect(nightly?.slice(9, 13)).toBe(at.replace(":", ""));
+  }, 480_000);
 
   it("restores a backup set on a fresh stack: every row count equal, owner and workflow back", async () => {
     // A Temporal workflow with no worker: it stays Running, so it must survive the move.

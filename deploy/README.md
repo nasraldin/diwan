@@ -100,7 +100,14 @@ The `backup` service writes one set a night at `DIWAN_BACKUP_AT` (default `02:30
 time holding `diwan.dump`, `temporal.dump`, `temporal_visibility.dump` (`pg_dump -Fc`, each read
 back with `pg_restore --list`), `SHA256SUMS` and `MANIFEST`; it appears only when complete.
 The newest `DIWAN_BACKUP_KEEP` (default 14) are kept. Its health check fails when the newest set
-is older than 26 hours. A failed night is retried every hour.
+is older than 26 hours. A failed night is retried every hour. The service starts once Postgres
+and Temporal's setup are done, not after the server, so backups go on while the server is
+unhealthy.
+
+Each dump is a consistent snapshot of its own database. The three are taken one after another,
+so a set taken while the server and Temporal run is consistent per database, not across them.
+For one snapshot across all three (before an upgrade or a move), stop the writers first:
+`docker compose stop server temporal`, `diwan-backup now`, `docker compose up -d --wait`.
 
 ```sh
 docker compose exec backup diwan-backup list          # newest first
@@ -147,7 +154,8 @@ On the same stack or a fresh one (a new server, or after losing the volumes):
    docker compose exec -T backup diwan-restore --expect-sha256 <sums> - < <set>.tar
    ```
 
-   It checks every dump, refuses while anything is still connected, saves the current
+   It holds the backup lock throughout (no nightly set is taken mid-restore), checks every
+   dump, refuses while anything is still connected, saves the current
    databases as a `…-pre-restore` set, then drops and re-creates each database and loads it.
    Each dump is loaded by `pg_restore` connected as that database's own role (`diwan` or
    `temporal`), never as the superuser, so SQL in a crafted dump has that role's rights only.

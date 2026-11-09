@@ -63,6 +63,11 @@ if [ "${1:-}" = "--expect-sha256" ]; then
   shift 2
 fi
 source=${1:?name a set (diwan-backup list) or - for a tar on stdin}
+
+# Hold the backup lock for the whole restore, so no nightly set is taken of half-restored
+# databases; the pre-restore set below runs under it.
+exec 9>"$BACKUPS/.lock"
+flock 9
 umask 077
 cleanup=""
 trap '[ -z "$cleanup" ] || rm -rf "$cleanup"' EXIT
@@ -103,7 +108,7 @@ if [ "$writers" -ne 0 ]; then
 fi
 
 log "saving the current databases first"
-DIWAN_BACKUP_NO_PRUNE=1 diwan-backup now pre-restore
+DIWAN_BACKUP_LOCK_HELD=1 DIWAN_BACKUP_NO_PRUNE=1 diwan-backup now pre-restore
 
 for database in $DATABASES; do
   owner=$(owner_of "$database")

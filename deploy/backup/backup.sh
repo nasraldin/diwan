@@ -8,6 +8,7 @@
 #   diwan-backup list         the sets, newest first
 #   diwan-backup sums SET     the set's sums value, for diwan-restore --expect-sha256
 #   diwan-backup export SET   write SET as a tar to stdout (to move it to another host)
+#   diwan-backup prune        remove all but the newest DIWAN_BACKUP_KEEP sets
 #   diwan-backup check        healthcheck: the newest set is younger than
 #                             DIWAN_BACKUP_MAX_AGE_HOURS (26)
 #   diwan-backup next-run [EPOCH]  when the next nightly set is due (seconds since the epoch)
@@ -16,7 +17,9 @@
 # MANIFEST. It is written under a .partial- name and renamed only when every dump has been
 # read back with pg_restore --list, so a set that exists is complete. The newest
 # DIWAN_BACKUP_KEEP (14) sets are kept. The server secret key is never in a set: keep it
-# apart (deploy/README.md).
+# apart (deploy/README.md). Each dump is a consistent snapshot of its database; the three are
+# taken one after another, so a set taken while the server and Temporal run is consistent per
+# database, not across them (stop them first for one snapshot: docker compose stop server temporal).
 set -eu
 
 BACKUPS=${DIWAN_BACKUPS_DIR:-/backups}
@@ -97,17 +100,25 @@ take() {
       fail "the dump of $database does not read back; no set was written"
     fi
   done
-  (cd "$partial" && sha256sum -- *.dump >SHA256SUMS)
-  {
-    echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "databases=$DATABASES"
-    echo "server_version=$(psql --no-psqlrc --tuples-only --no-align --dbname=postgres -c 'SHOW server_version')"
-    echo "pg_dump=$(pg_dump --version)"
-  } >"$partial/MANIFEST"
+  # Every step is checked explicitly: callers may run this where `set -e` does not apply.
+  if ! (cd "$partial" && sha256sum -- *.dump >SHA256SUMS); then
+    rm -rf "$partial"
+    fail "could not write SHA256SUMS; no set was written"
+  fi
+  if ! version=$(psql --no-psqlrc --tuples-only --no-align --dbname=postgres -c 'SHOW server_version') ||
+    ! printf 'created=%s\ndatabases=%s\nserver_version=%s\npg_dump=%s\n' \
+      "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$DATABASES" "$version" "$(pg_dump --version)" >"$partial/MANIFEST"; then
+    rm -rf "$partial"
+    fail "could not write MANIFEST; no set was written"
+  fi
   sync "$partial"/* 2>/dev/null || sync
-  mv "$partial" "$BACKUPS/$name"
+  if ! mv "$partial" "$BACKUPS/$name"; then
+    rm -rf "$partial"
+    fail "could not move the set into place; no set was written"
+  fi
   # Keep this value apart from the backups: diwan-restore --expect-sha256 checks a set by it.
-  log "wrote set $name ($(du -sh "$BACKUPS/$name" | cut -f1)), sums $(sums_of "$name")"
+  sums=$(sums_of "$name") || fail "set $name was written but its SHA256SUMS does not read"
+  log "wrote set $name ($(du -sh "$BACKUPS/$name" | cut -f1)), sums $sums"
   # diwan-restore keeps every set while it restores one of them.
   [ "${DIWAN_BACKUP_NO_PRUNE:-}" = 1 ] || prune
 }
@@ -115,11 +126,27 @@ take() {
 # The SHA-256 of a set's SHA256SUMS: one value that pins every dump in it.
 sums_of() { sha256sum "$BACKUPS/$1/SHA256SUMS" | cut -d' ' -f1; }
 
-# Only one set at a time, whether the nightly run or `now`.
+# Only one set at a time, whether the nightly run or `now`; diwan-restore holds the same lock
+# for its whole run and sets DIWAN_BACKUP_LOCK_HELD for the set it takes itself.
 locked() {
-  exec 9>"$BACKUPS/.lock"
-  flock 9
+  if [ "${DIWAN_BACKUP_LOCK_HELD:-}" != 1 ]; then
+    exec 9>"$BACKUPS/.lock"
+    flock 9
+  fi
   "$@"
+}
+
+# Runs `locked take` with `set -e` in force and puts its exit status in $attempt_status.
+# Call it as a plain statement: inside an `if`, `||` or `&&`, sh ignores `set -e` in
+# everything it runs, so a failed step would go unnoticed.
+attempt() {
+  set +e
+  (
+    set -e
+    locked take
+  )
+  attempt_status=$?
+  set -e
 }
 
 run() {
@@ -128,9 +155,8 @@ run() {
   trap 'log "stopping"; exit 0' TERM INT
   if [ -z "$(sets | head -n 1)" ]; then
     log "no set yet; taking the first one now"
-    if ! (locked take); then
-      log "the first set failed; trying again in $RETRY_SECONDS s"
-    fi
+    attempt
+    [ "$attempt_status" -eq 0 ] || log "the first set failed; the nightly run will try again"
   fi
   due=$(next_run "$(date +%s)")
   while :; do
@@ -141,7 +167,8 @@ run() {
       wait $! || true
       continue
     fi
-    if (locked take); then
+    attempt
+    if [ "$attempt_status" -eq 0 ]; then
       due=$(next_run "$(date +%s)")
     else
       log "the nightly set failed; trying again in $RETRY_SECONDS s"
@@ -187,5 +214,5 @@ case "${1:-run}" in
     check_settings
     next_run "${2:-$(date +%s)}"
     ;;
-  *) fail "unknown command $1 (run, now, list, export, check, next-run)" ;;
+  *) fail "unknown command $1 (run, now, list, sums, export, check, prune, next-run)" ;;
 esac

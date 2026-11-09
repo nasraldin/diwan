@@ -46,6 +46,9 @@ write() {
     return 0
   fi
   tmp="$DIR/.$name.tmp"
+  # Left over from a run cut off after its chown: no longer writable by root without
+  # DAC_OVERRIDE, so remove it first.
+  rm -f "$tmp"
   (umask 077 && "$@" >"$tmp")
   chmod "$mode" "$tmp"
   chown "$owner:$group" "$tmp"

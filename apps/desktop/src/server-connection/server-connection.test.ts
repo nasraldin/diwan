@@ -37,11 +37,12 @@ async function serve(handler: Handler): Promise<string> {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   closers.push(
     () =>
-      new Promise((resolve) =>
+      new Promise((resolve) => {
         server.close(() => {
           resolve();
-        }),
-      ),
+        });
+        server.closeAllConnections();
+      }),
   );
   return `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
 }
@@ -186,6 +187,16 @@ describe("checkServer", () => {
     );
   });
 
+  it("is unreachable when the server stalls after its headers", async () => {
+    const url = await serve((_request, response) => {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.write("{");
+    });
+    expect(await failure(checkServer(url, { tailnet: noTailscale, timeoutMs: 300 }))).toBe(
+      "unreachable",
+    );
+  });
+
   it("is tls_failed for a certificate this machine does not trust", async () => {
     const dir = await mkdtemp(join(tmpdir(), "diwan-tls-"));
     closers.push(() => rm(dir, { recursive: true, force: true }));
@@ -227,6 +238,33 @@ describe("checkServer", () => {
 });
 
 describe("createOwner", () => {
+  it("never sends the password or setup code to a URL the transport rule refuses", async () => {
+    const calls: string[] = [];
+    const recording: typeof fetch = (input) => {
+      calls.push(input instanceof Request ? input.url : input.toString());
+      return Promise.reject(new Error("must not be called"));
+    };
+    expect(
+      await failure(
+        createOwner(
+          "http://diwan.lan:4310",
+          {
+            fullName: "Layla Haddad",
+            preferredName: "Layla",
+            email: "layla@example.com",
+            timezone: "Asia/Dubai",
+            password: "correct horse battery staple",
+            device: { name: "Layla’s MacBook", platform: "macos", locale: "en" },
+            credential: null,
+            setupCode: "ABCD-EFGH-JKMN",
+          },
+          { fetch: recording, tailnet: noTailscale },
+        ),
+      ),
+    ).toBe("insecure_url");
+    expect(calls).toEqual([]);
+  });
+
   it("returns the server's ApiError for a documented refusal", async () => {
     const url = await serve((_request, response) => {
       json(response, 403, { code: "setup_code_required", issues: [], retryAfterSeconds: null });

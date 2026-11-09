@@ -169,10 +169,11 @@ services:
     <<: *hardened
     image: *postgres-image
     user: "999:999"
-    # After the whole stack is set up, so the first set is a complete one. (This also lets
-    # `up --wait` treat the one-shot setup steps as done rather than as stopped services.)
+    # After Temporal is set up, so the first set holds its schema. Not after the server: backups
+    # must keep running when the server is unhealthy. (Depending on the last one-shot step also
+    # lets `up --wait` treat the setup steps as done rather than as stopped services.)
     depends_on:
-      server: { condition: service_healthy }
+      postgres: { condition: service_healthy }
       temporal-namespace: { condition: service_completed_successfully }
     entrypoint: ["/usr/local/bin/diwan-backup"]
     command: ["run"]

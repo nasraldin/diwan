@@ -103,7 +103,7 @@ export async function serverUrl(
   }
 }
 
-const TLS_CODES = /CERT|SSL|TLS|SELF_SIGNED|UNABLE_TO_VERIFY|HOSTNAME|ALTNAME/;
+const TLS_CODES = /CERT|SSL|TLS|SELF_SIGNED|UNABLE_TO_VERIFY|HOSTNAME|ALTNAME|^EPROTO$/;
 
 /** The error code of a failed fetch: undici puts the socket's error in `cause`. */
 function causeCode(error: unknown): string {
@@ -127,7 +127,9 @@ export type RouteAnswer<R extends RouteDefinition> = {
 }[keyof R["responses"] & number];
 
 /**
- * Calls a parameterless route on `baseUrl` and parses the answer with its contract. A network
+ * Calls a parameterless route on `baseUrl` and parses the answer with its contract. `baseUrl`
+ * goes through the transport rule ({@link serverUrl}) first, so no request (a password, a setup
+ * code) ever leaves on a URL that rule refuses. A network
  * failure, a status the route does not document, or a body that breaks its schema is a
  * {@link ServerConnectionError}; a documented status (errors included) is returned.
  */
@@ -138,9 +140,10 @@ export async function callRoute<R extends RouteDefinition>(
   options: ServerConnectionOptions = {},
 ): Promise<RouteAnswer<R>> {
   const doFetch = options.fetch ?? fetch;
+  const url = await serverUrl(baseUrl, options.tailnet);
   let response: Response;
   try {
-    response = await doFetch(new URL(route.path, baseUrl), {
+    response = await doFetch(new URL(route.path, url), {
       method: route.method,
       headers: {
         accept: "application/json",
@@ -166,6 +169,10 @@ export async function callRoute<R extends RouteDefinition>(
   try {
     json = await response.json();
   } catch (error) {
+    // The timeout covers the body too: a server that stalls after its headers is unreachable.
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new ServerConnectionError("unreachable", "no answer (timed out)", { cause: error });
+    }
     throw new ServerConnectionError("not_diwan", `${String(response.status)} without JSON`, {
       cause: error,
     });
