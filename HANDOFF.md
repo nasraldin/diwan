@@ -1,0 +1,92 @@
+# HANDOFF — fix/runner-git-untrusted-worktree
+
+Unplanned security fix (no task key, docs/16 §2). Finding: automated security review, MEDIUM —
+command execution via agent-controlled git config / sandbox escape in `apps/runner/src/runs.ts`
+(merged with DIW-108, PR #29). The runner ran git inside the agent's worktree with the runner's
+whole environment, so the agent could redirect git (the worktree's `.git` file, repo config,
+`.gitattributes`) and make the **runner** run agent-chosen programs with the runner's environment.
+
+## Plan
+
+Rule: **the runner treats the worktree as untrusted input to git.**
+
+### Git used: 2.56.0 (Homebrew); minimum supported 2.40 (`MIN_GIT_VERSION`)
+Every flag below is checked against the git-config / git docs of 2.56 and the behaviour is
+reproduced with real git in the regression tests.
+
+### Audit of every git call (before the fix)
+| Where | Call | Runs in |
+|---|---|---|
+| home.ts `git()` helper | env `{...process.env}` | — |
+| home.ts prepareWorktree | `rev-parse --is-inside-work-tree` (raw runProgram, process.env) | main clone |
+| home.ts prepareWorktree | `worktree list --porcelain`, `worktree prune`, `worktree add [-b]` | main clone |
+| home.ts prepareWorktree / resolveBase | `show-ref --verify --quiet` ×3 (raw runProgram) | main clone |
+| runs.ts launch | `rev-parse HEAD` (baseline) | **sandbox** |
+| runs.ts checkpoint | `status --porcelain`, `config --get user.email` (raw), `add --all`, `commit --no-verify`, `rev-parse HEAD` | **sandbox** |
+| runs.ts handoffUpdated | `cat-file -s`, `diff --quiet` (raw runProgram) | **sandbox** |
+| scan.ts | `git --version` | runner cwd, no repo: not affected (no config-driven execution) |
+| packages/adapters | no git | — |
+
+### Design
+- New `apps/runner/src/git.ts`: `HardenedGit` — the only way the runner runs git.
+  - Explicit `--git-dir` and `--work-tree` on every call, from the runner's records: the main
+    clone's `.git` (must be a real directory) or the sandbox's admin dir
+    `<mainClone>/.git/worktrees/<name>`, found at prepare time from the main clone's registry
+    (its `gitdir` back-link), never from the worktree's `.git` file.
+  - Sandbox check before every call: worktree `.git` is a regular file (lstat, no link) whose
+    content is exactly `gitdir: <adminDir>` (absolute or the relative form); admin dir is a real
+    directory whose `gitdir` points back at `<workdir>/.git` and whose `commondir` points at the
+    main clone's `.git`. Otherwise `UntrustedSandboxError` (a `WorktreeError`), run failure code
+    `GIT_REFUSED`, not retryable, message says what to do.
+  - Minimal env: `PATH`, `HOME`/`XDG_CONFIG_HOME` → runner-owned empty `.diwan/cache/git-home`,
+    `LC_ALL=C`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=<devNull>`, `GIT_ATTR_NOSYSTEM=1`,
+    `GIT_TERMINAL_PROMPT=0`, `GIT_NO_LAZY_FETCH=1`, `GIT_NO_REPLACE_OBJECTS=1`, and overrides as
+    `GIT_CONFIG_COUNT/KEY_n/VALUE_n` (command scope = highest precedence; exact key names, so
+    odd subsection names can't break `-c` parsing).
+  - Static overrides: `core.fsmonitor=false`, `core.hooksPath=<devNull>`, `core.pager=cat`,
+    `core.editor=false`, `core.attributesFile=<devNull>`, `diff.external=`,
+    `commit.gpgSign=false`, `gc.auto=0`, `maintenance.auto=false`, `submodule.recurse=false`,
+    `diff.ignoreSubmodules=all`, `status.submoduleSummary=false`, `protocol.allow=never`,
+    `color.ui=false`, `worktree.useRelativePaths=false`; plus `--no-pager` and per-command
+    `--no-ext-diff --no-textconv`, `--no-verify --no-gpg-sign`, `--ignore-submodules=all`.
+  - Dynamic overrides: before each call, `git config --list --show-scope -z --includes` (same
+    git-dir/env, so the same files and includes git will read) and every driver key it defines
+    outside command scope — `filter.<d>.clean|smudge|process`, `diff.<d>.textconv|command`,
+    `merge.<d>.driver` — is overridden to empty (verified: an empty value disables the driver).
+  - Checkpoint correctness: drivers never run, so a changed path with a `filter` attribute (Git
+    LFS) would be committed raw. `check-attr filter` on the changed paths; if any is set, the
+    checkpoint is refused (`CHECKPOINT_FAILED`, actionable message) instead of committing wrong
+    content.
+  - Owner identity and global excludes: read as *values* from the owner's global config
+    (`git config --global --get`, nothing executed), passed as overrides.
+- home.ts / runs.ts: every call site moves to `HardenedGit`; the old `git()` helper is removed.
+
+### Tests (real git, written first and seen failing)
+- (a) agent rewrites `.git` to an attacker gitdir with `core.fsmonitor` → marker not written,
+  run fails `GIT_REFUSED`.
+- (b) attacker `.gitattributes` + filter driver in config git reads (worktree config via
+  `extensions.worktreeConfig` + `include.path`) → not executed.
+- (c) `core.hooksPath`, default hooks, `diff.external`, textconv → not executed; checkpoint ok.
+- (d) env leak: a PATH-wrapper `git` records its env → no runner-only variable, HOME is the
+  runner-owned folder.
+- Layout: `.git` symlink, changed content, changed `commondir` → refused; prepareWorktree of a
+  tampered registered sandbox → `UntrustedSandboxError`.
+
+### Docs
+docs/14 threat table (new row), docs/03 §2.4 run lifecycle + §2.5 failure codes. ADR-0015 is
+about runner identity and the channel: not affected.
+
+## Done
+- Plan.
+
+## Next
+- Tests first, then implementation, docs, PR.
+
+## Decisions
+- See Plan. Cost-if-wrong noted in the PR.
+
+## Open questions
+- None yet.
+
+## Verification
+- Pending.
