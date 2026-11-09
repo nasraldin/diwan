@@ -18,7 +18,7 @@ The codex adapter is built and tested against real Codex CLI 0.167.0 transcripts
 ## Next
 1. When DIW-109 is on main: `git fetch origin && git merge origin/main`, then add `CodexAdapter` to the shared contract suite. It should run on the fake CLI: `fixtures/fake-codex.mjs` with `FAKE_CODEX_TURNS`, `FAKE_CODEX_LOG`, `FAKE_CODEX_HOLD`, transcripts `command`, `question` + `answer`, `rate-limited`, `signed-out`. Then make "start, activity, question, usage, rate_limited, finish" pass for codex.
 2. `pnpm verify` on the merged result, then open the PR (`DIW-110 Adapter: codex (exec/SDK, events, usage, rate-limit detection)`).
-3. Reconcile `usage` semantics with DIW-109. Codex emits one event per turn with **that turn's share** (deltas, summed into UsageRecords). If DIW-109 emits cumulative totals, agree on one rule and state it in docs/03 §2.5.
+3. Usage rule already agreed with DIW-109 (PR #32): per-turn deltas that sum to the run total, `exact: false` when price or account kind is unknown (their docs/06 §7 and docs/03 §2.5). On merge, align docs/06 §3a wording with theirs.
 4. If the runner's hardened git helper (fix/runner-git-untrusted-worktree) lands, nothing changes here: the adapter runs no git.
 
 ## Decisions (tradeoff · cost if wrong)
