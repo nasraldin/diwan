@@ -98,6 +98,10 @@ docs-only PR. That spends the owner's private-repo Actions minutes.
   (now includes policy), tsconfig.base 52, deploy 8; branch vs main 52.
 - `pnpm verify` on the merged tree: `Tasks: 49 successful, 49 total`, exit 0.
 
+- Merged origin/main f6629e9 (#37): docs/16 §7 is Licence, CI is now §8 (refs in ci.yml,
+  docs/13, CONTRIBUTING step 5 updated). Commits signed off from here (`git commit -s`).
+  `pnpm verify`: `Tasks: 49 successful, 49 total`, exit 0. Branch vs main: 52 tasks.
+
 ## Next
 
 - Independent review; coordinator removes HANDOFF.md and merges.
