@@ -29,10 +29,14 @@ plus parallel runs of the same test file.
   test seen failing first); tests use any free port (`preferredServerPort: null`); e2e data folders
   record their own port; `startReady()` makes a failed start report itself. docs/03 §2.7a updated.
 
+- **3 (also)** — app e2e once hit its bare 120 s test limit (one launch alone may take 60 s + 120 s);
+  named phase limits, test limit = their sum, phases fail by name (0312abc).
+- **4** — R1 not reproduced in 21 shell e2e runs under load; its app now has its own API port.
+- **5** — fine: large backlog 7.7–9.5 s of 30 s at load 115–290; unchanged.
+- Merged origin/main a42dc06; `pnpm verify` 49/49 under 40 hogs.
+
 ## Next
-- 4: loop shell/app e2e under load, find R1's failure mode.
-- 5: loop reconnect e2e under load.
-- Evidence runs, merge origin/main, `pnpm verify`, PR.
+- Coordinator review; remove this file before merge.
 
 ## Decisions
 - Port race fixed in production, not only tests: a Mac where another program grabs 4310 during
@@ -44,4 +48,6 @@ plus parallel runs of the same test file.
 None.
 
 ## Verification
-See PR body (counts per flake, before/after under load).
+Final head, 40 `yes` hogs + other agents (load average 115–290): server 10/10, runner 10/10,
+control-plane integration full file 10/10 (2 copies side by side), desktop e2e 10/10. Before/after
+counts per flake are in the PR body.
