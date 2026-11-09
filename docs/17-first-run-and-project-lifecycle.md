@@ -108,11 +108,11 @@ The runner detects and reports:
 | Codex | `codex --version`, `codex login status` | same |
 | opencode | `opencode --version`, `opencode auth list` (a stored credential) | same |
 | Gemini CLI | `gemini --version`; signed in when `~/.gemini/oauth_creds.json` exists or `GEMINI_API_KEY` is set (it has no status command) | same |
-| Git | version ≥ 2.40 | required: ready / outdated / missing |
+| Git | version ≥ 2.41 (`--attr-source` is required for the runner’s hardened checkout) | required: ready / outdated / missing |
 | GitHub CLI / glab | optional helpers | info |
 | Package managers | node, pnpm, python (`python3`, then `python`), dotnet, swift | info (used for templates) |
 
-Each row is a `RunnerTool` (`name`, `kind`, `version`, `signedIn`, `status`: `signed_in` · `signed_out` · `ready` · `outdated` · `missing`, [04](04-domain-model.md)). Probes run in parallel without stdin, 10 s each; a probe that fails or hangs counts as missing or signed out, never as a failed scan. Sign-in probes keep only yes or no: the account names and emails the CLIs print are dropped. On macOS, `/usr/bin/git`, `swift` and `python3` are stubs that open the developer-tools install dialog, so the scan asks `xcode-select -p` first and counts them as missing without one. `diwan-runner scan` prints the same table on the machine.
+Each row is a `RunnerTool` (`name`, `kind`, `version`, `signedIn`, `status`: `signed_in` · `signed_out` · `ready` · `outdated` · `missing`, [04](04-domain-model.md)). Probes run in parallel without stdin, 10 s each; a probe that fails or hangs counts as missing or signed out, never as a failed scan. Sign-in probes keep only yes or no: the account names and emails the CLIs print are dropped. The scan only reports; the runner also checks Git itself before every run starts and refuses a run on Git older than 2.41 (`git_unsupported`, «That machine needs Git 2.41 or later. Update Git there, then start the run again.») before it creates anything. On macOS, `/usr/bin/git`, `swift` and `python3` are stubs that open the developer-tools install dialog, so the scan asks `xcode-select -p` first and counts them as missing without one. `diwan-runner scan` prints the same table on the machine.
 
 **A detected, signed-in agent CLI can be used immediately** by the Assistant through the runner, before any account is added in C3 (it appears as an implicit "local CLI session" account, see [18 §4](18-diwan-assistant.md)).
 

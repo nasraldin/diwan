@@ -46,7 +46,7 @@ export type RunnerToolKind = z.infer<typeof RunnerToolKind>;
 /**
  * One row's state in the scan table (S14 C1). `signed_in` / `signed_out`: an installed agent CLI.
  * `ready`: any other installed tool. `outdated`: installed but older than Diwan needs
- * (Git before 2.40). `missing`: not installed.
+ * (Git before 2.41). `missing`: not installed.
  */
 export const RunnerToolStatus = publish(
   z.enum(["signed_in", "signed_out", "ready", "outdated", "missing"]),

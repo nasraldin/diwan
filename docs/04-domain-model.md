@@ -140,7 +140,7 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 ### Runner (machine)
 `id`, `name` ("MacBook"), `os`, `homeFolder` (default `~/Diwan`), `tools[]`, `adapters[]` (with versions), `maxConcurrency`, `workspaces[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt`. The server also keeps the runner's Ed25519 public key, its runner version and `revokedAt` ([ADR-0015](adr/0015-runner-identity-and-channel.md)); revoked runners are not listed.
 
-`RunnerTool` is one row of the machine scan (S14 C1): `name` (`claude-code` · `codex` · `opencode` · `gemini-cli` · `git` · `gh` · `glab` · `node` · `pnpm` · `python` · `dotnet` · `swift`; a list that grows), `kind` (`agent` · `git` · `helper` · `runtime`), `version` (null when missing), `signedIn` (true only for a signed-in agent CLI) and `status`: `signed_in` · `signed_out` (an installed agent CLI) · `ready` (any other installed tool) · `outdated` (Git before 2.40) · `missing`.
+`RunnerTool` is one row of the machine scan (S14 C1): `name` (`claude-code` · `codex` · `opencode` · `gemini-cli` · `git` · `gh` · `glab` · `node` · `pnpm` · `python` · `dotnet` · `swift`; a list that grows), `kind` (`agent` · `git` · `helper` · `runtime`), `version` (null when missing), `signedIn` (true only for a signed-in agent CLI) and `status`: `signed_in` · `signed_out` (an installed agent CLI) · `ready` (any other installed tool) · `outdated` (Git before 2.41) · `missing`.
 
 ### ProjectClone
 `projectId`, `runnerId`, `path` (`<home>/<Workspace>/<project>`), `headSha`, `state` (`cloning` · `ready` · `dirty` · `error`), `lastSyncedAt`. `dirty` = the owner has local changes; Diwan will not fast-forward it.

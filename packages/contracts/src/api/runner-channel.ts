@@ -139,6 +139,7 @@ export const RunnerCommandError = z.object({
     "runner_failed",
     "run_not_ready",
     "branch_exists",
+    "git_unsupported",
   ]),
   message: z.string().min(1),
 });
