@@ -123,4 +123,4 @@ AC (docs/15): unit tests for every catalog action; explain output as in docs/07.
 None blocking.
 
 ## Verification
-`pnpm verify --force` after the PR #36 review fixes (origin/main 27194ff, up to date): format clean; Tasks: 49 successful, 49 total. @diwan/policy 397 tests, @diwan/contracts 343, @diwan/i18n 3778. Reviewer probe: R1, R2, DST pass; R3 fails only on its `safeParse(...).success === true` line, by design (control characters are refused).
+`pnpm verify --force` after PR #36 round 2 (origin/main up to date): Tasks: 49 successful, 49 total. @diwan/policy 401 tests.
