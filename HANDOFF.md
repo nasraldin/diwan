@@ -115,3 +115,8 @@ connect to it (A2 "On my server"). Merged origin/main at 2985faa (DIW-108 runner
 
 ## Next
 - PR.
+
+## Final state (coordinator, 2026-11-09)
+- Review: r1 CHANGES REQUIRED (R1 DST, R2 catch-up + 7 minors) → r2 APPROVE (R1–R9) with R10 regression → r3 APPROVE at 786318f (R10 verified live: TERM reopen, SIGKILL heal, exact ACL, idempotent, waits for restore lock). Compose suite 11/11; pnpm verify --force 49/49.
+- Follow-ups (non-blocking): R11 — `heal_access` should also `REVOKE ALL ON DATABASE <db> FROM PUBLIC` (idempotent) to cover a kill between CREATE DATABASE and REVOKE in restore.sh. Proposal for owner: non-required compose CI workflow (path filter deploy/**, apps/server/**, packages/contracts/**, apps/desktop/src/server-connection/**, apps/runner/src/transport.ts, pnpm-lock.yaml + weekly schedule).
+- Owner-only: verify on a real tailnet (`tailscale serve` cert, MagicDNS Host header, systemd ordering on Linux).
