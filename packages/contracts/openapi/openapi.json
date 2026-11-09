@@ -1621,6 +1621,366 @@
           }
         }
       }
+    },
+    "/v1/runners/enrollments": {
+      "post": {
+        "operationId": "createRunnerEnrollment",
+        "summary": "Create a one-time enrollment token for a new machine",
+        "tags": [
+          "runners"
+        ],
+        "description": "The token lets one machine enroll within 15 minutes, once. An enrolled machine runs agents, so like a credential change this needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The token, shown once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunnerEnrollment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runners": {
+      "post": {
+        "operationId": "enrollRunner",
+        "summary": "Enroll this machine as a runner",
+        "tags": [
+          "runners"
+        ],
+        "description": "Uses up the enrollment token and registers the runner with its Ed25519 public key. The runner then opens /v1/runners/connect and signs the challenge the server sends (no bearer secret).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollRunnerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new runner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runner"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is wrong, used or expired (enrollment_invalid)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listRunners",
+        "summary": "Machines that run agents",
+        "tags": [
+          "runners"
+        ],
+        "description": "Every enrolled machine that was not revoked, with its last tool scan.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The runners",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunnerList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runners/{runnerId}/revoke": {
+      "post": {
+        "operationId": "revokeRunner",
+        "summary": "Revoke a machine",
+        "tags": [
+          "runners"
+        ],
+        "description": "Its key stops working, its connection closes (4401) and its implicit local CLI accounts are disabled. Enroll it again with a new token to use it. Like revoking a device, it needs a sign-in or passkey unlock on this session in the last 10 minutes (reauth_required otherwise).",
+        "parameters": [
+          {
+            "name": "runnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The revoked runner, offline",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runner"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such runner (not_found)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/provider-accounts": {
+      "get": {
+        "operationId": "listProviderAccounts",
+        "summary": "Provider accounts",
+        "tags": [
+          "providers"
+        ],
+        "description": "Every provider account, including the implicit `localCli` accounts of CLIs signed in on a machine.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderAccountList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1879,7 +2239,7 @@
       },
       "ApiErrorCode": {
         "type": "string",
-        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). challenge_rate_limited: too many anonymous passkey challenges; retry after retryAfterSeconds or use the password (authenticated unlock and issued challenges still work). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner needs the setup code the server printed (unless the request is local and the server listens only on loopback). no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. two_step_enabled: two-step sign-in is already on; turn it off with a current code, then set it up again. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, challenge_rate_limited, totp_required, setup_code_required, no_passkey, reauth_required, two_step_enabled. More may be added; treat unknown values gracefully.",
+        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). challenge_rate_limited: too many anonymous passkey challenges; retry after retryAfterSeconds or use the password (authenticated unlock and issued challenges still work). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner needs the setup code the server printed (unless the request is local and the server listens only on loopback). no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. two_step_enabled: two-step sign-in is already on; turn it off with a current code, then set it up again. enrollment_invalid: the machine enrollment token is wrong, used or expired; create a new one. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, challenge_rate_limited, totp_required, setup_code_required, no_passkey, reauth_required, two_step_enabled, enrollment_invalid. More may be added; treat unknown values gracefully.",
         "examples": [
           "bad_request",
           "forbidden",
@@ -1896,7 +2256,8 @@
           "setup_code_required",
           "no_passkey",
           "reauth_required",
-          "two_step_enabled"
+          "two_step_enabled",
+          "enrollment_invalid"
         ]
       },
       "ApiIssue": {
@@ -1911,7 +2272,7 @@
           },
           "message": {
             "type": "string",
-            "pattern": "^validation\\.[A-Za-z_.]+$",
+            "pattern": "^validation\\.[A-Za-z0-9_.]+$",
             "description": "i18n key in packages/i18n (validation.*), never English text"
           }
         },
@@ -2955,6 +3316,12 @@
           },
           {
             "$ref": "#/components/schemas/DomainEventOwnerUpdated"
+          },
+          {
+            "$ref": "#/components/schemas/DomainEventRunnerUpdated"
+          },
+          {
+            "$ref": "#/components/schemas/DomainEventProviderAccountUpdated"
           }
         ],
         "discriminator": {
@@ -2965,7 +3332,9 @@
             "approval.created": "#/components/schemas/DomainEventApprovalCreated",
             "notification.created": "#/components/schemas/DomainEventNotificationCreated",
             "device.updated": "#/components/schemas/DomainEventDeviceUpdated",
-            "owner.updated": "#/components/schemas/DomainEventOwnerUpdated"
+            "owner.updated": "#/components/schemas/DomainEventOwnerUpdated",
+            "runner.updated": "#/components/schemas/DomainEventRunnerUpdated",
+            "provider_account.updated": "#/components/schemas/DomainEventProviderAccountUpdated"
           }
         }
       },
@@ -3085,6 +3454,35 @@
           "payload"
         ]
       },
+      "DomainEventProviderAccountUpdated": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Position in the server's append-only event log"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "type": {
+            "type": "string",
+            "const": "provider_account.updated"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ProviderAccount"
+          }
+        },
+        "required": [
+          "seq",
+          "at",
+          "type",
+          "payload"
+        ]
+      },
       "DomainEventRunEvent": {
         "type": "object",
         "properties": {
@@ -3105,6 +3503,35 @@
           },
           "payload": {
             "$ref": "#/components/schemas/RunEvent"
+          }
+        },
+        "required": [
+          "seq",
+          "at",
+          "type",
+          "payload"
+        ]
+      },
+      "DomainEventRunnerUpdated": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Position in the server's append-only event log"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "type": {
+            "type": "string",
+            "const": "runner.updated"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/Runner"
           }
         },
         "required": [
@@ -3141,6 +3568,35 @@
           "at",
           "type",
           "payload"
+        ]
+      },
+      "EnrollRunnerRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^dwe_[A-Za-z0-9_-]{43}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "os": {
+            "$ref": "#/components/schemas/RunnerOs"
+          },
+          "publicKey": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "Ed25519 public key, SPKI DER in base64url"
+          }
+        },
+        "required": [
+          "token",
+          "name",
+          "os",
+          "publicKey"
         ]
       },
       "EventPage": {
@@ -4206,6 +4662,16 @@
             "items": {
               "$ref": "#/components/schemas/LimitEstimate"
             }
+          },
+          "runnerId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "default": null,
+            "description": "The machine whose signed-in CLI this is; set only for localCli"
           }
         },
         "required": [
@@ -4223,6 +4689,20 @@
           "subscription",
           "apiKey",
           "localCli"
+        ]
+      },
+      "ProviderAccountList": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderAccount"
+            }
+          }
+        },
+        "required": [
+          "accounts"
         ]
       },
       "ProviderAccountState": {
@@ -4974,6 +5454,7 @@
               "summary": {
                 "type": "string",
                 "minLength": 1,
+                "maxLength": 16384,
                 "description": "Plain-language summary"
               }
             },
@@ -5062,7 +5543,8 @@
             "properties": {
               "command": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               },
               "exitCode": {
                 "type": [
@@ -5115,7 +5597,8 @@
             "properties": {
               "message": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               },
               "retryable": {
                 "type": "boolean"
@@ -5163,7 +5646,8 @@
             "properties": {
               "path": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               },
               "change": {
                 "type": "string",
@@ -5180,6 +5664,7 @@
                   "null"
                 ],
                 "minLength": 1,
+                "maxLength": 16384,
                 "default": null,
                 "description": "Set when renamed"
               }
@@ -5274,7 +5759,8 @@
               },
               "text": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               }
             },
             "required": [
@@ -5366,11 +5852,13 @@
             "properties": {
               "adapter": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 200
               },
               "adapterVersion": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 200
               }
             },
             "required": [
@@ -5415,11 +5903,13 @@
             "properties": {
               "tool": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 16384
               },
               "summary": {
                 "type": "string",
                 "minLength": 1,
+                "maxLength": 16384,
                 "description": "Plain-language summary"
               }
             },
@@ -5642,6 +6132,39 @@
           "version"
         ]
       },
+      "RunnerEnrollment": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^dwe_[A-Za-z0-9_-]{43}$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt"
+        ],
+        "description": "Single use, valid for 15 minutes. The server stores only its SHA-256."
+      },
+      "RunnerList": {
+        "type": "object",
+        "properties": {
+          "runners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Runner"
+            }
+          }
+        },
+        "required": [
+          "runners"
+        ]
+      },
       "RunnerOs": {
         "type": "string",
         "enum": [
@@ -5662,8 +6185,10 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "#/components/schemas/RunnerToolName"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RunnerToolKind"
           },
           "version": {
             "type": [
@@ -5671,15 +6196,59 @@
               "null"
             ],
             "minLength": 1,
-            "default": null
+            "default": null,
+            "description": "Null when missing"
           },
           "signedIn": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True only when status is signed_in"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunnerToolStatus"
           }
         },
         "required": [
           "name",
-          "signedIn"
+          "kind",
+          "signedIn",
+          "status"
+        ]
+      },
+      "RunnerToolKind": {
+        "type": "string",
+        "enum": [
+          "agent",
+          "git",
+          "helper",
+          "runtime"
+        ]
+      },
+      "RunnerToolName": {
+        "type": "string",
+        "description": "Known values: claude-code, codex, opencode, gemini-cli, git, gh, glab, node, pnpm, python, dotnet, swift. More may be added; treat unknown values gracefully.",
+        "examples": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "gemini-cli",
+          "git",
+          "gh",
+          "glab",
+          "node",
+          "pnpm",
+          "python",
+          "dotnet",
+          "swift"
+        ]
+      },
+      "RunnerToolStatus": {
+        "type": "string",
+        "enum": [
+          "signed_in",
+          "signed_out",
+          "ready",
+          "outdated",
+          "missing"
         ]
       },
       "Scope": {

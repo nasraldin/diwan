@@ -16,3 +16,10 @@ export {
 export { type DomainEventInput, EVENTS_CHANNEL, EventLog } from "./events/log.js";
 export { MIGRATIONS_FOLDER, runMigrations } from "./db/migrate.js";
 export type { Executor } from "./db/client.js";
+export {
+  RunOwnershipError,
+  RunnerCommandFailedError,
+  RunnerCommandTimeoutError,
+  RunnerHub,
+  RunnerUnavailableError,
+} from "./runners/hub.js";
