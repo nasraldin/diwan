@@ -100,7 +100,11 @@ export const RunSpec = z.object({
   project: Slug,
   taskKey: z.string().regex(/^[A-Z]{2,5}-[1-9]\d*$/),
   slug: Slug,
-  baseBranch: z.string().min(1).max(255).describe("Branch a new task branch starts from"),
+  baseBranch: z
+    .string()
+    .min(1)
+    .max(255)
+    .describe("Branch a new task branch starts from; HEAD: what the main clone has checked out"),
   prompt: z.string().min(1).describe("Task, handoff note, instructions and contract (docs/06 §4)"),
   secrets: z.array(RunSecret).max(32).default([]),
   folder: z

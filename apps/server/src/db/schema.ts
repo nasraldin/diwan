@@ -350,3 +350,60 @@ export const runnerRuns = pgTable(
   },
   (table) => [index("runner_runs_runner_id_idx").on(table.runnerId)],
 );
+
+/**
+ * Runs (`Run`, docs/04): one row per run, kept up to date from its run events in the same
+ * transaction that stores them (src/runs/projection.ts). `number` makes the key of a run on a
+ * local folder (`RUN-<number>`); a run that continues another keeps its key and branch.
+ */
+export const runs = pgTable(
+  "runs",
+  {
+    id: uuid("id").primaryKey(),
+    number: integer("number").generatedAlwaysAsIdentity(),
+    runnerId: uuid("runner_id")
+      .notNull()
+      .references(() => runners.id, { onDelete: "cascade" }),
+    providerAccountId: uuid("provider_account_id").notNull(),
+    workItemId: uuid("work_item_id"),
+    profileId: uuid("profile_id"),
+    adapter: text("adapter").notNull(),
+    taskKey: text("task_key").notNull(),
+    title: text("title").notNull(),
+    slug: text("slug").notNull(),
+    workspace: text("workspace").notNull(),
+    project: text("project").notNull(),
+    branch: text("branch").notNull(),
+    folder: text("folder"),
+    /** What the agent was asked to do; a resumed run is asked the same, from its handoff. */
+    prompt: text("prompt").notNull(),
+    stage: text("stage").notNull(),
+    state: text("state").notNull(),
+    activity: text("activity").notNull(),
+    criteriaMet: integer("criteria_met").notNull().default(0),
+    criteriaTotal: integer("criteria_total").notNull().default(0),
+    startedAt: timestamptz("started_at"),
+    endedAt: timestamptz("ended_at"),
+    inputTokens: bigint("input_tokens", { mode: "number" }).notNull().default(0),
+    outputTokens: bigint("output_tokens", { mode: "number" }).notNull().default(0),
+    cacheTokens: bigint("cache_tokens", { mode: "number" }).notNull().default(0),
+    /** Micro-dollars, so sums stay exact. */
+    costMicroUsd: bigint("cost_micro_usd", { mode: "number" }).notNull().default(0),
+    usageExact: boolean("usage_exact").notNull().default(true),
+    handoffFrom: uuid("handoff_from"),
+    checkpointSha: text("checkpoint_sha"),
+    /** The last run event applied to this row; replays at or below it are skipped. */
+    lastEventSeq: integer("last_event_seq").notNull().default(-1),
+    createdAt: timestamptz("created_at")
+      .notNull()
+      .default(sql`clock_timestamp()`),
+  },
+  (table) => [
+    index("runs_state_idx").on(table.state),
+    index("runs_created_at_idx").on(table.createdAt),
+    check(
+      "runs_state",
+      sql`${table.state} IN ('queued', 'starting', 'running', 'waiting', 'paused', 'rate_limited', 'handed_off', 'succeeded', 'failed', 'cancelled')`,
+    ),
+  ],
+);

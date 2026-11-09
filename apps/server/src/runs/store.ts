@@ -1,0 +1,229 @@
+import {
+  ACTIVE_RUN_STATES,
+  Run,
+  RunEvent,
+  type RunEventPage,
+  RunStage,
+  RunState,
+} from "@diwan/contracts";
+import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
+
+import type { Database, Executor } from "../db/client.js";
+import { events, runs } from "../db/schema.js";
+import { type RunProgress, applyRunEvent } from "./projection.js";
+
+type Row = typeof runs.$inferSelect;
+
+/** A run as the server keeps it: the public `Run` plus what only the server needs. */
+export interface RunRecord {
+  run: Run;
+  slug: string;
+  workspace: string;
+  project: string;
+  prompt: string;
+  progress: RunProgress;
+}
+
+const iso = (date: Date | null): string | null => (date === null ? null : date.toISOString());
+
+function toRecord(row: Row): RunRecord {
+  const progress: RunProgress = {
+    state: RunState.parse(row.state),
+    activity: row.activity,
+    startedAt: row.startedAt,
+    endedAt: row.endedAt,
+    inputTokens: row.inputTokens,
+    outputTokens: row.outputTokens,
+    cacheTokens: row.cacheTokens,
+    costMicroUsd: row.costMicroUsd,
+    usageExact: row.usageExact,
+    checkpointSha: row.checkpointSha,
+    lastEventSeq: row.lastEventSeq,
+  };
+  const run = Run.parse({
+    id: row.id,
+    workItemId: row.workItemId,
+    profileId: row.profileId,
+    providerAccountId: row.providerAccountId,
+    runnerId: row.runnerId,
+    adapter: row.adapter,
+    taskKey: row.taskKey,
+    title: row.title,
+    branch: row.branch,
+    folder: row.folder,
+    stage: RunStage.parse(row.stage),
+    state: progress.state,
+    activity: row.activity,
+    criteriaProgress: { met: row.criteriaMet, total: row.criteriaTotal },
+    startedAt: iso(row.startedAt),
+    endedAt: iso(row.endedAt),
+    durationMs:
+      row.startedAt !== null && row.endedAt !== null
+        ? Math.max(0, row.endedAt.getTime() - row.startedAt.getTime())
+        : null,
+    usage: {
+      inputTokens: row.inputTokens,
+      outputTokens: row.outputTokens,
+      cacheTokens: row.cacheTokens,
+      costUsd: row.costMicroUsd / 1_000_000,
+      exact: row.usageExact,
+    },
+    handoffFrom: row.handoffFrom,
+    checkpointSha: row.checkpointSha,
+  });
+  return {
+    run,
+    slug: row.slug,
+    workspace: row.workspace,
+    project: row.project,
+    prompt: row.prompt,
+    progress,
+  };
+}
+
+export interface NewRun {
+  id: string;
+  runnerId: string;
+  providerAccountId: string;
+  adapter: string;
+  /** Null: a new key `RUN-<number>`. A continued run passes its predecessor's. */
+  taskKey: string | null;
+  title: string;
+  slug: string;
+  workspace: string;
+  project: string;
+  folder: string | null;
+  prompt: string;
+  handoffFrom: string | null;
+}
+
+/** Folder-safe slug of a title: lower-case letters, digits and hyphens, at most 40 long. */
+export function slugify(text: string, fallback: string): string {
+  const slug = text
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/, "");
+  return /^[a-z0-9]/.test(slug) ? slug : fallback;
+}
+
+/** The `runs` table: one row per run, projected from its events (src/runs/projection.ts). */
+export class RunStore {
+  readonly db: Database;
+
+  constructor(db: Database) {
+    this.db = db;
+  }
+
+  transaction<T>(work: (tx: Executor) => Promise<T>): Promise<T> {
+    return this.db.transaction(work);
+  }
+
+  async create(values: NewRun, tx: Executor): Promise<RunRecord> {
+    const [inserted] = await tx
+      .insert(runs)
+      .values({
+        id: values.id,
+        runnerId: values.runnerId,
+        providerAccountId: values.providerAccountId,
+        adapter: values.adapter,
+        // Filled in below from the identity `number` when the run has no key yet.
+        taskKey: values.taskKey ?? "RUN-0",
+        title: values.title,
+        slug: values.slug,
+        workspace: values.workspace,
+        project: values.project,
+        branch: "",
+        folder: values.folder,
+        prompt: values.prompt,
+        stage: "implement",
+        state: "starting",
+        activity: "",
+        handoffFrom: values.handoffFrom,
+      })
+      .returning();
+    if (inserted === undefined) throw new Error("run insert returned nothing");
+    const taskKey = values.taskKey ?? `RUN-${String(inserted.number)}`;
+    const [row] = await tx
+      .update(runs)
+      .set({ taskKey, branch: `diwan/${taskKey}-${values.slug}` })
+      .where(eq(runs.id, values.id))
+      .returning();
+    if (row === undefined) throw new Error("run update returned nothing");
+    return toRecord(row);
+  }
+
+  async get(id: string, tx: Executor = this.db, lock = false): Promise<RunRecord | null> {
+    const query = tx.select().from(runs).where(eq(runs.id, id));
+    const [row] = lock ? await query.for("update") : await query;
+    return row === undefined ? null : toRecord(row);
+  }
+
+  /** Active runs oldest first (Home › Running now), or the latest 50 newest first. */
+  async list(scope: "active" | "recent"): Promise<Run[]> {
+    const rows =
+      scope === "active"
+        ? await this.db
+            .select()
+            .from(runs)
+            .where(inArray(runs.state, [...ACTIVE_RUN_STATES]))
+            .orderBy(asc(runs.createdAt))
+        : await this.db.select().from(runs).orderBy(desc(runs.createdAt)).limit(50);
+    return rows.map((row) => toRecord(row).run);
+  }
+
+  async setState(
+    id: string,
+    state: RunState,
+    endedAt: Date | null,
+    tx: Executor,
+  ): Promise<RunRecord> {
+    const [row] = await tx.update(runs).set({ state, endedAt }).where(eq(runs.id, id)).returning();
+    if (row === undefined) throw new Error(`run ${id} is missing`);
+    return toRecord(row);
+  }
+
+  /**
+   * Applies a batch of the run's events (in seq order) to its row. Returns the updated run when
+   * anything changed, null when the run is unknown here or nothing changed (a replay).
+   */
+  async applyEvents(runId: string, events: readonly RunEvent[], tx: Executor): Promise<Run | null> {
+    const current = await this.get(runId, tx, true);
+    if (current === null) return null;
+    const next = events.reduce(applyRunEvent, current.progress);
+    if (next === current.progress) return null;
+    const [row] = await tx
+      .update(runs)
+      .set({
+        state: next.state,
+        activity: next.activity,
+        startedAt: next.startedAt,
+        endedAt: next.endedAt,
+        inputTokens: next.inputTokens,
+        outputTokens: next.outputTokens,
+        cacheTokens: next.cacheTokens,
+        costMicroUsd: next.costMicroUsd,
+        usageExact: next.usageExact,
+        checkpointSha: next.checkpointSha,
+        lastEventSeq: next.lastEventSeq,
+      })
+      .where(eq(runs.id, runId))
+      .returning();
+    if (row === undefined) throw new Error(`run ${runId} is missing`);
+    return toRecord(row).run;
+  }
+
+  /** The run's events with `seq > after`, oldest first, from the event log. */
+  async listEvents(runId: string, after: number, limit: number): Promise<RunEventPage> {
+    const rows = await this.db
+      .select({ payload: events.payload })
+      .from(events)
+      .where(and(eq(events.runId, runId), gt(events.runSeq, after)))
+      .orderBy(asc(events.runSeq))
+      .limit(limit + 1);
+    const page = rows.slice(0, limit).map((row) => RunEvent.parse(row.payload));
+    return { events: page, lastSeq: page.at(-1)?.seq ?? after, hasMore: rows.length > limit };
+  }
+}

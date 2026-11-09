@@ -97,6 +97,7 @@ async function query<T>(server: TestServer, text: string, values: unknown[] = []
 
 function spec(runId: string): RunSpec {
   return {
+    folder: null,
     runId,
     adapter: "fake",
     providerAccountId: randomUUID(),

@@ -1,0 +1,79 @@
+import type { RunEvent, RunState } from "@diwan/contracts";
+
+/** The parts of a run its events change. */
+export interface RunProgress {
+  state: RunState;
+  activity: string;
+  startedAt: Date | null;
+  endedAt: Date | null;
+  inputTokens: number;
+  outputTokens: number;
+  cacheTokens: number;
+  costMicroUsd: number;
+  usageExact: boolean;
+  checkpointSha: string | null;
+  lastEventSeq: number;
+}
+
+const ENDED: ReadonlySet<RunState> = new Set(["handed_off", "succeeded", "failed", "cancelled"]);
+/** States the agent's next step moves back to Running: it started, or its question was answered. */
+const RESUMES_ON_PROGRESS: ReadonlySet<RunState> = new Set(["queued", "starting", "waiting"]);
+
+export const isEnded = (state: RunState): boolean => ENDED.has(state);
+
+/**
+ * Applies one run event to a run (docs/04 §3.2). Pure and idempotent: an event at or below
+ * `lastEventSeq` (a runner's replay) changes nothing. An ended run only takes its checkpoint and
+ * usage. Pausing is the server's own state change (`pauseRun`); the agent's last events after it
+ * do not undo it.
+ */
+export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
+  if (event.seq <= run.lastEventSeq) return run;
+  const at = new Date(event.at);
+  const next: RunProgress = { ...run, lastEventSeq: event.seq };
+  const ended = isEnded(run.state);
+  const progress = () => {
+    if (!ended && RESUMES_ON_PROGRESS.has(next.state)) next.state = "running";
+  };
+  switch (event.type) {
+    case "started":
+      next.startedAt ??= at;
+      progress();
+      break;
+    case "activity":
+      next.activity = event.payload.summary;
+      progress();
+      break;
+    case "tool_call":
+    case "command":
+    case "file_changed":
+      progress();
+      break;
+    case "question":
+      if (!ended) next.state = "waiting";
+      break;
+    case "usage":
+      next.inputTokens += event.payload.inputTokens;
+      next.outputTokens += event.payload.outputTokens;
+      next.cacheTokens += event.payload.cacheTokens;
+      next.costMicroUsd += Math.round(event.payload.costUsd * 1_000_000);
+      next.usageExact &&= event.payload.exact;
+      break;
+    case "rate_limited":
+      if (!ended) next.state = "rate_limited";
+      break;
+    case "checkpoint":
+      next.checkpointSha = event.payload.sha;
+      break;
+    case "finished":
+      if (!ended) {
+        next.state = event.payload.outcome;
+        next.endedAt = at;
+      }
+      break;
+    case "error":
+      // The reason stays in the timeline; the run's state follows `finished` (or a pause).
+      break;
+  }
+  return next;
+}

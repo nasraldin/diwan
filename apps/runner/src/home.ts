@@ -298,6 +298,10 @@ export class HomeFolder {
   }
 
   private async resolveBase(mainClone: string, baseBranch: string): Promise<string> {
+    // A run on a local folder starts from whatever the folder has checked out.
+    if (baseBranch === "HEAD") {
+      return (await git(mainClone, ["rev-parse", "--verify", "HEAD^{commit}"])).trim();
+    }
     for (const ref of [`refs/heads/${baseBranch}`, `refs/remotes/origin/${baseBranch}`]) {
       const found = await runProgram("git", ["show-ref", "--verify", "--quiet", ref], {
         cwd: mainClone,

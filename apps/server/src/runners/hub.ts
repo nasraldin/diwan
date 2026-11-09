@@ -7,6 +7,7 @@ import {
   RUNNER_OFFLINE_SECONDS,
   RUNNER_PENDING_AUTH_MAX,
   RUNNER_PENDING_AUTH_PER_ADDRESS,
+  type RunEvent,
   type RunSpec,
   RunnerCloseCode,
   type RunnerCommandError,
@@ -77,6 +78,11 @@ export interface RunnerHubOptions {
   helloTimeoutMs?: number;
   /** How long a new socket has to answer its challenge. */
   authTimeoutMs?: number;
+  /**
+   * Runs inside the transaction that stores a batch of run events, after they are appended, so
+   * the run's own row (src/runs) changes with them or not at all.
+   */
+  onRunEvents?: (runId: string, events: readonly RunEvent[], tx: Executor) => Promise<void>;
   /** Sockets that may wait for their `auth` at once, in all and per remote address. */
   pendingAuthMax?: number;
   pendingAuthPerAddress?: number;
@@ -142,6 +148,7 @@ export class RunnerHub {
       helloTimeoutMs: 10_000,
       authTimeoutMs: RUNNER_AUTH_TIMEOUT_SECONDS * 1000,
       pendingAuthMax: RUNNER_PENDING_AUTH_MAX,
+      onRunEvents: () => Promise.resolve(),
       pendingAuthPerAddress: RUNNER_PENDING_AUTH_PER_ADDRESS,
       ...options,
     };
@@ -690,6 +697,7 @@ export class RunnerHub {
         payload,
       }));
       await eventLog.append(inputs, tx);
+      await this.options.onRunEvents(runId, events, tx);
     });
     const seq = Math.max(...events.map((event) => event.seq));
     connection.send({ kind: "run.ack", runId, seq });

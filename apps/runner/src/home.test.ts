@@ -1,4 +1,13 @@
-import { mkdir, mkdtemp, readdir, realpath as realpathOf, rm, stat, symlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  realpath as realpathOf,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -151,7 +160,7 @@ describe("HomeFolder (FR-54)", () => {
       const folder = await localRepo();
       const headBefore = git(folder, "rev-parse", "HEAD");
       const worktree = await home.prepareWorktree(
-        runSpec({ workspace: "local", project: "my-project", folder }),
+        runSpec({ workspace: "local", project: "my-project", folder, baseBranch: "HEAD" }),
       );
       expect(worktree.mainClone).toBe(await realpathOf(folder));
       expect(worktree.path).toBe(join(home.worktrees, "my-project", "AJR-142-refund-rules"));
