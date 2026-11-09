@@ -560,7 +560,7 @@ describe("runs whose machine is gone (DIW-113 R1)", () => {
       message.kind === "run.stop"
         ? undefined
         : "commandId" in message
-          ? ({ kind: "command.result", commandId: message.commandId, error: null } as RunnerMessage)
+          ? { kind: "command.result", commandId: message.commandId, error: null }
           : undefined;
     const stopped = await context.call(`/v1/runs/${run.id}/stop`, { method: "POST" });
     expect(Run.parse(await stopped.json()).state).toBe("cancelled");
