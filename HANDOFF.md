@@ -112,3 +112,4 @@ re-exported the old `inertText`, with `displayText` passing text through unchang
   joiners, skin tones, variation selectors and flag tags`. The existing Arabic harakat/ZWNJ tests still pass.
 - **N2:** docs/14 and the `displayText` comment now note the residual: the LRM/RLM the page keeps can still
   reverse a run of digits and neutrals inside its `<bdi>`; letters cannot be reordered.
+- Round 2 verification: `pnpm verify` → `Tasks: 49 successful, 49 total`; desktop `Test Files 26 passed | 1 skipped (27)`; `transcript.test.ts (45 tests)` ✓, `timeline.test.ts (5 tests)` ✓. origin/main unchanged (a8d0471). Screenshot JPEG rewrites (clock only) restored.
