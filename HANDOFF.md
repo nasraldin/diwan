@@ -94,3 +94,11 @@ re-exported the old `inertText`, with `displayText` passing text through unchang
 - E2E screenshots: the run rewrote 44 JPEGs, but they differ only in the clock and elapsed time (checked
   `s04-run-terminal.en.light`: the transcript is the same). The fixture text has no controls, so the
   terminal screenshot does not change. All restored.
+
+### Round 1 verification
+- Merged origin/main a8d0471 (#42); the only conflict-free auto-merge was in docs/14.
+- `pnpm verify` on the merge: `Tasks: 49 successful, 49 total`; desktop `Test Files 26 passed | 1 skipped (27)`;
+  `transcript.test.ts (43 tests)` ✓, `timeline.test.ts (4 tests)` ✓, `e2e/shell.e2e.test.ts (10 tests)` ✓
+  (including the new hostile-agent test).
+- The e2e run rewrote screenshot JPEGs again. The fixture lines are short, so nothing is cut and the only
+  difference is the clock. All restored.
