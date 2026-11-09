@@ -43,3 +43,5 @@ See the PR description.
 
 - Owner-only: make the repo public, enable private vulnerability reporting, optionally the DCO
   GitHub App and branch protection.
+- CVP application remains unsubmitted (from the earlier security-policy work); it needs
+  qualifying evidence or clarification from Anthropic about eligibility.
