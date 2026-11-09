@@ -32,17 +32,19 @@ describe("flowOwnsKey (UI-N1)", () => {
   it("stands down while the flow is blocked, and for keys pressed inside a dialog", () => {
     const blocked = { querySelector: () => ({}) };
     const open = { querySelector: () => null };
-    vi.stubGlobal("Element", class {});
+    vi.stubGlobal(
+      "Element",
+      class FakeElement {
+        closest(): unknown {
+          return {};
+        }
+      },
+    );
     vi.stubGlobal("document", blocked);
     expect(flowOwnsKey(press(null))).toBe(false);
     vi.stubGlobal("document", open);
     expect(flowOwnsKey(press(null))).toBe(true);
-    const inDialog = Object.assign(
-      new (globalThis as unknown as { Element: new () => object }).Element(),
-      {
-        closest: () => ({}),
-      },
-    );
+    const inDialog = new (globalThis as unknown as { Element: new () => object }).Element();
     expect(flowOwnsKey(press(inDialog))).toBe(false);
     vi.unstubAllGlobals();
   });
