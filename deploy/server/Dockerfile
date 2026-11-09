@@ -8,9 +8,26 @@ ARG NODE_IMAGE=node:26.13.0-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c
 # --- build: install the workspace, compile @diwan/server and what it imports, and cut a
 # production-only copy of it with `pnpm deploy`.
 FROM ${NODE_IMAGE} AS build
-# pnpm: the packageManager version in package.json. npm checks the tarball against the
-# registry's integrity hash.
-RUN npm install --global --no-fund --no-audit pnpm@12.18.0
+# pnpm: the packageManager version in package.json (12.18.0), as its standalone binary from the
+# npm registry, checked against the tarball's sha512 before it is unpacked. (Node 26 no longer
+# ships corepack.) To upgrade: `npm view @pnpm/exe.linux-<arch>@<version> dist.integrity`.
+ARG TARGETARCH
+RUN set -eu; \
+  case "$TARGETARCH" in \
+    arm64) arch=arm64; integrity=sha512-2dpyVBCHT+FfpuQh9i+7MXAqNWYLCvD5vYr5p6Eimxoga8USLnjbUgyj72AOrO0hjc5ri3TEFP3jiyBHjkSZpQ== ;; \
+    amd64) arch=x64; integrity=sha512-OJ+X2wcraldCwj75pCIerWARQSRpdfj0eBTs/2ODyhfeW46ylOnjTIE/GKra6Mn6E72/gBmXS8igrUioa+F9fQ== ;; \
+    *) echo "no pinned pnpm for $TARGETARCH" >&2; exit 1 ;; \
+  esac; \
+  url="https://registry.npmjs.org/@pnpm/exe.linux-$arch/-/exe.linux-$arch-12.18.0.tgz"; \
+  node -e 'const [url, integrity, out] = process.argv.slice(1); \
+    fetch(url).then(async (r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); \
+      const body = Buffer.from(await r.arrayBuffer()); \
+      const actual = "sha512-" + require("node:crypto").createHash("sha512").update(body).digest("base64"); \
+      if (actual !== integrity) throw new Error(`pnpm tarball integrity ${actual} is not ${integrity}`); \
+      require("node:fs").writeFileSync(out, body); })' "$url" "$integrity" /tmp/pnpm.tgz; \
+  tar -xzf /tmp/pnpm.tgz -C /usr/local/bin --strip-components=1 package/pnpm; \
+  rm /tmp/pnpm.tgz; \
+  pnpm --version
 WORKDIR /repo
 ENV TURBO_TELEMETRY_DISABLED=1 CI=1
 # Fetch every package the lockfile names first, so editing source does not download them again.

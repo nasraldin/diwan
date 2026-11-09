@@ -56,7 +56,23 @@ write() {
   log "made $name"
 }
 
+# Compose cannot check a value, and this step runs before every other service, so it refuses
+# to let the API be published on every interface (docs/14: no public ports) unless the
+# operator says so explicitly.
+check_publish_address() {
+  case "${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}" in
+    0.0.0.0 | :: | "[::]" | "*")
+      if [ "${DIWAN_PUBLISH_ALL_INTERFACES:-}" != "yes" ]; then
+        log "DIWAN_PUBLISH_ADDRESS=${DIWAN_PUBLISH_ADDRESS} would publish the API on every interface; use 127.0.0.1 with tailscale serve, or the tailnet IP (deploy/README.md). To do it anyway, also set DIWAN_PUBLISH_ALL_INTERFACES=yes"
+        exit 1
+      fi
+      log "warning: the API is published on every interface (DIWAN_PUBLISH_ALL_INTERFACES=yes)"
+      ;;
+  esac
+}
+
 ensure() {
+  check_publish_address
   mkdir -p "$DIR"
   chown 0:0 "$DIR"
   chmod 0755 "$DIR"

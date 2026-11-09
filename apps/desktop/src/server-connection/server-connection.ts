@@ -14,7 +14,7 @@ import {
   type TailnetStatus,
   resolveServerUrl,
   tailscaleStatus,
-} from "@diwan/runner";
+} from "@diwan/runner/transport";
 import type { z } from "zod";
 
 /**
@@ -139,8 +139,17 @@ export async function callRoute<R extends RouteDefinition>(
   body: unknown,
   options: ServerConnectionOptions = {},
 ): Promise<RouteAnswer<R>> {
+  return send(await serverUrl(baseUrl, options.tailnet), route, body, options);
+}
+
+/** {@link callRoute} on a URL that already passed {@link serverUrl}; sends no credentials. */
+async function send<R extends RouteDefinition>(
+  url: string,
+  route: R,
+  body: unknown,
+  options: ServerConnectionOptions,
+): Promise<RouteAnswer<R>> {
   const doFetch = options.fetch ?? fetch;
-  const url = await serverUrl(baseUrl, options.tailnet);
   let response: Response;
   try {
     response = await doFetch(new URL(route.path, url), {
@@ -202,8 +211,9 @@ export async function checkServer(
   input: string,
   options: ServerConnectionOptions = {},
 ): Promise<ServerCheck> {
+  // One transport check for the whole probe; neither request carries a credential.
   const url = await serverUrl(input, options.tailnet);
-  const health = await callRoute(url, getHealth, undefined, options);
+  const health = await send(url, getHealth, undefined, options);
   if (health.status === 503) {
     throw new ServerConnectionError("not_ready", "the server's database is down or not migrated");
   }
@@ -211,7 +221,7 @@ export async function checkServer(
     throw new ServerConnectionError("not_diwan", `health answered ${String(health.status)}`);
   }
   const { version } = Health.parse(health.body);
-  const status = await callRoute(url, getAuthStatus, undefined, options);
+  const status = await send(url, getAuthStatus, undefined, options);
   if (status.status !== 200) {
     throw new ServerConnectionError("not_diwan", `auth status answered ${String(status.status)}`);
   }

@@ -101,6 +101,23 @@ for database in $DATABASES; do
   pg_restore --list "$dir/$database.dump" >/dev/null || fail "$database.dump in $set_name does not read"
 done
 
+# Close the databases to their roles first, so no writer can connect between the check below
+# and the drop (the superuser, which takes the pre-restore set, is not affected). Each is
+# opened again if the restore stops before replacing it; a re-created database is open to its
+# owner anyway.
+closed=""
+reopen() {
+  for database in $closed; do
+    psql_admin -c "GRANT CONNECT ON DATABASE $database TO $(owner_of "$database")" >/dev/null 2>&1 ||
+      log "could not reopen $database: GRANT CONNECT ON DATABASE $database TO $(owner_of "$database")"
+  done
+}
+trap 'reopen; [ -z "$cleanup" ] || rm -rf "$cleanup"' EXIT
+for database in $DATABASES; do
+  psql_admin -c "REVOKE CONNECT ON DATABASE $database FROM PUBLIC, $(owner_of "$database")"
+  closed="$closed $database"
+done
+
 writers=$(psql_admin -c "SELECT count(*) FROM pg_stat_activity
   WHERE datname IN ('diwan', 'temporal', 'temporal_visibility') AND pid <> pg_backend_pid()")
 if [ "$writers" -ne 0 ]; then
@@ -114,6 +131,7 @@ for database in $DATABASES; do
   owner=$(owner_of "$database")
   log "restoring $database from $set_name"
   psql_admin -c "DROP DATABASE IF EXISTS $database WITH (FORCE)"
+  closed=$(echo "$closed" | tr ' ' '\n' | grep -vx "$database" | tr '\n' ' ')
   psql_admin -c "CREATE DATABASE $database OWNER $owner"
   psql_admin -c "REVOKE ALL ON DATABASE $database FROM PUBLIC"
   owner_password=$(cat "$(password_file_of "$database")")

@@ -74,8 +74,23 @@ DIWAN_ALLOWED_HOSTS=100.x.y.z,<machine>.<tailnet>.ts.net
 ```
 
 The server URL is `http://100.x.y.z:4310` (or the MagicDNS name: clients replace it with the
-verified address, so the IP must be in `DIWAN_ALLOWED_HOSTS`). Tailscale must be up before
-Docker starts, or the port cannot bind. Never set `0.0.0.0`.
+verified address, so the IP must be in `DIWAN_ALLOWED_HOSTS`).
+
+Docker binds that address when the container starts, so Tailscale must be up before Docker,
+including after a reboot. On systemd, order Docker after tailscaled with a drop-in:
+
+```sh
+sudo mkdir -p /etc/systemd/system/docker.service.d
+printf '[Unit]\nAfter=tailscaled.service\nWants=tailscaled.service\n' |
+  sudo tee /etc/systemd/system/docker.service.d/after-tailscale.conf
+sudo systemctl daemon-reload
+```
+
+Even so, tailscaled can get its address a moment after it starts, so option A is the safer one.
+
+Never publish on every interface. The `secrets` step refuses `DIWAN_PUBLISH_ADDRESS=0.0.0.0`
+(or `::`), so `up` fails, unless you also set `DIWAN_PUBLISH_ALL_INTERFACES=yes`. Only do that
+behind a firewall that admits nothing but the tailnet.
 
 Passkeys use `DIWAN_RP_ID` and `DIWAN_RP_ORIGINS`, not the server URL: use the same RP ID as on
 the Mac ([ADR-0014 › RP ID](../docs/adr/0014-owner-account-and-device-sessions.md#rp-id)).
@@ -95,12 +110,18 @@ the Mac ([ADR-0014 › RP ID](../docs/adr/0014-owner-account-and-device-sessions
 
 ## 4. Backups
 
-The `backup` service writes one set a night at `DIWAN_BACKUP_AT` (default `02:30`) in
-`DIWAN_BACKUP_TZ` (default `UTC`), and one at its first start. A set is a folder named by its UTC
+The `backup` service writes one *nightly* set a night at `DIWAN_BACKUP_AT` (default `02:30`)
+in `DIWAN_BACKUP_TZ` (default `UTC`). On a night when the clocks go forward past that time
+(02:30 in most US and EU zones), it runs at the first minute after the change; when a time
+happens twice, it runs at the first. At start it takes a catch-up set when there is no nightly
+set yet, the newest is older than 26 hours, or a night was missed while the stack was down, so
+`up --wait` turns healthy after downtime too. A set is a folder named by its UTC
 time holding `diwan.dump`, `temporal.dump`, `temporal_visibility.dump` (`pg_dump -Fc`, each read
 back with `pg_restore --list`), `SHA256SUMS` and `MANIFEST`; it appears only when complete.
-The newest `DIWAN_BACKUP_KEEP` (default 14) are kept. Its health check fails when the newest set
-is older than 26 hours. A failed night is retried every hour. The service starts once Postgres
+The newest `DIWAN_BACKUP_KEEP` (default 14) nightly sets are kept. Labelled sets (`manual` from
+`diwan-backup now`, `pre-restore`, …) are kept apart, the newest `DIWAN_BACKUP_KEEP_LABELLED`
+(default 14), so taking sets by hand never pushes out the nightly history. The health check
+fails when the newest nightly set is older than 26 hours. A failed night is retried every hour. The service starts once Postgres
 and Temporal's setup are done, not after the server, so backups go on while the server is
 unhealthy.
 
@@ -111,7 +132,7 @@ For one snapshot across all three (before an upgrade or a move), stop the writer
 
 ```sh
 docker compose exec backup diwan-backup list          # newest first
-docker compose exec backup diwan-backup now           # a set now
+docker compose exec backup diwan-backup now           # a set now, labelled manual
 docker compose exec backup diwan-backup sums <set>    # the set's sums value (below)
 docker compose exec -T backup diwan-backup export <set> > <set>.tar
 ```
@@ -155,7 +176,8 @@ On the same stack or a fresh one (a new server, or after losing the volumes):
    ```
 
    It holds the backup lock throughout (no nightly set is taken mid-restore), checks every
-   dump, refuses while anything is still connected, saves the current
+   dump, closes the databases to their roles (`REVOKE CONNECT`, so no writer can connect between
+   its check and the drop), refuses while anything is still connected, saves the current
    databases as a `…-pre-restore` set, then drops and re-creates each database and loads it.
    Each dump is loaded by `pg_restore` connected as that database's own role (`diwan` or
    `temporal`), never as the superuser, so SQL in a crafted dump has that role's rights only.
@@ -177,3 +199,10 @@ docker compose down -v     # deletes them: only after copying the backups and th
 ```sh
 DIWAN_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
 ```
+
+It builds the server image under a tag of its own (removed afterwards), runs two stacks on
+ports Docker picks, and takes about 5 minutes. Run it from a checkout Docker can bind-mount:
+Docker Desktop does not share `/private`, so not from `/private/tmp` or `/var/folders`.
+
+The Temporal part follows the upstream Compose examples, now in
+[temporalio/temporal-server-operations › compose](https://github.com/temporalio/temporal-server-operations/tree/main/compose).

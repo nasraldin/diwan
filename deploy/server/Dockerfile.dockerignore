@@ -6,8 +6,8 @@
 **/coverage
 **/*.tsbuildinfo
 .git
-.env*
-!.env.example
+**/.env*
+!**/.env.example
 deploy/secrets/*
 deploy/backups
 apps/desktop/vendor

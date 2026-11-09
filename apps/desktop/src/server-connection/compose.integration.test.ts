@@ -13,7 +13,9 @@ import { callRoute, checkServer, createOwner } from "./server-connection.js";
  * DIW-115 end to end on real Docker: the Compose stack in deploy/ comes up with one command,
  * the desktop's A2 "On my server" check and owner creation work against it, and a nightly
  * backup set restores on a fresh stack with every row intact. Needs Docker with Compose; runs
- * only with DIWAN_COMPOSE_TEST=1 (it builds the server image and pulls Postgres and Temporal):
+ * only with DIWAN_COMPOSE_TEST=1 (it builds the server image, tagged for this run and removed
+ * afterwards, and pulls Postgres and Temporal). Run it from a checkout Docker can bind-mount:
+ * Docker Desktop does not share /private (so not from /private/tmp or /var/folders):
  *
  *   DIWAN_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
  */
@@ -22,6 +24,8 @@ const COMPOSE_FILE = fileURLToPath(
   new URL("../../../../deploy/docker-compose.yaml", import.meta.url),
 );
 const enabled = process.env["DIWAN_COMPOSE_TEST"] === "1";
+/** This run's own server image tag, removed afterwards; `diwan-server:local` is never touched. */
+const RUN_TAG = `it-${randomBytes(4).toString("hex")}`;
 const noTailscale = () => Promise.resolve(null);
 
 interface Result {
@@ -68,6 +72,7 @@ class Stack {
   ): Promise<Result> {
     return exec("docker", ["compose", "-f", COMPOSE_FILE, "-p", this.project, ...args], input, {
       DIWAN_PUBLISH_PORT: "0",
+      DIWAN_SERVER_TAG: RUN_TAG,
       ...env,
     });
   }
@@ -179,6 +184,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
 
   afterAll(async () => {
     await Promise.all([first.down(), second.down()]);
+    await exec("docker", ["image", "rm", `diwan-server:${RUN_TAG}`]);
   }, 300_000);
 
   it("comes up with one command: every service healthy, migrations applied, setup code on stderr", async () => {
@@ -273,7 +279,18 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     });
   }, 120_000);
 
-  it("takes the nightly set at DIWAN_BACKUP_AT in TZ and keeps the newest DIWAN_BACKUP_KEEP", async () => {
+  const nightlySets = async (stack: Stack) =>
+    (await stack.ok(["exec", "-T", "backup", "diwan-backup", "list"]))
+      .trim()
+      .split("\n")
+      .filter((name) => /^\d{8}T\d{6}Z$/.test(name));
+  const labelledSets = async (stack: Stack, label: string) =>
+    (await stack.ok(["exec", "-T", "backup", "diwan-backup", "list"]))
+      .trim()
+      .split("\n")
+      .filter((name) => name.endsWith(`Z-${label}`));
+
+  it("schedules the nightly set at DIWAN_BACKUP_AT in TZ, across clock changes", async () => {
     const nextRun = async (tz: string, at: string, now: number) =>
       Number(
         (
@@ -292,38 +309,41 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
           ])
         ).trim(),
       );
-    // 2026-11-09 01:00 UTC → 02:30 UTC the same day; 03:00 UTC → 02:30 UTC the next day.
-    expect(await nextRun("UTC", "02:30", Date.UTC(2026, 10, 9, 1) / 1000)).toBe(
-      Date.UTC(2026, 10, 9, 2, 30) / 1000,
+    const utc = (...parts: [number, number, number, number, number?]) =>
+      Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4] ?? 0) / 1000;
+    // Plain days.
+    expect(await nextRun("UTC", "02:30", utc(2026, 11, 9, 1))).toBe(utc(2026, 11, 9, 2, 30));
+    expect(await nextRun("UTC", "02:30", utc(2026, 11, 9, 3))).toBe(utc(2026, 11, 10, 2, 30));
+    expect(await nextRun("Asia/Dubai", "02:30", utc(2026, 11, 9, 1))).toBe(
+      utc(2026, 11, 9, 22, 30),
     );
-    expect(await nextRun("UTC", "02:30", Date.UTC(2026, 10, 9, 3) / 1000)).toBe(
-      Date.UTC(2026, 10, 10, 2, 30) / 1000,
+    // New York springs forward at 02:00 on 2026-03-08: 02:30 does not exist that night, so the
+    // set is taken at 03:00 EDT (07:00 UTC), from the evening before and from just before.
+    expect(await nextRun("America/New_York", "02:30", utc(2026, 3, 7, 8))).toBe(utc(2026, 3, 8, 7));
+    expect(await nextRun("America/New_York", "02:30", utc(2026, 3, 8, 5))).toBe(utc(2026, 3, 8, 7));
+    expect(await nextRun("America/New_York", "02:30", utc(2026, 3, 8, 7))).toBe(
+      utc(2026, 3, 9, 6, 30),
     );
-    // 02:30 in Dubai (UTC+4) is 22:30 UTC the day before.
-    expect(await nextRun("Asia/Dubai", "02:30", Date.UTC(2026, 10, 9, 1) / 1000)).toBe(
-      Date.UTC(2026, 10, 9, 22, 30) / 1000,
+    // It falls back at 02:00 on 2026-11-01: 01:30 happens twice; the set runs at the first only.
+    expect(await nextRun("America/New_York", "01:30", utc(2026, 11, 1, 4))).toBe(
+      utc(2026, 11, 1, 5, 30),
     );
+    expect(await nextRun("America/New_York", "01:30", utc(2026, 11, 1, 5, 31))).toBe(
+      utc(2026, 11, 2, 6, 30),
+    );
+    // Berlin: 02:30 is skipped on 2026-03-29 (→ 03:00 CEST) and doubled on 2026-10-25 (→ the CEST one).
+    expect(await nextRun("Europe/Berlin", "02:30", utc(2026, 3, 29, 0))).toBe(utc(2026, 3, 29, 1));
+    expect(await nextRun("Europe/Berlin", "02:30", utc(2026, 10, 25, 0))).toBe(
+      utc(2026, 10, 25, 0, 30),
+    );
+    expect(await nextRun("Europe/Berlin", "02:30", utc(2026, 10, 25, 0, 31))).toBe(
+      utc(2026, 10, 26, 1, 30),
+    );
+  }, 300_000);
 
-    for (let i = 0; i < 3; i += 1) {
-      await first.ok([
-        "exec",
-        "-T",
-        "-e",
-        "DIWAN_BACKUP_KEEP=2",
-        "backup",
-        "diwan-backup",
-        "now",
-        "keep",
-      ]);
-    }
-    const sets = (await first.ok(["exec", "-T", "backup", "diwan-backup", "list"]))
-      .trim()
-      .split("\n");
-    expect(sets).toHaveLength(2);
-    expect(sets.every((name) => name.endsWith("Z-keep"))).toBe(true);
-    await first.ok(["exec", "-T", "backup", "diwan-backup", "check"]);
-
-    // The service itself: due a minute or two from now, it takes the nightly set on its own.
+  it("takes the nightly set by itself at DIWAN_BACKUP_AT", async () => {
+    const before = await nightlySets(first);
+    expect(before).toHaveLength(1); // the one taken at the first start
     const due = new Date(Date.now() + 120_000);
     const at = `${String(due.getUTCHours()).padStart(2, "0")}:${String(due.getUTCMinutes()).padStart(2, "0")}`;
     await first.ok(["up", "-d", "--no-deps", "backup"], undefined, { DIWAN_BACKUP_AT: at });
@@ -332,15 +352,76 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     let nightly: string | undefined;
     while (nightly === undefined && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 5_000));
-      const listed = (await first.ok(["exec", "-T", "backup", "diwan-backup", "list"]))
-        .trim()
-        .split("\n");
-      nightly = listed.find((name) => /^\d{8}T\d{6}Z$/.test(name));
+      nightly = (await nightlySets(first)).find((name) => !before.includes(name));
     }
     expect(nightly).toBeDefined();
     // Taken at the scheduled minute (the set is named by its UTC start time).
     expect(nightly?.slice(9, 13)).toBe(at.replace(":", ""));
   }, 480_000);
+
+  it("catches up at start when the newest nightly set is too old, and stays healthy", async () => {
+    // As after two days with the stack down: every nightly set is from long ago.
+    await first.ok([
+      "exec",
+      "-T",
+      "backup",
+      "sh",
+      "-c",
+      'i=0; for n in $(diwan-backup list | grep -E "^[0-9]{8}T[0-9]{6}Z$"); do i=$((i+1)); mv "/backups/$n" "/backups/2020010${i}T000000Z"; done',
+    ]);
+    expect(await nightlySets(first)).toEqual(["20200102T000000Z", "20200101T000000Z"]);
+    const unhealthy = await first.compose(["exec", "-T", "backup", "diwan-backup", "check"]);
+    expect(unhealthy.code).not.toBe(0);
+    // A new backup container, as after the host comes back.
+    await first.ok([
+      "up",
+      "-d",
+      "--wait",
+      "--wait-timeout",
+      "120",
+      "--force-recreate",
+      "--no-deps",
+      "backup",
+    ]);
+    expect(await first.ok(["logs", "backup"])).toMatch(/older than 26 h; taking one now/);
+    const nightly = await nightlySets(first);
+    expect(nightly).toHaveLength(3);
+    expect(nightly[0]).not.toMatch(/^2020/);
+    await first.ok(["exec", "-T", "backup", "diwan-backup", "check"]);
+  }, 300_000);
+
+  it("keeps nightly and labelled sets apart: manual sets never prune the nightly history", async () => {
+    for (let i = 0; i < 3; i += 1) {
+      await first.ok([
+        "exec",
+        "-T",
+        "-e",
+        "DIWAN_BACKUP_KEEP_LABELLED=2",
+        "backup",
+        "diwan-backup",
+        "now",
+      ]);
+    }
+    expect(await labelledSets(first, "manual")).toHaveLength(2);
+    expect(await nightlySets(first)).toHaveLength(3);
+    await first.ok(["exec", "-T", "-e", "DIWAN_BACKUP_KEEP=2", "backup", "diwan-backup", "prune"]);
+    const nightly = await nightlySets(first);
+    expect(nightly).toHaveLength(2);
+    expect(nightly[1]).toBe("20200102T000000Z");
+    expect(await labelledSets(first, "manual")).toHaveLength(2);
+  }, 300_000);
+
+  it("refuses to publish the API on every interface unless asked for", async () => {
+    const refused = await first.compose(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
+      DIWAN_PUBLISH_ADDRESS: "0.0.0.0",
+    });
+    expect(refused.code).not.toBe(0);
+    expect(refused.stderr).toMatch(/DIWAN_PUBLISH_ALL_INTERFACES=yes/);
+    await first.ok(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
+      DIWAN_PUBLISH_ADDRESS: "0.0.0.0",
+      DIWAN_PUBLISH_ALL_INTERFACES: "yes",
+    });
+  }, 120_000);
 
   it("restores a backup set on a fresh stack: every row count equal, owner and workflow back", async () => {
     // A Temporal workflow with no worker: it stays Running, so it must survive the move.
@@ -405,6 +486,19 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     const busy = await second.compose(["exec", "-T", "backup", "diwan-restore", "-"], archive);
     expect(busy.code).not.toBe(0);
     expect(busy.stderr).toMatch(/docker compose stop server temporal/);
+    // A refused restore opens the databases to their roles again.
+    expect(
+      (
+        await second.ok([
+          "exec",
+          "-T",
+          "backup",
+          "sh",
+          "-c",
+          'PGPASSWORD="$(cat /run/diwan-secrets/diwan-db-password)" psql -h postgres -U diwan -d diwan -Atc "SELECT 1"',
+        ])
+      ).trim(),
+    ).toBe("1");
     await second.ok(["stop", "server", "temporal"]);
     const wrong = await second.compose(
       ["exec", "-T", "backup", "diwan-restore", "--expect-sha256", "0".repeat(64), "-"],

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
-import type { TailnetStatus } from "@diwan/runner";
+import type { TailnetStatus } from "@diwan/runner/transport";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -146,6 +146,34 @@ describe("checkServer", () => {
       version: "0.0.0",
       next: "sign_in",
     });
+  });
+
+  it("asks the local tailscaled once per check, and sends to the verified address", async () => {
+    let asked = 0;
+    const counting = () => {
+      asked += 1;
+      return tailnet(["100.101.102.103"])();
+    };
+    const urls: string[] = [];
+    const answering: typeof fetch = (input) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      urls.push(url);
+      const body = url.endsWith("/v1/health")
+        ? { status: "ok", database: "up", version: "0.0.0" }
+        : { ownerExists: true, setupCodeRequired: false };
+      return Promise.resolve(Response.json(body));
+    };
+    await expect(
+      checkServer("http://diwan.example-tailnet.ts.net:4310", {
+        tailnet: counting,
+        fetch: answering,
+      }),
+    ).resolves.toMatchObject({ url: "http://100.101.102.103:4310", next: "sign_in" });
+    expect(asked).toBe(1);
+    expect(urls).toEqual([
+      "http://100.101.102.103:4310/v1/health",
+      "http://100.101.102.103:4310/v1/auth/status",
+    ]);
   });
 
   it("is not_ready while the server's database is down or not migrated", async () => {
