@@ -1,7 +1,7 @@
 # HANDOFF — DIW-113 Desktop shell
 
 Branch `diwan/DIW-113-desktop-shell` (worktree `/Users/nasr/Sources/diwan-wt/DIW-113`), merged with
-origin/main 27194ff (DIW-110). PR #35: https://github.com/nasraldin/diwan/pull/35
+origin/main 27194ff (DIW-110). PR #35: https://github.com/nasraldin/diwan/pull/35 — review fixes R1–R9 done.
 
 AC: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder ·
 pause/stop · EN/AR switch · DOM types only in `apps/desktop` and `packages/ui` tsconfigs · page from a
@@ -39,6 +39,30 @@ custom protocol and `grantFileProtocolExtraPrivileges` off.
   terminal status isolated + Readex Pro fallback); 52 screenshots (13 states × EN/AR × light/dark);
   packaged app fuses read and diwan:// checked in the packaged build.
 
+## Review fixes (independent review of ee75783, builder 3)
+- R1 (blocker): runner emits `paused { reason }` as a paused run's last event; server reconciles on
+  hello (`apps/server/src/runs/reconcile.ts`: runs the machine no longer has → paused
+  `machine_lost`; runs ended here that it still has → stopped there); revoke pauses its runs
+  (`machine_revoked`); Stop ends a run here when the machine lacks it, is revoked or offline
+  (chosen: "end without the machine", documented in docs/03 §2.1 Runs); Pause on a run the
+  machine lacks pauses it here. Tests: server `routes/runs.test.ts` › "runs whose machine is
+  gone (DIW-113 R1)" (7), runner `runs.test.ts` R1 shutdown + recover, e2e "pauses a run its
+  machine dropped (the runner restarted)…".
+- R2: `runs.machine_done`; resume → 409 `run_still_stopping` until the machine's last event.
+- R3: `run.detail.runner` → Machine / الجهاز.
+- R4: `RunEvent error.code` (runner failure codes, optional for adapters/older runners); desktop
+  maps known codes to `run.error.*` EN/AR, unknown → general sentence + LTR Details block.
+- R5: `<bdi>` on titles, activity, timeline free text; `dir="auto"` on Start-a-run title/prompt.
+- R6: `run_already_paused`, `run_not_paused`, `run_still_stopping`; `run_not_active` only for ended.
+- R7: Tabs aria-controls only on the selected tab; Language Switch roving tabindex + arrows;
+  overlay sidebar focus trap + return; Home Pause shows the machine's refusal reason.
+- R8: event stream ignores+logs malformed frames; resumes from `event-cursor.json`
+  (cursor_ahead probe → 0). Tests `src/main/event-stream.test.ts`.
+- R9: Start-a-run copy (branch + worktree in the folder's repository); `RunSpec.newBranch` +
+  `branch_exists` refusal; Retry vs Resume prompts; agent names from `account.provider`;
+  `..x` check with path semantics. Migration 0004_runs regenerated (unmerged) with
+  `pause_reason` + `machine_done`.
+
 ## Verification (merged head)
 - `pnpm verify --force`: 49/49 tasks; `e2e/shell.e2e.test.ts` 7/7; `e2e/app.e2e.test.ts` 1/1.
 - Packaged `release/mac-arm64/Diwan.app` (`@electron/fuses` 1.8.0 read): GrantFileProtocolExtraPrivileges
@@ -60,6 +84,18 @@ custom protocol and `grantFileProtocolExtraPrivileges` off.
    sent when the connection is back”: nothing is queued offline yet, so Figma's line would be untrue
    (cost: copy change when an outbox exists).
 10. Run details show the folder's name with the full path on hover (a long path wrapped to 7 lines).
+11. Stop with the machine offline ends the run here at once ("end without the machine") and the
+    machine is told to stop it when it reconnects, rather than a `cancelling` state (cost: an agent
+    on a machine that never comes back keeps its sandbox until someone cleans it up).
+12. A new run whose branch already exists is refused (`branch_exists`) rather than suffixed: the
+    server owns the branch name (cost: one failed start after a data reset; the next start gets a
+    new key).
+13. A paused run's machine-done flag is internal (not in `Run`); the page learns of a too-early
+    Resume from `run_still_stopping` (cost: a button that answers "try again shortly").
+14. The terminal transcript keeps the runner's English error text (it is a log, left to right);
+    the alert and timeline use the localized text.
+15. Migration 0004_runs was regenerated in place (never on main): a dev data folder that ran the
+    earlier 0004 must be reset.
 
 ## Open questions (owner)
 - Figma frames for: Start a run dialog, Language Switch in the app toolbar, signed-out state before an

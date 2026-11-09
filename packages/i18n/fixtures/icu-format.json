@@ -5819,13 +5819,6 @@
       "expected": "Run paused"
     },
     {
-      "id": "en run.paused.body",
-      "locale": "en-GB",
-      "message": "The agent finished its current step and is waiting.",
-      "args": {},
-      "expected": "The agent finished its current step and is waiting."
-    },
-    {
       "id": "en run.paused.reason.requested",
       "locale": "en-GB",
       "message": "The agent finished its current step and is waiting.",
@@ -5866,13 +5859,6 @@
       "message": "Its machine was removed from Diwan. You can stop this run.",
       "args": {},
       "expected": "Its machine was removed from Diwan. You can stop this run."
-    },
-    {
-      "id": "en run.paused.stopping",
-      "locale": "en-GB",
-      "message": "Its machine is still saving the checkpoint.",
-      "args": {},
-      "expected": "Its machine is still saving the checkpoint."
     },
     {
       "id": "en run.handedOff.title",
@@ -11897,13 +11883,6 @@
       "expected": "التشغيل متوقف مؤقتًا"
     },
     {
-      "id": "ar run.paused.body",
-      "locale": "ar-u-nu-latn",
-      "message": "أنهى الوكيل خطوته الحالية وهو ينتظر.",
-      "args": {},
-      "expected": "أنهى الوكيل خطوته الحالية وهو ينتظر."
-    },
-    {
       "id": "ar run.paused.reason.requested",
       "locale": "ar-u-nu-latn",
       "message": "أنهى الوكيل خطوته الحالية وهو ينتظر.",
@@ -11944,13 +11923,6 @@
       "message": "أُزيل الجهاز من ديوان. يمكنك إيقاف هذا التشغيل.",
       "args": {},
       "expected": "أُزيل الجهاز من ديوان. يمكنك إيقاف هذا التشغيل."
-    },
-    {
-      "id": "ar run.paused.stopping",
-      "locale": "ar-u-nu-latn",
-      "message": "ما زال الجهاز يحفظ نقطة الحفظ.",
-      "args": {},
-      "expected": "ما زال الجهاز يحفظ نقطة الحفظ."
     },
     {
       "id": "ar run.handedOff.title",
