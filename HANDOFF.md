@@ -35,6 +35,10 @@ plus parallel runs of the same test file.
 - **5** — fine: large backlog 7.7–9.5 s of 30 s at load 115–290; unchanged.
 - Merged origin/main a42dc06; `pnpm verify` 49/49 under 40 hogs.
 
+## Review (d72c718, APPROVE) follow-ups — done in f5810fa
+- R1 coverage note on `emptyAppDataDir`; R2/R3 docs/03 §2.7a wording and stream-cursor reset;
+  N1 duplicate JSDoc removed; N2 44 regenerated screenshots restored.
+
 ## Next
 - Coordinator review; remove this file before merge.
 
