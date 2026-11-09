@@ -4,9 +4,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { BrowserWindow, app, ipcMain, safeStorage } from "electron";
 
 import { EmbeddedControlPlane } from "../control-plane/control-plane.js";
+import { postgresBinaries } from "../control-plane/postgres.js";
 import { vendoredPath } from "../vendor/vendor.js";
 import { registerControlPlaneIpc } from "./ipc.js";
-import { DATA_DIR_NAME, resolveDataDir, vendorRoot } from "./paths.js";
+import { DATA_DIR_NAME, resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
 import { safeStorageProtector } from "./safe-storage.js";
 
 /**
@@ -108,12 +109,20 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     const running = new EmbeddedControlPlane({
       dataDir,
+      // The guard, the API and Postgres run outside Electron, so packaged they are the
+      // unpacked copies (an asar is readable only by Electron itself).
       runtime: {
         nodePath: vendoredPath(vendor, "node"),
-        guardPath: fileURLToPath(new URL("../control-plane/guard.js", import.meta.url)),
+        guardPath: unpackedPath(
+          fileURLToPath(new URL("../control-plane/guard.js", import.meta.url)),
+        ),
       },
       temporalPath: vendoredPath(vendor, "temporal"),
-      embeddedEntry: fileURLToPath(import.meta.resolve("@diwan/server/embedded")),
+      embeddedEntry: unpackedPath(fileURLToPath(import.meta.resolve("@diwan/server/embedded"))),
+      postgresBinaries: () => {
+        const found = postgresBinaries();
+        return { initdb: unpackedPath(found.initdb), postgres: unpackedPath(found.postgres) };
+      },
       keyProtector: safeStorageProtector(safeStorage),
       logLevel: app.isPackaged ? "info" : "debug",
     });

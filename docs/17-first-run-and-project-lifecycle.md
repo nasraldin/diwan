@@ -46,7 +46,7 @@ flowchart LR
 | Option | What happens |
 |---|---|
 | **On this Mac** (recommended to start) | The desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
-| **On my server** | User enters the server URL (Tailscale name). Diwan checks reachability and TLS, then shows *Create owner* (fresh server) or *Sign in* (owner exists). |
+| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
 
 Data folder on the Mac (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`):
 

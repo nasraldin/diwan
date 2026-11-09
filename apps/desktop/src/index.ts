@@ -10,3 +10,15 @@ export {
 export type { KeyProtector } from "./control-plane/secret-key.js";
 export * from "./control-plane/status.js";
 export type { DiwanDesktopApi } from "./main/api.js";
+export {
+  ServerConnectionError,
+  callRoute,
+  checkServer,
+  createOwner,
+  serverUrl,
+  type CreateOwnerOutcome,
+  type RouteAnswer,
+  type ServerCheck,
+  type ServerConnectionErrorCode,
+  type ServerConnectionOptions,
+} from "./server-connection/server-connection.js";

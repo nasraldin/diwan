@@ -203,8 +203,10 @@ export class AgentProcess {
       child.once("error", reject);
       child.once("spawn", () => {
         child.off("error", reject);
-        // Errors after spawn (a write to closed stdin) surface through write().
+        // Errors after spawn (a write to closed stdin) surface through write(); without these
+        // listeners an EPIPE on a dying agent's stdin would be an unhandled 'error' event.
         child.on("error", () => undefined);
+        child.stdin.on("error", () => undefined);
         resolve(new AgentProcess(child));
       });
     });
