@@ -49,7 +49,7 @@ Most of this is still design. The [roadmap](docs/15-roadmap-and-tasks.md) shows 
 
 Phase 1 builds the foundation. Done so far (DIW-101 to DIW-110, DIW-107b and DIW-115 in the [roadmap](docs/15-roadmap-and-tasks.md)):
 
-- **Monorepo and contracts:** pnpm and Turborepo workspace, Zod schemas for every entity, generated OpenAPI and a Swift client, design tokens from Figma (CSS and Swift), and English and Arabic message catalogs.
+- **Monorepo and contracts:** pnpm and Turborepo workspace, Zod schemas for every entity, generated OpenAPI and a Swift client, design tokens from Figma (CSS and Swift), and English and Arabic message catalogues.
 - **Server:** Fastify API on PostgreSQL (Drizzle) with an event stream over WebSocket, and owner authentication: a single owner account, passkeys, TOTP, recovery codes and device sessions.
 - **Embedded control plane:** the Electron desktop app starts the server, an embedded Postgres and a Temporal dev server by itself, with no Docker. It can be packaged as an ad-hoc signed macOS app.
 - **Runner daemon:** registers a machine, sends heartbeats, scans the installed agent CLIs, creates the home folder, runs agents and streams their logs.
@@ -160,4 +160,4 @@ Please don't report vulnerabilities in public issues. Use GitHub's private vulne
 
 Diwan is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Nasr Aldin; see [NOTICE](NOTICE).
 
-Diwan follows an open-core model. A separate enterprise edition is planned for features aimed at teams and organisations, such as single sign-on, team and organisation management, audit export and a hosted service. Its code will be kept apart from the open project, in its own repository or a clearly marked `ee/` folder with its own commercial licence. Everything else in this repository is Apache-2.0 and stays that way, and contributions to it are accepted under Apache-2.0. Nothing about the enterprise edition is final yet.
+Diwan follows an open-core model. Everything in this repository is Apache-2.0 and stays that way, and contributions to it are accepted under Apache-2.0. An enterprise edition may follow later; if it does, its code will live in a separate repository under its own commercial licence and never in this one. Nothing about it is decided yet.

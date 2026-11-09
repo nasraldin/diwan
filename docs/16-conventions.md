@@ -45,5 +45,5 @@
 
 ## 7. Licence
 - Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"` and keeps `"private": true`, which only stops the packages being published to npm.
-- Contributions are accepted under Apache-2.0 (section 5 of the licence). Enterprise-edition code (planned) is kept apart from the open project under its own commercial licence, never mixed into Apache-2.0 files ([README](../README.md#licence)).
+- Contributions are accepted under Apache-2.0 (section 5 of the licence). Everything in this repository is Apache-2.0. Any future enterprise-edition code lives in a separate repository under its own commercial licence, never in this one ([README](../README.md#licence)).
 - Code copied from elsewhere keeps its licence and attribution; check it is compatible with Apache-2.0 before you add it, and say where it came from in the PR.

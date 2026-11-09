@@ -50,7 +50,7 @@ From [CLAUDE.md §3](CLAUDE.md), which applies to people too:
 
 - **Conventions:** [docs/16](docs/16-conventions.md) covers repository layout, code, git, i18n, tests and naming.
 - **Names:** entities, fields, action ids and event ids come from [docs/04](docs/04-domain-model.md), [docs/07 §4](docs/07-settings-and-policies.md) and [docs/08 §3](docs/08-notifications.md). UI terms come from the [glossary](docs/glossary.md), in English and Arabic.
-- **User-facing text:** every string goes into both `packages/i18n` catalogs, English and Arabic, in the same commit. Write it by [docs/19](docs/19-voice-and-copy.md): natural British English, and natural Modern Standard Arabic with no dialect and no word-for-word translation. If you don't write Arabic, say so in the pull request and the maintainer will help.
+- **User-facing text:** every string goes into both `packages/i18n` catalogues, English and Arabic, in the same commit. Write it by [docs/19](docs/19-voice-and-copy.md): natural British English, and natural Modern Standard Arabic with no dialect and no word-for-word translation. If you don't write Arabic, say so in the pull request and the maintainer will help.
 - **Dependencies:** only those [docs/13](docs/13-tech-stack.md) names for each layer, pinned exactly. Discuss any new one in an issue first.
 - **Protected paths:** changes to `infra/**`, `.github/**`, `deploy/**` or database migrations need the maintainer's agreement first.
 - **Architecture:** a new architectural choice needs an ADR in [docs/adr](docs/adr/README.md). Never edit an accepted ADR; propose one that supersedes it.
@@ -109,7 +109,7 @@ Force-push only your own branch, never `main`.
 
 Diwan is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree that your contribution is licensed under Apache-2.0, as section 5 of the licence describes. You keep the copyright in your contribution.
 
-Diwan follows an open-core model. An enterprise edition with features for teams and organisations (for example single sign-on, team and organisation management, audit export and a hosted service) is planned. Its code will be kept apart from the open project, in its own repository or a clearly marked `ee/` folder under a commercial licence. Pull requests to this repository land under Apache-2.0. Nothing about the enterprise edition is final yet.
+Diwan follows an open-core model. Everything in this repository is Apache-2.0, and pull requests to it land under Apache-2.0. An enterprise edition may follow later; if it does, its code will live in a separate repository under its own commercial licence and never in this one. Nothing about it is decided yet.
 
 ## Code of Conduct
 
