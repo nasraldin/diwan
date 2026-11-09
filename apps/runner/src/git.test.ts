@@ -314,6 +314,41 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       ).rejects.toThrow(GitSettingsChangedError);
     });
 
+    it("fails when a path appears during the call", async () => {
+      const { worktree } = await sandbox();
+      await writeFile(join(worktree.path, "refund.ts"), "export {};\n");
+      changeAfterReading(async () => {
+        await mkdir(join(worktree.path, "rules"));
+        await writeFile(join(worktree.path, "rules", ".gitattributes"), "*.ts filter=late\n");
+      });
+      await expect(worktree.git.run(["add", "--all"], { paths: "all" })).rejects.toThrow(
+        GitSettingsChangedError,
+      );
+    });
+
+    it("turns off drivers named like Git's own states and built-in drivers too", async () => {
+      const { worktree } = await sandbox();
+      await writeFile(
+        join(worktree.path, ".gitattributes"),
+        "*.c diff=cpp merge=union filter\n*.h -diff merge=text\n",
+      );
+      const proto = HardenedGit.prototype as unknown as {
+        snapshot: (call: GitCall) => Promise<{ drivers: Set<string> }>;
+      };
+      const { drivers } = await proto.snapshot.call(worktree.git, { paths: ["a.c", "a.h"] });
+      for (const key of [
+        "diff.cpp.textconv",
+        "diff.cpp.command",
+        "merge.union.driver",
+        "merge.text.driver",
+        "filter.set.clean",
+        "diff.unset.textconv",
+        "filter.unspecified.smudge",
+      ]) {
+        expect(drivers).toContain(key);
+      }
+    });
+
     it("passes when nothing changes", async () => {
       const { worktree } = await sandbox();
       await writeFile(join(worktree.path, "refund.ts"), "export {};\n");

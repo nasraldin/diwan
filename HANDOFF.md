@@ -100,6 +100,29 @@ Defensive changes only, each with an ordinary regression test.
    `hooks/`.
 5. **R4 docs:** docs/14 and docs/03 say exactly what is and isn't covered.
 
+### Review round — done
+- R1 (c1b8a96): `worktree add --no-checkout` (+ `--no-track` since aa695b4), files written by the
+  sandbox's `HardenedGit` (`reset --hard --quiet --no-recurse-submodules`, `paths: "all"`,
+  `attributesFrom: "HEAD"`); a failed checkout removes the sandbox (or says to delete it); a
+  registered sandbox with no index (start stopped midway) gets its files on reuse. Tests
+  (git.test.ts › sandbox creation): `writes the sandbox's files through the sandbox's
+  HardenedGit`, `never runs a filter driver included only for the sandbox's branch` (both seen
+  failing first, the second with the payload marker written), `writes the files of a sandbox an
+  earlier start left without them`.
+- R2 (359c4a6): `GIT_ALLOW_PROTOCOL=""`, `GIT_NO_LAZY_FETCH=1` kept. Tests (git.test.ts ›
+  transports): environment; `doesn't fetch an object missing from a partial clone`; `refuses
+  every transport, even one the repository allows` (fetch succeeded before the fix).
+- R3 (aa695b4): `GitCall.paths` / `attributesFrom`; `snapshot()` collects driver keys from the
+  listing and from `check-attr filter diff merge` (batches of 5000 paths), fingerprints both
+  (sha256); after the call the layout check and the fingerprint run again →
+  `GitSettingsChangedError` → `GIT_CHANGED` (not retryable). Call sites: checkout `all`/HEAD,
+  status/add/commit `all`, handoff diff `["HANDOFF.md"]`. Tests: git.test.ts › settings or
+  attributes that change during a call (3); runs.test.ts › `(e) settings that change while the
+  checkpoint runs Git fail the run (GIT_CHANGED)`. The attribute test was seen failing with the
+  attribute-derived turn-off disabled.
+- R3/R4 docs: docs/14 §2 row rewritten (*Covered* / *Not covered (DIW-402)*), docs/03 run
+  lifecycle + failure codes, docs/15 DIW-402 row.
+
 ## Done
 - `apps/runner/src/git.ts`: `HardenedGit` (+ `UntrustedSandboxError`, `GitFilterError`,
   `ownerGitDefaults`); `WorktreeError` moved here (re-exported from home.ts).
@@ -115,7 +138,29 @@ Defensive changes only, each with an ordinary regression test.
 ## Next
 - Coordinator review; then remove HANDOFF.md before merge.
 
+- Review notes on aa695b4 (coordinator): (1) no skip list any more: every `check-attr` value
+  is turned off as `<attr>.<value>.<role>` (test: `turns off drivers named like Git's own states
+  and built-in drivers too`); (2) the after-snapshot re-lists the paths and a new one counts as a
+  change (test: `fails when a path appears during the call`). Both seen failing on aa695b4.
+
 ## Decisions
+- **Checkpoint staging stays on `add`/`commit` behind the snapshot, not plumbing** (review note
+  2, "better" option). Plumbing (`hash-object --no-filters -w` + `update-index --index-info` +
+  `write-tree`/`commit-tree`) would avoid drivers by construction, but needs the runner to
+  reproduce what `add --all` does: modes, executable bits, symlinks, deletions, renames,
+  `core.autocrlf`/`eol` conversion (which `--no-filters` also skips), ignore rules and the index
+  refresh; `status` before it can still run a clean filter on a stat-dirty file, so the snapshot
+  would be needed anyway. Too large and risky for this fix; proposed as a follow-up. Cost if
+  wrong: the checkpoint stays exposed to the DIW-402 race described in docs/14.
+- **`GIT_CHANGED` is not retryable**: a change during a call most likely comes from an agent; the
+  owner should look before retrying. Cost if wrong: a coincidental owner `git config` edit fails a
+  run that a retry would have fixed.
+- **`--no-track` for new sandbox branches**: creating a branch from `origin/<base>` would write
+  `branch.<name>.*` settings, which the after-call check would read as a change. Cost: the
+  sandbox branch has no upstream (nothing in the runner uses one; pushing sets its own).
+- **`paths: "all"` for status/add/commit**: they can run a clean filter on any stat-dirty
+  tracked file, not only the changed ones. Cost: two extra Git calls per batch of 5000 paths on
+  each of those calls.
 - **Turn drivers off by name rather than refuse repos that define them.** Verified with git
   2.56 that an empty `filter.<d>.clean/smudge/process` (command scope) disables the driver for
   add and checkout. Refusing would block every repo with `git lfs install --local`. Cost if

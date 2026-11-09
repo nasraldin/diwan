@@ -120,10 +120,6 @@ const DRIVER_KEYS: Readonly<Record<string, readonly string[]>> = {
   merge: ["driver"],
 };
 
-/** Attribute values that are not driver names: Git's own states and built-in merge drivers. */
-const NOT_A_DRIVER = new Set(["unspecified", "unset", "set"]);
-const BUILT_IN_MERGE = new Set(["text", "binary", "union"]);
-
 /** Paths per `check-attr` call, so its output stays well under the output limit. */
 const ATTRIBUTE_BATCH = 5000;
 
@@ -384,9 +380,15 @@ export class HardenedGit {
       if (DRIVER_KEY.test(setting.key)) drivers.add(setting.key);
     }
     hash.update("\0\0");
-    const paths = known ?? (await this.paths(call));
-    for (let start = 0; start < paths.length; start += ATTRIBUTE_BATCH) {
-      const batch = paths.slice(start, start + ATTRIBUTE_BATCH);
+    const paths = await this.paths(call);
+    if (known !== undefined) {
+      // A path that appeared during the call (a new .gitattributes, say) counts as a change.
+      const before = new Set(known);
+      if (paths.some((path) => !before.has(path))) hash.update("\0new path\0");
+    }
+    const checked = known ?? paths;
+    for (let start = 0; start < checked.length; start += ATTRIBUTE_BATCH) {
+      const batch = checked.slice(start, start + ATTRIBUTE_BATCH);
       const output = await this.internal(
         [
           "check-attr",
@@ -403,14 +405,15 @@ export class HardenedGit {
       const fields = output.split("\0");
       for (let index = 0; index + 2 < fields.length; index += 3) {
         const attribute = fields[index + 1] ?? "";
-        const name = fields[index + 2] ?? "unspecified";
-        if (NOT_A_DRIVER.has(name)) continue;
-        if (attribute === "merge" && BUILT_IN_MERGE.has(name)) continue;
+        const name = fields[index + 2] ?? "";
+        // Every value, with no exceptions: a configured driver named like a built-in state or
+        // driver (`set`, `text`, `union`, …) takes priority over it, and turning off a key
+        // nothing uses changes nothing.
         for (const role of DRIVER_KEYS[attribute] ?? [])
           drivers.add(`${attribute}.${name}.${role}`);
       }
     }
-    return { drivers, fingerprint: hash.digest("hex"), paths };
+    return { drivers, fingerprint: hash.digest("hex"), paths: checked };
   }
 
   /** The paths a call names; for `"all"`, every path in the index and work tree (or the tree). */
