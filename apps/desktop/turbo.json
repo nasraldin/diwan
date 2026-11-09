@@ -8,6 +8,19 @@
     "test": {
       "dependsOn": ["^build", "build"],
       "passThroughEnv": ["DIWAN_TEST_LOG", "HOME", "TMPDIR"]
+    },
+    "package": {
+      "dependsOn": ["^build", "build"],
+      "cache": false,
+      "passThroughEnv": [
+        "HOME",
+        "TMPDIR",
+        "CSC_NAME",
+        "CSC_LINK",
+        "CSC_KEY_PASSWORD",
+        "APPLE_*",
+        "DEBUG"
+      ]
     }
   }
 }
