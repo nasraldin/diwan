@@ -9,8 +9,11 @@ export interface RunProgress {
   inputTokens: number;
   outputTokens: number;
   cacheTokens: number;
+  /** Sum of the priced usage, in micro-dollars so sums stay exact. */
   costMicroUsd: number;
   usageExact: boolean;
+  /** Some usage had no known price (`costUsd: null`): the run's cost is unknown. */
+  costUnpriced: boolean;
   checkpointSha: string | null;
   lastEventSeq: number;
   pauseReason: RunPauseReason | null;
@@ -21,6 +24,9 @@ export interface RunProgress {
 const ENDED: ReadonlySet<RunState> = new Set(["handed_off", "succeeded", "failed", "cancelled"]);
 /** States the agent's next step moves back to Running: it started, or its question was answered. */
 const RESUMES_ON_PROGRESS: ReadonlySet<RunState> = new Set(["queued", "starting", "waiting"]);
+
+/** Dollars to whole micro-dollars (the unit every sum is kept in). */
+export const toMicroUsd = (usd: number): number => Math.round(usd * 1_000_000);
 
 export const isEnded = (state: RunState): boolean => ENDED.has(state);
 
@@ -63,7 +69,8 @@ export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
       next.inputTokens += event.payload.inputTokens;
       next.outputTokens += event.payload.outputTokens;
       next.cacheTokens += event.payload.cacheTokens;
-      next.costMicroUsd += Math.round(event.payload.costUsd * 1_000_000);
+      if (event.payload.costUsd === null) next.costUnpriced = true;
+      else next.costMicroUsd += toMicroUsd(event.payload.costUsd);
       next.usageExact &&= event.payload.exact;
       break;
     case "rate_limited":

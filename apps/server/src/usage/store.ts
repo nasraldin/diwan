@@ -1,0 +1,219 @@
+import {
+  type ProviderAccount,
+  RunState,
+  USAGE_RUNS_LIMIT,
+  type UsageAccount,
+  type UsageRun,
+  type UsageSummary,
+} from "@diwan/contracts";
+import { type SQL, sql } from "drizzle-orm";
+
+import type { Database, Executor } from "../db/client.js";
+import { owner } from "../db/schema.js";
+import { dayBounds } from "./period.js";
+import {
+  NO_USAGE,
+  type UsageSums,
+  addSums,
+  billingOf,
+  remainingOf,
+  toTotals,
+  windowMs,
+} from "./summary.js";
+
+/** Sums of `usage_records` rows, as numbers (Postgres returns bigint sums as text). */
+const SUMS = sql`
+  coalesce(sum(input_tokens), 0)::bigint AS input_tokens,
+  coalesce(sum(output_tokens), 0)::bigint AS output_tokens,
+  coalesce(sum(cache_tokens), 0)::bigint AS cache_tokens,
+  coalesce(sum(cost_micro_usd) FILTER (WHERE exact), 0)::bigint AS exact_micro_usd,
+  coalesce(sum(cost_micro_usd) FILTER (WHERE NOT exact), 0)::bigint AS estimated_micro_usd,
+  coalesce(sum(input_tokens + output_tokens + cache_tokens) FILTER (WHERE cost_micro_usd IS NULL), 0)::bigint AS unpriced_tokens`;
+
+interface SumsRow extends Record<string, unknown> {
+  input_tokens: string;
+  output_tokens: string;
+  cache_tokens: string;
+  exact_micro_usd: string;
+  estimated_micro_usd: string;
+  unpriced_tokens: string;
+}
+
+const toSums = (row: SumsRow): UsageSums => ({
+  inputTokens: Number(row.input_tokens),
+  outputTokens: Number(row.output_tokens),
+  cacheTokens: Number(row.cache_tokens),
+  exactMicroUsd: Number(row.exact_micro_usd),
+  estimatedMicroUsd: Number(row.estimated_micro_usd),
+  unpricedTokens: Number(row.unpriced_tokens),
+});
+
+/** The owner has no time zone yet: there is no owner (the routes need one, so a server fault). */
+export class NoOwnerError extends Error {
+  constructor() {
+    super("usage needs the owner's time zone, and there is no owner");
+    this.name = "NoOwnerError";
+  }
+}
+
+/**
+ * The Usage view's queries (S08): usage records and limit events, counted in the owner's day.
+ * Every figure comes from `usage_records`, so the totals, accounts and runs add up.
+ */
+export class UsageStore {
+  readonly db: Database;
+
+  constructor(db: Database) {
+    this.db = db;
+  }
+
+  /**
+   * Today in the owner's time zone, by account, with the runs that cost the most. One
+   * read-only snapshot, so every figure is from the same moment and they add up.
+   */
+  today(now: Date, accounts: readonly ProviderAccount[]): Promise<UsageSummary> {
+    return this.db.transaction((tx) => this.summarise(tx, now, accounts), {
+      isolationLevel: "repeatable read",
+      accessMode: "read only",
+    });
+  }
+
+  private async summarise(
+    tx: Executor,
+    now: Date,
+    accounts: readonly ProviderAccount[],
+  ): Promise<UsageSummary> {
+    const rows = async <T extends Record<string, unknown>>(query: SQL): Promise<T[]> =>
+      (await tx.execute<T>(query)).rows as T[];
+    const [found] = await tx.select({ timezone: owner.timezone }).from(owner);
+    if (found === undefined) throw new NoOwnerError();
+    const timeZone = found.timezone;
+    const { from, to } = dayBounds(now, timeZone);
+    const inPeriod = (column: string) =>
+      sql`${sql.raw(column)} >= ${from.toISOString()}::timestamptz AND ${sql.raw(column)} < ${to.toISOString()}::timestamptz`;
+
+    const byAccount = new Map(
+      (
+        await rows<SumsRow & { provider_account_id: string; run_count: string }>(sql`
+          SELECT provider_account_id, count(DISTINCT run_id)::bigint AS run_count, ${SUMS}
+          FROM usage_records WHERE ${inPeriod("at")} GROUP BY provider_account_id`)
+      ).map((row) => [
+        row.provider_account_id,
+        { sums: toSums(row), runCount: Number(row.run_count) },
+      ]),
+    );
+
+    // How a signed-in CLI is paid for follows its latest usage, from any day.
+    const latestExact = new Map(
+      (
+        await rows<{ provider_account_id: string; exact: boolean }>(sql`
+          SELECT DISTINCT ON (provider_account_id) provider_account_id, exact
+          FROM usage_records ORDER BY provider_account_id, at DESC, seq DESC`)
+      ).map((row) => [row.provider_account_id, row.exact]),
+    );
+
+    const limitCounts = new Map(
+      (
+        await rows<{ provider_account_id: string; count: string }>(sql`
+          SELECT provider_account_id, count(*)::bigint AS count
+          FROM limit_events GROUP BY provider_account_id`)
+      ).map((row) => [row.provider_account_id, Number(row.count)]),
+    );
+    const lastLimits = new Map(
+      (
+        await rows<{ provider_account_id: string; at: Date; reset_at: Date | null }>(sql`
+          SELECT DISTINCT ON (provider_account_id) provider_account_id, at, reset_at
+          FROM limit_events WHERE ${inPeriod("at")}
+          ORDER BY provider_account_id, at DESC, seq DESC`)
+      ).map((row) => [row.provider_account_id, row]),
+    );
+
+    const usageAccounts: UsageAccount[] = [];
+    for (const account of accounts) {
+      const own = byAccount.get(account.id);
+      const billing = billingOf(account.kind, latestExact.get(account.id) ?? null);
+      const windows = new Map<string, { tokens: number; microUsd: number }>();
+      for (const limit of billing === "subscription" ? account.limits : []) {
+        if (windows.has(limit.window)) continue;
+        const since = new Date(now.getTime() - windowMs(limit.window));
+        const [row] = await rows<SumsRow>(sql`
+          SELECT ${SUMS} FROM usage_records
+          WHERE provider_account_id = ${account.id}
+            AND at > ${since.toISOString()}::timestamptz AND at <= ${now.toISOString()}::timestamptz`);
+        const sums = row === undefined ? NO_USAGE : toSums(row);
+        windows.set(limit.window, {
+          tokens: sums.inputTokens + sums.outputTokens + sums.cacheTokens,
+          microUsd: sums.exactMicroUsd + sums.estimatedMicroUsd,
+        });
+      }
+      const last = lastLimits.get(account.id);
+      usageAccounts.push({
+        account,
+        billing,
+        usage: toTotals(own?.sums ?? NO_USAGE),
+        runCount: own?.runCount ?? 0,
+        limitEvents: limitCounts.get(account.id) ?? 0,
+        lastLimit:
+          last === undefined
+            ? null
+            : {
+                at: new Date(last.at).toISOString(),
+                resetAt: last.reset_at === null ? null : new Date(last.reset_at).toISOString(),
+              },
+        remaining: remainingOf(
+          billing,
+          account.limits,
+          (window) => windows.get(window) ?? { tokens: 0, microUsd: 0 },
+        ),
+      });
+    }
+
+    const runRows = await rows<
+      SumsRow & {
+        run_id: string;
+        task_key: string;
+        title: string;
+        adapter: string;
+        provider_account_id: string;
+        state: string;
+      }
+    >(sql`
+      SELECT s.*, r.task_key, r.title, r.adapter, r.provider_account_id, r.state
+      FROM (
+        SELECT run_id, ${SUMS},
+          coalesce(sum(cost_micro_usd), 0) AS priced_micro_usd,
+          sum(input_tokens + output_tokens + cache_tokens) AS all_tokens
+        FROM usage_records WHERE ${inPeriod("at")} GROUP BY run_id
+      ) s JOIN runs r ON r.id = s.run_id
+      ORDER BY s.priced_micro_usd DESC, s.all_tokens DESC, s.run_id
+      LIMIT ${USAGE_RUNS_LIMIT}`);
+    const runs: UsageRun[] = runRows.map((row) => ({
+      runId: row.run_id,
+      taskKey: row.task_key,
+      title: row.title,
+      adapter: row.adapter,
+      providerAccountId: row.provider_account_id,
+      state: RunState.parse(row.state),
+      usage: toTotals(toSums(row)),
+    }));
+
+    // Totals from every record of the day, so they add up with the accounts (and count usage
+    // whose account is gone).
+    const [total] = await rows<SumsRow & { run_count: string }>(sql`
+      SELECT count(DISTINCT run_id)::bigint AS run_count, ${SUMS}
+      FROM usage_records WHERE ${inPeriod("at")}`);
+    const totals = total === undefined ? NO_USAGE : addSums(NO_USAGE, toSums(total));
+
+    return {
+      period: "today",
+      from: from.toISOString(),
+      to: to.toISOString(),
+      timeZone,
+      asOf: now.toISOString(),
+      totals: toTotals(totals),
+      accounts: usageAccounts,
+      runs,
+      runCount: total === undefined ? 0 : Number(total.run_count),
+    };
+  }
+}

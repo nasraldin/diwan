@@ -13,6 +13,7 @@ const base: RunProgress = {
   cacheTokens: 0,
   costMicroUsd: 0,
   usageExact: true,
+  costUnpriced: false,
   checkpointSha: null,
   lastEventSeq: -1,
   pauseReason: null,
@@ -23,6 +24,53 @@ const event = (seq: number, type: RunEvent["type"], payload: unknown): RunEvent 
   ({ runId, seq, at: `2026-11-09T10:00:0${String(seq)}Z`, type, payload }) as RunEvent;
 
 describe("applyRunEvent (docs/04 §3.2)", () => {
+  it("sums usage in micro-dollars, so many small costs add up exactly (DIW-114)", () => {
+    const tenths = Array.from({ length: 10 }, (_, seq) =>
+      event(seq, "usage", {
+        inputTokens: 1,
+        outputTokens: 0,
+        cacheTokens: 0,
+        costUsd: 0.1,
+        exact: true,
+      }),
+    );
+    const total = tenths.reduce(applyRunEvent, base);
+    // 0.1 added ten times in floating point is 0.9999999999999999.
+    expect(total).toMatchObject({ costMicroUsd: 1_000_000, inputTokens: 10, usageExact: true });
+  });
+
+  it("marks a run's cost unknown when any of its usage has no price (DIW-114)", () => {
+    const priced = applyRunEvent(
+      base,
+      event(0, "usage", {
+        inputTokens: 5,
+        outputTokens: 1,
+        cacheTokens: 0,
+        costUsd: 0.2,
+        exact: false,
+      }),
+    );
+    expect(priced.costUnpriced).toBe(false);
+    const unpriced = applyRunEvent(
+      priced,
+      event(1, "usage", {
+        inputTokens: 7,
+        outputTokens: 2,
+        cacheTokens: 9,
+        costUsd: null,
+        exact: false,
+      }),
+    );
+    expect(unpriced).toMatchObject({
+      inputTokens: 12,
+      outputTokens: 3,
+      cacheTokens: 9,
+      costMicroUsd: 200_000,
+      costUnpriced: true,
+      usageExact: false,
+    });
+  });
+
   it("follows a run from start to finish", () => {
     const events = [
       event(0, "started", { adapter: "codex", adapterVersion: "1" }),

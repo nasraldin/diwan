@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -390,6 +391,8 @@ export const runs = pgTable(
     /** Micro-dollars, so sums stay exact. */
     costMicroUsd: bigint("cost_micro_usd", { mode: "number" }).notNull().default(0),
     usageExact: boolean("usage_exact").notNull().default(true),
+    /** Some of the run's usage had no known price: its cost is unknown, not `cost_micro_usd`. */
+    costUnpriced: boolean("cost_unpriced").notNull().default(false),
     handoffFrom: uuid("handoff_from"),
     checkpointSha: text("checkpoint_sha"),
     /** The last run event applied to this row; replays at or below it are skipped. */
@@ -417,5 +420,59 @@ export const runs = pgTable(
       "runs_pause_reason",
       sql`${table.pauseReason} IS NULL OR ${table.pauseReason} IN ('requested', 'runner_stopping', 'outbox_full', 'rate_limited', 'machine_lost', 'machine_revoked')`,
     ),
+  ],
+);
+
+/**
+ * One row per `usage` run event (`UsageRecord`, docs/04): what one turn used, when, and on which
+ * account, written in the transaction that stores the event. The Usage view sums these by day and
+ * account; the run's row keeps the run's total. `cost_micro_usd` is null when the tokens have no
+ * known price.
+ */
+export const usageRecords = pgTable(
+  "usage_records",
+  {
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    providerAccountId: uuid("provider_account_id").notNull(),
+    at: timestamptz("at").notNull(),
+    inputTokens: bigint("input_tokens", { mode: "number" }).notNull(),
+    outputTokens: bigint("output_tokens", { mode: "number" }).notNull(),
+    cacheTokens: bigint("cache_tokens", { mode: "number" }).notNull(),
+    costMicroUsd: bigint("cost_micro_usd", { mode: "number" }),
+    exact: boolean("exact").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.runId, table.seq] }),
+    index("usage_records_at_idx").on(table.at),
+    index("usage_records_account_at_idx").on(table.providerAccountId, table.at),
+    check(
+      "usage_records_counts",
+      sql`${table.inputTokens} >= 0 AND ${table.outputTokens} >= 0 AND ${table.cacheTokens} >= 0 AND (${table.costMicroUsd} IS NULL OR ${table.costMicroUsd} >= 0)`,
+    ),
+  ],
+);
+
+/**
+ * One row per `rate_limited` run event: an account reached its provider's limit. The Usage view
+ * shows the latest and counts them (what a subscription's remaining estimate learns from).
+ */
+export const limitEvents = pgTable(
+  "limit_events",
+  {
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    providerAccountId: uuid("provider_account_id").notNull(),
+    at: timestamptz("at").notNull(),
+    /** When the limit resets, if the provider said. */
+    resetAt: timestamptz("reset_at"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.runId, table.seq] }),
+    index("limit_events_account_at_idx").on(table.providerAccountId, table.at),
   ],
 );

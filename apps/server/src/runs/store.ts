@@ -10,8 +10,8 @@ import {
 import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";
-import { events, runs } from "../db/schema.js";
-import { type RunProgress, applyRunEvent } from "./projection.js";
+import { events, limitEvents, runs, usageRecords } from "../db/schema.js";
+import { type RunProgress, applyRunEvent, toMicroUsd } from "./projection.js";
 
 type Row = typeof runs.$inferSelect;
 
@@ -38,6 +38,7 @@ function toRecord(row: Row): RunRecord {
     cacheTokens: row.cacheTokens,
     costMicroUsd: row.costMicroUsd,
     usageExact: row.usageExact,
+    costUnpriced: row.costUnpriced,
     checkpointSha: row.checkpointSha,
     lastEventSeq: row.lastEventSeq,
     pauseReason: row.pauseReason === null ? null : RunPauseReason.parse(row.pauseReason),
@@ -68,7 +69,8 @@ function toRecord(row: Row): RunRecord {
       inputTokens: row.inputTokens,
       outputTokens: row.outputTokens,
       cacheTokens: row.cacheTokens,
-      costUsd: row.costMicroUsd / 1_000_000,
+      // Unknown when any of its usage had no price: never a partial sum shown as the cost.
+      costUsd: row.costUnpriced ? null : row.costMicroUsd / 1_000_000,
       exact: row.usageExact,
     },
     handoffFrom: row.handoffFrom,
@@ -240,6 +242,7 @@ export class RunStore {
     if (current === null) return null;
     const next = events.reduce(applyRunEvent, current.progress);
     if (next === current.progress) return null;
+    await this.recordUsage(current, events, tx);
     const [row] = await tx
       .update(runs)
       .set({
@@ -252,6 +255,7 @@ export class RunStore {
         cacheTokens: next.cacheTokens,
         costMicroUsd: next.costMicroUsd,
         usageExact: next.usageExact,
+        costUnpriced: next.costUnpriced,
         checkpointSha: next.checkpointSha,
         lastEventSeq: next.lastEventSeq,
         pauseReason: next.pauseReason,
@@ -261,6 +265,60 @@ export class RunStore {
       .returning();
     if (row === undefined) throw new Error(`run ${runId} is missing`);
     return toRecord(row).run;
+  }
+
+  /**
+   * Keeps each new `usage` event as a usage record and each new `rate_limited` as a limit event,
+   * with its time and the run's account (docs/04 `UsageRecord`), so usage can be counted by day
+   * and account. Events at or below the run's last applied seq are replays and are skipped; the
+   * keys (run, seq) make a write twice impossible anyway.
+   */
+  private async recordUsage(
+    current: RunRecord,
+    batch: readonly RunEvent[],
+    tx: Executor,
+  ): Promise<void> {
+    const fresh: RunEvent[] = [];
+    let last = current.progress.lastEventSeq;
+    for (const event of batch) {
+      if (event.seq <= last) continue;
+      fresh.push(event);
+      last = event.seq;
+    }
+    const providerAccountId = current.run.providerAccountId;
+    const usage = fresh.flatMap((event) =>
+      event.type === "usage"
+        ? [
+            {
+              runId: event.runId,
+              seq: event.seq,
+              providerAccountId,
+              at: new Date(event.at),
+              inputTokens: event.payload.inputTokens,
+              outputTokens: event.payload.outputTokens,
+              cacheTokens: event.payload.cacheTokens,
+              costMicroUsd:
+                event.payload.costUsd === null ? null : toMicroUsd(event.payload.costUsd),
+              exact: event.payload.exact,
+            },
+          ]
+        : [],
+    );
+    if (usage.length > 0) await tx.insert(usageRecords).values(usage).onConflictDoNothing();
+    const limits = fresh.flatMap((event) =>
+      event.type === "rate_limited"
+        ? [
+            {
+              runId: event.runId,
+              seq: event.seq,
+              providerAccountId,
+              at: new Date(event.at),
+              resetAt: event.payload.resetAt === null ? null : new Date(event.payload.resetAt),
+            },
+          ]
+        : [],
+    );
+    if (limits.length > 0) await tx.insert(limitEvents).values(limits).onConflictDoNothing();
   }
 
   /** The run's events with `seq > after`, oldest first, from the event log. */

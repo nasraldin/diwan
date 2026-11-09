@@ -29,6 +29,8 @@ import { pauseRevokedRuns } from "./runs/reconcile.js";
 import type { RunStore } from "./runs/store.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { registerSystemRoutes } from "./routes/system.js";
+import { registerUsageRoutes } from "./routes/usage.js";
+import { UsageStore } from "./usage/store.js";
 
 export interface AppDependencies {
   logger: Logger;
@@ -194,6 +196,11 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     runners: deps.runners.store,
     hub: deps.runners.hub,
     eventLog: deps.eventLog,
+    now: deps.now,
+  });
+  registerUsageRoutes(app, {
+    usage: new UsageStore(deps.runs.db),
+    accounts: () => deps.runners.store.listAccounts(),
     now: deps.now,
   });
   registerEventRoutes(app, {
