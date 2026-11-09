@@ -256,8 +256,10 @@
   padding: 10px 14px;
   background: var(--dw-bg-surface);
   color: var(--dw-text-tertiary);
+  /* Arabic words in the status fall back to the sans face (Geist Mono has no Arabic). */
   font:
     400 12px / 18px "Geist Mono",
+    "Readex Pro",
     ui-monospace,
     monospace;
 }

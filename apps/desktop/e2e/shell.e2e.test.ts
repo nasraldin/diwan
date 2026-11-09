@@ -343,6 +343,9 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByRole("button", { name: "Start run" }).click();
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
     await page.locator(".xterm-rows").getByText("exit 1").waitFor();
+    // The run's details stay reachable after a failure: the tabs remain, the folder is named.
+    await page.getByRole("tab", { name: "Terminal" }).waitFor();
+    await page.getByTitle(folder).getByText("Ajrly").waitFor();
     await shots("s04-run-failed");
   });
 
@@ -355,8 +358,8 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
       for (const theme of ["light", "dark"] as const) {
         await setTheme(theme);
         // The real thing: the control plane's server dies; the supervisor restarts it.
-        const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter(
-          (line) => line.command.includes("embedded"),
+        const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
+          line.command.includes("embedded"),
         );
         expect(server).toBeDefined();
         process.kill(server?.pid ?? 0, "SIGKILL");

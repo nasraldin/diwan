@@ -224,8 +224,9 @@ export function RunView({
 
   return (
     <AppShell trail={trail} runners={runners} runs={activeRuns} home={false}>
-      <div className="dw-page">
-        <div className="dw-page__main">
+      {/* S04 layout: the header, title and summary span both columns; the rail starts below. */}
+      <div className="dw-run">
+        <div className="dw-run__top">
           <div className="dw-run-header">
             <div className="dw-run-header__start">
               <AgentChip provider={agent.provider} agentName={agent.name} />
@@ -293,133 +294,156 @@ export function RunView({
               </span>
             )}
           </div>
-          <div className="dw-run-body">
-            {problem !== null && <InlineAlert tone="Error" title={t(problem)} />}
-            {paused && (
-              <Banner
-                tone="Warning"
-                title={t("run.paused.title")}
-                body={t("run.paused.body")}
-                action={{
-                  label: t("run.resume"),
-                  disabled: busy,
-                  onClick: () => void act(() => api.resumeRun(run.id), true),
-                }}
-              />
-            )}
-            {run.state === "handed_off" && (
-              <Banner tone="Warning" title={t("run.handedOff.title")} />
-            )}
-            {failed && (
-              <>
-                <InlineAlert
-                  tone="Error"
-                  title={t("run.failed.title")}
-                  body={
-                    lastError === undefined ? (
-                      t("run.failed.body")
-                    ) : (
-                      <bdi dir="ltr">{lastError.payload.message}</bdi>
-                    )
-                  }
-                  primary={{
-                    label: t("run.retry"),
-                    disabled: busy,
-                    onClick: () => void act(() => api.resumeRun(run.id), true),
-                  }}
-                />
-                <TerminalView events={events} live={false} status={status} tail={20} />
-              </>
-            )}
-            {!failed && (
-              <>
-                <Tabs<Tab>
-                  label={t("glossary.run")}
-                  idPrefix="run"
-                  selected={tab}
-                  onSelect={setTab}
-                  items={[
-                    { id: "timeline", label: t("run.tab.timeline") },
-                    { id: "terminal", label: t("run.tab.terminal") },
-                    {
-                      id: "files",
-                      label: t("run.tab.files"),
-                      ...(files.length > 0 ? { count: String(files.length) } : {}),
-                    },
-                  ]}
-                />
-                <div role="tabpanel" id={`run-panel-${tab}`} aria-labelledby={`run-tab-${tab}`}>
-                  {tab === "timeline" &&
-                    (timeline.length === 0 ? (
-                      <p className="dw-empty-note">{t("run.timeline.empty")}</p>
-                    ) : (
-                      <ol className="dw-timeline">
-                        {timeline.map((row, index) => (
-                          <TimelineEvent
-                            key={row.key}
-                            kind={row.kind}
-                            title={row.title}
-                            time={row.time}
-                            detail={row.detail}
-                            showLine={index < timeline.length - 1}
-                          />
-                        ))}
-                      </ol>
-                    ))}
-                  {tab === "terminal" && (
-                    <TerminalView events={events} live={!ended} status={status} />
-                  )}
-                  {tab === "files" &&
-                    (files.length === 0 ? (
-                      <p className="dw-empty-note">{t("run.files.empty")}</p>
-                    ) : (
-                      <ul className="dw-files">
-                        {files.map((file) => (
-                          <li key={file.path}>
-                            <bdi className="dw-mono" dir="ltr">
-                              {file.path}
-                            </bdi>
-                            <span className="dw-files__change">{t(`run.file.${file.change}`)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ))}
-                </div>
-              </>
-            )}
-          </div>
         </div>
-        <aside className="dw-page__rail" aria-labelledby="run-details">
-          <h2 id="run-details" className="dw-section__title">
-            {t("run.details")}
-          </h2>
-          <dl className="dw-key-value-list">
-            <KeyValueRow label={t("run.detail.agent")} value={agent.name} />
-            {runner !== undefined && (
-              <KeyValueRow label={t("run.detail.runner")} value={runner.name} />
-            )}
-            {run.folder !== null && (
-              <KeyValueRow label={t("run.detail.folder")} value={run.folder} mono />
-            )}
-            <KeyValueRow label={t("run.detail.branch")} value={run.branch} mono />
-            {run.checkpointSha !== null && (
+        <div className="dw-page">
+          <div className="dw-page__main">
+            <div className="dw-run-body">
+              {problem !== null && <InlineAlert tone="Error" title={t(problem)} />}
+              <Tabs<Tab>
+                label={t("glossary.run")}
+                idPrefix="run"
+                selected={tab}
+                onSelect={setTab}
+                items={[
+                  { id: "timeline", label: t("run.tab.timeline") },
+                  { id: "terminal", label: t("run.tab.terminal") },
+                  {
+                    id: "files",
+                    label: t("run.tab.files"),
+                    ...(files.length > 0 ? { count: String(files.length) } : {}),
+                  },
+                ]}
+              />
+              <div
+                className="dw-run-panel"
+                role="tabpanel"
+                id={`run-panel-${tab}`}
+                aria-labelledby={`run-tab-${tab}`}
+              >
+                {/* As in the S04 Paused frame: under the tabs, on every tab. */}
+                {paused && (
+                  <Banner
+                    tone="Warning"
+                    title={t("run.paused.title")}
+                    body={t("run.paused.body")}
+                    action={{
+                      label: t("run.resume"),
+                      disabled: busy,
+                      onClick: () => void act(() => api.resumeRun(run.id), true),
+                    }}
+                  />
+                )}
+                {run.state === "handed_off" && (
+                  <Banner tone="Warning" title={t("run.handedOff.title")} />
+                )}
+                {/* As in the S04 Failed frame: the error under the tabs, the log tail on Timeline. */}
+                {failed && (
+                  <InlineAlert
+                    tone="Error"
+                    title={t("run.failed.title")}
+                    body={
+                      lastError === undefined ? (
+                        t("run.failed.body")
+                      ) : (
+                        <bdi dir="ltr">{lastError.payload.message}</bdi>
+                      )
+                    }
+                    primary={{
+                      label: t("run.retry"),
+                      disabled: busy,
+                      onClick: () => void act(() => api.resumeRun(run.id), true),
+                    }}
+                  />
+                )}
+                {failed && tab === "timeline" && (
+                  <TerminalView events={events} live={false} status={status} tail={20} />
+                )}
+                {!failed &&
+                  tab === "timeline" &&
+                  (timeline.length === 0 ? (
+                    <p className="dw-empty-note">{t("run.timeline.empty")}</p>
+                  ) : (
+                    <ol className="dw-timeline">
+                      {timeline.map((row, index) => (
+                        <TimelineEvent
+                          key={row.key}
+                          kind={row.kind}
+                          title={row.title}
+                          time={row.time}
+                          detail={row.detail}
+                          showLine={index < timeline.length - 1}
+                        />
+                      ))}
+                    </ol>
+                  ))}
+                {tab === "terminal" && (
+                  <TerminalView events={events} live={!ended} status={status} />
+                )}
+                {tab === "files" &&
+                  (files.length === 0 ? (
+                    <p className="dw-empty-note">{t("run.files.empty")}</p>
+                  ) : (
+                    <ul className="dw-files">
+                      {files.map((file) => (
+                        <li key={file.path}>
+                          <bdi className="dw-mono" dir="ltr">
+                            {file.path}
+                          </bdi>
+                          <span className="dw-files__change">{t(`run.file.${file.change}`)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ))}
+              </div>
+            </div>
+          </div>
+          <aside className="dw-page__rail" aria-labelledby="run-details">
+            <h2 id="run-details" className="dw-section__title">
+              {t("run.details")}
+            </h2>
+            <dl className="dw-key-value-list">
+              <KeyValueRow label={t("run.detail.agent")} value={agent.name} />
+              {runner !== undefined && (
+                <KeyValueRow label={t("run.detail.runner")} value={runner.name} />
+              )}
+              {run.folder !== null && (
+                <KeyValueRow
+                  label={t("run.detail.folder")}
+                  // The folder's name; the full path is on hover (a long path would fill the rail).
+                  value={<span title={run.folder}>{folderName(run.folder)}</span>}
+                  mono
+                />
+              )}
+              <KeyValueRow label={t("run.detail.branch")} value={run.branch} mono />
+              {run.checkpointSha !== null && (
+                <KeyValueRow
+                  label={t("run.detail.checkpoint")}
+                  value={run.checkpointSha.slice(0, 7)}
+                  mono
+                />
+              )}
+              {run.startedAt !== null && (
+                <KeyValueRow
+                  label={t("run.detail.started")}
+                  value={formatTime(run.startedAt, intl)}
+                  mono
+                />
+              )}
               <KeyValueRow
-                label={t("run.detail.checkpoint")}
-                value={run.checkpointSha.slice(0, 7)}
+                label={t("run.detail.cost")}
+                value={formatCost(run.usage.costUsd)}
                 mono
               />
-            )}
-            {run.startedAt !== null && (
-              <KeyValueRow
-                label={t("run.detail.started")}
-                value={formatTime(run.startedAt, intl)}
-                mono
-              />
-            )}
-            <KeyValueRow label={t("run.detail.cost")} value={formatCost(run.usage.costUsd)} mono />
-          </dl>
-        </aside>
+            </dl>
+          </aside>
+        </div>
       </div>
     </AppShell>
   );
+}
+
+/** The last segment of a local folder path (`/Users/nasr/Ajrly` → `Ajrly`). */
+function folderName(path: string): string {
+  const segments = path.split(/[\\/]/).filter((segment) => segment !== "");
+  return segments.at(-1) ?? path;
 }

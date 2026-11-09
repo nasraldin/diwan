@@ -188,6 +188,20 @@ body {
 }
 
 /* Run view. */
+.dw-run {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-inline-size: min(var(--dw-layout-content-max), calc(760px + 32px + 320px));
+}
+.dw-app[data-sidebar="collapsed"] .dw-run {
+  max-inline-size: min(var(--dw-layout-content-max), calc(928px + 32px + 320px));
+}
+.dw-run__top {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .dw-run-header {
   display: flex;
   align-items: center;
@@ -265,7 +279,8 @@ body {
   flex-shrink: 0;
   color: var(--dw-icon-default);
 }
-.dw-run-body {
+.dw-run-body,
+.dw-run-panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
