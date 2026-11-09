@@ -523,6 +523,7 @@ const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> 
     "usage",
     "handoffFrom",
     "checkpointSha",
+    "pauseReason",
   ],
   Approval: [
     "id",

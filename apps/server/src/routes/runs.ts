@@ -51,6 +51,7 @@ const REFUSAL_MESSAGES: Record<RunnerCommandError["code"], string> = {
   adapter_failed: M.runRefusedAdapterFailed,
   runner_failed: M.runRefusedRunnerFailed,
   run_not_ready: M.runRefusedRunNotReady,
+  branch_exists: M.runRefusedBranchExists,
 };
 
 const apiError = (code: ApiError["code"], issues: ApiError["issues"] = []): ApiError => ({
@@ -79,8 +80,21 @@ function runnerFailure(error: unknown): { status: 409 | 502; body: ApiError } {
   throw error;
 }
 
-/** The runner's spec for a run record (a continued run reuses its branch and sandbox). */
-function specFor(record: RunRecord): RunSpec {
+/** What a continuation picks up: a paused run, or a failed one being retried. */
+type Continues = "paused" | "failed" | null;
+
+const CONTINUE_PROMPT: Record<Exclude<Continues, null>, string> = {
+  paused:
+    "This continues a paused run on the same branch: read HANDOFF.md and carry on from its checkpoint.",
+  failed:
+    "This retries a run that failed, on the same branch: read HANDOFF.md and the last run's errors, fix what made it fail, then carry on from its checkpoint.",
+};
+
+/**
+ * The runner's spec for a run record. A continuation reuses its branch and sandbox; a new run
+ * asks for a new branch, so it never picks up another run's work.
+ */
+function specFor(record: RunRecord, continues: Continues): RunSpec {
   return {
     runId: record.run.id,
     adapter: record.run.adapter,
@@ -91,11 +105,10 @@ function specFor(record: RunRecord): RunSpec {
     slug: record.slug,
     baseBranch: "HEAD",
     prompt:
-      record.run.handoffFrom === null
-        ? record.prompt
-        : `${record.prompt}\n\nThis continues a paused run on the same branch: read HANDOFF.md and carry on from its checkpoint.`,
+      continues === null ? record.prompt : `${record.prompt}\n\n${CONTINUE_PROMPT[continues]}`,
     secrets: [],
     folder: record.run.folder,
+    newBranch: continues === null,
   };
 }
 
@@ -108,24 +121,39 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
   const { runs, runners, hub, eventLog, now } = options;
 
   /** Changes a run's state and publishes it, in one transaction. */
-  const publishState = (id: string, state: Run["state"], ended: boolean) =>
+  const publishState = (
+    id: string,
+    state: Run["state"],
+    ended: boolean,
+    extra: Parameters<RunStore["setState"]>[4] = {},
+  ) =>
     runs.transaction(async (tx) => {
-      const record = await runs.setState(id, state, ended ? now() : null, tx);
+      const record = await runs.setState(id, state, ended ? now() : null, tx, extra);
       await eventLog.append({ type: "run.updated", payload: record.run }, tx);
       return record.run;
     });
 
   /** Sends a new run to its machine; a refusal or an unreachable machine fails the run. */
-  const dispatch = async (record: RunRecord) => {
+  const dispatch = async (record: RunRecord, continues: Continues) => {
     try {
-      await hub.startRun(record.run.runnerId, specFor(record));
+      await hub.startRun(record.run.runnerId, specFor(record, continues));
       return null;
     } catch (error) {
       const failure = runnerFailure(error);
-      await publishState(record.run.id, "failed", true);
+      await publishState(record.run.id, "failed", true, { machineDone: true });
       return failure;
     }
   };
+
+  /** True when the run's machine was removed from Diwan: it can never answer again. */
+  const machineRevoked = async (runnerId: string) => {
+    const runner = await runners.find(runnerId);
+    return runner !== null && runner.revokedAt !== null;
+  };
+
+  /** The machine answered that it does not have the run (restarted or reset without it). */
+  const machineLacks = (error: unknown) =>
+    error instanceof RunnerCommandFailedError && error.error.code === "unknown_run";
 
   registerRoute(app, listRuns, async ({ query }) => ({
     status: 200,
@@ -179,7 +207,7 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
       await eventLog.append({ type: "run.updated", payload: created.run }, tx);
       return created;
     });
-    const failure = await dispatch(record);
+    const failure = await dispatch(record, null);
     if (failure !== null) return failure;
     return { status: 201, body: (await runs.get(record.run.id))?.run ?? record.run };
   });
@@ -187,33 +215,69 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
   registerRoute(app, pauseRun, async ({ params }) => {
     const record = await runs.get(params.runId);
     if (record === null) return { status: 404, body: apiError("not_found") };
-    if (isEnded(record.run.state) || record.run.state === "paused") {
-      return { status: 409, body: apiError("run_not_active") };
+    if (isEnded(record.run.state)) return { status: 409, body: apiError("run_not_active") };
+    if (record.run.state === "paused") return { status: 409, body: apiError("run_already_paused") };
+    if (await machineRevoked(record.run.runnerId)) {
+      // Nothing can pause it there any more; here it waits, resumable elsewhere or stoppable.
+      return {
+        status: 200,
+        body: await publishState(record.run.id, "paused", false, {
+          pauseReason: "machine_revoked",
+          machineDone: true,
+        }),
+      };
     }
     try {
       await hub.pauseRun(record.run.id);
     } catch (error) {
+      if (machineLacks(error) || error instanceof RunOwnershipError) {
+        // The machine has nothing of it (or it never started): paused here, resumable now.
+        return {
+          status: 200,
+          body: await publishState(record.run.id, "paused", false, {
+            pauseReason: "machine_lost",
+            machineDone: true,
+          }),
+        };
+      }
       return runnerFailure(error);
     }
-    const current = await runs.get(record.run.id);
-    // The run may have ended while the machine paused it; an ended run stays ended.
-    if (current === null || isEnded(current.run.state)) {
-      return { status: 200, body: current?.run ?? record.run };
-    }
-    return { status: 200, body: await publishState(record.run.id, "paused", false) };
+    const body = await runs.transaction(async (tx) => {
+      const current = await runs.get(record.run.id, tx, true);
+      if (current === null) return record.run;
+      // It may have ended, or its machine may have paused it by itself, meanwhile.
+      if (isEnded(current.run.state) || current.run.state === "paused") return current.run;
+      const paused = await runs.setState(current.run.id, "paused", null, tx, {
+        pauseReason: "requested",
+      });
+      await eventLog.append({ type: "run.updated", payload: paused.run }, tx);
+      return paused.run;
+    });
+    return { status: 200, body };
   });
 
   registerRoute(app, stopRun, async ({ params }) => {
     const record = await runs.get(params.runId);
     if (record === null) return { status: 404, body: apiError("not_found") };
     if (isEnded(record.run.state)) return { status: 409, body: apiError("run_not_active") };
+    // Ends the run here without its machine (docs/03 §2.7c): a machine that comes back with it
+    // is told to stop it; a late `finished` from it no longer changes the row.
+    const endHere = async (machineDone: boolean) => ({
+      status: 200 as const,
+      body: await publishState(record.run.id, "cancelled", true, { machineDone }),
+    });
     if (record.run.state === "paused") {
       // A paused run has no agent left on the machine: stopping it only ends it here.
-      return { status: 200, body: await publishState(record.run.id, "cancelled", true) };
+      return endHere(record.progress.machineDone);
     }
+    if (await machineRevoked(record.run.runnerId)) return endHere(true);
     try {
       await hub.stopRun(record.run.id);
     } catch (error) {
+      if (machineLacks(error) || error instanceof RunOwnershipError) return endHere(true);
+      if (error instanceof RunnerUnavailableError || error instanceof RunnerCommandTimeoutError) {
+        return endHere(false);
+      }
       return runnerFailure(error);
     }
     // The machine reports `finished { cancelled }` as a run event, which ends the row.
@@ -221,30 +285,44 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
   });
 
   registerRoute(app, resumeRun, async ({ params }) => {
-    const paused = await runs.get(params.runId);
-    if (paused === null) return { status: 404, body: apiError("not_found") };
-    if (!RESUMABLE.has(paused.run.state)) return { status: 409, body: apiError("run_not_active") };
-    const record = await runs.transaction(async (tx) => {
-      const locked = await runs.get(paused.run.id, tx, true);
-      if (locked === null || !RESUMABLE.has(locked.run.state)) return null;
+    const source = await runs.get(params.runId);
+    if (source === null) return { status: 404, body: apiError("not_found") };
+    const refusal = (current: RunRecord) =>
+      !RESUMABLE.has(current.run.state)
+        ? isEnded(current.run.state)
+          ? apiError("run_not_active")
+          : apiError("run_not_paused")
+        : // Its machine is still writing the checkpoint: a continuation now would share the
+          // worktree with it.
+          !current.progress.machineDone
+          ? apiError("run_still_stopping")
+          : null;
+    const early = refusal(source);
+    if (early !== null) return { status: 409, body: early };
+    const continues: Continues = source.run.state === "failed" ? "failed" : "paused";
+    const outcome = await runs.transaction(async (tx) => {
+      const locked = await runs.get(source.run.id, tx, true);
+      if (locked === null) return { refused: apiError("not_found") };
+      const refused = refusal(locked);
+      if (refused !== null) return { refused };
       const continued = await runs.create(
         {
           id: randomUUID(),
-          runnerId: paused.run.runnerId,
-          providerAccountId: paused.run.providerAccountId,
-          adapter: paused.run.adapter,
-          taskKey: paused.run.taskKey,
-          title: paused.run.title,
-          slug: paused.slug,
-          workspace: paused.workspace,
-          project: paused.project,
-          folder: paused.run.folder,
-          prompt: paused.prompt,
-          handoffFrom: paused.run.id,
+          runnerId: locked.run.runnerId,
+          providerAccountId: locked.run.providerAccountId,
+          adapter: locked.run.adapter,
+          taskKey: locked.run.taskKey,
+          title: locked.run.title,
+          slug: locked.slug,
+          workspace: locked.workspace,
+          project: locked.project,
+          folder: locked.run.folder,
+          prompt: locked.prompt,
+          handoffFrom: locked.run.id,
         },
         tx,
       );
-      const handedOff = await runs.setState(paused.run.id, "handed_off", now(), tx);
+      const handedOff = await runs.setState(locked.run.id, "handed_off", now(), tx);
       await eventLog.append(
         [
           { type: "run.updated", payload: handedOff.run },
@@ -252,13 +330,17 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
         ],
         tx,
       );
-      return continued;
+      return { continued };
     });
-    if (record === null) return { status: 409, body: apiError("run_not_active") };
-    const failure = await dispatch(record);
+    if ("refused" in outcome) return { status: 409, body: outcome.refused };
+    const record = outcome.continued;
+    const failure = await dispatch(record, continues);
     if (failure !== null) {
       // Nothing continues the run, so it goes back to how it was and can be resumed again.
-      await publishState(paused.run.id, paused.run.state, paused.run.state === "failed");
+      await publishState(source.run.id, source.run.state, source.run.state === "failed", {
+        pauseReason: source.progress.pauseReason,
+        machineDone: true,
+      });
       return failure;
     }
     return { status: 201, body: (await runs.get(record.run.id))?.run ?? record.run };

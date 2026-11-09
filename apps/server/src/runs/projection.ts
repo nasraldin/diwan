@@ -1,4 +1,4 @@
-import type { RunEvent, RunState } from "@diwan/contracts";
+import type { RunEvent, RunPauseReason, RunState } from "@diwan/contracts";
 
 /** The parts of a run its events change. */
 export interface RunProgress {
@@ -13,6 +13,9 @@ export interface RunProgress {
   usageExact: boolean;
   checkpointSha: string | null;
   lastEventSeq: number;
+  pauseReason: RunPauseReason | null;
+  /** The machine sent the run's last event (`paused` or `finished`), or holds nothing of it. */
+  machineDone: boolean;
 }
 
 const ENDED: ReadonlySet<RunState> = new Set(["handed_off", "succeeded", "failed", "cancelled"]);
@@ -24,8 +27,9 @@ export const isEnded = (state: RunState): boolean => ENDED.has(state);
 /**
  * Applies one run event to a run (docs/04 §3.2). Pure and idempotent: an event at or below
  * `lastEventSeq` (a runner's replay) changes nothing. An ended run only takes its checkpoint and
- * usage. Pausing is the server's own state change (`pauseRun`); the agent's last events after it
- * do not undo it.
+ * usage. The owner's pause is the server's own state change (`pauseRun`); the agent's last events
+ * after it do not undo it, and its `paused` event then marks the machine done. A machine that
+ * pauses a run by itself (shutting down, outbox full) says so with `paused { reason }`.
  */
 export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
   if (event.seq <= run.lastEventSeq) return run;
@@ -65,10 +69,23 @@ export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
     case "checkpoint":
       next.checkpointSha = event.payload.sha;
       break;
+    case "paused":
+      next.machineDone = true;
+      // A rate-limited run stays rate limited: its fallback or reset decides what follows.
+      if (!ended && next.state !== "paused" && next.state !== "rate_limited") {
+        next.state = "paused";
+        next.pauseReason = event.payload.reason;
+      } else if (next.state === "paused" && next.pauseReason === "machine_lost") {
+        // The server guessed when the machine came back without it; the machine's own word wins.
+        next.pauseReason = event.payload.reason;
+      }
+      break;
     case "finished":
+      next.machineDone = true;
       if (!ended) {
         next.state = event.payload.outcome;
         next.endedAt = at;
+        next.pauseReason = null;
       }
       break;
     case "error":

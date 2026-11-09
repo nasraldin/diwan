@@ -51,6 +51,17 @@ export class WorktreeError extends Error {
   }
 }
 
+/**
+ * A new run's branch (or its sandbox) already exists in the main clone: another run used the same
+ * key, typically before the server's data was reset. Refused rather than continuing its work.
+ */
+export class BranchExistsError extends WorktreeError {
+  constructor(branch: string) {
+    super(`The branch ${branch} already exists in this repository from an earlier run`);
+    this.name = "BranchExistsError";
+  }
+}
+
 /** A run directory outside the sandboxes was asked for (FR-54: agents never write elsewhere). */
 export class PathGuardError extends Error {
   constructor(path: string) {
@@ -191,7 +202,8 @@ export class HomeFolder {
 
   /**
    * The run's sandbox: a git worktree of the main clone on `diwan/<KEY>-<slug>`, created from
-   * `baseBranch` when the branch is new and reused when it exists (a continued task). The main
+   * `baseBranch` when the branch is new and reused when it exists (a continued task; a run marked
+   * `newBranch` is refused instead, so it never picks up another run's work). The main
    * clone's working tree is never touched; only git's worktree metadata in it changes.
    */
   async prepareWorktree(spec: RunSpec): Promise<Worktree> {
@@ -220,6 +232,7 @@ export class HomeFolder {
         branch: /^branch refs\/heads\/(.+)$/m.exec(block)?.[1],
       }))
       .find((entry) => entry.path !== undefined && resolve(entry.path) === path);
+    if (registered !== undefined && spec.newBranch === true) throw new BranchExistsError(branch);
     if (registered !== undefined) {
       if (registered.branch !== branch) {
         throw new WorktreeError(
@@ -241,6 +254,7 @@ export class HomeFolder {
           cwd: mainClone,
         })
       ).code === 0;
+    if (branchExists && spec.newBranch === true) throw new BranchExistsError(branch);
     if (branchExists) {
       await git(mainClone, ["worktree", "add", path, branch]);
     } else {
@@ -283,8 +297,10 @@ export class HomeFolder {
     const real = await realpath(folder).catch(() => {
       throw new WorktreeError(`The folder ${folder} doesn’t exist on this machine`);
     });
+    // Path semantics, not string prefixes: a folder named "..x" is inside, "../x" is not.
     const inside = relative(this.internal, real);
-    if (inside === "" || (!inside.startsWith("..") && !isAbsolute(inside))) {
+    const outside = isAbsolute(inside) || inside.split(sep)[0] === "..";
+    if (!outside) {
       throw new WorktreeError(`${folder} is inside Diwan’s own folder; choose a project folder`);
     }
     const top = await runProgram("git", ["rev-parse", "--show-toplevel"], { cwd: real }).catch(

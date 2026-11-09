@@ -117,6 +117,12 @@ export const RunSpec = z.object({
     .describe(
       "A run on a local folder: the absolute path of a git repository on the runner, used as the main clone instead of <home>/<workspace>/<project>. Agents still work only in their sandbox.",
     ),
+  newBranch: z
+    .boolean()
+    .optional()
+    .describe(
+      "true: a new run whose branch must not exist yet. The runner refuses with branch_exists instead of reusing another run's branch or sandbox (a key used again after the server's data was reset). Absent or false: an existing branch is the task's own and is continued.",
+    ),
 });
 export type RunSpec = z.infer<typeof RunSpec>;
 
@@ -132,6 +138,7 @@ export const RunnerCommandError = z.object({
     "adapter_failed",
     "runner_failed",
     "run_not_ready",
+    "branch_exists",
   ]),
   message: z.string().min(1),
 });

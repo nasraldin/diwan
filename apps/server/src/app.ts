@@ -25,6 +25,7 @@ import { registerOwnerRoutes } from "./routes/owner.js";
 import { registerRunnerRoutes } from "./routes/runners.js";
 import type { RunnerHub } from "./runners/hub.js";
 import type { RunnerStore } from "./runners/store.js";
+import { pauseRevokedRuns } from "./runs/reconcile.js";
 import type { RunStore } from "./runs/store.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { registerSystemRoutes } from "./routes/system.js";
@@ -186,6 +187,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     hub: deps.runners.hub,
     eventLog: deps.eventLog,
     now: deps.now,
+    onRevoked: (runnerId, tx) => pauseRevokedRuns(deps.runs, deps.eventLog, runnerId, tx),
   });
   registerRunRoutes(app, {
     runs: deps.runs,

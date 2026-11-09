@@ -1,5 +1,5 @@
 {
-  "id": "c957df9d-66fb-4209-9036-041ec84ae9df",
+  "id": "266e28a0-5ae7-4430-a616-cc86218ab53d",
   "prevId": "432ecf88-15c8-4af7-8c67-c6c5ce1e4708",
   "version": "7",
   "dialect": "postgresql",
@@ -1097,6 +1097,19 @@
           "notNull": true,
           "default": -1
         },
+        "pause_reason": {
+          "name": "pause_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "machine_done": {
+          "name": "machine_done",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1155,6 +1168,10 @@
         "runs_state": {
           "name": "runs_state",
           "value": "\"runs\".\"state\" IN ('queued', 'starting', 'running', 'waiting', 'paused', 'rate_limited', 'handed_off', 'succeeded', 'failed', 'cancelled')"
+        },
+        "runs_pause_reason": {
+          "name": "runs_pause_reason",
+          "value": "\"runs\".\"pause_reason\" IS NULL OR \"runs\".\"pause_reason\" IN ('requested', 'runner_stopping', 'outbox_full', 'rate_limited', 'machine_lost', 'machine_revoked')"
         }
       },
       "isRLSEnabled": false

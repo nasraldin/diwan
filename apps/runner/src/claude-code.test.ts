@@ -142,13 +142,19 @@ describe("claude-code in the runner", () => {
     expect(stored.at(-1)?.payload).toEqual({ outcome: "succeeded" });
   });
 
-  it("a usage limit pauses the run: rate_limited and a checkpoint, no finished", async () => {
+  it("a usage limit pauses the run: rate_limited, a checkpoint and paused, no finished", async () => {
     const { runs, events } = await setup(await fakeClaude([INIT, ...LIMITED]));
     const spec = runSpec({ adapter: "claude-code" });
     await runs.start(spec);
     await runs.settled(spec.runId);
     const stored = events(spec.runId);
-    expect(stored.map((event) => event.type)).toEqual(["started", "rate_limited", "checkpoint"]);
+    expect(stored.map((event) => event.type)).toEqual([
+      "started",
+      "rate_limited",
+      "checkpoint",
+      "paused",
+    ]);
     expect(stored[1]?.payload).toEqual({ resetAt: "2026-11-09T04:40:00.000Z" });
+    expect(stored[3]?.payload).toEqual({ reason: "rate_limited" });
   });
 });

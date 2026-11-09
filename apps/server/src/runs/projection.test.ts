@@ -15,6 +15,8 @@ const base: RunProgress = {
   usageExact: true,
   checkpointSha: null,
   lastEventSeq: -1,
+  pauseReason: null,
+  machineDone: false,
 };
 const runId = "00000000-0000-4000-8000-000000000001";
 const event = (seq: number, type: RunEvent["type"], payload: unknown): RunEvent =>
@@ -70,5 +72,40 @@ describe("applyRunEvent (docs/04 §3.2)", () => {
     expect(applyRunEvent(ended, event(2, "finished", { outcome: "succeeded" })).state).toBe(
       "cancelled",
     );
+  });
+
+  it("pauses a run its machine paused by itself, with the reason, and marks the machine done", () => {
+    const running = applyRunEvent(base, event(0, "activity", { summary: "Writing tests" }));
+    const paused = applyRunEvent(running, event(1, "paused", { reason: "runner_stopping" }));
+    expect(paused).toMatchObject({
+      state: "paused",
+      pauseReason: "runner_stopping",
+      machineDone: true,
+    });
+  });
+
+  it("keeps the owner's pause reason when the machine's paused event arrives", () => {
+    const owner: RunProgress = { ...base, state: "paused", pauseReason: "requested" };
+    expect(applyRunEvent(owner, event(0, "paused", { reason: "requested" }))).toMatchObject({
+      state: "paused",
+      pauseReason: "requested",
+      machineDone: true,
+    });
+  });
+
+  it("keeps a rate-limited run rate limited when it pauses", () => {
+    const limited = applyRunEvent(base, event(0, "rate_limited", { resetAt: null }));
+    expect(applyRunEvent(limited, event(1, "paused", { reason: "rate_limited" }))).toMatchObject({
+      state: "rate_limited",
+      machineDone: true,
+    });
+  });
+
+  it("marks the machine done on finished, even for a run the server already ended", () => {
+    const cancelled: RunProgress = { ...base, state: "cancelled" };
+    expect(applyRunEvent(cancelled, event(0, "finished", { outcome: "failed" }))).toMatchObject({
+      state: "cancelled",
+      machineDone: true,
+    });
   });
 });

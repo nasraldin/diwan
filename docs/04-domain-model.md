@@ -167,6 +167,7 @@ Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `crea
 | `usage` | { inputTokens, outputTokens, cacheTokens, costUsd, exact: bool } | |
 | `handoffFrom` | runId? | Previous run this continues |
 | `checkpointSha` | string | |
+| `pauseReason` | `requested` · `runner_stopping` · `outbox_full` · `rate_limited` · `machine_lost` · `machine_revoked`? | Why a paused run is paused; null otherwise (§3.2) |
 
 ### RunEvent
 Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `payload`, `at`.

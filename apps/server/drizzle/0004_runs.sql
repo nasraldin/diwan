@@ -29,8 +29,11 @@ CREATE TABLE "runs" (
 	"handoff_from" uuid,
 	"checkpoint_sha" text,
 	"last_event_seq" integer DEFAULT -1 NOT NULL,
+	"pause_reason" text,
+	"machine_done" boolean DEFAULT false NOT NULL,
 	"created_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
-	CONSTRAINT "runs_state" CHECK ("runs"."state" IN ('queued', 'starting', 'running', 'waiting', 'paused', 'rate_limited', 'handed_off', 'succeeded', 'failed', 'cancelled'))
+	CONSTRAINT "runs_state" CHECK ("runs"."state" IN ('queued', 'starting', 'running', 'waiting', 'paused', 'rate_limited', 'handed_off', 'succeeded', 'failed', 'cancelled')),
+	CONSTRAINT "runs_pause_reason" CHECK ("runs"."pause_reason" IS NULL OR "runs"."pause_reason" IN ('requested', 'runner_stopping', 'outbox_full', 'rate_limited', 'machine_lost', 'machine_revoked'))
 );
 --> statement-breakpoint
 ALTER TABLE "runs" ADD CONSTRAINT "runs_runner_id_runners_id_fk" FOREIGN KEY ("runner_id") REFERENCES "public"."runners"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

@@ -20,6 +20,7 @@ import { EventNotifier } from "./events/notifier.js";
 import { createLogger } from "./logger.js";
 import { RunnerHub, type RunnerHubOptions } from "./runners/hub.js";
 import { RunnerStore } from "./runners/store.js";
+import { reconcileRunnerHello } from "./runs/reconcile.js";
 import { RunStore } from "./runs/store.js";
 
 export interface ServerOptions {
@@ -139,6 +140,8 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         const run = await runStore.applyEvents(runId, events, tx);
         if (run !== null) await eventLog.append({ type: "run.updated", payload: run }, tx);
       },
+      onRunnerHello: (runnerId, activeRuns, tx) =>
+        reconcileRunnerHello(runStore, eventLog, runnerId, activeRuns, tx),
       ...options.runnerHub,
     });
     await hub.start();

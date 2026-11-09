@@ -26,6 +26,26 @@ export const RunState = publish(
 export type RunState = z.infer<typeof RunState>;
 
 /**
+ * Why a run is paused. `requested`: the owner paused it. `runner_stopping`: its machine's
+ * runner shut down. `outbox_full`: the server did not take its events for too long.
+ * `rate_limited`: its provider's limit was reached. `machine_lost`: its machine came back
+ * without it (restarted, reset) or answered that it does not have it. `machine_revoked`: its
+ * machine was removed from Diwan.
+ */
+export const RunPauseReason = publish(
+  z.enum([
+    "requested",
+    "runner_stopping",
+    "outbox_full",
+    "rate_limited",
+    "machine_lost",
+    "machine_revoked",
+  ]),
+  "RunPauseReason",
+);
+export type RunPauseReason = z.infer<typeof RunPauseReason>;
+
+/**
  * One attempt by one agent on one task. A run started on a local folder (DIW-113, before the
  * board exists) has no work item or agent profile: its title and key are its own.
  */
@@ -64,6 +84,9 @@ export const Run = publish(
     usage: RunUsage,
     handoffFrom: Id.nullable().default(null).describe("Previous run this continues"),
     checkpointSha: GitSha.nullable().default(null),
+    pauseReason: RunPauseReason.nullable()
+      .default(null)
+      .describe("Why the run is paused; null unless state is paused"),
   }),
   "Run",
 );

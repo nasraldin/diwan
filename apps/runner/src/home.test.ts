@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
-import { HomeFolder, PathGuardError, WorktreeError } from "./home.js";
+import { BranchExistsError, HomeFolder, PathGuardError, WorktreeError } from "./home.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -183,6 +183,34 @@ describe("HomeFolder (FR-54)", () => {
       const plain = await mkdtemp(join(tmpdir(), "diwan-plain-"));
       cleanups.push(() => rm(plain, { recursive: true, force: true }));
       await expect(attempt(plain)).rejects.toThrow(/git repository/);
+    });
+
+    it("treats a folder named ..x inside .diwan as inside (path semantics, not a prefix)", async () => {
+      const { home } = await setup();
+      const sneaky = join(home.internal, "..x");
+      await mkdir(sneaky);
+      git(sneaky, "init", "--quiet");
+      await expect(
+        home.prepareWorktree(runSpec({ workspace: "local", project: "p", folder: sneaky })),
+      ).rejects.toThrow(/inside Diwan/);
+    });
+
+    it("refuses a new run whose branch already exists instead of continuing it", async () => {
+      const { home } = await setup();
+      const folder = await localRepo();
+      // An earlier run with the same key (the server's data was reset since).
+      git(folder, "branch", "diwan/AJR-142-refund-rules");
+      const spec = runSpec({ workspace: "local", project: "p", folder, baseBranch: "HEAD" });
+      await expect(home.prepareWorktree({ ...spec, newBranch: true })).rejects.toThrow(
+        BranchExistsError,
+      );
+      // A continuation of the task still picks its branch up.
+      const worktree = await home.prepareWorktree(spec);
+      expect(git(worktree.path, "branch", "--show-current")).toBe("diwan/AJR-142-refund-rules");
+      // And a new run never reuses the sandbox either.
+      await expect(home.prepareWorktree({ ...spec, newBranch: true })).rejects.toThrow(
+        BranchExistsError,
+      );
     });
   });
 });

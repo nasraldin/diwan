@@ -9,6 +9,7 @@ import {
   type RunEvent,
   RunList,
   type RunSpec,
+  type RunnerMessage,
   type ServerMessage,
 } from "@diwan/contracts";
 import { afterEach, describe, expect, it } from "vitest";
@@ -79,7 +80,25 @@ async function setup() {
       }),
     });
   const getRun = async (id: string) => Run.parse(await (await call(`/v1/runs/${id}`)).json());
-  return { server, client, call, start, getRun, runnerId: enrolled.runnerId, accountId };
+  /** The machine connects again (a restarted runner) and says it still has `activeRuns`. */
+  const reconnect = async (activeRuns: string[]) => {
+    const again = new ChannelClient(server.url, answer);
+    clients.push(again);
+    expect(await again.settled()).toBe("welcome");
+    again.send({ ...hello(), activeRuns } as RunnerMessage);
+    return again;
+  };
+  return {
+    server,
+    client,
+    call,
+    start,
+    getRun,
+    reconnect,
+    token,
+    runnerId: enrolled.runnerId,
+    accountId,
+  };
 }
 
 const starts = (client: ChannelClient) =>
@@ -259,7 +278,24 @@ describe("runs on a local folder (DIW-113)", () => {
     });
     await until(async () => (await getRun(run.id)).activity === "Stopped after a checkpoint");
     expect((await getRun(run.id)).state).toBe("paused");
-    expect((await call(`/v1/runs/${run.id}/pause`, { method: "POST" })).status).toBe(409);
+    const again = await call(`/v1/runs/${run.id}/pause`, { method: "POST" });
+    expect(again.status).toBe(409);
+    expect(ApiError.parse(await again.json()).code).toBe("run_already_paused");
+
+    // R2: no continuation until the machine has sent the run's last event (its checkpoint).
+    const early = await call(`/v1/runs/${run.id}/resume`, { method: "POST" });
+    expect(early.status).toBe(409);
+    expect(ApiError.parse(await early.json()).code).toBe("run_still_stopping");
+    client.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [
+        event(run.id, 2, "checkpoint", { sha: "b4e0d12" }),
+        event(run.id, 3, "paused", { reason: "requested" }),
+      ],
+    });
+    await until(async () => (await getRun(run.id)).checkpointSha === "b4e0d12");
+    expect((await getRun(run.id)).pauseReason).toBe("requested");
 
     const resumed = await call(`/v1/runs/${run.id}/resume`, { method: "POST" });
     expect(resumed.status).toBe(201);
@@ -272,8 +308,11 @@ describe("runs on a local folder (DIW-113)", () => {
     });
     expect((await getRun(run.id)).state).toBe("handed_off");
     const continued = starts(client).find((spec) => spec.runId === next.id);
-    expect(continued).toMatchObject({ slug: "refund-rules-for-partial-cancellations" });
-    expect(continued?.prompt).toContain("HANDOFF.md");
+    expect(continued).toMatchObject({
+      slug: "refund-rules-for-partial-cancellations",
+      newBranch: false,
+    });
+    expect(continued?.prompt).toContain("continues a paused run");
 
     const stopped = await call(`/v1/runs/${next.id}/stop`, { method: "POST" });
     expect(stopped.status).toBe(200);
@@ -291,6 +330,15 @@ describe("runs on a local folder (DIW-113)", () => {
     const { client, call, start, getRun } = await setup();
     const run = Run.parse(await (await start()).json());
     await call(`/v1/runs/${run.id}/pause`, { method: "POST" });
+    client.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [event(run.id, 0, "paused", { reason: "requested" })],
+    });
+    await until(async () => {
+      const response = await call(`/v1/runs/${run.id}/events`);
+      return RunEventPage.parse(await response.json()).events.length === 1;
+    });
     client.onCommand = (message) =>
       message.kind === "run.start"
         ? {
@@ -308,5 +356,169 @@ describe("runs on a local folder (DIW-113)", () => {
     const stopped = await call(`/v1/runs/${run.id}/stop`, { method: "POST" });
     expect(Run.parse(await stopped.json()).state).toBe("cancelled");
     expect(client.messages.slice(before).some((m) => m.kind === "run.stop")).toBe(false);
+  });
+
+  it("asks the machine for a new branch, and words a retry differently from a resume (R9)", async () => {
+    const { client, call, start } = await setup();
+    const run = Run.parse(await (await start()).json());
+    expect(starts(client).find((spec) => spec.runId === run.id)?.newBranch).toBe(true);
+    client.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [event(run.id, 0, "finished", { outcome: "failed" })],
+    });
+    await until(async () => {
+      const response = await call(`/v1/runs/${run.id}`);
+      return Run.parse(await response.json()).state === "failed";
+    });
+    const retried = Run.parse(
+      await (await call(`/v1/runs/${run.id}/resume`, { method: "POST" })).json(),
+    );
+    const spec = starts(client).find((each) => each.runId === retried.id);
+    expect(spec?.newBranch).toBe(false);
+    expect(spec?.prompt).toContain("retries a run that failed");
+  });
+});
+
+describe("runs whose machine is gone (DIW-113 R1)", () => {
+  const running = async (context: Awaited<ReturnType<typeof setup>>) => {
+    const run = Run.parse(await (await context.start()).json());
+    context.client.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [event(run.id, 0, "started", { adapter: "claude-code", adapterVersion: "2" })],
+    });
+    await until(async () => (await context.getRun(run.id)).state === "running");
+    return run;
+  };
+
+  it("pauses a run its machine paused by itself (runner shut down), resumable at once", async () => {
+    const context = await setup();
+    const run = await running(context);
+    context.client.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [
+        event(run.id, 1, "checkpoint", { sha: "c0ffee1" }),
+        event(run.id, 2, "paused", { reason: "runner_stopping" }),
+      ],
+    });
+    await until(async () => (await context.getRun(run.id)).state === "paused");
+    expect((await context.getRun(run.id)).pauseReason).toBe("runner_stopping");
+    const resumed = await context.call(`/v1/runs/${run.id}/resume`, { method: "POST" });
+    expect(resumed.status).toBe(201);
+  });
+
+  it("pauses the runs a machine comes back without (restarted or reset), with the reason", async () => {
+    const context = await setup();
+    const lost = await running(context);
+    const kept = await running(context);
+    // The owner paused this one; the machine went away before it sent its last event.
+    await context.call(`/v1/runs/${kept.id}/pause`, { method: "POST" });
+    await context.client.close();
+    await context.reconnect([]);
+    await until(async () => (await context.getRun(lost.id)).state === "paused");
+    expect(await context.getRun(lost.id)).toMatchObject({
+      state: "paused",
+      pauseReason: "machine_lost",
+    });
+    expect((await context.getRun(kept.id)).pauseReason).toBe("requested");
+    // Both can be continued: the machine holds nothing of them.
+    expect((await context.call(`/v1/runs/${lost.id}/resume`, { method: "POST" })).status).toBe(201);
+    expect((await context.call(`/v1/runs/${kept.id}/resume`, { method: "POST" })).status).toBe(201);
+  });
+
+  it("keeps a run the machine still has, and lets its replayed events speak", async () => {
+    const context = await setup();
+    const run = await running(context);
+    await context.client.close();
+    const again = await context.reconnect([run.id]);
+    again.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [event(run.id, 1, "activity", { summary: "Still at it" })],
+    });
+    await until(async () => (await context.getRun(run.id)).activity === "Still at it");
+    expect((await context.getRun(run.id)).state).toBe("running");
+  });
+
+  it("stops a run whose machine is offline here, and stops it there when the machine is back", async () => {
+    const context = await setup();
+    const run = await running(context);
+    await context.client.close();
+    const stopped = await context.call(`/v1/runs/${run.id}/stop`, { method: "POST" });
+    expect(stopped.status).toBe(200);
+    expect(Run.parse(await stopped.json()).state).toBe("cancelled");
+    const again = await context.reconnect([run.id]);
+    await again.until(() =>
+      again.messages.some((m) => m.kind === "run.stop" && m.runId === run.id),
+    );
+    // Its late finish doesn't change how it ended.
+    again.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [event(run.id, 1, "finished", { outcome: "failed" })],
+    });
+    await again.until(() => again.messages.some((m) => m.kind === "run.ack" && m.runId === run.id));
+    expect((await context.getRun(run.id)).state).toBe("cancelled");
+  });
+
+  it("stops and pauses a run the machine answers it doesn't have", async () => {
+    const context = await setup();
+    const unknown = (message: ServerMessage) =>
+      "commandId" in message && (message.kind === "run.stop" || message.kind === "run.pause")
+        ? ({
+            kind: "command.result",
+            commandId: message.commandId,
+            error: { code: "unknown_run", message: "no such run" },
+          } as RunnerMessage)
+        : "commandId" in message
+          ? ({ kind: "command.result", commandId: message.commandId, error: null } as RunnerMessage)
+          : undefined;
+    const first = await running(context);
+    const second = await running(context);
+    context.client.onCommand = unknown;
+    const paused = await context.call(`/v1/runs/${first.id}/pause`, { method: "POST" });
+    expect(paused.status).toBe(200);
+    expect(Run.parse(await paused.json())).toMatchObject({
+      state: "paused",
+      pauseReason: "machine_lost",
+    });
+    const stopped = await context.call(`/v1/runs/${second.id}/stop`, { method: "POST" });
+    expect(stopped.status).toBe(200);
+    expect(Run.parse(await stopped.json()).state).toBe("cancelled");
+  });
+
+  it("pauses a revoked machine's runs, and stops them here", async () => {
+    const context = await setup();
+    const run = await running(context);
+    const revoked = await context.call(`/v1/runners/${context.runnerId}/revoke`, {
+      method: "POST",
+    });
+    expect(revoked.status).toBeLessThan(300);
+    expect(await context.getRun(run.id)).toMatchObject({
+      state: "paused",
+      pauseReason: "machine_revoked",
+    });
+    const stopped = await context.call(`/v1/runs/${run.id}/stop`, { method: "POST" });
+    expect(Run.parse(await stopped.json()).state).toBe("cancelled");
+  });
+
+  it("refuses with a code that says what is wrong (R6)", async () => {
+    const context = await setup();
+    const run = await running(context);
+    const resume = await context.call(`/v1/runs/${run.id}/resume`, { method: "POST" });
+    expect(resume.status).toBe(409);
+    expect(ApiError.parse(await resume.json()).code).toBe("run_not_paused");
+    context.client.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [event(run.id, 1, "finished", { outcome: "succeeded" })],
+    });
+    await until(async () => (await context.getRun(run.id)).state === "succeeded");
+    for (const action of ["pause", "stop", "resume"]) {
+      const response = await context.call(`/v1/runs/${run.id}/${action}`, { method: "POST" });
+      expect(ApiError.parse(await response.json()).code).toBe("run_not_active");
+    }
   });
 });

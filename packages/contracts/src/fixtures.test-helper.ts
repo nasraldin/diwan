@@ -266,6 +266,7 @@ export const samples = {
     usage,
     handoffFrom: null,
     checkpointSha: null,
+    pauseReason: null,
   },
   RunEvent: runEvent,
   UsageRecord: {

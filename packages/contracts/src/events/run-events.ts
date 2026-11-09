@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { GitSha, Id, RunUsage, Timestamp } from "../primitives.js";
+import { RunPauseReason } from "../entities/run.js";
 import { publish } from "../registry.js";
 
 /** Normalised run event types every adapter emits (docs/03 §2.5). */
@@ -15,6 +16,7 @@ export const RunEventType = publish(
     "usage",
     "rate_limited",
     "checkpoint",
+    "paused",
     "finished",
     "error",
   ]),
@@ -82,8 +84,33 @@ export const RunEventRateLimited = event(
   }),
 );
 export const RunEventCheckpoint = event("checkpoint", z.object({ sha: GitSha }));
+/**
+ * The run stopped at a safe point without ending: its last event when it pauses (after its
+ * checkpoint), so the server knows the machine is done with it and it can be resumed.
+ */
+export const RunEventPaused = event(
+  "paused",
+  z.object({
+    reason: RunPauseReason.exclude(["machine_lost", "machine_revoked"]).describe(
+      "Why the machine paused it",
+    ),
+  }),
+);
 export const RunEventFinished = event("finished", z.object({ outcome: RunOutcome }));
-export const RunEventError = event("error", z.object({ message: Text, retryable: z.boolean() }));
+export const RunEventError = event(
+  "error",
+  z.object({
+    message: Text.describe("The reason in English, for the run log and as a fallback"),
+    retryable: z.boolean(),
+    code: z
+      .string()
+      .regex(/^[A-Z][A-Z0-9_]{1,63}$/)
+      .optional()
+      .describe(
+        "The runner's or adapter's failure code (e.g. HANDOFF_MISSING); clients show their own text for codes they know",
+      ),
+  }),
+);
 
 export const RunEvent = publish(
   z.discriminatedUnion("type", [
@@ -96,6 +123,7 @@ export const RunEvent = publish(
     RunEventUsage,
     RunEventRateLimited,
     RunEventCheckpoint,
+    RunEventPaused,
     RunEventFinished,
     RunEventError,
   ]),

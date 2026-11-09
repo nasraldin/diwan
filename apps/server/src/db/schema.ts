@@ -394,6 +394,14 @@ export const runs = pgTable(
     checkpointSha: text("checkpoint_sha"),
     /** The last run event applied to this row; replays at or below it are skipped. */
     lastEventSeq: integer("last_event_seq").notNull().default(-1),
+    /** Why a paused run is paused (`RunPauseReason`); null otherwise. */
+    pauseReason: text("pause_reason"),
+    /**
+     * The machine is done with the run: its last event (`paused` or `finished`) is in, or the
+     * server ended or paused it knowing the machine holds nothing. Resume waits for it, so a
+     * continuation never shares the worktree with a run still writing its checkpoint.
+     */
+    machineDone: boolean("machine_done").notNull().default(false),
     createdAt: timestamptz("created_at")
       .notNull()
       .default(sql`clock_timestamp()`),
@@ -404,6 +412,10 @@ export const runs = pgTable(
     check(
       "runs_state",
       sql`${table.state} IN ('queued', 'starting', 'running', 'waiting', 'paused', 'rate_limited', 'handed_off', 'succeeded', 'failed', 'cancelled')`,
+    ),
+    check(
+      "runs_pause_reason",
+      sql`${table.pauseReason} IS NULL OR ${table.pauseReason} IN ('requested', 'runner_stopping', 'outbox_full', 'rate_limited', 'machine_lost', 'machine_revoked')`,
     ),
   ],
 );

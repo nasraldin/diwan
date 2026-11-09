@@ -12,7 +12,7 @@ import { sampleIds, samples } from "./fixtures.test-helper.js";
 const { id, at } = sampleIds;
 
 describe("run events (docs/03 §2.5)", () => {
-  it("has exactly the 11 normalised types", () => {
+  it("has exactly the 12 normalised types", () => {
     expect(RunEventType.options).toEqual([
       "started",
       "activity",
@@ -23,6 +23,7 @@ describe("run events (docs/03 §2.5)", () => {
       "usage",
       "rate_limited",
       "checkpoint",
+      "paused",
       "finished",
       "error",
     ]);
@@ -38,13 +39,34 @@ describe("run events (docs/03 §2.5)", () => {
     usage: { inputTokens: 10, outputTokens: 2, cacheTokens: 0, costUsd: 0.01, exact: true },
     rate_limited: { resetAt: at },
     checkpoint: { sha: "da8930a" },
+    paused: { reason: "runner_stopping" },
     finished: { outcome: "succeeded" },
-    error: { message: "Adapter crashed", retryable: true },
+    error: { message: "Adapter crashed", retryable: true, code: "ADAPTER_FAILED" },
   };
 
   it.each(RunEventType.options)("parses a %s event", (type) => {
     const parsed = RunEvent.safeParse({ runId: id(20), seq: 1, at, type, payload: payloads[type] });
     expect(parsed.error).toBeUndefined();
+  });
+
+  it("keeps the server-only pause reasons out of the runner's paused event", () => {
+    for (const reason of ["machine_lost", "machine_revoked"]) {
+      expect(
+        RunEvent.safeParse({ runId: id(20), seq: 1, at, type: "paused", payload: { reason } })
+          .success,
+      ).toBe(false);
+    }
+  });
+
+  it("reads an error event without a code (older runners, adapters' own errors)", () => {
+    const parsed = RunEvent.parse({
+      runId: id(20),
+      seq: 1,
+      at,
+      type: "error",
+      payload: { message: "Adapter crashed", retryable: true },
+    });
+    expect(parsed.type === "error" && parsed.payload.code).toBeUndefined();
   });
 
   it("rejects a payload that belongs to another type", () => {

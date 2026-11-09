@@ -3,6 +3,7 @@ import {
   Run,
   RunEvent,
   type RunEventPage,
+  RunPauseReason,
   RunStage,
   RunState,
 } from "@diwan/contracts";
@@ -39,6 +40,8 @@ function toRecord(row: Row): RunRecord {
     usageExact: row.usageExact,
     checkpointSha: row.checkpointSha,
     lastEventSeq: row.lastEventSeq,
+    pauseReason: row.pauseReason === null ? null : RunPauseReason.parse(row.pauseReason),
+    machineDone: row.machineDone,
   };
   const run = Run.parse({
     id: row.id,
@@ -70,6 +73,7 @@ function toRecord(row: Row): RunRecord {
     },
     handoffFrom: row.handoffFrom,
     checkpointSha: row.checkpointSha,
+    pauseReason: progress.state === "paused" ? progress.pauseReason : null,
   });
   return {
     run,
@@ -161,6 +165,34 @@ export class RunStore {
     return row === undefined ? null : toRecord(row);
   }
 
+  /** A machine's runs that have not ended, locked. */
+  async activeOn(runnerId: string, tx: Executor): Promise<RunRecord[]> {
+    const rows = await tx
+      .select()
+      .from(runs)
+      .where(and(eq(runs.runnerId, runnerId), inArray(runs.state, [...ACTIVE_RUN_STATES])))
+      .orderBy(asc(runs.createdAt))
+      .for("update");
+    return rows.map(toRecord);
+  }
+
+  /** A machine's runs that have not ended and whose last event it has not sent yet, locked. */
+  async unsettledOn(runnerId: string, tx: Executor): Promise<RunRecord[]> {
+    const rows = await tx
+      .select()
+      .from(runs)
+      .where(
+        and(
+          eq(runs.runnerId, runnerId),
+          eq(runs.machineDone, false),
+          inArray(runs.state, [...ACTIVE_RUN_STATES]),
+        ),
+      )
+      .orderBy(asc(runs.createdAt))
+      .for("update");
+    return rows.map(toRecord);
+  }
+
   /** Active runs oldest first (Home › Running now), or the latest 50 newest first. */
   async list(scope: "active" | "recent"): Promise<Run[]> {
     const rows =
@@ -174,13 +206,27 @@ export class RunStore {
     return rows.map((row) => toRecord(row).run);
   }
 
+  /**
+   * The server's own state change: an owner's pause (`pauseReason`), a run ended or paused
+   * without its machine (`machineDone: true`), a handed-off run.
+   */
   async setState(
     id: string,
     state: RunState,
     endedAt: Date | null,
     tx: Executor,
+    extra: { pauseReason?: RunPauseReason | null; machineDone?: boolean } = {},
   ): Promise<RunRecord> {
-    const [row] = await tx.update(runs).set({ state, endedAt }).where(eq(runs.id, id)).returning();
+    const [row] = await tx
+      .update(runs)
+      .set({
+        state,
+        endedAt,
+        pauseReason: state === "paused" ? (extra.pauseReason ?? null) : null,
+        ...(extra.machineDone === undefined ? {} : { machineDone: extra.machineDone }),
+      })
+      .where(eq(runs.id, id))
+      .returning();
     if (row === undefined) throw new Error(`run ${id} is missing`);
     return toRecord(row);
   }
@@ -208,6 +254,8 @@ export class RunStore {
         usageExact: next.usageExact,
         checkpointSha: next.checkpointSha,
         lastEventSeq: next.lastEventSeq,
+        pauseReason: next.pauseReason,
+        machineDone: next.machineDone,
       })
       .where(eq(runs.id, runId))
       .returning();
