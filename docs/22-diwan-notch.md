@@ -87,7 +87,7 @@ Notch settings replaces content inside the existing attached shell, preserving t
 
 - Presence: enable, display, attached/floating safe fallback, global shortcut, full-screen behaviour and startup animation.
 - Activities: visible pages/order; sessions, tools, usage, attachments and task summaries. Future widgets remain unavailable until implemented.
-- Character/motion: character picker (Robot, Monkey, Donkey, Man, Woman), static brand symbol, follow system/reduce motion, replay in preview, and the notch style picker (Notch, Floating). See [Characters and notch styles](#characters-and-notch-styles).
+- Character/motion: character picker (Robot, Smiling robot, Monkey, Donkey, Man, Woman), static brand symbol, follow system/reduce motion, replay in preview, and the notch style picker (Notch, Floating). See [Characters and notch styles](#characters-and-notch-styles).
 - Attention/privacy: allowed peeks, task grouping, notification routing/quiet-hours links, lock redaction and attachment recipient requirements.
 
 Device presentation preferences live in a versioned local store validated through narrow IPC. They are not a new policy scope. Authoritative routing and policies remain in the central settings model. Changing appearance never changes provider budgets, tool permissions or account selection. Corrupt values fall back safely; a removed display resolves to an available display.
@@ -224,13 +224,14 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 
 | Setting | Key | Values | Default |
 |---|---|---|---|
-| Character · الشخصية | `notch.character` | `robot-v1`, `monkey-v1`, `donkey-v1`, `man-v1`, `woman-v1` | `robot-v1` |
+| Character · الشخصية | `notch.character` | `robot-v1`, `robot-v2`, `monkey-v1`, `donkey-v1`, `man-v1`, `woman-v1` | `robot-v1` |
 | Notch style · نمط الشريط | `notch.style` | `notch-v1`, `floating-v1` | `notch-v1` |
 | Character colour · لون الشخصية | `notch.characterColour` | `graphite`, `indigo`, `violet`, `ocean` | `graphite` |
 
 | Option | English | Arabic |
 |---|---|---|
 | `robot-v1` | Robot | روبوت |
+| `robot-v2` | Smiling robot | روبوت مبتسم |
 | `monkey-v1` | Monkey | قرد |
 | `donkey-v1` | Donkey | حمار |
 | `man-v1` | Man | رجل |
@@ -240,9 +241,11 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 
 **Characters.** `Notch Character` (`111:870`, 240×220) and `Notch Identity` (`112:826`, 44×28) have one variant per character. Every character shares the satin-graphite body, the 1.2px spectral rim, the brand glow and the two Diwan eyes at the same spacing, so the startup choreography and the eye anchor work unchanged. Robot v1 is the original body. Monkey v1 has a round head, side ears, a lighter heart-shaped face mask, nostrils and a small smile. Donkey v1 has tall tilted ears with lighter inner ears, a forelock, a long face and a lighter muzzle with nostrils. Face masks, inner ears and muzzles use one lighter satin gradient (RGB 84/89/133 → 51/59/87 → 26/33/51) with a soft upper highlight. In the 44×28 identity, Monkey adds two round ear outlines beside the eyes and Donkey two tilted ear outlines above them, both in the spectral rim stroke.
 
-**Human characters.** Man v1 and Woman v1 use their own soft toy style (owner reference), not the satin material: warm skin, brown hair, large glossy coloured eyes with white highlights, rounded clay shading. Man v1 has cream skin, curly hair, heavy brows, round ears, a full beard and an "o" mouth, with pink eyes. Woman v1 has deep brown skin, a top bun, a flower clip, a pink nose, blush, an open smile and orange eyes. For the humans, `Colour` changes only clothing and the flower; Graphite is the reference look (teal tee, coral top). Their eyes are larger than the Diwan eyes and do not sit on the shared eye anchor, so startup needs its own choreography. Not designed yet for the humans: their `Notch Identity` mark, `Notch Avatar` poses, startup sequence and the settings picker chips.
+**Human characters.** Man v1 and Woman v1 use their own soft toy style (owner reference), not the satin material: warm skin, brown hair, large glossy coloured eyes with white highlights, rounded clay shading. Man v1 has cream skin, curly hair, heavy brows, round ears, a full beard and an "o" mouth, with black eyes. Woman v1 has deep brown skin, a top bun, a flower clip, a pink nose, blush, an open smile and orange eyes. For the humans, `Colour` changes only clothing and the flower; Graphite is the reference look (teal tee, coral top). Their eyes are larger than the Diwan eyes and do not sit on the shared eye anchor, so startup needs its own choreography. Not designed yet for the humans: their `Notch Identity` mark, `Notch Avatar` poses, startup sequence and the settings picker chips.
 
-**Full body.** `Notch Character · Full body` (`169:3229`, 240×420) puts each linked head on a body for larger animated moments. Robot floats on a thruster with hover hands; Monkey wears a hoodie and sneakers; Donkey a scarf and messenger bag; Man a tee with rolled sleeves, brown trousers and maroon shoes, both hands raised to his cheeks; Woman a ruffle-sleeve top, light leggings and white sneakers with mustard accents, waving. Each moving part is a `Rig · …` layer that rotates around its top centre.
+**Robot v2.** Robot v1 with a glowing cyan smile under the eyes (same eye gradient). Robot v1 stays mouthless.
+
+**Full body and motion.** `Notch Character · Full body` (`169:3229`, 240×420, ground y380) puts each linked head on one shared jointed rig, so every character moves the same way: root (hips), neck, shoulder → elbow → wrist, hip → knee → ankle, plus a tail for Monkey and Donkey. Each joint is a `Rig · …` frame whose origin is the pivot; rotate it to move everything below it. Arms are drawn in front of the head, legs behind the torso. The board *Characters · Motion guide* (`216:3480`) shows all six characters in 13 key poses (idle, walk A/B, run, jump crouch/air, wave, point, celebrate, think, typing, surprised, tired). Pivots, sign rules and every pose angle are in `docs/design-evidence/NOTCH/rig/notch-character-rig.json`; implementations read angles from there, never by eye. The rig is front-facing: travel left/right uses the walk/run loop plus translation and a small root lean. A side view is not designed.
 
 **Idle versus interacting.** At rest and in passive peeks (Resting, Running peek, progress, completion), the notch shows only the eyes (`Notch Identity`). As soon as the owner interacts (hover, press, Ask Diwan, typing, a question reply), the eyes grow into the full character (`Notch Avatar`, `119:944`). In the notch it is shown at 64×58, centred in a top band that grows from 44px to 66px; the content below moves down 22px and the shell outline is redrawn at the new height (never stretched). The face then follows the real conversation state:
 

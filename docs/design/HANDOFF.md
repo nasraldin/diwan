@@ -380,3 +380,11 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Owner wanted the humans to look like their reference, not like the satin animals. Redrew Man v1 and Woman v1 (faces in `111:870`, bodies in `169:3229`) as soft toy figures: radial clay shading, warm skin and hair, glossy pink (Man) and orange (Woman) eyes, beard/curly hair and top bun/flower. `Colour` now changes clothing only; Graphite = reference colours.
 - The owner had copied the full-body board as **Characters · Full body V1** (`202:3132`). Its human heads were instances of the shared faces, so the redraw changed them. Fixed: V1 now uses a frozen copy, `Notch Character · Humans V1 (frozen)` (`205:3720`), recreated from the first satin humans. Lesson: a copied board still follows its linked heads; freeze or detach heads when snapshotting a version.
 - Open: humans don't use the shared eye anchor, so they need their own startup/identity/avatar design.
+
+### One rig, Robot v2 and motion guide · 2026-11-10
+
+- Owner feedback: bodies were inconsistent (arms not coming out of the body). Rebuilt all 24 full bodies on one jointed rig with the same joint positions; each joint is a pivot frame (`Rig · shoulder/elbow/wrist/hip/knee/ankle start|end`, `Rig · neck`, `Rig · root`, `Rig · tail`). Feet point outward.
+- Added Robot v2 (Robot v1 + glowing smile) to `Notch Character` and the full-body set; the face set grew one row, so sections below on page 06 moved down 300px (positions only). Man v1 eyes are now black.
+- Snapshot before the rebuild: **Characters · Full body V2 (toy humans)** (`208:3456`, heads detached, frozen). V1 board untouched.
+- New board **Characters · Motion guide** (`216:3480`): 6 characters × 13 poses as detached copies (Figma can't rotate layers inside instances). Angles and pivots in `docs/design-evidence/NOTCH/rig/notch-character-rig.json`.
+- Open: Notch Identity / Avatar / startup for Robot v2 and the humans; settings picker chips for the new characters; a side view if the owner wants true profile walking.

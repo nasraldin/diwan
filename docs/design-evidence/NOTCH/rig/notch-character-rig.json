@@ -1,0 +1,40 @@
+{
+  "source": "Figma Diwan — Notch, page 06: component set 'Notch Character · Full body' (169:3229), board 'Characters · Motion guide' (216:3480)",
+  "canvas": { "width": 240, "height": 420, "ground": 380 },
+  "characters": ["robot-v1", "robot-v2", "monkey-v1", "donkey-v1", "man-v1", "woman-v1"],
+  "rotationSign": "Figma rotation: positive = counter-clockwise on screen. Pose angles below are 'outward' degrees; apply start side as -angle and end side as +angle. Neck and root angles are applied as-is.",
+  "joints": {
+    "root":           { "pivot": [120, 302], "parent": null,       "note": "hip centre; moves/rotates the whole body. Floor shadow is outside the root." },
+    "neck":           { "pivot": [120, 206], "parent": "root" },
+    "shoulder.start": { "pivot": [76, 222],  "parent": "root" },
+    "elbow.start":    { "pivot": [76, 266],  "parent": "shoulder.start" },
+    "wrist.start":    { "pivot": [76, 306],  "parent": "elbow.start", "note": "monkey forearm is 50, so wrist at y 316" },
+    "shoulder.end":   { "pivot": [164, 222], "parent": "root" },
+    "elbow.end":      { "pivot": [164, 266], "parent": "shoulder.end" },
+    "wrist.end":      { "pivot": [164, 306], "parent": "elbow.end" },
+    "hip.start":      { "pivot": [104, 302], "parent": "root" },
+    "knee.start":     { "pivot": [104, 334], "parent": "hip.start" },
+    "ankle.start":    { "pivot": [104, 366], "parent": "knee.start" },
+    "hip.end":        { "pivot": [136, 302], "parent": "root" },
+    "knee.end":       { "pivot": [136, 334], "parent": "hip.end" },
+    "ankle.end":      { "pivot": [136, 366], "parent": "knee.end" },
+    "tail":           { "pivot": { "monkey-v1": [150, 298], "donkey-v1": [158, 296] }, "parent": "root" }
+  },
+  "drawOrder": ["floor shadow", "glow (satin characters)", "root: tail, legs, torso, neck/head, arms"],
+  "rest": { "shoulder": [8, 8], "elbow": [-6, -6] },
+  "poses": {
+    "idle":         { "shoulder": [8, 8],     "elbow": [-6, -6], "note": "loop a 2 px breathe on root" },
+    "walk-a":       { "shoulder": [-6, 24],   "elbow": [-10, -30], "hip": [50, 0], "knee": [-60, 0], "ankle": [10, 0], "rootRotate": -3 },
+    "walk-b":       { "shoulder": [24, -6],   "elbow": [-30, -10], "hip": [0, 50], "knee": [0, -60], "ankle": [0, 10], "rootRotate": 3, "note": "loop walk-a -> walk-b, 220 ms each; translate the character while looping" },
+    "run":          { "shoulder": [-20, 50],  "elbow": [-20, -70], "hip": [65, 0], "knee": [-80, 0], "ankle": [15, 0], "rootRotate": -6, "rootY": -10, "note": "mirror for the second key" },
+    "jump-crouch":  { "shoulder": [30, 30],   "elbow": [10, 10],   "hip": [40, 40], "knee": [-80, -80], "ankle": [40, 40], "rootY": 16 },
+    "jump-air":     { "shoulder": [160, 160], "elbow": [10, 10],   "hip": [30, 30], "knee": [-60, -60], "ankle": [20, 20], "rootY": -50, "shadowWidth": 70 },
+    "wave":         { "shoulder": [8, 110],   "elbow": [-6, 60],   "neck": 6, "note": "rock end elbow between 40 and 70" },
+    "point":        { "shoulder": [40, 90],   "elbow": [-110, 0],  "neck": -6 },
+    "celebrate":    { "shoulder": [150, 150], "elbow": [20, 20],   "hip": [10, 10], "rootY": -10 },
+    "think":        { "shoulder": [-10, -10], "elbow": [-80, -160], "neck": 8 },
+    "typing":       { "shoulder": [10, 10],   "elbow": [-100, -100], "note": "alternate elbows by ±8°" },
+    "surprised":    { "shoulder": [60, 60],   "elbow": [60, 60],   "rootY": -6 },
+    "tired":        { "shoulder": [2, 2],     "elbow": [0, 0],     "neck": -12 }
+  }
+}
