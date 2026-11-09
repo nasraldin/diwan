@@ -66,3 +66,15 @@ New: Toolbar Controls, Layout Switch, Logo/Symbol, Diwan Avatar, Chat Bubble, Co
 ## Open questions (owner)
 - Real Touch ID proof needs the owner's Developer ID build with a provisioning profile (docs/14 §5 steps).
 - Figma has no frames for: confirm-password mismatch, setup-code field on a server, Touch ID unavailable, server errors other than unreachable, B2 custom days, sign-in on this Mac (no host), the toolbar "More" menu.
+
+## Verification (merged with origin/main 0b1df03)
+```
+pnpm verify
+ Tasks:    49 successful, 49 total
+@diwan/desktop:test:  ✓ e2e/first-run.e2e.test.ts (13 tests)
+@diwan/desktop:test:  ✓ e2e/shell.e2e.test.ts (9 tests)
+@diwan/desktop:test:  ✓ e2e/app.e2e.test.ts (1 test)
+@diwan/desktop:test:       Tests  324 passed | 11 skipped (335)
+@diwan/server:test:       Tests  382 passed (382)
+US-14 timings (s from launch): {"windowShown":0.8,"whereAnswered":0.9,"ownerCreated":3.8,"touchIdAdded":3.9,"aboutSaved":4,"workspaceCreated":4.2}
+```
