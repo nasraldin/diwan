@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { devNull, homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
@@ -1170,7 +1170,8 @@ describe("RunManager", () => {
 
     it("(d) git never sees the runner's own environment", async () => {
       const { home, runs, events } = await setup(
-        () => `${STARTED} require('node:fs').writeFileSync('refund.ts', ''); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+        () =>
+          `${STARTED} require('node:fs').writeFileSync('refund.ts', ''); ${WRITE_HANDOFF} ${SUCCEEDED}`,
       );
       // A git on PATH that records the environment it was given, then runs the real git.
       const realGit = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
@@ -1179,7 +1180,7 @@ describe("RunManager", () => {
       const seen = join(wrapper, "env.txt");
       await writeFile(
         join(wrapper, "git"),
-        `#!/bin/sh\nenv >> '${seen}'\necho --- >> '${seen}'\nexec '${realGit}' "$@"\n`,
+        `#!/bin/sh\necho "ARGS $*" >> '${seen}'\nenv >> '${seen}'\necho --- >> '${seen}'\nexec '${realGit}' "$@"\n`,
         { mode: 0o755 },
       );
       const path = process.env["PATH"];
@@ -1198,8 +1199,15 @@ describe("RunManager", () => {
       expect(calls.length).toBeGreaterThan(3);
       for (const call of calls) {
         expect(call).not.toContain("runner-only-value-7f3a");
-        expect(call).toContain(`HOME=${join(home.cache, "git-home")}\n`);
         expect(call).toContain("GIT_CONFIG_NOSYSTEM=1\n");
+        if (call.startsWith("ARGS config --global --includes")) {
+          // Reading the owner's name, email and ignore file: values only, nothing runs.
+          expect(call).toContain(`HOME=${homedir()}\n`);
+        } else {
+          expect(call).toContain(`HOME=${join(home.cache, "git-home")}\n`);
+          expect(call).toContain(`GIT_CONFIG_GLOBAL=${devNull}\n`);
+          expect(call).toMatch(/^ARGS --no-pager --git-dir=/u);
+        }
       }
     });
   });

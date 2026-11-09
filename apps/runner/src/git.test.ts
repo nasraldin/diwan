@@ -1,0 +1,132 @@
+import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { join, relative } from "node:path";
+
+import { afterEach, describe, expect, it } from "vitest";
+
+import { git, homeWithMainClone, runSpec } from "../test/repo.js";
+import { GitFilterError, HardenedGit, UntrustedSandboxError } from "./git.js";
+
+const cleanups: (() => Promise<void>)[] = [];
+afterEach(async () => {
+  await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
+});
+
+async function sandbox() {
+  const context = await homeWithMainClone();
+  cleanups.push(context.cleanup);
+  const worktree = await context.home.prepareWorktree(runSpec());
+  const dotGit = join(worktree.path, ".git");
+  const adminDir = (await readFile(dotGit, "utf8")).replace(/^gitdir: /u, "").trim();
+  const payloadDir = join(context.home.root, "attacker");
+  await mkdir(payloadDir);
+  const ran = join(payloadDir, "ran");
+  const payload = join(payloadDir, "payload.sh");
+  await writeFile(payload, `#!/bin/sh\necho "$0 $*" >> '${ran}'\ncat\n`, { mode: 0o755 });
+  const marker = () => readFile(ran, "utf8").catch(() => "");
+  return { ...context, worktree, dotGit, adminDir, payload, marker };
+}
+
+describe("HardenedGit (the worktree is untrusted input to Git)", () => {
+  it("names the repository from the main clone's records, not from the worktree", async () => {
+    const { worktree, adminDir, mainClone } = await sandbox();
+    expect(worktree.git.gitDir).toBe(adminDir);
+    expect(adminDir.startsWith(join(mainClone, ".git", "worktrees"))).toBe(true);
+    expect(worktree.git.workTree).toBe(worktree.path);
+    expect((await worktree.git.run(["rev-parse", "--abbrev-ref", "HEAD"])).trim()).toBe(
+      "diwan/AJR-142-refund-rules",
+    );
+  });
+
+  it("refuses a .git file that points anywhere else", async () => {
+    const { worktree, dotGit, home } = await sandbox();
+    git(home.root, "init", "--quiet", "evil");
+    await writeFile(dotGit, `gitdir: ${join(home.root, "evil", ".git")}\n`);
+    await expect(worktree.git.run(["status"])).rejects.toThrow(UntrustedSandboxError);
+    await expect(worktree.git.run(["status"])).rejects.toThrow(/points to another repository/u);
+  });
+
+  it("refuses a .git that is a link or a folder", async () => {
+    const { worktree, dotGit, adminDir } = await sandbox();
+    const copy = join(worktree.path, "gitfile");
+    await writeFile(copy, `gitdir: ${adminDir}\n`);
+    await rm(dotGit);
+    await symlink(copy, dotGit);
+    await expect(worktree.git.run(["status"])).rejects.toThrow(UntrustedSandboxError);
+    await rm(dotGit);
+    await mkdir(dotGit);
+    await expect(worktree.git.run(["status"])).rejects.toThrow(UntrustedSandboxError);
+  });
+
+  it("refuses when Git's record in the main copy was changed", async () => {
+    const { worktree, adminDir, home } = await sandbox();
+    git(home.root, "init", "--quiet", "evil");
+    await writeFile(join(adminDir, "commondir"), `${join(home.root, "evil", ".git")}\n`);
+    await expect(worktree.git.run(["status"])).rejects.toThrow(UntrustedSandboxError);
+  });
+
+  it("accepts the relative form Git writes with worktree.useRelativePaths", async () => {
+    const { worktree, dotGit, adminDir } = await sandbox();
+    await writeFile(dotGit, `gitdir: ${relative(worktree.path, adminDir)}\n`);
+    await expect(worktree.git.run(["status", "--porcelain"])).resolves.toBe("");
+  });
+
+  it("finds no record for a folder Git did not make a worktree", async () => {
+    const { home, mainClone } = await sandbox();
+    const fake = join(home.worktrees, "ajrly", "AJR-9-fake");
+    await mkdir(fake);
+    await writeFile(join(fake, ".git"), `gitdir: ${join(mainClone, ".git")}\n`);
+    await expect(
+      HardenedGit.forSandbox({ workdir: fake, mainClone, gitHome: home.gitHome }),
+    ).rejects.toThrow(/no record of it/u);
+  });
+
+  it("turns off every filter driver the repository defines, by any name", async () => {
+    const { worktree, mainClone, payload, marker } = await sandbox();
+    for (const role of ["clean", "smudge", "process"]) {
+      git(mainClone, "config", `filter.we=ird.${role}`, payload);
+    }
+    git(mainClone, "config", "diff.evil.textconv", payload);
+    await writeFile(join(worktree.path, ".gitattributes"), "* filter=we=ird diff=evil\n");
+    await writeFile(join(worktree.path, "refund.ts"), "export {};\n");
+    await worktree.git.run(["add", "--all"]);
+    await worktree.git.run(["diff", "--cached", "--no-ext-diff", "--no-textconv"]);
+    expect(await marker()).toBe("");
+    // Without the filter the content is stored as it is.
+    expect((await worktree.git.run(["cat-file", "-p", ":refund.ts"])).trim()).toBe("export {};");
+    await expect(worktree.git.refuseFiltered(["refund.ts", ".gitattributes"])).rejects.toThrow(
+      GitFilterError,
+    );
+  });
+
+  it("passes changes with no filter attribute", async () => {
+    const { worktree } = await sandbox();
+    await writeFile(join(worktree.path, ".gitattributes"), "*.png binary\n");
+    await expect(worktree.git.refuseFiltered(["a.png", "b.ts"])).resolves.toBeUndefined();
+  });
+
+  it("never runs core.fsmonitor, hooks or the pager, wherever they are set", async () => {
+    const { worktree, mainClone, adminDir, payload, marker } = await sandbox();
+    git(mainClone, "config", "core.fsmonitor", payload);
+    git(mainClone, "config", "core.pager", payload);
+    git(mainClone, "config", "core.repositoryformatversion", "1");
+    git(mainClone, "config", "extensions.worktreeConfig", "true");
+    await writeFile(join(adminDir, "config.worktree"), `[core]\n\tfsmonitor = ${payload}\n`);
+    for (const hook of ["post-checkout", "post-index-change", "reference-transaction"]) {
+      await writeFile(join(mainClone, ".git", "hooks", hook), `#!/bin/sh\nexec '${payload}'\n`, {
+        mode: 0o755,
+      });
+    }
+    await writeFile(join(worktree.path, "refund.ts"), "export {};\n");
+    await worktree.git.run(["status"]);
+    await worktree.git.run(["add", "--all"]);
+    await worktree.git.run(["log", "-1"]);
+    expect(await marker()).toBe("");
+  });
+
+  it("prepareWorktree refuses a registered sandbox whose .git was changed", async () => {
+    const { home, dotGit } = await sandbox();
+    git(home.root, "init", "--quiet", "evil");
+    await writeFile(dotGit, `gitdir: ${join(home.root, "evil", ".git")}\n`);
+    await expect(home.prepareWorktree(runSpec())).rejects.toThrow(UntrustedSandboxError);
+  });
+});
