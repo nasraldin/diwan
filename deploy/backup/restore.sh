@@ -113,6 +113,13 @@ reopen() {
   done
 }
 trap 'reopen; [ -z "$cleanup" ] || rm -rf "$cleanup"' EXIT
+# sh runs the EXIT trap on exit, not on a signal it does not trap: turn the catchable ones
+# (Ctrl-C, a closed terminal, `docker compose exec` stopped) into an exit so the databases are
+# opened again. SIGKILL cannot be caught; `diwan-backup heal-access` (the db-access step of
+# every `docker compose up`) repairs that case.
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 for database in $DATABASES; do
   psql_admin -c "REVOKE CONNECT ON DATABASE $database FROM PUBLIC, $(owner_of "$database")"
   closed="$closed $database"

@@ -12,6 +12,8 @@
 #   diwan-backup prune        apply the retention below
 #   diwan-backup check        healthcheck: the newest nightly set is younger than
 #                             DIWAN_BACKUP_MAX_AGE_HOURS (26)
+#   diwan-backup heal-access  give each database's role back CONNECT if a restore that was
+#                             killed (SIGKILL) left it closed; waits for any running restore
 #   diwan-backup next-run [EPOCH]  when the next nightly set is due (seconds since the epoch)
 #
 # A set is a folder /backups/<UTC time>Z[-label] holding <database>.dump, SHA256SUMS and
@@ -238,6 +240,41 @@ run() {
   done
 }
 
+# The role that owns each database (deploy/postgres/init.sh).
+owner_of() {
+  case "$1" in
+    diwan) echo diwan ;;
+    *) echo temporal ;;
+  esac
+}
+
+# A restore closes the databases to their roles (REVOKE CONNECT) and opens them again when it
+# ends, even on Ctrl-C or TERM. Only a SIGKILL (docker compose stop/restart backup mid-restore)
+# leaves them closed, and then nothing can connect. This runs before Temporal and the server
+# on every `up` and puts CONNECT back. It waits for the backup lock, so it never reopens a
+# database a running restore has closed.
+heal_access() {
+  exec 9>"$BACKUPS/.lock"
+  flock -w 900 9 || fail "a restore or backup has held the lock for 15 minutes; try again when it ends"
+  connect
+  for database in $DATABASES; do
+    owner=$(owner_of "$database")
+    state=$(psql --no-psqlrc --set ON_ERROR_STOP=1 --tuples-only --no-align --dbname=postgres -c \
+      "SELECT has_database_privilege('$owner', datname, 'CONNECT') FROM pg_database WHERE datname = '$database'")
+    case "$state" in
+      t) ;;
+      f)
+        psql --no-psqlrc --set ON_ERROR_STOP=1 --quiet --dbname=postgres \
+          -c "GRANT CONNECT ON DATABASE $database TO $owner"
+        log "reopened $database to $owner (a restore was cut off before it finished)"
+        ;;
+      "") log "no database $database yet" ;;
+      *) fail "unexpected answer about $database: $state" ;;
+    esac
+  done
+  log "database access checked"
+}
+
 check() {
   newest=$(sets "$NIGHTLY_PATTERN" | head -n 1)
   [ -n "$newest" ] || fail "no nightly set yet"
@@ -269,9 +306,10 @@ case "${1:-run}" in
     check_settings
     locked prune
     ;;
+  heal-access) heal_access ;;
   next-run)
     check_settings
     next_run "${2:-$(date +%s)}"
     ;;
-  *) fail "unknown command $1 (run, now, list, sums, export, check, prune, next-run)" ;;
+  *) fail "unknown command $1 (run, now, list, sums, export, check, prune, heal-access, next-run)" ;;
 esac

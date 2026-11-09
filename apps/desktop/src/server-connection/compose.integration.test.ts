@@ -197,6 +197,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       .sort();
     expect(services).toEqual([
       "backup running healthy 0",
+      "db-access exited  0",
       "postgres running healthy 0",
       "secrets exited  0",
       "server running healthy 0",
@@ -550,6 +551,77 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     ) as { workflowExecutionInfo?: { status?: string } };
     expect(described.workflowExecutionInfo?.status).toBe("WORKFLOW_EXECUTION_STATUS_RUNNING");
   }, 900_000);
+
+  const canConnect = async (stack: Stack) =>
+    (
+      await stack.psql(
+        "postgres",
+        `SELECT string_agg(datname || '=' || has_database_privilege(
+           CASE datname WHEN 'diwan' THEN 'diwan' ELSE 'temporal' END, datname, 'CONNECT'), ',' ORDER BY datname)
+         FROM pg_database WHERE datname IN ('diwan', 'temporal', 'temporal_visibility')`,
+      )
+    ).trim();
+  const OPEN = "diwan=true,temporal=true,temporal_visibility=true";
+
+  it("opens the databases again when a restore is stopped by a signal (TERM)", async () => {
+    await second.ok(["stop", "server", "temporal"]);
+    const set =
+      (await second.ok(["exec", "-T", "backup", "diwan-backup", "list"])).trim().split("\n")[0] ??
+      "";
+    // Test double: the pre-restore set stalls, so the signal lands while the databases are
+    // closed. It lives in the backups volume: Docker mounts /tmp noexec.
+    await second.ok([
+      "exec",
+      "-T",
+      "backup",
+      "sh",
+      "-c",
+      'mkdir -p /backups/.stub && printf "#!/bin/sh\\nexec sleep 60\\n" >/backups/.stub/diwan-backup && chmod +x /backups/.stub/diwan-backup',
+    ]);
+    const restore = second.compose([
+      "exec",
+      "-T",
+      "-e",
+      "PATH=/backups/.stub:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "backup",
+      "diwan-restore",
+      set,
+    ]);
+    const deadline = Date.now() + 30_000;
+    while ((await canConnect(second)) === OPEN && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    expect(await canConnect(second)).toBe("diwan=false,temporal=false,temporal_visibility=false");
+    await second.ok([
+      "exec",
+      "-T",
+      "backup",
+      "sh",
+      "-c",
+      'pkill -TERM -f "^/bin/sh /usr/local/bin/diwan-restore"; pkill -TERM -x sleep',
+    ]);
+    const stopped = await restore;
+    expect(stopped.code).toBe(143);
+    expect(await canConnect(second)).toBe(OPEN);
+    await second.ok(["exec", "-T", "backup", "rm", "-rf", "/backups/.stub"]);
+    await second.up();
+  }, 180_000);
+
+  it("heals databases a killed restore left closed on the next up", async () => {
+    // What a SIGKILL mid-restore leaves behind: every role locked out of its database.
+    await second.ok(["stop", "server", "temporal"]);
+    await second.psql(
+      "postgres",
+      "REVOKE CONNECT ON DATABASE diwan FROM PUBLIC, diwan; REVOKE CONNECT ON DATABASE temporal FROM PUBLIC, temporal; REVOKE CONNECT ON DATABASE temporal_visibility FROM PUBLIC, temporal",
+    );
+    expect(await canConnect(second)).toBe("diwan=false,temporal=false,temporal_visibility=false");
+    await second.up();
+    expect(await canConnect(second)).toBe(OPEN);
+    expect(await second.ok(["logs", "db-access"])).toMatch(/reopened diwan to diwan/);
+    await expect(checkServer(second.url, { tailnet: noTailscale })).resolves.toMatchObject({
+      next: "sign_in",
+    });
+  }, 300_000);
 
   it("loads a crafted dump as the database's own role, so it cannot gain superuser", async () => {
     // A dump whose table check calls a function that tries RESET ROLE and CREATE ROLE … SUPERUSER

@@ -8,6 +8,7 @@ Architecture: [docs/03 §5](../docs/03-architecture.md#5-deployment-personal). S
 |---|---|---|
 | `secrets` | postgres 18.6 | One-shot: makes any missing secret in the `secrets` volume, each file owned by the one user that reads it |
 | `postgres` | postgres 18.6 | Databases `diwan`, `temporal`, `temporal_visibility`; roles `diwan` and `temporal` (no superuser, no CREATEDB) |
+| `db-access` | postgres 18.6 | One-shot: gives the roles back CONNECT if a killed restore left it revoked |
 | `temporal-schema` | temporalio/admin-tools 1.32.2 | One-shot: creates or upgrades Temporal's two schemas |
 | `temporal` | temporalio/server 1.32.2 | Temporal with Postgres persistence (not the dev server) |
 | `temporal-namespace` | temporalio/admin-tools 1.32.2 | One-shot: namespace `default`, 30-day history retention |
@@ -182,6 +183,12 @@ On the same stack or a fresh one (a new server, or after losing the volumes):
    Each dump is loaded by `pg_restore` connected as that database's own role (`diwan` or
    `temporal`), never as the superuser, so SQL in a crafted dump has that role's rights only.
 4. `docker compose up -d --wait`. Devices sign in again with their existing credentials.
+
+If a restore is interrupted, nothing is replaced unless it got past the drop; Ctrl-C, a closed
+terminal or TERM open the databases again at once. Only a kill (`docker compose stop` or
+`restart backup` mid-restore) can leave them closed to their roles: the next
+`docker compose up -d --wait` repairs that in its `db-access` step (`docker compose logs
+db-access` says what it reopened). Then run the restore again.
 
 The integration test (`apps/desktop/src/server-connection/compose.integration.test.ts`) runs
 this whole procedure: dump, fresh stack, key import, restore, then compares exact row counts in

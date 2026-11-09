@@ -78,11 +78,30 @@ services:
       start_period: 60s
       start_interval: 2s
 
+  # One-shot: gives the roles back CONNECT if a restore was killed mid-way (diwan-backup
+  # heal-access); waits for a running restore instead of interfering with it.
+  db-access:
+    <<: *one-shot
+    image: *postgres-image
+    user: "999:999"
+    depends_on:
+      postgres: { condition: service_healthy }
+    entrypoint: ["/usr/local/bin/diwan-backup"]
+    command: ["heal-access"]
+    volumes:
+      - ${DIWAN_BACKUP_DIR:-backups}:/backups
+      - secrets:/run/diwan-secrets:ro
+      - ./backup/backup.sh:/usr/local/bin/diwan-backup:ro
+    tmpfs:
+      - /tmp:uid=999,gid=999,mode=0700
+    networks: [backend]
+
   temporal-schema:
     <<: *one-shot
     image: *temporal-admin-image
     depends_on:
       postgres: { condition: service_healthy }
+      db-access: { condition: service_completed_successfully }
     entrypoint: ["/bin/sh", "/usr/local/bin/diwan-temporal-schema"]
     environment:
       POSTGRES_SEEDS: postgres
@@ -146,6 +165,7 @@ services:
     image: diwan-server:${DIWAN_SERVER_TAG:-local}
     depends_on:
       postgres: { condition: service_healthy }
+      db-access: { condition: service_completed_successfully }
     environment:
       # docs/03 §2.1 Modes; .env.example explains each. Inside the container the server
       # listens on every interface; what the host exposes is the `ports` line below.

@@ -71,6 +71,20 @@ connect to it (A2 "On my server"). Merged origin/main at 2985faa (DIW-108 runner
   defaults to label `manual`; health and catch-up look at nightly sets only; test); upstream link
   → temporalio/temporal-server-operations/compose.
 
+## Round-2 review (coordinator, @ 2c24e7e: approve + R10)
+- R10: restore traps INT/TERM/HUP into `exit`, so its EXIT trap reopens the databases; for a
+  SIGKILL, a new one-shot `db-access` step (`diwan-backup heal-access`, before temporal-schema
+  and the server) re-grants CONNECT to the owner roles, waiting for the backup lock so it never
+  touches a running restore; logged per database. README §5 recovery note.
+  Tests: "opens the databases again when a restore is stopped by a signal (TERM)" (exit 143,
+  CONNECT back) and "heals databases a killed restore left closed on the next up". Mutation:
+  without the traps / with heal-access a no-op, both fail.
+- Images: `diwan-server:dev` (my manual `docker build` in round 1) and `diwan-server:local` (built
+  by my first manual `docker compose up`, and rebuilt by every suite run before R6) were removed
+  by my own cleanup after round 1 (`docker image rm diwan-server:dev diwan-server:local`). If the
+  reviewer's run had rebuilt `:local`, that removal took theirs too. Both are rebuilt from this
+  branch now. The suite no longer touches either tag (R6).
+
 ## Follow-up proposals (owner decision; not in this PR)
 - **CI workflow for the compose suite** (`.github/**` is outside DIW-115's scope). A non-required
   workflow, e.g. `.github/workflows/deploy.yml`, on `pull_request` with a path filter covering
