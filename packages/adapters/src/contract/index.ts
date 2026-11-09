@@ -52,7 +52,15 @@ export interface AdapterContractSubject {
      * script must report usage at least twice (two turns, or cumulative totals that grow), so
      * the delta rule is really exercised.
      */
-    usage: { script: Script; expect: RunUsage[] };
+    usage: {
+      script: Script;
+      expect: RunUsage[];
+      /**
+       * For a CLI that reports usage once per turn and can only start another turn when the
+       * owner answers (Codex): the answer the suite sends when the script asks a question.
+       */
+      answer?: string;
+    };
     /** The provider's usage limit: `rate_limited`, then the stream ends without `finished`. */
     rateLimited: { script: Script; resetAt: string | null };
     /** The agent reports a failure (signed out, say): an `error`, then `finished { failed }`. */
@@ -199,8 +207,14 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
     );
 
     it("usage: reports token counts and cost as usage events (deltas that sum to the run's total)", async () => {
-      const { run } = await begin(scenarios.usage.script);
-      const events = await run.rest();
+      const { run, adapter } = await begin(scenarios.usage.script);
+      const { answer } = scenarios.usage;
+      if (answer !== undefined) {
+        await run.until("question");
+        await adapter.send(run.spec.runId, answer);
+      }
+      await run.rest();
+      const events = run.events;
       const usage = events.flatMap((event) => (event.type === "usage" ? [event.payload] : []));
       expect(scenarios.usage.expect.length).toBeGreaterThanOrEqual(2);
       expect(usage).toEqual(scenarios.usage.expect);
