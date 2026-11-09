@@ -37,7 +37,7 @@ untrusted), so agent text must render inertly; only the app's own fixed SGR cons
 - **C1 controls** (U+0080–U+009F) and **bidi controls** (U+061C, U+200E, U+200F, U+202A–U+202E,
   U+2066–U+2069) become U+FFFD `�` — no Control Picture exists for them. xterm.js has no bidi algorithm, so
   these are invisible there and only useful for spoofing; the terminal is always LTR (S04).
-- Exit code is a `number` from the contract (`z.number().int()`): `String(number)` is safe.
+- Exit code is a `number` from the contract (`z.int().nullable()`, `packages/contracts/src/events/run-events.ts`): `String(number)` is safe.
 
 ## Done
 - `transcript()` moved to `apps/desktop/src/renderer/transcript.ts`; `inertText()` added there and applied
@@ -56,3 +56,11 @@ untrusted), so agent text must render inertly; only the app's own fixed SGR cons
 ## Follow-up proposals
 - Consider stripping bidi overrides (U+202A–U+202E) in Timeline text too: `<bdi>` contains them to the
   element but they can still reorder text within it (e.g. `txt.exe` spoofing). Out of scope here.
+
+## Verification
+- `pnpm verify` on the merged result (origin/main 0b1df03, already up to date): `Tasks: 49 successful, 49 total`.
+  Desktop: `Test Files 25 passed | 1 skipped (26)`, `Tests 200 passed | 11 skipped (211)`;
+  `src/renderer/transcript.test.ts (23 tests)` ✓, `e2e/shell.e2e.test.ts (9 tests)` ✓.
+- E2E screenshots: the run rewrote 44 JPEGs, but they differ only in the clock and elapsed time (checked
+  `s04-run-terminal.en.light`: the transcript is the same). The fixture text has no controls, so the
+  terminal screenshot does not change. All restored.
