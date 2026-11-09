@@ -206,7 +206,12 @@ export class HomeFolder {
         );
       }
       await this.assertSandbox(path);
-      return { path, branch, mainClone, git: await this.sandboxGit(path, mainClone) };
+      const git = await this.sandboxGit(path, mainClone);
+      // No index yet: an earlier start stopped between creating the sandbox and writing its files.
+      if ((await lstat(join(git.gitDir, "index")).catch(() => null)) === null) {
+        await this.checkOut(main, git, path);
+      }
+      return { path, branch, mainClone, git };
     }
     await main.run(["worktree", "prune"]);
     // One level at a time, so a link created meanwhile is not followed by a recursive mkdir.
@@ -216,14 +221,40 @@ export class HomeFolder {
     await this.assertRealPath(path);
     const branchExists =
       (await main.exec(["show-ref", "--verify", "--quiet", `refs/heads/${branch}`])).code === 0;
+    // `--no-checkout`: Git would otherwise write the files in a child Git that reads settings
+    // for the new branch (`includeIf "onbranch:…"`) the main clone's listing never saw. The files
+    // are written below by the sandbox's own HardenedGit instead.
     if (branchExists) {
-      await main.run(["worktree", "add", path, branch]);
+      await main.run(["worktree", "add", "--no-checkout", path, branch]);
     } else {
       const base = await this.resolveBase(main, spec.baseBranch);
-      await main.run(["worktree", "add", "-b", branch, path, base]);
+      await main.run(["worktree", "add", "--no-checkout", "-b", branch, path, base]);
     }
     await this.assertSandbox(path);
-    return { path, branch, mainClone, git: await this.sandboxGit(path, mainClone) };
+    const git = await this.sandboxGit(path, mainClone);
+    await this.checkOut(main, git, path);
+    return { path, branch, mainClone, git };
+  }
+
+  /**
+   * Writes a new sandbox's files with its own {@link HardenedGit}: the same settings, driver
+   * turn-off and checks as every other call. A sandbox whose files could not be written is
+   * removed, so the next run does not reuse a half-written one.
+   */
+  private async checkOut(main: HardenedGit, git: HardenedGit, path: string): Promise<void> {
+    try {
+      await git.run(["reset", "--hard", "--quiet", "--no-recurse-submodules"]);
+    } catch (error) {
+      const removed = await main.exec(["worktree", "remove", "--force", path]).then(
+        (result) => result.code === 0,
+        () => false,
+      );
+      if (removed) throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new WorktreeError(
+        `${reason}. Diwan couldn’t remove the unfinished sandbox at ${path}; delete that folder and start the task again.`,
+      );
+    }
   }
 
   private async sandboxGit(workdir: string, mainClone: string): Promise<HardenedGit> {

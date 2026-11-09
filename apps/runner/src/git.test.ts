@@ -146,17 +146,13 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
 
     it("writes the sandbox's files through the sandbox's HardenedGit", async () => {
       const { home } = await mainCloneWithPayload();
-      const calls: { gitDir: string; args: readonly string[] }[] = [];
-      const run = HardenedGit.prototype.run;
-      vi.spyOn(HardenedGit.prototype, "run").mockImplementation(async function (
-        this: HardenedGit,
-        args,
-        call,
-      ) {
-        calls.push({ gitDir: this.gitDir, args });
-        return run.call(this, args, call);
-      });
+      // A spy that calls through: it records which HardenedGit ran each command.
+      const spy = vi.spyOn(HardenedGit.prototype, "run");
       const worktree = await home.prepareWorktree(runSpec());
+      const calls = spy.mock.calls.map(([args], index) => ({
+        gitDir: (spy.mock.contexts[index] as HardenedGit).gitDir,
+        args,
+      }));
       const add = calls.find((call) => call.args[0] === "worktree" && call.args[1] === "add");
       expect(add?.args).toContain("--no-checkout");
       const checkout = calls.find((call) => call.args[0] === "reset");
@@ -164,6 +160,15 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       expect(checkout?.args).toEqual(["reset", "--hard", "--quiet", "--no-recurse-submodules"]);
       expect(await readFile(join(worktree.path, "README.md"), "utf8")).toBe("# Ajrly\n");
       await expect(worktree.git.run(["status", "--porcelain"])).resolves.toBe("");
+    });
+
+    it("writes the files of a sandbox an earlier start left without them", async () => {
+      const { home, mainClone } = await mainCloneWithPayload();
+      const path = home.worktreePath("ajrly", "AJR-142", "refund-rules");
+      await mkdir(join(home.worktrees, "ajrly"));
+      git(mainClone, "worktree", "add", "--no-checkout", "-b", "diwan/AJR-142-refund-rules", path);
+      const worktree = await home.prepareWorktree(runSpec());
+      expect(await readFile(join(worktree.path, "README.md"), "utf8")).toBe("# Ajrly\n");
     });
 
     it("never runs a filter driver included only for the sandbox's branch", async () => {
