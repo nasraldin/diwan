@@ -1,0 +1,70 @@
+import { fileURLToPath } from "node:url";
+
+import { expect } from "vitest";
+
+import { describeAdapterContract } from "../contract/index.js";
+import { ClaudeCodeAdapter } from "./adapter.js";
+
+/** Transcripts captured from (or built on captures of) Claude Code 2.1.319: see fixtures/README.md. */
+const fixture = (name: string) =>
+  fileURLToPath(new URL(`./fixtures/2.1.319/${name}.jsonl`, import.meta.url));
+
+describeAdapterContract({
+  name: "claude-code",
+  makeAdapter: (executable) =>
+    new ClaudeCodeAdapter({ executable, interruptGraceMs: 1_000, probeTimeoutMs: 5_000 }),
+  scenarios: {
+    finish: fixture("ok"),
+    activity: {
+      script: fixture("tools"),
+      expect: [
+        { type: "tool_call", payload: { tool: "Write", summary: "note.txt" } },
+        { type: "tool_call", payload: { tool: "Bash", summary: "Print 42 using Node.js" } },
+        {
+          type: "file_changed",
+          payload: { path: "note.txt", change: "added", previousPath: null },
+        },
+        {
+          type: "activity",
+          payload: { summary: expectString("Step 1 is done: I created `note.txt`") },
+        },
+      ],
+    },
+    question: { script: fixture("question"), answer: "Tea", text: "Do you prefer tea or coffee?" },
+    usage: {
+      script: fixture("ok"),
+      // ok.jsonl result.modelUsage["claude-haiku-5-5"]: 2 in, 4 out, 12,932 cache reads and
+      // 18,231 cache writes, $0.0037777200000000005; signed in with a subscription (apiKeySource none).
+      expect: [
+        {
+          inputTokens: 2,
+          outputTokens: 4,
+          cacheTokens: 31_163,
+          costUsd: 0.0037777200000000005,
+          exact: false,
+        },
+      ],
+    },
+    rateLimited: {
+      script: fixture("rate-limited.synthesised"),
+      resetAt: new Date(1_794_199_200 * 1000).toISOString(),
+    },
+    agentError: { script: fixture("signed-out"), retryable: false },
+    crash: fixture("crash.synthesised"),
+    malformedLine: fixture("malformed-line.synthesised"),
+    longLine: {
+      script: fixture("long-line.synthesised"),
+      expect: { type: "activity", payload: { summary: `Long: ${"a".repeat(1_572_864)}` } },
+    },
+    cancel: fixture("interrupt"),
+    pause: fixture("interrupt"),
+    unsupportedVersion: fixture("unsupported-version.synthesised"),
+  },
+});
+
+/** A partial-match helper for text that starts with `prefix`. */
+function expectString(prefix: string): string {
+  return expect.stringMatching(
+    new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+  ) as string;
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 
+import { ClaudeCodeAdapter } from "@diwan/adapters";
 import { pino } from "pino";
 
 import { DEFAULT_HOME } from "./home.js";
@@ -73,6 +74,7 @@ async function main(argv: string[]): Promise<number> {
       const daemon = await RunnerDaemon.start({
         home,
         logger: pino({ level: process.env["DIWAN_LOG_LEVEL"] ?? "info" }),
+        adapters: [new ClaudeCodeAdapter()],
         ...(maxConcurrency === undefined ? {} : { maxConcurrency }),
       });
       await new Promise<void>((resolve) => {

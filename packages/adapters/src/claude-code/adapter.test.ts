@@ -1,0 +1,285 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, it } from "vitest";
+
+import { allExited, type ContractRun, fakeCli, startRun } from "../contract/harness.js";
+import { ClaudeCodeAdapter, type ClaudeCodeAdapterOptions } from "./adapter.js";
+import { PERMISSION_DENIED_MESSAGE } from "./translate.js";
+
+const fixture = (name: string) =>
+  fileURLToPath(new URL(`./fixtures/2.1.319/${name}.jsonl`, import.meta.url));
+
+const cleanup: (() => Promise<void>)[] = [];
+afterEach(async () => {
+  for (const dispose of cleanup.splice(0).reverse()) await dispose();
+});
+
+async function run(script: string, options: ClaudeCodeAdapterOptions = {}) {
+  const cli = await fakeCli(script);
+  cleanup.push(() => cli.dispose());
+  const adapter = new ClaudeCodeAdapter({
+    executable: cli.executable,
+    interruptGraceMs: 500,
+    ...options,
+  });
+  const contractRun = await startRun(adapter);
+  cleanup.push(() => contractRun.dispose());
+  return { adapter, cli, run: contractRun };
+}
+
+/** A fake-CLI script made of `steps` (one object per line). */
+async function script(steps: Record<string, unknown>[]): Promise<string> {
+  const folder = await mkdtemp(join(tmpdir(), "diwan-claude-script-"));
+  cleanup.push(() => rm(folder, { recursive: true, force: true }));
+  const path = join(folder, "script.jsonl");
+  await writeFile(path, steps.map((step) => JSON.stringify(step)).join("\n"));
+  return path;
+}
+
+/** The real ok.jsonl steps (version probe, prompt wait, messages, exit). */
+async function okSteps(): Promise<Record<string, unknown>[]> {
+  return (await readFile(fixture("ok"), "utf8"))
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
+}
+
+const VERSION = { respond: { args: ["--version"], stdout: "2.1.319 (Claude Code)\n", exit: 0 } };
+
+describe("ClaudeCodeAdapter", () => {
+  it("runs claude -p with stream-json both ways, the stdio permission host and the run id as session", async () => {
+    const { cli, run: r } = await run(fixture("ok"));
+    await r.rest();
+    const [probe, agent] = (await cli.read()).starts;
+    expect(probe?.argv).toEqual(["--version"]);
+    expect(agent?.argv).toEqual([
+      "-p",
+      "--input-format",
+      "stream-json",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--permission-prompt-tool",
+      "stdio",
+      "--permission-mode",
+      "acceptEdits",
+      "--session-id",
+      r.spec.runId,
+    ]);
+    expect(agent?.env).toEqual(
+      expect.arrayContaining(["DISABLE_AUTOUPDATER", "CLAUDE_CODE_STARTUP_FAILURE_RESULTS"]),
+    );
+  });
+
+  it("sends the prompt as the first stdin message, never on the command line", async () => {
+    const { cli, run: r } = await run(fixture("ok"));
+    await r.rest();
+    const record = await cli.read();
+    expect(JSON.parse(record.stdin[0] ?? "")).toEqual({
+      type: "user",
+      message: { role: "user", content: r.spec.prompt },
+      parent_tool_use_id: null,
+    });
+    expect(record.starts.flatMap((start) => start.argv)).not.toContain(r.spec.prompt);
+    // The conversation is one turn: stdin is closed once the result is in.
+    expect(record.stdinEnded).toBe(true);
+  });
+
+  it("passes model and permission mode through", async () => {
+    const { cli, run: r } = await run(fixture("ok"), { model: "sonnet", permissionMode: "plan" });
+    await r.rest();
+    const argv = (await cli.read()).starts[1]?.argv ?? [];
+    expect(
+      argv.slice(argv.indexOf("--permission-mode"), argv.indexOf("--permission-mode") + 2),
+    ).toEqual(["--permission-mode", "plan"]);
+    expect(argv.slice(-2)).toEqual(["--model", "sonnet"]);
+  });
+
+  it("asks for its config folder and network settings, never for API keys", () => {
+    const adapter = new ClaudeCodeAdapter();
+    expect(adapter.envAllowlist).toContain("CLAUDE_CONFIG_DIR");
+    expect(adapter.envAllowlist).toContain("HTTPS_PROXY");
+    expect(adapter.envAllowlist.some((name) => /KEY|TOKEN|SECRET/.test(name))).toBe(false);
+  });
+
+  it("denies a permission prompt with the reason, and the command never counts as run", async () => {
+    const { cli, run: r } = await run(fixture("tools"));
+    const events = await r.rest();
+    expect(events.some((event) => event.type === "command")).toBe(false);
+    const responses = (await cli.read()).stdin
+      .map((line) => JSON.parse(line) as { type: string; response?: { response?: unknown } })
+      .filter((message) => message.type === "control_response");
+    expect(responses.map((message) => message.response?.response)).toEqual([
+      {
+        behavior: "deny",
+        message: PERMISSION_DENIED_MESSAGE,
+        toolUseID: "toolu_011xrc3erVnVZBHAQ1gYZdPZ",
+      },
+    ]);
+  });
+
+  it("an answer given as an option number reaches Claude as that option's label", async () => {
+    const { adapter, cli, run: r } = await run(fixture("question"));
+    await r.until("question");
+    await adapter.send(r.spec.runId, "1");
+    expect(r.events.at(-1)?.type).toBe("question");
+    const rest = await r.rest();
+    expect(rest.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
+    const answer = (await cli.read()).stdin
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((message) => message["type"] === "control_response");
+    expect(answer).toMatchObject({
+      response: {
+        response: {
+          behavior: "allow",
+          updatedInput: { answers: { "Do you prefer tea or coffee?": "Tea" } },
+          toolUseID: "toolu_01DDSSYndS5mMTKWQorX1aGu",
+        },
+      },
+    });
+  });
+
+  it("a message sent while the agent works reaches it as a user message", async () => {
+    const steps = await okSteps();
+    const at = steps.findIndex((step) => "stdin" in step) + 1;
+    steps.splice(at, 0, { stdin: { contains: ['"type":"user"', "Also check the README"] } });
+    const { adapter, cli, run: r } = await run(await script(steps));
+    await r.until("started");
+    await adapter.send(r.spec.runId, "Also check the README");
+    expect((await r.rest()).at(-1)).toEqual({
+      type: "finished",
+      payload: { outcome: "succeeded" },
+    });
+    expect((await cli.read()).stdin[1]).toContain("Also check the README");
+  });
+
+  it("a message after the work is done is refused", async () => {
+    const steps = await okSteps();
+    // Keep the process (and the run) alive after the result, so send() reaches it.
+    steps.splice(steps.findIndex((step) => "stdinEnd" in step) + 1, 0, { sleep: 400 });
+    const { adapter, run: r } = await run(await script(steps));
+    await r.until("usage");
+    await expect(adapter.send(r.spec.runId, "one more thing")).rejects.toThrow(
+      /already finished its work/,
+    );
+    await r.rest();
+  });
+
+  it("stop() terminates a CLI that ignores the interrupt, after the grace", async () => {
+    const steps = [VERSION, { stdin: { contains: ['"type":"user"'] } }, { hang: true }];
+    const { adapter, run: r } = await run(await script(steps), { interruptGraceMs: 300 });
+    await r.until("started");
+    const started = Date.now();
+    await adapter.stop(r.spec.runId);
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(await r.rest()).toEqual([{ type: "finished", payload: { outcome: "cancelled" } }]);
+    expect(await allExited(r.registered)).toBe(true);
+  });
+
+  it("pause() sends Claude Code's interrupt request and closes its input", async () => {
+    const { adapter, cli, run: r } = await run(fixture("interrupt"));
+    await r.until("started");
+    await adapter.pause(r.spec.runId);
+    expect(await r.rest()).toEqual([]);
+    const record = await cli.read();
+    expect(record.stdin.map((line) => JSON.parse(line) as unknown)).toContainEqual({
+      type: "control_request",
+      request_id: "diwan-interrupt-1",
+      request: { subtype: "interrupt" },
+    });
+    expect(record.stdinEnded).toBe(true);
+  });
+
+  it("a message during a pause is refused", async () => {
+    const { adapter, run: r } = await run(fixture("interrupt"));
+    await r.until("started");
+    await adapter.pause(r.spec.runId);
+    await expect(adapter.send(r.spec.runId, "hello")).rejects.toThrow(/stopping/);
+    await r.rest();
+  });
+
+  it("a crash's error carries the CLI's last stderr lines", async () => {
+    const { run: r } = await run(fixture("crash.synthesised"));
+    const events = await r.rest();
+    expect(events.find((event) => event.type === "error")).toEqual({
+      type: "error",
+      payload: {
+        message:
+          "Claude Code exited with code 1 before it finished its work:\nError: simulated crash (Diwan contract test)",
+        retryable: true,
+      },
+    });
+  });
+
+  it("a version probe that fails is reported as an unsupported version", async () => {
+    const steps = [{ respond: { args: ["--version"], stderr: "boom\n", exit: 3 } }];
+    const { run: r } = await run(await script(steps));
+    const events = await r.rest();
+    expect(events[0]).toMatchObject({
+      type: "error",
+      payload: {
+        retryable: false,
+        message: expect.stringContaining("didn’t report its version") as string,
+      },
+    });
+  });
+
+  it("refuses a second start of the same run", async () => {
+    const { adapter, run: r } = await run(fixture("ok"));
+    expect(() => adapter.start(r.spec, r.context)).toThrow(/already going/);
+    await r.rest();
+  });
+
+  it("detect() reports the version and sign-in state without reading who is signed in", async () => {
+    const steps = [
+      VERSION,
+      {
+        respond: {
+          args: ["auth", "status", "--json"],
+          stdout: '{"loggedIn":true,"email":"x@y.z"}\n',
+          exit: 0,
+        },
+      },
+    ];
+    const cli = await fakeCli(await script(steps));
+    cleanup.push(() => cli.dispose());
+    const info = await new ClaudeCodeAdapter({ executable: cli.executable }).detect();
+    expect(info).toEqual({
+      id: "claude-code",
+      installed: true,
+      version: "2.1.319",
+      signedIn: true,
+    });
+    const signedOut = await fakeCli(
+      await script([
+        VERSION,
+        {
+          respond: { args: ["auth", "status", "--json"], stdout: '{"loggedIn":false}\n', exit: 1 },
+        },
+      ]),
+    );
+    cleanup.push(() => signedOut.dispose());
+    expect(
+      await new ClaudeCodeAdapter({ executable: signedOut.executable }).detect(),
+    ).toMatchObject({
+      installed: true,
+      signedIn: false,
+    });
+  });
+});
+
+/** Live check against the real Claude Code (uses the owner's subscription): DIWAN_LIVE_CLAUDE=1. */
+describe.skipIf(process.env["DIWAN_LIVE_CLAUDE"] !== "1")("ClaudeCodeAdapter · live", () => {
+  it("runs a tiny prompt with the installed Claude Code", { timeout: 120_000 }, async () => {
+    const adapter = new ClaudeCodeAdapter({ model: "haiku" });
+    const r: ContractRun = await startRun(adapter);
+    cleanup.push(() => r.dispose());
+    const events = await r.rest(110_000);
+    expect(events[0]).toMatchObject({ type: "started" });
+    expect(events.some((event) => event.type === "usage")).toBe(true);
+    expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
+  });
+});

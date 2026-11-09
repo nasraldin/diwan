@@ -483,6 +483,9 @@ importers:
       '@diwan/contracts':
         specifier: workspace:*
         version: link:../contracts
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@diwan/eslint-config':
         specifier: workspace:*
