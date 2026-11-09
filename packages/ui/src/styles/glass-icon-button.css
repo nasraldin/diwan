@@ -1,20 +1,30 @@
 /* Glass Icon Button (library node 68:1224). */
 .dw-glass-icon-button {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   inline-size: 28px;
   block-size: 28px;
   padding: 0;
-  border: 1px solid var(--dw-material-glass-edge);
+  border: 1px solid var(--dw-ui-glass-edge-95);
   border-radius: var(--dw-radius-full);
-  background: var(--dw-material-glass-thick);
+  background: var(--dw-ui-glass-thick-82);
   backdrop-filter: var(--dw-ui-glass-control-blur);
   box-shadow: var(--dw-ui-glass-control-shadow);
   color: var(--dw-icon-default);
   cursor: default;
 }
+.dw-glass-icon-button[data-size="md"] {
+  inline-size: 36px;
+  block-size: 36px;
+}
 .dw-glass-icon-button:hover {
   color: var(--dw-icon-strong);
+}
+/* Focus: 2 px border/focus outside the circle. */
+.dw-glass-icon-button:focus-visible {
+  outline: var(--dw-ui-focus-width) solid var(--dw-border-focus);
+  outline-offset: 0;
 }

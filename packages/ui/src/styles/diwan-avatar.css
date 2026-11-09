@@ -1,0 +1,40 @@
+/* Logo/Symbol (library 27:28) and Diwan Avatar (library 48:73). */
+.dw-logo-symbol {
+  display: block;
+  flex-shrink: 0;
+}
+.dw-diwan-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 2px;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-ui-diwan-ring);
+}
+.dw-diwan-avatar[data-size="md"] {
+  inline-size: 40px;
+  block-size: 40px;
+}
+.dw-diwan-avatar[data-size="lg"] {
+  inline-size: 96px;
+  block-size: 96px;
+}
+.dw-diwan-avatar__face {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-bg-surface);
+}
+.dw-diwan-avatar[data-state="thinking"] {
+  box-shadow: var(--dw-ui-diwan-thinking-sm);
+}
+.dw-diwan-avatar[data-state="thinking"][data-size="md"] {
+  box-shadow: var(--dw-ui-diwan-thinking-md);
+}
+.dw-diwan-avatar[data-state="thinking"][data-size="lg"] {
+  box-shadow: var(--dw-ui-diwan-thinking-lg);
+}

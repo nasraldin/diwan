@@ -48,7 +48,7 @@ export function StartingSurface({
               void desktop.controlPlane.retry();
             }}
           >
-            <CapsuleButton type="submit" variant="Prominent" size="Large">
+            <CapsuleButton type="submit" variant="Prominent" size="LG">
               {t("controlPlane.action.retry")}
             </CapsuleButton>
           </form>
@@ -103,13 +103,7 @@ export function SignIn({ reason }: { reason: "expired" | "locked" | null }): Rea
               setPassword(event.target.value);
             }}
           />
-          <CapsuleButton
-            type="submit"
-            variant="Prominent"
-            size="Large"
-            shortcut="↵"
-            disabled={busy}
-          >
+          <CapsuleButton type="submit" variant="Prominent" size="LG" shortcut="↵" disabled={busy}>
             {t("signIn.submit")}
           </CapsuleButton>
         </form>
