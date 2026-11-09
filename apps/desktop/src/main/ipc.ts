@@ -6,12 +6,19 @@ import {
   RegistrationResponseJSON,
   SetupCodeInput,
   TimeZone,
+  TwoStepCode,
 } from "@diwan/contracts";
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from "electron";
 import { z } from "zod";
 
 import type { EmbeddedControlPlane } from "../control-plane/control-plane.js";
-import { PAGE_ROUTES, type PageOperation, type Refusal, isPageOperation } from "./api-shapes.js";
+import {
+  PAGE_ROUTES,
+  type PageOperation,
+  type Refusal,
+  type ServerCheckOutcome,
+  isPageOperation,
+} from "./api-shapes.js";
 import {
   CONNECTION_CHANNELS,
   CONTROL_PLANE_CHANNELS,
@@ -19,7 +26,12 @@ import {
   SESSION_CHANNELS,
 } from "./channels.js";
 import type { Connections } from "./connection.js";
-import { FlowLayout, type Preferences, type PreferencesStore } from "./preferences.js";
+import {
+  FirstRunProgress,
+  FlowLayout,
+  type Preferences,
+  type PreferencesStore,
+} from "./preferences.js";
 import { isAppPage } from "./protocol.js";
 import type { OwnerSession, RouteInput } from "./session.js";
 
@@ -106,11 +118,26 @@ export function registerPreferencesIpc(
     PREFERENCES_CHANNELS.setLayout,
     guard((layout: unknown) => store.setLayout(FlowLayout.parse(layout))),
   );
+  ipcMain.handle(
+    PREFERENCES_CHANNELS.setFirstRunProgress,
+    guard((progress: unknown) =>
+      store.setFirstRunProgress(progress === null ? null : FirstRunProgress.parse(progress)),
+    ),
+  );
   return unregister(ipcMain, PREFERENCES_CHANNELS);
 }
 
+/**
+ * The bridge's rule for bad input: what the owner types (a server URL, a password, a code, the
+ * owner form, a file to save, a route's input) is answered with a typed refusal the page shows;
+ * values only the page's own code produces (a language, a layout, an operation name) and
+ * changing where Diwan runs while signed in are programming errors and throw.
+ */
+
 /** A server URL as typed in A2: text, not too long; the transport rule checks the rest. */
 const TypedUrl = z.string().trim().min(1).max(2048);
+
+const notAUrl = (): ServerCheckOutcome => ({ ok: false, code: "invalid_url" });
 
 /** First run A2: where Diwan runs. */
 export function registerConnectionIpc(
@@ -124,7 +151,10 @@ export function registerConnectionIpc(
   );
   ipcMain.handle(
     CONNECTION_CHANNELS.check,
-    guard((url: unknown) => connections.check(TypedUrl.parse(url))),
+    guard((url: unknown) => {
+      const parsed = TypedUrl.safeParse(url);
+      return parsed.success ? connections.check(parsed.data) : notAUrl();
+    }),
   );
   ipcMain.handle(
     CONNECTION_CHANNELS.useThisMac,
@@ -132,7 +162,10 @@ export function registerConnectionIpc(
   );
   ipcMain.handle(
     CONNECTION_CHANNELS.useServer,
-    guard((url: unknown) => connections.useServer(TypedUrl.parse(url))),
+    guard((url: unknown) => {
+      const parsed = TypedUrl.safeParse(url);
+      return parsed.success ? connections.useServer(parsed.data) : notAUrl();
+    }),
   );
   ipcMain.handle(
     CONNECTION_CHANNELS.reset,
@@ -210,10 +243,18 @@ export function registerSessionIpc(
   // the server would (bad_request with its validation keys), never thrown at the page.
   ipcMain.handle(
     SESSION_CHANNELS.signInWithPassword,
-    guard((password: unknown) => {
-      const parsed = z.string().min(1).max(4096).safeParse(password);
-      return parsed.success ? session.signInWithPassword(parsed.data) : refused(parsed.error);
+    guard((password: unknown, twoStepCode: unknown) => {
+      const parsed = z
+        .object({ password: z.string().min(1).max(4096), twoStepCode: TwoStepCode.nullable() })
+        .safeParse({ password, twoStepCode: twoStepCode ?? null });
+      return parsed.success
+        ? session.signInWithPassword(parsed.data.password, parsed.data.twoStepCode)
+        : refused(parsed.error);
     }),
+  );
+  ipcMain.handle(
+    SESSION_CHANNELS.regenerateRecoveryCodes,
+    guard(() => session.regenerateRecoveryCodes()),
   );
   ipcMain.handle(
     SESSION_CHANNELS.signInWithRecoveryCode,
@@ -264,7 +305,12 @@ export function registerSessionIpc(
       if (!isPageOperation(operation))
         throw new Error("refused: not an operation the page may call");
       const route = PAGE_ROUTES[operation satisfies PageOperation];
-      return session.call(route, RouteInputShape.parse(input ?? {}) as RouteInput);
+      const parsed = RouteInputShape.safeParse(input ?? {});
+      if (!parsed.success) {
+        const refusal = refused(parsed.error);
+        return { status: 400, body: { code: refusal.code, issues: [], retryAfterSeconds: null } };
+      }
+      return session.call(route, parsed.data as RouteInput);
     }),
   );
   ipcMain.handle(
@@ -273,14 +319,21 @@ export function registerSessionIpc(
   );
   ipcMain.handle(
     SESSION_CHANNELS.saveText,
-    guard((name: unknown, text: unknown) =>
-      options.saveText(FileName.parse(name), PlainText.parse(text)),
-    ),
+    guard((name: unknown, text: unknown) => {
+      const file = FileName.safeParse(name);
+      const body = PlainText.safeParse(text);
+      return file.success && body.success
+        ? options.saveText(file.data, body.data)
+        : Promise.resolve(false);
+    }),
   );
   ipcMain.handle(
     SESSION_CHANNELS.copyText,
     guard(async (text: unknown) => {
-      await options.copyText(PlainText.parse(text));
+      const body = PlainText.safeParse(text);
+      if (!body.success) return false;
+      await options.copyText(body.data);
+      return true;
     }),
   );
   return unregister(ipcMain, SESSION_CHANNELS, [

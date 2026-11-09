@@ -241,11 +241,23 @@ describe("registerSessionIpc", () => {
     await invoke(SESSION_CHANNELS.saveText, PAGE, "Diwan recovery codes.txt", "AAAAA-BBBBB");
     expect(saved).toEqual(["Diwan recovery codes.txt", "AAAAA-BBBBB"]);
     for (const name of ["../../.zshrc", "codes.sh", "a/b.txt"]) {
-      expect(() => invoke(SESSION_CHANNELS.saveText, PAGE, name, "x")).toThrow();
+      expect(await invoke(SESSION_CHANNELS.saveText, PAGE, name, "x")).toBe(false);
     }
+    expect(saved).toHaveLength(2);
     expect(() =>
       invoke(SESSION_CHANNELS.saveText, "https://attacker.example/", "codes.txt", "x"),
     ).toThrow(/refused/);
+  });
+
+  it("answers a route input of the wrong shape with 400 instead of throwing (S6)", async () => {
+    const { invoke, calls } = setupSession();
+    expect(await invoke(SESSION_CHANNELS.call, PAGE, "listRuns", { query: { scope: {} } })).toEqual(
+      {
+        status: 400,
+        body: { code: "bad_request", issues: [], retryAfterSeconds: null },
+      },
+    );
+    expect(calls).toEqual([]);
   });
 
   it("unregisters cleanly", () => {

@@ -16,6 +16,7 @@ import type {
   PasskeyOptionsOutcome,
   PasskeyOutcome,
   Preferences,
+  RecoveryCodesOutcome,
   ServerCheckOutcome,
   SessionState,
   SetupCodeInfo,
@@ -58,6 +59,8 @@ const channels = {
   addPasskey: "diwan:session:add-passkey",
   saveText: "diwan:dialog:save-text",
   copyText: "diwan:clipboard:copy-text",
+  regenerateRecoveryCodes: "diwan:session:regenerate-recovery-codes",
+  setFirstRunProgress: "diwan:preferences:set-first-run-progress",
 } as const;
 
 /** Subscribes to a main → renderer channel; returns the unsubscribe function. */
@@ -91,6 +94,8 @@ const api: DiwanDesktopApi = {
     get: () => ipcRenderer.invoke(channels.getPreferences) as Promise<Preferences>,
     setLocale: (locale) => ipcRenderer.invoke(channels.setLocale, locale) as Promise<Preferences>,
     setLayout: (layout) => ipcRenderer.invoke(channels.setLayout, layout) as Promise<Preferences>,
+    setFirstRunProgress: (progress) =>
+      ipcRenderer.invoke(channels.setFirstRunProgress, progress) as Promise<Preferences>,
   },
   connection: {
     get: () => ipcRenderer.invoke(channels.get) as Promise<ConnectionState>,
@@ -104,8 +109,14 @@ const api: DiwanDesktopApi = {
   session: {
     get: () => ipcRenderer.invoke(channels.getSession) as Promise<SessionState>,
     onChange: (listener) => listen(channels.session, listener),
-    signInWithPassword: (password) =>
-      ipcRenderer.invoke(channels.signInWithPassword, password) as Promise<SignInOutcome>,
+    signInWithPassword: (password, twoStepCode = null) =>
+      ipcRenderer.invoke(
+        channels.signInWithPassword,
+        password,
+        twoStepCode,
+      ) as Promise<SignInOutcome>,
+    regenerateRecoveryCodes: () =>
+      ipcRenderer.invoke(channels.regenerateRecoveryCodes) as Promise<RecoveryCodesOutcome>,
     signInWithRecoveryCode: (code) =>
       ipcRenderer.invoke(channels.signInWithRecoveryCode, code) as Promise<SignInOutcome>,
     createOwner: (input) =>
@@ -133,7 +144,7 @@ const api: DiwanDesktopApi = {
   dialog: {
     chooseFolder: () => ipcRenderer.invoke(channels.chooseFolder) as Promise<string | null>,
     saveText: (name, text) => ipcRenderer.invoke(channels.saveText, name, text) as Promise<boolean>,
-    copyText: (text) => ipcRenderer.invoke(channels.copyText, text) as Promise<void>,
+    copyText: (text) => ipcRenderer.invoke(channels.copyText, text) as Promise<boolean>,
   },
 };
 

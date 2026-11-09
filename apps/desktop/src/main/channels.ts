@@ -14,6 +14,7 @@ export const PREFERENCES_CHANNELS = {
   getPreferences: "diwan:preferences:get",
   setLocale: "diwan:preferences:set-locale",
   setLayout: "diwan:preferences:set-layout",
+  setFirstRunProgress: "diwan:preferences:set-first-run-progress",
 } as const;
 
 export const CONNECTION_CHANNELS = {
@@ -47,4 +48,5 @@ export const SESSION_CHANNELS = {
   addPasskey: "diwan:session:add-passkey",
   saveText: "diwan:dialog:save-text",
   copyText: "diwan:clipboard:copy-text",
+  regenerateRecoveryCodes: "diwan:session:regenerate-recovery-codes",
 } as const;

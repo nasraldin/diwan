@@ -70,11 +70,13 @@ describe("Step by step helpers", () => {
 });
 
 describe("Step by step pages", () => {
-  it("A2: On this Mac by default, with the hint and Back", () => {
+  it("A2: On this Mac by default, with Back and no promise of a later change (U7)", () => {
     const html = page({ ...fresh(), step: "where" });
     expect(html).toContain("Step 1 of 4");
+    expect(html).toContain("About two minutes left");
     expect(html).toContain("Where should Diwan run?");
-    expect(html).toContain("You can change any of this later in Settings, or just ask me.");
+    expect(html).not.toContain("You can change this later.");
+    expect(html).not.toContain("ask me");
     expect(html).toContain("Back");
     expect(prominent(html)).not.toContain("disabled");
   });
@@ -126,13 +128,19 @@ describe("Step by step pages", () => {
   it("B2: the title greets the owner and the step list marks steps 1–2 done", () => {
     const html = page(at("about", { owner: { ...fresh().owner, preferredName: "Nasr" } }));
     expect(html).toContain("About you, Nasr");
+    expect(html).toContain("About a minute left");
+    expect(html).toContain("You can change this later.");
+    expect(html).not.toContain("Settings");
     expect(html.match(/data-state="done"/g)).toHaveLength(2);
     expect(html).toContain('aria-current="step"');
   });
 
-  it("B3: Fine-tune actions and Create workspace; Creating while busy", () => {
+  it("B3: the presets and Create workspace, no Fine-tune page (U8); Creating while busy", () => {
     const html = page(at("workspace"));
-    expect(html).toContain("Fine-tune actions");
+    expect(html).not.toContain("Fine-tune actions");
+    expect(html).toContain("Almost done");
+    expect(html).toContain("Supervised");
+    expect(html).toContain("Autopilot");
     expect(html).toContain("Create workspace");
     expect(html).toContain("Recommended");
     const busy = page(at("workspace", { busy: true }));
@@ -140,15 +148,17 @@ describe("Step by step pages", () => {
     expect(busy).toContain("Almost done");
   });
 
-  it("B3b: Create “Home” in English and Arabic, and errors near the footer", () => {
-    expect(page(at("freedom"))).toContain("Create “Home”");
+  it("B3b from the Conversation shows B3 (no page of its own), creating, in both languages", () => {
+    const creating = page(at("freedom", { busy: true }));
+    expect(creating).toContain("Create your first workspace");
+    expect(creating).toContain("Creating “Home”…");
     const ar = page(
-      at("freedom", { workspace: { ...fresh().workspace, name: "المنزل" } }),
+      at("freedom", { busy: true, workspace: { ...fresh().workspace, name: "المنزل" } }),
       ready,
       "ar",
     );
-    expect(ar).toContain("ما مقدار الحرية التي تمنحها للوكلاء؟");
-    const failed = page(at("freedom", { error: "error.workspace_exists" }));
+    expect(ar).toContain("جارٍ إنشاء");
+    const failed = page(at("workspace", { error: "error.workspace_exists" }));
     expect(failed).toContain("You already have a workspace with this name.");
   });
 });

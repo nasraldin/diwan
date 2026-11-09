@@ -86,7 +86,12 @@ Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or M
 Name, colour, icon, default autonomy preset (Supervised / **Balanced** / Autopilot).
 On **Create**, the user lands on the workspace **Overview** (S14) with the setup checklist.
 
-**Resuming.** Quitting during first run resumes where it stopped: before the owner exists, at B1 on the place chosen in A2; after it (signed in, no workspace yet), at B2. The recovery codes are shown once and are not shown again on resume. Codes that were not saved can be replaced with new ones (`regenerateRecoveryCodes`); the desktop screen that offers it (Settings › Account) is not built yet.
+**Resuming.** Quitting during first run resumes where it stopped. This Mac remembers how far it got in `preferences.json` (`firstRun`: the place, whether Touch ID was added or skipped, whether the recovery codes were confirmed saved). Before the owner exists, first run resumes at B1 on the place chosen in A2. After it (signed in, no workspace yet):
+- **B1b** when Touch ID was neither added nor skipped: it is offered again.
+- **B1c** when the codes were never confirmed saved: they were shown once and are not shown again, so **new codes replace them** (`regenerateRecoveryCodes`) and the old ones stop working. Adding a passkey or new codes needs a recent sign-in (14 §3); after a longer pause the owner types the password again in the step.
+- **B2** otherwise.
+
+The conversation says only what this window knows: it greets the owner back and does not repeat earlier answers, nor claim whether Touch ID was added before a restart.
 
 ## 5. Part C · Setup checklist (inside the workspace)
 

@@ -18,7 +18,7 @@ import {
 } from "react";
 
 import { useT } from "../i18n.js";
-import { GuidedWindow } from "./chrome.js";
+import { GuidedWindow, timeLeftKey } from "./chrome.js";
 import { ConversationPanel, hasPanel } from "./conversation-panel.js";
 import type { LayoutProps } from "./first-run.js";
 import { STEP_NUMBER } from "./flow.js";
@@ -88,15 +88,17 @@ export function ConversationLayout({
   state,
   actions,
   toolbar,
+  controlPlane,
   onSignIn,
 }: LayoutProps): React.JSX.Element {
-  const { t, intl } = useT();
+  const { t, intl, locale } = useT();
   const say = useSay();
   const [asides, setAsides] = useState<readonly Aside[]>([]);
   const [draft, setDraft] = useState("");
   const [time] = useState(() => (startedAt ??= new Date()));
 
   const messages = useMemo(() => transcript(state, asides), [state, asides]);
+  const panel = hasPanel(state);
   const options = useMemo(
     () => pickable(messages).map((reply) => ({ id: reply.id, label: say(reply.text) })),
     [messages, say],
@@ -107,7 +109,7 @@ export function ConversationLayout({
   const { dispatch } = actions;
   const step = state.step;
   const aside = useCallback(
-    (you: Text, ...diwan: Text[]) => {
+    (you: Text | null, ...diwan: Text[]) => {
       setAsides((current) => [...current, { step, you, diwan }]);
     },
     [step],
@@ -163,8 +165,8 @@ export function ConversationLayout({
         case "hear_balanced":
         case "hear_needs_me_only":
         case "hear_everything":
-          dispatch({ type: "about", change: { hear: HEAR[id] } });
-          void actions.saveAbout();
+          // The picked value goes with the save: the state read inside it is the one before.
+          void actions.saveAbout({ hear: HEAR[id] });
           return;
         case "name_home":
         case "name_work":
@@ -229,7 +231,10 @@ export function ConversationLayout({
         dispatch({ type: "workspace_named" });
         return;
       case "unknown":
-        aside({ literal: typed.trim() }, { key: "firstRun.chat.unknown" });
+        // During the account steps what was typed is neither shown nor kept (it may be a
+        // password typed in the wrong box).
+        if (intent.echo) aside({ literal: typed.trim() }, { key: "firstRun.chat.unknown" });
+        else aside(null, { key: "firstRun.chat.unknownPrivate" });
         return;
     }
   };
@@ -272,16 +277,44 @@ export function ConversationLayout({
     pick(prominent.id);
   };
 
-  // The newest message stays in view (the column is anchored at the bottom).
+  // The newest message and the answers stay in view above the composer: a new message, a
+  // language switch, the panel opening or a reflow (a font arriving, the window resized) all
+  // anchor the log at the bottom again, unless the owner has scrolled up to read.
   const scroller = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
+  const log = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const anchor = useCallback(() => {
     const element = scroller.current;
-    if (element !== null) element.scrollTop = element.scrollHeight;
-  }, [messages]);
-
-  const composerInput = useRef<HTMLInputElement>(null);
+    if (element === null) return;
+    element.scrollTop = element.scrollHeight;
+    atBottom.current = true;
+  }, []);
+  useLayoutEffect(anchor, [messages, locale, panel, anchor]);
   useEffect(() => {
-    composerInput.current?.focus();
+    const element = scroller.current;
+    const content = log.current;
+    if (element === null || content === null) return;
+    const observer = new ResizeObserver(() => {
+      if (atBottom.current) anchor();
+    });
+    observer.observe(element);
+    observer.observe(content);
+    return () => {
+      observer.disconnect();
+    };
+  }, [anchor]);
+  const onScroll = () => {
+    const element = scroller.current;
+    if (element === null) return;
+    atBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight <= 4;
+  };
+
+  // The composer has focus on arrival, unless the B1 form is open (it takes the focus).
+  const composerInput = useRef<HTMLInputElement>(null);
+  const formOpen = state.step === "owner" && state.nameGiven;
+  const arrivedWithForm = useRef(formOpen);
+  useEffect(() => {
+    if (!arrivedWithForm.current) composerInput.current?.focus();
   }, []);
 
   const items = soFar(state).map((item, i, all) => (
@@ -294,8 +327,11 @@ export function ConversationLayout({
       stateLabel={t(`firstRun.chat.soFar.state${item.state}`)}
     />
   ));
-  const clock = new Intl.DateTimeFormat(intl, { hour: "2-digit", minute: "2-digit" }).format(time);
-  const panel = hasPanel(state);
+  const clock = new Intl.DateTimeFormat(intl, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(time);
 
   const render = (message: Message, i: number) => {
     switch (message.kind) {
@@ -393,19 +429,15 @@ export function ConversationLayout({
     <GuidedWindow
       toolbar={toolbar}
       step={Math.max(1, STEP_NUMBER[state.step])}
-      subtitle={t(
-        state.step === "freedom" && state.busy
-          ? "firstRun.chrome.almostDone"
-          : "firstRun.chrome.timeLeft",
-      )}
+      subtitle={t(timeLeftKey(STEP_NUMBER[state.step]))}
       overline={t("firstRun.chat.overline")}
       items={items}
       page="conversation"
     >
       <main className="dw-chat" data-panel={panel || undefined}>
         <div className="dw-chat__column">
-          <div className="dw-chat__scroll" ref={scroller}>
-            <div className="dw-chat__log" role="log" aria-label={t("firstRun.chat.log")}>
+          <div className="dw-chat__scroll" ref={scroller} onScroll={onScroll}>
+            <div className="dw-chat__log" ref={log} role="log" aria-label={t("firstRun.chat.log")}>
               {messages.map(render)}
             </div>
           </div>
@@ -424,7 +456,7 @@ export function ConversationLayout({
           </div>
         </div>
       </main>
-      {panel && <ConversationPanel state={state} actions={actions} />}
+      {panel && <ConversationPanel state={state} actions={actions} controlPlane={controlPlane} />}
     </GuidedWindow>
   );
 }

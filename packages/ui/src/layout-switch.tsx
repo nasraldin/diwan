@@ -1,7 +1,6 @@
-import type { KeyboardEvent } from "react";
-
 import { cx } from "./cx.js";
 import { Icon } from "./icon.js";
+import { radioGroupKeyDown } from "./radio-keys.js";
 
 /** How a flow is shown (glossary *Layout*, ADR-0011): Conversation or Step by step. */
 export type FlowLayout = "conversation" | "step-by-step";
@@ -34,24 +33,7 @@ export function LayoutSwitch({
   className,
 }: LayoutSwitchProps): React.JSX.Element {
   const labels = { conversation: conversationLabel, "step-by-step": stepByStepLabel };
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const keys = ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"];
-    if (!keys.includes(event.key)) return;
-    event.preventDefault();
-    const index = ORDER.indexOf(value);
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const forward = event.key === "ArrowDown" || event.key === (rtl ? "ArrowLeft" : "ArrowRight");
-    const next =
-      event.key === "Home"
-        ? 0
-        : event.key === "End"
-          ? ORDER.length - 1
-          : (index + (forward ? 1 : -1) + ORDER.length) % ORDER.length;
-    const option = ORDER[next];
-    if (option === undefined || option === value) return;
-    onChange(option);
-    event.currentTarget.querySelector<HTMLButtonElement>(`[data-value="${option}"]`)?.focus();
-  };
+  const onKeyDown = radioGroupKeyDown(ORDER, value, onChange);
   return (
     <div
       className={cx("dw-layout-switch", className)}

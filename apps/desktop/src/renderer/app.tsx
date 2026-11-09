@@ -1,7 +1,13 @@
 import type { DomainEvent, Run, Runner } from "@diwan/contracts";
 import { useCallback, useEffect, useState } from "react";
 
-import type { ConnectionState, ControlPlaneStatus, FlowLayout, SessionState } from "../main/api.js";
+import type {
+  ConnectionState,
+  ControlPlaneStatus,
+  FirstRunProgress,
+  FlowLayout,
+  SessionState,
+} from "../main/api.js";
 import { api, useServerEvents } from "./api.js";
 import { desktop } from "./bridge.js";
 import { FirstRun } from "./first-run/first-run.js";
@@ -35,6 +41,7 @@ export function App(): React.JSX.Element {
   const [session, setSession] = useState<SessionState | null>(null);
   const [connection, setConnection] = useState<ConnectionState | null>(null);
   const [layout, setLayoutState] = useState<FlowLayout>("conversation");
+  const [progress, setProgress] = useState<FirstRunProgress | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
   /** Bumped by Try again: decides the screen again. */
   const [attempt, setAttempt] = useState(0);
@@ -45,6 +52,7 @@ export function App(): React.JSX.Element {
     void desktop.connection.get().then(setConnection);
     void desktop.preferences.get().then((saved) => {
       setLayoutState(saved.layout);
+      setProgress(saved.firstRun);
     });
     const offStatus = desktop.controlPlane.onStatus(setStatus);
     const offSession = desktop.session.onChange(setSession);
@@ -97,6 +105,12 @@ export function App(): React.JSX.Element {
                   signedIn: true,
                   where,
                   ownerName: session.ownerName,
+                  // Only what this Mac recorded for this place counts.
+                  progress:
+                    progress !== null &&
+                    progress.place === (where === "server" ? connection.url : "this_mac")
+                      ? progress
+                      : null,
                 }),
               }
             : { kind: "shell" },
@@ -124,7 +138,7 @@ export function App(): React.JSX.Element {
     return () => {
       run.cancelled = true;
     };
-  }, [screen.kind, connection, session, apiReady, attempt]);
+  }, [screen.kind, connection, session, apiReady, attempt, progress]);
 
   // Signing out (or the server ending the session) leaves the shell for Sign in; signing in
   // decides again (a workspace may still be missing).
@@ -136,20 +150,35 @@ export function App(): React.JSX.Element {
   }, [screen.kind, session]);
 
   if (screen.kind === "first_run") {
+    // The session ended during first run (idle lock, expiry): sign in again over the flow,
+    // which stays at its step (U4).
+    const ended = session?.status === "signed_out" && session.reason !== null ? session : null;
     return (
-      <FirstRun
-        initial={screen.initial}
-        layout={layout}
-        onLayout={setLayout}
-        controlPlane={status}
-        connection={connection ?? { kind: "none" }}
-        onDone={() => {
-          setScreen({ kind: "shell" });
-        }}
-        onSignIn={() => {
-          setScreen({ kind: "sign_in" });
-        }}
-      />
+      <>
+        <FirstRun
+          initial={screen.initial}
+          layout={layout}
+          onLayout={setLayout}
+          controlPlane={status}
+          connection={connection ?? { kind: "none" }}
+          onDone={() => {
+            setScreen({ kind: "shell" });
+          }}
+          onSignIn={() => {
+            setScreen({ kind: "sign_in" });
+          }}
+        />
+        {ended !== null && (
+          <div className="dw-flow-reauth">
+            <SignIn
+              reason={ended.reason}
+              ownerName={ended.ownerName}
+              passkeyHere={ended.passkeyHere}
+              host={connection?.kind === "server" ? connection.host : null}
+            />
+          </div>
+        )}
+      </>
     );
   }
   if (screen.kind === "unreachable") {
@@ -177,6 +206,7 @@ export function App(): React.JSX.Element {
       <SignIn
         reason={session.reason}
         ownerName={session.ownerName}
+        passkeyHere={session.passkeyHere}
         host={connection?.kind === "server" ? connection.host : null}
       />
     );

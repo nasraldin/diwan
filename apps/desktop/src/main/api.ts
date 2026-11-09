@@ -16,13 +16,19 @@ import type {
   PageOperation,
   PasskeyOptionsOutcome,
   PasskeyOutcome,
+  RecoveryCodesOutcome,
   ServerCheckOutcome,
   SessionState,
   SignInOutcome,
 } from "./api-shapes.js";
-import type { FlowLayout, Preferences } from "./preferences-schema.js";
+import type { FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
 
-export type { Connection, FlowLayout, Preferences } from "./preferences-schema.js";
+export type {
+  Connection,
+  FirstRunProgress,
+  FlowLayout,
+  Preferences,
+} from "./preferences-schema.js";
 export type {
   ApiAnswer,
   ConnectionState,
@@ -31,6 +37,7 @@ export type {
   PageOperation,
   PasskeyOptionsOutcome,
   PasskeyOutcome,
+  RecoveryCodesOutcome,
   Refusal,
   ServerCheckErrorCode,
   ServerCheckOutcome,
@@ -70,6 +77,8 @@ export interface DiwanDesktopApi {
     setLocale(locale: Preferences["locale"]): Promise<Preferences>;
     /** Remembers the first-run layout (Conversation or Step by step). */
     setLayout(layout: FlowLayout): Promise<Preferences>;
+    /** What first run on this Mac has done for the owner of its place (resume after a quit). */
+    setFirstRunProgress(progress: FirstRunProgress | null): Promise<Preferences>;
   };
   /** Where this Mac's Diwan runs (first run A2). */
   connection: {
@@ -90,7 +99,10 @@ export interface DiwanDesktopApi {
   session: {
     get(): Promise<SessionState>;
     onChange(listener: (state: SessionState) => void): () => void;
-    signInWithPassword(password: string): Promise<SignInOutcome>;
+    /** `twoStepCode` after `totp_required` (two-step sign-in is on and this device is new). */
+    signInWithPassword(password: string, twoStepCode?: string | null): Promise<SignInOutcome>;
+    /** Ten new recovery codes, the old ones stop working (needs a sign-in in the last 10 min). */
+    regenerateRecoveryCodes(): Promise<RecoveryCodesOutcome>;
     signInWithRecoveryCode(code: string): Promise<SignInOutcome>;
     /** B1. On a server, `setupCode` is the code it printed; on this Mac the app fills it in. */
     createOwner(
@@ -125,7 +137,7 @@ export interface DiwanDesktopApi {
     chooseFolder(): Promise<string | null>;
     /** The macOS save panel for a .txt file (B1c recovery codes); false when cancelled. */
     saveText(defaultName: string, text: string): Promise<boolean>;
-    /** Puts text on the clipboard. */
-    copyText(text: string): Promise<void>;
+    /** Puts text on the clipboard (cleared after a while if it still holds it); false if refused. */
+    copyText(text: string): Promise<boolean>;
   };
 }

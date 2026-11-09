@@ -33,7 +33,6 @@ function CornerLanguage({ className }: { className: string }): React.JSX.Element
   );
 }
 
-/** While the embedded control plane starts (or after it failed): what it is doing, and retry. */
 /**
  * The API in use does not answer (a server that is down or off the tailnet, or the embedded API
  * failing a call): say so, try again, and — signed out on a server — use a different one.
@@ -72,6 +71,7 @@ export function UnreachableSurface({
   );
 }
 
+/** While the embedded control plane starts (or after it failed): what it is doing, and retry. */
 export function StartingSurface({
   status,
 }: {
@@ -127,7 +127,17 @@ export interface Notice {
 export interface SignInState {
   /** Whether this Mac can use Touch ID (a platform authenticator); null while that is checked. */
   touchId: boolean | null;
+  /**
+   * Whether the owner has a passkey bound to this device. Touch ID leads only then: without one
+   * it could only fail, so the password comes first (Touch ID stays one button away).
+   */
+  passkeyHere: boolean;
   mode: SignInMode;
+  /**
+   * The server asked for a two-step code after a right password (two-step sign-in is on and
+   * this device is new): the password form shows the code field and sends both again.
+   */
+  twoStep: boolean;
   /** The attempt waiting for macOS or the server (its button shows Loading). */
   pending: Attempt | null;
   /** The field's error, a message key: a wrong password or recovery code. */
@@ -154,10 +164,15 @@ export type SignInAction =
   | { type: "edited" }
   | { type: "tick"; now: number };
 
-export function initialSignInState(reason: "expired" | "locked" | null): SignInState {
+export function initialSignInState(
+  reason: "expired" | "locked" | null,
+  passkeyHere = true,
+): SignInState {
   return {
     touchId: null,
+    passkeyHere,
     mode: "password",
+    twoStep: false,
     pending: null,
     fieldError: null,
     notice:
@@ -197,7 +212,10 @@ function refused(
     return {
       ...settled,
       // As in Figma's Locked state: back to the Touch ID buttons when this Mac has Touch ID.
-      mode: attempt === "password" && state.touchId === true ? "touchId" : state.mode,
+      mode:
+        attempt === "password" && state.touchId === true && state.passkeyHere
+          ? "touchId"
+          : state.mode,
       lock: {
         until: now + retryAfterSeconds * 1000,
         minutes: Math.max(1, Math.ceil(retryAfterSeconds / 60)),
@@ -209,12 +227,22 @@ function refused(
     return {
       ...settled,
       touchId: false,
+      passkeyHere: false,
       mode: "password",
       notice: failure("error.no_passkey"),
     };
   }
+  if (code === "totp_required" && attempt === "password") {
+    // The password was right; this new device also needs the two-step code.
+    // The code field appears under it, focused, with its helper saying where the code comes from.
+    return { ...settled, mode: "password", twoStep: true };
+  }
   if (code === "unauthorized" && attempt === "password") {
-    return { ...settled, fieldError: "signIn.wrongPassword" };
+    // With the code asked for, the password was already accepted: the code is what is wrong.
+    return {
+      ...settled,
+      fieldError: state.twoStep ? "validation.twoStepCodeWrong" : "signIn.wrongPassword",
+    };
   }
   if (code === "unauthorized" && attempt === "recovery") {
     return { ...settled, fieldError: "signIn.wrongRecoveryCode" };
@@ -234,11 +262,15 @@ function refused(
 export function signInReducer(state: SignInState, action: SignInAction): SignInState {
   switch (action.type) {
     case "available":
-      // Touch ID first when this Mac has it; otherwise straight to the password.
+      // Touch ID first when this Mac has it and a passkey of the owner's is bound to it;
+      // otherwise straight to the password.
       return {
         ...state,
         touchId: action.touchId,
-        mode: state.mode === "password" && action.touchId ? "touchId" : state.mode,
+        mode:
+          state.mode === "password" && !state.twoStep && action.touchId && state.passkeyHere
+            ? "touchId"
+            : state.mode,
       };
     case "mode":
       if (state.pending !== null) return state;
@@ -246,6 +278,8 @@ export function signInReducer(state: SignInState, action: SignInAction): SignInS
       return {
         ...state,
         mode: action.mode,
+        // Leaving the password asks for it again, so the code is asked for again too.
+        twoStep: action.mode === "password" ? state.twoStep : false,
         fieldError: null,
         notice: state.notice?.tone === "info" ? state.notice : null,
       };
@@ -277,17 +311,23 @@ export function signInReducer(state: SignInState, action: SignInAction): SignInS
 export function SignIn({
   reason,
   ownerName,
+  passkeyHere,
   host,
 }: {
   reason: "expired" | "locked" | null;
   /** The owner's preferred name from the last sign-in on this Mac, if any. */
   ownerName: string | null;
+  /** Whether the owner has a passkey bound to this device (Touch ID leads only then). */
+  passkeyHere: boolean;
   /** The server's host on a server connection; null when Diwan runs on this Mac. */
   host: string | null;
 }): React.JSX.Element {
   const { t } = useT();
-  const [state, dispatch] = useReducer(signInReducer, reason, initialSignInState);
+  const [state, dispatch] = useReducer(signInReducer, null, () =>
+    initialSignInState(reason, passkeyHere),
+  );
   const [password, setPassword] = useState("");
+  const [twoStepCode, setTwoStepCode] = useState("");
   const [code, setCode] = useState("");
   const [revealed, setRevealed] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -374,11 +414,12 @@ export function SignIn({
   const submit = async (event: SyntheticEvent, attempt: "password" | "recovery") => {
     event.preventDefault();
     const value = attempt === "password" ? password : code.trim();
-    if (value === "" || busy || locked) return;
+    const second = state.twoStep ? twoStepCode.replace(/\s/gu, "") : null;
+    if (value === "" || second === "" || busy || locked) return;
     dispatch({ type: "start", attempt });
     const outcome = await (
       attempt === "password"
-        ? desktop.session.signInWithPassword(value)
+        ? desktop.session.signInWithPassword(value, second)
         : desktop.session.signInWithRecoveryCode(value)
     ).catch((error: unknown) => {
       console.error("sign-in failed", error);
@@ -446,7 +487,7 @@ export function SignIn({
         onSubmit={(event) => void submit(event, "password")}
       >
         <TextField
-          ref={fieldRef}
+          ref={state.twoStep ? undefined : fieldRef}
           className="dw-sign-in-screen__field"
           label={t("signIn.password")}
           type={revealed ? "text" : "password"}
@@ -454,7 +495,7 @@ export function SignIn({
           autoFocus
           spellCheck={false}
           value={password}
-          error={state.fieldError === null ? undefined : t(state.fieldError)}
+          error={state.fieldError === null || state.twoStep ? undefined : t(state.fieldError)}
           trailing={
             <button
               type="button"
@@ -474,6 +515,26 @@ export function SignIn({
             dispatch({ type: "edited" });
           }}
         />
+        {state.twoStep && (
+          <TextField
+            ref={fieldRef}
+            className="dw-sign-in-screen__field"
+            label={t("glossary.twoStepCode")}
+            dir="ltr"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={7}
+            autoFocus
+            spellCheck={false}
+            value={twoStepCode}
+            helper={t("validation.twoStepCode")}
+            error={state.fieldError === null ? undefined : t(state.fieldError)}
+            onChange={(event) => {
+              setTwoStepCode(event.target.value);
+              dispatch({ type: "edited" });
+            }}
+          />
+        )}
         <div className="dw-sign-in-screen__buttons">
           <CapsuleButton
             type="submit"

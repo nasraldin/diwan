@@ -29,6 +29,8 @@ export type SessionState =
       reason: "expired" | "locked" | null;
       /** The owner's preferred name from the last sign-in on this Mac ("Welcome back, Nasr"). */
       ownerName: string | null;
+      /** The owner has a passkey bound to this device: Sign in leads with Touch ID only then. */
+      passkeyHere: boolean;
     }
   | { status: "signed_in"; ownerName: string };
 
@@ -79,6 +81,9 @@ export type CreateOwnerOutcome = { ok: true; recoveryCodes: string[] } | Refusal
 export type PasskeyOptionsOutcome<T> = { ok: true; options: T } | Refusal;
 
 export type PasskeyOutcome = { ok: true } | Refusal;
+
+/** New recovery codes (shown once), or why not (`reauth_required` after 10 minutes). */
+export type RecoveryCodesOutcome = { ok: true; codes: string[] } | Refusal;
 
 /** An API answer: a status the route documents and its parsed body. */
 export interface ApiAnswer {

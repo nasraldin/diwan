@@ -127,3 +127,19 @@ export function isAppPage(url: string, origin: string): boolean {
     return false;
   }
 }
+
+/**
+ * Whether the window's partition may make a request at all (`webRequest.onBeforeRequest`):
+ * only its own origin, and `data:` images the CSP allows. Everything else — the API's URL,
+ * any other site, WebSockets (which `protocol.handle` does not intercept), `file:` — is
+ * cancelled before it leaves, as defence in depth behind the CSP (S4).
+ */
+export function pageRequestAllowed(url: string, origin: string): boolean {
+  if (url.startsWith("data:")) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.origin === origin && parsed.username === "" && parsed.password === "";
+  } catch {
+    return false;
+  }
+}

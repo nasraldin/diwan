@@ -9,6 +9,7 @@ import {
 import { type Locale, catalogs } from "@diwan/i18n";
 import {
   type ActionMode,
+  CapsuleButton,
   Checkbox,
   ChoiceCard,
   ChoiceCardGroup,
@@ -33,8 +34,9 @@ import {
   type TileColor,
   isTimeValue,
 } from "@diwan/ui";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
+import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
 import {
   type DaysPreset,
@@ -110,6 +112,40 @@ export function ownerFieldErrors(
   const refused = state.ownerError;
   if (refused !== null && refused.field !== "form") errors[refused.field] = refused.key;
   return errors;
+}
+
+/**
+ * B1 on this Mac waits for the embedded control plane: `starting` until it can take requests
+ * (Continue shows “Diwan is starting…”), `failed` when it stopped (its message and Try again).
+ * Both false on a server.
+ */
+export function embeddedWait(
+  state: FlowState,
+  controlPlane: ControlPlaneStatus | null,
+): { starting: boolean; failed: boolean } {
+  if (state.where !== "this_mac") return { starting: false, failed: false };
+  const failed = controlPlane?.phase === "failed";
+  const ready = controlPlane?.phase === "ready" || controlPlane?.phase === "degraded";
+  return { starting: !ready && !failed, failed };
+}
+
+/** B1's alert when the embedded control plane failed: what went wrong, and Try again. */
+export function ControlPlaneFailed({
+  controlPlane,
+  onRetry,
+}: {
+  controlPlane: ControlPlaneStatus | null;
+  onRetry: () => void;
+}): React.JSX.Element | null {
+  const { t } = useT();
+  if (controlPlane?.phase !== "failed" || controlPlane.error === null) return null;
+  return (
+    <InlineAlert
+      tone="Error"
+      title={t(controlPlane.error.messageKey)}
+      secondary={{ label: t("controlPlane.action.retry"), onClick: onRetry }}
+    />
+  );
 }
 
 /** Whether B1's Continue can be pressed (Figma: off until strong, not breached and confirmed). */
@@ -258,11 +294,65 @@ export function OwnerFields({ state, actions, variant }: FormProps): React.JSX.E
 }
 
 /**
+ * A step-up action (adding a passkey, new recovery codes) found the sign-in too old: the
+ * password again (docs/14 §3), then `reauthenticate` retries the action. No Figma frame.
+ * Not a <form>: the Step-by-step page is one already; ↵ in the field confirms.
+ */
+export function ReauthPrompt({ state, actions }: Omit<FormProps, "variant">): React.JSX.Element {
+  const { t } = useT();
+  const [password, setPassword] = useState("");
+  const confirm = () => {
+    if (password === "" || state.busy) return;
+    void actions.reauthenticate(password);
+  };
+  const error = state.reauth?.error ?? null;
+  return (
+    <div className="dw-fr-reauth">
+      <InlineAlert
+        tone="Info"
+        title={t("firstRun.reauth.title")}
+        body={t("firstRun.reauth.body")}
+      />
+      <TextField
+        label={t("signIn.password")}
+        type="password"
+        autoComplete="current-password"
+        dir="ltr"
+        spellCheck={false}
+        autoFocus
+        value={password}
+        disabled={state.busy}
+        error={error === null ? undefined : t(error)}
+        onChange={(event) => {
+          setPassword(event.currentTarget.value);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || event.metaKey || event.ctrlKey) return;
+          event.preventDefault();
+          confirm();
+        }}
+      />
+      <CapsuleButton
+        className="dw-fr-reauth__confirm"
+        variant="Glass"
+        size="MD"
+        disabled={password === ""}
+        loading={state.busy}
+        onClick={confirm}
+      >
+        {t("firstRun.reauth.confirm")}
+      </CapsuleButton>
+    </div>
+  );
+}
+
+/**
  * B1b · Touch ID (Figma 50:10848 panel, 50:14410 page): the fingerprint tile, "Touch the
  * sensor…" while waiting, the two facts, and a Warning alert when the prompt was closed or Touch ID
- * is not available. `state.error` (a refused registration) shows as an Error alert.
+ * is not available. `state.error` (a refused registration) shows as an Error alert; a sign-in
+ * that is too old to add a passkey asks for the password (`ReauthPrompt`).
  */
-export function TouchIdBody({ state, variant }: Omit<FormProps, "actions">): React.JSX.Element {
+export function TouchIdBody({ state, actions, variant }: FormProps): React.JSX.Element {
   const { t } = useT();
   const waiting = state.touchId === "waiting";
   return (
@@ -285,7 +375,9 @@ export function TouchIdBody({ state, variant }: Omit<FormProps, "actions">): Rea
           <span>{t("firstRun.touchId.factApprovals")}</span>
         </li>
       </ul>
-      {state.error !== null ? (
+      {state.reauth?.for === "passkey" ? (
+        <ReauthPrompt state={state} actions={actions} />
+      ) : state.error !== null ? (
         <InlineAlert tone="Error" title={t(state.error)} />
       ) : state.touchId === "cancelled" ? (
         <InlineAlert
@@ -327,11 +419,37 @@ export function recoveryFileText(
  * B1c · recovery codes (Figma 50:16645 panel, 50:19092 page): the codes with Download .txt and
  * Copy, then "I’ve saved my recovery codes somewhere safe" (dispatches `codes_saved`) and, until
  * it is ticked, its helper. The codes are the server's (`XXXXX-XXXXX`), not Figma's samples.
+ * After a restart there are none until new ones arrive (`loadCodes`): a loading line, the
+ * password when the sign-in is too old, or Try again after a failure (the layout shows it).
  */
 export function RecoveryBody({ state, actions, variant }: FormProps): React.JSX.Element {
   const { t } = useT();
   const helperId = useId();
   const codes = state.recoveryCodes;
+  if (codes.length === 0) {
+    return (
+      <div className="dw-fr-recovery" data-variant={variant}>
+        {state.reauth?.for === "codes" ? (
+          <ReauthPrompt state={state} actions={actions} />
+        ) : state.error !== null && !state.busy ? (
+          <CapsuleButton
+            className="dw-fr-recovery__retry"
+            variant="Glass"
+            size="MD"
+            onClick={() => {
+              void actions.loadCodes();
+            }}
+          >
+            {t("firstRun.recovery.retry")}
+          </CapsuleButton>
+        ) : (
+          <p className="dw-fr-caption" role="status">
+            {t("firstRun.recovery.loading")}
+          </p>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="dw-fr-recovery" data-variant={variant}>
       <RecoveryCodes
@@ -578,7 +696,8 @@ export const ICONS: readonly WorkspaceIcon[] = [
 
 /**
  * A suggestion's text in `locale` when `name` is that suggestion in another language: an untouched
- * or suggested name follows a language switch (“Home” → «المنزل»). Null when it is the owner's own.
+ * or suggested name follows a language switch (“Home” → «المنزل»), at B3 and B3b alike (`FirstRun`
+ * applies it). Null when it is the owner's own.
  */
 export function localisedSuggestion(name: string, locale: Locale): string | null {
   for (const key of SUGGESTIONS) {
@@ -597,19 +716,13 @@ export function localisedSuggestion(name: string, locale: Locale): string | null
  * owner sees («المنزل» in Arabic).
  */
 export function WorkspaceFields({ state, actions, variant }: FormProps): React.JSX.Element {
-  const { t, locale } = useT();
+  const { t } = useT();
   const id = useId();
   const [touched, setTouched] = useState(false);
   const { workspace } = state;
   const set = (change: Partial<FlowState["workspace"]>) => {
     actions.dispatch({ type: "workspace", change });
   };
-  const { dispatch } = actions;
-  useEffect(() => {
-    if (state.busy) return;
-    const next = localisedSuggestion(workspace.name, locale);
-    if (next !== null) dispatch({ type: "workspace", change: { name: next } });
-  }, [locale, workspace.name, state.busy, dispatch]);
   const empty = workspace.name.trim() === "";
   const colour = workspace.color.replace("tile/", "") as SwatchColour;
   return (
@@ -762,12 +875,7 @@ export function FreedomBody({ state, actions, variant }: FormProps): React.JSX.E
         ))}
       </RadioGroup>
       <section className="dw-fr-freedom__section" aria-labelledby={`${id}-protected`}>
-        <SectionHeader
-          id={`${id}-protected`}
-          label={t(
-            variant === "page" ? "firstRun.freedom.protectedLocked" : "firstRun.freedom.protected",
-          )}
-        />
+        <SectionHeader id={`${id}-protected`} label={t("firstRun.freedom.protected")} />
         <SettingsGroup labelledBy={`${id}-protected`}>
           {PROTECTED_ACTIONS.map((action, index) => {
             const label = t(`firstRun.freedom.action.${action.id}`);

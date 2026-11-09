@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { type Server, createServer } from "node:http";
 import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
@@ -63,15 +63,19 @@ async function launch(dataDir: string): Promise<Running> {
     BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
   });
   // The virtual authenticator replaces navigator.credentials in this context's pages.
+  // The page must have finished its first load before the authenticator goes in: reloading
+  // after `firstWindow()` (as this did before) could land while a test already drives A1, which
+  // then detached "Let’s start" under load (S2). `install()` covers the current page too, and
+  // nothing touches navigator.credentials before B1b.
+  await page.waitForLoadState("load");
   await app.context().credentials.install();
-  await page.reload();
-  await page.waitForLoadState("domcontentloaded");
   return { app, page };
 }
 
 async function close(app: ElectronApplication): Promise<void> {
   await app.close();
-  running.splice(running.indexOf(app), 1);
+  const at = running.indexOf(app);
+  if (at !== -1) running.splice(at, 1);
 }
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -109,11 +113,72 @@ async function shots(page: Page, name: string): Promise<void> {
   await page.emulateMedia({ colorScheme: "light" });
 }
 
+/**
+ * Like `shots`, for a keyboard-focus state: switching the language clicks the switch, which
+ * moves the focus, so after each switch the focus goes back to `target` with the keyboard
+ * (Tab, so it shows as keyboard focus), and the theme changes without touching the page.
+ */
+/** Whether the element `target` finds matches a CSS selector now (`:focus`, `:focus-visible`). */
+const matches = (target: Locator, selector: string): Promise<boolean> =>
+  target.evaluate(
+    (element: unknown, css: string) =>
+      (element as { matches: (s: string) => boolean }).matches(css),
+    selector,
+  );
+
+async function focusShots(page: Page, name: string, target: Locator): Promise<void> {
+  const focusTarget = async () => {
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press("Tab");
+      if (await matches(target, ":focus")) {
+        return;
+      }
+    }
+    throw new Error(`${name}: the keyboard never reached the target`);
+  };
+  for (const locale of ["en", "ar"] as const) {
+    await setLanguage(page, locale);
+    await focusTarget();
+    expect(await matches(target, ":focus-visible")).toBe(true);
+    for (const theme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await shot(page, `${name}.${locale}.${theme}`);
+    }
+  }
+  await setLanguage(page, "en");
+  await page.emulateMedia({ colorScheme: "light" });
+}
+
 /** The quick replies of the conversation, by label. */
 const reply = (page: Page, name: string | RegExp): Locator =>
   page.getByRole("group", { name: "Answers" }).getByRole("button", { name });
 /** The conversation's rich panel on the right. */
 const panel = (page: Page): Locator => page.locator("section.dw-chat-panel");
+/** The conversation's messages. */
+const log = (page: Page): Locator => page.getByRole("log");
+
+/** The ten recovery codes B1c shows, once they are there. */
+async function recoveryCodes(page: Page): Promise<string[]> {
+  const list = panel(page).locator("ol li");
+  await list.nth(9).waitFor({ timeout: 60_000 });
+  return (await list.allInnerTexts())
+    .map((line) => /[0-9A-Z]{5}-[0-9A-Z]{5}/.exec(line)?.[0] ?? "")
+    .filter((code) => code !== "");
+}
+
+/** Fills B1 in the Conversation panel (after the name) and creates the owner. */
+async function createOwner(page: Page): Promise<void> {
+  await panel(page).getByLabel("Email").fill(OWNER.email);
+  await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
+  await panel(page).getByLabel("Confirm password").fill(OWNER.password);
+  await panel(page).getByRole("button", { name: "Continue" }).click();
+}
+
+/** What the owner record on the server says now. */
+const owner = (page: Page) =>
+  bridge(page, async (diwan) => (await diwan.api.call("getOwner")).body) as Promise<
+    Record<string, unknown>
+  >;
 
 async function say(page: Page, text: string): Promise<void> {
   const composer = page.getByRole("textbox", { name: "Message Diwan" });
@@ -211,7 +276,8 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       .check({ force: true });
     await panel(page).getByRole("button", { name: "Continue" }).click();
     await reply(page, "Sun–Thu, 9 to 6").click();
-    await reply(page, "Balanced").click();
+    // U1: the picked answer is the one saved (not the default it replaced).
+    await reply(page, "Everything").click();
     await reply(page, "Home").waitFor();
     timings.aboutSaved = since(t0);
     await reply(page, "Home").click();
@@ -220,15 +286,15 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
     timings.workspaceCreated = since(t0);
 
-    const owner = await bridge(page, async (diwan) => (await diwan.api.call("getOwner")).body);
-    expect(owner).toMatchObject({
+    const saved = await owner(page);
+    expect(saved).toMatchObject({
       fullName: "Nasr Aldin",
       preferredName: "Nasr",
       email: OWNER.email,
       workingHours: { days: [7, 1, 2, 3, 4], start: "09:00", end: "18:00" },
-      updatePreference: "balanced",
+      updatePreference: "everything",
     });
-    expect((owner as { passkeys: unknown[] }).passkeys).toHaveLength(1);
+    expect((saved as { passkeys: unknown[] }).passkeys).toHaveLength(1);
     const workspaces = await bridge(
       page,
       async (diwan) => (await diwan.api.call("listWorkspaces")).body,
@@ -245,7 +311,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     await close(app);
   }, 300_000);
 
-  it("resumes after a restart: at B1 before the owner exists, at B2 after it", async () => {
+  it("resumes after a restart: B1 before the owner exists; then B1b, new codes at B1c until they are confirmed, B2 (U5); Sign in leads with the password without a passkey here (U9)", async () => {
     const dataDir = await emptyAppDataDir();
     let { app, page } = await launch(dataDir);
     await page.getByRole("button", { name: "Let’s start" }).click();
@@ -259,20 +325,103 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       timeout: 120_000,
     });
     await say(page, OWNER.fullName);
-    await panel(page).getByLabel("Email").fill(OWNER.email);
-    await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
-    await panel(page).getByLabel("Confirm password").fill(OWNER.password);
-    await panel(page).getByRole("button", { name: "Continue" }).click();
+    await createOwner(page);
     await panel(page)
       .getByRole("button", { name: "Set up Touch ID" })
       .waitFor({ timeout: 150_000 });
     await close(app);
 
-    // The owner exists and this Mac is signed in, but there is no workspace: back at B2.
+    // The owner exists; Touch ID was neither added nor skipped: B1b again. The transcript only
+    // says what this window knows.
+    ({ app, page } = await launch(dataDir));
+    const setUp = panel(page).getByRole("button", { name: "Set up Touch ID" });
+    await setUp.waitFor({ timeout: 120_000 });
+    await log(page).getByText("Welcome back. Your owner account already exists").waitFor();
+    expect(await log(page).innerText()).not.toMatch(/Touch ID is on|Nasr Aldin/u);
+    await setUp.click();
+    // The codes shown after B1 were never confirmed: B1c has new ones.
+    const first = await recoveryCodes(page);
+    expect(first).toHaveLength(10);
+    await log(page).getByText("These are new codes.").waitFor();
+    await close(app);
+
+    // Touch ID added, codes still not confirmed: B1c again, with other new codes, and nothing
+    // said about Touch ID (this window does not know whether it was added).
+    ({ app, page } = await launch(dataDir));
+    const second = await recoveryCodes(page);
+    expect(second).toHaveLength(10);
+    expect(second.filter((code) => first.includes(code))).toEqual([]);
+    expect(await log(page).innerText()).not.toMatch(/Touch ID is on|sign in with your password/u);
+    await panel(page)
+      .getByLabel("I’ve saved my recovery codes somewhere safe")
+      .check({ force: true });
+    await panel(page).getByRole("button", { name: "Continue" }).click();
+    await reply(page, "Sun–Thu, 9 to 6").waitFor();
+    await close(app);
+
+    // Codes confirmed, no workspace yet: back at B2.
     ({ app, page } = await launch(dataDir));
     await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 120_000 });
     await close(app);
-  }, 420_000);
+
+    // This Mac forgets its sign-in (and with it the passkey bound to it): Sign in leads with the
+    // password, not Touch ID, then first run goes on at B2.
+    await rm(join(dataDir, "session.bin"));
+    ({ app, page } = await launch(dataDir));
+    const password = page.getByLabel("Password", { exact: true });
+    await password.waitFor({ timeout: 120_000 });
+    expect(await page.getByRole("button", { name: "Sign in with Touch ID" }).count()).toBe(0);
+    await password.fill(OWNER.password);
+    await password.press("Enter");
+    await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 60_000 });
+    await close(app);
+  }, 600_000);
+
+  it("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
+    const { app, page } = await launch(await emptyAppDataDir());
+    await page.getByRole("button", { name: "Let’s start" }).waitFor();
+    await setLanguage(page, "ar");
+    await page.getByRole("button", { name: "لنبدأ" }).click();
+    await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
+    const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
+    await composer.fill("نصر الدين");
+    await composer.press("Enter");
+    await panel(page).getByLabel("البريد الإلكتروني").fill(OWNER.email);
+    await panel(page).getByLabel("كلمة المرور", { exact: true }).fill(OWNER.password);
+    await panel(page).getByLabel("تأكيد كلمة المرور").fill(OWNER.password);
+    await panel(page).getByRole("button", { name: "متابعة" }).click();
+    const skip = panel(page).getByRole("button", { name: "ليس الآن" });
+    await skip.waitFor({ timeout: 150_000 });
+    await skip.click();
+    await panel(page).getByLabel("حفظتُ رموز الاسترداد في مكان آمن").check({ force: true });
+    await panel(page).getByRole("button", { name: "متابعة" }).click();
+    const answers = (name: string | RegExp) =>
+      page.getByRole("group", { name: "الإجابات" }).getByRole("button", { name });
+    await answers(/الأحد/u).click();
+    await answers("كل شيء").click();
+    await answers("المنزل").click();
+    await panel(page).getByRole("button", { name: "متابعة" }).click();
+    // B3b: the suggested name follows the language until the owner writes their own.
+    const create = panel(page).getByRole("button", { name: /إنشاء.*المنزل/u });
+    await create.waitFor();
+    await setLanguage(page, "en");
+    await panel(page).getByRole("button", { name: "Create “Home”" }).waitFor();
+    await setLanguage(page, "ar");
+    await create.click();
+    await page.getByRole("heading", { name: /نصر/u }).waitFor({ timeout: 30_000 });
+
+    expect(await owner(page)).toMatchObject({
+      fullName: "نصر الدين",
+      preferredName: "نصر",
+      updatePreference: "everything",
+    });
+    const workspaces = await bridge(
+      page,
+      async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+    );
+    expect(workspaces).toMatchObject({ workspaces: [{ name: "المنزل" }] });
+    await close(app);
+  }, 300_000);
 
   describe("Conversation, every state", () => {
     let app: ElectronApplication;
@@ -285,12 +434,20 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       ({ app, page } = await launch(dataDir));
     }, 120_000);
 
+    // Each describe ends its own app (and its control plane), so the next one does not start
+    // beside it.
+    afterAll(async () => {
+      await close(app);
+    });
+
     it("A1 Welcome, both layouts", async () => {
       await page.getByRole("button", { name: "Let’s start" }).waitFor();
       await shots(page, "s12-a1-conv");
-      await page.keyboard.press("Shift+Tab");
-      await page.keyboard.press("Tab");
-      await shots(page, "s12-a1-conv-focus");
+      await focusShots(
+        page,
+        "s12-a1-conv-focus",
+        page.getByRole("button", { name: /Let’s start|لنبدأ/u }),
+      );
       await chooseLayout(page, "Step by step");
       await page.getByRole("button", { name: "Get started" }).waitFor();
       await shots(page, "s12-a1-step");
@@ -367,7 +524,10 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       await reply(page, "Sun–Thu, 9 to 6").click();
       await reply(page, "Balanced").waitFor();
       await shots(page, "s12-b2-conv-hear");
-      await reply(page, "Balanced").click();
+      // U1: the picked answer is the one saved.
+      await reply(page, "Only what needs me").click();
+      await reply(page, "Home").waitFor();
+      expect(await owner(page)).toMatchObject({ updatePreference: "needs_me_only" });
     });
 
     it("B3 First workspace and B3b Agent freedom: naming, choosing, creating", async () => {
@@ -425,19 +585,24 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       await bridge(page, (diwan) => diwan.session.signOut());
 
       await page.getByRole("button", { name: "Use password" }).click();
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        await page
-          .getByLabel("Password", { exact: true })
-          .fill(`wrong password ${String(attempt)}`);
-        await page.getByLabel("Password", { exact: true }).press("Enter");
-        await page.waitForTimeout(400);
+      // Each attempt waits for its answer (typing clears the last error): an Enter pressed while
+      // one is still with the server is ignored, and would not count towards the lock.
+      const wrong = page.getByText("That password isn’t right");
+      const locked = page.getByText("Too many attempts");
+      for (let attempt = 0; attempt < 5 && !(await locked.isVisible()); attempt += 1) {
+        const field = page.getByLabel("Password", { exact: true });
+        await field.fill(`wrong password ${String(attempt)}`);
+        expect(await wrong.isVisible()).toBe(false);
+        await field.press("Enter");
+        await wrong.or(locked).waitFor();
       }
-      await page.getByText("Too many attempts").waitFor();
+      await locked.waitFor();
       await shots(page, "s12-signin-locked");
     }, 240_000);
   });
 
   describe("Step by step, every state", () => {
+    let app: ElectronApplication;
     let page: Page;
 
     beforeAll(async () => {
@@ -446,8 +611,12 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
         join(dataDir, "preferences.json"),
         JSON.stringify({ version: 1, locale: "en", connection: null, layout: "step-by-step" }),
       );
-      ({ page } = await launch(dataDir));
+      ({ app, page } = await launch(dataDir));
     }, 120_000);
+
+    afterAll(async () => {
+      await close(app);
+    });
 
     const next = (name: string | RegExp = "Continue") => page.getByRole("button", { name }).click();
 
@@ -502,12 +671,11 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       await shots(page, "s12-b2-step");
       await next();
 
+      // B3 holds the presets; there is no Fine-tune page (U8).
       await page.getByRole("button", { name: "Create workspace" }).waitFor();
+      expect(await page.getByRole("button", { name: "Fine-tune actions" }).count()).toBe(0);
       await shots(page, "s12-b3-step");
-      await next("Fine-tune actions");
-      await page.getByRole("button", { name: "Create “Home”" }).waitFor();
-      await shots(page, "s12-b3b-step-finetune");
-      await next("Create “Home”");
+      await next("Create workspace");
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
     }, 300_000);
   });

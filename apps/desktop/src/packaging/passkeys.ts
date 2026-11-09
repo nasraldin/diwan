@@ -125,9 +125,13 @@ export function packagedPasskeys(build: PasskeyBuild | null): {
       };
 }
 
-/** The application bundle itself (not a helper app inside it). */
+/**
+ * The application bundle itself, not a helper app inside it: a path ending in `.app` with no
+ * other `.app/` before it (a helper is `<X>.app/Contents/Frameworks/<Y>.app`). Judged inside the
+ * bundle, so an output folder named `Contents` does not change the answer.
+ */
 export const isMainApp = (file: string): boolean =>
-  file.endsWith(".app") && !file.includes("/Contents/");
+  file.endsWith(".app") && !file.slice(0, -".app".length).includes(".app/");
 
 /** The `apple-app-site-association` the owner serves at `https://<rpId>/.well-known/`. */
 export function appSiteAssociation(build: PasskeyBuild): string {

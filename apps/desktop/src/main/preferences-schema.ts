@@ -20,10 +20,23 @@ export type Connection = z.infer<typeof Connection>;
 export const FlowLayout = z.enum(["conversation", "step-by-step"]);
 export type FlowLayout = z.infer<typeof FlowLayout>;
 
+/**
+ * How far first run got on this Mac, for resuming after a quit (docs/17 §4 Resuming): whether
+ * the recovery codes were confirmed saved and whether Touch ID was added or skipped, for the
+ * owner of `place` ("this_mac" or the server URL). Null once first run is done or never begun.
+ */
+export const FirstRunProgress = z.object({
+  place: z.string().min(1),
+  codesSaved: z.boolean(),
+  touchIdDecided: z.boolean(),
+});
+export type FirstRunProgress = z.infer<typeof FirstRunProgress>;
+
 export const Preferences = z.object({
   version: z.literal(1),
   locale: Locale,
   connection: Connection.nullable().default(null),
   layout: FlowLayout.default("conversation"),
+  firstRun: FirstRunProgress.nullable().default(null),
 });
 export type Preferences = z.infer<typeof Preferences>;

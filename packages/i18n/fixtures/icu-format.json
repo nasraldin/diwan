@@ -6956,6 +6956,13 @@
       "expected": "About two minutes left"
     },
     {
+      "id": "en firstRun.chrome.minuteLeft",
+      "locale": "en-GB",
+      "message": "About a minute left",
+      "args": {},
+      "expected": "About a minute left"
+    },
+    {
       "id": "en firstRun.chrome.almostDone",
       "locale": "en-GB",
       "message": "Almost done",
@@ -7114,9 +7121,9 @@
     {
       "id": "en firstRun.steps.changeLater",
       "locale": "en-GB",
-      "message": "You can change any of this later in Settings, or just ask me.",
+      "message": "You can change this later.",
       "args": {},
-      "expected": "You can change any of this later in Settings, or just ask me."
+      "expected": "You can change this later."
     },
     {
       "id": "en firstRun.steps.working",
@@ -8087,6 +8094,41 @@
       "expected": "Each code works once. Keep this file somewhere safe."
     },
     {
+      "id": "en firstRun.recovery.loading",
+      "locale": "en-GB",
+      "message": "Making your new recovery codes…",
+      "args": {},
+      "expected": "Making your new recovery codes…"
+    },
+    {
+      "id": "en firstRun.recovery.retry",
+      "locale": "en-GB",
+      "message": "Try again",
+      "args": {},
+      "expected": "Try again"
+    },
+    {
+      "id": "en firstRun.reauth.title",
+      "locale": "en-GB",
+      "message": "Confirm it’s you",
+      "args": {},
+      "expected": "Confirm it’s you"
+    },
+    {
+      "id": "en firstRun.reauth.body",
+      "locale": "en-GB",
+      "message": "It’s been a while since you signed in. Enter your password to continue.",
+      "args": {},
+      "expected": "It’s been a while since you signed in. Enter your password to continue."
+    },
+    {
+      "id": "en firstRun.reauth.confirm",
+      "locale": "en-GB",
+      "message": "Confirm",
+      "args": {},
+      "expected": "Confirm"
+    },
+    {
       "id": "en firstRun.about.title",
       "locale": "en-GB",
       "message": "About you, {name}",
@@ -8485,13 +8527,6 @@
       "expected": "The most freedom. Merging to main and secrets stay locked."
     },
     {
-      "id": "en firstRun.workspace.fineTune",
-      "locale": "en-GB",
-      "message": "Fine-tune actions",
-      "args": {},
-      "expected": "Fine-tune actions"
-    },
-    {
       "id": "en firstRun.workspace.create",
       "locale": "en-GB",
       "message": "Create workspace",
@@ -8506,29 +8541,6 @@
         "name": "Home"
       },
       "expected": "Creating “Home”…"
-    },
-    {
-      "id": "en firstRun.freedom.overline",
-      "locale": "en-GB",
-      "message": "Step 4 of 4 · Workspace “{name}”",
-      "args": {
-        "name": "Home"
-      },
-      "expected": "Step 4 of 4 · Workspace “Home”"
-    },
-    {
-      "id": "en firstRun.freedom.title",
-      "locale": "en-GB",
-      "message": "How much freedom do agents get?",
-      "args": {},
-      "expected": "How much freedom do agents get?"
-    },
-    {
-      "id": "en firstRun.freedom.lead",
-      "locale": "en-GB",
-      "message": "Start from a preset, then fine-tune any action. You can change this later for each project or agent.",
-      "args": {},
-      "expected": "Start from a preset, then fine-tune any action. You can change this later for each project or agent."
     },
     {
       "id": "en firstRun.freedom.panelTitle",
@@ -8575,18 +8587,11 @@
       "expected": "Protected"
     },
     {
-      "id": "en firstRun.freedom.protectedLocked",
-      "locale": "en-GB",
-      "message": "Protected · locked in every preset",
-      "args": {},
-      "expected": "Protected · locked in every preset"
-    },
-    {
       "id": "en firstRun.freedom.lockedCaption",
       "locale": "en-GB",
-      "message": "Locked in every preset. Only you can unlock them, in Settings › Policies.",
+      "message": "Locked in every preset. Only you can unlock them.",
       "args": {},
-      "expected": "Locked in every preset. Only you can unlock them, in Settings › Policies."
+      "expected": "Locked in every preset. Only you can unlock them."
     },
     {
       "id": "en firstRun.freedom.action.secrets.read",
@@ -8601,13 +8606,6 @@
       "message": "Deploy to production",
       "args": {},
       "expected": "Deploy to production"
-    },
-    {
-      "id": "en firstRun.freedom.changeAnyTime",
-      "locale": "en-GB",
-      "message": "You can change this any time in Settings › Policies.",
-      "args": {},
-      "expected": "You can change this any time in Settings › Policies."
     },
     {
       "id": "en firstRun.freedom.create",
@@ -8672,16 +8670,16 @@
     {
       "id": "en firstRun.chat.placeholder",
       "locale": "en-GB",
-      "message": "Pick an answer, or ask me anything…",
+      "message": "Type or pick an answer…",
       "args": {},
-      "expected": "Pick an answer, or ask me anything…"
+      "expected": "Type or pick an answer…"
     },
     {
       "id": "en firstRun.chat.hint",
       "locale": "en-GB",
-      "message": "↵ to send · 1–9 to pick an answer · works offline in basic mode",
+      "message": "↵ to send · 1–9 to pick an answer",
       "args": {},
-      "expected": "↵ to send · 1–9 to pick an answer · works offline in basic mode"
+      "expected": "↵ to send · 1–9 to pick an answer"
     },
     {
       "id": "en firstRun.chat.message",
@@ -8710,6 +8708,20 @@
       "message": "During setup I can only take the answers shown here. If you’d rather fill in forms, switch to “Step by step” at the top.",
       "args": {},
       "expected": "During setup I can only take the answers shown here. If you’d rather fill in forms, switch to “Step by step” at the top."
+    },
+    {
+      "id": "en firstRun.chat.unknownPrivate",
+      "locale": "en-GB",
+      "message": "I haven’t kept what you typed. While your account is set up, use the panel on the right, so nothing private ends up in this chat.",
+      "args": {},
+      "expected": "I haven’t kept what you typed. While your account is set up, use the panel on the right, so nothing private ends up in this chat."
+    },
+    {
+      "id": "en firstRun.chat.resumed",
+      "locale": "en-GB",
+      "message": "Welcome back. Your owner account already exists, so let’s pick up where you left off.",
+      "args": {},
+      "expected": "Welcome back. Your owner account already exists, so let’s pick up where you left off."
     },
     {
       "id": "en firstRun.chat.where.ask",
@@ -8859,6 +8871,13 @@
       "message": "One last thing for your account: save your recovery codes. If you lose this Mac and forget your password, these codes are the only way back in. Each code works once.",
       "args": {},
       "expected": "One last thing for your account: save your recovery codes. If you lose this Mac and forget your password, these codes are the only way back in. Each code works once."
+    },
+    {
+      "id": "en firstRun.chat.recovery.newCodes",
+      "locale": "en-GB",
+      "message": "These are new codes. Any you were shown before no longer work.",
+      "args": {},
+      "expected": "These are new codes. Any you were shown before no longer work."
     },
     {
       "id": "en firstRun.chat.recovery.ready",
@@ -9022,9 +9041,9 @@
     {
       "id": "en firstRun.chat.freedom.explanation",
       "locale": "en-GB",
-      "message": "With Supervised, agents ask before almost everything. With Balanced, they open change requests on their own and ask before merging. Autopilot gives them the most freedom, and key actions stay locked. You can fine-tune any action on the right.",
+      "message": "With Supervised, agents ask before almost everything. With Balanced, they open change requests on their own and ask before merging. Autopilot gives them the most freedom, and key actions stay locked.",
       "args": {},
-      "expected": "With Supervised, agents ask before almost everything. With Balanced, they open change requests on their own and ask before merging. Autopilot gives them the most freedom, and key actions stay locked. You can fine-tune any action on the right."
+      "expected": "With Supervised, agents ask before almost everything. With Balanced, they open change requests on their own and ask before merging. Autopilot gives them the most freedom, and key actions stay locked."
     },
     {
       "id": "en firstRun.chat.freedom.madeStricter",
@@ -9200,6 +9219,13 @@
       "message": "Password ✓ · waiting for codes to be saved…",
       "args": {},
       "expected": "Password ✓ · waiting for codes to be saved…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.codesWaiting",
+      "locale": "en-GB",
+      "message": "Waiting for codes to be saved…",
+      "args": {},
+      "expected": "Waiting for codes to be saved…"
     },
     {
       "id": "en firstRun.chat.soFar.touchIdAndCodes",
@@ -15488,9 +15514,9 @@
     {
       "id": "ar signIn.touchId",
       "locale": "ar-u-nu-latn",
-      "message": "سجّل الدخول باستخدام ⁦Touch ID⁩",
+      "message": "تسجيل الدخول باستخدام ⁦Touch ID⁩",
       "args": {},
-      "expected": "سجّل الدخول باستخدام ⁦Touch ID⁩"
+      "expected": "تسجيل الدخول باستخدام ⁦Touch ID⁩"
     },
     {
       "id": "ar signIn.touchIdWaiting",
@@ -15586,9 +15612,9 @@
     {
       "id": "ar signIn.lockedTitle",
       "locale": "ar-u-nu-latn",
-      "message": "محاولات كثيرة",
+      "message": "محاولات كثيرة جدًا",
       "args": {},
-      "expected": "محاولات كثيرة"
+      "expected": "محاولات كثيرة جدًا"
     },
     {
       "id": "ar signIn.lockedBody minutes=0",
@@ -15925,6 +15951,13 @@
       "expected": "يتبقّى دقيقتان تقريبًا"
     },
     {
+      "id": "ar firstRun.chrome.minuteLeft",
+      "locale": "ar-u-nu-latn",
+      "message": "تتبقّى دقيقة تقريبًا",
+      "args": {},
+      "expected": "تتبقّى دقيقة تقريبًا"
+    },
+    {
       "id": "ar firstRun.chrome.almostDone",
       "locale": "ar-u-nu-latn",
       "message": "أوشكنا على الانتهاء",
@@ -16083,9 +16116,9 @@
     {
       "id": "ar firstRun.steps.changeLater",
       "locale": "ar-u-nu-latn",
-      "message": "يمكنك تغيير أي من ذلك لاحقًا من الإعدادات، أو اطلبه مني مباشرة.",
+      "message": "يمكنك تغيير ذلك لاحقًا.",
       "args": {},
-      "expected": "يمكنك تغيير أي من ذلك لاحقًا من الإعدادات، أو اطلبه مني مباشرة."
+      "expected": "يمكنك تغيير ذلك لاحقًا."
     },
     {
       "id": "ar firstRun.steps.working",
@@ -17056,6 +17089,41 @@
       "expected": "يُستخدم كل رمز مرة واحدة. احفظ هذا الملف في مكان آمن."
     },
     {
+      "id": "ar firstRun.recovery.loading",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ إنشاء رموز الاسترداد الجديدة…",
+      "args": {},
+      "expected": "جارٍ إنشاء رموز الاسترداد الجديدة…"
+    },
+    {
+      "id": "ar firstRun.recovery.retry",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة المحاولة",
+      "args": {},
+      "expected": "إعادة المحاولة"
+    },
+    {
+      "id": "ar firstRun.reauth.title",
+      "locale": "ar-u-nu-latn",
+      "message": "تأكيد هويتك",
+      "args": {},
+      "expected": "تأكيد هويتك"
+    },
+    {
+      "id": "ar firstRun.reauth.body",
+      "locale": "ar-u-nu-latn",
+      "message": "مرّ بعض الوقت منذ تسجيل دخولك. أدخل كلمة المرور للمتابعة.",
+      "args": {},
+      "expected": "مرّ بعض الوقت منذ تسجيل دخولك. أدخل كلمة المرور للمتابعة."
+    },
+    {
+      "id": "ar firstRun.reauth.confirm",
+      "locale": "ar-u-nu-latn",
+      "message": "تأكيد",
+      "args": {},
+      "expected": "تأكيد"
+    },
+    {
       "id": "ar firstRun.about.title",
       "locale": "ar-u-nu-latn",
       "message": "عنك يا ⁨{name}⁩",
@@ -17454,13 +17522,6 @@
       "expected": "أقصى قدر من الحرية، مع بقاء الدمج في ⁦main⁩ والأسرار مقفلة."
     },
     {
-      "id": "ar firstRun.workspace.fineTune",
-      "locale": "ar-u-nu-latn",
-      "message": "تخصيص الإجراءات",
-      "args": {},
-      "expected": "تخصيص الإجراءات"
-    },
-    {
       "id": "ar firstRun.workspace.create",
       "locale": "ar-u-nu-latn",
       "message": "إنشاء مساحة العمل",
@@ -17475,29 +17536,6 @@
         "name": "Home"
       },
       "expected": "جارٍ إنشاء «⁨Home⁩»…"
-    },
-    {
-      "id": "ar firstRun.freedom.overline",
-      "locale": "ar-u-nu-latn",
-      "message": "الخطوة 4 من 4 ⁦·⁩ مساحة العمل «⁨{name}⁩»",
-      "args": {
-        "name": "Home"
-      },
-      "expected": "الخطوة 4 من 4 ⁦·⁩ مساحة العمل «⁨Home⁩»"
-    },
-    {
-      "id": "ar firstRun.freedom.title",
-      "locale": "ar-u-nu-latn",
-      "message": "ما مقدار الحرية التي تمنحها للوكلاء؟",
-      "args": {},
-      "expected": "ما مقدار الحرية التي تمنحها للوكلاء؟"
-    },
-    {
-      "id": "ar firstRun.freedom.lead",
-      "locale": "ar-u-nu-latn",
-      "message": "ابدأ بإعداد مسبق، ثم عدّل أي إجراء كما تريد. يمكنك تغيير ذلك لاحقًا لكل مشروع أو لكل وكيل.",
-      "args": {},
-      "expected": "ابدأ بإعداد مسبق، ثم عدّل أي إجراء كما تريد. يمكنك تغيير ذلك لاحقًا لكل مشروع أو لكل وكيل."
     },
     {
       "id": "ar firstRun.freedom.panelTitle",
@@ -17544,18 +17582,11 @@
       "expected": "محميّ"
     },
     {
-      "id": "ar firstRun.freedom.protectedLocked",
-      "locale": "ar-u-nu-latn",
-      "message": "محميّ ⁦·⁩ مقفل في جميع الإعدادات المسبقة",
-      "args": {},
-      "expected": "محميّ ⁦·⁩ مقفل في جميع الإعدادات المسبقة"
-    },
-    {
       "id": "ar firstRun.freedom.lockedCaption",
       "locale": "ar-u-nu-latn",
-      "message": "مقفلة في جميع الإعدادات المسبقة، ولا يفتحها غيرك من الإعدادات ⁦›⁩ السياسات.",
+      "message": "مقفلة في جميع الإعدادات المسبقة، ولا يفتحها أحد غيرك.",
       "args": {},
-      "expected": "مقفلة في جميع الإعدادات المسبقة، ولا يفتحها غيرك من الإعدادات ⁦›⁩ السياسات."
+      "expected": "مقفلة في جميع الإعدادات المسبقة، ولا يفتحها أحد غيرك."
     },
     {
       "id": "ar firstRun.freedom.action.secrets.read",
@@ -17570,13 +17601,6 @@
       "message": "النشر إلى بيئة الإنتاج",
       "args": {},
       "expected": "النشر إلى بيئة الإنتاج"
-    },
-    {
-      "id": "ar firstRun.freedom.changeAnyTime",
-      "locale": "ar-u-nu-latn",
-      "message": "يمكنك تغيير ذلك في أي وقت من الإعدادات ⁦›⁩ السياسات.",
-      "args": {},
-      "expected": "يمكنك تغيير ذلك في أي وقت من الإعدادات ⁦›⁩ السياسات."
     },
     {
       "id": "ar firstRun.freedom.create",
@@ -17641,16 +17665,16 @@
     {
       "id": "ar firstRun.chat.placeholder",
       "locale": "ar-u-nu-latn",
-      "message": "اختر إجابة، أو اسألني عن أي شيء…",
+      "message": "اكتب إجابتك أو اختر واحدة…",
       "args": {},
-      "expected": "اختر إجابة، أو اسألني عن أي شيء…"
+      "expected": "اكتب إجابتك أو اختر واحدة…"
     },
     {
       "id": "ar firstRun.chat.hint",
       "locale": "ar-u-nu-latn",
-      "message": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة ⁦·⁩ يعمل دون اتصال في الوضع الأساسي",
+      "message": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة",
       "args": {},
-      "expected": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة ⁦·⁩ يعمل دون اتصال في الوضع الأساسي"
+      "expected": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة"
     },
     {
       "id": "ar firstRun.chat.message",
@@ -17679,6 +17703,20 @@
       "message": "أثناء الإعداد لا أستطيع إلا تلقّي الإجابات المعروضة هنا. وإن كنت تفضّل النماذج، فاختر «خطوة بخطوة» في الأعلى.",
       "args": {},
       "expected": "أثناء الإعداد لا أستطيع إلا تلقّي الإجابات المعروضة هنا. وإن كنت تفضّل النماذج، فاختر «خطوة بخطوة» في الأعلى."
+    },
+    {
+      "id": "ar firstRun.chat.unknownPrivate",
+      "locale": "ar-u-nu-latn",
+      "message": "لم أحتفظ بما كتبته. أثناء إعداد حسابك استخدم اللوحة على الجانب، حتى لا يظهر شيء خاص في هذه المحادثة.",
+      "args": {},
+      "expected": "لم أحتفظ بما كتبته. أثناء إعداد حسابك استخدم اللوحة على الجانب، حتى لا يظهر شيء خاص في هذه المحادثة."
+    },
+    {
+      "id": "ar firstRun.chat.resumed",
+      "locale": "ar-u-nu-latn",
+      "message": "مرحبًا بعودتك. حساب المالك موجود بالفعل، فلنكمل من حيث توقّفت.",
+      "args": {},
+      "expected": "مرحبًا بعودتك. حساب المالك موجود بالفعل، فلنكمل من حيث توقّفت."
     },
     {
       "id": "ar firstRun.chat.where.ask",
@@ -17828,6 +17866,13 @@
       "message": "بقي أمر أخير في حسابك، وهو حفظ رموز الاسترداد. إذا فقدت جهاز ⁦Mac⁩ هذا ونسيت كلمة المرور، فهذه الرموز هي طريقك الوحيد للدخول. يُستخدم كل رمز مرة واحدة.",
       "args": {},
       "expected": "بقي أمر أخير في حسابك، وهو حفظ رموز الاسترداد. إذا فقدت جهاز ⁦Mac⁩ هذا ونسيت كلمة المرور، فهذه الرموز هي طريقك الوحيد للدخول. يُستخدم كل رمز مرة واحدة."
+    },
+    {
+      "id": "ar firstRun.chat.recovery.newCodes",
+      "locale": "ar-u-nu-latn",
+      "message": "هذه رموز جديدة، ولم تعد الرموز التي ظهرت لك من قبل صالحة.",
+      "args": {},
+      "expected": "هذه رموز جديدة، ولم تعد الرموز التي ظهرت لك من قبل صالحة."
     },
     {
       "id": "ar firstRun.chat.recovery.ready",
@@ -17991,9 +18036,9 @@
     {
       "id": "ar firstRun.chat.freedom.explanation",
       "locale": "ar-u-nu-latn",
-      "message": "مع «تحت الإشراف» يستأذن الوكلاء قبل كل شيء تقريبًا. ومع «متوازن» يفتحون طلبات التغيير بأنفسهم ويستأذنون قبل الدمج. أما «الطيار الآلي» فيمنحهم أقصى حرية، مع بقاء الإجراءات الحساسة مقفلة. ويمكنك تخصيص أي إجراء على الجانب.",
+      "message": "مع «تحت الإشراف» يستأذن الوكلاء قبل كل شيء تقريبًا. ومع «متوازن» يفتحون طلبات التغيير بأنفسهم ويستأذنون قبل الدمج. أما «الطيار الآلي» فيمنحهم أقصى حرية، مع بقاء الإجراءات الحساسة مقفلة.",
       "args": {},
-      "expected": "مع «تحت الإشراف» يستأذن الوكلاء قبل كل شيء تقريبًا. ومع «متوازن» يفتحون طلبات التغيير بأنفسهم ويستأذنون قبل الدمج. أما «الطيار الآلي» فيمنحهم أقصى حرية، مع بقاء الإجراءات الحساسة مقفلة. ويمكنك تخصيص أي إجراء على الجانب."
+      "expected": "مع «تحت الإشراف» يستأذن الوكلاء قبل كل شيء تقريبًا. ومع «متوازن» يفتحون طلبات التغيير بأنفسهم ويستأذنون قبل الدمج. أما «الطيار الآلي» فيمنحهم أقصى حرية، مع بقاء الإجراءات الحساسة مقفلة."
     },
     {
       "id": "ar firstRun.chat.freedom.madeStricter",
@@ -18169,6 +18214,13 @@
       "message": "كلمة المرور ⁦✓⁩ ⁦·⁩ بانتظار حفظ الرموز…",
       "args": {},
       "expected": "كلمة المرور ⁦✓⁩ ⁦·⁩ بانتظار حفظ الرموز…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.codesWaiting",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظار حفظ الرموز…",
+      "args": {},
+      "expected": "بانتظار حفظ الرموز…"
     },
     {
       "id": "ar firstRun.chat.soFar.touchIdAndCodes",

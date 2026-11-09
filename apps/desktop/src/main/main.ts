@@ -10,6 +10,7 @@ import { EmbeddedControlPlane } from "../control-plane/control-plane.js";
 import { postgresBinaries } from "../control-plane/postgres.js";
 import { vendoredPath } from "../vendor/vendor.js";
 import { CONNECTION_CHANNELS, SESSION_CHANNELS } from "./channels.js";
+import { copyWithExpiry } from "./clipboard.js";
 import { Connections } from "./connection.js";
 import { EventStream } from "./event-stream.js";
 import {
@@ -22,7 +23,7 @@ import {
 import { FileStreamCursor } from "./stream-cursor.js";
 import { DATA_DIR_NAME, resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
 import { type Preferences, PreferencesStore } from "./preferences.js";
-import { APP_PARTITION, pageUrl, serveAppRequest } from "./protocol.js";
+import { APP_PARTITION, pageRequestAllowed, pageUrl, serveAppRequest } from "./protocol.js";
 import { relyingParty } from "./relying-party.js";
 import { OwnerSession } from "./session.js";
 import { safeStorageProtector } from "./safe-storage.js";
@@ -169,6 +170,11 @@ if (!app.requestSingleInstanceLock()) {
     });
     pageSession.setPermissionCheckHandler(() => false);
     pageSession.setDevicePermissionHandler(() => false);
+    // Defence in depth behind the CSP: nothing but the app's own origin leaves the page,
+    // WebSockets included (protocol.handle does not see them).
+    pageSession.webRequest.onBeforeRequest((details, callback) => {
+      callback({ cancel: !pageRequestAllowed(details.url, rp.pageOrigin) });
+    });
     // Passkeys (ADR-0014). Touch ID needs the `keychain-access-groups` entitlement and platform
     // passkeys Associated Domains: both only in a build the owner signs (docs/14 §3).
     if (process.platform === "darwin" && (rp.keychainAccessGroup !== null || rp.platformPasskeys)) {
@@ -273,7 +279,8 @@ if (!app.requestSingleInstanceLock()) {
       onChange: (state) => {
         send(CONNECTION_CHANNELS.state, state);
       },
-      signedIn: () => ownerSession.state().status === "signed_in",
+      // Signed in, or a saved session still being checked: where Diwan runs stays put (S1).
+      signedIn: () => ownerSession.state().status === "signed_in" || ownerSession.checking(),
       onError: (error) => {
         running.logger.error({ err: error }, "control plane start failed");
       },
@@ -302,9 +309,12 @@ if (!app.requestSingleInstanceLock()) {
         await writeFile(picked.filePath, text, { mode: 0o600 });
         return true;
       },
-      copyText: async (text) => {
-        await clipboard.writeText(text);
-      },
+      copyText: (text) =>
+        copyWithExpiry(clipboard, text, {
+          onError: (error) => {
+            running.logger.warn({ err: error }, "could not clear the clipboard");
+          },
+        }),
       embeddedSetupCode: () => connections.embeddedSetupCode(),
     });
     // On this Mac, the session and the event stream follow the embedded API: usable only while

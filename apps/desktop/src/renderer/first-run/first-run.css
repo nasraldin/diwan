@@ -169,3 +169,11 @@
   font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
   letter-spacing: var(--dw-body-m-strong-ls);
 }
+
+/* The session ended during first run: Sign in covers the flow, which keeps its step (U4). */
+.dw-flow-reauth {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: var(--dw-bg-canvas);
+}

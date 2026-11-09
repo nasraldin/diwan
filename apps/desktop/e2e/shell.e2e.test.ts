@@ -279,6 +279,56 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
       ),
     );
     expect([0, 404]).toContain(escape);
+
+    // No network from the page (S4): not the API, not another site, not a WebSocket.
+    const reach = (url: string) =>
+      page.evaluate(
+        (target) =>
+          fetch(target).then(
+            () => "loaded",
+            () => "refused",
+          ),
+        url,
+      );
+    expect(await reach(`${serverUrl}/v1/health`)).toBe("refused");
+    expect(await reach("https://example.com/")).toBe("refused");
+    const socket = await page.evaluate(
+      (target) =>
+        new Promise<string>((resolve) => {
+          const ws = new (
+            globalThis as unknown as {
+              WebSocket: new (url: string) => {
+                onopen: () => void;
+                onerror: () => void;
+                close: () => void;
+              };
+            }
+          ).WebSocket(target);
+          ws.onopen = () => {
+            ws.close();
+            resolve("open");
+          };
+          ws.onerror = () => {
+            resolve("refused");
+          };
+        }),
+      `${serverUrl.replace(/^http/, "ws")}/v1/events/stream`,
+    );
+    expect(socket).toBe("refused");
+    // Browser permissions are refused (the page uses the bridge for the clipboard and files).
+    const permissions = await page.evaluate(async () => {
+      const scope = globalThis as unknown as {
+        Notification: { requestPermission: () => Promise<string> };
+        navigator: { clipboard: { readText: () => Promise<string> } };
+      };
+      const notification = await scope.Notification.requestPermission();
+      const clipboard = await scope.navigator.clipboard.readText().then(
+        () => "read",
+        () => "refused",
+      );
+      return { notification, clipboard };
+    });
+    expect(permissions).toEqual({ notification: "denied", clipboard: "refused" });
   });
 
   it("signs in with the owner's password, in English or Arabic", async () => {

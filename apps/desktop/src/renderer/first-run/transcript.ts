@@ -104,11 +104,12 @@ export type Message =
 
 /**
  * Something said that the state does not hold: a scripted answer to “Explain the presets”, or to
- * text Diwan cannot take. Shown at the end of its step, before that step's answers.
+ * text Diwan cannot take. Shown at the end of its step, before that step's answers. `you` is
+ * null when what the owner typed is not shown (see `interpret`).
  */
 export interface Aside {
   readonly step: Step;
-  readonly you: Text;
+  readonly you: Text | null;
   readonly diwan: readonly Text[];
 }
 
@@ -138,9 +139,12 @@ const HEAR_REPLY: Readonly<Record<UpdatePreference, ReplyId>> = {
   everything: "hear_everything",
 };
 
-/** A flow resumed after a restart with the owner signed in (B2): the earlier answers are gone. */
-const isResumed = (state: FlowState): boolean =>
-  index(state.step) > index("recovery") && state.owner.fullName === "";
+/** A flow resumed after a restart with the owner signed in: the earlier answers are gone. */
+const isResumed = (state: FlowState): boolean => state.resumedAt !== null;
+
+/** Whether the steps before `step` happened in this window (not before a restart). */
+const seenBefore = (state: FlowState, step: Step): boolean =>
+  state.resumedAt === null || index(state.resumedAt) < index(step);
 
 /** The conversation for this state, oldest first. */
 export function transcript(state: FlowState, asides: readonly Aside[] = []): Message[] {
@@ -163,7 +167,7 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
   const end = (step: Step, replies: readonly Reply[] | null, disabled = false) => {
     for (const aside of asides) {
       if (aside.step !== step) continue;
-      you(aside.you);
+      if (aside.you !== null) you(aside.you);
       for (const text of aside.diwan) out.push({ kind: "diwan", text });
     }
     if (current(step) && replies !== null) out.push({ kind: "replies", replies, disabled });
@@ -172,6 +176,9 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
     id,
     text: k(key, values),
   });
+
+  // After a restart only what this window knows is said: no answers from before it.
+  if (resumed) say("firstRun.chat.resumed");
 
   // A2 · Where Diwan runs (and the server branch, 48:3675).
   if (!resumed && reached("where")) {
@@ -262,10 +269,10 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
     end("owner", null);
   }
 
-  // B1b · Touch ID (50:10848).
-  if (!resumed && reached("touch_id")) {
+  // B1b · Touch ID (50:10848); offered again after a restart unless it was added or skipped.
+  if (reached("touch_id") && (!resumed || state.resumedAt === "touch_id")) {
     let replies: Reply[] | null = null;
-    say("firstRun.chat.touchId.created");
+    if (!resumed) say("firstRun.chat.touchId.created");
     switch (state.touchId) {
       case "offer":
         say("firstRun.chat.touchId.offer");
@@ -297,14 +304,21 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
     end("touch_id", replies, state.busy);
   }
 
-  // B1c · Recovery codes (50:16645).
-  if (!resumed && reached("recovery")) {
-    say(
-      state.touchId === "added"
-        ? "firstRun.chat.recovery.touchIdOn"
-        : "firstRun.chat.recovery.passwordOnly",
-    );
+  // B1c · Recovery codes (50:16645). After a restart the codes are new ones (the first were
+  // never confirmed saved), and whether Touch ID was added before it is not known here.
+  if (
+    reached("recovery") &&
+    (!resumed || index(state.resumedAt ?? "recovery") <= index("recovery"))
+  ) {
+    if (seenBefore(state, "recovery")) {
+      say(
+        state.touchId === "added"
+          ? "firstRun.chat.recovery.touchIdOn"
+          : "firstRun.chat.recovery.passwordOnly",
+      );
+    }
     say("firstRun.chat.recovery.save");
+    if (resumed) say("firstRun.chat.recovery.newCodes");
     if (state.codesSaved) {
       you(k(SHARED.codesSaved));
       say("firstRun.chat.recovery.ready");
@@ -400,11 +414,18 @@ export function pickable(messages: readonly Message[]): readonly Reply[] {
   return where?.kind === "where" && where.active ? where.replies : [];
 }
 
-/** What a typed message means, given the labels of the answers on offer. */
+/**
+ * What a typed message means, given the labels of the answers on offer. `unknown` says whether
+ * the text may be shown back as the owner's message: never during the account steps (B1–B1c),
+ * where it could be a password typed in the wrong box (L2: secrets go in forms only).
+ */
 export type Intent =
   | { readonly kind: "reply"; readonly id: ReplyId }
   | { readonly kind: "name" | "server" | "workspace"; readonly value: string }
-  | { readonly kind: "unknown" };
+  | { readonly kind: "unknown"; readonly echo: boolean };
+
+/** The account steps: what is typed in the chat then is never shown or kept. */
+const SECURE: ReadonlySet<Step> = new Set<Step>(["owner", "touch_id", "recovery"]);
 
 /** The question that takes free text now, if any (B1 name, A2 server address, B3 name). */
 export function freeTextSlot(state: FlowState): "name" | "server" | "workspace" | null {
@@ -436,7 +457,7 @@ export function interpret(
   if (match !== undefined) return { kind: "reply", id: match.id };
   const slot = freeTextSlot(state);
   if (slot !== null && text !== "") return { kind: slot, value: text };
-  return { kind: "unknown" };
+  return { kind: "unknown", echo: !SECURE.has(state.step) };
 }
 
 // "Your Diwan so far" (So-far Items).
@@ -503,7 +524,10 @@ export function soFar(state: FlowState): SoFar[] {
   let signInState = stage("touch_id", "recovery");
   if (state.step === "recovery" && state.codesSaved) signInState = "Done";
   const signIn = item("signIn", signInState, () => {
-    if (resumed) return v("signInReady");
+    // Before a restart at B1c, Touch ID may or may not have been added: say neither.
+    if (resumed && !seenBefore(state, "recovery")) {
+      return signInState === "Done" ? v("signInReady") : v("codesWaiting");
+    }
     const touchId = state.touchId === "added";
     if (signInState === "Done") return v(touchId ? "touchIdAndCodes" : "passwordAndCodes");
     if (state.step === "recovery")

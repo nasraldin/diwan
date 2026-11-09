@@ -20,7 +20,9 @@ import {
   createOwner as createOwnerRoute,
   getPasskeyRegistrationOptions,
   getPasskeySignInOptions,
+  RecoveryCodeSet,
   refreshSession,
+  regenerateRecoveryCodes as regenerateRecoveryCodesRoute,
   signInWithPasskey as signInWithPasskeyRoute,
   signInWithPassword,
   signInWithRecoveryCode as signInWithRecoveryCodeRoute,
@@ -35,6 +37,7 @@ import type {
   CreateOwnerOutcome,
   PasskeyOptionsOutcome,
   PasskeyOutcome,
+  Refusal,
   SessionState,
   SignInOutcome,
 } from "./api-shapes.js";
@@ -63,6 +66,8 @@ const Stored = z.object({
    * field and were the embedded API's.
    */
   place: z.string().min(1).default("this_mac"),
+  /** The owner has a passkey bound to this device (Sign in leads with Touch ID only then). */
+  passkeyHere: z.boolean().default(false),
 });
 type Stored = z.infer<typeof Stored>;
 
@@ -102,8 +107,20 @@ export class OwnerSession {
    * the choice (A → none → B), so nothing of A ever reaches B.
    */
   private credentialPlace: string | null = null;
+  /**
+   * Bumped whenever the API or place changes: an answer to a request sent under an older
+   * generation (a refresh or sign-in still in flight when the owner moved to another place)
+   * is dropped, never saved or used (S1).
+   */
+  private generation = 0;
+  /** setServer calls run one after another. */
+  private changing: Promise<void> = Promise.resolve();
+  /** A saved session is being checked against its API (see {@link checking}). */
+  private checkingSaved = false;
   /** The owner's preferred name from the last sign-in on this Mac, kept after signing out. */
   private ownerName: string | null = null;
+  /** Whether the owner has a passkey bound to this device (kept after signing out). */
+  private passkeyHere = false;
   /** The challenge of the passkey ceremony the page is running, by purpose. */
   private readonly challenges = new Map<"register" | "sign_in", string>();
   private refreshing: Promise<boolean> | null = null;
@@ -123,20 +140,32 @@ export class OwnerSession {
    * and its place: "this_mac" or the server's URL. Moving to another place while signed out
    * forgets the old place's device credential and owner name (never sent elsewhere).
    */
-  async setServer(url: string | null, place: string | null): Promise<void> {
-    if (url === this.serverUrl && place === this.place) return;
-    // Any other place than the one the held credential belongs to: forget it first.
-    if (place !== null && this.credentialPlace !== null && place !== this.credentialPlace) {
-      await this.leave();
-    }
-    this.serverUrl = url;
-    this.place = place;
-    this.access = null;
-    if (url !== null) await this.restore();
+  setServer(url: string | null, place: string | null): Promise<void> {
+    const run = async () => {
+      if (url === this.serverUrl && place === this.place) return;
+      this.generation += 1;
+      // Any other place than the one the held credential belongs to: forget it first.
+      if (place !== null && this.credentialPlace !== null && place !== this.credentialPlace) {
+        await this.leave();
+      }
+      this.serverUrl = url;
+      this.place = place;
+      this.access = null;
+      if (url !== null) await this.restore();
+    };
+    this.changing = this.changing.then(run, run);
+    return this.changing;
+  }
+
+  /** True while a saved session is being checked: where Diwan runs must not change then. */
+  checking(): boolean {
+    return this.checkingSaved;
   }
 
   /** Forgets everything about the place being left (only while signed out: see Connections). */
   private async leave(): Promise<void> {
+    this.generation += 1;
+    this.refreshing = null;
     this.credentialPlace = null;
     this.access = null;
     this.stored = null;
@@ -144,7 +173,8 @@ export class OwnerSession {
     this.ownerName = null;
     this.challenges.clear();
     await rm(this.file, { force: true });
-    this.set({ status: "signed_out", reason: null, ownerName: null });
+    this.passkeyHere = false;
+    this.set({ status: "signed_out", reason: null, ownerName: null, passkeyHere: false });
   }
 
   /** Loads the saved session and checks it with a refresh; a dead one signs out. */
@@ -160,30 +190,49 @@ export class OwnerSession {
       this.credential = saved?.credential ?? null;
       this.credentialPlace = saved === null ? null : saved.place;
       this.ownerName = saved?.ownerName ?? null;
+      this.passkeyHere = saved?.passkeyHere ?? false;
       this.stored = saved?.refreshToken === null ? null : saved;
       if (this.stored === null) {
-        this.set({ status: "signed_out", reason: null, ownerName: this.ownerName });
+        this.set({
+          status: "signed_out",
+          reason: null,
+          ownerName: this.ownerName,
+          passkeyHere: this.passkeyHere,
+        });
       }
     }
     if (this.stored === null) return;
-    await this.refresh();
+    const generation = this.generation;
+    this.checkingSaved = true;
+    try {
+      await this.refresh();
+    } finally {
+      this.checkingSaved = false;
+    }
+    if (generation !== this.generation) return;
     // Still kept unless the server said the session is over (a down server keeps it).
     const kept = this.stored as Stored | null;
     if (kept !== null) this.set({ status: "signed_in", ownerName: kept.ownerName });
   }
 
-  async signInWithPassword(password: string): Promise<SignInOutcome> {
+  /** `twoStepCode` after the server answered `totp_required`. */
+  async signInWithPassword(
+    password: string,
+    twoStepCode: string | null = null,
+  ): Promise<SignInOutcome> {
+    const generation = this.generation;
     const answer = await this.send(signInWithPassword, {
-      body: { password, twoStepCode: null, ...this.deviceFields() },
+      body: { password, twoStepCode, ...this.deviceFields() },
     });
-    return this.finishSignIn(answer);
+    return this.finishSignIn(answer, generation);
   }
 
   async signInWithRecoveryCode(recoveryCode: string): Promise<SignInOutcome> {
+    const generation = this.generation;
     const answer = await this.send(signInWithRecoveryCodeRoute, {
       body: { recoveryCode, ...this.deviceFields() },
     });
-    return this.finishSignIn(answer);
+    return this.finishSignIn(answer, generation);
   }
 
   /**
@@ -195,15 +244,29 @@ export class OwnerSession {
     input: CreateOwnerInput,
     setupCode: string | null,
   ): Promise<CreateOwnerOutcome> {
+    const generation = this.generation;
     const answer = await this.send(createOwnerRoute, {
       body: { ...input, setupCode, ...this.deviceFields() },
     });
+    if (generation !== this.generation) return { ...this.moved(), issues: [] };
     if (answer.status === 201) {
       const result = CreateOwnerResult.parse(answer.body);
       await this.useSignIn(result);
       return { ok: true, recoveryCodes: result.recoveryCodes.codes };
     }
-    return { ok: false, ...this.failure(answer) };
+    const refusal = this.failure(answer);
+    // owner_exists after an earlier try from this window that the server did complete (its
+    // answer was lost to a timeout or a quit, S5): the same password signs in, and new codes
+    // replace the ones never shown. Someone else's owner refuses the password, as before.
+    if (refusal.code === "owner_exists") {
+      const signedIn = await this.signInWithPassword(input.password);
+      if (signedIn.ok) {
+        const codes = await this.regenerateRecoveryCodes();
+        if (codes.ok) return { ok: true, recoveryCodes: codes.codes };
+        return codes;
+      }
+    }
+    return { ok: false, ...refusal };
   }
 
   /** Starts a passkey sign-in: the options for `navigator.credentials.get()` in the page. */
@@ -223,10 +286,11 @@ export class OwnerSession {
     if (challengeId === undefined)
       return { ok: false, code: "bad_request", retryAfterSeconds: null };
     this.challenges.delete("sign_in");
+    const generation = this.generation;
     const answer = await this.send(signInWithPasskeyRoute, {
       body: { challengeId, response, ...this.deviceFields() },
     });
-    return this.finishSignIn(answer);
+    return this.finishSignIn(answer, generation);
   }
 
   /** B1b: starts adding a passkey (Touch ID) for the signed-in owner. */
@@ -241,6 +305,16 @@ export class OwnerSession {
   }
 
   /** B1b: adds the passkey the page created for the last registration challenge. */
+  /**
+   * Ten new recovery codes; the old ones stop working (step-up: a sign-in in the last 10
+   * minutes, else `reauth_required`). First run uses it when the codes shown at B1 were lost.
+   */
+  async regenerateRecoveryCodes(): Promise<{ ok: true; codes: string[] } | Refusal> {
+    const answer = await this.call(regenerateRecoveryCodesRoute, {});
+    if (answer.status === 200) return { ok: true, codes: RecoveryCodeSet.parse(answer.body).codes };
+    return { ok: false, ...this.failure(answer) };
+  }
+
   async addPasskey(response: RegistrationResponseJSON): Promise<PasskeyOutcome> {
     const challengeId = this.challenges.get("register");
     if (challengeId === undefined) {
@@ -249,7 +323,10 @@ export class OwnerSession {
     this.challenges.delete("register");
     const name = this.options.device().name.slice(0, 64);
     const answer = await this.call(addPasskey, { body: { challengeId, name, response } });
-    if (answer.status === 201) return { ok: true };
+    if (answer.status === 201) {
+      if (this.stored !== null) await this.save({ ...this.stored, passkeyHere: true });
+      return { ok: true };
+    }
     return { ok: false, ...this.failure(answer) };
   }
 
@@ -258,13 +335,19 @@ export class OwnerSession {
     return { device: this.options.device(), credential: this.credential };
   }
 
-  private async finishSignIn(answer: ApiAnswer): Promise<SignInOutcome> {
+  private async finishSignIn(answer: ApiAnswer, generation: number): Promise<SignInOutcome> {
+    if (generation !== this.generation) return this.moved();
     if (answer.status === 200) {
       await this.useSignIn(SignInResult.parse(answer.body));
       return { ok: true };
     }
     const { code, retryAfterSeconds } = this.failure(answer);
     return { ok: false, code, retryAfterSeconds };
+  }
+
+  /** A sign-in answered after the owner moved to another place: dropped, never kept. */
+  private moved(): { ok: false; code: "unavailable"; retryAfterSeconds: null } {
+    return { ok: false, code: "unavailable", retryAfterSeconds: null };
   }
 
   /** Keeps a new sign-in: the device credential, the refresh token and the access token. */
@@ -279,6 +362,10 @@ export class OwnerSession {
       refreshToken: result.tokens.refreshToken,
       ownerName: result.owner.preferredName,
       place: this.place ?? "this_mac",
+      // Touch ID credentials are bound to this device (a synced passkey has no device).
+      passkeyHere: result.owner.passkeys.some(
+        (passkey) => passkey.deviceId === result.device.id || passkey.deviceType === "multiDevice",
+      ),
     });
     this.useTokens(result.tokens);
     this.set({ status: "signed_in", ownerName: result.owner.preferredName });
@@ -321,9 +408,12 @@ export class OwnerSession {
    * needs the passkey (DIW-111), and signing in again with the password is always possible.
    */
   async call(route: RouteDefinition, input: RouteInput): Promise<ApiAnswer> {
+    const generation = this.generation;
     const token = await this.accessToken();
-    if (token === null) return this.unauthorized();
+    // A token is only ever sent to the place it came from (S1).
+    if (token === null || generation !== this.generation) return this.unauthorized();
     let answer = await this.send(route, input, token);
+    if (generation !== this.generation) return this.unauthorized();
     if (answer.status === 401) {
       const code = ApiError.safeParse(answer.body).data?.code;
       if (code === "unauthorized" && (await this.refresh())) {
@@ -360,9 +450,12 @@ export class OwnerSession {
     const stored = this.stored;
     const refreshToken = stored?.refreshToken ?? null;
     if (stored === null || refreshToken === null || this.serverUrl === null) return false;
+    const generation = this.generation;
     const answer = await this.send(refreshSession, {
       body: { refreshToken, credential: stored.credential },
     });
+    // The place changed while this was in flight: the answer belongs to the old one (S1).
+    if (generation !== this.generation) return false;
     // The server is not reachable or failing: keep the session and try again on the next call.
     if (answer.status >= 500) return false;
     if (answer.status !== 200) {
@@ -389,7 +482,12 @@ export class OwnerSession {
       // The device stays known; only the session goes.
       await this.write({ ...kept, refreshToken: null });
     }
-    this.set({ status: "signed_out", reason, ownerName: this.ownerName });
+    this.set({
+      status: "signed_out",
+      reason,
+      ownerName: this.ownerName,
+      passkeyHere: this.passkeyHere,
+    });
   }
 
   private set(state: SessionState): void {
@@ -418,6 +516,7 @@ export class OwnerSession {
     this.credential = stored.credential;
     this.ownerName = stored.ownerName;
     this.credentialPlace = stored.place;
+    this.passkeyHere = stored.passkeyHere;
     await this.write(stored);
   }
 

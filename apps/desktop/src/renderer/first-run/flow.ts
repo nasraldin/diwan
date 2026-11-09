@@ -97,6 +97,14 @@ export interface FlowState {
   workspaceNamed: boolean;
   /** i18n key of the last refusal outside the owner form (about, workspace). */
   error: string | null;
+  /** Waiting for the password before retrying a step-up action (see the `reauth` action). */
+  reauth: { for: "passkey" | "codes"; error: string | null } | null;
+  /**
+   * The step a flow resumed at after a restart (signed in, no workspace yet), or null. What
+   * happened before it is not known here (A2, B1, and whether Touch ID was added before a
+   * resume at B1c), so nothing is said about it.
+   */
+  resumedAt: Step | null;
 }
 
 export function initialState(timezone: string): FlowState {
@@ -125,26 +133,43 @@ export function initialState(timezone: string): FlowState {
     workspace: { name: "Home", color: "tile/indigo", icon: "Home", preset: "balanced" },
     workspaceNamed: false,
     error: null,
+    reauth: null,
+    resumedAt: null,
   };
 }
 
 /**
- * Where to resume after a restart: signed in without a workspace → B2 (the owner exists, the
- * codes were shown once); signed out with no owner → B1 on the chosen place.
+ * Where to resume after a restart (docs/17 §4 Resuming). Signed out with no owner: B1 on the
+ * chosen place. Signed in without a workspace: B1b when Touch ID was neither added nor
+ * skipped, else B1c when the codes were never confirmed saved (new codes replace them: the
+ * old ones were shown once), else B2. `progress` is what this Mac recorded (null: nothing, so
+ * everything is offered again).
  */
 export function resumeState(
   timezone: string,
-  at: { signedIn: boolean; where: "this_mac" | "server" | null; ownerName?: string },
+  at: {
+    signedIn: boolean;
+    where: "this_mac" | "server" | null;
+    ownerName?: string;
+    progress?: { codesSaved: boolean; touchIdDecided: boolean } | null;
+  },
 ): FlowState {
   const state = initialState(timezone);
   if (at.signedIn) {
+    const progress = at.progress ?? { codesSaved: false, touchIdDecided: false };
+    const step: Step = !progress.touchIdDecided
+      ? "touch_id"
+      : !progress.codesSaved
+        ? "recovery"
+        : "about";
     return {
       ...state,
-      step: "about",
+      step,
+      resumedAt: step,
       where: at.where,
       nameGiven: true,
-      touchId: "skipped",
-      codesSaved: true,
+      touchId: progress.touchIdDecided ? "skipped" : "offer",
+      codesSaved: progress.codesSaved,
       owner: { ...state.owner, preferredName: at.ownerName ?? "" },
     };
   }
@@ -225,6 +250,13 @@ export type Action =
   | { type: "owner_created"; recoveryCodes: readonly string[] }
   | { type: "touch_id"; state: TouchIdState }
   | { type: "codes_saved"; saved: boolean }
+  /** New recovery codes (after a resume, or a recovered create). */
+  | { type: "codes"; codes: readonly string[] }
+  /**
+   * A step-up action (adding a passkey, new recovery codes) needs a fresh sign-in: the owner
+   * types the password again (`reauth` holds what to retry), or null when done.
+   */
+  | { type: "reauth"; for: "passkey" | "codes" | null; error?: string | null }
   | { type: "about"; change: Partial<FlowState["about"]> }
   | { type: "hours_answered" }
   | { type: "workspace"; change: Partial<FlowState["workspace"]> }
@@ -314,6 +346,14 @@ export function reduce(state: FlowState, action: Action): FlowState {
         ...state,
         touchId: action.state,
         step: action.state === "added" || action.state === "skipped" ? "recovery" : state.step,
+      };
+    case "codes":
+      return { ...state, recoveryCodes: action.codes, codesSaved: false, busy: false };
+    case "reauth":
+      return {
+        ...state,
+        busy: false,
+        reauth: action.for === null ? null : { for: action.for, error: action.error ?? null },
       };
     case "codes_saved":
       return { ...state, codesSaved: action.saved };

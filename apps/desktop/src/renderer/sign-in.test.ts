@@ -146,4 +146,57 @@ describe("S12 Sign in state", () => {
     });
     expect(signInReducer(failed, { type: "mode", mode: "password" }).notice).toBeNull();
   });
+
+  it("leads with the password when no passkey of the owner's is bound to this Mac (U9)", () => {
+    const state = signInReducer(initialSignInState(null, false), {
+      type: "available",
+      touchId: true,
+    });
+    expect(state.mode).toBe("password");
+    // Touch ID stays one button away: the owner may have a passkey this Mac does not know of.
+    expect(signInReducer(state, { type: "mode", mode: "touchId" }).mode).toBe("touchId");
+    const locked = signInReducer(state, {
+      type: "failed",
+      attempt: "password",
+      failure: { code: "too_many_attempts", retryAfterSeconds: 60 },
+      now: NOW,
+    });
+    expect(locked.mode).toBe("password");
+  });
+
+  it("switches to the password for good after no_passkey (U9)", () => {
+    const none = signInReducer(withTouchId(true), {
+      type: "failed",
+      attempt: "passkey",
+      failure: { code: "no_passkey", retryAfterSeconds: null },
+      now: NOW,
+    });
+    expect(none).toMatchObject({ mode: "password", passkeyHere: false, touchId: false });
+    expect(signInReducer(none, { type: "mode", mode: "touchId" }).mode).toBe("password");
+  });
+
+  it("asks for the two-step code after a right password, and marks a wrong code on it (U9)", () => {
+    const asked = signInReducer(withTouchId(false), {
+      type: "failed",
+      attempt: "password",
+      failure: { code: "totp_required", retryAfterSeconds: null },
+      now: NOW,
+    });
+    expect(asked).toMatchObject({
+      mode: "password",
+      twoStep: true,
+      fieldError: null,
+      notice: null,
+    });
+    const wrong = signInReducer(signInReducer(asked, { type: "start", attempt: "password" }), {
+      type: "failed",
+      attempt: "password",
+      failure: { code: "unauthorized", retryAfterSeconds: null },
+      now: NOW,
+    });
+    expect(wrong).toMatchObject({ twoStep: true, fieldError: "validation.twoStepCodeWrong" });
+    // Leaving the password (for a recovery code) asks for both again when coming back.
+    const away = signInReducer(wrong, { type: "mode", mode: "recovery" });
+    expect(signInReducer(away, { type: "mode", mode: "password" }).twoStep).toBe(false);
+  });
 });

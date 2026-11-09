@@ -48,13 +48,28 @@ describe("first-run steps", () => {
     ]).toEqual([1, 2, 3, 4]);
   });
 
-  it("resume at B2 when signed in without a workspace, at B1 when the place is chosen", () => {
-    expect(
-      resumeState("Asia/Dubai", { signedIn: true, where: "this_mac", ownerName: "Nasr" }),
-    ).toMatchObject({
-      step: "about",
+  it("resumes where this Mac's progress stopped, at B1 when only the place is chosen (U5)", () => {
+    const at = (progress: { codesSaved: boolean; touchIdDecided: boolean } | null) =>
+      resumeState("Asia/Dubai", { signedIn: true, where: "this_mac", ownerName: "Nasr", progress });
+    // Nothing recorded: everything after the owner is offered again.
+    expect(at(null)).toMatchObject({
+      step: "touch_id",
+      resumedAt: "touch_id",
+      touchId: "offer",
+      recoveryCodes: [],
       owner: { preferredName: "Nasr" },
     });
+    expect(at({ codesSaved: false, touchIdDecided: true })).toMatchObject({
+      step: "recovery",
+      resumedAt: "recovery",
+      recoveryCodes: [],
+      codesSaved: false,
+    });
+    expect(at({ codesSaved: true, touchIdDecided: true })).toMatchObject({
+      step: "about",
+      resumedAt: "about",
+    });
+    expect(initialState("Asia/Dubai").resumedAt).toBeNull();
     expect(resumeState("Asia/Dubai", { signedIn: false, where: "server" }).step).toBe("owner");
     expect(resumeState("Asia/Dubai", { signedIn: false, where: null }).step).toBe("welcome");
   });

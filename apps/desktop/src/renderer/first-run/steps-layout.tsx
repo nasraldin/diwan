@@ -15,13 +15,13 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
-import { GuidedWindow } from "./chrome.js";
+import { GuidedWindow, timeLeftKey } from "./chrome.js";
 import type { LayoutProps } from "./first-run.js";
 import { type FlowState, STEP_NUMBER, type ServerStatus, type Step } from "./flow.js";
 import { BACK } from "./use-first-run.js";
 import {
   AboutFields,
-  FreedomBody,
+  ControlPlaneFailed,
   OwnerFields,
   PRESETS,
   RecoveryBody,
@@ -29,6 +29,7 @@ import {
   WEEK,
   WorkspaceFields,
   aboutProblem,
+  embeddedWait,
   ownerReady,
   weekdayName,
 } from "./forms.js";
@@ -104,10 +105,6 @@ export function serverStatusLine(
   }
 }
 
-/** Whether the embedded control plane can take requests (B1 on this Mac waits for it). */
-const embeddedReady = (status: ControlPlaneStatus | null): boolean =>
-  status !== null && (status.phase === "ready" || status.phase === "degraded");
-
 /** Steps where Back goes somewhere (use-first-run's BACK): elsewhere it is not shown. */
 const HAS_BACK: ReadonlySet<Step> = new Set(Object.keys(BACK) as Step[]);
 
@@ -163,6 +160,13 @@ export function StepsLayout({
     titleRef.current?.focus();
   }, [step]);
 
+  // B3's page holds the presets and creates the workspace, so Step by step has no B3b page:
+  // arriving there from the Conversation (its preset question) shows B3.
+  const { dispatch } = actions;
+  useEffect(() => {
+    if (step === "freedom" && !state.busy) dispatch({ type: "go", step: "workspace" });
+  }, [step, state.busy, dispatch]);
+
   const run = (task: () => Promise<void>) => {
     setPending(true);
     task()
@@ -209,10 +213,7 @@ export function StepsLayout({
     );
   });
 
-  const subtitle =
-    (step === "workspace" || step === "freedom") && state.busy
-      ? t("firstRun.chrome.almostDone")
-      : t("firstRun.chrome.timeLeft");
+  const subtitle = t(timeLeftKey(current));
   const showError = state.error !== null && step !== "touch_id";
 
   return (
@@ -314,8 +315,7 @@ function pageFor(
     case "where":
       return wherePage(state, actions, { t, overline, pending, run, onSignIn });
     case "owner": {
-      const failed = state.where === "this_mac" && controlPlane?.phase === "failed";
-      const starting = state.where === "this_mac" && !embeddedReady(controlPlane) && !failed;
+      const { failed, starting } = embeddedWait(state, controlPlane);
       return {
         overline,
         title: t("firstRun.owner.title"),
@@ -323,18 +323,12 @@ function pageFor(
         body: (
           <>
             <OwnerFields state={state} actions={actions} variant="page" />
-            {failed && controlPlane.error !== null && (
-              <InlineAlert
-                tone="Error"
-                title={t(controlPlane.error.messageKey)}
-                secondary={{
-                  label: t("controlPlane.action.retry"),
-                  onClick: () => {
-                    void actions.retryControlPlane();
-                  },
-                }}
-              />
-            )}
+            <ControlPlaneFailed
+              controlPlane={controlPlane}
+              onRetry={() => {
+                void actions.retryControlPlane();
+              }}
+            />
           </>
         ),
         primary: {
@@ -355,7 +349,7 @@ function pageFor(
         overline,
         title: t("firstRun.touchId.title"),
         lead: t("firstRun.touchId.lead"),
-        body: <TouchIdBody state={state} variant="page" />,
+        body: <TouchIdBody state={state} actions={actions} variant="page" />,
         // Without Touch ID, skipping is the one thing left to do.
         ...(unavailable
           ? { primary: skip }
@@ -385,7 +379,7 @@ function pageFor(
         primary: {
           label: cont,
           onClick: () => {
-            actions.dispatch({ type: "go", step: "about" });
+            actions.confirmCodes();
           },
           disabled: !state.codesSaved,
         },
@@ -430,13 +424,6 @@ function pageFor(
             <FreedomCards state={state} actions={actions} />
           </>
         ),
-        secondary: {
-          label: t("firstRun.workspace.fineTune"),
-          onClick: () => {
-            actions.dispatch({ type: "go", step: "freedom" });
-          },
-          disabled: state.busy,
-        },
         primary: {
           label: t("firstRun.workspace.create"),
           onClick: () => {
@@ -452,23 +439,24 @@ function pageFor(
       };
     case "freedom":
     case "done":
+      // Shown only while the workspace is being created from the Conversation's B3b (the
+      // effect above moves an idle B3b to B3), and after it, until Home opens.
       return {
-        overline: t("firstRun.freedom.overline", { name }),
-        title: t("firstRun.freedom.title"),
-        lead: t("firstRun.freedom.lead"),
-        body: <FreedomBody state={state} actions={actions} variant="page" />,
-        hint: t("firstRun.freedom.changeAnyTime"),
+        overline,
+        title: t("firstRun.workspace.title"),
+        lead: t("firstRun.workspace.lead"),
+        body: (
+          <>
+            <WorkspaceFields state={state} actions={actions} variant="page" />
+            <FreedomCards state={state} actions={actions} />
+          </>
+        ),
         primary: {
-          label: t("firstRun.freedom.create", { name }),
-          onClick: () => {
-            void actions.createWorkspace();
-          },
+          label: t("firstRun.workspace.create"),
+          onClick: () => undefined,
           disabled: name === "",
-          loading: state.busy || state.step === "done",
+          loading: true,
           loadingLabel: t("firstRun.workspace.creating", { name }),
-        },
-        onDigit: (digit) => {
-          selectPreset(state, actions, digit);
         },
       };
   }
@@ -512,7 +500,6 @@ function wherePage(
   if (choice === "this_mac") {
     return {
       ...base,
-      hint: t("firstRun.steps.changeLater"),
       primary: {
         label: cont,
         onClick: () => {

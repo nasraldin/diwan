@@ -4,9 +4,9 @@ import { join } from "node:path";
 
 import { Locale } from "@diwan/contracts";
 
-import { Connection, FlowLayout, Preferences } from "./preferences-schema.js";
+import { Connection, FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
 
-export { Connection, FlowLayout, Preferences } from "./preferences-schema.js";
+export { Connection, FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
 
 /** The first language: the Mac's own when it prefers Arabic, otherwise English. */
 export function defaultLocale(systemLanguages: readonly string[]): Locale {
@@ -46,6 +46,7 @@ export class PreferencesStore {
       locale: defaultLocale(this.systemLanguages),
       connection: null,
       layout: "conversation",
+      firstRun: null,
     };
     return this.current;
   }
@@ -63,6 +64,11 @@ export class PreferencesStore {
   /** Saves the first-run layout the owner picked in the toolbar. */
   async setLayout(layout: FlowLayout): Promise<Preferences> {
     return this.update({ layout: FlowLayout.parse(layout) });
+  }
+
+  /** Records how far first run got (null: done). */
+  async setFirstRunProgress(progress: FirstRunProgress | null): Promise<Preferences> {
+    return this.update({ firstRun: progress === null ? null : FirstRunProgress.parse(progress) });
   }
 
   private async update(change: Partial<Preferences>): Promise<Preferences> {

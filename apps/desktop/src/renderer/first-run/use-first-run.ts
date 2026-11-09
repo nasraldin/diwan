@@ -39,8 +39,17 @@ export interface FirstRunActions {
   /** B1c. */
   downloadCodes: (fileName: string, text: string) => Promise<void>;
   copyCodes: (text: string) => Promise<void>;
-  /** B2 Continue: saves timezone, hours and how much to hear. */
-  saveAbout: () => Promise<void>;
+  /**
+   * B2 Continue: saves timezone, hours and how much to hear. `change` is applied first, so a
+   * quick reply that both picks and saves sends the value it picked (U1).
+   */
+  saveAbout: (change?: Partial<FlowState["about"]>) => Promise<void>;
+  /** B1c Continue: the codes are saved; on to B2. */
+  confirmCodes: () => void;
+  /** B1c on resume: new codes replace the ones never confirmed. */
+  loadCodes: () => Promise<void>;
+  /** The password again, for a step-up action (`state.reauth`); then it is retried. */
+  reauthenticate: (password: string) => Promise<void>;
   /** B3/B3b: creates the workspace; `onCreated` hands over to the workspace. */
   createWorkspace: () => Promise<void>;
   back: () => void;
@@ -84,9 +93,31 @@ export function useFirstRun(
   options: {
     controlPlane: ControlPlaneStatus | null;
     onWorkspace: (workspace: Workspace) => void;
+    /** "this_mac" or the server URL, for the recorded progress; null before A2. */
+    place: string | null;
   },
 ): [FlowState, FirstRunActions] {
   const [state, dispatch] = useReducer(reduce, initial);
+  const actionsRef = useRef<FirstRunActions | null>(null);
+  /** Records how far first run got, for a resume after a quit (null: first run is done). */
+  const recordProgress = useCallback(
+    async (change: { codesSaved?: boolean; touchIdDecided?: boolean } | null) => {
+      const { place } = latest.current.options;
+      if (place === null) return;
+      const { state: current } = latest.current;
+      const next =
+        change === null
+          ? null
+          : {
+              place,
+              codesSaved: current.codesSaved || current.step === "about",
+              touchIdDecided: current.touchId === "added" || current.touchId === "skipped",
+              ...change,
+            };
+      await desktop.preferences.setFirstRunProgress(next);
+    },
+    [],
+  );
   // The latest state and status for async actions, without re-creating them on every render.
   const latest = useRef({ state, options });
   latest.current = { state, options };
@@ -181,6 +212,7 @@ export function useFirstRun(
           });
           if (outcome.ok) {
             dispatch({ type: "owner_created", recoveryCodes: outcome.recoveryCodes });
+            await recordProgress({ codesSaved: false, touchIdDecided: false });
             if (!(await platformAuthenticatorAvailable())) {
               dispatch({ type: "touch_id", state: "unavailable" });
             }
@@ -192,6 +224,12 @@ export function useFirstRun(
         setUpTouchId: async () => {
           dispatch({ type: "touch_id", state: "waiting" });
           const options = await desktop.session.passkeyRegistrationOptions();
+          if (!options.ok && options.code === "reauth_required") {
+            // More than 10 minutes since the owner last signed in (docs/14 §3 step-up).
+            dispatch({ type: "touch_id", state: "offer" });
+            dispatch({ type: "reauth", for: "passkey" });
+            return;
+          }
           if (!options.ok) {
             dispatch({ type: "touch_id", state: "cancelled" });
             dispatch({ type: "error", key: `error.${options.code}` });
@@ -213,10 +251,47 @@ export function useFirstRun(
           }
           dispatch({ type: "error", key: null });
           dispatch({ type: "touch_id", state: "added" });
+          await recordProgress({ touchIdDecided: true });
         },
         skipTouchId: () => {
           dispatch({ type: "error", key: null });
           dispatch({ type: "touch_id", state: "skipped" });
+          void recordProgress({ touchIdDecided: true });
+        },
+        confirmCodes: () => {
+          dispatch({ type: "go", step: "about" });
+          void recordProgress({ codesSaved: true });
+        },
+        loadCodes: async () => {
+          dispatch({ type: "busy", busy: true });
+          const fresh = await desktop.session.regenerateRecoveryCodes();
+          if (fresh.ok) {
+            dispatch({ type: "codes", codes: fresh.codes });
+            return;
+          }
+          if (fresh.code === "reauth_required") {
+            dispatch({ type: "reauth", for: "codes" });
+            return;
+          }
+          dispatch({ type: "error", key: `error.${fresh.code}` });
+        },
+        reauthenticate: async (password) => {
+          const pending = latest.current.state.reauth;
+          if (pending === null) return;
+          dispatch({ type: "busy", busy: true });
+          const outcome = await desktop.session.signInWithPassword(password);
+          if (!outcome.ok) {
+            dispatch({
+              type: "reauth",
+              for: pending.for,
+              error:
+                outcome.code === "unauthorized" ? "signIn.wrongPassword" : `error.${outcome.code}`,
+            });
+            return;
+          }
+          dispatch({ type: "reauth", for: null });
+          if (pending.for === "passkey") await actionsRef.current?.setUpTouchId();
+          else await actionsRef.current?.loadCodes();
         },
         downloadCodes: async (fileName, text) => {
           await desktop.dialog.saveText(fileName, text);
@@ -224,8 +299,9 @@ export function useFirstRun(
         copyCodes: async (text) => {
           await desktop.dialog.copyText(text);
         },
-        saveAbout: async () => {
-          const { about } = latest.current.state;
+        saveAbout: async (change) => {
+          if (change !== undefined) dispatch({ type: "about", change });
+          const about = { ...latest.current.state.about, ...change };
           dispatch({ type: "busy", busy: true });
           try {
             await api.updateOwner({
@@ -251,8 +327,20 @@ export function useFirstRun(
               defaultPresetId: workspace.preset,
             });
             dispatch({ type: "go", step: "done" });
+            await recordProgress(null);
             latest.current.options.onWorkspace(created);
           } catch (error) {
+            // A retry after an answer that was lost (S5): the workspace this flow asked for is
+            // there already. The owner has no other workspace during first run.
+            if (error instanceof CallError && error.error.code === "workspace_exists") {
+              const mine = sameWorkspace(await api.listWorkspaces(), workspace.name);
+              if (mine !== null) {
+                dispatch({ type: "go", step: "done" });
+                await recordProgress(null);
+                latest.current.options.onWorkspace(mine);
+                return;
+              }
+            }
             dispatch({ type: "error", key: callErrorKey(error) });
           }
         },
@@ -264,8 +352,9 @@ export function useFirstRun(
           if (previous !== undefined) dispatch({ type: "go", step: previous });
         },
       }),
-    [checkServer],
+    [checkServer, recordProgress],
   );
+  actionsRef.current = actions;
   return [state, actions];
 }
 
@@ -335,6 +424,12 @@ function embeddedUp(status: ControlPlaneStatus | null): Promise<boolean> {
       resolve(result);
     });
   });
+}
+
+/** The workspace in `list` with `name`, compared as the server does (NFC, ignoring case). */
+export function sameWorkspace(list: readonly Workspace[], name: string): Workspace | null {
+  const key = (value: string) => value.trim().normalize("NFC").toLowerCase();
+  return list.find((each) => key(each.name) === key(name)) ?? null;
 }
 
 /** The i18n key for a failed owner call. */

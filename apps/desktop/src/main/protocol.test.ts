@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   CONTENT_SECURITY_POLICY,
   isAppPage,
+  pageRequestAllowed,
   pageUrl,
   resolveAppFile as resolveIn,
   serveAppRequest as serveIn,
@@ -98,5 +99,25 @@ describe("isAppPage", () => {
     expect(isAppPage("https://app.diwan.localhost/index.html?x=1", ORIGIN)).toBe(false);
     expect(isAppPage("https://app.diwan.localhost/assets/index.html", ORIGIN)).toBe(false);
     expect(isAppPage("not a url", ORIGIN)).toBe(false);
+  });
+});
+
+describe("pageRequestAllowed (S4)", () => {
+  it("lets the page load only its own origin and data: images", () => {
+    expect(pageRequestAllowed(`${ORIGIN}/assets/index.js`, ORIGIN)).toBe(true);
+    expect(pageRequestAllowed("data:image/svg+xml,<svg/>", ORIGIN)).toBe(true);
+  });
+
+  it.each([
+    ["the embedded API", "http://127.0.0.1:4310/v1/health"],
+    ["the API's event stream", "ws://127.0.0.1:4310/v1/events/stream"],
+    ["a secure WebSocket on the app's host", "wss://app.diwan.localhost/socket"],
+    ["another site", "https://example.com/"],
+    ["the RP ID's own host", "https://diwan.localhost/"],
+    ["a file", "file:///etc/hosts"],
+    ["a user name on the app's origin", "https://me@app.diwan.localhost/index.html"],
+    ["not a URL", "::"],
+  ])("refuses %s", (_name, url) => {
+    expect(pageRequestAllowed(url, ORIGIN)).toBe(false);
   });
 });

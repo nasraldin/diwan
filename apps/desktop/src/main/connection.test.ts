@@ -29,7 +29,13 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
   const connections = new Connections({
     preferences: {
       get: () =>
-        Promise.resolve({ version: 1, locale: "en", connection: saved, layout: "conversation" }),
+        Promise.resolve({
+          version: 1,
+          locale: "en",
+          connection: saved,
+          layout: "conversation",
+          firstRun: null,
+        }),
       setConnection: (next) => {
         saved = next;
         return Promise.resolve({} as Preferences);

@@ -521,6 +521,10 @@
       "step": "2"
     }
   },
+  "firstRun.chrome.minuteLeft": {
+    "where": ["S12 · First run"],
+    "note": "Under the window title on B2 (step 3 of 4). New copy without a Figma frame."
+  },
   "firstRun.chrome.privacyBody": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.run"],
@@ -910,6 +914,27 @@
     "where": ["S12 · First run"],
     "note": "Second line of the downloaded .txt file."
   },
+  "firstRun.recovery.loading": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.recoveryCode"],
+    "note": "B1c after a restart, while new codes replace the ones never confirmed. New copy without a Figma frame."
+  },
+  "firstRun.recovery.retry": {
+    "where": ["S12 · First run"],
+    "note": "B1c after a restart when new codes could not be made. New copy without a Figma frame."
+  },
+  "firstRun.reauth.title": {
+    "where": ["S12 · First run"],
+    "note": "B1b/B1c: adding a passkey or new recovery codes needs a recent sign-in (docs/14 §3). New copy without a Figma frame."
+  },
+  "firstRun.reauth.body": {
+    "where": ["S12 · First run"],
+    "note": "Under firstRun.reauth.title, above the password field. New copy without a Figma frame."
+  },
+  "firstRun.reauth.confirm": {
+    "where": ["S12 · First run"],
+    "note": "Button under the password field of firstRun.reauth.title. New copy without a Figma frame."
+  },
   "firstRun.about.title": {
     "where": ["S12 · First run"],
     "args": {
@@ -1112,9 +1137,6 @@
   "firstRun.workspace.preset.autopilot": {
     "where": ["S12 · First run"]
   },
-  "firstRun.workspace.fineTune": {
-    "where": ["S12 · First run"]
-  },
   "firstRun.workspace.create": {
     "where": ["S12 · First run"]
   },
@@ -1123,19 +1145,6 @@
     "args": {
       "name": "Home"
     }
-  },
-  "firstRun.freedom.overline": {
-    "where": ["S12 · First run"],
-    "args": {
-      "name": "Home"
-    },
-    "note": "Overline (capitals in English)."
-  },
-  "firstRun.freedom.title": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.freedom.lead": {
-    "where": ["S12 · First run"]
   },
   "firstRun.freedom.panelTitle": {
     "where": ["S12 · First run"]
@@ -1161,11 +1170,6 @@
     "where": ["S12 · First run"],
     "note": "Section header (capitals in English)."
   },
-  "firstRun.freedom.protectedLocked": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.preset"],
-    "note": "Section header (capitals in English)."
-  },
   "firstRun.freedom.lockedCaption": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.policy", "glossary.preset"]
@@ -1175,10 +1179,6 @@
   },
   "firstRun.freedom.action.deploy.production": {
     "where": ["S12 · First run"]
-  },
-  "firstRun.freedom.changeAnyTime": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.policy"]
   },
   "firstRun.freedom.create": {
     "where": ["S12 · First run"],
@@ -1229,6 +1229,14 @@
   "firstRun.chat.unknown": {
     "where": ["S12 · First run"],
     "note": "Scripted reply when the owner types something setup cannot take (no AI in setup)."
+  },
+  "firstRun.chat.unknownPrivate": {
+    "where": ["S12 · First run"],
+    "note": "Scripted reply to text typed in the chat during B1–B1c; what was typed is not shown (it may be a password). New copy without a Figma frame."
+  },
+  "firstRun.chat.resumed": {
+    "where": ["S12 · First run"],
+    "note": "First message after a restart once the owner exists. New copy without a Figma frame."
   },
   "firstRun.chat.where.ask": {
     "where": ["S12 · First run"],
@@ -1300,6 +1308,10 @@
   "firstRun.chat.recovery.save": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.recoveryCode"]
+  },
+  "firstRun.chat.recovery.newCodes": {
+    "where": ["S12 · First run"],
+    "note": "B1c after a restart: the codes shown before were never confirmed saved and are replaced. New copy without a Figma frame."
   },
   "firstRun.chat.recovery.ready": {
     "where": ["S12 · First run"]
@@ -1475,6 +1487,10 @@
   },
   "firstRun.chat.soFar.passwordCodesWaiting": {
     "where": ["S12 · First run"]
+  },
+  "firstRun.chat.soFar.codesWaiting": {
+    "where": ["S12 · First run"],
+    "note": "So-far Sign-in value at B1c after a restart (whether Touch ID was added before it is not known). New copy without a Figma frame."
   },
   "firstRun.chat.soFar.touchIdAndCodes": {
     "where": ["S12 · First run"],

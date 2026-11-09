@@ -32,7 +32,10 @@ export interface ConnectionsOptions {
    */
   onServerUrl: (url: string | null, place: string | null) => void;
   onChange: (state: ConnectionState) => void;
-  /** Whether the owner is signed in on this Mac: then the place Diwan runs no longer changes here. */
+  /**
+   * Whether the owner is signed in on this Mac, or a saved session is still being checked: then
+   * the place Diwan runs does not change here.
+   */
   signedIn: () => boolean;
   /** A start of the embedded control plane that threw (failures it reports are its status). */
   onError: (error: unknown) => void;

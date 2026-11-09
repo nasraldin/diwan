@@ -15,6 +15,16 @@ import "./first-run.css";
  * floating glass sidebar with the page beside it (A2–B3b). Shared by both layouts.
  */
 
+/**
+ * The window subtitle's i18n key for “Setting up · N of 4”: about two minutes for steps 1–2
+ * (A2, B1–B1c), about a minute at 3 (B2), almost done at 4 (B3–B3b).
+ */
+export function timeLeftKey(step: number): string {
+  if (step >= 4) return "firstRun.chrome.almostDone";
+  if (step === 3) return "firstRun.chrome.minuteLeft";
+  return "firstRun.chrome.timeLeft";
+}
+
 /** The centred aurora of the brand screens (A1 Welcome, Sign in). */
 export function BrandAurora(): React.JSX.Element {
   return (

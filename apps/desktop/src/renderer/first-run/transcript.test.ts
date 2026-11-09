@@ -280,17 +280,54 @@ describe("transcript (S12 Conversation)", () => {
     ]);
   });
 
-  it("a flow resumed at B2 starts there, without the earlier answers", () => {
-    const resumed = resumeState("Asia/Dubai", {
-      signedIn: true,
-      where: "this_mac",
-      ownerName: "Nasr",
+  describe("after a restart (U5): only what this window knows", () => {
+    const resume = (progress: { codesSaved: boolean; touchIdDecided: boolean } | null) =>
+      resumeState("Asia/Dubai", { signedIn: true, where: "this_mac", ownerName: "Nasr", progress });
+
+    it("at B2: no earlier answers", () => {
+      expect(lines(transcript(resume({ codesSaved: true, touchIdDecided: true })))).toEqual([
+        "time",
+        "Diwan*: firstRun.chat.resumed",
+        "Diwan: firstRun.chat.about.askHours(name=Nasr)",
+        "replies: hours_sun_thu | hours_mon_fri | hours_custom",
+      ]);
     });
-    expect(lines(transcript(resumed))).toEqual([
-      "time",
-      "Diwan*: firstRun.chat.about.askHours(name=Nasr)",
-      "replies: hours_sun_thu | hours_mon_fri | hours_custom",
-    ]);
+
+    it("at B1b: Touch ID offered again, then new codes", () => {
+      const atTouchId = resume(null);
+      expect(lines(transcript(atTouchId))).toEqual([
+        "time",
+        "Diwan*: firstRun.chat.resumed",
+        "Diwan: firstRun.chat.touchId.offer",
+        "replies: touch_id | skip_touch_id",
+      ]);
+      const added = reduce(atTouchId, { type: "touch_id", state: "added" });
+      expect(lines(transcript(added)).slice(-4)).toEqual([
+        "You: firstRun.touchId.setUp",
+        "Diwan*: firstRun.chat.recovery.touchIdOn",
+        "Diwan: firstRun.chat.recovery.save",
+        "Diwan: firstRun.chat.recovery.newCodes",
+      ]);
+    });
+
+    it("at B1c: says nothing about Touch ID, which may have been added before", () => {
+      const atCodes = resume({ codesSaved: false, touchIdDecided: true });
+      const said = lines(transcript(atCodes));
+      expect(said).toEqual([
+        "time",
+        "Diwan*: firstRun.chat.resumed",
+        "Diwan: firstRun.chat.recovery.save",
+        "Diwan: firstRun.chat.recovery.newCodes",
+      ]);
+      expect(said.join("\n")).not.toMatch(/touchIdOn|passwordOnly/u);
+      const signIn = soFar(atCodes)[3];
+      expect(signIn).toMatchObject({
+        state: "Current",
+        value: { key: "firstRun.chat.soFar.codesWaiting" },
+      });
+      const saved = reduce(atCodes, { type: "codes_saved", saved: true });
+      expect(soFar(saved)[3]?.value).toEqual({ key: "firstRun.chat.soFar.signInReady" });
+    });
   });
 
   it("is the same for the same state (switching layouts keeps it)", () => {
@@ -310,12 +347,12 @@ describe("interpret (the composer)", () => {
       kind: "reply",
       id: "hours_sun_thu",
     });
-    expect(interpret(atAbout, "9", options)).toEqual({ kind: "unknown" });
+    expect(interpret(atAbout, "9", options)).toEqual({ kind: "unknown", echo: true });
   });
 
   it("gives other text to the open question, or nowhere", () => {
     expect(interpret(atOwner, "Nasr Aldin", [])).toEqual({ kind: "name", value: "Nasr Aldin" });
-    expect(interpret(named, "Nasr Aldin", [])).toEqual({ kind: "unknown" });
+    expect(interpret(named, "Nasr Aldin", [])).toMatchObject({ kind: "unknown" });
     const server = reduce(atWhere, { type: "choose_where", where: "server" });
     expect(interpret(server, "https://a.ts.net", [])).toEqual({
       kind: "server",
@@ -327,7 +364,33 @@ describe("interpret (the composer)", () => {
       kind: "workspace",
       value: "Side projects",
     });
-    expect(interpret(atAbout, "what can you do?", options)).toEqual({ kind: "unknown" });
+    expect(interpret(atAbout, "what can you do?", options)).toEqual({
+      kind: "unknown",
+      echo: true,
+    });
+  });
+
+  it("never shows back what is typed during B1–B1c once the name is given (U6)", () => {
+    // A password typed in the chat by mistake must not appear in the transcript.
+    expect(interpret(named, "correct horse battery staple", [])).toEqual({
+      kind: "unknown",
+      echo: false,
+    });
+    expect(interpret(reduce(named, { type: "busy", busy: true }), "x", [])).toEqual({
+      kind: "unknown",
+      echo: false,
+    });
+    expect(interpret(created, "hunter2hunter2", [])).toEqual({ kind: "unknown", echo: false });
+    const codes = reduce(created, { type: "touch_id", state: "skipped" });
+    expect(interpret(codes, "secret", [])).toEqual({ kind: "unknown", echo: false });
+    // An aside without the owner's words shows Diwan's answer only.
+    const said = lines(
+      transcript(named, [
+        { step: "owner", you: null, diwan: [{ key: "firstRun.chat.unknownPrivate" }] },
+      ]),
+    );
+    expect(said.at(-1)).toBe("Diwan: firstRun.chat.unknownPrivate");
+    expect(said.join("\n")).not.toContain("You: correct");
   });
 });
 

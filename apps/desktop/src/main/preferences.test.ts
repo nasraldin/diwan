@@ -27,6 +27,7 @@ describe("PreferencesStore", () => {
       locale: "ar",
       connection: null,
       layout: "conversation",
+      firstRun: null,
     });
     expect((await new PreferencesStore(dir, ["en-GB"]).get()).locale).toBe("ar");
   });
@@ -47,6 +48,7 @@ describe("PreferencesStore", () => {
       locale: "ar",
       connection: null,
       layout: "conversation",
+      firstRun: null,
     });
   });
 

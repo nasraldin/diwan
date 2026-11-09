@@ -46,6 +46,9 @@ export function stubActions(): FirstRunActions {
     downloadCodes: vi.fn(() => Promise.resolve()),
     copyCodes: vi.fn(() => Promise.resolve()),
     saveAbout: vi.fn(() => Promise.resolve()),
+    confirmCodes: vi.fn(),
+    loadCodes: vi.fn(() => Promise.resolve()),
+    reauthenticate: vi.fn(() => Promise.resolve()),
     createWorkspace: vi.fn(() => Promise.resolve()),
     back: vi.fn(),
   };

@@ -129,6 +129,7 @@ describe("B1b Touch ID body", () => {
   it("says Touch ID is not available, with the Cancelled look", () => {
     const html = render(TouchIdBody, {
       state: { ...fresh(), touchId: "unavailable" },
+      actions: stubActions(),
       variant: "page",
     });
     expect(html).toContain("Touch ID isn’t available");
@@ -138,15 +139,39 @@ describe("B1b Touch ID body", () => {
   it("shows the waiting line and a refused registration", () => {
     const waiting = render(TouchIdBody, {
       state: { ...fresh(), touchId: "waiting" },
+      actions: stubActions(),
       variant: "panel",
     });
     expect(waiting).toContain("Touch the sensor…");
     const refused = render(TouchIdBody, {
       state: { ...fresh(), touchId: "cancelled", error: "error.reauth_required" },
+      actions: stubActions(),
       variant: "panel",
     });
     expect(refused).toContain('data-tone="error"');
     expect(refused).not.toContain("Touch ID isn’t set up");
+  });
+
+  it("asks for the password when the sign-in is too old to add a passkey (U4)", () => {
+    const state = reduce(fresh(), { type: "reauth", for: "passkey" });
+    for (const locale of ["en", "ar"] as const) {
+      const html = render(TouchIdBody, { state, actions: stubActions(), variant: "panel" }, locale);
+      expect(html).toContain('type="password"');
+      expect(html).toContain('autoComplete="current-password"');
+    }
+    const en = render(TouchIdBody, { state, actions: stubActions(), variant: "page" });
+    expect(en).toContain("It’s been a while since you signed in.");
+    expect(en).toContain("Confirm");
+    const wrong = render(TouchIdBody, {
+      state: reduce(fresh(), { type: "reauth", for: "passkey", error: "signIn.wrongPassword" }),
+      actions: stubActions(),
+      variant: "panel",
+    });
+    expect(wrong).toContain("That password isn’t right. Try again.");
+    // The prompt is for the passkey only: B1b without it shows no password field.
+    expect(
+      render(TouchIdBody, { state: fresh(), actions: stubActions(), variant: "panel" }),
+    ).not.toContain('type="password"');
   });
 });
 
@@ -247,6 +272,8 @@ describe("B3b agent freedom", () => {
     expect(html.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(2);
     expect(html).not.toContain("Merge to main");
     expect(html).toContain("Locked in every preset.");
+    // Nothing points to a Settings screen that is not built yet (U8).
+    expect(html).not.toContain("Settings");
   });
 
   it("renders in Arabic", () => {
@@ -256,5 +283,27 @@ describe("B3b agent freedom", () => {
       "ar",
     );
     expect(html).toContain("قراءة الأسرار أو تغييرها");
+  });
+});
+
+describe("B1c after a restart (U5)", () => {
+  const resumed = { ...fresh(), step: "recovery" as const, recoveryCodes: [] };
+
+  it("shows that new codes are being made, with nothing to tick yet", () => {
+    const html = render(RecoveryBody, { state: resumed, actions: stubActions(), variant: "panel" });
+    expect(html).toContain("Making your new recovery codes…");
+    expect(html).not.toContain("I’ve saved my recovery codes somewhere safe");
+    expect(html).not.toContain("Download .txt");
+  });
+
+  it("asks for the password when the sign-in is too old, and offers Try again after a failure", () => {
+    const reauth = reduce(resumed, { type: "reauth", for: "codes" });
+    const html = render(RecoveryBody, { state: reauth, actions: stubActions(), variant: "page" });
+    expect(html).toContain("Confirm it’s you");
+    expect(html).toContain('type="password"');
+    const failed = reduce(resumed, { type: "error", key: "error.unavailable" });
+    const retry = render(RecoveryBody, { state: failed, actions: stubActions(), variant: "page" });
+    expect(retry).toContain("Try again");
+    expect(retry).not.toContain("Making your new recovery codes…");
   });
 });

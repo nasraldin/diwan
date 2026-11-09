@@ -1,16 +1,19 @@
 import { CapsuleButton, InlineAlert, PanelHeader } from "@diwan/ui";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 
+import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
 import type { FlowState } from "./flow.js";
 import {
   AboutFields,
+  ControlPlaneFailed,
   FreedomBody,
   OwnerFields,
   RecoveryBody,
   TouchIdBody,
   WorkspaceFields,
   aboutProblem,
+  embeddedWait,
   ownerReady,
 } from "./forms.js";
 import type { FirstRunActions } from "./use-first-run.js";
@@ -61,13 +64,16 @@ interface PanelContent {
 export function ConversationPanel({
   state,
   actions,
+  controlPlane,
 }: {
   state: FlowState;
   actions: FirstRunActions;
+  /** B1 on this Mac waits for the embedded control plane (starting, failed). */
+  controlPlane: ControlPlaneStatus | null;
 }): React.JSX.Element | null {
   const { t } = useT();
   const titleId = useId();
-  const content = panelContent(state, actions, t);
+  const content = panelContent(state, actions, t, controlPlane);
 
   const primary = useRef<PanelAction | null>(null);
   primary.current = content?.primary ?? null;
@@ -85,12 +91,23 @@ export function ConversationPanel({
     };
   }, []);
 
+  // B1 opens once the name is given: focus moves to its first empty field, so typing goes on
+  // there and a screen reader reads that field's label.
+  const section = useRef<HTMLElement>(null);
+  const step = state.step;
+  useEffect(() => {
+    if (step !== "owner") return;
+    const fields = section.current?.querySelectorAll<HTMLInputElement>("input:not(:disabled)");
+    const empty = Array.from(fields ?? []).find((field) => field.value === "");
+    empty?.focus();
+  }, [step]);
+
   if (content === null) return null;
   const { secondary } = content;
   // B1b shows its own refusals (TouchIdBody); B1 shows the form's refusal under the fields.
   const showError = state.error !== null && state.step !== "touch_id";
   return (
-    <section className="dw-chat-panel" aria-labelledby={titleId}>
+    <section ref={section} className="dw-chat-panel" aria-labelledby={titleId}>
       <PanelHeader
         overline={t("firstRun.chat.panelOverline")}
         title={content.title}
@@ -135,27 +152,41 @@ function panelContent(
   state: FlowState,
   actions: FirstRunActions,
   t: (key: string, values?: Record<string, unknown>) => string,
+  controlPlane: ControlPlaneStatus | null,
 ): PanelContent | null {
   const continueLabel = t("firstRun.steps.continue");
   const name = state.workspace.name.trim();
   switch (state.step) {
-    case "owner":
+    case "owner": {
+      // As on the Step-by-step page: on this Mac, Continue waits for Diwan to start.
+      const { failed, starting } = embeddedWait(state, controlPlane);
       return {
         title: t("firstRun.owner.title"),
         description: t("firstRun.owner.panelDescription"),
-        body: <OwnerFields state={state} actions={actions} variant="panel" />,
+        body: (
+          <>
+            <OwnerFields state={state} actions={actions} variant="panel" />
+            <ControlPlaneFailed
+              controlPlane={controlPlane}
+              onRetry={() => {
+                void actions.retryControlPlane();
+              }}
+            />
+          </>
+        ),
         primary: {
           label: continueLabel,
-          disabled: !ownerReady(state),
-          loading: state.busy,
-          loadingLabel: t("firstRun.owner.creating"),
+          disabled: !ownerReady(state) || failed,
+          loading: state.busy || starting,
+          loadingLabel: t(starting ? "firstRun.owner.starting" : "firstRun.owner.creating"),
           onClick: () => {
             void actions.createOwner();
           },
         },
       };
+    }
     case "touch_id": {
-      const body = <TouchIdBody state={state} variant="panel" />;
+      const body = <TouchIdBody state={state} actions={actions} variant="panel" />;
       const header = {
         title: t("firstRun.touchId.title"),
         description: t("firstRun.touchId.panelDescription"),
@@ -188,7 +219,7 @@ function panelContent(
           label: continueLabel,
           disabled: !state.codesSaved,
           onClick: () => {
-            actions.dispatch({ type: "go", step: "about" });
+            actions.confirmCodes();
           },
         },
       };
