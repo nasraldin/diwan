@@ -88,3 +88,8 @@ The rule: redact the whole text first, then bound or cut the redacted result.
 ## Verification
 See the PR body: `pnpm verify` summary, live checks (`DIWAN_LIVE_CLAUDE=1`), and mutation
 checks.
+
+## Final state (coordinator, 2026-11-09)
+- Codex review: r1 CHANGES REQUIRED (R1–R7) → r2 (R1, R8, R5 open) → r3 **APPROVE** at 78f47fd. Coordinator uncached verify at 78f47fd: adapters 116 (+2 live skipped), runner 101; CI green; builder live checks vs Claude Code 2.1.319 pass.
+- Seam for DIW-110: describeAdapterContract, RunContext.register(agent), RunContext.redact(text), registered pids == started CLIs, `cut` pieces, envAllowlist, usage deltas.
+- Residuals (DIW-402): agent runs as the runner's OS user; policy-backed approvals; `.claude/rules` + nested CLAUDE.md not loaded under isolation; Bash command exitCode null.
