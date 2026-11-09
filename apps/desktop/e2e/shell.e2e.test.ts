@@ -187,6 +187,23 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     });
     expect(created.status).toBe(201);
     const { tokens } = (await created.json()) as { tokens: { accessToken: string } };
+    // First run is done (first-run.e2e covers it): the owner has a workspace.
+    const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${tokens.accessToken}`,
+      },
+      body: JSON.stringify({
+        name: "Home",
+        color: "tile/indigo",
+        icon: "Home",
+        defaultPresetId: "balanced",
+      }),
+    });
+    expect(workspace.status).toBe(201);
+    // The window decided "first run" before the owner existed; let it decide again.
+    await page.reload();
 
     // A machine with Claude Code signed in: a real runner, the fake agent behind the adapter id.
     const runnerHome = await mkdtemp(join(dataDir, "..", "runner-"));
@@ -330,7 +347,9 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await setTheme("light");
     await page.getByRole("button", { name: "Start run" }).click();
     await page.getByRole("heading", { name: /Refund rules for partial cancellations/ }).waitFor();
-    expect(page.url()).toMatch(/^diwan:\/\/app\/index\.html#\/runs\/[0-9a-f-]{36}$/);
+    expect(page.url()).toMatch(
+      /^https:\/\/app\.diwan\.localhost\/index\.html#\/runs\/[0-9a-f-]{36}$/,
+    );
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
     await page.getByText("$0.42").first().waitFor();
     await shots("s04-run-timeline");
