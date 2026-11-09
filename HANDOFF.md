@@ -113,3 +113,12 @@ re-exported the old `inertText`, with `displayText` passing text through unchang
 - **N2:** docs/14 and the `displayText` comment now note the residual: the LRM/RLM the page keeps can still
   reverse a run of digits and neutrals inside its `<bdi>`; letters cannot be reordered.
 - Round 2 verification: `pnpm verify` → `Tasks: 49 successful, 49 total`; desktop `Test Files 26 passed | 1 skipped (27)`; `transcript.test.ts (45 tests)` ✓, `timeline.test.ts (5 tests)` ✓. origin/main unchanged (a8d0471). Screenshot JPEG rewrites (clock only) restored.
+
+## Review round 3 (coordinator check of 209fe1f): N1 class closed on the page
+- On the page, other invisible separators (U+200B, U+2060, U+FEFF, U+00AD, U+180E, LRM) still split a stack
+  into groups of four marks; `displayText` keeps those characters, so the 80 marks still stacked. Now only a
+  visible base character resets the count: `JOINING` is `\p{Grapheme_Extend}`, `\p{Default_Ignorable_Code_Point}`,
+  `\p{Cf}` and `\p{Emoji_Modifier}`. CGJ (U+034F) is a mark, so it counts.
+- Red first: `caps combining marks split by an invisible <separator>`, 6 cases, failed before the change (CGJ
+  was already capped; its expectation now has its own test). Each case checks `displayText` and `inertText`.
+  The emoji and Arabic guards stay green.

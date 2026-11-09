@@ -10,12 +10,14 @@ const MAX_MARKS = 4;
 /** A combining mark: counted against {@link MAX_MARKS}. */
 const MARK = /\p{M}/u;
 /**
- * Characters that stay part of the same character without being marks: the other grapheme
- * extenders (zero-width non-joiner, tag characters), the zero-width joiner and the emoji skin-tone
- * modifiers. They neither count nor end a run of marks, so they cannot be slipped between marks to
- * get past the cap.
+ * Characters that are not a visible base of their own: grapheme extenders (zero-width non-joiner,
+ * tag characters), default-ignorable and format characters (zero-width space and joiner, word
+ * joiner, byte order mark, soft hyphen, Mongolian vowel separator, bidi marks…) and the emoji
+ * skin-tone modifiers. They neither count nor end a run of marks, so they cannot be slipped
+ * between marks to get past the cap; only a visible base character starts a new count.
  */
-const JOINING = /^(?:\p{Grapheme_Extend}|\u200d|\p{Emoji_Modifier})$/u;
+const JOINING =
+  /^(?:\p{Grapheme_Extend}|\p{Default_Ignorable_Code_Point}|\p{Cf}|\p{Emoji_Modifier})$/u;
 
 /**
  * Text with at most {@link MAX_MARKS} combining marks on any one character, however they are

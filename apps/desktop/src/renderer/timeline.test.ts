@@ -3,7 +3,7 @@ import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { displayText } from "./agent-text.js";
+import { displayText, inertText } from "./agent-text.js";
 import { RunErrorText, timelineOf } from "./timeline.js";
 
 const runId = "00000000-0000-4000-8000-000000000020";
@@ -68,6 +68,28 @@ describe("displayText", () => {
       `a${"\u0301\u200d".repeat(4)}\ufffdb`,
     );
     expect(displayText(`a${"\u0301\u200c".repeat(20)}`)).toBe(`a${"\u0301\u200c".repeat(4)}\ufffd`);
+  });
+
+  it.each([
+    ["zero-width space", "\u200b"],
+    ["word joiner", "\u2060"],
+    ["byte order mark", "\ufeff"],
+    ["soft hyphen", "\u00ad"],
+    ["Mongolian vowel separator", "\u180e"],
+    ["left-to-right mark", "\u200e"],
+  ])("caps combining marks split by an invisible %s", (_name, separator) => {
+    const marks = "\u0301\u0302\u0303\u0304";
+    const capped = displayText(`a${(marks + separator).repeat(20)}b`);
+    expect(capped).toBe(`a${marks}${separator}\ufffdb`);
+    expect(inertText(`a${(marks + separator).repeat(20)}`)).not.toMatch(
+      /(?:\p{M}[^\p{L}\p{N}\p{P}\p{S}\p{Zs}\ufffd]*){5}/u,
+    );
+  });
+
+  it("counts a combining grapheme joiner as a mark", () => {
+    expect(displayText(`a${"\u0301\u034f".repeat(20)}b`)).toBe(
+      `a${"\u0301\u034f".repeat(2)}\ufffdb`,
+    );
   });
 
   it("keeps emoji sequences whole: joiners, skin tones, variation selectors and flag tags", () => {
