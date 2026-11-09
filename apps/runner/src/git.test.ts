@@ -5,16 +5,19 @@ import { join, relative } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { fakeGit, withPathFirst } from "../test/fake-git.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
 import { HomeFolder } from "./home.js";
 import {
   type GitCall,
   GitFilterError,
   GitSettingsChangedError,
+  GitVersionError,
   HardenedGit,
   UnfinishedSandboxError,
   UntrustedSandboxError,
   gitEnvironment,
+  requireGitVersion,
 } from "./git.js";
 
 const cleanups: (() => Promise<void>)[] = [];
@@ -406,5 +409,67 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       await writeFile(join(worktree.path, "refund.ts"), "export {};\n");
       await expect(worktree.git.run(["add", "--all"], { paths: "all" })).resolves.toBe("");
     });
+  });
+});
+
+describe.skipIf(process.platform === "win32")("requireGitVersion", () => {
+  it("keeps a passing Git per binary; asks again after a refusal or when the binary or its path changes", async () => {
+    const first = await fakeGit("2.41.0");
+    cleanups.push(first.cleanup, withPathFirst(first.dir));
+    expect(await requireGitVersion()).toBe("2.41.0");
+    expect(await requireGitVersion()).toBe("2.41.0");
+    expect(await first.calls()).toEqual(["--version"]);
+
+    // Replaced in place by an older Git: checked again, and refused.
+    await first.report("2.40.10");
+    const refused = requireGitVersion();
+    await expect(refused).rejects.toBeInstanceOf(GitVersionError);
+    await expect(refused).rejects.toThrow(
+      "Diwan needs Git 2.41 or later; this machine has 2.40.10. Update Git, then start the run again.",
+    );
+    expect(await first.calls()).toEqual(["--version", "--version"]);
+    // A refusal is not kept: the next start asks again.
+    await expect(requireGitVersion()).rejects.toBeInstanceOf(GitVersionError);
+    expect(await first.calls()).toEqual(["--version", "--version", "--version"]);
+
+    // Another Git first on PATH: checked again.
+    const second = await fakeGit("2.45.2");
+    cleanups.push(second.cleanup, withPathFirst(second.dir));
+    expect(await requireGitVersion()).toBe("2.45.2");
+    expect(await second.calls()).toEqual(["--version"]);
+  });
+
+  it("never keeps a pass for a shim that runs another Git (macOS /usr/bin/git)", async () => {
+    const shim = await fakeGit("2.41.0");
+    cleanups.push(shim.cleanup, withPathFirst(shim.dir));
+    const shims = new Set([join(shim.dir, "git")]);
+    expect(await requireGitVersion(shims)).toBe("2.41.0");
+    // `xcode-select -s` to an Xcode with Apple Git 2.39: the shim file itself is unchanged.
+    await shim.reportBehindShim("2.39.5");
+    await expect(requireGitVersion(shims)).rejects.toThrow("this machine has 2.39.5");
+    expect(await shim.calls()).toEqual(["--version", "--version"]);
+  });
+
+  it("refuses when no Git is on PATH", async () => {
+    const empty = await mkdtemp(join(tmpdir(), "diwan-no-git-"));
+    const before = process.env["PATH"];
+    process.env["PATH"] = empty;
+    cleanups.push(async () => {
+      process.env["PATH"] = before;
+      await rm(empty, { recursive: true, force: true });
+    });
+    await expect(requireGitVersion()).rejects.toThrow(
+      "Diwan needs Git 2.41 or later and couldn’t find a working Git on this machine. Install Git, then start the run again.",
+    );
+  });
+
+  it("refuses a call that needs --attr-source on Git 2.40 without running it", async () => {
+    const { worktree } = await sandbox();
+    const fake = await fakeGit("2.40.9");
+    cleanups.push(fake.cleanup, withPathFirst(fake.dir));
+    await expect(
+      worktree.git.run(["reset", "--hard", "--quiet"], { paths: "all", attributesFrom: "HEAD" }),
+    ).rejects.toBeInstanceOf(GitVersionError);
+    expect(await fake.calls()).toEqual(["--version"]);
   });
 });

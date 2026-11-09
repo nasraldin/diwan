@@ -14,6 +14,7 @@ import { pino } from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FakeAdapter, emit } from "../test/fake-adapter.js";
+import { fakeGit, withPathFirst } from "../test/fake-git.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
 import { type GitCall, HardenedGit } from "./git.js";
 import { FileKeyStore, KeyStoreError } from "./keystore.js";
@@ -277,6 +278,51 @@ describe("RunManager", () => {
     expect(await runs.stop(crypto.randomUUID())).toMatchObject({ code: "unknown_run" });
     await runs.stop(spec.runId);
     await runs.settled(spec.runId);
+  });
+
+  describe.skipIf(process.platform === "win32")("Git older than MIN_GIT_VERSION", () => {
+    it("refuses with git_unsupported before anything is created when Git is 2.40.9", async () => {
+      const { home, mainClone, outbox, secrets, runs } = await setup(() => `${STARTED} ${WAIT}`);
+      const worktreesBefore = git(mainClone, "worktree", "list", "--porcelain");
+      const fake = await fakeGit("2.40.9");
+      cleanups.push(fake.cleanup, withPathFirst(fake.dir));
+      const keychain = vi.spyOn(secrets, "get");
+      const spec = runSpec({ secrets: [{ env: "PROVIDER_KEY", ref: "claude-api" }] });
+
+      const refused = await runs.start(spec);
+
+      expect(refused).toEqual({
+        code: "git_unsupported",
+        message:
+          "Diwan needs Git 2.41 or later; this machine has 2.40.9. Update Git, then start the run again.",
+      });
+      expect(runs.activeRuns()).toEqual([]);
+      // The keychain is never read for a run that can't start.
+      expect(keychain).not.toHaveBeenCalled();
+      // Git was only asked its version: no worktree, checkout or anything else ran.
+      expect(await fake.calls()).toEqual(["--version"]);
+      expect(git(mainClone, "worktree", "list", "--porcelain")).toBe(worktreesBefore);
+      await expect(stat(home.worktreePath("ajrly", "AJR-142", "refund-rules"))).rejects.toThrow();
+      await expect(stat(join(home.worktrees, "ajrly"))).rejects.toThrow();
+      expect(outbox.get(spec.runId)).toBeUndefined();
+      await expect(stat(home.logFile("ajrly", spec.runId))).rejects.toThrow();
+    });
+
+    it("starts the run when Git is 2.41.0", async () => {
+      const { runs, events } = await setup(() => `${STARTED} ${WRITE_HANDOFF} ${SUCCEEDED}`);
+      const fake = await fakeGit("2.41.0");
+      cleanups.push(fake.cleanup, withPathFirst(fake.dir));
+      const spec = runSpec();
+
+      expect(await runs.start(spec)).toBeNull();
+      await runs.settled(spec.runId);
+
+      expect(types(events(spec.runId))).toEqual(["started", "checkpoint", "finished"]);
+      expect(events(spec.runId).at(-1)?.payload).toEqual({ outcome: "succeeded" });
+      const calls = await fake.calls();
+      expect(calls[0]).toBe("--version");
+      expect(calls.some((call) => call.includes("--attr-source=HEAD"))).toBe(true);
+    });
   });
 
   it("records a crashing adapter as failed, retryable", async () => {
@@ -1289,7 +1335,11 @@ describe("RunManager", () => {
       for (const call of calls) {
         expect(call).not.toContain("runner-only-value-7f3a");
         expect(call).toContain("GIT_CONFIG_NOSYSTEM=1\n");
-        if (call.startsWith("ARGS config --global --includes")) {
+        if (call.startsWith("ARGS --version\n")) {
+          // The version check: no repository, no settings, not even the owner's HOME.
+          expect(call).toContain(`GIT_CONFIG_GLOBAL=${devNull}\n`);
+          expect(call).not.toContain(`HOME=${homedir()}\n`);
+        } else if (call.startsWith("ARGS config --global --includes")) {
           // Reading the owner's name, email and ignore file: values only, nothing runs.
           expect(call).toContain(`HOME=${homedir()}\n`);
         } else {

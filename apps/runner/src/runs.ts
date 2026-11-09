@@ -20,9 +20,11 @@ import type { Logger } from "pino";
 
 import {
   GitSettingsChangedError,
+  GitVersionError,
   type HardenedGit,
   UntrustedSandboxError,
   ownerGitDefaults,
+  requireGitVersion,
 } from "./git.js";
 import { BranchExistsError, type HomeFolder, PathGuardError, WorktreeError } from "./home.js";
 import { type KeyStore, KeyStoreError } from "./keystore.js";
@@ -388,6 +390,7 @@ export class RunManager {
         this.options.logger.error({ err: error, runId: spec.runId }, "run could not start");
         const message = this.redact(errorText(error));
         if (error instanceof KeyStoreError) return failure("secret_missing", message);
+        if (error instanceof GitVersionError) return failure("git_unsupported", message);
         if (error instanceof BranchExistsError) return failure("branch_exists", message);
         if (error instanceof WorktreeError || error instanceof PathGuardError) {
           return failure("worktree_failed", message);
@@ -410,6 +413,9 @@ export class RunManager {
     if (await outbox.ended(spec.runId)) {
       return failure("invalid_run", `Run ${spec.runId} already ended on this machine`);
     }
+    // Before the keychain is read or anything is created (cached per Git binary).
+    await requireGitVersion();
+    if (isStopped()) return stopped();
     const injected: Record<string, string> = {};
     for (const secret of spec.secrets) {
       const value = await secrets.get(secret.ref);
