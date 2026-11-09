@@ -72,3 +72,8 @@ review nits R13/R14 from DIW-107.
   `macos-tahoe-vanilla:26.6.2` with Gatekeeper on → `== PASS`. VM deleted afterwards.
 - Review pass (fresh context): nothing blocking; 3 minor notes fixed in a8b8631 (unpack package.json for the
   guard's ESM, Intel arch name and zero-count grep in the script).
+
+## Final state (coordinator, 2026-11-09)
+- Review r1 APPROVE at c53b702 (minors R1–R7 fixed in 5b305dc); fix-verification APPROVE at 5c668a5. Fresh-VM `fresh-mac-check.sh` PASS on macos-tahoe-vanilla 26.6.2 (builder), reviewer rebuilt + inspected signatures/entitlements locally.
+- Follow-up nits (non-blocking): N1 include Electron's own `Contents/MacOS/Diwan` minos in `minimumMacOS`; N2 docs/03 §2.7b wording "can be refused" for post-first-launch Gatekeeper checks.
+- Owner-only: Developer ID cert (CSC_NAME) + notarisation credentials; confirm bundle id `io.github.nasraldin.diwan` before first notarised release.
