@@ -306,6 +306,12 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@diwan/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@diwan/runner':
+        specifier: workspace:*
+        version: link:../runner
       '@diwan/server':
         specifier: workspace:*
         version: link:../server

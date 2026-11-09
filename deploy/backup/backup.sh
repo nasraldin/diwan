@@ -6,6 +6,7 @@
 #                             every night at DIWAN_BACKUP_AT (HH:MM in TZ, default 02:30 UTC)
 #   diwan-backup now [label]  take a set now
 #   diwan-backup list         the sets, newest first
+#   diwan-backup sums SET     the set's sums value, for diwan-restore --expect-sha256
 #   diwan-backup export SET   write SET as a tar to stdout (to move it to another host)
 #   diwan-backup check        healthcheck: the newest set is younger than
 #                             DIWAN_BACKUP_MAX_AGE_HOURS (26)
@@ -78,6 +79,10 @@ take() {
   fi
   connect
   name=$(date -u +%Y%m%dT%H%M%SZ)${label:+-$label}
+  while [ -e "$BACKUPS/$name" ]; do
+    sleep 1
+    name=$(date -u +%Y%m%dT%H%M%SZ)${label:+-$label}
+  done
   partial="$BACKUPS/.partial-$name"
   umask 077
   rm -rf "$partial"
@@ -101,10 +106,14 @@ take() {
   } >"$partial/MANIFEST"
   sync "$partial"/* 2>/dev/null || sync
   mv "$partial" "$BACKUPS/$name"
-  log "wrote set $name ($(du -sh "$BACKUPS/$name" | cut -f1))"
+  # Keep this value apart from the backups: diwan-restore --expect-sha256 checks a set by it.
+  log "wrote set $name ($(du -sh "$BACKUPS/$name" | cut -f1)), sums $(sums_of "$name")"
   # diwan-restore keeps every set while it restores one of them.
   [ "${DIWAN_BACKUP_NO_PRUNE:-}" = 1 ] || prune
 }
+
+# The SHA-256 of a set's SHA256SUMS: one value that pins every dump in it.
+sums_of() { sha256sum "$BACKUPS/$1/SHA256SUMS" | cut -d' ' -f1; }
 
 # Only one set at a time, whether the nightly run or `now`.
 locked() {
@@ -164,6 +173,10 @@ case "${1:-run}" in
     locked take "${2:-}"
     ;;
   list) sets ;;
+  sums)
+    [ -f "$BACKUPS/${2:?name a set}/SHA256SUMS" ] || fail "no set ${2}"
+    sums_of "$2"
+    ;;
   export) export_set "${2:-}" ;;
   check) check ;;
   prune)

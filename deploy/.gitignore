@@ -1,0 +1,2 @@
+# Local settings for docker compose (see README.md); never commit them.
+.env

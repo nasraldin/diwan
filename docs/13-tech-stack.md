@@ -62,7 +62,7 @@ diwan/
 │  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
 │  └─ skills/          # Built-in Diwan skills (DIW-501)
 ├─ brand/              # Logo SVG/PNG
-├─ deploy/             # docker-compose.yaml, Temporal config, backups (DIW-115)
+├─ deploy/             # docker-compose.yaml, server Dockerfile, Temporal config, backups (deploy/README.md)
 └─ docs/
 ```
 

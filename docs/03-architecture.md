@@ -285,11 +285,12 @@ Adapter emits `question` → run status *Waiting* → task shows **Needs you** �
 ## 5. Deployment (personal)
 
 ```
-homelab / VPS (Docker Compose)
-├─ postgres
-├─ temporal + temporal-ui
+homelab / VPS (Docker Compose, deploy/docker-compose.yaml)
+├─ postgres       (diwan, temporal, temporal_visibility)
+├─ temporal       (temporalio/server, Postgres persistence) + temporal-ui (optional, loopback)
 ├─ diwan-server   (API, workers for server-side activities, notifications)
-└─ minio          (optional, artifacts)
+├─ backup         (nightly pg_dump sets)
+└─ minio          (optional, artifacts; not yet in the Compose file)
 
 each dev machine
 └─ diwan-runner  (launchd service) — or embedded in the desktop app
@@ -297,7 +298,11 @@ each dev machine
 network: Tailscale tailnet (server, runners, iPhone, laptop)
 ```
 
-Backups: nightly `pg_dump` + Temporal persistence to the existing homelab backup target.
+**Compose stack** ([deploy/README.md](../deploy/README.md), DIW-115). `docker compose up -d --wait` in `deploy/` is the whole install: a one-shot `secrets` step makes the Postgres superuser and role passwords (hex) and the server secret key (base64 of 32 bytes) as files in the `secrets` volume, each owned by the one image user that reads it; Postgres creates the roles `diwan` and `temporal` (neither superuser nor CREATEDB) and their databases; one-shot admin-tools steps create or upgrade Temporal's schemas and its `default` namespace (30-day retention, §4); the server image (multi-stage, non-root uid 10001) applies the migrations before it listens and is healthy only when `GET /v1/health` is 200. No secret is ever in the Compose file, the environment Docker shows or the logs: the server's entrypoint and Temporal's wrapper read the password files into their own process. Every image is pinned by version and digest; long-running services run with a read-only root filesystem, no capabilities and `no-new-privileges`. Postgres and Temporal are on an internal network with no published port; the API alone is published, on `127.0.0.1:4310` by default. Clients reach it over Tailscale: `tailscale serve` (https on the MagicDNS name, recommended) or publishing on the tailnet IP (http, which clients and runners accept only for a node the local tailscaled lists, [14 §3c](14-security-and-privacy.md)). Either way the name or IP goes in `DIWAN_ALLOWED_HOSTS`.
+
+**Backups.** The `backup` service writes one set a night (`DIWAN_BACKUP_AT`, default 02:30 UTC) and one at its first start: a custom-format `pg_dump` of each of the three databases, each read back with `pg_restore --list`, plus `SHA256SUMS` and `MANIFEST`, renamed into place only when complete. It keeps the newest 14 and is unhealthy when the newest is older than 26 hours. `diwan-restore` verifies a set (optionally against an operator-kept SHA-256 of its `SHA256SUMS`, since a checksum inside the set catches corruption, not tampering), refuses while the server or Temporal is connected, saves the current databases as a `pre-restore` set, then re-creates each database and loads it with `pg_restore` connected as the database's own role, never the superuser. The server secret key is never in a set: it is kept apart and imported into a fresh stack before its first start. Copying the sets to the homelab backup target is the operator's (`DIWAN_BACKUP_DIR`).
+
+**Connecting a desktop** (A2 "On my server", [17 §3](17-first-run-and-project-lifecycle.md)). `checkServer(url)` in `apps/desktop/src/server-connection` applies the runner's transport rule (`resolveServerUrl`, ADR-0015) to the URL, then calls `getHealth` and `getAuthStatus` through their contract routes and answers `create_owner` (with `setupCodeRequired`) or `sign_in`, or a typed `ServerConnectionError` (`invalid_url · insecure_url · unreachable · tls_failed · not_diwan · not_ready · forbidden`). `createOwner(url, request)` posts `CreateOwnerRequest` with the setup code from the server's stderr.
 
 ## 6. Failure modes
 

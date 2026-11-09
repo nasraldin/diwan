@@ -2,13 +2,22 @@
 # Restores a backup set (deploy/backup/backup.sh) into this stack's Postgres, replacing the
 # `diwan`, `temporal` and `temporal_visibility` databases.
 #
-#   diwan-restore SET   a set in /backups (diwan-backup list)
-#   diwan-restore -     a set as a tar on stdin (diwan-backup export SET on the old host)
+#   diwan-restore [--expect-sha256 HEX] SET   a set in /backups (diwan-backup list)
+#   diwan-restore [--expect-sha256 HEX] -     a set as a tar on stdin (diwan-backup export SET)
 #
 # Before it changes anything it checks every dump against SHA256SUMS, refuses while the server
 # or Temporal is still connected (docker compose stop server temporal), and takes a set of the
-# current databases labelled pre-restore, so a restore can itself be undone. Each database is
-# dropped, made again owned by its role, and loaded with pg_restore as that role. Roles and
+# current databases labelled pre-restore, so a restore can itself be undone.
+#
+# SHA256SUMS lives inside the set, so it only catches corruption: whoever can change a set can
+# change its SHA256SUMS too. Against tampering, keep the "sums" value diwan-backup logs for
+# each set (the SHA-256 of its SHA256SUMS; also `diwan-backup sums SET`) somewhere the backup
+# target cannot write, and pass it with --expect-sha256.
+#
+# The superuser connection only drops and makes the databases. Each dump is loaded by
+# pg_restore connected as the database's own role (`diwan` or `temporal`), never as the
+# superuser, so SQL in a crafted dump (RESET ROLE, functions run by constraints or defaults)
+# has that role's rights and no more. Roles and
 # their passwords belong to this stack and are not in a set. The server secret key is not in a
 # set either: put the old one in place first (deploy/README.md), or the restored TOTP secrets
 # and recovery codes stop working.
@@ -31,11 +40,28 @@ owner_of() {
   esac
 }
 
-export PGHOST=${PGHOST:-postgres} PGPORT=${PGPORT:-5432} PGUSER=${PGUSER:-postgres}
-PGPASSWORD=$(cat "$SECRETS/postgres-password")
-export PGPASSWORD
-psql_admin() { psql --no-psqlrc --set ON_ERROR_STOP=1 --quiet --tuples-only --no-align --dbname=postgres "$@"; }
+password_file_of() {
+  case "$1" in
+    diwan) echo "$SECRETS/diwan-db-password" ;;
+    *) echo "$SECRETS/temporal-db-password" ;;
+  esac
+}
 
+export PGHOST=${PGHOST:-postgres} PGPORT=${PGPORT:-5432}
+ADMIN_PASSWORD=$(cat "$SECRETS/postgres-password")
+# Passwords reach libpq through PGPASSWORD in this process's environment for one command each,
+# never through argv.
+psql_admin() {
+  PGUSER=postgres PGPASSWORD=$ADMIN_PASSWORD \
+    psql --no-psqlrc --set ON_ERROR_STOP=1 --quiet --tuples-only --no-align --dbname=postgres "$@"
+}
+
+expected=""
+if [ "${1:-}" = "--expect-sha256" ]; then
+  expected=$(printf '%s' "${2:?--expect-sha256 needs the sums value of the set}" | tr 'A-F' 'a-f')
+  echo "$expected" | grep -Eq '^[0-9a-f]{64}$' || fail "--expect-sha256 takes 64 hex characters"
+  shift 2
+fi
 source=${1:?name a set (diwan-backup list) or - for a tar on stdin}
 umask 077
 cleanup=""
@@ -58,6 +84,10 @@ fi
 set_name=$(basename "$dir")
 
 [ -f "$dir/SHA256SUMS" ] || fail "$set_name has no SHA256SUMS"
+if [ -n "$expected" ]; then
+  actual=$(sha256sum "$dir/SHA256SUMS" | cut -d' ' -f1)
+  [ "$actual" = "$expected" ] || fail "$set_name is not the set you expected (its sums value is $actual)"
+fi
 for database in $DATABASES; do
   [ -f "$dir/$database.dump" ] || fail "$set_name has no $database.dump"
 done
@@ -81,8 +111,10 @@ for database in $DATABASES; do
   psql_admin -c "DROP DATABASE IF EXISTS $database WITH (FORCE)"
   psql_admin -c "CREATE DATABASE $database OWNER $owner"
   psql_admin -c "REVOKE ALL ON DATABASE $database FROM PUBLIC"
-  pg_restore --exit-on-error --no-owner --no-acl --role="$owner" --dbname="$database" \
-    "$dir/$database.dump" || fail "pg_restore of $database failed; the pre-restore set has the old data"
+  owner_password=$(cat "$(password_file_of "$database")")
+  PGUSER=$owner PGPASSWORD=$owner_password \
+    pg_restore --exit-on-error --no-owner --no-acl --dbname="$database" "$dir/$database.dump" ||
+    fail "pg_restore of $database failed; the pre-restore set has the old data"
 done
 
 log "restored $set_name; start the stack again: docker compose up -d"

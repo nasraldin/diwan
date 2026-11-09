@@ -1,88 +1,57 @@
 # HANDOFF — DIW-115 Server deploy
 
-Branch `diwan/DIW-115-server-deploy` (from main a7777c8). AC (docs/15): one command up; nightly
-pg_dump; desktop can connect to it (A2 "On my server").
-
-## Plan
-
-### Files
-- `deploy/docker-compose.yaml` — services, one command: `docker compose -f deploy/docker-compose.yaml up -d`
-  (or `docker compose up -d` inside `deploy/`).
-  - `secrets` (one-shot, postgres image): makes any missing secret in the `secrets` volume —
-    Postgres superuser, `diwan` and `temporal` role passwords (hex), server secret key (base64 of
-    32 bytes) — each file owned by the one uid that reads it, 0400/0440. Also
-    `import-secret-key` (stdin) for a key brought from elsewhere. No secret ever in compose env,
-    `docker inspect` or logs.
-  - `postgres` (postgres 18.6, same major as the desktop's embedded-postgres 18.6): runs as uid
-    999, cap_drop ALL, read-only root, `POSTGRES_PASSWORD_FILE`; init script creates roles
-    `diwan`, `temporal` and databases `diwan`, `temporal`, `temporal_visibility` (no CREATEDB).
-  - `temporal-schema` (one-shot, `temporalio/admin-tools`): idempotent `temporal-sql-tool`
-    setup/update for both Temporal databases.
-  - `temporal` (`temporalio/server` 1.32.2, Postgres persistence `postgres12`, not the dev server):
-    wrapper reads the password file into `POSTGRES_PWD` in-process, then the image entrypoint.
-    Not published to the host.
-  - `temporal-namespace` (one-shot, admin-tools): creates namespace `default` (30-day retention,
-    docs/03 §4) once the cluster is healthy.
-  - `server` (built from the repo, `deploy/server/Dockerfile`): multi-stage, non-root uid 10001,
-    read-only root, cap_drop ALL, no-new-privileges, healthcheck `GET /v1/health`. Entrypoint
-    builds `DATABASE_URL` from the password file in-process. Published only on
-    `${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}:${DIWAN_PUBLISH_PORT:-4310}`.
-  - `backup`: nightly `pg_dump -Fc` of `diwan`, `temporal`, `temporal_visibility` into one set per
-    night (`SHA256SUMS`, verified with `pg_restore --list`, atomic rename), keeps the newest
-    `DIWAN_BACKUP_KEEP` (14). First set at start when none exists. Healthcheck: newest set < 26 h.
-    `diwan-backup now`, `diwan-restore <set>|-` (tar on stdin).
-  - `temporal-ui` behind profile `ui`, loopback only.
-  - Networks: `backend` (internal, no egress) for everything; `edge` for the server only.
-- `deploy/server/Dockerfile` + `Dockerfile.dockerignore`, `deploy/server/entrypoint.sh`.
-- `deploy/postgres/init.sh`, `deploy/temporal/*.sh`, `deploy/backup/{backup,restore}.sh`,
-  `deploy/secrets/secrets.sh`.
-- `deploy/README.md` — operator guide: install, first owner (setup code on stderr), Tailscale
-  (`tailscale serve` recommended → https `*.ts.net`; or bind to the tailnet IP), connect from the
-  desktop, backups, restore, secret key safekeeping, upgrade.
-- `apps/desktop/src/server-connection/` — the connection check A2 "On my server" calls (no UI):
-  `checkServer(url)` validates the URL (https, or http only to loopback / Tailscale addresses —
-  same transport rule as the DIW-108 runner), `GET /v1/health` (Health), `GET /v1/auth/status`
-  (AuthStatus) → `{ next: "create_owner", setupCodeRequired } | { next: "sign_in" }` or a typed
-  `ServerConnectionError` (`invalid_url · insecure_url · unreachable · tls_failed · not_diwan ·
-  not_ready · forbidden`); `createOwner(url, request)` posts `CreateOwnerRequest` and parses
-  `CreateOwnerResult` / `ApiError`. Routes and schemas from `@diwan/contracts` only.
-- Docs: docs/03 §5 (deployment), docs/13 §2 (deploy layout, no "(DIW-115)"), docs/17 A2 (what the
-  check does), `.env.example` (deploy section).
-
-### Tests (each AC)
-- **One command up**: `apps/desktop/src/server-connection/compose.integration.test.ts` (runs when
-  `DIWAN_COMPOSE_TEST=1`): `docker compose up -d --wait` from scratch → every service healthy,
-  migrations applied (`/v1/health` 200 `database: up`), setup code in `docker compose logs server`
-  (stderr), no secret value in `docker inspect`/env; teardown `down -v`.
-- **Desktop can connect**: same file — `checkServer` → `create_owner` with `setupCodeRequired`;
-  `createOwner` without the code → 403 `setup_code_required`; with it → 201; `checkServer` →
-  `sign_in`. Unit tests `server-connection.test.ts` for URL rules, TLS failure (self-signed https
-  server), non-Diwan answer, 503, forbidden Host.
-- **Nightly pg_dump + restore**: same file — `diwan-backup now` makes a verified set; a Temporal
-  workflow and the owner exist; stop writers, count rows in every table of the three DBs; move
-  the set (tar) and the secret key to a fresh stack; `diwan-restore -`; counts match exactly;
-  restored server answers `sign_in` and a recovery code from the first stack signs in (proves
-  key + DB); the Temporal workflow is still there. Scheduler: unit test of next-run computation
-  in the backup script (`backup.sh next-run`), retention (keeps newest N).
-
-### Decisions (provisional)
-- Secrets generated by a one-shot service into a named volume so `up` is one command; Docker
-  file secrets (`secrets: file:`) would need a pre-step and cannot set per-consumer ownership
-  outside Swarm.
-- https or Tailscale-only http for the desktop check (mirrors DIW-108's runner rule).
-- Temporal gRPC not published: the server reaches it on the backend network; runners talk to
-  the server's WebSocket (DIW-108), not to Temporal.
-- CI: decide after measuring the compose test time.
-
-### Unknowns
-- Exact pnpm 12 `deploy` behaviour in the image build (fallback: copy pruned install).
-- Lima port forwarding latency for the integration test.
+Branch `diwan/DIW-115-server-deploy`. AC (docs/15): one command up; nightly pg_dump; desktop can
+connect to it (A2 "On my server"). Merged origin/main at 2985faa (DIW-108 runner, migration
+0003_runners).
 
 ## Done
-- Plan.
+- `deploy/docker-compose.yaml`: `secrets` (one-shot), `postgres` 18.6, `temporal-schema`
+  (one-shot, admin-tools 1.32.2), `temporal` (temporalio/server 1.32.2, Postgres persistence),
+  `temporal-namespace` (one-shot), `server` (built from `deploy/server/Dockerfile`), `backup`,
+  optional `temporal-ui` (profile `ui`). All images pinned by version + digest.
+- Hardening: read-only root FS, `cap_drop: ALL`, `no-new-privileges` on long-running services;
+  server uid 10001; Postgres/Temporal on an `internal` network, unpublished; API published on
+  `127.0.0.1:4310` by default.
+- Secrets: generated files in the `secrets` volume, per-consumer ownership; read into process env
+  by `deploy/server/entrypoint.sh` and `deploy/temporal/server.sh`; never in compose/inspect/logs
+  (tested). `import-secret-key` for a fresh stack.
+- Backups: `deploy/backup/backup.sh` (nightly at `DIWAN_BACKUP_AT`/`TZ`, first set at start,
+  retention by count, verified + atomic sets, `sums`, `export`, healthcheck < 26 h, hourly retry);
+  `deploy/backup/restore.sh` (checks, refuses with writers connected, optional
+  `--expect-sha256`, pre-restore set, superuser only for DROP/CREATE DATABASE, `pg_restore`
+  connected **as the owner role**).
+- Desktop A2 contract: `apps/desktop/src/server-connection/server-connection.ts` —
+  `serverUrl` (reuses `resolveServerUrl` from `@diwan/runner`, ADR-0015 rule), `callRoute`
+  (contract-driven fetch), `checkServer`, `createOwner`; typed `ServerConnectionError`.
+- Docs: `deploy/README.md` (operator guide incl. Tailscale A/B, backups, restore, key), docs/03 §5,
+  docs/13 §2, docs/17 A2, `.env.example` deploy section.
+
+## Verification
+- Unit: `server-connection.test.ts` 11/11.
+- Integration (`DIWAN_COMPOSE_TEST=1`, real Docker 29.9.2 / Compose 5.7.0):
+  `compose.integration.test.ts` — one-command up, desktop connect + createOwner with setup code,
+  schedule/retention, backup → fresh stack → restore with exact row counts + recovery-code sign-in
+  + Temporal workflow still Running, crafted-dump privilege test.
+- Mutation check: restoring as superuser with `--role` makes the crafted-dump test fail
+  (`expected '1' to be '0'`: role `evil` created). Restored code passes.
+
+## Decisions
+- Secrets generated by a one-shot service (one command; per-file ownership impossible with
+  non-Swarm `secrets: file:`). Cost if wrong: switch to file secrets + a setup step.
+- Desktop URL rule = runner rule (import `@diwan/runner`), so clients and runners agree.
+  Desktop now depends on `@diwan/contracts` and `@diwan/runner` (workspace packages, no new
+  third-party deps).
+- Temporal gRPC not published; server reaches it on the backend network; runners use the
+  server's WebSocket (DIW-108).
+- `NUM_HISTORY_SHARDS=4` (fixed at cluster creation). Namespace `default`, 30-day retention.
+- No CI job: the compose test needs an image build + ~2.5 min of stack runs; `.github/**`
+  untouched. Follow-up proposal: a path-filtered, non-required workflow on `deploy/**`.
+- Restore checks against an operator-kept SHA-256 (`--expect-sha256`) rather than signatures
+  (no key management needed). Cost if wrong: add signing later.
+
+## Open questions / owner-only
+- Real tailnet check (`tailscale serve` https cert, MagicDNS Host) needs the owner's tailnet.
+- i18n messages for `ServerConnectionError` codes belong to DIW-111 (screens).
 
 ## Next
-- Implement deploy/, then server-connection + tests.
-
-## Open questions
-- None yet.
+- PR.

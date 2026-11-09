@@ -36,6 +36,8 @@
   "main": "dist/main/main.js",
   "productName": "Diwan",
   "dependencies": {
+    "@diwan/contracts": "workspace:*",
+    "@diwan/runner": "workspace:*",
     "@diwan/server": "workspace:*",
     "embedded-postgres": "catalog:",
     "pg": "catalog:",
