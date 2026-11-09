@@ -14,10 +14,12 @@ docs-only PR. That spends the owner's private-repo Actions minutes.
 1. `ci.yml` — new first job `changes` (plain `git`, no third-party action). On a pull request the
    checkout is GitHub's merge commit, so its first parent is exactly the base the PR is merged
    into: `HEAD^1..HEAD` is what the PR changes. `fetch-depth: 2` is enough. Outputs:
-   - `full` — run everything: push to `main`, `ci.yml` changed, or the checkout is not a merge
-     commit (fail safe).
-   - `swift` — run the Swift client job: `full`, or anything under `packages/contracts/**`
-     (push: compared with `github.event.before`; if that commit cannot be fetched, run).
+   - `scope` — `affected` on a pull request whose change is known and leaves `ci.yml` alone;
+     otherwise `all` (push to `main`, `ci.yml` changed, checkout not a merge commit).
+   - `swift` — `false` only when the change is known and touches neither
+     `packages/contracts/**` nor `ci.yml` (push: known only when `HEAD^1` is
+     `github.event.before`, so no extra fetch with credentials is needed).
+   - Runs on `ubuntu-slim` (1 CPU, $0.002/min vs $0.006/min; git 2.56 and bash in the image).
 2. `verify` — always `pnpm format:check`; then `turbo run build lint typecheck test`, with
    `--affected` on pull requests (`TURBO_SCM_BASE=HEAD^1`, `TURBO_SCM_HEAD=HEAD`, set
    explicitly), without it when `full`.
@@ -50,8 +52,44 @@ docs-only PR. That spends the owner's private-repo Actions minutes.
   what a task reads. A second list in the workflow would drift (it would have to know that
   `docs/glossary.md` is code). With `--affected` a docs-only PR selects 0 tasks in about a second.
 
+- Root `package.json` added to `globalDependencies`: turbo 2.11.10 did **not** select any task
+  for an `engines` or `scripts` edit of the root `package.json` (measured, 0 tasks), despite the
+  docs' callout. With it declared: 52 tasks.
+- `verify` and `swift client` have `if: !cancelled()`: if `changes` fails they still run, in full
+  (empty outputs mean `all` / run). Otherwise a failed `changes` would leave a required `verify`
+  skipped, and GitHub counts a skipped required check as passed.
+- `git diff --no-renames` so a file moved out of `packages/contracts/` still counts.
+- `deploy/**` as a desktop test input: the Compose test runs only with `DIWAN_COMPOSE_TEST=1`
+  (not in CI), so in CI this costs a desktop test run on rare deploy PRs; without it a local
+  `DIWAN_COMPOSE_TEST=1` run would hit a stale cache after a deploy change.
+- Brief said Prettier covers Markdown: it does not (`.prettierignore` has `*.md` and `docs/`).
+  `format:check` still always runs (cheap); a docs-only PR is checked by nothing else, as before.
+
 ## Done
+
+- `turbo.json`: `futureFlags.affectedUsingTaskInputs`, `package.json` + `pnpm-workspace.yaml` in
+  `globalDependencies`; `apps/desktop/turbo.json` test inputs `$TURBO_ROOT$/deploy/**`.
+- `ci.yml`: `changes` job; `verify` uses `--affected` on PRs; `swift client` gated by `if:`.
+- docs/16 §7 CI, docs/13 Swift line.
+- Probes (`turbo run build lint typecheck test --affected --dry-run=json`, base = parent commit
+  with this branch's turbo.json; full run = 52 tasks):
+  - docs-only (README.md, docs/14): 0 tasks
+  - docs/glossary.md: 3 (`@diwan/i18n#test` + the builds it needs) — was 0 before the flag
+  - one package (packages/policy/src/index.ts): 5 (policy build/lint/test/typecheck)
+  - test-only (packages/policy/src/index.test.ts): 4 (no build)
+  - contracts (packages/contracts/src/index.ts): 25 (contracts + adapters, desktop, i18n,
+    runner, server)
+  - tsconfig.base.json / pnpm-workspace.yaml / root package.json / pnpm-lock.yaml: 52
+  - .prettierrc.json, ci.yml: 0 (format:check always runs; ci.yml forces `all`)
+  - deploy/docker-compose.yaml: 8 (`@diwan/desktop#test` + its builds)
+  - depth-2 clone of a simulated merge commit: `--affected` works (glossary → i18n only)
+- This branch vs main: 52 tasks (turbo.json changed).
 
 ## Next
 
+- `pnpm verify`, push, open PR; real runs for docs-only / one package / contracts via throwaway
+  draft PRs based on this branch; record timings.
+
 ## Open questions
+
+- None.

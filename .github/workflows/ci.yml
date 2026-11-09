@@ -15,9 +15,88 @@ concurrency:
 env:
   TURBO_TELEMETRY_DISABLED: "1"
 
+# A pull request runs only the checks its change can affect (docs/16 §7):
+# - verify always checks formatting, then builds, lints, typechecks and tests only the Turborepo
+#   tasks whose inputs the change touches (turbo.json declares them; a change to a global
+#   dependency or the lockfile selects every task). Push to main runs every task.
+# - swift client runs only when packages/contracts/** or this file changes.
+# Changing this file runs everything. If the changes job fails, both jobs run in full.
 jobs:
+  changes:
+    name: changes
+    # Plain git and bash only: the single-CPU runner costs a third of a standard one.
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.diff.outputs.scope }}
+      swift: ${{ steps.diff.outputs.swift }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The commit and its parents: enough to diff a merge commit against its base.
+          fetch-depth: 2
+
+      - name: Work out what changed
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          parents=$(git rev-list --parents -n 1 HEAD | wc -w)
+          first_parent=$(git rev-parse -q --verify 'HEAD^1' || true)
+          # A pull request checks out GitHub's merge commit: its first parent is the base it
+          # merges into, so HEAD^1..HEAD is exactly the change. A push to main compares with
+          # the commit it replaced when that is the parent; anything else counts as unknown.
+          # --no-renames lists both paths of a move, so a file moved out of contracts counts.
+          known=false
+          if [ "$EVENT" = pull_request ] && [ "$parents" -eq 3 ]; then
+            known=true
+          elif [ "$EVENT" = push ] && [ -n "$first_parent" ] && [ "$first_parent" = "$BEFORE" ]; then
+            known=true
+          fi
+
+          if [ "$known" = true ]; then
+            git diff --no-renames --name-only 'HEAD^1' HEAD > "$RUNNER_TEMP/changed-files"
+          else
+            : > "$RUNNER_TEMP/changed-files"
+          fi
+          workflow_changed=false
+          grep -qxF '.github/workflows/ci.yml' "$RUNNER_TEMP/changed-files" && workflow_changed=true
+          contracts_changed=false
+          grep -q '^packages/contracts/' "$RUNNER_TEMP/changed-files" && contracts_changed=true
+
+          scope=all
+          if [ "$EVENT" = pull_request ] && [ "$known" = true ] && [ "$workflow_changed" = false ]; then
+            scope=affected
+          fi
+          swift=true
+          if [ "$known" = true ] && [ "$workflow_changed" = false ] && [ "$contracts_changed" = false ]; then
+            swift=false
+          fi
+
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "swift=$swift" >> "$GITHUB_OUTPUT"
+          {
+            echo "verify: \`$scope\` tasks · swift client: \`$swift\`"
+            echo
+            if [ "$known" = true ]; then
+              echo "Changed files ($(wc -l < "$RUNNER_TEMP/changed-files")):"
+              echo '```'
+              head -n 200 "$RUNNER_TEMP/changed-files"
+              echo '```'
+            else
+              echo "The change could not be worked out, so everything runs."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   verify:
     name: verify
+    needs: changes
+    # Runs even if the changes job failed (then in full): a skipped required check counts as passed.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -25,6 +104,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Turborepo's --affected compares HEAD with its first parent (see the changes job).
+          fetch-depth: 2
 
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -52,12 +133,27 @@ jobs:
         run: pnpm format:check
 
       - name: Build, lint, typecheck, test
-        run: pnpm turbo run build lint typecheck test
+        env:
+          SCOPE: ${{ needs.changes.outputs.scope }}
+        run: |
+          if [ "$SCOPE" = affected ]; then
+            # Only the tasks whose inputs changed between the base (HEAD^1) and the merge commit,
+            # plus the tasks they depend on. Set explicitly rather than inferred from GITHUB_BASE_REF.
+            TURBO_SCM_BASE=$(git rev-parse 'HEAD^1') TURBO_SCM_HEAD=$(git rev-parse HEAD) \
+              pnpm turbo run build lint typecheck test --affected
+          else
+            pnpm turbo run build lint typecheck test
+          fi
 
   swift-client:
     # The iOS client (packages/contracts/swift) is generated from openapi.json. The verify job
     # proves openapi.json is current; this job proves the Swift client still builds and decodes.
+    # It runs only when packages/contracts/** or this workflow changes. A job skipped by `if:`
+    # reports success, so this can still be a required check (a workflow-level paths filter
+    # would leave it pending instead).
     name: swift client
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.swift != 'false' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     container:
