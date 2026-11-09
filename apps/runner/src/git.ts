@@ -122,7 +122,7 @@ const LOCKED_SETTINGS: readonly (readonly [string, string])[] = [
   ["protocol.allow", "never"],
   ["color.ui", "false"],
   ["worktree.useRelativePaths", "false"],
-  // No default tree for attributes (git 2.42+; an unusable value is ignored, checked with 2.56):
+  // No default tree for attributes (git 2.43+; an unusable value is ignored, checked with 2.56):
   // attributes come from the work tree and index, or from the tree a call names, and the
   // runner's own `check-attr` reads the same ones.
   ["attr.tree", ""],
@@ -166,6 +166,7 @@ export function gitEnvironment(
     GIT_TERMINAL_PROMPT: "0",
     // An empty list: no transport at all, whatever any setting says (git(1), GIT_ALLOW_PROTOCOL).
     GIT_ALLOW_PROTOCOL: "",
+    // Git 2.45 and later; older Git ignores it, and the empty GIT_ALLOW_PROTOCOL covers them.
     GIT_NO_LAZY_FETCH: "1",
     GIT_NO_REPLACE_OBJECTS: "1",
     GIT_CONFIG_COUNT: String(settings.length),
