@@ -59,6 +59,7 @@ export function runSpec(overrides: Partial<RunSpec> = {}): RunSpec {
     baseBranch: "main",
     prompt: "Add the refund rules.",
     secrets: [],
+    folder: null,
     ...overrides,
   };
 }

@@ -4,6 +4,7 @@ import { Approval } from "../entities/approval.js";
 import { Notification } from "../entities/notification.js";
 import { Device, Owner } from "../entities/owner.js";
 import { ProviderAccount } from "../entities/provider-account.js";
+import { Run } from "../entities/run.js";
 import { Runner } from "../entities/runner.js";
 import { WorkItem } from "../entities/work-item.js";
 import { Timestamp } from "../primitives.js";
@@ -28,6 +29,10 @@ export const DomainEvent = publish(
     publish(
       z.object({ ...envelope, type: z.literal("run.event"), payload: RunEvent }),
       "DomainEventRunEvent",
+    ),
+    publish(
+      z.object({ ...envelope, type: z.literal("run.updated"), payload: Run }),
+      "DomainEventRunUpdated",
     ),
     publish(
       z.object({ ...envelope, type: z.literal("approval.created"), payload: Approval }),

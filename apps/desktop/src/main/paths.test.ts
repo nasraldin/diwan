@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 
-import { CONTROL_PLANE_CHANNELS } from "./channels.js";
+import { CONTROL_PLANE_CHANNELS, PREFERENCES_CHANNELS, SESSION_CHANNELS } from "./channels.js";
 import { resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
 
 describe("resolveDataDir", () => {
@@ -40,7 +40,11 @@ describe("vendorRoot", () => {
 describe("preload channels", () => {
   it("are the ones the main process answers on", async () => {
     const preload = await readFile(new URL("./preload.cts", import.meta.url), "utf8");
-    for (const [name, channel] of Object.entries(CONTROL_PLANE_CHANNELS)) {
+    for (const [name, channel] of Object.entries({
+      ...CONTROL_PLANE_CHANNELS,
+      ...PREFERENCES_CHANNELS,
+      ...SESSION_CHANNELS,
+    })) {
       expect(preload, name).toContain(`${name}: "${channel}"`);
     }
   });

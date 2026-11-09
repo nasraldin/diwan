@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import type { EmbeddedControlPlane } from "../control-plane/control-plane.js";
 import type { ControlPlaneStatus } from "../control-plane/status.js";
-import { CONTROL_PLANE_CHANNELS } from "./channels.js";
-import { registerControlPlaneIpc } from "./ipc.js";
+import { CONTROL_PLANE_CHANNELS, SESSION_CHANNELS } from "./channels.js";
+import { registerControlPlaneIpc, registerSessionIpc } from "./ipc.js";
+import type { OwnerSession } from "./session.js";
 
-const PAGE = "file:///Applications/Diwan.app/Contents/Resources/app/dist/renderer/index.html";
+const PAGE = "diwan://app/index.html";
 const status = { phase: "ready" } as ControlPlaneStatus;
 
 /** Stand-ins for Electron's ipcMain and the control plane: only what the bridge touches. */
@@ -38,7 +39,6 @@ function setup() {
     send: (channel: string, value: unknown) => sent.push([channel, value]),
   } as unknown as WebContents;
   const dispose = registerControlPlaneIpc(ipcMain, controlPlane, {
-    trustedUrl: PAGE,
     targets: () => [contents],
   });
   const call = (channel: string, frame: { url: string; parent: object | null } | null) => {
@@ -58,8 +58,24 @@ describe("registerControlPlaneIpc", () => {
     });
   });
 
+  it("answers the page on any route (the route is the hash)", () => {
+    const { call } = setup();
+    expect(call(CONTROL_PLANE_CHANNELS.getStatus, { url: `${PAGE}#/runs/1`, parent: null })).toBe(
+      status,
+    );
+  });
+
   it.each([
     ["another page", { url: "https://attacker.example/", parent: null }],
+    [
+      "the old file:// page",
+      {
+        url: "file:///Applications/Diwan.app/Contents/Resources/app.asar/dist/renderer/index.html",
+        parent: null,
+      },
+    ],
+    ["another page of the app scheme", { url: "diwan://app/other.html", parent: null }],
+    ["another host of the app scheme", { url: "diwan://evil/index.html", parent: null }],
     ["a sub-frame of the app's page", { url: PAGE, parent: {} }],
     ["no frame", null],
   ])("refuses %s, setup code included", (_name, frame) => {
@@ -77,6 +93,61 @@ describe("registerControlPlaneIpc", () => {
     const { push, sent, dispose, handlers } = setup();
     push(status);
     expect(sent).toEqual([[CONTROL_PLANE_CHANNELS.status, status]]);
+    dispose();
+    expect(handlers.size).toBe(0);
+  });
+});
+
+describe("registerSessionIpc", () => {
+  function setupSession() {
+    const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
+    const ipcMain = {
+      handle: (
+        channel: string,
+        handler: (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown,
+      ) => {
+        handlers.set(channel, handler);
+      },
+      removeHandler: (channel: string) => {
+        handlers.delete(channel);
+      },
+    } as unknown as IpcMain;
+    const calls: string[] = [];
+    const session = {
+      state: () => ({ status: "signed_out", reason: null }),
+      call: (route: { operationId: string }) => {
+        calls.push(route.operationId);
+        return Promise.resolve({ status: 200, body: {} });
+      },
+    } as unknown as OwnerSession;
+    const dispose = registerSessionIpc(ipcMain, session, () => Promise.resolve(null));
+    const invoke = (channel: string, url: string, ...args: unknown[]) => {
+      const handler = handlers.get(channel);
+      if (handler === undefined) throw new Error(`no handler for ${channel}`);
+      return handler(
+        { senderFrame: { url, parent: null } } as unknown as IpcMainInvokeEvent,
+        ...args,
+      );
+    };
+    return { invoke, calls, dispose, handlers };
+  }
+
+  it("lets the page call only the owner routes it needs, and only from the app's page", async () => {
+    const { invoke, calls } = setupSession();
+    await invoke(SESSION_CHANNELS.call, PAGE, "listRuns", { query: { scope: "active" } });
+    expect(calls).toEqual(["listRuns"]);
+    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "createRunnerEnrollment", {})).toThrow(
+      /refused/,
+    );
+    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "revokeDevice", {})).toThrow(/refused/);
+    expect(() =>
+      invoke(SESSION_CHANNELS.call, "https://attacker.example/", "listRuns", {}),
+    ).toThrow(/refused/);
+    expect(() => invoke(SESSION_CHANNELS.getSession, "file:///index.html")).toThrow(/refused/);
+  });
+
+  it("unregisters cleanly", () => {
+    const { dispose, handlers } = setupSession();
     dispose();
     expect(handlers.size).toBe(0);
   });

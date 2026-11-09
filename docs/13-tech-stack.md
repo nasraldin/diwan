@@ -20,7 +20,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
 | Runner | Node daemon (launchd/systemd, or embedded in the desktop app) + adapters; **`ws`** for its outbound channel (Node's built-in WebSocket cannot set request options the runner needs), **pino** logs, keys in the OS keychain via `security` / `secret-tool` | [ADR-0015](adr/0015-runner-identity-and-channel.md) |
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
-| UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js | Accessible primitives with RTL support |
+| UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js. In use (DIW-113): **React 19.3.1**, **@radix-ui/react-dialog 1.3.1**, **@xterm/xterm 6.0.0**, fonts from **@fontsource-variable** (geist, geist-mono, readex-pro 5.3.0); `packages/ui` styles are plain CSS files on the `--dw-*` tokens (logical properties only, a test checks), not Tailwind | Accessible primitives with RTL support |
 | i18n (web/desktop) | **i18next** + ICU messages, `dir="rtl"`, CSS logical properties | Arabic/English |
 | iOS & iPadOS | **SwiftUI (Swift 6)**, `NavigationSplitView`, `swift-openapi-generator` (+ `swift-openapi-runtime`, `swift-openapi-urlsession`, which the generated client needs), ActivityKit, WidgetKit, LocalAuthentication | One app, adaptive iPhone/iPad layouts — ADR-0010 |
 | Android (Phase 6, on hold) | **Kotlin + Jetpack Compose** (Material 3), OpenAPI-generated client, FCM, BiometricPrompt, Glance widgets | ADR-0010 |

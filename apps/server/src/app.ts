@@ -25,6 +25,9 @@ import { registerOwnerRoutes } from "./routes/owner.js";
 import { registerRunnerRoutes } from "./routes/runners.js";
 import type { RunnerHub } from "./runners/hub.js";
 import type { RunnerStore } from "./runners/store.js";
+import { pauseRevokedRuns } from "./runs/reconcile.js";
+import type { RunStore } from "./runs/store.js";
+import { registerRunRoutes } from "./routes/runs.js";
 import { registerSystemRoutes } from "./routes/system.js";
 
 export interface AppDependencies {
@@ -57,6 +60,8 @@ export interface AppDependencies {
   setupCode: SetupCode | null;
   /** Machines: their store and the hub that holds their connections. */
   runners: { store: RunnerStore; hub: RunnerHub };
+  /** Runs: their rows (projected from run events). */
+  runs: RunStore;
   /** Ask for the setup code even from local requests on loopback (embedded mode). */
   requireSetupCode?: boolean;
 }
@@ -179,6 +184,14 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   registerRunnerRoutes(app, {
     store: deps.runners.store,
     auth: deps.auth.store,
+    hub: deps.runners.hub,
+    eventLog: deps.eventLog,
+    now: deps.now,
+    onRevoked: (runnerId, tx) => pauseRevokedRuns(deps.runs, deps.eventLog, runnerId, tx),
+  });
+  registerRunRoutes(app, {
+    runs: deps.runs,
+    runners: deps.runners.store,
     hub: deps.runners.hub,
     eventLog: deps.eventLog,
     now: deps.now,

@@ -7,6 +7,7 @@ import {
   RUNNER_OFFLINE_SECONDS,
   RUNNER_PENDING_AUTH_MAX,
   RUNNER_PENDING_AUTH_PER_ADDRESS,
+  type RunEvent,
   type RunSpec,
   RunnerCloseCode,
   type RunnerCommandError,
@@ -77,6 +78,26 @@ export interface RunnerHubOptions {
   helloTimeoutMs?: number;
   /** How long a new socket has to answer its challenge. */
   authTimeoutMs?: number;
+  /**
+   * Runs inside the transaction that stores a batch of run events, after they are appended, so
+   * the run's own row (src/runs) changes with them or not at all.
+   */
+  onRunEvents?: (runId: string, events: readonly RunEvent[], tx: Executor) => Promise<void>;
+  /**
+   * Runs inside the transaction that stores a runner's hello, with the runs it says it still
+   * has. Settles the runs the machine no longer has; returns the runs it has that the server
+   * already ended, which are then stopped on the machine.
+   */
+  onRunnerHello?: (
+    runnerId: string,
+    activeRuns: readonly string[],
+    tx: Executor,
+  ) => Promise<string[]>;
+  /**
+   * With each heartbeat's runs: returns those the server already ended (a Stop that timed out on
+   * a slow machine), which are then stopped on the machine, once per connection.
+   */
+  onRunnerHeartbeat?: (runnerId: string, activeRuns: readonly string[]) => Promise<string[]>;
   /** Sockets that may wait for their `auth` at once, in all and per remote address. */
   pendingAuthMax?: number;
   pendingAuthPerAddress?: number;
@@ -96,6 +117,8 @@ class Connection {
   readonly pending = new Map<string, Pending>();
   lastSeen: number;
   helloed = false;
+  /** Runs this connection was already told to stop because they ended on the server. */
+  readonly stopsSent = new Set<string>();
   /** Messages are handled one at a time, in order, so acks follow the runner's order. */
   queue: Promise<void> = Promise.resolve();
 
@@ -142,6 +165,9 @@ export class RunnerHub {
       helloTimeoutMs: 10_000,
       authTimeoutMs: RUNNER_AUTH_TIMEOUT_SECONDS * 1000,
       pendingAuthMax: RUNNER_PENDING_AUTH_MAX,
+      onRunEvents: () => Promise.resolve(),
+      onRunnerHello: () => Promise.resolve([]),
+      onRunnerHeartbeat: () => Promise.resolve([]),
       pendingAuthPerAddress: RUNNER_PENDING_AUTH_PER_ADDRESS,
       ...options,
     };
@@ -549,6 +575,13 @@ export class RunnerHub {
           await this.updateRunner(connection, { state: "online" });
         }
         connection.send({ kind: "heartbeat.ack" });
+        if (message.activeRuns.length > 0) {
+          const stale = await this.options.onRunnerHeartbeat(
+            connection.runnerId,
+            message.activeRuns,
+          );
+          this.stopStale(connection, stale);
+        }
         return;
       }
       case "scan":
@@ -573,18 +606,41 @@ export class RunnerHub {
     connection: Connection,
     hello: Extract<RunnerMessage, { kind: "hello" }>,
   ): Promise<void> {
-    const updated = await this.updateRunner(connection, {
-      name: hello.name,
-      os: hello.os,
-      homeFolder: hello.homeFolder,
-      maxConcurrency: hello.maxConcurrency,
-      tools: hello.tools,
-      adapters: hello.adapters,
-      runnerVersion: hello.runnerVersion,
-      state: "online",
-      lastHeartbeatAt: this.options.now(),
-    });
-    if (updated) connection.helloed = true;
+    let stale: string[] = [];
+    const updated = await this.updateRunner(
+      connection,
+      {
+        name: hello.name,
+        os: hello.os,
+        homeFolder: hello.homeFolder,
+        maxConcurrency: hello.maxConcurrency,
+        tools: hello.tools,
+        adapters: hello.adapters,
+        runnerVersion: hello.runnerVersion,
+        state: "online",
+        lastHeartbeatAt: this.options.now(),
+      },
+      async (tx) => {
+        stale = await this.options.onRunnerHello(connection.runnerId, hello.activeRuns, tx);
+      },
+    );
+    if (!updated) return;
+    connection.helloed = true;
+    // Runs the owner ended here while the machine was away: end them there too.
+    this.stopStale(connection, stale);
+  }
+
+  /** Tells the machine to stop runs that ended on the server, each once per connection. */
+  private stopStale(connection: Connection, runIds: readonly string[]): void {
+    for (const runId of runIds) {
+      if (connection.stopsSent.has(runId)) continue;
+      connection.stopsSent.add(runId);
+      this.command(connection, (commandId) => ({ kind: "run.stop", commandId, runId })).catch(
+        (error: unknown) => {
+          connection.log.warn({ err: error, runId }, "could not stop a run that ended here");
+        },
+      );
+    }
   }
 
   /**
@@ -594,6 +650,7 @@ export class RunnerHub {
   private async updateRunner(
     connection: Connection,
     values: Parameters<RunnerStore["update"]>[1],
+    also?: (tx: Executor) => Promise<void>,
   ): Promise<boolean> {
     const { store, eventLog } = this.options;
     const runner = await store.transaction(async (tx) => {
@@ -610,6 +667,7 @@ export class RunnerHub {
         ],
         tx,
       );
+      await also?.(tx);
       return updated;
     });
     if (runner === null) {
@@ -690,6 +748,7 @@ export class RunnerHub {
         payload,
       }));
       await eventLog.append(inputs, tx);
+      await this.options.onRunEvents(runId, events, tx);
     });
     const seq = Math.max(...events.map((event) => event.seq));
     connection.send({ kind: "run.ack", runId, seq });

@@ -247,6 +247,12 @@ export class RunnerStore {
     return ProviderAccount.parse(toAccountRecord(row));
   }
 
+  /** One provider account, with the tool behind it when it is a `localCli` account. */
+  async getAccount(id: string): Promise<(ProviderAccountRecord & { tool: string | null }) | null> {
+    const [row] = await this.db.select().from(providerAccounts).where(eq(providerAccounts.id, id));
+    return row === undefined ? null : toAccountRecord(row);
+  }
+
   async listAccounts(): Promise<ProviderAccount[]> {
     const rows = await this.db
       .select()
