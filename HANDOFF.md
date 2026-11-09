@@ -34,5 +34,9 @@ minimum to Git 2.41. This is an unplanned security-fix follow-up without a task 
 - PR #33 was merged by another workflow as `9df047c` while this review was in
   progress. Rebased the compatibility fix onto that main commit (tree unchanged)
   and opened https://github.com/nasraldin/diwan/pull/42.
-- CI and independent review of this follow-up remain pending. Remove this root
-  handoff in a final commit only once the PR is otherwise ready to merge.
+- CI verify and Swift checks passed on the final code commit. Verify initially
+  failed in an unrelated desktop Temporal restart integration test and passed on
+  rerun without code changes.
+- Independent reviewer found no issues with the version boundary, tests or docs.
+- Final state: compatibility fix ready for merge; remove this root handoff in the
+  next commit, preserving its evidence in branch history. No merge was requested.
