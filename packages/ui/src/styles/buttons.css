@@ -1,0 +1,53 @@
+/* Capsule Button (132:8571). */
+.dw-capsule-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dw-space-8);
+  box-sizing: border-box;
+  padding: var(--dw-space-8) var(--dw-space-16);
+  border: 1px solid transparent;
+  border-radius: var(--dw-radius-full);
+  background: none;
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+  white-space: nowrap;
+  cursor: default;
+}
+.dw-capsule-button[data-size="large"] {
+  padding: var(--dw-space-12) var(--dw-space-20);
+}
+.dw-capsule-button[data-size="small"] {
+  padding: 6px 12px;
+  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-strong-ls);
+}
+.dw-capsule-button[data-variant="prominent"] {
+  background: var(--dw-bg-accent);
+  color: var(--dw-text-on-accent);
+  box-shadow: var(--dw-ui-glass-control-shadow);
+}
+.dw-capsule-button[data-variant="prominent"]:hover:not(:disabled) {
+  background: var(--dw-bg-accent-hover);
+}
+.dw-capsule-button[data-variant="glass"] {
+  border-color: var(--dw-material-glass-edge);
+  background: var(--dw-material-glass-thick);
+  backdrop-filter: var(--dw-ui-glass-control-blur);
+  box-shadow: var(--dw-ui-glass-control-shadow);
+  color: var(--dw-text-primary);
+}
+.dw-capsule-button[data-variant="plain"] {
+  color: var(--dw-text-accent);
+}
+.dw-capsule-button:disabled {
+  opacity: 0.5;
+}
+.dw-capsule-button__shortcut {
+  opacity: 0.7;
+  font:
+    400 12px / 18px "Geist Mono",
+    ui-monospace,
+    monospace;
+}

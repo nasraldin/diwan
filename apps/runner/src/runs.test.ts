@@ -127,7 +127,7 @@ describe("RunManager", () => {
     expect(() => process.kill(pid, 0)).toThrow();
   });
 
-  it("pause stops at a safe point: checkpoint, and no finished", async () => {
+  it("pause stops at a safe point: checkpoint, then paused (requested), and no finished", async () => {
     const { runs, events } = await setup(
       () => `process.on('SIGINT', () => process.exit(0)); ${STARTED} ${WRITE_HANDOFF} ${WAIT}`,
     );
@@ -136,7 +136,8 @@ describe("RunManager", () => {
     await expect.poll(() => types(events(spec.runId))).toEqual(["started"]);
     expect(await runs.pause(spec.runId)).toBeNull();
     await runs.settled(spec.runId);
-    expect(types(events(spec.runId))).toEqual(["started", "checkpoint"]);
+    expect(types(events(spec.runId))).toEqual(["started", "checkpoint", "paused"]);
+    expect(events(spec.runId).at(-1)?.payload).toEqual({ reason: "requested" });
   });
 
   it("delivers messages to the agent", async () => {
@@ -298,6 +299,7 @@ describe("RunManager", () => {
     expect(events(spec.runId)[0]?.payload).toEqual({
       message: "CLI crashed",
       retryable: true,
+      code: "ADAPTER_FAILED",
     });
   });
 
@@ -328,7 +330,7 @@ describe("RunManager", () => {
     await runs.recover();
     const stored = reopened.get(runId)?.pending(10) ?? [];
     expect(types(stored)).toEqual(["activity", "error", "finished"]);
-    expect(stored[1]?.payload).toMatchObject({ retryable: true });
+    expect(stored[1]?.payload).toMatchObject({ retryable: true, code: "RUNNER_RESTARTED" });
     expect(reopened.get(runId)?.closed).toBe(true);
     await rm(join(tmpdir(), "unused"), { recursive: true, force: true });
   });
@@ -358,6 +360,34 @@ describe("RunManager", () => {
     });
     await runs.recover();
     expect(types(reopened.get(runId)?.pending(10) ?? [])).toEqual(["finished"]);
+    expect(reopened.get(runId)?.closed).toBe(true);
+  });
+
+  it("leaves a run that paused cleanly before the runner stopped paused, without failing it", async () => {
+    const { home, outbox } = await setup(() => "");
+    const runId = crypto.randomUUID();
+    const open = await outbox.create(runId, "ajrly");
+    await open.append({
+      runId,
+      seq: 0,
+      at: new Date().toISOString(),
+      type: "paused",
+      payload: { reason: "runner_stopping" },
+    });
+    await outbox.release();
+    const reopened = await Outbox.open(home.outbox);
+    cleanups.push(() => reopened.release());
+    const runs = new RunManager({
+      home,
+      outbox: reopened,
+      adapters: [],
+      maxConcurrency: 1,
+      secrets: new FileKeyStore(join(home.internal, "unused")),
+      logger,
+      machineName: "MacBook",
+    });
+    await runs.recover();
+    expect(types(reopened.get(runId)?.pending(10) ?? [])).toEqual(["paused"]);
     expect(reopened.get(runId)?.closed).toBe(true);
   });
 
@@ -428,6 +458,22 @@ describe("RunManager", () => {
       expect(adapter.starts).toBe(0);
     });
 
+    it("R1 (DIW-113): shutdown pauses a running run and says so with paused { runner_stopping }", async () => {
+      const { runs, events } = await setup(
+        () => `process.on('SIGINT', () => process.exit(0)); ${STARTED} ${WRITE_HANDOFF} ${WAIT}`,
+      );
+      const spec = runSpec();
+      await runs.start(spec);
+      await expect.poll(() => types(events(spec.runId))).toEqual(["started"]);
+      await runs.shutdown();
+      const stored = events(spec.runId);
+      expect(stored.some((event) => event.type === "finished")).toBe(false);
+      expect(stored.at(-1)).toMatchObject({
+        type: "paused",
+        payload: { reason: "runner_stopping" },
+      });
+    });
+
     it("R7: a run log that cannot be written fails that run, never the runner", async () => {
       const { home, runs, events } = await setup(() => `${STARTED} console.log('output'); ${WAIT}`);
       const spec = runSpec();
@@ -472,7 +518,7 @@ describe("RunManager", () => {
       await runs.settled(spec.runId);
       const stored = events(spec.runId);
       const reason = stored.find((event) => event.type === "error")?.payload;
-      expect(reason).toEqual({ message: OUTBOX_FULL, retryable: true });
+      expect(reason).toEqual({ message: OUTBOX_FULL, retryable: true, code: "OUTBOX_FULL_PAUSED" });
       // The server never acked: the run is stopped at the cap, not left to grow.
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
       expect(outbox.get(spec.runId)?.unackedBytes ?? 0).toBeLessThan(200_000 + 5_000);
@@ -556,6 +602,7 @@ describe("RunManager", () => {
       expect(stored.find((event) => event.type === "error")?.payload).toEqual({
         message: OUTBOX_FULL,
         retryable: true,
+        code: "OUTBOX_FULL_PAUSED",
       });
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
       // The cap, plus at most the reason, the checkpoint and finished.
@@ -713,6 +760,7 @@ describe("RunManager", () => {
       expect(stored.find((event) => event.type === "error")?.payload).toEqual({
         message: OUTBOX_FULL,
         retryable: true,
+        code: "OUTBOX_FULL_PAUSED",
       });
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
     });
@@ -1017,6 +1065,7 @@ describe("RunManager", () => {
       expect(stored.find((event) => event.type === "error")?.payload).toEqual({
         message: "stream refused to open",
         retryable: true,
+        code: "ADAPTER_FAILED",
       });
     });
 
@@ -1053,8 +1102,8 @@ describe("RunManager", () => {
       await runs.settled(spec.runId);
       const stored = events(spec.runId);
       expect(stored.some((event) => event.type === "finished")).toBe(false);
-      expect(types(stored)).toEqual(["started", "error"]);
-      expect((stored[1]?.payload as { retryable: boolean }).retryable).toBe(true);
+      expect(types(stored)).toEqual(["started", "error", "paused"]);
+      expect(stored[1]?.payload).toMatchObject({ retryable: true, code: "GIT_REFUSED" });
     });
   });
 

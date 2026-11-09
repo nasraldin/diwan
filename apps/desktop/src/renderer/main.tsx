@@ -1,0 +1,23 @@
+import "@diwan/tokens/tokens.css";
+import "@diwan/ui/styles.css";
+import "./app.css";
+
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { App } from "./app.js";
+import { desktop } from "./bridge.js";
+import { I18nProvider, loadTranslations } from "./i18n.js";
+
+const root = document.getElementById("root");
+if (root === null) throw new Error("the page has no #root");
+
+const [preferences, instances] = await Promise.all([desktop.preferences.get(), loadTranslations()]);
+
+createRoot(root).render(
+  <StrictMode>
+    <I18nProvider initial={preferences.locale} instances={instances}>
+      <App />
+    </I18nProvider>
+  </StrictMode>,
+);

@@ -24,7 +24,7 @@ import {
   UntrustedSandboxError,
   ownerGitDefaults,
 } from "./git.js";
-import { type HomeFolder, PathGuardError, WorktreeError } from "./home.js";
+import { BranchExistsError, type HomeFolder, PathGuardError, WorktreeError } from "./home.js";
 import { type KeyStore, KeyStoreError } from "./keystore.js";
 import type { Outbox, RunOutbox } from "./outbox.js";
 import { Redactor, SecretRegistry, redactingLogger } from "./redact.js";
@@ -181,7 +181,15 @@ interface ActiveRun {
   /** Agent processes the adapter registered; ended by the runner when the run ends. */
   processes: Set<AgentProcess>;
   pausing: boolean;
+  /** Why the run is pausing: its `paused` event says so. The first reason wins. */
+  pauseReason: "requested" | "runner_stopping" | "outbox_full" | undefined;
   done: Promise<void>;
+}
+
+/** Marks a run as pausing for `reason`, unless it is already pausing for another. */
+function markPausing(run: ActiveRun, reason: NonNullable<ActiveRun["pauseReason"]>): void {
+  run.pausing = true;
+  run.pauseReason ??= reason;
 }
 
 /** Keeps every text field within RUN_EVENT_TEXT_MAX, so any event fits a frame and the log. */
@@ -329,15 +337,16 @@ export class RunManager {
   async recover(): Promise<void> {
     for (const run of this.options.outbox.list()) {
       if (run.closed || this.runs.has(run.runId)) continue;
-      // Crashed after its last event but before it was marked closed: just close it.
-      if (run.last?.type === "finished") {
+      // Crashed after its last event (finished, or paused at a checkpoint) but before it was
+      // marked closed: just close it.
+      if (run.last?.type === "finished" || run.last?.type === "paused") {
         await run.close();
         continue;
       }
       this.options.logger.warn({ runId: run.runId }, "closing a run the previous runner left open");
       await this.emit(run, new Redactor([]), {
         type: "error",
-        payload: { message: RESTARTED, retryable: true },
+        payload: { message: RESTARTED, retryable: true, code: "RUNNER_RESTARTED" },
       });
       await this.emit(run, new Redactor([]), { type: "finished", payload: { outcome: "failed" } });
       await run.close();
@@ -379,6 +388,7 @@ export class RunManager {
         this.options.logger.error({ err: error, runId: spec.runId }, "run could not start");
         const message = this.redact(errorText(error));
         if (error instanceof KeyStoreError) return failure("secret_missing", message);
+        if (error instanceof BranchExistsError) return failure("branch_exists", message);
         if (error instanceof WorktreeError || error instanceof PathGuardError) {
           return failure("worktree_failed", message);
         }
@@ -438,6 +448,7 @@ export class RunManager {
       }),
       processes: new Set(),
       pausing: false,
+      pauseReason: undefined,
       done: Promise.resolve(),
     };
     const context: RunContext = {
@@ -497,7 +508,7 @@ export class RunManager {
    */
   async pause(runId: string): Promise<RunnerCommandError | null> {
     return this.forward(runId, "pause", (run) => {
-      run.pausing = true;
+      markPausing(run, "requested");
       return run.adapter.pause(runId);
     });
   }
@@ -536,7 +547,7 @@ export class RunManager {
       reservation.run === undefined ? [] : [reservation.run],
     );
     for (const run of runs) {
-      run.pausing = true;
+      markPausing(run, "runner_stopping");
       await run.adapter.pause(run.spec.runId).catch((error: unknown) => {
         this.options.logger.warn({ err: error, runId: run.spec.runId }, "pause failed; stopping");
         run.abort.abort();
@@ -610,7 +621,11 @@ export class RunManager {
         run,
         {
           type: "error",
-          payload: { message: run.redactor.text(errorText(error)), retryable: true },
+          payload: {
+            message: run.redactor.text(errorText(error)),
+            retryable: true,
+            code: "RUNNER_FAILED",
+          },
         },
         log,
       );
@@ -618,7 +633,14 @@ export class RunManager {
         log.error({ code: failure.code, reason: failure.message }, "run failed");
         await this.record(
           run,
-          { type: "error", payload: { message: failure.message, retryable: failure.retryable } },
+          {
+            type: "error",
+            payload: {
+              message: failure.message,
+              retryable: failure.retryable,
+              code: failure.code,
+            },
+          },
           log,
         );
       }
@@ -668,11 +690,11 @@ export class RunManager {
       }, this.options.outboxPauseGraceMs);
       deadline.unref();
       if (!run.pausing) {
-        run.pausing = true;
+        markPausing(run, "outbox_full");
         log.warn({ unackedBytes: run.outbox.unackedBytes }, "outbox full; pausing the run");
         void this.emit(run.outbox, run.redactor, {
           type: "error",
-          payload: { message: OUTBOX_FULL, retryable: true },
+          payload: { message: OUTBOX_FULL, retryable: true, code: "OUTBOX_FULL_PAUSED" },
         }).catch((error: unknown) => {
           log.error({ err: error }, "could not record the outbox-full reason");
         });
@@ -884,7 +906,7 @@ export class RunManager {
         log.warn({ code: note.code, reason: note.message }, "paused run needs attention");
         await this.record(
           run,
-          { type: "error", payload: { message: note.message, retryable: true } },
+          { type: "error", payload: { message: note.message, retryable: true, code: note.code } },
           log,
         );
       }
@@ -897,7 +919,11 @@ export class RunManager {
         run,
         {
           type: "error",
-          payload: { message: failure.message, retryable: failure.retryable },
+          payload: {
+            message: failure.message,
+            retryable: failure.retryable,
+            code: failure.code,
+          },
         },
         log,
       );
@@ -906,6 +932,11 @@ export class RunManager {
       failures.length > 0 ? "failed" : paused ? undefined : consumed.finished;
     if (outcome !== undefined) {
       await this.record(run, { type: "finished", payload: { outcome } }, log);
+    } else {
+      // The last event of a paused run, after its checkpoint: the server then knows this machine
+      // is done with it (it may be resumed) and why it paused.
+      const reason = consumed.limited ? "rate_limited" : (run.pauseReason ?? "requested");
+      await this.record(run, { type: "paused", payload: { reason } }, log);
     }
     return outcome;
   }

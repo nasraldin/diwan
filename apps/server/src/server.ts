@@ -20,6 +20,8 @@ import { EventNotifier } from "./events/notifier.js";
 import { createLogger } from "./logger.js";
 import { RunnerHub, type RunnerHubOptions } from "./runners/hub.js";
 import { RunnerStore } from "./runners/store.js";
+import { endedButRunning, reconcileRunnerHello } from "./runs/reconcile.js";
+import { RunStore } from "./runs/store.js";
 
 export interface ServerOptions {
   /** `postgres://…` — the Compose Postgres, or the embedded one the desktop app starts. */
@@ -83,6 +85,7 @@ export interface RunningServer {
   auth: AuthServices;
   /** Machines and their connections; workflows start runs through `runners.hub`. */
   runners: { store: RunnerStore; hub: RunnerHub };
+  runs: RunStore;
   logger: Logger;
   /** Stops accepting requests, ends every stream, and closes the database connections. */
   close(): Promise<void>;
@@ -126,7 +129,22 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const sessions = new SessionService({ db, store, streams, now });
     const notify = await createAuthNotify();
     const runnerStore = new RunnerStore(db);
-    hub = new RunnerHub({ store: runnerStore, eventLog, logger, now, ...options.runnerHub });
+    const runStore = new RunStore(db);
+    hub = new RunnerHub({
+      store: runnerStore,
+      eventLog,
+      logger,
+      now,
+      // Each run's row follows its events, and clients hear of it, in the same transaction.
+      onRunEvents: async (runId, events, tx) => {
+        const run = await runStore.applyEvents(runId, events, tx);
+        if (run !== null) await eventLog.append({ type: "run.updated", payload: run }, tx);
+      },
+      onRunnerHello: (runnerId, activeRuns, tx) =>
+        reconcileRunnerHello(runStore, eventLog, runnerId, activeRuns, tx),
+      onRunnerHeartbeat: (runnerId, activeRuns) => endedButRunning(runnerId, activeRuns, db),
+      ...options.runnerHub,
+    });
     await hub.start();
     const auth: AuthServices = {
       store,
@@ -165,6 +183,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       ...(options.webauthn === undefined ? {} : { webauthn: options.webauthn }),
       setupCode,
       runners: { store: runnerStore, hub },
+      runs: runStore,
       requireSetupCode: options.requireSetupCode ?? false,
     });
     await app.listen({ host, port: options.port ?? DEFAULT_PORT });
@@ -184,6 +203,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       eventLog,
       auth,
       runners: { store: runnerStore, hub },
+      runs: runStore,
       logger,
       close: () => (closing ??= cleanup()),
     };

@@ -4,6 +4,11 @@
       "ar": ["الأجهزة المتصلة"]
     }
   },
+  "glossary.machine": {
+    "forms": {
+      "ar": ["الأجهزة", "أجهزتك"]
+    }
+  },
   "glossary.agent": {
     "forms": {
       "ar": ["الوكلاء"]
@@ -344,6 +349,64 @@
   },
   "textCheck.endPunctuation": {
     "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "runner.runs": {
+    "args": {
+      "count": 2
+    }
+  },
+  "home.greeting.morning": {
+    "args": {
+      "name": "Nasr"
+    }
+  },
+  "home.greeting.afternoon": {
+    "args": {
+      "name": "Nasr"
+    }
+  },
+  "home.greeting.evening": {
+    "args": {
+      "name": "Nasr"
+    }
+  },
+  "home.summary": {
+    "args": {
+      "running": 3,
+      "machines": 2
+    }
+  },
+  "home.offline.title": {
+    "args": {
+      "time": "14:02"
+    }
+  },
+  "run.pauseNamed": {
+    "args": {
+      "title": "Refund rules"
+    }
+  },
+  "run.paused.reason.rateLimitedUntil": {
+    "args": {
+      "time": "14:00"
+    }
+  },
+  "run.criteria": {
+    "args": {
+      "met": 3,
+      "total": 5
+    }
+  },
+  "run.terminal.live": {
+    "args": {
+      "adapter": "codex",
+      "branch": "diwan/RUN-4-refund-rules"
+    }
+  },
+  "run.terminal.ended": {
+    "args": {
+      "time": "14:20"
+    }
   },
   "policy.explain.mode": {
     "where": ["CLI · diwan config explain"],

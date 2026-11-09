@@ -60,6 +60,7 @@ async function harness(
     baseBranch: "main",
     prompt: "Add a greeting to README.md.",
     secrets: [],
+    folder: null,
   };
   const context: RunContext = {
     workdir,

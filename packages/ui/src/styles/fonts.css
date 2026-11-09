@@ -1,0 +1,39 @@
+/*
+ * The three families of docs/12 §3, bundled (the app loads nothing from the network): Geist
+ * (English), Readex Pro (Arabic) and Geist Mono (code). Family names match --dw-font-sans.
+ */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Readex Pro";
+  font-style: normal;
+  font-display: block;
+  font-weight: 160 700;
+  src: url("@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Readex Pro";
+  font-style: normal;
+  font-display: block;
+  font-weight: 160 700;
+  src: url("@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
