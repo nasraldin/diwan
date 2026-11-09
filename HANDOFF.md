@@ -1,7 +1,7 @@
 # HANDOFF — DIW-113 Desktop shell
 
 Branch `diwan/DIW-113-desktop-shell` (worktree `/Users/nasr/Sources/diwan-wt/DIW-113`), merged with
-origin/main 27194ff (DIW-110). PR #35: https://github.com/nasraldin/diwan/pull/35 — review fixes R1–R9 done.
+origin/main f6629e9 (DIW-401 policy engine, runner git hardening #33, Apache-2.0 #37). PR #35: https://github.com/nasraldin/diwan/pull/35 — review fixes R1–R9 done.
 
 AC: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder ·
 pause/stop · EN/AR switch · DOM types only in `apps/desktop` and `packages/ui` tsconfigs · page from a
@@ -75,6 +75,12 @@ custom protocol and `grantFileProtocolExtraPrivileges` off.
 - Cosmetic: summary strip per pause reason (`run.paused.summary.*`); a paused run's elapsed
   time stops at its last event.
 - All six new tests seen failing on the previous code (stash check).
+- Merged origin/main twice (25bd950, f6629e9): runner HardenedGit kept with local folders (top
+  folder checked by HardenedGit), `newBranch`/`branch_exists`, paused event; i18n/messages from
+  both sides; EN/AR text for GIT_REFUSED and GIT_CHANGED; packages/ui keeps Apache-2.0. Merged
+  head: `pnpm verify --force` 49/49, shell e2e 9/9, app e2e 1/1 (one earlier run hit the known
+  argon2 recovery-codes timeout under load ~57).
+- Commits are signed off from now on (`git commit -s`, docs/16 §7).
 - Verification: CI green on 26d4c14; shell e2e 9/9 (four runs in a row after the Home-settle
   wait); desktop suite 176 passed / 11 skipped. Local `pnpm verify --force` failed twice on
   desktop control-plane integration tests (start timeouts, different test each time) while the
