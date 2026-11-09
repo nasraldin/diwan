@@ -8,6 +8,7 @@ import {
   createOwner,
   getAuthStatus,
   getOwner,
+  updateOwner,
 } from "@diwan/contracts";
 import type { FastifyInstance } from "fastify";
 
@@ -16,6 +17,8 @@ import { hashRecoveryCode, newRecoveryCodes } from "../auth/recovery-codes.js";
 import type { SetupCode } from "../auth/setup-code.js";
 import type { SignInService } from "../auth/sign-in.js";
 import type { AuthStore } from "../auth/store.js";
+import { withAuthTransaction } from "../auth/transaction.js";
+import type { EventLog } from "../events/log.js";
 import { hostName, isLoopback } from "../host.js";
 import { registerRoute } from "../http/route.js";
 
@@ -31,6 +34,7 @@ export interface OwnerRouteOptions {
   host: string;
   /** Ask for the setup code even from a local request to a loopback-only server (embedded mode). */
   requireSetupCode: boolean;
+  eventLog: EventLog;
 }
 
 /** Sunday to Thursday, 09:00–18:00 (ISO weekdays: 7 is Sunday). The owner changes it later. */
@@ -62,7 +66,7 @@ export function isSecondOwner(failure: unknown): boolean {
   return false;
 }
 
-/** First run (`getAuthStatus`, `createOwner`) and the owner profile (`getOwner`). */
+/** First run (`getAuthStatus`, `createOwner`) and the owner profile (`getOwner`, `updateOwner`). */
 export function registerOwnerRoutes(app: FastifyInstance, options: OwnerRouteOptions): void {
   const { store, signIn, setupCode, recoveryCodeKey, now } = options;
   // Listening beyond loopback, a local forwarder (socat, ssh -L) can make a remote client look
@@ -85,6 +89,18 @@ export function registerOwnerRoutes(app: FastifyInstance, options: OwnerRouteOpt
     const record = await store.getOwnerRecord();
     if (record === null) throw new Error("a signed-in session without an owner");
     return { status: 200, body: store.toOwner(record) };
+  });
+
+  registerRoute(app, updateOwner, async ({ auth, body }) => {
+    const updated = await withAuthTransaction(store, auth, now, async (tx) => {
+      await store.updateOwnerProfile(body, tx);
+      const record = await store.getOwnerRecord(tx);
+      if (record === null) throw new Error("a signed-in session without an owner");
+      const owner = store.toOwner(record);
+      await options.eventLog.append([{ type: "owner.updated", payload: owner }], tx);
+      return owner;
+    });
+    return { status: 200, body: updated };
   });
 
   registerRoute(app, createOwner, async ({ body, local }) => {

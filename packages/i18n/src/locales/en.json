@@ -160,6 +160,7 @@
   "validation.gitSha": "Enter a commit ID of 7 to 64 characters, using 0–9 and a–f, like 3f9a2c1.",
   "validation.httpUrl": "Enter a web address that starts with http:// or https://.",
   "validation.numericComparison": "Enter a number, with <, <=, >, >= or = before it if you need one, like <50.",
+  "validation.nothingToUpdate": "Change at least one thing before saving.",
   "validation.passwordBreached": "This password appears in known data leaks. Choose a different one.",
   "validation.passwordHash": "This password wasn’t stored with argon2id. Set your password again.",
   "validation.passwordTooLong": "Use a password of at most 1,024 characters.",
@@ -193,6 +194,7 @@
   "validation.twoStepCode": "Enter the 6-digit two-step code from your authenticator app.",
   "validation.twoStepCodeWrong": "That two-step code didn’t work. Wait for the next code in your authenticator app and enter it.",
   "validation.workItemKey": "Enter the project key, a hyphen and a number, like AJR-142.",
+  "validation.workspaceName": "Give the workspace a name of up to 40 characters.",
 
   "validation.issue.invalid_type": "This field needs a different kind of value. Check what it expects.",
   "validation.issue.too_small": "This value is shorter or smaller than allowed.",
@@ -230,6 +232,7 @@
   "error.run_not_paused": "This run is still going. Pause it first, or wait until it stops.",
   "error.run_still_stopping": "The machine is still saving this run’s checkpoint. Try again in a moment.",
   "error.run_machine_removed": "This run’s machine was removed from Diwan, so it can’t continue there. You can stop it.",
+  "error.workspace_exists": "You already have a workspace with this name. Choose another one.",
 
   "notification.auth.new_device.title": "New sign-in on {device}",
   "notification.auth.new_device.body": "If this wasn’t you, revoke it now.",

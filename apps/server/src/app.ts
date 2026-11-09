@@ -29,6 +29,8 @@ import { pauseRevokedRuns } from "./runs/reconcile.js";
 import type { RunStore } from "./runs/store.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { registerSystemRoutes } from "./routes/system.js";
+import { registerWorkspaceRoutes } from "./routes/workspaces.js";
+import type { WorkspaceStore } from "./workspaces/store.js";
 
 export interface AppDependencies {
   logger: Logger;
@@ -62,6 +64,8 @@ export interface AppDependencies {
   runners: { store: RunnerStore; hub: RunnerHub };
   /** Runs: their rows (projected from run events). */
   runs: RunStore;
+  /** Workspaces (first run B3). */
+  workspaces: WorkspaceStore;
   /** Ask for the setup code even from local requests on loopback (embedded mode). */
   requireSetupCode?: boolean;
 }
@@ -164,6 +168,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     now: deps.now,
     host: deps.host,
     requireSetupCode: deps.requireSetupCode ?? false,
+    eventLog: deps.eventLog,
   });
   registerAuthRoutes(app, {
     store: deps.auth.store,
@@ -194,6 +199,12 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     runners: deps.runners.store,
     hub: deps.runners.hub,
     eventLog: deps.eventLog,
+    now: deps.now,
+  });
+  registerWorkspaceRoutes(app, {
+    store: deps.workspaces,
+    eventLog: deps.eventLog,
+    transaction: (work) => deps.auth.store.transaction(work),
     now: deps.now,
   });
   registerEventRoutes(app, {

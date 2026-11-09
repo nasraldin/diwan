@@ -419,3 +419,30 @@ export const runs = pgTable(
     ),
   ],
 );
+
+/**
+ * Workspaces (`Workspace`): Work, Home… First run B3 creates the first one. Names are unique
+ * ignoring case, because each workspace gets its own folder `~/Diwan/<Workspace>`.
+ */
+export const workspaces = pgTable(
+  "workspaces",
+  {
+    id: uuid("id").primaryKey(),
+    name: text("name").notNull(),
+    /** A `tile/*` token name (`WorkspaceColor`). */
+    color: text("color").notNull(),
+    /** An icon name from the library (`WorkspaceIcon`). */
+    icon: text("icon").notNull(),
+    defaultPresetId: text("default_preset_id").notNull(),
+    archivedAt: timestamptz("archived_at"),
+    createdAt: timestamptz("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("workspaces_name_key").on(sql`lower(${table.name})`),
+    index("workspaces_created_at_idx").on(table.createdAt),
+    check(
+      "workspaces_default_preset",
+      sql`${table.defaultPresetId} IN ('supervised', 'balanced', 'autopilot')`,
+    ),
+  ],
+);
