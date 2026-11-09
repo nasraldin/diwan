@@ -1,7 +1,7 @@
 # Handoff · DIW-110 · Adapter: codex (exec/SDK, events, usage, rate-limit detection)
 
 ## Status
-Merged origin/main (DIW-109, 77613ab). `CodexAdapter` passes the shared contract suite (`src/codex/contract.test.ts`, 21 cases). PR open; waiting for review.
+Merged origin/main (DIW-109, 77613ab). `CodexAdapter` passes the shared contract suite (`src/codex/contract.test.ts`, 21 cases). PR #34 is open, and the review findings R1–R5 are fixed.
 
 ## Done
 - `packages/adapters/src/codex/`:
@@ -16,7 +16,14 @@ Merged origin/main (DIW-109, 77613ab). `CodexAdapter` passes the shared contract
 - Real CLI, real account. These were captured: rate limited (while the owner's account was at its limit), signed out (empty `CODEX_HOME`), command (read-only), question → answer (resume), file change (workspace-write, apply_patch). Also checked with the real CLI: a repo `.codex/config.toml` asking for `danger-full-access` + writable roots + MCP server + self-trust, plus `.codex/hooks.json`, can't loosen anything. The agent's write outside the worktree was refused ("Operation not permitted"), and no hook or MCP marker appeared.
 
 ## Next
-- Review fixes, if any. Then the coordinator removes HANDOFF.md and merges.
+- Re-review of the fixes below; then the coordinator removes HANDOFF.md and merges.
+
+## Review fixes (Codex review of c90cbea)
+- **R1:** `stop` and `send` that land while the last turn's events are being read are no longer lost. They are read again right before `finished`: a stop finishes `cancelled`, a message resumes the thread. Tests: `adapter.test.ts` › "a stop that lands while the last turn's usage is delivered…" and "a message that lands while the final summary is delivered…", both seen failing first.
+- **R2:** `send` mid-turn uses the pause path: SIGINT, then the group is terminated after `interruptGraceMs`, then the thread resumes. Test: "a message sent mid-turn reaches a Codex that ignores SIGINT" (`FAKE_CODEX_IGNORE_SIGINT`), seen failing first (it hung).
+- **R3:** the docs/06 adapter table had conflict markers. It now has DIW-109's claude-code row and this codex row. `git diff --check` and a grep for markers are clean.
+- **R4:** docs/06 and the adapter comment now say what `--ignore-user-config` really does. The owner's `config.toml` is not read, but `hooks.json` and plugin skills in `CODEX_HOME` still load, which matches docs/14.
+- **R5:** `waitForRecord` (shared harness) always looks again after at most `POLL_MS`. A watcher notification only wakes it early, so a watcher that misses an event no longer waits out the whole deadline. This fixes DIW-109's flaky "readiness barrier" test on main. Tests: "…when a working watcher stays silent" (seen failing at 5 s) and "…after a change reported during a deferred read", with an injectable `watch`.
 
 ## Merge with DIW-109 (what changed here)
 - Seam: `RunContext.redact` is used before every cut. The mapper redacts agent text and then summarises it, and error excerpts are redacted the same way (`events.test.ts` › "redaction before shortening", mutation-checked).

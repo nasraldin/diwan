@@ -302,6 +302,55 @@ describe("CodexAdapter", () => {
     expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
   });
 
+  it("a stop that lands while the last turn's usage is delivered finishes cancelled (R1)", async () => {
+    const h = await harness({ turns: ["command"] });
+    const events = await collect(h, async (event) => {
+      if (event.type === "usage") await h.adapter.stop(h.spec.runId);
+    });
+    expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "cancelled" } });
+    expect(events.filter((event) => event.type === "finished")).toHaveLength(1);
+  });
+
+  it("a message that lands while the final summary is delivered resumes the thread (R1)", async () => {
+    const h = await harness({ turns: ["command", "answer"] });
+    let sent = false;
+    const events = await collect(h, async (event) => {
+      if (!sent && event.type === "activity" && event.payload.summary.startsWith("`ls` lists")) {
+        sent = true;
+        await h.adapter.send(h.spec.runId, "Now list hidden files too.");
+      }
+    });
+    const calls = await h.calls();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.args).toContain("resume");
+    expect(calls[1]?.stdin).toBe("Now list hidden files too.");
+    expect(events.filter((event) => event.type === "finished")).toEqual([
+      { type: "finished", payload: { outcome: "succeeded" } },
+    ]);
+  });
+
+  it("a message sent mid-turn reaches a Codex that ignores SIGINT: bounded, then resumed (R2)", async () => {
+    const h = await harness({
+      turns: ["command", "answer"],
+      env: { FAKE_CODEX_HOLD: "4", FAKE_CODEX_IGNORE_SIGINT: "1" },
+    });
+    let sent = false;
+    const started = Date.now();
+    const events = await collect(h, async (event) => {
+      if (!sent && event.type === "activity") {
+        sent = true;
+        await h.adapter.send(h.spec.runId, "Stop and write the test first.");
+      }
+    });
+    const calls = await h.calls();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.stdin).toBe("Stop and write the test first.");
+    expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
+    // interruptGraceMs (2 s in this harness) and the terminate grace, not forever.
+    expect(Date.now() - started).toBeLessThan(10_000);
+    for (const agent of h.registered) expect(gone(agent)).toBe(true);
+  });
+
   it("stop while waiting for an answer, and the abort signal, finish cancelled", async () => {
     const stopped = await harness({ turns: ["question"] });
     const viaStop = await collect(stopped, async (event) => {

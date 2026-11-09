@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ClaudeCodeAdapter } from "../claude-code/adapter.js";
+import { EventEmitter } from "node:events";
+import type { FSWatcher, watch } from "node:fs";
 import { appendFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,6 +55,58 @@ describe("contract harness", () => {
     const result = await waitForRecord(folder, read, (r) => r.stdin.length > 0, 5_000);
     expect(result.stdin).toEqual(["prompt"]);
     expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  /** A watcher that is created fine but never reports anything (a missed or late event). */
+  const silentWatch = (() => {
+    const watcher = new EventEmitter() as FSWatcher;
+    watcher.close = () => watcher;
+    return watcher;
+  }) as unknown as typeof watch;
+
+  it("the readiness barrier still looks again when a working watcher stays silent (R5)", async () => {
+    let reads = 0;
+    const read = () => {
+      reads += 1;
+      return Promise.resolve(record(reads >= 3 ? ["prompt"] : []));
+    };
+    const started = Date.now();
+    const result = await waitForRecord(
+      "/unused",
+      read,
+      (r) => r.stdin.length > 0,
+      5_000,
+      silentWatch,
+    );
+    expect(result.stdin).toEqual(["prompt"]);
+    expect(Date.now() - started).toBeLessThan(1_000);
+  });
+
+  it("the readiness barrier reads again after a change reported during a deferred read (R5)", async () => {
+    let listener: (() => void) | undefined;
+    const watching = ((_folder: string, callback: () => void) => {
+      listener = callback;
+      const watcher = new EventEmitter() as FSWatcher;
+      watcher.close = () => watcher;
+      return watcher;
+    }) as unknown as typeof watch;
+    let reads = 0;
+    const read = async () => {
+      reads += 1;
+      if (reads === 1) {
+        // The change is reported while this read is still in flight; the read returns stale.
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        listener?.();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return record([]);
+      }
+      return record(["prompt"]);
+    };
+    const started = Date.now();
+    const result = await waitForRecord("/unused", read, (r) => r.stdin.length > 0, 5_000, watching);
+    expect(result.stdin).toEqual(["prompt"]);
+    expect(reads).toBe(2);
+    expect(Date.now() - started).toBeLessThan(1_000);
   });
 
   it("the readiness barrier polls when the folder can't be watched", async () => {

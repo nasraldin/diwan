@@ -7,6 +7,7 @@
 // FAKE_CODEX_TURNS     transcript files, comma-separated; the nth `exec` call replays the nth
 // FAKE_CODEX_HOLD      replay this many lines of the turn, then wait for a signal; SIGINT ends
 //                      the turn the way Codex does (no turn event, exit 1)
+// FAKE_CODEX_IGNORE_SIGINT  a held turn ignores SIGINT (only SIGTERM/SIGKILL end it)
 // CODEX_HOME ending in `logged-out`: `login status` says “Not logged in” (CODEX_HOME is the
 //                      one variable the adapter allow-lists, so detect() passes it on)
 import { appendFileSync, readFileSync } from "node:fs";
@@ -58,6 +59,7 @@ process.stdin.on("end", () => {
   process.stdout.write(shown.map((line) => `${line}\n`).join(""));
   if (shown.length < lines.length) {
     process.on("SIGINT", () => {
+      if (env.FAKE_CODEX_IGNORE_SIGINT) return;
       // Codex records the turn as interrupted and prints no turn event.
       process.exit(1);
     });

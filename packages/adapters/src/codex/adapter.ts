@@ -210,9 +210,11 @@ export class CodexAdapter implements AgentAdapter {
       }
       run.inbox.push(message);
       // A turn in progress is interrupted so the message lands now, not after the turn.
+      // Bounded like a pause: SIGINT, then the process group is ended after the grace period,
+      // so a Codex that ignores SIGINT can't hold the message back.
       if (run.agent !== undefined) {
         run.redirected = true;
-        run.agent.interrupt();
+        this.interruptThenTerminate(run.agent);
       }
       run.notify();
     });
@@ -369,10 +371,16 @@ export class CodexAdapter implements AgentAdapter {
           final = readFinalMessage(end.finalMessage);
         }
 
+        // Done: its summary first. Every yield hands control to the reader, and `stop` or
+        // `send` may land during any of them, so they are read again only after the last one.
+        if (final?.status === "done") yield* activity(context.redact(final.message));
+        if (run.current() === "stop") {
+          yield { type: "finished", payload: { outcome: "cancelled" } };
+          return;
+        }
         if (run.inbox.length > 0) {
-          // A message arrived during the turn (an answer or a redirect): deliver it now.
-          if (final !== null && final.status === "done")
-            yield* activity(context.redact(final.message));
+          // A message arrived during the turn or while its events were read (an answer or a
+          // redirect): deliver it now instead of finishing.
           input = run.inbox.splice(0).join("\n\n");
           if (threadId === null) throw new Error("Codex did not report its thread id");
           continue;
@@ -382,13 +390,11 @@ export class CodexAdapter implements AgentAdapter {
         if (final === null || final.status === "done") {
           // Done (a turn with no final message has nothing to ask either). A pause that came
           // too late to interrupt the turn does not hide that the work is finished.
-          if (final !== null) yield* activity(context.redact(final.message));
           yield { type: "finished", payload: { outcome: "succeeded" } };
           return;
         }
 
         yield this.question(final.message);
-        if (after === "pause") return;
         // Wait for the answer, or for the run to be paused or stopped.
         while (run.inbox.length === 0 && run.current() === "run") await run.changed();
         const waited = run.current();
@@ -479,9 +485,9 @@ export class CodexAdapter implements AgentAdapter {
     const args = [
       "exec",
       "--json",
-      // Diwan's runs don't load the owner's personal Codex config (MCP servers, plugins, notify
-      // hooks, features): policy decides what the agent may use. Sign-in still comes from
-      // CODEX_HOME.
+      // The owner's `config.toml` (MCP servers, plugin switches, notify, model, features) is not
+      // read: policy decides what the agent may use. Sign-in still comes from CODEX_HOME, and so
+      // do the owner's hooks.json and plugin skills there, which still load (docs/14 §2).
       "--ignore-user-config",
       "--sandbox",
       this.sandbox,
