@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { Risk } from "./primitives.js";
 import { publish } from "./registry.js";
 
 /** Autonomy mode of an action (docs/07 §3). */
@@ -36,6 +37,7 @@ export const ActionId = publish(
     "repo.delete",
     "assistant.act",
     "assistant.run_command",
+    "language.change",
   ]),
   "ActionId",
   { extensible: true },
@@ -49,10 +51,28 @@ export interface ActionDefault {
   lockedAtGlobal: boolean;
 }
 
+/** How strict a mode is: `auto` < `notify` < `ask` < `off`. */
+export const MODE_STRICTNESS: Readonly<Record<AutonomyMode, number>> = Object.freeze({
+  auto: 0,
+  notify: 1,
+  ask: 2,
+  off: 3,
+});
+
 export interface ActionCatalogEntry extends ActionDefault {
   id: ActionId;
+  /**
+   * Baseline risk of the action (docs/07 §6). The context can raise it, never lower it.
+   * The default-branch variant of `git.merge` carries its own.
+   */
+  risk: Risk;
+  /**
+   * The loosest mode the action may ever have (docs/07 §4). An action with a floor is always
+   * locked at Global and can only be Ask or Off (`policy.change`, `language.change`).
+   */
+  minimumMode?: AutonomyMode;
   /** Different default when the target branch is the repository's default branch. */
-  onDefaultBranch?: ActionDefault;
+  onDefaultBranch?: ActionDefault & { risk: Risk };
   /** The owner must type the target's name to confirm. */
   requiresTypedConfirmation?: boolean;
 }
@@ -60,9 +80,10 @@ export interface ActionCatalogEntry extends ActionDefault {
 const entry = (
   id: ActionId,
   mode: AutonomyMode,
-  extra: Partial<Omit<ActionCatalogEntry, "id" | "mode">> = {},
+  risk: Risk,
+  extra: Partial<Omit<ActionCatalogEntry, "id" | "mode" | "risk">> = {},
 ): ActionCatalogEntry => {
-  const built: ActionCatalogEntry = { id, mode, lockedAtGlobal: false, ...extra };
+  const built: ActionCatalogEntry = { id, mode, risk, lockedAtGlobal: false, ...extra };
   if (built.onDefaultBranch !== undefined) Object.freeze(built.onDefaultBranch);
   return Object.freeze(built);
 };
@@ -72,33 +93,36 @@ const entry = (
  * until configured; see {@link defaultForAction}.
  */
 export const actionCatalog: readonly ActionCatalogEntry[] = Object.freeze([
-  entry("agent.run.start", "auto"),
-  entry("agent.run.resume_after_limit", "notify"),
-  entry("provider.fallback", "notify"),
-  entry("provider.use_paid_api", "ask"),
-  entry("budget.exceed", "ask"),
-  entry("plan.apply", "ask"),
-  entry("shell.exec", "ask"),
-  entry("shell.network", "ask"),
-  entry("deps.add", "ask"),
-  entry("files.write.sensitive", "ask"),
-  entry("files.delete", "notify"),
-  entry("git.push", "auto"),
-  entry("git.force_push", "off", { lockedAtGlobal: true }),
-  entry("git.pr.open", "notify"),
-  entry("git.merge", "notify", { onDefaultBranch: { mode: "ask", lockedAtGlobal: true } }),
-  entry("deploy.staging", "notify"),
-  entry("deploy.production", "ask", { lockedAtGlobal: true }),
-  entry("secrets.read", "off", { lockedAtGlobal: true }),
-  entry("policy.change", "ask", { lockedAtGlobal: true }),
-  entry("task.create", "notify"),
-  entry("project.create", "ask"),
-  entry("repo.create", "ask"),
-  entry("repo.protect", "auto"),
-  entry("repo.settings.change", "ask"),
-  entry("repo.delete", "ask", { lockedAtGlobal: true, requiresTypedConfirmation: true }),
-  entry("assistant.act", "ask"),
-  entry("assistant.run_command", "ask"),
+  entry("agent.run.start", "auto", "low"),
+  entry("agent.run.resume_after_limit", "notify", "low"),
+  entry("provider.fallback", "notify", "low"),
+  entry("provider.use_paid_api", "ask", "medium"),
+  entry("budget.exceed", "ask", "medium"),
+  entry("plan.apply", "ask", "medium"),
+  entry("shell.exec", "ask", "medium"),
+  entry("shell.network", "ask", "medium"),
+  entry("deps.add", "ask", "medium"),
+  entry("files.write.sensitive", "ask", "high"),
+  entry("files.delete", "notify", "medium"),
+  entry("git.push", "auto", "low"),
+  entry("git.force_push", "off", "high", { lockedAtGlobal: true }),
+  entry("git.pr.open", "notify", "low"),
+  entry("git.merge", "notify", "medium", {
+    onDefaultBranch: { mode: "ask", lockedAtGlobal: true, risk: "high" },
+  }),
+  entry("deploy.staging", "notify", "medium"),
+  entry("deploy.production", "ask", "high", { lockedAtGlobal: true }),
+  entry("secrets.read", "off", "high", { lockedAtGlobal: true }),
+  entry("policy.change", "ask", "high", { lockedAtGlobal: true, minimumMode: "ask" }),
+  entry("task.create", "notify", "low"),
+  entry("project.create", "ask", "medium"),
+  entry("repo.create", "ask", "medium"),
+  entry("repo.protect", "auto", "low"),
+  entry("repo.settings.change", "ask", "medium"),
+  entry("repo.delete", "ask", "high", { lockedAtGlobal: true, requiresTypedConfirmation: true }),
+  entry("assistant.act", "ask", "low"),
+  entry("assistant.run_command", "ask", "medium"),
+  entry("language.change", "ask", "high", { lockedAtGlobal: true, minimumMode: "ask" }),
 ]);
 
 /** Default for actions that are not yet configured (docs/07 §4). */
@@ -120,4 +144,9 @@ export function defaultForAction(
       : found;
   // A fresh object: callers may change it without touching the shared catalog.
   return { mode: chosen.mode, lockedAtGlobal: chosen.lockedAtGlobal };
+}
+
+/** The catalog entry of `id`, or `undefined` when the action is not catalogued. */
+export function catalogEntry(id: string): ActionCatalogEntry | undefined {
+  return actionCatalog.find((candidate) => candidate.id === id);
 }
