@@ -32,7 +32,7 @@ The server keeps it in step with each scan: a CLI that signs out or is uninstall
 
 | Adapter | Mode | Notes |
 |---|---|---|
-| `claude-code` | Claude Agent SDK / `claude -p --output-format stream-json` | Hooks (`PreToolUse`, `PostToolUse`) used to enforce policies; permission modes set from policy |
+| `claude-code` | `claude -p` with stream-json in and out and the stdio permission host (the protocol the Claude Agent SDK uses); Claude Code `>=2.1.319 <2.2.0` | Questions via `AskUserQuestion`; permission mode `acceptEdits` by default, other prompts denied until policy decides them; hooks (`PreToolUse`, `PostToolUse`) for policy enforcement come with DIW-402 |
 | `codex` | Codex SDK / `codex exec --json` | Sandbox + approval modes set from policy |
 | `opencode` | opencode server mode + SDK | Multiple underlying models |
 | `gemini-cli` | Headless mode | |
@@ -40,7 +40,23 @@ The server keeps it in step with each scan: a CLI that signs out or is uninstall
 
 Adapters must translate every agent-specific output into the normalised `RunEvent` stream ([03 §2.5](03-architecture.md)). They implement `AgentAdapter` from `packages/adapters` and run their CLI with `AgentProcess`; the runner owns `seq`, the outbox, the run log, secrets and the checkpoint. The agent gets only the environment the runner gives it (an allow-list plus the run's secrets); an adapter names any extra variable its CLI needs in `envAllowlist`. Adapters register every agent process with `RunContext.register` as soon as it starts, await `RunContext.output` (backpressure from the run log) and end every run with `AgentProcess.terminate()`, which stops everything left in the agent's process group or fails the run with `ProcessGroupError`; a process that left the group on purpose (`setsid`) is not reached (docs/14 §2, DIW-402). The runner does not rely on that: when a run ends it closes the adapter's stream, waits up to 10 s for its cleanup, then terminates every registered process group itself. A cleanup that fails (`CLEANUP_FAILED`, also for a synchronous throw from `return()`), does not finish in time (`CLEANUP_TIMEOUT`), or a group that cannot be stopped (`PROCESS_GROUP`, one per group, with its id) fails the run, and every such failure is reported, never hidden behind another ([03 §2.5](03-architecture.md)); a run is only reported as succeeded once its registered groups are confirmed gone. Adapter versions are pinned per runner and shown in **Agents → Runners**.
 
-> Agent CLIs change quickly. Each adapter has a contract test suite (fake run, question, limit, finish) that runs on every adapter upgrade.
+> Agent CLIs change quickly. Each adapter passes the shared contract suite (`packages/adapters/src/contract`: start, activity, question, usage, rate limit, finish, and the failure paths) against transcripts of its CLI, captured from the pinned version, on every change and before every CLI upgrade. Each adapter pins the CLI versions it supports and fails a run on any other version with an error that says what to install.
+
+**`claude-code` in detail.** The runner starts `claude -p --input-format stream-json --output-format stream-json --verbose --permission-prompt-tool stdio --permission-mode <mode> --session-id <runId>` in the worktree, after `claude --version` confirms a supported version (else a non-retryable error naming the version to install). The prompt is the first stdin message, never an argument. Claude Code's own auto-update is off for the run (`DISABLE_AUTOUPDATER=1`). It translates:
+
+| Claude Code | RunEvent |
+|---|---|
+| assistant text | `activity` |
+| tool use | `tool_call` (summary from the tool's input: description, path relative to the worktree, pattern, URL) |
+| Bash result (not denied) | `command` (`exitCode` null: Claude Code doesn't report it) |
+| Write / Edit / MultiEdit / NotebookEdit result | `file_changed` (added for a new file, else modified) |
+| `can_use_tool` request for `AskUserQuestion` | `question`; the owner's answer (`send`) goes back as the tool's answer: one question takes the text, or option numbers mapped to their labels; several questions take it as one free reply |
+| any other permission request | denied, with a reason telling the agent not to work around it |
+| `result.modelUsage` | `usage`: the change since the previous `usage`; `exact` false when no API key pays (`apiKeySource: none`) |
+| `rate_limit_event` `rejected`, assistant `error: rate_limit`, or HTTP 429 | `rate_limited { resetAt }`; the stream then ends without `finished`, so the run pauses |
+| error result (signed out, max turns, …) | `error` (not retryable for sign-in and account errors), `finished { failed }` |
+
+Once a turn's result is in and no question is open, the adapter closes stdin and Claude Code exits. `pause` and `stop` send Claude Code's `interrupt` control request and close stdin; a CLI still running after the grace period is terminated. Long stdout lines are put back together from their `cut` pieces up to 16 Mi characters; longer ones are dropped.
 
 ## 4. Context given to every run
 
@@ -99,7 +115,7 @@ Fallback picks the next **Active** account in the profile chain. For Reviewer, i
 | API key | Exact: tokens × price table per model | Exact against your budget |
 | Subscription | Exact tokens/cost-equivalent from agent output and local logs | **Estimated**: learned from observed limit events and reset windows; shown with "≈" and a confidence hint |
 
-Usage is attached to every run and rolled up per task, project, workspace, profile, provider account and day. The price table lives in `packages/contracts/pricing.ts` and is updated by a scheduled check.
+Adapters report usage as `usage` events, each the usage since the previous one (one `UsageRecord` each), so a run's usage is their sum. Usage is attached to every run and rolled up per task, project, workspace, profile, provider account and day. The price table lives in `packages/contracts/pricing.ts` and is updated by a scheduled check.
 
 ## 8. Concurrency & isolation
 
