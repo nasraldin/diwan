@@ -9,7 +9,7 @@ import { type ElectronApplication, type Locator, type Page, _electron } from "pl
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { DiwanDesktopApi } from "../src/main/api.js";
-import { emptyDataDir } from "../test/helpers.js";
+import { emptyAppDataDir } from "../test/helpers.js";
 
 /**
  * DIW-111 end to end on the real app: first run S12 from an empty data folder (A1 → B3b) in
@@ -179,7 +179,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
   });
 
   it("US-14: owner and workspace on this Mac in under 3 minutes, Touch ID included (Conversation)", async () => {
-    const dataDir = await emptyDataDir();
+    const dataDir = await emptyAppDataDir();
     const t0 = performance.now();
     const { app, page } = await launch(dataDir);
     const timings = {
@@ -252,7 +252,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     let dataDir: string;
 
     beforeAll(async () => {
-      dataDir = await emptyDataDir();
+      dataDir = await emptyAppDataDir();
       ({ app, page } = await launch(dataDir));
     }, 120_000);
 
@@ -412,7 +412,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     let page: Page;
 
     beforeAll(async () => {
-      const dataDir = await emptyDataDir();
+      const dataDir = await emptyAppDataDir();
       await writeFile(
         join(dataDir, "preferences.json"),
         JSON.stringify({ version: 1, locale: "en", connection: null, layout: "step-by-step" }),
@@ -505,7 +505,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
           response.end(JSON.stringify({ code: "not_found", issues: [], retryAfterSeconds: null }));
         }
       }).listen(0, "127.0.0.1");
-      ({ page } = await launch(await emptyDataDir()));
+      ({ page } = await launch(await emptyAppDataDir()));
     }, 120_000);
 
     afterAll(() => {

@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ControlPlaneStatus } from "../src/control-plane/status.js";
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
-import { emptyDataDir, eventually, processesMentioning } from "../test/helpers.js";
+import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
 /**
  * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
@@ -151,7 +151,7 @@ async function shots(name: string): Promise<void> {
 describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
-    dataDir = await emptyDataDir();
+    dataDir = await emptyAppDataDir();
     // This Mac runs Diwan (first run A2 answered; first run itself is first-run.e2e).
     await writeFile(
       join(dataDir, "preferences.json"),
