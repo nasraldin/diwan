@@ -18,3 +18,15 @@ export {
   type ExitStatus,
   type OutputLine,
 } from "./process.js";
+export {
+  CLAUDE_CODE_ADAPTER_VERSION,
+  ClaudeCodeAdapter,
+  type ClaudeCodeAdapterOptions,
+  type ClaudePermissionMode,
+} from "./claude-code/adapter.js";
+export {
+  ClaudeCodeVersionError,
+  SUPPORTED_CLAUDE_CODE,
+  isSupportedClaudeCode,
+  parseClaudeCodeVersion,
+} from "./claude-code/version.js";

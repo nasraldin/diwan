@@ -436,6 +436,7 @@ export class RunManager {
       workdir,
       env,
       signal: abort.signal,
+      redact: (text: string) => run.redactor.text(text),
       output: (stream: OutputStream, line: string) =>
         run.log.write(`${this.options.now().toISOString()} ${stream} ${run.redactor.text(line)}\n`),
     };

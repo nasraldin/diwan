@@ -1,0 +1,83 @@
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, it } from "vitest";
+
+import { ClaudeCodeAdapter } from "../claude-code/adapter.js";
+import { appendFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { allExited, fakeCli, type FakeRecord, startRun, waitForRecord } from "./harness.js";
+
+const cleanup: (() => Promise<void>)[] = [];
+afterEach(async () => {
+  for (const dispose of cleanup.splice(0).reverse()) await dispose();
+});
+
+describe("contract harness", () => {
+  it("dispose ends the CLI even while a read is still pending after a timeout", async () => {
+    const script = fileURLToPath(
+      new URL("../claude-code/fixtures/2.1.319/unresponsive.synthesised.jsonl", import.meta.url),
+    );
+    const cli = await fakeCli(script);
+    cleanup.push(() => cli.dispose());
+    const run = await startRun(
+      new ClaudeCodeAdapter({ executable: cli.executable, interruptGraceMs: 60_000 }),
+    );
+    await run.until("started");
+    // The fake hangs, so the next read never comes back.
+    await expect(run.next(200)).rejects.toThrow(/no event within/);
+    const started = Date.now();
+    await run.dispose();
+    expect(Date.now() - started).toBeLessThan(10_000);
+    expect(await allExited(run.registered, 1_000)).toBe(true);
+  });
+
+  const record = (stdin: string[]): FakeRecord => ({ starts: [], stdin, stdinEnded: false });
+
+  it("the readiness barrier sees a change that lands while it is reading", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "diwan-barrier-"));
+    cleanup.push(() => rm(folder, { recursive: true, force: true }));
+    let reads = 0;
+    const read = async () => {
+      reads += 1;
+      if (reads === 1) {
+        // The fake appends its record while this read is in flight; the read returns before it.
+        await appendFile(join(folder, "record.jsonl"), "{}\n");
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return record([]);
+      }
+      return record(["prompt"]);
+    };
+    const started = Date.now();
+    const result = await waitForRecord(folder, read, (r) => r.stdin.length > 0, 5_000);
+    expect(result.stdin).toEqual(["prompt"]);
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  it("the readiness barrier polls when the folder can't be watched", async () => {
+    let reads = 0;
+    const read = () => {
+      reads += 1;
+      return Promise.resolve(record(reads >= 3 ? ["prompt"] : []));
+    };
+    const result = await waitForRecord(
+      "/nonexistent/diwan-barrier",
+      read,
+      (r) => r.stdin.length > 0,
+      5_000,
+    );
+    expect(result.stdin).toEqual(["prompt"]);
+  });
+
+  it("the readiness barrier gives up after its timeout with what it saw", async () => {
+    await expect(
+      waitForRecord(
+        "/nonexistent/diwan-barrier",
+        () => Promise.resolve(record([])),
+        () => false,
+        100,
+      ),
+    ).rejects.toThrow(/didn't get there within 100 ms/);
+  });
+});
