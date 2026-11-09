@@ -2868,9 +2868,9 @@
     {
       "id": "en validation.runRefusedGitUnsupported",
       "locale": "en-GB",
-      "message": "That machine needs Git 2.41 or later. Update Git there, then start the task again.",
+      "message": "That machine needs Git 2.41 or later. Update Git there, then start the run again.",
       "args": {},
-      "expected": "That machine needs Git 2.41 or later. Update Git there, then start the task again."
+      "expected": "That machine needs Git 2.41 or later. Update Git there, then start the run again."
     },
     {
       "id": "en validation.ruleIdsUnique",
@@ -9233,9 +9233,9 @@
     {
       "id": "ar validation.runRefusedGitUnsupported",
       "locale": "ar-u-nu-latn",
-      "message": "يحتاج ذلك الجهاز إلى الإصدار ⁦2.41⁩ من ⁦Git⁩ أو إصدار أحدث. حدّث ⁦Git⁩ عليه، ثم ابدأ المهمة مرة أخرى.",
+      "message": "يحتاج ذلك الجهاز إلى الإصدار ⁦2.41⁩ من ⁦Git⁩ أو إصدار أحدث. حدّث ⁦Git⁩ عليه، ثم ابدأ التشغيل مرة أخرى.",
       "args": {},
-      "expected": "يحتاج ذلك الجهاز إلى الإصدار ⁦2.41⁩ من ⁦Git⁩ أو إصدار أحدث. حدّث ⁦Git⁩ عليه، ثم ابدأ المهمة مرة أخرى."
+      "expected": "يحتاج ذلك الجهاز إلى الإصدار ⁦2.41⁩ من ⁦Git⁩ أو إصدار أحدث. حدّث ⁦Git⁩ عليه، ثم ابدأ التشغيل مرة أخرى."
     },
     {
       "id": "ar validation.ruleIdsUnique",

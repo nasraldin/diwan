@@ -90,8 +90,8 @@ export class GitVersionError extends Error {
   constructor(found: string | null) {
     super(
       found === null
-        ? `Diwan needs Git ${MIN_GIT} or later and couldn’t find a working Git on this machine. Install Git, then start the task again.`
-        : `Diwan needs Git ${MIN_GIT} or later; this machine has ${found}. Update Git, then start the task again.`,
+        ? `Diwan needs Git ${MIN_GIT} or later and couldn’t find a working Git on this machine. Install Git, then start the run again.`
+        : `Diwan needs Git ${MIN_GIT} or later; this machine has ${found}. Update Git, then start the run again.`,
     );
     this.name = "GitVersionError";
     this.found = found;
@@ -105,9 +105,12 @@ let checkedGit: { key: string; version: Promise<string | null> } | undefined;
  * The version of the Git the runner runs (the first `git` on this process's PATH, as every
  * {@link HardenedGit} call finds it), or a {@link GitVersionError} if it is older than
  * {@link MIN_GIT_VERSION} or missing. Asked once per binary: checked again only when PATH finds
- * another file or the file itself changed (Git updated in place). Only a Git that passed is kept.
+ * another file or the file itself changed (Git updated in place). Only a Git that passed is kept,
+ * and never for a shim (`shims`, macOS's /usr/bin/git by default): it runs whichever Git the
+ * developer tools or `xcode-select -s` point at, which changes without the file changing, so it is
+ * asked on every start.
  */
-export async function requireGitVersion(): Promise<string> {
+export async function requireGitVersion(shims: ReadonlySet<string> = XCODE_STUBS): Promise<string> {
   const path = await which("git", process.env, process.platform);
   if (path === null) throw new GitVersionError(null);
   const real = await realpath(path).catch(() => path);
@@ -120,12 +123,10 @@ export async function requireGitVersion(): Promise<string> {
   }
   const entry = checkedGit;
   const found = await entry.version;
-  if (found === null || !atLeast(found, MIN_GIT_VERSION)) {
-    // Not kept: the next start asks again, so updating Git is enough, even where the file on
-    // PATH stays the same (macOS's /usr/bin/git runs the developer tools' Git).
-    if (checkedGit === entry) checkedGit = undefined;
-    throw new GitVersionError(found);
-  }
+  const passed = found !== null && atLeast(found, MIN_GIT_VERSION);
+  // A refusal is not kept, so updating Git is enough; nor is anything a shim reported.
+  if ((!passed || shims.has(path)) && checkedGit === entry) checkedGit = undefined;
+  if (!passed) throw new GitVersionError(found);
   return found;
 }
 

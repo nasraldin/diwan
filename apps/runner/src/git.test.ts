@@ -425,7 +425,7 @@ describe.skipIf(process.platform === "win32")("requireGitVersion", () => {
     const refused = requireGitVersion();
     await expect(refused).rejects.toBeInstanceOf(GitVersionError);
     await expect(refused).rejects.toThrow(
-      "Diwan needs Git 2.41 or later; this machine has 2.40.10. Update Git, then start the task again.",
+      "Diwan needs Git 2.41 or later; this machine has 2.40.10. Update Git, then start the run again.",
     );
     expect(await first.calls()).toEqual(["--version", "--version"]);
     // A refusal is not kept: the next start asks again.
@@ -439,6 +439,17 @@ describe.skipIf(process.platform === "win32")("requireGitVersion", () => {
     expect(await second.calls()).toEqual(["--version"]);
   });
 
+  it("never keeps a pass for a shim that runs another Git (macOS /usr/bin/git)", async () => {
+    const shim = await fakeGit("2.41.0");
+    cleanups.push(shim.cleanup, withPathFirst(shim.dir));
+    const shims = new Set([join(shim.dir, "git")]);
+    expect(await requireGitVersion(shims)).toBe("2.41.0");
+    // `xcode-select -s` to an Xcode with Apple Git 2.39: the shim file itself is unchanged.
+    await shim.reportBehindShim("2.39.5");
+    await expect(requireGitVersion(shims)).rejects.toThrow("this machine has 2.39.5");
+    expect(await shim.calls()).toEqual(["--version", "--version"]);
+  });
+
   it("refuses when no Git is on PATH", async () => {
     const empty = await mkdtemp(join(tmpdir(), "diwan-no-git-"));
     const before = process.env["PATH"];
@@ -448,7 +459,7 @@ describe.skipIf(process.platform === "win32")("requireGitVersion", () => {
       await rm(empty, { recursive: true, force: true });
     });
     await expect(requireGitVersion()).rejects.toThrow(
-      "Diwan needs Git 2.41 or later and couldn’t find a working Git on this machine. Install Git, then start the task again.",
+      "Diwan needs Git 2.41 or later and couldn’t find a working Git on this machine. Install Git, then start the run again.",
     );
   });
 

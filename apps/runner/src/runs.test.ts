@@ -282,20 +282,23 @@ describe("RunManager", () => {
 
   describe.skipIf(process.platform === "win32")("Git older than MIN_GIT_VERSION", () => {
     it("refuses with git_unsupported before anything is created when Git is 2.40.9", async () => {
-      const { home, mainClone, outbox, runs } = await setup(() => `${STARTED} ${WAIT}`);
+      const { home, mainClone, outbox, secrets, runs } = await setup(() => `${STARTED} ${WAIT}`);
       const worktreesBefore = git(mainClone, "worktree", "list", "--porcelain");
       const fake = await fakeGit("2.40.9");
       cleanups.push(fake.cleanup, withPathFirst(fake.dir));
-      const spec = runSpec();
+      const keychain = vi.spyOn(secrets, "get");
+      const spec = runSpec({ secrets: [{ env: "PROVIDER_KEY", ref: "claude-api" }] });
 
       const refused = await runs.start(spec);
 
       expect(refused).toEqual({
         code: "git_unsupported",
         message:
-          "Diwan needs Git 2.41 or later; this machine has 2.40.9. Update Git, then start the task again.",
+          "Diwan needs Git 2.41 or later; this machine has 2.40.9. Update Git, then start the run again.",
       });
       expect(runs.activeRuns()).toEqual([]);
+      // The keychain is never read for a run that can't start.
+      expect(keychain).not.toHaveBeenCalled();
       // Git was only asked its version: no worktree, checkout or anything else ran.
       expect(await fake.calls()).toEqual(["--version"]);
       expect(git(mainClone, "worktree", "list", "--porcelain")).toBe(worktreesBefore);
