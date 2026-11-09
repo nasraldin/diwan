@@ -355,3 +355,11 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - `Icon/Paint Board` is published and swapped into all eight `Setting · Character colour` rows.
 - Design gap for implementation (plan N3.6): Monkey v1 and Donkey v1 startup sequences are not designed yet; only Robot v1 has the 11-pose startup.
 - Page 02 now has Character startup and Interaction sections for Monkey v1 and Donkey v1 (Dark and Light, 32 frames each), mirroring Robot v1 on the shared eye anchor; Robot's sections are renamed "· Robot v1". Animals scale through Compress, cross-fade into the attachment in Rise, and show their identity mark when docked.
+
+## 2026-11-09 · Full-body characters
+
+- New section **Characters · Full body** (`169:3228`) on page 06, to the right of the other sections. The original `Notch Character` set and every screen using it are unchanged.
+- `Notch Character · Full body` (`169:3229`): Character (Robot v1, Monkey v1, Donkey v1) × Colour (Graphite, Indigo, Violet, Ocean), 240×420 each.
+- The head is a linked `Notch Character` instance, so head edits flow into the full body. The body copies the head's colours, shading, rim and glow. Robot has a chest panel with a cyan core light, Monkey a belly, long arms and a curled tail, Donkey a belly, hooves and a tufted tail.
+- For animation, each limb is its own `Rig · arm/leg start/end` and `Rig · tail` layer. Rotate it around its top centre (shoulder, hip or tail root). Start and end follow reading direction, like the eyes.
+- Open: the bodies are not used in any screen yet. Poses (walk, wave, sit) and Light-stage checks come next if the owner wants them.
