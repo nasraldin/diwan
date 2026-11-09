@@ -52,10 +52,23 @@ review nits R13/R14 from DIW-107.
 
 - Developer ID Application certificate (`CSC_NAME`), notarisation credentials, then `notarize: true`.
 
+## Review R1–R7 (coordinator, after an independent APPROVE) — fixed in 5b305dc
+
+- R1/R2 script: fails on a bad signature; Node.js exactly allow-jit, Temporal none; scans all 146 Mach-O
+  files for who lifts library validation (none allowed with a Team ID); after the SIGKILL restart checks
+  key, one initdb, run/ = 2 live records, no .tmp.
+- R3 `LSMinimumSystemVersion` = highest minos of vendored programs + Postgres (`src/packaging/macho.ts`,
+  tested against otool) → 13.5.
+- R4/R6 docs/03 §2.7b (file-protocol fuse + mitigations; unpacked parts rely on the code signature —
+  tampering a guard file → `a sealed resource is missing or invalid`), docs/15 DIW-113 row.
+- R5 `programSha256` pins; altered vendor copy → `VendorChecksumError`, package task fails.
+- R7 `.turbo`, logs, tsbuildinfo excluded. CSC_LINK without CSC_NAME → packaging refuses (docs/14 §5).
+
 ## Verification
 
-- `pnpm verify` on the merged result: 49/49 tasks; desktop 16 files / 119 tests.
-- VM: `fresh-mac-check.sh` on the build of a8b8631 (Diwan.zip sha256 `548798845c31…cedac3`), fresh clone of
+- `pnpm verify` at 5b305dc: 49/49 tasks; desktop 17 files / 123 tests.
+- VM (final): hardened `fresh-mac-check.sh` on the build of 5b305dc (Diwan.zip sha256 `4d3a7be4…c2eaf9`) → `== PASS`; VM deleted.
+- VM (earlier): `fresh-mac-check.sh` on the build of a8b8631 (Diwan.zip sha256 `548798845c31…cedac3`), fresh clone of
   `macos-tahoe-vanilla:26.6.2` with Gatekeeper on → `== PASS`. VM deleted afterwards.
 - Review pass (fresh context): nothing blocking; 3 minor notes fixed in a8b8631 (unpack package.json for the
   guard's ESM, Intel arch name and zero-count grep in the script).
