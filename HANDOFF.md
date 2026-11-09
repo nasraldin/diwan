@@ -197,3 +197,7 @@ Defensive changes only, each with an ordinary regression test.
 - Runner: `Test Files 11 passed (11)`, `Tests 113 passed (113)`.
 - Fail-first on the old runner: (a)–(c) `expected '<marker path…>' to be ''` (payload ran),
   (d) `expected 'MODE=test…' not to contain 'runner-only-value-7f3a'`.
+
+## Final state (coordinator, 2026-11-09)
+- Review history: r1 (7f8152f) CHANGES REQUIRED R1–R4 → fix builder stopped by platform safeguards ([cyber]) → one narrow defensive attempt completed → verify review APPROVE at 2d67189 → nits N1 (attr.tree / --attr-source), N2 (never destroy work on reuse), perf (single check-attr --stdin) at 0a9e840. Coordinator uncached runner tests at 0a9e840: 130 passed. CI green.
+- Not covered (tracked for DIW-402, docs/14 §2): a concurrent same-user process can still race the window between the runner's read and git's read; DIW-402's sandbox must deny agent writes to the shared gitdir's config, config.worktree, info/, hooks/. LFS sandboxes hold pointer files; partial clones can't lazy-fetch.
