@@ -122,3 +122,4 @@ re-exported the old `inertText`, with `displayText` passing text through unchang
 - Red first: `caps combining marks split by an invisible <separator>`, 6 cases, failed before the change (CGJ
   was already capped; its expectation now has its own test). Each case checks `displayText` and `inertText`.
   The emoji and Arabic guards stay green.
+- Round 3 verification: `pnpm verify` passed (see PR body for counts); origin/main unchanged (a8d0471); screenshot rewrites (clock only) restored.
