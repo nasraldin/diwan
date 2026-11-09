@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -99,6 +99,8 @@ class CodexRun {
   intent: Intent = "run";
   /** The current turn's process, while one runs. */
   agent: AgentProcess | undefined;
+  /** The `codex --version` probe, while it runs. */
+  probe: AgentProcess | undefined;
   /** Messages from `send` not yet delivered to Codex. */
   readonly inbox: string[] = [];
   /** The current turn was interrupted to deliver a message. */
@@ -187,34 +189,42 @@ export class CodexAdapter implements AgentAdapter {
   }
 
   send(runId: string, message: string): Promise<void> {
-    const run = this.known(runId);
-    if (run.intent !== "run") {
-      return Promise.reject(new Error(`Run ${runId} is ending; the message was not delivered`));
-    }
-    run.inbox.push(message);
-    // A turn in progress is interrupted so the message lands now, not after the turn.
-    if (run.agent !== undefined) {
-      run.redirected = true;
-      run.agent.interrupt();
-    }
-    run.notify();
-    return Promise.resolve();
+    return this.withRun(runId, (run) => {
+      if (run.intent !== "run") {
+        throw new Error(`Run ${runId} is ending; the message was not delivered`);
+      }
+      run.inbox.push(message);
+      // A turn in progress is interrupted so the message lands now, not after the turn.
+      if (run.agent !== undefined) {
+        run.redirected = true;
+        run.agent.interrupt();
+      }
+      run.notify();
+    });
   }
 
   pause(runId: string): Promise<void> {
-    const run = this.known(runId);
-    if (run.intent === "run") run.intent = "pause";
-    const agent = run.agent;
-    if (agent !== undefined) this.interruptThenTerminate(agent);
-    run.notify();
-    return Promise.resolve();
+    return this.withRun(runId, (run) => {
+      if (run.intent === "run") run.intent = "pause";
+      if (run.agent !== undefined) this.interruptThenTerminate(run.agent);
+      run.notify();
+    });
   }
 
-  async stop(runId: string): Promise<void> {
-    const run = this.known(runId);
-    run.intent = "stop";
-    run.notify();
-    await run.agent?.terminate();
+  stop(runId: string): Promise<void> {
+    return this.withRun(runId, async (run) => {
+      run.intent = "stop";
+      run.notify();
+      await Promise.all([run.probe?.terminate(), run.agent?.terminate()]);
+    });
+  }
+
+  /** Runs `act` for a known run; a run the adapter does not know rejects (docs/03 §2.5). */
+  private async withRun(
+    runId: string,
+    act: (run: CodexRun) => Promise<void> | void,
+  ): Promise<void> {
+    await act(this.known(runId));
   }
 
   private known(runId: string): CodexRun {
@@ -243,6 +253,7 @@ export class CodexAdapter implements AgentAdapter {
     const onAbort = () => {
       run.intent = "stop";
       run.notify();
+      void run.probe?.terminate().catch(() => undefined);
       void run.agent?.terminate().catch(() => undefined);
     };
     context.signal.addEventListener("abort", onAbort, { once: true });
@@ -398,15 +409,16 @@ export class CodexAdapter implements AgentAdapter {
     input: string,
   ): AsyncGenerator<AdapterEvent, TurnResult, undefined> {
     const args = this.execArgs(context.workdir, schemaFile, threadId);
+    const mapper = new CodexTurnMapper(context.workdir, await realpath(context.workdir));
     const agent = await this.spawn(args, context);
     run.agent = agent;
-    const mapper = new CodexTurnMapper(context.workdir);
     try {
       // Checked after spawning: a stop or pause may have landed while it started.
       const intent = run.current();
       if (intent === "stop") void agent.terminate().catch(() => undefined);
       else if (intent === "pause") this.interruptThenTerminate(agent);
       // The prompt goes through stdin, never argv (visible to `ps`, and length-limited).
+      // A write fails only when Codex has already exited; its exit and output say why.
       await agent.write(input).catch(() => undefined);
       agent.endInput();
 
@@ -476,7 +488,7 @@ export class CodexAdapter implements AgentAdapter {
   /** `codex --version` as an agent process of this run, so it is stopped with the run. */
   private async checkVersion(context: RunContext, run: CodexRun): Promise<void> {
     const agent = await this.spawn(["--version"], context);
-    run.agent = agent;
+    run.probe = agent;
     const timer = setTimeout(() => {
       void agent.terminate().catch(() => undefined);
     }, this.probeTimeoutMs);
@@ -493,7 +505,7 @@ export class CodexAdapter implements AgentAdapter {
       assertSupportedCodexVersion(output);
     } finally {
       clearTimeout(timer);
-      run.agent = undefined;
+      run.probe = undefined;
       await agent.terminate();
     }
   }

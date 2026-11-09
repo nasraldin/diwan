@@ -135,10 +135,11 @@ export class CodexTurnMapper {
   private pendingMessage: string | null = null;
   private lastTodo = "";
 
-  private readonly workdir: string;
+  /** The worktree, as given and as resolved (Codex may report either). */
+  private readonly roots: readonly string[];
 
-  constructor(workdir: string) {
-    this.workdir = workdir;
+  constructor(...roots: readonly string[]) {
+    this.roots = roots;
   }
 
   /** The Diwan events for one Codex event. */
@@ -287,11 +288,18 @@ export class CodexTurnMapper {
   /** Codex reports absolute paths; Diwan shows them relative to the worktree. */
   private relativePath(path: string): string {
     if (!isAbsolute(path)) return path;
-    const inside = relative(this.workdir, path);
-    if (inside === "" || inside.startsWith(`..${sep}`) || inside === ".." || isAbsolute(inside)) {
-      return path;
+    for (const root of this.roots) {
+      const inside = relative(root, path);
+      if (
+        inside !== "" &&
+        inside !== ".." &&
+        !inside.startsWith(`..${sep}`) &&
+        !isAbsolute(inside)
+      ) {
+        return inside.split(sep).join("/");
+      }
     }
-    return inside.split(sep).join("/");
+    return path;
   }
 }
 
