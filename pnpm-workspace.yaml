@@ -13,6 +13,7 @@ catalog:
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
   electron: 45.2.3
+  electron-builder: 26.18.0
   embedded-postgres: 18.6.0-beta.19
   eslint: 10.14.0
   eslint-config-prettier: 10.1.8
@@ -54,6 +55,9 @@ allowBuilds:
   "@embedded-postgres/linux-x64": true
   # drizzle-kit and vite bring esbuild; its script only re-checks the platform binary.
   esbuild: false
+  # electron-builder brings it for Windows (Squirrel) installers; its script only picks a 7-Zip
+  # binary for Windows. Diwan packages the desktop app for macOS only.
+  electron-winstaller: false
 
 overrides:
   # GHSA-g3hv-75wg-m249 (DoS via globparts amplification) is fixed only in minimatch 11.0.1+.
