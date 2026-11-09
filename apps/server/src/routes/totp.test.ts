@@ -125,10 +125,7 @@ function newDeviceSignIn(server: TestServer, twoStepCode: string): Promise<Respo
 
 /**
  * Every text-like (text, varchar, char, json, jsonb, array) and bytea column in `public` that
- * contains one of these; text-like columns are compared as `::text`.
- */
-/**
- * Every text-like or bytea column in the public schema that contains any of the needles. One
+ * contains any of the needles; text-like columns are compared as `::text`. One
  * connection and one query per column: a connection per probe made this scan hundreds of
  * connect/disconnect round trips, which took over the test timeout on a busy machine.
  */

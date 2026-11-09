@@ -62,6 +62,10 @@ export async function emptyDataDir(): Promise<string> {
  * one the OS has free, so the app keeps that port instead of preferring 4310. Parallel runs
  * (other checkouts, the integration tests) then never compete for one fixed port, which would
  * move the API to another port between a test's two launches.
+ *
+ * So no e2e test exercises the first-run preference for 4310 itself: the preference rule is
+ * covered by state.test.ts ("uses the preferred port when free, and another when it is taken")
+ * and the 4310 default only by reading `PREFERRED_SERVER_PORT`.
  */
 export async function emptyAppDataDir(): Promise<string> {
   const dataDir = await emptyDataDir();
