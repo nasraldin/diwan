@@ -92,7 +92,7 @@ const DRIVER_KEY =
  * The only variables Git gets: never the runner's own environment. HOME points at a folder the
  * runner owns, and global and system settings and attributes are not read at all.
  */
-function gitEnvironment(
+export function gitEnvironment(
   gitHome: string,
   settings: readonly (readonly [string, string])[],
 ): Record<string, string> {
@@ -106,6 +106,8 @@ function gitEnvironment(
     GIT_CONFIG_GLOBAL: devNull,
     GIT_ATTR_NOSYSTEM: "1",
     GIT_TERMINAL_PROMPT: "0",
+    // An empty list: no transport at all, whatever any setting says (git(1), GIT_ALLOW_PROTOCOL).
+    GIT_ALLOW_PROTOCOL: "",
     GIT_NO_LAZY_FETCH: "1",
     GIT_NO_REPLACE_OBJECTS: "1",
     GIT_CONFIG_COUNT: String(settings.length),

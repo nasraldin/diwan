@@ -1,10 +1,13 @@
-import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { devNull, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
-import { GitFilterError, HardenedGit, UntrustedSandboxError } from "./git.js";
+import { HomeFolder } from "./home.js";
+import { GitFilterError, HardenedGit, UntrustedSandboxError, gitEnvironment } from "./git.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -185,6 +188,73 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       const worktree = await home.prepareWorktree(runSpec());
       expect(await marker()).toBe("");
       expect(await readFile(join(worktree.path, "refund.ts"), "utf8")).toBe("export {};\n");
+    });
+  });
+
+  describe("transports", () => {
+    it("gives Git an environment that allows no transport and no lazy fetch", () => {
+      const env = gitEnvironment("/home/runner-git", [["core.fsmonitor", "false"]]);
+      expect(env["GIT_ALLOW_PROTOCOL"]).toBe("");
+      expect(env["GIT_NO_LAZY_FETCH"]).toBe("1");
+      expect(env["GIT_CONFIG_COUNT"]).toBe("1");
+      expect(env["GIT_CONFIG_KEY_0"]).toBe("core.fsmonitor");
+    });
+
+    /** A main clone that is a partial clone (`--filter=blob:none`) of a local upstream. */
+    async function partialClone() {
+      const root = await mkdtemp(join(tmpdir(), "diwan-partial-"));
+      cleanups.push(() => rm(root, { recursive: true, force: true }));
+      const upstream = join(root, "upstream");
+      await mkdir(upstream);
+      git(upstream, "init", "--quiet");
+      git(upstream, "config", "uploadpack.allowFilter", "true");
+      await writeFile(join(upstream, "refund.ts"), "export {};\n");
+      git(upstream, "add", "--all");
+      git(upstream, "commit", "--quiet", "-m", "Add refund");
+      const blob = git(upstream, "rev-parse", "HEAD:refund.ts");
+      const home = await HomeFolder.open(join(root, "Diwan"));
+      const mainClone = home.mainClone("home", "ajrly");
+      await mkdir(join(home.root, "home"));
+      git(
+        join(home.root, "home"),
+        "clone",
+        "--quiet",
+        "--no-checkout",
+        "--filter=blob:none",
+        `file://${upstream}`,
+        "ajrly",
+      );
+      // The repository asks for the transport itself; the runner's environment still wins.
+      git(mainClone, "config", "protocol.file.allow", "always");
+      const main = await HardenedGit.forMainClone(mainClone, home.gitHome, "missing");
+      const present = () => {
+        try {
+          execFileSync("git", ["--no-lazy-fetch", "cat-file", "-e", blob], {
+            cwd: mainClone,
+            env: { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" },
+            stdio: "ignore",
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      return { main, blob, present };
+    }
+
+    it("doesn't fetch an object missing from a partial clone", async () => {
+      const { main, blob, present } = await partialClone();
+      expect(present()).toBe(false);
+      const result = await main.exec(["cat-file", "-p", blob]);
+      expect(result.code).not.toBe(0);
+      expect(present()).toBe(false);
+    });
+
+    it("refuses every transport, even one the repository allows", async () => {
+      const { main } = await partialClone();
+      const result = await main.exec(["fetch", "--quiet", "origin"]);
+      expect(result.code).not.toBe(0);
+      expect(result.stderr).toMatch(/transport 'file' not allowed/u);
     });
   });
 });
