@@ -11,6 +11,7 @@ export {
   type RefusalCode,
   type RefusalIssue,
   type RowStatus,
+  MAX_UNSURE_RULES,
   SCOPE_LEVELS,
   decide,
 } from "./decide.js";

@@ -83,8 +83,32 @@ export const PolicyRule = publish(
 );
 export type PolicyRule = z.infer<typeof PolicyRule>;
 
-/** Every policy rule in force, as the policy engine reads them. Rule ids are unique. */
-export const PolicyRuleSet = z.array(PolicyRule).superRefine((rules, ctx) => {
+/**
+ * The published schemas stay open so older API clients keep decoding when fields are added
+ * (docs/03). The policy engine reads rules strictly instead: a misspelt or unknown key
+ * (`branches` for `branch`, `lockd`) would otherwise be dropped and turn a conditional rule into
+ * an unconditional one, so it makes the whole policy unreadable and every action is refused.
+ */
+const StrictScope = z
+  .strictObject({ level: ScopeLevel, refId: Id.nullable().default(null) })
+  .refine((scope) => (scope.level === "global") === (scope.refId === null), {
+    message: M.scopeRefId,
+    path: ["refId"],
+  });
+
+/** {@link PolicyConditions}, refusing unknown keys at every depth. */
+export const StrictPolicyConditions = PolicyConditions.extend({
+  timeWindow: WeeklyWindow.strict().optional(),
+}).strict();
+
+/** {@link PolicyRule}, refusing unknown keys at every depth: what the policy engine accepts. */
+export const StrictPolicyRule = PolicyRule.extend({
+  scope: StrictScope,
+  conditions: StrictPolicyConditions,
+}).strict();
+
+/** Every policy rule in force, as the policy engine reads them (strict). Rule ids are unique. */
+export const PolicyRuleSet = z.array(StrictPolicyRule).superRefine((rules, ctx) => {
   const seen = new Set<string>();
   rules.forEach((rule, index) => {
     if (seen.has(rule.id)) {
@@ -161,7 +185,7 @@ export type PolicyChangeSource = z.infer<typeof PolicyChangeSource>;
  * server from who is asking, never taken from the proposal, so they are refused here.
  */
 export const PolicyRuleDraft = z.strictObject(
-  PolicyRule.omit({ createdBy: true, createdAt: true, version: true }).shape,
+  StrictPolicyRule.omit({ createdBy: true, createdAt: true, version: true }).shape,
 );
 export type PolicyRuleDraft = z.infer<typeof PolicyRuleDraft>;
 

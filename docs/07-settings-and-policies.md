@@ -50,7 +50,7 @@ Every settings UI shows the effective value, its origin scope and a lock icon.
 How an action's mode resolves (`packages/policy`):
 
 1. Global starts at the catalog default (§4); for `git.merge` the default-branch row applies unless the context says the branch is not the default.
-2. A rule applies when its scope is in the action's chain and its conditions hold. A rule whose condition needs a fact the context leaves out, or a `paths` condition that only some touched paths match (or match only when case is ignored), applies only if that makes the result stricter. Unknown never loosens.
+2. A rule applies when its scope is in the action's chain and its conditions hold. A rule whose condition needs a fact the context leaves out, or a `paths` condition that only some touched paths match (or match only when case is ignored), is unsure. Unknown never loosens: every combination of unsure rules matching or not is resolved and the strictest result wins, so the answer is at least as strict as for any value the facts could have. More than 12 unsure rules in one decision is refused (`undecidable`).
 3. At one level, locked rules beat unlocked ones, then the strictest mode wins (ties: lowest rule id).
 4. The most specific level wins, unless a more general level is locked; lower values then show "ignored: locked above".
 5. A catalog lock (🔒 in §4) can be loosened only by a Global rule you made yourself, never by a rule from "Always allow here" or from an approved proposal.
@@ -137,7 +137,7 @@ checkPolicyChange(change, ctx, rules)  // apply · decide (policy.change) · ref
 ```
 
 - **Pure and deterministic.** Time is an input (`ctx.now`, `ctx.timeZone`); no I/O, clock or randomness. The decision is plain data.
-- **Fails closed.** An unknown action, a context or a rule set that fails its `packages/contracts` schema (`ActionContext`, `PolicyRuleSet`) gives Off with a typed `refusal` (`unknown_action` · `invalid_context` · `invalid_policy`), an i18n message and one issue per bad field. Paths must be inside the repository; they are normalised (`./`, `//`, `..`, `\`) before matching.
+- **Fails closed.** An unknown action, a context or a rule set that fails its `packages/contracts` schema (`ActionContext`, `PolicyRuleSet`) gives Off with a typed `refusal` (`unknown_action` · `invalid_context` · `invalid_policy` · `undecidable`), an i18n message and one issue per bad field. Paths must be inside the repository and free of control characters; they are normalised (`./`, `//`, `..`, `\`) before matching, and `**` matches any character. The engine reads rules strictly (`StrictPolicyRule`): an unknown or misspelt key anywhere in a rule (`branches`, `lockd`) makes the policy unreadable, so every action is refused until it is fixed. The published `PolicyRule` stays open for API clients.
 
 Enforced at two layers:
 

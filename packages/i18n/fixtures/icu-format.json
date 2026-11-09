@@ -2777,9 +2777,9 @@
     {
       "id": "en validation.repoPath",
       "locale": "en-GB",
-      "message": "Use a path inside the repository. Absolute paths and paths that climb out with .. aren’t allowed.",
+      "message": "Use a path inside the repository, with no line breaks or other control characters. Absolute paths and paths that climb out with .. aren’t allowed.",
       "args": {},
-      "expected": "Use a path inside the repository. Absolute paths and paths that climb out with .. aren’t allowed."
+      "expected": "Use a path inside the repository, with no line breaks or other control characters. Absolute paths and paths that climb out with .. aren’t allowed."
     },
     {
       "id": "en validation.runnerPublicKey",
@@ -3856,6 +3856,13 @@
       "message": "A policy rule can’t be read, so Diwan refuses actions until it’s fixed. Fix it in Settings › Policies.",
       "args": {},
       "expected": "A policy rule can’t be read, so Diwan refuses actions until it’s fixed. Fix it in Settings › Policies."
+    },
+    {
+      "id": "en policy.refusal.undecidable",
+      "locale": "en-GB",
+      "message": "Too many rules depend on details this action didn’t send, so it’s refused to be safe. Send the missing details and try again.",
+      "args": {},
+      "expected": "Too many rules depend on details this action didn’t send, so it’s refused to be safe. Send the missing details and try again."
     },
     {
       "id": "en policy.changeRefusal.invalid",
@@ -6398,9 +6405,9 @@
     {
       "id": "ar validation.repoPath",
       "locale": "ar-u-nu-latn",
-      "message": "استخدم مسارًا داخل المستودع. المسار المطلق والمسار الذي يخرج منه عبر ⁦..⁩ غير مقبولين.",
+      "message": "استخدم مسارًا داخل المستودع بلا فواصل أسطر أو محارف تحكّم أخرى. المسار المطلق والمسار الذي يخرج منه عبر ⁦..⁩ غير مقبولين.",
       "args": {},
-      "expected": "استخدم مسارًا داخل المستودع. المسار المطلق والمسار الذي يخرج منه عبر ⁦..⁩ غير مقبولين."
+      "expected": "استخدم مسارًا داخل المستودع بلا فواصل أسطر أو محارف تحكّم أخرى. المسار المطلق والمسار الذي يخرج منه عبر ⁦..⁩ غير مقبولين."
     },
     {
       "id": "ar validation.runnerPublicKey",
@@ -7477,6 +7484,13 @@
       "message": "تعذّرت قراءة قاعدة من قواعد السياسة، فسيرفض ديوان الإجراءات حتى تُصلَح. أصلحها من صفحة السياسات في الإعدادات.",
       "args": {},
       "expected": "تعذّرت قراءة قاعدة من قواعد السياسة، فسيرفض ديوان الإجراءات حتى تُصلَح. أصلحها من صفحة السياسات في الإعدادات."
+    },
+    {
+      "id": "ar policy.refusal.undecidable",
+      "locale": "ar-u-nu-latn",
+      "message": "تعتمد قواعد كثيرة على تفاصيل لم تُرسَل مع هذا الإجراء، فرُفض احتياطًا. أرسل التفاصيل الناقصة وحاول مرة أخرى.",
+      "args": {},
+      "expected": "تعتمد قواعد كثيرة على تفاصيل لم تُرسَل مع هذا الإجراء، فرُفض احتياطًا. أرسل التفاصيل الناقصة وحاول مرة أخرى."
     },
     {
       "id": "ar policy.changeRefusal.invalid",

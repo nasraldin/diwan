@@ -22,7 +22,8 @@ const SPECIAL = /[.+^${}()|[\]\\]/g;
 
 /**
  * A glob as a regular expression: `*` matches within one path segment, `**` across segments
- * (a leading `**` segment also matches no segment), `?` one character. Everything else is literal.
+ * (any character, line breaks included; a leading `**` segment also matches no segment), `?` one
+ * character. Everything else is literal.
  */
 export function globToRegExp(glob: string): RegExp {
   let source = "";
@@ -32,10 +33,10 @@ export function globToRegExp(glob: string): RegExp {
       if (glob.charAt(index + 1) === "*") {
         const segmentStart = index === 0 || glob.charAt(index - 1) === "/";
         if (segmentStart && glob.charAt(index + 2) === "/") {
-          source += "(?:.*/)?";
+          source += "(?:[\\s\\S]*/)?";
           index += 2;
         } else {
-          source += ".*";
+          source += "[\\s\\S]*";
           index += 1;
         }
       } else {

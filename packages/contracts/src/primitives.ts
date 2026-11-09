@@ -122,7 +122,8 @@ export type RunUsage = z.infer<typeof RunUsage>;
 /**
  * A repository-relative path in one canonical form: `\\` becomes `/`, empty and `.` segments go,
  * `..` is resolved. `null` when the path is absolute, a drive or UNC path, escapes the
- * repository root, or names no file, so a path rule can't be dodged by spelling.
+ * repository root, or names no file, so a path rule can't be dodged by spelling. `RepoPath` also
+ * refuses control characters (newline, NUL, tab…).
  */
 export function normaliseRepoPath(path: string): string | null {
   const slashed = path.replaceAll("\\", "/");
@@ -138,8 +139,20 @@ export function normaliseRepoPath(path: string): string | null {
   return segments.length === 0 ? null : segments.join("/");
 }
 
-/** A path inside a repository; see {@link normaliseRepoPath}. Kept as given. */
+/** Whether `text` holds a C0 control character (newline, NUL, tab…) or DEL. */
+const hasControlCharacter = (text: string): boolean => {
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+};
+
+/**
+ * A path inside a repository; see {@link normaliseRepoPath}. Kept as given. Control characters
+ * are refused: a newline or NUL in a path is never a real file a rule should be judged on.
+ */
 export const RepoPath = z
   .string()
   .min(1)
-  .refine((path) => normaliseRepoPath(path) !== null, M.repoPath);
+  .refine((path) => !hasControlCharacter(path) && normaliseRepoPath(path) !== null, M.repoPath);

@@ -72,3 +72,22 @@ describe("paths are normalised before matching (review fix)", () => {
     });
   });
 });
+
+describe("R3: wildcards match every character (PR #36)", () => {
+  it.each(["infra/\nmain.tf", "infra/a\rb", "infra/ x"])("infra/** matches %j", (path) => {
+    expect(pathMatches("infra/**", path)).toBe("yes");
+    expect(pathMatches("infra/*", path)).toBe("yes");
+  });
+
+  it("refuses a context path with a control character", () => {
+    const rules = [
+      rule("files.delete", "project", "off", { locked: true, conditions: { paths: ["infra/**"] } }),
+    ];
+    expect(
+      decide("files.delete", projectContext({ paths: ["infra/\nmain.tf"] }), rules),
+    ).toMatchObject({
+      mode: "off",
+      refusal: { code: "invalid_context" },
+    });
+  });
+});

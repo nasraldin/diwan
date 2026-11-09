@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   ActionContext,
+  PolicyRule,
+  PolicyRuleDraft,
+  PolicyRuleSet,
+  StrictPolicyRule,
   PolicyChange,
   ScopeChain,
   ValidationMessage,
@@ -107,6 +111,61 @@ describe("repository paths in ActionContext (review fix)", () => {
       expect(issues).toContainEqual(
         expect.objectContaining({ path: ["paths", 0], message: ValidationMessage.repoPath }),
       );
+    },
+  );
+});
+
+describe("policy schemas refuse unknown keys (PR #36 R1)", () => {
+  const base = () => ({
+    id: W,
+    scope: { level: "project", refId: P },
+    action: "shell.exec",
+    conditions: {},
+    mode: "auto",
+    locked: false,
+    version: 1,
+    createdBy: "user",
+    createdAt: "2026-11-09T10:00:00Z",
+  });
+
+  it("the engine's rule schema refuses a misspelt condition, rule, scope or time-window field", () => {
+    const rule = base();
+    expect(StrictPolicyRule.safeParse(rule).success).toBe(true);
+    for (const broken of [
+      { ...rule, conditions: { branches: ["main"] } },
+      { ...rule, lockd: true },
+      { ...rule, scope: { ...rule.scope, extra: 1 } },
+      {
+        ...rule,
+        conditions: { timeWindow: { days: [1], start: "09:00", end: "10:00", tz: "UTC" } },
+      },
+    ]) {
+      expect(StrictPolicyRule.safeParse(broken).success, JSON.stringify(broken)).toBe(false);
+      expect(PolicyRuleSet.safeParse([broken]).success).toBe(false);
+      const draft = Object.fromEntries(
+        Object.entries(broken).filter(
+          ([key]) => !["createdBy", "createdAt", "version"].includes(key),
+        ),
+      );
+      expect(PolicyRuleDraft.safeParse(draft).success).toBe(false);
+    }
+  });
+
+  it("keeps the published PolicyRule open for older API clients", () => {
+    expect(PolicyRule.safeParse({ ...base(), lockd: true }).success).toBe(true);
+  });
+
+  it.each(["infra/\nmain.tf", "a\u0000b", "a\tb", "a\u007Fb"])(
+    "refuses a path with a control character (%j) (R3)",
+    (path) => {
+      expect(
+        ActionContext.safeParse({
+          scope: {},
+          now: "2026-11-09T10:00:00Z",
+          timeZone: "Asia/Dubai",
+          paths: [path],
+        }).success,
+      ).toBe(false);
     },
   );
 });

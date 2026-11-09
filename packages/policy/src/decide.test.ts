@@ -1,6 +1,7 @@
 import {
   ActionId,
   type AutonomyMode,
+  MODE_STRICTNESS,
   type Risk,
   type ScopeLevel,
   type WeeklyWindow,
@@ -8,7 +9,7 @@ import {
 } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
-import { SCOPE_LEVELS, decide } from "./decide.js";
+import { MAX_UNSURE_RULES, SCOPE_LEVELS, decide } from "./decide.js";
 import {
   OTHER_PROJECT,
   PROJECT,
@@ -603,5 +604,97 @@ describe("scope levels", () => {
   it("are the contracts' levels, most general first", () => {
     const levels: readonly ScopeLevel[] = SCOPE_LEVELS;
     expect(levels).toEqual(["global", "workspace", "project", "agentProfile", "workItem", "run"]);
+  });
+});
+
+describe("review fixes (PR #36)", () => {
+  describe("R1: unknown keys make the policy unreadable, never broader", () => {
+    it.each([
+      ["an unknown condition", { conditions: { branches: ["feature/*"] } }],
+      ["an unknown rule field", { lockd: true }],
+      ["an unknown scope field", { scope: { level: "project", refId: PROJECT, extra: 1 } }],
+      [
+        "an unknown time-window field",
+        { conditions: { timeWindow: { days: [1], start: "09:00", end: "10:00", tz: "UTC" } } },
+      ],
+    ])("refuses %s", (_, extra) => {
+      const malformed = { ...rule("shell.exec", "project", "auto"), ...extra };
+      const decision = decide("shell.exec", projectContext({ branch: "main" }), [malformed]);
+      expect({ mode: decision.mode, refusal: decision.refusal?.code }).toEqual({
+        mode: "off",
+        refusal: "invalid_policy",
+      });
+    });
+  });
+
+  describe("R2: unknown facts are never looser than any value they could have", () => {
+    it("an unsure Notify below can't weaken an unsure Off above", () => {
+      const workspace = rule("git.push", "workspace", "off", { conditions: { branch: "main" } });
+      const project = rule("git.push", "project", "notify", { conditions: { branch: "dev" } });
+      expect(
+        decide("git.push", projectContext({ branch: "main" }), [workspace, project]).mode,
+      ).toBe("off");
+      expect(decide("git.push", projectContext(), [workspace]).mode).toBe("off");
+      expect(decide("git.push", projectContext(), [workspace, project]).mode).toBe("off");
+    });
+
+    // A small seeded generator, so the property test is the same on every run.
+    const random = (seed: number) => () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    const MODES: AutonomyMode[] = ["off", "ask", "notify", "auto"];
+    const BRANCHES = ["main", "dev", "feature/*", "release/*"];
+    const LABELS = ["docs", "security"];
+    const VALUES = {
+      branch: ["main", "dev", "feature/a", "release/1", "other"],
+      labels: [[], ["docs"], ["security"], ["docs", "security"]],
+    };
+
+    it("holds for 400 random policies, omitting branch or labels", () => {
+      const next = random(401);
+      const choose = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
+      for (let round = 0; round < 400; round += 1) {
+        const rules = Array.from({ length: 1 + Math.floor(next() * 6) }, () => {
+          const conditions: Record<string, unknown> = {};
+          if (next() < 0.7) conditions["branch"] = choose(BRANCHES);
+          if (next() < 0.4) conditions["labels"] = [choose(LABELS)];
+          return rule("shell.exec", choose(SCOPE_LEVELS), choose(MODES), {
+            locked: next() < 0.25,
+            conditions,
+          });
+        });
+        for (const fact of ["branch", "labels"] as const) {
+          const other =
+            fact === "branch"
+              ? { labels: choose(VALUES.labels) }
+              : { branch: choose(VALUES.branch) };
+          const unknown = decide("shell.exec", fullContext(other), rules).mode;
+          for (const value of VALUES[fact]) {
+            const known = decide(
+              "shell.exec",
+              fullContext({ ...other, [fact]: value }),
+              rules,
+            ).mode;
+            expect(
+              MODE_STRICTNESS[unknown] >= MODE_STRICTNESS[known],
+              `${fact}=${JSON.stringify(value)}: ${known} but unknown gave ${unknown}\n${JSON.stringify(rules)}`,
+            ).toBe(true);
+          }
+        }
+      }
+    });
+
+    it("refuses when too many rules hang on unknown facts to check every case", () => {
+      const rules = Array.from({ length: MAX_UNSURE_RULES + 1 }, (_, index) =>
+        rule("shell.exec", "project", "auto", {
+          conditions: { diffLines: `<${String(index + 1)}` },
+        }),
+      );
+      expect(decide("shell.exec", projectContext(), rules)).toMatchObject({
+        mode: "off",
+        refusal: { code: "undecidable", messageKey: "policy.refusal.undecidable" },
+      });
+    });
   });
 });

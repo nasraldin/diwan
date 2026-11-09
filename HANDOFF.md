@@ -97,6 +97,18 @@ AC (docs/15): unit tests for every catalog action; explain output as in docs/07.
 11. **Paths (review fix 3):** `ActionContext.paths` are `RepoPath` (no absolute/escaping); matched
     after normalisation; case-only match → unknown (tightens).
 12. `ActionContext` is unpublished (internal workflow/activity contract, no HTTP route yet).
+13. **R1 (PR #36 review):** the engine validates rules with `StrictPolicyRule` / `PolicyRuleSet`
+    (unknown keys at any depth → `invalid_policy`, Off). Published `PolicyRule`, `PolicyConditions`,
+    `Scope`, `WeeklyWindow` and `Setting` stay open (openapi.test "keeps objects open" for older
+    clients). `ActionContext`, `ScopeChain`, `PolicyChange`, `PolicyRuleDraft` were already strict.
+    Follow-up for DIW-407: read stored `Setting`s strictly in the resolver.
+14. **R2:** unknown facts are resolved over every combination of unsure rules (strictest wins, ties →
+    fewest assumed). Sound but may be stricter than any real combination (facts can be correlated).
+    More than `MAX_UNSURE_RULES` (12) unsure rules → refused `undecidable` (new i18n text). Cost if
+    wrong: an over-strict Ask/Off when callers omit facts; fix by sending the facts.
+15. **R3:** `**` uses `[\s\S]`; `RepoPath` refuses C0 controls and DEL (preferred option). The
+    reviewer probe's `ActionContext.safeParse(... "infra/\nmain.tf").success === true` assertion
+    therefore fails by design; `decide` gives Off (`invalid_context`).
 
 ## Open questions
 None blocking.

@@ -29,7 +29,13 @@ export const SCOPE_LEVELS: readonly ScopeLevel[] = Object.freeze([
 const RISK_ORDER: Readonly<Record<Risk, number>> = { low: 0, medium: 1, high: 2 };
 
 /** Why `decide` refused to evaluate: the engine fails closed (docs/07 §6). */
-export type RefusalCode = "unknown_action" | "invalid_context" | "invalid_policy";
+export type RefusalCode = "unknown_action" | "invalid_context" | "invalid_policy" | "undecidable";
+
+/**
+ * Most rules whose conditions hang on unknown facts that one decision weighs. Each combination is
+ * checked (2^n), so beyond this the engine refuses (`undecidable`) rather than guess.
+ */
+export const MAX_UNSURE_RULES = 12;
 
 /** One problem in the input, as a dotted path and the i18n key of what is wrong. */
 export interface RefusalIssue {
@@ -329,15 +335,33 @@ function evaluate(
     }
   }
 
-  // Unknown facts never loosen: an unsure rule joins only when it is stricter than the result
-  // without it.
+  // Unknown facts never loosen: the answer must be at least as strict as it would be for any
+  // value the unknown facts could take. Each unsure rule may match or not, so every combination
+  // is resolved and the strictest wins (ties: the one assuming the fewest rules). Facts can be
+  // correlated, so some combinations can't happen; checking them anyway only errs on the strict side.
   const certain = candidates.filter((candidate) => candidate.certain);
-  const first = resolve(levels, base, certain);
-  const firstMode = first.values.get(first.effective)?.mode ?? base.mode;
-  const tightening = candidates.filter(
-    (candidate) => !candidate.certain && strictness(candidate.rule.mode) > strictness(firstMode),
-  );
-  const final = tightening.length > 0 ? resolve(levels, base, [...certain, ...tightening]) : first;
+  const unsure = candidates
+    .filter((candidate) => !candidate.certain)
+    .sort((a, b) => (a.rule.id < b.rule.id ? -1 : a.rule.id > b.rule.id ? 1 : 0));
+  if (unsure.length > MAX_UNSURE_RULES) {
+    return refuse(entry.id, "undecidable", "policy.refusal.undecidable", []);
+  }
+  let final = resolve(levels, base, certain);
+  let finalStrictness = strictness(final.values.get(final.effective)?.mode ?? base.mode);
+  let finalAssumed = 0;
+  for (let mask = 1; mask < 2 ** unsure.length; mask += 1) {
+    const assumed = unsure.filter((_, index) => (mask & (1 << index)) !== 0);
+    const option = resolve(levels, base, [...certain, ...assumed]);
+    const optionStrictness = strictness(option.values.get(option.effective)?.mode ?? base.mode);
+    if (
+      optionStrictness > finalStrictness ||
+      (optionStrictness === finalStrictness && assumed.length < finalAssumed)
+    ) {
+      final = option;
+      finalStrictness = optionStrictness;
+      finalAssumed = assumed.length;
+    }
+  }
 
   const effectiveValue = final.values.get(final.effective) ?? {
     mode: base.mode,
