@@ -70,7 +70,7 @@ docs-only PR. That spends the owner's private-repo Actions minutes.
 - `turbo.json`: `futureFlags.affectedUsingTaskInputs`, `package.json` + `pnpm-workspace.yaml` in
   `globalDependencies`; `apps/desktop/turbo.json` test inputs `$TURBO_ROOT$/deploy/**`.
 - `ci.yml`: `changes` job; `verify` uses `--affected` on PRs; `swift client` gated by `if:`.
-- docs/16 §7 CI, docs/13 Swift line.
+- docs/16 §8 CI, docs/13 Swift line.
 - Probes (`turbo run build lint typecheck test --affected --dry-run=json`, base = parent commit
   with this branch's turbo.json; full run = 52 tasks):
   - docs-only (README.md, docs/14): 0 tasks

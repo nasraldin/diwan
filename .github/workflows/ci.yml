@@ -15,7 +15,7 @@ concurrency:
 env:
   TURBO_TELEMETRY_DISABLED: "1"
 
-# A pull request runs only the checks its change can affect (docs/16 §7):
+# A pull request runs only the checks its change can affect (docs/16 §8):
 # - verify always checks formatting, then builds, lints, typechecks and tests only the Turborepo
 #   tasks whose inputs the change touches (turbo.json declares them; a change to a global
 #   dependency or the lockfile selects every task). Push to main runs every task.
