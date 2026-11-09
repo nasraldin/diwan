@@ -17,18 +17,18 @@ Redacted: hook output (one hook pair kept), plugin, MCP, skill, agent and comman
 working-folder paths (`{{CWD}}`, `/Users/owner`), thinking signatures, credential expiry. Nothing
 else was changed.
 
-| File | Source | What |
-|---|---|---|
-| `ok.jsonl` | captured | “Reply with exactly: OK”: init, one assistant text, `rate_limit_event` (allowed), result with usage |
-| `question.jsonl` | captured | `AskUserQuestion` through the stdio permission host, answered “Tea” |
-| `tools.jsonl` | captured | `acceptEdits`: a `Write` the mode allows, a `Bash` command denied through the host |
-| `interrupt.jsonl` | captured | the `interrupt` control request mid-turn: `error_during_execution`, exit 1 |
-| `signed-out.jsonl` | captured | empty `CLAUDE_CONFIG_DIR`: `authentication_failed`, “Not logged in · Please run /login” |
-| `rate-limited.synthesised.jsonl` | synthesised | usage limit: `rate_limit_event` `rejected` with `resetsAt` (SDKRateLimitEvent), assistant `error: "rate_limit"` (SDKAssistantMessageError), result `is_error`, `api_error_status: 429`, text from the errors page (“You've hit your session limit · resets …”); shapes copied from the captures |
-| `crash.synthesised.jsonl` | synthesised | the real start, then exit 1 with stderr and no result |
-| `malformed-line.synthesised.jsonl` | synthesised | `ok.jsonl` plus one non-JSON stdout line |
-| `long-line.synthesised.jsonl` | synthesised | `ok.jsonl` with a 1.5 Mi-character assistant text (arrives in `cut` pieces) |
-| `unsupported-version.synthesised.jsonl` | synthesised | `claude --version` says 2.0.5 |
+| File                                    | Source      | What                                                                                                                                                                                                                                                                                            |
+| --------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ok.jsonl`                              | captured    | “Reply with exactly: OK”: init, one assistant text, `rate_limit_event` (allowed), result with usage                                                                                                                                                                                             |
+| `question.jsonl`                        | captured    | `AskUserQuestion` through the stdio permission host, answered “Tea”                                                                                                                                                                                                                             |
+| `tools.jsonl`                           | captured    | `acceptEdits`: a `Write` the mode allows, a `Bash` command denied through the host                                                                                                                                                                                                              |
+| `interrupt.jsonl`                       | captured    | the `interrupt` control request mid-turn: `error_during_execution`, exit 1                                                                                                                                                                                                                      |
+| `signed-out.jsonl`                      | captured    | empty `CLAUDE_CONFIG_DIR`: `authentication_failed`, “Not logged in · Please run /login”                                                                                                                                                                                                         |
+| `rate-limited.synthesised.jsonl`        | synthesised | usage limit: `rate_limit_event` `rejected` with `resetsAt` (SDKRateLimitEvent), assistant `error: "rate_limit"` (SDKAssistantMessageError), result `is_error`, `api_error_status: 429`, text from the errors page (“You've hit your session limit · resets …”); shapes copied from the captures |
+| `crash.synthesised.jsonl`               | synthesised | the real start, then exit 1 with stderr and no result                                                                                                                                                                                                                                           |
+| `malformed-line.synthesised.jsonl`      | synthesised | `ok.jsonl` plus one non-JSON stdout line                                                                                                                                                                                                                                                        |
+| `long-line.synthesised.jsonl`           | synthesised | `ok.jsonl` with a 1.5 Mi-character assistant text (arrives in `cut` pieces)                                                                                                                                                                                                                     |
+| `unsupported-version.synthesised.jsonl` | synthesised | `claude --version` says 2.0.5                                                                                                                                                                                                                                                                   |
 
 Sources for the protocol: code.claude.com/docs/en/headless, /agent-sdk/typescript (`SDKMessage`,
 `SDKResultMessage`, `SDKRateLimitEvent`, `SDKAssistantMessageError`, tool input/output types),

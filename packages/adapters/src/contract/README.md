@@ -15,8 +15,18 @@ describeAdapterContract({
   name: "codex",
   makeAdapter: (executable) => new CodexAdapter({ executable, graceMs: 500 }),
   scenarios: {
-    finish, activity, question, usage, rateLimited, agentError,
-    crash, malformedLine, longLine, cancel, pause, unsupportedVersion,
+    finish,
+    activity,
+    question,
+    usage,
+    rateLimited,
+    agentError,
+    crash,
+    malformedLine,
+    longLine,
+    cancel,
+    pause,
+    unsupportedVersion,
   },
 });
 ```
@@ -27,23 +37,23 @@ complete example.
 
 ## What it checks
 
-| Case | The adapter must |
-|---|---|
-| start | yield `started { adapter: id, adapterVersion ⊇ version }` first; run the CLI in `RunContext.workdir` with `RunContext.env` (a runner-only variable must not reach it); get `CONTRACT_PROMPT` to the CLI (argv or stdin); register every process; write raw output to `RunContext.output` |
-| activity | yield the scenario's expected events in order (partial match) |
-| question | yield `question { questionId (uuid), text }`, deliver `send(runId, answer)` to the CLI, finish `succeeded` |
-| usage | yield exactly the expected `usage` events. **Each is the usage since the previous one**, so the run's total is their sum (UsageRecord per event) |
-| rate_limited | yield `rate_limited { resetAt }` (ISO time or null), end the stream **without** `finished` and without `error`; the runner then pauses the run |
-| finish | end with exactly one `finished { succeeded }`, nothing after it |
-| agent error | yield `error { retryable }` then `finished { failed }` |
-| CLI missing | yield a non-retryable `error` and `finished { failed }` (never throw); `detect()` says not installed |
-| unsupported version | fail the run (non-retryable) before the agent gets the prompt |
-| crash | `error` + `finished { failed }` when the CLI exits without finishing |
-| malformed line | log it, skip it, carry on |
-| long line | handle a stdout line longer than 1 Mi characters, which arrives in `cut` pieces |
-| cancel | `stop()` or aborting `RunContext.signal` ends the CLI and the stream with `finished { cancelled }`; a stop before the stream is read means the CLI never starts |
-| pause | `pause()` ends the CLI and the stream without `finished` |
-| unknown run | `send`, `pause`, `stop` reject |
+| Case                | The adapter must                                                                                                                                                                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| start               | yield `started { adapter: id, adapterVersion ⊇ version }` first; run the CLI in `RunContext.workdir` with `RunContext.env` (a runner-only variable must not reach it); get `CONTRACT_PROMPT` to the CLI (argv or stdin); register every process; write raw output to `RunContext.output` |
+| activity            | yield the scenario's expected events in order (partial match)                                                                                                                                                                                                                            |
+| question            | yield `question { questionId (uuid), text }`, deliver `send(runId, answer)` to the CLI, finish `succeeded`                                                                                                                                                                               |
+| usage               | yield exactly the expected `usage` events. **Each is the usage since the previous one**, so the run's total is their sum (UsageRecord per event)                                                                                                                                         |
+| rate_limited        | yield `rate_limited { resetAt }` (ISO time or null), end the stream **without** `finished` and without `error`; the runner then pauses the run                                                                                                                                           |
+| finish              | end with exactly one `finished { succeeded }`, nothing after it                                                                                                                                                                                                                          |
+| agent error         | yield `error { retryable }` then `finished { failed }`                                                                                                                                                                                                                                   |
+| CLI missing         | yield a non-retryable `error` and `finished { failed }` (never throw); `detect()` says not installed                                                                                                                                                                                     |
+| unsupported version | fail the run (non-retryable) before the agent gets the prompt                                                                                                                                                                                                                            |
+| crash               | `error` + `finished { failed }` when the CLI exits without finishing                                                                                                                                                                                                                     |
+| malformed line      | log it, skip it, carry on                                                                                                                                                                                                                                                                |
+| long line           | handle a stdout line longer than 1 Mi characters, which arrives in `cut` pieces                                                                                                                                                                                                          |
+| cancel              | `stop()` or aborting `RunContext.signal` ends the CLI and the stream with `finished { cancelled }`; a stop before the stream is read means the CLI never starts                                                                                                                          |
+| pause               | `pause()` ends the CLI and the stream without `finished`                                                                                                                                                                                                                                 |
+| unknown run         | `send`, `pause`, `stop` reject                                                                                                                                                                                                                                                           |
 
 Every event is also validated against `RunEvent` from `@diwan/contracts` (with the envelope the
 runner adds and its text shortening), so whatever passes here is accepted by the server.

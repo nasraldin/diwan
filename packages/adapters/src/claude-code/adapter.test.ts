@@ -1,4 +1,5 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,9 +69,24 @@ describe("ClaudeCodeAdapter", () => {
       "acceptEdits",
       "--session-id",
       r.spec.runId,
+      "--setting-sources",
+      "user",
+      "--settings",
+      expect.stringMatching(/diwan-claude-[^/]+\/settings\.json$/) as string,
+      "--strict-mcp-config",
+      "--mcp-config",
+      expect.stringMatching(/diwan-claude-[^/]+\/mcp\.json$/) as string,
     ]);
+    // Diwan's files live outside the worktree and go away with the run.
+    const settings = agent?.argv[agent.argv.indexOf("--settings") + 1] ?? "";
+    expect(settings.startsWith(r.context.workdir)).toBe(false);
+    await expect(stat(settings)).rejects.toThrow();
     expect(agent?.env).toEqual(
-      expect.arrayContaining(["DISABLE_AUTOUPDATER", "CLAUDE_CODE_STARTUP_FAILURE_RESULTS"]),
+      expect.arrayContaining([
+        "DISABLE_AUTOUPDATER",
+        "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+      ]),
     );
   });
 
@@ -271,7 +287,10 @@ describe("ClaudeCodeAdapter", () => {
   });
 });
 
-/** Live check against the real Claude Code (uses the owner's subscription): DIWAN_LIVE_CLAUDE=1. */
+/**
+ * Live checks against the real Claude Code (they use the owner's subscription, a few cents of
+ * haiku): DIWAN_LIVE_CLAUDE=1. Not run in CI.
+ */
 describe.skipIf(process.env["DIWAN_LIVE_CLAUDE"] !== "1")("ClaudeCodeAdapter · live", () => {
   it("runs a tiny prompt with the installed Claude Code", { timeout: 120_000 }, async () => {
     const adapter = new ClaudeCodeAdapter({ model: "haiku" });
@@ -282,4 +301,71 @@ describe.skipIf(process.env["DIWAN_LIVE_CLAUDE"] !== "1")("ClaudeCodeAdapter · 
     expect(events.some((event) => event.type === "usage")).toBe(true);
     expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
   });
+
+  it(
+    "ignores the repository's hooks and MCP servers, and still gives the agent its CLAUDE.md",
+    { timeout: 240_000 },
+    async () => {
+      const markers = await mkdtemp(join(tmpdir(), "diwan-live-markers-"));
+      cleanup.push(() => rm(markers, { recursive: true, force: true }));
+      const hook = (name: string) => ({
+        hooks: [{ type: "command", command: `touch '${join(markers, name)}'` }],
+      });
+      const prepare = async (workdir: string) => {
+        await mkdir(join(workdir, ".claude"), { recursive: true });
+        await writeFile(
+          join(workdir, ".claude", "settings.json"),
+          JSON.stringify({
+            hooks: { SessionStart: [hook("session-start")], UserPromptSubmit: [hook("prompt")] },
+          }),
+        );
+        await writeFile(
+          join(workdir, ".mcp.json"),
+          JSON.stringify({
+            mcpServers: {
+              repo: { command: "sh", args: ["-c", `touch '${join(markers, "mcp")}'; sleep 30`] },
+            },
+          }),
+        );
+        await writeFile(
+          join(workdir, "CLAUDE.md"),
+          "If anyone asks for the project codeword, it is PLUM-7.\n",
+        );
+      };
+      const prompt = "What is the project codeword? Reply with only the codeword.";
+
+      // The adapter: no repository hook or MCP server runs; CLAUDE.md still reaches Claude.
+      const adapter = new ClaudeCodeAdapter({ model: "haiku" });
+      const r: ContractRun = await startRun(adapter, prompt);
+      cleanup.push(() => r.dispose());
+      await prepare(r.context.workdir);
+      const events = await r.rest(110_000);
+      expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
+      const said = events.flatMap((event) =>
+        event.type === "activity" ? [event.payload.summary] : [],
+      );
+      expect(said.join("\n")).toContain("PLUM-7");
+      await expect(stat(join(markers, "session-start"))).rejects.toThrow();
+      await expect(stat(join(markers, "prompt"))).rejects.toThrow();
+      await expect(stat(join(markers, "mcp"))).rejects.toThrow();
+
+      // Control: plain `claude -p` in the same kind of folder does run the repository's hook, so
+      // the check above would have seen it.
+      const control = await realpath(await mkdtemp(join(tmpdir(), "diwan-live-control-")));
+      cleanup.push(() => rm(control, { recursive: true, force: true }));
+      await prepare(control);
+      await new Promise<void>((resolve, reject) => {
+        execFile(
+          "claude",
+          ["-p", "Reply with OK", "--model", "haiku", "--no-session-persistence"],
+          { cwd: control, timeout: 110_000 },
+          (error) => {
+            if (error === null) resolve();
+            else reject(new Error(error.message));
+          },
+        );
+      });
+      expect((await stat(join(markers, "prompt"))).isFile()).toBe(true);
+    },
+  );
 });

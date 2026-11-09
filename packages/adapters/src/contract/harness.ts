@@ -91,7 +91,10 @@ export interface ContractRun {
 
 export const CONTRACT_PROMPT = "Diwan contract prompt 7f3c: reply with OK";
 
-export async function startRun(adapter: AgentAdapter): Promise<ContractRun> {
+export async function startRun(
+  adapter: AgentAdapter,
+  prompt: string = CONTRACT_PROMPT,
+): Promise<ContractRun> {
   const workdir = await realpath(await mkdtemp(join(tmpdir(), "diwan-contract-run-")));
   const abort = new AbortController();
   const output: ContractRun["output"] = [];
@@ -105,7 +108,7 @@ export async function startRun(adapter: AgentAdapter): Promise<ContractRun> {
     taskKey: "DIW-1",
     slug: "contract",
     baseBranch: "main",
-    prompt: CONTRACT_PROMPT,
+    prompt,
     secrets: [],
   };
   // Built the way RunManager builds it: an allow-list of the runner's environment plus the run's

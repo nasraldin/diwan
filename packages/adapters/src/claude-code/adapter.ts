@@ -12,6 +12,7 @@ import {
 } from "../adapter.js";
 import { AgentProcess, type ExitStatus, ProcessGroupError } from "../process.js";
 import { LineAssembler } from "./lines.js";
+import { type ClaudeSession, prepareSession } from "./session.js";
 import { answerInput, ClaudeTranslator, type PendingQuestion } from "./translate.js";
 import {
   ClaudeCodeVersionError,
@@ -63,12 +64,15 @@ const ENV_ALLOWLIST = [
 
 /**
  * Set for every run (code.claude.com/docs/en/env-vars): the CLI must not replace itself with an
- * untested version in the middle of an unattended run, and a refused start must still end with a
- * result message that says why.
+ * untested version in the middle of an unattended run; a refused start must still end with a
+ * result message that says why; and no auto memory, which lives outside the worktree and would
+ * carry what one run wrote into the next one's system prompt (P1: git and the handoff note are
+ * the state).
  */
 const RUN_ENV = {
   DISABLE_AUTOUPDATER: "1",
   CLAUDE_CODE_STARTUP_FAILURE_RESULTS: "1",
+  CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",
 } as const;
 
 /** stderr lines kept to explain a crash. */
@@ -92,6 +96,8 @@ interface ClaudeRun {
   early: string[];
   /** Interrupt requests sent so far, for unique request ids. */
   interrupts: number;
+  /** Diwan's settings, MCP config and project instructions for this run. */
+  session: ClaudeSession | undefined;
 }
 
 /** What one run's output loop has seen. */
@@ -164,6 +170,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       questions: [],
       early: [],
       interrupts: 0,
+      session: undefined,
     };
     // Registered now, not when the stream is first read: pause and stop may come before that.
     this.runs.set(spec.runId, run);
@@ -251,9 +258,25 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         return;
       }
 
+      let session: ClaudeSession;
+      try {
+        session = await prepareSession(context.workdir, run.spec.runId);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        yield {
+          type: "error",
+          payload: {
+            message: `Diwan couldn’t prepare Claude Code’s settings for this run (${reason}). Check that the temporary folder is writable, then retry the run.`,
+            retryable: true,
+          },
+        };
+        yield { type: "finished", payload: { outcome: "failed" } };
+        return;
+      }
+      run.session = session;
       let agent: AgentProcess;
       try {
-        agent = await AgentProcess.start(this.executable, this.args(run.spec), {
+        agent = await AgentProcess.start(this.executable, this.args(run.spec, session), {
           cwd: context.workdir,
           env: { ...context.env, ...RUN_ENV },
         });
@@ -317,6 +340,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       context.signal.removeEventListener("abort", onAbort);
       run.inputOpen = false;
       if (run.agent !== undefined) await this.terminate(run.agent);
+      await run.session?.dispose();
       this.runs.delete(run.spec.runId);
     }
   }
@@ -394,7 +418,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     yield { type: "finished", payload: { outcome: "failed" } };
   }
 
-  private args(spec: RunSpec): string[] {
+  private args(spec: RunSpec, session: ClaudeSession): string[] {
     return [
       "-p",
       "--input-format",
@@ -410,6 +434,8 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       // The run id names the session, so a run can be found (and resumed) by its id.
       "--session-id",
       spec.runId,
+      // Configuration from the owner and from Diwan only, never from the repository.
+      ...session.args,
       ...(this.model === undefined ? [] : ["--model", this.model]),
     ];
   }
