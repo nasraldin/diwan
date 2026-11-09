@@ -187,6 +187,8 @@ Defensive changes only, each with an ordinary regression test.
   path) so LFS sandboxes get real content.
 
 ## Verification
+- Approval notes round (N1, N2, perf): `pnpm verify --force` → `Tasks: 49 successful, 49 total`;
+  runner `Tests 130 passed (130)`, desktop `137 passed | 11 skipped`.
 - Review round, head 55bb1c6 (origin/main 27194ff merged): `pnpm verify --force` →
   `Tasks: 49 successful, 49 total`; runner `Tests 127 passed (127)`. One earlier run had the
   desktop e2e (`e2e/app.e2e.test.ts`, control plane `start_failed`) fail once; it passed on the
