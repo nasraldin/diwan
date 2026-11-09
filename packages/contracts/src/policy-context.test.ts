@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+
+import { ActionContext, PolicyChange, ScopeChain, ValidationMessage } from "./index.js";
+
+const W = "00000000-0000-4000-8000-000000000001";
+const P = "00000000-0000-4000-8000-000000000002";
+const A = "00000000-0000-4000-8000-000000000003";
+const I = "00000000-0000-4000-8000-000000000004";
+const R = "00000000-0000-4000-8000-000000000005";
+
+describe("ScopeChain (docs/07 §2)", () => {
+  it("accepts a full chain and an empty one", () => {
+    expect(
+      ScopeChain.parse({
+        workspaceId: W,
+        projectId: P,
+        agentProfileId: A,
+        workItemId: I,
+        runId: R,
+      }),
+    ).toEqual({ workspaceId: W, projectId: P, agentProfileId: A, workItemId: I, runId: R });
+    expect(ScopeChain.parse({})).toEqual({
+      workspaceId: null,
+      projectId: null,
+      agentProfileId: null,
+      workItemId: null,
+      runId: null,
+    });
+  });
+
+  it.each([
+    [{ projectId: P }, "workspaceId"],
+    [{ workspaceId: W, workItemId: I }, "projectId"],
+    [{ workspaceId: W, projectId: P, agentProfileId: A, runId: R }, "workItemId"],
+    [{ workspaceId: W, projectId: P, workItemId: I, runId: R }, "agentProfileId"],
+  ])("refuses a skipped level (%j needs %s)", (chain, missing) => {
+    const issues = ScopeChain.safeParse(chain).error?.issues ?? [];
+    expect(issues).toContainEqual(
+      expect.objectContaining({ path: [missing], message: ValidationMessage.scopeChain }),
+    );
+  });
+
+  it("refuses unknown fields, so a misspelt id is never silently dropped", () => {
+    expect(ScopeChain.safeParse({ workspace: W }).success).toBe(false);
+  });
+});
+
+describe("ActionContext (docs/07 §6)", () => {
+  const minimal = { scope: {}, now: "2026-11-09T10:00:00Z", timeZone: "Asia/Dubai" };
+
+  it("needs the time and time zone, and leaves every fact unknown by default", () => {
+    expect(ActionContext.parse(minimal)).toMatchObject({
+      branch: null,
+      isDefaultBranch: null,
+      paths: null,
+      labels: null,
+      diffLines: null,
+      risk: null,
+    });
+    expect(ActionContext.safeParse({ scope: {} }).success).toBe(false);
+  });
+
+  it("refuses unknown fields and bad facts", () => {
+    expect(ActionContext.safeParse({ ...minimal, branchName: "main" }).success).toBe(false);
+    expect(ActionContext.safeParse({ ...minimal, diffLines: -1 }).success).toBe(false);
+    expect(ActionContext.safeParse({ ...minimal, timeZone: "+04:00" }).success).toBe(false);
+  });
+});
+
+describe("PolicyChange", () => {
+  it("is a set or a remove, proposed by the owner, the Assistant or an agent", () => {
+    expect(PolicyChange.safeParse({ kind: "remove", proposedBy: "agent", ruleId: W }).success).toBe(
+      true,
+    );
+    expect(
+      PolicyChange.safeParse({ kind: "remove", proposedBy: "manager", ruleId: W }).success,
+    ).toBe(false);
+    expect(PolicyChange.safeParse({ kind: "rename", proposedBy: "owner" }).success).toBe(false);
+  });
+});

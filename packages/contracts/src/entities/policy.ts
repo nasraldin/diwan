@@ -2,7 +2,15 @@ import { z } from "zod";
 
 import { ActionId, AutonomyMode } from "../actions.js";
 import { ValidationMessage as M } from "../messages.js";
-import { Id, NumericComparison, Risk, Timestamp, Usd, WeeklyWindow } from "../primitives.js";
+import {
+  Id,
+  NumericComparison,
+  Risk,
+  TimeZone,
+  Timestamp,
+  Usd,
+  WeeklyWindow,
+} from "../primitives.js";
 import { publish } from "../registry.js";
 import { AgentRole } from "./agent-profile.js";
 
@@ -69,3 +77,67 @@ export const PolicyRule = publish(
   "PolicyRule",
 );
 export type PolicyRule = z.infer<typeof PolicyRule>;
+
+/**
+ * Where an action happens: the ids of each scope level below Global (docs/07 §2). A level is
+ * left `null` when the action is not inside one. Each id needs the level above it, so a caller
+ * cannot skip a level whose rules or locks would apply: a project needs its workspace, a work
+ * item its project, and a run its work item and agent profile.
+ */
+export const ScopeChain = z
+  .strictObject({
+    workspaceId: Id.nullable().default(null),
+    projectId: Id.nullable().default(null),
+    agentProfileId: Id.nullable().default(null),
+    workItemId: Id.nullable().default(null),
+    runId: Id.nullable().default(null),
+  })
+  .superRefine((chain, ctx) => {
+    const needs = (field: keyof typeof chain, parent: keyof typeof chain): void => {
+      if (chain[field] !== null && chain[parent] === null) {
+        ctx.addIssue({ code: "custom", message: M.scopeChain, path: [parent] });
+      }
+    };
+    needs("projectId", "workspaceId");
+    needs("workItemId", "projectId");
+    needs("runId", "workItemId");
+    needs("runId", "agentProfileId");
+  });
+export type ScopeChain = z.infer<typeof ScopeChain>;
+
+/**
+ * What the policy engine knows about one action (docs/07 §5, §6). `now` and `timeZone` make the
+ * decision a pure function of its input. A `null` fact is unknown: a rule whose condition needs it
+ * applies only when that makes the decision stricter.
+ */
+export const ActionContext = z.strictObject({
+  scope: ScopeChain,
+  now: Timestamp.describe("The time of the action; time windows are read in `timeZone`"),
+  timeZone: TimeZone.describe("The owner's time zone"),
+  branch: z.string().min(1).nullable().default(null),
+  isDefaultBranch: z
+    .boolean()
+    .nullable()
+    .default(null)
+    .describe("Whether `branch` is the repository's default branch; unknown counts as yes"),
+  paths: z.array(z.string().min(1)).nullable().default(null).describe("Paths the action touches"),
+  labels: z.array(z.string().min(1)).nullable().default(null).describe("Labels of the work item"),
+  diffLines: z.int().nonnegative().nullable().default(null),
+  filesChanged: z.int().nonnegative().nullable().default(null),
+  costUsd: Usd.nullable().default(null).describe("Cost of the work item so far"),
+  provider: z.string().min(1).nullable().default(null),
+  profile: z.string().min(1).nullable().default(null),
+  risk: Risk.nullable().default(null).describe("Raises the action's risk; never lowers it"),
+});
+export type ActionContext = z.infer<typeof ActionContext>;
+
+/** Who proposes a policy change. Agents and the Assistant can only propose (P4). */
+export const PolicyChangeSource = z.enum(["owner", "assistant", "agent"]);
+export type PolicyChangeSource = z.infer<typeof PolicyChangeSource>;
+
+/** A proposed change to the policy rules: add or replace one rule, or remove one. */
+export const PolicyChange = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("set"), proposedBy: PolicyChangeSource, rule: PolicyRule }),
+  z.strictObject({ kind: z.literal("remove"), proposedBy: PolicyChangeSource, ruleId: Id }),
+]);
+export type PolicyChange = z.infer<typeof PolicyChange>;
