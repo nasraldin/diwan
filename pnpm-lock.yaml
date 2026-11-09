@@ -612,6 +612,13 @@ importers:
         version: 4.6.7
 
   packages/policy:
+    dependencies:
+      '@diwan/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@diwan/i18n':
+        specifier: workspace:*
+        version: link:../i18n
     devDependencies:
       '@diwan/eslint-config':
         specifier: workspace:*

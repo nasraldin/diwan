@@ -78,6 +78,18 @@ export const PolicyRule = publish(
 );
 export type PolicyRule = z.infer<typeof PolicyRule>;
 
+/** Every policy rule in force, as the policy engine reads them. Rule ids are unique. */
+export const PolicyRuleSet = z.array(PolicyRule).superRefine((rules, ctx) => {
+  const seen = new Set<string>();
+  rules.forEach((rule, index) => {
+    if (seen.has(rule.id)) {
+      ctx.addIssue({ code: "custom", message: M.ruleIdsUnique, path: [index, "id"] });
+    }
+    seen.add(rule.id);
+  });
+});
+export type PolicyRuleSet = z.infer<typeof PolicyRuleSet>;
+
 /**
  * Where an action happens: the ids of each scope level below Global (docs/07 §2). A level is
  * left `null` when the action is not inside one. Each id needs the level above it, so a caller

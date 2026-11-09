@@ -167,6 +167,7 @@
   "validation.recoveryCode": "Enter a recovery code as it’s written, like ABCDE-FGHJK.",
   "validation.refreshToken": "Diwan can’t renew this session. Sign in again on this device.",
   "validation.runnerPublicKey": "Diwan can’t read this machine’s key. Use the install command on it again.",
+  "validation.ruleIdsUnique": "Each rule needs its own id. Another rule here already uses this one.",
   "validation.scopeChain": "Fill this in too. A project needs its workspace, a work item its project, and a run its work item and agent.",
   "validation.scopeRefId": "Global applies everywhere, so it has no target. Every other scope needs one.",
   "validation.setupCode": "Enter the setup code as the server printed it, like ABCD-EFGH-JKMN.",

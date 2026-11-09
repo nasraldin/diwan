@@ -2782,6 +2782,13 @@
       "expected": "Diwan can’t read this machine’s key. Use the install command on it again."
     },
     {
+      "id": "en validation.ruleIdsUnique",
+      "locale": "en-GB",
+      "message": "Each rule needs its own id. Another rule here already uses this one.",
+      "args": {},
+      "expected": "Each rule needs its own id. Another rule here already uses this one."
+    },
+    {
       "id": "en validation.scopeChain",
       "locale": "en-GB",
       "message": "Fill this in too. A project needs its workspace, a work item its project, and a run its work item and agent.",
@@ -6387,6 +6394,13 @@
       "message": "تعذّر على ديوان قراءة مفتاح هذا الجهاز. شغّل أمر التثبيت عليه من جديد.",
       "args": {},
       "expected": "تعذّر على ديوان قراءة مفتاح هذا الجهاز. شغّل أمر التثبيت عليه من جديد."
+    },
+    {
+      "id": "ar validation.ruleIdsUnique",
+      "locale": "ar-u-nu-latn",
+      "message": "لكل قاعدة معرّف خاص بها، وهذا المعرّف تستخدمه قاعدة أخرى هنا.",
+      "args": {},
+      "expected": "لكل قاعدة معرّف خاص بها، وهذا المعرّف تستخدمه قاعدة أخرى هنا."
     },
     {
       "id": "ar validation.scopeChain",
