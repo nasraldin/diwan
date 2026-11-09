@@ -153,6 +153,7 @@ describe("usage capture and the Usage view (DIW-114)", () => {
       exactCostUsd: 0.52,
       estimatedCostUsd: 0,
       unpricedTokens: 0,
+      capped: false,
     });
     const claude = summary.accounts.find((each) => each.account.id === accounts.claude);
     expect(claude).toMatchObject({
@@ -184,6 +185,7 @@ describe("usage capture and the Usage view (DIW-114)", () => {
       cacheTokens: 60,
       costUsd: 1.52,
       exact: true,
+      capped: false,
     });
   });
 
@@ -228,6 +230,7 @@ describe("usage capture and the Usage view (DIW-114)", () => {
       exactCostUsd: 0,
       estimatedCostUsd: 0.3,
       unpricedTokens: 1_240,
+      capped: false,
     });
     const byId = new Map(summary.accounts.map((each) => [each.account.id, each]));
     expect(byId.get(accounts.claude)).toMatchObject({
@@ -291,6 +294,56 @@ describe("usage capture and the Usage view (DIW-114)", () => {
     });
   });
 
+  it("sums past int64 and past 2^53 − 1 without failing or rounding silently (DIW-114 security review)", async () => {
+    const { server, start, send, usage, accounts } = await setup();
+    const run = await start("claude", "Huge usage");
+    await send(run.id, [
+      event(run.id, 0, "2026-11-10T08:00:00.000Z", "usage", tokens(1, 1, 1, 0.01, true)),
+    ]);
+    // Rows the contract would never let in, written straight to the table: the sums must still
+    // come back (numeric, not int64) and say they are capped.
+    const admin = new pg.Client({ connectionString: server.database.url });
+    await admin.connect();
+    const max = "9223372036854775807"; // int64
+    for (let seq = 1; seq <= 3; seq += 1) {
+      await admin.query(
+        `INSERT INTO usage_records (run_id, seq, provider_account_id, at, input_tokens, output_tokens, cache_tokens, cost_micro_usd, exact)
+         VALUES ($1, $2, $3, '2026-11-10T08:00:00Z', $4, $4, $4, $4, true)`,
+        [run.id, 100 + seq, accounts.claude, max],
+      );
+    }
+    await admin.end();
+    const summary = await usage();
+    expect(summary.totals).toMatchObject({
+      inputTokens: Number.MAX_SAFE_INTEGER,
+      exactCostUsd: Number.MAX_SAFE_INTEGER / 1_000_000,
+      capped: true,
+    });
+    expect(summary.accounts.find((each) => each.account.id === accounts.claude)?.usage.capped).toBe(
+      true,
+    );
+    expect(summary.runs[0]?.usage.capped).toBe(true);
+    // Just past 2^53 − 1 but well inside int64: capped too, not rounded.
+    const fresh = await setup();
+    const small = await fresh.start("claude", "Past 2^53");
+    await fresh.send(small.id, [
+      event(small.id, 0, "2026-11-10T08:00:00.000Z", "usage", tokens(1, 0, 0, null, false)),
+    ]);
+    const second = new pg.Client({ connectionString: fresh.server.database.url });
+    await second.connect();
+    await second.query(
+      `INSERT INTO usage_records (run_id, seq, provider_account_id, at, input_tokens, output_tokens, cache_tokens, cost_micro_usd, exact)
+       VALUES ($1, 1, $2, '2026-11-10T08:00:00Z', $3, 0, 0, NULL, false)`,
+      [small.id, fresh.accounts.claude, String(Number.MAX_SAFE_INTEGER)],
+    );
+    await second.end();
+    expect((await fresh.usage()).totals).toMatchObject({
+      inputTokens: Number.MAX_SAFE_INTEGER,
+      unpricedTokens: Number.MAX_SAFE_INTEGER,
+      capped: true,
+    });
+  });
+
   it("is empty but complete on a day with no usage, and needs a signed-in owner", async () => {
     const { server, usage } = await setup();
     const summary = await usage();
@@ -301,6 +354,7 @@ describe("usage capture and the Usage view (DIW-114)", () => {
       exactCostUsd: 0,
       estimatedCostUsd: 0,
       unpricedTokens: 0,
+      capped: false,
     });
     expect(summary.runs).toEqual([]);
     expect(summary.accounts.length).toBeGreaterThanOrEqual(2);

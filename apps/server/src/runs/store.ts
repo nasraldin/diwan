@@ -39,6 +39,7 @@ function toRecord(row: Row): RunRecord {
     costMicroUsd: row.costMicroUsd,
     usageExact: row.usageExact,
     costUnpriced: row.costUnpriced,
+    usageCapped: row.usageCapped,
     checkpointSha: row.checkpointSha,
     lastEventSeq: row.lastEventSeq,
     pauseReason: row.pauseReason === null ? null : RunPauseReason.parse(row.pauseReason),
@@ -72,6 +73,7 @@ function toRecord(row: Row): RunRecord {
       // Unknown when any of its usage had no price: never a partial sum shown as the cost.
       costUsd: row.costUnpriced ? null : row.costMicroUsd / 1_000_000,
       exact: row.usageExact,
+      capped: row.usageCapped,
     },
     handoffFrom: row.handoffFrom,
     checkpointSha: row.checkpointSha,
@@ -256,6 +258,7 @@ export class RunStore {
         costMicroUsd: next.costMicroUsd,
         usageExact: next.usageExact,
         costUnpriced: next.costUnpriced,
+        usageCapped: next.usageCapped,
         checkpointSha: next.checkpointSha,
         lastEventSeq: next.lastEventSeq,
         pauseReason: next.pauseReason,

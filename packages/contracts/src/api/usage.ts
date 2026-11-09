@@ -15,6 +15,7 @@ export type UsagePeriod = z.infer<typeof UsagePeriod>;
  * Usage summed over some usage records. Cost is split by how sure it is: `exactCostUsd` was
  * billed by price (an API key), `estimatedCostUsd` is a subscription's cost-equivalent (shown
  * with ≈), and `unpricedTokens` are tokens nobody has a price for (never counted as $0).
+ * Sums are kept exactly on the server; one that passes what a client can hold is `capped`.
  */
 export const UsageTotals = publish(
   z.object({
@@ -24,6 +25,11 @@ export const UsageTotals = publish(
     exactCostUsd: Usd,
     estimatedCostUsd: Usd,
     unpricedTokens: TokenCount.describe("Tokens (input, output and cache) with no known price"),
+    capped: z
+      .boolean()
+      .describe(
+        "A sum passed 2^53 − 1 (the largest whole number clients hold exactly) and is shown at that cap: a lower bound",
+      ),
   }),
   "UsageTotals",
 );

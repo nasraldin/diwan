@@ -113,16 +113,59 @@ export const TokenUsage = publish(
 export type TokenUsage = z.infer<typeof TokenUsage>;
 
 /**
- * Token counts and cost. `exact` is false when the cost is an estimate (a subscription's
- * cost-equivalent). `costUsd` is null when nobody knows a price for these tokens (Codex reports
- * no model), so an unknown cost is never shown as $0.00.
+ * Most tokens of one kind a single `usage` event may report: one turn of an agent. The largest
+ * context windows hold about 2M tokens, so even a turn of hundreds of model calls that each read
+ * the whole cached context stays far below 1 billion. Usage comes from agent output, which is
+ * untrusted: anything larger is not a real turn and is not counted (docs/06 §7).
+ */
+export const USAGE_EVENT_MAX_TOKENS = 1_000_000_000;
+/**
+ * Most dollars a single `usage` event may report: 1 billion tokens at the dearest list price
+ * (about $75 per million) is $75,000.
+ */
+export const USAGE_EVENT_MAX_COST_USD = 100_000;
+
+/** Token counts and cost. `exact` is false when the cost is an estimate (a subscription's cost-equivalent). */
+const usageFields = {
+  costUsd: Usd.nullable().describe(
+    "Null when the tokens have no known price; for a run, when any of its usage has none",
+  ),
+  exact: z.boolean(),
+};
+
+/**
+ * One `usage` run event: what one turn used since the previous one. Bounded
+ * ({@link USAGE_EVENT_MAX_TOKENS}, {@link USAGE_EVENT_MAX_COST_USD}): the runner reports anything
+ * outside the bounds as an `error` (`USAGE_OUT_OF_RANGE`) instead of sending it. `costUsd` is
+ * null when nobody knows a price for these tokens (Codex reports no model), so an unknown cost is
+ * never shown as $0.00.
+ */
+export const RunUsageDelta = publish(
+  z.object({
+    inputTokens: TokenCount.max(USAGE_EVENT_MAX_TOKENS),
+    outputTokens: TokenCount.max(USAGE_EVENT_MAX_TOKENS),
+    cacheTokens: TokenCount.max(USAGE_EVENT_MAX_TOKENS),
+    ...usageFields,
+    costUsd: Usd.max(USAGE_EVENT_MAX_COST_USD)
+      .nullable()
+      .describe("Null when the tokens have no known price"),
+  }),
+  "RunUsageDelta",
+);
+export type RunUsageDelta = z.infer<typeof RunUsageDelta>;
+
+/**
+ * Usage summed over many events (a run's, an answer's). `capped` is true when a sum reached the
+ * largest whole number clients can hold exactly (2^53 − 1) and stopped there: the figures are
+ * then a lower bound, never a silently wrong total.
  */
 export const RunUsage = publish(
   TokenUsage.extend({
-    costUsd: Usd.nullable().describe(
-      "Null when the tokens have no known price; for a run, when any of its usage has none",
-    ),
-    exact: z.boolean(),
+    ...usageFields,
+    capped: z
+      .boolean()
+      .default(false)
+      .describe("A sum reached 2^53 − 1 and stopped there; the figures are a lower bound"),
   }),
   "RunUsage",
 );

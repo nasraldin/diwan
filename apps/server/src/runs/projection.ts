@@ -14,6 +14,8 @@ export interface RunProgress {
   usageExact: boolean;
   /** Some usage had no known price (`costUsd: null`): the run's cost is unknown. */
   costUnpriced: boolean;
+  /** A sum reached 2^53 − 1 and stopped there (`RunUsage.capped`): the figures are a lower bound. */
+  usageCapped: boolean;
   checkpointSha: string | null;
   lastEventSeq: number;
   pauseReason: RunPauseReason | null;
@@ -65,14 +67,21 @@ export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
     case "question":
       if (!ended && next.state !== "paused") next.state = "waiting";
       break;
-    case "usage":
-      next.inputTokens += event.payload.inputTokens;
-      next.outputTokens += event.payload.outputTokens;
-      next.cacheTokens += event.payload.cacheTokens;
+    case "usage": {
+      const add = (sum: number, value: number): number => {
+        const total = sum + value;
+        if (total <= Number.MAX_SAFE_INTEGER) return total;
+        next.usageCapped = true;
+        return Number.MAX_SAFE_INTEGER;
+      };
+      next.inputTokens = add(next.inputTokens, event.payload.inputTokens);
+      next.outputTokens = add(next.outputTokens, event.payload.outputTokens);
+      next.cacheTokens = add(next.cacheTokens, event.payload.cacheTokens);
       if (event.payload.costUsd === null) next.costUnpriced = true;
-      else next.costMicroUsd += toMicroUsd(event.payload.costUsd);
+      else next.costMicroUsd = add(next.costMicroUsd, toMicroUsd(event.payload.costUsd));
       next.usageExact &&= event.payload.exact;
       break;
+    }
     case "rate_limited":
       if (!ended && next.state !== "paused") next.state = "rate_limited";
       break;

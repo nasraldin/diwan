@@ -393,6 +393,8 @@ export const runs = pgTable(
     usageExact: boolean("usage_exact").notNull().default(true),
     /** Some of the run's usage had no known price: its cost is unknown, not `cost_micro_usd`. */
     costUnpriced: boolean("cost_unpriced").notNull().default(false),
+    /** A usage sum reached 2^53 − 1 and stopped there: the figures are a lower bound. */
+    usageCapped: boolean("usage_capped").notNull().default(false),
     handoffFrom: uuid("handoff_from"),
     checkpointSha: text("checkpoint_sha"),
     /** The last run event applied to this row; replays at or below it are skipped. */

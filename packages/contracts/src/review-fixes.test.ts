@@ -231,7 +231,12 @@ describe("shared shapes are defined once", () => {
     expect(contracts.TimeWindow).toBe(contracts.WeeklyWindow);
   });
 
-  it("uses RunUsage for the usage run event", () => {
-    expect(contracts.RunEventUsage.shape.payload).toBe(contracts.RunUsage);
+  it("uses RunUsageDelta for the usage run event, with the fields of RunUsage", () => {
+    expect(contracts.RunEventUsage.shape.payload).toBe(contracts.RunUsageDelta);
+    expect(
+      Object.keys(contracts.RunUsage.shape)
+        .filter((key) => key !== "capped")
+        .sort(),
+    ).toEqual(Object.keys(contracts.RunUsageDelta.shape).sort());
   });
 });

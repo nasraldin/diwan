@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  RunEvent,
+  RunUsage,
+  RunUsageDelta,
+  USAGE_EVENT_MAX_COST_USD,
+  USAGE_EVENT_MAX_TOKENS,
   USAGE_RUNS_LIMIT,
   UsageSummary,
   UsageTotals,
@@ -17,6 +22,7 @@ const zero: UsageTotals = {
   exactCostUsd: 0,
   estimatedCostUsd: 0,
   unpricedTokens: 0,
+  capped: false,
 };
 const account = {
   id: id(1),
@@ -92,5 +98,54 @@ describe("usage contract (DIW-114)", () => {
     const document = buildOpenApiDocument("0.0.0");
     expect(document.paths).toHaveProperty("/v1/usage");
     expect(document.components.schemas).toHaveProperty("UsageSummary");
+  });
+});
+
+describe("usage event bounds (DIW-114 security review)", () => {
+  const delta = (over: Record<string, unknown> = {}) => ({
+    inputTokens: 1,
+    outputTokens: 1,
+    cacheTokens: 1,
+    costUsd: 0.01,
+    exact: true,
+    ...over,
+  });
+  const usageEvent = (payload: unknown) =>
+    RunEvent.safeParse({
+      runId: id(9),
+      seq: 0,
+      at: "2026-11-10T10:00:00.000Z",
+      type: "usage",
+      payload,
+    });
+
+  it("accepts one turn's usage at the bounds", () => {
+    for (const field of ["inputTokens", "outputTokens", "cacheTokens"]) {
+      expect(usageEvent(delta({ [field]: USAGE_EVENT_MAX_TOKENS })).success, field).toBe(true);
+    }
+    expect(usageEvent(delta({ costUsd: USAGE_EVENT_MAX_COST_USD })).success).toBe(true);
+  });
+
+  it("refuses usage past the bounds, and numbers that are not counts", () => {
+    for (const field of ["inputTokens", "outputTokens", "cacheTokens"]) {
+      expect(usageEvent(delta({ [field]: USAGE_EVENT_MAX_TOKENS + 1 })).success, field).toBe(false);
+    }
+    expect(usageEvent(delta({ costUsd: USAGE_EVENT_MAX_COST_USD + 0.01 })).success).toBe(false);
+    expect(
+      RunUsageDelta.safeParse(delta({ inputTokens: Number.MAX_SAFE_INTEGER + 2 })).success,
+    ).toBe(false);
+    expect(RunUsageDelta.safeParse(delta({ costUsd: Number.POSITIVE_INFINITY })).success).toBe(
+      false,
+    );
+    expect(RunUsageDelta.safeParse(delta({ outputTokens: -1 })).success).toBe(false);
+  });
+
+  it("lets a run's sum go past one turn's bounds, and says when it was capped", () => {
+    const sum = { ...delta({ inputTokens: USAGE_EVENT_MAX_TOKENS * 10 }) };
+    expect(RunUsage.parse(sum)).toMatchObject({
+      inputTokens: USAGE_EVENT_MAX_TOKENS * 10,
+      capped: false,
+    });
+    expect(RunUsage.parse({ ...sum, capped: true }).capped).toBe(true);
   });
 });

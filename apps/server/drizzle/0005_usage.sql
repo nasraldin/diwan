@@ -22,6 +22,7 @@ CREATE TABLE "usage_records" (
 );
 --> statement-breakpoint
 ALTER TABLE "runs" ADD COLUMN "cost_unpriced" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "runs" ADD COLUMN "usage_capped" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE "limit_events" ADD CONSTRAINT "limit_events_run_id_runs_id_fk" FOREIGN KEY ("run_id") REFERENCES "public"."runs"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "usage_records" ADD CONSTRAINT "usage_records_run_id_runs_id_fk" FOREIGN KEY ("run_id") REFERENCES "public"."runs"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "limit_events_account_at_idx" ON "limit_events" USING btree ("provider_account_id","at");--> statement-breakpoint

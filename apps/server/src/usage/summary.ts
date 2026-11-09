@@ -11,40 +11,62 @@ import type {
  * left of a subscription. The queries are in `store.ts`.
  */
 
-/** Usage sums as the database keeps them: whole tokens and micro-dollars. */
+/**
+ * Usage sums as exact big integers: whole tokens and micro-dollars. Postgres adds them as
+ * `numeric` (no int64 overflow, whatever the agents reported), and they stay exact until
+ * {@link toTotals}, the one place they become JSON numbers.
+ */
 export interface UsageSums {
-  inputTokens: number;
-  outputTokens: number;
-  cacheTokens: number;
+  inputTokens: bigint;
+  outputTokens: bigint;
+  cacheTokens: bigint;
   /** Priced by an API key. */
-  exactMicroUsd: number;
+  exactMicroUsd: bigint;
   /** A subscription's cost-equivalent. */
-  estimatedMicroUsd: number;
+  estimatedMicroUsd: bigint;
   /** Input, output and cache tokens with no known price. */
-  unpricedTokens: number;
+  unpricedTokens: bigint;
 }
 
 export const NO_USAGE: UsageSums = {
-  inputTokens: 0,
-  outputTokens: 0,
-  cacheTokens: 0,
-  exactMicroUsd: 0,
-  estimatedMicroUsd: 0,
-  unpricedTokens: 0,
+  inputTokens: 0n,
+  outputTokens: 0n,
+  cacheTokens: 0n,
+  exactMicroUsd: 0n,
+  estimatedMicroUsd: 0n,
+  unpricedTokens: 0n,
 };
 
-/** Micro-dollars to dollars. Sums stay integers until here, so they add up exactly. */
-const usd = (micro: number): number => micro / 1_000_000;
+/** A database sum (`numeric` as text, null for none) as an exact integer. */
+export function parseSum(value: string | null | undefined): bigint {
+  if (value === null || value === undefined) return 0n;
+  if (!/^\d+$/.test(value)) throw new Error(`usage sum is not a whole number: ${value}`);
+  return BigInt(value);
+}
 
+const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
+
+/**
+ * Sums as the API sends them. A sum past 2^53 − 1 (the largest whole number a JSON client holds
+ * exactly) is sent at that cap with `capped: true`: a lower bound that says so, never a
+ * silently rounded figure. Dollars come from micro-dollars only here, so cents add up.
+ */
 export function toTotals(sums: UsageSums): UsageTotals {
-  return {
-    inputTokens: sums.inputTokens,
-    outputTokens: sums.outputTokens,
-    cacheTokens: sums.cacheTokens,
-    exactCostUsd: usd(sums.exactMicroUsd),
-    estimatedCostUsd: usd(sums.estimatedMicroUsd),
-    unpricedTokens: sums.unpricedTokens,
+  let capped = false;
+  const safe = (value: bigint): number => {
+    if (value <= MAX_SAFE) return Number(value);
+    capped = true;
+    return Number.MAX_SAFE_INTEGER;
   };
+  const totals = {
+    inputTokens: safe(sums.inputTokens),
+    outputTokens: safe(sums.outputTokens),
+    cacheTokens: safe(sums.cacheTokens),
+    exactCostUsd: safe(sums.exactMicroUsd) / 1_000_000,
+    estimatedCostUsd: safe(sums.estimatedMicroUsd) / 1_000_000,
+    unpricedTokens: safe(sums.unpricedTokens),
+  };
+  return { ...totals, capped };
 }
 
 export function addSums(a: UsageSums, b: UsageSums): UsageSums {
@@ -72,8 +94,8 @@ export function billingOf(kind: ProviderAccountKind, latestExact: boolean | null
 
 /** What an account used in a recent window, for a remaining estimate. */
 export interface WindowUse {
-  tokens: number;
-  microUsd: number;
+  tokens: bigint;
+  microUsd: bigint;
 }
 
 /** A learned limit's window (`5h`, `7d`, `30m`) in milliseconds. */
@@ -100,7 +122,9 @@ export function remainingOf(
   for (const limit of limits) {
     if (limit.unit === "requests" || limit.limit <= 0) continue;
     const use = used(limit.window);
-    const consumed = limit.unit === "tokens" ? use.tokens : use.microUsd / 1_000_000;
+    // A ratio needs no exactness past 2^53: Number() of a huge sum is still “more than the limit”.
+    const consumed =
+      limit.unit === "tokens" ? Number(use.tokens) : Number(use.microUsd) / 1_000_000;
     const fractionLeft = Math.min(1, Math.max(0, 1 - consumed / limit.limit));
     if (tightest === null || fractionLeft < tightest.fractionLeft) {
       tightest = { ...limit, fractionLeft };

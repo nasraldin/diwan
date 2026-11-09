@@ -3482,6 +3482,11 @@
               },
               "exact": {
                 "type": "boolean"
+              },
+              "capped": {
+                "default": false,
+                "description": "A sum reached 2^53 − 1 and stopped there; the figures are a lower bound",
+                "type": "boolean"
               }
             },
             "required": [
@@ -6955,7 +6960,7 @@
             "const": "usage"
           },
           "payload": {
-            "$ref": "#/components/schemas/RunUsage"
+            "$ref": "#/components/schemas/RunUsageDelta"
           }
         },
         "required": [
@@ -7049,6 +7054,50 @@
             ],
             "minimum": 0,
             "description": "Null when the tokens have no known price; for a run, when any of its usage has none"
+          },
+          "exact": {
+            "type": "boolean"
+          },
+          "capped": {
+            "default": false,
+            "description": "A sum reached 2^53 − 1 and stopped there; the figures are a lower bound",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "cacheTokens",
+          "costUsd",
+          "exact"
+        ]
+      },
+      "RunUsageDelta": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "outputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "cacheTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "costUsd": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Null when the tokens have no known price"
           },
           "exact": {
             "type": "boolean"
@@ -8113,6 +8162,10 @@
             "minimum": 0,
             "maximum": 9007199254740991,
             "description": "Tokens (input, output and cache) with no known price"
+          },
+          "capped": {
+            "type": "boolean",
+            "description": "A sum passed 2^53 − 1 (the largest whole number clients hold exactly) and is shown at that cap: a lower bound"
           }
         },
         "required": [
@@ -8121,7 +8174,8 @@
           "cacheTokens",
           "exactCostUsd",
           "estimatedCostUsd",
-          "unpricedTokens"
+          "unpricedTokens",
+          "capped"
         ]
       },
       "WeeklyWindow": {

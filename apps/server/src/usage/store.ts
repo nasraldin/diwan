@@ -16,19 +16,27 @@ import {
   type UsageSums,
   addSums,
   billingOf,
+  parseSum,
   remainingOf,
   toTotals,
   windowMs,
 } from "./summary.js";
 
-/** Sums of `usage_records` rows, as numbers (Postgres returns bigint sums as text). */
+/** A row's tokens of every kind, added as `numeric` so three large bigints can't overflow. */
+const ALL_TOKENS = sql`(input_tokens::numeric + output_tokens + cache_tokens)`;
+
+/**
+ * Sums of `usage_records` rows as exact whole numbers in text. Postgres sums bigints as
+ * `numeric`, which has no int64 overflow; nothing is cast back to bigint, and the text becomes a
+ * JS `bigint` ({@link parseSum}), so no sum is ever rounded or refused here.
+ */
 const SUMS = sql`
-  coalesce(sum(input_tokens), 0)::bigint AS input_tokens,
-  coalesce(sum(output_tokens), 0)::bigint AS output_tokens,
-  coalesce(sum(cache_tokens), 0)::bigint AS cache_tokens,
-  coalesce(sum(cost_micro_usd) FILTER (WHERE exact), 0)::bigint AS exact_micro_usd,
-  coalesce(sum(cost_micro_usd) FILTER (WHERE NOT exact), 0)::bigint AS estimated_micro_usd,
-  coalesce(sum(input_tokens + output_tokens + cache_tokens) FILTER (WHERE cost_micro_usd IS NULL), 0)::bigint AS unpriced_tokens`;
+  coalesce(sum(input_tokens), 0)::text AS input_tokens,
+  coalesce(sum(output_tokens), 0)::text AS output_tokens,
+  coalesce(sum(cache_tokens), 0)::text AS cache_tokens,
+  coalesce(sum(cost_micro_usd) FILTER (WHERE exact), 0)::text AS exact_micro_usd,
+  coalesce(sum(cost_micro_usd) FILTER (WHERE NOT exact), 0)::text AS estimated_micro_usd,
+  coalesce(sum(${ALL_TOKENS}) FILTER (WHERE cost_micro_usd IS NULL), 0)::text AS unpriced_tokens`;
 
 interface SumsRow extends Record<string, unknown> {
   input_tokens: string;
@@ -40,12 +48,12 @@ interface SumsRow extends Record<string, unknown> {
 }
 
 const toSums = (row: SumsRow): UsageSums => ({
-  inputTokens: Number(row.input_tokens),
-  outputTokens: Number(row.output_tokens),
-  cacheTokens: Number(row.cache_tokens),
-  exactMicroUsd: Number(row.exact_micro_usd),
-  estimatedMicroUsd: Number(row.estimated_micro_usd),
-  unpricedTokens: Number(row.unpriced_tokens),
+  inputTokens: parseSum(row.input_tokens),
+  outputTokens: parseSum(row.output_tokens),
+  cacheTokens: parseSum(row.cache_tokens),
+  exactMicroUsd: parseSum(row.exact_micro_usd),
+  estimatedMicroUsd: parseSum(row.estimated_micro_usd),
+  unpricedTokens: parseSum(row.unpriced_tokens),
 });
 
 /** The owner has no time zone yet: there is no owner (the routes need one, so a server fault). */
@@ -95,7 +103,7 @@ export class UsageStore {
     const byAccount = new Map(
       (
         await rows<SumsRow & { provider_account_id: string; run_count: string }>(sql`
-          SELECT provider_account_id, count(DISTINCT run_id)::bigint AS run_count, ${SUMS}
+          SELECT provider_account_id, count(DISTINCT run_id) AS run_count, ${SUMS}
           FROM usage_records WHERE ${inPeriod("at")} GROUP BY provider_account_id`)
       ).map((row) => [
         row.provider_account_id,
@@ -115,7 +123,7 @@ export class UsageStore {
     const limitCounts = new Map(
       (
         await rows<{ provider_account_id: string; count: string }>(sql`
-          SELECT provider_account_id, count(*)::bigint AS count
+          SELECT provider_account_id, count(*) AS count
           FROM limit_events GROUP BY provider_account_id`)
       ).map((row) => [row.provider_account_id, Number(row.count)]),
     );
@@ -132,7 +140,7 @@ export class UsageStore {
     for (const account of accounts) {
       const own = byAccount.get(account.id);
       const billing = billingOf(account.kind, latestExact.get(account.id) ?? null);
-      const windows = new Map<string, { tokens: number; microUsd: number }>();
+      const windows = new Map<string, { tokens: bigint; microUsd: bigint }>();
       for (const limit of billing === "subscription" ? account.limits : []) {
         if (windows.has(limit.window)) continue;
         const since = new Date(now.getTime() - windowMs(limit.window));
@@ -163,7 +171,7 @@ export class UsageStore {
         remaining: remainingOf(
           billing,
           account.limits,
-          (window) => windows.get(window) ?? { tokens: 0, microUsd: 0 },
+          (window) => windows.get(window) ?? { tokens: 0n, microUsd: 0n },
         ),
       });
     }
@@ -182,7 +190,7 @@ export class UsageStore {
       FROM (
         SELECT run_id, ${SUMS},
           coalesce(sum(cost_micro_usd), 0) AS priced_micro_usd,
-          sum(input_tokens + output_tokens + cache_tokens) AS all_tokens
+          sum(${ALL_TOKENS}) AS all_tokens
         FROM usage_records WHERE ${inPeriod("at")} GROUP BY run_id
       ) s JOIN runs r ON r.id = s.run_id
       ORDER BY s.priced_micro_usd DESC, s.all_tokens DESC, s.run_id
@@ -200,7 +208,7 @@ export class UsageStore {
     // Totals from every record of the day, so they add up with the accounts (and count usage
     // whose account is gone).
     const [total] = await rows<SumsRow & { run_count: string }>(sql`
-      SELECT count(DISTINCT run_id)::bigint AS run_count, ${SUMS}
+      SELECT count(DISTINCT run_id) AS run_count, ${SUMS}
       FROM usage_records WHERE ${inPeriod("at")}`);
     const totals = total === undefined ? NO_USAGE : addSums(NO_USAGE, toSums(total));
 

@@ -14,6 +14,7 @@ const base: RunProgress = {
   costMicroUsd: 0,
   usageExact: true,
   costUnpriced: false,
+  usageCapped: false,
   checkpointSha: null,
   lastEventSeq: -1,
   pauseReason: null,
@@ -37,6 +38,44 @@ describe("applyRunEvent (docs/04 §3.2)", () => {
     const total = tenths.reduce(applyRunEvent, base);
     // 0.1 added ten times in floating point is 0.9999999999999999.
     expect(total).toMatchObject({ costMicroUsd: 1_000_000, inputTokens: 10, usageExact: true });
+  });
+
+  it("stops a sum at 2^53 − 1 and says so, instead of losing precision silently (DIW-114)", () => {
+    const near = {
+      ...base,
+      inputTokens: Number.MAX_SAFE_INTEGER - 10,
+      costMicroUsd: Number.MAX_SAFE_INTEGER - 5,
+    };
+    const next = applyRunEvent(
+      near,
+      event(0, "usage", {
+        inputTokens: 1_000_000_000,
+        outputTokens: 3,
+        cacheTokens: 0,
+        costUsd: 100_000,
+        exact: true,
+      }),
+    );
+    expect(next).toMatchObject({
+      inputTokens: Number.MAX_SAFE_INTEGER,
+      outputTokens: 3,
+      costMicroUsd: Number.MAX_SAFE_INTEGER,
+      usageCapped: true,
+    });
+    expect(Number.isSafeInteger(next.inputTokens)).toBe(true);
+    // A sum that fits is exact and not capped.
+    expect(
+      applyRunEvent(
+        base,
+        event(0, "usage", {
+          inputTokens: 1_000_000_000,
+          outputTokens: 0,
+          cacheTokens: 0,
+          costUsd: 1,
+          exact: true,
+        }),
+      ).usageCapped,
+    ).toBe(false);
   });
 
   it("marks a run's cost unknown when any of its usage has no price (DIW-114)", () => {

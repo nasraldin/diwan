@@ -1208,6 +1208,13 @@
           "notNull": true,
           "default": false
         },
+        "usage_capped": {
+          "name": "usage_capped",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "handoff_from": {
           "name": "handoff_from",
           "type": "uuid",

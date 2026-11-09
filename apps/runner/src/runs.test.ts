@@ -9,7 +9,13 @@ import {
   type AgentProcess,
   ProcessGroupError,
 } from "@diwan/adapters";
-import { RUN_EVENT_TEXT_MAX, type RunEvent, type RunSpec } from "@diwan/contracts";
+import {
+  RUN_EVENT_TEXT_MAX,
+  RunEvent,
+  type RunSpec,
+  USAGE_EVENT_MAX_COST_USD,
+  USAGE_EVENT_MAX_TOKENS,
+} from "@diwan/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -220,6 +226,41 @@ describe("RunManager", () => {
     const summary = (events(spec.runId)[1]?.payload as { summary: string }).summary;
     expect(summary).toHaveLength(RUN_EVENT_TEXT_MAX);
     expect(summary.endsWith("…")).toBe(true);
+  });
+
+  it("counts usage at the bounds and reports usage past them as USAGE_OUT_OF_RANGE, never sending it (DIW-114)", async () => {
+    const usage = (inputTokens: number, costUsd: number) =>
+      emit({
+        type: "usage",
+        payload: { inputTokens, outputTokens: 1, cacheTokens: 0, costUsd, exact: true },
+      });
+    const { runs, events } = await setup(
+      () =>
+        `${STARTED} ${usage(USAGE_EVENT_MAX_TOKENS, USAGE_EVENT_MAX_COST_USD)} ${usage(USAGE_EVENT_MAX_TOKENS + 1, 1)} ${usage(5, USAGE_EVENT_MAX_COST_USD * 2)} ${usage(7, 0.01)} ${WRITE_HANDOFF} ${SUCCEEDED}`,
+    );
+    const warn = vi.spyOn(logger, "warn");
+    const spec = runSpec();
+    await runs.start(spec);
+    await runs.settled(spec.runId);
+    const stored = events(spec.runId);
+    // Every stored event is one the server accepts.
+    for (const event of stored) expect(RunEvent.safeParse(event).error).toBeUndefined();
+    expect(
+      stored.flatMap((event) => (event.type === "usage" ? [event.payload.inputTokens] : [])),
+    ).toEqual([USAGE_EVENT_MAX_TOKENS, 7]);
+    const refused = stored.flatMap((event) =>
+      event.type === "error" && event.payload.code === "USAGE_OUT_OF_RANGE" ? [event.payload] : [],
+    );
+    expect(refused).toHaveLength(2);
+    expect(refused[0]?.message).toContain(String(USAGE_EVENT_MAX_TOKENS + 1));
+    expect(refused[0]?.retryable).toBe(false);
+    // The run still succeeds: what it reported in range is counted, the rest is on its timeline.
+    expect(stored.at(-1)).toMatchObject({ type: "finished", payload: { outcome: "succeeded" } });
+    expect(
+      warn.mock.calls.filter(
+        ([fields]) => (fields as { code?: string }).code === "USAGE_OUT_OF_RANGE",
+      ),
+    ).toHaveLength(2);
   });
 
   it("answers a keychain failure or any other start failure as a typed refusal", async () => {
