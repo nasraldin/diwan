@@ -32,6 +32,7 @@ minimum to Git 2.41. This is an unplanned security-fix follow-up without a task 
 - R3’s concurrent settings race is not closed by a post-call fingerprint check.
   DIW-402 must enforce isolation from shared Git settings, hooks and attributes.
 - PR #33 was merged by another workflow as `9df047c` while this review was in
-  progress. Publish the compatibility fix as a follow-up PR against current main.
+  progress. Rebased the compatibility fix onto that main commit (tree unchanged)
+  and opened https://github.com/nasraldin/diwan/pull/42.
 - CI and independent review of this follow-up remain pending. Remove this root
   handoff in a final commit only once the PR is otherwise ready to merge.
