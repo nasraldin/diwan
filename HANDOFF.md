@@ -57,3 +57,7 @@ Merged origin/main (DIW-109, 77613ab). `CodexAdapter` passes the shared contract
 ## Follow-up proposals
 - `codex app-server` mode (JSON-RPC) for live approvals and `request_user_input`, when Codex needs per-command Ask policies.
 - A runner-owned `CODEX_HOME`, if owner hooks and plugin skills should not reach Diwan runs. It needs a way to share sign-in without copying refresh tokens.
+
+## Final state (coordinator, 2026-11-09)
+- Codex review r1 CHANGES REQUIRED (R1–R5) → r2 **APPROVE** at 47d5ccb (incl. edge cases: stop+message, repeated messages, bounded group termination). Coordinator uncached verify at 47d5ccb: adapters 193 (+6 opt-in skipped), runner 101; harness readiness test 15/15 standalone (was 2/15 failing on main → fixed here, R5). CI green.
+- Residuals (DIW-402): owner hooks.json + plugin skills in CODEX_HOME still load; sandbox allows $TMPDIR//tmp writes; sandbox/network/model are adapter options until policy compiles them.
