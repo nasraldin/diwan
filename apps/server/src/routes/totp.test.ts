@@ -125,36 +125,45 @@ function newDeviceSignIn(server: TestServer, twoStepCode: string): Promise<Respo
 
 /**
  * Every text-like (text, varchar, char, json, jsonb, array) and bytea column in `public` that
- * contains one of these; text-like columns are compared as `::text`.
+ * contains any of the needles; text-like columns are compared as `::text`. One
+ * connection and one query per column: a connection per probe made this scan hundreds of
+ * connect/disconnect round trips, which took over the test timeout on a busy machine.
  */
 async function findEverywhere(server: TestServer, text: string[], bytes: Buffer[]) {
-  const columns = await sql<{ table_name: string; column_name: string; data_type: string }>(
-    server,
-    `SELECT table_name, column_name, data_type FROM information_schema.columns
-     WHERE table_schema = 'public'
-       AND data_type IN ('text', 'character varying', 'character', 'json', 'jsonb', 'ARRAY', 'bytea')`,
-  );
-  for (const type of ["bytea", "jsonb", "ARRAY"]) {
-    expect(
-      columns.some((column) => column.data_type === type),
-      type,
-    ).toBe(true);
-  }
-  const hits: string[] = [];
-  for (const { table_name: table, column_name: column, data_type: type } of columns) {
-    const needles: unknown[] = type === "bytea" ? bytes : text.map((value) => `%${value}%`);
-    for (const needle of needles) {
+  const client = new pg.Client({ connectionString: server.database.url });
+  await client.connect();
+  try {
+    const columns = (
+      await client.query<{ table_name: string; column_name: string; data_type: string }>(
+        `SELECT table_name, column_name, data_type FROM information_schema.columns
+         WHERE table_schema = 'public'
+           AND data_type IN ('text', 'character varying', 'character', 'json', 'jsonb', 'ARRAY', 'bytea')`,
+      )
+    ).rows;
+    for (const type of ["bytea", "jsonb", "ARRAY"]) {
+      expect(
+        columns.some((column) => column.data_type === type),
+        type,
+      ).toBe(true);
+    }
+    const hits: string[] = [];
+    for (const { table_name: table, column_name: column, data_type: type } of columns) {
+      const needles: unknown[] = type === "bytea" ? bytes : text.map((value) => `%${value}%`);
+      if (needles.length === 0) continue;
       const where =
-        type === "bytea" ? `position($1::bytea in "${column}") > 0` : `"${column}"::text LIKE $1`;
-      const rows = await sql<{ n: string }>(
-        server,
+        type === "bytea"
+          ? `EXISTS (SELECT 1 FROM unnest($1::bytea[]) AS needle WHERE position(needle in "${column}") > 0)`
+          : `"${column}"::text LIKE ANY($1::text[])`;
+      const { rows } = await client.query<{ n: string }>(
         `SELECT count(*) AS n FROM "${table}" WHERE ${where}`,
-        [needle],
+        [needles],
       );
       if (rows[0]?.n !== "0") hits.push(`${table}.${column}`);
     }
+    return hits;
+  } finally {
+    await client.end();
   }
-  return hits;
 }
 
 describe("two-step sign-in setup", () => {
@@ -176,6 +185,11 @@ describe("two-step sign-in setup", () => {
 
     const text = [enrolment.secret, enrolment.secret.toLowerCase(), secret.toString("hex")];
     expect(await findEverywhere(server, text, [secret])).toEqual([]);
+    // The scan does find what is there, in text and bytea columns alike.
+    const [stored] = await sql<{ ciphertext: Buffer }>(server, "SELECT ciphertext FROM secrets");
+    expect(await findEverywhere(server, ["totp"], [stored?.ciphertext ?? Buffer.alloc(1)])).toEqual(
+      expect.arrayContaining(["secrets.purpose", "secrets.ciphertext"]),
+    );
   });
 
   it("the pending secret is encrypted at rest too", async () => {
@@ -412,5 +426,8 @@ describe("recovery codes", () => {
     const rows = await sql<{ hash: string }>(server, "SELECT hash FROM recovery_codes");
     expect(rows).toHaveLength(10);
     expect(await findEverywhere(server, set.codes, [])).toEqual([]);
+    expect(await findEverywhere(server, [rows[0]?.hash ?? "-"], [])).toEqual([
+      "recovery_codes.hash",
+    ]);
   });
 });

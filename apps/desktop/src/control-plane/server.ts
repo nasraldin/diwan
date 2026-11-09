@@ -19,6 +19,17 @@ import type { Component } from "./supervisor.js";
 /** The port the API prefers, as in Compose (docs/03 §2.1); another free one if it is taken. */
 export const PREFERRED_SERVER_PORT = 4310;
 
+/**
+ * How many ports one start tries. A port is checked free and then bound by the API process a
+ * second or more later (after its migrations), so another program can take it in between; the
+ * start then moves to another free port instead of failing. Three makes a repeat collision on a
+ * fresh OS-chosen port practically impossible while a real bind problem still surfaces quickly.
+ */
+export const SERVER_PORT_ATTEMPTS = 3;
+
+/** The API reported `port_in_use`: the start may try another port. */
+class PortTaken extends ControlPlaneFailure {}
+
 type LogLevel = EmbeddedStartInput["logLevel"];
 
 export interface ServerComponentOptions {
@@ -33,6 +44,11 @@ export interface ServerComponentOptions {
   /** The server secret key from the Keychain (passed over IPC, never logged). */
   secretKey: () => Buffer;
   logLevel: LogLevel;
+  /**
+   * The port to use when it is free and none is recorded yet; `null` for any free port.
+   * {@link PREFERRED_SERVER_PORT} by default.
+   */
+  preferredPort?: number | null;
   allowedOrigins?: readonly string[];
   webauthn?: { rpId: string; origins: readonly string[] };
   /** The first-run setup code when the server makes one, and null when it is no longer valid. */
@@ -72,10 +88,31 @@ export class ServerComponent implements Component {
   }
 
   async start(signal: AbortSignal): Promise<void> {
-    const { state, runtime, embeddedEntry } = this.options;
+    const { state } = this.options;
+    const preferred =
+      this.options.preferredPort === undefined ? PREFERRED_SERVER_PORT : this.options.preferredPort;
+    let port = await state.port("server", preferred ?? undefined);
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        await this.startOn(port, signal);
+        return;
+      } catch (error) {
+        if (!(error instanceof PortTaken) || attempt >= SERVER_PORT_ATTEMPTS || signal.aborted) {
+          throw error;
+        }
+        // The failed process exits by itself; wait for it before the next one starts.
+        await this.stop();
+        this.logger.warn({ port, attempt }, "the API port was taken; trying another");
+        port = await state.replacePort("server");
+      }
+    }
+  }
+
+  /** One API process on `port`, resolved once it listens. */
+  private async startOn(port: number, signal: AbortSignal): Promise<void> {
+    const { runtime, embeddedEntry } = this.options;
     this.log ??= new RotatingLog(join(this.options.layout.logsDir, "server.log"));
     const log = this.log;
-    const port = await state.port("server", PREFERRED_SERVER_PORT);
     // The data folder in argv only names the process in `ps`; the server does not read it.
     const child = spawn(
       runtime.nodePath,
@@ -120,9 +157,12 @@ export class ServerComponent implements Component {
               },
               "API failed to start",
             );
-            // port_in_use needs nothing more: the restart's state.port() sees the port is taken.
             reject(
-              new ControlPlaneFailure("start_failed", "server", failureDetail[message.reason]),
+              new (message.reason === "port_in_use" ? PortTaken : ControlPlaneFailure)(
+                "start_failed",
+                "server",
+                failureDetail[message.reason],
+              ),
             );
             break;
         }
