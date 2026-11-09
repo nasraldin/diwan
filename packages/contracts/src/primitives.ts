@@ -112,9 +112,18 @@ export const TokenUsage = publish(
 );
 export type TokenUsage = z.infer<typeof TokenUsage>;
 
-/** Token counts and cost. `exact` is false when estimated from a subscription. */
+/**
+ * Token counts and cost. `exact` is false when the cost is an estimate (a subscription's
+ * cost-equivalent). `costUsd` is null when nobody knows a price for these tokens (Codex reports
+ * no model), so an unknown cost is never shown as $0.00.
+ */
 export const RunUsage = publish(
-  TokenUsage.extend({ costUsd: Usd, exact: z.boolean() }),
+  TokenUsage.extend({
+    costUsd: Usd.nullable().describe(
+      "Null when the tokens have no known price; for a run, when any of its usage has none",
+    ),
+    exact: z.boolean(),
+  }),
   "RunUsage",
 );
 export type RunUsage = z.infer<typeof RunUsage>;

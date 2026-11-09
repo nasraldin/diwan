@@ -2696,6 +2696,87 @@
           }
         }
       }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Usage",
+        "tags": [
+          "usage"
+        ],
+        "description": "Tokens and cost in a period, by provider account, with the runs that cost the most (S08). Usage arrives as `usage` run events; refetch on `run.updated`.",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "today",
+              "type": "string",
+              "enum": [
+                "today"
+              ]
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The period's usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3392,8 +3473,12 @@
                 "maximum": 9007199254740991
               },
               "costUsd": {
-                "type": "number",
-                "minimum": 0
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Null when the tokens have no known price; for a run, when any of its usage has none"
               },
               "exact": {
                 "type": "boolean"
@@ -6958,8 +7043,12 @@
             "maximum": 9007199254740991
           },
           "costUsd": {
-            "type": "number",
-            "minimum": 0
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Null when the tokens have no known price; for a run, when any of its usage has none"
           },
           "exact": {
             "type": "boolean"
@@ -7689,6 +7778,124 @@
           "everything"
         ]
       },
+      "UsageAccount": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/ProviderAccount"
+          },
+          "billing": {
+            "$ref": "#/components/schemas/UsageBilling"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageTotals"
+          },
+          "runCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Runs with usage on this account in the period"
+          },
+          "limitEvents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Limits this account has reached, ever: what its remaining estimate learns from"
+          },
+          "lastLimit": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "resetAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                "description": "Null when the provider gave no time"
+              }
+            },
+            "required": [
+              "at",
+              "resetAt"
+            ],
+            "description": "The account's latest limit in the period; null when none"
+          },
+          "remaining": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "window": {
+                "type": "string",
+                "pattern": "^[1-9]\\d*[mhd]$"
+              },
+              "limit": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "tokens",
+                  "requests",
+                  "usd"
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "fractionLeft": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "window",
+              "limit",
+              "unit",
+              "confidence",
+              "fractionLeft"
+            ],
+            "description": "Subscriptions only, from a learned limit; null when none is learned yet"
+          }
+        },
+        "required": [
+          "account",
+          "billing",
+          "usage",
+          "runCount",
+          "limitEvents",
+          "lastLimit",
+          "remaining"
+        ]
+      },
+      "UsageBilling": {
+        "type": "string",
+        "enum": [
+          "api",
+          "subscription",
+          "unknown"
+        ]
+      },
+      "UsagePeriod": {
+        "type": "string",
+        "enum": [
+          "today"
+        ]
+      },
       "UsageRecord": {
         "type": "object",
         "properties": {
@@ -7711,8 +7918,12 @@
             "$ref": "#/components/schemas/TokenUsage"
           },
           "costUsd": {
-            "type": "number",
-            "minimum": 0
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Null when the tokens have no known price"
           },
           "exact": {
             "type": "boolean"
@@ -7725,6 +7936,192 @@
           "tokens",
           "costUsd",
           "exact"
+        ]
+      },
+      "UsageRemaining": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "string",
+            "pattern": "^[1-9]\\d*[mhd]$"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "tokens",
+              "requests",
+              "usd"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "fractionLeft": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "window",
+          "limit",
+          "unit",
+          "confidence",
+          "fractionLeft"
+        ]
+      },
+      "UsageRun": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "taskKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "providerAccountId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RunState"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageTotals"
+          }
+        },
+        "required": [
+          "runId",
+          "taskKey",
+          "title",
+          "adapter",
+          "providerAccountId",
+          "state",
+          "usage"
+        ]
+      },
+      "UsageSummary": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/UsagePeriod"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "Start of the period (inclusive)"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "End of the period (exclusive); the next period starts here"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The owner's time zone the period is counted in"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "When the server made this summary"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/UsageTotals"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageAccount"
+            }
+          },
+          "runs": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageRun"
+            },
+            "description": "The 20 runs that cost the most, then by tokens"
+          },
+          "runCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Runs with usage in the period"
+          }
+        },
+        "required": [
+          "period",
+          "from",
+          "to",
+          "timeZone",
+          "asOf",
+          "totals",
+          "accounts",
+          "runs",
+          "runCount"
+        ]
+      },
+      "UsageTotals": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "outputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cacheTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "exactCostUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "estimatedCostUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unpricedTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Tokens (input, output and cache) with no known price"
+          }
+        },
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "cacheTokens",
+          "exactCostUsd",
+          "estimatedCostUsd",
+          "unpricedTokens"
         ]
       },
       "WeeklyWindow": {

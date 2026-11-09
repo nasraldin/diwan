@@ -126,8 +126,8 @@ describeAdapterContract({
       // Codex reports the thread's running total per turn (question: 23,764 in, 22,656 of them
       // cached, 29 out; after the answer: 47,574 / 46,208 / 57), so turn 2 is the difference.
       expect: [
-        { inputTokens: 1_108, outputTokens: 29, cacheTokens: 22_656, costUsd: 0, exact: false },
-        { inputTokens: 258, outputTokens: 28, cacheTokens: 23_552, costUsd: 0, exact: false },
+        { inputTokens: 1_108, outputTokens: 29, cacheTokens: 22_656, costUsd: null, exact: false },
+        { inputTokens: 258, outputTokens: 28, cacheTokens: 23_552, costUsd: null, exact: false },
       ],
     },
     rateLimited: {

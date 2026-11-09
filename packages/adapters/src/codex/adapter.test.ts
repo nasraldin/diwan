@@ -179,8 +179,8 @@ describe("CodexAdapter", () => {
     expect(question?.payload).toMatchObject({ text: expect.stringMatching(/\?/) as unknown });
     // Codex reports the thread's running total; each Diwan usage event is that turn's share.
     expect(events.filter((event) => event.type === "usage").map((event) => event.payload)).toEqual([
-      { inputTokens: 1108, outputTokens: 29, cacheTokens: 22656, costUsd: 0, exact: false },
-      { inputTokens: 258, outputTokens: 28, cacheTokens: 23552, costUsd: 0, exact: false },
+      { inputTokens: 1108, outputTokens: 29, cacheTokens: 22656, costUsd: null, exact: false },
+      { inputTokens: 258, outputTokens: 28, cacheTokens: 23552, costUsd: null, exact: false },
     ]);
     expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
 

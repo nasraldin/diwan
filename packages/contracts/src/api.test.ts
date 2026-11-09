@@ -107,6 +107,7 @@ describe("auth routes", () => {
       "pauseRun",
       "resumeRun",
       "stopRun",
+      "getUsage",
     ]);
   });
 

@@ -205,7 +205,13 @@ describe("CodexTurnMapper", () => {
     });
     expect(usageEvent(mapper.usage ?? (undefined as never))).toEqual({
       type: "usage",
-      payload: { inputTokens: 200, outputTokens: 80, cacheTokens: 1000, costUsd: 0, exact: false },
+      payload: {
+        inputTokens: 200,
+        outputTokens: 80,
+        cacheTokens: 1000,
+        costUsd: null,
+        exact: false,
+      },
     });
   });
 

@@ -111,7 +111,13 @@ describe("OpenAPI document", () => {
 
   it("publishes no secret material", () => {
     // Token *counts* are usage numbers, not credentials.
-    const allowed = new Set(["inputTokens", "outputTokens", "cacheTokens", "tokens"]);
+    const allowed = new Set([
+      "inputTokens",
+      "outputTokens",
+      "cacheTokens",
+      "unpricedTokens",
+      "tokens",
+    ]);
     const checked = Object.entries(schemas).filter(([name]) => !CREDENTIAL_CARRIERS.has(name));
     const suspicious = [...propertyNames(Object.fromEntries(checked))].filter(
       (name) => !allowed.has(name) && SECRET_NAME.test(name),
