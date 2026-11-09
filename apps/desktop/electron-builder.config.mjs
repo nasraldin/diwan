@@ -1,6 +1,33 @@
 // electron-builder (docs/13 §1 Packaging): the macOS app with the embedded control plane.
 // `pnpm --filter @diwan/desktop package` builds, vendors and runs this. docs/03 §2.7b has the layout.
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+import { entitlementsFor } from "./dist/packaging/entitlements.js";
 import { VENDOR } from "./dist/vendor/manifest.js";
+
+/** electron-builder's own signer (@electron/osx-sign with retries), wrapped below. */
+const { sign } = createRequire(createRequire(import.meta.url).resolve("electron-builder"))(
+  "app-builder-lib/out/codeSign/macCodeSign.js",
+);
+
+const identity = process.env["CSC_NAME"] ?? "-";
+const adHoc = identity === "-";
+
+/**
+ * Signs with electron-builder's signer, but with each file's own entitlements
+ * (src/packaging/entitlements.ts) instead of one set for everything.
+ */
+const signWithEntitlementsPerFile = (options) =>
+  sign({
+    ...options,
+    optionsForFile: (file) => ({
+      ...options.optionsForFile(file),
+      entitlements: fileURLToPath(
+        new URL(`build/entitlements/${entitlementsFor(file, { adHoc })}.plist`, import.meta.url),
+      ),
+    }),
+  });
 
 /** `vendor/<tool>/<version>/darwin-<arch>/` → `Contents/Resources/vendor/…`, where vendorRoot() looks. */
 const vendored = Object.entries(VENDOR).map(([tool, spec]) => ({
@@ -17,6 +44,7 @@ export default {
   // The workspace packages are copied whole; keep only what their `files` publish.
   files: [
     "dist/**/*",
+    "!dist/packaging/**",
     "package.json",
     "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
     "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
@@ -42,13 +70,13 @@ export default {
     target: [{ target: "dir" }],
     category: "public.app-category.developer-tools",
     minimumSystemVersion: "13.0",
-    // Ad-hoc signature: every Mach-O in the bundle (Electron, vendored Node.js and Temporal,
-    // Postgres and its libraries) is signed, with no Team ID. The owner's Developer ID build
-    // sets CSC_NAME (or `-c.mac.identity=…`) and notarises (docs/14 §6).
-    identity: process.env["CSC_NAME"] ?? "-",
+    // Every Mach-O in the bundle (Electron, the vendored Node.js and Temporal CLI, Postgres and
+    // its libraries) is signed with the hardened runtime and its own entitlements. Without
+    // CSC_NAME the signature is ad-hoc (no Team ID); the owner's Developer ID build sets CSC_NAME
+    // and notarises (docs/14 §6).
+    identity,
     hardenedRuntime: true,
-    entitlements: "build/entitlements.mac.plist",
-    entitlementsInherit: "build/entitlements.mac.plist",
+    sign: signWithEntitlementsPerFile,
     notarize: false,
   },
 };

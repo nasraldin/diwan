@@ -100,6 +100,20 @@ codesign --verify --deep --strict "$APP" && echo "codesign --verify --deep --str
 codesign -dv "$APP" 2>&1 | grep -E '^(Identifier|Signature|TeamIdentifier|Runtime Version)'
 echo "quarantine: $(xattr -p com.apple.quarantine "$APP" 2>/dev/null || echo none)"
 
+step "entitlements per program (docs/14 §6)"
+entitlements() {
+  codesign -d --entitlements - --xml "$1" 2>/dev/null |
+    plutil -convert json -o - - 2>/dev/null | sed 's/com\.apple\.security\.cs\.//g' || true
+}
+RES="$APP/Contents/Resources"
+PG="$RES/app.asar.unpacked/node_modules/@embedded-postgres/darwin-$(uname -m)/native"
+for file in "$APP" "$APP/Contents/Frameworks/"*.app \
+  "$APP/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler" \
+  "$RES"/vendor/node/*/*/node "$RES"/vendor/temporal/*/*/temporal \
+  "$PG/bin/postgres" "$PG/bin/initdb" "$PG/lib/libpq.5.dylib"; do
+  printf '%s: %s\n' "${file#"$APP"/}" "$(entitlements "$file")"
+done
+
 step "first start"
 open_app
 port_line
