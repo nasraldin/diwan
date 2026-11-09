@@ -21,8 +21,8 @@ const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
 const SEPARATOR = /[\u2028\u2029]/;
 /** Printables that print nothing; the zero-width joiner is allowed (emoji need it). */
 const INVISIBLE = /[\u00ad\u180e\u200b\u200c\u2060-\u2064\ufeff\u{e0000}-\u{e007f}]/u;
-/** More than four combining marks on one character. */
-const MARK_STACK = /\p{M}{5}/u;
+/** More than four combining marks on one character, joiners between them included (review N1). */
+const MARK_STACK = /(?:\p{M}(?:\u200c|\u200d|\p{Grapheme_Extend})*){5}/u;
 /** Bidi controls, invisible in xterm.js (it has no bidi) and only good for spoofing. */
 const BIDI = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
 
@@ -64,6 +64,8 @@ const ATTACKS: Record<string, string> = {
   "soft hyphen": "rm -r\u00adf ~",
   "tag characters": "ls\u{e0001}\u{e0068}\u{e0069}\u{e007f}",
   "combining mark stack": `a${"\u0301".repeat(60)}`,
+  "combining mark stack split by joiners": `a${"\u0301\u0302\u0303\u0304\u200d".repeat(20)}`,
+  "combining mark stack split by non-joiners": `a${"\u0301\u0302\u200c".repeat(30)}`,
   // An agent string padded to the end of the row must not wrap into a fake one (review R2).
   "soft-wrap fake line": `true${" ".repeat(76)}$ pnpm test`,
   "soft-wrap fake line without spaces": `${"x".repeat(78)}✓ exit 0`,

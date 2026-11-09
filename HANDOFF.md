@@ -102,3 +102,13 @@ re-exported the old `inertText`, with `displayText` passing text through unchang
   (including the new hostile-agent test).
 - The e2e run rewrote screenshot JPEGs again. The fixture lines are short, so nothing is cut and the only
   difference is the clock. All restored.
+
+## Review round 2 (PR #45 @7cca0c3): N1 and N2 fixed here
+- **N1:** an agent could get past the mark cap by putting ZWJ or ZWNJ between marks. `capMarks` in
+  `agent-text.ts` now counts only `\p{M}` and treats grapheme extenders, ZWJ and emoji modifiers as
+  transparent: they neither count nor reset the run. Past the cap, the rest of the stack, joiners included,
+  becomes one `�`. Red first: `neutralises combining mark stack split by joiners in every field` and `caps
+  combining marks on one character` failed before the change. New test `keeps emoji sequences whole:
+  joiners, skin tones, variation selectors and flag tags`. The existing Arabic harakat/ZWNJ tests still pass.
+- **N2:** docs/14 and the `displayText` comment now note the residual: the LRM/RLM the page keeps can still
+  reverse a run of digits and neutrals inside its `<bdi>`; letters cannot be reordered.

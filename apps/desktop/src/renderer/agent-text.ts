@@ -7,20 +7,57 @@
 
 /** The most combining marks kept on one character; Arabic needs at most three (shadda, haraka, …). */
 const MAX_MARKS = 4;
-/** A character's combining marks past {@link MAX_MARKS}: stacked marks spill over nearby lines. */
-const MARK_STACK = new RegExp(`(\\p{M}{${String(MAX_MARKS)}})\\p{M}+`, "gu");
+/** A combining mark: counted against {@link MAX_MARKS}. */
+const MARK = /\p{M}/u;
+/**
+ * Characters that stay part of the same character without being marks: the other grapheme
+ * extenders (zero-width non-joiner, tag characters), the zero-width joiner and the emoji skin-tone
+ * modifiers. They neither count nor end a run of marks, so they cannot be slipped between marks to
+ * get past the cap.
+ */
+const JOINING = /^(?:\p{Grapheme_Extend}|\u200d|\p{Emoji_Modifier})$/u;
+
+/**
+ * Text with at most {@link MAX_MARKS} combining marks on any one character, however they are
+ * interleaved with joiners: stacked marks spill over nearby lines. The rest of a stack, joiners
+ * included, becomes one `\ufffd` (`�`).
+ */
+function capMarks(text: string): string {
+  let out = "";
+  let marks = 0;
+  let cut = false;
+  for (const char of text) {
+    if (MARK.test(char)) {
+      marks += 1;
+      if (marks > MAX_MARKS) {
+        if (!cut) out += "\ufffd";
+        cut = true;
+        continue;
+      }
+    } else if (JOINING.test(char)) {
+      if (cut) continue;
+    } else {
+      marks = 0;
+      cut = false;
+    }
+    out += char;
+  }
+  return out;
+}
 
 /**
  * Bidi embeddings, overrides and isolates (LRE, RLE, PDF, LRO, RLO, LRI, RLI, FSI, PDI). They
  * reorder the characters that follow, even inside a `<bdi>`, so `notes\u202etxt.exe` reads as
  * `notesexe.txt`. The bidi *marks* (LRM, RLM, ALM) only place neutral characters and correct
- * Arabic needs them, so the page keeps those.
+ * Arabic needs them, so the page keeps those. What remains: inside its own `<bdi>`, agent text can
+ * still use them to reverse a run of digits and neutrals (`x RLM 1 2 3 RLM` shows `3 2 1`); it
+ * cannot reorder letters.
  */
 const BIDI_FORMATTING = /[\u202a-\u202e\u2066-\u2069]/g;
 
 /** Agent text for the page (React renders it as text, never markup): no reordering, no zalgo. */
 export function displayText(text: string): string {
-  return text.replace(MARK_STACK, "$1\ufffd").replace(BIDI_FORMATTING, "\ufffd");
+  return capMarks(text).replace(BIDI_FORMATTING, "\ufffd");
 }
 
 /**
@@ -44,7 +81,7 @@ const UNSAFE =
  * {@link MAX_MARKS} on one character `�`.
  */
 export function inertText(text: string): string {
-  return text.replace(MARK_STACK, "$1\ufffd").replace(UNSAFE, (char) => {
+  return capMarks(text).replace(UNSAFE, (char) => {
     const code = char.codePointAt(0) ?? 0;
     if (code === 0x09) return " ";
     if (code < 0x20) return String.fromCodePoint(0x2400 + code);

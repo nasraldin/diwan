@@ -63,6 +63,16 @@ describe("displayText", () => {
   });
 
   it("caps combining marks on one character", () => {
-    expect(displayText(`a${"\u0301".repeat(9)}`)).toBe(`a${"\u0301".repeat(4)}\ufffd`);
+    expect(displayText(`a${"\u0301".repeat(9)}`)).toBe(`a${"\u0301".repeat(4)}\ufffd`); // Joiners between the marks do not reset the count (review N1).
+    expect(displayText(`a${"\u0301\u200d".repeat(20)}b`)).toBe(
+      `a${"\u0301\u200d".repeat(4)}\ufffdb`,
+    );
+    expect(displayText(`a${"\u0301\u200c".repeat(20)}`)).toBe(`a${"\u0301\u200c".repeat(4)}\ufffd`);
+  });
+
+  it("keeps emoji sequences whole: joiners, skin tones, variation selectors and flag tags", () => {
+    const emoji =
+      "👩🏽\u200d💻 👁\ufe0f\u200d🗨\ufe0f 👨\u200d👩\u200d👧\u200d👦 🏴\u{e0067}\u{e0062}\u{e0073}\u{e0063}\u{e0074}\u{e007f}";
+    expect(displayText(emoji)).toBe(emoji);
   });
 });
