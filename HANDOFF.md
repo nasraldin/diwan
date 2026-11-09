@@ -1,7 +1,7 @@
 # HANDOFF — DIW-113 Desktop shell
 
 Branch `diwan/DIW-113-desktop-shell` (worktree `/Users/nasr/Sources/diwan-wt/DIW-113`), merged with
-origin/main 27194ff (DIW-110). PR open (see the PR for AC → evidence and the Figma difference list).
+origin/main 27194ff (DIW-110). PR #35: https://github.com/nasraldin/diwan/pull/35
 
 AC: sidebar, Home (Running now), Run view with xterm + timeline; start a run on a local folder ·
 pause/stop · EN/AR switch · DOM types only in `apps/desktop` and `packages/ui` tsconfigs · page from a
