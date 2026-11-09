@@ -40,6 +40,11 @@ export interface EmbeddedControlPlaneOptions {
     | "crashLoop"
   >;
   postgresBinaries?: () => PostgresBinaries;
+  /**
+   * The API's port when it is free and none is recorded yet: 4310 by default, `null` for any
+   * free port. Tests use `null` so that parallel runs never compete for one fixed port.
+   */
+  preferredServerPort?: number | null;
   /** Web origins the API accepts (the renderer's, set by DIW-111). */
   allowedOrigins?: readonly string[];
   webauthn?: { rpId: string; origins: readonly string[] };
@@ -100,6 +105,9 @@ export class EmbeddedControlPlane {
         return this.secretKey;
       },
       logLevel: level,
+      ...(options.preferredServerPort === undefined
+        ? {}
+        : { preferredPort: options.preferredServerPort }),
       ...(options.allowedOrigins === undefined ? {} : { allowedOrigins: options.allowedOrigins }),
       ...(options.webauthn === undefined ? {} : { webauthn: options.webauthn }),
       onSetupCode: (info) => {

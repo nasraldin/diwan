@@ -1,5 +1,6 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { type Server, createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -43,6 +44,17 @@ function track(controlPlane: EmbeddedControlPlane): EmbeddedControlPlane {
   return controlPlane;
 }
 
+/**
+ * Starts the control plane and requires it to be ready, so that a failed start is reported as
+ * itself (with its error) and not as a later symptom such as a missing process.
+ */
+async function startReady(controlPlane: EmbeddedControlPlane): Promise<ControlPlaneStatus> {
+  const status = await controlPlane.start();
+  expect(status.error, "start").toBeNull();
+  expect(status.phase).toBe("ready");
+  return status;
+}
+
 function untrack(controlPlane: EmbeddedControlPlane): void {
   running.splice(running.indexOf(controlPlane), 1);
 }
@@ -73,6 +85,17 @@ async function health(url: string | null): Promise<number> {
   } catch {
     return 0;
   }
+}
+
+/** Listens on 127.0.0.1:`port` the way another program would; fails if it is already taken. */
+function listenOn(port: number): Promise<Server> {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen({ port, host: "127.0.0.1", exclusive: true }, () => {
+      resolve(server);
+    });
+  });
 }
 
 function processAlive(pid: number): boolean {
@@ -161,7 +184,7 @@ describe("embedded control plane on a fresh data folder", () => {
   it("listens on 127.0.0.1 only, and Temporal's HTTP API refuses a foreign Host", async () => {
     const dataDir = await emptyDataDir();
     const controlPlane = track(testControlPlane(dataDir));
-    await controlPlane.start();
+    await startReady(controlPlane);
     // Every socket any of our processes listens on, Temporal's internal services included.
     for (const name of ["postgres", "temporal", "server"] as const) {
       const pid = String(await pidOf(dataDir, name));
@@ -216,7 +239,7 @@ describe("embedded control plane on a fresh data folder", () => {
     const dataDir = await emptyDataDir();
     const protector = new MemoryKeyProtector();
     const controlPlane = track(testControlPlane(dataDir, { keyProtector: protector }));
-    const status = await controlPlane.start();
+    const status = await startReady(controlPlane);
     expect(status.setupCodeAvailable).toBe(true);
     const code = controlPlane.setupCode()?.code ?? "";
     expect(code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
@@ -247,7 +270,7 @@ describe("restart safety", () => {
     const dataDir = await emptyDataDir();
     const protector = new MemoryKeyProtector();
     const first = track(testControlPlane(dataDir, { keyProtector: protector }));
-    const started = await first.start();
+    const started = await startReady(first);
     // Embedded: even loopback needs the code, which only the app gets (docs/14 §3).
     const created = await createOwner(started.serverUrl, first.setupCode()?.code ?? null);
     await created.body?.cancel();
@@ -297,7 +320,7 @@ describe("restart safety", () => {
   it("stops in order and leaves no process behind", async () => {
     const dataDir = await emptyDataDir();
     const controlPlane = track(testControlPlane(dataDir));
-    await controlPlane.start();
+    await startReady(controlPlane);
     // Two guards, postgres (and its workers), temporal, the API.
     expect((await processesMentioning(dataDir)).length).toBeGreaterThanOrEqual(5);
     await controlPlane.stop();
@@ -369,7 +392,7 @@ describe("restart safety", () => {
     const dataDir = await emptyDataDir();
     const protector = new MemoryKeyProtector();
     const first = track(testControlPlane(dataDir, { keyProtector: protector }));
-    await first.start();
+    await startReady(first);
     await first.stop();
     untrack(first);
     const layout = dataLayout(dataDir);
@@ -402,7 +425,7 @@ describe("restart safety", () => {
   it("refuses a second control plane on the same data folder", async () => {
     const dataDir = await emptyDataDir();
     const first = track(testControlPlane(dataDir));
-    await first.start();
+    await startReady(first);
     const second = track(testControlPlane(dataDir));
     const refused = await second.start();
     expect(refused.phase).toBe("failed");
@@ -525,7 +548,7 @@ describe("health supervision", () => {
     async (name) => {
       const dataDir = await emptyDataDir();
       const controlPlane = track(testControlPlane(dataDir));
-      await controlPlane.start();
+      await startReady(controlPlane);
       const pid = await pidOf(dataDir, name);
       process.kill(pid, "SIGKILL");
 
@@ -539,6 +562,45 @@ describe("health supervision", () => {
       if (name === "server") expect(controlPlane.setupCode()).not.toBeNull();
     },
   );
+
+  it("moves the API to another port when another program takes it between the check and the bind", async () => {
+    const dataDir = await emptyDataDir();
+    const controlPlane = track(testControlPlane(dataDir));
+    const stateFile = dataLayout(dataDir).stateFile;
+    // Another program binds the API's port the moment it is chosen and saved, before the API
+    // process (which first applies migrations) listens on it.
+    const squatting = (async () => {
+      await waitForStatus(
+        controlPlane,
+        (status) => component(status, "server").state === "starting",
+      );
+      for (;;) {
+        const saved = await readFile(stateFile, "utf8").catch(() => "{}");
+        const port = (JSON.parse(saved) as { ports?: { server?: number } }).ports?.server;
+        if (port !== undefined) return { port, squatter: await listenOn(port) };
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    })();
+    const status = await controlPlane.start();
+    const { port, squatter } = await squatting;
+    onTestFinished(
+      () =>
+        new Promise<void>((resolve) => {
+          squatter.close(() => {
+            resolve();
+          });
+        }),
+    );
+
+    expect(status.error).toBeNull();
+    expect(status.phase).toBe("ready");
+    expect(status.serverUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+    expect(status.serverUrl).not.toBe(`http://127.0.0.1:${String(port)}`);
+    expect(await health(status.serverUrl)).toBe(200);
+    const saved = JSON.parse(await readFile(stateFile, "utf8")) as { ports: { server: number } };
+    expect(`http://127.0.0.1:${String(saved.ports.server)}`).toBe(status.serverUrl);
+    expect(await allLogs(dataDir)).toContain("the API port was taken; trying another");
+  });
 
   it("fails with binary_missing, and stops what it started, when Temporal is missing", async () => {
     const dataDir = await emptyDataDir();
