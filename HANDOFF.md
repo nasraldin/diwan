@@ -124,3 +124,7 @@ None blocking.
 
 ## Verification
 `pnpm verify --force` after PR #36 round 2 (origin/main up to date): Tasks: 49 successful, 49 total. @diwan/policy 401 tests.
+
+## Final state (coordinator, 2026-11-09)
+- Codex review r1 (R1–R3) → r2 (R4–R6) → r3 APPROVE at d02e313; last minor (invalid_context keeps readable risk) fixed at d4c23d9. Main 9df047c (PR #33) merged in cleanly. Coordinator uncached on merged result: format, build/lint/typecheck pass; policy 403, contracts 343, i18n 3778, runner 130.
+- Follow-ups: DIW-407 settings resolver should read stored Settings strictly; presets are DIW-408.
