@@ -27,7 +27,7 @@ connect to it (A2 "On my server"). Merged origin/main at 2985faa (DIW-108 runner
   docs/13 §2, docs/17 A2, `.env.example` deploy section.
 
 ## Verification
-- Unit: `server-connection.test.ts` 11/11.
+- Unit: `server-connection.test.ts` 13/13.
 - Integration (`DIWAN_COMPOSE_TEST=1`, real Docker 29.9.2 / Compose 5.7.0):
   `compose.integration.test.ts` — one-command up, desktop connect + createOwner with setup code,
   schedule/retention, backup → fresh stack → restore with exact row counts + recovery-code sign-in
