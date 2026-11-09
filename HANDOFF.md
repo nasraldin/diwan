@@ -67,7 +67,7 @@ New: Toolbar Controls, Layout Switch, Logo/Symbol, Diwan Avatar, Chat Bubble, Co
 - Real Touch ID proof needs the owner's Developer ID build with a provisioning profile (docs/14 §5 steps).
 - Figma has no frames for: confirm-password mismatch, setup-code field on a server, Touch ID unavailable, server errors other than unreachable, B2 custom days, sign-in on this Mac (no host), the toolbar "More" menu.
 
-## Verification (merged with origin/main 0b1df03)
+## Verification (merged with origin/main a8d0471)
 ```
 pnpm verify
  Tasks:    49 successful, 49 total
@@ -78,3 +78,5 @@ pnpm verify
 @diwan/server:test:       Tests  382 passed (382)
 US-14 timings (s from launch): {"windowShown":0.8,"whereAnswered":0.9,"ownerCreated":3.8,"touchIdAdded":3.9,"aboutSaved":4,"workspaceCreated":4.2}
 ```
+
+After merging a8d0471: `pnpm verify` green except one run of the DIW-113 shell e2e "pauses a run its machine dropped (R1)": ENOENT on the restarted runner's `.diwan/outbox/<run>/events.jsonl` under full-suite load. The same file passed 2/2 in isolation right after (`Tests 9 passed (9)` twice). Not touched by DIW-111; a runner outbox/restart race to look at (follow-up). US-14 under full-suite load: workspace created 11.6 s after launch.
