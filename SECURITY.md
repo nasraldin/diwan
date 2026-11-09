@@ -12,9 +12,6 @@ Repository: [nasraldin/diwan](https://github.com/nasraldin/diwan).
 Diwan is under active development. Security fixes target the current `main`
 branch; there is no commitment to maintain earlier development snapshots.
 
-The repository is currently private, and its root package declares `UNLICENSED`.
-This policy does not grant an open-source licence or claim external adoption.
-
 ## Reporting a vulnerability
 
 Send sensitive details to Nasr Aldin through a private contact channel you have
