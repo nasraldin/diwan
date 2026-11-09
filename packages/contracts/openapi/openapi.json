@@ -2014,7 +2014,7 @@
       },
       "ActionId": {
         "type": "string",
-        "description": "Known values: agent.run.start, agent.run.resume_after_limit, provider.fallback, provider.use_paid_api, budget.exceed, plan.apply, shell.exec, shell.network, deps.add, files.write.sensitive, files.delete, git.push, git.force_push, git.pr.open, git.merge, deploy.staging, deploy.production, secrets.read, policy.change, task.create, project.create, repo.create, repo.protect, repo.settings.change, repo.delete, assistant.act, assistant.run_command. More may be added; treat unknown values gracefully.",
+        "description": "Known values: agent.run.start, agent.run.resume_after_limit, provider.fallback, provider.use_paid_api, budget.exceed, plan.apply, shell.exec, shell.network, deps.add, files.write.sensitive, files.delete, git.push, git.force_push, git.pr.open, git.merge, deploy.staging, deploy.production, secrets.read, policy.change, task.create, project.create, repo.create, repo.protect, repo.settings.change, repo.delete, assistant.act, assistant.run_command, language.change. More may be added; treat unknown values gracefully.",
         "examples": [
           "agent.run.start",
           "agent.run.resume_after_limit",
@@ -2042,7 +2042,8 @@
           "repo.settings.change",
           "repo.delete",
           "assistant.act",
-          "assistant.run_command"
+          "assistant.run_command",
+          "language.change"
         ]
       },
       "AddPasskeyRequest": {
@@ -4269,8 +4270,10 @@
             "type": "string",
             "enum": [
               "user",
-              "approval:allowAlways"
-            ]
+              "approval:allowAlways",
+              "approval:proposal"
+            ],
+            "description": "You; an approval's “Always allow here”; or an approved proposal from an agent or the Assistant"
           },
           "createdAt": {
             "type": "string",

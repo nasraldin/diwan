@@ -118,3 +118,41 @@ export const RunUsage = publish(
   "RunUsage",
 );
 export type RunUsage = z.infer<typeof RunUsage>;
+
+/**
+ * A repository-relative path in one canonical form: `\\` becomes `/`, empty and `.` segments go,
+ * `..` is resolved. `null` when the path is absolute, a drive or UNC path, escapes the
+ * repository root, or names no file, so a path rule can't be dodged by spelling. `RepoPath` also
+ * refuses control characters (newline, NUL, tab…).
+ */
+export function normaliseRepoPath(path: string): string | null {
+  const slashed = path.replaceAll("\\", "/");
+  if (slashed.startsWith("/") || /^[A-Za-z]:/.test(slashed) || slashed.includes("\0")) return null;
+  const segments: string[] = [];
+  for (const segment of slashed.split("/")) {
+    if (segment === "" || segment === ".") continue;
+    if (segment === "..") {
+      if (segments.length === 0) return null;
+      segments.pop();
+    } else segments.push(segment);
+  }
+  return segments.length === 0 ? null : segments.join("/");
+}
+
+/** Whether `text` holds a C0 control character (newline, NUL, tab…) or DEL. */
+const hasControlCharacter = (text: string): boolean => {
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+};
+
+/**
+ * A path inside a repository; see {@link normaliseRepoPath}. Kept as given. Control characters
+ * are refused: a newline or NUL in a path is never a real file a rule should be judged on.
+ */
+export const RepoPath = z
+  .string()
+  .min(1)
+  .refine((path) => !hasControlCharacter(path) && normaliseRepoPath(path) !== null, M.repoPath);

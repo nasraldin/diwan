@@ -165,6 +165,10 @@
     "protected": true,
     "group": "risk"
   },
+  "scope.global": {
+    "where": ["S09 · Settings", "CLI · diwan config explain"],
+    "note": "Scope levels (docs/07 §2), shown as row labels."
+  },
   "count.workspace": {
     "args": {
       "count": 3
@@ -340,5 +344,64 @@
   },
   "textCheck.endPunctuation": {
     "where": ["S17 · Languages & text", "diwan i18n validate"]
+  },
+  "policy.explain.mode": {
+    "where": ["CLI · diwan config explain"],
+    "note": "First line of the explain output: the mode in force.",
+    "args": {
+      "mode": "ask"
+    }
+  },
+  "policy.explain.modeName": {
+    "where": ["CLI · diwan config explain"],
+    "note": "English shows the mode as the lower-case word the CLI accepts (ask); Arabic shows the mode’s name.",
+    "args": {
+      "mode": "ask"
+    }
+  },
+  "policy.explain.lockedByOwner": {
+    "where": ["CLI · diwan config explain"],
+    "note": "Why the mode is fixed: you locked it at this scope on this date.",
+    "args": {
+      "scope": "Global",
+      "date": "2026-10-29"
+    }
+  },
+  "policy.explain.lockedByDefault": {
+    "where": ["CLI · diwan config explain"],
+    "args": {
+      "scope": "Global"
+    }
+  },
+  "policy.explain.setAt": {
+    "where": ["CLI · diwan config explain"],
+    "args": {
+      "scope": "Project"
+    }
+  },
+  "policy.explain.assumed": {
+    "where": ["CLI · diwan config explain"],
+    "note": "A rule applied because a fact it needs (code names) was missing or only partly matched.",
+    "args": {
+      "facts": "diffLines, paths"
+    }
+  },
+  "policy.explain.refused": {
+    "where": ["CLI · diwan config explain", "Agent refusal"],
+    "args": {
+      "reason": "A policy rule can’t be read."
+    }
+  },
+  "policy.refusal.unknownAction": {
+    "where": ["Agent refusal", "CLI · diwan config explain"],
+    "args": {
+      "action": "cloud.bill.pay"
+    }
+  },
+  "policy.changeRefusal.lockedAbove": {
+    "where": ["S05 · Approval", "S09 · Settings"],
+    "args": {
+      "scope": "Global"
+    }
   }
 }
