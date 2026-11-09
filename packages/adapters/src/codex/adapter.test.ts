@@ -100,7 +100,12 @@ async function collect(
   const events: AdapterEvent[] = [];
   for await (const event of h.adapter.start(h.spec, h.context)) {
     // Every event fits the published RunEvent contract once the runner adds its envelope.
-    RunEvent.parse({ ...event, runId: h.spec.runId, seq: events.length, at: new Date().toISOString() });
+    RunEvent.parse({
+      ...event,
+      runId: h.spec.runId,
+      seq: events.length,
+      at: new Date().toISOString(),
+    });
     events.push(event);
     await react(event);
   }
@@ -109,7 +114,7 @@ async function collect(
 
 const types = (events: AdapterEvent[]) => events.map((event) => event.type);
 
-async function gone(agent: AgentProcess): Promise<boolean> {
+function gone(agent: AgentProcess): boolean {
   try {
     process.kill(-agent.pid, 0);
     return false;
@@ -151,7 +156,7 @@ describe("CodexAdapter", () => {
     await expect(access(schema)).rejects.toThrow();
     // The version probe and the turn were both registered, and both are gone.
     expect(h.registered).toHaveLength(2);
-    for (const agent of h.registered) expect(await gone(agent)).toBe(true);
+    for (const agent of h.registered) expect(gone(agent)).toBe(true);
     expect(h.logged.some((line) => line.startsWith("stdout {"))).toBe(true);
   });
 
@@ -205,7 +210,10 @@ describe("CodexAdapter", () => {
   });
 
   it("refuses another Codex CLI version with an actionable error, before running anything", async () => {
-    const h = await harness({ turns: ["command"], env: { FAKE_CODEX_VERSION: "codex-cli 0.166.1" } });
+    const h = await harness({
+      turns: ["command"],
+      env: { FAKE_CODEX_VERSION: "codex-cli 0.166.1" },
+    });
     const events = await collect(h);
     expect(events).toEqual([
       {
@@ -225,7 +233,10 @@ describe("CodexAdapter", () => {
     const events = await collect(h);
     expect(events[0]).toMatchObject({
       type: "error",
-      payload: { message: expect.stringContaining("can't find the Codex CLI") as unknown, retryable: false },
+      payload: {
+        message: expect.stringContaining("can't find the Codex CLI") as unknown,
+        retryable: false,
+      },
     });
     expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "failed" } });
   });
@@ -240,7 +251,7 @@ describe("CodexAdapter", () => {
       }
     });
     expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "cancelled" } });
-    for (const agent of h.registered) expect(await gone(agent)).toBe(true);
+    for (const agent of h.registered) expect(gone(agent)).toBe(true);
   });
 
   it("pause mid-turn interrupts Codex (SIGINT) and ends the stream without finished", async () => {
@@ -252,7 +263,7 @@ describe("CodexAdapter", () => {
       }
     });
     expect(types(events)).not.toContain("finished");
-    for (const agent of h.registered) expect(await gone(agent)).toBe(true);
+    for (const agent of h.registered) expect(gone(agent)).toBe(true);
   });
 
   it("a message sent mid-turn interrupts the turn and resumes the thread with it", async () => {
@@ -311,7 +322,7 @@ describe("CodexAdapter", () => {
   });
 
   it("detect: installed, version and sign-in state, with only the allow-listed environment", async () => {
-    const previous = { home: process.env["CODEX_HOME"], leak: process.env["FAKE_CODEX_LOG"] };
+    const previous = { home: process.env["CODEX_HOME"] };
     try {
       process.env["CODEX_HOME"] = "/nonexistent/codex-home";
       expect(await new CodexAdapter({ command: fakeCodex }).detect()).toEqual({
@@ -323,15 +334,12 @@ describe("CodexAdapter", () => {
       process.env["CODEX_HOME"] = "/nonexistent/logged-out";
       expect((await new CodexAdapter({ command: fakeCodex }).detect()).signedIn).toBe(false);
     } finally {
-      for (const [name, value] of [
-        ["CODEX_HOME", previous.home],
-        ["FAKE_CODEX_LOG", previous.leak],
-      ] as const) {
-        if (value === undefined) delete process.env[name];
-        else process.env[name] = value;
-      }
+      if (previous.home === undefined) delete process.env["CODEX_HOME"];
+      else process.env["CODEX_HOME"] = previous.home;
     }
-    expect(await new CodexAdapter({ command: "codex-not-installed-for-diwan-tests" }).detect()).toEqual({
+    expect(
+      await new CodexAdapter({ command: "codex-not-installed-for-diwan-tests" }).detect(),
+    ).toEqual({
       id: "codex",
       installed: false,
       version: null,

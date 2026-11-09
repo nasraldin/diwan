@@ -8,6 +8,13 @@ import type { OutputLine } from "../process.js";
  */
 export const JSONL_LINE_MAX_CHARS = 8 * 1024 * 1024;
 
+const QUOTE = 0x22;
+const BACKSLASH = 0x5c;
+const OPEN_BRACE = 0x7b;
+const CLOSE_BRACE = 0x7d;
+const OPEN_BRACKET = 0x5b;
+const CLOSE_BRACKET = 0x5d;
+
 /** One stdout line, whole again, or a note that a line was too long to keep. */
 export type JsonlLine = { kind: "line"; text: string } | { kind: "skipped"; chars: number };
 
@@ -81,14 +88,13 @@ export class JsonlAssembler {
       const char = text.charCodeAt(index);
       if (this.inString) {
         if (this.escaped) this.escaped = false;
-        else if (char === 0x5c) this.escaped = true; // backslash
-        else if (char === 0x22) this.inString = false; // quote
-        continue;
-      }
-      if (char === 0x22) this.inString = true;
-      else if (char === 0x7b || char === 0x5b) this.depth += 1; // { [
-      else if (char === 0x7d || char === 0x5d) {
-        // } ]
+        else if (char === BACKSLASH) this.escaped = true;
+        else if (char === QUOTE) this.inString = false;
+      } else if (char === QUOTE) {
+        this.inString = true;
+      } else if (char === OPEN_BRACE || char === OPEN_BRACKET) {
+        this.depth += 1;
+      } else if (char === CLOSE_BRACE || char === CLOSE_BRACKET) {
         this.depth -= 1;
         if (this.depth <= 0) return index;
       }

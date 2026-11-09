@@ -97,15 +97,17 @@ export function parseCodexLine(line: string): CodexEvent | null {
 
 /** How a turn ended, as far as the JSONL says. */
 export type TurnEnd =
-  | { status: "completed"; finalMessage: string | null }
-  | { status: "failed"; message: string };
+  { status: "completed"; finalMessage: string | null } | { status: "failed"; message: string };
 
 /** Longest summary the adapter writes (the runner's own cap is larger, docs/03 §2.5). */
 export const SUMMARY_MAX_CHARS = 1_000;
 
 /** One readable line: whitespace collapsed, Markdown emphasis dropped, bounded. */
 export function summarise(text: string, max = SUMMARY_MAX_CHARS): string {
-  const flat = text.replace(/\*\*|__/g, "").replace(/\s+/g, " ").trim();
+  const flat = text
+    .replace(/\*\*|__/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return flat.length <= max ? flat : `${flat.slice(0, max - 1).trimEnd()}…`;
 }
 
@@ -206,23 +208,28 @@ export class CodexTurnMapper {
       case "file_change":
         if (phase !== "item.completed") return [];
         if (item.status !== "completed") {
-          return [...this.flushMessage(), ...activity("A change to the files could not be applied")];
+          return [
+            ...this.flushMessage(),
+            ...activity("A change to the files could not be applied"),
+          ];
         }
         return [
           ...this.flushMessage(),
           ...item.changes
             .filter((change) => change.path !== "")
-            .map(
-              (change): AdapterEvent => ({
-                type: "file_changed",
-                payload: {
-                  path: this.relativePath(change.path),
-                  change:
-                    change.kind === "add" ? "added" : change.kind === "delete" ? "deleted" : "modified",
-                  previousPath: null,
-                },
-              }),
-            ),
+            .map((change): AdapterEvent => ({
+              type: "file_changed",
+              payload: {
+                path: this.relativePath(change.path),
+                change:
+                  change.kind === "add"
+                    ? "added"
+                    : change.kind === "delete"
+                      ? "deleted"
+                      : "modified",
+                previousPath: null,
+              },
+            })),
         ];
       case "mcp_tool_call": {
         if (phase !== "item.completed") return [];
@@ -239,7 +246,10 @@ export class CodexTurnMapper {
           ...this.flushMessage(),
           {
             type: "tool_call",
-            payload: { tool: item.tool, summary: `Sub-agent ${item.tool.replace(/_/g, " ")}` },
+            payload: {
+              tool: item.tool,
+              summary: COLLAB_SUMMARIES[item.tool] ?? `Used ${item.tool}`,
+            },
           },
         ];
       case "web_search":
@@ -250,7 +260,10 @@ export class CodexTurnMapper {
             type: "tool_call",
             payload: {
               tool: "web_search",
-              summary: item.query === "" ? "Searched the web" : `Searched the web: ${summarise(item.query, 300)}`,
+              summary:
+                item.query === ""
+                  ? "Searched the web"
+                  : `Searched the web: ${summarise(item.query, 300)}`,
             },
           },
         ];
@@ -281,6 +294,14 @@ export class CodexTurnMapper {
     return inside.split(sep).join("/");
   }
 }
+
+/** Codex's sub-agent tools (`CollabTool` in exec_events.rs). */
+const COLLAB_SUMMARIES: Readonly<Record<string, string>> = {
+  spawn_agent: "Started a sub-agent",
+  send_input: "Sent a sub-agent more instructions",
+  wait: "Waited for a sub-agent",
+  close_agent: "Closed a sub-agent",
+};
 
 function activity(text: string): AdapterEvent[] {
   const summary = summarise(text);

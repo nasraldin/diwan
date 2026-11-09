@@ -19,7 +19,10 @@ describe("JsonlAssembler", () => {
   });
 
   it("joins the pieces of a cut line where its object closes, braces in strings included", () => {
-    const event = JSON.stringify({ type: "item.completed", item: { text: 'a } " \\ { b' } });
+    const event = JSON.stringify({
+      type: "item.completed",
+      item: { text: 'a }} " \\ ]] b', more: 'q" }} z' },
+    });
     const pieces = [event.slice(0, 10), event.slice(10, 31), event.slice(31)].map(cut);
     expect(feed([...pieces, whole('{"type":"turn.started"}')])).toEqual([
       { kind: "line", text: event },
@@ -36,7 +39,11 @@ describe("JsonlAssembler", () => {
 
   it("skips a line longer than the bound without holding it", () => {
     const piece = "x".repeat(OUTPUT_LINE_MAX_CHARS);
-    const pieces = [cut(`{"t":"${piece}`), ...Array.from({ length: 8 }, () => cut(piece)), cut('"}')];
+    const pieces = [
+      cut(`{"t":"${piece}`),
+      ...Array.from({ length: 8 }, () => cut(piece)),
+      cut('"}'),
+    ];
     const result = feed([...pieces, whole("{}")]);
     expect(result[0]).toMatchObject({ kind: "skipped" });
     expect((result[0] as { chars: number }).chars).toBeGreaterThan(JSONL_LINE_MAX_CHARS);

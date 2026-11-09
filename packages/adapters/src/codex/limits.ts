@@ -83,7 +83,8 @@ export function parseResetAt(message: string, now: Date): Date | null {
 
 /** Classifies the message Codex ended a turn with. */
 export function classifyFailure(message: string, now: Date): CodexFailure {
-  if (USAGE_LIMIT.test(message)) return { kind: "rate_limited", resetAt: parseResetAt(message, now) };
+  if (USAGE_LIMIT.test(message))
+    return { kind: "rate_limited", resetAt: parseResetAt(message, now) };
   if (OTHER_LIMITS.some((pattern) => pattern.test(message))) {
     return { kind: "rate_limited", resetAt: null };
   }

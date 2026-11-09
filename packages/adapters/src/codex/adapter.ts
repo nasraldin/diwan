@@ -105,6 +105,11 @@ class CodexRun {
   redirected = false;
   private wake: (() => void) | undefined;
 
+  /** Read through a method: `send` sets it during any await. */
+  isRedirected(): boolean {
+    return this.redirected;
+  }
+
   /** Read through a method: `send`, `pause` and `stop` change it during any await. */
   current(): Intent {
     return this.intent;
@@ -124,7 +129,10 @@ class CodexRun {
   }
 }
 
-type TurnResult = { mapper: CodexTurnMapper; exit: ExitStatus };
+interface TurnResult {
+  mapper: CodexTurnMapper;
+  exit: ExitStatus;
+}
 
 /**
  * The `codex` adapter (docs/06 §3): runs `codex exec --json` under {@link AgentProcess}, one
@@ -250,7 +258,10 @@ export class CodexAdapter implements AgentAdapter {
       try {
         await this.checkVersion(context, run);
       } catch (error) {
-        if (error instanceof UnsupportedCodexVersionError || error instanceof CodexNotInstalledError) {
+        if (
+          error instanceof UnsupportedCodexVersionError ||
+          error instanceof CodexNotInstalledError
+        ) {
           yield { type: "error", payload: { message: error.message, retryable: false } };
           yield { type: "finished", payload: { outcome: "failed" } };
           return;
@@ -289,10 +300,14 @@ export class CodexAdapter implements AgentAdapter {
           return;
         }
 
-        if (end?.status === "failed" || (end === undefined && !run.redirected && after !== "pause")) {
+        if (
+          end?.status === "failed" ||
+          (end === undefined && !run.isRedirected() && after !== "pause")
+        ) {
           // The turn failed, or Codex exited without ending it.
           const message = end?.status === "failed" ? end.message : mapper.lastError;
-          const failure = message === null ? { kind: "other" as const } : classifyFailure(message, this.now());
+          const failure =
+            message === null ? { kind: "other" as const } : classifyFailure(message, this.now());
           if (failure.kind === "rate_limited") {
             yield {
               type: "rate_limited",

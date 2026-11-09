@@ -39,7 +39,7 @@ process.stdin.on("data", (chunk) => {
 process.stdin.on("end", () => {
   const log = env.FAKE_CODEX_LOG;
   if (!log) throw new Error("FAKE_CODEX_LOG is not set");
-  let calls = 0;
+  let calls;
   try {
     calls = readFileSync(log, "utf8").split("\n").filter(Boolean).length;
   } catch {
