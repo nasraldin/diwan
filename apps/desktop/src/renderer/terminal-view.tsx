@@ -5,7 +5,7 @@ import { Terminal } from "@diwan/ui";
 import { Terminal as XTerm } from "@xterm/xterm";
 import { useEffect, useRef } from "react";
 
-import { transcript } from "./transcript.js";
+import { NO_WRAP, transcript } from "./transcript.js";
 
 /** A token's value in this theme, for xterm's canvas (it cannot read CSS variables itself). */
 function token(name: string): string {
@@ -47,6 +47,7 @@ export function TerminalView({ events, live, status, tail }: TerminalViewProps):
       },
     });
     xterm.open(host.current);
+    xterm.write(NO_WRAP);
     term.current = xterm;
     written.current = 0;
     return () => {
@@ -57,10 +58,12 @@ export function TerminalView({ events, live, status, tail }: TerminalViewProps):
   useEffect(() => {
     const xterm = term.current;
     if (xterm === null) return;
-    const lines = transcript(events);
+    const lines = transcript(events, xterm.cols);
     const shown = tail === undefined ? lines : lines.slice(-tail);
     if (tail !== undefined || shown.length < written.current) {
       xterm.reset();
+      // A reset turns auto-wrap back on.
+      xterm.write(NO_WRAP);
       written.current = 0;
     }
     for (const line of shown.slice(written.current)) xterm.writeln(line);

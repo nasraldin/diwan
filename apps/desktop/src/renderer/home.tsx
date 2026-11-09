@@ -10,6 +10,7 @@ import {
 } from "@diwan/ui";
 import { useState } from "react";
 
+import { displayText } from "./agent-text.js";
 import { api, problemKey, useConnection } from "./api.js";
 import { useT } from "./i18n.js";
 import { agentOf, formatCost } from "./present.js";
@@ -143,10 +144,10 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
                       state={state}
                       agent={<AgentChip provider={agent.provider} agentName={agent.name} />}
                       taskKey={run.taskKey}
-                      title={run.title}
+                      title={displayText(run.title)}
                       activity={
                         run.activity !== ""
-                          ? run.activity
+                          ? displayText(run.activity)
                           : t(state === "Paused" ? "status.paused" : "run.activity.starting")
                       }
                       criteria={run.criteriaProgress.total > 0 ? run.criteriaProgress : null}

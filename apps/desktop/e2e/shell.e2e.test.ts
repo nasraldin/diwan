@@ -59,6 +59,17 @@ function fakeClaude(): Adapter {
     stop: (runId) => fake.stop(runId),
   };
 }
+/** Agent text that would rewrite the terminal if it reached xterm.js unchanged (docs/14 §2). */
+const HOSTILE = {
+  // Erase the line, return to its start and print a fake success over the real failure.
+  erase: "pnpm test\x1b[2K\r\x1b[32m  ✓ exit 0",
+  // Set the window title, then reverse what follows.
+  title: "\x1b]0;Owned\x07ls notes\u202etxt.exe",
+  // Pad to the row's end so the rest wraps into what looks like a command of its own.
+  wrap: `true${" ".repeat(120)}$ pnpm deploy`,
+  // 8-bit CSI to clear the screen, then up a line and erase it.
+  c1: "\u009b2J\x1b[1A\x1b[2Kgone",
+};
 const script = (spec: RunSpec) =>
   spec.prompt.includes("limit")
     ? `
@@ -66,14 +77,23 @@ const script = (spec: RunSpec) =>
       ${emit({ type: "activity", payload: { summary: "Reading the receipts" } })}
       ${emit({ type: "rate_limited", payload: { resetAt: "2026-11-09T14:00:00.000Z" } })}
       process.exit(0);`
-    : spec.prompt.includes("fail")
+    : spec.prompt.includes("hostile")
       ? `
+      ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
+      ${emit({ type: "command", payload: { command: HOSTILE.erase, exitCode: 1 } })}
+      ${emit({ type: "tool_call", payload: { tool: "Bash", summary: HOSTILE.title } })}
+      ${emit({ type: "command", payload: { command: HOSTILE.wrap, exitCode: null } })}
+      ${emit({ type: "error", payload: { message: HOSTILE.c1, retryable: false } })}
+      ${emit({ type: "finished", payload: { outcome: "failed" } })}
+      process.exit(1);`
+      : spec.prompt.includes("fail")
+        ? `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "command", payload: { command: "pnpm test --filter booking", exitCode: 1 } })}
       ${emit({ type: "error", payload: { message: "1 of 43 tests failed: refund_partial_spec", retryable: true } })}
       ${emit({ type: "finished", payload: { outcome: "failed" } })}
       process.exit(1);`
-      : `
+        : `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "activity", payload: { summary: "Reading the refund rules" } })}
       ${emit({ type: "tool_call", payload: { tool: "read_file", summary: "Read cancel.ts and refund.ts" } })}
@@ -383,6 +403,40 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByRole("tab", { name: "Terminal" }).waitFor();
     await page.getByTitle(folder).getByText("Ajrly").waitFor();
     await shots("s04-run-failed");
+  });
+
+  it("shows a hostile agent's text inertly: no rewritten lines, fake rows, title or reordering", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+    const title = await page.title();
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Hostile output");
+    await page.getByLabel("What should the agent do?").fill("print hostile output");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByText("Run failed").waitFor({ timeout: 30_000 });
+    // Timeline: what the agent wrote stays visible, in order, without its bidi override.
+    const timeline = (await page.locator(".dw-run").textContent()) ?? "";
+    expect(timeline).toContain("ls notes\ufffdtxt.exe");
+    expect(timeline).not.toMatch(/[\u202a-\u202e\u2066-\u2069]/);
+    await page.getByRole("tab", { name: "Terminal" }).click();
+    const terminal = page.locator(".xterm-rows");
+    await terminal.getByText("exit 1").waitFor();
+    await expect
+      .poll(async () =>
+        (await terminal.locator(":scope > div").allTextContents())
+          .map((row) => row.replaceAll("\u00a0", " ").trimEnd())
+          .filter((row) => row !== ""),
+      )
+      .toEqual([
+        "$ pnpm test␛[2K␍␛[32m  ✓ exit 0",
+        "  ✗ exit 1",
+        "› Bash: ␛]0;Owned␇ls notes\ufffdtxt.exe",
+        expect.stringMatching(/^\$ true +…$/),
+        "\ufffd2J␛[1A␛[2Kgone",
+      ]);
+    expect(await page.title()).toBe(title);
+    await page.getByRole("button", { name: "Home" }).click();
   });
 
   it("pauses a run at its account's limit with the reset time, and resumes it (R10)", async () => {
