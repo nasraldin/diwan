@@ -102,6 +102,17 @@ docs-only PR. That spends the owner's private-repo Actions minutes.
   docs/13, CONTRIBUTING step 5 updated). Commits signed off from here (`git commit -s`).
   `pnpm verify`: `Tasks: 49 successful, 49 total`, exit 0. Branch vs main: 52 tasks.
 
+- Codex review (at 9955a70), fixed:
+  - R1: `git diff --name-only` quotes non-ASCII names (`"packages/contracts/\330\271…"`), so
+    `grep '^packages/contracts/'` missed them and skipped Swift (reproduced locally). The decision
+    moved to `.github/scripts/ci-changes.sh`: `git diff -z --no-renames`, read with
+    `while IFS= read -r -d ''`, matched with `case`. `ci-changes.test.sh` (15 cases: non-ASCII,
+    space, newline, newline faking a contracts path, moves out of / into contracts, ci.yml and
+    script changes, non-merge checkout, push known/unknown) runs in the changes job. Against the
+    old line-based parsing it fails 3 cases (non-ASCII, newline, move-out).
+  - R2: verify and swift client trust the outputs only when `needs.changes.result == 'success'`;
+    outputs are written last and the summary cannot fail the step.
+
 ## Next
 
 - Independent review; coordinator removes HANDOFF.md and merges.

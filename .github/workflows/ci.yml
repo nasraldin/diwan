@@ -20,7 +20,8 @@ env:
 #   tasks whose inputs the change touches (turbo.json declares them; a change to a global
 #   dependency or the lockfile selects every task). Push to main runs every task.
 # - swift client runs only when packages/contracts/** or this file changes.
-# Changing this file runs everything. If the changes job fails, both jobs run in full.
+# The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
+# Changing this file or those scripts runs everything. If the changes job fails, both jobs run in full.
 jobs:
   changes:
     name: changes
@@ -38,6 +39,9 @@ jobs:
           # The commit and its parents: enough to diff a merge commit against its base.
           fetch-depth: 2
 
+      - name: Test the change detection
+        run: bash .github/scripts/ci-changes.test.sh
+
       - name: Work out what changed
         id: diff
         env:
@@ -45,57 +49,24 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          parents=$(git rev-list --parents -n 1 HEAD | wc -w)
-          first_parent=$(git rev-parse -q --verify 'HEAD^1' || true)
-          # A pull request checks out GitHub's merge commit: its first parent is the base it
-          # merges into, so HEAD^1..HEAD is exactly the change. A push to main compares with
-          # the commit it replaced when that is the parent; anything else counts as unknown.
-          # --no-renames lists both paths of a move, so a file moved out of contracts counts.
-          known=false
-          if [ "$EVENT" = pull_request ] && [ "$parents" -eq 3 ]; then
-            known=true
-          elif [ "$EVENT" = push ] && [ -n "$first_parent" ] && [ "$first_parent" = "$BEFORE" ]; then
-            known=true
-          fi
-
-          if [ "$known" = true ]; then
-            git diff --no-renames --name-only 'HEAD^1' HEAD > "$RUNNER_TEMP/changed-files"
-          else
-            : > "$RUNNER_TEMP/changed-files"
-          fi
-          workflow_changed=false
-          grep -qxF '.github/workflows/ci.yml' "$RUNNER_TEMP/changed-files" && workflow_changed=true
-          contracts_changed=false
-          grep -q '^packages/contracts/' "$RUNNER_TEMP/changed-files" && contracts_changed=true
-
-          scope=all
-          if [ "$EVENT" = pull_request ] && [ "$known" = true ] && [ "$workflow_changed" = false ]; then
-            scope=affected
-          fi
-          swift=true
-          if [ "$known" = true ] && [ "$workflow_changed" = false ] && [ "$contracts_changed" = false ]; then
-            swift=false
-          fi
-
-          echo "scope=$scope" >> "$GITHUB_OUTPUT"
-          echo "swift=$swift" >> "$GITHUB_OUTPUT"
+          result=$(.github/scripts/ci-changes.sh "$EVENT" "$BEFORE")
+          echo "$result"
+          # The summary is for people; it must not fail the job, and the outputs go last so a
+          # failure never leaves a partial answer behind.
           {
-            echo "verify: \`$scope\` tasks · swift client: \`$swift\`"
+            echo "- ${result//$'\n'/$'\n'- }"
             echo
-            if [ "$known" = true ]; then
-              echo "Changed files ($(wc -l < "$RUNNER_TEMP/changed-files")):"
-              echo '```'
-              head -n 200 "$RUNNER_TEMP/changed-files"
-              echo '```'
-            else
-              echo "The change could not be worked out, so everything runs."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "Changed files (first 200; git quotes unusual names here, not in the decision):"
+            echo '```'
+            git diff --no-renames --name-only 'HEAD^1' HEAD 2>/dev/null | head -n 200 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" || true
+          echo "$result" | grep -E '^(scope|swift)=' >> "$GITHUB_OUTPUT"
 
   verify:
     name: verify
     needs: changes
-    # Runs even if the changes job failed (then in full): a skipped required check counts as passed.
+    # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
@@ -134,9 +105,11 @@ jobs:
 
       - name: Build, lint, typecheck, test
         env:
+          CHANGES: ${{ needs.changes.result }}
           SCOPE: ${{ needs.changes.outputs.scope }}
         run: |
-          if [ "$SCOPE" = affected ]; then
+          # Trust the scope only from a changes job that succeeded; anything else runs every task.
+          if [ "$CHANGES" = success ] && [ "$SCOPE" = affected ]; then
             # Only the tasks whose inputs changed between the base (HEAD^1) and the merge commit,
             # plus the tasks they depend on. Set explicitly rather than inferred from GITHUB_BASE_REF.
             TURBO_SCM_BASE=$(git rev-parse 'HEAD^1') TURBO_SCM_HEAD=$(git rev-parse HEAD) \
@@ -148,12 +121,12 @@ jobs:
   swift-client:
     # The iOS client (packages/contracts/swift) is generated from openapi.json. The verify job
     # proves openapi.json is current; this job proves the Swift client still builds and decodes.
-    # It runs only when packages/contracts/** or this workflow changes. A job skipped by `if:`
+    # It runs only when packages/contracts/** or this workflow changes (or the changes job fails). A job skipped by `if:`
     # reports success, so this can still be a required check (a workflow-level paths filter
     # would leave it pending instead).
     name: swift client
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.swift != 'false' }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.swift != 'false') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     container:
