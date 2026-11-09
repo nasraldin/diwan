@@ -127,3 +127,7 @@ custom protocol and `grantFileProtocolExtraPrivileges` off.
 
 ## Next
 - Independent review (coordinator), then HANDOFF removal and merge by the coordinator.
+
+## Final state (coordinator, 2026-11-09)
+- Independent review: r1 CHANGES REQUIRED (R1 stuck-Running runs + R2–R9) → r2 APPROVE with R10–R13 → r3 APPROVE at 340bb30 (server 376, runner 136, desktop 176, shell e2e 9/9; hostile local-repo probe confirmed #33 git hardening applies to local-folder runs). CI green. Main f6629e9 included.
+- Follow-ups: Figma frames for Start-a-run dialog, toolbar Language Switch and the pre-owner signed-out state (owner/design); aurora colours as tokens (owner); event-stream retry loop if the server log is reset while connected; load-related test flakes (totp argon2 timeout, control-plane kill/restart, e2e) → flake fix PR; deferred screens per PR table (DIW-111/112/114/205/212–217/403–408/505/508).
