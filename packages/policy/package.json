@@ -20,6 +20,10 @@
     "lint": "eslint .",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@diwan/contracts": "workspace:*",
+    "@diwan/i18n": "workspace:*"
+  },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
     "eslint": "catalog:",
