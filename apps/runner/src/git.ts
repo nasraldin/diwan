@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { lstat, readFile, readdir, realpath } from "node:fs/promises";
+import { lstat, readFile, readdir, realpath, stat } from "node:fs/promises";
 import { devNull, homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 
 import { type ProgramResult, runProgram } from "./program.js";
+import { MIN_GIT_VERSION, XCODE_STUBS, atLeast, which } from "./scan.js";
 
 /** Why a run's sandbox could not be prepared, or Git could not be run in it. */
 export class WorktreeError extends Error {
@@ -73,6 +74,83 @@ export class UnfinishedSandboxError extends WorktreeError {
     this.name = "UnfinishedSandboxError";
     this.path = path;
   }
+}
+
+const MIN_GIT = MIN_GIT_VERSION.join(".");
+
+/**
+ * The Git on this machine is older than {@link MIN_GIT_VERSION}, or there is no Git that works.
+ * The runner refuses before it creates or changes anything (no sandbox, no run files), since
+ * older Git can't run the hardened checkout (`--attr-source`, Git 2.41).
+ */
+export class GitVersionError extends Error {
+  /** The version Git reported, or null when no working Git was found. */
+  readonly found: string | null;
+
+  constructor(found: string | null) {
+    super(
+      found === null
+        ? `Diwan needs Git ${MIN_GIT} or later and couldn’t find a working Git on this machine. Install Git, then start the task again.`
+        : `Diwan needs Git ${MIN_GIT} or later; this machine has ${found}. Update Git, then start the task again.`,
+    );
+    this.name = "GitVersionError";
+    this.found = found;
+  }
+}
+
+/** The last Git checked: which binary (path and file identity) and the version it reported. */
+let checkedGit: { key: string; version: Promise<string | null> } | undefined;
+
+/**
+ * The version of the Git the runner runs (the first `git` on this process's PATH, as every
+ * {@link HardenedGit} call finds it), or a {@link GitVersionError} if it is older than
+ * {@link MIN_GIT_VERSION} or missing. Asked once per binary: checked again only when PATH finds
+ * another file or the file itself changed (Git updated in place). Only a Git that passed is kept.
+ */
+export async function requireGitVersion(): Promise<string> {
+  const path = await which("git", process.env, process.platform);
+  if (path === null) throw new GitVersionError(null);
+  const real = await realpath(path).catch(() => path);
+  const info = await stat(real).catch(() => null);
+  if (info === null) throw new GitVersionError(null);
+  const key = [path, real, info.dev, info.ino, info.size, info.mtimeMs, info.ctimeMs].join("\0");
+  if (checkedGit?.key !== key) {
+    const version = probeGitVersion(path);
+    checkedGit = { key, version };
+  }
+  const entry = checkedGit;
+  const found = await entry.version;
+  if (found === null || !atLeast(found, MIN_GIT_VERSION)) {
+    // Not kept: the next start asks again, so updating Git is enough, even where the file on
+    // PATH stays the same (macOS's /usr/bin/git runs the developer tools' Git).
+    if (checkedGit === entry) checkedGit = undefined;
+    throw new GitVersionError(found);
+  }
+  return found;
+}
+
+/**
+ * `git --version`, outside any repository and never with the runner's own environment; null when
+ * it can't be run or read.
+ */
+async function probeGitVersion(path: string): Promise<string | null> {
+  const env: Record<string, string> = {
+    PATH: process.env["PATH"] ?? "",
+    LANG: "C",
+    LC_ALL: "C",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_CONFIG_GLOBAL: devNull,
+  };
+  const systemRoot = process.env["SystemRoot"];
+  if (process.platform === "win32" && systemRoot !== undefined) env["SystemRoot"] = systemRoot;
+  // On macOS, /usr/bin/git without developer tools opens an install dialog instead of running.
+  if (process.platform === "darwin" && XCODE_STUBS.has(path)) {
+    const tools = await runProgram("xcode-select", ["-p"], { env });
+    if (tools.code !== 0) return null;
+  }
+  const result = await runProgram(path, ["--version"], { env });
+  if (result.code !== 0) return null;
+  return /^git version (\d+\.\d+(?:\.\d+)?)/mu.exec(result.stdout)?.[1] ?? null;
 }
 
 /** One setting as Git reads it: where it came from, its name (section and key lower-case), value. */
@@ -340,6 +418,9 @@ export class HardenedGit {
    * again: if they changed during the call, {@link GitSettingsChangedError}.
    */
   async exec(args: readonly string[], call: GitCall = {}): Promise<ProgramResult> {
+    // `--attr-source` needs Git 2.41: refuse plainly, before any Git runs, instead of failing
+    // with Git's usage text.
+    if (call.attributesFrom !== undefined) await requireGitVersion();
     await this.target.check();
     const before = await this.snapshot(call);
     const settings: (readonly [string, string])[] = [

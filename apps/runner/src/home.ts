@@ -17,7 +17,13 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { RunSpec } from "@diwan/contracts";
 import { z } from "zod";
 
-import { HardenedGit, UnfinishedSandboxError, WorktreeError, ownerGitDefaults } from "./git.js";
+import {
+  HardenedGit,
+  UnfinishedSandboxError,
+  WorktreeError,
+  ownerGitDefaults,
+  requireGitVersion,
+} from "./git.js";
 
 export { WorktreeError } from "./git.js";
 
@@ -190,6 +196,8 @@ export class HomeFolder {
    * clone's working tree is never touched; only git's worktree metadata in it changes.
    */
   async prepareWorktree(spec: RunSpec): Promise<Worktree> {
+    // Before anything is created: older Git can't write the sandbox's files (docs/17 §5 C1).
+    await requireGitVersion();
     const mainClone =
       spec.folder === null
         ? this.mainClone(spec.workspace, spec.project)

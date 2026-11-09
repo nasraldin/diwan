@@ -121,7 +121,11 @@ const PROBES: readonly Probe[] = [
 ];
 
 /** Finds an executable on PATH, like `which`. */
-async function which(command: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform) {
+export async function which(
+  command: string,
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+): Promise<string | null> {
   const extensions = platform === "win32" ? (env["PATHEXT"] ?? ".EXE;.CMD;.BAT").split(";") : [""];
   for (const folder of (env["PATH"] ?? "").split(delimiter)) {
     if (folder === "") continue;
@@ -144,9 +148,14 @@ async function which(command: string, env: NodeJS.ProcessEnv, platform: NodeJS.P
  * On macOS, /usr/bin/git, swift and python3 are stubs that open the “install developer tools”
  * dialog when no developer directory is set. Asking `xcode-select -p` first never opens it.
  */
-const XCODE_STUBS = new Set(["/usr/bin/git", "/usr/bin/swift", "/usr/bin/python3"]);
+export const XCODE_STUBS: ReadonlySet<string> = new Set([
+  "/usr/bin/git",
+  "/usr/bin/swift",
+  "/usr/bin/python3",
+]);
 
-function atLeast(version: string, minimum: readonly number[]): boolean {
+/** Whether a dotted version (`2.40.9`) is at least `minimum` (`[2, 41]`). */
+export function atLeast(version: string, minimum: readonly number[]): boolean {
   const parts = version.split(".").map(Number);
   for (let index = 0; index < minimum.length; index += 1) {
     const have = parts[index] ?? 0;

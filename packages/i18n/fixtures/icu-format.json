@@ -2866,6 +2866,13 @@
       "expected": "That folder’s repository already has a branch with this run’s name from an earlier run. Start the run again to get a new name."
     },
     {
+      "id": "en validation.runRefusedGitUnsupported",
+      "locale": "en-GB",
+      "message": "That machine needs Git 2.41 or later. Update Git there, then start the task again.",
+      "args": {},
+      "expected": "That machine needs Git 2.41 or later. Update Git there, then start the task again."
+    },
+    {
       "id": "en validation.ruleIdsUnique",
       "locale": "en-GB",
       "message": "Each rule needs its own id. Another rule here already uses this one.",
@@ -9222,6 +9229,13 @@
       "message": "يحتوي مستودع هذا المجلد بالفعل على فرع بهذا الاسم من تشغيل سابق. ابدأ التشغيل مرة أخرى ليحصل على اسم جديد.",
       "args": {},
       "expected": "يحتوي مستودع هذا المجلد بالفعل على فرع بهذا الاسم من تشغيل سابق. ابدأ التشغيل مرة أخرى ليحصل على اسم جديد."
+    },
+    {
+      "id": "ar validation.runRefusedGitUnsupported",
+      "locale": "ar-u-nu-latn",
+      "message": "يحتاج ذلك الجهاز إلى الإصدار ⁦2.41⁩ من ⁦Git⁩ أو إصدار أحدث. حدّث ⁦Git⁩ عليه، ثم ابدأ المهمة مرة أخرى.",
+      "args": {},
+      "expected": "يحتاج ذلك الجهاز إلى الإصدار ⁦2.41⁩ من ⁦Git⁩ أو إصدار أحدث. حدّث ⁦Git⁩ عليه، ثم ابدأ المهمة مرة أخرى."
     },
     {
       "id": "ar validation.ruleIdsUnique",

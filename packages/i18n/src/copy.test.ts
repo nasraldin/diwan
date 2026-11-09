@@ -18,6 +18,7 @@ const text = (locale: "en" | "ar", key: MessageKey): string =>
 const allowedLatin = new Set([
   "Telegram",
   "WhatsApp",
+  "Git",
   "GitHub",
   "GitLab",
   "argon2id",
