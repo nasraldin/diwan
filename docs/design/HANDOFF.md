@@ -374,3 +374,9 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Man: curly hair, brows, jaw beard, smile; full body has a brand-gradient tee with a small Diwan-eyes logo, trousers, dark shoes and a mug with cyan steam (a thumbs-up was dropped because it could read as a rude gesture at small sizes). Woman: two buns, cyan flower clip, blush, open smile; full body has a spectral puff-sleeve dress with a frill, collar, leggings, sneakers with cyan soles, waving.
 - docs/22 settings values add `man-v1` / `woman-v1` (Man · رجل, Woman · امرأة); glossary updated.
 - Open: humans have no `Notch Identity` mark, `Notch Avatar` poses, startup sequence or settings chip yet. Owner to confirm the names before i18n keys are added.
+
+### Human characters, toy style · 2026-11-10
+
+- Owner wanted the humans to look like their reference, not like the satin animals. Redrew Man v1 and Woman v1 (faces in `111:870`, bodies in `169:3229`) as soft toy figures: radial clay shading, warm skin and hair, glossy pink (Man) and orange (Woman) eyes, beard/curly hair and top bun/flower. `Colour` now changes clothing only; Graphite = reference colours.
+- The owner had copied the full-body board as **Characters · Full body V1** (`202:3132`). Its human heads were instances of the shared faces, so the redraw changed them. Fixed: V1 now uses a frozen copy, `Notch Character · Humans V1 (frozen)` (`205:3720`), recreated from the first satin humans. Lesson: a copied board still follows its linked heads; freeze or detach heads when snapshotting a version.
+- Open: humans don't use the shared eye anchor, so they need their own startup/identity/avatar design.
