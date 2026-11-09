@@ -63,6 +63,19 @@ custom protocol and `grantFileProtocolExtraPrivileges` off.
   `..x` check with path semantics. Migration 0004_runs regenerated (unmerged) with
   `pause_reason` + `machine_done`.
 
+## Fix-verification follow-ups (R10–R13, builder 3)
+- R10: `paused{rate_limited}` now pauses the run (reason rate_limited, resumable); the banner
+  gives the reset time from the last `rate_limited` event. Tests: projection R10, runs.test R10,
+  e2e "pauses a run at its account's limit with the reset time, and resumes it (R10)".
+- R11: Resume on `machine_revoked` → 409 `run_machine_removed` before creating anything.
+- R12: heartbeats' `activeRuns` → runs ended here are stopped on the machine, once per
+  connection (`RunnerHub.stopStale`). Test: runs.test R12 (timeout → heartbeat → stop).
+- R13: once paused, `question`/`rate_limited` replays don't move the row back. Tests: projection
+  R13, runs.test R13.
+- Cosmetic: summary strip per pause reason (`run.paused.summary.*`); a paused run's elapsed
+  time stops at its last event.
+- All six new tests seen failing on the previous code (stash check).
+
 ## Verification (merged head)
 - `pnpm verify --force`: 49/49 tasks; `e2e/shell.e2e.test.ts` 7/7; `e2e/app.e2e.test.ts` 1/1.
 - Packaged `release/mac-arm64/Diwan.app` (`@electron/fuses` 1.8.0 read): GrantFileProtocolExtraPrivileges

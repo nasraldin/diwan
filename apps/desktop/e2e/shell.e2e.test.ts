@@ -60,14 +60,20 @@ function fakeClaude(): Adapter {
   };
 }
 const script = (spec: RunSpec) =>
-  spec.prompt.includes("fail")
+  spec.prompt.includes("limit")
     ? `
+      ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
+      ${emit({ type: "activity", payload: { summary: "Reading the receipts" } })}
+      ${emit({ type: "rate_limited", payload: { resetAt: "2026-11-09T14:00:00.000Z" } })}
+      process.exit(0);`
+    : spec.prompt.includes("fail")
+      ? `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "command", payload: { command: "pnpm test --filter booking", exitCode: 1 } })}
       ${emit({ type: "error", payload: { message: "1 of 43 tests failed: refund_partial_spec", retryable: true } })}
       ${emit({ type: "finished", payload: { outcome: "failed" } })}
       process.exit(1);`
-    : `
+      : `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "activity", payload: { summary: "Reading the refund rules" } })}
       ${emit({ type: "tool_call", payload: { tool: "read_file", summary: "Read cancel.ts and refund.ts" } })}
@@ -377,6 +383,27 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByRole("tab", { name: "Terminal" }).waitFor();
     await page.getByTitle(folder).getByText("Ajrly").waitFor();
     await shots("s04-run-failed");
+  });
+
+  it("pauses a run at its account's limit with the reset time, and resumes it (R10)", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Receipt totals");
+    await page.getByLabel("What should the agent do?").fill("hit the limit");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByText("Run paused").waitFor({ timeout: 30_000 });
+    await page.getByText("Paused: the account reached its limit").waitFor();
+    await expect
+      .poll(() => page.locator(".dw-banner").first().textContent())
+      .toMatch(/resets at \d\d:\d\d/);
+    await shots("s04-run-paused-limit");
+    const pausedUrl = page.url();
+    await page.getByRole("button", { name: "Resume" }).click();
+    await expect.poll(() => page.url()).not.toBe(pausedUrl);
+    await page.getByText("Run paused").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Stop" }).click();
+    await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
   });
 
   it("pauses a run its machine dropped (the runner restarted) instead of showing it Running (R1)", async () => {

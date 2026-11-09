@@ -35,6 +35,19 @@ export async function reconcileRunnerHello(
     });
     await eventLog.append({ type: "run.updated", payload: updated.run }, tx);
   }
+  return endedButRunning(runnerId, activeRuns, tx);
+}
+
+/**
+ * The runs a machine says it still has that ended here (the owner stopped them while the machine
+ * was away or did not answer in time): they are stopped on the machine. Used on hello and on
+ * every heartbeat.
+ */
+export async function endedButRunning(
+  runnerId: string,
+  activeRuns: readonly string[],
+  tx: Executor,
+): Promise<string[]> {
   if (activeRuns.length === 0) return [];
   const ended = await tx
     .select({ id: runs.id })

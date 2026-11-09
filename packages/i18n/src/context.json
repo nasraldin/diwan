@@ -382,6 +382,11 @@
       "title": "Refund rules"
     }
   },
+  "run.paused.reason.rateLimitedUntil": {
+    "args": {
+      "time": "14:00"
+    }
+  },
   "run.criteria": {
     "args": {
       "met": 3,

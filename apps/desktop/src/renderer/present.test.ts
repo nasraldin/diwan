@@ -31,8 +31,10 @@ describe("run errors in the page's language (DIW-113 R4)", () => {
   it("has text for every pause reason", () => {
     for (const reason of RunPauseReason.options) {
       for (const locale of locales) {
-        const key = `run.paused.reason.${reason}` as keyof (typeof catalogs)["en"];
-        expect(catalogs[locale][key], `${locale} ${reason}`).toBeTruthy();
+        for (const kind of ["reason", "summary"]) {
+          const key = `run.paused.${kind}.${reason}` as keyof (typeof catalogs)["en"];
+          expect(catalogs[locale][key], `${locale} ${kind} ${reason}`).toBeTruthy();
+        }
       }
     }
   });

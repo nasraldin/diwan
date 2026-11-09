@@ -3139,6 +3139,13 @@
       "expected": "The machine is still saving this run’s checkpoint. Try again in a moment."
     },
     {
+      "id": "en error.run_machine_removed",
+      "locale": "en-GB",
+      "message": "This run’s machine was removed from Diwan, so it can’t continue there. You can stop it.",
+      "args": {},
+      "expected": "This run’s machine was removed from Diwan, so it can’t continue there. You can stop it."
+    },
+    {
       "id": "en notification.auth.new_device.title",
       "locale": "en-GB",
       "message": "New sign-in on {device}",
@@ -5805,11 +5812,46 @@
       "expected": "Starting…"
     },
     {
-      "id": "en run.paused.activity",
+      "id": "en run.paused.summary.requested",
       "locale": "en-GB",
       "message": "Paused after the current step",
       "args": {},
       "expected": "Paused after the current step"
+    },
+    {
+      "id": "en run.paused.summary.runner_stopping",
+      "locale": "en-GB",
+      "message": "Paused: Diwan on its machine shut down",
+      "args": {},
+      "expected": "Paused: Diwan on its machine shut down"
+    },
+    {
+      "id": "en run.paused.summary.outbox_full",
+      "locale": "en-GB",
+      "message": "Paused: the server stopped receiving its updates",
+      "args": {},
+      "expected": "Paused: the server stopped receiving its updates"
+    },
+    {
+      "id": "en run.paused.summary.rate_limited",
+      "locale": "en-GB",
+      "message": "Paused: the account reached its limit",
+      "args": {},
+      "expected": "Paused: the account reached its limit"
+    },
+    {
+      "id": "en run.paused.summary.machine_lost",
+      "locale": "en-GB",
+      "message": "Paused: its machine no longer has this run",
+      "args": {},
+      "expected": "Paused: its machine no longer has this run"
+    },
+    {
+      "id": "en run.paused.summary.machine_revoked",
+      "locale": "en-GB",
+      "message": "Paused: its machine was removed",
+      "args": {},
+      "expected": "Paused: its machine was removed"
     },
     {
       "id": "en run.paused.title",
@@ -5845,6 +5887,15 @@
       "message": "The account reached its limit. Resume continues from the last checkpoint.",
       "args": {},
       "expected": "The account reached its limit. Resume continues from the last checkpoint."
+    },
+    {
+      "id": "en run.paused.reason.rateLimitedUntil",
+      "locale": "en-GB",
+      "message": "The account reached its limit, which resets at {time}. Resume continues from the last checkpoint.",
+      "args": {
+        "time": "14:00"
+      },
+      "expected": "The account reached its limit, which resets at 14:00. Resume continues from the last checkpoint."
     },
     {
       "id": "en run.paused.reason.machine_lost",
@@ -9203,6 +9254,13 @@
       "expected": "ما زال الجهاز يحفظ نقطة الحفظ لهذا التشغيل. حاول مرة أخرى بعد قليل."
     },
     {
+      "id": "ar error.run_machine_removed",
+      "locale": "ar-u-nu-latn",
+      "message": "أُزيل جهاز هذا التشغيل من ديوان، فلا يمكن أن يُكمل عليه. يمكنك إيقافه.",
+      "args": {},
+      "expected": "أُزيل جهاز هذا التشغيل من ديوان، فلا يمكن أن يُكمل عليه. يمكنك إيقافه."
+    },
+    {
       "id": "ar notification.auth.new_device.title",
       "locale": "ar-u-nu-latn",
       "message": "تسجيل دخول جديد من ⁨{device}⁩",
@@ -11869,11 +11927,46 @@
       "expected": "جارٍ البدء…"
     },
     {
-      "id": "ar run.paused.activity",
+      "id": "ar run.paused.summary.requested",
       "locale": "ar-u-nu-latn",
       "message": "توقّف مؤقتًا بعد الخطوة الحالية",
       "args": {},
       "expected": "توقّف مؤقتًا بعد الخطوة الحالية"
+    },
+    {
+      "id": "ar run.paused.summary.runner_stopping",
+      "locale": "ar-u-nu-latn",
+      "message": "متوقف مؤقتًا لتوقّف ديوان على جهازه",
+      "args": {},
+      "expected": "متوقف مؤقتًا لتوقّف ديوان على جهازه"
+    },
+    {
+      "id": "ar run.paused.summary.outbox_full",
+      "locale": "ar-u-nu-latn",
+      "message": "متوقف مؤقتًا لانقطاع تحديثاته عن الخادم",
+      "args": {},
+      "expected": "متوقف مؤقتًا لانقطاع تحديثاته عن الخادم"
+    },
+    {
+      "id": "ar run.paused.summary.rate_limited",
+      "locale": "ar-u-nu-latn",
+      "message": "متوقف مؤقتًا لبلوغ الحساب حدّه",
+      "args": {},
+      "expected": "متوقف مؤقتًا لبلوغ الحساب حدّه"
+    },
+    {
+      "id": "ar run.paused.summary.machine_lost",
+      "locale": "ar-u-nu-latn",
+      "message": "متوقف مؤقتًا لأن هذا التشغيل لم يعد على جهازه",
+      "args": {},
+      "expected": "متوقف مؤقتًا لأن هذا التشغيل لم يعد على جهازه"
+    },
+    {
+      "id": "ar run.paused.summary.machine_revoked",
+      "locale": "ar-u-nu-latn",
+      "message": "متوقف مؤقتًا لإزالة جهازه",
+      "args": {},
+      "expected": "متوقف مؤقتًا لإزالة جهازه"
     },
     {
       "id": "ar run.paused.title",
@@ -11909,6 +12002,15 @@
       "message": "بلغ الحساب حدّه. يُكمل الاستئناف من آخر نقطة حفظ.",
       "args": {},
       "expected": "بلغ الحساب حدّه. يُكمل الاستئناف من آخر نقطة حفظ."
+    },
+    {
+      "id": "ar run.paused.reason.rateLimitedUntil",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ الحساب حدّه، ويُعاد ضبطه عند ⁨{time}⁩. يُكمل الاستئناف من آخر نقطة حفظ.",
+      "args": {
+        "time": "14:00"
+      },
+      "expected": "بلغ الحساب حدّه، ويُعاد ضبطه عند ⁨14:00⁩. يُكمل الاستئناف من آخر نقطة حفظ."
     },
     {
       "id": "ar run.paused.reason.machine_lost",

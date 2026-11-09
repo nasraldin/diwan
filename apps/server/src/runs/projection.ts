@@ -29,7 +29,10 @@ export const isEnded = (state: RunState): boolean => ENDED.has(state);
  * `lastEventSeq` (a runner's replay) changes nothing. An ended run only takes its checkpoint and
  * usage. The owner's pause is the server's own state change (`pauseRun`); the agent's last events
  * after it do not undo it, and its `paused` event then marks the machine done. A machine that
- * pauses a run by itself (shutting down, outbox full) says so with `paused { reason }`.
+ * pauses a run by itself (shutting down, outbox full, a provider limit) says so with
+ * `paused { reason }`. Once a run is paused, only the machine's `paused` or `finished` changes
+ * it: a `question` or `rate_limited` replayed after a pause (a crashed runner's outbox) does not
+ * move it back.
  */
 export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
   if (event.seq <= run.lastEventSeq) return run;
@@ -54,7 +57,7 @@ export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
       progress();
       break;
     case "question":
-      if (!ended) next.state = "waiting";
+      if (!ended && next.state !== "paused") next.state = "waiting";
       break;
     case "usage":
       next.inputTokens += event.payload.inputTokens;
@@ -64,15 +67,16 @@ export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
       next.usageExact &&= event.payload.exact;
       break;
     case "rate_limited":
-      if (!ended) next.state = "rate_limited";
+      if (!ended && next.state !== "paused") next.state = "rate_limited";
       break;
     case "checkpoint":
       next.checkpointSha = event.payload.sha;
       break;
     case "paused":
       next.machineDone = true;
-      // A rate-limited run stays rate limited: its fallback or reset decides what follows.
-      if (!ended && next.state !== "paused" && next.state !== "rate_limited") {
+      // A rate-limited run pauses too (reason rate_limited): it can be resumed once the
+      // account's limit resets (the fallback chain is DIW-213).
+      if (!ended && next.state !== "paused") {
         next.state = "paused";
         next.pauseReason = event.payload.reason;
       } else if (next.state === "paused" && next.pauseReason === "machine_lost") {

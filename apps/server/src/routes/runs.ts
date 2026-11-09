@@ -218,7 +218,8 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
     if (isEnded(record.run.state)) return { status: 409, body: apiError("run_not_active") };
     if (record.run.state === "paused") return { status: 409, body: apiError("run_already_paused") };
     if (await machineRevoked(record.run.runnerId)) {
-      // Nothing can pause it there any more; here it waits, resumable elsewhere or stoppable.
+      // Nothing can pause it there any more, and a continuation would go to the same machine:
+      // here it waits until it is stopped.
       return {
         status: 200,
         body: await publishState(record.run.id, "paused", false, {
@@ -292,11 +293,14 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
         ? isEnded(current.run.state)
           ? apiError("run_not_active")
           : apiError("run_not_paused")
-        : // Its machine is still writing the checkpoint: a continuation now would share the
-          // worktree with it.
-          !current.progress.machineDone
-          ? apiError("run_still_stopping")
-          : null;
+        : // A continuation goes to the same machine, which was removed: only Stop is left.
+          current.progress.pauseReason === "machine_revoked"
+          ? apiError("run_machine_removed")
+          : // Its machine is still writing the checkpoint: a continuation now would share the
+            // worktree with it.
+            !current.progress.machineDone
+            ? apiError("run_still_stopping")
+            : null;
     const early = refusal(source);
     if (early !== null) return { status: 409, body: early };
     const continues: Continues = source.run.state === "failed" ? "failed" : "paused";

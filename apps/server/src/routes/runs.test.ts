@@ -41,8 +41,8 @@ async function until(predicate: () => Promise<boolean> | boolean, ms = 5_000): P
 }
 
 /** A server, the owner signed in, and one machine online with Claude Code signed in. */
-async function setup() {
-  const server = await startTestServer();
+async function setup(options: Parameters<typeof startTestServer>[0] = {}) {
+  const server = await startTestServer(options);
   servers.push(server);
   const enrolled = await enrollTestRunner(server);
   const answer: Answer = signedAnswer(enrolled.runnerId, enrolled.keys.privateKey);
@@ -520,5 +520,84 @@ describe("runs whose machine is gone (DIW-113 R1)", () => {
       const response = await context.call(`/v1/runs/${run.id}/${action}`, { method: "POST" });
       expect(ApiError.parse(await response.json()).code).toBe("run_not_active");
     }
+  });
+
+  it("R10: a run paused at a provider limit is paused (rate_limited) and can be resumed", async () => {
+    const context = await setup();
+    const run = await running(context);
+    context.client.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [
+        event(run.id, 1, "rate_limited", { resetAt: "2026-11-09T14:00:00.000Z" }),
+        event(run.id, 2, "checkpoint", { sha: "d00dfee" }),
+        event(run.id, 3, "paused", { reason: "rate_limited" }),
+      ],
+    });
+    await until(async () => (await context.getRun(run.id)).state === "paused");
+    expect((await context.getRun(run.id)).pauseReason).toBe("rate_limited");
+    const resumed = await context.call(`/v1/runs/${run.id}/resume`, { method: "POST" });
+    expect(resumed.status).toBe(201);
+  });
+
+  it("R11: refuses to resume a run whose machine was removed, before creating anything", async () => {
+    const context = await setup();
+    const run = await running(context);
+    await context.call(`/v1/runners/${context.runnerId}/revoke`, { method: "POST" });
+    const resumed = await context.call(`/v1/runs/${run.id}/resume`, { method: "POST" });
+    expect(resumed.status).toBe(409);
+    expect(ApiError.parse(await resumed.json()).code).toBe("run_machine_removed");
+    const recent = RunList.parse(await (await context.call("/v1/runs?scope=recent")).json());
+    expect(recent.runs.map((each) => each.id)).toEqual([run.id]);
+    expect((await context.getRun(run.id)).state).toBe("paused");
+  });
+
+  it("R12: a Stop that timed out reaches the still-connected machine at its next heartbeat", async () => {
+    const context = await setup({ runnerHub: { commandTimeoutMs: 300 } });
+    const run = await running(context);
+    // A slow machine: it never answers the stop.
+    context.client.onCommand = (message) =>
+      message.kind === "run.stop"
+        ? undefined
+        : "commandId" in message
+          ? ({ kind: "command.result", commandId: message.commandId, error: null } as RunnerMessage)
+          : undefined;
+    const stopped = await context.call(`/v1/runs/${run.id}/stop`, { method: "POST" });
+    expect(Run.parse(await stopped.json()).state).toBe("cancelled");
+    const stops = () =>
+      context.client.messages.filter((m) => m.kind === "run.stop" && m.runId === run.id).length;
+    expect(stops()).toBe(1);
+    context.client.send({ kind: "heartbeat", activeRuns: [run.id] });
+    await context.client.until(() => stops() === 2);
+    // Once per connection, not on every heartbeat.
+    context.client.send({ kind: "heartbeat", activeRuns: [run.id] });
+    await context.client.until(
+      () => context.client.messages.filter((m) => m.kind === "heartbeat.ack").length >= 2,
+    );
+    expect(stops()).toBe(2);
+  });
+
+  it("R13: a crashed runner's replayed question or limit doesn't undo a pause", async () => {
+    const context = await setup();
+    const run = await running(context);
+    await context.call(`/v1/runs/${run.id}/pause`, { method: "POST" });
+    context.client.send({
+      kind: "run.events",
+      runId: run.id,
+      events: [
+        event(run.id, 1, "question", { questionId: randomUUID(), text: "Soft delete?" }),
+        event(run.id, 2, "rate_limited", { resetAt: null }),
+      ],
+    });
+    await until(async () => {
+      const page = RunEventPage.parse(
+        await (await context.call(`/v1/runs/${run.id}/events`)).json(),
+      );
+      return page.events.length === 3;
+    });
+    expect(await context.getRun(run.id)).toMatchObject({
+      state: "paused",
+      pauseReason: "requested",
+    });
   });
 });

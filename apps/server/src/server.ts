@@ -20,7 +20,7 @@ import { EventNotifier } from "./events/notifier.js";
 import { createLogger } from "./logger.js";
 import { RunnerHub, type RunnerHubOptions } from "./runners/hub.js";
 import { RunnerStore } from "./runners/store.js";
-import { reconcileRunnerHello } from "./runs/reconcile.js";
+import { endedButRunning, reconcileRunnerHello } from "./runs/reconcile.js";
 import { RunStore } from "./runs/store.js";
 
 export interface ServerOptions {
@@ -142,6 +142,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       },
       onRunnerHello: (runnerId, activeRuns, tx) =>
         reconcileRunnerHello(runStore, eventLog, runnerId, activeRuns, tx),
+      onRunnerHeartbeat: (runnerId, activeRuns) => endedButRunning(runnerId, activeRuns, db),
       ...options.runnerHub,
     });
     await hub.start();

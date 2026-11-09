@@ -93,6 +93,11 @@ export interface RunnerHubOptions {
     activeRuns: readonly string[],
     tx: Executor,
   ) => Promise<string[]>;
+  /**
+   * With each heartbeat's runs: returns those the server already ended (a Stop that timed out on
+   * a slow machine), which are then stopped on the machine, once per connection.
+   */
+  onRunnerHeartbeat?: (runnerId: string, activeRuns: readonly string[]) => Promise<string[]>;
   /** Sockets that may wait for their `auth` at once, in all and per remote address. */
   pendingAuthMax?: number;
   pendingAuthPerAddress?: number;
@@ -112,6 +117,8 @@ class Connection {
   readonly pending = new Map<string, Pending>();
   lastSeen: number;
   helloed = false;
+  /** Runs this connection was already told to stop because they ended on the server. */
+  readonly stopsSent = new Set<string>();
   /** Messages are handled one at a time, in order, so acks follow the runner's order. */
   queue: Promise<void> = Promise.resolve();
 
@@ -160,6 +167,7 @@ export class RunnerHub {
       pendingAuthMax: RUNNER_PENDING_AUTH_MAX,
       onRunEvents: () => Promise.resolve(),
       onRunnerHello: () => Promise.resolve([]),
+      onRunnerHeartbeat: () => Promise.resolve([]),
       pendingAuthPerAddress: RUNNER_PENDING_AUTH_PER_ADDRESS,
       ...options,
     };
@@ -567,6 +575,13 @@ export class RunnerHub {
           await this.updateRunner(connection, { state: "online" });
         }
         connection.send({ kind: "heartbeat.ack" });
+        if (message.activeRuns.length > 0) {
+          const stale = await this.options.onRunnerHeartbeat(
+            connection.runnerId,
+            message.activeRuns,
+          );
+          this.stopStale(connection, stale);
+        }
         return;
       }
       case "scan":
@@ -612,7 +627,14 @@ export class RunnerHub {
     if (!updated) return;
     connection.helloed = true;
     // Runs the owner ended here while the machine was away: end them there too.
-    for (const runId of stale) {
+    this.stopStale(connection, stale);
+  }
+
+  /** Tells the machine to stop runs that ended on the server, each once per connection. */
+  private stopStale(connection: Connection, runIds: readonly string[]): void {
+    for (const runId of runIds) {
+      if (connection.stopsSent.has(runId)) continue;
+      connection.stopsSent.add(runId);
       this.command(connection, (commandId) => ({ kind: "run.stop", commandId, runId })).catch(
         (error: unknown) => {
           connection.log.warn({ err: error, runId }, "could not stop a run that ended here");

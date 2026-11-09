@@ -31,10 +31,15 @@ import { TerminalView } from "./terminal-view.js";
 
 type Tab = "timeline" | "terminal" | "files";
 
-/** Ticks once a second while a run is live, for its elapsed time. */
+/**
+ * The time for a run's elapsed time: ticks once a second while it is live, and is taken afresh
+ * whenever that changes, so a run that was paused or opened while paused doesn't show the
+ * moment the page first loaded.
+ */
 function useNow(live: boolean): number {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
+    setNow(Date.now());
     if (!live) return;
     const timer = setInterval(() => {
       setNow(Date.now());
@@ -245,10 +250,25 @@ export function RunView({
   const paused = run.state === "paused";
   const failed = run.state === "failed";
   const started = run.startedAt === null ? null : Date.parse(run.startedAt);
-  const elapsed =
-    started === null ? 0 : (run.endedAt === null ? now : Date.parse(run.endedAt)) - started;
+  // A live run counts up; an ended one stops at its end; a paused one at its last event.
+  const lastEventAt = events.at(-1)?.at;
+  const until =
+    run.endedAt !== null
+      ? Date.parse(run.endedAt)
+      : !isLive(run) && lastEventAt !== undefined
+        ? Date.parse(lastEventAt)
+        : now;
+  const elapsed = started === null ? 0 : Math.max(0, until - started);
   const timeline = timelineOf(events, t, intl);
   const files = filesOf(events);
+  // When the account's limit resets, if the provider said (the latest rate_limited event).
+  const limitResetAt =
+    [...events]
+      .reverse()
+      .find(
+        (event): event is Extract<RunEvent, { type: "rate_limited" }> =>
+          event.type === "rate_limited",
+      )?.payload.resetAt ?? null;
   const lastError = [...events]
     .reverse()
     .find((event): event is Extract<RunEvent, { type: "error" }> => event.type === "error");
@@ -298,7 +318,7 @@ export function RunView({
               <Icon className="dw-icon-muted" name="Sparkle" size={16} />
               <span>
                 {paused
-                  ? t("run.paused.activity")
+                  ? t(`run.paused.summary.${run.pauseReason ?? "requested"}`)
                   : run.activity !== ""
                     ? free(run.activity)
                     : t(ended ? badge.key : "run.activity.starting")}
@@ -361,7 +381,13 @@ export function RunView({
                   <Banner
                     tone="Warning"
                     title={t("run.paused.title")}
-                    body={t(`run.paused.reason.${run.pauseReason ?? "requested"}`)}
+                    body={
+                      run.pauseReason === "rate_limited" && limitResetAt !== null
+                        ? t("run.paused.reason.rateLimitedUntil", {
+                            time: formatTime(limitResetAt, intl),
+                          })
+                        : t(`run.paused.reason.${run.pauseReason ?? "requested"}`)
+                    }
                     action={
                       // A machine removed from Diwan can't continue it: Stop is what is left.
                       run.pauseReason === "machine_revoked"

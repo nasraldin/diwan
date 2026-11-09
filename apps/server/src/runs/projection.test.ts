@@ -93,12 +93,25 @@ describe("applyRunEvent (docs/04 §3.2)", () => {
     });
   });
 
-  it("keeps a rate-limited run rate limited when it pauses", () => {
+  it("R10: pauses a rate-limited run with the reason, so it can be resumed", () => {
     const limited = applyRunEvent(base, event(0, "rate_limited", { resetAt: null }));
     expect(applyRunEvent(limited, event(1, "paused", { reason: "rate_limited" }))).toMatchObject({
-      state: "rate_limited",
+      state: "paused",
+      pauseReason: "rate_limited",
       machineDone: true,
     });
+  });
+
+  it("R13: a question or limit replayed after a pause does not move the run back", () => {
+    for (const pauseReason of ["requested", "machine_lost"] as const) {
+      const paused: RunProgress = { ...base, state: "paused", pauseReason };
+      const replayed = [
+        event(0, "question", { questionId: runId, text: "Soft or hard delete?" }),
+        event(1, "rate_limited", { resetAt: null }),
+        event(2, "activity", { summary: "Still writing" }),
+      ].reduce(applyRunEvent, paused);
+      expect(replayed).toMatchObject({ state: "paused", pauseReason });
+    }
   });
 
   it("marks the machine done on finished, even for a run the server already ended", () => {
