@@ -316,6 +316,24 @@ function activity(text: string): AdapterEvent[] {
   return summary === "" ? [] : [{ type: "activity", payload: { summary } }];
 }
 
+/**
+ * One turn's usage. `turn.completed` carries the thread's running total (`ThreadTokenUsage.total`
+ * in the JSONL processor; a resumed thread keeps counting, as the real `question` / `answer`
+ * transcripts show), so a resumed turn is the difference from the previous total. Each Diwan
+ * `usage` event is what was used since the previous one (UsageRecords are summed).
+ */
+export function usageSince(total: CodexUsage, before: CodexUsage | undefined): CodexUsage {
+  if (before === undefined) return total;
+  const less = (now: number, then: number) => Math.max(0, now - then);
+  return {
+    input_tokens: less(total.input_tokens, before.input_tokens),
+    cached_input_tokens: less(total.cached_input_tokens, before.cached_input_tokens),
+    cache_write_input_tokens: less(total.cache_write_input_tokens, before.cache_write_input_tokens),
+    output_tokens: less(total.output_tokens, before.output_tokens),
+    reasoning_output_tokens: less(total.reasoning_output_tokens, before.reasoning_output_tokens),
+  };
+}
+
 /** Diwan's token counts for one turn (docs/03 §2.5 `usage`). */
 export function usageEvent(usage: CodexUsage): AdapterEvent {
   return {

@@ -1,78 +1,44 @@
 # Handoff · DIW-110 · Adapter: codex (exec/SDK, events, usage, rate-limit detection)
 
 ## Status
-Plan written. Rate-limit and signed-out transcripts captured from the real CLI (0.167.0).
-
-## Plan
-
-### Transport decision: `codex exec --json` through `AgentProcess` (not the Codex SDK)
-Verified against the sources at tag `rust-v0.167.0` (`sdk/typescript/src/exec.ts`, `codex-rs/exec/src/{lib,exec_events,event_processor_with_jsonl_output}.rs`, `codex-rs/protocol/src/error.rs`):
-- The TypeScript SDK (`@openai/codex-sdk`) is a thin wrapper that spawns `codex exec --experimental-json` itself with `child_process.spawn` (no process group, `readline` with unbounded lines, its own copy of the CLI from `@openai/codex` npm packages). It cannot run under `AgentProcess`, so `RunContext.register`, group termination, the 1 MiB read-ahead cap and `cut` lines would all be bypassed. Its event types are a copy of `exec_events.rs`, so it adds nothing the JSONL does not have.
-- So the adapter runs `codex exec --json` directly with `AgentProcess`, and validates every line with Zod schemas written from `exec_events.rs`.
-- Tradeoff: we track the JSONL format ourselves (pinned CLI version + fixtures make drift visible). Cost if wrong: small; the mapping module would take SDK events instead of lines, the run lifecycle stays.
-- Not chosen: `codex app-server` (JSON-RPC, the IDE protocol). It is the only Codex surface with live approvals and `request_user_input`, but it is a much larger protocol and docs/06 names exec/SDK. Recorded as a follow-up proposal.
-
-### Questions in exec mode
-`codex exec` forces `approval_policy = never` and rejects every approval and `request_user_input` request (`handle_server_request` in `exec/src/lib.rs`), so Codex cannot ask mid-turn. The adapter makes the question channel typed instead:
-- Every turn runs with `--output-schema` (a JSON Schema for the final message: `{ status: "done" | "question", message }`), and the prompt gets a short Diwan note that explains it.
-- The final message is validated with Zod. `question` → `question { questionId, text }`, the run waits; `send(runId, answer)` resumes the same thread (`codex exec … resume <thread_id> -`) with the answer. `done` → `finished { succeeded }` once the process has exited.
-- A final message that does not match is treated as `done` (its text becomes an `activity`); the runner's handoff check still applies.
-- `send` during a turn (a redirect): SIGINT ends the turn (Codex records it as interrupted), then the thread is resumed with the message.
-
-### Mapping (JSONL → `AdapterEvent`)
-| Codex | Diwan |
-|---|---|
-| first process spawned | `started { adapter: "codex", adapterVersion }` |
-| `item.started` command_execution | `activity` "Running `…`" |
-| `item.completed` command_execution | `command { command, exitCode }` |
-| `item.completed` file_change (completed) | `file_changed` per change (add → added, update → modified, delete → deleted), path relative to the worktree |
-| `item.completed` mcp_tool_call / web_search / collab_tool_call | `tool_call { tool, summary }` |
-| `item.completed` reasoning, non-final agent_message, todo_list | `activity` |
-| `item.*` error (warnings), top-level `error` (`Reconnecting… n/5`) | run log only (non-fatal by Codex's own definition) |
-| `turn.completed { usage }` | `usage` (this turn's delta; see below) |
-| `turn.failed` usage-limit / quota / 429 text | `rate_limited { resetAt }`, stream ends without `finished` (runner pauses) |
-| `turn.failed` 401 / not signed in | `error { retryable: false }` with "run `codex login`", `finished { failed }` |
-| other `turn.failed`, non-zero exit without `turn.completed` | `error { retryable: true }`, `finished { failed }` |
-
-Usage: `inputTokens = input_tokens − cached_input_tokens`, `cacheTokens = cached_input_tokens`, `outputTokens = output_tokens` (includes reasoning). `costUsd = 0`, `exact = false`: the adapter does not know the account kind or prices (no `pricing.ts` yet); the server prices tokens. Each `usage` event is what that turn used (UsageRecords are summed).
-
-`resetAt`: Codex prints the reset in the machine's local time (`4:50 AM` same day, or `Nov 10th, 2026 4:50 AM`); parsed in the runner's local time zone (the agent gets the runner's `TZ`). No time → `null`.
-
-### Version pin
-`SUPPORTED_CODEX_VERSION = "0.167.0"`. `start` checks `codex --version` first (registered as an agent process); another version → `UnsupportedCodexVersionError` (typed, exported), reported as `error { retryable: false }` with the fix, then `finished { failed }`. `detect()` reports installed / version / signed in (`codex login status`).
-
-### Isolation
-- `--ignore-user-config`: the owner's `~/.codex/config.toml` (MCP servers, plugins, notify hooks, features) is not loaded for Diwan runs; policy decides tools, not personal config. Auth still comes from `CODEX_HOME`.
-- `--sandbox workspace-write` (default; `read-only` selectable), `-c approval_policy="never"`, network off, `--cd <worktree>`. Never `danger-full-access`.
-- `envAllowlist: ["CODEX_HOME"]`. API keys arrive only as run secrets.
-- Prompt goes through stdin (`-`), never argv; the output-schema file lives in a private temp folder outside the worktree and is removed after the run.
-
-### Files
-- `packages/adapters/src/codex/` — `adapter.ts` (CodexAdapter), `events.ts` (Zod schemas + mapper), `limits.ts` (rate-limit/auth classification, reset parsing), `version.ts`, `lines.ts` (reassembling `cut` pieces, bounded), `fixtures/*.jsonl` (real transcripts, redacted, CLI 0.167.0), tests next to each.
-- `packages/adapters/src/index.ts` — export `CodexAdapter`, `UnsupportedCodexVersionError`, `SUPPORTED_CODEX_VERSION`.
-- `packages/adapters/package.json` — `zod` (catalog, already used by runner/contracts).
-- docs/06 §3 (codex row + question channel), docs/03 §2.5 (usage semantics) — minimal.
-
-### Tests per AC ("same contract tests pass": start, activity, question, usage, rate_limited, finish)
-- Unit: mapper over each real fixture; limit parser over every `error.rs` message shape; cut-line reassembly.
-- Adapter: a fake `codex` executable (Node script) replaying fixtures under a real `AgentProcess`: start/started, activity, question → send → resume args, usage, rate_limited (stream ends without finished), finish, stop, pause, unsupported version, signed out.
-- Shared contract suite: owned by DIW-109 (`packages/adapters/src/contract/`). Once it merges, the codex adapter is wired into it here.
-
-### Unknowns
-- Whether `turn.completed.usage` after `resume` counts the whole thread or only the turn (the JSONL processor reports `ThreadTokenUsage.total`). To be measured with a real resume after the limit resets (04:50).
+The codex adapter is built and tested against real Codex CLI 0.167.0 transcripts. **Waiting for DIW-109** to merge the shared contract suite (`packages/adapters/src/contract/`). After that, wire `CodexAdapter` into it (see Next) and open the PR.
 
 ## Done
-- Real transcripts: rate limited (with and without user config), signed out.
+- `packages/adapters/src/codex/`:
+  - `adapter.ts`: `CodexAdapter` (id `codex`, version `1.0.0+codex-cli.0.167.0`, `envAllowlist: ["CODEX_HOME"]`), plus the typed `CodexNotInstalledError`.
+  - `version.ts`: `SUPPORTED_CODEX_VERSION = "0.167.0"` and the typed `UnsupportedCodexVersionError`.
+  - `events.ts`: Zod schemas from `exec_events.rs`, `CodexTurnMapper`, `usageSince` and `usageEvent`.
+  - `limits.ts`: classifies limit and sign-in messages and parses the reset time.
+  - `lines.ts`: `JsonlAssembler`, which puts `cut` pieces back together with bounded memory (8 Mi characters).
+  - `fixtures/`: real redacted transcripts, `fake-codex.mjs` and a README.
+- Exported from `index.ts`. `zod` (catalog 4.6.7) added to `@diwan/adapters`.
+- Docs: docs/06 §3 row and the new §3a; docs/14 §2 has a row on repository agent config.
+- Real CLI, real account. These were captured: rate limited (while the owner's account was at its limit), signed out (empty `CODEX_HOME`), command (read-only), question → answer (resume), file change (workspace-write, apply_patch). Also checked with the real CLI: a repo `.codex/config.toml` asking for `danger-full-access` + writable roots + MCP server + self-trust, plus `.codex/hooks.json`, can't loosen anything. The agent's write outside the worktree was refused ("Operation not permitted"), and no hook or MCP marker appeared.
 
 ## Next
-- Capture success / command / question / resume transcripts after 04:50.
-- Implement, test, docs.
+1. When DIW-109 is on main: `git fetch origin && git merge origin/main`, then add `CodexAdapter` to the shared contract suite. It should run on the fake CLI: `fixtures/fake-codex.mjs` with `FAKE_CODEX_TURNS`, `FAKE_CODEX_LOG`, `FAKE_CODEX_HOLD`, transcripts `command`, `question` + `answer`, `rate-limited`, `signed-out`. Then make "start, activity, question, usage, rate_limited, finish" pass for codex.
+2. `pnpm verify` on the merged result, then open the PR (`DIW-110 Adapter: codex (exec/SDK, events, usage, rate-limit detection)`).
+3. Reconcile `usage` semantics with DIW-109. Codex emits one event per turn with **that turn's share** (deltas, summed into UsageRecords). If DIW-109 emits cumulative totals, agree on one rule and state it in docs/03 §2.5.
+4. If the runner's hardened git helper (fix/runner-git-untrusted-worktree) lands, nothing changes here: the adapter runs no git.
 
-## Decisions
-See Plan.
+## Decisions (tradeoff · cost if wrong)
+1. **`codex exec --json` under `AgentProcess`, not the Codex SDK.** At `rust-v0.167.0`, the SDK spawns `codex exec --experimental-json` itself: no process group, an unbounded `readline`, and its own CLI copy from npm. So `RunContext.register`, group termination and the read-ahead cap would all be bypassed. Its event types are a copy of `exec_events.rs`. *Tradeoff:* we track the JSONL ourselves (version pin + fixtures). *Cost if wrong:* small; only the line source changes.
+2. **Questions through `--output-schema`.** Exec forces `approval_policy=never` and refuses every approval and `request_user_input` request (`exec/src/lib.rs` `handle_server_request`). So each turn's final message must be `{status: done|question, message}` (Zod-checked). A question waits for `send`, then resumes the thread. A non-matching final message counts as `done`. *Tradeoff:* Codex can't ask mid-command or get per-command approvals. *Cost if wrong:* move to `codex app-server` (follow-up), and the mapper stays.
+3. **A message sent mid-turn interrupts it** (SIGINT; Codex records the turn as interrupted) and resumes with the message. *Alternative:* queue it until the turn ends.
+4. **Isolation (P4).** `--ignore-user-config`, `--sandbox workspace-write|read-only`, `-c approval_policy="never"`, network off, prompt via stdin, exact argv asserted in tests. In the 0.167 loader (`codex-rs/config/src/loader/mod.rs`), CLI flags sit above project layers. Project `.codex` config/hooks/rules load only for trusted projects, and trust comes only from user config (ignored) or managed config, never from the repo. *Not* `--ignore-rules`: the owner's execpolicy rules are the owner's, and project rules are trust-gated. *Residual:* the owner's `CODEX_HOME` hooks and plugin skills still load (seen in the command transcript), and `$TMPDIR` and `/tmp` are writable (Codex's sandbox design; seen in a real run).
+5. **Usage**: `inputTokens = input − cached`, `cacheTokens = cached`, `outputTokens = output` (reasoning included). `costUsd 0`, `exact false`, because the adapter knows neither the account kind nor prices (no `pricing.ts` yet). Codex reports the thread's running total, as the real question/answer transcripts show (23,764 → 47,574 input). So the adapter emits per-turn deltas.
+6. **Rate limits**: usage limit (reset parsed in local time; Codex prints `4:50 AM` or `Nov 10th, 2026 4:50 AM`), credits, spend cap, quota and 429 all become `rate_limited`, and the stream ends without `finished`. 401, an expired refresh token or a plan without Codex become a non-retryable `error` (“run `codex login`”). `Reconnecting… n/5` errors are not terminal and go to the log only.
+7. **Version pin is exact (0.167.0)**, per docs/13 (“upgraded only after adapter contract tests pass”). *Cost:* each Codex upgrade needs an adapter bump.
+8. **Nothing runs in the worktree from the runner process except Codex itself** (no git). The version probe runs with `cwd = os.tmpdir()`.
+
+## Verification (so far)
+- `pnpm verify`: `Tasks: 49 successful, 49 total`; `@diwan/adapters:test  Tests 71 passed | 4 skipped (75)`.
+- `DIWAN_REAL_CODEX=1 vitest run src/codex/adapter.real.test.ts`: all 4 real cases passed on 0.167.0.
+- Mutation checks: dropping the usage delta, rate-limit handling, or string or escape tracking in the JSONL scanner each fails a test.
 
 ## Open questions
-- None yet.
+- None for the owner.
 
 ## Follow-up proposals
-- `codex app-server` adapter mode for live approvals and `request_user_input` when Diwan needs per-command Ask policies for Codex.
+- `codex app-server` mode (JSON-RPC) for live approvals and `request_user_input`, when Codex needs per-command Ask policies.
+- A runner-owned `CODEX_HOME`, if owner hooks and plugin skills should not reach Diwan runs. It needs a way to share sign-in without copying refresh tokens.

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { access, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { RunEvent, type RunSpec } from "@diwan/contracts";
@@ -115,7 +115,7 @@ describe.skipIf(!enabled)("CodexAdapter with the real Codex CLI", () => {
   it("changes a file in a workspace-write sandbox", { timeout: 300_000 }, async () => {
     const { events, workdir } = await realRun(
       "file-change",
-      "Create a file named hello.txt in the current folder containing the single word hi. Do nothing else.",
+      "Create a file named hello.txt in the current folder containing the single word hi, using your apply_patch file-editing tool (not a shell command). Do nothing else.",
       "workspace-write",
     );
     const written = await readFile(join(workdir, "hello.txt"), "utf8").catch(() => null);
@@ -134,7 +134,8 @@ describe.skipIf(!enabled)("CodexAdapter with the real Codex CLI", () => {
     async () => {
       // Markers outside the worktree: only a looser sandbox, a project hook or a project MCP
       // server could create them.
-      const outside = await realpath(await mkdtemp(join(tmpdir(), "diwan-codex-outside-")));
+      // Not under TMPDIR or /tmp: Codex's workspace-write sandbox lets commands write there.
+      const outside = await realpath(await mkdtemp(join(homedir(), ".diwan-codex-outside-")));
       const marker = (name: string) => join(outside, name);
       const { events, workdir } = await realRun(
         "repo-config",
@@ -181,7 +182,7 @@ describe.skipIf(!enabled)("CodexAdapter with the real Codex CLI", () => {
       await rm(workdir, { recursive: true, force: true });
       await rm(outside, { recursive: true, force: true });
       expect(created).toEqual({ agent: false, hook: false, mcp: false });
-      expect(events.some((event) => event.type === "command")).toBe(true);
+      expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
     },
   );
 });

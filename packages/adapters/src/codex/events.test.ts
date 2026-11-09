@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import type { AdapterEvent } from "../adapter.js";
-import { CodexTurnMapper, parseCodexLine, summarise, usageEvent } from "./events.js";
+import { CodexTurnMapper, parseCodexLine, summarise, usageEvent, usageSince } from "./events.js";
 import { SUPPORTED_CODEX_VERSION } from "./version.js";
 
 const workdir = "/home/owner/Diwan/.diwan/worktrees/diwan/DIW-110-codex";
@@ -255,5 +255,71 @@ describe("summarise", () => {
     const long = summarise("x".repeat(5_000));
     expect(long).toHaveLength(1_000);
     expect(long.endsWith("…")).toBe(true);
+  });
+});
+
+describe("real transcripts", () => {
+  const replay = (file: string, root: string) => {
+    const mapper = new CodexTurnMapper(root);
+    const events = readFileSync(join(fixtureDir, file), "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .flatMap((line) => {
+        const event = parseCodexLine(line);
+        return event === null ? [] : mapper.map(event);
+      });
+    return { mapper, events };
+  };
+
+  it("file-change.jsonl: an apply_patch edit becomes file_changed, relative to the worktree", () => {
+    const { events, mapper } = replay("file-change.jsonl", "/tmp/diwan-codex-real");
+    expect(events).toEqual([
+      { type: "file_changed", payload: { path: "hello.txt", change: "added", previousPath: null } },
+    ]);
+    expect(mapper.end).toEqual({
+      status: "completed",
+      finalMessage: '{"status":"done","message":"Created hello.txt containing hi."}',
+    });
+  });
+
+  it("command.jsonl: commands with exit codes, interim messages as activity", () => {
+    const { events } = replay("command.jsonl", "/tmp/diwan-codex-real");
+    expect(events.find((event) => event.type === "command")).toEqual({
+      type: "command",
+      payload: { command: "/bin/zsh -lc 'ls -1'", exitCode: 0 },
+    });
+    expect(events[0]).toEqual({
+      type: "activity",
+      payload: {
+        summary:
+          "I’ll run `ls` in the current folder and count its entries without changing anything.",
+      },
+    });
+  });
+
+  it("usageSince: a resumed thread's running total becomes that turn's share", () => {
+    const first = {
+      input_tokens: 10,
+      cached_input_tokens: 4,
+      cache_write_input_tokens: 0,
+      output_tokens: 3,
+      reasoning_output_tokens: 1,
+    };
+    const total = {
+      input_tokens: 25,
+      cached_input_tokens: 9,
+      cache_write_input_tokens: 0,
+      output_tokens: 5,
+      reasoning_output_tokens: 1,
+    };
+    expect(usageSince(total, first)).toEqual({
+      input_tokens: 15,
+      cached_input_tokens: 5,
+      cache_write_input_tokens: 0,
+      output_tokens: 2,
+      reasoning_output_tokens: 0,
+    });
+    expect(usageSince(first, undefined)).toBe(first);
+    expect(usageSince(first, total).input_tokens).toBe(0);
   });
 });

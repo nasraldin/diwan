@@ -175,7 +175,11 @@ describe("CodexAdapter", () => {
     });
     const question = events.find((event) => event.type === "question");
     expect(question?.payload).toMatchObject({ text: expect.stringMatching(/\?/) as unknown });
-    expect(events.filter((event) => event.type === "usage")).toHaveLength(2);
+    // Codex reports the thread's running total; each Diwan usage event is that turn's share.
+    expect(events.filter((event) => event.type === "usage").map((event) => event.payload)).toEqual([
+      { inputTokens: 1108, outputTokens: 29, cacheTokens: 22656, costUsd: 0, exact: false },
+      { inputTokens: 258, outputTokens: 28, cacheTokens: 23552, costUsd: 0, exact: false },
+    ]);
     expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
 
     const calls = await h.calls();
@@ -255,11 +259,12 @@ describe("CodexAdapter", () => {
   });
 
   it("stop mid-turn ends the process group and finishes cancelled", async () => {
-    const h = await harness({ turns: ["command"], env: { FAKE_CODEX_HOLD: "2" } });
+    const h = await harness({ turns: ["command"], env: { FAKE_CODEX_HOLD: "4" } });
+    let acted = false;
     const events = await collect(h, async (event) => {
-      if (event.type === "started") {
-        // Let the turn get going before stopping it.
-        while ((await h.calls()).length === 0) await new Promise((r) => setTimeout(r, 10));
+      // The first activity comes from the held turn: Codex is mid-turn.
+      if (event.type === "activity" && !acted) {
+        acted = true;
         await h.adapter.stop(h.spec.runId);
       }
     });
@@ -268,10 +273,11 @@ describe("CodexAdapter", () => {
   });
 
   it("pause mid-turn interrupts Codex (SIGINT) and ends the stream without finished", async () => {
-    const h = await harness({ turns: ["command"], env: { FAKE_CODEX_HOLD: "2" } });
+    const h = await harness({ turns: ["command"], env: { FAKE_CODEX_HOLD: "4" } });
+    let acted = false;
     const events = await collect(h, async (event) => {
-      if (event.type === "started") {
-        while ((await h.calls()).length === 0) await new Promise((r) => setTimeout(r, 10));
+      if (event.type === "activity" && !acted) {
+        acted = true;
         await h.adapter.pause(h.spec.runId);
       }
     });
@@ -280,10 +286,10 @@ describe("CodexAdapter", () => {
   });
 
   it("a message sent mid-turn interrupts the turn and resumes the thread with it", async () => {
-    const h = await harness({ turns: ["command", "answer"], env: { FAKE_CODEX_HOLD: "2" } });
+    const h = await harness({ turns: ["command", "answer"], env: { FAKE_CODEX_HOLD: "4" } });
     let sent = false;
-    const events = await collect(h, async () => {
-      if (!sent && (await h.calls()).length === 1) {
+    const events = await collect(h, async (event) => {
+      if (!sent && event.type === "activity") {
         sent = true;
         await h.adapter.send(h.spec.runId, "Stop and write the test first.");
       }

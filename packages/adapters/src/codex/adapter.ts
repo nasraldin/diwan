@@ -15,7 +15,14 @@ import {
   agentEnvironment,
 } from "../adapter.js";
 import { AgentProcess, type ExitStatus } from "../process.js";
-import { CodexTurnMapper, parseCodexLine, summarise, usageEvent } from "./events.js";
+import {
+  type CodexUsage,
+  CodexTurnMapper,
+  parseCodexLine,
+  summarise,
+  usageEvent,
+  usageSince,
+} from "./events.js";
 import { classifyFailure } from "./limits.js";
 import { JsonlAssembler } from "./lines.js";
 import {
@@ -291,6 +298,8 @@ export class CodexAdapter implements AgentAdapter {
       await writeFile(schemaFile, JSON.stringify(FINAL_MESSAGE_SCHEMA), { mode: 0o600 });
 
       let threadId: string | null = null;
+      // What the thread had used before this turn: Codex reports the thread's running total.
+      let usedBefore: CodexUsage | undefined;
       let input = `${spec.prompt}${DIWAN_CODEX_NOTE}`;
       for (;;) {
         const intent = run.current();
@@ -346,7 +355,10 @@ export class CodexAdapter implements AgentAdapter {
 
         let final: z.infer<typeof FinalMessage> | null = null;
         if (end?.status === "completed") {
-          if (mapper.usage !== undefined) yield usageEvent(mapper.usage);
+          if (mapper.usage !== undefined) {
+            yield usageEvent(usageSince(mapper.usage, usedBefore));
+            usedBefore = mapper.usage;
+          }
           final = readFinalMessage(end.finalMessage);
         }
 
@@ -467,10 +479,14 @@ export class CodexAdapter implements AgentAdapter {
     return args;
   }
 
-  private async spawn(args: readonly string[], context: RunContext): Promise<AgentProcess> {
+  private async spawn(
+    args: readonly string[],
+    context: RunContext,
+    cwd = context.workdir,
+  ): Promise<AgentProcess> {
     try {
       const agent = await AgentProcess.start(this.command, args, {
-        cwd: context.workdir,
+        cwd,
         env: context.env,
       });
       context.register(agent);
@@ -483,7 +499,8 @@ export class CodexAdapter implements AgentAdapter {
 
   /** `codex --version` as an agent process of this run, so it is stopped with the run. */
   private async checkVersion(context: RunContext, run: CodexRun): Promise<void> {
-    const agent = await this.spawn(["--version"], context);
+    // Not in the worktree: the probe needs nothing from it, and the worktree is untrusted.
+    const agent = await this.spawn(["--version"], context, tmpdir());
     run.probe = agent;
     const timer = setTimeout(() => {
       void agent.terminate().catch(() => undefined);
