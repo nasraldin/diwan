@@ -44,9 +44,10 @@ New: Toolbar Controls, Layout Switch, Logo/Symbol, Diwan Avatar, Chat Bubble, Co
 - Renderer foundation: `first-run/flow.ts` (+tests), `use-first-run.ts`, `webauthn.ts` (+tests), `app.tsx` routing, `first-run/chrome.tsx`.
 - Docs: 03 §2.1 routes, §2.7b, §2.7c; 04 Workspace; 14 §5 owner passkey steps; 17 A2 + resume.
 
+- Screens: Step by step + A1 + forms, Conversation, Sign in; e2e `first-run.e2e.test.ts` (US-14 timings, every state × EN/AR × light/dark, passkey via virtual authenticator, resume, restart); S12 "Implementation (DIW-111)".
+
 ## Next
-- Screens (in progress by sub-builders): Step by step + A1 + forms, Conversation, Sign in.
-- e2e `first-run.e2e.test.ts`: timings, every state × EN/AR × light/dark, passkey register + sign-in with Playwright's virtual authenticator; update S12 spec "Implementation (DIW-111)".
+- Owner: signed build to prove real Touch ID (docs/14 §5). Follow-ups: Settings › Account to regenerate recovery codes; B3b per-action lists once docs/07 §8 defines them.
 
 ## Decisions (cost if wrong)
 1. **Page origin `https://app.<rpId>/`** (replaces `diwan://app/`), intercepted on the window's own partition; every other request 404. Spike: Chromium refuses WebAuthn from a custom scheme and refuses RP ID `localhost` from `https://app.localhost`; `diwan.test`/`diwan.localhost` from `https://app.<rpId>` pass the RP ID check. Cost: none known; the `diwan://` fuse rationale is unchanged (no file://).
@@ -58,6 +59,9 @@ New: Toolbar Controls, Layout Switch, Logo/Symbol, Diwan Avatar, Chat Bubble, Co
 7. **Password hint**: Weak < 12, Strong ≥ 16 or ≥ 12 with 3 kinds, Fair otherwise; Continue enabled at ≥ 12 (the server's rule) when not breached and confirmed.
 8. **Sign in**: no "attempts left" / "codes left" counts (the server does not expose them); Touch ID stays enabled while locked (the server allows passkey sign-in during a lock).
 9. Virtual authenticator: Chromium's CDP virtual authenticator does not service requests in Electron 45 (spike); the e2e uses Playwright 1.65 `context.credentials` (real P-256 keys, origin = page origin; server verification real).
+
+10. **A saved device credential belongs to one place** ("this_mac" or the server URL, `Stored.place`; `credentialPlace` in memory). Any move to another place forgets it before a request goes out, also through "no place" (A → reset → B; security review of 3eebbf8). A → reset → A keeps the remembered device and name: same Diwan, no new-device alert. Regression: `src/main/session.test.ts` (seen failing first).
+11. **Review fixes R1–R12** (fresh-context review): bridge refusals instead of throws, settled actions on failure, page permissions refused, restoring session state, unreachable surface, expired setup code message, folder-safe workspace names (NFC), auth re-check in createWorkspace, packaged RP ID, resume e2e, docs drift.
 
 ## Open questions (owner)
 - Real Touch ID proof needs the owner's Developer ID build with a provisioning profile (docs/14 §5 steps).

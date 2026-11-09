@@ -94,8 +94,14 @@ export class OwnerSession {
   private access: { token: string; expiresAt: number } | null = null;
   /** Until the saved session has been read and checked against its API. */
   private current: SessionState = { status: "restoring" };
-  /** Where the API in use is (see `Stored.place`). */
+  /** Where the API in use is (see `Stored.place`); null while no place is chosen. */
   private place: string | null = null;
+  /**
+   * The place the device credential, owner name and session in memory belong to; null when
+   * none is held. Kept apart from `place`, which goes null in between when the owner resets
+   * the choice (A → none → B), so nothing of A ever reaches B.
+   */
+  private credentialPlace: string | null = null;
   /** The owner's preferred name from the last sign-in on this Mac, kept after signing out. */
   private ownerName: string | null = null;
   /** The challenge of the passkey ceremony the page is running, by purpose. */
@@ -119,7 +125,10 @@ export class OwnerSession {
    */
   async setServer(url: string | null, place: string | null): Promise<void> {
     if (url === this.serverUrl && place === this.place) return;
-    if (place !== this.place && this.place !== null && place !== null) await this.leave();
+    // Any other place than the one the held credential belongs to: forget it first.
+    if (place !== null && this.credentialPlace !== null && place !== this.credentialPlace) {
+      await this.leave();
+    }
     this.serverUrl = url;
     this.place = place;
     this.access = null;
@@ -128,6 +137,8 @@ export class OwnerSession {
 
   /** Forgets everything about the place being left (only while signed out: see Connections). */
   private async leave(): Promise<void> {
+    this.credentialPlace = null;
+    this.access = null;
     this.stored = null;
     this.credential = null;
     this.ownerName = null;
@@ -147,6 +158,7 @@ export class OwnerSession {
         saved = null;
       }
       this.credential = saved?.credential ?? null;
+      this.credentialPlace = saved === null ? null : saved.place;
       this.ownerName = saved?.ownerName ?? null;
       this.stored = saved?.refreshToken === null ? null : saved;
       if (this.stored === null) {
@@ -405,6 +417,7 @@ export class OwnerSession {
     this.stored = stored;
     this.credential = stored.credential;
     this.ownerName = stored.ownerName;
+    this.credentialPlace = stored.place;
     await this.write(stored);
   }
 
