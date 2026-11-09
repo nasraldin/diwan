@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/control-plane/status.js";
 import { dataLayout } from "../src/control-plane/layout.js";
-import { emptyDataDir, eventually, processesMentioning } from "../test/helpers.js";
+import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
 /**
  * The page's globals (no DOM types in this package): the preload bridge and a test hook.
@@ -80,7 +80,7 @@ const OWNER = {
 
 describe.skipIf(!onMac)("Diwan app on a fresh data folder", () => {
   it("starts everything with no Docker, survives a restart, and leaves nothing running", async () => {
-    const dataDir = await emptyDataDir();
+    const dataDir = await emptyAppDataDir();
     const first = await launch(dataDir);
     const pushed: string[] = [];
     await first.page.exposeFunction("recordPhase", (phase: string) => pushed.push(phase));

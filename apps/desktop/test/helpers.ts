@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { mkdtemp, readdir, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,8 @@ import {
   EmbeddedControlPlane,
   type EmbeddedControlPlaneOptions,
 } from "../src/control-plane/control-plane.js";
+import { dataLayout } from "../src/control-plane/layout.js";
+import { freePort } from "../src/control-plane/processes.js";
 import type { KeyProtector } from "../src/control-plane/secret-key.js";
 import type { ControlPlaneStatus } from "../src/control-plane/status.js";
 
@@ -53,6 +55,21 @@ export class MemoryKeyProtector implements KeyProtector {
  */
 export async function emptyDataDir(): Promise<string> {
   return realpathSync(await mkdtemp(join(inject("testRoot"), "cp-")));
+}
+
+/**
+ * {@link emptyDataDir} for the real app (the e2e tests): its API port is recorded up front as
+ * one the OS has free, so the app keeps that port instead of preferring 4310. Parallel runs
+ * (other checkouts, the integration tests) then never compete for one fixed port, which would
+ * move the API to another port between a test's two launches.
+ */
+export async function emptyAppDataDir(): Promise<string> {
+  const dataDir = await emptyDataDir();
+  const layout = dataLayout(dataDir);
+  await mkdir(layout.controlPlane, { recursive: true, mode: 0o700 });
+  const state = { ports: { server: await freePort() } };
+  await writeFile(layout.stateFile, `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 });
+  return dataDir;
 }
 
 export const GUARD_SOURCE = fileURLToPath(
