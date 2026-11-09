@@ -7,6 +7,7 @@
     },
     "test": {
       "dependsOn": ["^build", "build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/deploy/**"],
       "passThroughEnv": ["DIWAN_TEST_LOG", "HOME", "TMPDIR", "DIWAN_COMPOSE_TEST"]
     },
     "package": {
