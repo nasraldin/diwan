@@ -179,6 +179,10 @@ Defensive changes only, each with an ordinary regression test.
   path) so LFS sandboxes get real content.
 
 ## Verification
+- Review round, head 55bb1c6 (origin/main 27194ff merged): `pnpm verify --force` →
+  `Tasks: 49 successful, 49 total`; runner `Tests 127 passed (127)`. One earlier run had the
+  desktop e2e (`e2e/app.e2e.test.ts`, control plane `start_failed`) fail once; it passed on the
+  next full run with no desktop change (likely a port/timing flake with other agents running).
 - `pnpm verify` on the branch (origin/main 2985faa already merged): `Tasks: 49 successful, 49 total`.
 - Runner: `Test Files 11 passed (11)`, `Tests 113 passed (113)`.
 - Fail-first on the old runner: (a)–(c) `expected '<marker path…>' to be ''` (payload ran),
