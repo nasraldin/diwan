@@ -49,13 +49,57 @@ AC (docs/15): unit tests for every catalog action; explain output as in docs/07.
 - Golden explain: exact docs/07 §2 text in English, plus Arabic golden.
 
 ## Done
-- Plan.
+- `packages/contracts`: `language.change` (Ask floor, Global 🔒), per-action `risk` and `minimumMode`,
+  `MODE_STRICTNESS`, `catalogEntry`, `ActionContext` / `ScopeChain` (strict, no skipped levels),
+  `RepoPath` + `normaliseRepoPath`, `PolicyRuleSet` (unique ids), `PolicyRuleDraft`, `PolicyChange`,
+  `createdBy: approval:proposal`; OpenAPI regenerated.
+- `packages/i18n`: `scope.*`, `policy.explain.*`, `policy.refusal.*`, `policy.changeRefusal.*`,
+  `validation.scopeChain|ruleIdsUnique|repoPath` (en + ar, validateCatalog clean, fixture regenerated).
+- `packages/policy`: `decide`, `explain`, `checkPolicyChange`, `changeRefusalText`, conditions.
+- Tests: `decide.test.ts` (table per catalog action — a missing row fails; precedence matrix; lock
+  matrix; conditions; unknown facts; risk; fail-closed; purity), `conditions.test.ts`,
+  `change.test.ts`, `explain.test.ts` (docs/07 golden, Arabic golden).
+- Review fixes (coordinator): context-independent lock check for proposals; server-assigned
+  provenance; path normalisation. Each has regression tests (seen failing before the fix).
+- Docs: 07 §2/§4/§6/§10, 03 §2.3, 04 PolicyRule.
 
 ## Next
-- Implement per plan.
+- PR review, then coordinator removes HANDOFF.md and merges.
+- Follow-ups for other tasks: DIW-402 compiles `decide` into runner controls; DIW-403 stores
+  `checkPolicyChange` rules (verdict `rule`) and Approval.lockedAt from `decision.lock.lockedAt`;
+  DIW-407 can reuse `scope.*` labels; DIW-408 presets (not in this engine yet).
 
 ## Decisions
-(recorded as made)
+1. **Unknown action → Off (refused)**, not Ask. docs/07 "new actions default to ask" is read as "a newly
+   catalogued action defaults to ask"; an id outside the catalog can't be evaluated. Cost if wrong: an
+   uncatalogued action is blocked until catalogued (safe).
+2. **Same-level tie: strictest mode wins** (locked beats unlocked, then lowest id). Rules have no order
+   field; strictest is fail-safe. Cost if wrong: a narrower loosening rule must sit at a deeper level.
+3. **Unknown facts tighten only.** A rule needing a missing fact (or a partial/case-only `paths`
+   match) applies only if stricter; the row says "applied to be safe". `git.merge` with unknown
+   `isDefaultBranch` uses the default-branch row.
+4. **Global owner rule may unlock a catalog lock** (docs/19 "Only you can unlock them in Settings ›
+   Policies"); rules from "Always allow here" or approved proposals never loosen one.
+5. **Floors:** `policy.change`, `language.change` are Ask or Off, always locked at Global.
+6. **`language.change` added to `ActionId`** (it is in the docs/07 §4 table, marked planned).
+7. **Baseline risk per action** (docs/07 §4 note): locked + `files.write.sensitive` high; a list low;
+   rest medium; context may raise it.
+8. **Explain in i18n:** EN prints modes as CLI words (`ask`), matching docs/07 byte for byte; AR prints
+   mode names. Date is `YYYY-MM-DD` in the owner's time zone (CLI data, docs/07 example), isolated in AR.
+9. **Proposals (review fix 1):** an agent/Assistant proposal is refused if looser than any lock that
+   could cover it (catalog rows incl. default-branch, locked rules at or above its level in the chain,
+   conditions ignored). Non-lock loosening still becomes a `policy.change` approval (docs/07 §10 lets
+   agents propose e.g. `pnpm install`). Cost if wrong: some legitimate agent proposals (e.g. a
+   feature-branch merge rule) must be made by the owner.
+10. **Provenance (review fix 2):** proposals are `PolicyRuleDraft` (no createdBy/createdAt/version,
+    strict → refused if present); non-owners can't set `locked`; server stamps `user` or
+    `approval:proposal` (new enum value).
+11. **Paths (review fix 3):** `ActionContext.paths` are `RepoPath` (no absolute/escaping); matched
+    after normalisation; case-only match → unknown (tightens).
+12. `ActionContext` is unpublished (internal workflow/activity contract, no HTTP route yet).
 
 ## Open questions
-None yet.
+None blocking.
+
+## Verification
+`pnpm verify` on 9ea9062+ (merged with origin/main 27194ff, already up to date): format check clean; Tasks: 49 successful, 49 total. @diwan/policy 386 tests, @diwan/contracts 337, @diwan/i18n 3765.

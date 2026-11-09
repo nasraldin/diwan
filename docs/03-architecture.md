@@ -150,7 +150,7 @@ Conversation store, per-message routing (quick/deep, account selection, fallback
 - Activities run on runners (`agent.run`, `git.*`) or on the server (`policy.decide`, `notify.send`, `github.*`).
 
 ### 2.3 Policy engine (`packages/policy`)
-- Pure function `decide(action, context) → { mode, reason, matchedRule, lockedAt }`.
+- Pure, total function `decide(action, context, rules) → Decision { mode, risk, ruleId, scope, lock, chain, refusal, … }`; `explain(decision, t)` renders it; `checkPolicyChange` vets proposed rule changes ([07 §6](07-settings-and-policies.md)).
 - Used by workflows before every step and compiled into runner-side rules (see [07](07-settings-and-policies.md)).
 
 ### 2.4 Runner (`apps/runner`)

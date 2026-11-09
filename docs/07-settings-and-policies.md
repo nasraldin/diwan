@@ -47,6 +47,17 @@ mode: ask   (locked at Global by you on 2026-10-29)
 
 Every settings UI shows the effective value, its origin scope and a lock icon.
 
+How an action's mode resolves (`packages/policy`):
+
+1. Global starts at the catalog default (§4); for `git.merge` the default-branch row applies unless the context says the branch is not the default.
+2. A rule applies when its scope is in the action's chain and its conditions hold. A rule whose condition needs a fact the context leaves out, or a `paths` condition that only some touched paths match (or match only when case is ignored), applies only if that makes the result stricter. Unknown never loosens.
+3. At one level, locked rules beat unlocked ones, then the strictest mode wins (ties: lowest rule id).
+4. The most specific level wins, unless a more general level is locked; lower values then show "ignored: locked above".
+5. A catalog lock (🔒 in §4) can be loosened only by a Global rule you made yourself, never by a rule from "Always allow here" or from an approved proposal.
+6. `policy.change` and `language.change` have a floor: Ask or Off, always locked at Global.
+
+The explain output names each level of the context (Global, Workspace, Project, Agent, Work item, Run), marks catalog values "(default)" and rules applied for safety "(applied to be safe: unsure of …)". English shows modes as the CLI's lower-case words; Arabic shows their names. Text lives in `packages/i18n` (`policy.explain.*`, `scope.*`).
+
 ## 3. Autonomy modes
 
 | Mode | EN | AR | Behaviour |
@@ -90,7 +101,9 @@ Every settings UI shows the effective value, its origin scope and a lock icon.
 | `assistant.run_command` | Assistant runs a whitelisted Diwan CLI command | ask | — |
 | `language.change` | An agent or the Assistant proposes text changes or a language pack (applied as a reviewed publish, [21 §9](21-languages-and-text.md)) *(planned)*. Ask is a floor: it can be locked at Ask or Off, never Notify or Auto | ask | Global 🔒 |
 
-New actions default to **ask** until explicitly configured.
+New actions default to **ask** until explicitly configured. An id that is not in the catalog at all is refused (Off), never guessed.
+
+Each action also has a baseline risk (low/medium/high) in the catalog; the context can raise it, never lower it. Every Global-locked action and `files.write.sensitive` are high; `agent.run.start`, `agent.run.resume_after_limit`, `provider.fallback`, `git.push`, `git.pr.open`, `task.create`, `repo.protect` and `assistant.act` are low; the rest are medium.
 
 ## 5. Rules with conditions
 
@@ -116,9 +129,15 @@ Supported conditions: `branch`, `paths` (glob), `labels`, `diffLines`, `filesCha
 ## 6. Policy engine
 
 ```ts
-decide(action: ActionId, ctx: ActionContext): Decision
-// Decision = { mode, reason, ruleId, lockedAt?, risk }
+decide(action: unknown, ctx: unknown, rules: unknown): Decision
+// Decision = { action, mode, risk, ruleId, scope, lock, requireReview, perTaskUsd,
+//              requiresTypedConfirmation, chain, refusal }
+explain(decision, t): string          // §2 format, through i18n
+checkPolicyChange(change, ctx, rules)  // apply · decide (policy.change) · refused
 ```
+
+- **Pure and deterministic.** Time is an input (`ctx.now`, `ctx.timeZone`); no I/O, clock or randomness. The decision is plain data.
+- **Fails closed.** An unknown action, a context or a rule set that fails its `packages/contracts` schema (`ActionContext`, `PolicyRuleSet`) gives Off with a typed `refusal` (`unknown_action` · `invalid_context` · `invalid_policy`), an i18n message and one issue per bad field. Paths must be inside the repository; they are normalised (`./`, `//`, `..`, `\`) before matching.
 
 Enforced at two layers:
 
@@ -163,3 +182,10 @@ Rules:
 ## 10. Agents and permissions (P4)
 
 Agents may read settings and *propose* changes (e.g. "allow me to run `pnpm install` in this project"). A proposal becomes an Approval for `policy.change`, which is Ask and locked at Global. No agent — including Manager — can raise its own permissions.
+
+`checkPolicyChange` enforces this before an Approval is created:
+
+- A proposal carries the rule without `createdBy`, `createdAt` or `version`; the server sets them (`user` for you, `approval:proposal` for an approved proposal).
+- An agent or the Assistant can't lock a rule, or change or remove one you locked.
+- A proposal looser than **any** lock that could cover it (every catalog row of the action and every locked rule at its level or above, whatever their conditions) is refused: only you can loosen a lock, in Settings › Policies.
+- Nobody, you included, can set a value below a lock from a narrower scope, or take `policy.change` / `language.change` below Ask.
