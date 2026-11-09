@@ -124,3 +124,4 @@ Server tests start an embedded Postgres by themselves. To run them against anoth
 Before you change code, read [CLAUDE.md](CLAUDE.md) (the same rules apply to people) and [16 · Conventions](docs/16-conventions.md).
 
 Diwan is a personal tool, built by and for one developer. It is not a SaaS product.
+
