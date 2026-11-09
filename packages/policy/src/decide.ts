@@ -132,18 +132,33 @@ const describeAction = (action: unknown): string => {
   return action === null ? "null" : typeof action;
 };
 
+/** The higher of two risks. */
+const raise = (a: Risk, b: Risk | null): Risk =>
+  b !== null && RISK_ORDER[b] > RISK_ORDER[a] ? b : a;
+
+/**
+ * The risk of a refused action: `known` when the engine already worked it out; otherwise the
+ * highest the catalog gives it (any row), raised by the context if it could be read; `high` for an
+ * uncatalogued action.
+ */
+function refusalRisk(entry: ActionCatalogEntry | undefined, contextRisk: Risk | null): Risk {
+  if (entry === undefined) return "high";
+  return raise(raise(entry.risk, entry.onDefaultBranch?.risk ?? null), contextRisk);
+}
+
 function refuse(
   action: unknown,
   code: RefusalCode,
   messageKey: MessageKey,
   issues: RefusalIssue[],
+  risk?: Risk,
 ): Decision {
   const name = describeAction(action);
   const known = catalogEntry(name);
   return {
     action: name,
     mode: "off",
-    risk: known?.risk ?? "high",
+    risk: risk ?? refusalRisk(known, null),
     ruleId: null,
     scope: GLOBAL,
     lock: null,
@@ -279,19 +294,22 @@ export function decide(action: unknown, context: unknown, rules: unknown): Decis
       toIssues("context", parsedContext.error.issues),
     );
   }
+  const entry = catalogEntry(actionId.data);
+  // ActionId and the catalog are kept equal by a contracts test; refuse rather than assume.
+  if (entry === undefined) {
+    return refuse(action, "unknown_action", "policy.refusal.unknownAction", []);
+  }
   const parsedRules = PolicyRuleSet.safeParse(rules);
   if (!parsedRules.success) {
+    const context = parsedContext.data;
     return refuse(
       action,
       "invalid_policy",
       "policy.refusal.invalidPolicy",
       toIssues("rules", parsedRules.error.issues),
+      raise(catalogBaseline(entry, context).risk, context.risk),
     );
   }
-  const entry = catalogEntry(actionId.data);
-  // ActionId and the catalog are kept equal by a contracts test; refuse rather than assume.
-  if (entry === undefined)
-    return refuse(action, "unknown_action", "policy.refusal.unknownAction", []);
   return evaluate(entry, parsedContext.data, parsedRules.data);
 }
 
@@ -302,10 +320,7 @@ function evaluate(
 ): Decision {
   const action = entry.id;
   const base = catalogBaseline(entry, context);
-  const risk: Risk =
-    context.risk !== null && RISK_ORDER[context.risk] > RISK_ORDER[base.risk]
-      ? context.risk
-      : base.risk;
+  const risk = raise(base.risk, context.risk);
   const floor = entry.minimumMode;
   const present = contextLevels(context);
   const levels = SCOPE_LEVELS.filter((level) => present.has(level));
@@ -344,7 +359,7 @@ function evaluate(
     .filter((candidate) => !candidate.certain)
     .sort((a, b) => (a.rule.id < b.rule.id ? -1 : a.rule.id > b.rule.id ? 1 : 0));
   if (unsure.length > MAX_UNSURE_RULES) {
-    return refuse(entry.id, "undecidable", "policy.refusal.undecidable", []);
+    return refuse(entry.id, "undecidable", "policy.refusal.undecidable", [], risk);
   }
   let final = resolve(levels, base, certain);
   let finalStrictness = strictness(final.values.get(final.effective)?.mode ?? base.mode);

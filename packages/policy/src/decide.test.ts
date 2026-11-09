@@ -651,15 +651,20 @@ describe("review fixes (PR #36)", () => {
       labels: [[], ["docs"], ["security"], ["docs", "security"]],
     };
 
-    it("holds for 400 random policies, omitting branch or labels", () => {
+    // Budget: 60 seeded policies × 11 decisions = 660 calls; about 30 ms locally. Rules sit
+    // on three adjacent levels with few branch patterns, so unsure rules overlap and conflict
+    // often (each round is a real test, not a no-op). The failure message is built only on failure.
+    const LEVELS: readonly ScopeLevel[] = ["workspace", "project", "workItem"];
+    it("holds for 60 seeded random policies, omitting branch or labels", () => {
       const next = random(401);
       const choose = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
-      for (let round = 0; round < 400; round += 1) {
-        const rules = Array.from({ length: 1 + Math.floor(next() * 6) }, () => {
+      let conflicting = 0;
+      for (let round = 0; round < 60; round += 1) {
+        const rules = Array.from({ length: 2 + Math.floor(next() * 5) }, () => {
           const conditions: Record<string, unknown> = {};
-          if (next() < 0.7) conditions["branch"] = choose(BRANCHES);
+          if (next() < 0.8) conditions["branch"] = choose(BRANCHES);
           if (next() < 0.4) conditions["labels"] = [choose(LABELS)];
-          return rule("shell.exec", choose(SCOPE_LEVELS), choose(MODES), {
+          return rule("git.push", choose(LEVELS), choose(MODES), {
             locked: next() < 0.25,
             conditions,
           });
@@ -669,20 +674,22 @@ describe("review fixes (PR #36)", () => {
             fact === "branch"
               ? { labels: choose(VALUES.labels) }
               : { branch: choose(VALUES.branch) };
-          const unknown = decide("shell.exec", fullContext(other), rules).mode;
+          const unknown = decide("git.push", fullContext(other), rules).mode;
+          const knownModes = new Set<AutonomyMode>();
           for (const value of VALUES[fact]) {
-            const known = decide(
-              "shell.exec",
-              fullContext({ ...other, [fact]: value }),
-              rules,
-            ).mode;
-            expect(
-              MODE_STRICTNESS[unknown] >= MODE_STRICTNESS[known],
-              `${fact}=${JSON.stringify(value)}: ${known} but unknown gave ${unknown}\n${JSON.stringify(rules)}`,
-            ).toBe(true);
+            const known = decide("git.push", fullContext({ ...other, [fact]: value }), rules).mode;
+            knownModes.add(known);
+            if (MODE_STRICTNESS[unknown] < MODE_STRICTNESS[known]) {
+              expect.fail(
+                `${fact}=${JSON.stringify(value)}: ${known}, but with ${fact} unknown: ${unknown}\n${JSON.stringify(rules)}`,
+              );
+            }
           }
+          if (knownModes.size > 1) conflicting += 1;
         }
       }
+      // The fact changes the answer in many rounds, so the property is exercised.
+      expect(conflicting).toBeGreaterThan(40);
     });
 
     it("refuses when too many rules hang on unknown facts to check every case", () => {
@@ -695,6 +702,28 @@ describe("review fixes (PR #36)", () => {
         mode: "off",
         refusal: { code: "undecidable", messageKey: "policy.refusal.undecidable" },
       });
+    });
+  });
+});
+
+describe("refusals keep the effective risk (PR #36 R6)", () => {
+  it("an undecidable decision keeps a risk the context raised", () => {
+    const rules = Array.from({ length: MAX_UNSURE_RULES + 1 }, (_, index) =>
+      rule("shell.exec", "project", "auto", { conditions: { diffLines: `<${String(index + 1)}` } }),
+    );
+    expect(decide("shell.exec", projectContext({ risk: "high" }), rules)).toMatchObject({
+      mode: "off",
+      risk: "high",
+      refusal: { code: "undecidable" },
+    });
+  });
+
+  it("an invalid policy keeps a risk the context raised", () => {
+    const broken = { ...rule("git.push", "project", "auto"), lockd: true };
+    expect(decide("git.push", projectContext({ risk: "high" }), [broken])).toMatchObject({
+      mode: "off",
+      risk: "high",
+      refusal: { code: "invalid_policy" },
     });
   });
 });

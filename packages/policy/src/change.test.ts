@@ -300,3 +300,29 @@ describe("refusals", () => {
     );
   });
 });
+
+describe("an undecidable check never counts as unlocked (PR #36 R5)", () => {
+  const lockedOnMain = rule("shell.exec", "workspace", "off", {
+    locked: true,
+    conditions: { branch: "main" },
+  });
+  const unsure = Array.from({ length: 12 }, (_, index) =>
+    rule("shell.exec", "workspace", "auto", { conditions: { branch: `branch-${String(index)}` } }),
+  );
+  const change = set("owner", draft("shell.exec", "project", "auto"));
+
+  it("refuses your narrower change under a conditional lock", () => {
+    expect(checkPolicyChange(change, projectContext(), [lockedOnMain])).toMatchObject({
+      outcome: "refused",
+      code: "locked_above",
+    });
+  });
+
+  it("still refuses it when too many rules hang on unknown facts to decide", () => {
+    expect(checkPolicyChange(change, projectContext(), [lockedOnMain, ...unsure])).toMatchObject({
+      outcome: "refused",
+      code: "undecidable",
+      messageKey: "policy.refusal.undecidable",
+    });
+  });
+});

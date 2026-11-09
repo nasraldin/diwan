@@ -109,6 +109,15 @@ AC (docs/15): unit tests for every catalog action; explain output as in docs/07.
 15. **R3:** `**` uses `[\s\S]`; `RepoPath` refuses C0 controls and DEL (preferred option). The
     reviewer probe's `ActionContext.safeParse(... "infra/\nmain.tf").success === true` assertion
     therefore fails by design; `decide` gives Off (`invalid_context`).
+16. **R4 (round 2):** the R2 property test now uses 60 seeded policies on three adjacent levels with
+    `git.push` (default Auto, so unsure rules conflict): 660 decisions, ~25–45 ms locally, no timeout
+    change. It asserts the fact changes the answer in > 40 rounds, and it fails against the pre-R2
+    `decide.ts` (checked by restoring 1d2efc0's file). Failure message is built only on failure.
+17. **R5:** `checkPolicyChange` refuses (`undecidable`) when the lock check's decision is refused;
+    a refusal's `lock: null` is never read as unlocked. Agent proposals were already covered by the
+    structural `strictestLock`.
+18. **R6:** every refusal keeps the effective risk: `undecidable` and `invalid_policy` use the
+    computed/baseline risk raised by the context; `invalid_context` uses the highest catalog row.
 
 ## Open questions
 None blocking.

@@ -18,7 +18,13 @@ import { SCOPE_LABEL, type Translate } from "./explain.js";
 
 /** Why a policy change cannot go ahead. */
 export type ChangeRefusalCode =
-  "invalid" | "unknown_rule" | "scope_mismatch" | "locked_above" | "owner_only" | "floor";
+  | "invalid"
+  | "unknown_rule"
+  | "scope_mismatch"
+  | "locked_above"
+  | "owner_only"
+  | "floor"
+  | "undecidable";
 
 export type PolicyChangeVerdict =
   /**
@@ -170,6 +176,11 @@ export function checkPolicyChange(
 
   if (proposal.kind === "set") {
     const above = decide(target.action, contextAt(ctx, target.scope), others);
+    // A refused decision (too many unsure rules to check every case) says nothing about locks:
+    // never read its `lock: null` as "unlocked".
+    if (above.refusal !== null) {
+      return refused("undecidable", "policy.refusal.undecidable");
+    }
     if (
       above.lock !== null &&
       SCOPE_LEVELS.indexOf(above.lock.scope.level) < SCOPE_LEVELS.indexOf(target.scope.level)

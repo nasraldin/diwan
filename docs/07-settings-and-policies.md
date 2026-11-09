@@ -137,7 +137,7 @@ checkPolicyChange(change, ctx, rules)  // apply · decide (policy.change) · ref
 ```
 
 - **Pure and deterministic.** Time is an input (`ctx.now`, `ctx.timeZone`); no I/O, clock or randomness. The decision is plain data.
-- **Fails closed.** An unknown action, a context or a rule set that fails its `packages/contracts` schema (`ActionContext`, `PolicyRuleSet`) gives Off with a typed `refusal` (`unknown_action` · `invalid_context` · `invalid_policy` · `undecidable`), an i18n message and one issue per bad field. Paths must be inside the repository and free of control characters; they are normalised (`./`, `//`, `..`, `\`) before matching, and `**` matches any character. The engine reads rules strictly (`StrictPolicyRule`): an unknown or misspelt key anywhere in a rule (`branches`, `lockd`) makes the policy unreadable, so every action is refused until it is fixed. The published `PolicyRule` stays open for API clients.
+- **Fails closed.** An unknown action, a context or a rule set that fails its `packages/contracts` schema (`ActionContext`, `PolicyRuleSet`) gives Off with a typed `refusal` (`unknown_action` · `invalid_context` · `invalid_policy` · `undecidable`), an i18n message and one issue per bad field. A refusal keeps the action's effective risk (the context can still raise it). Paths must be inside the repository and free of control characters; they are normalised (`./`, `//`, `..`, `\`) before matching, and `**` matches any character. The engine reads rules strictly (`StrictPolicyRule`): an unknown or misspelt key anywhere in a rule (`branches`, `lockd`) makes the policy unreadable, so every action is refused until it is fixed. The published `PolicyRule` stays open for API clients.
 
 Enforced at two layers:
 
@@ -188,4 +188,4 @@ Agents may read settings and *propose* changes (e.g. "allow me to run `pnpm inst
 - A proposal carries the rule without `createdBy`, `createdAt` or `version`; the server sets them (`user` for you, `approval:proposal` for an approved proposal).
 - An agent or the Assistant can't lock a rule, or change or remove one you locked.
 - A proposal looser than **any** lock that could cover it (every catalog row of the action and every locked rule at its level or above, whatever their conditions) is refused: only you can loosen a lock, in Settings › Policies.
-- Nobody, you included, can set a value below a lock from a narrower scope, or take `policy.change` / `language.change` below Ask.
+- Nobody, you included, can set a value below a lock from a narrower scope, or take `policy.change` / `language.change` below Ask. If the locks above a rule can't be worked out (`undecidable`), the change is refused, never treated as unlocked.
