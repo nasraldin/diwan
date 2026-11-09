@@ -90,3 +90,17 @@ Decided in [ADR-0015](adr/0015-runner-identity-and-channel.md).
 - Single user; no telemetry leaves your infrastructure.
 - Provider data handling follows each provider's terms; Diwan shows which provider saw which task.
 - Logs retained 90 days by default; configurable.
+
+## 5. Desktop app signing
+
+The packaged app ([03 §2.7b](03-architecture.md)) signs every Mach-O in it (Electron, the vendored Node.js and Temporal CLI, the Postgres programs and libraries) with the hardened runtime. Each program gets only the entitlements it was shown to need (`apps/desktop/src/packaging/entitlements.ts`, plists in `apps/desktop/build/entitlements/`):
+
+| Program | Developer ID build | Ad-hoc build adds | Why |
+|---|---|---|---|
+| `Diwan.app` and its Electron helper apps | `allow-jit` | `disable-library-validation` | V8 compiles at run time; ad-hoc, the helpers and Electron Framework have no Team ID |
+| vendored Node.js | `allow-jit` | — | Without it, V8 aborts at start ("Failed to reserve virtual memory for CodeRange"); tested. It loads only system libraries |
+| Postgres programs (`postgres`, `initdb`, …) | none | `disable-library-validation` | They load the libraries in `../lib`; ad-hoc, dyld refuses them ("different Team IDs"); tested |
+| Temporal CLI, libraries, frameworks, crashpad | none | — | Go program with no JIT; system libraries only |
+
+- **Ad-hoc** (default, no `CSC_NAME`): signed with no Team ID, for local builds and tests. `disable-library-validation` is the only weakening entitlement and only in this build. Gatekeeper rejects it (`spctl` says `rejected`): a copy that arrives with a download quarantine is held at launch, and once held, removing the quarantine no longer frees that copy. Remove the quarantine before the first open (`xattr -dr com.apple.quarantine Diwan.app`), or approve it in System Settings › Privacy & Security. Its Keychain access is bound to the build: each new ad-hoc build asks once for access to “Diwan Safe Storage” (the secret key, [03 §2.7a](03-architecture.md)), and the control plane waits on that prompt.
+- **Developer ID** (owner only): `CSC_NAME="Developer ID Application: … (TEAM)"`, then notarise and staple. Same entitlements without `disable-library-validation`; Gatekeeper accepts it with no quarantine steps, and Keychain access survives updates (it is bound to the Team ID). Notarisation is not wired yet (`notarize: false`); it needs the owner's Apple credentials. `CSC_NAME` is what makes it a Developer ID build: packaging refuses `CSC_LINK` (a certificate file) without `CSC_NAME`, because electron-builder would otherwise quietly sign ad-hoc.
