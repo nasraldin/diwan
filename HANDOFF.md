@@ -144,3 +144,10 @@ Decision (UI-N3, cost if wrong): a Mac with no first-run record for a place neve
 | R3-4 | stale server check overwrote a newer result (app fix: only the latest check sets the status); unreachable via a closed port; click "Set up Touch ID" once enabled. `electron.launch` 60 s kept: fails only with several Electron suites from different checkouts at once | e2e |
 | R3-5 | PR body updated | PR |
 | focus | cover returns focus to the element focused before the flow went inert | e2e "covers the flow…" (composer refocused) |
+
+### Final verification (R3, merged with origin/main 840226d)
+Machine shared with other worktrees (embedded Postgres, a VM). `pnpm format:check && turbo run build lint typecheck test --force --continue`, load 5.5 at start → 15.8 at the end (peak ~20):
+- desktop: ✓ first-run.e2e (15) ✓ app.e2e (1) ✓ webauthn-origin.e2e (1) ✓ session.integration (2) ✓ session.test (9); shell.e2e 9/10 — the DIW-113 test "pauses a run its machine dropped (R1)" failed (runner outbox ENOENT after its restart; seen before on this machine, not touched by DIW-111). Tests 420 passed | 1 failed | 11 skipped.
+- server 382, runner 144, i18n 9520, ui 62 passed. US-14 under load: workspace at 10.0 s.
+Earlier runs at load 23–32: runner `runs.test.ts` hook/heap tests timed out (different test each run; runner untouched here, 144/144 when run alone); PR #44's control-plane port-move test and an Electron launch in a 180 s `beforeAll` timed out once. CI on the pushed head is the clean run.
+Screenshots: non-S12 restored to main; S12 shots with RMSE < 0.004 to their last committed version restored (70 restored, 134 changed: copy/time-left/new states; B1c and recovery-code shots also differ by their random codes).
