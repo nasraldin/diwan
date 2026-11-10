@@ -111,14 +111,32 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
   `0005_workspaces`); regenerate the i18n fixture.
 
 ## Test reliability notes
-- `apps/server` full suite once hit `UND_ERR_CONNECT_TIMEOUT` to 127.0.0.1 across unrelated files
-  at the same moment; a rerun was green (400/400). A 3000-connect loopback probe later showed no
-  stall (max 36 ms), so it was a moment of machine-wide stall, not a test race.
-- `apps/runner` `reconnect.e2e`: failed 3 of 7 runs on this branch, 0 of 3 on `origin/main`, each
-  time when the restarted server's first Postgres connect took over 5 s (pool
-  `connectionTimeoutMillis`) or a phase overran 30 s — while other heavy local work (vitest,
-  tsc) ran in parallel. DIW-114 adds nothing on those tests' path (no usage events; the runner
-  check is a pass-through for other events). To confirm on an idle machine before the PR.
+**`apps/runner` `reconnect.e2e` — root cause: the Mac was asleep, not DIW-114.** The machine was
+in idle/maintenance sleep, running processes only in DarkWake windows of ~45–80 s every ~5 min
+(`pmset -g log`: `Entering Sleep state due to 'Maintenance Sleep'` / `DarkWake from Deep Idle`
+through the whole session). A test that straddles a suspension resumes with every timer and
+connect already overdue:
+| run | start → end | result | sleep/wake inside |
+|---|---|---|---|
+| branch (03:39) | ~03:39 → ~03:49 | FAIL | sleep 03:41:55 → DarkWake 03:46:56 |
+| branch reconnect-2 | 04:11:40 → 04:13:49 | FAIL (“timeout expired”, 129 s) | DarkWake 04:13:49 (= its end) |
+| branch-reconnect-1 | 04:26:33 → 04:31:14 | FAIL (pg connect > 5 s, 282 s) | DarkWake 04:31:08 |
+| main 1–3, branch 2–3, reconnect-1 | 13–20 s each | pass | none |
+| main, awake comparison 1 | 05:46:12, 26 s after DarkWake 05:45:46 | **FAIL** (same `Connection terminated due to connection timeout`) | wake just before |
+| branch 1–3, main 2–3 (alternating, `caffeinate -i`) | 12.7–13.5 s | pass | none |
+Every failure, on `main` too, sits on a sleep/wake transition; no passing run does. Durations of
+passing runs are the same on both (branch 12.9–13.6 s, main 12.7–13.4 s).
+
+What DIW-114 adds was measured and is not on the slow path:
+- Server start → ready (`apps/runner/test/server-process.mjs`, one embedded Postgres, alternating,
+  12 rounds): first start branch 680 ms / main 795 ms (migrations: 47 / 41 ms); restarts branch
+  p50 650 ms (637–659) / main p50 655 ms (646–669); `runMigrations` 5 ms on both. Migration 0005's
+  backfill runs once (Drizzle records it); a restart only compares the journal.
+- Event path: `recordUsage` writes only for `usage` / `rate_limited` events, inside the existing
+  transaction (no new transaction, connection or query for other events); the runner's
+  `countableUsage` is a pass-through for non-usage events. The reconnect test sends none.
+- Timeouts were not changed. Run e2e suites with the Mac awake (lid open, `caffeinate -dims`).
+- The server suite's one `UND_ERR_CONNECT_TIMEOUT` (03:3x) fits the same window; rerun 400/400.
 
 ## Open questions
 - None blocking. Design questions for the owner are listed in the PR (Usage view “today” frame,
