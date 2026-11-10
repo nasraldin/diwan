@@ -1,0 +1,16 @@
+{
+  "$comment": "Which AI models may change this repository. Read docs/engineering/agent-governance.md before editing. A model is authorised only when it is listed in authorizedModels by exact id AND its identity comes from a trusted source listed in trustedIdentitySources. Both lists are empty until the maintainer approves them in a reviewed pull request, so every request is denied: the policy fails closed. Until a trusted source exists, enforcement stays advisory.",
+  "version": 1,
+  "enforcement": "advisory",
+  "defaultDecision": "deny",
+  "trustedIdentitySources": [],
+  "authorizedModels": [],
+  "candidateModels": [
+    {
+      "provider": "anthropic",
+      "model": "claude-opus",
+      "status": "proposed",
+      "note": "Model family the maintainer used for the PR #49 foundation audit. Not authorised: no exact model id is pinned and no trusted identity source exists."
+    }
+  ]
+}
