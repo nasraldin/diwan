@@ -1,0 +1,27 @@
+# Quality Engine
+
+**Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
+
+Diwan owns QA planning and coordination while using existing test frameworks as execution tools. A person can review an AI-suggested strategy, write manual cases or ask in natural language. Plans must follow actual project requirements; unknown expected behaviour remains a question, not an invented test oracle.
+
+## Work and evidence model
+
+Requirements link to plans, suites, cases, execution tasks, attempts, evidence and defects. Manual results include the authenticated tester and observed revision/environment. Automated results include framework/tool version, runner/device, timestamps, source, test configuration and artifacts. Preserve failures and retries as separate attempts. Keep passed, failed, skipped, cancelled, timed-out, not-run and unsupported outcomes distinguishable.
+
+Detect and reuse existing frameworks before adding one. Playwright is the planned default web/Electron test path; Vitest/pytest and standard report ingestion form initial adapters. Maestro/Appium and native mobile frameworks are additional supported paths after validation. Existing Jest/Cypress/Detox/Flutter/Go/Rust/JVM/.NET suites need not migrate. Security, performance, accessibility, contract, fuzz, mutation and resilience tools enter through capability adapters; do not bundle every runtime into the installer.
+
+## Automation and gates
+
+Assisted creates drafts and waits for bounded approval before actionable work. Supervised automates authorised routine work. Autonomous continuously plans and executes within explicit scope and budgets. These are presets over Off/Ask/Notify/Auto, not replacement action modes. See [policies](../07-settings-and-policies.md).
+
+Classify application defects, test defects, infrastructure failures, flakiness, missing capability and authorisation failures separately. Bound retries/remediation; do not weaken assertions until tests turn green. Material fixes require an independent verifier attempt; a second paid provider is not mandatory. Protected actions/releases retain their approvals.
+
+Gates bind the exact revision, environment, test selection, evidence and policy version. Required missing/stale/skipped tests block the gate unless a scoped authorised waiver explicitly permits it. Technical verification, deployment and business acceptance remain separate milestones. Reports name unverified targets and reproducible evidence.
+
+## Browser tools
+
+See [browser automation tools](quality-and-environments.md#browser-automation-tools). Playwright and optional ego-lite are tools below Diwan's orchestration layer. Agent browsing does not become a test pass without assertions. Preserve dedicated profiles, controlled takeover, session recovery and permission-checked evidence.
+
+## Acceptance evidence
+
+A requirement becomes editable manual/automated cases; a failing test produces a linked defect; bounded remediation preserves original evidence; independent retesting satisfies a revision-bound gate. Missing iOS infrastructure must remain unavailable, not passed. Tasks: DIW-716–720/726.

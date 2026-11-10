@@ -27,3 +27,11 @@ Enterprise may apply central document-governance and retention programmes. Ordin
 ## Acceptance evidence
 
 Verify permission checks for preview and download, a repository edit on the correct branch, safe handling of a malformed or oversized file, conversion failure with the original preserved, evidence linked to its exact execution, and a portable export. Do not treat a rendered thumbnail as proof of a complete editor or format round trip.
+
+## Approved file and Office design
+
+Use an authorised file reference containing project, owning node, workspace/repository/artifact source, path and revision. Resolve on the owning node; use bounded/range streaming for large files and expected-version writes. Recheck access on cached previews and reject traversal/symlink escapes. No whole-workspace copy is required for a preview.
+
+Monaco is the code/diff engine, with language services in the project environment. LibreOffice is the Office processing engine in isolated workers, with PDF.js as the formatted-viewer candidate and evaluated UNO extraction for workbook cells/formulas. PDF output is not an interactive spreadsheet. SheetJS is not mandatory. Preview/edit/annotation/compare/lossless save are separate capabilities; collaborative Office editing remains deferred.
+
+Provide safe image/media/PDF/Markdown/diagram/report viewers and metadata fallbacks for archives/installers. Never execute a previewed binary, macro or external link automatically. Bound converter resources, use separate temporary profiles and preserve originals. Store immutable digest-addressed artifacts and link comments/defects/evidence to exact revisions. Tasks: DIW-721–723/726.

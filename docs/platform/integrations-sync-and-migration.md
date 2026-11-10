@@ -41,3 +41,7 @@ A startup may import Jira, run approved tasks, synchronise progress back and eve
 ## 4. Decisions and evidence
 
 Choose connector schemas, provider-version support, field mappings and conflict rules per integration before coding. Verify a repeatable import, duplicate event, concurrent change, reconnect, deleted/revoked source record, partial attachment failure and full migration reconciliation. Show that one broken connector does not block unrelated local projects.
+
+## Detailed integration semantics
+
+The approved [connector, sync and migration specification](connector-sync-and-migration.md) defines five modes, three-way field ownership, polling, fenced coordination, permission-aware documents and cutover. Implementation tasks DIW-735–739 extend the code-host scaffold without conflating work items with PR/CI operations.

@@ -46,3 +46,12 @@ Enterprise adds central environment policy and formal change-management controls
 ## 4. Acceptance evidence
 
 Prove sandbox isolation and cleanup, repeatable environment preparation, automated and manual result traceability, stale-evidence rejection, an authorised promotion across environments, denied unauthorised production changes, and recovery after an interrupted deployment. Record the supported platform matrix and run real-device checks where emulation cannot prove the requirement.
+
+## Detailed domain specifications
+
+- [Managed execution](execution-environments.md): isolation defaults, selectable providers, persistence and live control.
+- [Devices and toolchains](devices-and-toolchains.md): official Android, Xcode/xtool paths and offline provisioning.
+- [Quality Engine](quality-engine.md): plans/cases, framework adapters, presets and gates.
+- [Delivery and releases](deployment-and-releases.md): real infrastructure, GitOps and immutable promotion.
+
+These are approved target requirements. Existing worktree/run code does not yet provide the full managed runtime.

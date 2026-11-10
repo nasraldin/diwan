@@ -37,8 +37,16 @@ Enterprise may add corporate identity provisioning, organisation hierarchy, cent
 
 ## Decisions needed before implementation
 
-Specify identity across nodes, the project-authority topology, conflict/version rules, authority transfer, revocation during disconnection and the path from the current owner to team membership. The vision does not choose leader election, multi-master replication or a new database. Keep these decisions explicit rather than treating “distributed” as a replication algorithm.
+Implement identity across nodes, the accepted single-authority topology and version/fencing rules, bounded disconnected revocation and the path from the current owner to team membership. Detailed transfer protocol and HA remain separately scoped. The vision does not choose leader election or multi-master replication; PostgreSQL remains the operational database. Keep these decisions explicit rather than treating “distributed” as a replication algorithm.
 
 ## Acceptance evidence
 
 Demonstrate two users working on one project through separate nodes, access refusal outside membership, revocation, duplicate-assignment prevention, a stale approval rejected after reconnect, and a standalone Community installation with Enterprise absent. Define recovery evidence for authority loss before claiming high availability.
+
+## Approved authority and disconnect behaviour
+
+Every installation is an autonomous node: it can own personal projects, coordinate some shared projects and participate in others. Each shared project has one designated authority at a time. Both authority policy and local execution-node policy must permit a command. Enrollment binds identity, membership, consented capabilities and revocation; personal credentials/private memory stay local.
+
+Assignments carry work version, attempt, runner/node, authority epoch, fencing token and lease. Accept progress/results only against the current assignment. Already authorised work may continue within its grant/lease while disconnected and buffer bounded events. New shared exclusive claims pause without the authority. No automatic participant promotion or multi-master writes are implied.
+
+Lease expiry cannot undo filesystem writes. Preserve isolated outputs, reject stale authoritative updates and reconcile attempts/evidence on reconnect. Explicit quiesced authority transfer is separate from HA/leader election. Current single-owner contracts remain current implementation until additive membership/identity tasks ship. Tasks: DIW-714/715.

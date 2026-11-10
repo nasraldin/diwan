@@ -22,3 +22,13 @@
 ADR-0016 broadens the target product without changing the current auth schema or transport checks. Earlier ADRs remain historical records.
 
 Template: Context · Decision · Consequences · Alternatives considered.
+
+## Approved platform decisions
+
+| ADR | Title | Status |
+|---|---|---|
+| [0017](0017-platform-data-and-orchestration.md) | PostgreSQL, Temporal and Neo4j responsibilities | Accepted target |
+| [0018](0018-node-authority-and-isolated-execution.md) | Autonomous nodes, shared authority and isolated execution | Accepted target |
+| [0019](0019-evidence-and-platform-automation.md) | Evidence, presets, automation tools and integration authority | Accepted target |
+
+ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. Existing authentication/runner contracts remain implemented baseline; accepted historical files are unchanged.

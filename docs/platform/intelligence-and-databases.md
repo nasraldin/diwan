@@ -15,7 +15,7 @@ Diwan should help a person or an agent understand a codebase before changing it.
 
 Indexes must show which revision they describe and when they are stale. Respect project access in queries, graph traversal, embeddings and exported results. Removing access must not leave a searchable cross-project cache. Indexing must be cancellable, resumable and bounded so a large repository does not monopolise the installation.
 
-Models may explain a graph or suggest an impact assessment. They do not become the source of truth for repository state. Offline semantic features need locally available embedding/inference resources; show unavailable results honestly when those resources are absent. Graph/vector stores, parsers, index formats and model runtimes remain implementation choices subject to the Community dependency rules.
+Models may explain a graph or suggest an impact assessment. They do not become the source of truth for repository state. Offline semantic features need locally available embedding/inference resources; show unavailable results honestly when those resources are absent. Neo4j is the selected graph store. Semantic storage, parsers, index formats and model runtimes retain the explicit status in the detailed specifications below.
 
 Enterprise may aggregate risk and architecture policy across a portfolio. It must not gate project-level graphs, search, architecture views or impact analysis.
 
@@ -38,3 +38,13 @@ Database engines, supported versions, query limits, schema snapshot formats and 
 | Offline use | Local indexing/query paths work without hosted Diwan services; absent local models are reported clearly |
 | Database safety | Unauthorised writes are refused; schema comparisons name their sources; secrets do not reach logs or prompts |
 | Portability | Export project graphs and schema snapshots in documented open formats |
+
+## Detailed specifications and selected storage
+
+Neo4j is now selected for graph knowledge; PostgreSQL remains the operational authority. The earlier open graph-backend selection is resolved by [ADR-0017](../adr/0017-platform-data-and-orchestration.md). pgvector remains proposed. Use the focused specifications for implementation:
+
+- [Architecture intelligence](architecture-intelligence.md): revision evidence, Neo4j projection, impact and explorer.
+- [Hybrid retrieval](knowledge-and-retrieval.md): exact/vector/graph queries, local embeddings and access.
+- [Database Studio](database-studio.md): discovery, connections, engine capabilities and schema comparison.
+
+These pages refine the accepted scope above; none is evidence of implemented indexing or database UI.
