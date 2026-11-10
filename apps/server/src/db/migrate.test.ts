@@ -61,6 +61,7 @@ const ALL_TABLES = [
   "secrets",
   "sessions",
   "webauthn_challenges",
+  "workspaces",
 ];
 
 async function tables(url: string): Promise<string[]> {
@@ -138,7 +139,7 @@ describe("migrations", () => {
     await runMigrations(first, testLogger);
 
     expect(await appliedMigrationCount(first)).toBe(expectedMigrationCount());
-    expect(expectedMigrationCount()).toBe(5);
+    expect(expectedMigrationCount()).toBe(6);
   });
 
   it("let shutdown finish quickly with a stream open: the client gets 1001", async () => {

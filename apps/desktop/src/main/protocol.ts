@@ -2,15 +2,21 @@ import { readFile } from "node:fs/promises";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 
 /**
- * The window's page is served from the app's own scheme, `diwan://app/`, not `file://`
- * (docs/03 §2.7b). That lets packaging turn the `grantFileProtocolExtraPrivileges` fuse off: no
- * page, ours or one that got in, gets the privileges Chromium gives `file://`. Only files under
- * the renderer folder are served; anything else is a 404.
+ * The window's page is served by the main process at `https://app.<rpId>/` (docs/03 §2.7b),
+ * never from `file://`, so packaging turns the `grantFileProtocolExtraPrivileges` fuse off: no
+ * page, ours or one that got in, gets the privileges Chromium gives `file://`. The origin is
+ * https under the WebAuthn RP ID because Chromium runs passkeys only there
+ * (src/main/relying-party.ts). The window has its own session partition whose `https` handler
+ * answers only this origin from the renderer folder; every other request is refused, and the
+ * page reaches nothing else (its API goes through the preload bridge). Only files under the
+ * renderer folder are served; anything else is a 404.
  */
-export const APP_SCHEME = "diwan";
-export const APP_HOST = "app";
+
+/** The window's session partition: the `https` handler lives only there. */
+export const APP_PARTITION = "persist:diwan-app";
+
 /** The one page the window loads, and the only page the IPC bridge answers. */
-export const PAGE_URL = `${APP_SCHEME}://${APP_HOST}/index.html`;
+export const pageUrl = (origin: string): string => `${origin}/index.html`;
 
 /**
  * Sent with every answer. The page is static and talks to the main process only through the
@@ -46,17 +52,17 @@ export interface AppFile {
 }
 
 /**
- * The file behind `url`, or null: another scheme or host, a path that leaves `root` (`..`,
- * encoded or not), or a type the page never loads. `/` is the page.
+ * The file behind `url`, or null: another origin, a path that leaves `root` (`..`, encoded or
+ * not), or a type the page never loads. `/` is the page.
  */
-export function resolveAppFile(root: string, url: string): AppFile | null {
+export function resolveAppFile(root: string, url: string, origin: string): AppFile | null {
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
     return null;
   }
-  if (parsed.protocol !== `${APP_SCHEME}:` || parsed.host !== APP_HOST) return null;
+  if (parsed.origin !== origin || parsed.username !== "" || parsed.password !== "") return null;
   let pathname: string;
   try {
     pathname = decodeURIComponent(parsed.pathname);
@@ -73,8 +79,16 @@ export function resolveAppFile(root: string, url: string): AppFile | null {
   return contentType === undefined ? null : { path: wanted, contentType };
 }
 
-/** Answers one request of the app scheme from `root` (the built renderer). */
-export async function serveAppRequest(root: string, request: Request): Promise<Response> {
+/**
+ * Answers one request of the window's partition from `root` (the built renderer): the app's
+ * origin only. Any other URL (another site, a redirect target, a stray fetch) is a 404 and
+ * never reaches the network.
+ */
+export async function serveAppRequest(
+  root: string,
+  origin: string,
+  request: Request,
+): Promise<Response> {
   const headers = {
     "content-security-policy": CONTENT_SECURITY_POLICY,
     "x-content-type-options": "nosniff",
@@ -83,7 +97,7 @@ export async function serveAppRequest(root: string, request: Request): Promise<R
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response(null, { status: 405, headers });
   }
-  const file = resolveAppFile(root, request.url);
+  const file = resolveAppFile(root, request.url, origin);
   if (file === null) return new Response(null, { status: 404, headers });
   try {
     const body = await readFile(file.path);
@@ -101,10 +115,30 @@ export async function serveAppRequest(root: string, request: Request): Promise<R
 }
 
 /** True for the app's page (any route in its hash), never for another URL. */
-export function isAppPage(url: string): boolean {
+export function isAppPage(url: string, origin: string): boolean {
   try {
     const parsed = new URL(url);
-    return `${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search}` === PAGE_URL;
+    return (
+      parsed.username === "" &&
+      parsed.password === "" &&
+      `${parsed.origin}${parsed.pathname}${parsed.search}` === pageUrl(origin)
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether the window's partition may make a request at all (`webRequest.onBeforeRequest`):
+ * only its own origin, and `data:` images the CSP allows. Everything else — the API's URL,
+ * any other site, WebSockets (which `protocol.handle` does not intercept), `file:` — is
+ * cancelled before it leaves, as defence in depth behind the CSP (S4).
+ */
+export function pageRequestAllowed(url: string, origin: string): boolean {
+  if (url.startsWith("data:")) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.origin === origin && parsed.username === "" && parsed.password === "";
   } catch {
     return false;
   }

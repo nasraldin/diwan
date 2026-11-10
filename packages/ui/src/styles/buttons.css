@@ -1,11 +1,13 @@
-/* Capsule Button (132:8571). */
+/* Capsule Button (library 68:1215). */
 .dw-capsule-button {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   gap: var(--dw-space-8);
   box-sizing: border-box;
+  min-block-size: 36px;
   padding: var(--dw-space-8) var(--dw-space-16);
   border: 1px solid transparent;
   border-radius: var(--dw-radius-full);
@@ -15,25 +17,18 @@
   white-space: nowrap;
   cursor: default;
 }
-.dw-capsule-button[data-size="large"] {
+.dw-capsule-button[data-size="lg"] {
+  min-block-size: 44px;
   padding: var(--dw-space-12) var(--dw-space-20);
-}
-.dw-capsule-button[data-size="small"] {
-  padding: 6px 12px;
-  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-strong-ls);
 }
 .dw-capsule-button[data-variant="prominent"] {
   background: var(--dw-bg-accent);
   color: var(--dw-text-on-accent);
   box-shadow: var(--dw-ui-glass-control-shadow);
 }
-.dw-capsule-button[data-variant="prominent"]:hover:not(:disabled) {
-  background: var(--dw-bg-accent-hover);
-}
 .dw-capsule-button[data-variant="glass"] {
-  border-color: var(--dw-material-glass-edge);
-  background: var(--dw-material-glass-thick);
+  border-color: var(--dw-ui-glass-edge-95);
+  background: var(--dw-ui-glass-thick-82);
   backdrop-filter: var(--dw-ui-glass-control-blur);
   box-shadow: var(--dw-ui-glass-control-shadow);
   color: var(--dw-text-primary);
@@ -41,13 +36,43 @@
 .dw-capsule-button[data-variant="plain"] {
   color: var(--dw-text-accent);
 }
+/* Hover and Pressed. */
+.dw-capsule-button:not(:disabled, [data-state="loading"]):hover {
+  background: var(--dw-bg-subtle);
+}
+.dw-capsule-button[data-variant="prominent"]:not(:disabled, [data-state="loading"]):hover {
+  background: var(--dw-bg-accent-hover);
+}
+.dw-capsule-button:not(:disabled, [data-state="loading"]):active {
+  box-shadow: var(--dw-ui-pressed-inset);
+}
+/* Focus: a ring 4 px outside, 2 px border/focus, fully round. */
+.dw-capsule-button:focus-visible {
+  outline: none;
+}
+.dw-capsule-button:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: var(--dw-ui-focus-width) solid var(--dw-border-focus);
+  border-radius: var(--dw-radius-full);
+  pointer-events: none;
+}
 .dw-capsule-button:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
+  box-shadow: none;
+}
+.dw-capsule-button[data-state="loading"] {
+  opacity: 0.85;
 }
 .dw-capsule-button__shortcut {
-  opacity: 0.7;
+  color: var(--dw-text-tertiary);
   font:
     400 12px / 18px "Geist Mono",
     ui-monospace,
     monospace;
+}
+.dw-capsule-button[data-variant="prominent"] .dw-capsule-button__shortcut {
+  color: var(--dw-text-on-accent);
+  opacity: 0.7;
 }

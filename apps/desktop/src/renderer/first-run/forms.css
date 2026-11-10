@@ -1,0 +1,278 @@
+/*
+ * First run S12 v2: the form bodies of B1 → B3b (forms.tsx), shared by the Step-by-step page
+ * (data-variant="page", 880 wide) and the Conversation's rich panel (data-variant="panel", 510
+ * wide). Tokens only; logical properties only.
+ */
+.dw-fr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  inline-size: 100%;
+}
+.dw-fr-form[data-variant="page"] {
+  gap: 16px;
+}
+.dw-fr-form[data-section="about"] {
+  gap: 12px;
+}
+.dw-fr-form[data-section="workspace"] {
+  gap: 14px;
+}
+.dw-fr-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.dw-fr-form__password {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dw-fr-form__reveal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: -4px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--dw-radius-xs);
+  background: none;
+  color: inherit;
+  cursor: default;
+}
+.dw-fr-form__reveal[aria-pressed="true"] {
+  color: var(--dw-text-accent);
+}
+.dw-fr-form__reveal:focus-visible {
+  outline: 2px solid var(--dw-border-focus);
+  outline-offset: 1px;
+}
+.dw-fr-form__code .dw-text-field__input {
+  font-family: "Geist Mono", var(--dw-font-sans);
+}
+.dw-fr-form__footnote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-fr-form__footnote svg {
+  flex-shrink: 0;
+  color: var(--dw-icon-default);
+}
+
+/* Overline labels inside a form (B2 "Working days and hours", B3 "Colour"). */
+.dw-fr-overline {
+  margin: 0;
+  color: var(--dw-text-tertiary);
+  font: 600 11px / var(--dw-overline-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-overline-ls);
+  text-transform: uppercase;
+}
+.dw-fr-caption {
+  margin: 0;
+  color: var(--dw-text-tertiary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-fr-caption[data-tone="danger"] {
+  color: var(--dw-text-danger);
+}
+.dw-fr-caption--icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dw-text-secondary);
+}
+.dw-fr-caption--icon svg {
+  flex-shrink: 0;
+}
+
+/* B1b Touch ID */
+.dw-fr-touch {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  inline-size: 100%;
+}
+.dw-fr-touch[data-variant="page"] {
+  max-inline-size: 620px;
+}
+.dw-fr-touch__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.dw-fr-touch__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 28px;
+  background: var(--dw-bg-accent-subtle);
+  color: var(--dw-icon-default);
+}
+.dw-fr-touch__tile[data-waiting] {
+  color: var(--dw-text-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dw-fr-touch__tile[data-waiting] {
+    animation: dw-fr-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes dw-fr-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+.dw-fr-touch__waiting {
+  margin: 0;
+  color: var(--dw-text-accent);
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+  text-align: center;
+}
+.dw-fr-touch__waiting:empty {
+  display: none;
+}
+.dw-fr-facts {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-material-group);
+  list-style: none;
+}
+.dw-fr-facts li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-fr-facts li + li {
+  border-block-start: 1px solid var(--dw-material-hairline);
+}
+.dw-fr-facts svg {
+  flex-shrink: 0;
+  color: var(--dw-icon-default);
+}
+
+/* B1c recovery codes */
+.dw-fr-recovery {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  inline-size: 100%;
+}
+.dw-fr-recovery[data-variant="page"] {
+  max-inline-size: 520px;
+}
+.dw-fr-recovery .dw-recovery-codes {
+  inline-size: 100%;
+}
+.dw-fr-recovery__confirm {
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 12px;
+  background: var(--dw-material-group);
+}
+.dw-fr-recovery__confirm .dw-checkbox__label {
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+
+/* B2 about you */
+.dw-fr-about__hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.dw-fr-form[data-section="about"] .dw-text-field {
+  margin-block-end: 6px;
+}
+.dw-fr-about__hear {
+  margin-block-start: 10px;
+}
+.dw-fr-form[data-variant="page"] .dw-fr-about__hear {
+  margin-block-start: 14px;
+}
+.dw-fr-about__hear-control {
+  display: flex;
+}
+.dw-fr-about__hear-control > * {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+/* Chip rows: B2 custom days, B3 name suggestions. */
+.dw-fr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dw-fr-chips__label {
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+
+/* B3 workspace */
+.dw-fr-workspace__looks {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-block-start: 4px;
+}
+.dw-fr-form[data-variant="page"] .dw-fr-workspace__looks {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+.dw-fr-workspace__look {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dw-fr-workspace__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dw-fr-workspace__icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* B3b agent freedom */
+.dw-fr-freedom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  inline-size: 100%;
+}
+.dw-fr-freedom[data-variant="page"] {
+  gap: 18px;
+}
+.dw-fr-freedom__presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.dw-fr-freedom__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

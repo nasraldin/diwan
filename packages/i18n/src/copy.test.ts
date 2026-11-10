@@ -39,6 +39,19 @@ const allowedLatin = new Set([
   "3f9a2c1",
   "ABCDE-FGHJK",
   "ABCD-EFGH-JKMN",
+  // docs/19 §4: Apple feature names stay Latin.
+  "Touch",
+  "ID",
+  // The version in the brand screens' footer.
+  "v0.1",
+  // docs/19 §4: product and platform names, the default branch and a file type (S12 first run).
+  "iPad",
+  "iPhone",
+  "Tailscale",
+  "Secure",
+  "Enclave",
+  "main",
+  "txt",
 ]);
 
 const LRI = "\u2066";

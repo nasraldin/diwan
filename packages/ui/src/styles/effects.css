@@ -17,3 +17,26 @@
   /* Shadow/XS: drop shadow (0,1) r2 #0D0F170F. */
   --dw-ui-shadow-xs: 0 1px 2px rgb(13 15 23 / 0.06);
 }
+
+/* DIW-111 first-run components. */
+:root {
+  /*
+   * Paint opacity on top of a token, as the library binds it: glass-thick at 82 % and
+   * glass-edge at 95 % on Capsule Button, Glass Icon Button, Layout Switch and Composer.
+   */
+  --dw-ui-glass-thick-82: color-mix(in srgb, var(--dw-material-glass-thick) 82%, transparent);
+  --dw-ui-glass-edge-95: color-mix(in srgb, var(--dw-material-glass-edge) 95%, transparent);
+  /* Focus: 2 px border/focus outside the shape (library-wide Focus state). */
+  --dw-ui-focus-width: 2px;
+  /* Capsule Button State=Pressed: inner shadow 0 0 3 #000 at 18 %. */
+  --dw-ui-pressed-inset: inset 0 0 3px rgb(0 0 0 / 0.18);
+  /*
+   * Diwan Avatar ring: linear 135°, #B36BF5 → #4B47E6 → #22D3EE (stops 0 / 0.5 / 1). Brand
+   * colours, not tokenised in the library (identical in light and dark).
+   */
+  --dw-ui-diwan-ring: linear-gradient(135deg, #b36bf5 0%, #4b47e6 50%, #22d3ee 100%);
+  /* Diwan Avatar State=Thinking: #8C5CF5 at 45 % (blur 0.4 × size), #21D4ED at 35 % (0.625 × size). */
+  --dw-ui-diwan-thinking-sm: 0 0 11.2px rgb(140 92 245 / 0.45), 0 0 17.5px rgb(33 212 237 / 0.35);
+  --dw-ui-diwan-thinking-md: 0 0 16px rgb(140 92 245 / 0.45), 0 0 25px rgb(33 212 237 / 0.35);
+  --dw-ui-diwan-thinking-lg: 0 0 38.4px rgb(140 92 245 / 0.45), 0 0 60px rgb(33 212 237 / 0.35);
+}

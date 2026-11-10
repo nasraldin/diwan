@@ -1,6 +1,5 @@
-import type { KeyboardEvent } from "react";
-
 import { cx } from "./cx.js";
+import { radioGroupKeyDown } from "./radio-keys.js";
 
 export interface LanguageSwitchProps {
   value: "en" | "ar";
@@ -29,24 +28,11 @@ export function LanguageSwitch({
   label,
   className,
 }: LanguageSwitchProps): React.JSX.Element {
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const keys = ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"];
-    if (!keys.includes(event.key)) return;
-    event.preventDefault();
-    const index = OPTIONS.findIndex((option) => option.value === value);
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const forward = event.key === "ArrowDown" || event.key === (rtl ? "ArrowLeft" : "ArrowRight");
-    const next =
-      event.key === "Home"
-        ? 0
-        : event.key === "End"
-          ? OPTIONS.length - 1
-          : (index + (forward ? 1 : -1) + OPTIONS.length) % OPTIONS.length;
-    const option = OPTIONS[next];
-    if (option === undefined || option.value === value) return;
-    onChange(option.value);
-    event.currentTarget.querySelector<HTMLButtonElement>(`[data-value="${option.value}"]`)?.focus();
-  };
+  const onKeyDown = radioGroupKeyDown(
+    OPTIONS.map((option) => option.value),
+    value,
+    onChange,
+  );
   return (
     <div
       className={cx("dw-language-switch", className)}

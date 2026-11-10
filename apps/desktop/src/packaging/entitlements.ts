@@ -1,5 +1,7 @@
 import { join } from "node:path";
 
+import { isMainApp } from "./passkeys.js";
+
 /**
  * Which hardened-runtime entitlements each signed file of Diwan.app gets (docs/14 §5). Each
  * program gets only what it was shown to need, and the one weakening entitlement,
@@ -46,14 +48,22 @@ export type Signer = (options: SignOptions) => Promise<unknown>;
  */
 export function withEntitlementsPerFile(
   sign: Signer,
-  options: { adHoc: boolean; plistDir: string },
+  options: {
+    adHoc: boolean;
+    plistDir: string;
+    /** The app bundle's own plist when the build has passkeys (src/packaging/passkeys.ts). */
+    appEntitlements?: string;
+  },
 ): Signer {
   return (signOptions) =>
     sign({
       ...signOptions,
       optionsForFile: (file: string) => ({
         ...signOptions.optionsForFile?.(file),
-        entitlements: join(options.plistDir, `${entitlementsFor(file, options)}.plist`),
+        entitlements:
+          options.appEntitlements !== undefined && isMainApp(file)
+            ? options.appEntitlements
+            : join(options.plistDir, `${entitlementsFor(file, options)}.plist`),
       }),
     });
 }
