@@ -35,6 +35,13 @@ See docs/16 §2 and CONTRIBUTING.md.
 - [ ] Every new or changed string passes the docs/19 §6 checklist in English and Arabic.
 - [ ] CSS logical properties only.
 
+## Test plan
+
+<!-- List the checks you ran and their results, plus any manual steps for reviewers.
+     If a check was not run, say why and what still needs verification. -->
+
+- [ ] Check or manual step — result
+
 ## Notes for the reviewer
 
 <!-- Decisions and their trade-offs, dependencies added (with exact versions), known limitations. -->

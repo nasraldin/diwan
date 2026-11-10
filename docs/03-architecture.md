@@ -339,6 +339,8 @@ Adapter emits `question` → run status *Waiting* → task shows **Needs you** �
 
 ## 5. Deployment (personal)
 
+**Temporal in production.** The open-source Temporal Service supports self-hosted production deployment; neither production use nor choosing Diwan Enterprise requires a paid Temporal licence. Consumers may optionally use Temporal Cloud. The desktop’s current `temporal server start-dev` configuration is a development service, distinct from the self-hosted server deployment below. Moving to production means configuring and operating the service appropriately, not activating an Enterprise licence. See [Temporal’s production guide](https://docs.temporal.io/production-deployment) and [the stack’s licensing notes](13-tech-stack.md#temporal-production-use-and-licensing). This does not certify Diwan’s unfinished workflows or deployment as production-ready.
+
 ```
 homelab / VPS (Docker Compose, deploy/docker-compose.yaml)
 ├─ postgres       (diwan, temporal, temporal_visibility)

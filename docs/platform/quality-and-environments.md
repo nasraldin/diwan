@@ -25,6 +25,16 @@ An agent saying “passed” is not evidence. Keep process success separate from
 
 Enterprise may add organisation-wide test policy, certification workflows and formal retention. Manual cases, automated tests, ordinary evidence and export remain Community.
 
+### Browser automation tools
+
+Diwan agents can use multiple browser tools through a shared, policy-controlled interface. Playwright is the planned default for repeatable web tests. [ego-lite](https://github.com/citrolabs/ego-lite) is a selected optional integration target for agent-driven browsing, exploratory checks and authenticated web workflows. Neither integration is implemented yet.
+
+The browser-tool adapter handles session creation/resumption, page snapshots, navigation, interaction, file transfer, evidence capture, cancellation and cleanup where the provider supports them. Diwan selects a tool using the requested capabilities and available runner, applies project permissions and records the outcome. A successful click or script exit does not prove that a test assertion passed or that an external change completed.
+
+Use dedicated project/test profiles and authorised accounts. Importing a person's everyday browser sessions requires an explicit grant; separate browser Spaces must not be treated as proof of separate credentials or an operating-system sandbox. Human takeover follows the same exclusive-input rules as other live environments.
+
+The ego-lite integration must declare the installed browser/runtime version, supported host platforms and actual capabilities. Verify its separate browser distribution terms, offline setup and unattended operation before packaging or advertising support. If unavailable, select another compatible browser tool or report the missing capability. These checks belong to the adapter; they must not bypass Diwan's policy or evidence requirements. See [implementation task P17](../superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md#p17-discover-and-execute-existing-test-frameworks).
+
 ## 3. DEV, QA, PP and PROD
 
 Community supports multiple named environments, including DEV, QA, PP and PROD, without an edition quota. An environment identifies its target, connection, deployment history and quality/approval gates. A run sandbox is temporary execution space; a delivery environment is a deployment target. Keep their identities and permissions separate.

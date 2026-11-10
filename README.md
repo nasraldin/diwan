@@ -64,6 +64,8 @@ Phase 1 builds the foundation. The following implementations are present in sour
 - **Policy and text validation:** a standalone deterministic policy engine and the catalog validator. Policy decisions are not yet integrated into the application’s run path; runtime custom text and language packs are not built.
 - **Server deploy:** Docker Compose for Postgres, Temporal and the API, with nightly backups ([deploy/README.md](deploy/README.md)).
 
+Temporal’s open-source server can be self-hosted in production without a paid Temporal licence. The desktop currently embeds its development server; production uses a properly configured self-hosted service or optional Temporal Cloud. See [deployment and licensing](docs/13-tech-stack.md#temporal-production-use-and-licensing).
+
 Not built yet: workspace setup/overview (DIW-112), the Usage view (DIW-114), projects, the board, the Assistant, mobile/web apps, notification routing and delivery, and the Notch. Temporal workflows, code-host connectors and the main `diwan` CLI are scaffold packages; automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
 
 ## Quick start (for contributors)

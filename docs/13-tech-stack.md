@@ -34,6 +34,12 @@ This table includes both implemented and planned technology choices. Installed d
 | Packaging | Docker Compose (server), **electron-builder 26.18.0** (desktop, macOS `.app`, [03 §2.7b](03-architecture.md)), Xcode Cloud / TestFlight (iOS) | |
 | Network | Current private deployment: **Tailscale** and the transport rules in ADR-0015 | Target Community must also support local/on-premises and air-gapped networks; new transport support needs a security design |
 
+### Temporal: production use and licensing
+
+Temporal is Diwan’s workflow engine for both Community and Enterprise. The [open-source Temporal Server](https://github.com/temporalio/temporal/blob/main/LICENSE) uses the MIT licence and can be self-hosted in production without a paid Temporal licence. Keep its copyright and licence notices when distributing it. [Temporal Cloud](https://docs.temporal.io/production-deployment) is an optional managed service a consumer may choose; it is not required to run Diwan in production.
+
+The current desktop embeds `temporal server start-dev`. Temporal documents that command for local development. A [production deployment](https://docs.temporal.io/production-deployment) uses a properly configured self-hosted Temporal Service or Temporal Cloud. This is a deployment and operations distinction, not a licence upgrade. Keep the current implementation description accurate while designing the production configuration, persistence, access controls, backups and recovery.
+
 ## 2. Repository layout
 
 A folder followed by a task key does not exist yet; that task creates it.
