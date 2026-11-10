@@ -6,8 +6,10 @@ import {
   CountBadge,
   Icon,
   ICONS,
+  KpiTile,
   LanguageSwitch,
   NavItem,
+  Progress,
   RunRow,
   RunnerItem,
   Sidebar,
@@ -150,5 +152,21 @@ describe("review fixes (DIW-113 R5, R7)", () => {
     );
     expect(markup).toContain('<bdi class="dw-run-row__title">قواعد الاسترداد</bdi>');
     expect(markup).toContain('<bdi class="dw-run-row__activity-text">Writing tests</bdi>');
+  });
+});
+
+describe("KpiTile and Progress (DIW-114)", () => {
+  it("writes the figure left to right with its label and caption", () => {
+    const markup = html(<KpiTile label="Total cost" value="≈ $18.40" caption="Estimated" />);
+    expect(markup).toContain('<bdi class="dw-kpi-tile__value" dir="ltr">≈ $18.40</bdi>');
+    expect(markup).toContain(">Total cost<");
+    expect(markup).toContain('data-tone="secondary"');
+  });
+
+  it("fills from the start side, clamped, hidden from assistive technology", () => {
+    expect(html(<Progress value={0.42} />)).toContain("inline-size:42%");
+    expect(html(<Progress value={7} tone="Warning" />)).toContain("inline-size:100%");
+    expect(html(<Progress value={Number.NaN} />)).toContain("inline-size:0%");
+    expect(html(<Progress value={0.5} />)).toContain('aria-hidden="true"');
   });
 });

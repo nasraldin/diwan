@@ -13,10 +13,11 @@ import { useState } from "react";
 import { displayText } from "./agent-text.js";
 import { api, problemKey, useConnection } from "./api.js";
 import { useT } from "./i18n.js";
-import { agentOf, formatCost } from "./present.js";
+import { agentOf } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
 import { StartRunDialog } from "./start-run.js";
+import { runCostShort } from "./usage-present.js";
 
 /** The greeting follows the time of day where the owner is. */
 function greetingKey(now: Date): string {
@@ -151,7 +152,7 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
                           : t(state === "Paused" ? "status.paused" : "run.activity.starting")
                       }
                       criteria={run.criteriaProgress.total > 0 ? run.criteriaProgress : null}
-                      cost={formatCost(run.usage.costUsd)}
+                      cost={runCostShort(run.usage, t)}
                       onOpen={() => {
                         navigate({ page: "run", runId: run.id });
                       }}

@@ -16,19 +16,12 @@ import { useEffect, useState } from "react";
 import { api, problemKey, useLoad, useRunEvents, useServerEvents } from "./api.js";
 import { displayText } from "./agent-text.js";
 import { useT } from "./i18n.js";
-import {
-  agentOf,
-  badgeOf,
-  formatCost,
-  formatElapsed,
-  formatTime,
-  isActive,
-  isLive,
-} from "./present.js";
+import { agentOf, badgeOf, formatElapsed, formatTime, isActive, isLive } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
 import { TerminalView } from "./terminal-view.js";
 import { RunErrorText, free, timelineOf } from "./timeline.js";
+import { costBasis, formatCost, runCostShort } from "./usage-present.js";
 
 type Tab = "timeline" | "terminal" | "files";
 
@@ -188,7 +181,7 @@ export function RunView({
                 {formatElapsed(elapsed)}
               </bdi>
               <bdi className="dw-mono" dir="ltr">
-                {formatCost(run.usage.costUsd)}
+                {runCostShort(run.usage, t)}
               </bdi>
               {!ended && !paused && (
                 <CapsuleButton disabled={busy} onClick={() => void act(() => api.pauseRun(run.id))}>
@@ -391,11 +384,7 @@ export function RunView({
                   mono
                 />
               )}
-              <KeyValueRow
-                label={t("run.detail.cost")}
-                value={formatCost(run.usage.costUsd)}
-                mono
-              />
+              <RunUsageRows usage={run.usage} />
             </dl>
           </aside>
         </div>
@@ -408,4 +397,37 @@ export function RunView({
 function folderName(path: string): string {
   const segments = path.split(/[\\/]/).filter((segment) => segment !== "");
   return segments.at(-1) ?? path;
+}
+
+/**
+ * The run's usage in its details (DIW-114): tokens by kind, and the cost with how sure it is —
+ * exact, ≈ an estimate, no price, or nothing reported yet (never “$0.00” for an unknown cost).
+ */
+function RunUsageRows({ usage }: { usage: Run["usage"] }): React.JSX.Element {
+  const { t, intl } = useT();
+  const basis = costBasis(usage);
+  const count = new Intl.NumberFormat(intl);
+  const cost = formatCost(usage);
+  return (
+    <>
+      {basis !== "none" && (
+        <KeyValueRow
+          label={t("run.detail.tokens")}
+          value={t("run.tokens.split", {
+            input: count.format(usage.inputTokens),
+            output: count.format(usage.outputTokens),
+            cache: count.format(usage.cacheTokens),
+          })}
+        />
+      )}
+      <KeyValueRow
+        label={t("run.detail.cost")}
+        value={
+          basis === "none" || basis === "unpriced" || cost === null
+            ? t(`run.cost.${basis === "none" ? "none" : "unpriced"}`)
+            : t(`run.cost.${basis}`, { cost })
+        }
+      />
+    </>
+  );
 }

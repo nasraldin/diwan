@@ -8,6 +8,7 @@ import { Home } from "./home.js";
 import { useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
 import { SignIn, StartingSurface } from "./sign-in.js";
+import { UsageView } from "./usage-view.js";
 
 /**
  * The window: the embedded control plane must be running, then the owner signed in on this
@@ -68,6 +69,8 @@ function SignedIn({ ownerName }: { ownerName: string }): React.JSX.Element {
   });
   return route.page === "run" ? (
     <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />
+  ) : route.page === "usage" ? (
+    <UsageView runners={runners} activeRuns={runs ?? []} />
   ) : (
     <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
   );

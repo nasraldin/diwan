@@ -2,6 +2,7 @@ import type { ApiErrorCode } from "@diwan/contracts";
 import {
   getOwner,
   getRun,
+  getUsage,
   listProviderAccounts,
   listRunEvents,
   listRunners,
@@ -46,6 +47,7 @@ export const PAGE_ROUTES = {
   pauseRun,
   resumeRun,
   stopRun,
+  getUsage,
 } as const;
 export type PageOperation = keyof typeof PAGE_ROUTES;
 

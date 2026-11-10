@@ -81,20 +81,23 @@ export interface AppShellProps {
   runs: readonly Run[];
   /** True on Home. */
   home: boolean;
+  /** The top-level view open other than Home (Usage), for the sidebar. */
+  current?: "usage";
   /** Content wider than the reading column (the Run view has a rail). */
   children: ReactNode;
 }
 
 /**
  * The window (docs/10 §2, docs/12 §5.1): the floating glass sidebar on the start side, the
- * toolbar, and the page. Board, Agents, Usage and Settings have no page yet (their tasks come
- * later), so they show but cannot be opened.
+ * toolbar, and the page. Board, Agents and Settings have no page yet (their tasks come later),
+ * so they show but cannot be opened.
  */
 export function AppShell({
   trail,
   runners,
   runs,
   home,
+  current,
   children,
 }: AppShellProps): React.JSX.Element {
   const { t, dir, locale, setLocale } = useT();
@@ -123,10 +126,10 @@ export function AppShell({
               mode={sidebar.mode}
               icon={item.icon}
               label={t(item.key)}
-              active={item.id === "home" && home}
-              disabled={item.id !== "home"}
+              active={(item.id === "home" && home) || item.id === current}
+              disabled={item.id !== "home" && item.id !== "usage"}
               onClick={() => {
-                navigate({ page: "home" });
+                navigate({ page: item.id === "usage" ? "usage" : "home" });
                 sidebar.closeOverlay();
               }}
             />

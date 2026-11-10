@@ -58,6 +58,7 @@ export const KNOWN_RUN_ERRORS = [
   "RUNNER_FAILED",
   "GIT_REFUSED",
   "GIT_CHANGED",
+  "USAGE_OUT_OF_RANGE",
 ] as const;
 
 /** The catalog key for a run error's code, or null when the desktop has no text for it. */
@@ -95,10 +96,6 @@ export const isActive = (run: Run): boolean =>
   ["queued", "starting", "running", "waiting", "paused", "rate_limited"].includes(run.state);
 export const isLive = (run: Run): boolean =>
   ["queued", "starting", "running", "waiting", "rate_limited"].includes(run.state);
-
-/** Costs are dollars, written the same way in both languages and kept left to right. */
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-export const formatCost = (costUsd: number): string => usd.format(costUsd);
 
 /** 24-hour time in the UI language (Western digits). */
 export function formatTime(iso: string, intl: string): string {

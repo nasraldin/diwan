@@ -397,6 +397,9 @@
       "total": 5
     }
   },
+  "run.error.usageOutOfRange": {
+    "where": ["S04 · Run"]
+  },
   "run.terminal.live": {
     "args": {
       "adapter": "codex",
@@ -406,6 +409,35 @@
   "run.terminal.ended": {
     "args": {
       "time": "14:20"
+    }
+  },
+  "run.detail.tokens": {
+    "where": ["S04 · Run"]
+  },
+  "run.cost.exact": {
+    "where": ["S04 · Run"],
+    "args": {
+      "cost": "$0.42"
+    }
+  },
+  "run.cost.estimated": {
+    "where": ["S04 · Run"],
+    "args": {
+      "cost": "$0.42"
+    }
+  },
+  "run.cost.unpriced": {
+    "where": ["S04 · Run"]
+  },
+  "run.cost.none": {
+    "where": ["S04 · Run"]
+  },
+  "run.tokens.split": {
+    "where": ["S04 · Run"],
+    "args": {
+      "input": "1,200",
+      "output": "340",
+      "cache": "0"
     }
   },
   "policy.explain.mode": {
@@ -465,6 +497,193 @@
     "where": ["S05 · Approval", "S09 · Settings"],
     "args": {
       "scope": "Global"
+    }
+  },
+  "usage.today": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.period": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "date": "Tuesday 10 November",
+      "timeZone": "Asia/Dubai"
+    }
+  },
+  "usage.kpi.cost": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.kpi.tokens": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.cost.exact": {
+    "where": ["S08 · Usage"],
+    "note": "Caption under Total cost: every dollar was billed per token (API keys)."
+  },
+  "usage.cost.estimated": {
+    "where": ["S08 · Usage"],
+    "note": "Caption under Total cost: the figure is a subscription's cost-equivalent, an estimate (≈)."
+  },
+  "usage.cost.mixed": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "exact": "$3.20",
+      "estimated": "≈ $15.20"
+    }
+  },
+  "usage.cost.unpriced": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "tokens": "1.2M"
+    }
+  },
+  "usage.cost.none": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.cost.capped": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.runs.title": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.runs.run": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.runs.cost": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.runs.more": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "shown": 20,
+      "total": 34
+    }
+  },
+  "usage.empty.title": {
+    "where": ["S08 · Usage"],
+    "note": "Usage view with no usage today. “Activity” here means work, not the Activity log.",
+    "unrelatedTerms": ["glossary.audit"]
+  },
+  "usage.empty.body": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.loading": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.error.title": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.error.retrying": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.error.stale": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "time": "14:02"
+    }
+  },
+  "usage.accounts": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.account.name": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "agent": "Claude Code",
+      "machine": "This Mac"
+    }
+  },
+  "usage.account.state.active": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.account.state.exhausted": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.account.state.disabled": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.account.state.error": {
+    "where": ["S08 · Usage"],
+    "note": "An account whose sign-in failed (ProviderAccount state error)."
+  },
+  "usage.account.spent": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "cost": "$0.42"
+    }
+  },
+  "usage.account.exact": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.account.estimated": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.account.tokens": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "tokens": "1.2M"
+    }
+  },
+  "usage.account.unpriced": {
+    "where": ["S08 · Usage"]
+  },
+  "usage.remaining.left": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "percent": "≈ 58%",
+      "window": "5 hours"
+    }
+  },
+  "usage.remaining.learned": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "count": 6
+    }
+  },
+  "usage.remaining.unknown": {
+    "where": ["S08 · Usage"],
+    "note": "A subscription's remaining is always an estimate, so ≈ stays even when it isn't known."
+  },
+  "usage.remaining.limits": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "count": 6
+    }
+  },
+  "usage.window.minutes": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "count": 6
+    }
+  },
+  "usage.window.hours": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "count": 6
+    }
+  },
+  "usage.window.days": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "count": 6
+    }
+  },
+  "usage.limit.until": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "time": "14:02",
+      "reset": "18:00"
+    }
+  },
+  "usage.limit.reset": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "time": "14:02",
+      "reset": "18:00"
+    }
+  },
+  "usage.limit.at": {
+    "where": ["S08 · Usage"],
+    "args": {
+      "time": "14:02"
     }
   }
 }

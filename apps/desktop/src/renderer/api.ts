@@ -10,6 +10,7 @@ import {
   type Runner,
   RunnerList,
   type StartRunRequest,
+  UsageSummary,
 } from "@diwan/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -59,6 +60,8 @@ export const api = {
     Run.parse(await call("resumeRun", { params: { runId } })),
   stopRun: async (runId: string): Promise<Run> =>
     Run.parse(await call("stopRun", { params: { runId } })),
+  getUsage: async (): Promise<UsageSummary> =>
+    UsageSummary.parse(await call("getUsage", { query: { period: "today" } })),
 };
 
 /** Subscribes to the event stream's run and machine changes while mounted. */

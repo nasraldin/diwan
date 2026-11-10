@@ -6293,6 +6293,13 @@
       "expected": "Someone edited the repository’s Git settings while Diwan was using them, so it stopped. Check the repository’s settings, then retry."
     },
     {
+      "id": "en run.error.usageOutOfRange",
+      "locale": "en-GB",
+      "message": "The agent reported usage Diwan can’t count. It isn’t included in this run’s usage.",
+      "args": {},
+      "expected": "The agent reported usage Diwan can’t count. It isn’t included in this run’s usage."
+    },
+    {
       "id": "en run.terminal.live",
       "locale": "en-GB",
       "message": "Live · {adapter} · {branch}",
@@ -6366,6 +6373,56 @@
       "message": "Cost so far",
       "args": {},
       "expected": "Cost so far"
+    },
+    {
+      "id": "en run.detail.tokens",
+      "locale": "en-GB",
+      "message": "Tokens",
+      "args": {},
+      "expected": "Tokens"
+    },
+    {
+      "id": "en run.cost.exact",
+      "locale": "en-GB",
+      "message": "{cost} · exact",
+      "args": {
+        "cost": "$0.42"
+      },
+      "expected": "$0.42 · exact"
+    },
+    {
+      "id": "en run.cost.estimated",
+      "locale": "en-GB",
+      "message": "{cost} · estimate",
+      "args": {
+        "cost": "$0.42"
+      },
+      "expected": "$0.42 · estimate"
+    },
+    {
+      "id": "en run.cost.unpriced",
+      "locale": "en-GB",
+      "message": "No price for these tokens",
+      "args": {},
+      "expected": "No price for these tokens"
+    },
+    {
+      "id": "en run.cost.none",
+      "locale": "en-GB",
+      "message": "No usage reported yet",
+      "args": {},
+      "expected": "No usage reported yet"
+    },
+    {
+      "id": "en run.tokens.split",
+      "locale": "en-GB",
+      "message": "{input} in · {output} out · {cache} cache",
+      "args": {
+        "input": "1,200",
+        "output": "340",
+        "cache": "0"
+      },
+      "expected": "1,200 in · 340 out · 0 cache"
     },
     {
       "id": "en start.title",
@@ -6644,6 +6701,994 @@
       "message": "This action can only be Ask or Off, locked at Global.",
       "args": {},
       "expected": "This action can only be Ask or Off, locked at Global."
+    },
+    {
+      "id": "en usage.today",
+      "locale": "en-GB",
+      "message": "Today",
+      "args": {},
+      "expected": "Today"
+    },
+    {
+      "id": "en usage.period",
+      "locale": "en-GB",
+      "message": "{date} · {timeZone}",
+      "args": {
+        "date": "Tuesday 10 November",
+        "timeZone": "Asia/Dubai"
+      },
+      "expected": "Tuesday 10 November · Asia/Dubai"
+    },
+    {
+      "id": "en usage.kpi.cost",
+      "locale": "en-GB",
+      "message": "Total cost",
+      "args": {},
+      "expected": "Total cost"
+    },
+    {
+      "id": "en usage.kpi.tokens",
+      "locale": "en-GB",
+      "message": "Tokens",
+      "args": {},
+      "expected": "Tokens"
+    },
+    {
+      "id": "en usage.cost.exact",
+      "locale": "en-GB",
+      "message": "Exact",
+      "args": {},
+      "expected": "Exact"
+    },
+    {
+      "id": "en usage.cost.estimated",
+      "locale": "en-GB",
+      "message": "Estimated from subscriptions",
+      "args": {},
+      "expected": "Estimated from subscriptions"
+    },
+    {
+      "id": "en usage.cost.mixed",
+      "locale": "en-GB",
+      "message": "{exact} exact · {estimated} estimated",
+      "args": {
+        "exact": "$3.20",
+        "estimated": "≈ $15.20"
+      },
+      "expected": "$3.20 exact · ≈ $15.20 estimated"
+    },
+    {
+      "id": "en usage.cost.unpriced",
+      "locale": "en-GB",
+      "message": "{tokens} tokens have no price",
+      "args": {
+        "tokens": "1.2M"
+      },
+      "expected": "1.2M tokens have no price"
+    },
+    {
+      "id": "en usage.cost.none",
+      "locale": "en-GB",
+      "message": "No usage today",
+      "args": {},
+      "expected": "No usage today"
+    },
+    {
+      "id": "en usage.cost.capped",
+      "locale": "en-GB",
+      "message": "At least this much: the total is too large to count exactly",
+      "args": {},
+      "expected": "At least this much: the total is too large to count exactly"
+    },
+    {
+      "id": "en usage.runs.title",
+      "locale": "en-GB",
+      "message": "Runs today",
+      "args": {},
+      "expected": "Runs today"
+    },
+    {
+      "id": "en usage.runs.run",
+      "locale": "en-GB",
+      "message": "Run",
+      "args": {},
+      "expected": "Run"
+    },
+    {
+      "id": "en usage.runs.cost",
+      "locale": "en-GB",
+      "message": "Cost",
+      "args": {},
+      "expected": "Cost"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=0",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 0
+      },
+      "expected": "Showing the 20 that cost the most, of 0 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=1",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 1
+      },
+      "expected": "Showing the 20 that cost the most, of 1 run today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=2",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 2
+      },
+      "expected": "Showing the 20 that cost the most, of 2 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=3",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 3
+      },
+      "expected": "Showing the 20 that cost the most, of 3 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=10",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 10
+      },
+      "expected": "Showing the 20 that cost the most, of 10 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=11",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 11
+      },
+      "expected": "Showing the 20 that cost the most, of 11 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=99",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 99
+      },
+      "expected": "Showing the 20 that cost the most, of 99 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=100",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 100
+      },
+      "expected": "Showing the 20 that cost the most, of 100 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=101",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 101
+      },
+      "expected": "Showing the 20 that cost the most, of 101 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=102",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 102
+      },
+      "expected": "Showing the 20 that cost the most, of 102 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=103",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 103
+      },
+      "expected": "Showing the 20 that cost the most, of 103 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=111",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 111
+      },
+      "expected": "Showing the 20 that cost the most, of 111 runs today"
+    },
+    {
+      "id": "en usage.runs.more shown=20 total=1234",
+      "locale": "en-GB",
+      "message": "Showing the {shown} that cost the most, of {total, plural, one {# run} other {# runs}} today",
+      "args": {
+        "shown": 20,
+        "total": 1234
+      },
+      "expected": "Showing the 20 that cost the most, of 1,234 runs today"
+    },
+    {
+      "id": "en usage.empty.title",
+      "locale": "en-GB",
+      "message": "No activity today",
+      "args": {},
+      "expected": "No activity today"
+    },
+    {
+      "id": "en usage.empty.body",
+      "locale": "en-GB",
+      "message": "Agents haven’t used any tokens today. Runs show up here as they report usage.",
+      "args": {},
+      "expected": "Agents haven’t used any tokens today. Runs show up here as they report usage."
+    },
+    {
+      "id": "en usage.loading",
+      "locale": "en-GB",
+      "message": "Loading usage…",
+      "args": {},
+      "expected": "Loading usage…"
+    },
+    {
+      "id": "en usage.error.title",
+      "locale": "en-GB",
+      "message": "Couldn’t load usage",
+      "args": {},
+      "expected": "Couldn’t load usage"
+    },
+    {
+      "id": "en usage.error.retrying",
+      "locale": "en-GB",
+      "message": "Diwan tries again in 30 seconds.",
+      "args": {},
+      "expected": "Diwan tries again in 30 seconds."
+    },
+    {
+      "id": "en usage.error.stale",
+      "locale": "en-GB",
+      "message": "Diwan tries again in 30 seconds. The figures below are from {time}.",
+      "args": {
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 30 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.accounts",
+      "locale": "en-GB",
+      "message": "Accounts",
+      "args": {},
+      "expected": "Accounts"
+    },
+    {
+      "id": "en usage.account.name",
+      "locale": "en-GB",
+      "message": "{agent} · {machine}",
+      "args": {
+        "agent": "Claude Code",
+        "machine": "This Mac"
+      },
+      "expected": "Claude Code · This Mac"
+    },
+    {
+      "id": "en usage.account.state.active",
+      "locale": "en-GB",
+      "message": "Active",
+      "args": {},
+      "expected": "Active"
+    },
+    {
+      "id": "en usage.account.state.exhausted",
+      "locale": "en-GB",
+      "message": "Exhausted",
+      "args": {},
+      "expected": "Exhausted"
+    },
+    {
+      "id": "en usage.account.state.disabled",
+      "locale": "en-GB",
+      "message": "Disabled",
+      "args": {},
+      "expected": "Disabled"
+    },
+    {
+      "id": "en usage.account.state.error",
+      "locale": "en-GB",
+      "message": "Error",
+      "args": {},
+      "expected": "Error"
+    },
+    {
+      "id": "en usage.account.spent",
+      "locale": "en-GB",
+      "message": "{cost} today",
+      "args": {
+        "cost": "$0.42"
+      },
+      "expected": "$0.42 today"
+    },
+    {
+      "id": "en usage.account.exact",
+      "locale": "en-GB",
+      "message": "exact",
+      "args": {},
+      "expected": "exact"
+    },
+    {
+      "id": "en usage.account.estimated",
+      "locale": "en-GB",
+      "message": "estimate",
+      "args": {},
+      "expected": "estimate"
+    },
+    {
+      "id": "en usage.account.tokens",
+      "locale": "en-GB",
+      "message": "{tokens} tokens",
+      "args": {
+        "tokens": "1.2M"
+      },
+      "expected": "1.2M tokens"
+    },
+    {
+      "id": "en usage.account.unpriced",
+      "locale": "en-GB",
+      "message": "no price",
+      "args": {},
+      "expected": "no price"
+    },
+    {
+      "id": "en usage.remaining.left",
+      "locale": "en-GB",
+      "message": "{percent} left in the last {window}",
+      "args": {
+        "percent": "≈ 58%",
+        "window": "5 hours"
+      },
+      "expected": "≈ 58% left in the last 5 hours"
+    },
+    {
+      "id": "en usage.remaining.learned count=0",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "learned from 0 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=1",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "learned from 1 limit"
+    },
+    {
+      "id": "en usage.remaining.learned count=2",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "learned from 2 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=3",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "learned from 3 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=10",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "learned from 10 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=11",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "learned from 11 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=99",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "learned from 99 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=100",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "learned from 100 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=101",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "learned from 101 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=102",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "learned from 102 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=103",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "learned from 103 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=111",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "learned from 111 limits"
+    },
+    {
+      "id": "en usage.remaining.learned count=1234",
+      "locale": "en-GB",
+      "message": "learned from {count, plural, one {# limit} other {# limits}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "learned from 1,234 limits"
+    },
+    {
+      "id": "en usage.remaining.unknown",
+      "locale": "en-GB",
+      "message": "Remaining ≈ not known yet",
+      "args": {},
+      "expected": "Remaining ≈ not known yet"
+    },
+    {
+      "id": "en usage.remaining.limits count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "learned once a limit is reached"
+    },
+    {
+      "id": "en usage.remaining.limits count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 limit reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 limits reached so far"
+    },
+    {
+      "id": "en usage.remaining.limits count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {learned once a limit is reached} one {# limit reached so far} other {# limits reached so far}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 limits reached so far"
+    },
+    {
+      "id": "en usage.window.minutes count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "minute"
+    },
+    {
+      "id": "en usage.window.minutes count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 minutes"
+    },
+    {
+      "id": "en usage.window.minutes count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {minute} other {# minutes}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 minutes"
+    },
+    {
+      "id": "en usage.window.hours count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 hours"
+    },
+    {
+      "id": "en usage.window.hours count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "hour"
+    },
+    {
+      "id": "en usage.window.hours count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 hours"
+    },
+    {
+      "id": "en usage.window.hours count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 hours"
+    },
+    {
+      "id": "en usage.window.hours count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 hours"
+    },
+    {
+      "id": "en usage.window.hours count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 hours"
+    },
+    {
+      "id": "en usage.window.hours count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 hours"
+    },
+    {
+      "id": "en usage.window.hours count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 hours"
+    },
+    {
+      "id": "en usage.window.hours count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 hours"
+    },
+    {
+      "id": "en usage.window.hours count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 hours"
+    },
+    {
+      "id": "en usage.window.hours count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 hours"
+    },
+    {
+      "id": "en usage.window.hours count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 hours"
+    },
+    {
+      "id": "en usage.window.hours count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {hour} other {# hours}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 hours"
+    },
+    {
+      "id": "en usage.window.days count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 days"
+    },
+    {
+      "id": "en usage.window.days count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "day"
+    },
+    {
+      "id": "en usage.window.days count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 days"
+    },
+    {
+      "id": "en usage.window.days count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 days"
+    },
+    {
+      "id": "en usage.window.days count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 days"
+    },
+    {
+      "id": "en usage.window.days count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 days"
+    },
+    {
+      "id": "en usage.window.days count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 days"
+    },
+    {
+      "id": "en usage.window.days count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 days"
+    },
+    {
+      "id": "en usage.window.days count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 days"
+    },
+    {
+      "id": "en usage.window.days count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 days"
+    },
+    {
+      "id": "en usage.window.days count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 days"
+    },
+    {
+      "id": "en usage.window.days count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 days"
+    },
+    {
+      "id": "en usage.window.days count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {day} other {# days}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 days"
+    },
+    {
+      "id": "en usage.limit.until",
+      "locale": "en-GB",
+      "message": "Limit reached at {time} · resets at {reset}",
+      "args": {
+        "time": "14:02",
+        "reset": "18:00"
+      },
+      "expected": "Limit reached at 14:02 · resets at 18:00"
+    },
+    {
+      "id": "en usage.limit.reset",
+      "locale": "en-GB",
+      "message": "Limit reached at {time} · reset at {reset}",
+      "args": {
+        "time": "14:02",
+        "reset": "18:00"
+      },
+      "expected": "Limit reached at 14:02 · reset at 18:00"
+    },
+    {
+      "id": "en usage.limit.at",
+      "locale": "en-GB",
+      "message": "Limit reached at {time}",
+      "args": {
+        "time": "14:02"
+      },
+      "expected": "Limit reached at 14:02"
     },
     {
       "id": "ar glossary.notch",
@@ -12658,6 +13703,13 @@
       "expected": "تغيّرت إعدادات المستودع أثناء استخدام ديوان لها، فتوقّف. راجع إعدادات المستودع ثم أعد المحاولة."
     },
     {
+      "id": "ar run.error.usageOutOfRange",
+      "locale": "ar-u-nu-latn",
+      "message": "أبلغ الوكيل عن استهلاك لا يستطيع ديوان احتسابه، فلم يُضَف إلى استهلاك هذا التشغيل.",
+      "args": {},
+      "expected": "أبلغ الوكيل عن استهلاك لا يستطيع ديوان احتسابه، فلم يُضَف إلى استهلاك هذا التشغيل."
+    },
+    {
       "id": "ar run.terminal.live",
       "locale": "ar-u-nu-latn",
       "message": "مباشر ⁦·⁩ ⁨{adapter}⁩ ⁦·⁩ ⁨{branch}⁩",
@@ -12731,6 +13783,56 @@
       "message": "التكلفة حتى الآن",
       "args": {},
       "expected": "التكلفة حتى الآن"
+    },
+    {
+      "id": "ar run.detail.tokens",
+      "locale": "ar-u-nu-latn",
+      "message": "الرموز",
+      "args": {},
+      "expected": "الرموز"
+    },
+    {
+      "id": "ar run.cost.exact",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{cost}⁩ ⁦·⁩ رقم دقيق",
+      "args": {
+        "cost": "$0.42"
+      },
+      "expected": "⁨$0.42⁩ ⁦·⁩ رقم دقيق"
+    },
+    {
+      "id": "ar run.cost.estimated",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{cost}⁩ ⁦·⁩ تقدير",
+      "args": {
+        "cost": "$0.42"
+      },
+      "expected": "⁨$0.42⁩ ⁦·⁩ تقدير"
+    },
+    {
+      "id": "ar run.cost.unpriced",
+      "locale": "ar-u-nu-latn",
+      "message": "لا سعر لهذه الرموز",
+      "args": {},
+      "expected": "لا سعر لهذه الرموز"
+    },
+    {
+      "id": "ar run.cost.none",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُبلَّغ عن أي استهلاك بعد",
+      "args": {},
+      "expected": "لم يُبلَّغ عن أي استهلاك بعد"
+    },
+    {
+      "id": "ar run.tokens.split",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{input}⁩ إدخال ⁦·⁩ ⁨{output}⁩ إخراج ⁦·⁩ ⁨{cache}⁩ تخزين مؤقت",
+      "args": {
+        "input": "1,200",
+        "output": "340",
+        "cache": "0"
+      },
+      "expected": "⁨1,200⁩ إدخال ⁦·⁩ ⁨340⁩ إخراج ⁦·⁩ ⁨0⁩ تخزين مؤقت"
     },
     {
       "id": "ar start.title",
@@ -13009,6 +14111,994 @@
       "message": "لا يكون هذا الإجراء إلا «اسأل» أو «إيقاف»، مقفلًا في النطاق العام.",
       "args": {},
       "expected": "لا يكون هذا الإجراء إلا «اسأل» أو «إيقاف»، مقفلًا في النطاق العام."
+    },
+    {
+      "id": "ar usage.today",
+      "locale": "ar-u-nu-latn",
+      "message": "اليوم",
+      "args": {},
+      "expected": "اليوم"
+    },
+    {
+      "id": "ar usage.period",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{date}⁩ ⁦·⁩ ⁨{timeZone}⁩",
+      "args": {
+        "date": "Tuesday 10 November",
+        "timeZone": "Asia/Dubai"
+      },
+      "expected": "⁨Tuesday 10 November⁩ ⁦·⁩ ⁨Asia/Dubai⁩"
+    },
+    {
+      "id": "ar usage.kpi.cost",
+      "locale": "ar-u-nu-latn",
+      "message": "إجمالي التكلفة",
+      "args": {},
+      "expected": "إجمالي التكلفة"
+    },
+    {
+      "id": "ar usage.kpi.tokens",
+      "locale": "ar-u-nu-latn",
+      "message": "الرموز",
+      "args": {},
+      "expected": "الرموز"
+    },
+    {
+      "id": "ar usage.cost.exact",
+      "locale": "ar-u-nu-latn",
+      "message": "رقم دقيق",
+      "args": {},
+      "expected": "رقم دقيق"
+    },
+    {
+      "id": "ar usage.cost.estimated",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من الاشتراكات",
+      "args": {},
+      "expected": "تقدير من الاشتراكات"
+    },
+    {
+      "id": "ar usage.cost.mixed",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{exact}⁩ بسعر دقيق ⁦·⁩ ⁨{estimated}⁩ تقديرًا",
+      "args": {
+        "exact": "$3.20",
+        "estimated": "≈ $15.20"
+      },
+      "expected": "⁨$3.20⁩ بسعر دقيق ⁦·⁩ ⁨≈ $15.20⁩ تقديرًا"
+    },
+    {
+      "id": "ar usage.cost.unpriced",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{tokens}⁩ من الرموز بلا سعر",
+      "args": {
+        "tokens": "1.2M"
+      },
+      "expected": "⁨1.2M⁩ من الرموز بلا سعر"
+    },
+    {
+      "id": "ar usage.cost.none",
+      "locale": "ar-u-nu-latn",
+      "message": "لا استهلاك اليوم",
+      "args": {},
+      "expected": "لا استهلاك اليوم"
+    },
+    {
+      "id": "ar usage.cost.capped",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا حدّه الأدنى، فالإجمالي أكبر من أن يُحسب بدقة",
+      "args": {},
+      "expected": "هذا حدّه الأدنى، فالإجمالي أكبر من أن يُحسب بدقة"
+    },
+    {
+      "id": "ar usage.runs.title",
+      "locale": "ar-u-nu-latn",
+      "message": "عمليات التشغيل اليوم",
+      "args": {},
+      "expected": "عمليات التشغيل اليوم"
+    },
+    {
+      "id": "ar usage.runs.run",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيل",
+      "args": {},
+      "expected": "التشغيل"
+    },
+    {
+      "id": "ar usage.runs.cost",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة",
+      "args": {},
+      "expected": "التكلفة"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=0",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 0
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 0 تشغيل اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=1",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 1
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل تشغيل واحد اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=2",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 2
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل تشغيلين اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=3",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 3
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 3 تشغيلات اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=10",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 10
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 10 تشغيلات اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=11",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 11
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 11 تشغيلًا اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=99",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 99
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 99 تشغيلًا اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=100",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 100
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 100 تشغيل اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=101",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 101
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 101 تشغيل اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=102",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 102
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 102 تشغيل اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=103",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 103
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 103 تشغيلات اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=111",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 111
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 111 تشغيلًا اليوم"
+    },
+    {
+      "id": "ar usage.runs.more shown=20 total=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "args": {
+        "shown": 20,
+        "total": 1234
+      },
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 1,234 تشغيلًا اليوم"
+    },
+    {
+      "id": "ar usage.empty.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا نشاط اليوم",
+      "args": {},
+      "expected": "لا نشاط اليوم"
+    },
+    {
+      "id": "ar usage.empty.body",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يستهلك الوكلاء أي رموز اليوم. تظهر عمليات التشغيل هنا حين تُبلغ عن استهلاكها.",
+      "args": {},
+      "expected": "لم يستهلك الوكلاء أي رموز اليوم. تظهر عمليات التشغيل هنا حين تُبلغ عن استهلاكها."
+    },
+    {
+      "id": "ar usage.loading",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ تحميل الاستهلاك…",
+      "args": {},
+      "expected": "جارٍ تحميل الاستهلاك…"
+    },
+    {
+      "id": "ar usage.error.title",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر تحميل الاستهلاك",
+      "args": {},
+      "expected": "تعذّر تحميل الاستهلاك"
+    },
+    {
+      "id": "ar usage.error.retrying",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد 30 ثانية.",
+      "args": {},
+      "expected": "يعيد ديوان المحاولة بعد 30 ثانية."
+    },
+    {
+      "id": "ar usage.error.stale",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد 30 ثانية. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 30 ثانية. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.accounts",
+      "locale": "ar-u-nu-latn",
+      "message": "الحسابات",
+      "args": {},
+      "expected": "الحسابات"
+    },
+    {
+      "id": "ar usage.account.name",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{agent}⁩ ⁦·⁩ ⁨{machine}⁩",
+      "args": {
+        "agent": "Claude Code",
+        "machine": "This Mac"
+      },
+      "expected": "⁨Claude Code⁩ ⁦·⁩ ⁨This Mac⁩"
+    },
+    {
+      "id": "ar usage.account.state.active",
+      "locale": "ar-u-nu-latn",
+      "message": "نشط",
+      "args": {},
+      "expected": "نشط"
+    },
+    {
+      "id": "ar usage.account.state.exhausted",
+      "locale": "ar-u-nu-latn",
+      "message": "نفد الرصيد",
+      "args": {},
+      "expected": "نفد الرصيد"
+    },
+    {
+      "id": "ar usage.account.state.disabled",
+      "locale": "ar-u-nu-latn",
+      "message": "معطّل",
+      "args": {},
+      "expected": "معطّل"
+    },
+    {
+      "id": "ar usage.account.state.error",
+      "locale": "ar-u-nu-latn",
+      "message": "خطأ",
+      "args": {},
+      "expected": "خطأ"
+    },
+    {
+      "id": "ar usage.account.spent",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{cost}⁩ اليوم",
+      "args": {
+        "cost": "$0.42"
+      },
+      "expected": "⁨$0.42⁩ اليوم"
+    },
+    {
+      "id": "ar usage.account.exact",
+      "locale": "ar-u-nu-latn",
+      "message": "رقم دقيق",
+      "args": {},
+      "expected": "رقم دقيق"
+    },
+    {
+      "id": "ar usage.account.estimated",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير",
+      "args": {},
+      "expected": "تقدير"
+    },
+    {
+      "id": "ar usage.account.tokens",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{tokens}⁩ من الرموز",
+      "args": {
+        "tokens": "1.2M"
+      },
+      "expected": "⁨1.2M⁩ من الرموز"
+    },
+    {
+      "id": "ar usage.account.unpriced",
+      "locale": "ar-u-nu-latn",
+      "message": "بلا سعر",
+      "args": {},
+      "expected": "بلا سعر"
+    },
+    {
+      "id": "ar usage.remaining.left",
+      "locale": "ar-u-nu-latn",
+      "message": "يتبقّى ⁨{percent}⁩ خلال آخر ⁨{window}⁩",
+      "args": {
+        "percent": "≈ 58%",
+        "window": "5 hours"
+      },
+      "expected": "يتبقّى ⁨≈ 58%⁩ خلال آخر ⁨5 hours⁩"
+    },
+    {
+      "id": "ar usage.remaining.learned count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "تقدير من دون بلوغ الحد"
+    },
+    {
+      "id": "ar usage.remaining.learned count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "تقدير من بلوغ الحد مرة واحدة"
+    },
+    {
+      "id": "ar usage.remaining.learned count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "تقدير من بلوغ الحد مرتين"
+    },
+    {
+      "id": "ar usage.remaining.learned count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "تقدير من بلوغ الحد 3 مرات"
+    },
+    {
+      "id": "ar usage.remaining.learned count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "تقدير من بلوغ الحد 10 مرات"
+    },
+    {
+      "id": "ar usage.remaining.learned count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "تقدير من بلوغ الحد 11 مرة"
+    },
+    {
+      "id": "ar usage.remaining.learned count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "تقدير من بلوغ الحد 99 مرة"
+    },
+    {
+      "id": "ar usage.remaining.learned count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "تقدير من بلوغ الحد 100 مرة"
+    },
+    {
+      "id": "ar usage.remaining.learned count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "تقدير من بلوغ الحد 101 مرة"
+    },
+    {
+      "id": "ar usage.remaining.learned count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "تقدير من بلوغ الحد 102 مرة"
+    },
+    {
+      "id": "ar usage.remaining.learned count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "تقدير من بلوغ الحد 103 مرات"
+    },
+    {
+      "id": "ar usage.remaining.learned count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "تقدير من بلوغ الحد 111 مرة"
+    },
+    {
+      "id": "ar usage.remaining.learned count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "تقدير من بلوغ الحد 1,234 مرة"
+    },
+    {
+      "id": "ar usage.remaining.unknown",
+      "locale": "ar-u-nu-latn",
+      "message": "المتبقي ⁦≈⁩ غير معروف بعد",
+      "args": {},
+      "expected": "المتبقي ⁦≈⁩ غير معروف بعد"
+    },
+    {
+      "id": "ar usage.remaining.limits count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "يُقدَّر بعد أول بلوغ للحد"
+    },
+    {
+      "id": "ar usage.remaining.limits count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "بلغ الحدّ مرة واحدة حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "بلغ الحدّ مرتين حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "بلغ الحدّ 3 مرات حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "بلغ الحدّ 10 مرات حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "بلغ الحدّ 11 مرة حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "بلغ الحدّ 99 مرة حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "بلغ الحدّ 100 مرة حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "بلغ الحدّ 101 مرة حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "بلغ الحدّ 102 مرة حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "بلغ الحدّ 103 مرات حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "بلغ الحدّ 111 مرة حتى الآن"
+    },
+    {
+      "id": "ar usage.remaining.limits count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "بلغ الحدّ 1,234 مرة حتى الآن"
+    },
+    {
+      "id": "ar usage.window.minutes count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 دقيقة"
+    },
+    {
+      "id": "ar usage.window.minutes count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "دقيقة"
+    },
+    {
+      "id": "ar usage.window.minutes count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "دقيقتين"
+    },
+    {
+      "id": "ar usage.window.minutes count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 دقائق"
+    },
+    {
+      "id": "ar usage.window.minutes count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 دقائق"
+    },
+    {
+      "id": "ar usage.window.minutes count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 دقيقة"
+    },
+    {
+      "id": "ar usage.window.minutes count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 دقيقة"
+    },
+    {
+      "id": "ar usage.window.minutes count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 دقيقة"
+    },
+    {
+      "id": "ar usage.window.minutes count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 دقيقة"
+    },
+    {
+      "id": "ar usage.window.minutes count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 دقيقة"
+    },
+    {
+      "id": "ar usage.window.minutes count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 دقائق"
+    },
+    {
+      "id": "ar usage.window.minutes count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 دقيقة"
+    },
+    {
+      "id": "ar usage.window.minutes count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 دقيقة"
+    },
+    {
+      "id": "ar usage.window.hours count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 ساعة"
+    },
+    {
+      "id": "ar usage.window.hours count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "ساعة"
+    },
+    {
+      "id": "ar usage.window.hours count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "ساعتين"
+    },
+    {
+      "id": "ar usage.window.hours count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 ساعات"
+    },
+    {
+      "id": "ar usage.window.hours count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 ساعات"
+    },
+    {
+      "id": "ar usage.window.hours count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 ساعة"
+    },
+    {
+      "id": "ar usage.window.hours count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 ساعة"
+    },
+    {
+      "id": "ar usage.window.hours count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 ساعة"
+    },
+    {
+      "id": "ar usage.window.hours count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 ساعة"
+    },
+    {
+      "id": "ar usage.window.hours count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 ساعة"
+    },
+    {
+      "id": "ar usage.window.hours count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 ساعات"
+    },
+    {
+      "id": "ar usage.window.hours count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 ساعة"
+    },
+    {
+      "id": "ar usage.window.hours count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 ساعة"
+    },
+    {
+      "id": "ar usage.window.days count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 يوم"
+    },
+    {
+      "id": "ar usage.window.days count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "يوم"
+    },
+    {
+      "id": "ar usage.window.days count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "يومين"
+    },
+    {
+      "id": "ar usage.window.days count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 أيام"
+    },
+    {
+      "id": "ar usage.window.days count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 أيام"
+    },
+    {
+      "id": "ar usage.window.days count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 يومًا"
+    },
+    {
+      "id": "ar usage.window.days count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 يومًا"
+    },
+    {
+      "id": "ar usage.window.days count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 يوم"
+    },
+    {
+      "id": "ar usage.window.days count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 يوم"
+    },
+    {
+      "id": "ar usage.window.days count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 يوم"
+    },
+    {
+      "id": "ar usage.window.days count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 أيام"
+    },
+    {
+      "id": "ar usage.window.days count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 يومًا"
+    },
+    {
+      "id": "ar usage.window.days count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 يومًا"
+    },
+    {
+      "id": "ar usage.limit.until",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ الحدّ عند ⁨{time}⁩ ⁦·⁩ يُعاد ضبطه عند ⁨{reset}⁩",
+      "args": {
+        "time": "14:02",
+        "reset": "18:00"
+      },
+      "expected": "بلغ الحدّ عند ⁨14:02⁩ ⁦·⁩ يُعاد ضبطه عند ⁨18:00⁩"
+    },
+    {
+      "id": "ar usage.limit.reset",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ الحدّ عند ⁨{time}⁩ ⁦·⁩ أُعيد ضبطه عند ⁨{reset}⁩",
+      "args": {
+        "time": "14:02",
+        "reset": "18:00"
+      },
+      "expected": "بلغ الحدّ عند ⁨14:02⁩ ⁦·⁩ أُعيد ضبطه عند ⁨18:00⁩"
+    },
+    {
+      "id": "ar usage.limit.at",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ الحدّ عند ⁨{time}⁩",
+      "args": {
+        "time": "14:02"
+      },
+      "expected": "بلغ الحدّ عند ⁨14:02⁩"
     },
     {
       "id": "en syntax: exact value wins over its category",

@@ -1,0 +1,441 @@
+import type {
+  ProviderAccountState,
+  Run,
+  Runner,
+  UsageAccount,
+  UsageSummary,
+} from "@diwan/contracts";
+import {
+  Avatar,
+  EmptyState,
+  InlineAlert,
+  KpiTile,
+  Progress,
+  type Status,
+  StatusBadge,
+} from "@diwan/ui";
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+
+import { displayText } from "./agent-text.js";
+import { api, useServerEvents } from "./api.js";
+import { useT } from "./i18n.js";
+import { agentOf, agentOfProvider, formatTime } from "./present.js";
+import { navigate } from "./route.js";
+import { AppShell } from "./shell/app-shell.js";
+import { formatTokens, formatUsd, totalTokens, totalsCost, usageWindow } from "./usage-present.js";
+
+/** A failed load is tried again on its own after this long (S08 Couldn't load). */
+const RETRY_MS = 30_000;
+/** Run changes come in bursts; the summary is fetched again once they settle. */
+const REFRESH_MS = 1_000;
+/** setTimeout's largest delay (about 24.8 days). */
+const MAX_DELAY_MS = 2_147_483_647;
+
+/** Each account state's Status Badge (docs/04 §3.4); the badge names come from the library. */
+const ACCOUNT_BADGE: Record<ProviderAccountState, { status: Status; key: string }> = {
+  active: { status: "Active", key: "usage.account.state.active" },
+  cooling: { status: "Cooling", key: "glossary.cooling" },
+  exhausted: { status: "Exhausted", key: "usage.account.state.exhausted" },
+  disabled: { status: "Disabled", key: "usage.account.state.disabled" },
+  error: { status: "Failed", key: "usage.account.state.error" },
+};
+
+/** Parts of one caption line, with the library's `·` between them. */
+function Parts({ parts }: { parts: readonly ReactNode[] }): React.JSX.Element {
+  return (
+    <>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && <span aria-hidden="true"> · </span>}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/**
+ * The summary, kept fresh: loaded on open, again when a run changes (usage arrives with run
+ * events), at the owner's midnight (a new day), and every 30 seconds after a failure.
+ */
+function useUsage(): {
+  summary: UsageSummary | null;
+  failed: boolean;
+  loadedAt: Date | null;
+  reload: () => void;
+} {
+  const [summary, setSummary] = useState<UsageSummary | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [loadedAt, setLoadedAt] = useState<Date | null>(null);
+  const [tick, setTick] = useState(0);
+  const reload = useCallback(() => {
+    setTick((value) => value + 1);
+  }, []);
+  useEffect(() => {
+    let live = true;
+    api.getUsage().then(
+      (next) => {
+        if (!live) return;
+        setSummary(next);
+        setFailed(false);
+        setLoadedAt(new Date());
+      },
+      () => {
+        if (live) setFailed(true);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [tick]);
+  useEffect(() => {
+    if (!failed) return;
+    const timer = setTimeout(reload, RETRY_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [failed, tick, reload]);
+  const periodEnd = summary?.to;
+  useEffect(() => {
+    if (periodEnd === undefined) return;
+    const wait = Math.min(
+      MAX_DELAY_MS,
+      Math.max(1_000, Date.parse(periodEnd) - Date.now() + 1_000),
+    );
+    const timer = setTimeout(reload, wait);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [periodEnd, reload]);
+  const refresh = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(refresh.current);
+    },
+    [],
+  );
+  useServerEvents((event) => {
+    if (event.type !== "run.updated") return;
+    clearTimeout(refresh.current);
+    refresh.current = setTimeout(reload, REFRESH_MS);
+  });
+  return { summary, failed, loadedAt, reload };
+}
+
+/**
+ * S08 Usage for today, by account (DIW-114): today's total cost and tokens in the owner's time
+ * zone, the runs that cost the most, and every provider account with what it used, how sure that
+ * is (exact, ≈ estimate, no price), what is left of a subscription (always ≈) and its latest
+ * limit. The period filter, scope, charts, budgets and the other KPIs are DIW-507.
+ */
+export function UsageView({
+  runners,
+  activeRuns,
+}: {
+  runners: Runner[];
+  activeRuns: Run[];
+}): React.JSX.Element {
+  const { t, intl } = useT();
+  const { summary, failed, loadedAt, reload } = useUsage();
+  const trail = [t("nav.usage"), t("usage.today")];
+  const problem = failed && (
+    <InlineAlert
+      tone="Error"
+      title={t("usage.error.title")}
+      body={
+        loadedAt === null
+          ? t("usage.error.retrying")
+          : t("usage.error.stale", { time: formatTime(loadedAt.toISOString(), intl) })
+      }
+      primary={{ label: t("controlPlane.action.retry"), onClick: reload }}
+    />
+  );
+  return (
+    <AppShell trail={trail} runners={runners} runs={activeRuns} home={false} current="usage">
+      <div className="dw-usage">
+        <div className="dw-usage__head">
+          <h1 className="dw-usage__title">{t("nav.usage")}</h1>
+          {summary !== null && (
+            <span className="dw-usage__period">
+              {t("usage.period", {
+                date: new Intl.DateTimeFormat(intl, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  timeZone: summary.timeZone,
+                }).format(new Date(summary.from)),
+                timeZone: summary.timeZone,
+              })}
+            </span>
+          )}
+        </div>
+        {problem}
+        {summary === null ? (
+          failed ? null : (
+            <UsageLoading />
+          )
+        ) : (
+          <UsageBody summary={summary} runners={runners} />
+        )}
+      </div>
+    </AppShell>
+  );
+}
+
+function UsageLoading(): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <div className="dw-usage__loading" aria-busy="true">
+      <span className="dw-visually-hidden">{t("usage.loading")}</span>
+      <div className="dw-usage__kpis">
+        <div className="dw-skeleton dw-usage__skeleton-kpi" />
+        <div className="dw-skeleton dw-usage__skeleton-kpi" />
+      </div>
+      <div className="dw-usage__lower">
+        <div className="dw-list">
+          <div className="dw-skeleton" />
+          <div className="dw-skeleton" />
+        </div>
+        <div className="dw-list">
+          <div className="dw-skeleton" />
+          <div className="dw-skeleton" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UsageBody({
+  summary,
+  runners,
+}: {
+  summary: UsageSummary;
+  runners: Runner[];
+}): React.JSX.Element {
+  const { t } = useT();
+  const { totals } = summary;
+  const cost = totalsCost(totals);
+  const costCaption =
+    cost.basis === "mixed"
+      ? t("usage.cost.mixed", {
+          exact: formatUsd(totals.exactCostUsd),
+          estimated: `≈ ${formatUsd(totals.estimatedCostUsd)}`,
+        })
+      : cost.basis === "unpriced"
+        ? t("usage.cost.unpriced", { tokens: formatTokens(totals.unpricedTokens) })
+        : t(`usage.cost.${cost.basis}`);
+  const unpricedToo =
+    cost.basis !== "unpriced" && totals.unpricedTokens > 0
+      ? t("usage.cost.unpriced", { tokens: formatTokens(totals.unpricedTokens) })
+      : null;
+  const tokens = totalTokens(totals);
+  return (
+    <>
+      <div className="dw-usage__kpis">
+        <KpiTile
+          label={t("usage.kpi.cost")}
+          value={cost.value}
+          caption={
+            totals.capped ? (
+              t("usage.cost.capped")
+            ) : (
+              <Parts parts={unpricedToo === null ? [costCaption] : [costCaption, unpricedToo]} />
+            )
+          }
+          captionTone={totals.capped ? "Warning" : "Secondary"}
+        />
+        <KpiTile
+          label={t("usage.kpi.tokens")}
+          value={`${totals.capped ? "≥ " : ""}${formatTokens(tokens)}`}
+          caption={t("run.tokens.split", {
+            input: formatTokens(totals.inputTokens),
+            output: formatTokens(totals.outputTokens),
+            cache: formatTokens(totals.cacheTokens),
+          })}
+        />
+      </div>
+      <div className="dw-usage__lower">
+        <UsageRuns summary={summary} />
+        <section className="dw-usage__accounts" aria-labelledby="usage-accounts">
+          <h2 id="usage-accounts" className="dw-section__title">
+            {t("usage.accounts")}
+          </h2>
+          {summary.accounts.map((each) => (
+            <AccountCard key={each.account.id} usage={each} runners={runners} asOf={summary.asOf} />
+          ))}
+        </section>
+      </div>
+    </>
+  );
+}
+
+function UsageRuns({ summary }: { summary: UsageSummary }): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <section className="dw-usage-card" aria-labelledby="usage-runs">
+      <h2 id="usage-runs" className="dw-section__title dw-usage-card__title">
+        {t("usage.runs.title")}
+      </h2>
+      {summary.runs.length === 0 ? (
+        <EmptyState icon="Usage" title={t("usage.empty.title")} body={t("usage.empty.body")} />
+      ) : (
+        <table className="dw-usage-table">
+          <thead>
+            <tr>
+              <th scope="col">{t("usage.runs.run")}</th>
+              <th scope="col">{t("run.detail.agent")}</th>
+              <th scope="col" className="dw-usage-table__number">
+                {t("usage.kpi.tokens")}
+              </th>
+              <th scope="col" className="dw-usage-table__number">
+                {t("usage.runs.cost")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {summary.runs.map((run) => {
+              const agent = agentOf(run.adapter);
+              const cost = totalsCost(run.usage);
+              return (
+                <tr key={run.runId}>
+                  <td>
+                    <button
+                      type="button"
+                      className="dw-usage-table__open"
+                      onClick={() => {
+                        navigate({ page: "run", runId: run.runId });
+                      }}
+                    >
+                      <bdi className="dw-mono dw-usage-table__key" dir="ltr">
+                        {run.taskKey}
+                      </bdi>
+                      <bdi className="dw-usage-table__title">{displayText(run.title)}</bdi>
+                    </button>
+                  </td>
+                  <td>
+                    <span className="dw-usage-table__agent">
+                      <Avatar provider={agent.provider} size="SM" />
+                      {agent.name}
+                    </span>
+                  </td>
+                  <td className="dw-usage-table__number">
+                    <bdi className="dw-mono" dir="ltr">
+                      {formatTokens(totalTokens(run.usage))}
+                    </bdi>
+                  </td>
+                  <td className="dw-usage-table__number">
+                    {cost.basis === "unpriced" ? (
+                      <span className="dw-usage-table__muted">{t("usage.account.unpriced")}</span>
+                    ) : (
+                      <bdi className="dw-mono" dir="ltr">
+                        {cost.value}
+                      </bdi>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {summary.runCount > summary.runs.length && (
+        <p className="dw-usage-card__note">
+          {t("usage.runs.more", { shown: summary.runs.length, total: summary.runCount })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** One provider account today (S08 Accounts): state, what it used, what is left, its limit. */
+function AccountCard({
+  usage,
+  runners,
+  asOf,
+}: {
+  usage: UsageAccount;
+  runners: Runner[];
+  asOf: string;
+}): React.JSX.Element {
+  const { t, intl } = useT();
+  const { account, billing, remaining, lastLimit } = usage;
+  const agent = agentOfProvider(account.provider).name;
+  const machine = runners.find((runner) => runner.id === account.runnerId)?.name;
+  const name =
+    account.kind === "localCli"
+      ? machine === undefined
+        ? agent
+        : t("usage.account.name", { agent, machine })
+      : account.label;
+  const badge = ACCOUNT_BADGE[account.state];
+  const cost = totalsCost(usage.usage);
+  const tokens = totalTokens(usage.usage);
+  const tokenText = t("usage.account.tokens", { tokens: formatTokens(tokens) });
+  const used: ReactNode[] =
+    tokens === 0
+      ? [t("usage.cost.none")]
+      : cost.basis === "unpriced"
+        ? [tokenText, t("usage.account.unpriced")]
+        : [
+            t("usage.account.spent", { cost: cost.value }),
+            tokenText,
+            t(cost.basis === "exact" ? "usage.account.exact" : "usage.account.estimated"),
+          ];
+  // A subscription's remaining is learned, so it is always an estimate (≈), even unknown.
+  const left: ReactNode[] | null =
+    billing !== "subscription"
+      ? null
+      : remaining === null
+        ? [t("usage.remaining.unknown"), t("usage.remaining.limits", { count: usage.limitEvents })]
+        : [
+            t("usage.remaining.left", {
+              percent: `≈ ${String(Math.round(remaining.fractionLeft * 100))}%`,
+              window: (() => {
+                const { key, count } = usageWindow(remaining.window);
+                return t(key, { count });
+              })(),
+            }),
+            t("usage.remaining.learned", { count: usage.limitEvents }),
+          ];
+  const resetAhead =
+    lastLimit !== null &&
+    lastLimit.resetAt !== null &&
+    Date.parse(lastLimit.resetAt) > Date.parse(asOf);
+  const limit =
+    lastLimit === null
+      ? null
+      : lastLimit.resetAt === null
+        ? t("usage.limit.at", { time: formatTime(lastLimit.at, intl) })
+        : t(resetAhead ? "usage.limit.until" : "usage.limit.reset", {
+            time: formatTime(lastLimit.at, intl),
+            reset: formatTime(lastLimit.resetAt, intl),
+          });
+  const tight =
+    account.state === "cooling" ||
+    account.state === "exhausted" ||
+    (remaining !== null && remaining.fractionLeft < 0.2);
+  return (
+    <article className="dw-account" aria-label={name}>
+      <div className="dw-account__top">
+        <bdi className="dw-account__name">{name}</bdi>
+        <StatusBadge status={badge.status} label={t(badge.key)} />
+      </div>
+      {remaining !== null && (
+        <Progress value={1 - remaining.fractionLeft} tone={tight ? "Warning" : "Running"} />
+      )}
+      <p className="dw-account__caption">
+        <Parts parts={used} />
+      </p>
+      {left !== null && (
+        <p className="dw-account__caption">
+          <Parts parts={left} />
+        </p>
+      )}
+      {limit !== null && (
+        <p className="dw-account__caption" data-tone={resetAhead ? "warning" : undefined}>
+          {limit}
+        </p>
+      )}
+    </article>
+  );
+}
