@@ -532,7 +532,7 @@
   "firstRun.owner.setupCodeNeeded": "اكتب رمز الإعداد المكوّن من 12 خانة",
   "firstRun.owner.setupCodeWrong": "رمز الإعداد غير صحيح. تحقّق منه في سجلات الخادم وأعد المحاولة",
   "firstRun.owner.setupCodeExpired": "انتهت صلاحية رمز الإعداد في جهاز \u2066Mac\u2069 هذا. أغلق ديوان ثم افتحه من جديد للحصول على رمز جديد.",
-  "firstRun.owner.passwordFromBefore": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل",
+  "firstRun.owner.passwordFromBefore": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل.",
   "firstRun.owner.ownerExists": "لهذا الديوان مالك بالفعل. سجّل الدخول بدلًا من ذلك.",
   "firstRun.owner.notReady": "ما زال ديوان قيد التشغيل على جهاز \u2066Mac\u2069 هذا. أعد المحاولة بعد قليل.",
   "firstRun.owner.starting": "جارٍ تشغيل ديوان…",

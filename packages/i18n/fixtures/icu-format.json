@@ -7795,9 +7795,9 @@
     {
       "id": "en firstRun.owner.passwordFromBefore",
       "locale": "en-GB",
-      "message": "Diwan may have created your account already. Type the password you used a moment ago",
+      "message": "Diwan may have created your account already. Type the password you used a moment ago.",
       "args": {},
-      "expected": "Diwan may have created your account already. Type the password you used a moment ago"
+      "expected": "Diwan may have created your account already. Type the password you used a moment ago."
     },
     {
       "id": "en firstRun.owner.ownerExists",
@@ -16818,9 +16818,9 @@
     {
       "id": "ar firstRun.owner.passwordFromBefore",
       "locale": "ar-u-nu-latn",
-      "message": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل",
+      "message": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل.",
       "args": {},
-      "expected": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل"
+      "expected": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل."
     },
     {
       "id": "ar firstRun.owner.ownerExists",
