@@ -105,7 +105,7 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
   s08-usage-empty, s08-usage-error, s04-run-unpriced (new), s04-run-* and s01-home-* refreshed.
 
 ## Next
-- PR; after PR #46 (DIW-111) lands: merge main, renumber `0005_usage` → `0006_usage`
+- PR #48 open; after PR #46 (DIW-111) lands: merge main, renumber `0005_usage` → `0006_usage`
   (regenerate with drizzle-kit, re-add the backfill), regenerate the i18n fixture, re-run e2e.
 - After PR #46 (DIW-111) lands: merge main and renumber `0005_usage` → `0006_usage` (it adds
   `0005_workspaces`); regenerate the i18n fixture.
