@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -41,6 +43,8 @@
 Import and execute eligible work, synchronise field-owned changes and reconcile an explicit migration cutover. Each task below extends the current monorepo rather than creating independent services by default. Read the master dependency gates before execution.
 
 ## P35: Define work/document connector SDK and integration modes
+
+**Task key:** DIW-735
 
 **Depends on:** P04, P03
 **Traceability:** REV-38; DIW-201/202 partial overlap; FR-70
@@ -88,6 +92,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P36: Implement Jira progress and permission-aware Confluence ingestion
 
+**Task key:** DIW-736
+
 **Depends on:** P35, P26, P24
 **Traceability:** REV-39; FR-70
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -132,6 +138,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P37: Build durable sync and three-way conflicts
+
+**Task key:** DIW-737
 
 **Depends on:** P35, P36, P15 for remote coordinator fencing
 **Traceability:** REV-40; FR-70
@@ -180,6 +188,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P38: Migrate with reconciliation and explicit authority cutover
 
+**Task key:** DIW-738
+
 **Depends on:** P37
 **Traceability:** REV-41; FR-70
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -224,6 +234,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P39: Add remaining work systems and offline import/export
+
+**Task key:** DIW-739
 
 **Depends on:** P35, P37
 **Traceability:** REV-42; DIW-201/202; FR-70

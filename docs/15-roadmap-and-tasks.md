@@ -41,7 +41,7 @@ The personal control-room plan below is the starting point for the broader produ
 
 Local/on-premises operation, offline installation, security, observability, data portability and EN/AR quality apply throughout. Local-model support belongs in Community; a user may still choose cloud providers. DEV/QA/PP/PROD delivery and gates stay Community and build on project, QA and policy foundations. Stage order does not make ordinary environment or integration capability a paid dependency.
 
-Prepare extension and data boundaries from the start, but do not build commercial modules ahead of the Community product. Split each new capability into scoped tasks with its domain/auth decisions and acceptance evidence before implementation. The capability requirements are [FR-64–75](02-product-requirements.md#217-community-platform-expansion); concrete task keys and estimates are not assigned by this documentation change.
+Prepare extension and data boundaries from the start, but do not build commercial modules ahead of the Community product. Split each new capability into scoped tasks with its domain/auth decisions and acceptance evidence before implementation. The capability requirements are [FR-64–75](02-product-requirements.md#217-community-platform-expansion); approved task keys are now mapped in the backlog below; estimates remain a scheduling decision.
 
 ### Reconciliation with the existing phase plan
 
@@ -210,3 +210,56 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 ## Diwan Notch delivery track
 
 [Feature requirements](22-diwan-notch.md) define the optional Mac activity surface. The track depends on Phase 1 desktop/server foundations, Phase 2 Assistant/events and Phase 4 enforcement for mutations. Read-only activity, clocks/progress and startup can precede policy-gated actions. Attachments and settings follow their explicit contracts; future widgets remain deferred. Allocate board task IDs when implementation is scheduled; existing phase numbers do not change. Implementation tasks (N0.1–N6.4), platform matrix and dependencies: [notch native implementation plan](superpowers/plans/2026-11-08-notch-native-implementation.md) and [ADR-0013](adr/0013-notch-host.md).
+
+## Approved platform implementation backlog
+
+Owner approved the plan on 10 November 2026. These are documentation task keys, not newly created GitHub issues. Existing DIW-001–605 remain stable. Every row is **planned**, not runtime completion evidence. Size/release dates are assigned when each slice is scheduled; broad provider/commercial expansions must be split before code.
+
+| Key | Approved delivery slice | Plan | Existing work to extend |
+|---|---|---|---|
+| DIW-701 | Record PostgreSQL/Temporal core and Neo4j knowledge architecture | [P01](superpowers/plans/2026-11-10-platform-expansion/01-decisions-and-documentation.md) | DIW-105/107/107b/210/510 |
+| DIW-702 | Publish domain specifications and reconcile the roadmap | [P02](superpowers/plans/2026-11-10-platform-expansion/01-decisions-and-documentation.md) | All existing roadmap tasks; no renumbering |
+| DIW-703 | Add mandatory constraints and versioned action grants | [P03](superpowers/plans/2026-11-10-platform-expansion/02-policy-and-native-work.md) | DIW-401/402/403/409 |
+| DIW-704 | Persist native project work and readiness | [P04](superpowers/plans/2026-11-10-platform-expansion/02-policy-and-native-work.md) | DIW-205/209/215/405 |
+| DIW-705 | Expose typed supervisor tools and model selection | [P05](superpowers/plans/2026-11-10-platform-expansion/02-policy-and-native-work.md) | DIW-217–220/405/409/509 |
+| DIW-706 | Complete session interaction, checkpoints and Git review | [P06](superpowers/plans/2026-11-10-platform-expansion/02-policy-and-native-work.md) | DIW-113/201–203/214–216 |
+| DIW-707 | Define environment, guest and automation contracts | [P07](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | FR-65; DIW-402 |
+| DIW-708 | Persist isolated workspaces and recover before cleanup | [P08](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | DIW-208/211/212/402 |
+| DIW-709 | Manage provider installation and offline toolpacks | [P09](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | New toolchain work |
+| DIW-710 | Deliver the supported Tart execution slice | [P10](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | Mac isolation extension |
+| DIW-711 | Deliver Windows QEMU/WHPX execution | [P11](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | Windows platform extension |
+| DIW-712 | Deliver Linux KVM/libvirt and provider alternatives | [P12](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | Linux platform extension |
+| DIW-713 | Schedule background resources and safe live viewing | [P13](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | DIW-404/502 |
+| DIW-714 | Model node identity, membership and enrollment | [P14](superpowers/plans/2026-11-10-platform-expansion/04-collaboration.md) | FR-64; ADR-0014/0015 |
+| DIW-715 | Implement exclusive assignments and partition recovery | [P15](superpowers/plans/2026-11-10-platform-expansion/04-collaboration.md) | DIW-404; runner recovery foundation |
+| DIW-716 | Persist QA plans, cases, runs and manual results | [P16](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | DIW-209/406; FR-68 |
+| DIW-717 | Discover and execute existing test frameworks | [P17](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | DIW-406 |
+| DIW-718 | Build grounded QA planning, autonomy presets and gates | [P18](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | DIW-403/405/406/408/409 |
+| DIW-719 | Manage official Android toolchains and device leases | [P19](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | New; distinct from DIW-601–605 |
+| DIW-720 | Route iOS builds, devices and supported UI tests | [P20](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | New iOS build/device provider |
+| DIW-721 | Authorise revision-bound workspace file access | [P21](superpowers/plans/2026-11-10-platform-expansion/06-workspace-and-documents.md) | FR-71; existing file references |
+| DIW-722 | Add code, PDF/media viewers and artifact review | [P22](superpowers/plans/2026-11-10-platform-expansion/06-workspace-and-documents.md) | DIW-215; FR-71 |
+| DIW-723 | Run LibreOffice processing in an isolated worker | [P23](superpowers/plans/2026-11-10-platform-expansion/06-workspace-and-documents.md) | FR-71 |
+| DIW-724 | Import projects with secret-safe staged discovery | [P24](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | DIW-205/511; FR-66/67 |
+| DIW-725 | Provide Database Studio connections, browsing and query control | [P25](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | FR-67 |
+| DIW-726 | Store immutable artifacts and reproducible evidence | [P26](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | FR-68/71; DIW-406 |
+| DIW-727 | Compare declared and live database schemas | [P27](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | FR-67/69 |
+| DIW-728 | Build a revision-aware source evidence graph | [P28](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | DIW-511; FR-66 |
+| DIW-729 | Analyse changes and display architecture evidence | [P29](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | FR-66 |
+| DIW-730 | Add permission-aware hybrid retrieval and local embeddings | [P30](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | DIW-509/511; FR-66 |
+| DIW-731 | Model environments, targets, connections and bindings | [P31](superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | FR-69 |
+| DIW-732 | Connect Kubernetes, Linux hosts and container targets | [P32](superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | New delivery adapters |
+| DIW-733 | Respect GitOps authority and stage infrastructure expansion | [P33](superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | DIW-201/202; new delivery track |
+| DIW-734 | Promote immutable releases with gates and recovery | [P34](superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | DIW-406; FR-69 |
+| DIW-735 | Define work/document connector SDK and integration modes | [P35](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | DIW-201/202 partial overlap; FR-70 |
+| DIW-736 | Implement Jira progress and permission-aware Confluence ingestion | [P36](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | FR-70 |
+| DIW-737 | Build durable sync and three-way conflicts | [P37](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | FR-70 |
+| DIW-738 | Migrate with reconciliation and explicit authority cutover | [P38](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | FR-70 |
+| DIW-739 | Add remaining work systems and offline import/export | [P39](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | DIW-201/202; FR-70 |
+| DIW-740 | Define public extension loading and Community independence | [P40](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | FR-72–75; docs 23/24 |
+| DIW-741 | Specify and implement safe offline Enterprise licensing | [P41](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | Commercial scope; no CE runtime implementation now |
+| DIW-742 | Stage Enterprise governance modules without closing Community | [P42](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | Commercial scope |
+| DIW-743 | Verify cross-platform clients and bilingual product flows | [P43](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | DIW-301–309/503/512–516/601–605; Notch track |
+| DIW-744 | Close observability, backup and upgrade recovery | [P44](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | DIW-115/502/510; FR-73 |
+
+The [master plan](superpowers/plans/2026-11-10-platform-expansion/README.md) owns dependency gates and recovery sequencing. P01–P44 are stable plan references mapped above. Acceptance cases live beside each detailed task; no app/test evidence was generated by approving this documentation. Stage Community execution and evidence before broad connectors/commercial modules.

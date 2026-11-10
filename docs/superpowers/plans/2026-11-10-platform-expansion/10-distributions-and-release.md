@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -41,6 +43,8 @@
 Keep Community independent, define optional commercial extension behaviour and verify the supported platform matrix. Each task below extends the current monorepo rather than creating independent services by default. Read the master dependency gates before execution.
 
 ## P40: Define public extension loading and Community independence
+
+**Task key:** DIW-740
 
 **Depends on:** P02; stable domain interfaces from implemented slices
 **Traceability:** REV-43; FR-72–75; docs 23/24
@@ -87,6 +91,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P41: Specify and implement safe offline Enterprise licensing
 
+**Task key:** DIW-741
+
 **Depends on:** P40; separate commercial task approval
 **Traceability:** REV-44; Commercial scope; no CE runtime implementation now
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -130,6 +136,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P42: Stage Enterprise governance modules without closing Community
+
+**Task key:** DIW-742
 
 **Depends on:** P40; relevant CE domains stable
 **Traceability:** REV-45; Commercial scope
@@ -178,6 +186,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P43: Verify cross-platform clients and bilingual product flows
 
+**Task key:** DIW-743
+
 **Depends on:** P06, P13, P18, P22, P25, P29, P34, P38 as each ships
 **Traceability:** REV-46; DIW-301–309/503/512–516/601–605; Notch track
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -225,6 +235,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P44: Close observability, backup and upgrade recovery
+
+**Task key:** DIW-744
 
 **Depends on:** All stateful slices before their release
 **Traceability:** REV-01/43/46; DIW-115/502/510; FR-73

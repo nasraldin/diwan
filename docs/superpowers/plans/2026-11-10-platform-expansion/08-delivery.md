@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -41,6 +43,8 @@
 Connect real infrastructure and promote verified immutable artifacts through configurable stages. Each task below extends the current monorepo rather than creating independent services by default. Read the master dependency gates before execution.
 
 ## P31: Model environments, targets, connections and bindings
+
+**Task key:** DIW-731
 
 **Depends on:** P03, P04
 **Traceability:** REV-22; FR-69
@@ -86,6 +90,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P32: Connect Kubernetes, Linux hosts and container targets
 
+**Task key:** DIW-732
+
 **Depends on:** P31, P26
 **Traceability:** REV-23; New delivery adapters
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -130,6 +136,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P33: Respect GitOps authority and stage infrastructure expansion
 
+**Task key:** DIW-733
+
 **Depends on:** P31, P32; DIW-201/202 code-host operations
 **Traceability:** REV-24; DIW-201/202; new delivery track
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -172,6 +180,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P34: Promote immutable releases with gates and recovery
+
+**Task key:** DIW-734
 
 **Depends on:** P18, P26, P32; P33 when GitOps bound
 **Traceability:** REV-25; DIW-406; FR-69

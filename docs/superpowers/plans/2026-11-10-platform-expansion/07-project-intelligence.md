@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -41,6 +43,8 @@
 Build revision-aware project knowledge, safe database inspection and evidence-backed impact reports. Each task below extends the current monorepo rather than creating independent services by default. Read the master dependency gates before execution.
 
 ## P24: Import projects with secret-safe staged discovery
+
+**Task key:** DIW-724
 
 **Depends on:** P04, P08, P21
 **Traceability:** REV-29; DIW-205/511; FR-66/67
@@ -87,6 +91,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P25: Provide Database Studio connections, browsing and query control
+
+**Task key:** DIW-725
 
 **Depends on:** P03, P24
 **Traceability:** REV-30/31; FR-67
@@ -136,6 +142,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P26: Store immutable artifacts and reproducible evidence
 
+**Task key:** DIW-726
+
 **Depends on:** P03, P08
 **Traceability:** REV-21/26; FR-68/71; DIW-406
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -180,6 +188,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P27: Compare declared and live database schemas
 
+**Task key:** DIW-727
+
 **Depends on:** P25, P26
 **Traceability:** REV-32; FR-67/69
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -222,6 +232,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P28: Build a revision-aware source evidence graph
+
+**Task key:** DIW-728
 
 **Depends on:** P24, P26; P01 for Neo4j data ownership and projection
 **Traceability:** REV-33/35; DIW-511; FR-66
@@ -274,6 +286,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P29: Analyse changes and display architecture evidence
 
+**Task key:** DIW-729
+
 **Depends on:** P28, P27, P16 for test links
 **Traceability:** REV-34; FR-66
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -316,6 +330,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P30: Add permission-aware hybrid retrieval and local embeddings
+
+**Task key:** DIW-730
 
 **Depends on:** P28, P05 model configuration; P01 selected PostgreSQL/Neo4j boundary
 **Traceability:** REV-36; DIW-509/511; FR-66

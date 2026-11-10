@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -41,6 +43,8 @@
 Coordinate independent nodes under one project authority with durable assignments and local permission checks. Each task below extends the current monorepo rather than creating independent services by default. Read the master dependency gates before execution.
 
 ## P14: Model node identity, membership and enrollment
+
+**Task key:** DIW-714
 
 **Depends on:** P03, P04
 **Traceability:** REV-02/03; FR-64; ADR-0014/0015
@@ -88,6 +92,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P15: Implement exclusive assignments and partition recovery
+
+**Task key:** DIW-715
 
 **Depends on:** P14, P08
 **Traceability:** REV-04; DIW-404; runner recovery foundation

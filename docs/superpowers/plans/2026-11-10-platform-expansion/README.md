@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); reviewed repository docs and ADRs; detailed links below.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -124,7 +126,7 @@ API additions follow existing Zod registry/OpenAPI conventions. Regenerate OpenA
 
 ## Shared contract and persistence design
 
-These are proposed contract decisions for review, not schemas already present. A producer task owns each schema and its Zod validation before a consumer task imports it. Use existing `Id`, `GitSha`, `Timestamp` and public-view conventions. Persist secrets only as references. Authoritative foreign keys and compare-and-set transitions belong in transactional storage; knowledge indexes are rebuildable derived state.
+These are approved contract boundaries for implementation, not schemas already present; exact schemas remain task deliverables. A producer task owns each schema and its Zod validation before a consumer task imports it. Use existing `Id`, `GitSha`, `Timestamp` and public-view conventions. Persist secrets only as references. Authoritative foreign keys and compare-and-set transitions belong in transactional storage; knowledge indexes are rebuildable derived state.
 
 | Contract | Required identity and fields | Owner |
 |---|---|---|
@@ -181,7 +183,7 @@ Use fake transcripts/providers for deterministic protocol cases, real PostgreSQL
 
 P02 maps these temporary P IDs to real DIW tasks and splits multi-provider/commercial expansion before execution. Existing completed work is not marked incomplete merely because the vision grew; add dependent acceptance tasks. Each PR records actual test output and scope, uses signed-off Conventional Commits, updates canonical docs and HANDOFF, and links its requirement and accepted ADR. Do not push the plan or implementation to main.
 
-The current branch’s local PR-template follow-up remains separate from PR #49. This plan is saved locally for review; publishing it or creating implementation issues is a later explicit action.
+The current branch’s local PR-template follow-up remains separate from PR #49. The owner approved publishing this documentation and plan to PR #49. Creating implementation issues or starting runtime work is separate scope.
 
 ## Decisions that remain gated
 

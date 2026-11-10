@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -41,6 +43,8 @@
 Review authorised source and artifacts across local, guest and remote storage without executing active content. Each task below extends the current monorepo rather than creating independent services by default. Read the master dependency gates before execution.
 
 ## P21: Authorise revision-bound workspace file access
+
+**Task key:** DIW-721
 
 **Depends on:** P03, P08, P14 for remote nodes
 **Traceability:** REV-26; FR-71; existing file references
@@ -88,6 +92,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P22: Add code, PDF/media viewers and artifact review
 
+**Task key:** DIW-722
+
 **Depends on:** P21, P26
 **Traceability:** REV-27; DIW-215; FR-71
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -134,6 +140,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P23: Run LibreOffice processing in an isolated worker
+
+**Task key:** DIW-723
 
 **Depends on:** P09, P21, P22
 **Traceability:** REV-28; FR-71

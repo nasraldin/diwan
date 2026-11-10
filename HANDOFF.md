@@ -1,14 +1,16 @@
 # Handoff · Documentation and edition vision
 
 ## Status
+Owner approved the platform plan and requested publication to PR #49. Completed canonical domain specifications, accepted target ADR-0017–0019, FR-76–89, DIW-701–744 and main-document links. Documentation only; no application/test/build/lint/type-check run. Current work is being published as logical commits, not merged.
+
 Completed the implementation-status corrections and adoption of the owner-provided Community/Enterprise vision. Added the owner-requested Test plan section to the PR template in a local-only follow-up. No application, dependency, deployment, CI workflow or migration changes.
 
 Branch: `docs/implementation-status-alignment` in `/tmp/diwan-docs-status`. The original checkout remains clean on main; its Git metadata is read-only. Source-status baseline: `aceb2d0`.
 
 ## Done
-- Added ego-lite as a selected optional browser-automation integration target alongside Playwright. Updated the QA domain and P17 plan with shared browser-tool capabilities, profile/session permissions, evidence and cancellation/recovery acceptance. No installation or runtime dependency was added.
-- Clarified Temporal production/licensing in README, architecture, tech stack and all platform implementation plans: MIT-licensed self-hosted Temporal is valid for production without a paid licence; Temporal Cloud is optional; `start-dev` is the current development configuration, not a licence-restricted edition. Documentation only; no deployment certification or runtime change. Plans remain local-only and PR #49 is unchanged.
-- Wrote the full platform implementation plan requested after the 52-message review: master plan plus 10 subsystem plans in `docs/superpowers/plans/2026-11-10-platform-expansion/`, with 44 provisional delivery tasks covering all 46 review groups. Plans contain proposed file/interface ownership, dependencies, acceptance cases, migration/recovery gates and existing DIW mappings. Runtime implementation and pending architecture decisions remain unapproved. Plans are local-only; PR #49 is unchanged.
+- Added ego-lite as a selected optional browser-automation integration target alongside Playwright. Updated the QA domain and P17 plan with shared browser-tool capabilities, profile/session permissions, evidence and cancellation/recovery acceptance. No installation or runtime dependency was added; this is an approved integration target.
+- Clarified Temporal production/licensing in README, architecture, tech stack and all platform implementation plans: MIT-licensed self-hosted Temporal is valid for production without a paid licence; Temporal Cloud is optional; `start-dev` is the current development configuration, not a licence-restricted edition. Documentation only; no deployment certification or runtime change. These updates are included in the owner-authorised PR publication.
+- Wrote the full platform implementation plan requested after the 52-message review: master plan plus 10 subsystem plans in `docs/superpowers/plans/2026-11-10-platform-expansion/`, with 44 provisional delivery tasks covering all 46 review groups. Plans contain proposed file/interface ownership, dependencies, acceptance cases, migration/recovery gates and existing DIW mappings. Runtime implementation and pending architecture decisions remain unapproved. Plans were initially local-only; the owner has now authorised publication with the approved canonical documentation.
 - Added Test plan immediately before Notes for the reviewer in `.github/pull_request_template.md`, with guidance to record results and explain checks not run. This follow-up is committed locally only; PR #49 has not been updated with it.
 - Corrected stale README and Notch foundation claims; added a source-backed roadmap snapshot (commit 3507a93).
 - Recorded the accepted edition decision in ADR-0016; retained earlier ADRs as historical records and updated their index.
@@ -34,6 +36,7 @@ Branch: `docs/implementation-status-alignment` in `/tmp/diwan-docs-status`. The 
 - Glossary UI tables/catalog keys remain unchanged; new product/planning terms are explanatory prose until their UI/contracts are designed together.
 
 ## Next
+- Review the updated PR; runtime tasks DIW-701–744 remain planned. No GitHub implementation issues were created.
 - Review the full implementation plan, then begin P01/P02 decision/specification work. Do not treat proposed storage/executor changes or additional dependencies as accepted merely because the plan exists.
 - Owner review: https://github.com/nasraldin/diwan/pull/49 (open, not merged).
 - GitHub publishes the local snapshot through the connected service because shell networking is unavailable. Remote commit IDs differ from local history; file-tree equality was verified before opening the PR.

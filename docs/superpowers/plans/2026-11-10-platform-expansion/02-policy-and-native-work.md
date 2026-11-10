@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -41,6 +43,8 @@
 Make project work and supervisor actions pass deterministic authorisation before dispatch. Each task below extends the current monorepo rather than creating independent services by default. Read the master dependency gates before execution.
 
 ## P03: Add mandatory constraints and versioned action grants
+
+**Task key:** DIW-703
 
 **Depends on:** P02 policy specification
 **Traceability:** REV-19/20; DIW-401/402/403/409
@@ -91,6 +95,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P04: Persist native project work and readiness
 
+**Task key:** DIW-704
+
 **Depends on:** P02
 **Traceability:** REV-37; DIW-205/209/215/405
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -140,6 +146,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P05: Expose typed supervisor tools and model selection
 
+**Task key:** DIW-705
+
 **Depends on:** P03, P04, P24 for evidence retrieval
 **Traceability:** REV-18/36/46; DIW-217–220/405/409/509
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -186,6 +194,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P06: Complete session interaction, checkpoints and Git review
+
+**Task key:** DIW-706
 
 **Depends on:** P03; P08 before default isolated execution
 **Traceability:** REV-06; DIW-113/201–203/214–216

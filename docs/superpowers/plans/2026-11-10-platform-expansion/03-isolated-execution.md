@@ -10,6 +10,8 @@
 
 **Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
 
+**Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
+
 ## Global constraints
 
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
@@ -41,6 +43,8 @@
 Execute agents in managed environments and preserve their work through recovery and cleanup. Each task below extends the current monorepo rather than creating independent services by default. Read the master dependency gates before execution.
 
 ## P07: Define environment, guest and automation contracts
+
+**Task key:** DIW-707
 
 **Depends on:** P02
 **Traceability:** REV-07/12; FR-65; DIW-402
@@ -85,6 +89,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P08: Persist isolated workspaces and recover before cleanup
+
+**Task key:** DIW-708
 
 **Depends on:** P03, P07
 **Traceability:** REV-05; DIW-208/211/212/402
@@ -133,6 +139,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P09: Manage provider installation and offline toolpacks
 
+**Task key:** DIW-709
+
 **Depends on:** P07
 **Traceability:** REV-08; New toolchain work
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -179,6 +187,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P10: Deliver the supported Tart execution slice
 
+**Task key:** DIW-710
+
 **Depends on:** P08, P09
 **Traceability:** REV-09; Mac isolation extension
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -222,6 +232,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P11: Deliver Windows QEMU/WHPX execution
+
+**Task key:** DIW-711
 
 **Depends on:** P08, P09
 **Traceability:** REV-10; Windows platform extension
@@ -267,6 +279,8 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 ## P12: Deliver Linux KVM/libvirt and provider alternatives
 
+**Task key:** DIW-712
+
 **Depends on:** P08, P09
 **Traceability:** REV-11; Linux platform extension
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
@@ -310,6 +324,8 @@ Existing paths above are modification targets; missing paths are proposed additi
 Return a structured unavailable/denied/conflict/retryable/unknown-outcome result as appropriate. Do not map missing evidence to success, retry ambiguous external side effects blindly or discard recoverable work. Persist the authoritative state change and durable outgoing event atomically wherever both are produced.
 
 ## P13: Schedule background resources and safe live viewing
+
+**Task key:** DIW-713
 
 **Depends on:** P08; provider-specific console support from P10–P12
 **Traceability:** REV-15; DIW-404/502
