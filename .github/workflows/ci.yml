@@ -16,7 +16,7 @@ env:
   TURBO_TELEMETRY_DISABLED: "1"
 
 # A pull request runs only the checks its change can affect (docs/16 §8):
-# - verify always checks formatting, then builds, lints, typechecks and tests only the Turborepo
+# - verify always checks formatting and governance, then builds, lints, typechecks and tests only the Turborepo
 #   tasks whose inputs the change touches (turbo.json declares them; a change to a global
 #   dependency or the lockfile selects every task). Push to main runs every task.
 # - swift client runs only when packages/contracts/** or this file changes.
@@ -102,6 +102,11 @@ jobs:
 
       - name: Format
         run: pnpm format:check
+
+      # Agent instructions, the model policy, Markdown links, Mermaid and the plan graph
+      # (docs/engineering/agent-governance.md §7). Every change: it reads the whole repository.
+      - name: Governance
+        run: pnpm check:governance
 
       - name: Build, lint, typecheck, test
         env:
