@@ -75,3 +75,7 @@ Use Diwan to build Diwan as its capabilities become usable. Once the board and s
 - A general-purpose project-management tool for non-code work.
 - Promising every tool or client on every operating system at once. macOS remains the first desktop target; broader desktop support needs its own platform evidence.
 - Android before Phases 0–5 are complete — native Android (phone + tablet) is planned as Phase 6, on hold ([ADR-0010](adr/0010-ipad-and-android.md)).
+
+## Approved platform direction
+
+Start with a complete autonomous installation; connect other nodes under one explicit project authority when needed. Agents develop, build and test in managed isolated environments by default. Persistent project work survives agent/guest failure. PostgreSQL and Temporal remain core; Neo4j provides evidence-backed architecture/project knowledge. A model proposes actions and explains impact; deterministic services enforce permissions, ownership and verification. See [ADR-0017](adr/0017-platform-data-and-orchestration.md), [ADR-0018](adr/0018-node-authority-and-isolated-execution.md) and [ADR-0019](adr/0019-evidence-and-platform-automation.md).

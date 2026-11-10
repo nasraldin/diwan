@@ -178,3 +178,13 @@ Please don't report vulnerabilities in public issues. Use GitHub's private vulne
 Diwan is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Nasr Aldin; see [NOTICE](NOTICE).
 
 Diwan follows an open-core model: a complete open-source Community Edition with optional commercial Enterprise extensions. Everything in this repository remains Apache-2.0, including Community contributions and public extension APIs. Enterprise implementation will live in a separate repository under a commercial licence. The [edition boundary](docs/23-editions-and-commercial-boundary.md) is accepted; Enterprise implementation, pricing and contract terms are still future work.
+
+## Approved platform specifications
+
+The [implementation plan](docs/superpowers/plans/2026-11-10-platform-expansion/README.md) maps to [DIW-701–744](docs/15-roadmap-and-tasks.md#approved-platform-implementation-backlog). The following describe target behaviour, not completed features:
+
+- [Execution environments](docs/platform/execution-environments.md) and [mobile devices/toolchains](docs/platform/devices-and-toolchains.md).
+- [Quality Engine](docs/platform/quality-engine.md), including [browser tools and ego-lite](docs/platform/quality-and-environments.md#browser-automation-tools).
+- [Architecture intelligence](docs/platform/architecture-intelligence.md), [hybrid retrieval](docs/platform/knowledge-and-retrieval.md) and [Database Studio](docs/platform/database-studio.md).
+- [Infrastructure and releases](docs/platform/deployment-and-releases.md), [connector sync/migration](docs/platform/connector-sync-and-migration.md) and [files/artifacts](docs/platform/documents-and-artifacts.md).
+- [Node collaboration](docs/platform/collaboration-and-authority.md) and [architecture decisions 0017–0019](docs/adr/README.md#approved-platform-decisions).

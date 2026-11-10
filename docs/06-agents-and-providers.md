@@ -146,3 +146,11 @@ Community supports assisted, supervised and autonomous work. These describe how 
 Discover installed agents, show which are usable and let the user choose provider/model chains. Use an available capable model for planning and judgement, while the deterministic dispatcher owns assignment, retries, concurrency and budgets. No persistent model session owns project state.
 
 Local-model support is a Community requirement. Installing models is optional; offline AI works only when a compatible local runtime and model are available. Setup and deterministic basic controls still work without either. Never silently switch to a paid API or download large model files without the user's explicit choice and applicable policy. Enterprise can administer approved configurations centrally; it cannot make discovery, delegation or autonomous execution paid-only.
+
+## Supervisor and execution placement
+
+Discover installed supported agents and compatible local/provider models during setup. A model adapter supplies reasoning; a coding-agent adapter owns a tool/session lifecycle. Preserve existing Claude Code/Codex CLI process controls rather than replacing them merely because SDKs exist.
+
+Users select the supervisor model. Disclose capability-changing fallback and require the accepted policy/consent; retain deterministic basic-mode answers when intelligence is unavailable. Full offline reasoning needs a prepared compatible local model. Planning uses [project evidence](platform/knowledge-and-retrieval.md); commands use typed policy-checked tools.
+
+Provision agents into authorised [execution environments](platform/execution-environments.md) or connect controlled runtimes. Host discovery does not expose host credentials/files to every guest. Each adapter declares actual resume, terminal, usage, image, tool and permission capabilities; unsupported behaviour is explicit.

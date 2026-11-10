@@ -295,3 +295,18 @@ The expanded product needs models for membership and human roles, participating 
 Do not add speculative fields to `Owner`, treat an `AgentProfile` as a user role, or turn `Runner` into an authority node. Each implementation must define ownership, identifiers, state transitions, permissions, event versions, retention and export before adding contracts or migrations. Migrate existing owner/device sessions explicitly; do not silently convert them into team-wide permissions.
 
 Enterprise modules may add organisational policy and reporting records through public contracts. Community records must remain readable and exportable when those modules are absent. The edition is not a field that bypasses project authorisation.
+
+## Approved platform entity boundaries
+
+| Planned concept | Responsibility |
+|---|---|
+| Node / membership / project authority | Independent installation, authenticated human scope and one shared coordinator |
+| Assignment / execution grant | Versioned work attempt, lease/fence/epoch and exact permitted action inputs |
+| Execution environment / workspace / device | Managed runtime, persistent/source checkout identity and reserved test device |
+| Artifact / evidence | Immutable content digest and revision/run/environment-bound proof |
+| Test plan / case / execution | Requirements, expected results and independent manual/automated outcomes |
+| Delivery environment / target / connection / binding / release | Logical stage, actual infrastructure, access route, component mapping and immutable delivery record |
+| Graph snapshot / edge / knowledge result | Exact revision/configuration, verified/inferred relationship and permission-aware retrieval |
+| External link / sync cursor / migration report | Stable provider identity, field authority/common baseline and reconciled cutover |
+
+These are target boundaries, not exported schemas already present. Existing WorkItem/BoardColumn/RunState remain current. Business status must not be inferred solely from a run exiting successfully. Schemas and additive migrations belong to [the mapped implementation tasks](15-roadmap-and-tasks.md#approved-platform-implementation-backlog).

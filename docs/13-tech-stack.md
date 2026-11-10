@@ -120,6 +120,22 @@ Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan its
 
 Mandatory Community dependencies must be open source, self-hostable and usable without a paid scale/collaboration tier or required hosted account. Prefer permissive licences where practical. Review every new runtime, driver, image, viewer and bundled tool for compatibility, redistribution, offline installation and attribution before adding it. Optional cloud connectors use the user's own service accounts; they do not become core requirements.
 
-The [platform requirements](02-product-requirements.md#217-community-platform-expansion) identify new capabilities, not an approved dependency list. Tart, QEMU, containers, Android SDK, xtool, Monaco and LibreOffice are integration targets subject to host/toolchain and licence review. Graph/vector storage, environment adapters, database drivers and extension loading remain open implementation choices. Do not create the illustrative package tree from the product discussion as empty packages.
+The [platform requirements](02-product-requirements.md#217-community-platform-expansion) identify new capabilities, not an approved dependency list. Tart, QEMU, containers, Android SDK, xtool, Monaco and LibreOffice are integration targets subject to host/toolchain and licence review. Neo4j is the selected graph backend; vector storage remains proposed, while exact environment adapters, database-driver support and extension loading retain their task-level design decisions. Do not create the illustrative package tree from the product discussion as empty packages.
 
 Public extension APIs and their SDK remain Community. Commercial modules belong in a separate repository and must not enter Community's dependency graph. See [24](24-extensions-and-distributions.md).
+
+## 7. Approved target tools
+
+| Area | Selection and status |
+|---|---|
+| Operational state | PostgreSQL/Drizzle retained locally and hosted; no SQLite migration |
+| Orchestration | Temporal retained; self-hosted production without paid licence, current embedded start-dev remains development configuration |
+| Architecture graph | Neo4j selected, not implemented; edition/version/local service packaging and redistribution design still required |
+| Semantic vectors | pgvector proposed, not installed/approved by implication |
+| Indexing | Evaluate Tree-sitter/SCIP and Enola against actual extraction coverage |
+| Isolation | Supported Tart, QEMU/WHPX, KVM/libvirt and selectable alternatives under capability/policy routing |
+| Web tools | Playwright planned default repeatable tests; ego-lite selected optional agent-browser integration |
+| Mobile tooling | Official Android SDK/Emulator/ADB; Xcode on eligible Mac; xtool for compatible build/device paths |
+| Files/Office | Monaco and LibreOffice selected integration targets; safe PDF/media renderers and evaluated workbook extraction |
+
+Selections describe the target, not installed dependencies or universal platform support. See the focused platform specifications and [delivery tasks](15-roadmap-and-tasks.md#approved-platform-implementation-backlog).

@@ -388,6 +388,12 @@ network: Tailscale tailnet (server, runners, iPhone, laptop)
 | Files and evidence | Editors/viewers and permission-checked artifacts: [documents](platform/documents-and-artifacts.md). Declare storage, preview and export boundaries. |
 | Enterprise | Optional modules through public APIs; no private imports in Community: [extensions and distributions](24-extensions-and-distributions.md). |
 
-Retain TypeScript, pnpm/Turborepo, Fastify, Zod, PostgreSQL/Drizzle, Temporal and the existing adapter seam. The new vision does not select a graph database, vector store, replication protocol, VM manager or plugin loader. Choose those in scoped ADRs against the licence, offline-operation and security requirements.
+Retain TypeScript, pnpm/Turborepo, Fastify, Zod, PostgreSQL/Drizzle, Temporal and the existing adapter seam. The approved target selects Neo4j for graph knowledge and capability-based environment providers in ADR-0017/0018. pgvector remains proposed; replication protocols, exact provider support and extension loading need their own implementation designs. Do not interpret a selected product tool as an already installed dependency.
 
 Community must function as a standalone installation without a vendor cloud. Team use adds authenticated access and explicit project authority, not an assumption that every installation replicates everything. Resolve node identity, conflicts, authority transfer and revocation before distributed writes ship. Enterprise adds organisation-wide control without replacing Community's project-level permissions or execution path.
+
+## 8. Approved platform ownership
+
+PostgreSQL owns transactional work and events; Temporal owns durable workflow history; Neo4j holds rebuildable architecture knowledge projected through durable jobs/outbox. Runners own scoped process/environment/device execution. Server services own membership, grants, authoritative state and reconciliation. Clients render and request typed actions; neither an LLM nor a renderer is an authorisation boundary.
+
+See [execution](platform/execution-environments.md), [collaboration](platform/collaboration-and-authority.md), [architecture graph](platform/architecture-intelligence.md), [QA](platform/quality-engine.md), [delivery](platform/deployment-and-releases.md) and [sync](platform/connector-sync-and-migration.md) for domain contracts and evidence. These extend the architecture above without claiming its scaffold workflows are implemented.

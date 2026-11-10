@@ -94,3 +94,9 @@ Implemented with a small intent grammar + entity extraction (task keys, PR numbe
 | Factual answers | Must cite live data via tools; no answers about state from model memory |
 | Actions | 100% go through policy + confirmation (unless Auto) |
 | Availability | Basic mode always available when the control plane is up |
+
+## Engineering supervisor tools
+
+Use typed read tools and action intents for readiness/planning, agent capabilities, project evidence, QA, approvals and integration. Reuse the same authorised service handlers through UI/API/MCP; do not create a privileged MCP backdoor. Model-supplied actor/approval provenance is never trusted.
+
+Answers distinguish confirmed, potential and unknown findings and link source revisions. The supervisor can propose tasks/tests/remediation but cannot turn missing requirements into approved behaviour or skip a required gate. Exact/vector/graph retrieval and verified past outcomes provide project memory; storing graph relationships does not retrain a model. See [intelligence](platform/architecture-intelligence.md) and [Quality Engine](platform/quality-engine.md).

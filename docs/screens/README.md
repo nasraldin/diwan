@@ -55,3 +55,7 @@ Every screen is delivered **complete — never as a sample**: all four of **EN·
 | Agents | Planner, Builder, Reviewer, Security, QA, Docs, Manager |
 | Accounts | Claude Max (personal) · Codex (ChatGPT Pro) · Gemini API · opencode |
 | Arabic titles | AJR-142 *إضافة واجهة إلغاء الحجز مع قواعد الاسترداد* |
+
+## Approved platform screen work
+
+The [expanded workspace requirements](../10-ux-and-information-architecture.md#expanded-project-workspace) and DIW-701–744 add QA, managed environments/live control, architecture, Database Studio, file/artifact review, releases and connector mapping/cutover flows. Before implementing a surface, extend its existing spec or allocate an unused screen ID, with EN/AR, light/dark, keyboard/accessibility and partial/offline/conflict/permission states. These requirements do not mark new designs or routes as complete.

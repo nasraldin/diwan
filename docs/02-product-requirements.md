@@ -197,3 +197,24 @@ Enterprise adds the modules in [23 §3](23-editions-and-commercial-boundary.md#3
 - Enterprise modules can be absent or expire without removing basic project access or Community export.
 
 These are later milestone gates, separate from the initial daily-use criteria above.
+
+## 2.18 Approved detailed platform requirements
+
+These extend FR-64–75; all remain planned runtime work. Each linked domain owns its full acceptance behaviour.
+
+| ID | Requirement | Acceptance and specification |
+|---|---|---|
+| FR-76 | Autonomous nodes | A node can operate alone, coordinate a project and join another with private credentials retained. [Spec](platform/collaboration-and-authority.md) |
+| FR-77 | Isolated development | Coding/build/test/package installation defaults to managed isolation; persist before cleanup. [Spec](platform/execution-environments.md) |
+| FR-78 | Provider capability routing | Preferences cannot override required guest/architecture/isolation/automation capability. [Spec](platform/execution-environments.md) |
+| FR-79 | Managed offline toolchains | Verify/import toolpacks and validate readiness without hidden network or user-resource deletion. [Spec](platform/devices-and-toolchains.md) |
+| FR-80 | QA planning | Manual, suggested and natural-language plans link requirements to cases/runs/defects. [Spec](platform/quality-engine.md) |
+| FR-81 | Automation presets | Three presets resolve through existing action modes plus mandatory restrictions. [Spec](07-settings-and-policies.md) |
+| FR-82 | Evidence gates | Missing/stale/unsupported required verification blocks completion; bounded waiver is explicit. [Spec](platform/quality-engine.md) |
+| FR-83 | Agent browser tools | Playwright and optional ego-lite share scoped sessions/actions/evidence/cancellation controls. [Spec](platform/quality-and-environments.md#browser-automation-tools) |
+| FR-84 | Neo4j graph | Revision-aware evidence graph projects idempotently from durable jobs; operational work survives graph outage. [Spec](platform/architecture-intelligence.md) |
+| FR-85 | Hybrid retrieval | Exact/vector/graph results preserve permissions, model version, source and uncertainty. [Spec](platform/knowledge-and-retrieval.md) |
+| FR-86 | Database discovery | Secret-safe offline discovery precedes scoped live inspection and schema drift analysis. [Spec](platform/database-studio.md) |
+| FR-87 | Universal file access | Authorised revision/range reads, checked writes, isolated previews and preserved originals. [Spec](platform/documents-and-artifacts.md) |
+| FR-88 | Real infrastructure | Logical stages bind components to scoped targets/connections/strategies and respect GitOps ownership. [Spec](platform/deployment-and-releases.md) |
+| FR-89 | Integration lifecycle | Five modes, field-owned three-way sync, polling and reconciled approved cutover preserve source data. [Spec](platform/connector-sync-and-migration.md) |

@@ -265,3 +265,11 @@ A new Community installation must remain usable on one machine with local creden
 The current owner creates the installation's first workspace. Future team setup must add explicit membership and project roles, identify the project's authority and explain which nodes/runners can execute work. Define this evolution before adding sign-up, invitation or authority-transfer routes. Existing owner sessions cannot be treated as shared credentials.
 
 External-system import, two-way sync and full migration follow the [integration contract](platform/integrations-sync-and-migration.md). They add work/knowledge authority mappings alongside repository provisioning; a Jira connection does not replace Git or CI truth. Enterprise can distribute setup/governance centrally, but ordinary project creation, collaboration, connector use and migration remain Community.
+
+## Deep project import and managed tool setup
+
+[Project discovery and Studio](platform/database-studio.md) inspect manifests, code, ORM/migrations, supplied configuration, tests and infrastructure without running arbitrary repository scripts. Offline import can construct declared architecture/schema before a live connection is available. Expose coverage and unresolved facts.
+
+Present database candidates/environment/network context; obtain scoped access before live introspection and register verified connections in Studio. Keep source-declared and observed schema distinct. [Architecture indexing](platform/architecture-intelligence.md) and [retrieval](platform/knowledge-and-retrieval.md) run bounded resumable jobs tied to exact revisions.
+
+Offer [managed provider/toolchain setup](platform/devices-and-toolchains.md) when needed: detect, plan downloads/terms/privileges, verify/import, configure, validate and register. User-owned tools/resources remain separate from Diwan-owned resources. Never label a missing offline SDK or emulator as ready.

@@ -134,3 +134,11 @@ Local and air-gapped installations must have a supported secure path without Tai
 Code indexes, embeddings, database results, documents and test artifacts introduce new sensitive stores. Define their locations, project access, redaction, model exposure, retention and deletion before implementation. Preview/conversion tools run on untrusted files and need their own isolation. Core secret protection and audit must remain available when Enterprise modules are absent or expired.
 
 Enterprise module authorisation and licence checks belong in the backend. Expiry must preserve data and basic Community access/export. Air-gapped activation and renewal follow [24](24-extensions-and-distributions.md#4-licence-lifecycle); its cryptographic format and recovery design are still pending.
+
+## Expanded platform trust boundaries
+
+Project authority and local node each authorise execution. Leases/epochs/fencing reject stale results but do not replace filesystem/process containment. Isolate guest mounts, network and secret injection; preserve outputs before cleanup. [Execution specifications](platform/execution-environments.md) govern provider/live-view boundaries.
+
+Database discovery parses supplied secrets locally into references before model/index ingestion. Schema read, row access, query, write and migration scopes are separate. [Database Studio](platform/database-studio.md) uses database-level read-only controls, bounded queries and private routes.
+
+Retrieval and previews recheck permissions, including caches. Imported restricted documents retain their source scope. Browser profiles default to dedicated project/test accounts; importing personal sessions is explicit. Untrusted files/macros/active content never inherit Electron privileges. Offline grants/revocation limits must be stated, not hidden behind a claim of instant disconnected revocation.

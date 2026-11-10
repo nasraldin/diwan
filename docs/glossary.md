@@ -136,3 +136,18 @@ One concept, one name, in both languages. How to write the sentences around thes
 Diwan Community (نسخة ديوان المجتمعية, CE) is the complete Apache-2.0 edition. Diwan Enterprise (نسخة ديوان للمؤسسات, EE) adds commercial organisation-wide governance and support. These product names are not current UI catalog keys; add any new UI terms and their keys together when their screens are implemented.
 
 Use “user” for a person, “device” for a signed-in client and “runner” for the execution service. The planned node and project-authority concepts are defined in [collaboration](platform/collaboration-and-authority.md); their contract identifiers and UI catalog terms are not decided yet. Do not reuse `Runner`, `Owner` or `AgentProfile` to mean them.
+
+## Approved platform planning terms
+
+These planned concepts become catalog/API identifiers only with their implementation tasks; they do not rename existing `Owner`, `Device`, `Runner`, `RunState` or `AutonomyMode` contracts.
+
+- **Node / عقدة:** an independently operating Diwan installation.
+- **Project authority / الجهة المنسّقة للمشروع:** the designated installation accepting shared project changes.
+- **Execution environment / بيئة التنفيذ:** managed isolated runtime for coding/build/test work.
+- **Deployment target / وجهة النشر:** infrastructure or distribution destination bound to a delivery stage.
+- **Evidence / دليل التحقّق:** revision-bound proof of a criterion, not an agent claim.
+- **Automation preset / إعداد مسبق للأتمتة:** Assisted/Supervised/Autonomous mapped to action rules; distinct from Off/Ask/Notify/Auto.
+- **Graph snapshot / لقطة الرسم البياني:** source-revision/extraction-bound knowledge with coverage and provenance.
+- **Sync authority / الجهة المعتمدة للمزامنة:** explicit record/field ownership across connected systems.
+
+Review final UI labels in both languages with the relevant screen; code identifiers are assigned by contract tasks, not inferred from translated prose.

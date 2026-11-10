@@ -102,3 +102,11 @@ Top-bar **Pause** (or iOS widget) → confirm → all runs pause within 10 s →
 ## 5. Universal states every screen must design
 
 Loading (skeleton, not spinner) · Empty (teaching) · Error (what happened + retry) · Offline (last synced time) · Paused (amber banner) · Arabic RTL · Dark mode · Compact density (desktop).
+
+## Expanded project workspace
+
+Provide project navigation for work, agent sessions, QA, execution environments, delivery/release stages, architecture, databases, files/artifacts and integrations. Preserve attention-first Home/Run flows and the simple direct-agent entry path. New domains share typed server actions and the existing client security boundary.
+
+Each surface needs loading/empty/partial/offline/permission-denied/unsupported/stale/conflict/recovery states, accessible keyboard navigation and native EN/AR copy in light/dark. Architecture/source links open exact revisions; a test report states missing platforms. Live environment observation and exclusive takeover are separate controls. Connector setup previews mappings, writes and cutover before execution.
+
+Before implementation, extend the relevant screen spec or allocate a new unused screen ID. Existing Home/Run routes and Figma frames do not establish implementation of these surfaces. Tasks DIW-706/713/716/721–725/729/731/734–738/743 own the affected views.
