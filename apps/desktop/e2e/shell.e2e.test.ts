@@ -558,7 +558,8 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
         await page.getByText("18,400 in · 2,100 out · 96,000 cache").waitFor();
         await shots("s04-run-unpriced");
       } else {
-        await page.getByText("≈ $1.37 · estimate").waitFor();
+        // The amount sits in a left-to-right isolate inside the sentence.
+        await page.getByText(/≈ \$1\.37\u2069? · estimate/).waitFor();
       }
       await page.getByRole("button", { name: "Stop" }).click();
       await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
@@ -603,8 +604,10 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page
       .locator('.dw-banner[data-tone="offline"]')
       .waitFor({ state: "detached", timeout: 60_000 });
+    // The first call after the server's restart can still fail (a pooled connection to the
+    // old process); Usage then tries again on its own after 30 seconds.
     await page.getByRole("button", { name: "Usage" }).click();
-    await page.getByText("Runs today").waitFor({ timeout: 30_000 });
+    await page.getByText("Runs today").waitFor({ timeout: 45_000 });
   }, 180_000);
 
   it("shows Offline while the server is away, keeps the page readable, and reconnects", async () => {
