@@ -347,7 +347,12 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     const prefs = JSON.parse(await readFile(join(dataDir, "preferences.json"), "utf8")) as {
       firstRun: unknown;
     };
-    expect(prefs.firstRun).toEqual({ place: "this_mac", codesSaved: false, touchIdDecided: false });
+    expect(prefs.firstRun).toEqual({
+      place: "this_mac",
+      codesSaved: false,
+      touchIdDecided: false,
+      creating: false,
+    });
     await close(app);
 
     // The owner exists; Touch ID was neither added nor skipped: B1b again. The transcript only
@@ -576,11 +581,19 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       await shots(page, "s12-b1-conv-weak");
       await form.getByLabel("Password", { exact: true }).fill("password1234");
       await form.getByLabel("Confirm password").fill("password1234");
-      // Breached is the server's answer: wait for the embedded control plane, then send.
-      await form.getByRole("button", { name: "Continue" }).click();
-      await form
-        .getByText("This password has appeared in a data breach")
-        .waitFor({ timeout: 150_000 });
+      // Breached is the server's answer: Continue is enabled once the embedded control plane
+      // is ready (it shows "Diwan is starting…" until then), so wait for that state, then send.
+      const send = form.getByRole("button", { name: "Continue" });
+      await expect
+        .poll(
+          async () => (await send.getAttribute("aria-busy")) === null && (await send.isEnabled()),
+          {
+            timeout: 150_000,
+          },
+        )
+        .toBe(true);
+      await send.click();
+      await form.getByText("This password has appeared in a data breach").waitFor();
       await shots(page, "s12-b1-conv-breached");
       await form.getByLabel("Password", { exact: true }).fill(OWNER.password);
       await form.getByLabel("Confirm password").fill(OWNER.password);

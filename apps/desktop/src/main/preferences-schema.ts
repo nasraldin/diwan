@@ -29,6 +29,11 @@ export const FirstRunProgress = z.object({
   place: z.string().min(1),
   codesSaved: z.boolean(),
   touchIdDecided: z.boolean(),
+  /**
+   * The owner creation was sent but its success not yet recorded (R4-3): the owner may be this
+   * Mac's. A resume treats it like "created here" (sign in, codes never confirmed → new ones).
+   */
+  creating: z.boolean().default(false),
 });
 export type FirstRunProgress = z.infer<typeof FirstRunProgress>;
 

@@ -141,3 +141,61 @@ describe("createOwner after its own answer was lost (real server)", () => {
     expect(await codeWorks(codes[0] ?? "")).toBe(true);
   }, 120_000);
 });
+
+describe("the app dies between the server's commit and the final record (R4-3, real server)", () => {
+  freshServer();
+
+  it("resumes from the 'creating' intent: sign in, then new codes replace the ones never shown", async () => {
+    const { PreferencesStore } = await import("./preferences.js");
+    const { resumeState } = await import("../renderer/first-run/flow.js");
+    const dataDir = await mkdtemp(join(tmpdir(), "diwan-mac-"));
+    const preferences = new PreferencesStore(dataDir, ["en"]);
+    const setupCode = controlPlane.setupCode()?.code ?? null;
+    const first = new OwnerSession({
+      dataDir,
+      protector: new MemoryKeyProtector(),
+      device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
+      onChange: () => undefined,
+      onCreating: async (place) => {
+        await preferences.setFirstRunProgress({
+          place,
+          codesSaved: false,
+          touchIdDecided: false,
+          creating: true,
+        });
+      },
+      // The process dies after the server committed and before the final record.
+      onOwnerCreated: () => Promise.reject(new Error("killed")),
+    });
+    await first.setServer(serverUrl, "this_mac");
+    expect(await first.createOwner(OWNER, setupCode)).toMatchObject({
+      ok: false,
+      code: "internal",
+    });
+
+    // Relaunch: a new session on the same folder; the record says "creating".
+    const progress = (await new PreferencesStore(dataDir, ["en"]).get()).firstRun;
+    expect(progress).toEqual({
+      place: "this_mac",
+      codesSaved: false,
+      touchIdDecided: false,
+      creating: true,
+    });
+    const again = new OwnerSession({
+      dataDir,
+      protector: new MemoryKeyProtector(),
+      device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
+      onChange: () => undefined,
+    });
+    await again.setServer(serverUrl, "this_mac");
+    expect(again.state()).toMatchObject({ status: "signed_out" });
+    expect(await again.signInWithPassword(OWNER.password)).toEqual({ ok: true });
+    // First run resumes on the safe path: B1b, then B1c with new codes (never "elsewhere").
+    expect(
+      resumeState("Asia/Dubai", { signedIn: true, where: "this_mac", ownerName: "Nasr", progress }),
+    ).toMatchObject({ step: "touch_id", codesElsewhere: false });
+    const fresh = await again.regenerateRecoveryCodes();
+    expect(fresh).toMatchObject({ ok: true });
+    expect(await codeWorks(fresh.ok ? (fresh.codes[0] ?? "") : "")).toBe(true);
+  }, 120_000);
+});

@@ -215,11 +215,17 @@ describe("createOwner after a lost answer (S5)", () => {
     `ABCDE-${String(10000 + index)}`.replace(/1/g, "Q"),
   );
 
-  async function owned(password: string) {
+  async function owned(
+    password: string,
+    hooks: Partial<
+      Pick<ConstructorParameters<typeof OwnerSession>[0], "onOwnerCreated" | "onCreating">
+    > = {},
+  ) {
     const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
     const paths: string[] = [];
     let creates = 0;
     const session = new OwnerSession({
+      ...hooks,
       dataDir,
       protector: new MemoryKeyProtector(),
       device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
@@ -286,6 +292,37 @@ describe("createOwner after a lost answer (S5)", () => {
       "/v1/auth/recovery-codes",
     ]);
     expect(session.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
+  });
+
+  it("records 'created here' before replacing the codes, and stops if it cannot (R4-2)", async () => {
+    const order: string[] = [];
+    const { session, paths } = await owned(input.password, {
+      onOwnerCreated: () => {
+        order.push(`record after ${String(paths.length)} requests`);
+        return Promise.reject(new Error("disk full"));
+      },
+    });
+    await session.createOwner(input, "ABCD-EFGH-JKMN");
+    expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toMatchObject({
+      ok: false,
+      code: "internal",
+    });
+    // Tried to record before any codes were replaced, then stopped: no new codes, no session.
+    expect(paths).not.toContain("/v1/auth/recovery-codes");
+    expect(order).toEqual(["record after 3 requests"]);
+    expect(session.state()).toMatchObject({ status: "signed_out" });
+  });
+
+  it("notes the intent to create before the request goes out (R4-3)", async () => {
+    const events: string[] = [];
+    const { session, paths } = await owned(input.password, {
+      onCreating: () => {
+        events.push(`intent before ${String(paths.length)} requests`);
+        return Promise.resolve();
+      },
+    });
+    await session.createOwner(input, "ABCD-EFGH-JKMN");
+    expect(events).toEqual(["intent before 0 requests"]);
   });
 
   it("still says owner_exists when the password is not the owner's (someone else's Diwan)", async () => {

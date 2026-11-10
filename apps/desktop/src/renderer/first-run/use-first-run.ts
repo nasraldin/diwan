@@ -112,6 +112,7 @@ export function useFirstRun(
               place,
               codesSaved: current.codesSaved || current.step === "about",
               touchIdDecided: current.touchId === "added" || current.touchId === "skipped",
+              creating: false,
               ...change,
             };
       await desktop.preferences.setFirstRunProgress(next);

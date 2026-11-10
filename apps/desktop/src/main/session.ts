@@ -83,6 +83,14 @@ export interface OwnerSessionOptions {
    * fails the create visibly instead of going on without the record.
    */
   onOwnerCreated?: (place: string) => Promise<void>;
+  /**
+   * Notes, before the request goes out, that this Mac is creating the owner of `place`
+   * ("creating" intent, R4-3): if the app dies between the server's commit and the final
+   * record, the resume still knows the owner may be its own (sign in, new codes shown).
+   */
+  onCreating?: (place: string) => Promise<void>;
+  /** Clears the intent after a definite refusal (nothing was created by this Mac). */
+  onCreateRefused?: (place: string) => Promise<void>;
   fetch?: typeof fetch;
   /** Per request; default 15 s. */
   timeoutMs?: number;
@@ -256,6 +264,13 @@ export class OwnerSession {
     setupCode: string | null,
   ): Promise<CreateOwnerOutcome> {
     const generation = this.generation;
+    const place = this.place ?? "this_mac";
+    try {
+      await this.options.onCreating?.(place);
+    } catch {
+      // Without the intent noted, a crash after the server's commit could not be recovered.
+      return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
+    }
     const answer = await this.send(createOwnerRoute, {
       body: { ...input, setupCode, ...this.deviceFields() },
     });
@@ -285,13 +300,28 @@ export class OwnerSession {
     if (refusal.code === "owner_exists" && lostEarlier) {
       const signedIn = await this.signInWithPassword(input.password);
       if (signedIn.ok) {
-        const codes = await this.regenerateRecoveryCodes();
-        if (codes.ok) {
-          // This window created that owner: note it like a normal create (R3-1).
-          await this.options.onOwnerCreated?.(this.place ?? "this_mac");
-          return { ok: true, recoveryCodes: codes.codes };
+        // This window created that owner: note it before any code is replaced (R4-2), so a
+        // failed write stops here with the old codes still valid and no session kept.
+        try {
+          await this.options.onOwnerCreated?.(place);
+        } catch {
+          await this.signOut();
+          this.unansweredCreate = this.place;
+          return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
         }
+        const codes = await this.regenerateRecoveryCodes();
+        if (codes.ok) return { ok: true, recoveryCodes: codes.codes };
         return codes;
+      }
+    }
+    // A definite answer that this Mac created nothing: the intent goes (an unanswered request
+    // keeps it, since the server may have committed).
+    if (refusal.code !== "unavailable") {
+      try {
+        await this.options.onCreateRefused?.(place);
+      } catch {
+        // A stale intent could later make a resume treat someone else's owner as ours.
+        return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
       }
     }
     return { ok: false, ...refusal };

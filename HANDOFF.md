@@ -151,3 +151,10 @@ Machine shared with other worktrees (embedded Postgres, a VM). `pnpm format:chec
 - server 382, runner 144, i18n 9520, ui 62 passed. US-14 under load: workspace at 10.0 s.
 Earlier runs at load 23–32: runner `runs.test.ts` hook/heap tests timed out (different test each run; runner untouched here, 144/144 when run alone); PR #44's control-plane port-move test and an Electron launch in a 180 s `beforeAll` timed out once. CI on the pushed head is the clean run.
 Screenshots: non-S12 restored to main; S12 shots with RMSE < 0.004 to their last committed version restored (70 restored, 134 changed: copy/time-left/new states; B1c and recovery-code shots also differ by their random codes).
+
+## Last UI round (@42655a7): R4-1…R4-3
+| # | Fix | Evidence |
+|---|---|---|
+| R4-1 | B1 (Conversation every state) clicks Continue only once it is not busy and enabled, i.e. the embedded control plane is ready | e2e |
+| R4-2 | Lost-answer retry records "created here" before replacing codes; a failed write signs this Mac out, keeps the old codes, answers `internal` | `session.test.ts` › "records 'created here' before replacing the codes, and stops if it cannot (R4-2)" (red first) |
+| R4-3 | "creating" intent written before createOwner is sent; replaced by the record on 201, removed on a definite refusal, kept when unanswered; resume with the intent goes sign-in → new codes. Clearing failure fails visibly (a stale intent could rotate someone else's codes) | `session.test.ts` › "notes the intent to create before the request goes out (R4-3)" (red first); `session.integration.test.ts` › "the app dies between the server's commit and the final record (R4-3, real server)"; docs/17 §4 |

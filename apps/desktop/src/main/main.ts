@@ -239,8 +239,26 @@ if (!app.requestSingleInstanceLock()) {
         locale,
       }),
       // First-run progress for the place the owner was created on (resume, docs/17 §4).
+      onCreating: async (place) => {
+        await preferences.setFirstRunProgress({
+          place,
+          codesSaved: false,
+          touchIdDecided: false,
+          creating: true,
+        });
+      },
       onOwnerCreated: async (place) => {
-        await preferences.setFirstRunProgress({ place, codesSaved: false, touchIdDecided: false });
+        await preferences.setFirstRunProgress({
+          place,
+          codesSaved: false,
+          touchIdDecided: false,
+          creating: false,
+        });
+      },
+      onCreateRefused: async (place) => {
+        const current = (await preferences.get()).firstRun;
+        if (current?.place === place && current.creating)
+          await preferences.setFirstRunProgress(null);
       },
       onChange: (state) => {
         send(SESSION_CHANNELS.session, state);
