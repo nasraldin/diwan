@@ -344,7 +344,10 @@ function pageFor(
     }
     case "touch_id": {
       const unavailable = state.touchId === "unavailable";
-      const skip: Button = { label: t("firstRun.touchId.skip"), onClick: actions.skipTouchId };
+      const skip: Button = {
+        label: t("firstRun.touchId.skip"),
+        onClick: () => void actions.skipTouchId(),
+      };
       return {
         overline,
         title: t("firstRun.touchId.title"),
@@ -379,7 +382,7 @@ function pageFor(
         primary: {
           label: cont,
           onClick: () => {
-            actions.confirmCodes();
+            void actions.confirmCodes();
           },
           disabled: !state.codesSaved,
         },

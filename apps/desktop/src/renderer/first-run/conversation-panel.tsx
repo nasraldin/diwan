@@ -195,11 +195,14 @@ function panelContent(
         body,
       };
       if (state.touchId === "unavailable") {
-        return { ...header, primary: { label: continueLabel, onClick: actions.skipTouchId } };
+        return {
+          ...header,
+          primary: { label: continueLabel, onClick: () => void actions.skipTouchId() },
+        };
       }
       return {
         ...header,
-        secondary: { label: t("firstRun.touchId.skip"), onClick: actions.skipTouchId },
+        secondary: { label: t("firstRun.touchId.skip"), onClick: () => void actions.skipTouchId() },
         primary: {
           label: t(
             state.touchId === "cancelled" ? "firstRun.touchId.tryAgain" : "firstRun.touchId.setUp",
@@ -221,7 +224,7 @@ function panelContent(
           label: continueLabel,
           disabled: !state.codesSaved,
           onClick: () => {
-            actions.confirmCodes();
+            void actions.confirmCodes();
           },
         },
       };

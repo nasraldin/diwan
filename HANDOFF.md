@@ -134,3 +134,13 @@ Decision (UI-N3, cost if wrong): a Mac with no first-run record for a place neve
 
 ### Verification after N1/N2/UI-N1–N4 (merged with origin/main 840226d)
 `pnpm verify --force` with `yes` × ncpu/2 (trap-killed, 0 left): Tasks 49 successful, 49 total (0 cached); desktop ✓ first-run.e2e (15) ✓ shell.e2e (10) ✓ app.e2e (1) ✓ webauthn-origin.e2e (1) ✓ session.integration (2) ✓ session.test (7), Tests 419 passed | 11 skipped; server 382; i18n 9520; ui 62. US-14 under load: workspace created at 14.4 s.
+
+## Final verification round (@913a72e): R3-1…R3-5
+| # | Fix | Evidence |
+|---|---|---|
+| R3-1 [D] | `OwnerSession` option `onOwnerCreated(place)`: main writes the first-run record (preferences.json, fsync + rename) before `createOwner` answers ok; a failed write fails visibly (no session kept; retry = lost answer). Touch ID added/skipped and codes confirmed are written before the flow moves on (same race made the resume e2e flaky). "Set up elsewhere" only with no record. | `session.test.ts` › "createOwner records 'created here' before it answers (R3-1)" (red first); resume e2e reads the record the moment B1b shows; 2/2 green at load 17.8 |
+| R3-2 | codesElsewhere copy hedged EN/AR (no promised screen, no «متصل»); AR timeLeft «تتبقّى دقيقتان تقريبًا» | catalogs |
+| R3-3 | non-S12 shots restored to main; S12 shots whose screen didn't change restored (ImageMagick RMSE < 0.004) | git diff of screenshots |
+| R3-4 | stale server check overwrote a newer result (app fix: only the latest check sets the status); unreachable via a closed port; click "Set up Touch ID" once enabled. `electron.launch` 60 s kept: fails only with several Electron suites from different checkouts at once | e2e |
+| R3-5 | PR body updated | PR |
+| focus | cover returns focus to the element focused before the flow went inert | e2e "covers the flow…" (composer refocused) |

@@ -724,8 +724,8 @@
   "firstRun.chat.soFar.workspaceWaiting": "Waiting for a name…",
   "firstRun.chat.soFar.workspaceFreedom": "{name} · freedom: {preset}?",
 
-  "firstRun.chat.codesElsewhere": "Welcome back. Your account was set up on another device, so your recovery codes are there. Keep them safe.",
-  "firstRun.about.codesElsewhere": "Your account was set up on another device. Your recovery codes are the ones you saved there.",
+  "firstRun.chat.codesElsewhere": "Welcome back. Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe.",
+  "firstRun.about.codesElsewhere": "Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe.",
 
   "firstRun.sessionEnded": "Sign in again to carry on setting up Diwan"
 }

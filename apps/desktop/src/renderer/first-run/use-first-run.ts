@@ -35,7 +35,7 @@ export interface FirstRunActions {
   createOwner: () => Promise<void>;
   /** B1b: adds a passkey with Touch ID. */
   setUpTouchId: () => Promise<void>;
-  skipTouchId: () => void;
+  skipTouchId: () => Promise<void>;
   /** B1c. */
   downloadCodes: (fileName: string, text: string) => Promise<void>;
   copyCodes: (text: string) => Promise<void>;
@@ -45,7 +45,7 @@ export interface FirstRunActions {
    */
   saveAbout: (change?: Partial<FlowState["about"]>) => Promise<void>;
   /** B1c Continue: the codes are saved; on to B2. */
-  confirmCodes: () => void;
+  confirmCodes: () => Promise<void>;
   /** B1c on resume: new codes replace the ones never confirmed. */
   loadCodes: () => Promise<void>;
   /** The password again, for a step-up action (`state.reauth`); then it is retried. */
@@ -122,11 +122,16 @@ export function useFirstRun(
   const latest = useRef({ state, options });
   latest.current = { state, options };
 
+  /** Only the latest server check may set the status: an older one that times out later is stale. */
+  const checks = useRef(0);
   const checkServer = useCallback(async () => {
     const input = latest.current.state.serverInput.trim();
     if (input === "") return;
+    checks.current += 1;
+    const mine = checks.current;
     dispatch({ type: "server_checking" });
     const outcome = await desktop.connection.check(input);
+    if (mine !== checks.current) return;
     if (!outcome.ok) {
       dispatch({ type: "server_checked", status: { state: "unreachable", code: outcome.code } });
       return;
@@ -212,7 +217,7 @@ export function useFirstRun(
           });
           if (outcome.ok) {
             dispatch({ type: "owner_created", recoveryCodes: outcome.recoveryCodes });
-            await recordProgress({ codesSaved: false, touchIdDecided: false });
+            // The main process recorded "created here" before answering (R3-1).
             if (!(await platformAuthenticatorAvailable())) {
               dispatch({ type: "touch_id", state: "unavailable" });
             }
@@ -249,18 +254,19 @@ export function useFirstRun(
             dispatch({ type: "error", key: `error.${added.code}` });
             return;
           }
+          // Written before the flow moves on: a quit right after cannot lose it (R3-1).
+          await recordProgress({ touchIdDecided: true });
           dispatch({ type: "error", key: null });
           dispatch({ type: "touch_id", state: "added" });
-          await recordProgress({ touchIdDecided: true });
         },
-        skipTouchId: () => {
+        skipTouchId: async () => {
+          await recordProgress({ touchIdDecided: true });
           dispatch({ type: "error", key: null });
           dispatch({ type: "touch_id", state: "skipped" });
-          void recordProgress({ touchIdDecided: true });
         },
-        confirmCodes: () => {
+        confirmCodes: async () => {
+          await recordProgress({ codesSaved: true });
           dispatch({ type: "go", step: "about" });
-          void recordProgress({ codesSaved: true });
         },
         loadCodes: async () => {
           dispatch({ type: "busy", busy: true });

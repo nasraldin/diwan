@@ -77,6 +77,12 @@ export interface OwnerSessionOptions {
   /** This device's name, platform and current language. */
   device: () => DeviceInfo;
   onChange: (state: SessionState) => void;
+  /**
+   * Records, atomically, that this Mac created the owner of `place` (first-run progress:
+   * codes shown here, not yet saved; R3-1). Awaited before createOwner answers; a failure
+   * fails the create visibly instead of going on without the record.
+   */
+  onOwnerCreated?: (place: string) => Promise<void>;
   fetch?: typeof fetch;
   /** Per request; default 15 s. */
   timeoutMs?: number;
@@ -256,6 +262,14 @@ export class OwnerSession {
     if (generation !== this.generation) return { ...this.moved(), issues: [] };
     if (answer.status === 201) {
       const result = CreateOwnerResult.parse(answer.body);
+      try {
+        await this.options.onOwnerCreated?.(this.place ?? "this_mac");
+      } catch {
+        // The owner exists but this Mac could not note it: keep no session, and treat a retry
+        // like a lost answer (sign in with the same password, new codes).
+        this.unansweredCreate = this.place;
+        return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
+      }
       await this.useSignIn(result, generation);
       if (generation !== this.generation) return { ...this.moved(), issues: [] };
       return { ok: true, recoveryCodes: result.recoveryCodes.codes };
@@ -272,7 +286,11 @@ export class OwnerSession {
       const signedIn = await this.signInWithPassword(input.password);
       if (signedIn.ok) {
         const codes = await this.regenerateRecoveryCodes();
-        if (codes.ok) return { ok: true, recoveryCodes: codes.codes };
+        if (codes.ok) {
+          // This window created that owner: note it like a normal create (R3-1).
+          await this.options.onOwnerCreated?.(this.place ?? "this_mac");
+          return { ok: true, recoveryCodes: codes.codes };
+        }
         return codes;
       }
     }

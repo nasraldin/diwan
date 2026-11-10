@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { open, readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 
 import { Locale } from "@diwan/contracts";
@@ -76,7 +76,14 @@ export class PreferencesStore {
     this.current = next;
     const write = async () => {
       const temporary = `${this.file}.${randomUUID()}.tmp`;
-      await writeFile(temporary, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
+      // fsync before the rename: a crash leaves the old file or the new one, never a torn one.
+      const handle = await open(temporary, "w", 0o600);
+      try {
+        await handle.writeFile(`${JSON.stringify(next, null, 2)}\n`);
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
       await rename(temporary, this.file);
     };
     this.writing = this.writing.then(write, write);

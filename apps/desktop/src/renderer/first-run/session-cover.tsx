@@ -20,15 +20,33 @@ export function SessionCover({
   const labelId = useId();
   const dialog = useRef<HTMLDivElement | null>(null);
   const open = cover !== null;
+  // Where focus was in the flow: read before the cover makes the flow inert (by then focus has
+  // already left for <body>), so it can go back there.
+  const lastInFlow = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const remember = (event: FocusEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest("[role='dialog']") === null) {
+        lastInFlow.current = target;
+      }
+    };
+    document.addEventListener("focusin", remember);
+    return () => {
+      document.removeEventListener("focusin", remember);
+    };
+  }, []);
   useEffect(() => {
     if (!open) return;
-    const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const returnTo = lastInFlow.current;
     const first = dialog.current?.querySelector<HTMLElement>(
       "input, button:not([disabled]), [tabindex='0']",
     );
     (first ?? dialog.current)?.focus();
     return () => {
-      returnTo?.focus();
+      // After the cover is gone the flow is no longer inert, so the element can take focus.
+      queueMicrotask(() => {
+        if (returnTo?.isConnected === true) returnTo.focus();
+      });
     };
   }, [open]);
   return (

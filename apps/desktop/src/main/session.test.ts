@@ -370,3 +370,80 @@ describe("a refresh whose save is still running when the session moves (N1)", ()
     expect(await session.accessToken()).toBeNull();
   });
 });
+
+describe("createOwner records 'created here' before it answers (R3-1)", () => {
+  const created = {
+    owner: {
+      id: "0c4f6a7e-1b2c-4d3e-8f90-123456789abc",
+      fullName: "Nasr Aldin",
+      preferredName: "Nasr",
+      email: "nasr@example.com",
+      passkeys: [],
+      timezone: "Asia/Dubai",
+      workingHours: { days: [7, 1, 2, 3, 4], start: "09:00", end: "18:00" },
+      updatePreference: "balanced",
+      createdAt: new Date().toISOString(),
+      twoStepEnabled: false,
+    },
+    device: {
+      id: DEVICE.deviceId,
+      name: "Mac",
+      platform: "macos",
+      locale: "en",
+      lastSeenAt: new Date().toISOString(),
+      revokedAt: null,
+      createdAt: new Date().toISOString(),
+      confirmedAt: new Date().toISOString(),
+    },
+    session: {
+      id: "5b1e2f3a-4c5d-4e6f-8a7b-9c0d1e2f3a4b",
+      deviceId: DEVICE.deviceId,
+      createdAt: new Date().toISOString(),
+      lastActiveAt: new Date().toISOString(),
+      authenticatedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+      idleLockMinutes: 30,
+    },
+    tokens: tokens("c"),
+    deviceKey: DEVICE.deviceKey,
+    recoveryCodesLeft: 10,
+    recoveryCodes: { codes: Array.from({ length: 10 }, () => "ABCDE-FGHJK") },
+  };
+  const input = {
+    fullName: "Nasr Aldin",
+    preferredName: "Nasr",
+    email: "nasr@example.com",
+    password: "correct horse battery staple",
+    timezone: "Asia/Dubai",
+  };
+
+  async function make(record: (place: string) => Promise<void>) {
+    const session = new OwnerSession({
+      dataDir: await mkdtemp(join(tmpdir(), "diwan-session-")),
+      protector: new MemoryKeyProtector(),
+      device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
+      onChange: () => undefined,
+      onOwnerCreated: record,
+      fetch: () => Promise.resolve(Response.json(created, { status: 201 })),
+    });
+    await session.setServer(A.url, "this_mac");
+    return session;
+  }
+
+  it("writes the record for this place before answering ok", async () => {
+    const recorded: string[] = [];
+    const session = await make(async (place) => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      recorded.push(place);
+    });
+    const outcome = await session.createOwner(input, null);
+    expect(outcome).toMatchObject({ ok: true });
+    expect(recorded).toEqual(["this_mac"]);
+  });
+
+  it("fails visibly, without keeping the session, when the record cannot be written", async () => {
+    const session = await make(() => Promise.reject(new Error("disk full")));
+    expect(await session.createOwner(input, null)).toMatchObject({ ok: false, code: "internal" });
+    expect(session.state()).toMatchObject({ status: "signed_out" });
+  });
+});

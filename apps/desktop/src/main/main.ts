@@ -238,6 +238,10 @@ if (!app.requestSingleInstanceLock()) {
         platform: "macos",
         locale,
       }),
+      // First-run progress for the place the owner was created on (resume, docs/17 §4).
+      onOwnerCreated: async (place) => {
+        await preferences.setFirstRunProgress({ place, codesSaved: false, touchIdDecided: false });
+      },
       onChange: (state) => {
         send(SESSION_CHANNELS.session, state);
         if (state.status === "signed_in") stream.start();

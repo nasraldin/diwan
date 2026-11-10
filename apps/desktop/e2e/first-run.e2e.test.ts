@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { type Server, createServer } from "node:http";
 import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
@@ -231,6 +231,11 @@ const release = (page: Page): Promise<void> =>
 const bridge = <T>(page: Page, run: (diwan: DiwanDesktopApi) => Promise<T>): Promise<T> =>
   page.evaluate<T>(`(${run.toString()})(globalThis.diwan)`);
 
+/** True when `element` has the focus (runs in the page; no DOM types in this tsconfig). */
+const isFocused = (element: unknown): boolean =>
+  element ===
+  (globalThis as unknown as { document: { activeElement: unknown } }).document.activeElement;
+
 /** Seconds since `from`, one decimal. */
 const since = (from: number): number => Math.round((performance.now() - from) / 100) / 10;
 
@@ -329,6 +334,12 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     await panel(page)
       .getByRole("button", { name: "Set up Touch ID" })
       .waitFor({ timeout: 150_000 });
+    // The main process wrote "created here" before B1b could show (R3-1): quitting at once
+    // still resumes with the codes replaced, never as "set up on another device".
+    const prefs = JSON.parse(await readFile(join(dataDir, "preferences.json"), "utf8")) as {
+      firstRun: unknown;
+    };
+    expect(prefs.firstRun).toEqual({ place: "this_mac", codesSaved: false, touchIdDecided: false });
     await close(app);
 
     // The owner exists; Touch ID was neither added nor skipped: B1b again. The transcript only
@@ -389,6 +400,8 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       .check({ force: true });
     await panel(page).getByRole("button", { name: "Continue" }).click();
     await reply(page, "Sun–Thu, 9 to 6").waitFor();
+    const composer = page.getByRole("textbox", { name: "Message Diwan" });
+    await composer.focus();
 
     // A second device signs in and revokes this Mac: its session ends (stream closed 4401).
     const serverUrl = await page.evaluate(
@@ -448,6 +461,8 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     await dialog.getByLabel("Password", { exact: true }).press("Enter");
     await dialog.waitFor({ state: "detached", timeout: 30_000 });
     await reply(page, "Sun–Thu, 9 to 6").waitFor();
+    // Focus is back where it was before the cover, not on <body>.
+    await expect.poll(() => composer.evaluate(isFocused)).toBe(true);
     await close(app);
   }, 300_000);
 
@@ -722,6 +737,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       await setUp.waitFor({ timeout: 60_000 });
       await shots(page, "s12-b1b-step-offer");
       await holdWebAuthn(page, "create", "fail");
+      await expect.poll(() => setUp.isEnabled()).toBe(true);
       await setUp.click();
       await page.getByText("Touch ID isn’t set up").waitFor();
       await shots(page, "s12-b1b-step-cancelled");
@@ -757,12 +773,19 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
   describe("A2 On my server (both layouts)", () => {
     let page: Page;
     let silent: Server;
+    /** A port nothing listens on (bound, then closed). */
+    let closed: Server;
     let diwan: Server;
     let ownerExists = false;
 
     beforeAll(async () => {
       // A server that accepts and never answers: Checking stays on screen.
       silent = createServer(() => undefined).listen(0, "127.0.0.1");
+      closed = createServer().listen(0, "127.0.0.1");
+      await new Promise((resolve) => closed.once("listening", resolve));
+      const closedAddress = closed.address();
+      await new Promise((resolve) => closed.close(resolve));
+      closed.address = () => closedAddress;
       // A Diwan server as the contracts describe it (health, auth status), for Reachable and
       // Owner already exists. Creating the owner on a real server is covered by DIW-115.
       diwan = createServer((request, response) => {
@@ -793,7 +816,9 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       await say(page, url(silent));
       await page.getByText("Checking connection…").waitFor();
       await shots(page, "s12-a2-server-conv-checking");
-      await page.getByText(/Can’t reach this address/).waitFor({ timeout: 30_000 });
+      // Unreachable from a port known to be closed: refused at once, no timeout to wait out.
+      await say(page, url(closed));
+      await page.getByText(/Can’t reach this address/).waitFor();
       await shots(page, "s12-a2-server-conv-unreachable");
       await say(page, url(diwan));
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
@@ -812,7 +837,9 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
       await page.getByRole("button", { name: "Check connection" }).click();
       await page.getByText("Checking connection…").waitFor();
       await shots(page, "s12-a2-server-step-checking");
-      await page.getByText(/Can’t reach this address/).waitFor({ timeout: 30_000 });
+      await field.fill(url(closed));
+      await page.getByRole("button", { name: "Check connection" }).click();
+      await page.getByText(/Can’t reach this address/).waitFor();
       await shots(page, "s12-a2-server-step-unreachable");
       await field.fill(url(diwan));
       await page.getByRole("button", { name: "Check connection" }).click();

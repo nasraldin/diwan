@@ -9278,16 +9278,16 @@
     {
       "id": "en firstRun.chat.codesElsewhere",
       "locale": "en-GB",
-      "message": "Welcome back. Your account was set up on another device, so your recovery codes are there. Keep them safe.",
+      "message": "Welcome back. Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe.",
       "args": {},
-      "expected": "Welcome back. Your account was set up on another device, so your recovery codes are there. Keep them safe."
+      "expected": "Welcome back. Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe."
     },
     {
       "id": "en firstRun.about.codesElsewhere",
       "locale": "en-GB",
-      "message": "Your account was set up on another device. Your recovery codes are the ones you saved there.",
+      "message": "Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe.",
       "args": {},
-      "expected": "Your account was set up on another device. Your recovery codes are the ones you saved there."
+      "expected": "Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe."
     },
     {
       "id": "en firstRun.sessionEnded",
@@ -15967,9 +15967,9 @@
     {
       "id": "ar firstRun.chrome.timeLeft",
       "locale": "ar-u-nu-latn",
-      "message": "تتبقّى دقيقتان",
+      "message": "تتبقّى دقيقتان تقريبًا",
       "args": {},
-      "expected": "تتبقّى دقيقتان"
+      "expected": "تتبقّى دقيقتان تقريبًا"
     },
     {
       "id": "ar firstRun.chrome.minuteLeft",
@@ -18294,16 +18294,16 @@
     {
       "id": "ar firstRun.chat.codesElsewhere",
       "locale": "ar-u-nu-latn",
-      "message": "أهلًا بعودتك. أُعِدّ حسابك على جهاز متصل آخر، فرموز الاسترداد محفوظة هناك. احتفظ بها في مكان آمن.",
+      "message": "أهلًا بعودتك. أُعِدّ حسابك على جهاز آخر. إن كنت حفظت رموز الاسترداد حينها، فاحتفظ بها في مكان آمن.",
       "args": {},
-      "expected": "أهلًا بعودتك. أُعِدّ حسابك على جهاز متصل آخر، فرموز الاسترداد محفوظة هناك. احتفظ بها في مكان آمن."
+      "expected": "أهلًا بعودتك. أُعِدّ حسابك على جهاز آخر. إن كنت حفظت رموز الاسترداد حينها، فاحتفظ بها في مكان آمن."
     },
     {
       "id": "ar firstRun.about.codesElsewhere",
       "locale": "ar-u-nu-latn",
-      "message": "أُعِدّ حسابك على جهاز متصل آخر، ورموز الاسترداد هي التي حفظتها هناك.",
+      "message": "أُعِدّ حسابك على جهاز آخر. إن كنت حفظت رموز الاسترداد حينها، فاحتفظ بها في مكان آمن.",
       "args": {},
-      "expected": "أُعِدّ حسابك على جهاز متصل آخر، ورموز الاسترداد هي التي حفظتها هناك."
+      "expected": "أُعِدّ حسابك على جهاز آخر. إن كنت حفظت رموز الاسترداد حينها، فاحتفظ بها في مكان آمن."
     },
     {
       "id": "ar firstRun.sessionEnded",

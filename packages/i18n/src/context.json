@@ -1526,11 +1526,14 @@
     }
   },
   "firstRun.chat.codesElsewhere": {
+    "unrelatedTerms": ["glossary.device"],
     "where": ["S12 · First run › B2 (resumed)"],
     "note": "This Mac has no first-run record for this Diwan: the owner was created elsewhere, so its recovery codes are not shown or replaced here."
   },
   "firstRun.about.codesElsewhere": {
-    "where": ["S12 · First run › B2 Step by step (resumed)"]
+    "unrelatedTerms": ["glossary.device"],
+    "where": ["S12 · First run › B2 Step by step (resumed)"],
+    "note": "“Another device” is any computer or phone the owner used, said plainly (not the connected-device list)."
   },
   "firstRun.sessionEnded": {
     "where": ["S12 · First run (session ended)"],

@@ -145,7 +145,7 @@ export function ConversationLayout({
           void actions.setUpTouchId();
           return;
         case "skip_touch_id":
-          actions.skipTouchId();
+          void actions.skipTouchId();
           return;
         case "hours_sun_thu":
         case "hours_mon_fri":
