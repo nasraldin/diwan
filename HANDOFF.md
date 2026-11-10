@@ -28,7 +28,8 @@ Branch: `docs/implementation-status-alignment` in `/tmp/diwan-docs-status`. The 
 - Glossary UI tables/catalog keys remain unchanged; new product/planning terms are explanatory prose until their UI/contracts are designed together.
 
 ## Next
-- Owner review of the documentation branch; no push, PR or merge performed.
+- Owner review: https://github.com/nasraldin/diwan/pull/49 (open, not merged).
+- GitHub publishes the local snapshot through the connected service because shell networking is unavailable. Remote commit IDs differ from local history; file-tree equality was verified before opening the PR.
 - Scope implementation designs/tasks for the new Community capabilities before coding.
 - Remove root HANDOFF.md only once a PR is otherwise ready to merge.
 
