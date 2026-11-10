@@ -110,6 +110,20 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
   migrations), i18n catalogs/context kept both sides, ICU fixture and OpenAPI regenerated.
 - PR #48 open: independent review next.
 
+## Verification after the merge (head after aceb2d0)
+- `caffeinate -dims pnpm verify` 07:27–07:35, load 4.14 → 6.93 (1-min 3.06 at the end):
+  `Tasks: 48 successful, 49 total` — server 408, runner 145, contracts 354, adapters 193 (6
+  skipped), i18n 10157, ui 64, policy 403, tokens 249 all pass; desktop 434 passed, 2 failed, both
+  in DIW-111's tests: `server-connection.test.ts` “says create the owner…” (no answer from a local
+  test server, timed out) and `first-run.e2e` B1b (“Touch ID isn’t set up” not shown in 30 s).
+  `shell.e2e` (DIW-113/114): 13/13 passed in the same run.
+- Rerun of those two files under `caffeinate -dims` (07:36–07:39): `server-connection` passed;
+  `first-run.e2e` failed a different test at `electron.launch` (60 s connecting to the app's
+  debugger on loopback). `pmset -g log` shows the Mac still entering maintenance sleep despite
+  caffeinate (sleep 07:35:27, wake 07:35:55, sleep 07:38:49) — the lid is presumably closed, which
+  caffeinate can't override. Both failing files are DIW-111's and touch none of DIW-114's code;
+  they need a run with the Mac awake (owner).
+
 
 ## Test reliability notes
 **`apps/runner` `reconnect.e2e` — root cause: the Mac was asleep, not DIW-114.** The machine was
