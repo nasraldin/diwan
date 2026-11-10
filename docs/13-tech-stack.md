@@ -1,6 +1,6 @@
 # 13 · Tech stack
 
-Chosen for maturity and wide adoption, so that we do not hit limits later. Rationale lives in the [ADRs](adr/README.md).
+This table includes both implemented and planned technology choices. Installed dependencies are defined by the workspace manifests and `pnpm-workspace.yaml`; a choice listed here is not evidence that its integration exists. Current implementation boundaries are in the [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot). Rationale lives in the [ADRs](adr/README.md).
 
 ## 1. Summary
 
@@ -14,7 +14,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Database | **PostgreSQL + Drizzle ORM** (driver `pg`; `drizzle-kit` generates migrations) | Relational state + append-only events; `LISTEN/NOTIFY` wakes the event stream ([03 §2.1](03-architecture.md)) |
 | Orchestration | **Temporal** (TypeScript SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
-| Auth | **argon2id** from `node:crypto` (passwords, `m=65536,t=3,p=4`), **`@simplewebauthn/server`** 14.1.0 (passkeys/Touch ID; the only auth dependency), TOTP (RFC 6238) on `node:crypto`, **AES-256-GCM** from `node:crypto` for secrets kept at rest (TOTP secrets, code-host tokens), rotating refresh tokens | Single owner, strong defaults, one dependency — [ADR-0014](adr/0014-owner-account-and-device-sessions.md) |
+| Auth (current owner model) | **argon2id** from `node:crypto` (passwords, `m=65536,t=3,p=4`), **`@simplewebauthn/server`** 14.1.0 (passkeys/Touch ID; the only auth dependency), TOTP (RFC 6238) on `node:crypto`, **AES-256-GCM** from `node:crypto` for secrets kept at rest (TOTP secrets, code-host tokens), rotating refresh tokens | Single owner, strong defaults, one dependency — [ADR-0014](adr/0014-owner-account-and-device-sessions.md) |
 | Code hosts | **Octokit** + GitHub App (manifest flow), **@gitbeaker/rest** (GitLab REST v4, self-hosted), `simple-git` + git CLI | `packages/codehosts` behind one interface — ADR-0008 |
 | Embedded control plane | Electron main process supervises the API (in a vendored **Node.js** child, because Electron's BoringSSL has no argon2), embedded Postgres (`embedded-postgres`) and the Temporal dev server (**Temporal CLI** `temporal server start-dev`, vendored); Electron **45.2.3** | Mac-only mode without Docker ([03 §2.7a](03-architecture.md)) |
 | Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
@@ -32,7 +32,7 @@ Chosen for maturity and wide adoption, so that we do not hit limits later. Ratio
 | Lint & format | **ESLint** (flat config) + **typescript-eslint** (strict, type-aware), **Prettier** | One shared config in `packages/eslint-config` |
 | Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots; the desktop launch test drives Electron with `playwright-core` 1.65.0), Swift Testing | Server tests run against a real Postgres: `embedded-postgres` (the same engine the desktop embeds), or `DIWAN_TEST_DATABASE_URL` for another one such as the Compose container |
 | Packaging | Docker Compose (server), **electron-builder 26.18.0** (desktop, macOS `.app`, [03 §2.7b](03-architecture.md)), Xcode Cloud / TestFlight (iOS) | |
-| Network | **Tailscale** | No public exposure |
+| Network | Current private deployment: **Tailscale** and the transport rules in ADR-0015 | Target Community must also support local/on-premises and air-gapped networks; new transport support needs a security design |
 
 ## 2. Repository layout
 
@@ -109,3 +109,11 @@ Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan its
 - **Vendored programs** (`apps/desktop/src/vendor/manifest.ts`): the desktop app ships the Temporal CLI (1.10.0) and Node.js (the `.nvmrc` version, for the API). Nothing is downloaded at run time. Each archive is pinned by the SHA-256 from the project's own checksum file (Temporal's `checksums.txt` on the GitHub release; Node.js's `SHASUMS256.txt`) and verified before it is extracted; only the one program is kept, and it is pinned by its own SHA-256 too, so a copy already in `vendor/` that differs (stale or altered) is refused, by the tests and by packaging. `pnpm --filter @diwan/desktop vendor` fetches them into `apps/desktop/vendor/` (git-ignored); the desktop tests do the same. To upgrade, change version, URLs and checksums together from the upstream checksum files.
 - Schema changes: edit `apps/server/src/db/schema.ts`, run `pnpm --filter @diwan/server db:generate`, commit the SQL in `apps/server/drizzle`. A test fails when the schema and the migrations differ.
 - TypeScript 7 builds and type-checks every workspace. `packages/eslint-config` alone uses TypeScript 6.0 (catalog `lint`), because typescript-eslint needs the classic compiler API that TypeScript 7 no longer ships. Move it to 7 when typescript-eslint supports it.
+
+## 6. Community dependency and platform rules
+
+Mandatory Community dependencies must be open source, self-hostable and usable without a paid scale/collaboration tier or required hosted account. Prefer permissive licences where practical. Review every new runtime, driver, image, viewer and bundled tool for compatibility, redistribution, offline installation and attribution before adding it. Optional cloud connectors use the user's own service accounts; they do not become core requirements.
+
+The [platform requirements](02-product-requirements.md#217-community-platform-expansion) identify new capabilities, not an approved dependency list. Tart, QEMU, containers, Android SDK, xtool, Monaco and LibreOffice are integration targets subject to host/toolchain and licence review. Graph/vector storage, environment adapters, database drivers and extension loading remain open implementation choices. Do not create the illustrative package tree from the product discussion as empty packages.
+
+Public extension APIs and their SDK remain Community. Commercial modules belong in a separate repository and must not enter Community's dependency graph. See [24](24-extensions-and-distributions.md).

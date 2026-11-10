@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+> **Design scope:** this navigation and S01–S17 describe the earlier control-room interface. [ADR-0016](adr/0016-community-and-enterprise.md) broadens the product. Team access, intelligence, databases, QA, environments and integration work need their own screen/interaction specs; do not force them into the existing five-view layout or claim their designs are complete. Community and Enterprise share one shell ([24](24-extensions-and-distributions.md)).
+
 ## 1. UX principles
 
 | # | Principle | In practice |

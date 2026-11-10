@@ -1,5 +1,7 @@
 # 18 · Diwan Assistant · مساعد ديوان
 
+> **Product scope:** the Assistant, local-model support, routing and basic mode belong to Community. This feature remains planned. [ADR-0016](adr/0016-community-and-enterprise.md) broadens its audience to teams; future queries and actions must use the caller’s project membership and authority, not assume that every caller is the installation owner.
+
 The Assistant is Diwan's own agent — the one you talk to. It is the user-facing side of the **Manager** role ([06](06-agents-and-providers.md)).
 
 Screen: [S16 Assistant](screens/S16-assistant.md). Entry points: ⌘K "Ask Diwan" ([S10](screens/S10-command-palette.md)), Assistant panel (desktop/web), Ask button + voice (iOS), Telegram bot.
@@ -73,7 +75,7 @@ If no account can answer (all cooling/exhausted/offline), the Assistant switches
 | usage today · الاستهلاك اليوم | Usage card |
 | help · مساعدة | List of basic commands |
 
-Implemented with a small intent grammar + entity extraction (task keys, PR numbers, workspace/project names) — no model needed. Optional **local model** (e.g. Ollama on the homelab) as the last chain step restores full answers offline.
+Implemented with a small intent grammar + entity extraction (task keys, PR numbers, workspace/project names) — no model needed. Community supports a **local model** (for example through a self-hosted runtime) for offline answers. The user chooses whether to install it; full offline answers require that model and runtime to be available. No cloud fallback is mandatory.
 
 ## 5. Setup mode (first run)
 - Becomes available right after **C1** if an agent is usable; otherwise the panel shows "Connect an agent account (step C3) and I'll help" plus basic mode.

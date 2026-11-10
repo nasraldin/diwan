@@ -1,5 +1,7 @@
 # S12 · First run (Parts A–B) · التشغيل الأول
 
+> **Current flow:** this spec covers the existing single-owner foundation. Community team onboarding, membership and distributed project authority are accepted product scope but need separate screen designs ([17 §11](../17-first-run-and-project-lifecycle.md#11-community-setup-and-team-growth)). Do not infer a permanent one-user product limit from these screens.
+
 > **v2 — Direction D, macOS 27 language (ADR-0011).** Same journey and copy as v1 (A1 → A2 → A2 server → B1 → B1b → B1c → B2 → B3 → Sign in), plus **B3b Agent freedom**. Two layouts, switchable from the toolbar: **Conversation** (default — Diwan asks, answers arrive as quick replies or inline choice cards, "Your Diwan so far" fills in the glass sidebar, rich panels open on the right) and **Step by step** (same steps as pages, numbered step list in the glass sidebar). Welcome and Sign in are pure brand — no card.
 
 **Purpose:** create the owner and the first workspace with the fewest possible questions, then hand over to the workspace Overview (S14). Flow and rules: [17 · First run & project lifecycle](../17-first-run-and-project-lifecycle.md).

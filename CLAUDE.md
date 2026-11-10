@@ -1,6 +1,6 @@
 # CLAUDE.md — rules for Claude Code working on Diwan (same as AGENTS.md)
 
-You are working on **Diwan**, a personal control room for AI coding agents. Read this file fully before making changes.
+You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. Read this file fully before making changes.
 
 ## 1. Read first
 1. [`README.md`](README.md) — what Diwan is.
@@ -9,6 +9,7 @@ You are working on **Diwan**, a personal control room for AI coding agents. Read
 4. [`docs/glossary.md`](docs/glossary.md) — use these exact terms and identifiers.
 5. [`docs/19-voice-and-copy.md`](docs/19-voice-and-copy.md) — how to write every user-facing string: natural English, and natural Modern Standard Arabic with no dialect and no word-for-word translation.
 6. [`docs/16-conventions.md`](docs/16-conventions.md) — git, code, i18n and test rules.
+7. [`docs/23-editions-and-commercial-boundary.md`](docs/23-editions-and-commercial-boundary.md) and [`docs/adr/0016-community-and-enterprise.md`](docs/adr/0016-community-and-enterprise.md) — edition boundaries and the adopted product scope. Do not confuse planned Community features with the current single-owner implementation.
 
 ## 2. How to work
 - Work only inside your task branch/worktree. Never push to `main`.

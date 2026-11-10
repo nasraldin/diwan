@@ -4,6 +4,54 @@ Each phase ends with something usable daily. Task IDs (`DIW-###`) become the fir
 
 Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work starts. FR/US references point to [02](02-product-requirements.md).
 
+## Current implementation snapshot
+
+Source inspection on 2026-11-10, based on `aceb2d0`. The Community/Enterprise vision adopted in ADR-0016 does not change this source baseline; its expanded capabilities remain planned. **Implemented** below means code is present, not that all task acceptance criteria, local checks or CI have been verified in this documentation pass. The phase tables remain the delivery plan; their task rows are not completion checkboxes.
+
+| Area / task | Source state | Evidence and limits |
+|---|---|---|
+| Foundation, contracts, tokens and i18n (DIW-101–104) | Implemented | Workspace manifests; `packages/contracts/src/api`, generated OpenAPI/Swift client; `packages/tokens`; `packages/i18n`. Schemas for future entities do not imply their features exist. |
+| API and owner auth (DIW-105–106) | Implemented | `apps/server/src/app.ts` registers health, events, owner/auth/devices, runners, runs and workspace routes. Projects, board, Assistant and approval routes are not registered. |
+| Embedded control plane and packaging (DIW-107/107b) | Implemented | `apps/desktop/src/control-plane`, `src/packaging` and `electron-builder.config.mjs`. Starts Postgres, Temporal dev server and API; starting Temporal is not an implemented workflow worker. Signing/passkey limits: [14 §5](14-security-and-privacy.md#5-desktop-app-signing). |
+| Runner and adapters (DIW-108–110) | Implemented | `apps/runner/src/{runner,runs,outbox,home,git}.ts`; Claude Code and Codex in `packages/adapters/src`. Checkpoints and handoff checks already exist; automatic cross-provider continuation remains planned. |
+| First run (DIW-111) | Implemented with documented gaps | `apps/desktop/src/renderer/first-run`, `sign-in.tsx`; [S12 implementation](screens/S12-onboarding.md#implementation-diw-111). Creates the first workspace, then opens Home. |
+| Workspace overview (DIW-112) | Planned | S14 checklist and embedded local-runner setup are not built. An existing runner can be enrolled separately. |
+| Desktop shell and local-folder runs (DIW-113) | Implemented in part | `apps/desktop/src/renderer/{app,home,run-view,start-run}.tsx`; [S01](screens/S01-home.md#implementation-diw-113) and [S04](screens/S04-run.md#implementation-diw-113) specify remaining sections/actions. Routes currently cover Home and Run only. |
+| Usage (DIW-114) | Partial foundation | Run usage events and summed run usage exist; a dedicated Usage view is not built. |
+| Server deployment (DIW-115) | Implemented | [Compose and backup/restore guide](../deploy/README.md); no deployment was exercised in this pass. |
+| Policy engine (DIW-401) | Standalone implementation | `packages/policy/src/{decide,conditions,explain,change}.ts`. Apps do not import it yet; workflow integration, approvals and full runner enforcement are pending. Existing adapter restrictions are not the complete policy system. |
+| Catalog validation (DIW-512) | Implemented | `packages/i18n/src/{validate,icu,context,skeleton}.ts` and shared format fixtures. Runtime text editing/publishing and language packs (DIW-513–516) remain planned. |
+| Workflows, code hosts and main CLI | Scaffold only | `apps/workflows/src/index.ts`, `packages/codehosts/src/index.ts`, `apps/cli/src/index.ts` export empty surfaces. The separate `diwan-runner` CLI is implemented. |
+| Board, Assistant, mobile/web clients, notification service and Notch | Planned | Contracts/designs exist for portions of these features. `apps/ios`, `apps/web`, `apps/android`, `packages/assistant`, `packages/notch-geometry` and `packages/notch-native` do not exist yet. Auth notifications are recorded by `apps/server/src/auth/notify.ts`; general routing/delivery is pending. |
+
+Historical design evidence and implementation plans describe their own starting points. Use this snapshot and the linked source/spec implementation sections for current status; do not infer completion from a Figma frame, task number or unchecked historical plan.
+
+## Community and Enterprise delivery track
+
+The personal control-room plan below is the starting point for the broader product adopted in [ADR-0016](adr/0016-community-and-enterprise.md). Existing DIW task IDs remain stable. They do not cover the whole new vision, and none of the expanded capabilities become implemented by appearing in this track.
+
+| Stage | Delivery outcome | Gate before moving on |
+|---|---|---|
+| 1 · Community MVP | Reliable agents, isolated execution, a native board and project import | A real project completes the supported workflow with checkpoints and verifiable results; stronger isolation work extends the current worktree baseline |
+| 2 · Engineering tools | Code intelligence, QA, Database Studio and document/file tools | Source-linked intelligence, revision-bound test evidence, safe database access and usable viewers/editors on the supported platform matrix |
+| 3 · Connected teams | Project membership/RBAC, shared authority, ordinary connectors, two-way sync and full migration | Two-user/node collaboration, access isolation, conflict recovery and migration reconciliation work without Enterprise |
+| 4 · Extension readiness | Public, versioned extension APIs and Enterprise licensing infrastructure | Community builds independently; module authorisation, offline licensing, safe expiry and export/downgrade have evidence |
+| 5 · Enterprise administration | Corporate identity, fleet management and central governance | Organisation policies do not weaken Community project permissions; disconnected customer operation is verified |
+| 6 · Enterprise programmes | Compliance, portfolio analytics and supported operations | Retention, attestations and reporting have their own acceptance plans; support offers state their actual commitments |
+
+Local/on-premises operation, offline installation, security, observability, data portability and EN/AR quality apply throughout. Local-model support belongs in Community; a user may still choose cloud providers. DEV/QA/PP/PROD delivery and gates stay Community and build on project, QA and policy foundations. Stage order does not make ordinary environment or integration capability a paid dependency.
+
+Prepare extension and data boundaries from the start, but do not build commercial modules ahead of the Community product. Split each new capability into scoped tasks with its domain/auth decisions and acceptance evidence before implementation. The capability requirements are [FR-64–75](02-product-requirements.md#217-community-platform-expansion); concrete task keys and estimates are not assigned by this documentation change.
+
+### Reconciliation with the existing phase plan
+
+- DIW-111/113 already provide first-run and desktop run-view foundations; DIW-112/114 remain unfinished.
+- DIW-201–221 cover the initial host/board/Assistant scope. External work-system sync, full migration and team authority need additional work; the existing tasks do not imply those features.
+- DIW-401 implements a standalone policy engine. Team roles, organisational policy distribution and backend module entitlements are separate integration/design work.
+- DIW-509 is the local-model integration task. Its old “optional” wording means installation is the user's choice, not that offline AI support is excluded from Community.
+- DIW-211/212 have partial foundations in the current runner. Additional containers/VMs, QA and deployment environments require their own tasks and evidence.
+- Mobile, web and Notch work retain their existing dependencies. No current screen or package is renamed to match an illustrative future package tree.
+
 ## Phase overview
 
 | Phase | Goal | You can… | Exit criteria |
@@ -128,7 +176,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-506 | Adapters: opencode, gemini-cli | M | Contract tests pass |
 | DIW-507 | Usage view complete (charts, budgets, per task) | S | Per S08 |
 | DIW-508 | ⌘K command palette full (actions + Ask Diwan) | S | Per S10 |
-| DIW-509 | Optional local model (Ollama) as last Assistant chain step | S | Full answers with no cloud provider |
+| DIW-509 | Community local-model support (Ollama candidate), installed at the user’s choice | S | Full answers with a compatible local model and no cloud provider; absent model reported clearly |
 | DIW-510 | **Move to server** migration (embedded → self-hosted) | M | Data counts verified; runners re-pointed; devices re-sign-in |
 | DIW-511 | Architect "study this codebase" for imported projects | S | Produces AGENTS.md + overview as a change request |
 | DIW-512 | *(planned, [21](21-languages-and-text.md))* `validateCatalog` + `context.json` (with protected groups) + ICU-subset rule (incl. `=N` selectors) in `packages/i18n`; package tests use it (can start any time) | S | Every §5 error and warning has a test; built-ins pass with none; shared plural/format fixture file |

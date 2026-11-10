@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+> **Scope:** the existing owner/session, runner and transport controls below remain the current baseline. [ADR-0016](adr/0016-community-and-enterprise.md) broadens the target to teams and disconnected installations; it does not relax these controls or implement a new trust model. New requirements are in [Community and Enterprise security direction](#community-and-enterprise-security-direction).
+
 Diwan executes code-writing agents with access to repositories and credentials. Security is a product feature, not an add-on.
 
 Security maintainer, supported versions and how to report a vulnerability (GitHub private vulnerability reporting): [security policy](../SECURITY.md).
@@ -93,7 +95,7 @@ Decided in [ADR-0015](adr/0015-runner-identity-and-channel.md).
 
 ## 4. Privacy
 
-- Single user; no telemetry leaves your infrastructure.
+- Current implementation: one owner per server. No telemetry leaves your infrastructure. Community team access is planned; no telemetry service becomes mandatory in either edition.
 - Provider data handling follows each provider's terms; Diwan shows which provider saw which task.
 - Logs retained 90 days by default; configurable.
 
@@ -120,3 +122,15 @@ The packaged app ([03 §2.7b](03-architecture.md)) signs every Mach-O in it (Ele
   - `webauthn-origin.e2e.test.ts` runs Chromium's real WebAuthn on the page with no authenticator: the RP ID `diwan.localhost` is accepted from `https://app.diwan.localhost`, while `localhost`, `example.com` and another subdomain are refused with `SecurityError`.
   - That Chromium refuses a custom-scheme origin (`diwan://`) and the RP ID `localhost` from `https://app.localhost` was a manual spike (DIW-111 HANDOFF), not a test.
 - **Recovery codes on the clipboard** (first run B1c *Copy*) are cleared after two minutes if the clipboard still holds them (`src/main/clipboard.ts`); the saved file is written 0600.
+
+## Community and Enterprise security direction
+
+Community includes secure authentication, project membership/RBAC, encryption, secrets handling, approvals, local audit history and export. These are foundations of a usable product. Enterprise adds corporate identity provisioning, organisational governance, central reporting and formal compliance/evidence-retention programmes.
+
+Before team access ships, define and verify project isolation, identity across nodes, revocation, approval ownership and the relationship between project authority and policy locks. A user's membership, an agent profile and a runner identity grant different kinds of access. Preserve audit attribution during migration from the current owner model.
+
+Local and air-gapped installations must have a supported secure path without Tailscale, vendor telemetry, hosted licence checks or external identity services. Existing code still enforces its documented transport rules; changing them needs a reviewed implementation. Platform passkeys may have signing/domain prerequisites; offline deployments must retain secure local sign-in and recovery without requiring public network access at runtime. Do not promise every authenticator works in every disconnected environment.
+
+Code indexes, embeddings, database results, documents and test artifacts introduce new sensitive stores. Define their locations, project access, redaction, model exposure, retention and deletion before implementation. Preview/conversion tools run on untrusted files and need their own isolation. Core secret protection and audit must remain available when Enterprise modules are absent or expired.
+
+Enterprise module authorisation and licence checks belong in the backend. Expiry must preserve data and basic Community access/export. Air-gapped activation and renewal follow [24](24-extensions-and-distributions.md#4-licence-lifecycle); its cryptographic format and recovery design are still pending.

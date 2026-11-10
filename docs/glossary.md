@@ -17,7 +17,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Bug | Bug | خلل | `bug` | Defect, treated as a task |
 | Acceptance criteria | Acceptance criteria | معايير القبول | `acceptanceCriteria` | Checklist that defines done for an item |
 | Dependency | Depends on / Blocks | يعتمد على / يحجب | `dependency` | Ordering between items |
-| Owner | Owner | المالك | `owner` | The single user account of a Diwan server |
+| Owner | Owner | المالك | `owner` | The initial installation account; currently the only account supported by the server. Planned team membership does not make every user an Owner |
 | Device | Device | جهاز متصل | `device` | A phone, Mac or browser the owner signs in on; can be revoked. Plural: الأجهزة المتصلة. Not a Machine |
 | Session | Session | جلسة | `session` | One signed-in period on one device |
 | Passkey | Passkey | مفتاح المرور | `passkey` | Touch ID / Face ID credential |
@@ -130,3 +130,9 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Layout | التخطيط | How a flow is shown: *Conversation* (محادثة) or *Step by step* (خطوة بخطوة) |
 | Panel | لوحة | A rich control opened by a step (e.g. Agent freedom) beside the chat or as the page |
 | So far | حتى الآن | The rail summarising answers given in the current flow |
+
+## Edition and planning terminology
+
+Diwan Community (نسخة ديوان المجتمعية, CE) is the complete Apache-2.0 edition. Diwan Enterprise (نسخة ديوان للمؤسسات, EE) adds commercial organisation-wide governance and support. These product names are not current UI catalog keys; add any new UI terms and their keys together when their screens are implemented.
+
+Use “user” for a person, “device” for a signed-in client and “runner” for the execution service. The planned node and project-authority concepts are defined in [collaboration](platform/collaboration-and-authority.md); their contract identifiers and UI catalog terms are not decided yet. Do not reuse `Runner`, `Owner` or `AgentProfile` to mean them.

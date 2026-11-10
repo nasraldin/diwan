@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+> Agent execution, discovery and supervision belong to Community ([23](23-editions-and-commercial-boundary.md)). The existing Claude Code/Codex adapters are implemented; provider orchestration and the broader working styles below remain planned. See the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot).
+
 ## 1. Concepts
 
 - **Provider** — a tool/vendor that can execute coding work: Claude Code, OpenAI Codex, Gemini CLI, opencode, and others later (Antigravity when it offers a headless mode).
@@ -136,3 +138,11 @@ Adapters report usage as `usage` events, each the usage since the previous one (
 - Two runs never write the same branch at the same time.
 - Dispatcher avoids parallel tasks whose declared paths overlap (Planner declares expected paths; conflicts → sequential).
 - Each provider account has a max-concurrency setting (subscriptions often allow few parallel sessions).
+
+## 9. Working styles and offline intelligence
+
+Community supports assisted, supervised and autonomous work. These describe how much work the person delegates, not a second set of permission modes. Keep action-level Off/Ask/Notify/Auto and the existing Supervised/Balanced/Autopilot presets; any UI mapping between working styles and presets needs a specific design.
+
+Discover installed agents, show which are usable and let the user choose provider/model chains. Use an available capable model for planning and judgement, while the deterministic dispatcher owns assignment, retries, concurrency and budgets. No persistent model session owns project state.
+
+Local-model support is a Community requirement. Installing models is optional; offline AI works only when a compatible local runtime and model are available. Setup and deterministic basic controls still work without either. Never silently switch to a paid API or download large model files without the user's explicit choice and applicable policy. Enterprise can administer approved configurations centrally; it cannot make discovery, delegation or autonomous execution paid-only.

@@ -45,7 +45,7 @@
 
 ## 7. Licence
 - Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"` and keeps `"private": true`, which only stops the packages being published to npm.
-- Contributions are accepted under Apache-2.0 (section 5 of the licence). Everything in this repository is Apache-2.0. Any future enterprise-edition code lives in a separate repository under its own commercial licence, never in this one ([README](../README.md#licence)).
+- Contributions are accepted under Apache-2.0 (section 5 of the licence). Everything in this Community repository remains Apache-2.0. Enterprise implementation lives in a separate commercially licensed repository. Community must build independently and retain the complete engineering capabilities in [23](23-editions-and-commercial-boundary.md); use the public extension boundary in [24](24-extensions-and-distributions.md).
 - Code copied from elsewhere keeps its licence and attribution; check it is compatible with Apache-2.0 before you add it, and say where it came from in the PR.
 
 ## 8. CI
@@ -56,3 +56,11 @@
 - A change to `ci.yml` or those scripts runs everything, and so does a change to a Turborepo global dependency (`turbo.json`, the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `tsconfig.base.json`, `eslint.config.js`). If the `changes` job does not succeed, both jobs ignore its outputs and run in full.
 - `turbo.json` is the one list of what each task reads (`futureFlags.affectedUsingTaskInputs`). **A task that reads a file outside its package must declare it** in its `inputs` (`$TURBO_ROOT$/…`), or `--affected` will skip it when only that file changes: the i18n glossary test declares `docs/glossary.md`, the desktop tests declare `deploy/**`. Check with `TURBO_SCM_BASE=origin/main pnpm turbo run test --affected --dry-run`.
 - Skipped jobs report success, so `verify` and `swift client` can be required checks. `swift-tokens.yml` keeps its own `paths` filter and is not required ([13](13-tech-stack.md)).
+
+## 9. Product status and edition boundaries
+
+- Separate implemented behaviour, accepted target requirements and open design decisions. Use the [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) for source status; a requirement or Figma design is not completion evidence.
+- The [edition document](23-editions-and-commercial-boundary.md) owns feature allocation. Area documents own behaviour; the roadmap owns delivery order. Link between them instead of copying the whole edition matrix.
+- New mandatory Community dependencies need an open-source licence and self-hosting review. A commercial tier, hosted subscription or Enterprise module must not be needed for Community scaling or collaboration.
+- Public extension contracts belong in Community; proprietary implementation does not. Review dependency direction before adding an Enterprise-facing API.
+- Preserve accepted ADRs as decision history. Record a superseding decision and update the index and maintained area docs when the product direction changes.

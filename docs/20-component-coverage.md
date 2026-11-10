@@ -115,7 +115,7 @@ These are behavior conflicts; this pass records them rather than silently select
 
 [Coverage review and screenshots](design-evidence/DESIGN-COVERAGE/README.md) cover all new variant axes in both languages/themes, plus optional delivery error content and Disabled/Error account specimens. Master IDs and counts are recorded above. No Figma Agent, Figma AI generation, dependency changes, publishing or production-code changes were used.
 
-The new families define visual composition and editable properties. Their buttons do not execute actions; secure input, keyboard/disclosure semantics, policy evaluation, formatting, status changes and dynamic numeric geometry require application implementation and tests. This repository has no executable app/test configuration yet; no runtime/lint/type-check/CI pass is claimed.
+The new families define visual composition and editable properties. Their buttons do not execute actions; secure input, keyboard/disclosure semantics, policy evaluation, formatting, status changes and dynamic numeric geometry require application implementation and tests. At the time of this 2026-10-29 audit, the repository had no executable app/test configuration; no runtime/lint/type-check/CI pass was claimed for that design work. Current implementation status is in the [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot).
 
 ## Owner screenshot references · approved and built
 

@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+> **Implementation status:** this document includes the target architecture. The [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) separates existing source from planned features. In particular, Temporal workflows, code-host connectors, the Assistant and general notification delivery are not implemented; the policy engine is standalone.
+
 ## 1. Three planes
 
 ```mermaid
@@ -37,7 +39,7 @@ flowchart TB
   WF --> NOTI
   NOTI --> APNS --> I
   R1 & R2 & R3 <-- outbound WebSocket --> API
-  WF <-- activities --> R1 & R2 & R3
+  %% Runners receive commands through the API RunnerHub, not as Temporal workers.
   R1 & R2 & R3 <--> GH
   API <-- webhooks --> GH
 ```
@@ -54,7 +56,7 @@ flowchart TB
 
 ### 2.1 API server (`apps/server`)
 - REST (OpenAPI generated from Zod schemas in `packages/contracts`) + WebSocket stream of events.
-- Auth: one owner account with a session per device ([ADR-0014](adr/0014-owner-account-and-device-sessions.md), §2.1a). All traffic over Tailscale.
+- Current auth: one owner account with a session per device ([ADR-0014](adr/0014-owner-account-and-device-sessions.md), §2.1a), deployed privately using the documented network controls. Team access and deployment options follow [ADR-0016](adr/0016-community-and-enterprise.md) and §7; they are not implemented yet.
 - Publishes every state change as an event on the WebSocket (`task.updated`, `run.event`, `approval.created`, `notification.created`, `runner.updated`, `provider_account.updated`, …).
 - Sends APNs pushes and exposes webhooks for code hosts (GitHub, GitLab) and Telegram.
 
@@ -168,7 +170,7 @@ Conversation store, per-message routing (quick/deep, account selection, fallback
 - **ProjectProvisionWorkflow**: steps P1–P11 of [17 §6.3](17-first-run-and-project-lifecycle.md), each idempotent, retry from failed step.
 - **CloneWorkflow**: ensures a project clone exists on a machine before its first run there.
 - **DriftCheckWorkflow**: daily host-settings check per project.
-- Activities run on runners (`agent.run`, `git.*`) or on the server (`policy.decide`, `notify.send`, `github.*`).
+- Planned server-side activities send agent/git commands through `RunnerHub`; runners execute them over their outbound WebSocket and are not Temporal workers ([ADR-0015](adr/0015-runner-identity-and-channel.md)). Policy, notification and code-host activities run on the server. `apps/workflows` is currently a scaffold.
 
 ### 2.3 Policy engine (`packages/policy`)
 - Pure, total function `decide(action, context, rules) → Decision { mode, risk, ruleId, scope, lock, chain, refusal, … }`; `explain(decision, t)` renders it; `checkPolicyChange` vets proposed rule changes ([07 §6](07-settings-and-policies.md)).
@@ -370,3 +372,20 @@ network: Tailscale tailnet (server, runners, iPhone, laptop)
 | Phone offline | Approvals wait; escalation to the next channel per routing |
 | Embedded part crashes or hangs (Mac mode) | Restarted with backoff; a crash loop stops everything with `crash_loop` and **Try again** (§2.7a) |
 | Desktop app force-quit or crashes (Mac mode) | Guards stop Postgres and Temporal, the API exits; the next start cleans up anything left (§2.7a) |
+
+## 7. Community platform direction
+
+[ADR-0016](adr/0016-community-and-enterprise.md) extends the personal control plane into a complete Community engineering platform. The three-plane separation remains useful: clients present work, the control plane accepts authoritative changes, and runners execute authorised work. The single-owner API and storage boundaries described above are the current foundation, not the final collaboration design.
+
+| Concern | Ownership and next design |
+|---|---|
+| Collaboration | Project membership, human roles and authority across nodes: [collaboration](platform/collaboration-and-authority.md). A runner is not a second project authority. |
+| Intelligence and databases | Revision-aware code graphs/search and scoped database access: [intelligence and Database Studio](platform/intelligence-and-databases.md). Define index locations and data access before implementation. |
+| Execution, QA and delivery | Isolated runtime adapters, test cases/evidence and environment-specific deployments: [quality and environments](platform/quality-and-environments.md). Worktree isolation alone does not satisfy OS isolation. |
+| External systems | Versioned authority mappings, connector state, sync and migration: [integrations](platform/integrations-sync-and-migration.md). External task state cannot overwrite Git/CI evidence. |
+| Files and evidence | Editors/viewers and permission-checked artifacts: [documents](platform/documents-and-artifacts.md). Declare storage, preview and export boundaries. |
+| Enterprise | Optional modules through public APIs; no private imports in Community: [extensions and distributions](24-extensions-and-distributions.md). |
+
+Retain TypeScript, pnpm/Turborepo, Fastify, Zod, PostgreSQL/Drizzle, Temporal and the existing adapter seam. The new vision does not select a graph database, vector store, replication protocol, VM manager or plugin loader. Choose those in scoped ADRs against the licence, offline-operation and security requirements.
+
+Community must function as a standalone installation without a vendor cloud. Team use adds authenticated access and explicit project authority, not an assumption that every installation replicates everything. Resolve node identity, conflicts, authority transfer and revocation before distributed writes ship. Enterprise adds organisation-wide control without replacing Community's project-level permissions or execution path.

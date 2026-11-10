@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+> **Scope:** these fields describe the existing contract baseline and earlier feature schemas. [ADR-0016](adr/0016-community-and-enterprise.md) adds Community collaboration and engineering capabilities; it does not add their entities to the code. The single-owner restriction remains implemented until a reviewed auth/domain migration replaces it. [Future domain work](#6-community-domain-evolution) is separate below.
+
 Entities, their key fields, and the state machines every client renders. Field names here are the canonical code identifiers (`packages/contracts`).
 
 ## 1. Entity map
@@ -285,3 +287,11 @@ Conventions:
 - Working hours and policy time windows share one shape, `WeeklyWindow`; token counts share `TokenUsage` and `RunUsage`.
 - **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp`, `recoveryCodes` and the lock state (`failedAttempts`, `lockCount`, `lockedUntil`); `Device` leaves out `keyHash`; `Session` leaves out the token hashes, `accessExpiresAt`, `refreshedAt` and `revokedAt`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `DeviceRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
 - The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema, and a path per route in `apiRoutes`, [03 §2.1](03-architecture.md)). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`, and CI builds and tests it on every PR. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.
+
+## 6. Community domain evolution
+
+The expanded product needs models for membership and human roles, participating nodes and project authority, code indexes/graphs, database connections, test cases/executions, delivery environments, external record mappings/conflicts, documents/artifacts and extension compatibility. Their requirements live in the [platform documents](02-product-requirements.md#217-community-platform-expansion).
+
+Do not add speculative fields to `Owner`, treat an `AgentProfile` as a user role, or turn `Runner` into an authority node. Each implementation must define ownership, identifiers, state transitions, permissions, event versions, retention and export before adding contracts or migrations. Migrate existing owner/device sessions explicitly; do not silently convert them into team-wide permissions.
+
+Enterprise modules may add organisational policy and reporting records through public contracts. Community records must remain readable and exportable when those modules are absent. The edition is not a field that bypasses project authorisation.

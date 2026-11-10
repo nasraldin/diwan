@@ -109,7 +109,7 @@ Force-push only your own branch, never `main`.
 
 Diwan is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree that your contribution is licensed under Apache-2.0, as section 5 of the licence describes. You keep the copyright in your contribution.
 
-Diwan follows an open-core model. Everything in this repository is Apache-2.0, and pull requests to it land under Apache-2.0. An enterprise edition may follow later; if it does, its code will live in a separate repository under its own commercial licence and never in this one. Nothing about it is decided yet.
+This is the Community repository. Everything here, including contributions, the public extension SDK and Community-owned connectors, remains Apache-2.0. Enterprise implementation belongs in a separate commercially licensed repository. Follow the accepted [edition boundary](docs/23-editions-and-commercial-boundary.md) and [extension architecture](docs/24-extensions-and-distributions.md): Community must build and run independently, and collaboration, QA, integrations and other core engineering capabilities must not depend on Enterprise code or a licence check. Third-party code keeps its own compatible licence and attribution.
 
 ## Code of Conduct
 

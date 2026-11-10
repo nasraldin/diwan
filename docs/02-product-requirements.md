@@ -1,18 +1,24 @@
 # 02 · Product requirements (PRD)
 
-Version 0.1 · Owner: Nasr · Status: agreed baseline
+Version 0.2 · Owner: Nasr · Status: accepted Community/Enterprise direction, 2026-11-10
 
 Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks.md) and [screen specs](screens/README.md).
 
-## 1. Scope summary
+## 1. Scope and delivery
 
-| In scope (v1) | Out of scope (v1) |
+The product vision now includes a complete Community engineering platform and optional Enterprise governance modules ([ADR-0016](adr/0016-community-and-enterprise.md)). The [edition matrix](23-editions-and-commercial-boundary.md#2-feature-allocation) owns the allocation; this PRD owns requirements. The [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) owns current source status.
+
+The table below describes the existing foundation delivery scope, not permanent exclusions from Community. The [Community expansion](#217-community-platform-expansion) after the existing requirements adds the broader product scope. New requirements do not change current contracts or APIs.
+
+### Initial delivery scope
+
+| Initial delivery | Later work or continuing non-goal |
 |---|---|
-| Owner account with password + passkey, first-run setup | Teams, sharing, permissions for other people |
-| Workspaces → projects → board (Agentic Scrumban) | Sign-up for additional users |
-| Projects created/imported on **GitHub, GitLab (cloud or self-hosted) or local only**, with Diwan-managed clones | Bitbucket, Azure DevOps (later via CodeHost interface) |
+| Owner account with password + passkey, first-run setup | Team membership, sharing and project RBAC are planned Community work |
+| Workspaces → projects → board (Agentic Scrumban) | Additional-user access follows the collaboration/auth design |
+| Projects created/imported on **GitHub, GitLab (cloud or self-hosted) or local only**, with Diwan-managed clones | Azure DevOps is planned Community integration scope; Bitbucket remains unscheduled |
 | Diwan Assistant (chat, actions, provider fallback, basic mode) | |
-| Multi-provider agent execution with failover | Training or hosting models |
+| Multi-provider agent execution with failover | Training foundation models; mandatory hosted inference |
 | Supervisor (dispatcher + planner agent) | Non-code project management |
 | Policies, approvals, audit | Android app, Windows app |
 | Usage, credits and cost tracking | Billing |
@@ -97,7 +103,7 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 
 ### 2.13 Owner account & first run
 - **FR-47** First run per [S12](screens/S12-onboarding.md): language → where Diwan runs (this Mac / server) → owner account → about you → first workspace → workspace Overview.
-- **FR-48** Single owner account: full name, preferred name, email, password (≥ 12, breach check), passkey/Touch ID, 10 recovery codes, optional TOTP 2FA. No further sign-ups.
+- **FR-48** Initial single-owner account (current implementation; team access follows FR-64): full name, preferred name, email, password (≥ 12, breach check), passkey/Touch ID, 10 recovery codes, optional TOTP 2FA. No further sign-ups.
 - **FR-49** Sign-in required on every client; idle auto-lock (desktop 30 min default); new-device sign-in raises a Critical notification; device list with revoke.
 - **FR-50** Owner profile (timezone, working hours, update preference) drives greetings, quiet hours and default routing.
 - **FR-51** Embedded control plane on the Mac, or a self-hosted server; "Move to server" migration later.
@@ -117,8 +123,29 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 ### 2.16 Diwan Assistant
 - **FR-60** Assistant reachable from ⌘J/⌘K, panel, iOS (text + voice) and Telegram; answers from live data with source chips; acts via catalogued actions with confirmation cards ([18](18-diwan-assistant.md), [S16](screens/S16-assistant.md)).
 - **FR-61** Own profile and provider chain; per-message quick/deep routing; transparent fallback mid-conversation; "answered by" indicator.
-- **FR-62** Basic mode without any model (EN/AR intent grammar) for core commands; optional local model as last chain step.
+- **FR-62** Basic mode without any model (EN/AR intent grammar) for core commands. Community supports local models for offline answers; installing a compatible model is optional for the user. Cloud-provider fallback must never be required for core operation (FR-72).
 - **FR-63** During setup the Assistant can explain, recommend and fill checklist forms and the project wizard; it never submits and never handles auth or secrets.
+
+### 2.17 Community platform expansion
+
+These requirements extend FR-01–63 and are planned. They do not imply a completed design or implementation. Each needs the listed acceptance evidence before it can be called available.
+
+| ID | Requirement | Detail and acceptance evidence |
+|---|---|---|
+| FR-64 | Team collaboration, project roles and shared authority across local/remote nodes, without a commercial quota | [Collaboration](platform/collaboration-and-authority.md): two-user project access, denied unauthorised operations, revocation, reconnect and duplicate-assignment/stale-approval checks |
+| FR-65 | Isolated execution through containers, VMs and remote runners, with supported platform tooling | [Environments](platform/quality-and-environments.md#1-isolated-execution): host/guest matrix, sandbox isolation, reproducible setup and cleanup |
+| FR-66 | Code graph, vector search, architecture explorer and impact analysis | [Intelligence](platform/intelligence-and-databases.md#1-code-intelligence): revision-linked results, stale-index handling, access isolation and local operation |
+| FR-67 | Database Studio: SQL/NoSQL connections and browsing, ER diagrams and schema diffs | [Database Studio](platform/intelligence-and-databases.md#2-database-studio): scoped connections, denied writes, accurate schema comparisons and secret protection |
+| FR-68 | QA Engine with automated E2E and manual cases across web, desktop and mobile | [QA](platform/quality-and-environments.md#2-qa-engine): criteria-to-execution evidence, failed/retried history and stale-result rejection |
+| FR-69 | Unlimited named delivery environments, deployments and quality gates, including DEV/QA/PP/PROD | [Delivery](platform/quality-and-environments.md#3-dev-qa-pp-and-prod): revision-bound promotion, denied production changes and connector-specific recovery |
+| FR-70 | Ordinary connectors, full import/migration, two-way sync and conflict resolution for external work and knowledge systems | [Integrations](platform/integrations-sync-and-migration.md): repeatable import, authority mappings, concurrent edits, reconnect and reconciliation |
+| FR-71 | Code/text editing, office integration, PDF/media viewers, diffs and project artifacts | [Files](platform/documents-and-artifacts.md): access checks, safe previews, original preservation and portable export |
+| FR-72 | Local, on-premises and air-gapped Community operation with no required hosted or commercial service | [Distributions](24-extensions-and-distributions.md#5-local-and-air-gapped-deployment): offline install/operation, local inference when prepared, honest unavailable cloud features |
+| FR-73 | Independent Community builds and public extension APIs for optional Enterprise modules | [Extensions](24-extensions-and-distributions.md): build without private code, backend authorisation, offline licensing and safe expiry/export |
+| FR-74 | Logs, metrics, traces and export in Community | Record project/run/source context and redact secrets; verify an export and self-hosted collection path without Enterprise analytics |
+| FR-75 | Optional sprints alongside native boards, epics, tasks and dependencies | [Workflow](05-agentic-scrumban.md#9-team-planning-and-sprints): team planning must not force timeboxed dispatch or reset unfinished work |
+
+Enterprise adds the modules in [23 §3](23-editions-and-commercial-boundary.md#3-enterprise-modules). Their detailed schemas, policy scopes, operational targets and acceptance plans follow after Community foundations. Enterprise does not redefine FR-64–75 as paid features.
 
 ## 3. Key user stories
 
@@ -149,8 +176,8 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 |---|---|
 | Latency | Run events visible on desktop < 1 s, on iOS < 2 s after emission |
 | Reliability | No task state lost on crash of runner, server or client; workflows resume |
-| Availability | Single node; restart < 1 min; runners reconnect automatically |
-| Security | See [14](14-security-and-privacy.md); all traffic over Tailscale; Face ID for high-risk approvals |
+| Availability | Initial deployment: single node, restart < 1 min, runners reconnect automatically. Distributed authority and HA targets need a separate design; they are not Enterprise entitlements. |
+| Security | See [14](14-security-and-privacy.md): current private deployment controls remain; target Community adds project RBAC and private-network/offline support. High-risk approvals require appropriate authentication. |
 | Accessibility | WCAG AA contrast, keyboard-first desktop, Dynamic Type on iOS, VoiceOver labels |
 | i18n | 100% of UI strings externalised; RTL snapshot tests per screen |
 
@@ -160,3 +187,13 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 2. At least one provider limit handled automatically without the user intervening.
 3. Every merge in that week passed through an Approval card with evidence.
 4. Diwan's own backlog is planned, built and reviewed inside Diwan.
+
+## 6. Success criteria for the expanded platform
+
+- A team can complete planning, isolated execution, independent review, QA and delivery using Community alone.
+- Two authorised users can collaborate across nodes while unauthorised and stale actions are refused.
+- A prepared disconnected installation completes local work without a Diwan-hosted service or Enterprise licence.
+- A project can move from an external work system into Diwan with a reconciliation report and portable data.
+- Enterprise modules can be absent or expire without removing basic project access or Community export.
+
+These are later milestone gates, separate from the initial daily-use criteria above.

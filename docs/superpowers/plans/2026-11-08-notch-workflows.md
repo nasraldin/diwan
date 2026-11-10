@@ -21,7 +21,7 @@
 
 ## Current implementation evidence
 
-`apps/desktop/src/index.ts` and `apps/server/src/index.ts` currently export an empty public surface with scaffold comments. Do not claim an existing API or renderer. Existing schemas include `packages/contracts/src/entities/{run,notification,approval,work-item,runner}.ts` and event catalogs. Establish the desktop/server foundations from the main roadmap before these tasks. All proposed files below are new implementation targets, not existing modules.
+Updated by source inspection on 2026-11-10 (`aceb2d0`): the desktop exports the embedded control plane and connection APIs; the server exports `startServer`, events and `RunnerHub`. The React renderer implements first run, sign-in, Home and Run views. `apps/workflows` and `packages/codehosts` are still scaffolds; the Assistant, board and Notch are not implemented, and the standalone policy engine is not integrated into apps. Use the [roadmap snapshot](../../15-roadmap-and-tasks.md#current-implementation-snapshot) and screen implementation sections for current boundaries. All proposed Notch files below remain new implementation targets.
 
 ## Proposed ownership
 
