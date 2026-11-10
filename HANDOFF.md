@@ -96,9 +96,17 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
 - Desktop: Usage view (`usage-view.tsx`), `usage-present.ts` (+ tests), Run view tokens/cost basis,
   Home rows, route/nav/API wiring; `packages/ui` `KpiTile` + `Progress`; EN/AR strings with context.
 - Docs: 03, 04, 06 §7, S08 and S04 implementation notes, adapter contract README.
+- Fresh-context review: no blockers; fixed: owner-clock times and reset dates, LTR isolates for
+  figures in sentences (≈ stays before the amount in Arabic), rollover re-arm, `≥ ≈` for a capped
+  estimate, $0.00-with-tokens card, older runners' Codex `0/not exact` read as unpriced at ingest,
+  backfill skips out-of-range events, runner keeps agent figures out of the timeline, Arabic copy
+  (plurals, الحدّ, «استُنفد الحدّ»), retry seconds as a placeholder, “≈ Remaining: not known yet”.
+- e2e (`apps/desktop/e2e/shell.e2e.test.ts`, 13/13): s08-usage, s08-usage-collapsed,
+  s08-usage-empty, s08-usage-error, s04-run-unpriced (new), s04-run-* and s01-home-* refreshed.
 
 ## Next
-- e2e screenshots (s08-usage*, s04-run-unpriced), merge main, `pnpm verify`, fresh-context review, PR.
+- PR; after PR #46 (DIW-111) lands: merge main, renumber `0005_usage` → `0006_usage`
+  (regenerate with drizzle-kit, re-add the backfill), regenerate the i18n fixture, re-run e2e.
 - After PR #46 (DIW-111) lands: merge main and renumber `0005_usage` → `0006_usage` (it adds
   `0005_workspaces`); regenerate the i18n fixture.
 
@@ -117,4 +125,4 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
   runs table on Usage, “no price” copy).
 
 ## Verification
-- (to fill)
+- See the PR body (pnpm verify summary, e2e 13/13, Swift client build + tests).
