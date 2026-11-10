@@ -347,6 +347,81 @@
             }
           }
         }
+      },
+      "patch": {
+        "operationId": "updateOwner",
+        "summary": "Change the owner's timezone, working hours or update preference",
+        "tags": [
+          "owner"
+        ],
+        "description": "Publishes owner.updated.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOwnerRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Owner"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/auth/sign-in/password": {
@@ -2697,6 +2772,158 @@
         }
       }
     },
+    "/v1/workspaces": {
+      "get": {
+        "operationId": "listWorkspaces",
+        "summary": "The owner's workspaces, oldest first",
+        "tags": [
+          "workspaces"
+        ],
+        "description": "Archived workspaces included (archivedAt set). Empty until first run B3.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWorkspace",
+        "summary": "Create a workspace",
+        "tags": [
+          "workspaces"
+        ],
+        "description": "Publishes workspace.updated. Names are unique, ignoring case, because each workspace has its own folder.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkspaceRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The new workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A workspace has this name already (workspace_exists)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server fault",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/usage": {
       "get": {
         "operationId": "getUsage",
@@ -3036,7 +3263,7 @@
       },
       "ApiErrorCode": {
         "type": "string",
-        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). challenge_rate_limited: too many anonymous passkey challenges; retry after retryAfterSeconds or use the password (authenticated unlock and issued challenges still work). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner needs the setup code the server printed (unless the request is local and the server listens only on loopback). no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. two_step_enabled: two-step sign-in is already on; turn it off with a current code, then set it up again. enrollment_invalid: the machine enrollment token is wrong, used or expired; create a new one. runner_unavailable: the machine is not connected or did not answer in time; check that it is on and try again. run_refused: the machine refused the run (see issues for its reason: validation.runRefused.<code>). run_not_active: the run already ended. run_already_paused: the run is already paused. run_not_paused: the run is still going; only a paused or failed run can be resumed or retried. run_still_stopping: the run's machine has not finished pausing or stopping it yet (its checkpoint is not in); try again shortly. run_machine_removed: the run's machine was removed from Diwan, so it cannot continue there; stop it instead. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, challenge_rate_limited, totp_required, setup_code_required, no_passkey, reauth_required, two_step_enabled, enrollment_invalid, runner_unavailable, run_refused, run_not_active, run_already_paused, run_not_paused, run_still_stopping, run_machine_removed. More may be added; treat unknown values gracefully.",
+        "description": "bad_request: the request failed validation (see issues). forbidden: the request came from a web origin or host name the server does not accept. not_found: no such resource or route. cursor_ahead: `after` is past the end of the event log (the log was restored or reset); start again from 0. unavailable: the database or another dependency is down; retry later. internal: a server fault, logged on the server. unauthorized: no valid session (missing, expired, revoked or signed out) or wrong credentials; sign in again. session_locked: the session is idle-locked; unlock it with the passkey. owner_exists: this server already has an owner; sign in instead. too_many_attempts: sign-in is locked after repeated failures; retry after retryAfterSeconds (passkey sign-in still works). challenge_rate_limited: too many anonymous passkey challenges; retry after retryAfterSeconds or use the password (authenticated unlock and issued challenges still work). totp_required: this sign-in needs a two-step code. setup_code_required: creating the first owner needs the setup code the server printed (unless the request is local and the server listens only on loopback). no_passkey: the owner has no passkey; sign in with the password. reauth_required: the operation changes sign-in credentials and the session's last sign-in or unlock is older than 10 minutes; unlock with the passkey or sign in again, then retry. two_step_enabled: two-step sign-in is already on; turn it off with a current code, then set it up again. enrollment_invalid: the machine enrollment token is wrong, used or expired; create a new one. runner_unavailable: the machine is not connected or did not answer in time; check that it is on and try again. run_refused: the machine refused the run (see issues for its reason: validation.runRefused.<code>). run_not_active: the run already ended. run_already_paused: the run is already paused. run_not_paused: the run is still going; only a paused or failed run can be resumed or retried. run_still_stopping: the run's machine has not finished pausing or stopping it yet (its checkpoint is not in); try again shortly. run_machine_removed: the run's machine was removed from Diwan, so it cannot continue there; stop it instead. workspace_exists: a workspace has this name already (names are unique, ignoring case); choose another. Known values: bad_request, forbidden, not_found, cursor_ahead, unavailable, internal, unauthorized, session_locked, owner_exists, too_many_attempts, challenge_rate_limited, totp_required, setup_code_required, no_passkey, reauth_required, two_step_enabled, enrollment_invalid, runner_unavailable, run_refused, run_not_active, run_already_paused, run_not_paused, run_still_stopping, run_machine_removed, workspace_exists. More may be added; treat unknown values gracefully.",
         "examples": [
           "bad_request",
           "forbidden",
@@ -3061,7 +3288,8 @@
           "run_already_paused",
           "run_not_paused",
           "run_still_stopping",
-          "run_machine_removed"
+          "run_machine_removed",
+          "workspace_exists"
         ]
       },
       "ApiIssue": {
@@ -3938,6 +4166,32 @@
           "recoveryCodes"
         ]
       },
+      "CreateWorkspaceRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^(?!\\.)[^/\\\\:\\u0000-\\u001f\\u007f]+$"
+          },
+          "color": {
+            "$ref": "#/components/schemas/WorkspaceColor"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/WorkspaceIcon"
+          },
+          "defaultPresetId": {
+            "$ref": "#/components/schemas/PresetId"
+          }
+        },
+        "required": [
+          "name",
+          "color",
+          "icon",
+          "defaultPresetId"
+        ]
+      },
       "Delivery": {
         "type": "object",
         "properties": {
@@ -4138,6 +4392,9 @@
           },
           {
             "$ref": "#/components/schemas/DomainEventProviderAccountUpdated"
+          },
+          {
+            "$ref": "#/components/schemas/DomainEventWorkspaceUpdated"
           }
         ],
         "discriminator": {
@@ -4151,7 +4408,8 @@
             "device.updated": "#/components/schemas/DomainEventDeviceUpdated",
             "owner.updated": "#/components/schemas/DomainEventOwnerUpdated",
             "runner.updated": "#/components/schemas/DomainEventRunnerUpdated",
-            "provider_account.updated": "#/components/schemas/DomainEventProviderAccountUpdated"
+            "provider_account.updated": "#/components/schemas/DomainEventProviderAccountUpdated",
+            "workspace.updated": "#/components/schemas/DomainEventWorkspaceUpdated"
           }
         }
       },
@@ -4407,6 +4665,35 @@
           },
           "payload": {
             "$ref": "#/components/schemas/WorkItem"
+          }
+        },
+        "required": [
+          "seq",
+          "at",
+          "type",
+          "payload"
+        ]
+      },
+      "DomainEventWorkspaceUpdated": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Position in the server's append-only event log"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "type": {
+            "type": "string",
+            "const": "workspace.updated"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/Workspace"
           }
         },
         "required": [
@@ -7819,6 +8106,20 @@
           "response"
         ]
       },
+      "UpdateOwnerRequest": {
+        "type": "object",
+        "properties": {
+          "timezone": {
+            "type": "string"
+          },
+          "workingHours": {
+            "$ref": "#/components/schemas/WeeklyWindow"
+          },
+          "updatePreference": {
+            "$ref": "#/components/schemas/UpdatePreference"
+          }
+        }
+      },
       "UpdatePreference": {
         "type": "string",
         "enum": [
@@ -8439,6 +8740,43 @@
           "defaultOwner",
           "defaultVisibility",
           "defaultBranch"
+        ]
+      },
+      "WorkspaceColor": {
+        "type": "string",
+        "enum": [
+          "tile/indigo",
+          "tile/green",
+          "tile/orange",
+          "tile/red",
+          "tile/teal",
+          "tile/blue",
+          "tile/gray"
+        ]
+      },
+      "WorkspaceIcon": {
+        "type": "string",
+        "enum": [
+          "Home",
+          "Board",
+          "Folder",
+          "Rocket",
+          "Sparkle",
+          "Terminal"
+        ]
+      },
+      "WorkspaceList": {
+        "type": "object",
+        "properties": {
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Workspace"
+            }
+          }
+        },
+        "required": [
+          "workspaces"
         ]
       }
     },

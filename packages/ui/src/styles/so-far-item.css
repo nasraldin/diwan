@@ -1,0 +1,76 @@
+/* So-far Item (library 50:275): the “Your Diwan so far” rail. */
+.dw-so-far-item {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  list-style: none;
+}
+.dw-so-far-item__rail {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--dw-space-4);
+  inline-size: 22px;
+}
+.dw-so-far-item__node {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 22px;
+  block-size: 22px;
+  border: 1.5px dashed var(--dw-border-strong);
+  border-radius: 12px;
+}
+.dw-so-far-item__line {
+  flex: 1;
+  inline-size: 2px;
+  min-block-size: 32px;
+  border-radius: 1px;
+  background: var(--dw-border-default);
+}
+.dw-so-far-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dw-space-2);
+  min-inline-size: 0;
+  padding-block-end: var(--dw-space-20);
+}
+.dw-so-far-item__label {
+  color: var(--dw-text-tertiary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-so-far-item__value {
+  color: var(--dw-text-primary);
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+.dw-so-far-item[data-state="upcoming"] .dw-so-far-item__value {
+  color: var(--dw-text-tertiary);
+  font-weight: 400;
+  line-height: var(--dw-body-m-lh);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-so-far-item[data-state="done"] .dw-so-far-item__node {
+  border: 0;
+  background: var(--dw-status-done);
+  color: var(--dw-icon-on-accent);
+}
+.dw-so-far-item[data-state="done"] .dw-so-far-item__line {
+  background: var(--dw-status-done);
+  opacity: 0.35;
+}
+.dw-so-far-item[data-state="current"] .dw-so-far-item__node {
+  border: 1.5px solid var(--dw-border-accent);
+  background: var(--dw-bg-accent-subtle);
+}
+.dw-so-far-item[data-state="current"] .dw-so-far-item__node::after {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-bg-accent);
+}

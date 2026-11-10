@@ -16,7 +16,7 @@ import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
 /**
- * DIW-113 end to end, on the real app: the page served from diwan://app/, sign-in with the
+ * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
  * owner's password, Home › Running now, starting a run on a local git folder through the
  * embedded control plane and a real runner (with a test-only fake agent), pause, resume, stop, a
  * failed run, the EN/AR switch, light and dark. Each state is saved as a screenshot under
@@ -210,6 +210,11 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyAppDataDir();
+    // This Mac runs Diwan (first run A2 answered; first run itself is first-run.e2e).
+    await writeFile(
+      join(dataDir, "preferences.json"),
+      JSON.stringify({ version: 1, locale: "en", connection: { kind: "this_mac" } }),
+    );
     app = await _electron.launch({
       executablePath: ELECTRON,
       args: [APP_DIR],
@@ -240,6 +245,23 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     });
     expect(created.status).toBe(201);
     const { tokens } = (await created.json()) as { tokens: { accessToken: string } };
+    // First run is done (first-run.e2e covers it): the owner has a workspace.
+    const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${tokens.accessToken}`,
+      },
+      body: JSON.stringify({
+        name: "Home",
+        color: "tile/indigo",
+        icon: "Home",
+        defaultPresetId: "balanced",
+      }),
+    });
+    expect(workspace.status).toBe(201);
+    // The window decided "first run" before the owner existed; let it decide again.
+    await page.reload();
 
     // A machine with Claude Code signed in: a real runner, the fake agent behind the adapter id.
     const runnerHome = await mkdtemp(join(dataDir, "..", "runner-"));
@@ -304,8 +326,8 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await app?.close();
   });
 
-  it("serves the page from diwan://app/ and gives it no file:// access", async () => {
-    expect(page.url()).toBe("diwan://app/index.html");
+  it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {
+    expect(page.url()).toBe("https://app.diwan.localhost/index.html");
     const fileFetch = await page.evaluate(() =>
       fetch("file:///etc/hosts").then(
         () => "loaded",
@@ -314,12 +336,62 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     );
     expect(fileFetch).toBe("refused");
     const escape = await page.evaluate(() =>
-      fetch("diwan://app/../../../../etc/hosts").then(
+      fetch("https://app.diwan.localhost/../../../../etc/hosts").then(
         (response) => response.status,
         () => 0,
       ),
     );
     expect([0, 404]).toContain(escape);
+
+    // No network from the page (S4): not the API, not another site, not a WebSocket.
+    const reach = (url: string) =>
+      page.evaluate(
+        (target) =>
+          fetch(target).then(
+            () => "loaded",
+            () => "refused",
+          ),
+        url,
+      );
+    expect(await reach(`${serverUrl}/v1/health`)).toBe("refused");
+    expect(await reach("https://example.com/")).toBe("refused");
+    const socket = await page.evaluate(
+      (target) =>
+        new Promise<string>((resolve) => {
+          const ws = new (
+            globalThis as unknown as {
+              WebSocket: new (url: string) => {
+                onopen: () => void;
+                onerror: () => void;
+                close: () => void;
+              };
+            }
+          ).WebSocket(target);
+          ws.onopen = () => {
+            ws.close();
+            resolve("open");
+          };
+          ws.onerror = () => {
+            resolve("refused");
+          };
+        }),
+      `${serverUrl.replace(/^http/, "ws")}/v1/events/stream`,
+    );
+    expect(socket).toBe("refused");
+    // Browser permissions are refused (the page uses the bridge for the clipboard and files).
+    const permissions = await page.evaluate(async () => {
+      const scope = globalThis as unknown as {
+        Notification: { requestPermission: () => Promise<string> };
+        navigator: { clipboard: { readText: () => Promise<string> } };
+      };
+      const notification = await scope.Notification.requestPermission();
+      const clipboard = await scope.navigator.clipboard.readText().then(
+        () => "read",
+        () => "refused",
+      );
+      return { notification, clipboard };
+    });
+    expect(permissions).toEqual({ notification: "denied", clipboard: "refused" });
   });
 
   it("signs in with the owner's password, in English or Arabic", async () => {
@@ -399,7 +471,9 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await setTheme("light");
     await page.getByRole("button", { name: "Start run" }).click();
     await page.getByRole("heading", { name: /Refund rules for partial cancellations/ }).waitFor();
-    expect(page.url()).toMatch(/^diwan:\/\/app\/index\.html#\/runs\/[0-9a-f-]{36}$/);
+    expect(page.url()).toMatch(
+      /^https:\/\/app\.diwan\.localhost\/index\.html#\/runs\/[0-9a-f-]{36}$/,
+    );
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
     await page.getByText("$0.42").first().waitFor();
     await shots("s04-run-timeline");

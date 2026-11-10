@@ -17,7 +17,8 @@ import {
 } from "./auth.js";
 import { confirmDevice, listDevices, revokeDevice } from "./devices.js";
 import { listEvents } from "./events.js";
-import { createOwner, getOwner } from "./owner.js";
+import { createOwner, getOwner, updateOwner } from "./owner.js";
+import { createWorkspace, listWorkspaces } from "./workspaces.js";
 import {
   createRunnerEnrollment,
   enrollRunner,
@@ -41,6 +42,7 @@ export * from "./runners.js";
 export * from "./runner-channel.js";
 export * from "./runs.js";
 export * from "./usage.js";
+export * from "./workspaces.js";
 
 /** Every HTTP route, in the order OpenAPI lists them. The server registers each one. */
 export const apiRoutes = [
@@ -49,6 +51,7 @@ export const apiRoutes = [
   getAuthStatus,
   createOwner,
   getOwner,
+  updateOwner,
   signInWithPassword,
   signInWithRecoveryCode,
   getPasskeySignInOptions,
@@ -78,5 +81,7 @@ export const apiRoutes = [
   pauseRun,
   resumeRun,
   stopRun,
+  listWorkspaces,
+  createWorkspace,
   getUsage,
 ] as const;

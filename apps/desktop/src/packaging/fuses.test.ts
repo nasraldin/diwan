@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 describe("Electron fuses (docs/03 §2.7b)", () => {
-  it("turn grantFileProtocolExtraPrivileges off: the page comes from diwan://app/, not file://", async () => {
+  it("turn grantFileProtocolExtraPrivileges off: the page comes from https://app.<rpId>/, not file://", async () => {
     const config = await readFile(
       new URL("../../electron-builder.config.mjs", import.meta.url),
       "utf8",

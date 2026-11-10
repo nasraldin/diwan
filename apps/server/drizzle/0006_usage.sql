@@ -27,7 +27,8 @@ ALTER TABLE "limit_events" ADD CONSTRAINT "limit_events_run_id_runs_id_fk" FOREI
 ALTER TABLE "usage_records" ADD CONSTRAINT "usage_records_run_id_runs_id_fk" FOREIGN KEY ("run_id") REFERENCES "public"."runs"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "limit_events_account_at_idx" ON "limit_events" USING btree ("provider_account_id","at");--> statement-breakpoint
 CREATE INDEX "usage_records_at_idx" ON "usage_records" USING btree ("at");--> statement-breakpoint
-CREATE INDEX "usage_records_account_at_idx" ON "usage_records" USING btree ("provider_account_id","at");--> statement-breakpoint
+CREATE INDEX "usage_records_account_at_idx" ON "usage_records" USING btree ("provider_account_id","at");
+--> statement-breakpoint
 -- Backfill (DIW-114): one usage record and one limit event per run event already stored, so
 -- usage from before this migration is counted by day and account too. Codex reported unknown
 -- prices as 0 with exact false before costUsd could be null: those become unpriced.

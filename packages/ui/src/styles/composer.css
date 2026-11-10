@@ -1,0 +1,83 @@
+/* Composer (library 70:1268). */
+.dw-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dw-space-12);
+  inline-size: 100%;
+}
+.dw-composer__field {
+  display: flex;
+  align-items: center;
+  gap: var(--dw-space-8);
+  box-sizing: border-box;
+  block-size: 48px;
+  margin: 0;
+  padding: var(--dw-space-6);
+  border: 1px solid var(--dw-ui-glass-edge-95);
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-ui-glass-thick-82);
+  backdrop-filter: var(--dw-ui-glass-control-blur);
+  box-shadow: var(--dw-ui-glass-control-shadow);
+}
+/* State=Focus: 2 px border/focus outside the pill while the text box has focus. */
+.dw-composer__field:has(.dw-composer__input:focus-visible) {
+  outline: var(--dw-ui-focus-width) solid var(--dw-border-focus);
+  outline-offset: 0;
+}
+.dw-composer__field[data-disabled] {
+  opacity: 0.4;
+}
+.dw-composer__attach,
+.dw-composer__mic,
+.dw-composer__send {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dw-radius-full);
+  background: none;
+  color: var(--dw-icon-default);
+  cursor: default;
+}
+.dw-composer__attach {
+  background: var(--dw-bg-subtle);
+}
+/* The 2 px spacer before Send. */
+.dw-composer__send {
+  margin-inline-start: var(--dw-space-2);
+  background: var(--dw-bg-accent);
+  color: var(--dw-icon-on-accent);
+}
+.dw-composer__send:not(:disabled):hover {
+  background: var(--dw-bg-accent-hover);
+}
+.dw-composer__input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dw-text-primary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-composer__input:first-child {
+  padding-inline-start: var(--dw-space-10);
+}
+.dw-composer__input::placeholder {
+  color: var(--dw-text-tertiary);
+}
+.dw-composer__input:focus-visible {
+  outline: none;
+}
+.dw-composer__hint {
+  margin: 0;
+  color: var(--dw-text-tertiary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+  text-align: center;
+}

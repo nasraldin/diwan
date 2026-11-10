@@ -2733,6 +2733,13 @@
       "expected": "Enter a number, with <, <=, >, >= or = before it if you need one, like <50."
     },
     {
+      "id": "en validation.nothingToUpdate",
+      "locale": "en-GB",
+      "message": "Change at least one thing before saving.",
+      "args": {},
+      "expected": "Change at least one thing before saving."
+    },
+    {
       "id": "en validation.passwordBreached",
       "locale": "en-GB",
       "message": "This password appears in known data leaks. Choose a different one.",
@@ -2969,6 +2976,13 @@
       "message": "Enter the project key, a hyphen and a number, like AJR-142.",
       "args": {},
       "expected": "Enter the project key, a hyphen and a number, like AJR-142."
+    },
+    {
+      "id": "en validation.workspaceName",
+      "locale": "en-GB",
+      "message": "Give the workspace a name of up to 40 characters, without slashes or colons, that doesn’t start with a dot.",
+      "args": {},
+      "expected": "Give the workspace a name of up to 40 characters, without slashes or colons, that doesn’t start with a dot."
     },
     {
       "id": "en validation.issue.invalid_type",
@@ -3214,6 +3228,13 @@
       "message": "This run’s machine was removed from Diwan, so it can’t continue there. You can stop it.",
       "args": {},
       "expected": "This run’s machine was removed from Diwan, so it can’t continue there. You can stop it."
+    },
+    {
+      "id": "en error.workspace_exists",
+      "locale": "en-GB",
+      "message": "You already have a workspace with this name. Choose another one.",
+      "args": {},
+      "expected": "You already have a workspace with this name. Choose another one."
     },
     {
       "id": "en notification.auth.new_device.title",
@@ -6537,6 +6558,244 @@
       "expected": "That password isn’t right. Try again."
     },
     {
+      "id": "en signIn.titleNamed",
+      "locale": "en-GB",
+      "message": "Welcome back, {name}",
+      "args": {
+        "name": "Nasr"
+      },
+      "expected": "Welcome back, Nasr"
+    },
+    {
+      "id": "en signIn.thisMac",
+      "locale": "en-GB",
+      "message": "This Mac",
+      "args": {},
+      "expected": "This Mac"
+    },
+    {
+      "id": "en signIn.touchId",
+      "locale": "en-GB",
+      "message": "Sign in with Touch ID",
+      "args": {},
+      "expected": "Sign in with Touch ID"
+    },
+    {
+      "id": "en signIn.touchIdWaiting",
+      "locale": "en-GB",
+      "message": "Touch the sensor…",
+      "args": {},
+      "expected": "Touch the sensor…"
+    },
+    {
+      "id": "en signIn.usePassword",
+      "locale": "en-GB",
+      "message": "Use password",
+      "args": {},
+      "expected": "Use password"
+    },
+    {
+      "id": "en signIn.useTouchIdInstead",
+      "locale": "en-GB",
+      "message": "Use Touch ID instead",
+      "args": {},
+      "expected": "Use Touch ID instead"
+    },
+    {
+      "id": "en signIn.showPassword",
+      "locale": "en-GB",
+      "message": "Show password",
+      "args": {},
+      "expected": "Show password"
+    },
+    {
+      "id": "en signIn.recoveryLink",
+      "locale": "en-GB",
+      "message": "Can’t sign in? Use a recovery code",
+      "args": {},
+      "expected": "Can’t sign in? Use a recovery code"
+    },
+    {
+      "id": "en signIn.recoveryCode",
+      "locale": "en-GB",
+      "message": "Recovery code",
+      "args": {},
+      "expected": "Recovery code"
+    },
+    {
+      "id": "en signIn.recoveryHelper",
+      "locale": "en-GB",
+      "message": "Each code works once.",
+      "args": {},
+      "expected": "Each code works once."
+    },
+    {
+      "id": "en signIn.useCode",
+      "locale": "en-GB",
+      "message": "Use code",
+      "args": {},
+      "expected": "Use code"
+    },
+    {
+      "id": "en signIn.backToTouchId",
+      "locale": "en-GB",
+      "message": "Back to Touch ID",
+      "args": {},
+      "expected": "Back to Touch ID"
+    },
+    {
+      "id": "en signIn.backToPassword",
+      "locale": "en-GB",
+      "message": "Back to password",
+      "args": {},
+      "expected": "Back to password"
+    },
+    {
+      "id": "en signIn.wrongRecoveryCode",
+      "locale": "en-GB",
+      "message": "That code isn’t right, or it’s already been used.",
+      "args": {},
+      "expected": "That code isn’t right, or it’s already been used."
+    },
+    {
+      "id": "en signIn.passkeyFailed",
+      "locale": "en-GB",
+      "message": "Touch ID didn’t work this time. Try again, or use your password.",
+      "args": {},
+      "expected": "Touch ID didn’t work this time. Try again, or use your password."
+    },
+    {
+      "id": "en signIn.passkeyNotRecognised",
+      "locale": "en-GB",
+      "message": "Diwan doesn’t recognise this passkey. Use your password or a recovery code.",
+      "args": {},
+      "expected": "Diwan doesn’t recognise this passkey. Use your password or a recovery code."
+    },
+    {
+      "id": "en signIn.lockedTitle",
+      "locale": "en-GB",
+      "message": "Too many attempts",
+      "args": {},
+      "expected": "Too many attempts"
+    },
+    {
+      "id": "en signIn.lockedBody minutes=0",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 0
+      },
+      "expected": "Try again in 0 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=1",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 1
+      },
+      "expected": "Try again in a minute. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=2",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 2
+      },
+      "expected": "Try again in 2 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=3",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 3
+      },
+      "expected": "Try again in 3 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=10",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 10
+      },
+      "expected": "Try again in 10 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=11",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 11
+      },
+      "expected": "Try again in 11 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=99",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 99
+      },
+      "expected": "Try again in 99 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=100",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 100
+      },
+      "expected": "Try again in 100 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=101",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 101
+      },
+      "expected": "Try again in 101 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=102",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 102
+      },
+      "expected": "Try again in 102 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=103",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 103
+      },
+      "expected": "Try again in 103 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=111",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 111
+      },
+      "expected": "Try again in 111 minutes. Your other devices have been alerted."
+    },
+    {
+      "id": "en signIn.lockedBody minutes=1234",
+      "locale": "en-GB",
+      "message": "Try again in {minutes, plural, one {a minute} other {# minutes}}. Your other devices have been alerted.",
+      "args": {
+        "minutes": 1234
+      },
+      "expected": "Try again in 1,234 minutes. Your other devices have been alerted."
+    },
+    {
       "id": "en policy.explain.mode",
       "locale": "en-GB",
       "message": "mode: {mode}",
@@ -7919,6 +8178,2405 @@
         "time": "14:02"
       },
       "expected": "Limit reached at 14:02"
+    },
+    {
+      "id": "en firstRun.chrome.layout",
+      "locale": "en-GB",
+      "message": "Layout",
+      "args": {},
+      "expected": "Layout"
+    },
+    {
+      "id": "en firstRun.chrome.conversation",
+      "locale": "en-GB",
+      "message": "Conversation",
+      "args": {},
+      "expected": "Conversation"
+    },
+    {
+      "id": "en firstRun.chrome.stepByStep",
+      "locale": "en-GB",
+      "message": "Step by step",
+      "args": {},
+      "expected": "Step by step"
+    },
+    {
+      "id": "en firstRun.chrome.diwan",
+      "locale": "en-GB",
+      "message": "Diwan",
+      "args": {},
+      "expected": "Diwan"
+    },
+    {
+      "id": "en firstRun.chrome.settingUp",
+      "locale": "en-GB",
+      "message": "Setting up · {step} of 4",
+      "args": {
+        "step": "2"
+      },
+      "expected": "Setting up · 2 of 4"
+    },
+    {
+      "id": "en firstRun.chrome.title",
+      "locale": "en-GB",
+      "message": "Set up Diwan",
+      "args": {},
+      "expected": "Set up Diwan"
+    },
+    {
+      "id": "en firstRun.chrome.timeLeft",
+      "locale": "en-GB",
+      "message": "About two minutes left",
+      "args": {},
+      "expected": "About two minutes left"
+    },
+    {
+      "id": "en firstRun.chrome.minuteLeft",
+      "locale": "en-GB",
+      "message": "About a minute left",
+      "args": {},
+      "expected": "About a minute left"
+    },
+    {
+      "id": "en firstRun.chrome.almostDone",
+      "locale": "en-GB",
+      "message": "Almost done",
+      "args": {},
+      "expected": "Almost done"
+    },
+    {
+      "id": "en firstRun.chrome.privacyTitle",
+      "locale": "en-GB",
+      "message": "Private by design",
+      "args": {},
+      "expected": "Private by design"
+    },
+    {
+      "id": "en firstRun.chrome.privacyBody",
+      "locale": "en-GB",
+      "message": "Runs on your machines. Works even without AI credits.",
+      "args": {},
+      "expected": "Runs on your machines. Works even without AI credits."
+    },
+    {
+      "id": "en firstRun.chrome.footer",
+      "locale": "en-GB",
+      "message": "Diwan v0.1 · Private · Runs on your machines",
+      "args": {},
+      "expected": "Diwan v0.1 · Private · Runs on your machines"
+    },
+    {
+      "id": "en firstRun.welcome.hero",
+      "locale": "en-GB",
+      "message": "Hi, I’m Diwan.",
+      "args": {},
+      "expected": "Hi, I’m Diwan."
+    },
+    {
+      "id": "en firstRun.welcome.lead",
+      "locale": "en-GB",
+      "message": "I run your council of coding agents. Let’s set things up together — it only takes a couple of minutes.",
+      "args": {},
+      "expected": "I run your council of coding agents. Let’s set things up together — it only takes a couple of minutes."
+    },
+    {
+      "id": "en firstRun.welcome.start",
+      "locale": "en-GB",
+      "message": "Let’s start",
+      "args": {},
+      "expected": "Let’s start"
+    },
+    {
+      "id": "en firstRun.welcome.talkInThisLanguage",
+      "locale": "en-GB",
+      "message": "Talk to me in English",
+      "args": {},
+      "expected": "Talk to me in English"
+    },
+    {
+      "id": "en firstRun.welcome.haveDiwan",
+      "locale": "en-GB",
+      "message": "I already have a Diwan",
+      "args": {},
+      "expected": "I already have a Diwan"
+    },
+    {
+      "id": "en firstRun.welcome.hintConversation",
+      "locale": "en-GB",
+      "message": "Prefer forms? Switch to “Step by step” at the top. The steps are the same, and you can switch back any time.",
+      "args": {},
+      "expected": "Prefer forms? Switch to “Step by step” at the top. The steps are the same, and you can switch back any time."
+    },
+    {
+      "id": "en firstRun.welcome.footerConversation",
+      "locale": "en-GB",
+      "message": "Private · runs on your machines · works even without AI credits",
+      "args": {},
+      "expected": "Private · runs on your machines · works even without AI credits"
+    },
+    {
+      "id": "en firstRun.welcome.overline",
+      "locale": "en-GB",
+      "message": "Welcome to Diwan",
+      "args": {},
+      "expected": "Welcome to Diwan"
+    },
+    {
+      "id": "en firstRun.welcome.heroSteps",
+      "locale": "en-GB",
+      "message": "Your council of agents.",
+      "args": {},
+      "expected": "Your council of agents."
+    },
+    {
+      "id": "en firstRun.welcome.leadSteps",
+      "locale": "en-GB",
+      "message": "Plan, hand out and approve work across all your AI coding agents, from your Mac, iPad or iPhone.",
+      "args": {},
+      "expected": "Plan, hand out and approve work across all your AI coding agents, from your Mac, iPad or iPhone."
+    },
+    {
+      "id": "en firstRun.welcome.chooseLanguage",
+      "locale": "en-GB",
+      "message": "Choose your language",
+      "args": {},
+      "expected": "Choose your language"
+    },
+    {
+      "id": "en firstRun.welcome.languageName",
+      "locale": "en-GB",
+      "message": "English",
+      "args": {},
+      "expected": "English"
+    },
+    {
+      "id": "en firstRun.welcome.getStarted",
+      "locale": "en-GB",
+      "message": "Get started",
+      "args": {},
+      "expected": "Get started"
+    },
+    {
+      "id": "en firstRun.welcome.hintSteps",
+      "locale": "en-GB",
+      "message": "Prefer to chat? Switch to “Conversation” at the top. The steps are the same, and you can switch back any time.",
+      "args": {},
+      "expected": "Prefer to chat? Switch to “Conversation” at the top. The steps are the same, and you can switch back any time."
+    },
+    {
+      "id": "en firstRun.welcome.footerSteps",
+      "locale": "en-GB",
+      "message": "Diwan · Private · Runs on your machines",
+      "args": {},
+      "expected": "Diwan · Private · Runs on your machines"
+    },
+    {
+      "id": "en firstRun.steps.overline step=2",
+      "locale": "en-GB",
+      "message": "Step {step} of 4",
+      "args": {
+        "step": 2
+      },
+      "expected": "Step 2 of 4"
+    },
+    {
+      "id": "en firstRun.steps.back",
+      "locale": "en-GB",
+      "message": "Back",
+      "args": {},
+      "expected": "Back"
+    },
+    {
+      "id": "en firstRun.steps.continue",
+      "locale": "en-GB",
+      "message": "Continue",
+      "args": {},
+      "expected": "Continue"
+    },
+    {
+      "id": "en firstRun.steps.changeLater",
+      "locale": "en-GB",
+      "message": "You can change this later.",
+      "args": {},
+      "expected": "You can change this later."
+    },
+    {
+      "id": "en firstRun.steps.working",
+      "locale": "en-GB",
+      "message": "Working…",
+      "args": {},
+      "expected": "Working…"
+    },
+    {
+      "id": "en firstRun.sidebar.overline",
+      "locale": "en-GB",
+      "message": "Set up",
+      "args": {},
+      "expected": "Set up"
+    },
+    {
+      "id": "en firstRun.sidebar.where",
+      "locale": "en-GB",
+      "message": "Where Diwan runs",
+      "args": {},
+      "expected": "Where Diwan runs"
+    },
+    {
+      "id": "en firstRun.sidebar.account",
+      "locale": "en-GB",
+      "message": "Your account",
+      "args": {},
+      "expected": "Your account"
+    },
+    {
+      "id": "en firstRun.sidebar.about",
+      "locale": "en-GB",
+      "message": "About you",
+      "args": {},
+      "expected": "About you"
+    },
+    {
+      "id": "en firstRun.sidebar.workspace",
+      "locale": "en-GB",
+      "message": "First workspace",
+      "args": {},
+      "expected": "First workspace"
+    },
+    {
+      "id": "en firstRun.sidebar.thisMac",
+      "locale": "en-GB",
+      "message": "This Mac",
+      "args": {},
+      "expected": "This Mac"
+    },
+    {
+      "id": "en firstRun.sidebar.myServer",
+      "locale": "en-GB",
+      "message": "My server",
+      "args": {},
+      "expected": "My server"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "Touch ID · 0 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "Touch ID · 1 code"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "Touch ID · 2 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "Touch ID · 3 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "Touch ID · 10 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "Touch ID · 11 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "Touch ID · 99 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "Touch ID · 100 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "Touch ID · 101 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "Touch ID · 102 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "Touch ID · 103 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "Touch ID · 111 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountTouchId count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "Touch ID · 1,234 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "Password · 0 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "Password · 1 code"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "Password · 2 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "Password · 3 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "Password · 10 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "Password · 11 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "Password · 99 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "Password · 100 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "Password · 101 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "Password · 102 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "Password · 103 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "Password · 111 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.accountPassword count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "Password · 1,234 codes"
+    },
+    {
+      "id": "en firstRun.sidebar.aboutValue",
+      "locale": "en-GB",
+      "message": "{days} · {hours}",
+      "args": {
+        "days": "Sun–Thu",
+        "hours": "09:00–18:00"
+      },
+      "expected": "Sun–Thu · 09:00–18:00"
+    },
+    {
+      "id": "en firstRun.sidebar.workspaceValue",
+      "locale": "en-GB",
+      "message": "{name} · {preset}",
+      "args": {
+        "name": "Home",
+        "preset": "Balanced"
+      },
+      "expected": "Home · Balanced"
+    },
+    {
+      "id": "en firstRun.sidebar.done",
+      "locale": "en-GB",
+      "message": "Done",
+      "args": {},
+      "expected": "Done"
+    },
+    {
+      "id": "en firstRun.sidebar.upcoming",
+      "locale": "en-GB",
+      "message": "Not started",
+      "args": {},
+      "expected": "Not started"
+    },
+    {
+      "id": "en firstRun.where.title",
+      "locale": "en-GB",
+      "message": "Where should Diwan run?",
+      "args": {},
+      "expected": "Where should Diwan run?"
+    },
+    {
+      "id": "en firstRun.where.lead",
+      "locale": "en-GB",
+      "message": "This is where Diwan keeps your boards, agents and approvals. Start on this Mac and move to a server any time without losing anything.",
+      "args": {},
+      "expected": "This is where Diwan keeps your boards, agents and approvals. Start on this Mac and move to a server any time without losing anything."
+    },
+    {
+      "id": "en firstRun.where.thisMac",
+      "locale": "en-GB",
+      "message": "On this Mac",
+      "args": {},
+      "expected": "On this Mac"
+    },
+    {
+      "id": "en firstRun.where.thisMacDescription",
+      "locale": "en-GB",
+      "message": "Start now. Everything stays on this computer.",
+      "args": {},
+      "expected": "Start now. Everything stays on this computer."
+    },
+    {
+      "id": "en firstRun.where.recommended",
+      "locale": "en-GB",
+      "message": "Recommended",
+      "args": {},
+      "expected": "Recommended"
+    },
+    {
+      "id": "en firstRun.where.server",
+      "locale": "en-GB",
+      "message": "On my server",
+      "args": {},
+      "expected": "On my server"
+    },
+    {
+      "id": "en firstRun.where.serverDescription",
+      "locale": "en-GB",
+      "message": "Agents keep working when this Mac is closed. Connects over Tailscale.",
+      "args": {},
+      "expected": "Agents keep working when this Mac is closed. Connects over Tailscale."
+    },
+    {
+      "id": "en firstRun.server.address",
+      "locale": "en-GB",
+      "message": "Server address",
+      "args": {},
+      "expected": "Server address"
+    },
+    {
+      "id": "en firstRun.server.check",
+      "locale": "en-GB",
+      "message": "Check connection",
+      "args": {},
+      "expected": "Check connection"
+    },
+    {
+      "id": "en firstRun.server.checking",
+      "locale": "en-GB",
+      "message": "Checking…",
+      "args": {},
+      "expected": "Checking…"
+    },
+    {
+      "id": "en firstRun.server.statusChecking",
+      "locale": "en-GB",
+      "message": "Checking connection…",
+      "args": {},
+      "expected": "Checking connection…"
+    },
+    {
+      "id": "en firstRun.server.statusReachable",
+      "locale": "en-GB",
+      "message": "Connected · no owner yet",
+      "args": {},
+      "expected": "Connected · no owner yet"
+    },
+    {
+      "id": "en firstRun.server.statusTaken",
+      "locale": "en-GB",
+      "message": "This server already has an owner",
+      "args": {},
+      "expected": "This server already has an owner"
+    },
+    {
+      "id": "en firstRun.server.error.invalid_url",
+      "locale": "en-GB",
+      "message": "Type the full address of your server, starting with https://",
+      "args": {},
+      "expected": "Type the full address of your server, starting with https://"
+    },
+    {
+      "id": "en firstRun.server.error.insecure_url",
+      "locale": "en-GB",
+      "message": "This address isn’t encrypted. Use an https:// address, or a machine on your Tailscale network",
+      "args": {},
+      "expected": "This address isn’t encrypted. Use an https:// address, or a machine on your Tailscale network"
+    },
+    {
+      "id": "en firstRun.server.error.unreachable",
+      "locale": "en-GB",
+      "message": "Can’t reach this address. Is Tailscale running on both machines?",
+      "args": {},
+      "expected": "Can’t reach this address. Is Tailscale running on both machines?"
+    },
+    {
+      "id": "en firstRun.server.error.tls_failed",
+      "locale": "en-GB",
+      "message": "This server’s certificate can’t be trusted. Check the address and the server’s certificate",
+      "args": {},
+      "expected": "This server’s certificate can’t be trusted. Check the address and the server’s certificate"
+    },
+    {
+      "id": "en firstRun.server.error.not_diwan",
+      "locale": "en-GB",
+      "message": "Something answers at this address, but it isn’t a Diwan server",
+      "args": {},
+      "expected": "Something answers at this address, but it isn’t a Diwan server"
+    },
+    {
+      "id": "en firstRun.server.error.not_ready",
+      "locale": "en-GB",
+      "message": "The server is still starting. Try again in a minute",
+      "args": {},
+      "expected": "The server is still starting. Try again in a minute"
+    },
+    {
+      "id": "en firstRun.server.error.forbidden",
+      "locale": "en-GB",
+      "message": "The server turned this Mac away. Check its allowed hosts and origins",
+      "args": {},
+      "expected": "The server turned this Mac away. Check its allowed hosts and origins"
+    },
+    {
+      "id": "en firstRun.server.signInInstead",
+      "locale": "en-GB",
+      "message": "Sign in instead",
+      "args": {},
+      "expected": "Sign in instead"
+    },
+    {
+      "id": "en firstRun.server.useThisMac",
+      "locale": "en-GB",
+      "message": "Use this Mac instead",
+      "args": {},
+      "expected": "Use this Mac instead"
+    },
+    {
+      "id": "en firstRun.server.useDifferent",
+      "locale": "en-GB",
+      "message": "Use a different server",
+      "args": {},
+      "expected": "Use a different server"
+    },
+    {
+      "id": "en firstRun.server.checkAgain",
+      "locale": "en-GB",
+      "message": "Check again",
+      "args": {},
+      "expected": "Check again"
+    },
+    {
+      "id": "en firstRun.owner.title",
+      "locale": "en-GB",
+      "message": "Create your owner account",
+      "args": {},
+      "expected": "Create your owner account"
+    },
+    {
+      "id": "en firstRun.owner.lead",
+      "locale": "en-GB",
+      "message": "This is the only account on your Diwan. It protects your approvals, settings and agents.",
+      "args": {},
+      "expected": "This is the only account on your Diwan. It protects your approvals, settings and agents."
+    },
+    {
+      "id": "en firstRun.owner.panelDescription",
+      "locale": "en-GB",
+      "message": "The only account on this Diwan",
+      "args": {},
+      "expected": "The only account on this Diwan"
+    },
+    {
+      "id": "en firstRun.owner.fullName",
+      "locale": "en-GB",
+      "message": "Full name",
+      "args": {},
+      "expected": "Full name"
+    },
+    {
+      "id": "en firstRun.owner.preferredName",
+      "locale": "en-GB",
+      "message": "What should Diwan call you?",
+      "args": {},
+      "expected": "What should Diwan call you?"
+    },
+    {
+      "id": "en firstRun.owner.email",
+      "locale": "en-GB",
+      "message": "Email",
+      "args": {},
+      "expected": "Email"
+    },
+    {
+      "id": "en firstRun.owner.emailHelper",
+      "locale": "en-GB",
+      "message": "Used for notifications and account recovery",
+      "args": {},
+      "expected": "Used for notifications and account recovery"
+    },
+    {
+      "id": "en firstRun.owner.password",
+      "locale": "en-GB",
+      "message": "Password",
+      "args": {},
+      "expected": "Password"
+    },
+    {
+      "id": "en firstRun.owner.confirm",
+      "locale": "en-GB",
+      "message": "Confirm password",
+      "args": {},
+      "expected": "Confirm password"
+    },
+    {
+      "id": "en firstRun.owner.showPassword",
+      "locale": "en-GB",
+      "message": "Show password",
+      "args": {},
+      "expected": "Show password"
+    },
+    {
+      "id": "en firstRun.owner.hidePassword",
+      "locale": "en-GB",
+      "message": "Hide password",
+      "args": {},
+      "expected": "Hide password"
+    },
+    {
+      "id": "en firstRun.owner.strengthWeak",
+      "locale": "en-GB",
+      "message": "Weak · add more characters",
+      "args": {},
+      "expected": "Weak · add more characters"
+    },
+    {
+      "id": "en firstRun.owner.strengthFair",
+      "locale": "en-GB",
+      "message": "Fair · longer is stronger",
+      "args": {},
+      "expected": "Fair · longer is stronger"
+    },
+    {
+      "id": "en firstRun.owner.strengthStrong",
+      "locale": "en-GB",
+      "message": "Strong password",
+      "args": {},
+      "expected": "Strong password"
+    },
+    {
+      "id": "en firstRun.owner.setupCode",
+      "locale": "en-GB",
+      "message": "Setup code",
+      "args": {},
+      "expected": "Setup code"
+    },
+    {
+      "id": "en firstRun.owner.setupCodeHelper",
+      "locale": "en-GB",
+      "message": "The one-time code your server printed when it first started",
+      "args": {},
+      "expected": "The one-time code your server printed when it first started"
+    },
+    {
+      "id": "en firstRun.owner.footnote",
+      "locale": "en-GB",
+      "message": "Next: Touch ID for daily sign-in, then your recovery codes.",
+      "args": {},
+      "expected": "Next: Touch ID for daily sign-in, then your recovery codes."
+    },
+    {
+      "id": "en firstRun.owner.required",
+      "locale": "en-GB",
+      "message": "Enter a name",
+      "args": {},
+      "expected": "Enter a name"
+    },
+    {
+      "id": "en firstRun.owner.emailInvalid",
+      "locale": "en-GB",
+      "message": "Enter your full email address",
+      "args": {},
+      "expected": "Enter your full email address"
+    },
+    {
+      "id": "en firstRun.owner.passwordShort",
+      "locale": "en-GB",
+      "message": "Use at least 12 characters. A short phrase works well",
+      "args": {},
+      "expected": "Use at least 12 characters. A short phrase works well"
+    },
+    {
+      "id": "en firstRun.owner.passwordBreached",
+      "locale": "en-GB",
+      "message": "This password has appeared in a data breach. Choose another one",
+      "args": {},
+      "expected": "This password has appeared in a data breach. Choose another one"
+    },
+    {
+      "id": "en firstRun.owner.passwordMismatch",
+      "locale": "en-GB",
+      "message": "The two passwords don’t match",
+      "args": {},
+      "expected": "The two passwords don’t match"
+    },
+    {
+      "id": "en firstRun.owner.setupCodeNeeded",
+      "locale": "en-GB",
+      "message": "Enter the 12-character setup code",
+      "args": {},
+      "expected": "Enter the 12-character setup code"
+    },
+    {
+      "id": "en firstRun.owner.setupCodeWrong",
+      "locale": "en-GB",
+      "message": "That setup code isn’t right. Check the server’s logs and try again",
+      "args": {},
+      "expected": "That setup code isn’t right. Check the server’s logs and try again"
+    },
+    {
+      "id": "en firstRun.owner.setupCodeExpired",
+      "locale": "en-GB",
+      "message": "Diwan’s setup code on this Mac has expired. Quit Diwan and open it again to get a new one.",
+      "args": {},
+      "expected": "Diwan’s setup code on this Mac has expired. Quit Diwan and open it again to get a new one."
+    },
+    {
+      "id": "en firstRun.owner.passwordFromBefore",
+      "locale": "en-GB",
+      "message": "Diwan may have created your account already. Type the password you used a moment ago.",
+      "args": {},
+      "expected": "Diwan may have created your account already. Type the password you used a moment ago."
+    },
+    {
+      "id": "en firstRun.owner.ownerExists",
+      "locale": "en-GB",
+      "message": "This Diwan already has an owner. Sign in instead.",
+      "args": {},
+      "expected": "This Diwan already has an owner. Sign in instead."
+    },
+    {
+      "id": "en firstRun.owner.notReady",
+      "locale": "en-GB",
+      "message": "Diwan is still starting on this Mac. Try again in a moment.",
+      "args": {},
+      "expected": "Diwan is still starting on this Mac. Try again in a moment."
+    },
+    {
+      "id": "en firstRun.owner.starting",
+      "locale": "en-GB",
+      "message": "Diwan is starting…",
+      "args": {},
+      "expected": "Diwan is starting…"
+    },
+    {
+      "id": "en firstRun.owner.creating",
+      "locale": "en-GB",
+      "message": "Creating your account…",
+      "args": {},
+      "expected": "Creating your account…"
+    },
+    {
+      "id": "en firstRun.touchId.title",
+      "locale": "en-GB",
+      "message": "Sign in with Touch ID",
+      "args": {},
+      "expected": "Sign in with Touch ID"
+    },
+    {
+      "id": "en firstRun.touchId.lead",
+      "locale": "en-GB",
+      "message": "Use your fingerprint instead of typing your password every day. Your password still works as a backup.",
+      "args": {},
+      "expected": "Use your fingerprint instead of typing your password every day. Your password still works as a backup."
+    },
+    {
+      "id": "en firstRun.touchId.panelDescription",
+      "locale": "en-GB",
+      "message": "Recommended · takes about 5 seconds",
+      "args": {},
+      "expected": "Recommended · takes about 5 seconds"
+    },
+    {
+      "id": "en firstRun.touchId.touchSensor",
+      "locale": "en-GB",
+      "message": "Touch the sensor…",
+      "args": {},
+      "expected": "Touch the sensor…"
+    },
+    {
+      "id": "en firstRun.touchId.factEnclave",
+      "locale": "en-GB",
+      "message": "Your passkey stays in this Mac’s Secure Enclave, so it can’t be phished.",
+      "args": {},
+      "expected": "Your passkey stays in this Mac’s Secure Enclave, so it can’t be phished."
+    },
+    {
+      "id": "en firstRun.touchId.factApprovals",
+      "locale": "en-GB",
+      "message": "High-risk approvals always ask for Touch ID.",
+      "args": {},
+      "expected": "High-risk approvals always ask for Touch ID."
+    },
+    {
+      "id": "en firstRun.touchId.cancelledTitle",
+      "locale": "en-GB",
+      "message": "Touch ID isn’t set up",
+      "args": {},
+      "expected": "Touch ID isn’t set up"
+    },
+    {
+      "id": "en firstRun.touchId.cancelledBody",
+      "locale": "en-GB",
+      "message": "The Touch ID prompt was closed. Try again, or skip this step. Your password still works.",
+      "args": {},
+      "expected": "The Touch ID prompt was closed. Try again, or skip this step. Your password still works."
+    },
+    {
+      "id": "en firstRun.touchId.unavailableTitle",
+      "locale": "en-GB",
+      "message": "Touch ID isn’t available",
+      "args": {},
+      "expected": "Touch ID isn’t available"
+    },
+    {
+      "id": "en firstRun.touchId.unavailableBody",
+      "locale": "en-GB",
+      "message": "This build of Diwan can’t use Touch ID on this Mac. Skip this step. Your password still works.",
+      "args": {},
+      "expected": "This build of Diwan can’t use Touch ID on this Mac. Skip this step. Your password still works."
+    },
+    {
+      "id": "en firstRun.touchId.setUp",
+      "locale": "en-GB",
+      "message": "Set up Touch ID",
+      "args": {},
+      "expected": "Set up Touch ID"
+    },
+    {
+      "id": "en firstRun.touchId.tryAgain",
+      "locale": "en-GB",
+      "message": "Try again",
+      "args": {},
+      "expected": "Try again"
+    },
+    {
+      "id": "en firstRun.touchId.skip",
+      "locale": "en-GB",
+      "message": "Skip for now",
+      "args": {},
+      "expected": "Skip for now"
+    },
+    {
+      "id": "en firstRun.recovery.title",
+      "locale": "en-GB",
+      "message": "Save your recovery codes",
+      "args": {},
+      "expected": "Save your recovery codes"
+    },
+    {
+      "id": "en firstRun.recovery.lead",
+      "locale": "en-GB",
+      "message": "If you lose this Mac and forget your password, these codes are the only way back in. Each code works once.",
+      "args": {},
+      "expected": "If you lose this Mac and forget your password, these codes are the only way back in. Each code works once."
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 one-time code · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.panelDescription count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# one-time code · shown only this once} other {# one-time codes · shown only this once}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 one-time codes · shown only this once"
+    },
+    {
+      "id": "en firstRun.recovery.listLabel",
+      "locale": "en-GB",
+      "message": "Recovery codes",
+      "args": {},
+      "expected": "Recovery codes"
+    },
+    {
+      "id": "en firstRun.recovery.download",
+      "locale": "en-GB",
+      "message": "Download .txt",
+      "args": {},
+      "expected": "Download .txt"
+    },
+    {
+      "id": "en firstRun.recovery.copy",
+      "locale": "en-GB",
+      "message": "Copy",
+      "args": {},
+      "expected": "Copy"
+    },
+    {
+      "id": "en firstRun.recovery.saved",
+      "locale": "en-GB",
+      "message": "I’ve saved my recovery codes somewhere safe",
+      "args": {},
+      "expected": "I’ve saved my recovery codes somewhere safe"
+    },
+    {
+      "id": "en firstRun.recovery.savedHelper",
+      "locale": "en-GB",
+      "message": "Tick the box once your codes are somewhere safe.",
+      "args": {},
+      "expected": "Tick the box once your codes are somewhere safe."
+    },
+    {
+      "id": "en firstRun.recovery.fileTitle",
+      "locale": "en-GB",
+      "message": "Diwan recovery codes for {email}",
+      "args": {
+        "email": "nasr@example.com"
+      },
+      "expected": "Diwan recovery codes for nasr@example.com"
+    },
+    {
+      "id": "en firstRun.recovery.fileNote",
+      "locale": "en-GB",
+      "message": "Each code works once. Keep this file somewhere safe.",
+      "args": {},
+      "expected": "Each code works once. Keep this file somewhere safe."
+    },
+    {
+      "id": "en firstRun.recovery.loading",
+      "locale": "en-GB",
+      "message": "Making your new recovery codes…",
+      "args": {},
+      "expected": "Making your new recovery codes…"
+    },
+    {
+      "id": "en firstRun.recovery.retry",
+      "locale": "en-GB",
+      "message": "Try again",
+      "args": {},
+      "expected": "Try again"
+    },
+    {
+      "id": "en firstRun.reauth.title",
+      "locale": "en-GB",
+      "message": "Confirm it’s you",
+      "args": {},
+      "expected": "Confirm it’s you"
+    },
+    {
+      "id": "en firstRun.reauth.body",
+      "locale": "en-GB",
+      "message": "It’s been a while since you signed in. Enter your password to continue.",
+      "args": {},
+      "expected": "It’s been a while since you signed in. Enter your password to continue."
+    },
+    {
+      "id": "en firstRun.reauth.confirm",
+      "locale": "en-GB",
+      "message": "Confirm",
+      "args": {},
+      "expected": "Confirm"
+    },
+    {
+      "id": "en firstRun.about.title",
+      "locale": "en-GB",
+      "message": "About you, {name}",
+      "args": {
+        "name": "Nasr"
+      },
+      "expected": "About you, Nasr"
+    },
+    {
+      "id": "en firstRun.about.titleNoName",
+      "locale": "en-GB",
+      "message": "About you",
+      "args": {},
+      "expected": "About you"
+    },
+    {
+      "id": "en firstRun.about.lead",
+      "locale": "en-GB",
+      "message": "Diwan uses this to greet you, respect your quiet hours and decide what’s worth a notification.",
+      "args": {},
+      "expected": "Diwan uses this to greet you, respect your quiet hours and decide what’s worth a notification."
+    },
+    {
+      "id": "en firstRun.about.panelDescription",
+      "locale": "en-GB",
+      "message": "Greetings, quiet hours and notifications",
+      "args": {},
+      "expected": "Greetings, quiet hours and notifications"
+    },
+    {
+      "id": "en firstRun.about.timezone",
+      "locale": "en-GB",
+      "message": "Timezone",
+      "args": {},
+      "expected": "Timezone"
+    },
+    {
+      "id": "en firstRun.about.timezoneHelper",
+      "locale": "en-GB",
+      "message": "Detected automatically",
+      "args": {},
+      "expected": "Detected automatically"
+    },
+    {
+      "id": "en firstRun.about.daysHours",
+      "locale": "en-GB",
+      "message": "Working days and hours",
+      "args": {},
+      "expected": "Working days and hours"
+    },
+    {
+      "id": "en firstRun.about.days",
+      "locale": "en-GB",
+      "message": "Working days",
+      "args": {},
+      "expected": "Working days"
+    },
+    {
+      "id": "en firstRun.about.sunThu",
+      "locale": "en-GB",
+      "message": "Sun–Thu",
+      "args": {},
+      "expected": "Sun–Thu"
+    },
+    {
+      "id": "en firstRun.about.monFri",
+      "locale": "en-GB",
+      "message": "Mon–Fri",
+      "args": {},
+      "expected": "Mon–Fri"
+    },
+    {
+      "id": "en firstRun.about.custom",
+      "locale": "en-GB",
+      "message": "Custom",
+      "args": {},
+      "expected": "Custom"
+    },
+    {
+      "id": "en firstRun.about.customDays",
+      "locale": "en-GB",
+      "message": "Days you work",
+      "args": {},
+      "expected": "Days you work"
+    },
+    {
+      "id": "en firstRun.about.noDays",
+      "locale": "en-GB",
+      "message": "Pick at least one day",
+      "args": {},
+      "expected": "Pick at least one day"
+    },
+    {
+      "id": "en firstRun.about.dayRemove",
+      "locale": "en-GB",
+      "message": "Remove {day}",
+      "args": {
+        "day": "Friday"
+      },
+      "expected": "Remove Friday"
+    },
+    {
+      "id": "en firstRun.about.hours",
+      "locale": "en-GB",
+      "message": "Working hours",
+      "args": {},
+      "expected": "Working hours"
+    },
+    {
+      "id": "en firstRun.about.start",
+      "locale": "en-GB",
+      "message": "Start",
+      "args": {},
+      "expected": "Start"
+    },
+    {
+      "id": "en firstRun.about.end",
+      "locale": "en-GB",
+      "message": "End",
+      "args": {},
+      "expected": "End"
+    },
+    {
+      "id": "en firstRun.about.timeInvalid",
+      "locale": "en-GB",
+      "message": "Use 24-hour times, like 09:00 or 18:00",
+      "args": {},
+      "expected": "Use 24-hour times, like 09:00 or 18:00"
+    },
+    {
+      "id": "en firstRun.about.quietCaption",
+      "locale": "en-GB",
+      "message": "Outside these hours only critical alerts reach you.",
+      "args": {},
+      "expected": "Outside these hours only critical alerts reach you."
+    },
+    {
+      "id": "en firstRun.about.hear",
+      "locale": "en-GB",
+      "message": "How much do you want to hear from Diwan?",
+      "args": {},
+      "expected": "How much do you want to hear from Diwan?"
+    },
+    {
+      "id": "en firstRun.about.hear.needs_me_only",
+      "locale": "en-GB",
+      "message": "Only what needs me",
+      "args": {},
+      "expected": "Only what needs me"
+    },
+    {
+      "id": "en firstRun.about.hear.needs_me_only.description",
+      "locale": "en-GB",
+      "message": "Approvals, questions and failures. Nothing else.",
+      "args": {},
+      "expected": "Approvals, questions and failures. Nothing else."
+    },
+    {
+      "id": "en firstRun.about.hear.balanced",
+      "locale": "en-GB",
+      "message": "Balanced",
+      "args": {},
+      "expected": "Balanced"
+    },
+    {
+      "id": "en firstRun.about.hear.balanced.description",
+      "locale": "en-GB",
+      "message": "Also finished tasks and change requests ready for review. Everything else goes into a daily digest.",
+      "args": {},
+      "expected": "Also finished tasks and change requests ready for review. Everything else goes into a daily digest."
+    },
+    {
+      "id": "en firstRun.about.hear.everything",
+      "locale": "en-GB",
+      "message": "Everything",
+      "args": {},
+      "expected": "Everything"
+    },
+    {
+      "id": "en firstRun.about.hear.everything.description",
+      "locale": "en-GB",
+      "message": "Every run, handoff and retry, as it happens.",
+      "args": {},
+      "expected": "Every run, handoff and retry, as it happens."
+    },
+    {
+      "id": "en firstRun.workspace.title",
+      "locale": "en-GB",
+      "message": "Create your first workspace",
+      "args": {},
+      "expected": "Create your first workspace"
+    },
+    {
+      "id": "en firstRun.workspace.lead",
+      "locale": "en-GB",
+      "message": "Workspaces keep different parts of your life separate, like Work and Home, each with its own projects, machines and rules.",
+      "args": {},
+      "expected": "Workspaces keep different parts of your life separate, like Work and Home, each with its own projects, machines and rules."
+    },
+    {
+      "id": "en firstRun.workspace.panelTitle",
+      "locale": "en-GB",
+      "message": "Your first workspace",
+      "args": {},
+      "expected": "Your first workspace"
+    },
+    {
+      "id": "en firstRun.workspace.panelDescription",
+      "locale": "en-GB",
+      "message": "Name, colour and icon · you can change them later",
+      "args": {},
+      "expected": "Name, colour and icon · you can change them later"
+    },
+    {
+      "id": "en firstRun.workspace.name",
+      "locale": "en-GB",
+      "message": "Workspace name",
+      "args": {},
+      "expected": "Workspace name"
+    },
+    {
+      "id": "en firstRun.workspace.nameNeeded",
+      "locale": "en-GB",
+      "message": "Give your workspace a name",
+      "args": {},
+      "expected": "Give your workspace a name"
+    },
+    {
+      "id": "en firstRun.workspace.suggestions",
+      "locale": "en-GB",
+      "message": "Suggestions",
+      "args": {},
+      "expected": "Suggestions"
+    },
+    {
+      "id": "en firstRun.workspace.suggestWork",
+      "locale": "en-GB",
+      "message": "Work",
+      "args": {},
+      "expected": "Work"
+    },
+    {
+      "id": "en firstRun.workspace.suggestHome",
+      "locale": "en-GB",
+      "message": "Home",
+      "args": {},
+      "expected": "Home"
+    },
+    {
+      "id": "en firstRun.workspace.suggestPersonal",
+      "locale": "en-GB",
+      "message": "Personal",
+      "args": {},
+      "expected": "Personal"
+    },
+    {
+      "id": "en firstRun.workspace.remove",
+      "locale": "en-GB",
+      "message": "Remove {name}",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "Remove Home"
+    },
+    {
+      "id": "en firstRun.workspace.colour",
+      "locale": "en-GB",
+      "message": "Colour",
+      "args": {},
+      "expected": "Colour"
+    },
+    {
+      "id": "en firstRun.workspace.icon",
+      "locale": "en-GB",
+      "message": "Icon",
+      "args": {},
+      "expected": "Icon"
+    },
+    {
+      "id": "en firstRun.workspace.colour.indigo",
+      "locale": "en-GB",
+      "message": "Indigo",
+      "args": {},
+      "expected": "Indigo"
+    },
+    {
+      "id": "en firstRun.workspace.colour.green",
+      "locale": "en-GB",
+      "message": "Green",
+      "args": {},
+      "expected": "Green"
+    },
+    {
+      "id": "en firstRun.workspace.colour.orange",
+      "locale": "en-GB",
+      "message": "Orange",
+      "args": {},
+      "expected": "Orange"
+    },
+    {
+      "id": "en firstRun.workspace.colour.red",
+      "locale": "en-GB",
+      "message": "Red",
+      "args": {},
+      "expected": "Red"
+    },
+    {
+      "id": "en firstRun.workspace.colour.teal",
+      "locale": "en-GB",
+      "message": "Teal",
+      "args": {},
+      "expected": "Teal"
+    },
+    {
+      "id": "en firstRun.workspace.colour.blue",
+      "locale": "en-GB",
+      "message": "Blue",
+      "args": {},
+      "expected": "Blue"
+    },
+    {
+      "id": "en firstRun.workspace.colour.gray",
+      "locale": "en-GB",
+      "message": "Grey",
+      "args": {},
+      "expected": "Grey"
+    },
+    {
+      "id": "en firstRun.workspace.icon.home",
+      "locale": "en-GB",
+      "message": "Home",
+      "args": {},
+      "expected": "Home"
+    },
+    {
+      "id": "en firstRun.workspace.icon.board",
+      "locale": "en-GB",
+      "message": "Board",
+      "args": {},
+      "expected": "Board"
+    },
+    {
+      "id": "en firstRun.workspace.icon.folder",
+      "locale": "en-GB",
+      "message": "Folder",
+      "args": {},
+      "expected": "Folder"
+    },
+    {
+      "id": "en firstRun.workspace.icon.rocket",
+      "locale": "en-GB",
+      "message": "Rocket",
+      "args": {},
+      "expected": "Rocket"
+    },
+    {
+      "id": "en firstRun.workspace.icon.sparkle",
+      "locale": "en-GB",
+      "message": "Sparkle",
+      "args": {},
+      "expected": "Sparkle"
+    },
+    {
+      "id": "en firstRun.workspace.icon.terminal",
+      "locale": "en-GB",
+      "message": "Terminal",
+      "args": {},
+      "expected": "Terminal"
+    },
+    {
+      "id": "en firstRun.workspace.freedom",
+      "locale": "en-GB",
+      "message": "How much freedom should agents have here?",
+      "args": {},
+      "expected": "How much freedom should agents have here?"
+    },
+    {
+      "id": "en firstRun.workspace.preset.supervised",
+      "locale": "en-GB",
+      "message": "Agents ask before almost everything.",
+      "args": {},
+      "expected": "Agents ask before almost everything."
+    },
+    {
+      "id": "en firstRun.workspace.preset.balanced",
+      "locale": "en-GB",
+      "message": "Agents work and open change requests on their own, and ask before merging.",
+      "args": {},
+      "expected": "Agents work and open change requests on their own, and ask before merging."
+    },
+    {
+      "id": "en firstRun.workspace.preset.autopilot",
+      "locale": "en-GB",
+      "message": "The most freedom. Merging to main and secrets stay locked.",
+      "args": {},
+      "expected": "The most freedom. Merging to main and secrets stay locked."
+    },
+    {
+      "id": "en firstRun.workspace.create",
+      "locale": "en-GB",
+      "message": "Create workspace",
+      "args": {},
+      "expected": "Create workspace"
+    },
+    {
+      "id": "en firstRun.workspace.creating",
+      "locale": "en-GB",
+      "message": "Creating “{name}”…",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "Creating “Home”…"
+    },
+    {
+      "id": "en firstRun.freedom.panelTitle",
+      "locale": "en-GB",
+      "message": "Agent freedom",
+      "args": {},
+      "expected": "Agent freedom"
+    },
+    {
+      "id": "en firstRun.freedom.panelDescription",
+      "locale": "en-GB",
+      "message": "Workspace “{name}” · applies to all its projects",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "Workspace “Home” · applies to all its projects"
+    },
+    {
+      "id": "en firstRun.freedom.preset.supervised",
+      "locale": "en-GB",
+      "message": "Asks before almost everything",
+      "args": {},
+      "expected": "Asks before almost everything"
+    },
+    {
+      "id": "en firstRun.freedom.preset.balanced",
+      "locale": "en-GB",
+      "message": "Opens change requests, asks to merge",
+      "args": {},
+      "expected": "Opens change requests, asks to merge"
+    },
+    {
+      "id": "en firstRun.freedom.preset.autopilot",
+      "locale": "en-GB",
+      "message": "Most freedom, key actions locked",
+      "args": {},
+      "expected": "Most freedom, key actions locked"
+    },
+    {
+      "id": "en firstRun.freedom.protected",
+      "locale": "en-GB",
+      "message": "Protected",
+      "args": {},
+      "expected": "Protected"
+    },
+    {
+      "id": "en firstRun.freedom.lockedCaption",
+      "locale": "en-GB",
+      "message": "Locked in every preset. Only you can unlock them.",
+      "args": {},
+      "expected": "Locked in every preset. Only you can unlock them."
+    },
+    {
+      "id": "en firstRun.freedom.action.secrets.read",
+      "locale": "en-GB",
+      "message": "Read or change secrets",
+      "args": {},
+      "expected": "Read or change secrets"
+    },
+    {
+      "id": "en firstRun.freedom.action.deploy.production",
+      "locale": "en-GB",
+      "message": "Deploy to production",
+      "args": {},
+      "expected": "Deploy to production"
+    },
+    {
+      "id": "en firstRun.freedom.create",
+      "locale": "en-GB",
+      "message": "Create “{name}”",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "Create “Home”"
+    },
+    {
+      "id": "en firstRun.freedom.customiseLater",
+      "locale": "en-GB",
+      "message": "Customise later",
+      "args": {},
+      "expected": "Customise later"
+    },
+    {
+      "id": "en firstRun.chat.overline",
+      "locale": "en-GB",
+      "message": "Your Diwan so far",
+      "args": {},
+      "expected": "Your Diwan so far"
+    },
+    {
+      "id": "en firstRun.chat.today",
+      "locale": "en-GB",
+      "message": "Today {time}",
+      "args": {
+        "time": "10:24"
+      },
+      "expected": "Today 10:24"
+    },
+    {
+      "id": "en firstRun.chat.log",
+      "locale": "en-GB",
+      "message": "Setup conversation",
+      "args": {},
+      "expected": "Setup conversation"
+    },
+    {
+      "id": "en firstRun.chat.diwanSaid",
+      "locale": "en-GB",
+      "message": "Message from Diwan",
+      "args": {},
+      "expected": "Message from Diwan"
+    },
+    {
+      "id": "en firstRun.chat.youSaid",
+      "locale": "en-GB",
+      "message": "Your message",
+      "args": {},
+      "expected": "Your message"
+    },
+    {
+      "id": "en firstRun.chat.answers",
+      "locale": "en-GB",
+      "message": "Answers",
+      "args": {},
+      "expected": "Answers"
+    },
+    {
+      "id": "en firstRun.chat.placeholder",
+      "locale": "en-GB",
+      "message": "Type or pick an answer…",
+      "args": {},
+      "expected": "Type or pick an answer…"
+    },
+    {
+      "id": "en firstRun.chat.hint",
+      "locale": "en-GB",
+      "message": "↵ to send · 1–9 to pick an answer",
+      "args": {},
+      "expected": "↵ to send · 1–9 to pick an answer"
+    },
+    {
+      "id": "en firstRun.chat.message",
+      "locale": "en-GB",
+      "message": "Message Diwan",
+      "args": {},
+      "expected": "Message Diwan"
+    },
+    {
+      "id": "en firstRun.chat.send",
+      "locale": "en-GB",
+      "message": "Send",
+      "args": {},
+      "expected": "Send"
+    },
+    {
+      "id": "en firstRun.chat.panelOverline",
+      "locale": "en-GB",
+      "message": "Opened by Diwan",
+      "args": {},
+      "expected": "Opened by Diwan"
+    },
+    {
+      "id": "en firstRun.chat.unknown",
+      "locale": "en-GB",
+      "message": "During setup I can only take the answers shown here. If you’d rather fill in forms, switch to “Step by step” at the top.",
+      "args": {},
+      "expected": "During setup I can only take the answers shown here. If you’d rather fill in forms, switch to “Step by step” at the top."
+    },
+    {
+      "id": "en firstRun.chat.unknownPrivate",
+      "locale": "en-GB",
+      "message": "I haven’t kept what you typed. While you set up your account, use the panel on the right, so nothing private ends up in this chat.",
+      "args": {},
+      "expected": "I haven’t kept what you typed. While you set up your account, use the panel on the right, so nothing private ends up in this chat."
+    },
+    {
+      "id": "en firstRun.chat.resumed",
+      "locale": "en-GB",
+      "message": "Welcome back. Your owner account already exists, so let’s pick up where you left off.",
+      "args": {},
+      "expected": "Welcome back. Your owner account already exists, so let’s pick up where you left off."
+    },
+    {
+      "id": "en firstRun.chat.where.ask",
+      "locale": "en-GB",
+      "message": "First question: where should I run?",
+      "args": {},
+      "expected": "First question: where should I run?"
+    },
+    {
+      "id": "en firstRun.chat.where.explain",
+      "locale": "en-GB",
+      "message": "That’s where I keep your boards, agents and approvals. This Mac is the quickest start, and you can move me to a server later without losing anything.",
+      "args": {},
+      "expected": "That’s where I keep your boards, agents and approvals. This Mac is the quickest start, and you can move me to a server later without losing anything."
+    },
+    {
+      "id": "en firstRun.chat.where.done",
+      "locale": "en-GB",
+      "message": "Done. I’m running on this Mac. ✓",
+      "args": {},
+      "expected": "Done. I’m running on this Mac. ✓"
+    },
+    {
+      "id": "en firstRun.chat.server.ask",
+      "locale": "en-GB",
+      "message": "Good choice. Agents will keep working while this Mac sleeps. What’s your server’s address?",
+      "args": {},
+      "expected": "Good choice. Agents will keep working while this Mac sleeps. What’s your server’s address?"
+    },
+    {
+      "id": "en firstRun.chat.server.checking",
+      "locale": "en-GB",
+      "message": "Checking the address…",
+      "args": {},
+      "expected": "Checking the address…"
+    },
+    {
+      "id": "en firstRun.chat.server.found",
+      "locale": "en-GB",
+      "message": "Found it. No one owns it yet, so you’ll set up the owner account next. ✓",
+      "args": {},
+      "expected": "Found it. No one owns it yet, so you’ll set up the owner account next. ✓"
+    },
+    {
+      "id": "en firstRun.chat.server.unreachable",
+      "locale": "en-GB",
+      "message": "I can’t reach that address.",
+      "args": {},
+      "expected": "I can’t reach that address."
+    },
+    {
+      "id": "en firstRun.chat.server.refused",
+      "locale": "en-GB",
+      "message": "I can’t use that address.",
+      "args": {},
+      "expected": "I can’t use that address."
+    },
+    {
+      "id": "en firstRun.chat.server.taken",
+      "locale": "en-GB",
+      "message": "That Diwan already has an owner.",
+      "args": {},
+      "expected": "That Diwan already has an owner."
+    },
+    {
+      "id": "en firstRun.chat.owner.askName",
+      "locale": "en-GB",
+      "message": "Now let’s make this Diwan yours. What’s your name?",
+      "args": {},
+      "expected": "Now let’s make this Diwan yours. What’s your name?"
+    },
+    {
+      "id": "en firstRun.chat.owner.niceToMeet",
+      "locale": "en-GB",
+      "message": "Nice to meet you, {name}. ✓",
+      "args": {
+        "name": "Nasr Aldin"
+      },
+      "expected": "Nice to meet you, Nasr Aldin. ✓"
+    },
+    {
+      "id": "en firstRun.chat.owner.panelOpened",
+      "locale": "en-GB",
+      "message": "I’ve opened your account details on the right. It’s the only account on this Diwan, and it protects your approvals, settings and agents. Just add an email and a password.",
+      "args": {},
+      "expected": "I’ve opened your account details on the right. It’s the only account on this Diwan, and it protects your approvals, settings and agents. Just add an email and a password."
+    },
+    {
+      "id": "en firstRun.chat.owner.passwordShort",
+      "locale": "en-GB",
+      "message": "That password is a little short. I’ve marked it on the right.",
+      "args": {},
+      "expected": "That password is a little short. I’ve marked it on the right."
+    },
+    {
+      "id": "en firstRun.chat.owner.passwordBreached",
+      "locale": "en-GB",
+      "message": "That password has appeared in a data breach, so please choose another one.",
+      "args": {},
+      "expected": "That password has appeared in a data breach, so please choose another one."
+    },
+    {
+      "id": "en firstRun.chat.touchId.created",
+      "locale": "en-GB",
+      "message": "Owner account created. ✓",
+      "args": {},
+      "expected": "Owner account created. ✓"
+    },
+    {
+      "id": "en firstRun.chat.touchId.offer",
+      "locale": "en-GB",
+      "message": "Want to sign in with Touch ID? Use your fingerprint instead of typing your password every day. Your password still works as a backup.",
+      "args": {},
+      "expected": "Want to sign in with Touch ID? Use your fingerprint instead of typing your password every day. Your password still works as a backup."
+    },
+    {
+      "id": "en firstRun.chat.touchId.cancelled",
+      "locale": "en-GB",
+      "message": "No problem, Touch ID isn’t set up. You can try again, or skip it and use your password.",
+      "args": {},
+      "expected": "No problem, Touch ID isn’t set up. You can try again, or skip it and use your password."
+    },
+    {
+      "id": "en firstRun.chat.touchId.unavailable",
+      "locale": "en-GB",
+      "message": "I can’t use Touch ID on this Mac, so you’ll sign in with your password.",
+      "args": {},
+      "expected": "I can’t use Touch ID on this Mac, so you’ll sign in with your password."
+    },
+    {
+      "id": "en firstRun.chat.recovery.touchIdOn",
+      "locale": "en-GB",
+      "message": "Touch ID is on. ✓",
+      "args": {},
+      "expected": "Touch ID is on. ✓"
+    },
+    {
+      "id": "en firstRun.chat.recovery.passwordOnly",
+      "locale": "en-GB",
+      "message": "You’ll sign in with your password. ✓",
+      "args": {},
+      "expected": "You’ll sign in with your password. ✓"
+    },
+    {
+      "id": "en firstRun.chat.recovery.save",
+      "locale": "en-GB",
+      "message": "One last thing for your account: save your recovery codes. If you lose this Mac and forget your password, these codes are the only way back in. Each code works once.",
+      "args": {},
+      "expected": "One last thing for your account: save your recovery codes. If you lose this Mac and forget your password, these codes are the only way back in. Each code works once."
+    },
+    {
+      "id": "en firstRun.chat.recovery.newCodes",
+      "locale": "en-GB",
+      "message": "These are new codes. Any you were shown before no longer work.",
+      "args": {},
+      "expected": "These are new codes. Any you were shown before no longer work."
+    },
+    {
+      "id": "en firstRun.chat.recovery.ready",
+      "locale": "en-GB",
+      "message": "Saved. ✓ Your account is ready.",
+      "args": {},
+      "expected": "Saved. ✓ Your account is ready."
+    },
+    {
+      "id": "en firstRun.chat.about.askHours",
+      "locale": "en-GB",
+      "message": "Now a bit about you, {name}. When do you usually work? Outside those hours, I’ll only send critical alerts.",
+      "args": {
+        "name": "Nasr"
+      },
+      "expected": "Now a bit about you, Nasr. When do you usually work? Outside those hours, I’ll only send critical alerts."
+    },
+    {
+      "id": "en firstRun.chat.about.askHoursUnnamed",
+      "locale": "en-GB",
+      "message": "Now a bit about you. When do you usually work? Outside those hours, I’ll only send critical alerts.",
+      "args": {},
+      "expected": "Now a bit about you. When do you usually work? Outside those hours, I’ll only send critical alerts."
+    },
+    {
+      "id": "en firstRun.chat.about.sunThuReply",
+      "locale": "en-GB",
+      "message": "Sun–Thu, 9 to 6",
+      "args": {},
+      "expected": "Sun–Thu, 9 to 6"
+    },
+    {
+      "id": "en firstRun.chat.about.monFriReply",
+      "locale": "en-GB",
+      "message": "Mon–Fri, 9 to 6",
+      "args": {},
+      "expected": "Mon–Fri, 9 to 6"
+    },
+    {
+      "id": "en firstRun.chat.about.customHours",
+      "locale": "en-GB",
+      "message": "Custom hours",
+      "args": {},
+      "expected": "Custom hours"
+    },
+    {
+      "id": "en firstRun.chat.about.sunThuAnswer",
+      "locale": "en-GB",
+      "message": "Sunday to Thursday, 9 to 6",
+      "args": {},
+      "expected": "Sunday to Thursday, 9 to 6"
+    },
+    {
+      "id": "en firstRun.chat.about.monFriAnswer",
+      "locale": "en-GB",
+      "message": "Monday to Friday, 9 to 6",
+      "args": {},
+      "expected": "Monday to Friday, 9 to 6"
+    },
+    {
+      "id": "en firstRun.chat.about.sunThuSet",
+      "locale": "en-GB",
+      "message": "Got it — Sun–Thu, {hours}. ✓",
+      "args": {
+        "hours": "09:00–18:00"
+      },
+      "expected": "Got it — Sun–Thu, 09:00–18:00. ✓"
+    },
+    {
+      "id": "en firstRun.chat.about.monFriSet",
+      "locale": "en-GB",
+      "message": "Got it — Mon–Fri, {hours}. ✓",
+      "args": {
+        "hours": "09:00–18:00"
+      },
+      "expected": "Got it — Mon–Fri, 09:00–18:00. ✓"
+    },
+    {
+      "id": "en firstRun.chat.about.customSet",
+      "locale": "en-GB",
+      "message": "Choose your days and hours on the right.",
+      "args": {},
+      "expected": "Choose your days and hours on the right."
+    },
+    {
+      "id": "en firstRun.chat.about.askHear",
+      "locale": "en-GB",
+      "message": "And how much would you like to hear from me?",
+      "args": {},
+      "expected": "And how much would you like to hear from me?"
+    },
+    {
+      "id": "en firstRun.chat.about.heard.balanced",
+      "locale": "en-GB",
+      "message": "Balanced it is. ✓ You’ll hear about approvals, questions, failures, finished tasks and change requests ready for review.",
+      "args": {},
+      "expected": "Balanced it is. ✓ You’ll hear about approvals, questions, failures, finished tasks and change requests ready for review."
+    },
+    {
+      "id": "en firstRun.chat.about.heard.needs_me_only",
+      "locale": "en-GB",
+      "message": "Only what needs you, then. ✓ You’ll hear about approvals, questions and failures, and nothing else.",
+      "args": {},
+      "expected": "Only what needs you, then. ✓ You’ll hear about approvals, questions and failures, and nothing else."
+    },
+    {
+      "id": "en firstRun.chat.about.heard.everything",
+      "locale": "en-GB",
+      "message": "Everything it is. ✓ You’ll hear about every run, handoff and retry as it happens.",
+      "args": {},
+      "expected": "Everything it is. ✓ You’ll hear about every run, handoff and retry as it happens."
+    },
+    {
+      "id": "en firstRun.chat.workspace.ask",
+      "locale": "en-GB",
+      "message": "Last step: your first workspace. Workspaces keep different parts of your life separate, like Work and Home, each with its own projects, machines and rules. What should we call this one?",
+      "args": {},
+      "expected": "Last step: your first workspace. Workspaces keep different parts of your life separate, like Work and Home, each with its own projects, machines and rules. What should we call this one?"
+    },
+    {
+      "id": "en firstRun.chat.workspace.named",
+      "locale": "en-GB",
+      "message": "Your first workspace is “{name}”. You can rename it any time.",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "Your first workspace is “Home”. You can rename it any time."
+    },
+    {
+      "id": "en firstRun.chat.freedom.ask",
+      "locale": "en-GB",
+      "message": "Last question: how much freedom should agents have in {name}? I’ve opened the details on the right.",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "Last question: how much freedom should agents have in Home? I’ve opened the details on the right."
+    },
+    {
+      "id": "en firstRun.chat.freedom.goWith",
+      "locale": "en-GB",
+      "message": "Go with {preset}",
+      "args": {
+        "preset": "Balanced"
+      },
+      "expected": "Go with Balanced"
+    },
+    {
+      "id": "en firstRun.chat.freedom.explain",
+      "locale": "en-GB",
+      "message": "Explain the presets",
+      "args": {},
+      "expected": "Explain the presets"
+    },
+    {
+      "id": "en firstRun.chat.freedom.stricter",
+      "locale": "en-GB",
+      "message": "Make it stricter",
+      "args": {},
+      "expected": "Make it stricter"
+    },
+    {
+      "id": "en firstRun.chat.freedom.explanation",
+      "locale": "en-GB",
+      "message": "With Supervised, agents ask before almost everything. With Balanced, they open change requests on their own and ask before merging. Autopilot gives them the most freedom, and key actions stay locked.",
+      "args": {},
+      "expected": "With Supervised, agents ask before almost everything. With Balanced, they open change requests on their own and ask before merging. Autopilot gives them the most freedom, and key actions stay locked."
+    },
+    {
+      "id": "en firstRun.chat.freedom.madeStricter",
+      "locale": "en-GB",
+      "message": "Done: Supervised. ✓ Agents will ask before almost everything.",
+      "args": {},
+      "expected": "Done: Supervised. ✓ Agents will ask before almost everything."
+    },
+    {
+      "id": "en firstRun.chat.freedom.creating",
+      "locale": "en-GB",
+      "message": "All set. “{name}” is ready, opening it now…",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "All set. “Home” is ready, opening it now…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.language",
+      "locale": "en-GB",
+      "message": "Language",
+      "args": {},
+      "expected": "Language"
+    },
+    {
+      "id": "en firstRun.chat.soFar.languageValue",
+      "locale": "en-GB",
+      "message": "English",
+      "args": {},
+      "expected": "English"
+    },
+    {
+      "id": "en firstRun.chat.soFar.runsOn",
+      "locale": "en-GB",
+      "message": "Runs on",
+      "args": {},
+      "expected": "Runs on"
+    },
+    {
+      "id": "en firstRun.chat.soFar.owner",
+      "locale": "en-GB",
+      "message": "Owner",
+      "args": {},
+      "expected": "Owner"
+    },
+    {
+      "id": "en firstRun.chat.soFar.signIn",
+      "locale": "en-GB",
+      "message": "Sign-in",
+      "args": {},
+      "expected": "Sign-in"
+    },
+    {
+      "id": "en firstRun.chat.soFar.quietHours",
+      "locale": "en-GB",
+      "message": "Quiet hours",
+      "args": {},
+      "expected": "Quiet hours"
+    },
+    {
+      "id": "en firstRun.chat.soFar.workspace",
+      "locale": "en-GB",
+      "message": "First workspace",
+      "args": {},
+      "expected": "First workspace"
+    },
+    {
+      "id": "en firstRun.chat.soFar.stateDone",
+      "locale": "en-GB",
+      "message": "Done",
+      "args": {},
+      "expected": "Done"
+    },
+    {
+      "id": "en firstRun.chat.soFar.stateCurrent",
+      "locale": "en-GB",
+      "message": "In progress",
+      "args": {},
+      "expected": "In progress"
+    },
+    {
+      "id": "en firstRun.chat.soFar.stateUpcoming",
+      "locale": "en-GB",
+      "message": "Not started",
+      "args": {},
+      "expected": "Not started"
+    },
+    {
+      "id": "en firstRun.chat.soFar.waiting",
+      "locale": "en-GB",
+      "message": "Waiting for your answer…",
+      "args": {},
+      "expected": "Waiting for your answer…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.serverChecking",
+      "locale": "en-GB",
+      "message": "My server · checking…",
+      "args": {},
+      "expected": "My server · checking…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.serverConnected",
+      "locale": "en-GB",
+      "message": "My server · connected",
+      "args": {},
+      "expected": "My server · connected"
+    },
+    {
+      "id": "en firstRun.chat.soFar.serverUnreachable",
+      "locale": "en-GB",
+      "message": "My server · can’t connect",
+      "args": {},
+      "expected": "My server · can’t connect"
+    },
+    {
+      "id": "en firstRun.chat.soFar.serverTaken",
+      "locale": "en-GB",
+      "message": "My server · has an owner",
+      "args": {},
+      "expected": "My server · has an owner"
+    },
+    {
+      "id": "en firstRun.chat.soFar.ownerWaiting",
+      "locale": "en-GB",
+      "message": "{name} · waiting for email…",
+      "args": {
+        "name": "Nasr Aldin"
+      },
+      "expected": "Nasr Aldin · waiting for email…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.ownerDone",
+      "locale": "en-GB",
+      "message": "{name} · {email}",
+      "args": {
+        "name": "Nasr Aldin",
+        "email": "nasr@example.com"
+      },
+      "expected": "Nasr Aldin · nasr@example.com"
+    },
+    {
+      "id": "en firstRun.chat.soFar.signInReady",
+      "locale": "en-GB",
+      "message": "Set up",
+      "args": {},
+      "expected": "Set up"
+    },
+    {
+      "id": "en firstRun.chat.soFar.touchIdSettingUp",
+      "locale": "en-GB",
+      "message": "Touch ID · setting up…",
+      "args": {},
+      "expected": "Touch ID · setting up…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.passwordOnly",
+      "locale": "en-GB",
+      "message": "Password · no Touch ID",
+      "args": {},
+      "expected": "Password · no Touch ID"
+    },
+    {
+      "id": "en firstRun.chat.soFar.touchIdCodesWaiting",
+      "locale": "en-GB",
+      "message": "Touch ID ✓ · waiting for codes to be saved…",
+      "args": {},
+      "expected": "Touch ID ✓ · waiting for codes to be saved…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.passwordCodesWaiting",
+      "locale": "en-GB",
+      "message": "Password ✓ · waiting for codes to be saved…",
+      "args": {},
+      "expected": "Password ✓ · waiting for codes to be saved…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.codesWaiting",
+      "locale": "en-GB",
+      "message": "Waiting for codes to be saved…",
+      "args": {},
+      "expected": "Waiting for codes to be saved…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.touchIdAndCodes",
+      "locale": "en-GB",
+      "message": "Touch ID + 10 recovery codes",
+      "args": {},
+      "expected": "Touch ID + 10 recovery codes"
+    },
+    {
+      "id": "en firstRun.chat.soFar.passwordAndCodes",
+      "locale": "en-GB",
+      "message": "Password + 10 recovery codes",
+      "args": {},
+      "expected": "Password + 10 recovery codes"
+    },
+    {
+      "id": "en firstRun.chat.soFar.hoursWaiting",
+      "locale": "en-GB",
+      "message": "Quiet hours · waiting for your answer…",
+      "args": {},
+      "expected": "Quiet hours · waiting for your answer…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.hoursHearing",
+      "locale": "en-GB",
+      "message": "{days} · {hours} · notifications…",
+      "args": {
+        "days": "Sun–Thu",
+        "hours": "09:00–18:00"
+      },
+      "expected": "Sun–Thu · 09:00–18:00 · notifications…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.workspaceWaiting",
+      "locale": "en-GB",
+      "message": "Waiting for a name…",
+      "args": {},
+      "expected": "Waiting for a name…"
+    },
+    {
+      "id": "en firstRun.chat.soFar.workspaceFreedom",
+      "locale": "en-GB",
+      "message": "{name} · freedom: {preset}?",
+      "args": {
+        "name": "Home",
+        "preset": "Balanced"
+      },
+      "expected": "Home · freedom: Balanced?"
+    },
+    {
+      "id": "en firstRun.chat.codesElsewhere",
+      "locale": "en-GB",
+      "message": "Welcome back. Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe.",
+      "args": {},
+      "expected": "Welcome back. Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe."
+    },
+    {
+      "id": "en firstRun.about.codesElsewhere",
+      "locale": "en-GB",
+      "message": "Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe.",
+      "args": {},
+      "expected": "Your account was set up on another device. If you saved recovery codes then, keep them somewhere safe."
+    },
+    {
+      "id": "en firstRun.sessionEnded",
+      "locale": "en-GB",
+      "message": "Sign in again to carry on setting up Diwan",
+      "args": {},
+      "expected": "Sign in again to carry on setting up Diwan"
     },
     {
       "id": "ar glossary.notch",
@@ -10373,6 +13031,13 @@
       "expected": "اكتب رقمًا، وقبله علامة مقارنة إن احتجت إليها (⁦<⁩ أو ⁦<=⁩ أو ⁦>⁩ أو ⁦>=⁩ أو ⁦=⁩)، مثل ⁦<50⁩."
     },
     {
+      "id": "ar validation.nothingToUpdate",
+      "locale": "ar-u-nu-latn",
+      "message": "غيّر شيئًا واحدًا على الأقل قبل الحفظ.",
+      "args": {},
+      "expected": "غيّر شيئًا واحدًا على الأقل قبل الحفظ."
+    },
+    {
       "id": "ar validation.passwordBreached",
       "locale": "ar-u-nu-latn",
       "message": "تظهر كلمة المرور هذه في تسريبات بيانات معروفة. اختر كلمة مرور أخرى.",
@@ -10609,6 +13274,13 @@
       "message": "اكتب مفتاح المشروع ثم شرطة ثم رقمًا، مثل ⁦AJR-142⁩.",
       "args": {},
       "expected": "اكتب مفتاح المشروع ثم شرطة ثم رقمًا، مثل ⁦AJR-142⁩."
+    },
+    {
+      "id": "ar validation.workspaceName",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر لمساحة العمل اسمًا لا يزيد على 40 حرفًا، من دون شرطات مائلة أو نقطتين رأسيتين، ولا يبدأ بنقطة.",
+      "args": {},
+      "expected": "اختر لمساحة العمل اسمًا لا يزيد على 40 حرفًا، من دون شرطات مائلة أو نقطتين رأسيتين، ولا يبدأ بنقطة."
     },
     {
       "id": "ar validation.issue.invalid_type",
@@ -10854,6 +13526,13 @@
       "message": "أُزيل جهاز هذا التشغيل من ديوان، فلا يمكن أن يُكمل عليه. يمكنك إيقافه.",
       "args": {},
       "expected": "أُزيل جهاز هذا التشغيل من ديوان، فلا يمكن أن يُكمل عليه. يمكنك إيقافه."
+    },
+    {
+      "id": "ar error.workspace_exists",
+      "locale": "ar-u-nu-latn",
+      "message": "لديك مساحة عمل بهذا الاسم بالفعل. اختر اسمًا آخر.",
+      "args": {},
+      "expected": "لديك مساحة عمل بهذا الاسم بالفعل. اختر اسمًا آخر."
     },
     {
       "id": "ar notification.auth.new_device.title",
@@ -14177,6 +16856,244 @@
       "expected": "كلمة المرور غير صحيحة. حاول مرة أخرى."
     },
     {
+      "id": "ar signIn.titleNamed",
+      "locale": "ar-u-nu-latn",
+      "message": "أهلًا بعودتك يا ⁨{name}⁩",
+      "args": {
+        "name": "Nasr"
+      },
+      "expected": "أهلًا بعودتك يا ⁨Nasr⁩"
+    },
+    {
+      "id": "ar signIn.thisMac",
+      "locale": "ar-u-nu-latn",
+      "message": "جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar signIn.touchId",
+      "locale": "ar-u-nu-latn",
+      "message": "تسجيل الدخول باستخدام ⁦Touch ID⁩",
+      "args": {},
+      "expected": "تسجيل الدخول باستخدام ⁦Touch ID⁩"
+    },
+    {
+      "id": "ar signIn.touchIdWaiting",
+      "locale": "ar-u-nu-latn",
+      "message": "المس المستشعر…",
+      "args": {},
+      "expected": "المس المستشعر…"
+    },
+    {
+      "id": "ar signIn.usePassword",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام كلمة المرور",
+      "args": {},
+      "expected": "استخدام كلمة المرور"
+    },
+    {
+      "id": "ar signIn.useTouchIdInstead",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام ⁦Touch ID⁩ بدلًا من ذلك",
+      "args": {},
+      "expected": "استخدام ⁦Touch ID⁩ بدلًا من ذلك"
+    },
+    {
+      "id": "ar signIn.showPassword",
+      "locale": "ar-u-nu-latn",
+      "message": "إظهار كلمة المرور",
+      "args": {},
+      "expected": "إظهار كلمة المرور"
+    },
+    {
+      "id": "ar signIn.recoveryLink",
+      "locale": "ar-u-nu-latn",
+      "message": "لا تستطيع الدخول؟ استخدم رمز استرداد",
+      "args": {},
+      "expected": "لا تستطيع الدخول؟ استخدم رمز استرداد"
+    },
+    {
+      "id": "ar signIn.recoveryCode",
+      "locale": "ar-u-nu-latn",
+      "message": "رمز الاسترداد",
+      "args": {},
+      "expected": "رمز الاسترداد"
+    },
+    {
+      "id": "ar signIn.recoveryHelper",
+      "locale": "ar-u-nu-latn",
+      "message": "يُستخدم كل رمز مرة واحدة.",
+      "args": {},
+      "expected": "يُستخدم كل رمز مرة واحدة."
+    },
+    {
+      "id": "ar signIn.useCode",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام الرمز",
+      "args": {},
+      "expected": "استخدام الرمز"
+    },
+    {
+      "id": "ar signIn.backToTouchId",
+      "locale": "ar-u-nu-latn",
+      "message": "العودة إلى ⁦Touch ID⁩",
+      "args": {},
+      "expected": "العودة إلى ⁦Touch ID⁩"
+    },
+    {
+      "id": "ar signIn.backToPassword",
+      "locale": "ar-u-nu-latn",
+      "message": "العودة إلى كلمة المرور",
+      "args": {},
+      "expected": "العودة إلى كلمة المرور"
+    },
+    {
+      "id": "ar signIn.wrongRecoveryCode",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا الرمز غير صحيح، أو سبق استخدامه.",
+      "args": {},
+      "expected": "هذا الرمز غير صحيح، أو سبق استخدامه."
+    },
+    {
+      "id": "ar signIn.passkeyFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر تسجيل الدخول باستخدام ⁦Touch ID⁩ هذه المرة. حاول مرة أخرى، أو استخدم كلمة المرور.",
+      "args": {},
+      "expected": "تعذّر تسجيل الدخول باستخدام ⁦Touch ID⁩ هذه المرة. حاول مرة أخرى، أو استخدم كلمة المرور."
+    },
+    {
+      "id": "ar signIn.passkeyNotRecognised",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يتعرّف ديوان على مفتاح المرور هذا. استخدم كلمة المرور أو رمز استرداد.",
+      "args": {},
+      "expected": "لا يتعرّف ديوان على مفتاح المرور هذا. استخدم كلمة المرور أو رمز استرداد."
+    },
+    {
+      "id": "ar signIn.lockedTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "محاولات كثيرة جدًا",
+      "args": {},
+      "expected": "محاولات كثيرة جدًا"
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=0",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 0
+      },
+      "expected": "حاول مرة أخرى بعد لحظات. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=1",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 1
+      },
+      "expected": "حاول مرة أخرى بعد دقيقة. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=2",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 2
+      },
+      "expected": "حاول مرة أخرى بعد دقيقتين. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=3",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 3
+      },
+      "expected": "حاول مرة أخرى بعد 3 دقائق. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=10",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 10
+      },
+      "expected": "حاول مرة أخرى بعد 10 دقائق. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=11",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 11
+      },
+      "expected": "حاول مرة أخرى بعد 11 دقيقة. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=99",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 99
+      },
+      "expected": "حاول مرة أخرى بعد 99 دقيقة. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=100",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 100
+      },
+      "expected": "حاول مرة أخرى بعد 100 دقيقة. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=101",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 101
+      },
+      "expected": "حاول مرة أخرى بعد 101 دقيقة. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=102",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 102
+      },
+      "expected": "حاول مرة أخرى بعد 102 دقيقة. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=103",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 103
+      },
+      "expected": "حاول مرة أخرى بعد 103 دقائق. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=111",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 111
+      },
+      "expected": "حاول مرة أخرى بعد 111 دقيقة. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
+      "id": "ar signIn.lockedBody minutes=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "حاول مرة أخرى بعد {minutes, plural, zero {لحظات} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى.",
+      "args": {
+        "minutes": 1234
+      },
+      "expected": "حاول مرة أخرى بعد 1,234 دقيقة. أُرسل تنبيه إلى الأجهزة المتصلة الأخرى."
+    },
+    {
       "id": "ar policy.explain.mode",
       "locale": "ar-u-nu-latn",
       "message": "الوضع «{mode}»",
@@ -15559,6 +18476,2405 @@
         "time": "14:02"
       },
       "expected": "بلغ الحدّ عند ⁨14:02⁩"
+    },
+    {
+      "id": "ar firstRun.chrome.layout",
+      "locale": "ar-u-nu-latn",
+      "message": "التخطيط",
+      "args": {},
+      "expected": "التخطيط"
+    },
+    {
+      "id": "ar firstRun.chrome.conversation",
+      "locale": "ar-u-nu-latn",
+      "message": "محادثة",
+      "args": {},
+      "expected": "محادثة"
+    },
+    {
+      "id": "ar firstRun.chrome.stepByStep",
+      "locale": "ar-u-nu-latn",
+      "message": "خطوة بخطوة",
+      "args": {},
+      "expected": "خطوة بخطوة"
+    },
+    {
+      "id": "ar firstRun.chrome.diwan",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان",
+      "args": {},
+      "expected": "ديوان"
+    },
+    {
+      "id": "ar firstRun.chrome.settingUp",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعداد ⁦·⁩ ⁨{step}⁩ من 4",
+      "args": {
+        "step": "2"
+      },
+      "expected": "الإعداد ⁦·⁩ ⁨2⁩ من 4"
+    },
+    {
+      "id": "ar firstRun.chrome.title",
+      "locale": "ar-u-nu-latn",
+      "message": "إعداد ديوان",
+      "args": {},
+      "expected": "إعداد ديوان"
+    },
+    {
+      "id": "ar firstRun.chrome.timeLeft",
+      "locale": "ar-u-nu-latn",
+      "message": "تتبقّى دقيقتان تقريبًا",
+      "args": {},
+      "expected": "تتبقّى دقيقتان تقريبًا"
+    },
+    {
+      "id": "ar firstRun.chrome.minuteLeft",
+      "locale": "ar-u-nu-latn",
+      "message": "تتبقّى دقيقة تقريبًا",
+      "args": {},
+      "expected": "تتبقّى دقيقة تقريبًا"
+    },
+    {
+      "id": "ar firstRun.chrome.almostDone",
+      "locale": "ar-u-nu-latn",
+      "message": "أوشكنا على الانتهاء",
+      "args": {},
+      "expected": "أوشكنا على الانتهاء"
+    },
+    {
+      "id": "ar firstRun.chrome.privacyTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "الخصوصية أولًا",
+      "args": {},
+      "expected": "الخصوصية أولًا"
+    },
+    {
+      "id": "ar firstRun.chrome.privacyBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يعمل على أجهزتك، وحتى من دون رصيد للذكاء الاصطناعي.",
+      "args": {},
+      "expected": "يعمل على أجهزتك، وحتى من دون رصيد للذكاء الاصطناعي."
+    },
+    {
+      "id": "ar firstRun.chrome.footer",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان ⁦v0.1⁩ ⁦·⁩ خاص ⁦·⁩ يعمل على أجهزتك",
+      "args": {},
+      "expected": "ديوان ⁦v0.1⁩ ⁦·⁩ خاص ⁦·⁩ يعمل على أجهزتك"
+    },
+    {
+      "id": "ar firstRun.welcome.hero",
+      "locale": "ar-u-nu-latn",
+      "message": "مرحبًا، أنا ديوان.",
+      "args": {},
+      "expected": "مرحبًا، أنا ديوان."
+    },
+    {
+      "id": "ar firstRun.welcome.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "أُدير مجلس وكلاء البرمجة الخاص بك. لنُجهّز كل شيء معًا، فالأمر لا يستغرق سوى دقيقتين.",
+      "args": {},
+      "expected": "أُدير مجلس وكلاء البرمجة الخاص بك. لنُجهّز كل شيء معًا، فالأمر لا يستغرق سوى دقيقتين."
+    },
+    {
+      "id": "ar firstRun.welcome.start",
+      "locale": "ar-u-nu-latn",
+      "message": "لنبدأ",
+      "args": {},
+      "expected": "لنبدأ"
+    },
+    {
+      "id": "ar firstRun.welcome.talkInThisLanguage",
+      "locale": "ar-u-nu-latn",
+      "message": "تحدث معي بالعربية",
+      "args": {},
+      "expected": "تحدث معي بالعربية"
+    },
+    {
+      "id": "ar firstRun.welcome.haveDiwan",
+      "locale": "ar-u-nu-latn",
+      "message": "لديّ ديوان بالفعل",
+      "args": {},
+      "expected": "لديّ ديوان بالفعل"
+    },
+    {
+      "id": "ar firstRun.welcome.hintConversation",
+      "locale": "ar-u-nu-latn",
+      "message": "تفضّل النماذج؟ اختر «خطوة بخطوة» في الأعلى. الخطوات هي نفسها، ويمكنك العودة متى شئت.",
+      "args": {},
+      "expected": "تفضّل النماذج؟ اختر «خطوة بخطوة» في الأعلى. الخطوات هي نفسها، ويمكنك العودة متى شئت."
+    },
+    {
+      "id": "ar firstRun.welcome.footerConversation",
+      "locale": "ar-u-nu-latn",
+      "message": "خاص ⁦·⁩ يعمل على أجهزتك ⁦·⁩ ويعمل حتى من دون رصيد للذكاء الاصطناعي",
+      "args": {},
+      "expected": "خاص ⁦·⁩ يعمل على أجهزتك ⁦·⁩ ويعمل حتى من دون رصيد للذكاء الاصطناعي"
+    },
+    {
+      "id": "ar firstRun.welcome.overline",
+      "locale": "ar-u-nu-latn",
+      "message": "مرحبًا بك في ديوان",
+      "args": {},
+      "expected": "مرحبًا بك في ديوان"
+    },
+    {
+      "id": "ar firstRun.welcome.heroSteps",
+      "locale": "ar-u-nu-latn",
+      "message": "مجلس وكلائك.",
+      "args": {},
+      "expected": "مجلس وكلائك."
+    },
+    {
+      "id": "ar firstRun.welcome.leadSteps",
+      "locale": "ar-u-nu-latn",
+      "message": "خطّط للعمل ووزّعه ووافق عليه عبر جميع وكلاء البرمجة بالذكاء الاصطناعي، من جهاز ⁦Mac⁩ أو ⁦iPad⁩ أو ⁦iPhone⁩.",
+      "args": {},
+      "expected": "خطّط للعمل ووزّعه ووافق عليه عبر جميع وكلاء البرمجة بالذكاء الاصطناعي، من جهاز ⁦Mac⁩ أو ⁦iPad⁩ أو ⁦iPhone⁩."
+    },
+    {
+      "id": "ar firstRun.welcome.chooseLanguage",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر لغتك",
+      "args": {},
+      "expected": "اختر لغتك"
+    },
+    {
+      "id": "ar firstRun.welcome.languageName",
+      "locale": "ar-u-nu-latn",
+      "message": "العربية",
+      "args": {},
+      "expected": "العربية"
+    },
+    {
+      "id": "ar firstRun.welcome.getStarted",
+      "locale": "ar-u-nu-latn",
+      "message": "بدء الاستخدام",
+      "args": {},
+      "expected": "بدء الاستخدام"
+    },
+    {
+      "id": "ar firstRun.welcome.hintSteps",
+      "locale": "ar-u-nu-latn",
+      "message": "تفضّل المحادثة؟ اختر «محادثة» في الأعلى. الخطوات هي نفسها، ويمكنك العودة متى شئت.",
+      "args": {},
+      "expected": "تفضّل المحادثة؟ اختر «محادثة» في الأعلى. الخطوات هي نفسها، ويمكنك العودة متى شئت."
+    },
+    {
+      "id": "ar firstRun.welcome.footerSteps",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان ⁦·⁩ خاص ⁦·⁩ يعمل على أجهزتك",
+      "args": {},
+      "expected": "ديوان ⁦·⁩ خاص ⁦·⁩ يعمل على أجهزتك"
+    },
+    {
+      "id": "ar firstRun.steps.overline step=2",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوة ⁨{step}⁩ من 4",
+      "args": {
+        "step": 2
+      },
+      "expected": "الخطوة ⁨2⁩ من 4"
+    },
+    {
+      "id": "ar firstRun.steps.back",
+      "locale": "ar-u-nu-latn",
+      "message": "رجوع",
+      "args": {},
+      "expected": "رجوع"
+    },
+    {
+      "id": "ar firstRun.steps.continue",
+      "locale": "ar-u-nu-latn",
+      "message": "متابعة",
+      "args": {},
+      "expected": "متابعة"
+    },
+    {
+      "id": "ar firstRun.steps.changeLater",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكنك تغيير ذلك لاحقًا.",
+      "args": {},
+      "expected": "يمكنك تغيير ذلك لاحقًا."
+    },
+    {
+      "id": "ar firstRun.steps.working",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ التنفيذ…",
+      "args": {},
+      "expected": "جارٍ التنفيذ…"
+    },
+    {
+      "id": "ar firstRun.sidebar.overline",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعداد",
+      "args": {},
+      "expected": "الإعداد"
+    },
+    {
+      "id": "ar firstRun.sidebar.where",
+      "locale": "ar-u-nu-latn",
+      "message": "أين يعمل ديوان",
+      "args": {},
+      "expected": "أين يعمل ديوان"
+    },
+    {
+      "id": "ar firstRun.sidebar.account",
+      "locale": "ar-u-nu-latn",
+      "message": "حسابك",
+      "args": {},
+      "expected": "حسابك"
+    },
+    {
+      "id": "ar firstRun.sidebar.about",
+      "locale": "ar-u-nu-latn",
+      "message": "عنك",
+      "args": {},
+      "expected": "عنك"
+    },
+    {
+      "id": "ar firstRun.sidebar.workspace",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة العمل الأولى",
+      "args": {},
+      "expected": "مساحة العمل الأولى"
+    },
+    {
+      "id": "ar firstRun.sidebar.thisMac",
+      "locale": "ar-u-nu-latn",
+      "message": "جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar firstRun.sidebar.myServer",
+      "locale": "ar-u-nu-latn",
+      "message": "خادمي",
+      "args": {},
+      "expected": "خادمي"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ بلا رموز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ رمز واحد"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ رمزان"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 3 رموز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 10 رموز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 11 رمزًا"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 99 رمزًا"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 100 رمز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 101 رمز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 102 رمز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 103 رموز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 111 رمزًا"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountTouchId count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "⁦Touch ID⁩ ⁦·⁩ 1,234 رمزًا"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "كلمة المرور ⁦·⁩ بلا رموز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "كلمة المرور ⁦·⁩ رمز واحد"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "كلمة المرور ⁦·⁩ رمزان"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "كلمة المرور ⁦·⁩ 3 رموز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "كلمة المرور ⁦·⁩ 10 رموز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "كلمة المرور ⁦·⁩ 11 رمزًا"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "كلمة المرور ⁦·⁩ 99 رمزًا"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "كلمة المرور ⁦·⁩ 100 رمز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "كلمة المرور ⁦·⁩ 101 رمز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "كلمة المرور ⁦·⁩ 102 رمز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "كلمة المرور ⁦·⁩ 103 رموز"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "كلمة المرور ⁦·⁩ 111 رمزًا"
+    },
+    {
+      "id": "ar firstRun.sidebar.accountPassword count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "كلمة المرور ⁦·⁩ 1,234 رمزًا"
+    },
+    {
+      "id": "ar firstRun.sidebar.aboutValue",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{days}⁩ ⁦·⁩ ⁨{hours}⁩",
+      "args": {
+        "days": "Sun–Thu",
+        "hours": "09:00–18:00"
+      },
+      "expected": "⁨Sun–Thu⁩ ⁦·⁩ ⁨09:00–18:00⁩"
+    },
+    {
+      "id": "ar firstRun.sidebar.workspaceValue",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{name}⁩ ⁦·⁩ ⁨{preset}⁩",
+      "args": {
+        "name": "Home",
+        "preset": "Balanced"
+      },
+      "expected": "⁨Home⁩ ⁦·⁩ ⁨Balanced⁩"
+    },
+    {
+      "id": "ar firstRun.sidebar.done",
+      "locale": "ar-u-nu-latn",
+      "message": "مكتملة",
+      "args": {},
+      "expected": "مكتملة"
+    },
+    {
+      "id": "ar firstRun.sidebar.upcoming",
+      "locale": "ar-u-nu-latn",
+      "message": "لم تبدأ بعد",
+      "args": {},
+      "expected": "لم تبدأ بعد"
+    },
+    {
+      "id": "ar firstRun.where.title",
+      "locale": "ar-u-nu-latn",
+      "message": "أين يعمل ديوان؟",
+      "args": {},
+      "expected": "أين يعمل ديوان؟"
+    },
+    {
+      "id": "ar firstRun.where.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "هنا يحتفظ ديوان بلوحاتك ووكلائك وموافقاتك. ابدأ على جهاز ⁦Mac⁩ هذا، ويمكنك الانتقال إلى خادم في أي وقت دون أن تفقد شيئًا.",
+      "args": {},
+      "expected": "هنا يحتفظ ديوان بلوحاتك ووكلائك وموافقاتك. ابدأ على جهاز ⁦Mac⁩ هذا، ويمكنك الانتقال إلى خادم في أي وقت دون أن تفقد شيئًا."
+    },
+    {
+      "id": "ar firstRun.where.thisMac",
+      "locale": "ar-u-nu-latn",
+      "message": "على جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "على جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar firstRun.where.thisMacDescription",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ فورًا، ويبقى كل شيء على هذا الجهاز.",
+      "args": {},
+      "expected": "ابدأ فورًا، ويبقى كل شيء على هذا الجهاز."
+    },
+    {
+      "id": "ar firstRun.where.recommended",
+      "locale": "ar-u-nu-latn",
+      "message": "موصى به",
+      "args": {},
+      "expected": "موصى به"
+    },
+    {
+      "id": "ar firstRun.where.server",
+      "locale": "ar-u-nu-latn",
+      "message": "على خادمي",
+      "args": {},
+      "expected": "على خادمي"
+    },
+    {
+      "id": "ar firstRun.where.serverDescription",
+      "locale": "ar-u-nu-latn",
+      "message": "يواصل الوكلاء عملهم حتى عند إغلاق جهاز ⁦Mac⁩. يتصل عبر ⁦Tailscale⁩.",
+      "args": {},
+      "expected": "يواصل الوكلاء عملهم حتى عند إغلاق جهاز ⁦Mac⁩. يتصل عبر ⁦Tailscale⁩."
+    },
+    {
+      "id": "ar firstRun.server.address",
+      "locale": "ar-u-nu-latn",
+      "message": "عنوان الخادم",
+      "args": {},
+      "expected": "عنوان الخادم"
+    },
+    {
+      "id": "ar firstRun.server.check",
+      "locale": "ar-u-nu-latn",
+      "message": "التحقّق من الاتصال",
+      "args": {},
+      "expected": "التحقّق من الاتصال"
+    },
+    {
+      "id": "ar firstRun.server.checking",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ التحقّق…",
+      "args": {},
+      "expected": "جارٍ التحقّق…"
+    },
+    {
+      "id": "ar firstRun.server.statusChecking",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ التحقّق من الاتصال…",
+      "args": {},
+      "expected": "جارٍ التحقّق من الاتصال…"
+    },
+    {
+      "id": "ar firstRun.server.statusReachable",
+      "locale": "ar-u-nu-latn",
+      "message": "متصل ⁦·⁩ لا يوجد مالك بعد",
+      "args": {},
+      "expected": "متصل ⁦·⁩ لا يوجد مالك بعد"
+    },
+    {
+      "id": "ar firstRun.server.statusTaken",
+      "locale": "ar-u-nu-latn",
+      "message": "لهذا الخادم مالك بالفعل",
+      "args": {},
+      "expected": "لهذا الخادم مالك بالفعل"
+    },
+    {
+      "id": "ar firstRun.server.error.invalid_url",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب العنوان الكامل لخادمك، بدءًا بـ ⁦https://⁩",
+      "args": {},
+      "expected": "اكتب العنوان الكامل لخادمك، بدءًا بـ ⁦https://⁩"
+    },
+    {
+      "id": "ar firstRun.server.error.insecure_url",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا العنوان غير مشفّر. استخدم عنوانًا يبدأ بـ ⁦https://⁩ أو جهازًا على شبكة ⁦Tailscale⁩ لديك",
+      "args": {},
+      "expected": "هذا العنوان غير مشفّر. استخدم عنوانًا يبدأ بـ ⁦https://⁩ أو جهازًا على شبكة ⁦Tailscale⁩ لديك"
+    },
+    {
+      "id": "ar firstRun.server.error.unreachable",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر الوصول إلى العنوان. هل يعمل ⁦Tailscale⁩ على الجهازين؟",
+      "args": {},
+      "expected": "تعذّر الوصول إلى العنوان. هل يعمل ⁦Tailscale⁩ على الجهازين؟"
+    },
+    {
+      "id": "ar firstRun.server.error.tls_failed",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يمكن الوثوق بشهادة هذا الخادم. تحقّق من العنوان ومن شهادة الخادم",
+      "args": {},
+      "expected": "لا يمكن الوثوق بشهادة هذا الخادم. تحقّق من العنوان ومن شهادة الخادم"
+    },
+    {
+      "id": "ar firstRun.server.error.not_diwan",
+      "locale": "ar-u-nu-latn",
+      "message": "هناك ما يستجيب على هذا العنوان، لكنه ليس خادم ديوان",
+      "args": {},
+      "expected": "هناك ما يستجيب على هذا العنوان، لكنه ليس خادم ديوان"
+    },
+    {
+      "id": "ar firstRun.server.error.not_ready",
+      "locale": "ar-u-nu-latn",
+      "message": "ما زال الخادم قيد التشغيل. أعد المحاولة بعد دقيقة",
+      "args": {},
+      "expected": "ما زال الخادم قيد التشغيل. أعد المحاولة بعد دقيقة"
+    },
+    {
+      "id": "ar firstRun.server.error.forbidden",
+      "locale": "ar-u-nu-latn",
+      "message": "رفض الخادم اتصال جهاز ⁦Mac⁩ هذا. تحقّق من المضيفات والمصادر المسموح بها على الخادم",
+      "args": {},
+      "expected": "رفض الخادم اتصال جهاز ⁦Mac⁩ هذا. تحقّق من المضيفات والمصادر المسموح بها على الخادم"
+    },
+    {
+      "id": "ar firstRun.server.signInInstead",
+      "locale": "ar-u-nu-latn",
+      "message": "تسجيل الدخول بدلًا من ذلك",
+      "args": {},
+      "expected": "تسجيل الدخول بدلًا من ذلك"
+    },
+    {
+      "id": "ar firstRun.server.useThisMac",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام جهاز ⁦Mac⁩ هذا بدلًا من ذلك",
+      "args": {},
+      "expected": "استخدام جهاز ⁦Mac⁩ هذا بدلًا من ذلك"
+    },
+    {
+      "id": "ar firstRun.server.useDifferent",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام خادم آخر",
+      "args": {},
+      "expected": "استخدام خادم آخر"
+    },
+    {
+      "id": "ar firstRun.server.checkAgain",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة التحقّق",
+      "args": {},
+      "expected": "إعادة التحقّق"
+    },
+    {
+      "id": "ar firstRun.owner.title",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ حساب المالك",
+      "args": {},
+      "expected": "أنشئ حساب المالك"
+    },
+    {
+      "id": "ar firstRun.owner.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا هو الحساب الوحيد في ديوانك، ويحمي موافقاتك وإعداداتك ووكلاءك.",
+      "args": {},
+      "expected": "هذا هو الحساب الوحيد في ديوانك، ويحمي موافقاتك وإعداداتك ووكلاءك."
+    },
+    {
+      "id": "ar firstRun.owner.panelDescription",
+      "locale": "ar-u-nu-latn",
+      "message": "الحساب الوحيد في هذا الديوان",
+      "args": {},
+      "expected": "الحساب الوحيد في هذا الديوان"
+    },
+    {
+      "id": "ar firstRun.owner.fullName",
+      "locale": "ar-u-nu-latn",
+      "message": "الاسم الكامل",
+      "args": {},
+      "expected": "الاسم الكامل"
+    },
+    {
+      "id": "ar firstRun.owner.preferredName",
+      "locale": "ar-u-nu-latn",
+      "message": "بماذا تحب أن يناديك ديوان؟",
+      "args": {},
+      "expected": "بماذا تحب أن يناديك ديوان؟"
+    },
+    {
+      "id": "ar firstRun.owner.email",
+      "locale": "ar-u-nu-latn",
+      "message": "البريد الإلكتروني",
+      "args": {},
+      "expected": "البريد الإلكتروني"
+    },
+    {
+      "id": "ar firstRun.owner.emailHelper",
+      "locale": "ar-u-nu-latn",
+      "message": "يُستخدم للإشعارات واستعادة الحساب",
+      "args": {},
+      "expected": "يُستخدم للإشعارات واستعادة الحساب"
+    },
+    {
+      "id": "ar firstRun.owner.password",
+      "locale": "ar-u-nu-latn",
+      "message": "كلمة المرور",
+      "args": {},
+      "expected": "كلمة المرور"
+    },
+    {
+      "id": "ar firstRun.owner.confirm",
+      "locale": "ar-u-nu-latn",
+      "message": "تأكيد كلمة المرور",
+      "args": {},
+      "expected": "تأكيد كلمة المرور"
+    },
+    {
+      "id": "ar firstRun.owner.showPassword",
+      "locale": "ar-u-nu-latn",
+      "message": "إظهار كلمة المرور",
+      "args": {},
+      "expected": "إظهار كلمة المرور"
+    },
+    {
+      "id": "ar firstRun.owner.hidePassword",
+      "locale": "ar-u-nu-latn",
+      "message": "إخفاء كلمة المرور",
+      "args": {},
+      "expected": "إخفاء كلمة المرور"
+    },
+    {
+      "id": "ar firstRun.owner.strengthWeak",
+      "locale": "ar-u-nu-latn",
+      "message": "ضعيفة ⁦·⁩ أضف مزيدًا من الأحرف",
+      "args": {},
+      "expected": "ضعيفة ⁦·⁩ أضف مزيدًا من الأحرف"
+    },
+    {
+      "id": "ar firstRun.owner.strengthFair",
+      "locale": "ar-u-nu-latn",
+      "message": "متوسطة ⁦·⁩ كلما طالت كانت أقوى",
+      "args": {},
+      "expected": "متوسطة ⁦·⁩ كلما طالت كانت أقوى"
+    },
+    {
+      "id": "ar firstRun.owner.strengthStrong",
+      "locale": "ar-u-nu-latn",
+      "message": "كلمة مرور قوية",
+      "args": {},
+      "expected": "كلمة مرور قوية"
+    },
+    {
+      "id": "ar firstRun.owner.setupCode",
+      "locale": "ar-u-nu-latn",
+      "message": "رمز الإعداد",
+      "args": {},
+      "expected": "رمز الإعداد"
+    },
+    {
+      "id": "ar firstRun.owner.setupCodeHelper",
+      "locale": "ar-u-nu-latn",
+      "message": "الرمز الذي طبعه خادمك عند تشغيله أول مرة",
+      "args": {},
+      "expected": "الرمز الذي طبعه خادمك عند تشغيله أول مرة"
+    },
+    {
+      "id": "ar firstRun.owner.footnote",
+      "locale": "ar-u-nu-latn",
+      "message": "يلي ذلك ⁦Touch ID⁩ لتسجيل الدخول اليومي، ثم رموز الاسترداد.",
+      "args": {},
+      "expected": "يلي ذلك ⁦Touch ID⁩ لتسجيل الدخول اليومي، ثم رموز الاسترداد."
+    },
+    {
+      "id": "ar firstRun.owner.required",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب اسمًا",
+      "args": {},
+      "expected": "اكتب اسمًا"
+    },
+    {
+      "id": "ar firstRun.owner.emailInvalid",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب عنوان بريدك الإلكتروني كاملًا",
+      "args": {},
+      "expected": "اكتب عنوان بريدك الإلكتروني كاملًا"
+    },
+    {
+      "id": "ar firstRun.owner.passwordShort",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم 12 حرفًا على الأقل، وتكفي عبارة قصيرة",
+      "args": {},
+      "expected": "استخدم 12 حرفًا على الأقل، وتكفي عبارة قصيرة"
+    },
+    {
+      "id": "ar firstRun.owner.passwordBreached",
+      "locale": "ar-u-nu-latn",
+      "message": "ظهرت كلمة المرور هذه في تسريب بيانات. اختر كلمة أخرى",
+      "args": {},
+      "expected": "ظهرت كلمة المرور هذه في تسريب بيانات. اختر كلمة أخرى"
+    },
+    {
+      "id": "ar firstRun.owner.passwordMismatch",
+      "locale": "ar-u-nu-latn",
+      "message": "كلمتا المرور غير متطابقتين",
+      "args": {},
+      "expected": "كلمتا المرور غير متطابقتين"
+    },
+    {
+      "id": "ar firstRun.owner.setupCodeNeeded",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب رمز الإعداد المكوّن من 12 خانة",
+      "args": {},
+      "expected": "اكتب رمز الإعداد المكوّن من 12 خانة"
+    },
+    {
+      "id": "ar firstRun.owner.setupCodeWrong",
+      "locale": "ar-u-nu-latn",
+      "message": "رمز الإعداد غير صحيح. تحقّق منه في سجلات الخادم وأعد المحاولة",
+      "args": {},
+      "expected": "رمز الإعداد غير صحيح. تحقّق منه في سجلات الخادم وأعد المحاولة"
+    },
+    {
+      "id": "ar firstRun.owner.setupCodeExpired",
+      "locale": "ar-u-nu-latn",
+      "message": "انتهت صلاحية رمز الإعداد في جهاز ⁦Mac⁩ هذا. أغلق ديوان ثم افتحه من جديد للحصول على رمز جديد.",
+      "args": {},
+      "expected": "انتهت صلاحية رمز الإعداد في جهاز ⁦Mac⁩ هذا. أغلق ديوان ثم افتحه من جديد للحصول على رمز جديد."
+    },
+    {
+      "id": "ar firstRun.owner.passwordFromBefore",
+      "locale": "ar-u-nu-latn",
+      "message": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل.",
+      "args": {},
+      "expected": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل."
+    },
+    {
+      "id": "ar firstRun.owner.ownerExists",
+      "locale": "ar-u-nu-latn",
+      "message": "لهذا الديوان مالك بالفعل. سجّل الدخول بدلًا من ذلك.",
+      "args": {},
+      "expected": "لهذا الديوان مالك بالفعل. سجّل الدخول بدلًا من ذلك."
+    },
+    {
+      "id": "ar firstRun.owner.notReady",
+      "locale": "ar-u-nu-latn",
+      "message": "ما زال ديوان قيد التشغيل على جهاز ⁦Mac⁩ هذا. أعد المحاولة بعد قليل.",
+      "args": {},
+      "expected": "ما زال ديوان قيد التشغيل على جهاز ⁦Mac⁩ هذا. أعد المحاولة بعد قليل."
+    },
+    {
+      "id": "ar firstRun.owner.starting",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ تشغيل ديوان…",
+      "args": {},
+      "expected": "جارٍ تشغيل ديوان…"
+    },
+    {
+      "id": "ar firstRun.owner.creating",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ إنشاء حسابك…",
+      "args": {},
+      "expected": "جارٍ إنشاء حسابك…"
+    },
+    {
+      "id": "ar firstRun.touchId.title",
+      "locale": "ar-u-nu-latn",
+      "message": "سجّل الدخول باستخدام ⁦Touch ID⁩",
+      "args": {},
+      "expected": "سجّل الدخول باستخدام ⁦Touch ID⁩"
+    },
+    {
+      "id": "ar firstRun.touchId.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم بصمتك بدلًا من كتابة كلمة المرور كل يوم، وتبقى كلمة المرور خيارًا احتياطيًا.",
+      "args": {},
+      "expected": "استخدم بصمتك بدلًا من كتابة كلمة المرور كل يوم، وتبقى كلمة المرور خيارًا احتياطيًا."
+    },
+    {
+      "id": "ar firstRun.touchId.panelDescription",
+      "locale": "ar-u-nu-latn",
+      "message": "موصى به ⁦·⁩ يستغرق نحو 5 ثوانٍ",
+      "args": {},
+      "expected": "موصى به ⁦·⁩ يستغرق نحو 5 ثوانٍ"
+    },
+    {
+      "id": "ar firstRun.touchId.touchSensor",
+      "locale": "ar-u-nu-latn",
+      "message": "المس المستشعر…",
+      "args": {},
+      "expected": "المس المستشعر…"
+    },
+    {
+      "id": "ar firstRun.touchId.factEnclave",
+      "locale": "ar-u-nu-latn",
+      "message": "يبقى مفتاح المرور محفوظًا في ⁦Secure Enclave⁩ على جهاز ⁦Mac⁩ هذا، فلا يمكن سرقته بالتصيّد.",
+      "args": {},
+      "expected": "يبقى مفتاح المرور محفوظًا في ⁦Secure Enclave⁩ على جهاز ⁦Mac⁩ هذا، فلا يمكن سرقته بالتصيّد."
+    },
+    {
+      "id": "ar firstRun.touchId.factApprovals",
+      "locale": "ar-u-nu-latn",
+      "message": "تطلب الموافقات عالية الخطورة ⁦Touch ID⁩ دائمًا.",
+      "args": {},
+      "expected": "تطلب الموافقات عالية الخطورة ⁦Touch ID⁩ دائمًا."
+    },
+    {
+      "id": "ar firstRun.touchId.cancelledTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُفعَّل ⁦Touch ID⁩",
+      "args": {},
+      "expected": "لم يُفعَّل ⁦Touch ID⁩"
+    },
+    {
+      "id": "ar firstRun.touchId.cancelledBody",
+      "locale": "ar-u-nu-latn",
+      "message": "أُغلقت نافذة ⁦Touch ID⁩. أعد المحاولة أو تخطَّ هذه الخطوة، فكلمة المرور ما زالت تعمل.",
+      "args": {},
+      "expected": "أُغلقت نافذة ⁦Touch ID⁩. أعد المحاولة أو تخطَّ هذه الخطوة، فكلمة المرور ما زالت تعمل."
+    },
+    {
+      "id": "ar firstRun.touchId.unavailableTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦Touch ID⁩ غير متاح",
+      "args": {},
+      "expected": "⁦Touch ID⁩ غير متاح"
+    },
+    {
+      "id": "ar firstRun.touchId.unavailableBody",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يستطيع هذا الإصدار من ديوان استخدام ⁦Touch ID⁩ على جهاز ⁦Mac⁩ هذا. تخطَّ هذه الخطوة، فكلمة المرور ما زالت تعمل.",
+      "args": {},
+      "expected": "لا يستطيع هذا الإصدار من ديوان استخدام ⁦Touch ID⁩ على جهاز ⁦Mac⁩ هذا. تخطَّ هذه الخطوة، فكلمة المرور ما زالت تعمل."
+    },
+    {
+      "id": "ar firstRun.touchId.setUp",
+      "locale": "ar-u-nu-latn",
+      "message": "إعداد ⁦Touch ID⁩",
+      "args": {},
+      "expected": "إعداد ⁦Touch ID⁩"
+    },
+    {
+      "id": "ar firstRun.touchId.tryAgain",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة المحاولة",
+      "args": {},
+      "expected": "إعادة المحاولة"
+    },
+    {
+      "id": "ar firstRun.touchId.skip",
+      "locale": "ar-u-nu-latn",
+      "message": "ليس الآن",
+      "args": {},
+      "expected": "ليس الآن"
+    },
+    {
+      "id": "ar firstRun.recovery.title",
+      "locale": "ar-u-nu-latn",
+      "message": "احفظ رموز الاسترداد",
+      "args": {},
+      "expected": "احفظ رموز الاسترداد"
+    },
+    {
+      "id": "ar firstRun.recovery.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "إذا فقدت جهاز ⁦Mac⁩ هذا ونسيت كلمة المرور، فهذه الرموز هي طريقك الوحيد للدخول. يُستخدم كل رمز مرة واحدة.",
+      "args": {},
+      "expected": "إذا فقدت جهاز ⁦Mac⁩ هذا ونسيت كلمة المرور، فهذه الرموز هي طريقك الوحيد للدخول. يُستخدم كل رمز مرة واحدة."
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "بلا رموز ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.panelDescription count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {بلا رموز ⁦·⁩ تظهر هذه المرة فقط} one {رمز واحد للاستخدام مرة واحدة ⁦·⁩ يظهر هذه المرة فقط} two {رمزان للاستخدام مرة واحدة ⁦·⁩ يظهران هذه المرة فقط} few {# رموز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} many {# رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط} other {# رمز للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 رمزًا للاستخدام مرة واحدة ⁦·⁩ تظهر هذه المرة فقط"
+    },
+    {
+      "id": "ar firstRun.recovery.listLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "رموز الاسترداد",
+      "args": {},
+      "expected": "رموز الاسترداد"
+    },
+    {
+      "id": "ar firstRun.recovery.download",
+      "locale": "ar-u-nu-latn",
+      "message": "تنزيل ⁦.txt⁩",
+      "args": {},
+      "expected": "تنزيل ⁦.txt⁩"
+    },
+    {
+      "id": "ar firstRun.recovery.copy",
+      "locale": "ar-u-nu-latn",
+      "message": "نسخ",
+      "args": {},
+      "expected": "نسخ"
+    },
+    {
+      "id": "ar firstRun.recovery.saved",
+      "locale": "ar-u-nu-latn",
+      "message": "حفظتُ رموز الاسترداد في مكان آمن",
+      "args": {},
+      "expected": "حفظتُ رموز الاسترداد في مكان آمن"
+    },
+    {
+      "id": "ar firstRun.recovery.savedHelper",
+      "locale": "ar-u-nu-latn",
+      "message": "ضع علامة هنا بعد حفظ الرموز في مكان آمن.",
+      "args": {},
+      "expected": "ضع علامة هنا بعد حفظ الرموز في مكان آمن."
+    },
+    {
+      "id": "ar firstRun.recovery.fileTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "رموز استرداد ديوان لـ ⁨{email}⁩",
+      "args": {
+        "email": "nasr@example.com"
+      },
+      "expected": "رموز استرداد ديوان لـ ⁨nasr@example.com⁩"
+    },
+    {
+      "id": "ar firstRun.recovery.fileNote",
+      "locale": "ar-u-nu-latn",
+      "message": "يُستخدم كل رمز مرة واحدة. احفظ هذا الملف في مكان آمن.",
+      "args": {},
+      "expected": "يُستخدم كل رمز مرة واحدة. احفظ هذا الملف في مكان آمن."
+    },
+    {
+      "id": "ar firstRun.recovery.loading",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ إنشاء رموز الاسترداد الجديدة…",
+      "args": {},
+      "expected": "جارٍ إنشاء رموز الاسترداد الجديدة…"
+    },
+    {
+      "id": "ar firstRun.recovery.retry",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة المحاولة",
+      "args": {},
+      "expected": "إعادة المحاولة"
+    },
+    {
+      "id": "ar firstRun.reauth.title",
+      "locale": "ar-u-nu-latn",
+      "message": "تأكيد هويتك",
+      "args": {},
+      "expected": "تأكيد هويتك"
+    },
+    {
+      "id": "ar firstRun.reauth.body",
+      "locale": "ar-u-nu-latn",
+      "message": "مرّ بعض الوقت منذ تسجيل دخولك. أدخل كلمة المرور للمتابعة.",
+      "args": {},
+      "expected": "مرّ بعض الوقت منذ تسجيل دخولك. أدخل كلمة المرور للمتابعة."
+    },
+    {
+      "id": "ar firstRun.reauth.confirm",
+      "locale": "ar-u-nu-latn",
+      "message": "تأكيد",
+      "args": {},
+      "expected": "تأكيد"
+    },
+    {
+      "id": "ar firstRun.about.title",
+      "locale": "ar-u-nu-latn",
+      "message": "عنك يا ⁨{name}⁩",
+      "args": {
+        "name": "Nasr"
+      },
+      "expected": "عنك يا ⁨Nasr⁩"
+    },
+    {
+      "id": "ar firstRun.about.titleNoName",
+      "locale": "ar-u-nu-latn",
+      "message": "عنك",
+      "args": {},
+      "expected": "عنك"
+    },
+    {
+      "id": "ar firstRun.about.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "يستخدم ديوان هذه المعلومات ليحيّيك، ويحترم ساعات هدوئك، ويقرّر ما يستحق إشعارًا.",
+      "args": {},
+      "expected": "يستخدم ديوان هذه المعلومات ليحيّيك، ويحترم ساعات هدوئك، ويقرّر ما يستحق إشعارًا."
+    },
+    {
+      "id": "ar firstRun.about.panelDescription",
+      "locale": "ar-u-nu-latn",
+      "message": "التحية وساعات الهدوء والإشعارات",
+      "args": {},
+      "expected": "التحية وساعات الهدوء والإشعارات"
+    },
+    {
+      "id": "ar firstRun.about.timezone",
+      "locale": "ar-u-nu-latn",
+      "message": "المنطقة الزمنية",
+      "args": {},
+      "expected": "المنطقة الزمنية"
+    },
+    {
+      "id": "ar firstRun.about.timezoneHelper",
+      "locale": "ar-u-nu-latn",
+      "message": "حُدِّدت تلقائيًا",
+      "args": {},
+      "expected": "حُدِّدت تلقائيًا"
+    },
+    {
+      "id": "ar firstRun.about.daysHours",
+      "locale": "ar-u-nu-latn",
+      "message": "أيام وساعات العمل",
+      "args": {},
+      "expected": "أيام وساعات العمل"
+    },
+    {
+      "id": "ar firstRun.about.days",
+      "locale": "ar-u-nu-latn",
+      "message": "أيام العمل",
+      "args": {},
+      "expected": "أيام العمل"
+    },
+    {
+      "id": "ar firstRun.about.sunThu",
+      "locale": "ar-u-nu-latn",
+      "message": "الأحد ⁦–⁩ الخميس",
+      "args": {},
+      "expected": "الأحد ⁦–⁩ الخميس"
+    },
+    {
+      "id": "ar firstRun.about.monFri",
+      "locale": "ar-u-nu-latn",
+      "message": "الإثنين ⁦–⁩ الجمعة",
+      "args": {},
+      "expected": "الإثنين ⁦–⁩ الجمعة"
+    },
+    {
+      "id": "ar firstRun.about.custom",
+      "locale": "ar-u-nu-latn",
+      "message": "مخصّص",
+      "args": {},
+      "expected": "مخصّص"
+    },
+    {
+      "id": "ar firstRun.about.customDays",
+      "locale": "ar-u-nu-latn",
+      "message": "أيام عملك",
+      "args": {},
+      "expected": "أيام عملك"
+    },
+    {
+      "id": "ar firstRun.about.noDays",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر يومًا واحدًا على الأقل",
+      "args": {},
+      "expected": "اختر يومًا واحدًا على الأقل"
+    },
+    {
+      "id": "ar firstRun.about.dayRemove",
+      "locale": "ar-u-nu-latn",
+      "message": "إزالة ⁨{day}⁩",
+      "args": {
+        "day": "Friday"
+      },
+      "expected": "إزالة ⁨Friday⁩"
+    },
+    {
+      "id": "ar firstRun.about.hours",
+      "locale": "ar-u-nu-latn",
+      "message": "ساعات العمل",
+      "args": {},
+      "expected": "ساعات العمل"
+    },
+    {
+      "id": "ar firstRun.about.start",
+      "locale": "ar-u-nu-latn",
+      "message": "البداية",
+      "args": {},
+      "expected": "البداية"
+    },
+    {
+      "id": "ar firstRun.about.end",
+      "locale": "ar-u-nu-latn",
+      "message": "النهاية",
+      "args": {},
+      "expected": "النهاية"
+    },
+    {
+      "id": "ar firstRun.about.timeInvalid",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم صيغة 24 ساعة، مثل ⁦09:00⁩ أو ⁦18:00⁩",
+      "args": {},
+      "expected": "استخدم صيغة 24 ساعة، مثل ⁦09:00⁩ أو ⁦18:00⁩"
+    },
+    {
+      "id": "ar firstRun.about.quietCaption",
+      "locale": "ar-u-nu-latn",
+      "message": "خارج هذه الساعات لا تصلك إلا التنبيهات الحرجة.",
+      "args": {},
+      "expected": "خارج هذه الساعات لا تصلك إلا التنبيهات الحرجة."
+    },
+    {
+      "id": "ar firstRun.about.hear",
+      "locale": "ar-u-nu-latn",
+      "message": "ما مقدار الإشعارات التي تريدها من ديوان؟",
+      "args": {},
+      "expected": "ما مقدار الإشعارات التي تريدها من ديوان؟"
+    },
+    {
+      "id": "ar firstRun.about.hear.needs_me_only",
+      "locale": "ar-u-nu-latn",
+      "message": "ما يحتاج إليّ فقط",
+      "args": {},
+      "expected": "ما يحتاج إليّ فقط"
+    },
+    {
+      "id": "ar firstRun.about.hear.needs_me_only.description",
+      "locale": "ar-u-nu-latn",
+      "message": "الموافقات والأسئلة والإخفاقات، ولا شيء غير ذلك.",
+      "args": {},
+      "expected": "الموافقات والأسئلة والإخفاقات، ولا شيء غير ذلك."
+    },
+    {
+      "id": "ar firstRun.about.hear.balanced",
+      "locale": "ar-u-nu-latn",
+      "message": "متوازن",
+      "args": {},
+      "expected": "متوازن"
+    },
+    {
+      "id": "ar firstRun.about.hear.balanced.description",
+      "locale": "ar-u-nu-latn",
+      "message": "إضافةً إلى المهام المنجزة وطلبات التغيير الجاهزة للمراجعة، وملخّص يومي لما سواها.",
+      "args": {},
+      "expected": "إضافةً إلى المهام المنجزة وطلبات التغيير الجاهزة للمراجعة، وملخّص يومي لما سواها."
+    },
+    {
+      "id": "ar firstRun.about.hear.everything",
+      "locale": "ar-u-nu-latn",
+      "message": "كل شيء",
+      "args": {},
+      "expected": "كل شيء"
+    },
+    {
+      "id": "ar firstRun.about.hear.everything.description",
+      "locale": "ar-u-nu-latn",
+      "message": "كل تشغيل وتسليم وإعادة محاولة، فور حدوثها.",
+      "args": {},
+      "expected": "كل تشغيل وتسليم وإعادة محاولة، فور حدوثها."
+    },
+    {
+      "id": "ar firstRun.workspace.title",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ مساحة عملك الأولى",
+      "args": {},
+      "expected": "أنشئ مساحة عملك الأولى"
+    },
+    {
+      "id": "ar firstRun.workspace.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "تفصل مساحات العمل بين جوانب حياتك، مثل العمل والمنزل، ولكلٍّ منها مشاريعها وأجهزتها وقواعدها.",
+      "args": {},
+      "expected": "تفصل مساحات العمل بين جوانب حياتك، مثل العمل والمنزل، ولكلٍّ منها مشاريعها وأجهزتها وقواعدها."
+    },
+    {
+      "id": "ar firstRun.workspace.panelTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عملك الأولى",
+      "args": {},
+      "expected": "مساحة عملك الأولى"
+    },
+    {
+      "id": "ar firstRun.workspace.panelDescription",
+      "locale": "ar-u-nu-latn",
+      "message": "الاسم واللون والأيقونة ⁦·⁩ يمكنك تغييرها لاحقًا",
+      "args": {},
+      "expected": "الاسم واللون والأيقونة ⁦·⁩ يمكنك تغييرها لاحقًا"
+    },
+    {
+      "id": "ar firstRun.workspace.name",
+      "locale": "ar-u-nu-latn",
+      "message": "اسم مساحة العمل",
+      "args": {},
+      "expected": "اسم مساحة العمل"
+    },
+    {
+      "id": "ar firstRun.workspace.nameNeeded",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر اسمًا لمساحة العمل",
+      "args": {},
+      "expected": "اختر اسمًا لمساحة العمل"
+    },
+    {
+      "id": "ar firstRun.workspace.suggestions",
+      "locale": "ar-u-nu-latn",
+      "message": "اقتراحات",
+      "args": {},
+      "expected": "اقتراحات"
+    },
+    {
+      "id": "ar firstRun.workspace.suggestWork",
+      "locale": "ar-u-nu-latn",
+      "message": "العمل",
+      "args": {},
+      "expected": "العمل"
+    },
+    {
+      "id": "ar firstRun.workspace.suggestHome",
+      "locale": "ar-u-nu-latn",
+      "message": "المنزل",
+      "args": {},
+      "expected": "المنزل"
+    },
+    {
+      "id": "ar firstRun.workspace.suggestPersonal",
+      "locale": "ar-u-nu-latn",
+      "message": "شخصي",
+      "args": {},
+      "expected": "شخصي"
+    },
+    {
+      "id": "ar firstRun.workspace.remove",
+      "locale": "ar-u-nu-latn",
+      "message": "إزالة ⁨{name}⁩",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "إزالة ⁨Home⁩"
+    },
+    {
+      "id": "ar firstRun.workspace.colour",
+      "locale": "ar-u-nu-latn",
+      "message": "اللون",
+      "args": {},
+      "expected": "اللون"
+    },
+    {
+      "id": "ar firstRun.workspace.icon",
+      "locale": "ar-u-nu-latn",
+      "message": "الأيقونة",
+      "args": {},
+      "expected": "الأيقونة"
+    },
+    {
+      "id": "ar firstRun.workspace.colour.indigo",
+      "locale": "ar-u-nu-latn",
+      "message": "نيلي",
+      "args": {},
+      "expected": "نيلي"
+    },
+    {
+      "id": "ar firstRun.workspace.colour.green",
+      "locale": "ar-u-nu-latn",
+      "message": "أخضر",
+      "args": {},
+      "expected": "أخضر"
+    },
+    {
+      "id": "ar firstRun.workspace.colour.orange",
+      "locale": "ar-u-nu-latn",
+      "message": "برتقالي",
+      "args": {},
+      "expected": "برتقالي"
+    },
+    {
+      "id": "ar firstRun.workspace.colour.red",
+      "locale": "ar-u-nu-latn",
+      "message": "أحمر",
+      "args": {},
+      "expected": "أحمر"
+    },
+    {
+      "id": "ar firstRun.workspace.colour.teal",
+      "locale": "ar-u-nu-latn",
+      "message": "أزرق مخضرّ",
+      "args": {},
+      "expected": "أزرق مخضرّ"
+    },
+    {
+      "id": "ar firstRun.workspace.colour.blue",
+      "locale": "ar-u-nu-latn",
+      "message": "أزرق",
+      "args": {},
+      "expected": "أزرق"
+    },
+    {
+      "id": "ar firstRun.workspace.colour.gray",
+      "locale": "ar-u-nu-latn",
+      "message": "رمادي",
+      "args": {},
+      "expected": "رمادي"
+    },
+    {
+      "id": "ar firstRun.workspace.icon.home",
+      "locale": "ar-u-nu-latn",
+      "message": "منزل",
+      "args": {},
+      "expected": "منزل"
+    },
+    {
+      "id": "ar firstRun.workspace.icon.board",
+      "locale": "ar-u-nu-latn",
+      "message": "لوحة",
+      "args": {},
+      "expected": "لوحة"
+    },
+    {
+      "id": "ar firstRun.workspace.icon.folder",
+      "locale": "ar-u-nu-latn",
+      "message": "مجلد",
+      "args": {},
+      "expected": "مجلد"
+    },
+    {
+      "id": "ar firstRun.workspace.icon.rocket",
+      "locale": "ar-u-nu-latn",
+      "message": "صاروخ",
+      "args": {},
+      "expected": "صاروخ"
+    },
+    {
+      "id": "ar firstRun.workspace.icon.sparkle",
+      "locale": "ar-u-nu-latn",
+      "message": "بريق",
+      "args": {},
+      "expected": "بريق"
+    },
+    {
+      "id": "ar firstRun.workspace.icon.terminal",
+      "locale": "ar-u-nu-latn",
+      "message": "طرفية",
+      "args": {},
+      "expected": "طرفية"
+    },
+    {
+      "id": "ar firstRun.workspace.freedom",
+      "locale": "ar-u-nu-latn",
+      "message": "ما مقدار الحرية التي تمنحها للوكلاء هنا؟",
+      "args": {},
+      "expected": "ما مقدار الحرية التي تمنحها للوكلاء هنا؟"
+    },
+    {
+      "id": "ar firstRun.workspace.preset.supervised",
+      "locale": "ar-u-nu-latn",
+      "message": "يستأذن الوكلاء قبل كل شيء تقريبًا.",
+      "args": {},
+      "expected": "يستأذن الوكلاء قبل كل شيء تقريبًا."
+    },
+    {
+      "id": "ar firstRun.workspace.preset.balanced",
+      "locale": "ar-u-nu-latn",
+      "message": "يعمل الوكلاء ويفتحون طلبات التغيير بأنفسهم، ويستأذنون قبل الدمج.",
+      "args": {},
+      "expected": "يعمل الوكلاء ويفتحون طلبات التغيير بأنفسهم، ويستأذنون قبل الدمج."
+    },
+    {
+      "id": "ar firstRun.workspace.preset.autopilot",
+      "locale": "ar-u-nu-latn",
+      "message": "أقصى قدر من الحرية، مع بقاء الدمج في ⁦main⁩ والأسرار مقفلة.",
+      "args": {},
+      "expected": "أقصى قدر من الحرية، مع بقاء الدمج في ⁦main⁩ والأسرار مقفلة."
+    },
+    {
+      "id": "ar firstRun.workspace.create",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء مساحة العمل",
+      "args": {},
+      "expected": "إنشاء مساحة العمل"
+    },
+    {
+      "id": "ar firstRun.workspace.creating",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ إنشاء «⁨{name}⁩»…",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "جارٍ إنشاء «⁨Home⁩»…"
+    },
+    {
+      "id": "ar firstRun.freedom.panelTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "حرية الوكلاء",
+      "args": {},
+      "expected": "حرية الوكلاء"
+    },
+    {
+      "id": "ar firstRun.freedom.panelDescription",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة العمل «⁨{name}⁩» ⁦·⁩ تنطبق على جميع مشاريعها",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "مساحة العمل «⁨Home⁩» ⁦·⁩ تنطبق على جميع مشاريعها"
+    },
+    {
+      "id": "ar firstRun.freedom.preset.supervised",
+      "locale": "ar-u-nu-latn",
+      "message": "يستأذنون قبل كل شيء تقريبًا",
+      "args": {},
+      "expected": "يستأذنون قبل كل شيء تقريبًا"
+    },
+    {
+      "id": "ar firstRun.freedom.preset.balanced",
+      "locale": "ar-u-nu-latn",
+      "message": "يفتحون طلبات التغيير، ويستأذنون قبل الدمج",
+      "args": {},
+      "expected": "يفتحون طلبات التغيير، ويستأذنون قبل الدمج"
+    },
+    {
+      "id": "ar firstRun.freedom.preset.autopilot",
+      "locale": "ar-u-nu-latn",
+      "message": "أقصى حرية، والإجراءات الحساسة مقفلة",
+      "args": {},
+      "expected": "أقصى حرية، والإجراءات الحساسة مقفلة"
+    },
+    {
+      "id": "ar firstRun.freedom.protected",
+      "locale": "ar-u-nu-latn",
+      "message": "محميّ",
+      "args": {},
+      "expected": "محميّ"
+    },
+    {
+      "id": "ar firstRun.freedom.lockedCaption",
+      "locale": "ar-u-nu-latn",
+      "message": "مقفلة في جميع الإعدادات المسبقة، ولا يفتحها أحد غيرك.",
+      "args": {},
+      "expected": "مقفلة في جميع الإعدادات المسبقة، ولا يفتحها أحد غيرك."
+    },
+    {
+      "id": "ar firstRun.freedom.action.secrets.read",
+      "locale": "ar-u-nu-latn",
+      "message": "قراءة الأسرار أو تغييرها",
+      "args": {},
+      "expected": "قراءة الأسرار أو تغييرها"
+    },
+    {
+      "id": "ar firstRun.freedom.action.deploy.production",
+      "locale": "ar-u-nu-latn",
+      "message": "النشر إلى بيئة الإنتاج",
+      "args": {},
+      "expected": "النشر إلى بيئة الإنتاج"
+    },
+    {
+      "id": "ar firstRun.freedom.create",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء «⁨{name}⁩»",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "إنشاء «⁨Home⁩»"
+    },
+    {
+      "id": "ar firstRun.freedom.customiseLater",
+      "locale": "ar-u-nu-latn",
+      "message": "التخصيص لاحقًا",
+      "args": {},
+      "expected": "التخصيص لاحقًا"
+    },
+    {
+      "id": "ar firstRun.chat.overline",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوانك حتى الآن",
+      "args": {},
+      "expected": "ديوانك حتى الآن"
+    },
+    {
+      "id": "ar firstRun.chat.today",
+      "locale": "ar-u-nu-latn",
+      "message": "اليوم ⁨{time}⁩",
+      "args": {
+        "time": "10:24"
+      },
+      "expected": "اليوم ⁨10:24⁩"
+    },
+    {
+      "id": "ar firstRun.chat.log",
+      "locale": "ar-u-nu-latn",
+      "message": "محادثة الإعداد",
+      "args": {},
+      "expected": "محادثة الإعداد"
+    },
+    {
+      "id": "ar firstRun.chat.diwanSaid",
+      "locale": "ar-u-nu-latn",
+      "message": "رسالة من ديوان",
+      "args": {},
+      "expected": "رسالة من ديوان"
+    },
+    {
+      "id": "ar firstRun.chat.youSaid",
+      "locale": "ar-u-nu-latn",
+      "message": "رسالتك",
+      "args": {},
+      "expected": "رسالتك"
+    },
+    {
+      "id": "ar firstRun.chat.answers",
+      "locale": "ar-u-nu-latn",
+      "message": "الإجابات",
+      "args": {},
+      "expected": "الإجابات"
+    },
+    {
+      "id": "ar firstRun.chat.placeholder",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب إجابتك أو اختر واحدة…",
+      "args": {},
+      "expected": "اكتب إجابتك أو اختر واحدة…"
+    },
+    {
+      "id": "ar firstRun.chat.hint",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة",
+      "args": {},
+      "expected": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة"
+    },
+    {
+      "id": "ar firstRun.chat.message",
+      "locale": "ar-u-nu-latn",
+      "message": "رسالة إلى ديوان",
+      "args": {},
+      "expected": "رسالة إلى ديوان"
+    },
+    {
+      "id": "ar firstRun.chat.send",
+      "locale": "ar-u-nu-latn",
+      "message": "إرسال",
+      "args": {},
+      "expected": "إرسال"
+    },
+    {
+      "id": "ar firstRun.chat.panelOverline",
+      "locale": "ar-u-nu-latn",
+      "message": "من ديوان",
+      "args": {},
+      "expected": "من ديوان"
+    },
+    {
+      "id": "ar firstRun.chat.unknown",
+      "locale": "ar-u-nu-latn",
+      "message": "أثناء الإعداد لا أستطيع إلا تلقّي الإجابات المعروضة هنا. وإن كنت تفضّل النماذج، فاختر «خطوة بخطوة» في الأعلى.",
+      "args": {},
+      "expected": "أثناء الإعداد لا أستطيع إلا تلقّي الإجابات المعروضة هنا. وإن كنت تفضّل النماذج، فاختر «خطوة بخطوة» في الأعلى."
+    },
+    {
+      "id": "ar firstRun.chat.unknownPrivate",
+      "locale": "ar-u-nu-latn",
+      "message": "لم أحتفظ بما كتبته. أثناء إعداد حسابك استخدم اللوحة على الجانب، حتى لا يظهر شيء خاص في هذه المحادثة.",
+      "args": {},
+      "expected": "لم أحتفظ بما كتبته. أثناء إعداد حسابك استخدم اللوحة على الجانب، حتى لا يظهر شيء خاص في هذه المحادثة."
+    },
+    {
+      "id": "ar firstRun.chat.resumed",
+      "locale": "ar-u-nu-latn",
+      "message": "مرحبًا بعودتك. حساب المالك موجود بالفعل، فلنكمل من حيث توقّفت.",
+      "args": {},
+      "expected": "مرحبًا بعودتك. حساب المالك موجود بالفعل، فلنكمل من حيث توقّفت."
+    },
+    {
+      "id": "ar firstRun.chat.where.ask",
+      "locale": "ar-u-nu-latn",
+      "message": "أولًا، أين تريدني أن أعمل؟",
+      "args": {},
+      "expected": "أولًا، أين تريدني أن أعمل؟"
+    },
+    {
+      "id": "ar firstRun.chat.where.explain",
+      "locale": "ar-u-nu-latn",
+      "message": "هناك أحتفظ بلوحاتك ووكلائك وموافقاتك. البدء على جهاز ⁦Mac⁩ هذا هو الأسرع، ويمكنك نقلي إلى خادم لاحقًا دون أن تفقد شيئًا.",
+      "args": {},
+      "expected": "هناك أحتفظ بلوحاتك ووكلائك وموافقاتك. البدء على جهاز ⁦Mac⁩ هذا هو الأسرع، ويمكنك نقلي إلى خادم لاحقًا دون أن تفقد شيئًا."
+    },
+    {
+      "id": "ar firstRun.chat.where.done",
+      "locale": "ar-u-nu-latn",
+      "message": "تم، أنا أعمل الآن على جهاز ⁦Mac⁩ هذا. ⁦✓⁩",
+      "args": {},
+      "expected": "تم، أنا أعمل الآن على جهاز ⁦Mac⁩ هذا. ⁦✓⁩"
+    },
+    {
+      "id": "ar firstRun.chat.server.ask",
+      "locale": "ar-u-nu-latn",
+      "message": "اختيار موفّق. سيواصل الوكلاء عملهم حتى أثناء سكون جهاز ⁦Mac⁩. ما عنوان خادمك؟",
+      "args": {},
+      "expected": "اختيار موفّق. سيواصل الوكلاء عملهم حتى أثناء سكون جهاز ⁦Mac⁩. ما عنوان خادمك؟"
+    },
+    {
+      "id": "ar firstRun.chat.server.checking",
+      "locale": "ar-u-nu-latn",
+      "message": "أتحقّق من العنوان…",
+      "args": {},
+      "expected": "أتحقّق من العنوان…"
+    },
+    {
+      "id": "ar firstRun.chat.server.found",
+      "locale": "ar-u-nu-latn",
+      "message": "وجدته. ليس له مالك بعد، لذا ستُنشئ حساب المالك في الخطوة التالية. ⁦✓⁩",
+      "args": {},
+      "expected": "وجدته. ليس له مالك بعد، لذا ستُنشئ حساب المالك في الخطوة التالية. ⁦✓⁩"
+    },
+    {
+      "id": "ar firstRun.chat.server.unreachable",
+      "locale": "ar-u-nu-latn",
+      "message": "لم أتمكّن من الوصول إلى هذا العنوان.",
+      "args": {},
+      "expected": "لم أتمكّن من الوصول إلى هذا العنوان."
+    },
+    {
+      "id": "ar firstRun.chat.server.refused",
+      "locale": "ar-u-nu-latn",
+      "message": "لا أستطيع استخدام هذا العنوان.",
+      "args": {},
+      "expected": "لا أستطيع استخدام هذا العنوان."
+    },
+    {
+      "id": "ar firstRun.chat.server.taken",
+      "locale": "ar-u-nu-latn",
+      "message": "لهذا الديوان مالك بالفعل.",
+      "args": {},
+      "expected": "لهذا الديوان مالك بالفعل."
+    },
+    {
+      "id": "ar firstRun.chat.owner.askName",
+      "locale": "ar-u-nu-latn",
+      "message": "والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟",
+      "args": {},
+      "expected": "والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟"
+    },
+    {
+      "id": "ar firstRun.chat.owner.niceToMeet",
+      "locale": "ar-u-nu-latn",
+      "message": "سعيد بمعرفتك يا ⁨{name}⁩. ⁦✓⁩",
+      "args": {
+        "name": "Nasr Aldin"
+      },
+      "expected": "سعيد بمعرفتك يا ⁨Nasr Aldin⁩. ⁦✓⁩"
+    },
+    {
+      "id": "ar firstRun.chat.owner.panelOpened",
+      "locale": "ar-u-nu-latn",
+      "message": "فتحت لك بيانات حسابك على الجانب. إنه الحساب الوحيد في هذا الديوان، ويحمي موافقاتك وإعداداتك ووكلاءك. أضف بريدك الإلكتروني وكلمة مرور فقط.",
+      "args": {},
+      "expected": "فتحت لك بيانات حسابك على الجانب. إنه الحساب الوحيد في هذا الديوان، ويحمي موافقاتك وإعداداتك ووكلاءك. أضف بريدك الإلكتروني وكلمة مرور فقط."
+    },
+    {
+      "id": "ar firstRun.chat.owner.passwordShort",
+      "locale": "ar-u-nu-latn",
+      "message": "كلمة المرور قصيرة بعض الشيء، وقد أشرت إليها على الجانب.",
+      "args": {},
+      "expected": "كلمة المرور قصيرة بعض الشيء، وقد أشرت إليها على الجانب."
+    },
+    {
+      "id": "ar firstRun.chat.owner.passwordBreached",
+      "locale": "ar-u-nu-latn",
+      "message": "ظهرت كلمة المرور هذه في تسريب بيانات سابق، لذا يُرجى اختيار كلمة أخرى.",
+      "args": {},
+      "expected": "ظهرت كلمة المرور هذه في تسريب بيانات سابق، لذا يُرجى اختيار كلمة أخرى."
+    },
+    {
+      "id": "ar firstRun.chat.touchId.created",
+      "locale": "ar-u-nu-latn",
+      "message": "تم إنشاء حساب المالك. ⁦✓⁩",
+      "args": {},
+      "expected": "تم إنشاء حساب المالك. ⁦✓⁩"
+    },
+    {
+      "id": "ar firstRun.chat.touchId.offer",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد تسجيل الدخول باستخدام ⁦Touch ID⁩؟ استخدم بصمتك بدلًا من كتابة كلمة المرور كل يوم، وتبقى كلمة المرور خيارًا احتياطيًا.",
+      "args": {},
+      "expected": "هل تريد تسجيل الدخول باستخدام ⁦Touch ID⁩؟ استخدم بصمتك بدلًا من كتابة كلمة المرور كل يوم، وتبقى كلمة المرور خيارًا احتياطيًا."
+    },
+    {
+      "id": "ar firstRun.chat.touchId.cancelled",
+      "locale": "ar-u-nu-latn",
+      "message": "لا بأس، لم يُفعَّل ⁦Touch ID⁩. يمكنك المحاولة مرة أخرى، أو تخطّي هذه الخطوة والاستمرار بكلمة المرور.",
+      "args": {},
+      "expected": "لا بأس، لم يُفعَّل ⁦Touch ID⁩. يمكنك المحاولة مرة أخرى، أو تخطّي هذه الخطوة والاستمرار بكلمة المرور."
+    },
+    {
+      "id": "ar firstRun.chat.touchId.unavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "لا أستطيع استخدام ⁦Touch ID⁩ على جهاز ⁦Mac⁩ هذا، لذا ستسجّل الدخول بكلمة المرور.",
+      "args": {},
+      "expected": "لا أستطيع استخدام ⁦Touch ID⁩ على جهاز ⁦Mac⁩ هذا، لذا ستسجّل الدخول بكلمة المرور."
+    },
+    {
+      "id": "ar firstRun.chat.recovery.touchIdOn",
+      "locale": "ar-u-nu-latn",
+      "message": "تم تفعيل ⁦Touch ID⁩. ⁦✓⁩",
+      "args": {},
+      "expected": "تم تفعيل ⁦Touch ID⁩. ⁦✓⁩"
+    },
+    {
+      "id": "ar firstRun.chat.recovery.passwordOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "ستسجّل الدخول بكلمة المرور. ⁦✓⁩",
+      "args": {},
+      "expected": "ستسجّل الدخول بكلمة المرور. ⁦✓⁩"
+    },
+    {
+      "id": "ar firstRun.chat.recovery.save",
+      "locale": "ar-u-nu-latn",
+      "message": "بقي أمر أخير في حسابك، وهو حفظ رموز الاسترداد. إذا فقدت جهاز ⁦Mac⁩ هذا ونسيت كلمة المرور، فهذه الرموز هي طريقك الوحيد للدخول. يُستخدم كل رمز مرة واحدة.",
+      "args": {},
+      "expected": "بقي أمر أخير في حسابك، وهو حفظ رموز الاسترداد. إذا فقدت جهاز ⁦Mac⁩ هذا ونسيت كلمة المرور، فهذه الرموز هي طريقك الوحيد للدخول. يُستخدم كل رمز مرة واحدة."
+    },
+    {
+      "id": "ar firstRun.chat.recovery.newCodes",
+      "locale": "ar-u-nu-latn",
+      "message": "هذه رموز جديدة، ولم تعد الرموز التي ظهرت لك من قبل صالحة.",
+      "args": {},
+      "expected": "هذه رموز جديدة، ولم تعد الرموز التي ظهرت لك من قبل صالحة."
+    },
+    {
+      "id": "ar firstRun.chat.recovery.ready",
+      "locale": "ar-u-nu-latn",
+      "message": "تم الحفظ. ⁦✓⁩ حسابك جاهز.",
+      "args": {},
+      "expected": "تم الحفظ. ⁦✓⁩ حسابك جاهز."
+    },
+    {
+      "id": "ar firstRun.chat.about.askHours",
+      "locale": "ar-u-nu-latn",
+      "message": "والآن قليلًا عنك يا ⁨{name}⁩. متى تعمل عادةً؟ خارج هذه الساعات لن أرسل إليك إلا التنبيهات الحرجة.",
+      "args": {
+        "name": "Nasr"
+      },
+      "expected": "والآن قليلًا عنك يا ⁨Nasr⁩. متى تعمل عادةً؟ خارج هذه الساعات لن أرسل إليك إلا التنبيهات الحرجة."
+    },
+    {
+      "id": "ar firstRun.chat.about.askHoursUnnamed",
+      "locale": "ar-u-nu-latn",
+      "message": "والآن قليلًا عنك. متى تعمل عادةً؟ خارج هذه الساعات لن أرسل إليك إلا التنبيهات الحرجة.",
+      "args": {},
+      "expected": "والآن قليلًا عنك. متى تعمل عادةً؟ خارج هذه الساعات لن أرسل إليك إلا التنبيهات الحرجة."
+    },
+    {
+      "id": "ar firstRun.chat.about.sunThuReply",
+      "locale": "ar-u-nu-latn",
+      "message": "من الأحد إلى الخميس، ⁦9–6⁩",
+      "args": {},
+      "expected": "من الأحد إلى الخميس، ⁦9–6⁩"
+    },
+    {
+      "id": "ar firstRun.chat.about.monFriReply",
+      "locale": "ar-u-nu-latn",
+      "message": "من الإثنين إلى الجمعة، ⁦9–6⁩",
+      "args": {},
+      "expected": "من الإثنين إلى الجمعة، ⁦9–6⁩"
+    },
+    {
+      "id": "ar firstRun.chat.about.customHours",
+      "locale": "ar-u-nu-latn",
+      "message": "ساعات مخصّصة",
+      "args": {},
+      "expected": "ساعات مخصّصة"
+    },
+    {
+      "id": "ar firstRun.chat.about.sunThuAnswer",
+      "locale": "ar-u-nu-latn",
+      "message": "من الأحد إلى الخميس، من 9 إلى 6",
+      "args": {},
+      "expected": "من الأحد إلى الخميس، من 9 إلى 6"
+    },
+    {
+      "id": "ar firstRun.chat.about.monFriAnswer",
+      "locale": "ar-u-nu-latn",
+      "message": "من الإثنين إلى الجمعة، من 9 إلى 6",
+      "args": {},
+      "expected": "من الإثنين إلى الجمعة، من 9 إلى 6"
+    },
+    {
+      "id": "ar firstRun.chat.about.sunThuSet",
+      "locale": "ar-u-nu-latn",
+      "message": "حسنًا، من الأحد إلى الخميس، ⁨{hours}⁩. ⁦✓⁩",
+      "args": {
+        "hours": "09:00–18:00"
+      },
+      "expected": "حسنًا، من الأحد إلى الخميس، ⁨09:00–18:00⁩. ⁦✓⁩"
+    },
+    {
+      "id": "ar firstRun.chat.about.monFriSet",
+      "locale": "ar-u-nu-latn",
+      "message": "حسنًا، من الإثنين إلى الجمعة، ⁨{hours}⁩. ⁦✓⁩",
+      "args": {
+        "hours": "09:00–18:00"
+      },
+      "expected": "حسنًا، من الإثنين إلى الجمعة، ⁨09:00–18:00⁩. ⁦✓⁩"
+    },
+    {
+      "id": "ar firstRun.chat.about.customSet",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر أيامك وساعاتك على الجانب.",
+      "args": {},
+      "expected": "اختر أيامك وساعاتك على الجانب."
+    },
+    {
+      "id": "ar firstRun.chat.about.askHear",
+      "locale": "ar-u-nu-latn",
+      "message": "وما مقدار الإشعارات التي تريد أن تصلك مني؟",
+      "args": {},
+      "expected": "وما مقدار الإشعارات التي تريد أن تصلك مني؟"
+    },
+    {
+      "id": "ar firstRun.chat.about.heard.balanced",
+      "locale": "ar-u-nu-latn",
+      "message": "اخترت «متوازن». ⁦✓⁩ ستصلك الموافقات والأسئلة والإخفاقات والمهام المنجزة وطلبات التغيير الجاهزة للمراجعة.",
+      "args": {},
+      "expected": "اخترت «متوازن». ⁦✓⁩ ستصلك الموافقات والأسئلة والإخفاقات والمهام المنجزة وطلبات التغيير الجاهزة للمراجعة."
+    },
+    {
+      "id": "ar firstRun.chat.about.heard.needs_me_only",
+      "locale": "ar-u-nu-latn",
+      "message": "اخترت «ما يحتاج إليّ فقط». ⁦✓⁩ ستصلك الموافقات والأسئلة والإخفاقات، ولا شيء غير ذلك.",
+      "args": {},
+      "expected": "اخترت «ما يحتاج إليّ فقط». ⁦✓⁩ ستصلك الموافقات والأسئلة والإخفاقات، ولا شيء غير ذلك."
+    },
+    {
+      "id": "ar firstRun.chat.about.heard.everything",
+      "locale": "ar-u-nu-latn",
+      "message": "اخترت «كل شيء». ⁦✓⁩ سيصلك كل تشغيل وتسليم وإعادة محاولة فور حدوثها.",
+      "args": {},
+      "expected": "اخترت «كل شيء». ⁦✓⁩ سيصلك كل تشغيل وتسليم وإعادة محاولة فور حدوثها."
+    },
+    {
+      "id": "ar firstRun.chat.workspace.ask",
+      "locale": "ar-u-nu-latn",
+      "message": "بقيت خطوة أخيرة، وهي مساحة عملك الأولى. تفصل مساحات العمل بين جوانب حياتك، مثل العمل والمنزل، ولكلٍّ منها مشاريعها وأجهزتها وقواعدها. ماذا نسمّي هذه المساحة؟",
+      "args": {},
+      "expected": "بقيت خطوة أخيرة، وهي مساحة عملك الأولى. تفصل مساحات العمل بين جوانب حياتك، مثل العمل والمنزل، ولكلٍّ منها مشاريعها وأجهزتها وقواعدها. ماذا نسمّي هذه المساحة؟"
+    },
+    {
+      "id": "ar firstRun.chat.workspace.named",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عملك الأولى هي «⁨{name}⁩». يمكنك إعادة تسميتها في أي وقت.",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "مساحة عملك الأولى هي «⁨Home⁩». يمكنك إعادة تسميتها في أي وقت."
+    },
+    {
+      "id": "ar firstRun.chat.freedom.ask",
+      "locale": "ar-u-nu-latn",
+      "message": "وسؤال أخير، ما مقدار الحرية التي تريد منحها للوكلاء في «⁨{name}⁩»؟ فتحت لك التفاصيل على الجانب.",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "وسؤال أخير، ما مقدار الحرية التي تريد منحها للوكلاء في «⁨Home⁩»؟ فتحت لك التفاصيل على الجانب."
+    },
+    {
+      "id": "ar firstRun.chat.freedom.goWith",
+      "locale": "ar-u-nu-latn",
+      "message": "«⁨{preset}⁩» مناسب",
+      "args": {
+        "preset": "Balanced"
+      },
+      "expected": "«⁨Balanced⁩» مناسب"
+    },
+    {
+      "id": "ar firstRun.chat.freedom.explain",
+      "locale": "ar-u-nu-latn",
+      "message": "اشرح لي الخيارات",
+      "args": {},
+      "expected": "اشرح لي الخيارات"
+    },
+    {
+      "id": "ar firstRun.chat.freedom.stricter",
+      "locale": "ar-u-nu-latn",
+      "message": "اجعلها أكثر صرامة",
+      "args": {},
+      "expected": "اجعلها أكثر صرامة"
+    },
+    {
+      "id": "ar firstRun.chat.freedom.explanation",
+      "locale": "ar-u-nu-latn",
+      "message": "مع «تحت الإشراف» يستأذن الوكلاء قبل كل شيء تقريبًا. ومع «متوازن» يفتحون طلبات التغيير بأنفسهم ويستأذنون قبل الدمج. أما «الطيار الآلي» فيمنحهم أقصى حرية، مع بقاء الإجراءات الحساسة مقفلة.",
+      "args": {},
+      "expected": "مع «تحت الإشراف» يستأذن الوكلاء قبل كل شيء تقريبًا. ومع «متوازن» يفتحون طلبات التغيير بأنفسهم ويستأذنون قبل الدمج. أما «الطيار الآلي» فيمنحهم أقصى حرية، مع بقاء الإجراءات الحساسة مقفلة."
+    },
+    {
+      "id": "ar firstRun.chat.freedom.madeStricter",
+      "locale": "ar-u-nu-latn",
+      "message": "اخترت «تحت الإشراف». ⁦✓⁩ سيستأذن الوكلاء قبل كل شيء تقريبًا.",
+      "args": {},
+      "expected": "اخترت «تحت الإشراف». ⁦✓⁩ سيستأذن الوكلاء قبل كل شيء تقريبًا."
+    },
+    {
+      "id": "ar firstRun.chat.freedom.creating",
+      "locale": "ar-u-nu-latn",
+      "message": "تم، أصبحت «⁨{name}⁩» جاهزة. سأفتحها لك الآن…",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "تم، أصبحت «⁨Home⁩» جاهزة. سأفتحها لك الآن…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.language",
+      "locale": "ar-u-nu-latn",
+      "message": "اللغة",
+      "args": {},
+      "expected": "اللغة"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.languageValue",
+      "locale": "ar-u-nu-latn",
+      "message": "العربية",
+      "args": {},
+      "expected": "العربية"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.runsOn",
+      "locale": "ar-u-nu-latn",
+      "message": "مكان التشغيل",
+      "args": {},
+      "expected": "مكان التشغيل"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.owner",
+      "locale": "ar-u-nu-latn",
+      "message": "المالك",
+      "args": {},
+      "expected": "المالك"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.signIn",
+      "locale": "ar-u-nu-latn",
+      "message": "تسجيل الدخول",
+      "args": {},
+      "expected": "تسجيل الدخول"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.quietHours",
+      "locale": "ar-u-nu-latn",
+      "message": "ساعات الهدوء",
+      "args": {},
+      "expected": "ساعات الهدوء"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.workspace",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة العمل الأولى",
+      "args": {},
+      "expected": "مساحة العمل الأولى"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.stateDone",
+      "locale": "ar-u-nu-latn",
+      "message": "مكتمل",
+      "args": {},
+      "expected": "مكتمل"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.stateCurrent",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد الإعداد",
+      "args": {},
+      "expected": "قيد الإعداد"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.stateUpcoming",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يبدأ بعد",
+      "args": {},
+      "expected": "لم يبدأ بعد"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.waiting",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظار إجابتك…",
+      "args": {},
+      "expected": "بانتظار إجابتك…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.serverChecking",
+      "locale": "ar-u-nu-latn",
+      "message": "خادمي ⁦·⁩ جارٍ التحقّق…",
+      "args": {},
+      "expected": "خادمي ⁦·⁩ جارٍ التحقّق…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.serverConnected",
+      "locale": "ar-u-nu-latn",
+      "message": "خادمي ⁦·⁩ متصل",
+      "args": {},
+      "expected": "خادمي ⁦·⁩ متصل"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.serverUnreachable",
+      "locale": "ar-u-nu-latn",
+      "message": "خادمي ⁦·⁩ تعذّر الاتصال",
+      "args": {},
+      "expected": "خادمي ⁦·⁩ تعذّر الاتصال"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.serverTaken",
+      "locale": "ar-u-nu-latn",
+      "message": "خادمي ⁦·⁩ له مالك",
+      "args": {},
+      "expected": "خادمي ⁦·⁩ له مالك"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.ownerWaiting",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{name}⁩ ⁦·⁩ بانتظار البريد الإلكتروني…",
+      "args": {
+        "name": "Nasr Aldin"
+      },
+      "expected": "⁨Nasr Aldin⁩ ⁦·⁩ بانتظار البريد الإلكتروني…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.ownerDone",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{name}⁩ ⁦·⁩ ⁨{email}⁩",
+      "args": {
+        "name": "Nasr Aldin",
+        "email": "nasr@example.com"
+      },
+      "expected": "⁨Nasr Aldin⁩ ⁦·⁩ ⁨nasr@example.com⁩"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.signInReady",
+      "locale": "ar-u-nu-latn",
+      "message": "تم الإعداد",
+      "args": {},
+      "expected": "تم الإعداد"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.touchIdSettingUp",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦Touch ID⁩ ⁦·⁩ جارٍ الإعداد…",
+      "args": {},
+      "expected": "⁦Touch ID⁩ ⁦·⁩ جارٍ الإعداد…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.passwordOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "كلمة المرور ⁦·⁩ دون ⁦Touch ID⁩",
+      "args": {},
+      "expected": "كلمة المرور ⁦·⁩ دون ⁦Touch ID⁩"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.touchIdCodesWaiting",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦Touch ID ✓⁩ ⁦·⁩ بانتظار حفظ الرموز…",
+      "args": {},
+      "expected": "⁦Touch ID ✓⁩ ⁦·⁩ بانتظار حفظ الرموز…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.passwordCodesWaiting",
+      "locale": "ar-u-nu-latn",
+      "message": "كلمة المرور ⁦✓⁩ ⁦·⁩ بانتظار حفظ الرموز…",
+      "args": {},
+      "expected": "كلمة المرور ⁦✓⁩ ⁦·⁩ بانتظار حفظ الرموز…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.codesWaiting",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظار حفظ الرموز…",
+      "args": {},
+      "expected": "بانتظار حفظ الرموز…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.touchIdAndCodes",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦Touch ID +⁩ 10 رموز استرداد",
+      "args": {},
+      "expected": "⁦Touch ID +⁩ 10 رموز استرداد"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.passwordAndCodes",
+      "locale": "ar-u-nu-latn",
+      "message": "كلمة المرور ⁦+⁩ 10 رموز استرداد",
+      "args": {},
+      "expected": "كلمة المرور ⁦+⁩ 10 رموز استرداد"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.hoursWaiting",
+      "locale": "ar-u-nu-latn",
+      "message": "ساعات الهدوء ⁦·⁩ بانتظار إجابتك…",
+      "args": {},
+      "expected": "ساعات الهدوء ⁦·⁩ بانتظار إجابتك…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.hoursHearing",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{days}⁩ ⁦·⁩ ⁨{hours}⁩ ⁦·⁩ الإشعارات…",
+      "args": {
+        "days": "Sun–Thu",
+        "hours": "09:00–18:00"
+      },
+      "expected": "⁨Sun–Thu⁩ ⁦·⁩ ⁨09:00–18:00⁩ ⁦·⁩ الإشعارات…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.workspaceWaiting",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظار الاسم…",
+      "args": {},
+      "expected": "بانتظار الاسم…"
+    },
+    {
+      "id": "ar firstRun.chat.soFar.workspaceFreedom",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{name}⁩ ⁦·⁩ الحرية «⁨{preset}⁩»؟",
+      "args": {
+        "name": "Home",
+        "preset": "Balanced"
+      },
+      "expected": "⁨Home⁩ ⁦·⁩ الحرية «⁨Balanced⁩»؟"
+    },
+    {
+      "id": "ar firstRun.chat.codesElsewhere",
+      "locale": "ar-u-nu-latn",
+      "message": "أهلًا بعودتك. أُعِدّ حسابك على جهاز آخر. إن كنت حفظت رموز الاسترداد حينها، فاحتفظ بها في مكان آمن.",
+      "args": {},
+      "expected": "أهلًا بعودتك. أُعِدّ حسابك على جهاز آخر. إن كنت حفظت رموز الاسترداد حينها، فاحتفظ بها في مكان آمن."
+    },
+    {
+      "id": "ar firstRun.about.codesElsewhere",
+      "locale": "ar-u-nu-latn",
+      "message": "أُعِدّ حسابك على جهاز آخر. إن كنت حفظت رموز الاسترداد حينها، فاحتفظ بها في مكان آمن.",
+      "args": {},
+      "expected": "أُعِدّ حسابك على جهاز آخر. إن كنت حفظت رموز الاسترداد حينها، فاحتفظ بها في مكان آمن."
+    },
+    {
+      "id": "ar firstRun.sessionEnded",
+      "locale": "ar-u-nu-latn",
+      "message": "سجّل الدخول مجددًا لمتابعة إعداد ديوان",
+      "args": {},
+      "expected": "سجّل الدخول مجددًا لمتابعة إعداد ديوان"
     },
     {
       "id": "en syntax: exact value wins over its category",

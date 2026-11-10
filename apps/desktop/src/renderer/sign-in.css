@@ -1,0 +1,136 @@
+/*
+ * S12 Sign in (returning), Figma 54:22689. The brand window (aurora, toolbar, footer) is
+ * first-run/chrome.tsx's BrandWindow; these rules are the centred stack. Tokens and logical
+ * properties only; measurements are the 1440 × 900 frames'.
+ */
+.dw-sign-in-screen {
+  block-size: 100%;
+}
+
+/*
+ * Aurora opacity: 0.16 in Light, 0.22 in Dark (spec §6). The signin-aurora assets carry 0.16;
+ * in Dark a second copy at 0.45 on top composites to 1 − 0.84 × (1 − 0.16 × 0.45) ≈ 0.22.
+ */
+.dw-sign-in-screen__aurora-boost {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  .dw-sign-in-screen__aurora-boost {
+    display: contents;
+  }
+  .dw-sign-in-screen__aurora-boost .dw-brand-aurora {
+    opacity: 0.45;
+  }
+}
+
+.dw-sign-in-screen__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 360px;
+  max-inline-size: calc(100% - 32px);
+}
+.dw-sign-in-screen__logo {
+  flex-shrink: 0;
+  margin-block-end: 32px;
+}
+.dw-sign-in-screen__title {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.dw-sign-in-screen__where {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-sign-in-screen__where svg {
+  flex-shrink: 0;
+  color: var(--dw-icon-default);
+}
+.dw-sign-in-screen__host {
+  font:
+    400 12px / 18px "Geist Mono",
+    ui-monospace,
+    monospace;
+}
+
+/* The lock alert and the notice line, between the server row and the actions. */
+.dw-sign-in-screen__status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  margin-block-start: 32px;
+}
+.dw-sign-in-screen__status:empty {
+  display: none;
+}
+.dw-sign-in-screen__status:not(:empty) + .dw-sign-in-screen__actions {
+  margin-block-start: 20px;
+}
+/* Figma's Locked stack is 440 wide around the 360 buttons. */
+.dw-sign-in-screen__alert {
+  box-sizing: border-box;
+  inline-size: 440px;
+  max-inline-size: calc(100vw - 32px);
+  text-align: start;
+}
+.dw-sign-in-screen__notice {
+  margin: 0;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+  text-align: center;
+}
+.dw-sign-in-screen__notice[data-tone="error"] {
+  color: var(--dw-text-danger);
+}
+
+/* Field → 20 → Prominent → 10 → Glass → 16 → the Plain recovery link. */
+.dw-sign-in-screen__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  inline-size: 100%;
+  margin-block-start: 32px;
+}
+.dw-sign-in-screen__field {
+  align-self: stretch;
+  margin-block-end: 4px;
+  text-align: start;
+}
+.dw-sign-in-screen__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  inline-size: 100%;
+}
+.dw-sign-in-screen__buttons .dw-capsule-button {
+  inline-size: 100%;
+}
+
+/* The password field's reveal toggle (Icon/Eye 16, trailing; on the left in RTL). */
+.dw-sign-in-screen__reveal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--dw-icon-default);
+  cursor: pointer;
+}
+.dw-sign-in-screen__reveal[aria-pressed="true"] {
+  color: var(--dw-icon-accent);
+}
+.dw-sign-in-screen__reveal:focus-visible {
+  outline: 2px solid var(--dw-border-focus);
+  outline-offset: 1px;
+}

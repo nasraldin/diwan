@@ -1,5 +1,5 @@
 {
-  "id": "b4698a74-e7c4-4991-a7ed-d44646dc6638",
+  "id": "bc193132-f587-4bd9-afb1-25c49e6409fe",
   "prevId": "266e28a0-5ae7-4430-a616-cc86218ab53d",
   "version": "7",
   "dialect": "postgresql",
@@ -189,86 +189,6 @@
           "value": "(\"events\".\"type\" = 'run.event') = (\"events\".\"run_id\" IS NOT NULL AND \"events\".\"run_seq\" IS NOT NULL)"
         }
       },
-      "isRLSEnabled": false
-    },
-    "public.limit_events": {
-      "name": "limit_events",
-      "schema": "",
-      "columns": {
-        "run_id": {
-          "name": "run_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "seq": {
-          "name": "seq",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "provider_account_id": {
-          "name": "provider_account_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "at": {
-          "name": "at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "reset_at": {
-          "name": "reset_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "limit_events_account_at_idx": {
-          "name": "limit_events_account_at_idx",
-          "columns": [
-            {
-              "expression": "provider_account_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "limit_events_run_id_runs_id_fk": {
-          "name": "limit_events_run_id_runs_id_fk",
-          "tableFrom": "limit_events",
-          "tableTo": "runs",
-          "columnsFrom": ["run_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "limit_events_run_id_seq_pk": {
-          "name": "limit_events_run_id_seq_pk",
-          "columns": ["run_id", "seq"]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.owner": {
@@ -1158,20 +1078,6 @@
           "notNull": true,
           "default": true
         },
-        "cost_unpriced": {
-          "name": "cost_unpriced",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "usage_capped": {
-          "name": "usage_capped",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "handoff_from": {
           "name": "handoff_from",
           "type": "uuid",
@@ -1474,130 +1380,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.usage_records": {
-      "name": "usage_records",
-      "schema": "",
-      "columns": {
-        "run_id": {
-          "name": "run_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "seq": {
-          "name": "seq",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "provider_account_id": {
-          "name": "provider_account_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "at": {
-          "name": "at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "input_tokens": {
-          "name": "input_tokens",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "output_tokens": {
-          "name": "output_tokens",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "cache_tokens": {
-          "name": "cache_tokens",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "cost_micro_usd": {
-          "name": "cost_micro_usd",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "exact": {
-          "name": "exact",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "usage_records_at_idx": {
-          "name": "usage_records_at_idx",
-          "columns": [
-            {
-              "expression": "at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "usage_records_account_at_idx": {
-          "name": "usage_records_account_at_idx",
-          "columns": [
-            {
-              "expression": "provider_account_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "usage_records_run_id_runs_id_fk": {
-          "name": "usage_records_run_id_runs_id_fk",
-          "tableFrom": "usage_records",
-          "tableTo": "runs",
-          "columnsFrom": ["run_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "usage_records_run_id_seq_pk": {
-          "name": "usage_records_run_id_seq_pk",
-          "columns": ["run_id", "seq"]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "usage_records_counts": {
-          "name": "usage_records_counts",
-          "value": "\"usage_records\".\"input_tokens\" >= 0 AND \"usage_records\".\"output_tokens\" >= 0 AND \"usage_records\".\"cache_tokens\" >= 0 AND (\"usage_records\".\"cost_micro_usd\" IS NULL OR \"usage_records\".\"cost_micro_usd\" >= 0)"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.webauthn_challenges": {
       "name": "webauthn_challenges",
       "schema": "",
@@ -1681,6 +1463,97 @@
         "webauthn_challenges_purpose": {
           "name": "webauthn_challenges_purpose",
           "value": "\"webauthn_challenges\".\"purpose\" IN ('register', 'sign_in', 'unlock')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.workspaces": {
+      "name": "workspaces",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "icon": {
+          "name": "icon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "default_preset_id": {
+          "name": "default_preset_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "workspaces_name_key": {
+          "name": "workspaces_name_key",
+          "columns": [
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "workspaces_created_at_idx": {
+          "name": "workspaces_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "workspaces_default_preset": {
+          "name": "workspaces_default_preset",
+          "value": "\"workspaces\".\"default_preset_id\" IN ('supervised', 'balanced', 'autopilot')"
         }
       },
       "isRLSEnabled": false

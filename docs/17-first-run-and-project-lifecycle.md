@@ -45,8 +45,8 @@ flowchart LR
 ### A2 · Where should Diwan run?
 | Option | What happens |
 |---|---|
-| **On this Mac** (recommended to start) | The desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
-| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
+| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never runs one), the desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
+| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). A1 *I already have a Diwan* starts here. The choice is remembered on this Mac (`preferences.json`) and is not changed from first run once an owner is signed in (moving is §10). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
 
 Data folder on the Mac (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`):
 
@@ -85,6 +85,18 @@ Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or M
 ### B3 · First workspace
 Name, colour, icon, default autonomy preset (Supervised / **Balanced** / Autopilot).
 On **Create**, the user lands on the workspace **Overview** (S14) with the setup checklist.
+
+**Resuming.** Quitting during first run resumes where it stopped. This Mac remembers how far it got in `preferences.json` (`firstRun`: the place, whether Touch ID was added or skipped, whether the recovery codes were confirmed saved). Before the owner exists, first run resumes at B1 on the place chosen in A2. After it (signed in, no workspace yet):
+- **B1b** when Touch ID was neither added nor skipped: it is offered again.
+- **B1c** when the codes were never confirmed saved: they were shown once and are not shown again, so **new codes replace them** (`regenerateRecoveryCodes`) and the old ones stop working. Adding a passkey or new codes needs a recent sign-in (14 §3); after a longer pause the owner types the password again in the step.
+- **B2** otherwise.
+- **How the record is kept.** Before the owner creation is sent, this Mac writes a *creating* intent for the place; once the server answers 201 it replaces it with the record (codes shown, not yet saved) before the page hears of success (fsync + rename). A definite refusal removes the intent; no answer keeps it. A resume that finds the intent treats the owner as this Mac's: sign in, then B1b/B1c with new codes. A record that cannot be written fails the step visibly instead of going on without it.
+- **No record on this Mac for that Diwan** (the owner was created on another device, or on this Mac before it kept progress): first run goes on at **B2** after sign-in and says the recovery codes were set up on the other device. Codes are **never** replaced then: they may be saved there. Touch ID can be added later.
+- **Creating the owner when one already exists.** Only when this window's own earlier create went unanswered (timeout, network: the server may have made the owner) does the same password sign in and new codes replace the ones never shown. Any other `owner_exists` (an owner made elsewhere) is left alone: the owner signs in, codes unchanged.
+
+**Session ending during first run.** If the session ends after the owner exists (the idle lock, or the device revoked from another device), Sign in covers the flow as a modal dialog: the flow underneath is inert (no focus, no screen reader, no keys), focus moves into the dialog and comes back after. Signing in lifts it and first run goes on at the same step.
+
+The conversation says only what this window knows: it greets the owner back and does not repeat earlier answers, nor claim whether Touch ID was added before a restart.
 
 ## 5. Part C · Setup checklist (inside the workspace)
 

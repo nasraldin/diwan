@@ -250,7 +250,7 @@ describe("nullable fields for the Swift generator", () => {
 describe("generated clients", () => {
   it.each([
     ["RunEvent", "type", 12],
-    ["DomainEvent", "type", 9],
+    ["DomainEvent", "type", 10],
     ["EventStreamFrame", "kind", 2],
     ["AssistantSource", "kind", 4],
   ] as const)(

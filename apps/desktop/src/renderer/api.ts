@@ -11,6 +11,11 @@ import {
   RunnerList,
   type StartRunRequest,
   UsageSummary,
+  type CreateWorkspaceRequest,
+  Owner,
+  type UpdateOwnerRequest,
+  Workspace,
+  WorkspaceList,
 } from "@diwan/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -62,6 +67,12 @@ export const api = {
     Run.parse(await call("stopRun", { params: { runId } })),
   getUsage: async (): Promise<UsageSummary> =>
     UsageSummary.parse(await call("getUsage", { query: { period: "today" } })),
+  updateOwner: async (body: UpdateOwnerRequest): Promise<Owner> =>
+    Owner.parse(await call("updateOwner", { body })),
+  listWorkspaces: async (): Promise<Workspace[]> =>
+    WorkspaceList.parse(await call("listWorkspaces")).workspaces,
+  createWorkspace: async (body: CreateWorkspaceRequest): Promise<Workspace> =>
+    Workspace.parse(await call("createWorkspace", { body })),
 };
 
 /** Subscribes to the event stream's run and machine changes while mounted. */

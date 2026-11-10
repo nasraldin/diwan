@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { open, readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 
 import { Locale } from "@diwan/contracts";
 
-import { Preferences } from "./preferences-schema.js";
+import { Connection, FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
 
-export { Preferences } from "./preferences-schema.js";
+export { Connection, FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
 
 /** The first language: the Mac's own when it prefers Arabic, otherwise English. */
 export function defaultLocale(systemLanguages: readonly string[]): Locale {
@@ -41,17 +41,49 @@ export class PreferencesStore {
         parsed = null;
       }
     }
-    this.current = parsed ?? { version: 1, locale: defaultLocale(this.systemLanguages) };
+    this.current = parsed ?? {
+      version: 1,
+      locale: defaultLocale(this.systemLanguages),
+      connection: null,
+      layout: "conversation",
+      firstRun: null,
+    };
     return this.current;
   }
 
   /** Saves the UI language (atomically: a crash never leaves half a file). */
   async setLocale(locale: Locale): Promise<Preferences> {
-    const next: Preferences = { ...(await this.get()), locale: Locale.parse(locale) };
+    return this.update({ locale: Locale.parse(locale) });
+  }
+
+  /** Saves where Diwan runs (A2). */
+  async setConnection(connection: Connection | null): Promise<Preferences> {
+    return this.update({ connection: connection === null ? null : Connection.parse(connection) });
+  }
+
+  /** Saves the first-run layout the owner picked in the toolbar. */
+  async setLayout(layout: FlowLayout): Promise<Preferences> {
+    return this.update({ layout: FlowLayout.parse(layout) });
+  }
+
+  /** Records how far first run got (null: done). */
+  async setFirstRunProgress(progress: FirstRunProgress | null): Promise<Preferences> {
+    return this.update({ firstRun: progress === null ? null : FirstRunProgress.parse(progress) });
+  }
+
+  private async update(change: Partial<Preferences>): Promise<Preferences> {
+    const next: Preferences = { ...(await this.get()), ...change };
     this.current = next;
     const write = async () => {
       const temporary = `${this.file}.${randomUUID()}.tmp`;
-      await writeFile(temporary, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
+      // fsync before the rename: a crash leaves the old file or the new one, never a torn one.
+      const handle = await open(temporary, "w", 0o600);
+      try {
+        await handle.writeFile(`${JSON.stringify(next, null, 2)}\n`);
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
       await rename(temporary, this.file);
     };
     this.writing = this.writing.then(write, write);

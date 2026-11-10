@@ -63,6 +63,7 @@ const ALL_TABLES = [
   "sessions",
   "usage_records",
   "webauthn_challenges",
+  "workspaces",
 ];
 
 async function tables(url: string): Promise<string[]> {
@@ -140,7 +141,7 @@ describe("migrations", () => {
     await runMigrations(first, testLogger);
 
     expect(await appliedMigrationCount(first)).toBe(expectedMigrationCount());
-    expect(expectedMigrationCount()).toBe(6);
+    expect(expectedMigrationCount()).toBe(7);
   });
 
   it("let shutdown finish quickly with a stream open: the client gets 1001", async () => {
@@ -193,7 +194,7 @@ describe("migrations", () => {
     const journal = JSON.parse(await readFile(journalPath, "utf8")) as {
       entries: { tag: string }[];
     };
-    const cut = journal.entries.findIndex((entry) => entry.tag === "0005_usage");
+    const cut = journal.entries.findIndex((entry) => entry.tag === "0006_usage");
     for (const entry of journal.entries.slice(cut)) await rm(join(work, `${entry.tag}.sql`));
     journal.entries = journal.entries.slice(0, cut);
     await writeFile(journalPath, JSON.stringify(journal));

@@ -1,0 +1,379 @@
+/*
+ * Choice controls: Choice Card (132:38557 / 50:185), Preset Tile (70:1541), Colour Swatch
+ * (81:1095), Icon Cell (81:1104), Segmented Control/2 and /3 (42:172, 42:194), Checkbox (8:114),
+ * Chip (81:1007). Each wraps a native input: Focus = 2 px border/focus outside the root (same
+ * radius), Disabled = 40 %.
+ */
+.dw-native-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.dw-choice-card,
+.dw-preset-tile,
+.dw-colour-swatch,
+.dw-icon-cell,
+.dw-segmented-control__option,
+.dw-checkbox {
+  position: relative;
+  cursor: default;
+}
+.dw-choice-card:has(> .dw-native-input:focus-visible),
+.dw-preset-tile:has(> .dw-native-input:focus-visible),
+.dw-colour-swatch:has(> .dw-native-input:focus-visible),
+.dw-icon-cell:has(> .dw-native-input:focus-visible),
+.dw-segmented-control:has(.dw-native-input:focus-visible),
+.dw-checkbox__box:has(> .dw-native-input:focus-visible) {
+  outline: 2px solid var(--dw-border-focus);
+  outline-offset: 0;
+}
+.dw-choice-card[data-disabled],
+.dw-preset-tile[data-disabled],
+.dw-colour-swatch[data-disabled],
+.dw-icon-cell[data-disabled],
+.dw-segmented-control[data-disabled],
+.dw-checkbox[data-disabled],
+.dw-chip:disabled,
+.dw-chip[data-disabled] {
+  opacity: 0.4;
+}
+
+/* Radio groups lay out their items; a Choice Card row keeps the cards one height. */
+.dw-choice-card-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+.dw-choice-card-group > .dw-choice-card {
+  flex: 1 1 240px;
+}
+
+/* Choice Card */
+.dw-choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: var(--dw-radius-xl);
+  background: var(--dw-material-group);
+}
+.dw-choice-card[data-selected] {
+  border: 2px solid var(--dw-border-accent);
+  padding: 17px;
+  background: var(--dw-bg-accent-subtle);
+}
+.dw-choice-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.dw-choice-card__tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--dw-radius-lg);
+  background: var(--dw-bg-subtle);
+  color: var(--dw-icon-default);
+}
+.dw-choice-card[data-selected] .dw-choice-card__tile {
+  background: var(--dw-bg-accent);
+  color: var(--dw-icon-on-accent);
+}
+.dw-choice-card__spacer {
+  flex: 1 0 0;
+}
+.dw-choice-card__key {
+  padding: 2px 8px;
+  border-radius: var(--dw-radius-xs);
+  background: var(--dw-bg-subtle);
+  color: var(--dw-text-secondary);
+  font:
+    400 12px / 18px "Geist Mono",
+    monospace;
+}
+.dw-choice-card__check {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 22px;
+  block-size: 22px;
+  border: 1.5px solid var(--dw-border-strong);
+  border-radius: var(--dw-radius-full);
+}
+.dw-choice-card[data-selected] .dw-choice-card__check {
+  border: 0;
+  background: var(--dw-bg-accent);
+  color: var(--dw-icon-on-accent);
+}
+.dw-choice-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dw-choice-card__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dw-choice-card__title {
+  color: var(--dw-text-primary);
+  font: 600 15px / var(--dw-title-s-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-title-s-ls);
+}
+.dw-choice-card__tag {
+  padding: 2px 8px;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-bg-accent-subtle);
+  color: var(--dw-text-accent);
+  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-strong-ls);
+}
+.dw-choice-card__description {
+  color: var(--dw-text-secondary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-ls);
+}
+
+/* Preset Tile */
+.dw-preset-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dw-space-6);
+  box-sizing: border-box;
+  padding: var(--dw-space-12) 14px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-material-group);
+}
+.dw-preset-tile[data-selected] {
+  padding: calc(var(--dw-space-12) - 1px) 13px;
+  border: 2px solid var(--dw-border-accent);
+  background: var(--dw-bg-accent-subtle);
+}
+.dw-preset-tile__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dw-preset-tile__title {
+  flex: 1 0 0;
+  color: var(--dw-text-primary);
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+.dw-preset-tile[data-selected] .dw-preset-tile__title {
+  color: var(--dw-text-accent);
+}
+.dw-preset-tile__key {
+  color: var(--dw-text-tertiary);
+  font:
+    400 12px / 18px "Geist Mono",
+    monospace;
+}
+.dw-preset-tile__description {
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-preset-tile__meter {
+  display: flex;
+  gap: 4px;
+  padding-block-start: 4px;
+}
+.dw-preset-tile__bar {
+  flex: 1 0 0;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--dw-bg-muted);
+}
+.dw-preset-tile__bar[data-filled] {
+  background: var(--dw-bg-accent);
+}
+
+/* Colour Swatch */
+.dw-colour-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 14px;
+}
+.dw-colour-swatch[data-selected] {
+  border: 2px solid var(--dw-border-accent);
+}
+.dw-colour-swatch__fill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--dw-radius-full);
+  color: var(--dw-white);
+}
+.dw-colour-swatch[data-selected] .dw-colour-swatch__fill {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.dw-colour-swatch[data-colour="indigo"] .dw-colour-swatch__fill {
+  background: var(--dw-tile-indigo);
+}
+.dw-colour-swatch[data-colour="green"] .dw-colour-swatch__fill {
+  background: var(--dw-tile-green);
+}
+.dw-colour-swatch[data-colour="orange"] .dw-colour-swatch__fill {
+  background: var(--dw-tile-orange);
+}
+.dw-colour-swatch[data-colour="red"] .dw-colour-swatch__fill {
+  background: var(--dw-tile-red);
+}
+.dw-colour-swatch[data-colour="teal"] .dw-colour-swatch__fill {
+  background: var(--dw-tile-teal);
+}
+.dw-colour-swatch[data-colour="blue"] .dw-colour-swatch__fill {
+  background: var(--dw-tile-blue);
+}
+.dw-colour-swatch[data-colour="gray"] .dw-colour-swatch__fill {
+  background: var(--dw-tile-gray);
+}
+
+/* Icon Cell */
+.dw-icon-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 12px;
+  background: var(--dw-material-group);
+  color: var(--dw-icon-default);
+}
+.dw-icon-cell[data-selected] {
+  border: 2px solid var(--dw-border-accent);
+  background: var(--dw-bg-accent-subtle);
+  color: var(--dw-icon-accent);
+}
+
+/* Segmented Control */
+.dw-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dw-space-2);
+  padding: 4px;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-bg-subtle);
+}
+.dw-segmented-control__option {
+  flex: 1 0 auto;
+  padding: var(--dw-space-6) 14px;
+  border: 0.5px solid transparent;
+  border-radius: var(--dw-radius-full);
+  color: var(--dw-text-secondary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-ls);
+  text-align: center;
+  white-space: nowrap;
+}
+.dw-segmented-control__option[data-selected] {
+  border-color: var(--dw-material-glass-edge);
+  background: var(--dw-material-selected);
+  box-shadow: var(--dw-ui-shadow-xs);
+  color: var(--dw-text-primary);
+  font-weight: 500;
+  letter-spacing: var(--dw-body-s-strong-ls);
+}
+.dw-segmented-control__option[lang="ar"] {
+  font-family: "Readex Pro", sans-serif;
+}
+
+/* Checkbox */
+.dw-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.dw-checkbox__box {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1.5px solid var(--dw-border-strong);
+  border-radius: var(--dw-radius-xs);
+  background: var(--dw-material-group);
+  color: var(--dw-icon-on-accent);
+}
+.dw-checkbox[data-checked] .dw-checkbox__box {
+  border-color: transparent;
+  background: var(--dw-bg-accent);
+}
+.dw-checkbox__label {
+  color: var(--dw-text-primary);
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+
+/* Chip (the form chip) */
+.dw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--dw-radius-full);
+  background: none;
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-ls);
+  white-space: nowrap;
+  cursor: default;
+}
+.dw-chip[data-type="suggested"] {
+  border: 1px dashed var(--dw-border-strong);
+  color: var(--dw-text-secondary);
+}
+.dw-chip[data-type="added"] {
+  background: var(--dw-bg-accent-subtle);
+  color: var(--dw-text-accent);
+  font-weight: 500;
+  letter-spacing: var(--dw-body-s-strong-ls);
+}
+.dw-chip[data-type="context"] {
+  background: var(--dw-bg-subtle);
+  color: var(--dw-text-primary);
+  font:
+    400 12px / 18px "Geist Mono",
+    monospace;
+}
+.dw-chip:focus-visible {
+  outline-offset: 0;
+}
+.dw-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dw-radius-full);
+  background: none;
+  color: inherit;
+  cursor: default;
+}

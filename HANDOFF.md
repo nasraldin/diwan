@@ -29,7 +29,7 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
 ### Adapters
 - Codex `usageEvent`: `costUsd: null` (was 0). Contract-suite expectations updated.
 ### Server (`apps/server`)
-- Migration `0005_usage`: `usage_records` (run_id+seq PK, provider_account_id, at, tokens,
+- Migration `0006_usage` (was `0005_usage` before DIW-111 took 0005): `usage_records` (run_id+seq PK, provider_account_id, at, tokens,
   `cost_micro_usd` nullable, exact; indexes on at and account+at), `limit_events` (run_id+seq PK,
   provider_account_id, at, reset_at), `runs.cost_unpriced`; backfill both tables from stored run
   events (old Codex `costUsd 0 / exact false` usage → unpriced).
@@ -83,7 +83,7 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
 - Contracts: nullable `RunUsage.costUsd` / `UsageRecord.costUsd`, `getUsage` + `UsageSummary` family,
   OpenAPI regenerated, Swift client builds and its tests pass.
 - Codex adapter: usage `costUsd: null`.
-- Server: migration `0005_usage` (+ backfill, tested), usage records / limit events written with the
+- Server: migration `0006_usage` (+ backfill, tested), usage records / limit events written with the
   events, `dayBounds` (DST, midnight gap, date line), `summary.ts`, `UsageStore`, `GET /v1/usage`
   (route tests: today in Dubai, rollover, subscription ≈, unpriced, replay, limits, remaining, 401).
 
@@ -105,10 +105,11 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
   s08-usage-empty, s08-usage-error, s04-run-unpriced (new), s04-run-* and s01-home-* refreshed.
 
 ## Next
-- PR #48 open; after PR #46 (DIW-111) lands: merge main, renumber `0005_usage` → `0006_usage`
-  (regenerate with drizzle-kit, re-add the backfill), regenerate the i18n fixture, re-run e2e.
-- After PR #46 (DIW-111) lands: merge main and renumber `0005_usage` → `0006_usage` (it adds
-  `0005_workspaces`); regenerate the i18n fixture.
+- Merged `origin/main` aceb2d0 (DIW-111): migration renumbered to `0006_usage` (regenerated with
+  drizzle-kit on top of `0005_workspaces`, backfill re-added, migrate tests green with 7
+  migrations), i18n catalogs/context kept both sides, ICU fixture and OpenAPI regenerated.
+- PR #48 open: independent review next.
+
 
 ## Test reliability notes
 **`apps/runner` `reconnect.e2e` — root cause: the Mac was asleep, not DIW-114.** The machine was
@@ -130,7 +131,7 @@ passing runs are the same on both (branch 12.9–13.6 s, main 12.7–13.4 s).
 What DIW-114 adds was measured and is not on the slow path:
 - Server start → ready (`apps/runner/test/server-process.mjs`, one embedded Postgres, alternating,
   12 rounds): first start branch 680 ms / main 795 ms (migrations: 47 / 41 ms); restarts branch
-  p50 650 ms (637–659) / main p50 655 ms (646–669); `runMigrations` 5 ms on both. Migration 0005's
+  p50 650 ms (637–659) / main p50 655 ms (646–669); `runMigrations` 5 ms on both. Migration 0006's
   backfill runs once (Drizzle records it); a restart only compares the journal.
 - Event path: `recordUsage` writes only for `usage` / `rate_limited` events, inside the existing
   transaction (no new transaction, connection or query for other events); the runner's
