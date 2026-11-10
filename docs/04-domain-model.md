@@ -214,18 +214,24 @@ stateDiagram-v2
 
 ### 3.2 Run state
 
+Transitions are implemented (`apps/server/src/runs/projection.ts` and the run routes) unless labelled planned. The [run lifecycle diagram](architecture/lifecycles.md#run) lists the rule behind each transition.
+
 ```mermaid
 stateDiagram-v2
-  [*] --> Queued
-  Queued --> Starting
+  [*] --> Queued: dispatcher (planned)
+  [*] --> Starting: owner starts or resumes
+  Queued --> Running
   Starting --> Running
-  Running --> Waiting: question / approval
-  Waiting --> Running: answered
-  Running --> Paused: user / policy / runner offline
-  Paused --> Running: resume
+  Starting --> Failed: machine refused or unreachable
+  Running --> Waiting: question (approval planned)
+  Waiting --> Running: progress
+  Running --> Paused: owner / runner stopping / outbox full / machine lost or removed
   Running --> RateLimited: provider limit
-  RateLimited --> HandedOff: fallback run started
-  RateLimited --> Running: reset reached (same provider)
+  RateLimited --> Paused: machine pauses it
+  RateLimited --> HandedOff: fallback run started (planned, DIW-213)
+  Paused --> HandedOff: resume, a new run continues it
+  Failed --> HandedOff: retry, a new run continues it
+  Paused --> Cancelled: stop
   Running --> Succeeded
   Running --> Failed
   Running --> Cancelled
@@ -234,6 +240,8 @@ stateDiagram-v2
   Failed --> [*]
   Cancelled --> [*]
 ```
+
+A run never goes back to Running after Paused: resume and retry start a **new** run on the same branch from the old run's checkpoint (`handoffFrom`), and the old one ends as HandedOff. Answering a question needs an API route that does not exist yet: the runner channel supports `run.send`, but no client can call it (DIW-216).
 
 A paused run records why (`pauseReason`): the owner (`requested`), its runner shutting down (`runner_stopping`), the outbox cap (`outbox_full`), a provider limit (`rate_limited`), its machine coming back without it (`machine_lost`) or being removed (`machine_revoked`). A machine pausing at a provider limit pauses the run with `rate_limited` (its banner gives the reset time when the provider said). It can be resumed once its machine has sent its last event (or holds nothing of it), except on a removed machine, where it can only be stopped ([03 §2.1 Runs](03-architecture.md)).
 

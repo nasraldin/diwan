@@ -8,7 +8,7 @@
 
 **Tech Stack:** Existing build/client foundations; public versioned extension contracts; separate commercial implementation.
 
-**Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); [master plan](README.md), plus the canonical domain specifications to be finalised by P02.
+**Spec:** [FR-64–89](../../../02-product-requirements.md#218-approved-detailed-platform-requirements), [ADR-0016–0019](../../../adr/README.md) and the [platform specifications](../../../platform/), and the [master plan](README.md).
 
 **Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
 
@@ -24,7 +24,7 @@
 - Existing policy scope resolution uses specific overrides with locks/floors. Add mandatory restriction intersection explicitly; do not silently change `decide()` semantics.
 - Current board columns and RunState remain unchanged unless a separately reviewed migration is accepted. Agent completion is not business acceptance.
 - Mandatory Community infrastructure must have an approved open-source/self-hosted path. Optional external tools/SDKs retain their own terms; no unverified bundling or silent licence acceptance.
-- During this planning/documentation stage, do not run the app, tests, build, lint or type-check. Commands below are instructions for the later implementation stage, not recorded results.
+- Commands below are instructions for the implementation stage, not recorded results. Each task records the commands it actually ran, and their results, as evidence; `pnpm verify` must pass before a task is done.
 - Work only on the task branch, update/commit root HANDOFF, sign off commits, keep accepted ADR history, never expose secrets and never push to main.
 - Dependencies, runtime migrations, `.github/**`, `deploy/**` and `infra/**` require explicit task scope. They are not authorised by generic scaffolding steps.
 

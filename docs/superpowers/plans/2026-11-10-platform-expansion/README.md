@@ -8,7 +8,7 @@
 
 **Tech Stack:** Existing TypeScript/pnpm/Turborepo, Fastify, PostgreSQL/Drizzle, Electron/React, policy and runner foundations. PostgreSQL and Temporal remain the core; Neo4j is selected for architecture/project knowledge.
 
-**Spec:** [Full conversation review](https://chatgpt.com/library?file_id=libfile_b9b2d97885588191b9b334f0854e8316&account_id=personal); reviewed repository docs and ADRs; detailed links below.
+**Spec:** [FR-64–89](../../../02-product-requirements.md#218-approved-detailed-platform-requirements), [ADR-0016–0019](../../../adr/README.md) and the [platform specifications](../../../platform/); reviewed repository docs; detailed links below. The private conversation review that led to this plan is not a source of truth: where it and the repository differ, the repository wins.
 
 **Plan status:** approved for documentation and staged delivery on 10 November 2026. Runtime support and remaining task-level design choices are not implied. Permanent task keys: DIW-701–744, mapped in docs/15.
 
@@ -24,7 +24,7 @@
 - Existing policy scope resolution uses specific overrides with locks/floors. Add mandatory restriction intersection explicitly; do not silently change `decide()` semantics.
 - Current board columns and RunState remain unchanged unless a separately reviewed migration is accepted. Agent completion is not business acceptance.
 - Mandatory Community infrastructure must have an approved open-source/self-hosted path. Optional external tools/SDKs retain their own terms; no unverified bundling or silent licence acceptance.
-- During this planning/documentation stage, do not run the app, tests, build, lint or type-check. Commands below are instructions for the later implementation stage, not recorded results.
+- Commands below are instructions for the implementation stage, not recorded results. Each task records the commands it actually ran, and their results, as evidence; `pnpm verify` must pass before a task is done.
 - Work only on the task branch, update/commit root HANDOFF, sign off commits, keep accepted ADR history, never expose secrets and never push to main.
 - Dependencies, runtime migrations, `.github/**`, `deploy/**` and `infra/**` require explicit task scope. They are not authorised by generic scaffolding steps.
 
@@ -40,7 +40,7 @@
 
 ## Status and scope
 
-Prepared on 10 November 2026 in response to Nasr’s request for a full implementation plan. This is planning work only. Existing PR #49 is unchanged and no application code, dependency, runtime schema or deployment configuration is modified by this plan.
+Prepared on 10 November 2026 in response to Nasr’s request for a full implementation plan. This is planning work only: no application code, dependency, runtime schema or deployment configuration is modified by this plan. It was published in PR #49, which also delivers P01 and P02 in substance (see the status column in [docs/15](../../../15-roadmap-and-tasks.md#approved-platform-implementation-backlog)).
 
 This plan contains 44 delivery tasks across 10 subsystem plans. They refine the review’s 46 draft groups; they are not 44 new GitHub issues. Several groups combine naturally into a contract/vertical slice, while broad provider/commercial catalogs are expressly expansion work. No team size, price, timeline or support guarantee is invented.
 
@@ -91,13 +91,13 @@ The owner’s preference for a strong shared local/server foundation is recorded
 |---|---|---|
 | G0 — reviewed specification | P01–P02 | Product requirements and open decisions recorded; no pending choice presented as accepted. |
 | G1 — controlled local execution | P03, P06–P10, P26 | One authorised isolated run; checkpoint/evidence survive restart; deny at runner boundary; no host pollution. |
-| G2 — useful native factory | P04–P05, P16–P18, P21–P25, P28–P29 | Import a real project, ask for bounded work, plan/execute/verify, inspect files/database/impact with source evidence. |
+| G2 — useful native factory | P04–P05, P16–P18, P21–P25, P27–P29 | Import a real project, ask for bounded work, plan/execute/verify, inspect files/database/impact with source evidence. |
 | G3 — distributed correctness | P14–P15 plus eligible provider/device work | Two independent nodes share a project, lose connectivity and reconcile without duplicate accepted work or credential transfer. |
 | G4 — integration and delivery | P31–P39 | Native tasks precede sync; read/write ownership, conflicts, migration reconciliation and immutable promotion demonstrated. |
 | G5 — supported Community release | P11–P13/P19–P20/P30/P43–P44 as selected in release matrix | Real supported OS/device combinations pass, absent capability is honest, backups/upgrades and EN/AR documented. |
 | G6 — Enterprise | P40–P42 | Community independent build; public API compatibility; commercial modules reviewed separately; safe offline licensing/expiry. |
 
-The numbered plans group ownership, not a strict waterfall. P26 artifacts is an early shared dependency despite living with inspection/intelligence. P03 policy can proceed while P01 records the selected stack and its deployment/recovery requirements. P24 and P28 begin before advanced QA/connector automation so the supervisor has grounded context. No task may skip an explicit dependency just because its file appears earlier in this document.
+The numbered plans group ownership, not a strict waterfall. P26 artifacts is an early shared dependency despite living with inspection/intelligence. P03 policy can proceed while P01 records the selected stack and its deployment/recovery requirements. P24 and P28 begin before advanced QA/connector automation so the supervisor has grounded context. No task may skip an explicit dependency just because its file appears earlier in this document. P27 belongs to G2 because P29 depends on it; the first version of this table left it out of every gate. P21 needs P14 only for remote nodes, so a local G2 slice does not wait for G3. The [dependency graph](../../../15-roadmap-and-tasks.md#plan-dependency-graph) shows every edge.
 
 ### First implementation batch after plan review
 
@@ -183,7 +183,7 @@ Use fake transcripts/providers for deterministic protocol cases, real PostgreSQL
 
 P02 maps these temporary P IDs to real DIW tasks and splits multi-provider/commercial expansion before execution. Existing completed work is not marked incomplete merely because the vision grew; add dependent acceptance tasks. Each PR records actual test output and scope, uses signed-off Conventional Commits, updates canonical docs and HANDOFF, and links its requirement and accepted ADR. Do not push the plan or implementation to main.
 
-The current branch’s local PR-template follow-up remains separate from PR #49. The owner approved publishing this documentation and plan to PR #49. Creating implementation issues or starting runtime work is separate scope.
+The owner approved publishing this documentation and plan to PR #49, which also carries the repository foundation audit (agent governance, engineering standards, architecture diagrams and the pull request template). Creating implementation issues or starting runtime work is separate scope.
 
 ## Decisions that remain gated
 
