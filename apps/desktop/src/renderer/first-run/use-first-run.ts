@@ -74,6 +74,13 @@ export function ownerRefusal(
       ? { error: { field: "form", key: "firstRun.owner.setupCodeExpired" }, breached: false }
       : { error: { field: "setupCode", key: "firstRun.owner.setupCodeWrong" }, breached: false };
   }
+  if (refusal.code === "unauthorized") {
+    // A retry after a lost answer: the owner may already exist with the password typed then.
+    return {
+      error: { field: "password", key: "firstRun.owner.passwordFromBefore" },
+      breached: false,
+    };
+  }
   if (refusal.code === "owner_exists") {
     return { error: { field: "form", key: "firstRun.owner.ownerExists" }, breached: false };
   }

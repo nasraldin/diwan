@@ -7793,6 +7793,13 @@
       "expected": "Diwan’s setup code on this Mac has expired. Quit Diwan and open it again to get a new one."
     },
     {
+      "id": "en firstRun.owner.passwordFromBefore",
+      "locale": "en-GB",
+      "message": "Diwan may have created your account already. Type the password you used a moment ago",
+      "args": {},
+      "expected": "Diwan may have created your account already. Type the password you used a moment ago"
+    },
+    {
       "id": "en firstRun.owner.ownerExists",
       "locale": "en-GB",
       "message": "This Diwan already has an owner. Sign in instead.",
@@ -16807,6 +16814,13 @@
       "message": "انتهت صلاحية رمز الإعداد في جهاز ⁦Mac⁩ هذا. أغلق ديوان ثم افتحه من جديد للحصول على رمز جديد.",
       "args": {},
       "expected": "انتهت صلاحية رمز الإعداد في جهاز ⁦Mac⁩ هذا. أغلق ديوان ثم افتحه من جديد للحصول على رمز جديد."
+    },
+    {
+      "id": "ar firstRun.owner.passwordFromBefore",
+      "locale": "ar-u-nu-latn",
+      "message": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل",
+      "args": {},
+      "expected": "ربما أنشأ ديوان حسابك بالفعل. اكتب كلمة المرور التي استخدمتها قبل قليل"
     },
     {
       "id": "ar firstRun.owner.ownerExists",

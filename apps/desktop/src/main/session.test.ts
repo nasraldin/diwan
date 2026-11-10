@@ -218,7 +218,10 @@ describe("createOwner after a lost answer (S5)", () => {
   async function owned(
     password: string,
     hooks: Partial<
-      Pick<ConstructorParameters<typeof OwnerSession>[0], "onOwnerCreated" | "onCreating">
+      Pick<
+        ConstructorParameters<typeof OwnerSession>[0],
+        "onOwnerCreated" | "onCreating" | "onCreateRefused"
+      >
     > = {},
   ) {
     const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
@@ -325,12 +328,36 @@ describe("createOwner after a lost answer (S5)", () => {
     expect(events).toEqual(["intent before 0 requests"]);
   });
 
-  it("still says owner_exists when the password is not the owner's (someone else's Diwan)", async () => {
+  it("keeps the creating intent when the retry after a lost answer has another password", async () => {
+    const cleared: string[] = [];
+    const { session } = await owned(input.password, {
+      onCreateRefused: (place) => {
+        cleared.push(place);
+        return Promise.resolve();
+      },
+    });
+    expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toMatchObject({
+      code: "unavailable",
+    });
+    // The owner may be ours (the lost request may have committed): ask for the earlier password.
+    expect(
+      await session.createOwner(
+        { ...input, password: "a different long passphrase" },
+        "ABCD-EFGH-JKMN",
+      ),
+    ).toMatchObject({ ok: false, code: "unauthorized" });
+    expect(cleared).toEqual([]);
+    // The password used before still recovers it.
+    expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toMatchObject({ ok: true });
+  });
+
+  it("after a lost answer, a password that does not sign in is refused, not called someone else's", async () => {
+    // Without the lost answer this is plain owner_exists (real-server test "other device").
     const { session } = await owned("another owner's password");
     await session.createOwner(input, "ABCD-EFGH-JKMN");
     expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toMatchObject({
       ok: false,
-      code: "owner_exists",
+      code: "unauthorized",
     });
   });
 });

@@ -825,6 +825,10 @@
     "where": ["S12 · First run › B1"],
     "note": "The embedded server’s one-time setup code expired before the owner was created; restarting the app makes a new one."
   },
+  "firstRun.owner.passwordFromBefore": {
+    "where": ["S12 · First run › B1"],
+    "note": "The first try got no answer (timeout): the server may have created the owner with the password typed then. A retry with another password is refused with this."
+  },
   "firstRun.owner.ownerExists": {
     "where": ["S12 · First run"]
   },

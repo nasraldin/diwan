@@ -313,6 +313,15 @@ export class OwnerSession {
         if (codes.ok) return { ok: true, recoveryCodes: codes.codes };
         return codes;
       }
+      // The lost request may have committed with the password typed then: the owner may be
+      // ours, so the intent stays and the page asks for that password (not "another device").
+      this.unansweredCreate = this.place;
+      return {
+        ok: false,
+        code: signedIn.code === "too_many_attempts" ? signedIn.code : "unauthorized",
+        issues: [],
+        retryAfterSeconds: signedIn.retryAfterSeconds,
+      };
     }
     // A definite answer that this Mac created nothing: the intent goes (an unanswered request
     // keeps it, since the server may have committed).
