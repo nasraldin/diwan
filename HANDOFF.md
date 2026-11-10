@@ -158,3 +158,8 @@ Screenshots: non-S12 restored to main; S12 shots with RMSE < 0.004 to their last
 | R4-1 | B1 (Conversation every state) clicks Continue only once it is not busy and enabled, i.e. the embedded control plane is ready | e2e |
 | R4-2 | Lost-answer retry records "created here" before replacing codes; a failed write signs this Mac out, keeps the old codes, answers `internal` | `session.test.ts` › "records 'created here' before replacing the codes, and stops if it cannot (R4-2)" (red first) |
 | R4-3 | "creating" intent written before createOwner is sent; replaced by the record on 201, removed on a definite refusal, kept when unanswered; resume with the intent goes sign-in → new codes. Clearing failure fails visibly (a stale intent could rotate someone else's codes) | `session.test.ts` › "notes the intent to create before the request goes out (R4-3)" (red first); `session.integration.test.ts` › "the app dies between the server's commit and the final record (R4-3, real server)"; docs/17 §4 |
+
+### Verification (R4, merged with origin/main 840226d)
+`pnpm format:check && turbo run build lint typecheck test --force --continue`, load 21.2 at start (verify's own parallel tasks + other worktrees) → 7.1 at the end:
+- desktop: ✓ first-run.e2e (15) ✓ session.integration (3) ✓ session.test (11) ✓ app.e2e ✓ webauthn-origin.e2e; under that load DIW-113 shell "Offline" and DIW-115 `checkServer` "unreachable … in time" failed. Both then passed alone at load 3.0–3.5 (`Test Files 2 passed`, `Tests 24 passed`). Totals 422 passed | 2 failed | 11 skipped.
+- runner R16 heap test failed under load; `@diwan/runner` 144/144 alone right after (load 7.1). server 382, i18n 9520, ui 62 passed. US-14: workspace at 4.1 s.
