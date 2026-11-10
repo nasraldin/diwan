@@ -180,6 +180,13 @@ const owner = (page: Page) =>
     Record<string, unknown>
   >;
 
+/** B1's question: the flow is at B1 and the composer takes the name (not an A2 answer). */
+async function atB1(page: Page): Promise<void> {
+  await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
+    timeout: 120_000,
+  });
+}
+
 async function say(page: Page, text: string): Promise<void> {
   const composer = page.getByRole("textbox", { name: "Message Diwan" });
   await composer.fill(text);
@@ -264,6 +271,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     await page.getByRole("button", { name: "Let’s start" }).click();
     await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
     timings.whereAnswered = since(t0);
+    await atB1(page);
     await say(page, OWNER.fullName);
     await panel(page).getByLabel("Email").fill(OWNER.email);
     await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
@@ -392,6 +400,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     const { app, page } = await launch(await emptyAppDataDir());
     await page.getByRole("button", { name: "Let’s start" }).click();
     await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+    await atB1(page);
     await say(page, OWNER.fullName);
     await createOwner(page);
     await panel(page).getByRole("button", { name: "Skip for now" }).click({ timeout: 150_000 });
@@ -472,6 +481,10 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     await setLanguage(page, "ar");
     await page.getByRole("button", { name: "لنبدأ" }).click();
     await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
+    // B1 has asked: the composer takes the name (not an A2 answer).
+    await page
+      .getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟")
+      .waitFor({ timeout: 120_000 });
     const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
     await composer.fill("نصر الدين");
     await composer.press("Enter");
@@ -553,6 +566,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     });
 
     it("B1 Owner account: filling, weak password, breached password", async () => {
+      await atB1(page);
       await say(page, OWNER.fullName);
       const form = panel(page);
       await form.getByLabel("Email").fill(OWNER.email);
