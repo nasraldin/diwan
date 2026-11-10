@@ -11,7 +11,7 @@ import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";
 import { events, limitEvents, runs, usageRecords } from "../db/schema.js";
-import { type RunProgress, applyRunEvent, toMicroUsd } from "./projection.js";
+import { type RunProgress, applyRunEvent, toMicroUsd, unpricedLegacyUsage } from "./projection.js";
 
 type Row = typeof runs.$inferSelect;
 
@@ -239,9 +239,14 @@ export class RunStore {
    * Applies a batch of the run's events (in seq order) to its row. Returns the updated run when
    * anything changed, null when the run is unknown here or nothing changed (a replay).
    */
-  async applyEvents(runId: string, events: readonly RunEvent[], tx: Executor): Promise<Run | null> {
+  async applyEvents(
+    runId: string,
+    received: readonly RunEvent[],
+    tx: Executor,
+  ): Promise<Run | null> {
     const current = await this.get(runId, tx, true);
     if (current === null) return null;
+    const events = received.map((event) => unpricedLegacyUsage(current.run.adapter, event));
     const next = events.reduce(applyRunEvent, current.progress);
     if (next === current.progress) return null;
     await this.recordUsage(current, events, tx);

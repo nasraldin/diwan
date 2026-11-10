@@ -7,6 +7,7 @@ import {
   formatTokens,
   formatUsd,
   runCostShort,
+  limitCaption,
   totalsCost,
   usageWindow,
 } from "./usage-present.js";
@@ -52,6 +53,8 @@ describe("cost on every run (DIW-114)", () => {
     expect(formatCost(usage({ exact: false }))).toBe("≈ $0.42");
     expect(formatCost(usage({ costUsd: null }))).toBeNull();
     expect(formatCost(usage({ capped: true }))).toBe("≥ $0.42");
+    // Capped and an estimate: both marks stay.
+    expect(formatCost(usage({ capped: true, exact: false }))).toBe("≥ ≈ $0.42");
   });
 
   it("puts a run's cost in one short line for Home rows and the Run view header", () => {
@@ -59,7 +62,7 @@ describe("cost on every run (DIW-114)", () => {
       `${key}:${String(values?.["tokens"])}`;
     expect(runCostShort(usage(), t)).toBe("$0.42");
     expect(runCostShort(usage({ exact: false }), t)).toBe("≈ $0.42");
-    expect(runCostShort(usage({ costUsd: null }), t)).toBe("usage.account.tokens:1.5K");
+    expect(runCostShort(usage({ costUsd: null }), t)).toBe("usage.run.unpriced:\u20661.5K\u2069");
     expect(
       runCostShort(usage({ inputTokens: 0, outputTokens: 0, cacheTokens: 0, costUsd: 0 }), t),
     ).toBe("—");
@@ -96,5 +99,34 @@ describe("the Usage view's total cost", () => {
     expect(usageWindow("5h")).toEqual({ key: "usage.window.hours", count: 5 });
     expect(usageWindow("7d")).toEqual({ key: "usage.window.days", count: 7 });
     expect(usageWindow("30m")).toEqual({ key: "usage.window.minutes", count: 30 });
+  });
+});
+
+describe("an account's latest limit", () => {
+  const asOf = "2026-11-10T10:00:00.000Z"; // 14:00 in Dubai
+  it("says when it resets, on the owner's clock, with the date when that is another day", () => {
+    expect(
+      limitCaption(
+        { at: "2026-11-10T09:10:00.000Z", resetAt: "2026-11-10T11:00:00.000Z" },
+        asOf,
+        "Asia/Dubai",
+        "en-GB",
+      ),
+    ).toEqual({ key: "usage.limit.until", values: { time: "13:10", reset: "15:00" }, ahead: true });
+    const weekly = limitCaption(
+      { at: "2026-11-10T09:10:00.000Z", resetAt: "2026-11-13T05:00:00.000Z" },
+      asOf,
+      "Asia/Dubai",
+      "en-GB",
+    );
+    expect(weekly.values["reset"]).toMatch(/Fri.*13.*Nov.*09:00|09:00.*Fri.*13.*Nov/);
+  });
+
+  it("leaves out a reset already past, or one the provider didn't give", () => {
+    for (const resetAt of ["2026-11-09T14:00:00.000Z", null]) {
+      expect(
+        limitCaption({ at: "2026-11-10T00:41:00.000Z", resetAt }, asOf, "Asia/Dubai", "en-GB"),
+      ).toEqual({ key: "usage.limit.at", values: { time: "04:41" }, ahead: false });
+    }
   });
 });

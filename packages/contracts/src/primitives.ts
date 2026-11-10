@@ -145,10 +145,10 @@ export const RunUsageDelta = publish(
     inputTokens: TokenCount.max(USAGE_EVENT_MAX_TOKENS),
     outputTokens: TokenCount.max(USAGE_EVENT_MAX_TOKENS),
     cacheTokens: TokenCount.max(USAGE_EVENT_MAX_TOKENS),
-    ...usageFields,
     costUsd: Usd.max(USAGE_EVENT_MAX_COST_USD)
       .nullable()
       .describe("Null when the tokens have no known price"),
+    exact: usageFields.exact,
   }),
   "RunUsageDelta",
 );

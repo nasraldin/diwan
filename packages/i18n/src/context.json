@@ -573,11 +573,13 @@
     "where": ["S08 · Usage"]
   },
   "usage.error.retrying": {
-    "where": ["S08 · Usage"]
+    "where": ["S08 · Usage"],
+    "args": { "seconds": 30 }
   },
   "usage.error.stale": {
     "where": ["S08 · Usage"],
     "args": {
+      "seconds": 30,
       "time": "14:02"
     }
   },
@@ -625,6 +627,13 @@
   "usage.account.unpriced": {
     "where": ["S08 · Usage"]
   },
+  "usage.run.unpriced": {
+    "where": ["S01 · Home", "S04 · Run"],
+    "note": "A run's cost when its tokens have no known price (Codex reports no model).",
+    "args": {
+      "tokens": "1.2K"
+    }
+  },
   "usage.remaining.left": {
     "where": ["S08 · Usage"],
     "args": {
@@ -667,13 +676,6 @@
     }
   },
   "usage.limit.until": {
-    "where": ["S08 · Usage"],
-    "args": {
-      "time": "14:02",
-      "reset": "18:00"
-    }
-  },
-  "usage.limit.reset": {
     "where": ["S08 · Usage"],
     "args": {
       "time": "14:02",

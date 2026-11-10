@@ -19,10 +19,19 @@ import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } fr
 import { displayText } from "./agent-text.js";
 import { api, useServerEvents } from "./api.js";
 import { useT } from "./i18n.js";
-import { agentOf, agentOfProvider, formatTime } from "./present.js";
+import { agentOf, agentOfProvider } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
-import { formatTokens, formatUsd, totalTokens, totalsCost, usageWindow } from "./usage-present.js";
+import {
+  formatTokens,
+  formatUsd,
+  limitCaption,
+  ltr,
+  totalTokens,
+  totalsCost,
+  usageWindow,
+  zonedTime,
+} from "./usage-present.js";
 
 /** A failed load is tried again on its own after this long (S08 Couldn't load). */
 const RETRY_MS = 30_000;
@@ -96,6 +105,8 @@ function useUsage(): {
     };
   }, [failed, tick, reload]);
   const periodEnd = summary?.to;
+  // Armed again after every load, so a server clock a little behind this Mac's (a reload just
+  // after midnight that still answers yesterday) tries again instead of stalling.
   useEffect(() => {
     if (periodEnd === undefined) return;
     const wait = Math.min(
@@ -106,7 +117,7 @@ function useUsage(): {
     return () => {
       clearTimeout(timer);
     };
-  }, [periodEnd, reload]);
+  }, [periodEnd, loadedAt, reload]);
   const refresh = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(
     () => () => {
@@ -143,9 +154,12 @@ export function UsageView({
       tone="Error"
       title={t("usage.error.title")}
       body={
-        loadedAt === null
-          ? t("usage.error.retrying")
-          : t("usage.error.stale", { time: formatTime(loadedAt.toISOString(), intl) })
+        loadedAt === null || summary === null
+          ? t("usage.error.retrying", { seconds: RETRY_MS / 1000 })
+          : t("usage.error.stale", {
+              seconds: RETRY_MS / 1000,
+              time: zonedTime(loadedAt.toISOString(), intl, summary.timeZone),
+            })
       }
       primary={{ label: t("controlPlane.action.retry"), onClick: reload }}
     />
@@ -218,15 +232,15 @@ function UsageBody({
   const costCaption =
     cost.basis === "mixed"
       ? t("usage.cost.mixed", {
-          exact: formatUsd(totals.exactCostUsd),
-          estimated: `≈ ${formatUsd(totals.estimatedCostUsd)}`,
+          exact: ltr(formatUsd(totals.exactCostUsd)),
+          estimated: ltr(`≈ ${formatUsd(totals.estimatedCostUsd)}`),
         })
       : cost.basis === "unpriced"
-        ? t("usage.cost.unpriced", { tokens: formatTokens(totals.unpricedTokens) })
+        ? t("usage.cost.unpriced", { tokens: ltr(formatTokens(totals.unpricedTokens)) })
         : t(`usage.cost.${cost.basis}`);
   const unpricedToo =
     cost.basis !== "unpriced" && totals.unpricedTokens > 0
-      ? t("usage.cost.unpriced", { tokens: formatTokens(totals.unpricedTokens) })
+      ? t("usage.cost.unpriced", { tokens: ltr(formatTokens(totals.unpricedTokens)) })
       : null;
   const tokens = totalTokens(totals);
   return (
@@ -248,9 +262,9 @@ function UsageBody({
           label={t("usage.kpi.tokens")}
           value={`${totals.capped ? "≥ " : ""}${formatTokens(tokens)}`}
           caption={t("run.tokens.split", {
-            input: formatTokens(totals.inputTokens),
-            output: formatTokens(totals.outputTokens),
-            cache: formatTokens(totals.cacheTokens),
+            input: ltr(formatTokens(totals.inputTokens)),
+            output: ltr(formatTokens(totals.outputTokens)),
+            cache: ltr(formatTokens(totals.cacheTokens)),
           })}
         />
       </div>
@@ -261,7 +275,13 @@ function UsageBody({
             {t("usage.accounts")}
           </h2>
           {summary.accounts.map((each) => (
-            <AccountCard key={each.account.id} usage={each} runners={runners} asOf={summary.asOf} />
+            <AccountCard
+              key={each.account.id}
+              usage={each}
+              runners={runners}
+              asOf={summary.asOf}
+              timeZone={summary.timeZone}
+            />
           ))}
         </section>
       </div>
@@ -352,10 +372,12 @@ function AccountCard({
   usage,
   runners,
   asOf,
+  timeZone,
 }: {
   usage: UsageAccount;
   runners: Runner[];
   asOf: string;
+  timeZone: string;
 }): React.JSX.Element {
   const { t, intl } = useT();
   const { account, billing, remaining, lastLimit } = usage;
@@ -370,17 +392,19 @@ function AccountCard({
   const badge = ACCOUNT_BADGE[account.state];
   const cost = totalsCost(usage.usage);
   const tokens = totalTokens(usage.usage);
-  const tokenText = t("usage.account.tokens", { tokens: formatTokens(tokens) });
+  const tokenText = t("usage.account.tokens", { tokens: ltr(formatTokens(tokens)) });
   const used: ReactNode[] =
     tokens === 0
       ? [t("usage.cost.none")]
       : cost.basis === "unpriced"
         ? [tokenText, t("usage.account.unpriced")]
-        : [
-            t("usage.account.spent", { cost: cost.value }),
-            tokenText,
-            t(cost.basis === "exact" ? "usage.account.exact" : "usage.account.estimated"),
-          ];
+        : cost.basis === "none"
+          ? [t("usage.account.spent", { cost: ltr(cost.value) }), tokenText]
+          : [
+              t("usage.account.spent", { cost: ltr(cost.value) }),
+              tokenText,
+              t(cost.basis === "exact" ? "usage.account.exact" : "usage.account.estimated"),
+            ];
   // A subscription's remaining is learned, so it is always an estimate (≈), even unknown.
   const left: ReactNode[] | null =
     billing !== "subscription"
@@ -389,7 +413,7 @@ function AccountCard({
         ? [t("usage.remaining.unknown"), t("usage.remaining.limits", { count: usage.limitEvents })]
         : [
             t("usage.remaining.left", {
-              percent: `≈ ${String(Math.round(remaining.fractionLeft * 100))}%`,
+              percent: ltr(`≈ ${String(Math.round(remaining.fractionLeft * 100))}%`),
               window: (() => {
                 const { key, count } = usageWindow(remaining.window);
                 return t(key, { count });
@@ -397,19 +421,7 @@ function AccountCard({
             }),
             t("usage.remaining.learned", { count: usage.limitEvents }),
           ];
-  const resetAhead =
-    lastLimit !== null &&
-    lastLimit.resetAt !== null &&
-    Date.parse(lastLimit.resetAt) > Date.parse(asOf);
-  const limit =
-    lastLimit === null
-      ? null
-      : lastLimit.resetAt === null
-        ? t("usage.limit.at", { time: formatTime(lastLimit.at, intl) })
-        : t(resetAhead ? "usage.limit.until" : "usage.limit.reset", {
-            time: formatTime(lastLimit.at, intl),
-            reset: formatTime(lastLimit.resetAt, intl),
-          });
+  const limit = lastLimit === null ? null : limitCaption(lastLimit, asOf, timeZone, intl);
   const tight =
     account.state === "cooling" ||
     account.state === "exhausted" ||
@@ -432,8 +444,8 @@ function AccountCard({
         </p>
       )}
       {limit !== null && (
-        <p className="dw-account__caption" data-tone={resetAhead ? "warning" : undefined}>
-          {limit}
+        <p className="dw-account__caption" data-tone={limit.ahead ? "warning" : undefined}>
+          {t(limit.key, limit.values)}
         </p>
       )}
     </article>

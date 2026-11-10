@@ -252,7 +252,9 @@ describe("RunManager", () => {
       event.type === "error" && event.payload.code === "USAGE_OUT_OF_RANGE" ? [event.payload] : [],
     );
     expect(refused).toHaveLength(2);
-    expect(refused[0]?.message).toContain(String(USAGE_EVENT_MAX_TOKENS + 1));
+    // The figures are untrusted agent output: in the runner log, not on the timeline.
+    expect(refused[0]?.message).not.toContain(String(USAGE_EVENT_MAX_TOKENS + 1));
+    expect(JSON.stringify(warn.mock.calls)).toContain(String(USAGE_EVENT_MAX_TOKENS + 1));
     expect(refused[0]?.retryable).toBe(false);
     // The run still succeeds: what it reported in range is counted, the rest is on its timeline.
     expect(stored.at(-1)).toMatchObject({ type: "finished", payload: { outcome: "succeeded" } });

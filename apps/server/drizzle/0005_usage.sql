@@ -46,6 +46,17 @@ SELECT e."run_id", e."run_seq", r."provider_account_id", (e."payload"->>'at')::t
 FROM "events" e
 JOIN "runs" r ON r."id" = e."run_id"
 WHERE e."type" = 'run.event' AND e."payload"->>'type' = 'usage'
+	-- Only usage within today's bounds (06 §7): whole token counts up to 1 billion each and a cost
+	-- up to $100,000 or none. Anything else could not be counted now and must not stop the migration.
+	AND (e."payload"->'payload'->>'inputTokens') ~ '^[0-9]{1,10}$'
+	AND (e."payload"->'payload'->>'outputTokens') ~ '^[0-9]{1,10}$'
+	AND (e."payload"->'payload'->>'cacheTokens') ~ '^[0-9]{1,10}$'
+	AND (e."payload"->'payload'->>'inputTokens')::bigint <= 1000000000
+	AND (e."payload"->'payload'->>'outputTokens')::bigint <= 1000000000
+	AND (e."payload"->'payload'->>'cacheTokens')::bigint <= 1000000000
+	AND jsonb_typeof(e."payload"->'payload'->'exact') = 'boolean'
+	AND (jsonb_typeof(e."payload"->'payload'->'costUsd') IS DISTINCT FROM 'number'
+		OR (e."payload"->'payload'->>'costUsd')::numeric BETWEEN 0 AND 100000)
 ON CONFLICT DO NOTHING;
 --> statement-breakpoint
 UPDATE "runs" SET "cost_unpriced" = true

@@ -21,7 +21,7 @@ import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
 import { TerminalView } from "./terminal-view.js";
 import { RunErrorText, free, timelineOf } from "./timeline.js";
-import { costBasis, formatCost, runCostShort } from "./usage-present.js";
+import { costBasis, formatCost, ltr, runCostShort } from "./usage-present.js";
 
 type Tab = "timeline" | "terminal" | "files";
 
@@ -425,7 +425,7 @@ function RunUsageRows({ usage }: { usage: Run["usage"] }): React.JSX.Element {
         value={
           basis === "none" || basis === "unpriced" || cost === null
             ? t(`run.cost.${basis === "none" ? "none" : "unpriced"}`)
-            : t(`run.cost.${basis}`, { cost })
+            : t(`run.cost.${basis}`, { cost: ltr(cost) })
         }
       />
     </>

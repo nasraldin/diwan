@@ -7,6 +7,13 @@ import type { RunUsage, UsageTotals } from "@diwan/contracts";
  * a sum stopped at its cap ≥, and a cost nobody knows is never written as $0.00.
  */
 
+/**
+ * A figure passed into a sentence, kept left to right whatever surrounds it: `≈ $1.37` and
+ * `≈ 58%` start with no strong letter, so in an Arabic sentence the bidi algorithm could put
+ * the ≈ after the amount. A left-to-right isolate (U+2066 … U+2069) keeps it in order.
+ */
+export const ltr = (figure: string): string => `\u2066${figure}\u2069`;
+
 /** How sure a run's cost is. `none`: no usage reported yet. */
 export type CostBasis = "exact" | "estimated" | "unpriced" | "none";
 
@@ -30,7 +37,7 @@ export function formatUsd(amount: number): string {
 }
 
 const mark = (value: string, estimated: boolean, capped: boolean): string =>
-  `${capped ? "≥ " : estimated ? "≈ " : ""}${value}`;
+  `${capped ? "≥ " : ""}${estimated ? "≈ " : ""}${value}`;
 
 /** A run's cost as written on Home and in the Run view; null when it has no known price. */
 export function formatCost(usage: RunUsage): string | null {
@@ -95,9 +102,44 @@ export function runCostShort(
     case "none":
       return "—";
     case "unpriced":
-      return t("usage.account.tokens", { tokens: formatTokens(totalTokens(usage)) });
+      return t("usage.run.unpriced", { tokens: ltr(formatTokens(totalTokens(usage))) });
     case "exact":
     case "estimated":
       return formatCost(usage) ?? "—";
   }
+}
+
+/** A time on the owner's clock (24-hour), with the weekday and date when it is not on `sameDayAs`. */
+export function zonedTime(iso: string, intl: string, timeZone: string, sameDayAs?: string): string {
+  const day = (value: string) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone, dateStyle: "short" }).format(new Date(value));
+  const otherDay = sameDayAs !== undefined && day(iso) !== day(sameDayAs);
+  return new Intl.DateTimeFormat(intl, {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    ...(otherDay ? { weekday: "short", day: "numeric", month: "short" } : {}),
+  }).format(new Date(iso));
+}
+
+/**
+ * An account's latest limit as a caption: when it was reached and, while it has not reset yet,
+ * when it resets (with the date when that is another day). A reset already past is left out.
+ */
+export function limitCaption(
+  lastLimit: { at: string; resetAt: string | null },
+  asOf: string,
+  timeZone: string,
+  intl: string,
+): { key: string; values: Record<string, string>; ahead: boolean } {
+  const time = zonedTime(lastLimit.at, intl, timeZone);
+  const ahead = lastLimit.resetAt !== null && Date.parse(lastLimit.resetAt) > Date.parse(asOf);
+  if (!ahead || lastLimit.resetAt === null)
+    return { key: "usage.limit.at", values: { time }, ahead };
+  return {
+    key: "usage.limit.until",
+    values: { time, reset: zonedTime(lastLimit.resetAt, intl, timeZone, asOf) },
+    ahead,
+  };
 }

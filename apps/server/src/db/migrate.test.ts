@@ -246,6 +246,15 @@ describe("migrations", () => {
       exact: false,
     });
 
+    // Usage outside today's bounds is left out rather than stopping the migration.
+    await runEvent(4, codexRun, 1, "usage", {
+      inputTokens: 1e15,
+      outputTokens: -3,
+      cacheTokens: 1.5,
+      costUsd: 1e30,
+      exact: false,
+    });
+
     await runMigrations(pool, testLogger);
     const usage = await pool.query(
       "SELECT run_id, seq, provider_account_id, input_tokens, cost_micro_usd, exact FROM usage_records ORDER BY run_id",

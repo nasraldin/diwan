@@ -36,8 +36,8 @@ import { Redactor, SecretRegistry, redactingLogger } from "./redact.js";
  * A `usage` event as the server can count it. Usage comes from agent output, which is untrusted:
  * one outside the contract's bounds (`USAGE_EVENT_MAX_TOKENS`, `USAGE_EVENT_MAX_COST_USD`), or
  * not a count at all, would be refused by the server and block the run's events behind it. It
- * is not counted: it becomes an `error` (`USAGE_OUT_OF_RANGE`) on the run's timeline, with the
- * figures the agent reported, and a warning in the runner log. Other events pass unchanged.
+ * is not counted: it becomes an `error` (`USAGE_OUT_OF_RANGE`) on the run's timeline, and a
+ * warning with the figures the agent reported in the runner log. Other events pass unchanged.
  */
 export function countableUsage(event: AdapterEvent, log: Logger): AdapterEvent {
   if (event.type !== "usage") return event;
@@ -55,7 +55,8 @@ export function countableUsage(event: AdapterEvent, log: Logger): AdapterEvent {
   return {
     type: "error",
     payload: {
-      message: `The agent reported usage Diwan can’t count (${reported}); it is not included in the run’s usage.`,
+      // The figures are agent output: they stay in the runner log, not on the timeline.
+      message: "The agent reported usage Diwan can’t count; it is not included in the run’s usage.",
       retryable: false,
       code: "USAGE_OUT_OF_RANGE",
     },

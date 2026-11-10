@@ -59,6 +59,19 @@ function fakeClaude(): Adapter {
     stop: (runId) => fake.stop(runId),
   };
 }
+/** The same fake agent behind the codex adapter id, for the machine's signed-in Codex account. */
+function fakeCodex(): Adapter {
+  const fake = new FakeAdapter(script);
+  return {
+    id: "codex",
+    version: fake.version,
+    detect: () => fake.detect(),
+    start: (spec, context) => fake.start(spec, context),
+    send: (runId, message) => fake.send(runId, message),
+    pause: (runId) => fake.pause(runId),
+    stop: (runId) => fake.stop(runId),
+  };
+}
 /** Agent text that would rewrite the terminal if it reached xterm.js unchanged (docs/14 §2). */
 const HOSTILE = {
   // Erase the line, return to its start and print a fake success over the real failure.
@@ -71,14 +84,39 @@ const HOSTILE = {
   c1: "\u009b2J\x1b[1A\x1b[2Kgone",
 };
 const script = (spec: RunSpec) =>
-  spec.prompt.includes("limit")
-    ? `
+  spec.prompt.includes("usage today")
+    ? // DIW-114: Codex reports tokens with no price; Claude on a plan reports a cost-equivalent.
+      `
+      ${emit({ type: "started", payload: { adapter: spec.adapter, adapterVersion: "1.0.0" } })}
+      ${emit({ type: "activity", payload: { summary: "Reading the receipts" } })}
+      ${emit({
+        type: "usage",
+        payload:
+          spec.adapter === "codex"
+            ? {
+                inputTokens: 18_400,
+                outputTokens: 2_100,
+                cacheTokens: 96_000,
+                costUsd: null,
+                exact: false,
+              }
+            : {
+                inputTokens: 52_000,
+                outputTokens: 7_300,
+                cacheTokens: 410_000,
+                costUsd: 1.37,
+                exact: false,
+              },
+      })}
+      process.stdin.resume();`
+    : spec.prompt.includes("limit")
+      ? `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "activity", payload: { summary: "Reading the receipts" } })}
       ${emit({ type: "rate_limited", payload: { resetAt: "2026-11-09T14:00:00.000Z" } })}
       process.exit(0);`
-    : spec.prompt.includes("hostile")
-      ? `
+      : spec.prompt.includes("hostile")
+        ? `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "command", payload: { command: HOSTILE.erase, exitCode: 1 } })}
       ${emit({ type: "tool_call", payload: { tool: "Bash", summary: HOSTILE.title } })}
@@ -86,14 +124,14 @@ const script = (spec: RunSpec) =>
       ${emit({ type: "error", payload: { message: HOSTILE.c1, retryable: false } })}
       ${emit({ type: "finished", payload: { outcome: "failed" } })}
       process.exit(1);`
-      : spec.prompt.includes("fail")
-        ? `
+        : spec.prompt.includes("fail")
+          ? `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "command", payload: { command: "pnpm test --filter booking", exitCode: 1 } })}
       ${emit({ type: "error", payload: { message: "1 of 43 tests failed: refund_partial_spec", retryable: true } })}
       ${emit({ type: "finished", payload: { outcome: "failed" } })}
       process.exit(1);`
-        : `
+          : `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "activity", payload: { summary: "Reading the refund rules" } })}
       ${emit({ type: "tool_call", payload: { tool: "read_file", summary: "Read cancel.ts and refund.ts" } })}
@@ -212,6 +250,11 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
       `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "2.1.0 (Claude Code)"; else echo '{"loggedIn":true}'; fi\n`,
     );
     await chmod(join(bin, "claude"), 0o755);
+    await writeFile(
+      join(bin, "codex"),
+      `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.48.0"; else echo "Logged in using ChatGPT"; fi\n`,
+    );
+    await chmod(join(bin, "codex"), 0o755);
     const enrollment = RunnerEnrollment.parse(
       await (
         await fetch(`${serverUrl}/v1/runners/enrollments`, {
@@ -234,7 +277,7 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     startRunner = () =>
       RunnerDaemon.start({
         home: join(runnerHome, "Diwan"),
-        adapters: [fakeClaude()],
+        adapters: [fakeClaude(), fakeCodex()],
         keyStores,
         logger: pino({ level: "silent" }),
         scan: { env: { PATH: `${bin}:/usr/bin:/bin` } },
@@ -317,6 +360,17 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await shots("s01-home-empty-collapsed");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
+  });
+
+  it("Usage is empty before any run, in all four variants (DIW-114)", async () => {
+    await page.getByRole("button", { name: "Usage" }).click();
+    await page.getByText("No activity today").waitFor();
+    await page.getByText("Accounts").waitFor();
+    // Nothing used yet: no dollar figure, and a subscription's remaining is not made up.
+    expect(await page.locator(".dw-kpi-tile__value").first().textContent()).toBe("$0.00");
+    await shots("s08-usage-empty");
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Nothing is running").waitFor();
   });
 
   it("starts a run on a local folder and follows it live", async () => {
@@ -483,6 +537,75 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByRole("button", { name: "Stop" }).click();
     await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
   });
+
+  it("shows tokens and cost on every run, and today's usage by account (DIW-114)", async () => {
+    for (const [agent, title] of [
+      ["Codex", "Receipt export"],
+      ["Claude Code", "Receipt totals on a plan"],
+    ] as const) {
+      await page.getByRole("button", { name: "Home" }).click();
+      await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+      await page.getByRole("button", { name: "Start a run" }).click();
+      await page.getByLabel("Agent", { exact: true }).selectOption({ label: agent });
+      await page.getByLabel("Folder").fill(folder);
+      await page.getByLabel("Title").fill(title);
+      await page.getByLabel("What should the agent do?").fill("report usage today");
+      await page.getByRole("button", { name: "Start run" }).click();
+      await page.getByText("Reading the receipts").first().waitFor({ timeout: 30_000 });
+      if (agent === "Codex") {
+        // A cost nobody knows is said so, with the tokens; never $0.00.
+        await page.getByText("No price for these tokens").waitFor();
+        await page.getByText("18,400 in · 2,100 out · 96,000 cache").waitFor();
+        await shots("s04-run-unpriced");
+      } else {
+        await page.getByText("≈ $1.37 · estimate").waitFor();
+      }
+      await page.getByRole("button", { name: "Stop" }).click();
+      await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
+    }
+
+    await page.getByRole("button", { name: "Usage" }).click();
+    await page.getByText("Runs today").waitFor();
+    await page.getByText("Receipt export").waitFor();
+    const claude = page.getByRole("article", { name: "Claude Code · This Mac" });
+    const codex = page.getByRole("article", { name: "Codex · This Mac" });
+    // A subscription's remaining is always marked ≈, even before a limit teaches it.
+    await expect.poll(() => claude.textContent()).toContain("≈ Remaining: not known yet");
+    await expect.poll(() => codex.textContent()).toContain("no price");
+    // The Claude account hit its limit earlier today (R10 run): its latest limit is shown.
+    await expect.poll(() => claude.textContent()).toMatch(/Limit reached at \d\d:\d\d/);
+    await expect
+      .poll(() => page.locator(".dw-kpi-tile__value").first().textContent())
+      .toMatch(/^≈ \$\d+\.\d\d$/);
+    await shots("s08-usage");
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await shots("s08-usage-collapsed");
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+
+    // A run opens from the list.
+    await page.getByRole("button", { name: /Receipt export/ }).click();
+    await page.getByText("No price for these tokens").waitFor();
+  }, 300_000);
+
+  it("keeps Usage's last figures and offers Try again when it can't load (DIW-114)", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Running now").waitFor();
+    const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
+      line.command.includes("embedded"),
+    );
+    expect(server).toBeDefined();
+    process.kill(server?.pid ?? 0, "SIGKILL");
+    await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 10_000 });
+    await page.getByRole("button", { name: "Usage" }).click();
+    await page.getByText("Couldn’t load usage").waitFor({ timeout: 10_000 });
+    await shots("s08-usage-error");
+    await page.getByRole("button", { name: "Home" }).click();
+    await page
+      .locator('.dw-banner[data-tone="offline"]')
+      .waitFor({ state: "detached", timeout: 60_000 });
+    await page.getByRole("button", { name: "Usage" }).click();
+    await page.getByText("Runs today").waitFor({ timeout: 30_000 });
+  }, 180_000);
 
   it("shows Offline while the server is away, keeps the page readable, and reconnects", async () => {
     await page.getByRole("button", { name: "Home" }).click();

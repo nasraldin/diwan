@@ -30,6 +30,23 @@ const RESUMES_ON_PROGRESS: ReadonlySet<RunState> = new Set(["queued", "starting"
 /** Dollars to whole micro-dollars (the unit every sum is kept in). */
 export const toMicroUsd = (usd: number): number => Math.round(usd * 1_000_000);
 
+/**
+ * Runners before DIW-114 sent Codex usage as `costUsd: 0, exact: false`, meaning “no price”
+ * (Codex reports no model). Read that as unpriced (`costUsd: null`), as migration 0005 does for
+ * stored events, so a runner on another machine that is not updated yet never shows $0.00.
+ */
+export function unpricedLegacyUsage(adapter: string, event: RunEvent): RunEvent {
+  if (
+    event.type !== "usage" ||
+    adapter !== "codex" ||
+    event.payload.costUsd !== 0 ||
+    event.payload.exact
+  ) {
+    return event;
+  }
+  return { ...event, payload: { ...event.payload, costUsd: null } };
+}
+
 export const isEnded = (state: RunState): boolean => ENDED.has(state);
 
 /**

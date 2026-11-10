@@ -6960,20 +6960,251 @@
       "expected": "Couldn’t load usage"
     },
     {
-      "id": "en usage.error.retrying",
+      "id": "en usage.error.retrying seconds=0",
       "locale": "en-GB",
-      "message": "Diwan tries again in 30 seconds.",
-      "args": {},
-      "expected": "Diwan tries again in 30 seconds."
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 0
+      },
+      "expected": "Diwan tries again in 0 seconds."
     },
     {
-      "id": "en usage.error.stale",
+      "id": "en usage.error.retrying seconds=1",
       "locale": "en-GB",
-      "message": "Diwan tries again in 30 seconds. The figures below are from {time}.",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
       "args": {
+        "seconds": 1
+      },
+      "expected": "Diwan tries again in 1 second."
+    },
+    {
+      "id": "en usage.error.retrying seconds=2",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 2
+      },
+      "expected": "Diwan tries again in 2 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=3",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 3
+      },
+      "expected": "Diwan tries again in 3 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=10",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 10
+      },
+      "expected": "Diwan tries again in 10 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=11",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 11
+      },
+      "expected": "Diwan tries again in 11 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=99",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 99
+      },
+      "expected": "Diwan tries again in 99 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=100",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 100
+      },
+      "expected": "Diwan tries again in 100 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=101",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 101
+      },
+      "expected": "Diwan tries again in 101 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=102",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 102
+      },
+      "expected": "Diwan tries again in 102 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=103",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 103
+      },
+      "expected": "Diwan tries again in 103 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=111",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 111
+      },
+      "expected": "Diwan tries again in 111 seconds."
+    },
+    {
+      "id": "en usage.error.retrying seconds=1234",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}.",
+      "args": {
+        "seconds": 1234
+      },
+      "expected": "Diwan tries again in 1,234 seconds."
+    },
+    {
+      "id": "en usage.error.stale seconds=0",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 0,
         "time": "14:02"
       },
-      "expected": "Diwan tries again in 30 seconds. The figures below are from 14:02."
+      "expected": "Diwan tries again in 0 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=1",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 1,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 1 second. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=2",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 2,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 2 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=3",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 3,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 3 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=10",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 10,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 10 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=11",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 11,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 11 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=99",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 99,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 99 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=100",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 100,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 100 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=101",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 101,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 101 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=102",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 102,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 102 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=103",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 103,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 103 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=111",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 111,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 111 seconds. The figures below are from 14:02."
+    },
+    {
+      "id": "en usage.error.stale seconds=1234",
+      "locale": "en-GB",
+      "message": "Diwan tries again in {seconds, plural, one {# second} other {# seconds}}. The figures below are from {time}.",
+      "args": {
+        "seconds": 1234,
+        "time": "14:02"
+      },
+      "expected": "Diwan tries again in 1,234 seconds. The figures below are from 14:02."
     },
     {
       "id": "en usage.accounts",
@@ -7058,6 +7289,15 @@
       "message": "no price",
       "args": {},
       "expected": "no price"
+    },
+    {
+      "id": "en usage.run.unpriced",
+      "locale": "en-GB",
+      "message": "{tokens} tokens · no price",
+      "args": {
+        "tokens": "1.2K"
+      },
+      "expected": "1.2K tokens · no price"
     },
     {
       "id": "en usage.remaining.left",
@@ -7189,9 +7429,9 @@
     {
       "id": "en usage.remaining.unknown",
       "locale": "en-GB",
-      "message": "Remaining ≈ not known yet",
+      "message": "≈ Remaining: not known yet",
       "args": {},
-      "expected": "Remaining ≈ not known yet"
+      "expected": "≈ Remaining: not known yet"
     },
     {
       "id": "en usage.remaining.limits count=0",
@@ -7670,16 +7910,6 @@
         "reset": "18:00"
       },
       "expected": "Limit reached at 14:02 · resets at 18:00"
-    },
-    {
-      "id": "en usage.limit.reset",
-      "locale": "en-GB",
-      "message": "Limit reached at {time} · reset at {reset}",
-      "args": {
-        "time": "14:02",
-        "reset": "18:00"
-      },
-      "expected": "Limit reached at 14:02 · reset at 18:00"
     },
     {
       "id": "en usage.limit.at",
@@ -14214,132 +14444,132 @@
     {
       "id": "ar usage.runs.more shown=20 total=0",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 0
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 0 تشغيل اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 0 عملية تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=1",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 1
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل تشغيل واحد اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل عملية تشغيل واحدة اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=2",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 2
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل تشغيلين اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل عمليتي تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=3",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 3
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 3 تشغيلات اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 3 عمليات تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=10",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 10
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 10 تشغيلات اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 10 عمليات تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=11",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 11
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 11 تشغيلًا اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 11 عملية تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=99",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 99
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 99 تشغيلًا اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 99 عملية تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=100",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 100
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 100 تشغيل اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 100 عملية تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=101",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 101
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 101 تشغيل اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 101 عملية تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=102",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 102
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 102 تشغيل اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 102 عملية تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=103",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 103
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 103 تشغيلات اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 103 عمليات تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=111",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 111
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 111 تشغيلًا اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 111 عملية تشغيل اليوم"
     },
     {
       "id": "ar usage.runs.more shown=20 total=1234",
       "locale": "ar-u-nu-latn",
-      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} اليوم",
+      "message": "يظهر هنا أعلى ⁨{shown}⁩ تكلفةً من أصل {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} اليوم",
       "args": {
         "shown": 20,
         "total": 1234
       },
-      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 1,234 تشغيلًا اليوم"
+      "expected": "يظهر هنا أعلى ⁨20⁩ تكلفةً من أصل 1,234 عملية تشغيل اليوم"
     },
     {
       "id": "ar usage.empty.title",
@@ -14370,20 +14600,251 @@
       "expected": "تعذّر تحميل الاستهلاك"
     },
     {
-      "id": "ar usage.error.retrying",
+      "id": "ar usage.error.retrying seconds=0",
       "locale": "ar-u-nu-latn",
-      "message": "يعيد ديوان المحاولة بعد 30 ثانية.",
-      "args": {},
-      "expected": "يعيد ديوان المحاولة بعد 30 ثانية."
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 0
+      },
+      "expected": "يعيد ديوان المحاولة بعد 0 ثانية."
     },
     {
-      "id": "ar usage.error.stale",
+      "id": "ar usage.error.retrying seconds=1",
       "locale": "ar-u-nu-latn",
-      "message": "يعيد ديوان المحاولة بعد 30 ثانية. الأرقام أدناه من ⁨{time}⁩.",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
       "args": {
+        "seconds": 1
+      },
+      "expected": "يعيد ديوان المحاولة بعد ثانية واحدة."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=2",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 2
+      },
+      "expected": "يعيد ديوان المحاولة بعد ثانيتين."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=3",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 3
+      },
+      "expected": "يعيد ديوان المحاولة بعد 3 ثوانٍ."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=10",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 10
+      },
+      "expected": "يعيد ديوان المحاولة بعد 10 ثوانٍ."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=11",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 11
+      },
+      "expected": "يعيد ديوان المحاولة بعد 11 ثانية."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=99",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 99
+      },
+      "expected": "يعيد ديوان المحاولة بعد 99 ثانية."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=100",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 100
+      },
+      "expected": "يعيد ديوان المحاولة بعد 100 ثانية."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=101",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 101
+      },
+      "expected": "يعيد ديوان المحاولة بعد 101 ثانية."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=102",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 102
+      },
+      "expected": "يعيد ديوان المحاولة بعد 102 ثانية."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=103",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 103
+      },
+      "expected": "يعيد ديوان المحاولة بعد 103 ثوانٍ."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=111",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 111
+      },
+      "expected": "يعيد ديوان المحاولة بعد 111 ثانية."
+    },
+    {
+      "id": "ar usage.error.retrying seconds=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
+      "args": {
+        "seconds": 1234
+      },
+      "expected": "يعيد ديوان المحاولة بعد 1,234 ثانية."
+    },
+    {
+      "id": "ar usage.error.stale seconds=0",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 0,
         "time": "14:02"
       },
-      "expected": "يعيد ديوان المحاولة بعد 30 ثانية. الأرقام أدناه من ⁨14:02⁩."
+      "expected": "يعيد ديوان المحاولة بعد 0 ثانية. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=1",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 1,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد ثانية واحدة. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=2",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 2,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد ثانيتين. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=3",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 3,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 3 ثوانٍ. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=10",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 10,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 10 ثوانٍ. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=11",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 11,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 11 ثانية. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=99",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 99,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 99 ثانية. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=100",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 100,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 100 ثانية. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=101",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 101,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 101 ثانية. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=102",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 102,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 102 ثانية. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=103",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 103,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 103 ثوانٍ. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=111",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 111,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 111 ثانية. الأرقام أدناه من ⁨14:02⁩."
+    },
+    {
+      "id": "ar usage.error.stale seconds=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد ديوان المحاولة بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}. الأرقام أدناه من ⁨{time}⁩.",
+      "args": {
+        "seconds": 1234,
+        "time": "14:02"
+      },
+      "expected": "يعيد ديوان المحاولة بعد 1,234 ثانية. الأرقام أدناه من ⁨14:02⁩."
     },
     {
       "id": "ar usage.accounts",
@@ -14412,9 +14873,9 @@
     {
       "id": "ar usage.account.state.exhausted",
       "locale": "ar-u-nu-latn",
-      "message": "نفد الرصيد",
+      "message": "استُنفد الحدّ",
       "args": {},
-      "expected": "نفد الرصيد"
+      "expected": "استُنفد الحدّ"
     },
     {
       "id": "ar usage.account.state.disabled",
@@ -14470,6 +14931,15 @@
       "expected": "بلا سعر"
     },
     {
+      "id": "ar usage.run.unpriced",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{tokens}⁩ من الرموز ⁦·⁩ بلا سعر",
+      "args": {
+        "tokens": "1.2K"
+      },
+      "expected": "⁨1.2K⁩ من الرموز ⁦·⁩ بلا سعر"
+    },
+    {
       "id": "ar usage.remaining.left",
       "locale": "ar-u-nu-latn",
       "message": "يتبقّى ⁨{percent}⁩ خلال آخر ⁨{window}⁩",
@@ -14482,140 +14952,140 @@
     {
       "id": "ar usage.remaining.learned count=0",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 0
       },
-      "expected": "تقدير من دون بلوغ الحد"
+      "expected": "تقدير لم يُبنَ بعد على بلوغ الحدّ"
     },
     {
       "id": "ar usage.remaining.learned count=1",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 1
       },
-      "expected": "تقدير من بلوغ الحد مرة واحدة"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ مرة واحدة"
     },
     {
       "id": "ar usage.remaining.learned count=2",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 2
       },
-      "expected": "تقدير من بلوغ الحد مرتين"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ مرتين"
     },
     {
       "id": "ar usage.remaining.learned count=3",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 3
       },
-      "expected": "تقدير من بلوغ الحد 3 مرات"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 3 مرات"
     },
     {
       "id": "ar usage.remaining.learned count=10",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 10
       },
-      "expected": "تقدير من بلوغ الحد 10 مرات"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 10 مرات"
     },
     {
       "id": "ar usage.remaining.learned count=11",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 11
       },
-      "expected": "تقدير من بلوغ الحد 11 مرة"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 11 مرة"
     },
     {
       "id": "ar usage.remaining.learned count=99",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 99
       },
-      "expected": "تقدير من بلوغ الحد 99 مرة"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 99 مرة"
     },
     {
       "id": "ar usage.remaining.learned count=100",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 100
       },
-      "expected": "تقدير من بلوغ الحد 100 مرة"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 100 مرة"
     },
     {
       "id": "ar usage.remaining.learned count=101",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 101
       },
-      "expected": "تقدير من بلوغ الحد 101 مرة"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 101 مرة"
     },
     {
       "id": "ar usage.remaining.learned count=102",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 102
       },
-      "expected": "تقدير من بلوغ الحد 102 مرة"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 102 مرة"
     },
     {
       "id": "ar usage.remaining.learned count=103",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 103
       },
-      "expected": "تقدير من بلوغ الحد 103 مرات"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 103 مرات"
     },
     {
       "id": "ar usage.remaining.learned count=111",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 111
       },
-      "expected": "تقدير من بلوغ الحد 111 مرة"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 111 مرة"
     },
     {
       "id": "ar usage.remaining.learned count=1234",
       "locale": "ar-u-nu-latn",
-      "message": "تقدير من {count, plural, zero {دون بلوغ الحد} one {بلوغ الحد مرة واحدة} two {بلوغ الحد مرتين} few {بلوغ الحد # مرات} many {بلوغ الحد # مرة} other {بلوغ الحد # مرة}}",
+      "message": "{count, plural, zero {تقدير لم يُبنَ بعد على بلوغ الحدّ} one {تقدير مبنيّ على بلوغ الحدّ مرة واحدة} two {تقدير مبنيّ على بلوغ الحدّ مرتين} few {تقدير مبنيّ على بلوغ الحدّ # مرات} many {تقدير مبنيّ على بلوغ الحدّ # مرة} other {تقدير مبنيّ على بلوغ الحدّ # مرة}}",
       "args": {
         "count": 1234
       },
-      "expected": "تقدير من بلوغ الحد 1,234 مرة"
+      "expected": "تقدير مبنيّ على بلوغ الحدّ 1,234 مرة"
     },
     {
       "id": "ar usage.remaining.unknown",
       "locale": "ar-u-nu-latn",
-      "message": "المتبقي ⁦≈⁩ غير معروف بعد",
+      "message": "⁦≈⁩ المتبقي غير معروف بعد",
       "args": {},
-      "expected": "المتبقي ⁦≈⁩ غير معروف بعد"
+      "expected": "⁦≈⁩ المتبقي غير معروف بعد"
     },
     {
       "id": "ar usage.remaining.limits count=0",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 0
       },
-      "expected": "يُقدَّر بعد أول بلوغ للحد"
+      "expected": "يُقدَّر بعد أول بلوغ للحدّ"
     },
     {
       "id": "ar usage.remaining.limits count=1",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 1
       },
@@ -14624,7 +15094,7 @@
     {
       "id": "ar usage.remaining.limits count=2",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 2
       },
@@ -14633,7 +15103,7 @@
     {
       "id": "ar usage.remaining.limits count=3",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 3
       },
@@ -14642,7 +15112,7 @@
     {
       "id": "ar usage.remaining.limits count=10",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 10
       },
@@ -14651,7 +15121,7 @@
     {
       "id": "ar usage.remaining.limits count=11",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 11
       },
@@ -14660,7 +15130,7 @@
     {
       "id": "ar usage.remaining.limits count=99",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 99
       },
@@ -14669,7 +15139,7 @@
     {
       "id": "ar usage.remaining.limits count=100",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 100
       },
@@ -14678,7 +15148,7 @@
     {
       "id": "ar usage.remaining.limits count=101",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 101
       },
@@ -14687,7 +15157,7 @@
     {
       "id": "ar usage.remaining.limits count=102",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 102
       },
@@ -14696,7 +15166,7 @@
     {
       "id": "ar usage.remaining.limits count=103",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 103
       },
@@ -14705,7 +15175,7 @@
     {
       "id": "ar usage.remaining.limits count=111",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 111
       },
@@ -14714,7 +15184,7 @@
     {
       "id": "ar usage.remaining.limits count=1234",
       "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحد} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
+      "message": "{count, plural, zero {يُقدَّر بعد أول بلوغ للحدّ} one {بلغ الحدّ مرة واحدة حتى الآن} two {بلغ الحدّ مرتين حتى الآن} few {بلغ الحدّ # مرات حتى الآن} many {بلغ الحدّ # مرة حتى الآن} other {بلغ الحدّ # مرة حتى الآن}}",
       "args": {
         "count": 1234
       },
@@ -15080,16 +15550,6 @@
         "reset": "18:00"
       },
       "expected": "بلغ الحدّ عند ⁨14:02⁩ ⁦·⁩ يُعاد ضبطه عند ⁨18:00⁩"
-    },
-    {
-      "id": "ar usage.limit.reset",
-      "locale": "ar-u-nu-latn",
-      "message": "بلغ الحدّ عند ⁨{time}⁩ ⁦·⁩ أُعيد ضبطه عند ⁨{reset}⁩",
-      "args": {
-        "time": "14:02",
-        "reset": "18:00"
-      },
-      "expected": "بلغ الحدّ عند ⁨14:02⁩ ⁦·⁩ أُعيد ضبطه عند ⁨18:00⁩"
     },
     {
       "id": "ar usage.limit.at",

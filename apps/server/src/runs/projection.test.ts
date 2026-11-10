@@ -1,7 +1,7 @@
 import type { RunEvent } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
-import { type RunProgress, applyRunEvent } from "./projection.js";
+import { type RunProgress, applyRunEvent, unpricedLegacyUsage } from "./projection.js";
 
 const base: RunProgress = {
   state: "starting",
@@ -207,5 +207,29 @@ describe("applyRunEvent (docs/04 §3.2)", () => {
       state: "cancelled",
       machineDone: true,
     });
+  });
+});
+
+describe("unpricedLegacyUsage (DIW-114 review)", () => {
+  const usage = (costUsd: number | null, exact: boolean) =>
+    event(0, "usage", { inputTokens: 900, outputTokens: 40, cacheTokens: 300, costUsd, exact });
+
+  it("reads an older runner's Codex usage (cost 0, not exact) as unpriced, never $0.00", () => {
+    const read = unpricedLegacyUsage("codex", usage(0, false));
+    expect(read.type === "usage" && read.payload.costUsd).toBeNull();
+    expect(applyRunEvent(base, read)).toMatchObject({ costUnpriced: true, costMicroUsd: 0 });
+  });
+
+  it("leaves every other usage as it came", () => {
+    for (const [adapter, each] of [
+      ["codex", usage(0.2, false)],
+      ["codex", usage(0, true)],
+      ["claude-code", usage(0, false)],
+      ["codex", usage(null, false)],
+    ] as const) {
+      expect(unpricedLegacyUsage(adapter, each)).toBe(each);
+    }
+    const other = event(1, "activity", { summary: "Reading" });
+    expect(unpricedLegacyUsage("codex", other)).toBe(other);
   });
 });
