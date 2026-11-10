@@ -70,7 +70,12 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
 4. **Remaining** is only ever shown for subscription billing and always with ≈; with no learned
    limit it says it isn't known yet and how many limit events were seen. Limit *learning* stays with
    DIW-213 (Cooling, ProviderCooldownWorkflow). *If wrong:* the owner sees “not known yet” longer.
-5. **DIW-507 keeps** the period filter (7d/30d/month/custom), scope select, cost-per-day chart,
+5. **Usage bounds** (security review): 1e9 tokens of each kind and $100,000 per `usage` event —
+   2M-token context windows mean even hundreds of calls per turn stay far below. Out-of-range
+   usage is reported on the timeline, not counted. *If wrong (a real turn above the bound):* that
+   usage shows as an error instead of in the totals; raise the constant.
+6. **Capped sums** are a lower bound marked ≥ and `capped`, never rounded silently.
+7. **DIW-507 keeps** the period filter (7d/30d/month/custom), scope select, cost-per-day chart,
    cost by project, budgets, Tasks done / Cost per task / Handoffs KPIs, deltas, and the Home rail
    *Usage today* (S01). They need data this task doesn't have (projects, tasks, budgets, history).
 
@@ -82,13 +87,30 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
   events, `dayBounds` (DST, midnight gap, date line), `summary.ts`, `UsageStore`, `GET /v1/usage`
   (route tests: today in Dubai, rollover, subscription ≈, unpriced, replay, limits, remaining, 401).
 
+- Usage overflow hardening (security review): `RunUsageDelta` bounds (1e9 tokens per kind, $100,000
+  per event); the runner turns out-of-range usage into `error USAGE_OUT_OF_RANGE` (logged warn, run
+  goes on); the server sums as `numeric`, reads sums as BigInt, caps at 2^53 − 1 with `capped: true`
+  (UsageTotals, RunUsage; `runs.usage_capped`). Red-first: contracts `usage.test.ts` (at/past bounds),
+  runner `runs.test.ts` “…USAGE_OUT_OF_RANGE…”, server route “sums past int64…” (500 before the fix),
+  `summary.test.ts` safe sums, projection saturation.
+- Desktop: Usage view (`usage-view.tsx`), `usage-present.ts` (+ tests), Run view tokens/cost basis,
+  Home rows, route/nav/API wiring; `packages/ui` `KpiTile` + `Progress`; EN/AR strings with context.
+- Docs: 03, 04, 06 §7, S08 and S04 implementation notes, adapter contract README.
+
 ## Next
-- Usage overflow hardening (coordinator's security finding): per-event bounds in the contract,
-  flagged at the runner with a typed, logged reason; numeric aggregation with safe conversion and an
-  explicit capped state; red-first tests.
-- Desktop (Run view, Home rows, Usage view), i18n, e2e screenshots, docs.
+- e2e screenshots (s08-usage*, s04-run-unpriced), merge main, `pnpm verify`, fresh-context review, PR.
 - After PR #46 (DIW-111) lands: merge main and renumber `0005_usage` → `0006_usage` (it adds
   `0005_workspaces`); regenerate the i18n fixture.
+
+## Test reliability notes
+- `apps/server` full suite once hit `UND_ERR_CONNECT_TIMEOUT` to 127.0.0.1 across unrelated files
+  at the same moment; a rerun was green (400/400). A 3000-connect loopback probe later showed no
+  stall (max 36 ms), so it was a moment of machine-wide stall, not a test race.
+- `apps/runner` `reconnect.e2e`: failed 3 of 7 runs on this branch, 0 of 3 on `origin/main`, each
+  time when the restarted server's first Postgres connect took over 5 s (pool
+  `connectionTimeoutMillis`) or a phase overran 30 s — while other heavy local work (vitest,
+  tsc) ran in parallel. DIW-114 adds nothing on those tests' path (no usage events; the runner
+  check is a pass-through for other events). To confirm on an idle machine before the PR.
 
 ## Open questions
 - None blocking. Design questions for the owner are listed in the PR (Usage view “today” frame,
