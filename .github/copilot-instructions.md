@@ -1,0 +1,11 @@
+# Copilot instructions for Diwan
+
+The rules for every agent on Diwan are in [`AGENTS.md`](../AGENTS.md) at the repository root. Read it before you suggest or make any change, and follow it exactly; it overrides anything here. Do not add rules to this file: change `AGENTS.md` instead, so every tool gets the same rules ([agent governance](../docs/engineering/agent-governance.md)).
+
+The points most often missed:
+
+- Docs are the source of truth: names come from `docs/04`, `docs/07 §4`, `docs/08 §3` and `docs/glossary.md`, exactly.
+- One feature per pull request, with evidence for every acceptance criterion. Never claim a check passed unless it ran.
+- Never read, print or commit secrets. Validate external input with the `packages/contracts` schemas; deny by default.
+- Never add dependencies or touch `.github/**`, `deploy/**`, `infra/**` or migrations unless the task asks for it.
+- No model is authorised to change this repository by itself ([`config/agent-policy.json`](../config/agent-policy.json)); a session works only because the maintainer launched it for a task.

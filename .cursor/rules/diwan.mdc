@@ -1,0 +1,10 @@
+---
+description: Diwan repository rules for every agent. Always applied.
+alwaysApply: true
+---
+
+# Diwan rules
+
+The rules for every agent on Diwan are in `AGENTS.md` at the repository root (@AGENTS.md). Read it before any change and follow it exactly; it overrides anything here. Do not add rules to this file: change `AGENTS.md` instead, so every tool gets the same rules (`docs/engineering/agent-governance.md`).
+
+Also read `docs/engineering/engineering-standards.md` and `docs/engineering/secure-development.md` before writing code.

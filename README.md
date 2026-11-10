@@ -146,7 +146,9 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |
 | — | [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repository |
-| — | [Claude Code build prompt](docs/prompts/claude-code-build.md) | The session prompt for implementing a DIW task with Claude Code |
+| — | [Agent session prompt](docs/prompts/agent-session.md) | The session prompt for implementing a DIW task with any coding agent |
+| — | [Engineering standards](docs/engineering/engineering-standards.md) | Quality bar, one feature per PR, [secure development](docs/engineering/secure-development.md), [agent governance](docs/engineering/agent-governance.md) and [AI skills](docs/engineering/ai-skills.md) |
+| — | [Architecture diagrams](docs/architecture/README.md) | System context, containers, components, deployment, data, security, lifecycles and scenarios |
 
 ## Design
 
