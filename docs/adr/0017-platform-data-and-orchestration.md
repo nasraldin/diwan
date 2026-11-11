@@ -16,4 +16,8 @@ Do not introduce a SQLite operational migration or replace Temporal with a new l
 
 ## Alternatives considered
 
-Keep the earlier narrow control-room scope, place core engineering features behind Enterprise, or treat model output/tool success as authoritative completion. These conflict with the approved Community scope and evidence requirements. See [platform requirements](../02-product-requirements.md) and the [implementation plan](../superpowers/plans/2026-11-10-platform-expansion/README.md).
+- **SQLite with a local executor** as the operational store and scheduler. Rejected: it replaces a foundation that is already built and tested, and gives local and server installations two different models.
+- **Apache AGE, JanusGraph or ArcadeDB** for the graph. Not selected: the owner chose Neo4j; none of these was evaluated to the point of an accepted decision.
+- **Making the graph authoritative** for tasks or permissions. Rejected: a derived, rebuildable projection must not be able to block or change operational work.
+
+See [platform requirements](../02-product-requirements.md) and the [implementation plan](../superpowers/plans/2026-11-10-platform-expansion/README.md).

@@ -1,6 +1,6 @@
 # Distributions, platform coverage and release Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../../AGENTS.md) and the [engineering standards](../../../engineering/engineering-standards.md). One task (`P..`) is one pull request; the session that owns the task makes every change itself ([agent governance §7](../../../engineering/agent-governance.md#7-subagents-and-delegation)). No skill is required: none is adopted ([AI skills](../../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax; find each task's components and diagrams in the [traceability map](../../../architecture/traceability.md#platform-plan-tasks).
 
 **Goal:** Keep Community independent, define optional commercial extension behaviour and verify the supported platform matrix.
 
@@ -83,7 +83,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Add dependency-graph/clean-build evidence when implementation begins; do not require a placeholder Enterprise module.
 - [ ] **8.** Run `pnpm --filter @diwan/server exec vitest run src/extensions/host.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -129,7 +129,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **6.** Provide downgrade/export/run-completion rules and tested restore procedures; no prices invented by implementation.
 - [ ] **7.** Run `pnpm --filter @diwan/contracts exec vitest run ` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **8.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **9.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **9.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -178,7 +178,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Scope support/releases/training/service offerings independently from runtime feature gates.
 - [ ] **8.** For documentation, validate local Markdown paths/headings and run `git diff --check`. For a commercial task, use the commercial repository’s agreed test command after its own implementation plan is accepted. Do not invent a passing result.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -228,7 +228,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Keep Android client DIW-601–605 separately staged; target Android QA may ship earlier. Preserve Notch/text/language roadmap work without claiming it is implemented.
 - [ ] **8.** For documentation, validate local Markdown paths/headings and run `git diff --check`. For a commercial task, use the commercial repository’s agreed test command after its own implementation plan is accepted. Do not invent a passing result.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -277,7 +277,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Specify dependency/licence/SBOM checks as explicit later tooling tasks; .github/deploy/infra changes need their own approved scope.
 - [ ] **8.** Run `pnpm --filter @diwan/server exec vitest run src/operations/restore.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 

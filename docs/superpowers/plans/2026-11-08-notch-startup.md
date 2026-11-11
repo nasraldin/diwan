@@ -1,6 +1,6 @@
 # Diwan notch startup implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../AGENTS.md) and the [engineering standards](../../engineering/engineering-standards.md), task by task in order. No skill is required: none is adopted ([AI skills](../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** Implement Diwan’s character wake-up → contraction → upward travel → attached-notch sequence with deterministic, interruptible animation.
 

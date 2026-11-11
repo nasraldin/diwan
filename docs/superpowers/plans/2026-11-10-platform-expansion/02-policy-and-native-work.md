@@ -1,6 +1,6 @@
 # Policy, native work and supervisor Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../../AGENTS.md) and the [engineering standards](../../../engineering/engineering-standards.md). One task (`P..`) is one pull request; the session that owns the task makes every change itself ([agent governance §7](../../../engineering/agent-governance.md#7-subagents-and-delegation)). No skill is required: none is adopted ([AI skills](../../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax; find each task's components and diagrams in the [traceability map](../../../architecture/traceability.md#platform-plan-tasks).
 
 **Goal:** Make project work and supervisor actions pass deterministic authorisation before dispatch.
 
@@ -87,7 +87,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **8.** Persist approval REQUESTED/APPROVED/REJECTED/EXPIRED/CANCELLED transitions and re-evaluate authentic role, exact input, policy/version and expiry at consumption. Invalid/stale input produces a fresh approval request, never an implicit allow.
 - [ ] **9.** Run `pnpm --filter @diwan/policy exec vitest run src/enforce.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **10.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **11.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **11.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -138,7 +138,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **8.** Add native board/task routes using existing registerRoute validation; update generated API clients and screen specifications.
 - [ ] **9.** Run `pnpm --filter @diwan/server exec vitest run src/work/readiness.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **10.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **11.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **11.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -187,7 +187,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Implement controlled MCP exposure using the same tool handlers and caller scopes, rather than a second privileged API.
 - [ ] **8.** Run `pnpm --filter @diwan/server exec vitest run src/supervisor/tools.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -238,7 +238,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Add EN/AR and light/dark states through existing IPC/preload boundaries; do not give the renderer arbitrary filesystem/network access.
 - [ ] **8.** For documentation, validate local Markdown paths/headings and run `git diff --check`. For a commercial task, use the commercial repository’s agreed test command after its own implementation plan is accepted. Do not invent a passing result.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 

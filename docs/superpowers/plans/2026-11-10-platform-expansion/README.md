@@ -1,6 +1,6 @@
 # Diwan platform expansion Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../../AGENTS.md) and the [engineering standards](../../../engineering/engineering-standards.md). One task (`P..`) is one pull request; the session that owns the task makes every change itself ([agent governance §7](../../../engineering/agent-governance.md#7-subagents-and-delegation)). No skill is required: none is adopted ([AI skills](../../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax; find each task's components and diagrams in the [traceability map](../../../architecture/traceability.md#platform-plan-tasks).
 
 **Goal:** Deliver the full reviewed Community platform and optional Enterprise extension boundary through staged, testable changes.
 
@@ -97,7 +97,7 @@ The owner’s preference for a strong shared local/server foundation is recorded
 | G5 — supported Community release | P11–P13/P19–P20/P30/P43–P44 as selected in release matrix | Real supported OS/device combinations pass, absent capability is honest, backups/upgrades and EN/AR documented. |
 | G6 — Enterprise | P40–P42 | Community independent build; public API compatibility; commercial modules reviewed separately; safe offline licensing/expiry. |
 
-The numbered plans group ownership, not a strict waterfall. P26 artifacts is an early shared dependency despite living with inspection/intelligence. P03 policy can proceed while P01 records the selected stack and its deployment/recovery requirements. P24 and P28 begin before advanced QA/connector automation so the supervisor has grounded context. No task may skip an explicit dependency just because its file appears earlier in this document. P27 belongs to G2 because P29 depends on it; the first version of this table left it out of every gate. P21 needs P14 only for remote nodes, so a local G2 slice does not wait for G3. The [dependency graph](../../../15-roadmap-and-tasks.md#plan-dependency-graph) shows every edge.
+The numbered plans group ownership, not a strict waterfall. P26 artifacts is an early shared dependency despite living with inspection/intelligence. P03 depends on P02's policy specification, so it and P07 can start as soon as P01–P02 are Done (PR #49 merged). P24 and P28 begin before advanced QA/connector automation so the supervisor has grounded context. No task may skip an explicit dependency just because its file appears earlier in this document. P27 belongs to G2 because P29 depends on it; the first version of this table left it out of every gate. P21 needs P14 only for remote nodes, so a local G2 slice does not wait for G3. The [dependency graph](../../../15-roadmap-and-tasks.md#plan-dependency-graph) shows every edge.
 
 ### First implementation batch after plan review
 

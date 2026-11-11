@@ -1,6 +1,6 @@
 # Isolated execution and guest control Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../../AGENTS.md) and the [engineering standards](../../../engineering/engineering-standards.md). One task (`P..`) is one pull request; the session that owns the task makes every change itself ([agent governance §7](../../../engineering/agent-governance.md#7-subagents-and-delegation)). No skill is required: none is adopted ([AI skills](../../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax; find each task's components and diagrams in the [traceability map](../../../architecture/traceability.md#platform-plan-tasks).
 
 **Goal:** Execute agents in managed environments and preserve their work through recovery and cleanup.
 
@@ -82,7 +82,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **6.** Keep modules inside apps/runner until reuse justifies a package; do not create empty future packages.
 - [ ] **7.** Run `pnpm --filter @diwan/runner exec vitest run src/environments/registry.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **8.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **9.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **9.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -131,7 +131,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Default new approved flows to isolated execution; mark existing trusted-host compatibility explicitly until migrated.
 - [ ] **8.** Run `pnpm --filter @diwan/runner exec vitest run src/environments/lifecycle.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -179,7 +179,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Review exact upstream terms/redistribution for each selected release before populating the managed catalog.
 - [ ] **8.** Run `pnpm --filter @diwan/runner exec vitest run src/toolchains/install.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -225,7 +225,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Retain a stopped failed guest for diagnosis within retention limits; persist the result before automatic cleanup.
 - [ ] **8.** Run `pnpm --filter @diwan/runner exec vitest run src/environments/tart/provider.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -271,7 +271,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Keep Hyper-V a separately declared alternative; WSL2 is not the default nested VM host.
 - [ ] **8.** Run `pnpm --filter @diwan/runner exec vitest run src/environments/qemu/provider.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -317,7 +317,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Keep x64/ARM and Intel Mac support claims conditional on recorded probes.
 - [ ] **8.** Run `pnpm --filter @diwan/runner exec vitest run src/environments/libvirt/provider.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 
@@ -365,7 +365,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **7.** Apply artifact/cache retention only after confirming preservation and legal/project retention requirements.
 - [ ] **8.** Run `pnpm --filter @diwan/runner exec vitest run src/environments/input-lease.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
-- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and the real DIW key allocated by P02. Do not use this provisional P identifier as if it were an existing issue.
+- [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
 
 ### Failure and recovery boundary
 

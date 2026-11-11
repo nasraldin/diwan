@@ -16,4 +16,8 @@ Use leases/fencing/version checks, durable reconciliation and separate workspace
 
 ## Alternatives considered
 
-Keep the earlier narrow control-room scope, place core engineering features behind Enterprise, or treat model output/tool success as authoritative completion. These conflict with the approved Community scope and evidence requirements. See [platform requirements](../02-product-requirements.md) and the [implementation plan](../superpowers/plans/2026-11-10-platform-expansion/README.md).
+- **Multi-master replication, or automatic election of a new authority on disconnect.** Rejected: both allow two nodes to accept the same approval or assignment. One authority per project, with leases and fencing, is simpler to reason about and to recover.
+- **Worktree-only isolation.** Rejected as the default: a Git worktree separates files, it is not an operating-system sandbox.
+- **One central server that every installation must join.** Rejected: a standalone installation must stay fully useful.
+
+See [platform requirements](../02-product-requirements.md) and the [implementation plan](../superpowers/plans/2026-11-10-platform-expansion/README.md).
