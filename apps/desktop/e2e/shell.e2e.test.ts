@@ -137,6 +137,44 @@ function pageDirection(): Promise<string> {
   );
 }
 
+/**
+ * How the terminal looks now (run in the page; no DOM types in this tsconfig): the panel, its
+ * header, the xterm.js screen, a command line's colour, and the text on the screen.
+ */
+function terminalLook(): Promise<{
+  panel: string;
+  header: string;
+  screen: string;
+  command: string;
+  text: string;
+}> {
+  return page.evaluate(() => {
+    interface Element {
+      textContent: string | null;
+      querySelector: (selector: string) => Element | null;
+      querySelectorAll: (selector: string) => Iterable<Element>;
+    }
+    const view = globalThis as unknown as {
+      document: Element;
+      getComputedStyle: (element: Element) => { backgroundColor: string; color: string };
+    };
+    const style = (element: Element | null | undefined) =>
+      element ? view.getComputedStyle(element) : { backgroundColor: "", color: "" };
+    const rows = view.document.querySelector(".xterm-rows");
+    const command = [...(rows?.querySelectorAll("span") ?? [])].find((span) =>
+      span.textContent?.includes("$ pnpm test"),
+    );
+    return {
+      panel: style(view.document.querySelector(".dw-terminal")).backgroundColor,
+      header: style(view.document.querySelector(".dw-terminal__head")).backgroundColor,
+      screen: style(view.document.querySelector(".xterm .xterm-scrollable-element"))
+        .backgroundColor,
+      command: style(command).color,
+      text: rows?.textContent ?? "",
+    };
+  });
+}
+
 async function setTheme(theme: "light" | "dark"): Promise<void> {
   // What the OS appearance does: the tokens follow prefers-color-scheme.
   await page.emulateMedia({ colorScheme: theme });
@@ -425,6 +463,19 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await shots("s04-run-timeline");
     await page.getByRole("tab", { name: "Terminal" }).click();
     await page.locator(".xterm-rows").getByText("pnpm test --filter booking").waitFor();
+    // DIW-860: the terminal follows the theme, and a theme change recolours it where it stands.
+    const light = await terminalLook();
+    expect(light.screen).toBe(light.panel);
+    expect(light.text).toContain("$ pnpm test --filter booking");
+    await setTheme("dark");
+    await expect.poll(async () => (await terminalLook()).screen).not.toBe(light.screen);
+    const dark = await terminalLook();
+    expect(dark.screen).toBe(dark.panel);
+    expect(dark.header).not.toBe(light.header);
+    expect(dark.command).not.toBe(light.command);
+    expect(dark.text).toBe(light.text);
+    await setTheme("light");
+    await expect.poll(terminalLook).toEqual(light);
     await shots("s04-run-terminal");
     await page.getByRole("tab", { name: /Files changed/ }).click();
     await page.getByText("src/refund.ts").waitFor();
