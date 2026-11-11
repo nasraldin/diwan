@@ -32,6 +32,24 @@ Looked at EN·Dark, AR·Light and AR·Dark ([image](terminal-arabic-ar-dark.png)
 
 How it is drawn, and what that does not prove: each output line begins with an invisible left-to-right mark so the design tool orders it as a terminal would, and Arabic uses Readex Pro because Geist Mono has no Arabic. Readex Pro is not monospace, so the columns here are not a real grid. Choosing the monospace Arabic face is still owed, with the panel, tabs and the other states in the plan.
 
+## Font and settings (owner decisions, 11 November 2026)
+
+The owner chose **CaskaydiaCove Nerd Font** for the terminal, confirmed that it follows the theme, and asked for terminal settings.
+
+- **Font.** The design tool does not have the patched face, so **Cascadia Code** stands in: the same letterforms without the added symbols. The library Terminal part and the four Arabic frames now use it. Its Arabic is joined and sits on the same grid as the Latin ([image](terminal-arabic-cascadia-ar-light.png)); this replaces the earlier note that the columns were not a real grid. The library change needs one publish.
+- **Settings › Terminal**, a new section after Keyboard, two screens in the Settings section `113:188`:
+
+| Screen | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Terminal: appearance (theme, font, size, ligatures, cursor) and shell (shell, start in, shell integration) | `305:56331` | `305:56700` | `305:57059` | `305:57460` |
+| Terminal · Text and safety: Arabic and right-to-left text, hidden direction characters, scrollback, copy and paste rules, reset | `305:57849` | `305:58181` | `305:58511` | `305:58867` |
+
+Looked at the first in EN·Light and the second in AR·Dark ([1](settings-terminal-en-light.png), [2](settings-terminal-text-ar-dark.png)).
+
+- **The section list.** A *Terminal* item with its icon was added after Keyboard in all 157 existing Settings frames. Eighteen items no longer fitted the list's padding, so the top padding was trimmed (to 12 px, and to 8 px top and bottom in the 83 frames whose title and search are 2 px taller). No list overflows now. The two heights of title and search across frames are an older inconsistency that was not unified.
+
+Not drawn: the open menus (theme, font, shell), the font refused for not being monospace, the reset confirmation.
+
 ## The canvas was arranged (11 November 2026)
 
 The owner reported boards lying on top of each other. Cause: sections had been grown as rows were added, without moving the section below, and one row was placed 120 px under another.

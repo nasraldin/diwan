@@ -1,6 +1,6 @@
 # Terminal
 
-**Status:** approved in direction by the owner on 11 November 2026; not implemented beyond the read-only run transcript. Community scope. Requirement FR-107. Tasks DIW-860–871, in the [implementation plan](../superpowers/plans/2026-11-11-terminal.md). The open decisions at the end are settled in each task before code.
+**Status:** approved in direction by the owner on 11 November 2026; not implemented beyond the read-only run transcript. Community scope. Requirement FR-107. Tasks DIW-860–872, in the [implementation plan](../superpowers/plans/2026-11-11-terminal.md). The open decisions at the end are settled in each task before code.
 
 **Scope diagram:** [where a terminal runs](#where-a-terminal-runs) below; the shell runs on the [runner](../architecture/components.md#runner-appsrunner) and travels on the [runner connection](../architecture/lifecycles.md#runner-connection-built).
 
@@ -15,7 +15,9 @@ Diwan has a terminal tab that shows what a run did. The owner asked for more: a 
 3. **Its frame stays left to right in every language.** When the app is in Arabic the terminal is not mirrored: the prompt starts at the left and columns run left to right, as in every terminal.
 4. **Arabic text inside it is fully supported.** The owner can type Arabic, and Arabic output is joined and ordered correctly.
 5. **It works standalone.** The same terminal is usable outside the main app.
-6. **It follows the theme.** Light in a light theme, dark in a dark one, in every colour-vision and contrast theme.
+6. **It follows the theme.** Light in a light theme, dark in a dark one, in every colour-vision and contrast theme. The owner confirmed this on 11 November 2026.
+7. **Its font is CaskaydiaCove Nerd Font** (Cascadia Code with the Nerd Fonts symbols), for Latin, Arabic and prompt symbols alike.
+8. **The terminal has its own settings**, so the owner controls its theme, font and behaviour.
 
 ## What exists today
 
@@ -76,7 +78,7 @@ The rule has two halves, and both hold at once.
 | Cursor and editing | The cursor moves through the text in the order it was typed; the shell's line editor stays in charge of editing |
 | Selection, copy, search | Work on the text as typed, never on its visual order. Copied Arabic pastes correctly elsewhere |
 | Marks and digits | Vowel marks sit on their letter and take no cell; Arabic-Indic digits and Western digits both display; lam-alef occupies the cells the shell expects |
-| Font | A monospace face with Arabic is used for Arabic; Geist Mono stays for Latin |
+| Font | One face for everything: CaskaydiaCove Nerd Font. Cascadia Code, which it is built from, has Arabic, so Latin and Arabic share one grid |
 | Full-screen programs | An editor or pager shows Arabic file content joined and ordered. A program that does its own ordering can switch the terminal's ordering off |
 | Hidden direction characters | Characters that reorder text invisibly are shown as visible marks, so a command cannot be disguised |
 
@@ -85,6 +87,36 @@ How this is built is in the [plan](../superpowers/plans/2026-11-11-terminal.md#t
 ### Theme
 
 The terminal follows the app theme. Its surface, header, text and the sixteen terminal colours come from theme tokens, with a palette per theme that meets contrast on its own surface. The library part was changed on 11 November 2026; the built component follows in DIW-860.
+
+### Font
+
+The default is **CaskaydiaCove Nerd Font**: Cascadia Code patched with the Nerd Fonts symbol set that shell prompts and plugins use. One face covers Latin, Arabic and the prompt symbols, so the grid is the same for all three. Geist Mono stays the code font everywhere else in the app.
+
+In the design tool the stand-in is Cascadia Code, which is the same letterforms without the added symbols; its Arabic was seen joined and aligned there on 11 November 2026. Still to confirm before it ships (DIW-862): that the patched face keeps the Arabic glyphs, its licence terms for bundling, and its file size. Bundling it is an asset the task that adds it must justify.
+
+### Settings
+
+A **Terminal** section in Settings, under *You*, after Keyboard. It is a preference of this device.
+
+| Group | Setting | Default |
+|---|---|---|
+| Appearance | Theme: follow the app, or a theme for the terminal alone | Follow the app |
+| | Font | CaskaydiaCove Nerd Font |
+| | Font size | 13 |
+| | Ligatures | Off |
+| | Cursor: bar, block or line | Bar |
+| Shell | Shell | The login shell |
+| | Start in | The project's folder |
+| | Shell integration | On |
+| Text | Arabic and right-to-left text | On |
+| | Show hidden direction characters | On |
+| | Scrollback | 10,000 lines |
+| Copy and paste | Ask before pasting several lines | On |
+| | Copy when you select | Off |
+| | Let programs write to the clipboard | Off |
+| | Reset terminal settings | — |
+
+Rules: a font the owner picks must be monospace, and if it lacks a character the default face fills in. A theme picked for the terminal alone is one of the app's themes; a custom terminal palette is not in the first version. Turning *Arabic and right-to-left text* off shows the text as the engine draws it, for a program that does its own ordering. The frame's direction is not a setting: it is always left to right.
 
 ## Domain and contracts
 
@@ -127,7 +159,7 @@ Additive; names are settled in DIW-864.
 ## Open decisions
 
 1. **How Arabic ordering and joining are done.** Proposed: a display layer over xterm.js, chosen from the measured comparison in DIW-862; a different engine only if the comparison shows the layer cannot meet the fixture set.
-2. **The monospace Arabic face.** Proposed: choose in DIW-863 from faces with an open licence, tested for cell alignment with Geist Mono.
+2. **The monospace Arabic face.** Decided by the owner on 11 November 2026: CaskaydiaCove Nerd Font. DIW-862 confirms its Arabic coverage after patching, and its licence, before it is bundled.
 3. **Policy default for `terminal.open`.** Proposed: Auto on the owner's own machine, Ask on another machine.
 4. **Whether sessions outlive the app.** Proposed: no in the first version; closing the app ends its terminals.
 5. **Windows.** Proposed: PowerShell through ConPTY when the Windows runner exists; not before.

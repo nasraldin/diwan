@@ -7,6 +7,8 @@ Approved by the owner on 11 November 2026, not yet designed or built: Settings b
 
 First modal frames (DIW-776, in progress), section `113:188`: **Settings · Modal · Appearance** · EN·Light `210:16675` · EN·Dark `210:16980` · AR·Light `210:17283` · AR·Dark `210:17588`. Further rows in the same order of variants: search results `214:17883` `214:18169` `214:18448` `214:18734`; no results `214:19013` `214:19243` `214:19472` `214:19702`; locked setting with Undo `214:19931` `214:20225` `214:20512` `214:20806`; sign in again `214:21093` `214:21328` `214:21563` `214:21798`. What they cover and what is still owed: [design evidence](../design-evidence/DIW-776/README.md). Every section's default state is drawn below them: [You](../design-evidence/DIW-777/README.md) and [Workspace](../design-evidence/DIW-778/README.md), with node ids.
 
+**Terminal section** (added 11 November 2026, after Keyboard): theme, font, size, ligatures, cursor; shell, start folder, shell integration; Arabic and right-to-left text, hidden direction characters, scrollback; copy and paste rules; reset. Specified in [terminal › settings](../platform/terminal.md#settings); drawn as two screens, with node ids in the [evidence](../design-evidence/DIW-863/README.md). The section list now has eighteen items.
+
 ## Structure
 Left: section list · Top: **Scope switcher** (Global ▸ Workspace ▸ Project ▸ Agent) · Right: content.
 

@@ -9,7 +9,7 @@
 ## Layout
 - Page header: title, and a project filter (*All projects*).
 - Tabs: **All · Images · Documents · Exports · Favourites**. The breadcrumb names the selected tab.
-- Filters: kind and date. Search by name.
+- Filters: kind and date. Search by name. A two-part switch chooses grid or list.
 - Grid or list of items. An item shows a preview, its name, kind, size, and the project and the run or conversation it came from, or when it was made.
 
 ## An item
@@ -43,4 +43,4 @@ Section `243:8961`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-802/README.md).
 
-Not designed yet: the control that switches between grid and list, the Documents, Exports and Favourites tabs with content, search, an item's viewer, a favourite, loading, could not load, the collapsed sidebar, real previews in the tiles, and an icon for the Library (the list icon stands in).
+Not designed yet: the Documents, Exports and Favourites tabs with content, search, an item's viewer, a favourite, loading, could not load, the collapsed sidebar, real previews in the tiles, and an icon for the Library (the list icon stands in).

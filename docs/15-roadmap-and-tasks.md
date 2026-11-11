@@ -703,7 +703,7 @@ DIW-860–863 need only what is built today. **None of this moves ahead of [What
 | DIW-860 | Approved | The terminal follows the theme: tokens instead of fixed dark values in the built component | — | S |
 | DIW-861 | Approved | Decision record for companion tools: packaging, how a standalone tool reaches Diwan, the package boundary | — | S |
 | DIW-862 | Approved | Measure Arabic joining and ordering in terminal engines against a fixture set; choose the approach | — | M |
-| DIW-863 | In progress: the library part follows the theme, the files were audited and an Arabic example is drawn ([evidence](design-evidence/DIW-863/README.md)); the panel, tabs, the other states and the monospace Arabic face are owed | Design the terminal | — | M |
+| DIW-863 | In progress: the library part follows the theme, the files were audited, an Arabic example and the Terminal section of Settings are drawn ([evidence](design-evidence/DIW-863/README.md)); the panel, tabs and the other states are owed | Design the terminal | — | M |
 | DIW-864 | Approved | Contracts for terminal sessions and the `terminal.open` policy action | — | S |
 | DIW-865 | Approved | Runner pseudo-terminal and the owner's login shell | DIW-864 | M |
 | DIW-866 | Approved | `packages/terminal`: the terminal component, with no dependency on the control plane | DIW-860 | M |
@@ -712,6 +712,7 @@ DIW-860–863 need only what is built today. **None of this moves ahead of [What
 | DIW-869 | Approved | Open a terminal anywhere: project, run workspace, machine, folder; tabs; policy and activity log | DIW-863–866 | M |
 | DIW-870 | Approved | Shell integration without editing the owner's files | DIW-869 | S |
 | DIW-871 | Approved | The standalone terminal | DIW-861, DIW-869 | M |
+| DIW-872 | Approved | Terminal settings: theme, font (CaskaydiaCove Nerd Font by default), cursor, shell, Arabic text, copy and paste rules | DIW-863, DIW-866 | M |
 
 ## Audit follow-up tasks
 
