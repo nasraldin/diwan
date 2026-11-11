@@ -1,6 +1,6 @@
 # Sharing a run
 
-**Status:** proposed on 11 November 2026; awaiting the owner's approval. Not implemented. Community scope. Requirement FR-91. Tasks DIW-765–768, in the [implementation plan](../superpowers/plans/2026-11-11-run-sharing.md).
+**Status:** approved target requirements (owner, 11 November 2026) for the **export file**; share links are **deferred**. Not implemented. Community scope. Requirement FR-91. Tasks DIW-765–767, and DIW-768 deferred, in the [implementation plan](../superpowers/plans/2026-11-11-run-sharing.md).
 
 **Scope diagram:** [the two ways to share](#the-two-ways-to-share) below. The link route adds a public entry point to the [trust boundaries](../architecture/security.md), boundary B2.
 
@@ -46,11 +46,11 @@ flowchart TB
 | Works offline and air-gapped | Yes | No |
 | New attack surface | None: no route, no listener | A public, unauthenticated route |
 | Can be withdrawn | No: a sent file is out of the owner's hands | Yes: revoke or let it expire |
-| Proposed | **First** (DIW-765–767) | **Second, and only if the owner wants it** (DIW-768; [open decision 1](#open-decisions)) |
+| Decision | **Approved** (DIW-765–767) | **Deferred** (DIW-768; [decision 1](#decisions)) |
 
 Both are built from the same **snapshot**, so what a viewer sees is the same either way and is decided once.
 
-Solid lines are the first delivery; dashed lines are the link.
+Solid lines are the approved delivery; dashed lines are the deferred link.
 
 ## Why a link is not the default
 
@@ -123,12 +123,14 @@ Additive; nothing existing changes meaning.
 - Link only: an unknown, expired and revoked link give the same answer; a revoked link stops within one request; the public route cannot return anything but a stored snapshot (abuse tests); opening a link records an event.
 - English and Arabic, light and dark, for the dialog and for the shared page, which follows the language it was shared in.
 
-## Open decisions
+## Decisions
 
-1. **Do you want share links at all?** Proposed: export first; build the link only if you need to send a run to people who can reach your server. The link is the only part that adds a public route.
-2. **Default contents.** Proposed: Timeline and file names on; diffs, terminal output, prompt and cost off.
-3. **Link lifetime.** Proposed: 7 days by default, 30 at most, no permanent links.
-4. **Sharing a run that is still going.** Proposed: allowed, as a snapshot. Alternative: only finished runs.
+Decided by the owner on 11 November 2026.
+
+1. **Share links.** Deferred. The export file is built; DIW-768 is not started until the owner asks for links, and then only after its ADR is accepted. The link rules above stay as the design to start from.
+2. **Default contents.** The Timeline and file names are on; diffs, terminal output, the prompt and cost are off.
+3. **Link lifetime, if links are built.** 7 days by default, 30 at most, never permanent.
+4. **A run that is still going.** May be shared, as a snapshot marked with the time it was taken.
 
 ## Out of scope
 

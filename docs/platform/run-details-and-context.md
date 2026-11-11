@@ -1,6 +1,6 @@
 # Run details and context usage
 
-**Status:** proposed on 11 November 2026; awaiting the owner's approval. Not implemented. Community scope. Requirement FR-90. Tasks DIW-758–764, in the [implementation plan](../superpowers/plans/2026-11-11-run-details-and-context.md).
+**Status:** approved target requirements (owner, 11 November 2026); not implemented. Community scope. Requirement FR-90. Tasks DIW-758–764, in the [implementation plan](../superpowers/plans/2026-11-11-run-details-and-context.md).
 
 **Scope diagram:** [how the data flows](#how-the-data-flows) below; it extends [starting a run](../architecture/scenarios.md#3-starting-a-run-on-a-local-folder-built) and the [runner components](../architecture/components.md#runner-appsrunner).
 
@@ -68,13 +68,13 @@ Contract, additive: `command` and `tool_call` run events gain `stepId` (nullable
 
 ### Context states
 
-- **Approaching the limit.** At or above a threshold the bar changes to the warning tone and the section says so in words. The threshold is a setting, `runs.context.warnAtPercent`, default 80 ([open decision 1](#open-decisions)). No notification is sent in the first version: this is information on a screen the owner is already looking at.
+- **Approaching the limit.** At or above a threshold the bar changes to the warning tone and the section says so in words. The threshold is a setting, `runs.context.warnAtPercent`, default 80 ([decision 1](#decisions)). No notification is sent in the first version: this is information on a screen the owner is already looking at.
 - **Compacted.** When an agent reports that it compacted its context, the timeline records it and the bar drops. If the agent does not report it, Diwan does not infer it.
 - **Finished run.** The panel shows the last values, marked as final.
 
 ### What each agent can report
 
-To be confirmed by recorded transcripts in the adapter tasks; until then this table is **unverified**.
+To be confirmed by recorded transcripts in the adapter tasks; until then this table is **unverified**. Approval of this specification does not confirm it.
 
 | Value | Claude Code | Codex |
 |---|---|---|
@@ -155,9 +155,9 @@ Reporting never blocks or fails a run. A run that works without this feature wor
 - A long-running command appears as running with a rising elapsed time, then as finished with a duration that matches the recorded transcript; a step reported once shows no duration.
 - English left-to-right and Arabic right-to-left, light and dark, for every state; numbers, paths and model ids keep their direction.
 
-## Proposed terms
+## Approved terms
 
-These join the [glossary](../glossary.md) with the task that adds their catalog keys (DIW-763): a test requires every glossary term to have a key with exactly its English and Arabic text. The Arabic is a proposal for the owner to confirm in the design task (DIW-758).
+The owner approved these terms and their Arabic on 11 November 2026. They join the [glossary](../glossary.md) with the task that adds their catalog keys (DIW-763): a test requires every glossary term to have a key with exactly its English and Arabic text.
 
 | Concept | English (UI) | Arabic (UI) | Code identifier | Meaning |
 |---|---|---|---|---|
@@ -165,12 +165,14 @@ These join the [glossary](../glossary.md) with the task that adds their catalog 
 | Context usage | Context usage | استهلاك السياق | `RunContextUsage` | How much of a run's context window is in use. Not the same as Usage, which is spend |
 | Instruction file | Instruction file | ملف التعليمات | `instructionFiles` | A file in the repository that agents read as rules: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` |
 
-## Open decisions
+## Decisions
 
-1. **Warning threshold.** Proposed: a setting, default 80%. Alternatives: no warning in the first version; or a fixed value.
-2. **Notify on a near-full context?** Proposed: no. Reconsider when dispatch can act on it (hand off before the limit).
-3. **Window size when the agent does not state it.** Proposed: show used tokens only, with no percentage. Alternative: a maintained per-model table, which goes stale and would be marked approximate.
-4. **Phone.** Proposed: desktop first; iOS shows the Context line only, with the iOS work (DIW-303).
+Decided by the owner on 11 November 2026.
+
+1. **Warning threshold.** A setting, `runs.context.warnAtPercent`, default 80.
+2. **Notification on a near-full context.** None. Reconsider when dispatch can act on it, for example by handing off before the limit.
+3. **Window size the agent does not state.** Show used tokens only, with no percentage. No per-model table is kept.
+4. **Phone.** Desktop first. iOS shows the Context line only, with the iOS work (DIW-303).
 
 ## Out of scope
 

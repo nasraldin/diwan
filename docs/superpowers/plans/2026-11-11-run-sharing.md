@@ -6,7 +6,7 @@
 
 **Spec:** [sharing a run](../../platform/run-sharing.md) (FR-91). Screen: [S04](../../screens/S04-run.md).
 
-**Plan status:** proposed on 11 November 2026; no task starts before the owner approves the specification and settles its [open decisions](../../platform/run-sharing.md#open-decisions). DIW-768 additionally needs an accepted ADR.
+**Plan status:** DIW-765–767 approved by the owner on 11 November 2026, with the [decisions](../../platform/run-sharing.md#decisions) recorded in the specification. DIW-768 is **deferred**: it is not started until the owner asks for links, and then needs an accepted ADR first. Nothing is built.
 
 **Architecture:** one snapshot builder on the server, used by both ways of sharing. Export adds no route a stranger can call. The link adds one table and one public route that serves stored snapshots only.
 
@@ -37,13 +37,13 @@ flowchart LR
   class ADR,T768 later
 ```
 
-DIW-765 (Figma) and DIW-766 (server and contracts) can start together. DIW-767 needs both. DIW-768 is a separate decision: it is not started unless the owner asks for links, and not before its ADR is accepted.
+DIW-765 (Figma) and DIW-766 (server and contracts) can start together. DIW-767 needs both. DIW-768 is deferred: it is not started unless the owner asks for links, and not before its ADR is accepted.
 
 ---
 
 ## DIW-765: Design the share dialog and the shared page
 
-**Depends on:** the specification approved
+**Depends on:** none
 **Traceability:** FR-91; S04
 **Review unit:** one Figma change set and its screen-spec update.
 
@@ -79,7 +79,7 @@ Design only.
 
 ## DIW-766: Run snapshot builder, the `run.share` action and its events
 
-**Depends on:** the specification approved
+**Depends on:** none
 **Traceability:** FR-91; DIW-105, DIW-113, DIW-401
 **Review unit:** contracts and server; no UI.
 
@@ -161,7 +161,7 @@ If saving fails the owner sees why and can retry. `run.shared` is already record
 
 ---
 
-## DIW-768: Share links (only if the owner asks for them)
+## DIW-768: Share links (deferred)
 
 **Depends on:** DIW-767; an accepted ADR for a public read-only route; the owner's decision
 **Traceability:** FR-91; [14](../../14-security-and-privacy.md)

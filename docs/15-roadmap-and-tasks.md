@@ -81,7 +81,7 @@ None of these is **Verified** or **Done**: no task has had its acceptance criter
 The order below follows from the dependencies that are written down. The owner approved it on 11 November 2026.
 
 1. **Merge PR #49**: DIW-701 and DIW-702 become Done, which unblocks every platform task.
-2. **Finish Phase 1**, which nothing else blocks: DIW-112 (workspace overview) and DIW-114 (Usage view). Phase 1's exit criterion is a week of daily use.
+2. **Finish Phase 1**, which nothing else blocks: DIW-112 (workspace overview) and DIW-114 (Usage view). Beside it, on the same Run view: [run details and context usage](#run-details-and-context-usage) (DIW-758–764), then [sharing a run](#sharing-a-run) as an export file (DIW-765–767). Neither depends on later steps. Phase 1's exit criterion is a week of daily use.
 3. **Close the question loop**: DIW-216, as the first slice of P06. The runner channel already supports `run.send`; only the route and UI are missing ([scenario 6](architecture/scenarios.md#6-an-agent-asks-a-question-partial)). It does not wait for P03; when P03 lands, the answer route is gated like every other run route.
 4. **Put policy in the run path**: P03 (DIW-703), then DIW-402 and DIW-403 ([the split](#decided-overlapping-phase-and-platform-tasks)), because nothing is policy-gated today ([security](architecture/security.md#where-authorisation-is-enforced)) and every later feature assumes it.
 5. Then the platform plan's [first batch](superpowers/plans/2026-11-10-platform-expansion/README.md#first-implementation-batch-after-plan-review): P07, P26, P08, P09–P10, P06.
@@ -533,34 +533,34 @@ flowchart LR
 
 A task is **Ready** only when every task it depends on is **Done**. P01–P02 (thick border) are in progress in PR #49; nothing else can start before P02.
 
-## Run details and context usage (proposed)
+## Run details and context usage
 
-Proposed on 11 November 2026, from the owner's request to show for each run what coding tools show for their own sessions: the environment, context usage, loaded tools, instruction files, changes and the list of steps with their durations. **Not approved yet**: the [specification](platform/run-details-and-context.md) (FR-90) has four open decisions for the owner. The [plan](superpowers/plans/2026-11-11-run-details-and-context.md) holds each task's files, interfaces, acceptance cases and order.
+Approved by the owner on 11 November 2026, from the request to show for each run what coding tools show for their own sessions: the environment, context usage, loaded tools, instruction files, changes and the list of steps with their durations. Not built. The [specification](platform/run-details-and-context.md) (FR-90) records the owner's four decisions. The [plan](superpowers/plans/2026-11-11-run-details-and-context.md) holds each task's files, interfaces, acceptance cases and order.
 
-It builds only on what exists (the runner, the adapters, run events and the Run view), so nothing in the platform plan blocks it. Its place in [What to build next](#what-to-build-next) is the owner's call; it fits beside the Phase 1 work on the Run view.
+It builds only on what exists (the runner, the adapters, run events and the Run view), so nothing in the platform plan blocks it. It is scheduled beside the Phase 1 work on the Run view ([What to build next](#what-to-build-next), step 2).
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-758 | Proposed | Design the Run details sections on S04: Environment, Context, Loaded, Instruction files, Changes, every state, EN/AR, light/dark | Specification approved | S |
-| DIW-759 | Proposed | Contracts and projection: `RunSession`, `RunContextUsage`, `RunChanges`, run events `session`, `context`, `changes`, three nullable columns on `runs` | Specification approved | M |
-| DIW-760 | Proposed | Claude Code adapter reports the model, tools, tool servers and context usage, from recorded transcripts | DIW-759 | S |
-| DIW-761 | Proposed | Codex adapter reports what its stream states and declares the rest unsupported | DIW-759 | S |
-| DIW-762 | Proposed | Runner lists instruction files, throttles context events and reports diff statistics after each checkpoint | DIW-759 | M |
-| DIW-763 | Proposed | Desktop Run details rail renders every section and state | DIW-758, 759, 760, 762 | M |
-| DIW-764 | Proposed | Timeline steps show running or finished and their duration: paired `command` and `tool_call` events from both adapters | DIW-758 | M |
+| DIW-758 | Approved | Design the Run details sections on S04: Environment, Context, Loaded, Instruction files, Changes, every state, EN/AR, light/dark | — | S |
+| DIW-759 | Approved | Contracts and projection: `RunSession`, `RunContextUsage`, `RunChanges`, run events `session`, `context`, `changes`, three nullable columns on `runs` | — | M |
+| DIW-760 | Approved | Claude Code adapter reports the model, tools, tool servers and context usage, from recorded transcripts | DIW-759 | S |
+| DIW-761 | Approved | Codex adapter reports what its stream states and declares the rest unsupported | DIW-759 | S |
+| DIW-762 | Approved | Runner lists instruction files, throttles context events and reports diff statistics after each checkpoint | DIW-759 | M |
+| DIW-763 | Approved | Desktop Run details rail renders every section and state | DIW-758, 759, 760, 762 | M |
+| DIW-764 | Approved | Timeline steps show running or finished and their duration: paired `command` and `tool_call` events from both adapters | DIW-758 | M |
 
 DIW-758 and DIW-759 can start together; DIW-760, 761 and 762 can then run in parallel, since each owns a different folder. The change request and its checks arrive in this panel with DIW-214, and artifacts with P26; neither is a task here.
 
-## Sharing a run (proposed)
+## Sharing a run
 
-Proposed on 11 November 2026, from the owner's request for the private or public session link that coding tools offer. **Not approved yet.** Nothing exists today: no export, no link, no public route for run data. The [specification](platform/run-sharing.md) (FR-91) proposes a self-contained export file first, and a link on the owner's own server second and only if wanted, because a link is the first route that would serve owner data to an anonymous caller. The [plan](superpowers/plans/2026-11-11-run-sharing.md) holds each task's detail.
+Approved by the owner on 11 November 2026 for the export file, from the request for the private or public session link that coding tools offer; share links are deferred. Nothing exists today: no export, no link, no public route for run data. The [specification](platform/run-sharing.md) (FR-91) delivers a self-contained export file, and defers a link on the owner's own server, because a link is the first route that would serve owner data to an anonymous caller. The [plan](superpowers/plans/2026-11-11-run-sharing.md) holds each task's detail.
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-765 | Proposed | Design the share dialog and the shared page, every state, EN/AR, light/dark | Specification approved | S |
-| DIW-766 | Proposed | Run snapshot builder (redacted, bounded, pure), the `run.share` action, the `run.shared` event, the snapshot route with step-up | Specification approved | M |
-| DIW-767 | Proposed | Export a run to one self-contained HTML file from the desktop app | DIW-765, DIW-766 | M |
-| DIW-768 | Proposed; needs the owner's decision and an accepted ADR | Share links: expiring, revocable, served by a public read-only route | DIW-767 | M |
+| DIW-765 | Approved | Design the share dialog and the shared page, every state, EN/AR, light/dark | — | S |
+| DIW-766 | Approved | Run snapshot builder (redacted, bounded, pure), the `run.share` action, the `run.shared` event, the snapshot route with step-up | — | M |
+| DIW-767 | Approved | Export a run to one self-contained HTML file from the desktop app | DIW-765, DIW-766 | M |
+| DIW-768 | Deferred by the owner, 11 November 2026; if reopened it needs an accepted ADR first | Share links: expiring, revocable, served by a public read-only route | DIW-767 | M |
 
 ## Audit follow-up tasks
 

@@ -6,7 +6,7 @@
 
 **Spec:** [run details and context usage](../../platform/run-details-and-context.md) (FR-90). Screen: [S04](../../screens/S04-run.md).
 
-**Plan status:** proposed on 11 November 2026; no task starts before the owner approves the specification and settles its [open decisions](../../platform/run-details-and-context.md#open-decisions).
+**Plan status:** approved by the owner on 11 November 2026, with the [decisions](../../platform/run-details-and-context.md#decisions) recorded in the specification. Nothing is built.
 
 **Architecture:** no new container, store or channel. Adapters read more of what the agent already prints; the runner adds what it knows about the worktree; three new run event types travel the existing outbox; the projection stores the latest of each on the run; the Run details rail renders them.
 
@@ -46,7 +46,7 @@ DIW-758 and DIW-759 can start together: one is Figma, the other is `packages/con
 
 ## DIW-758: Design the Run details sections
 
-**Depends on:** the specification approved
+**Depends on:** none
 **Traceability:** FR-90; S04; DIW-007
 **Review unit:** one Figma change set and its screen-spec update.
 
@@ -55,7 +55,7 @@ DIW-758 and DIW-759 can start together: one is Figma, the other is `packages/con
 - Figma: Desktop App › 04 · Agents & Runs, the S04 rail
 - `docs/screens/S04-run.md`
 - `docs/design/HANDOFF.md`
-- The [proposed terms](../../platform/run-details-and-context.md#proposed-terms) in the specification: confirm the Arabic. They enter `docs/glossary.md` in DIW-763, with their catalog keys
+- The [approved terms](../../platform/run-details-and-context.md#approved-terms) in the specification, used as written. They enter `docs/glossary.md` in DIW-763, with their catalog keys
 
 ### Interfaces
 
@@ -85,7 +85,7 @@ Design only. If a state cannot be expressed with library parts, stop and propose
 
 ## DIW-759: Contracts and projection for session, context and changes
 
-**Depends on:** the specification approved
+**Depends on:** none
 **Traceability:** FR-90; DIW-102, DIW-105, DIW-113
 **Review unit:** contracts, the projection and their tests; no adapter and no UI.
 
@@ -255,8 +255,8 @@ Every step here is best effort around the run: a failure is logged without conte
 
 - `apps/desktop/src/renderer/run-view.tsx` and a new `run-details/` folder beside it
 - `packages/i18n/src/locales/en.json`, `ar.json`
-- `docs/glossary.md`: the three proposed terms, in the same commit as their `glossary.*` keys (the i18n glossary test requires both)
-- `packages/contracts/src/settings/` (the `runs.context.warnAtPercent` setting, if open decision 1 keeps it)
+- `docs/glossary.md`: the three approved terms, in the same commit as their `glossary.*` keys (the i18n glossary test requires both)
+- `packages/contracts/src/settings/` (the `runs.context.warnAtPercent` setting, default 80)
 - `apps/desktop/e2e/` and its screenshots
 - `docs/screens/S04-run.md` (Implementation section)
 

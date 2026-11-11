@@ -44,11 +44,13 @@ The owner accepted the audit's recommendations, and they are applied in docs/15 
 
 - **Enforcement path decided.** The repository will be made public and `main` protected then; until then the owner works alone. Agent governance §5 now sets out both halves: §5.1 protection, `CODEOWNERS` (its own pull request) and a separate agent identity; §5.2 three levels for knowing the model (declared, attested, restricted) and what each proves. DIW-757 (declared model check) is new. Both DIW-749 and DIW-757 wait for the owner to pin exact model ids.
 
-## Proposed feature: run details and context usage
+## New features: run details, step durations and sharing a run
 
 The owner asked whether Diwan shows, per run, what coding tools show for their sessions (environment, context usage, loaded tools, memory files, connectors, outputs, changes). It does not, beyond the agent, machine, folder, branch, checkpoint and cost already in the Run details rail. Added, all **Proposed** and awaiting approval: the specification `docs/platform/run-details-and-context.md` (FR-90), the plan `docs/superpowers/plans/2026-11-11-run-details-and-context.md`, and tasks DIW-758–764 in docs/15. Three terms are proposed in the specification, not yet in the glossary: a test requires each glossary term to have catalog keys, which belong to DIW-763; their Arabic needs the owner's review. What each agent can actually report is unverified until the adapter tasks record transcripts; the spec says so.
 
 The owner then asked for two more session features. Both are also **Proposed**: the Timeline showing each step's state and duration (added to the same specification as its Activity section, task DIW-764), and sharing a run (`docs/platform/run-sharing.md`, FR-91, plan `2026-11-11-run-sharing.md`, DIW-765–768). The sharing spec proposes an export file first and a link second, because a link needs the first public route for owner data and so an ADR.
+
+**Owner approval, 11 November 2026:** FR-90 and FR-91 are approved with the recommended decisions, now recorded in each specification: warn at 80% by a setting, no notification, no percentage when the window size is unknown, desktop first, the three Arabic terms as written; export file approved with the Timeline and file names on by default; share links (DIW-768) deferred. DIW-758–767 are Approved and scheduled beside the Phase 1 Run view work. None is built, and what each agent CLI can report is still unverified.
 
 ## Verification
 - First pass, macOS: `pnpm install --frozen-lockfile && pnpm verify` passed before and after its changes (49 of 49 Turborepo tasks).
