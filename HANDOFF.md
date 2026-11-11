@@ -1,3 +1,29 @@
+# Handoff · DIW-860 The terminal follows the theme
+
+Branch `claude/upbeat-ritchie-o168j1`, draft pull request https://github.com/nasraldin/diwan/pull/52, stacked on `docs/implementation-status-alignment` (PR #49), because the task's row, specification and plan exist only there. Everything under the next top-level heading is PR #49's own handoff, unchanged. When PR #49 merges, rebase this branch onto `main` and keep only this section.
+
+## Done
+- `packages/ui/src/styles/run.css`: the Terminal part takes every colour from theme tokens (surface `bg/surface`, border `border/default`, header `bg/subtle`, status `text/secondary`, dot `status/running` or `status/idle`).
+- `apps/desktop/src/renderer/terminal-theme.ts` (new): the xterm.js theme from tokens, a fallback to the text colour, and `onThemeChange`. `terminal-view.tsx` rebuilds the theme in place when the theme or an accent changes; the buffer is untouched.
+- `transcript.ts`: tool-call lines are bright black (SGR 90, `text/secondary`), not faint (SGR 2), which was 3.43:1 on the light surface.
+- Tests: `terminal-theme.test.ts` (contrast in every theme the tokens define, token mapping, fallback, no fixed colour, theme-change wiring), `styles.test.ts` (the Terminal's CSS tokens), a DIW-860 block in `shell.e2e.test.ts`.
+- Docs: `docs/platform/terminal.md` (what is built), `docs/screens/S04-run.md`, the plan's steps, docs/15, `docs/design-evidence/DIW-860/`.
+
+## Next
+- **On a Mac:** run `pnpm --filter @diwan/desktop test`, check the DIW-860 block in `shell.e2e.test.ts` passes (it has never run), and commit the `s04-*` snapshots only. Then tick step 4 in the plan and move DIW-860 on in docs/15.
+- Remove this section (or the file, after the rebase) in a final commit before merge.
+
+## Decisions
+- Stacked on PR #49 instead of branching from `main`: docs/15 has no DIW-860 row on `main`.
+- The xterm.js colours the transcript never writes take the text colour, so no xterm.js default colour remains. The full sixteen-colour palette belongs to DIW-866.
+- The theme is rebuilt on the OS appearance, the OS contrast setting and any attribute change of the root element. How an accent will be applied is not decided (Settings, FR-93); if it is applied some other way (for example a style sheet swapped in), `onThemeChange` needs that signal too.
+
+## Open questions
+- The colour-vision and high-contrast themes are not in `packages/tokens`, so every_theme is checked for Light and Dark only. The test reads the theme list from the tokens and covers new ones without a change.
+- In the dark theme the live dot is now `status/running` (blue), as the library part has it, where the built component had green.
+
+---
+
 # Handoff · Documentation, platform plan and repository foundation
 
 ## Status

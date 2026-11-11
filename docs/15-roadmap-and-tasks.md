@@ -700,7 +700,7 @@ DIW-860–863 need only what is built today. **None of this moves ahead of [What
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-860 | Approved | The terminal follows the theme: tokens instead of fixed dark values in the built component | — | S |
+| DIW-860 | In progress: built and tested in [pull request 52](https://github.com/nasraldin/diwan/pull/52); light_theme, dark_theme, theme_switch and contrast have tests, every_theme covers Light and Dark, the only themes in the tokens ([evidence](design-evidence/DIW-860/README.md)); the S04 snapshots and the first run of the desktop end-to-end check are owed from a Mac | The terminal follows the theme: tokens instead of fixed dark values in the built component | — | S |
 | DIW-861 | Approved | Decision record for companion tools: packaging, how a standalone tool reaches Diwan, the package boundary | — | S |
 | DIW-862 | Approved | Measure Arabic joining and ordering in terminal engines against a fixture set; choose the approach | — | M |
 | DIW-863 | In progress: the library part follows the theme and the files were audited ([evidence](design-evidence/DIW-863/README.md)); the panel, tabs and Arabic examples are owed | Design the terminal | — | M |
