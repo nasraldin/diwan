@@ -549,3 +549,11 @@ Each is its own design change, built through the official MCP from library parts
 - Owner feedback: bubbles not soft, tail inconsistent, some outside the device, some over the face on iPhone, two bubbles in one iPhone screen, no dark glass.
 - `Character bubble` now: radius 22, smooth tail from a 10 px corner, `Theme` = Light / Dark glass (20 variants). Dark-glass copies had lost their property bindings, which reset text to Title/Body; bindings restored and every bubble's copy re-applied.
 - All 138 bubbles on page 07 re-anchored from the head's real bounds and switched to Dark glass (all page 07 screens are Dark); characters move inward when a bubble would leave the screen. Removed the extra user message card in the iPhone chat scene. Audit: 0 bubbles outside a screen, 0 over a face.
+
+### Glow states, Design System buttons, seamless bubble · 2026-11-12
+
+- Owner approved the notch system and the top light line. `Notch shell` gained `Glow` = None / Working (cyan) / Open (indigo) / Attention (amber) / Success (green) / Error (red): the colour lights the bottom of the glass, its edge and the light line; Resting gets a soft coloured underglow. 48 variants.
+- Proposal screens use Design System `Capsule Button` (one Prominent with ↵, others Glass) and the state glows (Peek Working, Expanded Attention, Panel Open); frames pinned to the Color collection's Dark mode like the real notch screens.
+- Audit: every existing notch screen already uses the current `Capsule Button` (96 on page 01, 16 on 03, 224 on 05, 116 on 06, none outdated); the only hand-drawn buttons were in the proposal and the bubble, now replaced.
+- `Character bubble`: no outline, tail in the same fill flowing from a 6 px corner with a rounded tip (one shape); action is a nested `Capsule Button`; removed the stray example instance outside the component board. All 138 bubbles kept their copy and labels, re-anchored, 0 outside a screen, 0 over a face.
+- Next: roll the new `Notch shell` out to every notch screen (pages 01–07, EN/AR, Dark/Light), mapping each state to its size and glow.
