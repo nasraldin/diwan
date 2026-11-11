@@ -171,7 +171,8 @@ describe("review fixes (DIW-113 R5, R7)", () => {
     expect(row("$0.42")).toContain('<bdi class="dw-run-row__cost" dir="ltr">$0.42</bdi>');
     expect(row({ text: "≈ $0.42", figure: true })).toContain('dir="ltr">≈ $0.42</bdi>');
     expect(row({ text: "116.5K من الرموز · بلا سعر", figure: false })).toContain(
-      '<bdi class="dw-run-row__cost dw-run-row__cost--text">116.5K من الرموز · بلا سعر</bdi>',
+      // Not a bdi (dir=auto would resolve LTR from the leading figure): it inherits RTL.
+      '<span class="dw-run-row__cost dw-run-row__cost--text">116.5K من الرموز · بلا سعر</span>',
     );
   });
 });

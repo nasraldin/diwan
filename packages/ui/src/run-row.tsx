@@ -70,7 +70,8 @@ export function RunRow({
             {typeof cost === "string" ? cost : cost.text}
           </bdi>
         ) : (
-          <bdi className="dw-run-row__cost dw-run-row__cost--text">{cost.text}</bdi>
+          // Inherits the page's direction (a bdi would resolve LTR from the leading figure).
+          <span className="dw-run-row__cost dw-run-row__cost--text">{cost.text}</span>
         )}
       </button>
       {control !== undefined && (

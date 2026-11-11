@@ -148,3 +148,18 @@ export function limitCaption(
     ahead,
   };
 }
+
+/**
+ * Home's *Usage today* when a refresh failed but earlier figures are kept: says they are old and
+ * the time they are from, on the owner's clock (as S08 does). Null while fresh or before any load.
+ */
+export function staleNotice(
+  state: { failed: boolean; loadedAt: Date | null; timeZone: string | null },
+  t: (key: string, values?: Record<string, unknown>) => string,
+  intl: string,
+): string | null {
+  if (!state.failed || state.loadedAt === null || state.timeZone === null) return null;
+  return t("home.usageToday.stale", {
+    time: zonedTime(state.loadedAt.toISOString(), intl, state.timeZone),
+  });
+}

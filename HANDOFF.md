@@ -172,3 +172,8 @@ Independent review of b98780d: CHANGES REQUIRED; all fixed in this PR by the coo
 - R7: an account with exact and estimated usage shows both amounts.
 - R8: after the period end with a clock ahead of the server, retry every 30 s, not every second.
 Verification: server 409/409, desktop 472 passed / 11 skipped (e2e incl.), ui 66, i18n 10209; governance, format, lint, typecheck clean.
+
+Fix-verification (99f7c61) left R2 and R5 open; fixed:
+- R2: the no-price sentence is a `<span>` (inherits RTL) in the Run header and Run Row; a `<bdi>` with dir=auto resolved LTR from the leading token count. `s04-run-unpriced.ar.*` now reads right to left; `ui.test.tsx` asserts no bdi.
+- R5: `staleNotice()` in `usage-present.ts` with tests (seen failing first); AR copy «تعود هذه الأرقام إلى …» (N1).
+Verification: desktop 474 passed / 11 skipped (e2e incl.), ui 66, i18n 10209; lint, typecheck, format, governance clean.

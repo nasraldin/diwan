@@ -186,7 +186,9 @@ export function RunView({
                   {cost.text}
                 </bdi>
               ) : (
-                <bdi className="dw-run-header__cost-text">{cost.text}</bdi>
+                // A span, not a bdi: it inherits the page's direction; dir=auto would take LTR from the
+                // leading token count.
+                <span className="dw-run-header__cost-text">{cost.text}</span>
               )}
               {!ended && !paused && (
                 <CapsuleButton disabled={busy} onClick={() => void act(() => api.pauseRun(run.id))}>

@@ -17,7 +17,7 @@ import { agentOf } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
 import { StartRunDialog } from "./start-run.js";
-import { runCostShort, zonedTime } from "./usage-present.js";
+import { runCostShort, staleNotice } from "./usage-present.js";
 import { AccountCard, useUsage } from "./usage-view.js";
 
 /**
@@ -28,6 +28,7 @@ import { AccountCard, useUsage } from "./usage-view.js";
 function UsageToday({ runners }: { runners: Runner[] }): React.JSX.Element {
   const { t, intl } = useT();
   const { summary, failed, loadedAt } = useUsage();
+  const stale = staleNotice({ failed, loadedAt, timeZone: summary?.timeZone ?? null }, t, intl);
   return (
     <aside className="dw-page__rail" aria-labelledby="usage-today">
       <div className="dw-section__head">
@@ -43,12 +44,10 @@ function UsageToday({ runners }: { runners: Runner[] }): React.JSX.Element {
           {t("home.usageToday.open")}
         </CapsuleButton>
       </div>
-      {failed && summary !== null && loadedAt !== null && (
+      {stale !== null && (
         // Kept figures are said to be old, with their time (as on S08); Diwan tries again itself.
         <p className="dw-account__caption" data-tone="warning" role="status">
-          {t("home.usageToday.stale", {
-            time: zonedTime(loadedAt.toISOString(), intl, summary.timeZone),
-          })}
+          {stale}
         </p>
       )}
       {summary === null ? (

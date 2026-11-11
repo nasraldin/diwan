@@ -7,6 +7,7 @@ import {
   formatTokens,
   formatUsd,
   runCostShort,
+  staleNotice,
   limitCaption,
   totalsCost,
   usageWindow,
@@ -132,5 +133,25 @@ describe("an account's latest limit", () => {
         limitCaption({ at: "2026-11-10T00:41:00.000Z", resetAt }, asOf, "Asia/Dubai", "en-GB"),
       ).toEqual({ key: "usage.limit.at", values: { time: "04:41" }, ahead: false });
     }
+  });
+});
+
+describe("Home's Usage today when a refresh fails (review R5)", () => {
+  const t = (key: string, values?: Record<string, unknown>) =>
+    `${key}${values === undefined ? "" : `:${String(values["time"])}`}`;
+  const loadedAt = new Date("2026-11-12T10:02:00.000Z");
+
+  it("says the kept figures are old, with the time they are from on the owner's clock", () => {
+    expect(staleNotice({ failed: true, loadedAt, timeZone: "Asia/Dubai" }, t, "en")).toBe(
+      "home.usageToday.stale:14:02",
+    );
+  });
+
+  it("says nothing while the figures are fresh, or when nothing was loaded yet", () => {
+    expect(staleNotice({ failed: false, loadedAt, timeZone: "Asia/Dubai" }, t, "en")).toBeNull();
+    expect(
+      staleNotice({ failed: true, loadedAt: null, timeZone: "Asia/Dubai" }, t, "en"),
+    ).toBeNull();
+    expect(staleNotice({ failed: true, loadedAt, timeZone: null }, t, "en")).toBeNull();
   });
 });
