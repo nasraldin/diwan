@@ -46,11 +46,15 @@ The owner published the library. In the Desktop App file a new section **Theme t
 
 **They show the themes now, by a workaround.** After the owner accepted the update, the file's layers were still bound to the earlier copy of the Color collection (two modes). In the 16 trial frames every colour-bound fill and stroke was rebound to the published variable of the same key (315 layers per Board frame, 227 per Home frame, none failed), and each frame's mode was set on the published collection. Looked at: the whole section (`theme-trials-overview.png`), Red–green · Light and High contrast · Dark (`board-high-contrast-dark.png`) close up.
 
-**The rest of the Desktop App file is still on the earlier copy of the colour variables.** Its screens look right in Light and Dark, but no frame outside this section can use a theme or an accent until its colours move to the published variables. Either the pending variable update is accepted in Figma's Libraries panel, or the same rebinding is run across the file.
+**The whole Desktop App file now uses the published colour variables.** After the owner accepted the update a second time, about nine in ten colour bindings had moved by themselves; the rest (fills set directly on instances) still pointed at the earlier copy. Those were rebound page by page to the published variable of the same key: about 21,000 bindings on 14 pages, none failed (the first-run page needed none). A recount of every fill and stroke in one frame on each of six pages found none left on the earlier copy. No Arabic text was lost this time.
+
+Two screens that were never touched by the workaround prove it: setting only the mode on a copy of the Run screen (Red–green · Dark, `253:207617`, `run-red-green-dark.png`) and of an Arabic Settings frame (Blue–yellow · Light, `253:207713`, `settings-ar-blue-yellow-light.png`) themes them fully. Both were looked at.
+
+Seen in the Run trial: the tile behind the "ran tests" step stays green. Tile colours are not status colours and no theme changes them; whether they should follow a colour-vision theme is undecided.
 
 ### What the first whole-screen trial changed
 
-On the Board in Red–green · Light the *needs you* colour (an olive brown chosen by the search) made the most urgent card look muted (`board-red-green-light-before-amber.png`). It is now a darker amber-brown, `#804d00`, with a warm subtle background. The cost: its smallest difference from another status under protanopia falls from 29.8 to 14.2 (`scripts/cvd4.py`), still above today's 11.5. The library holds the new value but has **not been published since**, so the trial frame still shows the olive.
+On the Board in Red–green · Light the *needs you* colour (an olive brown chosen by the search) made the most urgent card look muted (`board-red-green-light-before-amber.png`). It is now a darker amber-brown, `#804d00`, with a warm subtle background. The cost: its smallest difference from another status under protanopia falls from 29.8 to 14.2 (`scripts/cvd4.py`), still above today's 11.5. The library was published again and the published value is now `#804d00`; the Red–green · Light Board trial was not looked at again after that.
 
 ## Not done: still owed by DIW-779
 
