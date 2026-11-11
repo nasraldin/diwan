@@ -9,8 +9,13 @@ export interface RunProgress {
   inputTokens: number;
   outputTokens: number;
   cacheTokens: number;
+  /** Sum of the priced usage, in micro-dollars so sums stay exact. */
   costMicroUsd: number;
   usageExact: boolean;
+  /** Some usage had no known price (`costUsd: null`): the run's cost is unknown. */
+  costUnpriced: boolean;
+  /** A sum reached 2^53 − 1 and stopped there (`RunUsage.capped`): the figures are a lower bound. */
+  usageCapped: boolean;
   checkpointSha: string | null;
   lastEventSeq: number;
   pauseReason: RunPauseReason | null;
@@ -21,6 +26,26 @@ export interface RunProgress {
 const ENDED: ReadonlySet<RunState> = new Set(["handed_off", "succeeded", "failed", "cancelled"]);
 /** States the agent's next step moves back to Running: it started, or its question was answered. */
 const RESUMES_ON_PROGRESS: ReadonlySet<RunState> = new Set(["queued", "starting", "waiting"]);
+
+/** Dollars to whole micro-dollars (the unit every sum is kept in). */
+export const toMicroUsd = (usd: number): number => Math.round(usd * 1_000_000);
+
+/**
+ * Runners before DIW-114 sent Codex usage as `costUsd: 0, exact: false`, meaning “no price”
+ * (Codex reports no model). Read that as unpriced (`costUsd: null`), as migration 0006 does for
+ * stored events, so a runner on another machine that is not updated yet never shows $0.00.
+ */
+export function unpricedLegacyUsage(adapter: string, event: RunEvent): RunEvent {
+  if (
+    event.type !== "usage" ||
+    adapter !== "codex" ||
+    event.payload.costUsd !== 0 ||
+    event.payload.exact
+  ) {
+    return event;
+  }
+  return { ...event, payload: { ...event.payload, costUsd: null } };
+}
 
 export const isEnded = (state: RunState): boolean => ENDED.has(state);
 
@@ -59,13 +84,21 @@ export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
     case "question":
       if (!ended && next.state !== "paused") next.state = "waiting";
       break;
-    case "usage":
-      next.inputTokens += event.payload.inputTokens;
-      next.outputTokens += event.payload.outputTokens;
-      next.cacheTokens += event.payload.cacheTokens;
-      next.costMicroUsd += Math.round(event.payload.costUsd * 1_000_000);
+    case "usage": {
+      const add = (sum: number, value: number): number => {
+        const total = sum + value;
+        if (total <= Number.MAX_SAFE_INTEGER) return total;
+        next.usageCapped = true;
+        return Number.MAX_SAFE_INTEGER;
+      };
+      next.inputTokens = add(next.inputTokens, event.payload.inputTokens);
+      next.outputTokens = add(next.outputTokens, event.payload.outputTokens);
+      next.cacheTokens = add(next.cacheTokens, event.payload.cacheTokens);
+      if (event.payload.costUsd === null) next.costUnpriced = true;
+      else next.costMicroUsd = add(next.costMicroUsd, toMicroUsd(event.payload.costUsd));
       next.usageExact &&= event.payload.exact;
       break;
+    }
     case "rate_limited":
       if (!ended && next.state !== "paused") next.state = "rate_limited";
       break;

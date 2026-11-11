@@ -13,6 +13,7 @@ import {
 import {
   RUN_EVENT_TEXT_MAX,
   type RunOutcome,
+  RunUsageDelta,
   type RunSpec,
   type RunnerCommandError,
 } from "@diwan/contracts";
@@ -30,6 +31,37 @@ import { BranchExistsError, type HomeFolder, PathGuardError, WorktreeError } fro
 import { type KeyStore, KeyStoreError } from "./keystore.js";
 import type { Outbox, RunOutbox } from "./outbox.js";
 import { Redactor, SecretRegistry, redactingLogger } from "./redact.js";
+
+/**
+ * A `usage` event as the server can count it. Usage comes from agent output, which is untrusted:
+ * one outside the contract's bounds (`USAGE_EVENT_MAX_TOKENS`, `USAGE_EVENT_MAX_COST_USD`), or
+ * not a count at all, would be refused by the server and block the run's events behind it. It
+ * is not counted: it becomes an `error` (`USAGE_OUT_OF_RANGE`) on the run's timeline, and a
+ * warning with the figures the agent reported in the runner log. Other events pass unchanged.
+ */
+export function countableUsage(event: AdapterEvent, log: Logger): AdapterEvent {
+  if (event.type !== "usage") return event;
+  const checked = RunUsageDelta.safeParse(event.payload);
+  if (checked.success) return event;
+  const reported = JSON.stringify(event.payload);
+  log.warn(
+    {
+      code: "USAGE_OUT_OF_RANGE",
+      reported,
+      issues: checked.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.code}`),
+    },
+    "agent reported usage outside the bounds; not counted",
+  );
+  return {
+    type: "error",
+    payload: {
+      // The figures are agent output: they stay in the runner log, not on the timeline.
+      message: "The agent reported usage Diwan can’t count; it is not included in the run’s usage.",
+      retryable: false,
+      code: "USAGE_OUT_OF_RANGE",
+    },
+  };
+}
 
 /** Unacked event bytes one run may hold before it is paused (64 MiB). */
 export const OUTBOX_RUN_MAX_BYTES = 64 * 1024 * 1024;
@@ -777,7 +809,7 @@ export class RunManager {
           break;
         }
         if (event.type === "rate_limited") result.limited = true;
-        await this.emit(outbox, redactor, event);
+        await this.emit(outbox, redactor, countableUsage(event, log));
         guard.check();
       }
     } catch (error) {

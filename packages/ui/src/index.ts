@@ -35,7 +35,9 @@ export {
   type InlineAlertTone,
 } from "./inline-alert.js";
 export { KeyValueRow, type KeyValueRowProps } from "./key-value-row.js";
+export { KpiTile, type KpiTileProps } from "./kpi-tile.js";
 export { LanguageSwitch, type LanguageSwitchProps } from "./language-switch.js";
+export { Progress, type ProgressProps } from "./progress.js";
 export { RunRow, type RunRowProps } from "./run-row.js";
 export { type Status, StatusBadge, type StatusBadgeProps } from "./status-badge.js";
 export { type TabItem, Tabs, type TabsProps } from "./tabs.js";

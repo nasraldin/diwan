@@ -276,3 +276,7 @@
 .dw-terminal__screen {
   padding: 12px 14px;
 }
+/* A cost that is a sentence (no price), not a figure: the page's font and direction. */
+.dw-run-row__cost--text {
+  font-family: var(--dw-font-sans);
+}

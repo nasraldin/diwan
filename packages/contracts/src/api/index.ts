@@ -28,6 +28,7 @@ import {
 } from "./runners.js";
 import { getRun, listRunEvents, listRuns, pauseRun, resumeRun, startRun, stopRun } from "./runs.js";
 import { getHealth } from "./system.js";
+import { getUsage } from "./usage.js";
 
 export * from "./route.js";
 export * from "./errors.js";
@@ -40,6 +41,7 @@ export * from "./devices.js";
 export * from "./runners.js";
 export * from "./runner-channel.js";
 export * from "./runs.js";
+export * from "./usage.js";
 export * from "./workspaces.js";
 
 /** Every HTTP route, in the order OpenAPI lists them. The server registers each one. */
@@ -81,4 +83,5 @@ export const apiRoutes = [
   stopRun,
   listWorkspaces,
   createWorkspace,
+  getUsage,
 ] as const;

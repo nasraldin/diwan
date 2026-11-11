@@ -17,6 +17,7 @@ import { Home } from "./home.js";
 import { useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
 import { SignIn, StartingSurface, UnreachableSurface } from "./sign-in.js";
+import { UsageView } from "./usage-view.js";
 
 /** The Mac's own timezone, for B1 and B2 (the owner can change it in B2). */
 const systemTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -256,6 +257,8 @@ function SignedIn({ ownerName }: { ownerName: string }): React.JSX.Element {
   });
   return route.page === "run" ? (
     <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />
+  ) : route.page === "usage" ? (
+    <UsageView runners={runners} activeRuns={runs ?? []} />
   ) : (
     <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
   );
