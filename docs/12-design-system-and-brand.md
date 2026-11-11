@@ -73,7 +73,7 @@ Design language: **macOS 27 / iOS 27 Liquid Glass** — floating glass sidebar a
 
 **v0.3 review changes:** accent moved from lapis to **Diwan Indigo** (`indigo/600` #4B47E6 light, `indigo/500` #5F5CE8 dark — white text 6.3:1 / 5.0:1); `text/tertiary` raised to #5E6573 / #9AA1AE so every text tier passes 4.5:1; status badges carry an icon + word, never colour alone; primary buttons get a soft indigo shadow; the brand gradient is reserved for Diwan itself (avatar ring, setup progress, welcome glow).
 
-Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR.
+Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR. The Terminal part follows the theme like every other part (since 11 November 2026; before that it was always dark); Arabic text inside its left-to-right frame is specified in [terminal](platform/terminal.md).
 
 | Page | Components |
 |---|---|

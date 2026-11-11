@@ -692,6 +692,27 @@ The owner asked for nothing to be missed from idea to running product. [Coverage
 | DIW-856 | Approved | The command line | DIW-855; DIW-407 | S |
 | DIW-857 | Approved | Outgoing webhooks | DIW-854; DIW-301 | M |
 
+## Terminal and companion tools
+
+On 11 November 2026 the owner reported that the terminal's header ignores the dark theme, and stated three things: the terminal must be a real terminal usable anywhere, with the owner's shell and plugins; its frame stays left to right in Arabic while Arabic text inside it is fully supported; and it, like the Notch, must also work by itself. Specified in [terminal](platform/terminal.md) (FR-107) and [companion tools](platform/companion-tools.md) (FR-108), with the [implementation plan](superpowers/plans/2026-11-11-terminal.md).
+
+DIW-860–863 need only what is built today. **None of this moves ahead of [What to build next](#what-to-build-next).**
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-860 | Approved | The terminal follows the theme: tokens instead of fixed dark values in the built component | — | S |
+| DIW-861 | Approved | Decision record for companion tools: packaging, how a standalone tool reaches Diwan, the package boundary | — | S |
+| DIW-862 | Approved | Measure Arabic joining and ordering in terminal engines against a fixture set; choose the approach | — | M |
+| DIW-863 | In progress: the library part follows the theme and the files were audited ([evidence](design-evidence/DIW-863/README.md)); the panel, tabs and Arabic examples are owed | Design the terminal | — | M |
+| DIW-864 | Approved | Contracts for terminal sessions and the `terminal.open` policy action | — | S |
+| DIW-865 | Approved | Runner pseudo-terminal and the owner's login shell | DIW-864 | M |
+| DIW-866 | Approved | `packages/terminal`: the terminal component, with no dependency on the control plane | DIW-860 | M |
+| DIW-867 | Approved | Arabic display: joined letters and ordered lines over an unchanged buffer | DIW-862, DIW-866 | L |
+| DIW-868 | Approved | Arabic input, cursor, selection, copy and search | DIW-867 | M |
+| DIW-869 | Approved | Open a terminal anywhere: project, run workspace, machine, folder; tabs; policy and activity log | DIW-863–866 | M |
+| DIW-870 | Approved | Shell integration without editing the owner's files | DIW-869 | S |
+| DIW-871 | Approved | The standalone terminal | DIW-861, DIW-869 | M |
+
 ## Audit follow-up tasks
 
 Found by the repository foundation audit (PR #49). The owner approved them on 11 November 2026. Each is its own pull request unless its row says it was delivered here; none is scheduled ahead of [What to build next](#what-to-build-next) except where a row says so.

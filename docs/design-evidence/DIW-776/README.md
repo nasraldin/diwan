@@ -156,3 +156,5 @@ The owner reported that the window controls are off-centre in the collapsed side
 ## Arabic
 
 Section names follow the glossary where it has the term (الإعدادات، الوكلاء، المشاريع، الأجهزة، شريط for the Notch). The new names («تسجيل الدخول والأمان»، «الميزات التجريبية»، «الاستقلالية والسياسات»، «الأجهزة والمفاتيح»، «المهارات والاتصالات»، «الخصوصية والبيانات»، «سجل النشاط») are proposals for the owner to confirm; they enter the glossary with their catalog keys in the build task.
+
+After the owner published the library, a collapsed frame was looked at in the Desktop App file (`128:109566`, AR·Light): the window controls sit centred in the 72 px rail, 10 px each side ([image](collapsed-controls-ar-light.png)).

@@ -29,7 +29,7 @@ Page **04 · Agents & Runs**, section `101:53202`, a new last row *S04 · Run ·
 
 Two faults were found and fixed while drawing it: the thread named `cancel.ts`, line 42, while the diff shown was `refund.ts`; and the reply field ran into the composer, so the frame shows the tab scrolled past the file list.
 
-The thread sits under the whole hunk, not between line 128 and line 129; a thread opened between two lines of a longer diff, and the marker on a line that has a thread, are still owed.
+Later the same day the thread was moved between line 128 and line 129, where it belongs ([image](thread-between-lines-ar-light.png)), and the library's Diff Line gained a *Show thread* property that puts a marker at the end of a line. The marker is not yet switched on in these frames: it needs the library to be published first.
 
 ## Not done: still owed by DIW-843
 
