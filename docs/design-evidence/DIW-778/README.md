@@ -27,6 +27,10 @@ Over *Privacy and data*: EN·Light `271:49956`, EN·Dark `271:50046`, AR·Light 
 
 **Corrected:** the note here first called three faults library gaps. That was wrong: the library *Dialog* already has a Destructive type with the typed confirmation, and the frames had used the Confirm type. They now use Destructive: an alert icon, "Type erase to confirm", and a danger-toned button. Looked at AR·Light (`erase-confirmation-destructive-ar-light.png`); the other three were checked by reading their text back.
 
+## Storage
+
+Under *Privacy and data*: EN·Light `286:51552`, EN·Dark `286:51866`, AR·Light `286:52178`, AR·Dark `286:52518`. What Diwan occupies by kind, free space, clean-up with what it frees, and what is never removed. Sizes in Arabic follow the confirmed rule («2.1 غيغابايت»). Looked at AR·Dark (`storage-ar-dark.png`).
+
 ## Not done
 
 - **Only the default state of each section.** No hover, focus, error, loading or empty state, and none of the screens a button opens (the passkey list, the theme editor, the shortcut recorder, the device list, the erase confirmation and so on).

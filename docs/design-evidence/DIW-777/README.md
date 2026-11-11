@@ -33,6 +33,15 @@ Looked at *Sign-in and security* EN·Light (`sign-in-and-security-en-light.png`)
 
 Built from *Settings Control Row*. Looked at Devices (EN·Light) and Passkeys (AR·Light). Each has a back button at the leading edge of the close row (`passkeys-back-en-light.png`); in Arabic it sits on the right and points right.
 
+## More sub-screens
+
+| Screen | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Security history: a filter, export, events by day (sign-ins and a failure, lock and unlock, a new device, a machine added) | `286:50438` | `286:50755` | `286:51068` | `286:51312` |
+| Change a shortcut: the current and the new keys, a conflict named before saving, turn off, reset, system-reserved keys refused | `286:52854` | `286:53170` | `286:53486` | `286:53826` |
+
+Looked at Change a shortcut (EN·Light, `change-shortcut-en-light.png`). Security history was not looked at. Each has the back button; a check confirmed its arrow points left in English and right in Arabic on all twenty sub-screen frames.
+
 ## Not done
 
 - **Only the default state of each section.** No hover, focus, error, loading or empty state, and none of the screens a button opens (the passkey list, the theme editor, the shortcut recorder, the device list, the erase confirmation and so on).

@@ -12,6 +12,12 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 
 **Checked:** Looked at EN·Light (`discussion-en-light.png`).
 
+## Second screen: threads in place
+
+Page **03 · Task detail**, a new row *Discussion*: EN·Light `285:21615`, EN·Dark `285:21881`, AR·Light `285:22141`, AR·Dark `285:22407`. The threads sit inside the task sheet, under the Activity tab: an open thread on a line of a file with a person, an agent and a mention, and Resolve; a resolved thread with Reopen; a code host review comment; a reply field that says an agent can do only what the author may ask. This is where discussion lives; the standalone page drawn first (S24) is a reference for the content only. Looked at EN·Light and AR·Dark.
+
+Open: whether discussion is its own tab or part of Activity (drawn under Activity); threads on the diff itself and on a run; the mention picker. The thread heading upper-cases a file name (CANCEL.TS) because the *Section Header* style upper-cases Latin text.
+
 ## Not done: still owed by DIW-843
 
 - Threads **in place** on the task detail, the run and the diff (this is drawn as a page of its own, which is not where they will live); the mention picker; edited and deleted comments; no access.
