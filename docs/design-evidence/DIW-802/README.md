@@ -9,6 +9,8 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 | Library, empty | same section | `243:9932` | `243:10139` | `243:10345` | `243:10558` |
 | Library, Images tab: three images, breadcrumb *Images* | same section | `291:10103` | `291:10333` | `291:10563` | `291:10793` |
 | Library, no results: Exports with *Last 7 days*, *Clear filters* | same section | `291:11023` | `291:11222` | `291:11421` | `291:11620` |
+| Library, item menu: open, show where it came from, download, favourite, delete | same section | `294:11500` | `294:11848` | `294:12205` | `294:12570` |
+| Library, delete refused: names the gate and the task, *Show the gate* | same section | `294:11779` | `294:12121` | `294:12484` | `294:12843` |
 
 The Library frames add a **Library** item to the sidebar after Usage.
 
@@ -24,7 +26,9 @@ Looked at Activity in EN·Light and AR·Dark (the activity card had collapsed to
 
 - Activity: the weekly and cumulative views, a day selected with its runs, empty, loading, could not load, the table view for screen readers, each theme.
 - "How you work" with the model line absent, and the skills and connections lines.
-- Library: the list view, the other three tabs with content, search, an item's detail and viewer, favourite, a refused delete that names the gate.
+- Library: the list view, the other three tabs with content, search, an item's viewer, a favourite shown on an item. The item menu is built from Menu Items in a local frame, and the item shows no *more* button to open it from.
+
+The item menu and the refused delete were looked at in EN·Light ([menu](library-item-menu-en-light.png), [refused](library-delete-refused-en-light.png)) and the refused delete in AR·Dark; the rest were not looked at one by one.
 
 Added later the same day: the Images tab and the no-results state, looked at in AR·Light ([image](library-images-ar-light.png)) and EN·Dark ([image](library-no-results-en-dark.png)); the other six frames were not looked at one by one. Two faults were found and fixed while drawing them: the breadcrumb still said *All*, and the Arabic grid started from the left once it held fewer than four items. The screen specification is [S18](../../screens/S18-library.md).
 

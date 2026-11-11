@@ -17,7 +17,7 @@ Built with the section builder of DIW-777 (`../DIW-777/scripts/sections.js`) and
 
 ## Checked
 
-Looked at *Review before install* in EN·Light and *Discover* in AR·Dark. The other eighteen frames were not looked at one by one. Of the three states added later: *Source unreachable* in EN·Light, *Install refused* in AR·Dark and *Connection states* in AR·Light ([1](source-unreachable-en-light.png), [2](install-refused-ar-dark.png), [3](connection-states-ar-light.png)); the other nine were not looked at one by one.
+Looked at *Review before install* in EN·Light and *Discover* in AR·Dark. The other eighteen frames were not looked at one by one. Of the three states added later: *Source unreachable* in EN·Light and again in AR·Light after its icon was corrected, *Install refused* in AR·Dark and *Connection states* in AR·Light ([1](source-unreachable-ar-light.png), [2](install-refused-ar-dark.png), [3](connection-states-ar-light.png)); the other nine were not looked at one by one.
 
 ## Not done: still owed by DIW-815
 
