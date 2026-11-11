@@ -36,8 +36,8 @@ Diwan has a terminal tab that shows what a run did. The owner asked for more: a 
 
 - **Open in:** the current project (its folder), a run's workspace (its worktree, read-only while the agent works; typing needs *Take over*, P13), a machine (the owner's home folder there), and a folder the owner picks.
 - **Opened from:** the command palette, a project's menu, the Run view's Terminal tab, a machine's row, and a keyboard shortcut.
-- **The panel** is docked at the bottom of whatever page is open; it is not a page of its own (drawn so on 11 November 2026, for the owner to confirm).
-- **Tabs** inside the terminal panel, each with where it runs. A tab survives closing the panel; it ends when the owner closes it, the shell exits or the machine disconnects.
+- **The panel** is docked at the bottom of whatever page is open; it is not a page of its own (confirmed by the owner on 11 November 2026).
+- **Tabs** inside the terminal panel, each named by where it runs (the project, the run or the machine); the shell and folder are in the terminal's header (confirmed by the owner on 11 November 2026). A tab survives closing the panel; it ends when the owner closes it, the shell exits or the machine disconnects.
 - **The shell** is the owner's login shell on that machine, started as a login, interactive shell, so their own configuration, prompt and plugins load. Diwan does not edit their configuration files.
 - **Shell integration** is optional and added without touching the owner's files: the current folder and command boundaries are reported by the shell, so the tab title, *open here* and "jump to the previous command" work.
 - **Ordinary terminal behaviour:** 256 and true colour, resize, scrollback, search, copy and paste, links, and full-screen programs (an editor, a pager).
@@ -67,7 +67,7 @@ The shell always runs on a runner, including on the Mac that hosts the app, wher
 
 The rule has two halves, and both hold at once.
 
-**The frame is left to right, always.** Prompt, columns, line numbers, scrollbar and cursor home do not mirror when the app language is Arabic. The header's status line is the only translated text, and it is isolated so it reads right to left inside the left-to-right frame.
+**The frame is left to right, always.** Prompt, columns, line numbers, scrollbar and cursor home do not mirror when the app language is Arabic. The header's status line is the only translated text, and each translated part of it is isolated so it reads right to left inside the left-to-right frame, including a phrase with a Latin word inside it («جهاز Mac هذا»).
 
 **Arabic text is correct.**
 
