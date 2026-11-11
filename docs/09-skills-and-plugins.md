@@ -4,6 +4,8 @@
 
 Write a skill, rule or MCP configuration **once** and have every agent that should use it receive it in its own native format.
 
+Marketplaces, installing with review, permissions, building and publishing are specified in [extensions](platform/extensions.md) (FR-96, approved in direction on 11 November 2026). This document stays the specification of the registry and of compilation.
+
 ## 2. Registry
 
 | Field | Notes |

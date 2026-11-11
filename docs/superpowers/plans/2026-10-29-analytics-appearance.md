@@ -1,6 +1,6 @@
 # Analytics and appearance library implementation plan
 
-> **For agentic workers:** Use superpowers:executing-plans for sequential MCP work. Do not parallelize canvas mutations.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../AGENTS.md) and the [engineering standards](../../engineering/engineering-standards.md), task by task in order. No skill is required: none is adopted ([AI skills](../../engineering/ai-skills.md)). Do the Figma (MCP) work in sequence; never run canvas changes in parallel.
 
 **Goal:** Build the screenshot-derived reusable components approved by the owner, preserving Diwan's existing identity and unpublished assets.
 

@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+> **Implementation status:** this document includes the target architecture. The [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) separates existing source from planned features. In particular, Temporal workflows, code-host connectors, the Assistant and general notification delivery are not implemented; the policy engine is standalone.
+
 ## 1. Three planes
 
 ```mermaid
@@ -37,7 +39,7 @@ flowchart TB
   WF --> NOTI
   NOTI --> APNS --> I
   R1 & R2 & R3 <-- outbound WebSocket --> API
-  WF <-- activities --> R1 & R2 & R3
+  %% Runners receive commands through the API RunnerHub, not as Temporal workers.
   R1 & R2 & R3 <--> GH
   API <-- webhooks --> GH
 ```
@@ -54,7 +56,7 @@ flowchart TB
 
 ### 2.1 API server (`apps/server`)
 - REST (OpenAPI generated from Zod schemas in `packages/contracts`) + WebSocket stream of events.
-- Auth: one owner account with a session per device ([ADR-0014](adr/0014-owner-account-and-device-sessions.md), §2.1a). All traffic over Tailscale.
+- Current auth: one owner account with a session per device ([ADR-0014](adr/0014-owner-account-and-device-sessions.md), §2.1a), deployed privately using the documented network controls. Team access and deployment options follow [ADR-0016](adr/0016-community-and-enterprise.md) and §7; they are not implemented yet.
 - Publishes every state change as an event on the WebSocket (`task.updated`, `run.event`, `approval.created`, `notification.created`, `runner.updated`, `provider_account.updated`, …).
 - Sends APNs pushes and exposes webhooks for code hosts (GitHub, GitLab) and Telegram.
 
@@ -70,6 +72,7 @@ Each route declares who may call it (`auth` in `defineRoute`): **public** (anyon
 | `getAuthStatus` | `GET /v1/auth/status` | public | `AuthStatus { ownerExists, setupCodeRequired }` |
 | `createOwner` | `POST /v1/owner` | public | 201 `CreateOwnerResult` (signs in, returns the first 10 recovery codes once); 403 `setup_code_required`; 409 `owner_exists` |
 | `getOwner` | `GET /v1/owner` | owner | `Owner` |
+| `updateOwner` | `PATCH /v1/owner` | owner | `Owner` with the `timezone`, `workingHours` or `updatePreference` sent (first run B2, Settings); publishes `owner.updated`; 400 `validation.nothingToUpdate` for an empty body |
 | `signInWithPassword` | `POST /v1/auth/sign-in/password` | public | `SignInResult`; 401 `unauthorized` or `totp_required`; 429 `too_many_attempts` |
 | `signInWithRecoveryCode` | `POST /v1/auth/sign-in/recovery-code` | public | `SignInResult` (uses the code up); 401; 429 |
 | `getPasskeySignInOptions` | `POST /v1/auth/sign-in/passkey/options` | public | `PasskeySignInOptions { challengeId, options }`; 429 `challenge_rate_limited` after 60 anonymous challenges in a rolling 60 s |
@@ -99,9 +102,11 @@ Each route declares who may call it (`auth` in `defineRoute`): **public** (anyon
 | `pauseRun` | `POST /v1/runs/{runId}/pause` | owner | The paused `Run`; 409 `run_not_active` when it already ended or is paused |
 | `resumeRun` | `POST /v1/runs/{runId}/resume` | owner | 201: a new `Run` on the same branch, sandbox and machine that continues from the paused or failed run's checkpoint and `HANDOFF.md` (`handoffFrom`); the old run becomes `handed_off` (S04 Resume and Retry) |
 | `stopRun` | `POST /v1/runs/{runId}/stop` | owner | The `Run`; it ends `cancelled` when the machine reports it. A paused run (no agent left) is cancelled at once |
+| `listWorkspaces` | `GET /v1/workspaces` | owner | `WorkspaceList`, oldest first (empty until first run B3) |
+| `createWorkspace` | `POST /v1/workspaces` | owner | 201 `Workspace` (`CreateWorkspaceRequest { name, color, icon, defaultPresetId }`: a `tile/*` colour and an icon of the B3 picker); 409 `workspace_exists` when a workspace has that name, ignoring case (each has its folder `~/Diwan/<Workspace>`); publishes `workspace.updated` |
 | — | `GET /v1/runners/connect` (WebSocket) | runner key | The runner channel ([§2.4](#24-runner-appsrunner), [ADR-0015](adr/0015-runner-identity-and-channel.md)) |
 
-Every error is an `ApiError { code, issues[], retryAfterSeconds }`; `ApiErrorCode` lists the codes (`bad_request` · `forbidden` · `not_found` · `cursor_ahead` · `unavailable` · `internal` · `unauthorized` · `session_locked` · `owner_exists` · `too_many_attempts` · `challenge_rate_limited` · `totp_required` · `setup_code_required` · `no_passkey` · `reauth_required` · `two_step_enabled` · `enrollment_invalid` · `runner_unavailable` · `run_refused` · `run_not_active`). `issues[].message` is an i18n key (`validation.*`, picked with `validationMessageKey`), never English. A stream cursor is checked before the WebSocket upgrade: invalid → 400; past the end of the log (the database was restored or reset) → 409 `cursor_ahead`, and the client starts again from 0. `listEvents` answers the same 409. A stored event that no longer matches `DomainEvent` stops readers with a logged `StoredEventError` (500 / close 1011) rather than being skipped.
+Every error is an `ApiError { code, issues[], retryAfterSeconds }`; `ApiErrorCode` lists the codes (`bad_request` · `forbidden` · `not_found` · `cursor_ahead` · `unavailable` · `internal` · `unauthorized` · `session_locked` · `owner_exists` · `too_many_attempts` · `challenge_rate_limited` · `totp_required` · `setup_code_required` · `no_passkey` · `reauth_required` · `two_step_enabled` · `enrollment_invalid` · `runner_unavailable` · `run_refused` · `run_not_active` · `run_already_paused` · `run_not_paused` · `run_still_stopping` · `run_machine_removed` · `workspace_exists`). `issues[].message` is an i18n key (`validation.*`, picked with `validationMessageKey`), never English. A stream cursor is checked before the WebSocket upgrade: invalid → 400; past the end of the log (the database was restored or reset) → 409 `cursor_ahead`, and the client starts again from 0. `listEvents` answers the same 409. A stored event that no longer matches `DomainEvent` stops readers with a logged `StoredEventError` (500 / close 1011) rather than being skipped.
 
 **Bearer tokens.** Clients send `Authorization: Bearer <accessToken>`. Browsers cannot set headers on a WebSocket, so the stream upgrade may carry the token as a subprotocol instead: the client offers both `diwan` and `diwan.bearer.<accessToken>`, and the server selects `diwan` (it never echoes the token-bearing one). The auth hook runs before the upgrade, so a stream without a valid, unlocked session is never opened (401 or `session_locked`). An open stream closes with **4401** when its session ends (signed out, revoked, expired or a reused refresh token): sign in again. It closes with **4423** when the session idle-locks: unlock, then reconnect with the last `seq` received. Revoke and sign-out close streams at once; expiry and the idle lock are checked when the stream opens and at every ping.
 
@@ -165,7 +170,7 @@ Conversation store, per-message routing (quick/deep, account selection, fallback
 - **ProjectProvisionWorkflow**: steps P1–P11 of [17 §6.3](17-first-run-and-project-lifecycle.md), each idempotent, retry from failed step.
 - **CloneWorkflow**: ensures a project clone exists on a machine before its first run there.
 - **DriftCheckWorkflow**: daily host-settings check per project.
-- Activities run on runners (`agent.run`, `git.*`) or on the server (`policy.decide`, `notify.send`, `github.*`).
+- Planned server-side activities send agent/git commands through `RunnerHub`; runners execute them over their outbound WebSocket and are not Temporal workers ([ADR-0015](adr/0015-runner-identity-and-channel.md)). Policy, notification and code-host activities run on the server. `apps/workflows` is currently a scaffold.
 
 ### 2.3 Policy engine (`packages/policy`)
 - Pure, total function `decide(action, context, rules) → Decision { mode, risk, ruleId, scope, lock, chain, refusal, … }`; `explain(decision, t)` renders it; `checkPolicyChange` vets proposed rule changes ([07 §6](07-settings-and-policies.md)).
@@ -263,16 +268,18 @@ Plain Node (no Electron import); the Electron main process (`src/main`) only pas
 - Packaging uses only the pinned programs: each one already in `vendor/` is checked against its own SHA-256 (`programSha256`) before electron-builder copies and signs it, so a stale or altered copy fails the build.
 - Electron fuses: no `ELECTRON_RUN_AS_NODE`, no `NODE_OPTIONS`, no `--inspect`, the app loads only from its asar and checks the asar's integrity, cookies encrypted.
 - The asar integrity check covers only `app.asar`. The unpacked parts (the guard and the rest of the control plane, `@diwan/server` and its dependencies, Postgres) and `vendor/` rely on the app's code signature instead: they are sealed resources of the bundle, so `codesign --verify --deep --strict` fails, and a notarised build is refused by Gatekeeper, if one changes.
-- `grantFileProtocolExtraPrivileges` is off (DIW-113): the window's page is served from the app's own scheme, `diwan://app/` (§2.7c), so no page gets the privileges Chromium gives `file://`.
+- `grantFileProtocolExtraPrivileges` is off (DIW-113): the window's page is served by the main process at `https://app.<rpId>/` (§2.7c), never from `file://`, so no page gets the privileges Chromium gives `file://`.
+- **Passkeys** (DIW-111) only in a build the owner signs with a provisioning profile: `DIWAN_RP_ID`, `DIWAN_TEAM_ID` and `DIWAN_PROVISIONING_PROFILE` together (with `CSC_NAME`) give the app bundle `com.apple.application-identifier`, the team identifier and `keychain-access-groups` `<TEAM_ID>.io.github.nasraldin.diwan.webauthn` (Touch ID), plus Associated Domains `webcredentials:<rpId>` with `DIWAN_PLATFORM_PASSKEYS=1` (iCloud Keychain passkeys; `DIWAN_ASSOCIATED_DOMAINS_DEVELOPER=1` adds `?mode=developer`), embed the profile, and write the RP ID and keychain group under `diwan` in the app's package.json (`src/packaging/passkeys.ts`). Without them the build has password and recovery codes only. [14 §5](14-security-and-privacy.md) has the owner's steps.
 - Signing and Gatekeeper: [14 §5](14-security-and-privacy.md). `apps/desktop/scripts/fresh-mac-check.sh` is the check for a fresh Mac (no Homebrew, Node.js or Docker; start, quit, start again, force-quit, start again).
 - Limits: one architecture per build (the vendored programs are fetched for the build Mac). The Postgres libraries are copied as files, not links (their package ships them that way), so the app is about 875 MB unpacked, 333 MB zipped.
 
 #### 2.7c Desktop shell (`apps/desktop/src/renderer`, DIW-113)
-- **Page.** React + Vite, built to `dist/renderer` and served by `protocol.handle("diwan")` from that folder only (`src/main/protocol.ts`: a path that leaves it or a type the page never loads is a 404; every answer carries the CSP `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'`). The route lives in the hash (`#/`, `#/runs/<id>`), so the page URL never changes; the IPC bridge answers only `diwan://app/index.html` in the main frame. Fonts (Geist, Geist Mono, Readex Pro) are bundled. DOM types are in `src/renderer/tsconfig.json` and `packages/ui` only.
+- **Page.** React + Vite, built to `dist/renderer` and served at `https://app.<rpId>/` from that folder only. The window has its own session partition (`persist:diwan-app`) whose `https` handler answers only that origin (`src/main/protocol.ts`: another origin, a path that leaves the folder or a type the page never loads is a 404; `http` is refused) and every answer carries the CSP `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'`, so the page reaches no network: the API goes through the IPC bridge. Behind the CSP, the partition cancels every request that is not its own origin or a `data:` image (`webRequest.onBeforeRequest`, WebSockets included, which `protocol.handle` does not see) and refuses every browser permission (camera, location, notifications, devices, clipboard read). The origin is https under the WebAuthn RP ID because Chromium runs `navigator.credentials` only there: a custom scheme (`diwan://`, DIW-113) is refused, and so is the RP ID `localhost` from `https://app.localhost` (DIW-111 spike). The RP ID comes from `DIWAN_RP_ID` (development), else `diwan.rpId` in the packaged package.json, else `diwan.localhost`, a name that never leaves the Mac (`src/main/relying-party.ts`); the embedded API accepts ceremonies from `https://app.<rpId>` (Touch ID: Chromium reports the page's origin) and `https://<rpId>` (platform passkeys: Apple reports the associated domain). The route lives in the hash (`#/`, `#/runs/<id>`), so the page URL never changes; the IPC bridge answers only `https://app.<rpId>/index.html` in the main frame. Fonts (Geist, Geist Mono, Readex Pro) are bundled. DOM types are in `src/renderer/tsconfig.json` and `packages/ui` only.
 - **Session.** The owner's session belongs to the main process (`src/main/session.ts`): the device key and the rotating refresh token are kept encrypted with `safeStorage` in `session.bin` in the data folder, the access token in memory. The page signs in with the password (`window.diwan.session`), calls only the owner routes in `PAGE_ROUTES` (`window.diwan.api.call`; the main process adds the bearer token, refreshes it once on 401 and signs out when the session is gone or locked) and never sees a token. The main process keeps one event stream (`src/main/event-stream.ts`, token as a subprotocol) and forwards `run.event`, `run.updated` and `runner.updated`; while it is down the page shows Offline. Its position is kept in `event-cursor.json` (per server URL), so a start reads only what it missed; a saved position past the log's end (`cursor_ahead`: the log was reset) starts again from 0. A frame that is not valid JSON or not a frame is logged and ignored.
 - **Errors and free text.** A run `error` with a known `code` shows the desktop's own text in both languages (`run.error.<code>`); any other shows a general sentence with the original English under *Details*, as a left-to-right block. Titles, activity and timeline text from the owner or the agent are isolated (`<bdi>`), so either language reads in its own direction. A paused run's banner gives its `pauseReason`.
 - **Language.** EN/AR is per device (`preferences.json` in the data folder, the Mac's language at first); the Language Switch changes `<html lang dir>` live, and the window controls move to the start side (top right in Arabic).
-- **Not yet:** the embedded runner on this Mac (runs go to any enrolled machine; DIW-112 scans and enrolls this Mac), Touch ID, recovery codes and creating the owner (DIW-111), the composer and Take over (S04), Pause all.
+- **First run** (S12, DIW-111, [17 §3–4](17-first-run-and-project-lifecycle.md)). The window decides what to show from three things the main process owns: where Diwan runs (`connection` in `preferences.json`: none until A2, `this_mac` or `server` with its checked URL; `src/main/connection.ts`), the API's `getAuthStatus`, and the session. No choice yet → A1; no owner → B1 on the chosen place; signed in without a workspace (`listWorkspaces` empty) → B2; owner but signed out → Sign in; otherwise the shell. **The embedded control plane starts only once the owner picks "On this Mac"** (and at every launch after that), so a Mac that uses a server never runs one; the owner fills in B1 while it starts. On this Mac the app hands the embedded server's setup code to `createOwner` itself; on a server the owner types the one `docker compose logs server` printed. The page creates the owner, signs in with a recovery code, and runs the passkey ceremonies through the bridge (`session.createOwner`, `signInWithRecoveryCode`, `passkeySignInOptions` → `navigator.credentials.get` in the page → `signInWithPasskey`, `passkeyRegistrationOptions` → `navigator.credentials.create` → `addPasskey`); the challenge id stays in the main process. The recovery codes reach the page once, for B1c, and are saved through the macOS save panel or the clipboard (`dialog.saveText`, `dialog.copyText`). Signed out, `session.bin` keeps the device credential and the owner's preferred name without a refresh token, so signing in again is a known device and Sign in greets the owner by name. The flow is one state (`src/renderer/first-run/flow.ts`) rendered as a scripted Conversation or as Step by step; nothing in it talks to an AI.
+- **Not yet:** the embedded runner on this Mac (runs go to any enrolled machine; DIW-112 scans and enrolls this Mac), the composer and Take over (S04), Pause all.
 
 - **Web** (`apps/web`): the same React app (shared `packages/ui`) built for the browser; no terminals.
 - **iOS** (`apps/ios`): SwiftUI; generated Swift client from OpenAPI; APNs; ActivityKit; WidgetKit.
@@ -332,6 +339,8 @@ Adapter emits `question` → run status *Waiting* → task shows **Needs you** �
 
 ## 5. Deployment (personal)
 
+**Temporal in production.** The open-source Temporal Service supports self-hosted production deployment; neither production use nor choosing Diwan Enterprise requires a paid Temporal licence. Consumers may optionally use Temporal Cloud. The desktop’s current `temporal server start-dev` configuration is a development service, distinct from the self-hosted server deployment below. Moving to production means configuring and operating the service appropriately, not activating an Enterprise licence. See [Temporal’s production guide](https://docs.temporal.io/production-deployment) and [the stack’s licensing notes](13-tech-stack.md#temporal-production-use-and-licensing). This does not certify Diwan’s unfinished workflows or deployment as production-ready.
+
 ```
 homelab / VPS (Docker Compose, deploy/docker-compose.yaml)
 ├─ postgres       (diwan, temporal, temporal_visibility)
@@ -365,3 +374,26 @@ network: Tailscale tailnet (server, runners, iPhone, laptop)
 | Phone offline | Approvals wait; escalation to the next channel per routing |
 | Embedded part crashes or hangs (Mac mode) | Restarted with backoff; a crash loop stops everything with `crash_loop` and **Try again** (§2.7a) |
 | Desktop app force-quit or crashes (Mac mode) | Guards stop Postgres and Temporal, the API exits; the next start cleans up anything left (§2.7a) |
+
+## 7. Community platform direction
+
+[ADR-0016](adr/0016-community-and-enterprise.md) extends the personal control plane into a complete Community engineering platform. The three-plane separation remains useful: clients present work, the control plane accepts authoritative changes, and runners execute authorised work. The single-owner API and storage boundaries described above are the current foundation, not the final collaboration design.
+
+| Concern | Ownership and next design |
+|---|---|
+| Collaboration | Project membership, human roles and authority across nodes: [collaboration](platform/collaboration-and-authority.md). A runner is not a second project authority. |
+| Intelligence and databases | Revision-aware code graphs/search and scoped database access: [intelligence and Database Studio](platform/intelligence-and-databases.md). Define index locations and data access before implementation. |
+| Execution, QA and delivery | Isolated runtime adapters, test cases/evidence and environment-specific deployments: [quality and environments](platform/quality-and-environments.md). Worktree isolation alone does not satisfy OS isolation. |
+| External systems | Versioned authority mappings, connector state, sync and migration: [integrations](platform/integrations-sync-and-migration.md). External task state cannot overwrite Git/CI evidence. |
+| Files and evidence | Editors/viewers and permission-checked artifacts: [documents](platform/documents-and-artifacts.md). Declare storage, preview and export boundaries. |
+| Enterprise | Optional modules through public APIs; no private imports in Community: [extensions and distributions](24-extensions-and-distributions.md). |
+
+Retain TypeScript, pnpm/Turborepo, Fastify, Zod, PostgreSQL/Drizzle, Temporal and the existing adapter seam. The approved target selects Neo4j for graph knowledge and capability-based environment providers in ADR-0017/0018. pgvector remains proposed; replication protocols, exact provider support and extension loading need their own implementation designs. Do not interpret a selected product tool as an already installed dependency.
+
+Community must function as a standalone installation without a vendor cloud. Team use adds authenticated access and explicit project authority, not an assumption that every installation replicates everything. Resolve node identity, conflicts, authority transfer and revocation before distributed writes ship. Enterprise adds organisation-wide control without replacing Community's project-level permissions or execution path.
+
+## 8. Approved platform ownership
+
+PostgreSQL owns transactional work and events; Temporal owns durable workflow history; Neo4j holds rebuildable architecture knowledge projected through durable jobs/outbox. Runners own scoped process/environment/device execution. Server services own membership, grants, authoritative state and reconciliation. Clients render and request typed actions; neither an LLM nor a renderer is an authorisation boundary.
+
+See [execution](platform/execution-environments.md), [collaboration](platform/collaboration-and-authority.md), [architecture graph](platform/architecture-intelligence.md), [QA](platform/quality-engine.md), [delivery](platform/deployment-and-releases.md) and [sync](platform/connector-sync-and-migration.md) for domain contracts and evidence. These extend the architecture above without claiming its scaffold workflows are implemented.

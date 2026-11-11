@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { Owner } from "../entities/owner.js";
+import { ValidationMessage } from "../messages.js";
 import { publish } from "../registry.js";
 import { CreateOwnerResult, NewPassword, SetupCodeInput, SignInDevice } from "./auth.js";
 import { ApiError } from "./errors.js";
@@ -45,6 +46,18 @@ export const createOwner = defineRoute({
   },
 });
 
+/**
+ * First run B2 "About you" and later Settings: the owner's timezone, working hours and how much
+ * they want to hear. Only the fields sent change; at least one is needed.
+ */
+export const UpdateOwnerRequest = publish(
+  Owner.pick({ timezone: true, workingHours: true, updatePreference: true })
+    .partial()
+    .refine((body) => Object.keys(body).length > 0, { message: ValidationMessage.nothingToUpdate }),
+  "UpdateOwnerRequest",
+);
+export type UpdateOwnerRequest = z.infer<typeof UpdateOwnerRequest>;
+
 export const getOwner = defineRoute({
   operationId: "getOwner",
   method: "GET",
@@ -52,6 +65,22 @@ export const getOwner = defineRoute({
   summary: "The owner account",
   tags,
   auth: "owner",
+  responses: {
+    200: { description: "The owner", schema: Owner },
+    ...commonErrors,
+    ...ownerUnauthorized,
+  },
+});
+
+export const updateOwner = defineRoute({
+  operationId: "updateOwner",
+  method: "PATCH",
+  path: "/v1/owner",
+  summary: "Change the owner's timezone, working hours or update preference",
+  description: "Publishes owner.updated.",
+  tags,
+  auth: "owner",
+  body: UpdateOwnerRequest,
   responses: {
     200: { description: "The owner", schema: Owner },
     ...commonErrors,

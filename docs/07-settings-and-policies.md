@@ -1,6 +1,6 @@
 # 07 · Settings & policies
 
-> Every setting and permission is enforced by the system — never only written into an agent's prompt.
+> **Target requirement:** every setting and permission must be enforced by the system — never only written into an agent's prompt. The pure engine in `packages/policy` is implemented, but applications do not yet call it. Workflow gates, ApprovalWorkflow, policy management UI/API and full runner-side enforcement remain planned ([implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot)).
 
 ## 1. One settings model, every client
 
@@ -189,3 +189,19 @@ Agents may read settings and *propose* changes (e.g. "allow me to run `pnpm inst
 - An agent or the Assistant can't lock a rule, or change or remove one you locked.
 - A proposal looser than **any** lock that could cover it (every catalog row of the action and every locked rule at its level or above, whatever their conditions) is refused: only you can loosen a lock, in Settings › Policies.
 - Nobody, you included, can set a value below a lock from a narrower scope, or take `policy.change` / `language.change` below Ask. If the locks above a rule can't be worked out (`undecidable`), the change is refused, never treated as unlocked.
+
+## 11. Community permissions and Enterprise governance
+
+Authentication, project RBAC, action policies, approvals, secret protection and local audit/export belong to Community. Enterprise adds organisation-wide policy distribution, delegated administration, separation of duties and compliance reporting ([23](23-editions-and-commercial-boundary.md#3-enterprise-modules)).
+
+The current `global → workspace → project → agentProfile → workItem → run` chain resolves autonomy inside one installation. It is not a human membership model or an implemented organisation hierarchy. A future governance scope must have explicit conflict and lock rules; an Enterprise module cannot silently override an existing lock or grant an agent more access. Team approvals must identify both the authenticated actor and the current project authority. See [collaboration](platform/collaboration-and-authority.md).
+
+## Automation presets and mandatory restrictions
+
+`AutonomyMode` remains Off/Ask/Notify/Auto. Assisted, Supervised and Autonomous are separate automation presets over action rules. Assisted drafts and asks before actionable execution; Supervised handles authorised routine work; Autonomous continuously plans/executes bounded work. All presets remain Community.
+
+Preserve current scope overrides, locks and floors. Add a separate intersection of mandatory project/installation/local-node restrictions: a narrower rule or preset cannot weaken them. Both authority and executing node must permit shared work. Enforce at dispatch and the side-effect boundary, not only UI visibility or an agent prompt.
+
+Approvals bind authenticated identity, exact input/resource/revision, policy version, expiry and limits. Material changes need reevaluation. No model can self-approve, expand access or weaken a locked policy. Production/destructive/sensitive actions retain their scoped approvals. Presets do not grant unbounded retries, resources or financial authority.
+
+Default preset, numeric retry/fix budgets and any migration from the existing low/medium/high risk schema are explicit task decisions; the historical R0–R4 suggestion is not an approved schema replacement. See [QA gates](platform/quality-engine.md) and ADR-0019.

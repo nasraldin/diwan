@@ -1,0 +1,153 @@
+# Data
+
+> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0005` in `apps/server/drizzle`. The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
+
+```mermaid
+erDiagram
+  owner {
+    smallint id PK "always 1: one owner per server"
+    uuid owner_id
+    text email
+    uuid totp_secret_ref FK
+    uuid totp_pending_secret_ref FK
+  }
+  secrets {
+    uuid id PK
+    text purpose "totp, totp_pending, code_host"
+    text key_id "which server key encrypted it"
+    bytea ciphertext "AES-256-GCM"
+  }
+  recovery_codes {
+    uuid id PK
+    text hash "HMAC-SHA256"
+  }
+  devices {
+    uuid id PK
+    text platform
+    text key_hash
+  }
+  sessions {
+    uuid id PK
+    uuid device_id FK
+  }
+  passkeys {
+    text id PK
+    uuid device_id FK "set null on delete"
+  }
+  webauthn_challenges {
+    uuid id PK
+    uuid session_id FK
+  }
+  runners {
+    uuid id PK
+    text public_key "Ed25519"
+  }
+  runner_enrollments {
+    uuid id PK
+    uuid device_id FK
+    uuid runner_id FK
+  }
+  provider_accounts {
+    uuid id PK
+    uuid runner_id FK
+    text tool "claude-code, codex"
+  }
+  runner_runs {
+    uuid run_id PK
+    uuid runner_id FK
+  }
+  runs {
+    uuid id PK
+    integer number "RUN-number key"
+    uuid runner_id FK
+    uuid provider_account_id
+    uuid handoff_from
+    text state
+    text pause_reason
+    integer last_event_seq
+    boolean machine_done
+  }
+  workspaces {
+    uuid id PK
+    text name "unique ignoring case"
+  }
+  events {
+    bigint seq PK "gap-free, one log"
+    text type
+    jsonb payload
+    uuid run_id
+    integer run_seq "unique with run_id"
+  }
+  event_log_head {
+    smallint id PK "always 1"
+    bigint seq
+  }
+
+  secrets ||--o| owner : "TOTP secret"
+  devices ||--o{ sessions : "signs in with"
+  devices |o--o{ passkeys : "created on"
+  sessions ||--o{ webauthn_challenges : "unlock"
+  devices |o--o{ runner_enrollments : "created by"
+  runners |o--o{ runner_enrollments : "enrolled through"
+  runners ||--o{ provider_accounts : "has signed-in CLIs"
+  runners ||--o{ runner_runs : "was sent"
+  runners ||--o{ runs : "hosts"
+  provider_accounts |o..o{ runs : "billed to"
+  runs |o..o{ runs : "continues (handoff_from)"
+  runs ||..o{ events : "run.event rows"
+  runner_runs |o..|| runs : "same run id"
+```
+
+## Notes
+
+- **The event log is the source of change.** Every state change the server publishes is one `events` row, with a gap-free `seq` handed out under the `event_log_head` lock, so clients replay in order. A run event also carries its own `(run_id, run_seq)`, unique, so a runner's replay after a reconnect is stored once ([03 §4](../03-architecture.md#4-data--storage)).
+- **`runs` is a projection** of its run events, updated by `applyRunEvent` in the same transaction ([lifecycles](lifecycles.md#run)).
+- **Secrets are encrypted at rest** with AES-256-GCM under the server secret key, which never enters the database ([14 §3](../14-security-and-privacy.md)). Runner and provider keys never reach the server: they stay in each machine's keychain.
+- `runs.work_item_id` and `runs.profile_id` exist for planned work items and agent profiles; no table backs them yet.
+- `owner` and `event_log_head` hold exactly one row, enforced by a check. Team accounts (FR-64) need a reviewed auth migration ([04](../04-domain-model.md)).
+
+## Who owns which data
+
+Every store, what it is the authority for, and how data moves between them. Sources: [03 §4](../03-architecture.md#4-data--storage), [03 §8](../03-architecture.md#8-approved-platform-ownership), [ADR-0017](../adr/0017-platform-data-and-orchestration.md). Solid: built. Dashed: planned.
+
+```mermaid
+flowchart LR
+  subgraph machine["Runner machine: owns code and provider credentials"]
+    wt[("Worktrees and main clones")]
+    outbox[("Run-event outbox<br/>durable, fsynced")]
+    logs[("Run logs")]
+    kc[("OS keychain")]
+  end
+  subgraph cp["Control plane: owns operational state"]
+    events[("events<br/>append-only, gap-free seq")]
+    state[("State tables<br/>projections of the log")]
+    temporal[("Temporal history<br/>30-day retention")]
+    objects[("Artifact store")]
+    kgraph[("Neo4j projection")]
+  end
+  clients["Clients<br/>hold a device token and a cursor, nothing else"]
+  host["Code host<br/>owns branches, pull requests, CI"]
+
+  outbox -->|"run.events batch, acked,<br/>stored once per (run, seq)"| events
+  events -->|"same transaction"| state
+  events -->|"stream from the client's cursor"| clients
+  wt -.->|"push with a short-lived token"| host
+  logs -.-> objects
+  state -.->|"outbox, idempotent jobs"| kgraph
+  temporal -.->|"activities write through the server"| events
+
+  classDef planned stroke-dasharray: 5 5
+  class objects,kgraph,host planned
+```
+
+| Data | Authority | Consistency rule |
+|---|---|---|
+| Work, runs, policy, approvals, assignments | PostgreSQL | A state change and its event commit in one transaction |
+| What happened, in order | The `events` table | Append-only; a trigger refuses update, delete and truncate |
+| Source code and uncommitted work | The runner's worktree, then Git | A run checkpoints before it pauses or ends; a disposable environment exports before cleanup (P08) |
+| Run output in flight | The runner's outbox | Resent until acked; the server stores each `(run, seq)` once |
+| Workflow progress | Temporal (planned) | Side effects only in activities; history is not the business record |
+| Architecture knowledge | Neo4j (planned) | Rebuildable; never the authority for a task, a lock or a permission |
+| Provider and runner keys | Each machine's keychain | Never sent to the server |
+
+No other store, queue or cache is approved. Adding one needs a requirement and an ADR.

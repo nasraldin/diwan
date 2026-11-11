@@ -1,0 +1,89 @@
+/* Settings Row (library 70:1373), its group wrapper and Mode Menu (library 68:1363). */
+.dw-settings-group {
+  overflow: visible;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-material-group);
+}
+.dw-settings-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--dw-space-12);
+  box-sizing: border-box;
+  min-block-size: 46px;
+  padding: var(--dw-space-6) var(--dw-space-12);
+  background: var(--dw-material-group);
+}
+.dw-settings-group > .dw-settings-row {
+  background: none;
+}
+/* Separator: 1 px hairline, inset 50 px from the start (past the tile). */
+.dw-settings-row::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 50px 0;
+  block-size: 1px;
+  background: var(--dw-material-hairline);
+}
+.dw-settings-row[data-separator="false"]::after,
+.dw-settings-row:last-child::after {
+  content: none;
+}
+.dw-settings-row__tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: var(--dw-radius-md);
+  background: var(--dw-tile-indigo);
+  color: var(--dw-white);
+}
+.dw-settings-row__tile[data-tile="green"] {
+  background: var(--dw-tile-green);
+}
+.dw-settings-row__tile[data-tile="orange"] {
+  background: var(--dw-tile-orange);
+}
+.dw-settings-row__tile[data-tile="red"] {
+  background: var(--dw-tile-red);
+}
+.dw-settings-row__tile[data-tile="teal"] {
+  background: var(--dw-tile-teal);
+}
+.dw-settings-row__tile[data-tile="blue"] {
+  background: var(--dw-tile-blue);
+}
+.dw-settings-row__tile[data-tile="gray"] {
+  background: var(--dw-tile-gray);
+}
+.dw-settings-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.dw-settings-row__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dw-space-6);
+  color: var(--dw-text-primary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-settings-row__lock {
+  flex-shrink: 0;
+  color: var(--dw-icon-default);
+}
+.dw-settings-row__description {
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-settings-row__control {
+  display: inline-flex;
+  flex-shrink: 0;
+}

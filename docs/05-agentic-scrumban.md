@@ -96,3 +96,15 @@ This keeps work predictable, avoids two agents on the same files, and makes ever
 ## 8. Metrics shown in Usage / Retro
 
 Lead time (Ready → Done), cycle time per column, throughput/week, first-pass QA rate, review rounds per PR, cost per task, cost per provider, handoffs per task, human interventions per task (goal: trending down).
+
+## 9. Team planning and sprints
+
+Community work management includes optional sprints as well as the continuous Scrumban board (FR-75). A team can group and review work in a sprint without forcing the dispatcher into a timebox. Readiness, dependencies, capacity and policies still determine execution.
+
+Sprint completion must not mark unfinished tasks Done, erase evidence or reset their run history. Carry-over, sprint membership and planning permissions need a detailed work-management design before implementation. Enterprise portfolio views may aggregate project plans; ordinary boards, epics, tasks, sprints and dependencies stay Community.
+
+## Extended engineering work
+
+The native board keeps its seven current columns. Epics/stories/tasks/bugs, iterations, WIP limits, dependencies and readiness remain the work-management foundation. QA plans/cases/runs/defects link to requirements and work items rather than overloading agent run status. Reject dependency cycles and concurrent exclusive claims.
+
+Imported work retains human ownership, hierarchy and custom fields. Missing acceptance criteria, blocked dependencies or excluded permissions prevent automatic assignment. External workflow transitions follow explicit [field/status mappings](platform/connector-sync-and-migration.md); implementation verification, QA, release, deployment and business acceptance are different events.

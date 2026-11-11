@@ -3,11 +3,18 @@ import { describe, expect, it } from "vitest";
 
 import type { EmbeddedControlPlane } from "../control-plane/control-plane.js";
 import type { ControlPlaneStatus } from "../control-plane/status.js";
-import { CONTROL_PLANE_CHANNELS, SESSION_CHANNELS } from "./channels.js";
-import { registerControlPlaneIpc, registerSessionIpc } from "./ipc.js";
+import { CONTROL_PLANE_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
+import {
+  pageGuard,
+  registerControlPlaneIpc,
+  registerSessionIpc,
+  registerWindowIpc,
+} from "./ipc.js";
 import type { OwnerSession } from "./session.js";
 
-const PAGE = "diwan://app/index.html";
+const ORIGIN = "https://app.diwan.localhost";
+const PAGE = `${ORIGIN}/index.html`;
+const guard = pageGuard(ORIGIN);
 const status = { phase: "ready" } as ControlPlaneStatus;
 
 /** Stand-ins for Electron's ipcMain and the control plane: only what the bridge touches. */
@@ -40,6 +47,7 @@ function setup() {
   } as unknown as WebContents;
   const dispose = registerControlPlaneIpc(ipcMain, controlPlane, {
     targets: () => [contents],
+    guard,
   });
   const call = (channel: string, frame: { url: string; parent: object | null } | null) => {
     const handler = handlers.get(channel);
@@ -74,8 +82,16 @@ describe("registerControlPlaneIpc", () => {
         parent: null,
       },
     ],
-    ["another page of the app scheme", { url: "diwan://app/other.html", parent: null }],
-    ["another host of the app scheme", { url: "diwan://evil/index.html", parent: null }],
+    ["another page of the app's origin", { url: `${ORIGIN}/other.html`, parent: null }],
+    [
+      "another host under the RP ID",
+      { url: "https://evil.diwan.localhost/index.html", parent: null },
+    ],
+    ["the old diwan:// page", { url: "diwan://app/index.html", parent: null }],
+    [
+      "plain http on the app's host",
+      { url: "http://app.diwan.localhost/index.html", parent: null },
+    ],
     ["a sub-frame of the app's page", { url: PAGE, parent: {} }],
     ["no frame", null],
   ])("refuses %s, setup code included", (_name, frame) => {
@@ -99,7 +115,7 @@ describe("registerControlPlaneIpc", () => {
 });
 
 describe("registerSessionIpc", () => {
-  function setupSession() {
+  function setupSession(embeddedCode: string | null = null) {
     const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
     const ipcMain = {
       handle: (
@@ -113,14 +129,33 @@ describe("registerSessionIpc", () => {
       },
     } as unknown as IpcMain;
     const calls: string[] = [];
+    const owners: unknown[] = [];
     const session = {
-      state: () => ({ status: "signed_out", reason: null }),
+      state: () => ({ status: "signed_out", reason: null, ownerName: null }),
+      createOwner: (input: unknown, setupCode: string | null) => {
+        owners.push({ input, setupCode });
+        return Promise.resolve({ ok: true, recoveryCodes: [] });
+      },
+      addPasskey: (response: unknown) => {
+        calls.push("addPasskey");
+        return Promise.resolve({ ok: true, response });
+      },
       call: (route: { operationId: string }) => {
         calls.push(route.operationId);
         return Promise.resolve({ status: 200, body: {} });
       },
     } as unknown as OwnerSession;
-    const dispose = registerSessionIpc(ipcMain, session, () => Promise.resolve(null));
+    const saved: string[] = [];
+    const dispose = registerSessionIpc(ipcMain, session, {
+      guard,
+      chooseFolder: () => Promise.resolve(null),
+      saveText: (name, text) => {
+        saved.push(name, text);
+        return Promise.resolve(true);
+      },
+      copyText: () => undefined,
+      embeddedSetupCode: () => embeddedCode,
+    });
     const invoke = (channel: string, url: string, ...args: unknown[]) => {
       const handler = handlers.get(channel);
       if (handler === undefined) throw new Error(`no handler for ${channel}`);
@@ -129,7 +164,7 @@ describe("registerSessionIpc", () => {
         ...args,
       );
     };
-    return { invoke, calls, dispose, handlers };
+    return { invoke, calls, dispose, handlers, saved, owners };
   }
 
   it("lets the page call only the owner routes it needs, and only from the app's page", async () => {
@@ -146,8 +181,138 @@ describe("registerSessionIpc", () => {
     expect(() => invoke(SESSION_CHANNELS.getSession, "file:///index.html")).toThrow(/refused/);
   });
 
+  const OWNER = {
+    fullName: "Nasr Aldin",
+    preferredName: "Nasr",
+    email: "nasr@example.com",
+    password: "correct horse battery staple",
+    timezone: "Asia/Dubai",
+  };
+
+  it("creates the owner with the embedded server's own setup code on this Mac", async () => {
+    const { invoke, owners } = setupSession("ABCD-EFGH-JKMN");
+    await invoke(SESSION_CHANNELS.createOwner, PAGE, { ...OWNER, setupCode: null });
+    expect(owners).toEqual([{ input: OWNER, setupCode: "ABCD-EFGH-JKMN" }]);
+  });
+
+  it("creates the owner on a server with the code the owner typed", async () => {
+    const { invoke, owners } = setupSession(null);
+    await invoke(SESSION_CHANNELS.createOwner, PAGE, { ...OWNER, setupCode: "abcd efgh jkmn" });
+    expect(owners).toEqual([{ input: OWNER, setupCode: "abcd efgh jkmn" }]);
+  });
+
+  it.each([
+    ["a short password", { ...OWNER, password: "short", setupCode: null }],
+    ["an unknown timezone", { ...OWNER, timezone: "Mars/Olympus", setupCode: null }],
+    ["no email", { ...OWNER, email: "nasr", setupCode: null }],
+    ["a malformed setup code", { ...OWNER, setupCode: "1234" }],
+  ])("answers bad_request instead of creating the owner with %s", async (_name, input) => {
+    const { invoke, owners } = setupSession();
+    expect(await invoke(SESSION_CHANNELS.createOwner, PAGE, input)).toMatchObject({
+      ok: false,
+      code: "bad_request",
+    });
+    expect(owners).toEqual([]);
+  });
+
+  it("answers a malformed recovery code as the server would, so the page never hangs", async () => {
+    const { invoke } = setupSession();
+    expect(await invoke(SESSION_CHANNELS.signInWithRecoveryCode, PAGE, "K7QM-2XP")).toEqual({
+      ok: false,
+      code: "bad_request",
+      issues: ["validation.recoveryCode"],
+      retryAfterSeconds: null,
+    });
+  });
+
+  it("passes on only passkey responses shaped like WebAuthn JSON", async () => {
+    const { invoke, calls } = setupSession();
+    expect(await invoke(SESSION_CHANNELS.addPasskey, PAGE, { id: "x" })).toMatchObject({
+      ok: false,
+      code: "bad_request",
+    });
+    await invoke(SESSION_CHANNELS.addPasskey, PAGE, {
+      id: "AAAA",
+      rawId: "AAAA",
+      type: "public-key",
+      clientExtensionResults: {},
+      response: { clientDataJSON: "AAAA", attestationObject: "AAAA" },
+    });
+    expect(calls).toEqual(["addPasskey"]);
+  });
+
+  it("saves only a .txt file name chosen by the page, and never from another page", async () => {
+    const { invoke, saved } = setupSession();
+    await invoke(SESSION_CHANNELS.saveText, PAGE, "Diwan recovery codes.txt", "AAAAA-BBBBB");
+    expect(saved).toEqual(["Diwan recovery codes.txt", "AAAAA-BBBBB"]);
+    for (const name of ["../../.zshrc", "codes.sh", "a/b.txt"]) {
+      expect(await invoke(SESSION_CHANNELS.saveText, PAGE, name, "x")).toBe(false);
+    }
+    expect(saved).toHaveLength(2);
+    expect(() =>
+      invoke(SESSION_CHANNELS.saveText, "https://attacker.example/", "codes.txt", "x"),
+    ).toThrow(/refused/);
+  });
+
+  it("answers a route input of the wrong shape with 400 instead of throwing (S6)", async () => {
+    const { invoke, calls } = setupSession();
+    expect(await invoke(SESSION_CHANNELS.call, PAGE, "listRuns", { query: { scope: {} } })).toEqual(
+      {
+        status: 400,
+        body: { code: "bad_request", issues: [], retryAfterSeconds: null },
+      },
+    );
+    expect(calls).toEqual([]);
+  });
+
   it("unregisters cleanly", () => {
     const { dispose, handlers } = setupSession();
+    dispose();
+    expect(handlers.size).toBe(0);
+  });
+});
+
+describe("registerWindowIpc (DIW-859)", () => {
+  function windowSetup() {
+    const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
+    const ipcMain = {
+      handle: (channel: string, handler: (event: IpcMainInvokeEvent) => unknown) => {
+        handlers.set(channel, handler);
+      },
+      removeHandler: (channel: string) => {
+        handlers.delete(channel);
+      },
+    } as unknown as IpcMain;
+    const modes: string[] = [];
+    const dispose = registerWindowIpc(ipcMain, (mode) => modes.push(mode), guard);
+    const send = (mode: unknown, url = PAGE) => {
+      const handler = handlers.get(WINDOW_CHANNELS.setSidebarMode);
+      if (handler === undefined) throw new Error("no handler");
+      return handler({ senderFrame: { url, parent: null } } as unknown as IpcMainInvokeEvent, mode);
+    };
+    return { handlers, modes, dispose, send };
+  }
+
+  it("passes on the sidebar mode the page reports", () => {
+    const { modes, send } = windowSetup();
+    send("collapsed");
+    send("expanded");
+    expect(modes).toEqual(["collapsed", "expanded"]);
+  });
+
+  it.each([["Collapsed"], ["rail"], [18], [null], [{ mode: "collapsed" }]])(
+    "refuses %j, which is not a sidebar mode",
+    (value) => {
+      const { modes, send } = windowSetup();
+      expect(() => send(value)).toThrow();
+      expect(modes).toEqual([]);
+    },
+  );
+
+  it("refuses another page, and unregisters cleanly", () => {
+    const { handlers, modes, dispose, send } = windowSetup();
+    expect(() => send("collapsed", "https://attacker.example/")).toThrow(/refused/);
+    expect(modes).toEqual([]);
     dispose();
     expect(handlers.size).toBe(0);
   });

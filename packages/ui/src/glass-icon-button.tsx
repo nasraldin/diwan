@@ -11,12 +11,15 @@ export interface GlassIconButtonProps extends Omit<
   icon: IconName;
   /** Accessible name; the button shows only its icon. */
   label: string;
+  /** Figma `Size`: SM 28 (icon 14), MD 36 (icon 16). Default SM. */
+  size?: "SM" | "MD";
 }
 
-/** *Glass Icon Button*: round glass button for close, more and the sidebar toggle. */
+/** *Glass Icon Button* (library 68:1224): round glass button for close, more and the sidebar toggle. */
 export function GlassIconButton({
   icon,
   label,
+  size = "SM",
   className,
   ...rest
 }: GlassIconButtonProps): React.JSX.Element {
@@ -24,10 +27,11 @@ export function GlassIconButton({
     <button
       type="button"
       className={cx("dw-glass-icon-button", className)}
+      data-size={size.toLowerCase()}
       aria-label={label}
       {...rest}
     >
-      <Icon name={icon} size={14} />
+      <Icon name={icon} size={size === "MD" ? 16 : 14} />
     </button>
   );
 }

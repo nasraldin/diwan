@@ -1,4 +1,4 @@
-/* Tab (132:166375), Text Field (132:8903), Language Switch (132:38273). */
+/* Tab (132:166375), Language Switch (132:38273). Text Field is in fields.css. */
 .dw-tabs__list {
   display: flex;
   align-items: center;
@@ -34,49 +34,6 @@
   background: var(--dw-bg-muted);
   color: var(--dw-text-secondary);
   font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
-}
-
-.dw-text-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--dw-space-6);
-}
-.dw-text-field__label {
-  color: var(--dw-text-primary);
-  font: 500 13px / var(--dw-body-s-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-s-strong-ls);
-}
-.dw-text-field__input {
-  box-sizing: border-box;
-  block-size: 40px;
-  padding-inline: var(--dw-space-12);
-  border: 1px solid var(--dw-border-input);
-  border-radius: 10px;
-  background: var(--dw-material-group);
-  box-shadow: var(--dw-ui-shadow-xs);
-  color: var(--dw-text-primary);
-  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-m-ls);
-}
-.dw-text-field__input::placeholder {
-  color: var(--dw-text-tertiary);
-}
-.dw-text-field__input:focus-visible {
-  outline: none;
-  border: 1.5px solid var(--dw-border-focus);
-  box-shadow: 0 0 0 2px var(--dw-border-focus);
-}
-.dw-text-field[data-invalid] .dw-text-field__input {
-  border-color: var(--dw-text-danger);
-}
-.dw-text-field__note {
-  margin: 0;
-  color: var(--dw-text-secondary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
-}
-.dw-text-field[data-invalid] .dw-text-field__note {
-  color: var(--dw-text-danger);
 }
 
 .dw-language-switch {

@@ -222,6 +222,19 @@ export class AuthStore {
     return Owner.parse({ ...record, twoStepEnabled: record.totp !== null });
   }
 
+  /** Changes the owner's timezone, working hours or update preference (B2, Settings). */
+  async updateOwnerProfile(
+    patch: {
+      [K in "timezone" | "workingHours" | "updatePreference"]?: OwnerRecord[K] | undefined;
+    },
+    tx: Executor = this.db,
+  ): Promise<void> {
+    const set = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined),
+    ) as Partial<typeof owner.$inferInsert>;
+    await tx.update(owner).set(set).where(eq(owner.id, 1));
+  }
+
   /** The lock state; pass `lock` inside a transaction to hold the owner row until it commits. */
   async getAttemptState(tx: Executor = this.db, lock = false): Promise<AttemptState | null> {
     const query = tx

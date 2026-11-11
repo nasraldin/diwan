@@ -7,6 +7,7 @@ import { ProviderAccount } from "../entities/provider-account.js";
 import { Run } from "../entities/run.js";
 import { Runner } from "../entities/runner.js";
 import { WorkItem } from "../entities/work-item.js";
+import { Workspace } from "../entities/workspace.js";
 import { Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 import { RunEvent } from "./run-events.js";
@@ -61,6 +62,10 @@ export const DomainEvent = publish(
         payload: ProviderAccount,
       }),
       "DomainEventProviderAccountUpdated",
+    ),
+    publish(
+      z.object({ ...envelope, type: z.literal("workspace.updated"), payload: Workspace }),
+      "DomainEventWorkspaceUpdated",
     ),
   ]),
   "DomainEvent",

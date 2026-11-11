@@ -78,6 +78,7 @@ describe("auth routes", () => {
       "getAuthStatus",
       "createOwner",
       "getOwner",
+      "updateOwner",
       "signInWithPassword",
       "signInWithRecoveryCode",
       "getPasskeySignInOptions",
@@ -107,6 +108,8 @@ describe("auth routes", () => {
       "pauseRun",
       "resumeRun",
       "stopRun",
+      "listWorkspaces",
+      "createWorkspace",
     ]);
   });
 

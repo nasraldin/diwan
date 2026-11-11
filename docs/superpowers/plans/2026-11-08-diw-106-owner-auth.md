@@ -1,6 +1,6 @@
 # DIW-106 Owner Auth Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../AGENTS.md) and the [engineering standards](../../engineering/engineering-standards.md), task by task in order. No skill is required: none is adopted ([AI skills](../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** One owner per Diwan server signs in with a password, passkey or recovery code (optional TOTP). Each device gets its own rotating session, idle lock and revoke. Every API route, including the event stream, requires a session. The loopback-only rule goes away.
 

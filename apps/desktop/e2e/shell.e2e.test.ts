@@ -16,7 +16,7 @@ import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
 /**
- * DIW-113 end to end, on the real app: the page served from diwan://app/, sign-in with the
+ * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
  * owner's password, Home › Running now, starting a run on a local git folder through the
  * embedded control plane and a real runner (with a test-only fake agent), pause, resume, stop, a
  * failed run, the EN/AR switch, light and dark. Each state is saved as a screenshot under
@@ -59,6 +59,17 @@ function fakeClaude(): Adapter {
     stop: (runId) => fake.stop(runId),
   };
 }
+/** Agent text that would rewrite the terminal if it reached xterm.js unchanged (docs/14 §2). */
+const HOSTILE = {
+  // Erase the line, return to its start and print a fake success over the real failure.
+  erase: "pnpm test\x1b[2K\r\x1b[32m  ✓ exit 0",
+  // Set the window title, then reverse what follows.
+  title: "\x1b]0;Owned\x07ls notes\u202etxt.exe",
+  // Pad to the row's end so the rest wraps into what looks like a command of its own.
+  wrap: `true${" ".repeat(120)}$ pnpm deploy`,
+  // 8-bit CSI to clear the screen, then up a line and erase it.
+  c1: "\u009b2J\x1b[1A\x1b[2Kgone",
+};
 const script = (spec: RunSpec) =>
   spec.prompt.includes("limit")
     ? `
@@ -66,14 +77,23 @@ const script = (spec: RunSpec) =>
       ${emit({ type: "activity", payload: { summary: "Reading the receipts" } })}
       ${emit({ type: "rate_limited", payload: { resetAt: "2026-11-09T14:00:00.000Z" } })}
       process.exit(0);`
-    : spec.prompt.includes("fail")
+    : spec.prompt.includes("hostile")
       ? `
+      ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
+      ${emit({ type: "command", payload: { command: HOSTILE.erase, exitCode: 1 } })}
+      ${emit({ type: "tool_call", payload: { tool: "Bash", summary: HOSTILE.title } })}
+      ${emit({ type: "command", payload: { command: HOSTILE.wrap, exitCode: null } })}
+      ${emit({ type: "error", payload: { message: HOSTILE.c1, retryable: false } })}
+      ${emit({ type: "finished", payload: { outcome: "failed" } })}
+      process.exit(1);`
+      : spec.prompt.includes("fail")
+        ? `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "command", payload: { command: "pnpm test --filter booking", exitCode: 1 } })}
       ${emit({ type: "error", payload: { message: "1 of 43 tests failed: refund_partial_spec", retryable: true } })}
       ${emit({ type: "finished", payload: { outcome: "failed" } })}
       process.exit(1);`
-      : `
+        : `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "activity", payload: { summary: "Reading the refund rules" } })}
       ${emit({ type: "tool_call", payload: { tool: "read_file", summary: "Read cancel.ts and refund.ts" } })}
@@ -117,9 +137,76 @@ function pageDirection(): Promise<string> {
   );
 }
 
+/**
+ * How the terminal looks now (run in the page; no DOM types in this tsconfig): the panel, its
+ * header, the xterm.js screen, a command line's colour, and the text on the screen.
+ */
+function terminalLook(): Promise<{
+  panel: string;
+  header: string;
+  screen: string;
+  command: string;
+  text: string;
+}> {
+  return page.evaluate(() => {
+    interface Element {
+      textContent: string | null;
+      querySelector: (selector: string) => Element | null;
+      querySelectorAll: (selector: string) => Iterable<Element>;
+    }
+    const view = globalThis as unknown as {
+      document: Element;
+      getComputedStyle: (element: Element) => { backgroundColor: string; color: string };
+    };
+    const style = (element: Element | null | undefined) =>
+      element ? view.getComputedStyle(element) : { backgroundColor: "", color: "" };
+    const rows = view.document.querySelector(".xterm-rows");
+    const command = [...(rows?.querySelectorAll("span") ?? [])].find((span) =>
+      span.textContent?.includes("$ pnpm test"),
+    );
+    return {
+      panel: style(view.document.querySelector(".dw-terminal")).backgroundColor,
+      header: style(view.document.querySelector(".dw-terminal__head")).backgroundColor,
+      screen: style(view.document.querySelector(".xterm .xterm-scrollable-element"))
+        .backgroundColor,
+      command: style(command).color,
+      text: rows?.textContent ?? "",
+    };
+  });
+}
+
 async function setTheme(theme: "light" | "dark"): Promise<void> {
   // What the OS appearance does: the tokens follow prefers-color-scheme.
   await page.emulateMedia({ colorScheme: theme });
+}
+
+/** The macOS window controls are `inset` px from the window's start edge (52 px wide). */
+async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<void> {
+  await expect
+    .poll(() =>
+      app?.evaluate(
+        ({ BrowserWindow }, [rtl, fromEdge]) => {
+          const [target] = BrowserWindow.getAllWindows();
+          const position = target?.getWindowButtonPosition();
+          if (position === undefined || position === null) return null;
+          const [width = 0] = target?.getContentSize() ?? [];
+          return position.x === (rtl ? width - fromEdge - 52 : fromEdge) && position.y === 24;
+        },
+        [locale === "ar", inset] as const,
+      ),
+    )
+    .toBe(true);
+}
+
+/** Sets the window's width; returns the width it had. */
+async function resizeWindow(width: number): Promise<number> {
+  const before = await app?.evaluate(({ BrowserWindow }, next) => {
+    const [target] = BrowserWindow.getAllWindows();
+    const [current = 0, height = 0] = target?.getSize() ?? [];
+    target?.setSize(next, height);
+    return current;
+  }, width);
+  return before ?? width;
 }
 
 async function setLanguage(locale: "en" | "ar"): Promise<void> {
@@ -152,6 +239,11 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyAppDataDir();
+    // This Mac runs Diwan (first run A2 answered; first run itself is first-run.e2e).
+    await writeFile(
+      join(dataDir, "preferences.json"),
+      JSON.stringify({ version: 1, locale: "en", connection: { kind: "this_mac" } }),
+    );
     app = await _electron.launch({
       executablePath: ELECTRON,
       args: [APP_DIR],
@@ -182,6 +274,23 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     });
     expect(created.status).toBe(201);
     const { tokens } = (await created.json()) as { tokens: { accessToken: string } };
+    // First run is done (first-run.e2e covers it): the owner has a workspace.
+    const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${tokens.accessToken}`,
+      },
+      body: JSON.stringify({
+        name: "Home",
+        color: "tile/indigo",
+        icon: "Home",
+        defaultPresetId: "balanced",
+      }),
+    });
+    expect(workspace.status).toBe(201);
+    // The window decided "first run" before the owner existed; let it decide again.
+    await page.reload();
 
     // A machine with Claude Code signed in: a real runner, the fake agent behind the adapter id.
     const runnerHome = await mkdtemp(join(dataDir, "..", "runner-"));
@@ -241,8 +350,8 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await app?.close();
   });
 
-  it("serves the page from diwan://app/ and gives it no file:// access", async () => {
-    expect(page.url()).toBe("diwan://app/index.html");
+  it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {
+    expect(page.url()).toBe("https://app.diwan.localhost/index.html");
     const fileFetch = await page.evaluate(() =>
       fetch("file:///etc/hosts").then(
         () => "loaded",
@@ -251,12 +360,62 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     );
     expect(fileFetch).toBe("refused");
     const escape = await page.evaluate(() =>
-      fetch("diwan://app/../../../../etc/hosts").then(
+      fetch("https://app.diwan.localhost/../../../../etc/hosts").then(
         (response) => response.status,
         () => 0,
       ),
     );
     expect([0, 404]).toContain(escape);
+
+    // No network from the page (S4): not the API, not another site, not a WebSocket.
+    const reach = (url: string) =>
+      page.evaluate(
+        (target) =>
+          fetch(target).then(
+            () => "loaded",
+            () => "refused",
+          ),
+        url,
+      );
+    expect(await reach(`${serverUrl}/v1/health`)).toBe("refused");
+    expect(await reach("https://example.com/")).toBe("refused");
+    const socket = await page.evaluate(
+      (target) =>
+        new Promise<string>((resolve) => {
+          const ws = new (
+            globalThis as unknown as {
+              WebSocket: new (url: string) => {
+                onopen: () => void;
+                onerror: () => void;
+                close: () => void;
+              };
+            }
+          ).WebSocket(target);
+          ws.onopen = () => {
+            ws.close();
+            resolve("open");
+          };
+          ws.onerror = () => {
+            resolve("refused");
+          };
+        }),
+      `${serverUrl.replace(/^http/, "ws")}/v1/events/stream`,
+    );
+    expect(socket).toBe("refused");
+    // Browser permissions are refused (the page uses the bridge for the clipboard and files).
+    const permissions = await page.evaluate(async () => {
+      const scope = globalThis as unknown as {
+        Notification: { requestPermission: () => Promise<string> };
+        navigator: { clipboard: { readText: () => Promise<string> } };
+      };
+      const notification = await scope.Notification.requestPermission();
+      const clipboard = await scope.navigator.clipboard.readText().then(
+        () => "read",
+        () => "refused",
+      );
+      return { notification, clipboard };
+    });
+    expect(permissions).toEqual({ notification: "denied", clipboard: "refused" });
   });
 
   it("signs in with the owner's password, in English or Arabic", async () => {
@@ -294,9 +453,21 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByText("Nothing is running").waitFor();
     await page.getByText("This Mac").waitFor();
     await shots("s01-home-empty");
+    // The window controls keep the 24 px corner inset while the sidebar is expanded (DIW-859).
+    await expectWindowButtons("en", 24);
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await shots("s01-home-empty-collapsed");
+    // Collapsed, they are centred over the 72 px rail (18 px), from the right edge in Arabic,
+    // and stay there after a resize.
+    await expectWindowButtons("en", 18);
+    await setLanguage("ar");
+    await expectWindowButtons("ar", 18);
+    const size = await resizeWindow(1400);
+    await expectWindowButtons("ar", 18);
+    await resizeWindow(size);
+    await setLanguage("en");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expectWindowButtons("en", 24);
   });
 
   it("starts a run on a local folder and follows it live", async () => {
@@ -325,12 +496,27 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await setTheme("light");
     await page.getByRole("button", { name: "Start run" }).click();
     await page.getByRole("heading", { name: /Refund rules for partial cancellations/ }).waitFor();
-    expect(page.url()).toMatch(/^diwan:\/\/app\/index\.html#\/runs\/[0-9a-f-]{36}$/);
+    expect(page.url()).toMatch(
+      /^https:\/\/app\.diwan\.localhost\/index\.html#\/runs\/[0-9a-f-]{36}$/,
+    );
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
     await page.getByText("$0.42").first().waitFor();
     await shots("s04-run-timeline");
     await page.getByRole("tab", { name: "Terminal" }).click();
     await page.locator(".xterm-rows").getByText("pnpm test --filter booking").waitFor();
+    // DIW-860: the terminal follows the theme, and a theme change recolours it where it stands.
+    const light = await terminalLook();
+    expect(light.screen).toBe(light.panel);
+    expect(light.text).toContain("$ pnpm test --filter booking");
+    await setTheme("dark");
+    await expect.poll(async () => (await terminalLook()).screen).not.toBe(light.screen);
+    const dark = await terminalLook();
+    expect(dark.screen).toBe(dark.panel);
+    expect(dark.header).not.toBe(light.header);
+    expect(dark.command).not.toBe(light.command);
+    expect(dark.text).toBe(light.text);
+    await setTheme("light");
+    await expect.poll(terminalLook).toEqual(light);
     await shots("s04-run-terminal");
     await page.getByRole("tab", { name: /Files changed/ }).click();
     await page.getByText("src/refund.ts").waitFor();
@@ -383,6 +569,40 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByRole("tab", { name: "Terminal" }).waitFor();
     await page.getByTitle(folder).getByText("Ajrly").waitFor();
     await shots("s04-run-failed");
+  });
+
+  it("shows a hostile agent's text inertly: no rewritten lines, fake rows, title or reordering", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+    const title = await page.title();
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Hostile output");
+    await page.getByLabel("What should the agent do?").fill("print hostile output");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByText("Run failed").waitFor({ timeout: 30_000 });
+    // Timeline: what the agent wrote stays visible, in order, without its bidi override.
+    const timeline = (await page.locator(".dw-run").textContent()) ?? "";
+    expect(timeline).toContain("ls notes\ufffdtxt.exe");
+    expect(timeline).not.toMatch(/[\u202a-\u202e\u2066-\u2069]/);
+    await page.getByRole("tab", { name: "Terminal" }).click();
+    const terminal = page.locator(".xterm-rows");
+    await terminal.getByText("exit 1").waitFor();
+    await expect
+      .poll(async () =>
+        (await terminal.locator(":scope > div").allTextContents())
+          .map((row) => row.replaceAll("\u00a0", " ").trimEnd())
+          .filter((row) => row !== ""),
+      )
+      .toEqual([
+        "$ pnpm test␛[2K␍␛[32m  ✓ exit 0",
+        "  ✗ exit 1",
+        "› Bash: ␛]0;Owned␇ls notes\ufffdtxt.exe",
+        expect.stringMatching(/^\$ true +…$/),
+        "\ufffd2J␛[1A␛[2Kgone",
+      ]);
+    expect(await page.title()).toBe(title);
+    await page.getByRole("button", { name: "Home" }).click();
   });
 
   it("pauses a run at its account's limit with the reset time, and resumes it (R10)", async () => {

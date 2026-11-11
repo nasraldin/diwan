@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+> **Scope:** these fields describe the existing contract baseline and earlier feature schemas. [ADR-0016](adr/0016-community-and-enterprise.md) adds Community collaboration and engineering capabilities; it does not add their entities to the code. The single-owner restriction remains implemented until a reviewed auth/domain migration replaces it. [Future domain work](#6-community-domain-evolution) is separate below.
+
 Entities, their key fields, and the state machines every client renders. Field names here are the canonical code identifiers (`packages/contracts`).
 
 ## 1. Entity map
@@ -74,8 +76,8 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | Field | Type | Notes |
 |---|---|---|
 | `id` | uuid | |
-| `name` | string | "Work", "Home" |
-| `color`, `icon` | token, icon name | Sidebar identity |
+| `name` | string | "Work", "Home"; 1–40 characters, unique ignoring case (each workspace has its folder `~/Diwan/<Workspace>`) |
+| `color`, `icon` | token, icon name | Sidebar identity: a `tile/*` token (`WorkspaceColor`: indigo, green, orange, red, teal, blue, gray) and an icon of the first-run picker (`WorkspaceIcon`: Home, Board, Folder, Rocket, Sparkle, Terminal) |
 | `defaultPresetId` | id | Supervised / Balanced / Autopilot |
 | `archivedAt` | timestamp? | |
 
@@ -212,18 +214,24 @@ stateDiagram-v2
 
 ### 3.2 Run state
 
+Transitions are implemented (`apps/server/src/runs/projection.ts` and the run routes) unless labelled planned. The [run lifecycle diagram](architecture/lifecycles.md#run) lists the rule behind each transition.
+
 ```mermaid
 stateDiagram-v2
-  [*] --> Queued
-  Queued --> Starting
+  [*] --> Queued: dispatcher (planned)
+  [*] --> Starting: owner starts or resumes
+  Queued --> Running
   Starting --> Running
-  Running --> Waiting: question / approval
-  Waiting --> Running: answered
-  Running --> Paused: user / policy / runner offline
-  Paused --> Running: resume
+  Starting --> Failed: machine refused or unreachable
+  Running --> Waiting: question (approval planned)
+  Waiting --> Running: progress
+  Running --> Paused: owner / runner stopping / outbox full / machine lost or removed
   Running --> RateLimited: provider limit
-  RateLimited --> HandedOff: fallback run started
-  RateLimited --> Running: reset reached (same provider)
+  RateLimited --> Paused: machine pauses it
+  RateLimited --> HandedOff: fallback run started (planned, DIW-213)
+  Paused --> HandedOff: resume, a new run continues it
+  Failed --> HandedOff: retry, a new run continues it
+  Paused --> Cancelled: stop
   Running --> Succeeded
   Running --> Failed
   Running --> Cancelled
@@ -232,6 +240,8 @@ stateDiagram-v2
   Failed --> [*]
   Cancelled --> [*]
 ```
+
+A run never goes back to Running after Paused: resume and retry start a **new** run on the same branch from the old run's checkpoint (`handoffFrom`), and the old one ends as HandedOff. Answering a question needs an API route that does not exist yet: the runner channel supports `run.send`, but no client can call it (DIW-216).
 
 A paused run records why (`pauseReason`): the owner (`requested`), its runner shutting down (`runner_stopping`), the outbox cap (`outbox_full`), a provider limit (`rate_limited`), its machine coming back without it (`machine_lost`) or being removed (`machine_revoked`). A machine pausing at a provider limit pauses the run with `rate_limited` (its banner gives the reset time when the provider said). It can be resumed once its machine has sent its last event (or holds nothing of it), except on a removed machine, where it can only be stopped ([03 §2.1 Runs](03-architecture.md)).
 
@@ -285,3 +295,26 @@ Conventions:
 - Working hours and policy time windows share one shape, `WeeklyWindow`; token counts share `TokenUsage` and `RunUsage`.
 - **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp`, `recoveryCodes` and the lock state (`failedAttempts`, `lockCount`, `lockedUntil`); `Device` leaves out `keyHash`; `Session` leaves out the token hashes, `accessExpiresAt`, `refreshedAt` and `revokedAt`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `DeviceRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
 - The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema, and a path per route in `apiRoutes`, [03 §2.1](03-architecture.md)). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`, and CI builds and tests it on every PR. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.
+
+## 6. Community domain evolution
+
+The expanded product needs models for membership and human roles, participating nodes and project authority, code indexes/graphs, database connections, test cases/executions, delivery environments, external record mappings/conflicts, documents/artifacts and extension compatibility. Their requirements live in the [platform documents](02-product-requirements.md#217-community-platform-expansion).
+
+Do not add speculative fields to `Owner`, treat an `AgentProfile` as a user role, or turn `Runner` into an authority node. Each implementation must define ownership, identifiers, state transitions, permissions, event versions, retention and export before adding contracts or migrations. Migrate existing owner/device sessions explicitly; do not silently convert them into team-wide permissions.
+
+Enterprise modules may add organisational policy and reporting records through public contracts. Community records must remain readable and exportable when those modules are absent. The edition is not a field that bypasses project authorisation.
+
+## Approved platform entity boundaries
+
+| Planned concept | Responsibility |
+|---|---|
+| Node / membership / project authority | Independent installation, authenticated human scope and one shared coordinator |
+| Assignment / execution grant | Versioned work attempt, lease/fence/epoch and exact permitted action inputs |
+| Execution environment / workspace / device | Managed runtime, persistent/source checkout identity and reserved test device |
+| Artifact / evidence | Immutable content digest and revision/run/environment-bound proof |
+| Test plan / case / execution | Requirements, expected results and independent manual/automated outcomes |
+| Delivery environment / target / connection / binding / release | Logical stage, actual infrastructure, access route, component mapping and immutable delivery record |
+| Graph snapshot / edge / knowledge result | Exact revision/configuration, verified/inferred relationship and permission-aware retrieval |
+| External link / sync cursor / migration report | Stable provider identity, field authority/common baseline and reconciled cutover |
+
+These are target boundaries, not exported schemas already present. Existing WorkItem/BoardColumn/RunState remain current. Business status must not be inferred solely from a run exiting successfully. Schemas and additive migrations belong to [the mapped implementation tasks](15-roadmap-and-tasks.md#approved-platform-implementation-backlog).

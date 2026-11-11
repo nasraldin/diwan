@@ -1,0 +1,40 @@
+{
+ "Red-green \u00b7 Light": {
+  "tiles": {
+   "green": "#29a668",
+   "blue": "#0e588c",
+   "indigo": "#5856d6",
+   "orange": "#f08c28",
+   "red": "#8c2323",
+   "gray": "#797f8c",
+   "teal": "#00a6d9"
+  },
+  "minDeltaE": {
+   "norm": 32.0,
+   "prot": 27.6,
+   "deut": 26.5,
+   "trit": 11.7
+  },
+  "minContrastWhiteIcon": 2.47,
+  "minContrastSurface": 2.31
+ },
+ "Blue-yellow \u00b7 Light": {
+  "tiles": {
+   "green": "#588c4d",
+   "blue": "#00238c",
+   "indigo": "#5856d6",
+   "orange": "#f08c28",
+   "red": "#e24848",
+   "gray": "#989da6",
+   "teal": "#20a0b4"
+  },
+  "minDeltaE": {
+   "norm": 24.2,
+   "prot": 10.4,
+   "deut": 15.2,
+   "trit": 20.7
+  },
+  "minContrastWhiteIcon": 2.47,
+  "minContrastSurface": 2.31
+ }
+}
