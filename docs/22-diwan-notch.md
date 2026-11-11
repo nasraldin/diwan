@@ -170,9 +170,9 @@ Settings uses the Panel size with section tabs under the header, grouped control
 
 The resting notch is the Resting shell (224×44) attached under the menu bar. In Notch v1 it covers the hardware. Floating v1 is the user-selected alternative described below. Floating character poses transition to the chosen geometry without resizing physical hardware.
 
-### Soft glass controls
+### Action buttons
 
-Notch actions retain existing Capsule Button instances, labels, hit areas and trailing placement. Use a translucent graphite-blue vertical gradient (RGB83/96/130 at .88 alpha →49/62/91 at .80 →32/45/65 at .78), 12px corners, a 1px reflective edge and subtle upper inner highlight. Keep text white. Selected settings tabs and search rows use the same glass family with a fine spectral border; inactive controls use a restrained neutral sheen. These are notch-scoped material overrides, not changes to the shared product library. Production must also provide distinct hover, pressed, focus and disabled states, with a solid high-contrast fallback when transparency is reduced. Persistent glow is static, including reduced motion; it must not require an idle animation loop.
+Notch actions are Design System `Capsule Button` instances with no visual overrides: only Label / Label AR, Icon, Show icon, Show key, Variant and Direction change. One Prominent button per view (the default action, trailing); other actions use Glass. Arabic screens use `Direction=RTL`. Footers hug the button height and sit 24 px from the bottom. Do not restyle buttons per screen; change the library instead.
 
 ### Button label balance
 
