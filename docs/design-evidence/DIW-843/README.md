@@ -16,7 +16,14 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 
 Page **03 · Task detail**, a new row *Discussion*: EN·Light `285:21615`, EN·Dark `285:21881`, AR·Light `285:22141`, AR·Dark `285:22407`. The threads sit inside the task sheet, under the Activity tab: an open thread on a line of a file with a person, an agent and a mention, and Resolve; a resolved thread with Reopen; a code host review comment; a reply field that says an agent can do only what the author may ask. This is where discussion lives; the standalone page drawn first (S24) is a reference for the content only. Looked at EN·Light and AR·Dark.
 
-Open: whether discussion is its own tab or part of Activity (drawn under Activity); threads on the diff itself and on a run; the mention picker. The thread heading upper-cases a file name (CANCEL.TS) because the *Section Header* style upper-cases Latin text.
+**Fixed and decided since:**
+
+- Discussion has **its own tab** with a count, beside Activity. Activity is the record of what happened; discussion is people and agents talking, and mixing them hides both.
+- Thread headings keep a file name as written (cancel.ts, not CANCEL.TS).
+- **Mention picker** (`287:23294`, `287:24036`, `287:24732`, `287:25474`): typing @ lists people and agents; a person without access to the project is shown and cannot be chosen; an agent says what mentioning it does. Looked at EN·Light (`mention-picker-en-light.png`).
+- **A thread on a diff line already exists** in the Diff screens (the reviewer's inline comment with reply and resolve). A second, separate thread drawn above the diff duplicated it and was removed. The inline comment is the pattern for diff-line threads.
+
+Still to draw: a thread on a run.
 
 ## Not done: still owed by DIW-843
 

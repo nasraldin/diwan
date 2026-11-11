@@ -18,6 +18,7 @@ Once more than one person uses an installation, they need to talk about the work
 
 ## What it adds
 
+- **Where it lives:** a Discussion tab on the work item, beside Activity, and inline under the line for a thread on a diff.
 - **Threads** on a work item, a run, a change request, a specification and an incident. A thread can be about the whole thing or a line of a diff or document. A thread is resolved by a person.
 - **Mentions** of a person notify them through the existing channels and rules ([08](../08-notifications.md)).
 - **Mentioning an agent** is a request to that agent profile about this item. It is treated exactly as a message typed in the composer: it goes through policy, and it starts or steers a run only if the person could have done that themselves.
