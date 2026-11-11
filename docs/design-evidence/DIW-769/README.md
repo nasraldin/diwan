@@ -29,11 +29,25 @@ Looked at the commands menu in EN·Light and attachments in AR·Dark. Command na
 
 **The Filled state went wrong once.** It was added to the library by copying a variant, and the copy lost its property bindings, so after publishing, the 16 frames switched to it showed the placeholder text and no effort pill. The frames were put back on Default (a check confirmed each shows its own text again), the bindings were restored in the library, and a check now compares the number of bindings in every variant of every part on the parts page: all agree. An **Answering** state was added too (Send becomes Stop, drawn as a square because the library has no stop icon). Both are in the library, **not published**: `library-composer-states.png`. Until then the frames show typed text in the placeholder colour.
 
+## Third pass
+
+After the corrected part was published, the 16 frames with typed text were switched to **Filled**; a check confirmed each still shows its own text and its effort pill. Three more states, same section:
+
+| State | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Answering: Send has become Stop | `269:14951` | `269:15286` | `269:15589` | `269:15924` |
+| Effort menu: the model's own levels, its default marked, a note that higher levels use limits faster | `269:16227` | `269:16656` | `269:17045` | `269:17474` |
+| Where menu: Automatic, each machine with its state and capacity, an option this host cannot provide shown as unavailable | `269:17863` | `269:18255` | `269:18644` | `269:19036` |
+
+Looked at Answering (EN·Light, `answering-en-light.png`), the effort menu (AR·Dark, `effort-menu-ar-dark.png`) and the where menu (EN·Light). The where menu covered the composer and cut off one line; it was widened and moved above the composer, a check found no text outside it, and it was not looked at again.
+
+The effort level names (Low, Medium, High, Max) are examples: each provider's own names are shown in the product.
+
 ## Not done: still owed by DIW-769
 
-- The other controls' open states: effort, where, scope, the autonomy explanation, connections.
+- The other controls' open states: scope, the autonomy explanation, connections.
 - Attachments: the local-only warning, limits reached, an image refused by a model that cannot read images. Commands: no match, keyboard focus. Voice (listening, not available for the language).
-- Stop while answering, a multi-line draft at its height limit, focus and disabled states.
+- A multi-line draft at its height limit, focus and disabled states.
 - The limits popover with several windows, an estimate ("≈"), "not reported", and an API-key account's budget.
 - An unavailable isolation class, and a less capable fallback named before continuing.
 - The composer where a run is started (S04), not only in the Assistant panel.
