@@ -31,3 +31,11 @@ A tab of the project, per [10 › project and Agents tabs](../../10-ux-and-infor
 ## Empty state (11 November 2026)
 
 Same section, third row: EN·Light `333:8601`, EN·Dark `333:8680`, AR·Light `333:8759`, AR·Dark `333:8838`. No specifications yet, with *New specification*. Built from the library's Empty State part. Not looked at.
+
+## Coverage (11 November 2026)
+
+Same section, a new row: EN·Light `343:11804`, EN·Dark `343:11948`, AR·Light `343:12092`, AR·Dark `343:12236`. Shows each requirement with its work item, its test and whether it is covered, failing or has no test. Looked at in AR·Light ([image](coverage-ar-light.png)).
+
+## Reading order in Arabic
+
+The coverage rows first read in the wrong order in Arabic ([before](coverage-ar-light-before-order-fix.png)): a line such as «R1 · استرداد كامل…» starts with a Latin key, so the text engine laid the whole line out left to right and the key ended up at the end. The fix is a right-to-left mark at the start of the line. This was not new: a sweep of every Arabic frame in the file found and corrected 300 instances with the same fault, on the first-run, settings, command palette, Assistant and lifecycle pages (for example «Touch ID · 10 رموز»). Terminal, diff, breadcrumb and composer parts were left alone, because they are left to right on purpose. The rule is now in [19 §4](../../19-voice-and-copy.md).

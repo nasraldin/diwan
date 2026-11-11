@@ -87,13 +87,23 @@ The empty calendar's own message says "No activity in this period. Choose anothe
 | Activity, weekly: runs per week as bars | `337:23378` | `337:24076` | `337:24743` | `337:25489` |
 | Activity, cumulative: runs so far as a line | `337:26204` | `337:26906` | `337:27575` | `337:28319` |
 
-Looked at weekly in AR·Light ([image](activity-weekly-ar-light.png)) and cumulative in EN·Light ([image](activity-cumulative-en-light.png)). One fault fixed: the Arabic legend repeated the chart title.
+The first version used the library's sample charts, whose line dipped and whose numbers did not add up. They are replaced by charts drawn from one set of data: ten weekly counts (12, 18, 22, 25, 31, 28, 35, 30, 27, 25) that sum to 253, the total the tiles show, and their running total, which only rises, with axes that match (0–40 and 0–300). Looked at weekly in AR·Light ([image](activity-weekly-correct-ar-light.png)) and cumulative in EN·Dark ([image](activity-cumulative-correct-en-dark.png)). The charts are local frames drawn with theme colours and library text styles.
 
-Limits, both from the library's chart parts, whose shapes and texts are samples:
+## The last Activity and Library states (11 November 2026)
 
-- **The cumulative line goes down in places. A running total cannot.** The drawing shows where the view sits and how it is labelled, not a valid curve; the built chart must be non-decreasing.
-- The bar heights, the axis numbers and the total (253) do not add up to each other.
-- The texts were set as overrides on each chart instance, because the chart parts expose no text properties.
+| Screen | Section | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|---|
+| Activity, a day selected: a popover with the day, its totals and its runs | `109:3873` | `341:25074` | `341:26390` | `341:27706` | `341:29118` |
+| Activity, table view: the same data as rows, for screen readers | `109:3873` | `341:25712` | `341:27028` | `341:28392` | `341:29804` |
+| Library, image viewer | `243:8961` | `342:28537` | `342:28637` | `342:28737` | `342:28837` |
+| Library, export viewer: shown as text, nothing active is run | `243:8961` | `342:28937` | `342:29032` | `342:29127` | `342:29222` |
 
-Still owed for Activity: a selected day with its runs, and the table view for screen readers.
+Looked at: day selected (EN·Light, [image](activity-day-selected-en-light.png)), table (AR·Light, [image](activity-table-ar-light.png)), image viewer (EN·Dark, [image](library-image-viewer-en-dark.png)), export viewer (AR·Light, [before its fix](library-export-viewer-ar-light-before-order-fix.png)).
 
+Fixed along the way:
+
+- **The empty calendar's words.** In the *nothing yet* frames the message now reads "No activity yet. Your activity appears here after your first run." in both languages, as an override on the part's text.
+- **The export viewer offered "Remove from favourites"** for a file that is not a favourite; it offers *Add to favourites*.
+- **An Arabic heading that starts with a task key read in the wrong order** (see [the reading-order sweep](../DIW-826/README.md#reading-order-in-arabic)).
+
+Nothing is owed for the Activity and Library designs beyond what the screen specification lists as later work (loading and could-not-load for the Library, and the collapsed sidebar).

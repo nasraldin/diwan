@@ -195,10 +195,10 @@ Themes: Red–green, Blue–yellow and High contrast, each light and dark, and s
 
 Known gaps, each recorded where it was found:
 
-- **Terminal has no text properties.** Its status line and its lines are edited as overrides on each instance. A *Status* property was not added, because binding the layer could reset the overrides on about a hundred existing instances.
+- **Terminal has no text properties.** Its status line and its lines are edited as overrides on each instance. Decided on 11 November 2026: leave it. Adding a *Status* property would mean rebinding the layer under about a hundred customised instances for no change a reader of the screens would see.
 - **Menus are built in place**, which is the library's own rule: the Menu part (`80:1365`) is an assembled example, and its description says to build a menu from Menu Items and hairline separators in a thick-glass container, radius 12. The menus drawn this week were checked against it on 11 November 2026: eight had a different corner radius and eight lacked the separator before a destructive item; both are corrected. This is not a gap.
 - **The terminal panel's tab bar, the colour picker and the Library viewer** are local frames, not parts.
-- **Activity Heatmap's empty text** assumes a period was chosen; a new installation needs different words.
-- **Theme Card** cannot show a custom theme's own background and text colours.
+- **Activity Heatmap's empty text** assumes a period was chosen. The screens override it for a new installation; the part itself still has the period wording as its default.
+- **Chart parts have sample shapes and no text properties.** Where a screen needs a chart of real data (Activity weekly and cumulative), it is drawn in place with theme colours and library text styles.
 - Settings Modal and Sheet are not applied to the frames drawn before them.
 

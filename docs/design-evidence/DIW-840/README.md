@@ -33,3 +33,7 @@ The Agents tabs are the page's existing four plus Automations and Performance; l
 ## Empty state (11 November 2026)
 
 Same section, third row: EN·Light `333:9249`, EN·Dark `333:9328`, AR·Light `333:9407`, AR·Dark `333:9486`. Not enough work yet; no action, because nothing can be done but wait. Built from the library's Empty State part. Looked at in AR·Light, where the part's action button was still drawn with no label; it is hidden in all four frames, and the result was not looked at again.
+
+## Figures being rebuilt (11 November 2026)
+
+Same section, a new row: EN·Light `343:13020`, EN·Dark `343:13097`, AR·Light `343:13172`, AR·Dark `343:13249`. Shows a notice that the earlier figures are shown until the rebuild finishes. Not looked at.

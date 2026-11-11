@@ -35,3 +35,7 @@ The Board itself now carries the same project tabs in place of its Board | List 
 ## Empty state (11 November 2026)
 
 Same section, third row: EN·Light `333:7916`, EN·Dark `333:8001`, AR·Light `333:8086`, AR·Dark `333:8172`. No checks have run yet, with *Set up checks*. Built from the library's Empty State part. Not looked at.
+
+## Accept a finding (11 November 2026)
+
+Same section, a new row: EN·Light `343:10292`, EN·Dark `343:10462`, AR·Light `343:10628`, AR·Dark `343:10798`. Shows the reason, who accepted it, when it expires, whether a change to the file opens it again, and the action. Looked at in EN·Dark ([image](accept-finding-en-dark.png)).

@@ -29,7 +29,7 @@ Found and fixed:
 - **A contrast figure I had invented.** The dark side first showed a lighter accent with "6.9 : 1 with white text"; computed, that pair is 3.3 : 1. The accent now stays `#6B2CF8` (6.3 : 1 with white), and the text and secondary text figures are computed from the values shown (16.0 and 6.8 on the surface).
 - **The fifth card overflowed** the picker; the picker now wraps, starting from the right in Arabic.
 
-Limits: the preview's dark side comes from the built-in Dark mode, not from the six values listed, so it shows how the switch behaves, not this exact theme. The saved theme's card shows the default theme's colours, because the Theme Card part cannot take custom colours. The colour picker is a local frame with fixed gradients (a colour picker's own colours cannot follow the theme).
+Resolved later the same day: the dark-side preview's background is the listed dark value, and the saved theme's card shows the theme's own background, text and accent (its light side in light frames, its dark side in dark frames), set as overrides on the card in all sixteen frames that show it. The preview's inner parts still take the built-in Dark colours, which are within a few values of this theme's. The colour picker is a local frame with fixed gradients (a colour picker's own colours cannot follow the theme).
 
 ## Four more states, and the saved theme's card
 
@@ -49,7 +49,6 @@ In the four saved-theme frames, and so in the frames made from them: the saved t
 ## Not done: still owed by DIW-814
 
 - The open *Start from* menu, and how a custom accent's colour is chosen (it reuses the colour picker; not drawn on the accent).
-- A Theme Card that takes a custom theme's own background and text colours (the accent is overridden here; the rest needs a library change).
 - Import of a file that is not a theme file at all (unreadable).
 - The rename field itself, an import that succeeds, and export done.
 - The editor is built in place; when the library is published it should use *Sheet*.

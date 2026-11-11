@@ -33,3 +33,7 @@ In Arabic the page and its breadcrumb were titled «التشغيل», the word t
 ## Empty state (11 November 2026)
 
 Same section, third row: EN·Light `333:8917`, EN·Dark `333:9000`, AR·Light `333:9083`, AR·Dark `333:9166`. Nothing is connected yet, with *Connect an environment*. Built from the library's Empty State part. Not looked at.
+
+## A runbook step awaiting approval (11 November 2026)
+
+Same section, a new row: EN·Light `343:12380`, EN·Dark `343:12540`, AR·Light `343:12700`, AR·Dark `343:12860`. Shows the steps with one waiting for the owner, and exactly what that step does. Looked at in EN·Light ([image](runbook-approval-en-light.png)).

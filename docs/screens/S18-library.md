@@ -42,8 +42,8 @@ Section `243:8961`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 - List view: one row per file, newest first
 - Documents, Exports and Favourites tabs
 - Search by name
-- Viewer: a document open over the Library, with its actions
+- Viewer: a document, an image and an exported run, each open over the Library with its actions
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-802/README.md).
 
-Not designed yet: a mark on a favourite item, the image and export viewers, search with no match, loading, could not load, the collapsed sidebar, real previews in the tiles, and an icon for the Library (the list icon stands in).
+Not designed yet: search with no match, loading, could not load, the collapsed sidebar, real previews in the tiles, and an icon for the Library (the list icon stands in).

@@ -33,3 +33,7 @@ Looked at in EN·Dark, where the breadcrumb still ended in *All* ([before](autom
 ## Empty state (11 November 2026)
 
 Same section, third row: EN·Light `333:8257`, EN·Dark `333:8343`, AR·Light `333:8429`, AR·Dark `333:8515`. No automations yet, with *New automation*. Built from the library's Empty State part. Looked at in EN·Light ([image](automations-empty-en-light.png)).
+
+## An event-triggered automation (11 November 2026)
+
+Same section, a new row: EN·Light `343:10964`, EN·Dark `343:11174`, AR·Light `343:11384`, AR·Dark `343:11594`. Shows the event, its condition, the action, what happens when the same issue fires again, and its limits. Not looked at.
