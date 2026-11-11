@@ -16,10 +16,23 @@ The composer is composed in place: the fills, stroke, effect style and buttons o
 
 Looked at the model menu in EN·Light, and the pinned state in EN·Light and AR·Dark after two fixes (the control row overflowed in Arabic, and the popovers were anchored to the wrong side). The other nine frames were not looked at one by one.
 
+## Second pass
+
+The 12 frames above now use the library part *Composer With Controls* (`composer-on-library-part-en-dark.png`). Two more states, same section:
+
+| State | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Commands menu: "/pl" typed, the matching commands with their one-line descriptions, the first highlighted | `266:12176` | `266:12605` | `266:12986` | `266:13415` |
+| Attachments: two files as chips, and the provider they will be sent to named | `266:13796` | `266:14106` | `266:14416` | `266:14726` |
+
+Looked at the commands menu in EN·Light and attachments in AR·Dark. Command names stay left to right in Arabic, as the specification says.
+
+The part gained a **Filled** state in the library (typed text in the primary colour), not yet published; these frames still show typed text in the placeholder colour.
+
 ## Not done: still owed by DIW-769
 
 - The other controls' open states: effort, where, scope, the autonomy explanation, connections.
-- Attachments (chips, the provider named beside them, the local-only warning, limits reached), the `/` commands menu, voice (listening, not available for the language).
+- Attachments: the local-only warning, limits reached, an image refused by a model that cannot read images. Commands: no match, keyboard focus. Voice (listening, not available for the language).
 - Stop while answering, a multi-line draft at its height limit, focus and disabled states.
 - The limits popover with several windows, an estimate ("≈"), "not reported", and an API-key account's budget.
 - An unavailable isolation class, and a less capable fallback named before continuing.
