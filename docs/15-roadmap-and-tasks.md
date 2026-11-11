@@ -614,7 +614,7 @@ About a third of what was reviewed already exists in Diwan's code or documents a
 | DIW-799 | Approved | Environment secrets and setup files | 778, 780; P07, P08 | M |
 | DIW-800 | Approved | Sign the commits agents make | 787 | S |
 | DIW-801 | Approved | Preview features | 780 | S |
-| DIW-802 | In progress: Activity and the Library grid are drawn ([evidence](design-evidence/DIW-802/README.md)); [S18](screens/S18-library.md) is written and the Library's tabs, list, search, viewer, item menu and refused delete are drawn; the Activity views and the states S18 lists are owed | Design the activity views and the Library | — | M |
+| DIW-802 | In progress: Activity and the Library grid are drawn ([evidence](design-evidence/DIW-802/README.md)); [S18](screens/S18-library.md) is written and the Library's tabs, list, search, viewer, item menu and refused delete are drawn; four Activity states are drawn; the weekly and cumulative views, a selected day and the states S18 lists are owed | Design the activity views and the Library | — | M |
 | DIW-803 | Approved | Daily usage roll-up, the activity calendar and totals | 802; DIW-114 | M |
 | DIW-804 | Approved | How you work: counted insights | 803; DIW-760, DIW-501 | S |
 | DIW-805 | Approved | The Library screen | 802; DIW-217, DIW-767, P26 as each exists | M |

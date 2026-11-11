@@ -55,3 +55,24 @@ Looked at the viewer in AR·Light ([image](library-viewer-ar-light.png)), search
 
 Still owed: a mark on a favourite item (the library has no star or heart icon); image and export viewers; loading and could not load; search with no match; the Library with the sidebar collapsed.
 
+## Activity states, and the favourite mark (11 November 2026)
+
+Usage section `109:3873`, four new rows:
+
+| Screen | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Activity, heatmap in keyboard focus | `327:17187` | `327:18313` | `327:18941` | `327:20115` |
+| Activity, nothing yet: zero counts, a dash where there is no value | `327:20791` | `327:21517` | `327:22234` | `327:22956` |
+| Activity, loading | `327:23669` | `327:24388` | `327:25102` | `327:25815` |
+| Activity, could not load: the totals stay, the calendar offers *Try again* | `327:26523` | `327:27249` | `327:27964` | `327:28683` |
+
+Looked at *nothing yet* in EN·Light, focus in AR·Light and *could not load* in AR·Dark ([image](activity-could-not-load-ar-dark.png)); *loading* was not looked at. Found and fixed:
+
+- **"Busiest day 0" and "Longest run 0"** ([before](activity-nothing-yet-en-light-before-dash-fix.png)): a day and a duration are not counts; they now show a dash. The result was not looked at again.
+- **The first row was named "Day selected"** but the part's Focus state only rings the whole calendar. It is renamed to say what it shows. A selected day with its runs is still owed.
+- **Arabic and English frames showed different weeks.** Every Arabic Usage frame said 1–7 October where the English said 24–30 October (and two other rows differed the same way). Cause: when the library moved Arabic text into its own properties, the Date Range part was missed, so the designed value stayed in the old property. All 22 are corrected, and a sweep of the whole file for the same leftover found no other case that shows wrong text.
+
+The empty calendar's own message says "No activity in this period. Choose another period", which is wrong for a new installation with no activity at all; the text is inside the library's Activity Heatmap part and needs a library change.
+
+**Library (needs one publish):** a new `Icon/Star`, and a *Favourite* property on the Library Item that shows it in the corner of the preview opposite the *More* button ([image](library-item-favourite.png)). After the publish, switch it on for the favourites in the Library frames.
+
