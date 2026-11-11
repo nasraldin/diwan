@@ -263,7 +263,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-404 | DispatcherWorkflow (ready-queue, capacity, WIP, path overlap, machine assignment) | M | Assignment reasons recorded; no double assignment |
 | DIW-405 | Planner + S11 proposal review (`plan.apply`) | M | Invalid planner JSON rejected; accepted items DoR-checked |
 | DIW-406 | Reviewer stage (different provider). The QA stage and DoD gate are Superseded by P18 ([decision](#decided-overlapping-phase-and-platform-tasks)) | M | A review by another provider's profile is recorded before QA; the gate criterion moved to P18 |
-| DIW-407 | Settings UI S09 generated from schemas + CLI `diwan config` | M | Same keys in UI and CLI; audit + revert; i18n keys (EN/AR) for the scope levels (Global / «عام», Workspace, Project, Agent, [S09](screens/S09-settings.md)) and for the “Local only” code host ([S14](screens/S14-workspace-overview.md), [S15](screens/S15-new-project.md)) |
+| DIW-407 | Settings UI S09 generated from schemas + CLI `diwan config`, inside the modal shell of DIW-780 ([settings](platform/settings.md)) | M | Same keys in UI and CLI; audit + revert; i18n keys (EN/AR) for the scope levels (Global / «عام», Workspace, Project, Agent, [S09](screens/S09-settings.md)) and for the “Local only” code host ([S14](screens/S14-workspace-overview.md), [S15](screens/S15-new-project.md)) |
 | DIW-408 | Presets, Away mode, quiet hours, kill switches | S | Pause all stops runs < 10 s on every client |
 | DIW-409 | Assistant actions under policy (`assistant.act`, `assistant.run_command`), policy proposals | S | Auto actions skip confirmation; Ask shows card; policy changes always Ask 🔒 |
 
@@ -577,6 +577,49 @@ Approved by the owner on 11 November 2026, from the request to check Diwan's mes
 | DIW-775 | Approved | Dictation on macOS, on-device only | DIW-773 | S |
 
 DIW-769 and DIW-770 can start together. DIW-773 is useful before the Assistant exists: it lets the owner start a run with a chosen model and see the account's limits. DIW-774 waits for the Assistant.
+
+## Settings, activity and Library (proposed)
+
+Proposed on 11 November 2026, after the owner reviewed the settings, profile and account screens of several coding and chat products and asked for the same reach, organised for Diwan. **Not approved yet.** Two specifications: [settings](platform/settings.md) (FR-93), which makes Settings a modal with search and adds the sections it lacked, and [activity, insights and the Library](platform/activity-and-library.md) (FR-94, FR-95), for what turned out not to be settings. Plans: [settings](superpowers/plans/2026-11-11-settings.md), [activity and Library](superpowers/plans/2026-11-11-activity-and-library.md).
+
+About a third of what was reviewed already exists in Diwan's code or documents and only needed a place; a third is new; a third belongs to a hosted, paid product and has a self-hosted counterpart or none ([what is left out, and why](platform/settings.md#left-out-and-why)).
+
+**DIW-780 is the first slice of DIW-407** (the Phase 4 settings task): the modal shell and per-device preferences. DIW-407 keeps scoped settings from schemas, the policy sections and the CLI.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-776 | Proposed | Design the Settings modal, its navigation and the account menu | — | S |
+| DIW-777 | Proposed | Design the sections under You | 776 | M |
+| DIW-778 | Proposed | Design the sections under Workspace | 776 | M |
+| DIW-779 | Proposed | Themes and accents as design tokens, with contrast and status-colour checks | 777 | M |
+| DIW-780 | Proposed | The Settings modal shell: search, deep links, per-device preferences, account menu. First slice of DIW-407 | 776 | M |
+| DIW-781 | Proposed | Appearance settings | 779, 780 | M |
+| DIW-782 | Proposed | Keyboard shortcuts: one command registry, rebinding, the shortcuts sheet | 780 | M |
+| DIW-783 | Proposed | Account: photo, preferred name, change email, About | 777, 780 | M |
+| DIW-784 | Proposed | Sign-in management on the server: change password, manage passkeys, passkey-only sign-in, sign out elsewhere | — | M |
+| DIW-785 | Proposed | Sign-in and security screens, with recommendations | 777, 780, 784 | M |
+| DIW-786 | Proposed | Security history: filters, search, export | 780 | S |
+| DIW-787 | Proposed | Machines and keys | 778, 780 | S |
+| DIW-788 | Proposed | Storage and retention | 778, 780 | M |
+| DIW-789 | Proposed | Export everything and erase this installation | 778, 780 | M |
+| DIW-790 | Proposed | What leaves this server, and shared runs | 780; DIW-766 | S |
+| DIW-791 | Proposed | Archive and delete conversations and runs | 780; DIW-217 | S |
+| DIW-792 | Proposed | Lockdown | 778; P03, DIW-402 | S |
+| DIW-793 | Proposed | Assistant settings: instructions, memory, reasoning levels | 777, 780; DIW-217 | M |
+| DIW-794 | Proposed | Private conversations, unlocked by passkey | 793 | S |
+| DIW-795 | Proposed | Agents and runs settings: branch prefix, Timeline detail, change requests, review | 778, 780; DIW-407 | M |
+| DIW-796 | Proposed | Skills and connections screens, with modes by risk | 778, 780; DIW-501, P03 | M |
+| DIW-797 | Proposed | Add a skill or connection with review and pinning | 796 | M |
+| DIW-798 | Proposed | Custom work item types | 778, 780; P04, DIW-209 | S |
+| DIW-799 | Proposed | Environment secrets and setup files | 778, 780; P07, P08 | M |
+| DIW-800 | Proposed | Sign the commits agents make | the owner's decision; 787 | S |
+| DIW-801 | Proposed | Preview features | 780 | S |
+| DIW-802 | Proposed | Design the activity views and the Library | — | M |
+| DIW-803 | Proposed | Daily usage roll-up, the activity calendar and totals | 802; DIW-114 | M |
+| DIW-804 | Proposed | How you work: counted insights | 803; DIW-760, DIW-501 | S |
+| DIW-805 | Proposed | The Library screen | 802; DIW-217, DIW-767, P26 as each exists | M |
+
+DIW-776–789 and DIW-801 need only what is built today. DIW-790–799 wait for the work named in their row. DIW-800 waits for the owner's decision.
 
 ## Audit follow-up tasks
 
