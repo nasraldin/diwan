@@ -24,6 +24,15 @@ Rows are auto-layout frames (label, description, control) inside a group with th
 
 Looked at *Sign-in and security* EN·Light (`sign-in-and-security-en-light.png`) and *Appearance* AR·Dark (`appearance-ar-dark.png`): the right section is selected, controls sit on the trailing side, Arabic is mirrored. The other 34 frames were built by the same script and were not looked at one by one.
 
+## Sub-screens
+
+| Screen | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Passkeys: each with when it was added and last used, rename, remove, add; why the last one cannot be removed | `271:47844` | `271:48144` | `271:48442` | `271:48669` |
+| Devices and sessions: this device, others with platform, first sign-in, last active and address, a stale one, sign out everywhere else | `271:48894` | `271:49196` | `271:49498` | `271:49727` |
+
+Built from *Settings Control Row*. Looked at Devices (EN·Light) and Passkeys (AR·Light). How one gets back to the section (a back control) is not drawn; the path is shown as text under the title.
+
 ## Not done
 
 - **Only the default state of each section.** No hover, focus, error, loading or empty state, and none of the screens a button opens (the passkey list, the theme editor, the shortcut recorder, the device list, the erase confirmation and so on).

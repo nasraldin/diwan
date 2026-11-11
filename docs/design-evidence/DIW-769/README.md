@@ -43,9 +43,21 @@ Looked at Answering (EN·Light, `answering-en-light.png`), the effort menu (AR·
 
 The effort level names (Low, Medium, High, Max) are examples: each provider's own names are shown in the product.
 
+## Fourth pass
+
+| State | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Scope menu: this project, another project, the whole workspace, a local folder | `270:17174` | `270:17645` | `270:18062` | `270:18533` |
+| Autonomy explanation: the preset, where it is set and whether it is locked, what it means, and a link to change it (the composer does not change it) | `270:18950` | `270:19338` | `270:19725` | `270:20113` |
+| Connections: on, off, needs sign-in, failed; Manage; "only for this conversation" | `270:20500` | `270:20936` | `270:21369` | `270:21805` |
+
+Looked at the autonomy explanation (EN·Light) and connections (AR·Dark). The scope menu was not looked at. A check found no text outside any of the twelve menus.
+
+Found: the specification names a Connections control, but the composer part has no pill for it, so the menu is drawn with nothing that opens it. Where it opens from (the + button, or a pill of its own) is undecided.
+
 ## Not done: still owed by DIW-769
 
-- The other controls' open states: scope, the autonomy explanation, connections.
+- What opens the Connections menu.
 - Attachments: the local-only warning, limits reached, an image refused by a model that cannot read images. Commands: no match, keyboard focus. Voice (listening, not available for the language).
 - A multi-line draft at its height limit, focus and disabled states.
 - The limits popover with several windows, an estimate ("≈"), "not reported", and an API-key account's budget.
