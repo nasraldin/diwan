@@ -428,3 +428,6 @@ Each is its own design change, built through the official MCP from library parts
 - **Found:** the sidebar in the Desktop App frames is a local frame, not the library *Sidebar*, so library changes to the sidebar do not reach existing frames.
 - **Next:** after publishing, finish DIW-776; make the modal shell and the settings row library parts; then DIW-779, 769, 758, 765, 815, 802 and the design tasks of the lifecycle gaps. The Notch file has not been touched.
 - **Composer (DIW-769, in progress):** three rows on page 09 · Assistant: the control row, the model menu, and a pinned model with effort and the limits popover ([evidence](../design-evidence/DIW-769/README.md)). The composer with controls is composed in place and should become a library variant.
+- **After the library was published (same day):** the account row is on 628 sidebars across 14 pages, the modal's search hides ⌘K, and the deep-link state is drawn ([DIW-776](../design-evidence/DIW-776/README.md)). **Run details rail (DIW-758, in progress):** three rows on page 04 ([evidence](../design-evidence/DIW-758/README.md)).
+- **Still to draw:** sharing a run (DIW-765), extensions (DIW-815), activity and Library (DIW-802), themes (DIW-779), the lifecycle-gap design tasks, the remaining states of DIW-758, 769, 776–778, and the Notch file.
+

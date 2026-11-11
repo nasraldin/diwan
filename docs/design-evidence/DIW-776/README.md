@@ -47,17 +47,25 @@ Parts used: *Settings Row*, *Mode Menu*, *Empty State*, *Toast*, *Dialog*, *Nav 
 - **Unbound layers fixed.** In 26 component sets, variants other than Default had layers that ignored their properties (372 layers), among them *Settings Row* (Focus), *Mode Menu* (Focus, Disabled), *Capsule Button*, *Menu Item*, *Nav Item*, *Workspace Switcher* and *Text Field*. Each was bound to the same property as its Default variant; no existing binding was changed.
 - ***Toolbar Search*** has a new **Show shortcut** property, so a search field can hide the ⌘K hint.
 
-**The owner must publish the library** for these to reach the Desktop App file; it cannot be published through the API. Until then the account row in the four frames above is a *Workspace Switcher* instance standing in for *Account Row*, and the deep-link highlight and the plain search field cannot be drawn.
+## Fourth pass: after the library was published
+
+The owner published the library on 11 November 2026. Then, in the Desktop App file:
+
+- **Account row on every sidebar.** 628 local sidebar frames on 14 pages gained an *Account Row* at the foot (first-run pages are left alone: no account exists there yet), and 56 library *Sidebar* instances were moved to the published version. No sidebar overflowed. Evidence: `sidebar-account-row-board-ar-dark.png`; a collapsed Board frame was also looked at.
+- The four account-menu frames now use *Account Row* instead of the stand-in.
+- **Search field.** All 88 Settings modal frames use the published *Toolbar Search* with the ⌘K hint hidden.
+- **Deep-linked setting.** The *Locked and linked* frames (`214:19931`, `214:20225`, `214:20512`, `214:20806`) now show the changed row in the *Settings Row* Focus variant with its own text, and the locked row's mode menu shows "Ask".
+
+Existing instances elsewhere in the file still point at the older published version of the 26 fixed parts. Their Default variants were never affected; accept the library update in Figma's Libraries panel to move them all.
 
 ## Not done: still owed by DIW-776
 
-- **After the library is published:** swap the stand-in account row for *Account Row*; draw the deep-linked setting with *Settings Row* (Focus); hide the ⌘K hint in the modal's search.
-- **The sidebar in the Desktop App frames is a local frame, not the library *Sidebar*.** So the account row does not appear in the existing frames, and will not after publishing either. Replacing the local sidebars with the library part across the file is its own piece of work.
 - The narrow-width layout.
 - The backdrop of the modal frames is the empty app shell. It should be a real screen (Home).
 - The first modal row still shows the old *Appearance & language* content; the new one is in DIW-777.
 - The 56 page-layout frames in the section are untouched and are not yet marked as superseded.
 - The search-result and policy rows all carry the same tile icon; each should have its own.
+- The sidebars are still local frames, not the library *Sidebar*; they now match it, but a later library change will again not reach them.
 
 ## Library gaps still open
 

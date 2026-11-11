@@ -81,7 +81,7 @@ The owner also asked for a full extension system aligned with the market: `docs/
 ## Next
 - Owner review of PR #49: https://github.com/nasraldin/diwan/pull/49.
 - Start the next task from docs/15 › What to build next, each in its own pull request.
-- Design (Figma): **the owner must publish the Design System library** (Account Row, 372 binding fixes, Toolbar Search). Drawn so far: the Settings modal with four states, the account menu, the default state of all 17 Settings sections (DIW-776–778, in progress) and three composer states (DIW-769, in progress). Still to draw, in the order in `docs/design/HANDOFF.md`: the rest of DIW-776 after publishing, section states and sub-screens, the rest of DIW-769, then DIW-779, 758, 765, 815, 802 and the lifecycle-gap design tasks (DIW-816, 821, 826, 831, 840, 843). The Notch file is untouched.
+- Design (Figma): the library is published and the Desktop App file uses it. Drawn so far, each task still in progress: the Settings modal, its states and the account menu, with the account row on every sidebar (DIW-776); the default state of all 17 Settings sections (DIW-777, 778); three composer states (DIW-769); three states of the run details rail (DIW-758). Still to draw: sharing a run (DIW-765), extensions (DIW-815), activity and Library (DIW-802), themes (DIW-779), the lifecycle-gap design tasks (DIW-816, 821, 826, 831, 840, 843), the remaining states of the tasks above, and the Notch file. What each task still owes is in its `docs/design-evidence/<KEY>/README.md`.
 - Re-verify the Codex, Gemini CLI, Copilot and Cursor rows in agent governance §1 (DIW-755): only Claude Code's was checked against its documentation.
 - Remove root `HANDOFF.md` in a final commit once the PR is otherwise ready to merge.
 
