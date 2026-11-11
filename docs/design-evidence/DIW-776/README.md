@@ -130,7 +130,7 @@ Found: *Composer With Controls* has no filled state, so typed text shows in the 
 - **Icon/Stop** added (key `6565f4da…`); the composer's Answering state uses it instead of a drawn square.
 - **Banner:** an Icon property, an alert icon by default for Warning and Danger (it showed a pause glyph), and a body that wraps.
 - **Activity Heatmap** description no longer says "no streak".
-- **Default tile colours:** four values darkened just enough for the white icon to reach 3 : 1 — orange in Light (`#f08c28` → `#d87e24`) and green, orange and teal in Dark. The other tiles already met it. This changes the default theme slightly on every screen that shows those tiles; it has **not been looked at on a screen**, and Figma's version history can undo it.
+- **Default tile colours:** four values darkened just enough for the white icon to reach 3 : 1 — orange in Light (`#f08c28` → `#d87e24`) and green, orange and teal in Dark. The other tiles already met it. After publishing it was looked at on the Run screen in Light and on the composer in Dark: the tiles read as before, slightly deeper. The stop icon shows in the composer's Answering state. The banner's alert icon had to be set on each warning banner by hand (8 in the export dialogs): an icon property has one default for the whole part, so Warning and Danger cannot default to a different icon than Info.
 
 ## Not done: still owed by DIW-776
 

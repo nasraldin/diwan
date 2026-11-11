@@ -16,13 +16,20 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 
 Looked at the first state in EN·Light and the third in AR·Dark. The other ten frames were not looked at one by one.
 
+## Second pass: steps on the Timeline
+
+One more row in the same section, *Steps with durations*: EN·Light `276:69530`, EN·Dark `276:69747`, AR·Light `276:69960`, AR·Dark `276:70177`. The Timeline with the *Steps only* filter on: running steps pinned at the top with their elapsed time and a count in the heading; finished steps with their duration and result (succeeded, failed with the exit code, cancelled); and a step the agent reported only once, which shows no duration and says why. Built from *Timeline Event*, *Section Header* and *Control Pill*. Looked at EN·Light and AR·Dark.
+
+Found: *Timeline Event* has no result tone. A failed step looks like a succeeded one except for its words (the failed test still has a green tile). The part needs a state for failed and cancelled. Durations in Arabic read "04 د 1" in places: the same number-and-unit order question as before.
+
+The rail's bar now uses *Context Bar*.
+
 ## Not done: still owed by DIW-758
 
 - The rail replaces the acceptance criteria in these frames; how the two share the rail (tabs, or one scrolling column) is not decided or drawn.
 - Context: approximate ("≈"), not reported, not started, and a finished run's final values.
 - Loaded: the expanded tool list; a failed tool server.
 - Changes with a change request and its checks.
-- The Timeline's running steps pinned at the top, step durations, and the steps-only filter.
 - In the Arabic frames the percentage reads "%84" beside Arabic text; the number format needs a decision with [19](../../19-voice-and-copy.md).
 
 ## Library gaps
