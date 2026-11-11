@@ -43,6 +43,7 @@ The owner's name at the bottom of the sidebar opens a menu: Settings (⌘,), Usa
 | **Appearance** | Mode (system, light, dark); theme; accent; text size; reading width; density; code font, size and theme; reduce motion; increased contrast; diff markers | Mode and density are specified. Everything else is new |
 | **Language** | App language, follow the system; languages and custom text | English and Arabic are built; language packs and custom text are specified ([21](../21-languages-and-text.md), [S17](../screens/S17-languages.md)). "Follow the system" and search in the list are new |
 | **Keyboard** | Every shortcut, grouped; change, turn off, reset; send with Enter or with ⌘Enter | A few fixed shortcuts are specified. The list and rebinding are new; the send setting is decided in [composer](composer.md#decisions) |
+| **Terminal** | Theme, font, size, ligatures, cursor; shell, start folder, shell integration; Arabic and right-to-left text, hidden direction characters, scrollback; copy and paste rules; reset | New ([terminal](terminal.md#settings)) |
 | **Assistant** | Instructions; what it remembers; private conversations; which reasoning levels to offer | Instructions and confirmed preferences are specified ([18](../18-diwan-assistant.md)). Their screens, private conversations and the levels filter are new |
 | **Notifications** | Routing, quiet hours, Away mode, channels | Specified ([08](../08-notifications.md), S09) |
 | **Notch** | Show or hide; character and colour; what it shows | Specified ([22](../22-diwan-notch.md)) |

@@ -1,29 +1,3 @@
-# Handoff · DIW-860 The terminal follows the theme
-
-Branch `claude/upbeat-ritchie-o168j1`, draft pull request https://github.com/nasraldin/diwan/pull/52, stacked on `docs/implementation-status-alignment` (PR #49), because the task's row, specification and plan exist only there. Everything under the next top-level heading is PR #49's own handoff, unchanged. When PR #49 merges, rebase this branch onto `main` and keep only this section.
-
-## Done
-- `packages/ui/src/styles/run.css`: the Terminal part takes every colour from theme tokens (surface `bg/surface`, border `border/default`, header `bg/subtle`, status `text/secondary`, dot `status/running` or `status/idle`).
-- `apps/desktop/src/renderer/terminal-theme.ts` (new): the xterm.js theme from tokens, a fallback to the text colour, and `onThemeChange`. `terminal-view.tsx` rebuilds the theme in place when the theme or an accent changes; the buffer is untouched.
-- `transcript.ts`: tool-call lines are bright black (SGR 90, `text/secondary`), not faint (SGR 2), which was 3.43:1 on the light surface.
-- Tests: `terminal-theme.test.ts` (contrast in every theme the tokens define, token mapping, fallback, no fixed colour, theme-change wiring), `styles.test.ts` (the Terminal's CSS tokens), a DIW-860 block in `shell.e2e.test.ts`.
-- Docs: `docs/platform/terminal.md` (what is built), `docs/screens/S04-run.md`, the plan's steps, docs/15, `docs/design-evidence/DIW-860/`.
-
-## Next
-- **On a Mac:** run `pnpm --filter @diwan/desktop test`, check the DIW-860 block in `shell.e2e.test.ts` passes (it has never run), and commit the `s04-*` snapshots only. Then tick step 4 in the plan and move DIW-860 on in docs/15.
-- Remove this section (or the file, after the rebase) in a final commit before merge.
-
-## Decisions
-- Stacked on PR #49 instead of branching from `main`: docs/15 has no DIW-860 row on `main`.
-- The xterm.js colours the transcript never writes take the text colour, so no xterm.js default colour remains. The full sixteen-colour palette belongs to DIW-866.
-- The theme is rebuilt on the OS appearance, the OS contrast setting and any attribute change of the root element. How an accent will be applied is not decided (Settings, FR-93); if it is applied some other way (for example a style sheet swapped in), `onThemeChange` needs that signal too.
-
-## Open questions
-- The colour-vision and high-contrast themes are not in `packages/tokens`, so every_theme is checked for Light and Dark only. The test reads the theme list from the tokens and covers new ones without a change.
-- In the dark theme the live dot is now `status/running` (blue), as the library part has it, where the built component had green.
-
----
-
 # Handoff · Documentation, platform plan and repository foundation
 
 ## Status
@@ -109,7 +83,8 @@ The owner also asked for a full extension system aligned with the market: `docs/
 - Start the next task from docs/15 › What to build next, each in its own pull request.
 - Design (Figma): the library is published and the Desktop App file uses it. Drawn so far, each task still in progress: the Settings modal, its states and the account menu, with the account row on every sidebar (DIW-776); the default state of all 17 Settings sections (DIW-777, 778); three composer states (DIW-769); three states of the run details rail (DIW-758); the export dialog (DIW-765); five extension screens (DIW-815); Activity and the Library (DIW-802). After the library update every Arabic instance lost its text and was restored from the stored values; the Notch file was checked and lost nothing. Themes and accents exist as Figma variables with their checks (DIW-779) and need the library published again. The six lifecycle-gap design tasks (DIW-816, 821, 826, 831, 840, 843) each have a first screen on a new Figma page, 10 · Lifecycle. The whole Desktop App file is on the published colour variables, so any frame takes a theme or accent by setting its mode; 18 trial frames show it. Five new library parts are published and the frames use them (839 instances swapped). The theme and accent pickers are drawn. Icons that rendered incomplete after the variable move were repaired file-wide. The library parts are published and in use, except Settings Modal and Sheet, which are the reference for the build and for new screens (their content slot does not suit existing frames). Tile colours for the colour-vision themes are right on screen in light and dark. The composer part's Filled and Answering states are published and in use; eight composer states are drawn. The custom theme editor's first state is drawn (DIW-814). Still to draw: the remaining states and navigation of every design task; each `docs/design-evidence/<KEY>/README.md` lists what its task still owes.
 - Latest design session: the library's collapsed Sidebar now centres the window controls (needs one publish by the owner; the app-side fix is DIW-859, its own pull request); three more extension states (DIW-815); the Library's Images tab and no-results state, and `docs/screens/S18-library.md` (DIW-802). A thread on a line of a run's diff is drawn (DIW-843). The Library's item menu and refused delete are drawn, and forty banners and dialogs that wrongly showed the pause icon are corrected. Next to draw: the Library list view and viewer and item actions, the remaining Settings sub-screens.
-- Terminal and companion tools: specified on 11 November 2026 in `docs/platform/terminal.md` (FR-107) and `docs/platform/companion-tools.md` (FR-108), with the plan `docs/superpowers/plans/2026-11-11-terminal.md` (DIW-860–871). The plan could not read two references from this session (the freedesktop BiDi recommendation and the xterm.js character joiner documentation); DIW-862 reads them first. The library Terminal part now follows the theme; the built component is DIW-860.
+- Terminal and companion tools: specified on 11 November 2026 in `docs/platform/terminal.md` (FR-107) and `docs/platform/companion-tools.md` (FR-108), with the plan `docs/superpowers/plans/2026-11-11-terminal.md` (DIW-860–871). The plan could not read two references from this session (the freedesktop BiDi recommendation and the xterm.js character joiner documentation); DIW-862 reads them first. The library Terminal part now follows the theme; the built component follows it too (DIW-860, pull request 52, merged into this branch on the owner's instruction). Owed from a Mac for DIW-860: the first run of its end-to-end block in `apps/desktop/e2e/shell.e2e.test.ts` and the `s04-*` snapshots; if an accent is later applied by something other than the root element's attributes, `onThemeChange` in `apps/desktop/src/renderer/terminal-theme.ts` needs that signal. The owner then chose CaskaydiaCove Nerd Font, confirmed the theme behaviour and asked for terminal settings: specified in the same document, drawn as a Settings section, and planned as DIW-872. The terminal panel (section S25 on page 04) and the Settings sub-screens are drawn; what is still owed is listed in `docs/design-evidence/DIW-863/README.md`.
+- Canvas: the three design files were arranged on 11 November 2026; no board overlaps another. The rule for adding rows is in `docs/design/HANDOFF.md`.
 - Re-verify the Codex, Gemini CLI, Copilot and Cursor rows in agent governance §1 (DIW-755): only Claude Code's was checked against its documentation.
 - Remove root `HANDOFF.md` in a final commit once the PR is otherwise ready to merge.
 

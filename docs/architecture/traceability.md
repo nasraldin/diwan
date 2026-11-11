@@ -54,7 +54,7 @@ The original phases. Each row is specified and not built unless the [snapshot](.
 | Design handoff | [from a frame to evidence](../platform/design-handoff.md#from-a-frame-to-evidence), [build order](../superpowers/plans/2026-11-11-lifecycle-gaps.md#order) | [design handoff](../platform/design-handoff.md) | DIW-848–850 |
 | Estimating and forecasting | [how a forecast is made](../platform/forecasting.md#how-a-forecast-is-made), [build order](../superpowers/plans/2026-11-11-lifecycle-gaps.md#order) | [estimating and forecasting](../platform/forecasting.md) | DIW-851–853 |
 | Automation interface | [how a script reaches diwan](../platform/automation-interface.md#how-a-script-reaches-diwan), [build order](../superpowers/plans/2026-11-11-lifecycle-gaps.md#order) | [automation interface](../platform/automation-interface.md) | DIW-854–857 |
-| Terminal and companion tools | [where a terminal runs](../platform/terminal.md#where-a-terminal-runs), [task order](../superpowers/plans/2026-11-11-terminal.md#order) | [terminal](../platform/terminal.md), [companion tools](../platform/companion-tools.md) | DIW-860–871 |
+| Terminal and companion tools | [where a terminal runs](../platform/terminal.md#where-a-terminal-runs), [task order](../superpowers/plans/2026-11-11-terminal.md#order) | [terminal](../platform/terminal.md), [companion tools](../platform/companion-tools.md) | DIW-860–872 |
 | Usage and budgets | — | [06 §7](../06-agents-and-providers.md#7-usage--credits), [S08](../screens/S08-usage.md) | DIW-114, DIW-502, DIW-507 |
 | Skills registry | — | [09](../09-skills-and-plugins.md) | DIW-501 |
 | Languages and custom text | — | [21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md) | DIW-513–516 |

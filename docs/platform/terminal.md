@@ -1,6 +1,6 @@
 # Terminal
 
-**Status:** approved in direction by the owner on 11 November 2026; not implemented beyond the read-only run transcript. Community scope. Requirement FR-107. Tasks DIW-860–871, in the [implementation plan](../superpowers/plans/2026-11-11-terminal.md). The open decisions at the end are settled in each task before code.
+**Status:** approved in direction by the owner on 11 November 2026; not implemented beyond the read-only run transcript. Community scope. Requirement FR-107. Tasks DIW-860–872, in the [implementation plan](../superpowers/plans/2026-11-11-terminal.md). The open decisions at the end are settled in each task before code.
 
 **Scope diagram:** [where a terminal runs](#where-a-terminal-runs) below; the shell runs on the [runner](../architecture/components.md#runner-appsrunner) and travels on the [runner connection](../architecture/lifecycles.md#runner-connection-built).
 
@@ -15,7 +15,9 @@ Diwan has a terminal tab that shows what a run did. The owner asked for more: a 
 3. **Its frame stays left to right in every language.** When the app is in Arabic the terminal is not mirrored: the prompt starts at the left and columns run left to right, as in every terminal.
 4. **Arabic text inside it is fully supported.** The owner can type Arabic, and Arabic output is joined and ordered correctly.
 5. **It works standalone.** The same terminal is usable outside the main app.
-6. **It follows the theme.** Light in a light theme, dark in a dark one, in every colour-vision and contrast theme.
+6. **It follows the theme.** Light in a light theme, dark in a dark one, in every colour-vision and contrast theme. The owner confirmed this on 11 November 2026.
+7. **Its font is CaskaydiaCove Nerd Font** (Cascadia Code with the Nerd Fonts symbols), for Latin, Arabic and prompt symbols alike.
+8. **The terminal has its own settings**, so the owner controls its theme, font and behaviour.
 
 ## What exists today
 
@@ -34,7 +36,9 @@ Diwan has a terminal tab that shows what a run did. The owner asked for more: a 
 
 - **Open in:** the current project (its folder), a run's workspace (its worktree, read-only while the agent works; typing needs *Take over*, P13), a machine (the owner's home folder there), and a folder the owner picks.
 - **Opened from:** the command palette, a project's menu, the Run view's Terminal tab, a machine's row, and a keyboard shortcut.
-- **Tabs** inside the terminal panel, each with where it runs. A tab survives closing the panel; it ends when the owner closes it, the shell exits or the machine disconnects.
+- **The panel** pushes the page's content up; it never covers the page's own controls, such as a run's composer. Its top edge is dragged to resize it, and it can take the full height.
+- **The panel** is docked at the bottom of whatever page is open; it is not a page of its own (confirmed by the owner on 11 November 2026).
+- **Tabs** inside the terminal panel, each named by where it runs (the project, the run or the machine); the shell and folder are in the terminal's header (confirmed by the owner on 11 November 2026). A tab survives closing the panel; it ends when the owner closes it, the shell exits or the machine disconnects.
 - **The shell** is the owner's login shell on that machine, started as a login, interactive shell, so their own configuration, prompt and plugins load. Diwan does not edit their configuration files.
 - **Shell integration** is optional and added without touching the owner's files: the current folder and command boundaries are reported by the shell, so the tab title, *open here* and "jump to the previous command" work.
 - **Ordinary terminal behaviour:** 256 and true colour, resize, scrollback, search, copy and paste, links, and full-screen programs (an editor, a pager).
@@ -64,7 +68,7 @@ The shell always runs on a runner, including on the Mac that hosts the app, wher
 
 The rule has two halves, and both hold at once.
 
-**The frame is left to right, always.** Prompt, columns, line numbers, scrollbar and cursor home do not mirror when the app language is Arabic. The header's status line is the only translated text, and it is isolated so it reads right to left inside the left-to-right frame.
+**The frame is left to right, always.** Prompt, columns, line numbers, scrollbar and cursor home do not mirror when the app language is Arabic. The header's status line is the only translated text, and each translated part of it is isolated so it reads right to left inside the left-to-right frame, including a phrase with a Latin word inside it («جهاز Mac هذا»).
 
 **Arabic text is correct.**
 
@@ -76,7 +80,7 @@ The rule has two halves, and both hold at once.
 | Cursor and editing | The cursor moves through the text in the order it was typed; the shell's line editor stays in charge of editing |
 | Selection, copy, search | Work on the text as typed, never on its visual order. Copied Arabic pastes correctly elsewhere |
 | Marks and digits | Vowel marks sit on their letter and take no cell; Arabic-Indic digits and Western digits both display; lam-alef occupies the cells the shell expects |
-| Font | A monospace face with Arabic is used for Arabic; Geist Mono stays for Latin |
+| Font | One face for everything: CaskaydiaCove Nerd Font. Cascadia Code, which it is built from, has Arabic, so Latin and Arabic share one grid |
 | Full-screen programs | An editor or pager shows Arabic file content joined and ordered. A program that does its own ordering can switch the terminal's ordering off |
 | Hidden direction characters | Characters that reorder text invisibly are shown as visible marks, so a command cannot be disguised |
 
@@ -106,6 +110,36 @@ The terminal follows the app theme. Its surface, header, text and the sixteen te
 - A token with no value falls back to the text colour, never to a fixed one. The terminal colours the transcript does not write also take the text colour.
 - Tool-call lines were faint text (SGR 2), which xterm.js draws at half opacity: 3.4:1 on the light surface. They are now bright black (SGR 90), mapped to `text/secondary`.
 - A test computes the contrast of every style the transcript writes against the surface, in every theme the tokens define, and requires 4.5:1. The colour-vision and high-contrast themes are not in `packages/tokens` yet; the test reads the list of themes from the tokens, so it covers them once they are.
+
+### Font
+
+The default is **CaskaydiaCove Nerd Font**: Cascadia Code patched with the Nerd Fonts symbol set that shell prompts and plugins use. One face covers Latin, Arabic and the prompt symbols, so the grid is the same for all three. Geist Mono stays the code font everywhere else in the app.
+
+In the design tool the stand-in is Cascadia Code, which is the same letterforms without the added symbols; its Arabic was seen joined and aligned there on 11 November 2026. Still to confirm before it ships (DIW-862): that the patched face keeps the Arabic glyphs, its licence terms for bundling, and its file size. Bundling it is an asset the task that adds it must justify.
+
+### Settings
+
+A **Terminal** section in Settings, under *You*, after Keyboard. It is a preference of this device.
+
+| Group | Setting | Default |
+|---|---|---|
+| Appearance | Theme: follow the app, or a theme for the terminal alone | Follow the app |
+| | Font | CaskaydiaCove Nerd Font |
+| | Font size | 13 |
+| | Ligatures | Off |
+| | Cursor: bar, block or line | Bar |
+| Shell | Shell | The login shell |
+| | Start in | The project's folder |
+| | Shell integration | On |
+| Text | Arabic and right-to-left text | On |
+| | Show hidden direction characters | On |
+| | Scrollback | 10,000 lines |
+| Copy and paste | Ask before pasting several lines | On |
+| | Copy when you select | Off |
+| | Let programs write to the clipboard | Off |
+| | Reset terminal settings | — |
+
+Rules: a font the owner picks must be monospace; one that is not is refused with an error line under the Font row and the font is left unchanged. If the chosen face lacks a character the default face fills in. Diwan's own lines in a terminal (starting, ended) are in the app language; what programs print is never translated. A theme picked for the terminal alone is one of the app's themes; a custom terminal palette is not in the first version. Turning *Arabic and right-to-left text* off shows the text as the engine draws it, for a program that does its own ordering. The frame's direction is not a setting: it is always left to right.
 
 ## Domain and contracts
 
@@ -148,7 +182,7 @@ Additive; names are settled in DIW-864.
 ## Open decisions
 
 1. **How Arabic ordering and joining are done.** Proposed: a display layer over xterm.js, chosen from the measured comparison in DIW-862; a different engine only if the comparison shows the layer cannot meet the fixture set.
-2. **The monospace Arabic face.** Proposed: choose in DIW-863 from faces with an open licence, tested for cell alignment with Geist Mono.
+2. **The monospace Arabic face.** Decided by the owner on 11 November 2026: CaskaydiaCove Nerd Font. DIW-862 confirms its Arabic coverage after patching, and its licence, before it is bundled.
 3. **Policy default for `terminal.open`.** Proposed: Auto on the owner's own machine, Ask on another machine.
 4. **Whether sessions outlive the app.** Proposed: no in the first version; closing the app ends its terminals.
 5. **Windows.** Proposed: PowerShell through ConPTY when the Windows runner exists; not before.
