@@ -15,7 +15,7 @@ See docs/16 §2 and CONTRIBUTING.md.
 
 ## Scope
 
-<!-- One feature per pull request (docs/engineering/engineering-standards.md §2).
+<!-- One feature per pull request (docs/engineering/engineering-standards.md §6).
      In scope: …  Out of scope (recorded as tasks): … -->
 
 ## Acceptance criteria and evidence
@@ -30,7 +30,8 @@ See docs/16 §2 and CONTRIBUTING.md.
 - [ ] `pnpm verify` passes locally (it includes `pnpm check:governance`).
 - [ ] Tests added or updated for the change, including failure paths.
 - [ ] Docs, diagrams and the glossary updated where behaviour or names changed (docs/16 §1).
-- [ ] Self-reviewed the diff: scope, names, error handling, nothing left behind.
+- [ ] Self-reviewed the diff: simple, follows the architecture, secure, reliable, nothing left behind (docs/engineering/engineering-standards.md §7).
+- [ ] The task's status in docs/15 matches the evidence above.
 - [ ] Security: input validated at boundaries, deny by default, no new permission without a reason (docs/engineering/secure-development.md §2).
 - [ ] No secrets, tokens or personal data in the code, tests, logs or this description.
 - [ ] Every commit is signed off (`git commit -s`) under the [DCO](https://developercertificate.org).
@@ -52,7 +53,8 @@ See docs/16 §2 and CONTRIBUTING.md.
 
 ## Notes for the reviewer
 
-<!-- Decisions and their trade-offs, dependencies added (with exact versions), known limitations. -->
+<!-- Decisions and their trade-offs, dependencies added (with exact versions and the reason, engineering-standards §2),
+     tasks this depends on, breaking changes to a shared contract, risks and known limitations. -->
 
 ## Agent (delete if none)
 

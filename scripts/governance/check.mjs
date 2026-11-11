@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Repository governance checks (docs/engineering/agent-governance.md §6). No dependencies, so it
+ * Repository governance checks (docs/engineering/agent-governance.md §8). No dependencies, so it
  * runs before `pnpm install`. Prints every problem and exits 1 if there is any.
  *
  *   node scripts/governance/check.mjs
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validatePolicy } from "./policy.mjs";
@@ -83,17 +83,65 @@ try {
   report("config/agent-policy.json", `cannot be read: ${error.message}`);
 }
 
-// 4. Local Markdown links point at files that exist.
+// 4. Local Markdown links point at files that exist, and at headings that exist in them.
+/** GitHub's heading anchors for a Markdown file: lower case, punctuation dropped, spaces to "-". */
+const anchorCache = new Map();
+function anchors(path) {
+  if (!anchorCache.has(path)) {
+    const found = new Set();
+    const text = read(path);
+    for (const { line } of proseWithCode(text)) {
+      const heading = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
+      if (heading === null) continue;
+      const base = heading[1]
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/<[^>]+>/g, "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\p{M}\p{Pc} -]/gu, "")
+        .replace(/ /g, "-");
+      let slug = base;
+      for (let count = 1; found.has(slug); count += 1) slug = `${base}-${count}`;
+      found.add(slug);
+    }
+    for (const [, id] of text.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) found.add(id);
+    anchorCache.set(path, found);
+  }
+  return anchorCache.get(path);
+}
+/** Like `prose`, but keeps inline code, which is part of a heading's anchor. */
+function proseWithCode(text) {
+  const lines = [];
+  let fence = null;
+  for (const line of text.split("\n")) {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (marker !== null) {
+      if (fence === null) fence = marker[1][0];
+      else if (marker[1][0] === fence) fence = null;
+      continue;
+    }
+    if (fence === null) lines.push({ line });
+  }
+  return lines;
+}
 for (const path of markdown) {
   for (const { line, number } of prose(read(path))) {
     for (const [, raw] of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
-      if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("#")) continue;
-      const target = decodeURIComponent(raw.split("#")[0].split("?")[0]);
-      if (target.length === 0) continue;
-      const resolved = target.startsWith("/")
-        ? target.slice(1)
-        : posix.normalize(posix.join(posix.dirname(path), target));
-      if (!existsSync(join(root, resolved))) report(`${path}:${number}`, `broken link ${raw}`);
+      if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
+      const [file, fragment] = raw.split("#");
+      const target = decodeURIComponent(file.split("?")[0]);
+      const resolved =
+        target.length === 0
+          ? path
+          : target.startsWith("/")
+            ? target.slice(1)
+            : posix.normalize(posix.join(posix.dirname(path), target));
+      if (!existsSync(join(root, resolved))) {
+        report(`${path}:${number}`, `broken link ${raw}`);
+      } else if (fragment !== undefined && fragment.length > 0 && /\.mdc?$/.test(resolved)) {
+        if (!anchors(resolved).has(decodeURIComponent(fragment).toLowerCase())) {
+          report(`${path}:${number}`, `no heading for ${raw}`);
+        }
+      }
     }
   }
 }
@@ -122,6 +170,15 @@ for (const path of markdown) {
     if (!MERMAID.has(type)) report(`${path}:${index + 1}`, `Mermaid block starts with "${type}"`);
     const end = lines.findIndex((candidate, at) => at > index && /^\s*```\s*$/.test(candidate));
     if (end === -1) report(`${path}:${index + 1}`, "Mermaid block is not closed");
+    // A flowchart node named after a keyword does not parse.
+    if (end !== -1 && /^(flowchart|graph)$/.test(type)) {
+      for (let at = next + 1; at < end; at += 1) {
+        const reserved = /^\s*(graph|end|subgraph|style|class|default)\s*[[({]/.exec(lines[at]);
+        if (reserved !== null) {
+          report(`${path}:${at + 1}`, `"${reserved[1]}" is a Mermaid keyword; rename the node`);
+        }
+      }
+    }
     // These diagrams read `;` as a line break, so a label with one silently becomes stray nodes.
     if (end !== -1 && /^(stateDiagram|stateDiagram-v2|sequenceDiagram)$/.test(type)) {
       for (let at = next + 1; at < end; at += 1) {
@@ -195,12 +252,112 @@ const visit = (id, path) => {
 };
 for (const id of tasks.keys()) visit(id, []);
 
+// 8. Every platform plan task is complete enough to pick up, and names its scope diagram.
+const TASK_PARTS = [
+  "**Depends on:**",
+  "### Files and ownership",
+  "### Interfaces",
+  "### Acceptance cases",
+  "### Implementation steps",
+  "### Failure and recovery boundary",
+];
+for (const path of files.filter(
+  (file) => file.startsWith(`${PLANS}/`) && /\/\d\d-[^/]+\.md$/.test(file),
+)) {
+  for (const section of read(path)
+    .split(/^## (?=P\d\d:)/m)
+    .slice(1)) {
+    for (const part of TASK_PARTS) {
+      if (!section.includes(part)) report(path, `${section.slice(0, 3)} has no "${part}"`);
+    }
+  }
+}
+const TRACE = "docs/architecture/traceability.md";
+if (existsSync(join(root, TRACE))) {
+  const rows = new Set(
+    [...read(TRACE).matchAll(/^\| (P\d\d) \|[^\n]*\]\([^)]*\.md[^)]*\)/gm)].map(([, id]) => id),
+  );
+  for (const id of tasks.keys()) {
+    if (!rows.has(id)) report(TRACE, `has no row with a diagram link for ${id}`);
+  }
+} else {
+  report(TRACE, "is missing");
+}
+
+// 9. Every platform specification links the diagram that shows its scope.
+for (const path of files.filter((file) => /^docs\/platform\/[^/]+\.md$/.test(file))) {
+  if (!read(path).includes("](../architecture/")) {
+    report(path, "does not link a diagram in docs/architecture");
+  }
+}
+
+// 10. Scoped instructions add to the root rules; they never stand alone. Plans never require a
+// skill, because no third-party skill is adopted without review (docs/engineering/ai-skills.md).
+for (const path of files.filter((file) => /(^|\/)AGENTS\.md$/.test(file) && file !== "AGENTS.md")) {
+  const text = read(path);
+  if (!/\]\((\.\.\/)+AGENTS\.md\)/.test(text)) report(path, "must link the root AGENTS.md");
+  if (text.split("\n").length > 60) report(path, "is longer than 60 lines; keep it to its package");
+}
+for (const path of markdown.filter((file) => file.startsWith("docs/superpowers/"))) {
+  if (/REQUIRED SUB-SKILL|superpowers:[a-z-]+/.test(read(path))) {
+    report(
+      path,
+      "requires a skill; plans follow AGENTS.md and may not require a third-party skill",
+    );
+  }
+}
+
+// 11. No credential in a tracked file. High-signal patterns only: this catches a pasted key, not
+// every possible secret, and it reads the working tree, not Git history.
+const SECRETS = [
+  ["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/g],
+  ["an AWS access key id", /\bAKIA[0-9A-Z]{16}\b/g],
+  ["a GitHub token", /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b/g],
+  ["a GitLab token", /\bglpat-[A-Za-z0-9_-]{20,}\b/g],
+  ["a Slack token", /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/g],
+  ["an Anthropic API key", /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g],
+  ["an OpenAI API key", /\bsk-(?:proj-)?[A-Za-z0-9_-]{40,}\b/g],
+  ["a Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/g],
+  ["a Telegram bot token", /\b[0-9]{8,10}:AA[A-Za-z0-9_-]{33}\b/g],
+];
+const ALLOWLIST = "config/secret-scan-allowlist.json";
+let allowed = [];
+try {
+  allowed = JSON.parse(read(ALLOWLIST)).allowed;
+  for (const entry of allowed) {
+    if (typeof entry.reason !== "string" || entry.reason.length === 0) {
+      report(ALLOWLIST, `the entry for ${entry.path} has no reason`);
+    }
+    if (!existsSync(join(root, entry.path)) || !read(entry.path).includes(entry.match)) {
+      report(ALLOWLIST, `the entry for ${entry.path} matches nothing; remove it`);
+    }
+  }
+} catch (error) {
+  report(ALLOWLIST, `cannot be read: ${error.message}`);
+}
+const BINARY = /\.(png|jpe?g|gif|ico|icns|webp|woff2?|ttf|otf|pdf|zip|gz|node)$/i;
+let scanned = 0;
+for (const path of files) {
+  if (BINARY.test(path) || path === ALLOWLIST || path === "pnpm-lock.yaml") continue;
+  if (statSync(join(root, path)).size > 2 * 1024 * 1024) continue;
+  const text = read(path);
+  if (text.includes("\u0000")) continue;
+  scanned += 1;
+  for (const [kind, pattern] of SECRETS) {
+    for (const [match] of text.matchAll(pattern)) {
+      if (allowed.some((entry) => entry.path === path && entry.match === match)) continue;
+      const line = text.slice(0, text.indexOf(match)).split("\n").length;
+      report(`${path}:${line}`, `looks like ${kind}; remove it, and revoke it if it was real`);
+    }
+  }
+}
+
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   console.error(`\n${problems.length} governance problem(s).`);
   process.exitCode = 1;
 } else {
   console.log(
-    `Governance checks passed: ${markdown.length} Markdown files, ${tasks.size} plan tasks, policy fails closed.`,
+    `Governance checks passed: ${markdown.length} Markdown files, ${tasks.size} plan tasks, ${scanned} files scanned for credentials, policy fails closed.`,
   );
 }
