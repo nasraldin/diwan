@@ -56,9 +56,15 @@ The owner then asked for two more session features. Both are also **Proposed**: 
 
 The owner asked whether Diwan's chat input has what coding tools have around theirs (environment, repository, model and effort, plan limits, attachments, slash commands, connectors, permission mode, microphone), noting that Diwan's is the supervisor's input, so its model list depends on the provider in use. A basic `Composer` exists and S16 designs the Assistant's; the rest was not specified. Added, and **approved by the owner on 11 November 2026** with the recommended decisions recorded in the specification: `docs/platform/composer.md` (FR-92), the plan `2026-11-11-composer.md` and tasks DIW-769–775. How each CLI lists models, sets effort and reports limits is unverified until DIW-771 records it.
 
-## Proposed: Settings, activity and Library
+## Settings, activity, Library and extensions
 
-The owner shared about fifty screenshots of other products' settings, profile, security, data, plugin and code screens, and asked for them to be validated against Diwan and specified where missing, organised for Diwan and with Settings as a modal. Added, all **Proposed**: `docs/platform/settings.md` (FR-93, seven open decisions) with the plan `2026-11-11-settings.md` (DIW-776–801), and `docs/platform/activity-and-library.md` (FR-94, FR-95) with the plan `2026-11-11-activity-and-library.md` (DIW-802–805). DIW-780 is the first slice of DIW-407. Two product gaps found on the way, both in DIW-784: there is no way to change the password, and no way to list or remove a passkey.
+The owner shared about fifty screenshots of other products' settings, profile, security, data, plugin and code screens, and asked for them to be validated against Diwan and specified where missing, organised for Diwan and with Settings as a modal. Added, and **approved by the owner on 11 November 2026** with the decisions recorded in the specification (custom themes with an editor, streaks included, passkey unlock, network address, commit signing approved, three auto-fix rounds): `docs/platform/settings.md` (FR-93) with the plan `2026-11-11-settings.md` (DIW-776–801), and `docs/platform/activity-and-library.md` (FR-94, FR-95) with the plan `2026-11-11-activity-and-library.md` (DIW-802–805). DIW-780 is the first slice of DIW-407. Two product gaps found on the way, both in DIW-784: there is no way to change the password, and no way to list or remove a passkey.
+
+The owner also asked for a full extension system aligned with the market: `docs/platform/extensions.md` (FR-96, DIW-806–813) adopts the existing skill, tool-server and plugin formats and marketplaces; DIW-806 must confirm the formats against their published specifications before any code, because this was written without access to them. DIW-797 is superseded by DIW-809; DIW-814 (custom theme editor) is new.
+
+`docs/platform/lifecycle-coverage.md` is a gap analysis from idea to operations with ten proposed gaps (G1–G10) for the owner to choose from; nothing in it is a requirement yet.
+
+**Design work requested and not started in the repository:** the owner asked for the Figma files (Design System, Desktop App, Notch) to be audited and brought in line with everything approved in this pull request. That is the design tasks DIW-758, 765, 769, 776–778, 802 and the frames they name; status goes in `docs/design/HANDOFF.md`.
 
 ## Verification
 - First pass, macOS: `pnpm install --frozen-lockfile && pnpm verify` passed before and after its changes (49 of 49 Turborepo tasks).

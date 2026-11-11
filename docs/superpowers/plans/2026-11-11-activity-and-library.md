@@ -6,7 +6,7 @@
 
 **Spec:** [activity, insights and the Library](../../platform/activity-and-library.md) (FR-94, FR-95). Screens: [S08](../../screens/S08-usage.md) and a new Library screen.
 
-**Plan status:** proposed on 11 November 2026; no task starts before the owner approves the specification.
+**Plan status:** approved by the owner on 11 November 2026. Streaks are included. Nothing is built.
 
 **Architecture:** one daily roll-up, a projection of the event log that can be rebuilt from it. The Library is a view over stores that exist or are planned; it adds none.
 
@@ -65,7 +65,7 @@ DIW-803 needs the Usage view (DIW-114) to exist. DIW-805 can ship with whichever
 
 - calendar_states: daily, weekly, cumulative; a day selected; empty; loading; could not load.
 - calendar_in_every_theme: including the colour-vision themes, with the table equivalent.
-- totals_with_and_without_streaks: so either decision can be built.
+- totals_with_streaks: the longest and the current.
 - how_you_work: with every line, and with the model line absent.
 - library: grid and list, each tab, filters, search with no results, an item's detail, a refused delete, empty.
 - four_variants for every frame.

@@ -1,6 +1,6 @@
 # Activity, insights and the Library
 
-**Status:** proposed on 11 November 2026; awaiting the owner's approval. Not implemented. Community scope. Requirements FR-94 (activity and insights) and FR-95 (Library). Tasks DIW-802–805, in the [implementation plan](../superpowers/plans/2026-11-11-activity-and-library.md).
+**Status:** approved target requirements (owner, 11 November 2026); not implemented. Community scope. Requirements FR-94 (activity and insights) and FR-95 (Library). Tasks DIW-802–805, in the [implementation plan](../superpowers/plans/2026-11-11-activity-and-library.md).
 
 **Scope diagram:** [where the data comes from](#where-the-data-comes-from) below; it reads the stores in [data ownership](../architecture/data.md#who-owns-which-data).
 
@@ -24,7 +24,7 @@ Two additions to the Usage screen. They answer "how much have I been using Diwan
 
 - **A calendar of the last twelve months**, one cell a day, shaded by tokens used. Three views: daily, weekly, and cumulative (a running total as a line). A cell opens that day's runs.
 - **Totals:** tokens since the installation began, the busiest day, the longest single run, and the number of runs.
-- **Streaks** (the longest and the current run of consecutive days with activity) are an [open decision](settings.md#open-decisions): they are the one playful element in a product whose rule is calm ([10](../10-ux-and-information-architecture.md), U7).
+- **Streaks:** the longest and the current run of consecutive days with activity. The owner chose to include them (11 November 2026); they are shown as plain numbers, with no badge, goal or reminder, so the screen stays calm ([10](../10-ux-and-information-architecture.md), U7).
 - It follows the Usage screen's scope and period controls and its rules: estimates are marked "≈", numbers are Western digits in both languages.
 
 ### How you work

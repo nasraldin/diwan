@@ -1,6 +1,6 @@
 # Settings
 
-**Status:** proposed on 11 November 2026; awaiting the owner's approval. Community scope. Requirement FR-93. Tasks DIW-776–801, in the [implementation plan](../superpowers/plans/2026-11-11-settings.md). It changes the layout of [S09](../screens/S09-settings.md) from a page to a modal and adds the sections S09 lacks; the settings model itself ([07 §1–§2](../07-settings-and-policies.md#1-one-settings-model-every-client)) is unchanged.
+**Status:** approved target requirements (owner, 11 November 2026); not implemented beyond what each table marks as built. Community scope. Requirement FR-93. Tasks DIW-776–801 and DIW-814, in the [implementation plan](../superpowers/plans/2026-11-11-settings.md). It changes the layout of [S09](../screens/S09-settings.md) from a page to a modal and adds the sections S09 lacks; the settings model itself ([07 §1–§2](../07-settings-and-policies.md#1-one-settings-model-every-client)) is unchanged.
 
 **Scope diagram:** [where each setting is stored and enforced](#where-each-setting-is-stored-and-enforced) below; the security sections sit on boundary B2 of the [trust boundaries](../architecture/security.md).
 
@@ -81,10 +81,12 @@ The owner's name at the bottom of the sidebar opens a menu: Settings (⌘,), Usa
 
 ### Appearance
 
-The design system guarantees readable contrast in both languages and both modes ([12](../12-design-system-and-brand.md)). Every choice here is one that keeps that guarantee.
+The design system guarantees readable contrast in both languages and both modes ([12](../12-design-system-and-brand.md)). Every built-in choice keeps that guarantee; a theme the owner makes is checked against it and told where it falls short.
 
-- **Theme.** A small curated set built on the existing tokens: Diwan (default), a high-contrast variant, and colour-vision themes for red–green and blue–yellow difficulty. Each is checked for contrast and for distinct status colours before it ships. Run state, diffs and approvals depend on colour, so the colour-vision themes are part of the first delivery, not an extra.
-- **Accent.** A fixed list of presets, each checked against both modes. Status colours never change with the accent.
+- **Theme.** Diwan ships a curated set built on the existing tokens: Diwan (default), a high-contrast variant, and colour-vision themes for red–green and blue–yellow difficulty. Each is checked for contrast and for distinct status colours before it ships. Run state, diffs and approvals depend on colour, so the colour-vision themes are part of the first delivery.
+- **Your own theme.** The owner can also make one: a theme editor with a live preview of real screens (a conversation, a diff, status badges, a form), starting from any built-in theme. A theme is a small documented file (colours for the editable tokens, for light and for dark, and no code), so it can be exported, shared and imported. The editor shows the contrast of each text and background pair as it is edited and names any pair below the recommended level; such a theme can still be saved, marked as below recommended contrast, because it is the owner's own screen.
+- **Accent.** A list of presets, each checked against both modes, and a custom accent chosen in the same editor.
+- **What a custom theme cannot change:** the status colours and the keyboard focus ring. They carry meaning across the product and stay as designed, so a run that failed still looks failed.
 - **Text size** and **reading width** for conversations and the Timeline; **density** as specified.
 - **Code.** Font (any monospace font installed on the machine, falling back to Geist Mono), size, and a syntax theme chosen separately for light and for dark, with a live preview that includes a diff.
 - **Reduce motion:** follow the system, on, or off. **Increased contrast:** follow the system, on, or off.
@@ -119,9 +121,11 @@ One switch that stops agents and the Assistant from reaching anything outside: w
 
 ### Skills and connections
 
-- One registry, shown by kind, with search, filter and sort; each entry shows its source, the version that was reviewed and when.
-- **Permissions in Diwan's terms.** A default mode for tool servers by risk (for example Auto for low risk, Ask for the rest), and an override per connection. These are policy rules in the existing engine.
-- **Adding.** From the built-in entries, from a file or from a Git repository. Before it is added Diwan shows what it contains: its instructions, any scripts, the network and file access it asks for. The owner approves, and that exact version is pinned. There is no public ranking feed; a hosted directory could later be one more source for the same flow.
+The full system (formats, marketplaces, installing, permissions, building and publishing) is specified in [extensions](extensions.md) (FR-96). This section of Settings is where it is managed:
+
+- One registry, shown by kind, with **Yours** (installed) and **Discover** (the sources the owner added), search, filter and sort; each entry shows its source, the version that was reviewed and when.
+- **Permissions in Diwan's terms.** A default mode for connector tools by risk (for example Auto for low risk, Ask for the rest), and an override per connector. These are policy rules in the existing engine.
+- **Adding** always shows what an extension contains before it is approved, and pins that exact version.
 
 ### Projects
 
@@ -182,9 +186,8 @@ Per-device preferences never reach the server. Credentials go through the existi
 | City or country beside a device | Needs an outside lookup service. The network address is shown instead |
 | Codes by text message | Needs an outside messaging service and is the weakest second factor |
 | A separate PIN | The passkey already unlocks; a second secret adds risk |
-| Free colour pickers for background and text | They break the contrast guarantee. Curated themes and increased contrast cover the need |
 | Choosing the interface font | The Arabic typography is tuned to its font. The code font is free |
-| A public, ranked directory of skills | Needs a hosted service and skips review. The reviewed add replaces it |
+| A marketplace format of Diwan's own | The formats and marketplaces the market already has are adopted instead ([extensions](extensions.md)) |
 | Solving CAPTCHAs without asking | It defeats a site's own protection; the run pauses and asks the owner |
 | Training, cookie and marketing switches | Diwan has no telemetry, tracking or marketing |
 | A pet you upload or generate | The Notch has its own characters |
@@ -203,22 +206,24 @@ Per-device preferences never reach the server. Credentials go through the existi
 - Settings opens over a running view and closes back to it with focus restored; ⌘, and a deep link land on the right setting; search finds a setting by an Arabic word.
 - Per-device preferences survive a restart and never appear in a request to the server.
 - Each credential operation is refused without a recent sign-in and leaves a security-history entry.
-- Every theme and accent passes the contrast and status-distinction checks in both modes and both directions; a diff is readable with colour-vision themes and with `+`/`−` markers.
+- Every built-in theme and accent passes the contrast and status-distinction checks in both modes and both directions; a custom theme shows its failing pairs and cannot change a status colour; a diff is readable with colour-vision themes and with `+`/`−` markers.
 - A rebinding that conflicts is refused with the other command named; Reset restores the defaults.
 - Lockdown sets the listed actions to Off and locked, and turning it off restores exactly what was there.
 - A locked setting cannot be changed by a direct request, whatever the client shows.
 - Export produces an archive that a fresh installation can read; erase leaves nothing but a first-run screen.
 - Every section in English left-to-right and Arabic right-to-left, light and dark.
 
-## Open decisions
+## Decisions
 
-1. **Themes and accents:** curated presets only, as proposed, or also free colour pickers behind a live contrast warning?
-2. **Streaks** on the activity summary ([activity and Library](activity-and-library.md)): include them, or keep the product calm?
-3. **Private conversations** unlocked by passkey, as proposed, or a separate PIN?
-4. **Network address** beside devices, as proposed, or a looked-up location through a service you choose?
-5. **Signing agents' commits** (DIW-800): wanted now, or later?
-6. **A hosted directory** as an optional source for skills and connections: never, or later?
-7. **Auto-fix rounds:** default 3 before it stops and asks?
+Decided by the owner on 11 November 2026.
+
+1. **Themes and accents.** Built-in presets **and** the owner's own: a theme editor with a live preview, and import and export of theme files. Status colours and the focus ring are not editable.
+2. **Streaks.** Included on the activity summary.
+3. **Private conversations.** Unlocked with the passkey; no separate PIN.
+4. **Devices.** The network address is shown; no looked-up location.
+5. **Signing agents' commits.** Approved (DIW-800).
+6. **Extensions and marketplaces.** A full system that adopts the formats and marketplaces the market already uses, with building and publishing, and Diwan's own store later: [extensions](extensions.md).
+7. **Auto-fix rounds.** Three before it stops and asks.
 
 ## Out of scope
 

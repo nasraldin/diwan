@@ -578,9 +578,9 @@ Approved by the owner on 11 November 2026, from the request to check Diwan's mes
 
 DIW-769 and DIW-770 can start together. DIW-773 is useful before the Assistant exists: it lets the owner start a run with a chosen model and see the account's limits. DIW-774 waits for the Assistant.
 
-## Settings, activity and Library (proposed)
+## Settings, activity, Library and extensions
 
-Proposed on 11 November 2026, after the owner reviewed the settings, profile and account screens of several coding and chat products and asked for the same reach, organised for Diwan. **Not approved yet.** Two specifications: [settings](platform/settings.md) (FR-93), which makes Settings a modal with search and adds the sections it lacked, and [activity, insights and the Library](platform/activity-and-library.md) (FR-94, FR-95), for what turned out not to be settings. Plans: [settings](superpowers/plans/2026-11-11-settings.md), [activity and Library](superpowers/plans/2026-11-11-activity-and-library.md).
+Approved by the owner on 11 November 2026, after reviewing the settings, profile and account screens of several coding and chat products and asking for the same reach, organised for Diwan. Not built. Three specifications: [settings](platform/settings.md) (FR-93), which makes Settings a modal with search and adds the sections it lacked, and [activity, insights and the Library](platform/activity-and-library.md) (FR-94, FR-95), for what turned out not to be settings; and [extensions](platform/extensions.md) (FR-96), the skills, connectors, plugins and marketplaces system the owner asked for, built on the formats and marketplaces the market already has. Plans: [settings](superpowers/plans/2026-11-11-settings.md), [activity and Library](superpowers/plans/2026-11-11-activity-and-library.md), [extensions](superpowers/plans/2026-11-11-extensions.md).
 
 About a third of what was reviewed already exists in Diwan's code or documents and only needed a place; a third is new; a third belongs to a hosted, paid product and has a self-hosted counterpart or none ([what is left out, and why](platform/settings.md#left-out-and-why)).
 
@@ -588,38 +588,51 @@ About a third of what was reviewed already exists in Diwan's code or documents a
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-776 | Proposed | Design the Settings modal, its navigation and the account menu | — | S |
-| DIW-777 | Proposed | Design the sections under You | 776 | M |
-| DIW-778 | Proposed | Design the sections under Workspace | 776 | M |
-| DIW-779 | Proposed | Themes and accents as design tokens, with contrast and status-colour checks | 777 | M |
-| DIW-780 | Proposed | The Settings modal shell: search, deep links, per-device preferences, account menu. First slice of DIW-407 | 776 | M |
-| DIW-781 | Proposed | Appearance settings | 779, 780 | M |
-| DIW-782 | Proposed | Keyboard shortcuts: one command registry, rebinding, the shortcuts sheet | 780 | M |
-| DIW-783 | Proposed | Account: photo, preferred name, change email, About | 777, 780 | M |
-| DIW-784 | Proposed | Sign-in management on the server: change password, manage passkeys, passkey-only sign-in, sign out elsewhere | — | M |
-| DIW-785 | Proposed | Sign-in and security screens, with recommendations | 777, 780, 784 | M |
-| DIW-786 | Proposed | Security history: filters, search, export | 780 | S |
-| DIW-787 | Proposed | Machines and keys | 778, 780 | S |
-| DIW-788 | Proposed | Storage and retention | 778, 780 | M |
-| DIW-789 | Proposed | Export everything and erase this installation | 778, 780 | M |
-| DIW-790 | Proposed | What leaves this server, and shared runs | 780; DIW-766 | S |
-| DIW-791 | Proposed | Archive and delete conversations and runs | 780; DIW-217 | S |
-| DIW-792 | Proposed | Lockdown | 778; P03, DIW-402 | S |
-| DIW-793 | Proposed | Assistant settings: instructions, memory, reasoning levels | 777, 780; DIW-217 | M |
-| DIW-794 | Proposed | Private conversations, unlocked by passkey | 793 | S |
-| DIW-795 | Proposed | Agents and runs settings: branch prefix, Timeline detail, change requests, review | 778, 780; DIW-407 | M |
-| DIW-796 | Proposed | Skills and connections screens, with modes by risk | 778, 780; DIW-501, P03 | M |
-| DIW-797 | Proposed | Add a skill or connection with review and pinning | 796 | M |
-| DIW-798 | Proposed | Custom work item types | 778, 780; P04, DIW-209 | S |
-| DIW-799 | Proposed | Environment secrets and setup files | 778, 780; P07, P08 | M |
-| DIW-800 | Proposed | Sign the commits agents make | the owner's decision; 787 | S |
-| DIW-801 | Proposed | Preview features | 780 | S |
-| DIW-802 | Proposed | Design the activity views and the Library | — | M |
-| DIW-803 | Proposed | Daily usage roll-up, the activity calendar and totals | 802; DIW-114 | M |
-| DIW-804 | Proposed | How you work: counted insights | 803; DIW-760, DIW-501 | S |
-| DIW-805 | Proposed | The Library screen | 802; DIW-217, DIW-767, P26 as each exists | M |
+| DIW-776 | Approved | Design the Settings modal, its navigation and the account menu | — | S |
+| DIW-777 | Approved | Design the sections under You | 776 | M |
+| DIW-778 | Approved | Design the sections under Workspace | 776 | M |
+| DIW-779 | Approved | Built-in themes and accents as design tokens, with contrast and status-colour checks | 777 | M |
+| DIW-780 | Approved | The Settings modal shell: search, deep links, per-device preferences, account menu. First slice of DIW-407 | 776 | M |
+| DIW-781 | Approved | Appearance settings | 779, 780 | M |
+| DIW-782 | Approved | Keyboard shortcuts: one command registry, rebinding, the shortcuts sheet | 780 | M |
+| DIW-783 | Approved | Account: photo, preferred name, change email, About | 777, 780 | M |
+| DIW-784 | Approved | Sign-in management on the server: change password, manage passkeys, passkey-only sign-in, sign out elsewhere | — | M |
+| DIW-785 | Approved | Sign-in and security screens, with recommendations | 777, 780, 784 | M |
+| DIW-786 | Approved | Security history: filters, search, export | 780 | S |
+| DIW-787 | Approved | Machines and keys | 778, 780 | S |
+| DIW-788 | Approved | Storage and retention | 778, 780 | M |
+| DIW-789 | Approved | Export everything and erase this installation | 778, 780 | M |
+| DIW-790 | Approved | What leaves this server, and shared runs | 780; DIW-766 | S |
+| DIW-791 | Approved | Archive and delete conversations and runs | 780; DIW-217 | S |
+| DIW-792 | Approved | Lockdown | 778; P03, DIW-402 | S |
+| DIW-793 | Approved | Assistant settings: instructions, memory, reasoning levels | 777, 780; DIW-217 | M |
+| DIW-794 | Approved | Private conversations, unlocked by passkey | 793 | S |
+| DIW-795 | Approved | Agents and runs settings: branch prefix, Timeline detail, change requests, review | 778, 780; DIW-407 | M |
+| DIW-796 | Approved | Skills and connections screens, with modes by risk | 778, 780; DIW-501, P03 | M |
+| DIW-797 | Superseded by DIW-809 | Add a skill or connection with review and pinning | — | — |
+| DIW-798 | Approved | Custom work item types | 778, 780; P04, DIW-209 | S |
+| DIW-799 | Approved | Environment secrets and setup files | 778, 780; P07, P08 | M |
+| DIW-800 | Approved | Sign the commits agents make | 787 | S |
+| DIW-801 | Approved | Preview features | 780 | S |
+| DIW-802 | Approved | Design the activity views and the Library | — | M |
+| DIW-803 | Approved | Daily usage roll-up, the activity calendar and totals | 802; DIW-114 | M |
+| DIW-804 | Approved | How you work: counted insights | 803; DIW-760, DIW-501 | S |
+| DIW-805 | Approved | The Library screen | 802; DIW-217, DIW-767, P26 as each exists | M |
+| DIW-806 | Approved | Confirm the extension formats against their published specifications and record the decision | — | S |
+| DIW-807 | Approved | The extension model: bundles, sources, the digest pin, `extension.install` | 806; DIW-501 | M |
+| DIW-808 | Approved | Sources and Discover: folder, Git, existing marketplaces | 807 | M |
+| DIW-809 | Approved | Staged install with review and pin | 808; 796 | M |
+| DIW-810 | Approved | Connector tools as policy actions, enforced at the runner | 807; P03, DIW-402 | M |
+| DIW-811 | Approved | Updates, withdrawals and removal | 809 | S |
+| DIW-812 | Approved | Author, validate, package and publish an extension | 807 | M |
+| DIW-813 | Deferred | Diwan's own store: needs its own decision on hosting and moderation | 812 | — |
+| DIW-814 | Approved | Custom themes: an editor with a live preview, import and export | 779, 781 | M |
 
-DIW-776–789 and DIW-801 need only what is built today. DIW-790–799 wait for the work named in their row. DIW-800 waits for the owner's decision.
+DIW-776–789, DIW-801 and DIW-806 need only what is built today. The rest wait for the work named in their row.
+
+## Lifecycle coverage: gaps to specify next
+
+The owner asked for nothing to be missed from idea to running product. [Coverage of the software lifecycle](platform/lifecycle-coverage.md) walks every stage, records where Diwan already specifies it, and lists ten gaps (G1–G10) in a recommended order, starting with the security of the projects Diwan builds and with schedules and triggers. They are proposals: none has a requirement, a plan or tasks until the owner picks which to specify.
 
 ## Audit follow-up tasks
 

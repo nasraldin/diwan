@@ -2,8 +2,8 @@
 
 **Purpose:** control autonomy, routing and preferences at the right scope, with full transparency. [07](../07-settings-and-policies.md).
 
-## Proposed change: a modal, and new sections
-Proposed on 11 November 2026, not yet approved: Settings becomes a **modal** with search, organised as *You* and *Workspace*, and gains the sections listed in [settings](../platform/settings.md) (FR-93, DIW-776–801). When approved, the page layout below is superseded; its sections and interaction rules carry over into the modal. The frames stay as the source for section content until DIW-776–778 redraw them.
+## Approved change: a modal, and new sections
+Approved by the owner on 11 November 2026, not yet designed or built: Settings becomes a **modal** with search, organised as *You* and *Workspace*, and gains the sections listed in [settings](../platform/settings.md) (FR-93, DIW-776–801, DIW-814). The page layout below is superseded; its sections and interaction rules carry over into the modal. The frames stay as the source for section content until DIW-776–778 redraw them.
 
 ## Structure
 Left: section list · Top: **Scope switcher** (Global ▸ Workspace ▸ Project ▸ Agent) · Right: content.
