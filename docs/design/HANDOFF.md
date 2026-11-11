@@ -517,3 +517,10 @@ Each is its own design change, built through the official MCP from library parts
 - New page **07 · Characters on screen** (`251:14`): 8 MacBook scenes and 6 iPhone scenes using the Mockups `Device/MacBook` and `Device/iPhone`, plus the *Interaction rules* board.
 - Open for the owner: a roam-the-screen switch in Settings and a prayer-reminder opt-in (not drawn in settings yet); Arabic versions of page 07; a religious review of the prayer depiction before release.
 - Mouths (owner feedback: teeth not placed correctly on the human characters): Omar, Mariam and Talin mouths are now a `Mouth` group masked by the lip shape, so teeth and tongue can never sit outside the lips. Front: Omar's "o" with top teeth, Mariam's smile with a row of top teeth, Talin's gap teeth under a straight upper lip. Side: mouths moved onto the face outline. Applied to the components and every detached copy on pages 06 and 07; expression mouths still hide the original.
+
+### Faces, roaming, prayer reminders and Arabic page 07 · 2026-11-12
+
+- Owner feedback: mouths and noses not placed like a real cartoon face. Front: noses moved just below the eyes (Omar gained one), mouths moved down, expression mouths shifted to match. Side: each human head is now one silhouette with the nose bump and chin; Omar has a moustache and a small mouth inside the beard; lips sit on the face. Scaled copies (masjid storyboard, page 07) were regenerated from the corrected full-size poses instead of patched.
+- Review pass: Omar's Taslim no longer shows the profile behind the turned face; the Robot's side bolt is no longer a glowing second eye; prayer board copy includes Talin.
+- Settings › Character and motion (pages 03 and 06, EN/AR, Dark/Light): `Roam the screen` (on, laptop icon) and `Prayer time reminders` (off, Icon/Clock). The list now scrolls inside the 672×520 notch, with a bottom fade and a scrollbar on the end side.
+- Page 07: Arabic versions of all 14 scenes and the interaction rules (mirrored for RTL, Arabic copy in Readex Pro).
