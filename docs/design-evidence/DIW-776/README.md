@@ -24,18 +24,36 @@ Evidence: `modal-appearance-en-light.png`, `modal-appearance-ar-dark.png` (scree
 - Looked at EN·Light and AR·Dark after the fixes: the content fits the modal, the list is not clipped, every section has its own icon, Arabic is mirrored.
 - EN·Dark and AR·Light were built by the same script and were **not** looked at separately.
 
+## Second pass: four more states
+
+Added on the same day, below the first row (y 18070 onward), each in the four variants (EN·Light, EN·Dark, AR·Light, AR·Dark):
+
+| State | Frames | What it shows |
+|---|---|---|
+| Search results | `214:17883`, `214:18169`, `214:18448`, `214:18734` | A query in the search field, a count, and three matching settings with the section each belongs to; no section selected |
+| Search, no results | `214:19013`, `214:19243`, `214:19472`, `214:19702` | The *Empty State* part (Filtered) with *Clear search* |
+| Locked setting and Undo | `214:19931`, `214:20225`, `214:20512`, `214:20806` | *Autonomy and policy* selected; a locked row that says where it is locked; a row just changed, with the *Toast* (Undo) at the foot of the modal |
+| Sign in again | `214:21093`, `214:21328`, `214:21563`, `214:21798` | The *Dialog* part over a second scrim: a recent sign-in is needed |
+
+Parts used: *Settings Row*, *Mode Menu*, *Empty State*, *Toast*, *Dialog*, *Nav Item*. Evidence: `modal-search-results-en-light.png`, `modal-search-none-ar-dark.png`, `modal-locked-undo-en-light.png`, `modal-sign-in-again-ar-light.png`. I looked at those four and at AR·Dark of the locked state before its fixes; the other eleven frames were built by the same script and not looked at one by one.
+
 ## Not done: still owed by DIW-776
 
-- The other states: search with results and with none, a deep-linked setting highlighted, a locked setting, Undo, the recent-sign-in prompt, the narrow-width layout.
+- **A deep-linked setting highlighted.** The *Settings Row* Focus variant cannot be used for it (see the library gaps), so the state is not drawn.
+- The narrow-width layout.
 - The account menu at the foot of the sidebar.
 - The backdrop is the empty app shell. It should be a real screen (Home), since the modal opens over whatever the owner is doing.
-- The content pane still shows the old *Appearance & language* rows. The new Appearance content is DIW-777.
+- The content pane of the first row still shows the old *Appearance & language* rows. The new Appearance content is DIW-777.
 - The 56 page-layout frames in the section are untouched and are not yet marked as superseded.
+- The search-result and policy rows all carry the same tile icon; each should have its own.
 
 ## Library gaps found
 
 - **A settings modal shell** as a library part. The modal here is a frame composed in place; it should become a component before more rows are drawn.
-- **A plain search field.** *Toolbar Search* always shows the ⌘K hint and has no property to hide it, so the modal's search shows a shortcut that does not apply.
+- **A plain search field.** *Toolbar Search* always shows the ⌘K hint and has no property to hide it, so the modal's search shows a shortcut that does not apply. It also has no filled state: the query is shown in the placeholder's colour.
+- **Settings Row, Focus variant:** its label is not bound to the Label property and it has no description, in both directions, so it shows "Merge to main" whatever is set.
+- **Mode Menu, Disabled state:** its label is not bound either; the locked row shows "Auto" where "Ask" was set.
+- **A search-result row.** Results use *Settings Row* with the mode menu hidden; a result row with the section as a trailing label would be clearer.
 - **Icons:** no `Icon/Keyboard` and no `Icon/Palette`. Keyboard uses the list icon and Appearance the eye icon as stand-ins.
 - **A group label** for a section list (the *You* and *Workspace* captions are text in a frame).
 

@@ -81,6 +81,7 @@ The owner also asked for a full extension system aligned with the market: `docs/
 ## Next
 - Owner review of PR #49: https://github.com/nasraldin/diwan/pull/49.
 - Start the next task from docs/15 › What to build next, each in its own pull request.
+- Design (Figma), in the order in `docs/design/HANDOFF.md`: finish DIW-776 (account menu, narrow width, deep-link highlight once the *Settings Row* Focus variant is fixed in the library, a real backdrop, mark the old page-layout frames superseded), make the modal a library component, then DIW-777, 779, 769, 758, 765, 778, 815, 802 and the design tasks of the lifecycle gaps (DIW-816, 821, 826, 831, 840, 843). Five modal rows exist; nothing else new is drawn.
 - Re-verify the Codex, Gemini CLI, Copilot and Cursor rows in agent governance §1 (DIW-755): only Claude Code's was checked against its documentation.
 - Remove root `HANDOFF.md` in a final commit once the PR is otherwise ready to merge.
 
