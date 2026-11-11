@@ -13,6 +13,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import auroraBlue from "../assets/aurora-blue.svg";
 import auroraCyan from "../assets/aurora-cyan.svg";
 import auroraViolet from "../assets/aurora-violet.svg";
+import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
 import { navigate } from "../route.js";
 import { useSidebarMode } from "./sidebar-mode.js";
@@ -102,6 +103,18 @@ export function AppShell({
   const collapsed = sidebar.mode === "Collapsed";
   const sidebarRef = useRef<HTMLDivElement>(null);
   useOverlayFocus(sidebar.overlay, sidebarRef);
+  // The macOS window controls follow the sidebar as it is drawn (docs/12 §5.1). The overlay of
+  // a narrow window is the expanded sidebar, though the page keeps the collapsed width. Screens
+  // without this shell have no rail, so leaving it puts the controls back.
+  useEffect(() => {
+    void desktop.window.setSidebarMode(collapsed ? "collapsed" : "expanded");
+  }, [collapsed]);
+  useEffect(
+    () => () => {
+      void desktop.window.setSidebarMode("expanded");
+    },
+    [],
+  );
   return (
     <div
       className="dw-app"

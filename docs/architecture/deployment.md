@@ -1,0 +1,87 @@
+# Deployment
+
+> Where each container runs. Sources: [03 §2.7a–b](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107), [03 §5](../03-architecture.md#5-deployment-personal), [`deploy/README.md`](../../deploy/README.md), [ADR-0015](../adr/0015-runner-identity-and-channel.md), [ADR-0018](../adr/0018-node-authority-and-isolated-execution.md).
+
+## One Mac (embedded, built)
+
+```mermaid
+flowchart TB
+  subgraph mac["The owner's Mac"]
+    subgraph app["Diwan.app (Electron)"]
+      renderer["Renderer<br/>React UI"]
+      main["Main process<br/>IPC, session, event stream"]
+      cp["Control plane supervisor"]
+    end
+    srv["API server<br/>child Node process, loopback only"]
+    pg[("Embedded PostgreSQL")]
+    tmp["Temporal dev server"]
+    runner["diwan-runner<br/>its own process"]
+    agents["Agent CLIs"]
+    kc[("macOS Keychain")]
+  end
+
+  renderer -- "preload IPC" --> main
+  main -- "HTTP + WebSocket on 127.0.0.1" --> srv
+  cp -- "starts and supervises" --> srv
+  cp -- "starts and supervises" --> pg
+  cp -- "starts and supervises" --> tmp
+  srv --> pg
+  runner -- "WebSocket on loopback" --> srv
+  runner --> agents
+  runner --> kc
+  cp -- "server secret key via safeStorage" --> kc
+```
+
+No Docker, Homebrew or system Node is needed: Node, PostgreSQL and Temporal are vendored in the app bundle (DIW-107b). The server secret key reaches the server over its IPC channel, never through arguments, the environment or a file.
+
+## Server with Compose (built)
+
+```mermaid
+flowchart LR
+  subgraph host["Homelab or VPS: deploy/docker-compose.yaml"]
+    subgraph internal["internal network, no published port"]
+      pg[("postgres<br/>diwan, temporal, temporal_visibility")]
+      temporal["temporal"]
+    end
+    server["server<br/>non-root, read-only root filesystem<br/>published on 127.0.0.1:4310"]
+    backup["backup<br/>nightly pg_dump sets"]
+    secrets[("secrets volume")]
+  end
+  ts{{"Tailscale<br/>tailscale serve (https)"}}
+  desktop["Desktop app"]
+  runner["diwan-runner on each machine"]
+
+  server --> pg
+  temporal --> pg
+  backup --> pg
+  server --> secrets
+  ts --> server
+  desktop --> ts
+  runner --> ts
+```
+
+Clients and runners accept `http` only on loopback or to a node the local `tailscaled` confirms; anything else must be `https` ([14 §3c](../14-security-and-privacy.md)).
+
+## Several nodes (planned)
+
+```mermaid
+flowchart LR
+  subgraph a["Node A: owner's Mac"]
+    ca["Control plane"]
+    ra["Runner"]
+  end
+  subgraph b["Node B: team server"]
+    cb["Control plane"]
+    rb["Runner"]
+    vm["Isolated VMs or containers<br/>Tart, QEMU, KVM (P10–P12)"]
+  end
+  ca <-.->|"authority per project,<br/>enrolled node identity (P14–P15)"| cb
+  ra -.-> ca
+  rb -.-> cb
+  rb -.-> vm
+
+  classDef planned stroke-dasharray: 5 5
+  class ca,ra,cb,rb,vm planned
+```
+
+One authority accepts shared changes for each project, and there is no implicit authority election on disconnect. Dispatch needs both project and local-node permission, and nodes reconcile after a partition without duplicate accepted work or credential transfer ([ADR-0018](../adr/0018-node-authority-and-isolated-execution.md), gate G3).

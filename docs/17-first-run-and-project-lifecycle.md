@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+> **Scope:** A1–B3 and the single-owner account describe the current foundation flow. The adopted product also includes Community teams and distributed project authority ([ADR-0016](adr/0016-community-and-enterprise.md)). Those onboarding paths need new designs; the existing wizard does not create team membership or Enterprise configuration.
+
 How Diwan goes from a fresh install to agents working on a real repository — and how Diwan **owns** each project's repository, clones and folders from then on.
 
 Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](screens/S14-workspace-overview.md) · [S15 New project wizard](screens/S15-new-project.md) · [S16 Assistant](screens/S16-assistant.md).
@@ -45,8 +47,8 @@ flowchart LR
 ### A2 · Where should Diwan run?
 | Option | What happens |
 |---|---|
-| **On this Mac** (recommended to start) | The desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
-| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
+| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never runs one), the desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
+| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). A1 *I already have a Diwan* starts here. The choice is remembered on this Mac (`preferences.json`) and is not changed from first run once an owner is signed in (moving is §10). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
 
 Data folder on the Mac (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`):
 
@@ -85,6 +87,18 @@ Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or M
 ### B3 · First workspace
 Name, colour, icon, default autonomy preset (Supervised / **Balanced** / Autopilot).
 On **Create**, the user lands on the workspace **Overview** (S14) with the setup checklist.
+
+**Resuming.** Quitting during first run resumes where it stopped. This Mac remembers how far it got in `preferences.json` (`firstRun`: the place, whether Touch ID was added or skipped, whether the recovery codes were confirmed saved). Before the owner exists, first run resumes at B1 on the place chosen in A2. After it (signed in, no workspace yet):
+- **B1b** when Touch ID was neither added nor skipped: it is offered again.
+- **B1c** when the codes were never confirmed saved: they were shown once and are not shown again, so **new codes replace them** (`regenerateRecoveryCodes`) and the old ones stop working. Adding a passkey or new codes needs a recent sign-in (14 §3); after a longer pause the owner types the password again in the step.
+- **B2** otherwise.
+- **How the record is kept.** Before the owner creation is sent, this Mac writes a *creating* intent for the place; once the server answers 201 it replaces it with the record (codes shown, not yet saved) before the page hears of success (fsync + rename). A definite refusal removes the intent; no answer keeps it. A resume that finds the intent treats the owner as this Mac's: sign in, then B1b/B1c with new codes. A record that cannot be written fails the step visibly instead of going on without it.
+- **No record on this Mac for that Diwan** (the owner was created on another device, or on this Mac before it kept progress): first run goes on at **B2** after sign-in and says the recovery codes were set up on the other device. Codes are **never** replaced then: they may be saved there. Touch ID can be added later.
+- **Creating the owner when one already exists.** Only when this window's own earlier create went unanswered (timeout, network: the server may have made the owner) does the same password sign in and new codes replace the ones never shown. Any other `owner_exists` (an owner made elsewhere) is left alone: the owner signs in, codes unchanged.
+
+**Session ending during first run.** If the session ends after the owner exists (the idle lock, or the device revoked from another device), Sign in covers the flow as a modal dialog: the flow underneath is inert (no focus, no screen reader, no keys), focus moves into the dialog and comes back after. Signing in lifts it and first run goes on at the same step.
+
+The conversation says only what this window knows: it greets the owner back and does not repeat earlier answers, nor claim whether Touch ID was added before a restart.
 
 ## 5. Part C · Setup checklist (inside the workspace)
 
@@ -243,3 +257,19 @@ See [04 · Domain model](04-domain-model.md): `Owner`, `Device`, `Session`, `Cod
 2. **Move to server** exports Postgres + Temporal state, imports on server, verifies counts.
 3. Runners are re-pointed automatically; the embedded control plane shuts down.
 4. Devices sign in again with their existing credentials. Passkeys keep working, because the embedded server and the remote server use the same RP ID ([ADR-0014 › RP ID](adr/0014-owner-account-and-device-sessions.md#rp-id)); only changing the RP ID would make them unusable.
+
+## 11. Community setup and team growth
+
+A new Community installation must remain usable on one machine with local credentials and no vendor account or licence. Discover usable installed agents, and make provider/model selection explicit. A prepared offline installation uses locally available runtimes and models; downloading or paying for inference is never a hidden setup step.
+
+The current owner creates the installation's first workspace. Future team setup must add explicit membership and project roles, identify the project's authority and explain which nodes/runners can execute work. Define this evolution before adding sign-up, invitation or authority-transfer routes. Existing owner sessions cannot be treated as shared credentials.
+
+External-system import, two-way sync and full migration follow the [integration contract](platform/integrations-sync-and-migration.md). They add work/knowledge authority mappings alongside repository provisioning; a Jira connection does not replace Git or CI truth. Enterprise can distribute setup/governance centrally, but ordinary project creation, collaboration, connector use and migration remain Community.
+
+## Deep project import and managed tool setup
+
+[Project discovery and Studio](platform/database-studio.md) inspect manifests, code, ORM/migrations, supplied configuration, tests and infrastructure without running arbitrary repository scripts. Offline import can construct declared architecture/schema before a live connection is available. Expose coverage and unresolved facts.
+
+Present database candidates/environment/network context; obtain scoped access before live introspection and register verified connections in Studio. Keep source-declared and observed schema distinct. [Architecture indexing](platform/architecture-intelligence.md) and [retrieval](platform/knowledge-and-retrieval.md) run bounded resumable jobs tied to exact revisions.
+
+Offer [managed provider/toolchain setup](platform/devices-and-toolchains.md) when needed: detect, plan downloads/terms/privileges, verify/import, configure, validate and register. User-owned tools/resources remain separate from Diwan-owned resources. Never label a missing offline SDK or emulator as ready.

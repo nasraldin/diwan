@@ -20,6 +20,7 @@ export const ValidationMessage = {
   enrollmentToken: "validation.enrollmentToken",
   gitSha: "validation.gitSha",
   httpUrl: "validation.httpUrl",
+  nothingToUpdate: "validation.nothingToUpdate",
   numericComparison: "validation.numericComparison",
   passwordBreached: "validation.passwordBreached",
   passwordHash: "validation.passwordHash",
@@ -56,6 +57,7 @@ export const ValidationMessage = {
   twoStepCode: "validation.twoStepCode",
   twoStepCodeWrong: "validation.twoStepCodeWrong",
   workItemKey: "validation.workItemKey",
+  workspaceName: "validation.workspaceName",
 } as const;
 
 export type ValidationMessageKey = (typeof ValidationMessage)[keyof typeof ValidationMessage];

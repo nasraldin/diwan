@@ -1,0 +1,183 @@
+/*
+ * First run S12 v2 (Figma 46:1596…54:22689): shared window chrome. The layouts add their own
+ * rules in conversation.css and steps.css. Tokens only; logical properties only (RTL mirrors).
+ * Measurements are the 1440 × 900 frames'.
+ */
+.dw-flow {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--dw-bg-canvas);
+  color: var(--dw-text-primary);
+  font-family: var(--dw-font-sans);
+}
+
+/* The window can be dragged by its empty top band (macOS hidden-inset title bar). */
+.dw-flow::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 52px;
+  -webkit-app-region: drag;
+}
+
+.dw-flow__toolbar {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 12px;
+  inset-inline-end: 8px;
+  -webkit-app-region: no-drag;
+}
+
+/* A1 and Sign in: centred aurora (Figma: 460×380 @400,180 · 440×360 @600,200 · 420×340 @500,120;
+   each asset adds its blur on every side). Opacity 0.3 as in A1. */
+.dw-brand-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dw-brand-aurora img {
+  position: absolute;
+  display: block;
+}
+.dw-brand-aurora__violet {
+  inset-block-start: calc(50% - 450px - 40px);
+  inset-inline-start: calc(50% - 320px - 220px);
+}
+.dw-brand-aurora__cyan {
+  inset-block-start: calc(50% - 450px - 20px);
+  inset-inline-start: calc(50% - 120px - 220px);
+}
+.dw-brand-aurora__blue {
+  inset-block-start: calc(50% - 450px - 100px);
+  inset-inline-start: calc(50% - 220px - 220px);
+}
+
+.dw-flow__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  block-size: 100%;
+  text-align: center;
+}
+.dw-flow__footer {
+  position: absolute;
+  inset-block-end: 30px;
+  inset-inline: 0;
+  margin: 0;
+  color: var(--dw-text-tertiary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+  text-align: center;
+}
+
+/* A2–B3b: the floating glass sidebar, 272 wide at the window inset. */
+.dw-flow__sidebar {
+  position: absolute;
+  z-index: 2;
+  inset-block: 8px;
+  inset-inline-start: 8px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: 272px;
+  padding: 56px 14px 12px;
+  border: 1px solid var(--dw-material-glass-edge);
+  border-radius: 18px;
+  background: var(--dw-material-glass);
+  box-shadow: var(--dw-ui-glass-pane-shadow);
+  backdrop-filter: var(--dw-ui-glass-pane-blur);
+}
+.dw-flow__brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 6px;
+}
+.dw-flow__brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.dw-flow__brand-name {
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+.dw-flow__brand-step,
+.dw-flow__title-sub {
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-flow__overline {
+  margin: 26px 0 10px;
+  padding-inline: 6px;
+  color: var(--dw-text-tertiary);
+  font: 600 11px / var(--dw-overline-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-overline-ls);
+  text-transform: uppercase;
+}
+.dw-flow__items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dw-flow__privacy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 12px;
+  background: var(--dw-material-group);
+}
+.dw-flow__privacy p {
+  margin: 0;
+}
+.dw-flow__privacy-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px / var(--dw-body-s-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-strong-ls);
+}
+.dw-flow__privacy-body {
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+
+.dw-flow__title {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: 304px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  -webkit-app-region: drag;
+}
+.dw-flow__title-main {
+  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+
+/* The session ended during first run: Sign in covers the flow, which keeps its step (U4). */
+.dw-flow-reauth {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: var(--dw-bg-canvas);
+}
+
+.dw-flow-host {
+  display: contents;
+}

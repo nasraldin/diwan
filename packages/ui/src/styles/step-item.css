@@ -1,0 +1,89 @@
+/* Step Item (library 70:1317). */
+.dw-step-item {
+  display: block;
+  list-style: none;
+}
+.dw-step-item__row {
+  display: flex;
+  align-items: center;
+  gap: var(--dw-space-12);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 38px;
+  padding: var(--dw-space-8) var(--dw-space-10);
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: start;
+  cursor: default;
+}
+.dw-step-item__row:focus-visible {
+  outline: var(--dw-ui-focus-width) solid var(--dw-border-focus);
+  outline-offset: 0;
+}
+.dw-step-item__node {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 22px;
+  block-size: 22px;
+  border: 1.5px solid var(--dw-border-strong);
+  border-radius: 12px;
+  color: var(--dw-text-tertiary);
+  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-strong-ls);
+}
+.dw-step-item__text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.dw-step-item__label {
+  color: var(--dw-text-secondary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-step-item__value {
+  color: var(--dw-text-tertiary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-step-item[data-state="current"] .dw-step-item__row {
+  background: var(--dw-material-group);
+  box-shadow: var(--dw-ui-shadow-xs);
+}
+.dw-step-item[data-state="current"] .dw-step-item__node {
+  border-color: transparent;
+  background: var(--dw-bg-accent);
+  color: var(--dw-text-on-accent);
+}
+.dw-step-item[data-state="current"] .dw-step-item__label {
+  color: var(--dw-text-primary);
+  font-weight: 500;
+  line-height: var(--dw-body-m-strong-lh);
+  letter-spacing: var(--dw-body-m-strong-ls);
+}
+.dw-step-item[data-state="done"] .dw-step-item__node {
+  border-color: transparent;
+  background: var(--dw-status-done);
+  color: var(--dw-icon-on-accent);
+}
+.dw-step-item[data-state="done"] .dw-step-item__label {
+  color: var(--dw-text-primary);
+}
+.dw-step-item[data-state="failed"] .dw-step-item__node {
+  border-color: transparent;
+  background: var(--dw-status-failed);
+  color: var(--dw-icon-on-accent);
+}
+.dw-step-item[data-state="failed"] .dw-step-item__label {
+  color: var(--dw-text-danger);
+}
+.dw-step-item[data-state="skipped"] .dw-step-item__node {
+  color: var(--dw-text-tertiary);
+}
+.dw-step-item[data-state="skipped"] .dw-step-item__node svg:dir(rtl) {
+  transform: scaleX(-1);
+}

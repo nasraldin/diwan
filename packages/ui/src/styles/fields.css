@@ -1,0 +1,277 @@
+/*
+ * Fields and what they report: Text Field (42:104), Field Status (82:1001), Password Strength
+ * (42:302), Time Range (82:937), Recovery Codes (82:1065).
+ */
+
+/* Text Field */
+.dw-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dw-space-6);
+}
+.dw-text-field__label {
+  color: var(--dw-text-primary);
+  font: 500 13px / var(--dw-body-s-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-strong-ls);
+}
+.dw-text-field__field {
+  display: flex;
+  align-items: center;
+  gap: var(--dw-space-8);
+  box-sizing: border-box;
+  block-size: 40px;
+  padding-inline: var(--dw-space-12);
+  border: 1px solid var(--dw-border-input);
+  border-radius: 10px;
+  background: var(--dw-material-group);
+  box-shadow: var(--dw-ui-shadow-xs);
+}
+.dw-text-field__input {
+  flex: 1 0 0;
+  min-inline-size: 0;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dw-text-primary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-m-ls);
+}
+.dw-text-field__input::placeholder {
+  color: var(--dw-text-tertiary);
+}
+.dw-text-field__input:focus-visible {
+  outline: none;
+}
+.dw-text-field__field:has(> .dw-text-field__input:focus-visible) {
+  border: 1.5px solid var(--dw-border-focus);
+  box-shadow: 0 0 0 2px var(--dw-border-focus);
+}
+.dw-text-field__trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--dw-icon-default);
+}
+.dw-text-field__note {
+  margin: 0;
+  color: var(--dw-text-tertiary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-text-field[data-invalid] .dw-text-field__field {
+  border: 1.5px solid var(--dw-status-failed);
+  box-shadow: none;
+}
+.dw-text-field[data-invalid] .dw-text-field__note {
+  color: var(--dw-text-danger);
+}
+.dw-text-field[data-status="validating"] .dw-text-field__field {
+  border-color: var(--dw-border-default);
+}
+.dw-text-field[data-status="success"] .dw-text-field__field {
+  border-color: var(--dw-status-done);
+}
+.dw-text-field[data-status="success"] .dw-text-field__trailing {
+  color: var(--dw-text-success);
+}
+.dw-text-field[data-status="success"] .dw-text-field__note {
+  color: var(--dw-text-success);
+}
+.dw-text-field[data-disabled] {
+  opacity: 0.6;
+}
+.dw-text-field[data-disabled] .dw-text-field__field {
+  border-color: var(--dw-border-default);
+  background: var(--dw-bg-subtle);
+}
+
+/* Field Status */
+.dw-field-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-strong-ls);
+}
+.dw-field-status__icon {
+  flex-shrink: 0;
+}
+.dw-field-status[data-state="checking"] {
+  color: var(--dw-text-tertiary);
+}
+.dw-field-status[data-state="success"] {
+  color: var(--dw-text-success);
+}
+.dw-field-status[data-state="error"] {
+  color: var(--dw-text-danger);
+}
+.dw-field-status[data-state="taken"] {
+  color: var(--dw-text-warning);
+}
+
+/* Field Status Checking and Text Field Validating turn Icon/Retry. */
+@media (prefers-reduced-motion: no-preference) {
+  .dw-field-status[data-state="checking"] .dw-field-status__icon,
+  .dw-text-field__spinner {
+    animation: dw-spin 1s linear infinite;
+  }
+}
+@keyframes dw-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Password Strength */
+.dw-password-strength {
+  display: flex;
+  align-items: center;
+  gap: var(--dw-space-12);
+}
+.dw-password-strength__bars {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+.dw-password-strength__bar {
+  inline-size: 36px;
+  block-size: 4px;
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-bg-muted);
+}
+.dw-password-strength__label {
+  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-strong-ls);
+}
+.dw-password-strength[data-strength="weak"] .dw-password-strength__bar[data-filled] {
+  background: var(--dw-status-failed);
+}
+.dw-password-strength[data-strength="weak"] .dw-password-strength__label {
+  color: var(--dw-text-danger);
+}
+.dw-password-strength[data-strength="fair"] .dw-password-strength__bar[data-filled] {
+  background: var(--dw-status-needs-you);
+}
+.dw-password-strength[data-strength="fair"] .dw-password-strength__label {
+  color: var(--dw-text-warning);
+}
+.dw-password-strength[data-strength="strong"] .dw-password-strength__bar[data-filled] {
+  background: var(--dw-status-done);
+}
+.dw-password-strength[data-strength="strong"] .dw-password-strength__label {
+  color: var(--dw-text-success);
+}
+
+/* Time Range */
+.dw-time-range {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dw-time-range[data-disabled] {
+  opacity: 0.4;
+}
+.dw-time-range__box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  inline-size: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--dw-border-input);
+  border-radius: 10px;
+  background: var(--dw-material-group);
+  box-shadow: var(--dw-ui-shadow-xs);
+  color: var(--dw-icon-default);
+}
+.dw-time-range__box:has(> .dw-time-range__input:focus-visible) {
+  border: 1.5px solid var(--dw-border-focus);
+  box-shadow: 0 0 0 2px var(--dw-border-focus);
+}
+.dw-time-range__box:has(> .dw-time-range__input:invalid) {
+  border-color: var(--dw-status-failed);
+}
+.dw-time-range__input {
+  flex: 1 0 0;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dw-text-primary);
+  font:
+    400 13px / 20px "Geist Mono",
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.dw-time-range__input:focus-visible {
+  outline: none;
+}
+.dw-time-range__dash {
+  color: var(--dw-text-tertiary);
+  font: 400 14px / var(--dw-body-m-lh) var(--dw-font-sans);
+}
+
+/* Recovery Codes */
+.dw-recovery-codes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-bg-subtle);
+}
+.dw-recovery-codes__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dw-recovery-codes__item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.dw-recovery-codes__index {
+  color: var(--dw-text-tertiary);
+  font:
+    400 12px / 18px "Geist Mono",
+    monospace;
+}
+.dw-recovery-codes__code {
+  color: var(--dw-text-primary);
+  font:
+    400 13px / 20px "Geist Mono",
+    monospace;
+  user-select: all;
+}
+.dw-recovery-codes__actions {
+  display: flex;
+  gap: 8px;
+}
+.dw-recovery-codes__download,
+.dw-recovery-codes__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: var(--dw-radius-full);
+  background: var(--dw-material-group);
+  color: var(--dw-text-primary);
+  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-strong-ls);
+  white-space: nowrap;
+  cursor: default;
+}
+.dw-recovery-codes__copy {
+  padding-inline: 10px;
+  border-color: var(--dw-material-glass-edge);
+  background: var(--dw-material-glass-thick);
+}

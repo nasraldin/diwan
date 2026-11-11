@@ -1,6 +1,6 @@
 # Diwan Notch native implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Allocate board task keys (`COMPANION-…` or a new `NOTCH-…` prefix) when work is scheduled; the IDs below (N0.1…N9.4) are plan references.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../AGENTS.md) and the [engineering standards](../../engineering/engineering-standards.md), task by task in order. No skill is required: none is adopted ([AI skills](../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** Ship the Diwan Notch as a real desktop surface. It covers:
 - the attached (Notch v1) and Floating (Floating v1) shells;

@@ -1,6 +1,6 @@
 # DIW-106 review fixes
 
-> Execute inline using superpowers:executing-plans, with test-driven-development and verification-before-completion.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../AGENTS.md) and the [engineering standards](../../engineering/engineering-standards.md), task by task in order. No skill is required: none is adopted ([AI skills](../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** make credential/device mutations respect concurrent revoke and session expiry, and bound anonymous passkey challenge writes.
 

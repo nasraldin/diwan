@@ -102,11 +102,11 @@ Device presentation preferences live in a versioned local store validated throug
 | Contracts | Zod schemas and OpenAPI in `packages/contracts`; stable activity, metric, attachment and preference contracts |
 | Backend | Fastify/WebSocket in `apps/server`; PostgreSQL/Drizzle for durable existing domain state; never persist pose frames as business state |
 | Actions | Temporal activities/workflows and runner enforcement; existing action catalog and Assistant MCP tools |
-| Assistant | Existing provider adapters, routing/basic-mode implementation and optional local model; conversation continuity and source chips |
+| Assistant | Existing provider adapters; planned routing/basic mode and Community local-model support; conversation continuity and source chips |
 | Foundations | `@diwan/tokens`, `@diwan/i18n`, ICU/Intl; semantic colours, logical CSS and bidi isolation |
 | Verification | Vitest, Playwright/Electron tests, real Mac placement/focus/performance evidence; pino/OpenTelemetry with content redaction |
 
-The full native implementation plan, covering macOS, Windows, Linux and the iOS Live Activity, with tasks, packages and acceptance evidence, is [2026-11-08-notch-native-implementation.md](superpowers/plans/2026-11-08-notch-native-implementation.md). React/Electron/server/workflow/policy foundations are scaffolded in this checkout; this is a feature requirement, not a claim they already run. Reuse their roadmap tasks. Dependencies stay pinned in the existing pnpm catalog; no new dependency or migration is authorised merely by this document.
+The full native implementation plan, covering macOS, Windows, Linux and the iOS Live Activity, with tasks, packages and acceptance evidence, is [2026-11-08-notch-native-implementation.md](superpowers/plans/2026-11-08-notch-native-implementation.md). The desktop shell, embedded control plane, server, runner and standalone policy engine have implementations; `apps/workflows` remains a scaffold, and the Assistant and Notch are not implemented. See the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot). Reuse those foundations while respecting the remaining integration dependencies. Dependencies stay pinned in the existing pnpm catalog; no new dependency or migration is authorised merely by this document.
 
 ## Delivery track
 
@@ -202,7 +202,7 @@ Details use the current 672×520 in-notch surface, a reserved eye band, context 
 
 The prototype has 228 local navigation links, 4 links to existing S05 approval designs, and 44 journey-index entry links. All 108 screens are reachable from the index. It demonstrates navigation and representative outcomes, not actual text entry, network delivery, authentication, machine monitoring or action execution. Loading, stale evidence, resolved-elsewhere, dynamic long-content and runtime accessibility remain implementation acceptance cases, not implied certifications from these specimens.
 
-Implementation ownership, typed contracts, tests and delivery order are in [the workflow implementation plan](superpowers/plans/2026-11-08-notch-workflows.md). Existing desktop/server entry points are scaffolds; this design does not imply those runtime foundations already work. Slack/external messaging, Jira sync, broad desktop analytics, remote widget execution and configured support delivery remain outside this extension.
+Implementation ownership, typed contracts, tests and delivery order are in [the workflow implementation plan](superpowers/plans/2026-11-08-notch-workflows.md). Desktop/server entry points are implemented, but these Notch journeys and their missing board, Assistant, code-host and policy integrations remain planned. Design specimens do not establish runtime functionality. Slack/external messaging, Jira sync, broad desktop analytics, remote widget execution and configured support delivery remain outside this extension.
 
 ## Canonical control and icon contract
 

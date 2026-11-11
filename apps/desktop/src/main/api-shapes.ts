@@ -1,6 +1,9 @@
 import type { ApiErrorCode } from "@diwan/contracts";
 import {
+  createWorkspace,
   getOwner,
+  listWorkspaces,
+  updateOwner,
   getRun,
   listProviderAccounts,
   listRunEvents,
@@ -19,11 +22,68 @@ import {
 
 /** Whether this Mac has the owner's session. The page never sees its tokens. */
 export type SessionState =
-  | { status: "signed_out"; reason: "expired" | "locked" | null }
+  /** The saved session is being read and checked (decide nothing yet). */
+  | { status: "restoring" }
+  | {
+      status: "signed_out";
+      reason: "expired" | "locked" | null;
+      /** The owner's preferred name from the last sign-in on this Mac ("Welcome back, Nasr"). */
+      ownerName: string | null;
+      /** The owner has a passkey bound to this device: Sign in leads with Touch ID only then. */
+      passkeyHere: boolean;
+    }
   | { status: "signed_in"; ownerName: string };
 
 export type SignInOutcome =
   { ok: true } | { ok: false; code: ApiErrorCode; retryAfterSeconds: number | null };
+
+/** Where this Mac's Diwan runs (first run A2). */
+export type ConnectionState =
+  { kind: "none" } | { kind: "this_mac" } | { kind: "server"; url: string; host: string };
+
+/** Why a server cannot be used (`ServerConnectionErrorCode`); each has `serverCheck.error.*` text. */
+export type ServerCheckErrorCode =
+  | "invalid_url"
+  | "insecure_url"
+  | "unreachable"
+  | "tls_failed"
+  | "not_diwan"
+  | "not_ready"
+  | "forbidden";
+
+/** A2 "Check connection": what to do next on that server, or why it cannot be used. */
+export type ServerCheckOutcome =
+  | { ok: true; url: string; next: "create_owner" | "sign_in"; setupCodeRequired: boolean }
+  | { ok: false; code: ServerCheckErrorCode };
+
+/** A refused request as the page sees it: its code and validation messages (i18n keys). */
+export interface Refusal {
+  ok: false;
+  code: ApiErrorCode;
+  /** `validation.*` keys of a bad_request, e.g. validation.passwordBreached. */
+  issues: string[];
+  retryAfterSeconds: number | null;
+}
+
+/** First run B1: what the owner types. The device, timezone and setup code come from the app. */
+export interface CreateOwnerInput {
+  fullName: string;
+  preferredName: string;
+  email: string;
+  password: string;
+  timezone: string;
+}
+
+/** The new owner is signed in; the recovery codes are shown once (B1c). */
+export type CreateOwnerOutcome = { ok: true; recoveryCodes: string[] } | Refusal;
+
+/** Options for the page's `navigator.credentials` call; the challenge id stays in main. */
+export type PasskeyOptionsOutcome<T> = { ok: true; options: T } | Refusal;
+
+export type PasskeyOutcome = { ok: true } | Refusal;
+
+/** New recovery codes (shown once), or why not (`reauth_required` after 10 minutes). */
+export type RecoveryCodesOutcome = { ok: true; codes: string[] } | Refusal;
 
 /** An API answer: a status the route documents and its parsed body. */
 export interface ApiAnswer {
@@ -46,6 +106,9 @@ export const PAGE_ROUTES = {
   pauseRun,
   resumeRun,
   stopRun,
+  updateOwner,
+  listWorkspaces,
+  createWorkspace,
 } as const;
 export type PageOperation = keyof typeof PAGE_ROUTES;
 

@@ -21,6 +21,7 @@ import { createLogger } from "./logger.js";
 import { RunnerHub, type RunnerHubOptions } from "./runners/hub.js";
 import { RunnerStore } from "./runners/store.js";
 import { endedButRunning, reconcileRunnerHello } from "./runs/reconcile.js";
+import { WorkspaceStore } from "./workspaces/store.js";
 import { RunStore } from "./runs/store.js";
 
 export interface ServerOptions {
@@ -130,6 +131,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const notify = await createAuthNotify();
     const runnerStore = new RunnerStore(db);
     const runStore = new RunStore(db);
+    const workspaceStore = new WorkspaceStore(db);
     hub = new RunnerHub({
       store: runnerStore,
       eventLog,
@@ -184,6 +186,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       setupCode,
       runners: { store: runnerStore, hub },
       runs: runStore,
+      workspaces: workspaceStore,
       requireSetupCode: options.requireSetupCode ?? false,
     });
     await app.listen({ host, port: options.port ?? DEFAULT_PORT });

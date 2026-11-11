@@ -1,0 +1,394 @@
+#!/usr/bin/env node
+/**
+ * Repository governance checks (docs/engineering/agent-governance.md §8). No dependencies, so it
+ * runs before `pnpm install`. Prints every problem and exits 1 if there is any.
+ *
+ *   node scripts/governance/check.mjs
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, posix, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { validatePolicy } from "./policy.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const read = (path) => readFileSync(join(root, path), "utf8");
+
+/** Every file Git would commit: tracked, plus new files that are not ignored. */
+const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+  cwd: root,
+  encoding: "utf8",
+})
+  .split("\n")
+  .filter((path) => path.length > 0 && existsSync(join(root, path)));
+const markdown = files.filter((path) => path.endsWith(".md") || path.endsWith(".mdc"));
+
+const problems = [];
+const report = (path, message) => problems.push(`${path}: ${message}`);
+
+/** The lines of a Markdown file outside fenced code blocks, with their line numbers. */
+function prose(text) {
+  const lines = [];
+  let fence = null;
+  text.split("\n").forEach((line, index) => {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (marker !== null) {
+      if (fence === null) fence = marker[1][0];
+      else if (marker[1][0] === fence) fence = null;
+      return;
+    }
+    if (fence === null) lines.push({ line: line.replace(/`[^`]*`/g, ""), number: index + 1 });
+  });
+  return lines;
+}
+
+// 1. One instruction source: every agent adapter is short and points at AGENTS.md.
+const ADAPTERS = [
+  "CLAUDE.md",
+  "GEMINI.md",
+  ".github/copilot-instructions.md",
+  ".cursor/rules/diwan.mdc",
+];
+if (!existsSync(join(root, "AGENTS.md"))) report("AGENTS.md", "is missing");
+for (const adapter of ADAPTERS) {
+  if (!existsSync(join(root, adapter))) {
+    report(adapter, "is missing");
+    continue;
+  }
+  const text = read(adapter);
+  if (!text.includes("AGENTS.md")) report(adapter, "must point at AGENTS.md");
+  if (text.split("\n").length > 40) {
+    report(adapter, "is longer than 40 lines; shared rules belong in AGENTS.md");
+  }
+}
+
+// 1b. Code owners cover every file that governs agents (agent-governance.md §5.1). A path that
+// drops out of CODEOWNERS could be changed without the maintainer's review once main is protected.
+const CODEOWNERS = ".github/CODEOWNERS";
+const OWNED = [
+  "/AGENTS.md",
+  "/CLAUDE.md",
+  "/GEMINI.md",
+  "/.cursor/",
+  "/.github/",
+  "/config/agent-policy.json",
+  "/config/secret-scan-allowlist.json",
+  "/scripts/governance/",
+  "/docs/engineering/",
+];
+if (existsSync(join(root, CODEOWNERS))) {
+  const rules = read(CODEOWNERS)
+    .split("\n")
+    .map((line) => line.replace(/#.*/, "").trim().split(/\s+/))
+    .filter(([pattern]) => pattern.length > 0);
+  for (const [pattern, ...owners] of rules) {
+    if (owners.length === 0 || owners.some((owner) => !/^@[\w-]+(\/[\w-]+)?$/.test(owner))) {
+      report(CODEOWNERS, `${pattern} needs at least one owner written as @user or @org/team`);
+    }
+  }
+  for (const path of OWNED) {
+    if (!rules.some(([pattern]) => pattern === path)) report(CODEOWNERS, `does not list ${path}`);
+  }
+} else {
+  report(CODEOWNERS, "is missing");
+}
+
+// 2. Instruction files name only root scripts that exist.
+const scripts = new Set(Object.keys(JSON.parse(read("package.json")).scripts ?? {}));
+const PNPM_COMMANDS = new Set(["install", "add", "exec", "dlx", "run", "why", "outdated", "audit"]);
+for (const path of ["AGENTS.md", ...ADAPTERS, "CONTRIBUTING.md", "docs/prompts/agent-session.md"]) {
+  if (!existsSync(join(root, path))) continue;
+  for (const [, name] of read(path).matchAll(/`pnpm ([a-z][a-z0-9:-]*)/g)) {
+    if (!scripts.has(name) && !PNPM_COMMANDS.has(name)) {
+      report(path, `names \`pnpm ${name}\`, which is not a root script`);
+    }
+  }
+}
+
+// 3. The model policy is valid and fails closed.
+try {
+  for (const problem of validatePolicy(JSON.parse(read("config/agent-policy.json")))) {
+    report("config/agent-policy.json", problem);
+  }
+} catch (error) {
+  report("config/agent-policy.json", `cannot be read: ${error.message}`);
+}
+
+// 4. Local Markdown links point at files that exist, and at headings that exist in them.
+/** GitHub's heading anchors for a Markdown file: lower case, punctuation dropped, spaces to "-". */
+const anchorCache = new Map();
+function anchors(path) {
+  if (!anchorCache.has(path)) {
+    const found = new Set();
+    const text = read(path);
+    for (const { line } of proseWithCode(text)) {
+      const heading = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
+      if (heading === null) continue;
+      const base = heading[1]
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/<[^>]+>/g, "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\p{M}\p{Pc} -]/gu, "")
+        .replace(/ /g, "-");
+      let slug = base;
+      for (let count = 1; found.has(slug); count += 1) slug = `${base}-${count}`;
+      found.add(slug);
+    }
+    for (const [, id] of text.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) found.add(id);
+    anchorCache.set(path, found);
+  }
+  return anchorCache.get(path);
+}
+/** Like `prose`, but keeps inline code, which is part of a heading's anchor. */
+function proseWithCode(text) {
+  const lines = [];
+  let fence = null;
+  for (const line of text.split("\n")) {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (marker !== null) {
+      if (fence === null) fence = marker[1][0];
+      else if (marker[1][0] === fence) fence = null;
+      continue;
+    }
+    if (fence === null) lines.push({ line });
+  }
+  return lines;
+}
+for (const path of markdown) {
+  for (const { line, number } of prose(read(path))) {
+    for (const [, raw] of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
+      const [file, fragment] = raw.split("#");
+      const target = decodeURIComponent(file.split("?")[0]);
+      const resolved =
+        target.length === 0
+          ? path
+          : target.startsWith("/")
+            ? target.slice(1)
+            : posix.normalize(posix.join(posix.dirname(path), target));
+      if (!existsSync(join(root, resolved))) {
+        report(`${path}:${number}`, `broken link ${raw}`);
+      } else if (fragment !== undefined && fragment.length > 0 && /\.mdc?$/.test(resolved)) {
+        if (!anchors(resolved).has(decodeURIComponent(fragment).toLowerCase())) {
+          report(`${path}:${number}`, `no heading for ${raw}`);
+        }
+      }
+    }
+  }
+}
+
+// 5. Every Mermaid block starts with a diagram type Mermaid knows.
+const MERMAID = new Set(
+  (
+    "flowchart graph sequenceDiagram classDiagram stateDiagram stateDiagram-v2 erDiagram journey " +
+    "gantt pie quadrantChart requirementDiagram gitGraph C4Context C4Container C4Component " +
+    "C4Dynamic C4Deployment mindmap timeline sankey-beta xychart-beta block-beta packet-beta " +
+    "architecture-beta kanban"
+  ).split(" "),
+);
+for (const path of markdown) {
+  const lines = read(path).split("\n");
+  lines.forEach((line, index) => {
+    if (!/^\s*```mermaid\s*$/.test(line)) return;
+    let next = index + 1;
+    if (lines[next]?.trim() === "---") {
+      next += 1;
+      while (next < lines.length && lines[next].trim() !== "---") next += 1;
+      next += 1;
+    }
+    while (next < lines.length && /^\s*(%%.*)?$/.test(lines[next])) next += 1;
+    const type = lines[next]?.trim().split(/\s+/)[0] ?? "";
+    if (!MERMAID.has(type)) report(`${path}:${index + 1}`, `Mermaid block starts with "${type}"`);
+    const end = lines.findIndex((candidate, at) => at > index && /^\s*```\s*$/.test(candidate));
+    if (end === -1) report(`${path}:${index + 1}`, "Mermaid block is not closed");
+    // A flowchart node named after a keyword does not parse.
+    if (end !== -1 && /^(flowchart|graph)$/.test(type)) {
+      for (let at = next + 1; at < end; at += 1) {
+        const reserved = /^\s*(graph|end|subgraph|style|class|default)\s*[[({]/.exec(lines[at]);
+        if (reserved !== null) {
+          report(`${path}:${at + 1}`, `"${reserved[1]}" is a Mermaid keyword; rename the node`);
+        }
+      }
+    }
+    // These diagrams read `;` as a line break, so a label with one silently becomes stray nodes.
+    if (end !== -1 && /^(stateDiagram|stateDiagram-v2|sequenceDiagram)$/.test(type)) {
+      for (let at = next + 1; at < end; at += 1) {
+        if (lines[at].includes(";")) report(`${path}:${at + 1}`, `";" splits this ${type} line`);
+      }
+    }
+  });
+}
+
+// 6. The architecture index lists every diagram page.
+const INDEX = "docs/architecture/README.md";
+if (existsSync(join(root, INDEX))) {
+  const index = read(INDEX);
+  for (const path of files.filter((file) => /^docs\/architecture\/[^/]+\.md$/.test(file))) {
+    const name = relative("docs/architecture", path);
+    if (name !== "README.md" && !index.includes(`](${name}`))
+      report(INDEX, `does not list ${name}`);
+  }
+} else {
+  report(INDEX, "is missing");
+}
+
+// 7. The platform plan is a complete, acyclic graph that matches the docs/15 backlog.
+const PLANS = "docs/superpowers/plans/2026-11-10-platform-expansion";
+const tasks = new Map();
+for (const path of files.filter(
+  (file) => file.startsWith(`${PLANS}/`) && /\/\d\d-[^/]+\.md$/.test(file),
+)) {
+  const sections = read(path)
+    .split(/^## (?=P\d\d:)/m)
+    .slice(1);
+  for (const section of sections) {
+    const id = section.slice(0, 3);
+    const key = /\*\*Task key:\*\* (DIW-\d+)/.exec(section)?.[1];
+    const depends = /\*\*Depends on:\*\*(.*)/.exec(section)?.[1] ?? "";
+    if (tasks.has(id)) report(path, `${id} is defined twice`);
+    if (key === undefined) report(path, `${id} has no task key`);
+    tasks.set(id, { path, key, depends: [...new Set(depends.match(/P\d\d/g) ?? [])] });
+  }
+}
+const backlog = new Map(
+  [...read("docs/15-roadmap-and-tasks.md").matchAll(/^\| (DIW-7\d\d) \|[^\n]*?\[(P\d\d)\]/gm)].map(
+    ([, key, id]) => [id, key],
+  ),
+);
+for (const [id, task] of tasks) {
+  if (backlog.get(id) !== task.key) {
+    report(
+      "docs/15-roadmap-and-tasks.md",
+      `backlog maps ${id} to ${backlog.get(id)}, plan says ${task.key}`,
+    );
+  }
+  for (const dependency of task.depends) {
+    if (!tasks.has(dependency)) report(task.path, `${id} depends on unknown ${dependency}`);
+  }
+}
+for (const id of backlog.keys()) {
+  if (!tasks.has(id))
+    report("docs/15-roadmap-and-tasks.md", `backlog row ${id} has no plan section`);
+}
+const state = new Map();
+const visit = (id, path) => {
+  if (state.get(id) === "done") return;
+  if (state.get(id) === "visiting") {
+    report(PLANS, `dependency cycle: ${[...path, id].join(" -> ")}`);
+    return;
+  }
+  state.set(id, "visiting");
+  for (const dependency of tasks.get(id)?.depends ?? []) visit(dependency, [...path, id]);
+  state.set(id, "done");
+};
+for (const id of tasks.keys()) visit(id, []);
+
+// 8. Every platform plan task is complete enough to pick up, and names its scope diagram.
+const TASK_PARTS = [
+  "**Depends on:**",
+  "### Files and ownership",
+  "### Interfaces",
+  "### Acceptance cases",
+  "### Implementation steps",
+  "### Failure and recovery boundary",
+];
+for (const path of files.filter(
+  (file) => file.startsWith(`${PLANS}/`) && /\/\d\d-[^/]+\.md$/.test(file),
+)) {
+  for (const section of read(path)
+    .split(/^## (?=P\d\d:)/m)
+    .slice(1)) {
+    for (const part of TASK_PARTS) {
+      if (!section.includes(part)) report(path, `${section.slice(0, 3)} has no "${part}"`);
+    }
+  }
+}
+const TRACE = "docs/architecture/traceability.md";
+if (existsSync(join(root, TRACE))) {
+  const rows = new Set(
+    [...read(TRACE).matchAll(/^\| (P\d\d) \|[^\n]*\]\([^)]*\.md[^)]*\)/gm)].map(([, id]) => id),
+  );
+  for (const id of tasks.keys()) {
+    if (!rows.has(id)) report(TRACE, `has no row with a diagram link for ${id}`);
+  }
+} else {
+  report(TRACE, "is missing");
+}
+
+// 9. Every platform specification links the diagram that shows its scope.
+for (const path of files.filter((file) => /^docs\/platform\/[^/]+\.md$/.test(file))) {
+  if (!read(path).includes("](../architecture/")) {
+    report(path, "does not link a diagram in docs/architecture");
+  }
+}
+
+// 10. Scoped instructions add to the root rules; they never stand alone. Plans never require a
+// skill, because no third-party skill is adopted without review (docs/engineering/ai-skills.md).
+for (const path of files.filter((file) => /(^|\/)AGENTS\.md$/.test(file) && file !== "AGENTS.md")) {
+  const text = read(path);
+  if (!/\]\((\.\.\/)+AGENTS\.md\)/.test(text)) report(path, "must link the root AGENTS.md");
+  if (text.split("\n").length > 60) report(path, "is longer than 60 lines; keep it to its package");
+}
+for (const path of markdown.filter((file) => file.startsWith("docs/superpowers/"))) {
+  if (/REQUIRED SUB-SKILL|superpowers:[a-z-]+/.test(read(path))) {
+    report(
+      path,
+      "requires a skill; plans follow AGENTS.md and may not require a third-party skill",
+    );
+  }
+}
+
+// 11. No credential in a tracked file. High-signal patterns only: this catches a pasted key, not
+// every possible secret, and it reads the working tree, not Git history.
+const SECRETS = [
+  ["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/g],
+  ["an AWS access key id", /\bAKIA[0-9A-Z]{16}\b/g],
+  ["a GitHub token", /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b/g],
+  ["a GitLab token", /\bglpat-[A-Za-z0-9_-]{20,}\b/g],
+  ["a Slack token", /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/g],
+  ["an Anthropic API key", /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g],
+  ["an OpenAI API key", /\bsk-(?:proj-)?[A-Za-z0-9_-]{40,}\b/g],
+  ["a Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/g],
+  ["a Telegram bot token", /\b[0-9]{8,10}:AA[A-Za-z0-9_-]{33}\b/g],
+];
+const ALLOWLIST = "config/secret-scan-allowlist.json";
+let allowed = [];
+try {
+  allowed = JSON.parse(read(ALLOWLIST)).allowed;
+  for (const entry of allowed) {
+    if (typeof entry.reason !== "string" || entry.reason.length === 0) {
+      report(ALLOWLIST, `the entry for ${entry.path} has no reason`);
+    }
+    if (!existsSync(join(root, entry.path)) || !read(entry.path).includes(entry.match)) {
+      report(ALLOWLIST, `the entry for ${entry.path} matches nothing; remove it`);
+    }
+  }
+} catch (error) {
+  report(ALLOWLIST, `cannot be read: ${error.message}`);
+}
+const BINARY = /\.(png|jpe?g|gif|ico|icns|webp|woff2?|ttf|otf|pdf|zip|gz|node)$/i;
+let scanned = 0;
+for (const path of files) {
+  if (BINARY.test(path) || path === ALLOWLIST || path === "pnpm-lock.yaml") continue;
+  if (statSync(join(root, path)).size > 2 * 1024 * 1024) continue;
+  const text = read(path);
+  if (text.includes("\u0000")) continue;
+  scanned += 1;
+  for (const [kind, pattern] of SECRETS) {
+    for (const [match] of text.matchAll(pattern)) {
+      if (allowed.some((entry) => entry.path === path && entry.match === match)) continue;
+      const line = text.slice(0, text.indexOf(match)).split("\n").length;
+      report(`${path}:${line}`, `looks like ${kind}; remove it, and revoke it if it was real`);
+    }
+  }
+}
+
+if (problems.length > 0) {
+  console.error(problems.join("\n"));
+  console.error(`\n${problems.length} governance problem(s).`);
+  process.exitCode = 1;
+} else {
+  console.log(
+    `Governance checks passed: ${markdown.length} Markdown files, ${tasks.size} plan tasks, ${scanned} files scanned for credentials, policy fails closed.`,
+  );
+}

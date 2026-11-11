@@ -1,0 +1,168 @@
+/*
+ * First run S12 v2: A1 Welcome (both layouts) and the Step-by-step pages A2 → B3b
+ * (Figma 46:1596, 47:4817 … 53:25609). Tokens only; logical properties only. Measurements are the
+ * 1440 × 900 frames'; the page column is 880 wide, centred in the space beside the sidebar.
+ */
+
+/* A1 · Welcome */
+.dw-fr-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-inline-size: 640px;
+  padding-inline: 16px;
+}
+.dw-fr-welcome__overline {
+  margin: 36px 0 0;
+  color: var(--dw-text-accent);
+  font: 600 11px / var(--dw-overline-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-overline-ls);
+  text-transform: uppercase;
+}
+.dw-fr-welcome__hero {
+  margin: 40px 0 0;
+  color: var(--dw-text-primary);
+  font: 600 56px / var(--dw-hero-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-hero-ls);
+}
+.dw-fr-welcome[data-layout="steps"] .dw-fr-welcome__hero {
+  margin-block-start: 12px;
+}
+.dw-fr-welcome__lead {
+  max-inline-size: 560px;
+  margin: 18px 0 0;
+  color: var(--dw-text-secondary);
+  font: 400 16px / var(--dw-body-l-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-l-ls);
+}
+.dw-fr-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-block-start: 36px;
+}
+.dw-fr-welcome__language-label {
+  margin: 36px 0 10px;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-fr-welcome__start {
+  margin-block-start: 28px;
+}
+.dw-fr-welcome__hint {
+  margin: 18px 0 0;
+  color: var(--dw-text-tertiary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+
+/* A2 → B3b · the page beside the sidebar: header, a scrolling body, the footer. */
+.dw-fr-page {
+  position: absolute;
+  inset-block: 104px 44px;
+  inset-inline: 280px 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 28px;
+  /* 880 wide, centred beside the sidebar (x 420 in a 1440 window, as in Figma). Percentages
+     in padding resolve against the window, so the area is computed from the viewport. */
+  padding-inline: max(24px, calc((100vw - 280px - 880px) / 2));
+}
+.dw-fr-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dw-fr-page__overline {
+  margin: 0;
+  color: var(--dw-text-accent);
+  font: 600 11px / var(--dw-overline-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-overline-ls);
+  text-transform: uppercase;
+}
+.dw-fr-page__title {
+  margin: 0;
+  color: var(--dw-text-primary);
+  font: 600 40px / var(--dw-title-xl-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-title-xl-ls);
+}
+.dw-fr-page__title:focus {
+  outline: none;
+}
+.dw-fr-page__lead {
+  margin: 0;
+  color: var(--dw-text-secondary);
+  font: 400 16px / var(--dw-body-l-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-l-ls);
+}
+.dw-fr-page__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  /* Room for focus rings inside the scroll area. */
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+}
+.dw-fr-page__body > * {
+  align-self: stretch;
+}
+.dw-fr-page__body[data-step="touch_id"] > *,
+.dw-fr-page__body[data-step="recovery"] > * {
+  align-self: flex-start;
+}
+.dw-fr-page__body[data-step="touch_id"] > .dw-fr-touch {
+  max-inline-size: 620px;
+}
+.dw-fr-page__body[data-step="touch_id"] > .dw-inline-alert {
+  align-self: stretch;
+  max-inline-size: 620px;
+}
+.dw-fr-page__body[data-step="recovery"] > .dw-fr-recovery {
+  inline-size: 100%;
+}
+.dw-fr-page__freedom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block-start: 8px;
+}
+.dw-fr-page__footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dw-fr-page__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-inline-start: auto;
+}
+.dw-fr-page__hint {
+  margin: 0;
+  color: var(--dw-text-tertiary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+  text-align: end;
+}
+
+/* A2 server: the address field with its check button at the field's bottom edge. */
+.dw-fr-server {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+.dw-fr-server__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.dw-fr-server__field {
+  flex: 0 1 700px;
+  min-inline-size: 0;
+}
