@@ -543,3 +543,9 @@ Each is its own design change, built through the official MCP from library parts
 - New page *00 · Notch system*: `Notch shell` (`274:54`, Style Attached/Floating × Size Resting 224×44, Peek 472×136, Expanded 672×320, Panel 672×520). Material: solid black band (38 px attached, 26 px floating) fading into frosted dark glass (background blur 44, translucent fill, light edge brightest at the bottom, faint indigo inner glow, soft shadow); attached shells join the menu bar with 12 px shoulders.
 - Proposal section `00.2` shows Resting, Peek (running), Expanded (approval) and Panel (Ask Diwan) on the MacBook with one content grid: 24 px side padding, eyes + title + status header under the black band, details on a 6% white glass card, pill buttons at the bottom end.
 - Audit of today: page 01 uses only two sizes (472×136 and 672×320), each surface drawn separately with its own rim and halo. Waiting for owner approval before migrating the ~300 screens on pages 01–07 to `Notch shell`; docs/22 geometry is updated with the migration, not before.
+
+### Speech bubble rework · 2026-11-12
+
+- Owner feedback: bubbles not soft, tail inconsistent, some outside the device, some over the face on iPhone, two bubbles in one iPhone screen, no dark glass.
+- `Character bubble` now: radius 22, smooth tail from a 10 px corner, `Theme` = Light / Dark glass (20 variants). Dark-glass copies had lost their property bindings, which reset text to Title/Body; bindings restored and every bubble's copy re-applied.
+- All 138 bubbles on page 07 re-anchored from the head's real bounds and switched to Dark glass (all page 07 screens are Dark); characters move inward when a bubble would leave the screen. Removed the extra user message card in the iPhone chat scene. Audit: 0 bubbles outside a screen, 0 over a face.
