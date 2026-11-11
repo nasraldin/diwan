@@ -557,3 +557,8 @@ Each is its own design change, built through the official MCP from library parts
 - Audit: every existing notch screen already uses the current `Capsule Button` (96 on page 01, 16 on 03, 224 on 05, 116 on 06, none outdated); the only hand-drawn buttons were in the proposal and the bubble, now replaced.
 - `Character bubble`: no outline, tail in the same fill flowing from a 6 px corner with a rounded tip (one shape); action is a nested `Capsule Button`; removed the stray example instance outside the component board. All 138 bubbles kept their copy and labels, re-anchored, 0 outside a screen, 0 over a face.
 - Next: roll the new `Notch shell` out to every notch screen (pages 01–07, EN/AR, Dark/Light), mapping each state to its size and glow.
+
+### Notch layout grid · 2026-11-12
+
+- Owner feedback: no clear spacing between the light line and the content. Fixed grid for every size (attached and floating): 38 px black band holding the centred eyes (as in Resting), light line exactly on the band edge, content 20 px below it, 24 px sides and bottom, 16 px between sections, 4 px title→status, cards radius 16 at 6% white, actions or composer pinned 24 px from the bottom with one Prominent `Capsule Button` at the end. Floating now uses the same 38 px band.
+- `Notch shell` light line moved to y 38 in all 48 variants; proposal screens rebuilt on the grid; new section `00.3 · Layout spec` with measurements.
