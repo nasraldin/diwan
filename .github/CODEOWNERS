@@ -1,0 +1,40 @@
+# Code owners for Diwan. See docs/engineering/agent-governance.md §5.1.
+#
+# This file does nothing by itself. It takes effect when `main` is protected with
+# "Require review from Code Owners": then a pull request that changes a path below
+# needs an approving review from its owner before it can merge.
+#
+# The last matching pattern wins, so the default comes first.
+
+# Everything, until there are more maintainers.
+*                                     @nasraldin
+
+# The rules agents follow, and each tool's adapter.
+/AGENTS.md                            @nasraldin
+/CLAUDE.md                            @nasraldin
+/GEMINI.md                            @nasraldin
+/.cursor/                             @nasraldin
+/docs/engineering/                    @nasraldin
+/docs/prompts/                        @nasraldin
+
+# Which models may change the repository, and the checks that hold it.
+/config/agent-policy.json             @nasraldin
+/config/secret-scan-allowlist.json    @nasraldin
+/scripts/governance/                  @nasraldin
+
+# CI, review rules and this file.
+/.github/                             @nasraldin
+
+# Decisions, licence and security policy.
+/docs/adr/                            @nasraldin
+/LICENSE                              @nasraldin
+/NOTICE                               @nasraldin
+/SECURITY.md                          @nasraldin
+
+# Deployment, dependencies and the toolchain.
+/deploy/                              @nasraldin
+/package.json                         @nasraldin
+/pnpm-lock.yaml                       @nasraldin
+/pnpm-workspace.yaml                  @nasraldin
+/renovate.json                        @nasraldin
+/.nvmrc                               @nasraldin

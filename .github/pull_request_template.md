@@ -10,7 +10,13 @@ See docs/16 §2 and CONTRIBUTING.md.
 
 ## Task or issue
 
-<!-- One of: the roadmap task key (DIW-…), `Fixes #…`, or the advisory this fixes. -->
+<!-- One of: the roadmap task key (DIW-…), `Fixes #…`, or the advisory this fixes.
+     Also link the requirement (FR-…), ADR and architecture diagram it implements or changes. -->
+
+## Scope
+
+<!-- One feature per pull request (docs/engineering/engineering-standards.md §6).
+     In scope: …  Out of scope (recorded as tasks): … -->
 
 ## Acceptance criteria and evidence
 
@@ -21,9 +27,12 @@ See docs/16 §2 and CONTRIBUTING.md.
 
 ## Checklist
 
-- [ ] `pnpm verify` passes locally.
-- [ ] Tests added or updated for the change.
-- [ ] Docs and the glossary updated where behaviour or names changed (docs/16 §1).
+- [ ] `pnpm verify` passes locally (it includes `pnpm check:governance`).
+- [ ] Tests added or updated for the change, including failure paths.
+- [ ] Docs, diagrams and the glossary updated where behaviour or names changed (docs/16 §1).
+- [ ] Self-reviewed the diff: simple, follows the architecture, secure, reliable, nothing left behind (docs/engineering/engineering-standards.md §7).
+- [ ] The task's status in docs/15 matches the evidence above.
+- [ ] Security: input validated at boundaries, deny by default, no new permission without a reason (docs/engineering/secure-development.md §2).
 - [ ] No secrets, tokens or personal data in the code, tests, logs or this description.
 - [ ] Every commit is signed off (`git commit -s`) under the [DCO](https://developercertificate.org).
 - [ ] Agent branches only: `HANDOFF.md` is current, and removed in a final commit before merge.
@@ -35,6 +44,22 @@ See docs/16 §2 and CONTRIBUTING.md.
 - [ ] Every new or changed string passes the docs/19 §6 checklist in English and Arabic.
 - [ ] CSS logical properties only.
 
+## Test plan
+
+<!-- List the checks you ran and their results, plus any manual steps for reviewers.
+     If a check was not run, say why and what still needs verification. -->
+
+- [ ] Check or manual step — result
+
 ## Notes for the reviewer
 
-<!-- Decisions and their trade-offs, dependencies added (with exact versions), known limitations. -->
+<!-- Decisions and their trade-offs, dependencies added (with exact versions and the reason, engineering-standards §2),
+     tasks this depends on, breaking changes to a shared contract, risks and known limitations. -->
+
+## Agent (delete if none)
+
+<!-- The tool and exact model that wrote the change, who launched it, and any subagents used
+     (read-only only). See docs/engineering/agent-governance.md. -->
+
+- Tool and model: …
+- Launched and supervised by: …

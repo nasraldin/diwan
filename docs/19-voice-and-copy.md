@@ -53,6 +53,21 @@ Diwan never says "we". The product never says "I".
 - **Spelling:** write tanwīn al-fatḥ on the letter before the alif (دائمًا، لاحقًا، شيئًا). Write hamzat al-qaṭʿ (أ، إ). Write «ى» and «ي» correctly. Use shadda only where it prevents a misreading (تحقّق، الإعداد).
 - **Punctuation:** Arabic comma «،», semicolon «؛» and question mark «؟». Use «» for quoted names («المنزل»). Never use English quotes in Arabic text.
 - **Numbers and times:** Western digits (0–9), as in [16 §4](16-conventions.md). Write ranges with an en dash (09:00–18:00) and wrap them in bidi isolation in code. In the Arabic catalog, every Latin, code or symbol example inside a sentence (Telegram, 09:30, <50, a–f, https://) is wrapped in U+2066 … U+2069 so it reads left to right; a test fails on any run left bare.
+- **Numbers with units** *(confirmed by the owner on 11 November 2026)*. One rule for every Arabic surface: **write the number first and its unit after it, as Arabic is read, and let one formatter produce it.**
+  | Kind | Write | Not | Why |
+  |---|---|---|---|
+  | Percentage | «84%» | «%84»، «٨٤٪» | Western digits, the sign straight after the number with no space. The formatter adds the marks that keep the sign on the number's right |
+  | Duration | «2 س 40 د»، «1 د 4 ث» | «2h 40m»، «40 د 2 س» | Number, a space, the short Arabic unit; the larger unit first |
+  | Data size | «412 كيلوبايت»، «18.4 غيغابايت» | «412 KB»، «KB 412» | The unit is a word, so it is written in Arabic like any other word |
+  | Money | «$0.42» | «0.42 US$»، «0.42 دولار» | Amounts are in US dollars across the product; keep the symbol before the number and isolate the whole amount so it reads left to right |
+  | Counts | «42 خطوة»، «ملفان» | «42 خطوات» | The noun follows the number and takes the Arabic plural form for that number, from the catalog's plural rules |
+  | Signed numbers and diffs | «+182 −41» | «182+» | Isolated left to right, with a real minus sign (−) |
+  | Large numbers | «168,400» | «168.400»، «١٦٨٬٤٠٠» | Western digits with a comma for thousands and a point for decimals |
+
+  A number that is part of an identifier (AJR-142, v1.4.0, 192.168.1.20, SHA256:9f2c…) is not a quantity: it stays exactly as it is, isolated left to right.
+
+  **In code:** never build these strings by hand. Format through `@diwan/i18n` with the locale from `intlLocale(locale)` (`ar-u-nu-latn`), which already gives «84%» with its direction marks and «4 د» for a duration. Two results of the platform formatter are deliberately **not** used: it writes money as «0.42 US$», and it is the reason money has its own helper. A test should hold one fixture for each row above in both languages (DIW-858).
+- **A line that starts with a Latin name or key:** an Arabic line such as «AJR-142 · مكتمل» or «Touch ID · 10 رموز» must still start from the right. Left alone, the text engine sees the Latin word first and lays the whole line out left to right. In the app, the element's direction (`dir="rtl"`) settles it; in a string that has no element of its own, and in Figma, start the line with a right-to-left mark (U+200F). Code, paths, diffs and the terminal are the exception: they are left to right on purpose.
 - **Arabic letters next to Latin:** never join an Arabic prefix to a Latin word (write «وفحوص CI», not «وCI»). Bidi rendering breaks the joined form.
 - **Project names:** sample projects have an Arabic display name used on every Arabic surface: Ajrly «أجرلي», Auvra «أوفرا». Their slugs, repo paths and task keys stay Latin (`ajrly`, `nasraldin/ajrly`, AJR-142).
 - **Latin inside Arabic:** product names, platforms and code stay in Latin: Touch ID, Mac, iPad, iPhone, Tailscale, Secure Enclave, CI, `main`, URLs, emails, codes. Write «جهاز Mac هذا», never «الـMac». Nothing else in an Arabic screen may be in English. The only exception is a control that offers to switch to English («Talk to me in English»), which is written in that language on purpose.

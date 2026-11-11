@@ -73,7 +73,7 @@ Design language: **macOS 27 / iOS 27 Liquid Glass** — floating glass sidebar a
 
 **v0.3 review changes:** accent moved from lapis to **Diwan Indigo** (`indigo/600` #4B47E6 light, `indigo/500` #5F5CE8 dark — white text 6.3:1 / 5.0:1); `text/tertiary` raised to #5E6573 / #9AA1AE so every text tier passes 4.5:1; status badges carry an icon + word, never colour alone; primary buttons get a soft indigo shadow; the brand gradient is reserved for Diwan itself (avatar ring, setup progress, welcome glow).
 
-Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR.
+Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR. The Terminal part follows the theme like every other part (since 11 November 2026; before that it was always dark); Arabic text inside its left-to-right frame is specified in [terminal](platform/terminal.md).
 
 | Page | Components |
 |---|---|
@@ -189,7 +189,7 @@ Task `DESIGN-REFINE` is a local tracking key for the owner's design-review reque
 
 Initial verification used the desktop variable editor and rendered canvas. Subsequent changes used the official Figma MCP directly, without Figma Agent or Figma AI generation. Structural checks returned the expected component counts and four review boards with no errors. All four final review renders were visually inspected, including a repair for clipped focus outlines and mixed language defaults. Font inspection returned Geist/Geist Mono for English and Readex Pro/Geist Mono for Arabic. Saved screenshots and scope are in [DESIGN-REFINE evidence](design-evidence/DESIGN-REFINE/README.md).
 
-Contrast numbers above use the WCAG relative-luminance formula for the stated opaque colours. This is design evidence, not a runtime accessibility certification. No app code/package manifest exists in this checkout, so runtime tests, lint, type-check and CI were not run. The review specimens are not a replacement for full application screen/state snapshots.
+Contrast numbers above use the WCAG relative-luminance formula for the stated opaque colours. This is design evidence, not a runtime accessibility certification. At the time of this 2026-10-29 design pass, the checkout had no app code/package manifest, so runtime tests, lint, type-check and CI were not run. This is historical evidence; current source status is in the [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot). The review specimens are not a replacement for full application screen/state snapshots.
 
 Owner review is required before publication or the broader redesign. Full application compositions, the conversation action hierarchy, informational Toast material, and a library-wide interaction/accessibility audit remain separate follow-up work. No library was published.
 
