@@ -5,6 +5,8 @@
 ## Approved change: a modal, and new sections
 Approved by the owner on 11 November 2026, not yet designed or built: Settings becomes a **modal** with search, organised as *You* and *Workspace*, and gains the sections listed in [settings](../platform/settings.md) (FR-93, DIW-776–801, DIW-814). The page layout below is superseded; its sections and interaction rules carry over into the modal. The frames stay as the source for section content until DIW-776–778 redraw them.
 
+First modal frames (DIW-776, in progress), section `113:188`: **Settings · Modal · Appearance** · EN·Light `210:16675` · EN·Dark `210:16980` · AR·Light `210:17283` · AR·Dark `210:17588`. What they cover and what is still owed: [design evidence](../design-evidence/DIW-776/README.md).
+
 ## Structure
 Left: section list · Top: **Scope switcher** (Global ▸ Workspace ▸ Project ▸ Agent) · Right: content.
 

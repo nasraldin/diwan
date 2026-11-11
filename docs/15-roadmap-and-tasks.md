@@ -588,7 +588,7 @@ About a third of what was reviewed already exists in Diwan's code or documents a
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-776 | Approved | Design the Settings modal, its navigation and the account menu | — | S |
+| DIW-776 | In progress: the first row is drawn ([evidence](design-evidence/DIW-776/README.md)); the other states and the account menu are owed | Design the Settings modal, its navigation and the account menu | — | S |
 | DIW-777 | Approved | Design the sections under You | 776 | M |
 | DIW-778 | Approved | Design the sections under Workspace | 776 | M |
 | DIW-779 | Approved | Built-in themes and accents as design tokens, with contrast and status-colour checks | 777 | M |

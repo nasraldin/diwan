@@ -411,3 +411,11 @@ Each new part is added to the library first, in every direction and state, and t
 
 Each is its own design change, built through the official MCP from library parts only, in EN·Light, EN·Dark, AR·Light and AR·Dark, with its node ids recorded in the screen spec and its builder script stored under `docs/design-evidence/`. Nothing is published to the library without the owner.
 
+## Settings modal, first row (DIW-776, 2026-11-11)
+
+- Page **06 · Settings & Policies**, section `113:188`: a new row **Settings · Modal · Appearance** in the four variants (`210:16675`, `210:16980`, `210:17283`, `210:17588`). It shows the approved modal: a scrim, a section list with search and the You and Workspace groups, and the content pane with a close button. Details, evidence, the builder and what is still owed: [`design-evidence/DIW-776`](../design-evidence/DIW-776/README.md).
+- Built through the official MCP from parts already in the file; nothing published. EN·Light and AR·Dark were looked at; the other two came from the same script and were not.
+- **DIW-776 is not finished.** Still owed: the search, deep-link, locked, Undo and sign-in states, the narrow width, the account menu, a real screen as the backdrop, and marking the page-layout frames as superseded.
+- Library gaps to close before more rows: a settings modal shell component, a plain search field (Toolbar Search cannot hide ⌘K), `Icon/Keyboard`, `Icon/Palette`, and a section-list group label.
+- Pitfall: properties of an instance cloned in a script cannot be read in that same script ("node does not exist"); read them in a later call, or pick variants by their position in the source.
+
