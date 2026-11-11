@@ -119,7 +119,11 @@ Added to the page *Parts · Settings, composer, library* in the Design System, *
 
 Looked at Settings Modal, Composer With Controls and Sheet once. Then the modal's section icons, the Sheet's button labels and the composer's text style were corrected and not looked at again. Theme Card and Accent Swatch were not looked at as parts (the same drawing is in the pickers).
 
-**The frames in the Desktop App file do not use these seven yet.** After the library is published: the 100 or so modal frames, the composer frames, the export dialog and theme editor, the pickers, and the eight groups with a segmented control should move onto them.
+**After the library was published, three of them are in use:** the pickers use *Theme Card* (48) and *Accent Swatch* (72), the eight groups with a segmented control use the new row variant, and the 12 composer frames use *Composer With Controls* with their text and pill labels carried over. Looked at the composer in EN·Dark (`../DIW-769/composer-on-library-part-en-dark.png`) and the applied picker in AR·Light.
+
+**Not moved, on purpose: *Settings Modal* and *Sheet*.** Both take their content through a slot, and a slot holds a component. Moving the hundred-odd modal frames, the export dialog and the theme editor onto them would mean turning each frame's content into a local component of its own. That is the right structure for code and for new screens, and poor value for existing drawings, so those frames stay composed in place. The two parts are the reference for the build and for any new modal or dialog drawn from now on.
+
+Found: *Composer With Controls* has no filled state, so typed text shows in the placeholder colour.
 
 ## Not done: still owed by DIW-776
 

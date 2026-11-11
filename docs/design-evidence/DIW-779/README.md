@@ -54,6 +54,8 @@ Two screens that were never touched by the workaround prove it: setting only the
 
 Seen in the Run trial: the tile behind the "ran tests" step stayed green. Tiles say what kind of step something is, and today's seven tile colours are harder to tell apart than the status colours were: their closest pair differs by 4.9 (Light) and 3.3 (Dark) under deuteranopia. The two colour-vision themes now set their own tile values ([`tile-tokens.json`](tile-tokens.json), `scripts/tiles.py`): the closest pair is 27.5 or more under protanopia and deuteranopia in Red–green, and 29.6 or more under tritanopia in Blue–yellow. In the library, **not published yet**.
 
+**The first dark values were wrong and were replaced.** After publishing, the Run trial in Red–green · Dark showed the blue and red tiles almost invisible on the dark surface (`run-red-green-dark-tiles-too-dark.png`): the search had checked them against the white icon only. The dark values were recomputed with at least 3 : 1 against the dark surfaces as well ([`tile-tokens-dark.json`](tile-tokens-dark.json), `scripts/tiles2.py`; these replace the dark entries in `tile-tokens.json`). The closest pair is now 23.2 under protanopia and 23.8 under deuteranopia in Red–green · Dark, and 22.1 under tritanopia in Blue–yellow · Dark. In the library, **not published since**, and not yet seen on a screen. The light values were not looked at on a screen either.
+
 Two things this found and did not fix: several of these values are very dark (blue and red in Red–green), chosen for separation; and **today's default tiles have a white icon at 2.25–2.47 : 1**, below the 3 : 1 expected of an icon that carries meaning. That is in the default theme and is a separate decision.
 
 ### What the first whole-screen trial changed
