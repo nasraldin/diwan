@@ -343,3 +343,43 @@ A failed publish leaves the local extension unchanged.
 ### Failure and recovery boundary
 
 Not started.
+
+---
+
+## DIW-815: Design the extension screens
+
+**Depends on:** DIW-776 (the Settings modal); DIW-806 for the names of formats and sources
+**Traceability:** FR-96; S09
+**Review unit:** one Figma change set and the screen-spec update.
+
+### Files and ownership
+
+- Figma: Desktop App › 06 · Settings & Policies (Skills and connections) and a new page for Discover, install and authoring
+- `docs/screens/S09-settings.md`, `docs/design/HANDOFF.md`
+
+### Interfaces
+
+- **Consumes:** the specification; the registry rows drawn in DIW-778.
+- **Produces:** frames with node ids for every screen and state below.
+
+### Acceptance cases
+
+- yours_and_discover: tabs by kind, search, filter, sort, empty, a source unreachable with its last copy.
+- sources: add a folder, a Git repository, a marketplace; remove with what stays installed.
+- review_before_install: instructions, scripts, tools and access, licence, revision, hints, approve with scope and targets, refused content mismatch.
+- installed_entry: pinned version, trust level, update available with what changed, withdrawn upstream.
+- connector: tools with risk and mode, the override, needs sign-in, failed.
+- authoring: template, validator errors, test run, package, export, publish with its confirmation.
+- four_variants for every frame.
+
+### Implementation steps
+
+- [ ] **1.** Read S09, [12](../../12-design-system-and-brand.md) and the design handoff.
+- [ ] **2.** Draw each screen from library parts; add what is missing to the library first.
+- [ ] **3.** Write the review and warning copy in both languages against [19 §6](../../19-voice-and-copy.md).
+- [ ] **4.** Record node ids and decisions.
+
+### Failure and recovery boundary
+
+Design only.
+

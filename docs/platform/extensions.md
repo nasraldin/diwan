@@ -1,6 +1,6 @@
 # Extensions: skills, connectors, plugins and marketplaces
 
-**Status:** approved in direction by the owner on 11 November 2026; not implemented. The exact formats and marketplace protocols are confirmed by the decision record in DIW-806 before any code. Community scope. Requirement FR-96. Tasks DIW-806–813, in the [implementation plan](../superpowers/plans/2026-11-11-extensions.md). It extends the registry in [09](../09-skills-and-plugins.md) and the Skills and connections section of [Settings](settings.md#skills-and-connections).
+**Status:** approved in direction by the owner on 11 November 2026; not implemented. The exact formats and marketplace protocols are confirmed by the decision record in DIW-806 before any code. Community scope. Requirement FR-96. Tasks DIW-806–813 and DIW-815, in the [implementation plan](../superpowers/plans/2026-11-11-extensions.md). It extends the registry in [09](../09-skills-and-plugins.md) and the Skills and connections section of [Settings](settings.md#skills-and-connections).
 
 **Scope diagram:** [from a marketplace to a run](#from-a-marketplace-to-a-run) below; where connector tools are checked is in [where authorisation is enforced](../architecture/security.md#where-authorisation-is-enforced).
 

@@ -355,3 +355,59 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - `Icon/Paint Board` is published and swapped into all eight `Setting · Character colour` rows.
 - Design gap for implementation (plan N3.6): Monkey v1 and Donkey v1 startup sequences are not designed yet; only Robot v1 has the 11-pose startup.
 - Page 02 now has Character startup and Interaction sections for Monkey v1 and Donkey v1 (Dark and Light, 32 frames each), mirroring Robot v1 on the shared eye anchor; Robot's sections are renamed "· Robot v1". Animals scale through Compress, cross-fade into the attachment in Rise, and show their identity mark when docked.
+
+## Design audit against the specifications approved on 11 November 2026
+
+The owner asked for the Design System, Desktop App and Notch files to be audited against everything approved in PR #49 and brought in line. This is the audit, made at page level through the official MCP (read-only: the page lists of the three files, and the frame maps recorded in each screen spec). **No frame was changed by the audit.** Session `41964a7d-903b-49fb-9fb5-b9ff23139207`.
+
+### Desktop App (`hSP2B27tqrvRslqODuVMeU`)
+
+| Page | What the new specifications need | Design task |
+|---|---|---|
+| 04 · Agents & Runs (S04) | The Run details rail's new sections (Environment with the reported model, Context usage in every state, Loaded, Instruction files, Changes); Timeline steps running and finished with durations and the steps filter | DIW-758 |
+| 04 · Agents & Runs (S04) | The share dialog (contents, private-project warning, saving, saved, failed) and the exported page | DIW-765 |
+| 04, 09 · Assistant (S16), and a **missing** Start a run frame | The composer and its controls: model menu by provider account, effort, limits popover, where, scope, attachments, `/` commands, connections, autonomy chip, dictation states. Start a run has no frame today | DIW-769 |
+| 06 · Settings & Policies (S09) | The page layout is superseded by a **modal** with search, the You and Workspace groups and deep links; the account menu. The 14 existing rows stay as the source for section content until redrawn | DIW-776 |
+| 06 · Settings & Policies (S09) | New sections under You: Account, Sign-in and security, Appearance (built-in themes, the theme editor, accents, code preview), Keyboard, Assistant, Preview features | DIW-777 |
+| 06 · Settings & Policies (S09) | New sections under Workspace: Agents and runs, Machines and keys, Skills and connections, Projects additions, Privacy and data, Lockdown, Activity log filters | DIW-778 |
+| 06 · Settings & Policies (S09), a new page | Extensions: Yours and Discover, a source, the review before install, updates, authoring and publishing | DIW-815 |
+| 05 · Usage & Credits (S08) | Activity calendar in three views, totals with streaks, How you work | DIW-802 |
+| A new page | The Library (S18): grid and list, tabs, filters, an item, a refused delete, empty | DIW-802 |
+| 06b · Languages & text (S17) | Moves inside the modal as a section; content unchanged | DIW-777 |
+| 01 · Home, 02 · Board, 03, 02b, 03b, 07, 08, 00a–00c | No change required by these specifications. The sidebar on every page gains the account menu at its foot | DIW-776 (the Sidebar part) |
+
+### Design System (`JxR18l6GTSHFpcfXbFd2I2`)
+
+| Page | What is needed |
+|---|---|
+| Foundations (variables) | Theme modes beyond Light and Dark: high contrast, red–green and blue–yellow colour-vision themes; accent presets; every new variable with WEB and iOS code syntax (DIW-779) |
+| Analytics & Appearance | Theme Option Card states for the new themes; a calendar heat-map part with its states; a theme-editor colour row with a contrast readout |
+| Feedback & Overlays | A settings modal shell (search, grouped section list, content, narrow width); a share dialog composition |
+| Flows | Composer: multiline, Stop, the control row; a model menu, an effort menu, a limits popover, a connection row |
+| Inputs & Controls | A shortcut capture control with its conflict state |
+| App Shell | Sidebar: the account menu |
+| Work | Timeline Event: running with elapsed time, finished with duration; a context usage meter (Resource Meter may already cover it) |
+| Usage & Settings | Key rows for passkeys, devices (active, stale, trusted), machines with a key fingerprint |
+
+Each new part is added to the library first, in every direction and state, and to [20](../20-component-coverage.md), before a screen uses it.
+
+### Notch (`95jc4vO80BbLmGU7KTux93`)
+
+| Page | Finding |
+|---|---|
+| 03 · Settings | The Notch keeps its own attached settings. Settings › Notch in the app modal must offer the same options with the same names; check the two against each other when DIW-777 is drawn |
+| 04 · Search & commands | Commands must come from the one command registry of DIW-782. No visual change; the list of commands shown should match |
+| 01 · Activities, 05 · Workflows | Usage and limits already appear. Context usage and step durations are not in the Notch specification ([22](../22-diwan-notch.md)); nothing is added until the owner asks for it there |
+| 02, 06 · Characters | No change. The character choice is what Settings › Notch exposes |
+
+### Order of the design work
+
+1. **DIW-776**: the Settings modal shell and the account menu, with the library parts they need. Everything else in Settings sits inside it.
+2. **DIW-777**, then **DIW-779**: the You sections, then the theme variables they use.
+3. **DIW-769**: the composer, because the Assistant, runs and Start a run all depend on it.
+4. **DIW-758** and **DIW-765**: run details, steps and sharing.
+5. **DIW-778** and **DIW-815**: the Workspace sections and extensions.
+6. **DIW-802**: activity and the Library.
+
+Each is its own design change, built through the official MCP from library parts only, in EN·Light, EN·Dark, AR·Light and AR·Dark, with its node ids recorded in the screen spec and its builder script stored under `docs/design-evidence/`. Nothing is published to the library without the owner.
+

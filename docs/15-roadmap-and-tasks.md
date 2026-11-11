@@ -627,6 +627,7 @@ About a third of what was reviewed already exists in Diwan's code or documents a
 | DIW-812 | Approved | Author, validate, package and publish an extension | 807 | M |
 | DIW-813 | Deferred | Diwan's own store: needs its own decision on hosting and moderation | 812 | — |
 | DIW-814 | Approved | Custom themes: an editor with a live preview, import and export | 779, 781 | M |
+| DIW-815 | Approved | Design the extension screens: Yours, Discover, sources, review before install, updates, authoring | 776; 806 | M |
 
 DIW-776–789, DIW-801 and DIW-806 need only what is built today. The rest wait for the work named in their row.
 
