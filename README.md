@@ -147,8 +147,10 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |
 | — | [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repository |
 | — | [Agent session prompt](docs/prompts/agent-session.md) | The session prompt for implementing a DIW task with any coding agent |
-| — | [Engineering standards](docs/engineering/engineering-standards.md) | Quality bar, one feature per PR, [secure development](docs/engineering/secure-development.md), [agent governance](docs/engineering/agent-governance.md) and [AI skills](docs/engineering/ai-skills.md) |
-| — | [Architecture diagrams](docs/architecture/README.md) | System context, containers, components, deployment, data, security, lifecycles and scenarios |
+| — | [Engineering standards](docs/engineering/engineering-standards.md) | Quality bar, simplicity rules, one feature per PR, self-review and the Definition of Done |
+| — | [Documentation standards](docs/engineering/documentation-standards.md) | Where each kind of truth lives, which document wins, statuses, task definitions and diagram rules |
+| — | [Secure development](docs/engineering/secure-development.md), [agent governance](docs/engineering/agent-governance.md), [AI skills](docs/engineering/ai-skills.md) | Security rules for code and agents; which models may change the repository and what enforces it; third-party skill review |
+| — | [Architecture diagrams](docs/architecture/README.md) | System context, containers, components, target architecture, platform feature scope, deployment, data, security, lifecycles, scenarios and task [traceability](docs/architecture/traceability.md) |
 
 ## Design
 
@@ -167,7 +169,7 @@ Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
 
 Contributions are welcome: code, docs, Arabic and English copy, and bug reports. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Every commit needs a [Developer Certificate of Origin](https://developercertificate.org) sign-off (`git commit -s`); there is no CLA.
 
-AI coding agents follow the same rules as people, written for them in [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md).
+AI coding agents follow the same rules as people, written for them in [AGENTS.md](AGENTS.md); each tool's own file (`CLAUDE.md`, `GEMINI.md`, the Copilot and Cursor files) only points there.
 
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 

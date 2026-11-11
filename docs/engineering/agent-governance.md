@@ -4,17 +4,21 @@
 
 ## 1. One instruction source
 
-[`AGENTS.md`](../../AGENTS.md) holds every rule an agent follows here. Tool-specific files only load it and add what that tool needs to find it; they never restate or change a rule.
+[`AGENTS.md`](../../AGENTS.md) holds every rule an agent follows here. Tool-specific files only load it and add what that tool needs to find it; they never restate, change or weaken a rule.
 
-| Tool | File it reads | What the file does |
-|---|---|---|
-| Codex, Jules, Amp and other `AGENTS.md` readers | `AGENTS.md` | The rules |
-| Claude Code | `CLAUDE.md` | Imports `@AGENTS.md` |
-| Gemini CLI | `GEMINI.md` | Imports `@AGENTS.md` |
-| GitHub Copilot | `.github/copilot-instructions.md` | Points at `AGENTS.md` and the standards |
-| Cursor | `.cursor/rules/diwan.mdc` (always applied) | Points at `AGENTS.md` and the standards |
+The order of authority is: the [model policy](../../config/agent-policy.json) (who may write) → `AGENTS.md` and the standards it links (how to work) → the tool's adapter → a package's scoped instructions ([§9](#9-adding-a-tool-or-scoped-instructions)) → the task's specification, plan and diagrams. A lower level may add a constraint; it never removes one from a higher level. This is the repository's order. A tool applies its own precedence and enforces none of it, which is why the adapters are kept to pointers.
 
-A new tool gets a new adapter in the same shape, listed here and in the check below. If a rule differs between tools, `AGENTS.md` wins and the adapter is fixed.
+| Tool | File it reads | What the file does | How it loads the rules |
+|---|---|---|---|
+| Codex and other `AGENTS.md` readers | `AGENTS.md` | The rules | Reads the file directly |
+| Claude Code | `CLAUDE.md` | Imports `@AGENTS.md` | The import puts `AGENTS.md` in context. Claude Code reads `AGENTS.md` by itself only when no `CLAUDE.md` exists, so the import is required |
+| Gemini CLI | `GEMINI.md` | Imports `@AGENTS.md` | The import puts `AGENTS.md` in context |
+| GitHub Copilot | `.github/copilot-instructions.md` | Points at `AGENTS.md` and repeats the points most often missed | A Markdown link is not an import: Copilot may not open `AGENTS.md`. The repeated points are the fallback |
+| Cursor | `.cursor/rules/diwan.mdc` (always applied) | References `@AGENTS.md` and the standards | The rule is always in context; the reference includes the file |
+
+**What was verified.** Claude Code's behaviour was checked against [its documentation](https://code.claude.com/docs/en/memory) on 11 November 2026. The other rows record the vendors' documented behaviour as the maintainers knew it; their documentation could not be reached during the audit, so they are **not re-verified**. Check a tool's current documentation before relying on its row, and after upgrading the tool. No tool is claimed to follow these rules: loading a file is not obeying it ([§3](#3-enforced-and-advisory-controls)).
+
+If a rule differs between tools, `AGENTS.md` wins and the adapter is fixed.
 
 ## 2. Which models may change the repository
 
@@ -27,6 +31,16 @@ A new tool gets a new adapter in the same shape, listed here and in the check be
 Anything else is denied: an unknown model, a missing or self-declared identity, a newer version of an approved model, an invalid policy. Faster, cheaper or "equivalent" models are not substitutes. A newly released model is `proposed` at most until the maintainer approves it in a reviewed pull request.
 
 Model entries move `proposed → approved → deprecated → revoked`. Only the maintainer approves, deprecates or revokes, by a pull request that changes the policy file, and an agent never edits `authorizedModels` or `trustedIdentitySources` for itself.
+
+The maintainer's intended flagship models are recorded as `candidateModels`. A candidate authorises nothing, whatever its name:
+
+| Provider | Intended model | State |
+|---|---|---|
+| OpenAI | The flagship GPT model, through Codex | Proposed. Authorised only after the exact model id is verified and pinned |
+| Anthropic | Claude Opus 5 | Proposed. Not authorised until the maintainer verifies its availability and pins an exact id |
+| Fable | Fable 5 | Proposed. Not authorised until the provider, the model identity and its availability are verified |
+
+A tool name (Codex, Cursor, Copilot, Claude Code, Gemini CLI), a subscription tier or a provider is never proof of the model behind it, and none is an identity source.
 
 **Today both lists are empty, so every request is denied.** No source available to this repository can prove which model is running: a model's own statement is not evidence. The policy stays fail-closed until a trusted source exists ([§5](#5-what-would-make-it-enforced)).
 
@@ -43,7 +57,11 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Format, build, lint, typecheck and tests | Enforced in CI | `verify` job |
 | CI must pass before merge; no direct pushes to `main` | **Not enforced** | Branch protection is unavailable on the repository's current GitHub plan; the maintainer merges by hand |
 | DCO sign-off on every commit | Advisory | Review; no DCO check runs |
-| Secrets never committed | Advisory | Review; no secret scanning runs |
+| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. It does not read Git history or find a secret with no recognisable format; push protection or a full scanner is DIW-745 |
+| No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `verify` job (DIW-746) |
+| Plan tasks complete; specifications and tasks linked to diagrams | Enforced in CI | `pnpm check:governance` |
+| Diagrams parse and read well | Advisory | The author renders them; CI checks only the diagram type ([documentation standards §4](documentation-standards.md#4-diagrams)) |
+| One feature per pull request | Advisory | The template asks; the reviewer decides |
 
 Never describe an advisory control as enforced, in docs, pull requests or reports.
 
@@ -61,21 +79,76 @@ These are the controls that would turn the allowlist into an enforced rule, in t
 2. **A trusted launcher.** Diwan's own runner launches agents and knows which adapter and model it started ([06](../06-agents-and-providers.md)). When the runner records that identity in a run event the agent cannot write, that runner becomes a `trustedIdentitySources` entry.
 3. **A CI identity check**: CI calls the preflight with the identity the launcher recorded, and fails the pull request when it is denied.
 
-## 6. Subagents and delegation
+## 6. Authorisation by kind of work
+
+Every change an agent makes by itself needs an authorised model ([§2](#2-which-models-may-change-the-repository)) and the permission the work itself requires. Reading needs neither.
+
+| Work | Needs |
+|---|---|
+| Reading and analysis, with no file, Git or remote change | Nothing |
+| Documentation; source code; tests | An authorised model, and an approved task |
+| Architecture: an ADR, a contract in `packages/contracts`, a package boundary | The above, and the task must ask for it; a new decision is a new ADR for the maintainer to accept |
+| Commits and pushes to a task branch; opening a pull request | The above. Never to `main`, never a force-push over someone else's work |
+| Dependencies, `.github/**`, `deploy/**`, `infra/**`, migrations | The above, and the task must name the path ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)) |
+| The model policy, trusted sources, these rules | The maintainer, by reviewed pull request. An agent may draft the change when the task asks; it never authorises itself |
+| Merging, releases, signing, production credentials | The maintainer only. No agent does these |
+
+When the check fails, or cannot be made, the answer is **deny**: stop before changing any file, apply no patch, run nothing that writes, do not commit or push, say why, and ask to be run by an authorised model. Today that check always fails ([§2](#2-which-models-may-change-the-repository)), so a session may write only because the maintainer launched and supervises it for a named task ([§4](#4-bootstrap-authorization-pr-49-only)).
+
+## 7. Subagents and delegation
 
 - Use subagents only for read-only investigation or tightly isolated work.
-- Never delegate a write (file change, commit, push, comment) to a model whose identity and permissions cannot be verified. Do that work yourself.
-- A subagent's report is input, not evidence: check its claims before relying on them.
+- Never delegate a write (file change, commit, push, comment) to a model whose identity and permissions cannot be verified. Do that work yourself. Delegation never widens what is allowed, and a subagent does not delegate further.
+- A subagent's report, like any other agent's output, is input, not evidence: check its claims before relying on them.
 
-## 7. Automated checks
+When several agents work at once:
+
+- **One owner per task.** A task has one branch and one agent or person responsible for it; that owner runs the checks and answers for the pull request, including anything it delegated.
+- **Separate write areas.** Two tasks run in parallel only when they change different files and do not both depend on a contract that is still being decided ([documentation standards §3](documentation-standards.md#3-tasks)). The task that defines a shared contract goes first, and the others build on what it merged.
+- **No silent overlap.** Never edit, revert or reformat another task's uncommitted or unmerged work. A conflict is raised with the maintainer, not resolved by overwriting.
+- **Handoff in writing.** `HANDOFF.md` on the branch says what is done, what is next and what is undecided, so another agent, on another tool or model, can continue. Do not assume it has your tools, context or environment.
+
+## 8. Automated checks
 
 `pnpm check:governance` runs `scripts/governance/check.mjs` and the policy tests. It checks that:
 
 - `AGENTS.md` exists and each adapter in §1 exists, points at it and stays short;
+- a scoped `AGENTS.md` links the root one and stays short;
 - instruction files name only root `pnpm` scripts that exist;
 - the policy file is valid and fails closed;
 - local Markdown links resolve;
 - every Mermaid block starts with a known diagram type, and the [architecture index](../architecture/README.md) lists every diagram page;
-- the platform plan's task graph is complete and acyclic, and matches the [docs/15](../15-roadmap-and-tasks.md) backlog.
+- every platform specification links its diagram, and every platform task is complete and has a row in the [traceability map](../architecture/traceability.md);
+- the platform plan's task graph is complete and acyclic, and matches the [docs/15](../15-roadmap-and-tasks.md) backlog;
+- no plan requires a third-party skill;
+- no tracked file holds a credential in a well-known format ([secure development §4](secure-development.md#4-controls-in-the-order-they-become-necessary)).
 
-CI runs it in the `verify` job.
+CI runs it in the `verify` job. These checks prove the files are consistent. They do not prove that an agent obeys them, and they cannot stop an agent that has write access.
+
+### Policy tests
+
+`scripts/governance/policy.test.mjs` covers the decision function:
+
+| Case | Result |
+|---|---|
+| Approved model, identity from a trusted source | Allowed |
+| Unapproved or unknown model; another version, case or prefix of an approved id | Denied |
+| Missing identity; self-declared identity; a tool name offered as the source | Denied |
+| Unsupported provider | Denied |
+| Future or candidate model, including every candidate in the repository policy | Denied |
+| Wildcard or family in `authorizedModels`; an entry that is not approved or has no approver | Policy invalid, everything denied |
+| Missing or invalid policy; `defaultDecision` other than deny; enforced without a trusted source | Everything denied |
+
+**What these tests cannot show.** They prove the function decides correctly for the identity it is given. Nothing here can tell whether that identity is true: a spoofed identity is denied only when it names a source that is not trusted, and a caller that lies about a trusted source would pass. Closing that needs a launcher or CI identity the agent cannot write ([§5](#5-what-would-make-it-enforced), DIW-749). An agent with write access can also skip the preflight or edit the policy; only review and branch protection (DIW-748) stand in the way.
+
+## 9. Adding a tool or scoped instructions
+
+**A new coding tool:**
+
+1. Read its documentation: which file it loads, whether it can import another file, and whether it can restrict writes or run a hook before them.
+2. Add one adapter that loads or points at `AGENTS.md`, in the shape of the others, and list it in [§1](#1-one-instruction-source) and in `ADAPTERS` in `scripts/governance/check.mjs`.
+3. Record what the tool can enforce in [§3](#3-enforced-and-advisory-controls). If it can prove the model it runs, propose it as a trusted identity source for the maintainer to approve.
+
+Nothing else changes: the rules stay in `AGENTS.md`.
+
+**Scoped instructions.** A package may have its own `AGENTS.md` when it has rules an agent would otherwise get wrong: its own commands, generated files, or a safety rule. It links the root file, adds constraints and never relaxes one. Today there is none: each package's commands are in its `package.json` and [README](../../README.md#more-commands), and its design is in [03](../03-architecture.md). Add one when a real mistake shows the need, not for symmetry.

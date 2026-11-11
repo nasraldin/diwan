@@ -37,6 +37,9 @@ event ids from docs/08 §3, and UI terms from docs/glossary.md, used exactly.
 2. Read HANDOFF.md on the branch if it exists, and continue from it.
 3. Check the dependencies: every task this one builds on (packages, contracts, earlier DIW tasks) must exist on main.
    If one is missing, stop and say which.
+   Check the task's status in docs/15 too: start only an approved task, and stop if it is blocked or superseded.
+   Find the task in docs/architecture/traceability.md and read its scope diagram, the lifecycle and scenario it
+   touches, and the trust boundaries it crosses (docs/architecture/security.md).
 4. Write a short plan in HANDOFF.md under "Plan": the files and packages you will touch, the public interfaces
    (types, endpoints, events, workflow signatures), the tests that prove each acceptance criterion,
    and anything you are unsure of. Commit it before implementation.

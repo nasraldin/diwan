@@ -10,6 +10,7 @@
 - **Skills are not a security boundary.** A review skill's findings and patches are input for a person and the tests; they never replace permissions, tests, static analysis or review.
 - **Every tool or none.** A skill that supports a rule for all agents must be usable by all of them; where a tool cannot load skills, the equivalent instruction goes in the standards.
 - Skills a developer installs for their own tool, outside the repository, are their own choice. They cannot change the repository's rules.
+- The plans in [`docs/superpowers/plans/`](../superpowers/plans/) were written with a developer's own planning skill set, and used to tell the implementer to use it. That set is not adopted and was not reviewed, so the plans no longer require it: they follow `AGENTS.md`, and `pnpm check:governance` rejects a plan that requires a skill.
 
 ## 2. Review before adoption
 
