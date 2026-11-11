@@ -12,6 +12,11 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 | Library, item menu: open, show where it came from, download, favourite, delete | same section | `294:11500` | `294:11848` | `294:12205` | `294:12570` |
 | Library, delete refused: names the gate and the task, *Show the gate* | same section | `294:11779` | `294:12121` | `294:12484` | `294:12843` |
 | Library, list view: one row per file with where it came from and its date, newest first | same section | `300:13258` | `300:13537` | `300:13816` | `300:14095` |
+| Library, Documents tab | same section | `325:13945` | `325:14204` | `325:14463` | `325:14722` |
+| Library, Exports tab | same section | `325:14981` | `325:15240` | `325:15499` | `325:15758` |
+| Library, Favourites tab | same section | `325:16017` | `325:16276` | `325:16535` | `325:16794` |
+| Library, search by name: a search field in the filter row, one match | same section | `325:17053` | `325:17311` | `325:17569` | `325:17827` |
+| Library, viewer: a document open over the Library with its name, where it came from, and download, show where it came from, favourite, delete | same section | `325:18085` | `325:18321` | `325:18554` | `325:18789` |
 
 The Library frames add a **Library** item to the sidebar after Usage.
 
@@ -40,3 +45,13 @@ Added later the same day: the Images tab and the no-results state, looked at in 
 - The Library item has no library part, and no icon for the Library exists: the list icon stands in.
 - The preview areas are empty placeholders.
 - In Arabic, sizes read "KB 412": the unit order needs a decision with [19](../../19-voice-and-copy.md).
+
+## The remaining tabs, search and the viewer (11 November 2026)
+
+Looked at the viewer in AR·Light ([image](library-viewer-ar-light.png)), search in EN·Light and, after its fix, AR·Light ([image](library-search-ar-light.png)), and Documents in AR·Dark. Two faults found and fixed:
+
+- **The search field pushed the grid/list switch out of the row.** The field is now 180 px and the two filters are narrower in the four search frames.
+- **A longer Arabic breadcrumb ran under the sidebar button** ([image](library-documents-ar-dark-breadcrumb-under-sidebar.png)). This was not only here: a sweep of the whole file moved 130 Arabic breadcrumbs so that each ends 16 px before the sidebar, the same gap the English frames have. Every Arabic frame was then measured: all are at 16 px, except four Lifecycle frames at 15 or 18.
+
+Still owed: a mark on a favourite item (the library has no star or heart icon); image and export viewers; loading and could not load; search with no match; the Library with the sidebar collapsed.
+
