@@ -103,7 +103,7 @@ The numbered plans group ownership, not a strict waterfall. P26 artifacts is an 
 
 1. P01–P02: record PostgreSQL, Temporal and Neo4j responsibilities, then settle the remaining specification and deployment details.
 2. P03 and P07: authorisation/grant and environment contracts using current source conventions.
-3. P26 and P08: durable artifacts and workspace preservation/recovery.
+3. P08, then P26 (P26 depends on P08): workspace preservation/recovery, then durable artifacts.
 4. P09–P10: one supported macOS provider end to end.
 5. P06: everyday run/question/Git controls integrated with the isolation path.
 
