@@ -536,3 +536,10 @@ Each is its own design change, built through the official MCP from library parts
 - Owner asked for one file with all characters and motion, and another for use cases and screens, in story order.
 - Done in *Diwan — Notch*: character content moved to eight pages *Characters · 01 … 07, 99*; page 06 renamed *06 · Character styles & Ask Diwan* (screens only); the bubble component moved to *Characters · 07*; pages ordered Notch 01–07 then Characters; every section numbered in story order (02.xx, 06.xx, 07.x, C0x.x).
 - Next (needs the owner, the Figma API can't copy between files or publish): 1) File › Duplicate this file and rename the copy *Diwan — Characters*; 2) send its link; then I delete the screen pages there and the Characters pages here; 3) owner publishes *Diwan — Characters* as a library and enables it in *Diwan — Notch*; 4) I swap every local character instance in the Notch screens to the library components.
+
+### Notch redesign proposal · 2026-11-12
+
+- Owner asked for a modern glass notch, consistent across all states, with size tiers instead of ad-hoc sizes, black at the top to match the macOS notch and glass below.
+- New page *00 · Notch system*: `Notch shell` (`274:54`, Style Attached/Floating × Size Resting 224×44, Peek 472×136, Expanded 672×320, Panel 672×520). Material: solid black band (38 px attached, 26 px floating) fading into frosted dark glass (background blur 44, translucent fill, light edge brightest at the bottom, faint indigo inner glow, soft shadow); attached shells join the menu bar with 12 px shoulders.
+- Proposal section `00.2` shows Resting, Peek (running), Expanded (approval) and Panel (Ask Diwan) on the MacBook with one content grid: 24 px side padding, eyes + title + status header under the black band, details on a 6% white glass card, pill buttons at the bottom end.
+- Audit of today: page 01 uses only two sizes (472×136 and 672×320), each surface drawn separately with its own rim and halo. Waiting for owner approval before migrating the ~300 screens on pages 01–07 to `Notch shell`; docs/22 geometry is updated with the migration, not before.
