@@ -78,4 +78,4 @@ overrides:
   # esbuild 0.25.0+. drizzle-kit's legacy @esbuild-kit loader still asks for 0.18; it only
   # uses transform, which 0.25 keeps, and never starts esbuild's dev server. Remove once
   # drizzle-kit drops @esbuild-kit: https://github.com/nasraldin/diwan/issues/22
-  "@esbuild-kit/core-utils>esbuild": 0.25.12
+  "@esbuild-kit/core-utils>esbuild": 0.28.2
