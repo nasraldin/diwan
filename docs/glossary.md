@@ -123,7 +123,9 @@ One concept, one name, in both languages. How to write the sentences around thes
 
 ## Lifecycle screens
 
-| Term (EN) | Arabic | Meaning |
+Planned terms: these screens are not built, so the terms are not in the text catalogs yet. The task that builds each screen adds its keys and moves its row into a checked table (the tables headed *Term (EN)* and *Arabic* are tested against the catalogs by `packages/i18n/src/glossary.test.ts`).
+
+| Planned term | Planned Arabic | Meaning |
 |---|---|---|
 | Operations | العمليات | The project tab for health, incidents and runbooks. Never «التشغيل», which is a run |
 | Specifications | المواصفات | The project tab for what the project must do |
