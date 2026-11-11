@@ -36,6 +36,7 @@ Diwan has a terminal tab that shows what a run did. The owner asked for more: a 
 
 - **Open in:** the current project (its folder), a run's workspace (its worktree, read-only while the agent works; typing needs *Take over*, P13), a machine (the owner's home folder there), and a folder the owner picks.
 - **Opened from:** the command palette, a project's menu, the Run view's Terminal tab, a machine's row, and a keyboard shortcut.
+- **The panel** pushes the page's content up; it never covers the page's own controls, such as a run's composer. Its top edge is dragged to resize it, and it can take the full height.
 - **The panel** is docked at the bottom of whatever page is open; it is not a page of its own (confirmed by the owner on 11 November 2026).
 - **Tabs** inside the terminal panel, each named by where it runs (the project, the run or the machine); the shell and folder are in the terminal's header (confirmed by the owner on 11 November 2026). A tab survives closing the panel; it ends when the owner closes it, the shell exits or the machine disconnects.
 - **The shell** is the owner's login shell on that machine, started as a login, interactive shell, so their own configuration, prompt and plugins load. Diwan does not edit their configuration files.

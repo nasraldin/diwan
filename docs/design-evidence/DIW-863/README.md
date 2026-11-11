@@ -82,6 +82,8 @@ Desktop App › 04 · Agents & Runs, a new section **S25 · Terminal panel** `30
 | Starting: the shell and folder being started | `311:35587` | `311:35690` | `311:35793` | `311:35896` |
 | Open a link: a confirmation that shows the address and says it came from a program | `311:35999` | `311:36116` | `311:36232` | `311:36349` |
 | Full height: the panel over the whole content area | `311:36465` | `311:36568` | `311:36671` | `311:36774` |
+| Resizing: the panel taller, its top edge and handle in the focus colour | `315:40674` | `315:40765` | `315:40856` | `315:40947` |
+| Under the Run view: the run's own read-only Terminal tab above, the panel below with the run-workspace tab selected, read-only while the agent works, with *Take over* | `315:41038` | `315:41317` | `315:41596` | `315:41875` |
 
 Looked at the menu in EN·Light and the disconnected state in AR·Dark ([1](panel-new-terminal-menu-en-light.png), [2](panel-disconnected-ar-dark.png)). In Arabic the tabs start from the right and close sits at the left, while the terminal itself stays left to right.
 
@@ -96,7 +98,11 @@ Checked later the same day, with what was found and fixed:
 - *Starting* (AR·Light): Diwan's own "starting" line was in English inside the Arabic app; it is Arabic now. Program output stays as the program wrote it; only Diwan's own lines are translated.
 - *Open a link* (EN·Light) and *Full height* (EN·Dark, [image](panel-full-height-en-dark.png)) were looked at and left as drawn.
 
-Not drawn: dragging the panel's edge to resize it, and the panel beside the Run view's own Terminal tab. The tab bar and the menu are local frames built from library parts, not a library part of their own.
+A second pass on 11 November 2026 looked at frames that had not been seen: the reset confirmation (AR·Light), *Text and safety* (EN·Light), *Refused by policy* (EN·Dark), *Ended* (AR·Dark) and the theme menu (AR·Dark). Nothing was wrong in them. *Resizing* was looked at in EN·Light ([image](panel-resizing-en-light.png)) and *Under the Run view* in AR·Light, where one fault was found and fixed in all four frames: the *Take over* button was still hidden in the run-workspace tab's header ([before](panel-under-run-ar-light-before-take-over.png)). The result of that fix was not looked at again.
+
+In *Under the Run view* the run's composer is hidden, because a static frame cannot show the content being pushed up by the docked panel; the built panel must push the page content up, not cover the composer.
+
+Still not looked at, one by one: the other variants of each screen. The tab bar and the menu are local frames built from library parts, not a library part of their own.
 
 ## The canvas was arranged (11 November 2026)
 
