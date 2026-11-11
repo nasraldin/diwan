@@ -10,6 +10,9 @@
 - Composer: multiline input, attach (task, file, screenshot), voice dictation (macOS), send. Suggestions chips above composer, context-aware ("What needs me?", "Summarise today", "Plan this epic").
 - Context: when opened from a task/project, a context chip shows ("AJR-142") and questions are scoped to it.
 
+## Composer controls: proposed additions
+Proposed, not designed or built: a model menu built from the owner's provider accounts, effort where the model offers it, the account's limits, where the work runs, a `/` command menu, connection switches and the autonomy in effect. Content and states: [composer](../platform/composer.md) (FR-92, DIW-769–775).
+
 ## Banners
 - **Provider switched:** inline note "Claude limit reached — continuing with Codex".
 - **Basic mode:** amber banner "All providers are cooling down. Basic mode until 14:00 — try: what needs me · status AJR-142 · pause all · usage today".

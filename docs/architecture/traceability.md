@@ -40,6 +40,7 @@ The original phases. Each row is specified and not built unless the [snapshot](.
 | Notifications and mobile | [Assistant and notifications](target-architecture.md#assistant-and-notifications-planned) | [08](../08-notifications.md), [S13](../screens/S13-ios-system.md) | DIW-301–309 |
 | Run details and context usage | [data flow](../platform/run-details-and-context.md#how-the-data-flows), [task order](../superpowers/plans/2026-11-11-run-details-and-context.md#order) | [run details and context usage](../platform/run-details-and-context.md) | DIW-758–764 |
 | Sharing a run (export file; links deferred) | [the two ways to share](../platform/run-sharing.md#the-two-ways-to-share), [task order](../superpowers/plans/2026-11-11-run-sharing.md#order) | [sharing a run](../platform/run-sharing.md) | DIW-765–768 |
+| Composer (proposed) | [what each control reads and sets](../platform/composer.md#what-each-control-reads-and-sets), [task order](../superpowers/plans/2026-11-11-composer.md#order) | [composer](../platform/composer.md), [S16](../screens/S16-assistant.md) | DIW-769–775 |
 | Usage and budgets | — | [06 §7](../06-agents-and-providers.md#7-usage--credits), [S08](../screens/S08-usage.md) | DIW-114, DIW-502, DIW-507 |
 | Skills registry | — | [09](../09-skills-and-plugins.md) | DIW-501 |
 | Languages and custom text | — | [21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md) | DIW-513–516 |

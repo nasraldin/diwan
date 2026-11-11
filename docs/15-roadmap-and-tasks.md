@@ -562,6 +562,22 @@ Approved by the owner on 11 November 2026 for the export file, from the request 
 | DIW-767 | Approved | Export a run to one self-contained HTML file from the desktop app | DIW-765, DIW-766 | M |
 | DIW-768 | Deferred by the owner, 11 November 2026; if reopened it needs an accepted ADR first | Share links: expiring, revocable, served by a public read-only route | DIW-767 | M |
 
+## Composer (proposed)
+
+Proposed on 11 November 2026, from the owner's request to check Diwan's message box against the one coding tools have. **Not approved yet**: the [specification](platform/composer.md) (FR-92) has six open decisions. Today a basic `Composer` exists in `packages/ui` and the Assistant's composer is designed ([S16](screens/S16-assistant.md)); the model picker, effort, limits, commands, connections and the autonomy indicator were neither specified nor built. Because Diwan supervises agents from several providers, every model, effort level and limit shown comes from the owner's own accounts. The [plan](superpowers/plans/2026-11-11-composer.md) holds each task's detail and order.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-769 | Proposed | Design the composer controls: model, effort, limits, where, scope, attachments, commands, connections, autonomy; every state, EN/AR | Specification approved | M |
+| DIW-770 | Proposed | Contracts: `ProviderModel`, `AccountLimitWindow`, `ModelChoice`; a model on `StartRunRequest` and `RunSpec` | Specification approved | S |
+| DIW-771 | Proposed | Adapters and the runner scan report each account's models, options and limit readings, and start a run with a chosen model and effort | DIW-770 | M |
+| DIW-772 | Proposed | Server stores what accounts offer, validates every choice and records it on the run | DIW-770, DIW-771 | M |
+| DIW-773 | Proposed | The composer component (multiline, drafts, Stop, control row) and starting a run with it: model, effort, limits, where | DIW-769, DIW-772 | M |
+| DIW-774 | Proposed | The Assistant's composer: scope, attachments, `/` commands, connection switches, the autonomy chip | DIW-773, DIW-217; DIW-501 for commands and connections | M |
+| DIW-775 | Proposed | Dictation on macOS, on-device only | DIW-773 | S |
+
+DIW-769 and DIW-770 can start together. DIW-773 is useful before the Assistant exists: it lets the owner start a run with a chosen model and see the account's limits. DIW-774 waits for the Assistant.
+
 ## Audit follow-up tasks
 
 Found by the repository foundation audit (PR #49). The owner approved them on 11 November 2026. Each is its own pull request unless its row says it was delivered here; none is scheduled ahead of [What to build next](#what-to-build-next) except where a row says so.

@@ -52,6 +52,10 @@ The owner then asked for two more session features. Both are also **Proposed**: 
 
 **Owner approval, 11 November 2026:** FR-90 and FR-91 are approved with the recommended decisions, now recorded in each specification: warn at 80% by a setting, no notification, no percentage when the window size is unknown, desktop first, the three Arabic terms as written; export file approved with the Timeline and file names on by default; share links (DIW-768) deferred. DIW-758–767 are Approved and scheduled beside the Phase 1 Run view work. None is built, and what each agent CLI can report is still unverified.
 
+## Proposed feature: the composer
+
+The owner asked whether Diwan's chat input has what coding tools have around theirs (environment, repository, model and effort, plan limits, attachments, slash commands, connectors, permission mode, microphone), noting that Diwan's is the supervisor's input, so its model list depends on the provider in use. A basic `Composer` exists and S16 designs the Assistant's; the rest was not specified. Added, all **Proposed**: `docs/platform/composer.md` (FR-92, six open decisions), the plan `2026-11-11-composer.md` and tasks DIW-769–775. How each CLI lists models, sets effort and reports limits is unverified until DIW-771 records it.
+
 ## Verification
 - First pass, macOS: `pnpm install --frozen-lockfile && pnpm verify` passed before and after its changes (49 of 49 Turborepo tasks).
 - Second pass, Linux container as root, Node 26.13.0: `pnpm check:governance` passes (137 Markdown files, 44 plan tasks, 16 of 16 policy tests); `pnpm audit --prod` reports no known vulnerabilities; all 51 Mermaid diagrams parse and render with Mermaid 11 in Chromium (run from a scratch folder, not a dependency), and the new ones were looked at. See the PR description for the build, lint, typecheck and test result in that container: the server tests cannot start their embedded PostgreSQL as root (DIW-756), which this branch does not change.
