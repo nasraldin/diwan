@@ -1,6 +1,7 @@
 # Handoff
 
-- Route all three Linux CI jobs through the repository's pool of three self-hosted runners using GitHub's built-in labels.
-- The Linux runner uses the Swift 6.4.2 Bookworm toolchain and runs the Swift client tests directly. CI caches include the runner architecture. SwiftUI still runs on GitHub-hosted macOS.
-- Workflow lint, all 15 change-detection tests and the full Turborepo suite pass locally with the pinned Node distribution. GitHub's first Linux verification run found that Debian's Git 2.39 lacks `--attr-source`. The local runner image now builds with Git 2.56.1. Verify that `changes`, `verify` and `swift client` report a name from the self-hosted runner pool and pass before merging.
-- Remove this file in the final pre-merge commit after CI and independent review pass.
+- Three Diwan Linux ARM64 runners are online with GitHub Actions Runner 2.338.2 and automatic updates enabled. Each has its own workspace and Swift 6.4.2 and Git 2.56.1.
+- PR #53 routes the three Linux jobs with GitHub's default `self-hosted` and `linux` labels. SwiftUI still requires the GitHub-hosted macOS workflow.
+- Local workflow lint, all 15 change-detection tests, formatting, and all 49 Turborepo tasks passed with the pinned Node distribution.
+- GitHub Actions run 43088685685 passed all three jobs. Runner 2 ran `changes` and `swift client`, and runner 3 ran `verify`. Independent review found no blocking issues.
+- The maintainer can review and merge PR #53 after the final branch checks.
