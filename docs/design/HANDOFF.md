@@ -497,3 +497,14 @@ Each is its own design change, built through the official MCP from library parts
 - Settings picker: six chips in two rows on all 8 Character and motion screens (page 03 and Floating v1 on page 06), EN and AR.
 - For DIW-777: Settings › Notch in the app modal must offer the same six characters with the same names (Robot, Smiling robot, Monkey, Donkey, Man, Woman).
 - Still open: a side view for profile walking; owner sign-off on the human names before i18n keys.
+
+### Emotions, side view, masjid and prayer · 2026-11-12
+
+- Owner asked for every emotion a user would expect and for Islamic masjid and prayer motion (Man, Woman, Robot only).
+- *Characters · Emotions & reactions* (`233:7551`): 6 characters × 23 expressions (13 emotions, 10 reactions) as detached copies with an `Expression` overlay inside Rig · neck.
+- `Notch Character · Side` (`234:10253`): profile Man/Woman (Everyday, Prayer), Robot v1, Robot v2 on a side rig with Rig · spine. Prayer outfit: thobe and kufi; hijab and prayer robe; barefoot.
+- Scene assets (`235:9484`): masjid (dome, minarets, crescents, lit door and windows), prayer mat side and top, wudu tap and basin.
+- *Characters · Prayer positions* (`237:9306`): the nine salah positions for the four characters, solved so hands reach the knees in ruku and forehead, palms, knees and toes touch the mat in sujud. Taslim swaps in the front face, with a front hijab or kufi for prayer outfits.
+- *Characters · Going to the masjid* (`239:9587`): six storyboard scenes plus side-view moves (walk A/B, run, shoes off, wudu, qiyam) for every side variant.
+- Angles and IK rules in `docs/design-evidence/NOTCH/rig/notch-character-rig.json` (`expressions`, `side`).
+- Open: owner review of the prayer depiction (a scholar or community check is advised before release); side view has Graphite colours only; emotions for the side view are not drawn.
