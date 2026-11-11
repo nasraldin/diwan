@@ -34,6 +34,8 @@ Section `101:53202`, with every row in **EN·Light · EN·Dark · AR·Light · A
 - Timeline · running
 - Waiting for an answer (the Question Card sits at the top of the timeline)
 - Terminal · live (LTR in Arabic too)
+- Terminal · Arabic text: Arabic file names, a commit message and output, joined and ordered inside the left-to-right frame ([terminal](../platform/terminal.md#arabic))
+- Files · thread on a line: an open thread between two lines of the diff ([discussion](../platform/discussion.md))
 - Terminal · take over, with a confirm dialog
 - Files changed (file list and the diff of the selected file)
 - Rate limited · handed off (Handoff alert with *Open new run*; the timeline ends with the decision)

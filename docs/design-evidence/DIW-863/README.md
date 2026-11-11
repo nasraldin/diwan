@@ -23,3 +23,24 @@ Run by script on 11 November 2026 over fills and strokes that are fixed values o
 | Notch | Every screen exists in Light and Dark. The fixed colours counted are the character artwork, glows and the notch's black shell, which the [specification](../../22-diwan-notch.md#brand-and-materials) fixes on purpose. Not looked at frame by frame |
 
 The script counts bindings; it cannot tell whether a token was the right choice. That still needs eyes on each screen.
+
+## Arabic text in a left-to-right frame
+
+Desktop App › 04 · Agents & Runs, section `101:53202`, a new last row *S04 · Run · Terminal · Arabic text*: EN·Light `299:22662`, EN·Dark `299:22893`, AR·Light `299:23124`, AR·Dark `299:23355`. The terminal lists a folder with Arabic file names, shows a log with an Arabic commit message beside an English one, and echoes an Arabic sentence with a number. Every line starts at the left, in both app languages; the Arabic runs are joined and read right to left; the header's status line is the only part that follows the app language.
+
+Looked at EN·Dark, AR·Light and AR·Dark ([image](terminal-arabic-ar-dark.png)). One fault was found and fixed: the lines had kept the colours of the lines they replaced, so a file listing was green and a commit was red ([before](terminal-arabic-ar-light-before-colour-fix.png)); commands are now in the accent colour and output in the text colour.
+
+How it is drawn, and what that does not prove: each output line begins with an invisible left-to-right mark so the design tool orders it as a terminal would, and Arabic uses Readex Pro because Geist Mono has no Arabic. Readex Pro is not monospace, so the columns here are not a real grid. Choosing the monospace Arabic face is still owed, with the panel, tabs and the other states in the plan.
+
+## The canvas was arranged (11 November 2026)
+
+The owner reported boards lying on top of each other. Cause: sections had been grown as rows were added, without moving the section below, and one row was placed 120 px under another.
+
+| File | Found | Done |
+|---|---|---|
+| Desktop App | Sections overlapping on four pages (New project, Agents & Runs, Settings, Lifecycle); on Home the *Account menu* row overlapped the *Collapsed hover* row; on Board the *List* row lay outside its section | Sections stacked 400 px apart; the Home rows separated; the Board section grown. A re-count finds no overlap and nothing outside its section on any page |
+| Design System | On Foundations, twenty empty, invisible 100 × 100 frames named *Sample* stacked on the Foundations board | Moved into a labelled grid beside the board. They hold nothing; deleting them is the owner's call |
+| Notch | Nothing | — |
+
+The Buttons page's background rectangle and the aurora shapes inside screen mock-ups overlap their content on purpose and were left.
+
