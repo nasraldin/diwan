@@ -55,6 +55,7 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Policy file stays fail-closed (no wildcards, no unapproved entries) | Enforced in CI | `pnpm check:governance` in the `verify` job |
 | One instruction source, adapters point at `AGENTS.md` | Enforced in CI | `pnpm check:governance` |
 | Format, build, lint, typecheck and tests | Enforced in CI | `verify` job |
+| Code owners cover the agent rules, the model policy, the governance checks and CI | Enforced in CI (the file); **not enforced** as a review rule | `pnpm check:governance` checks that [`CODEOWNERS`](../../.github/CODEOWNERS) lists them. It requires a review only once `main` is protected ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)) |
 | CI must pass before merge; no direct pushes to `main` | **Not enforced** | Nothing yet. The owner protects `main` when the repository becomes public ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)); until then the maintainer merges by hand |
 | DCO sign-off on every commit | Advisory | Review; no DCO check runs |
 | No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. It does not read Git history or find a secret with no recognisable format; push protection or a full scanner is DIW-745 |
@@ -82,7 +83,7 @@ Two separate things have to be true before the allowlist is a real control: noth
 When the repository is public:
 
 1. Protect `main`: require a pull request, the `verify` and `swift client` checks, and review from code owners; block force-pushes and deletion; apply the rule to administrators too.
-2. `.github/CODEOWNERS` (added by its own pull request) names the maintainer as owner of the agent rules, the model policy, the governance checks and CI, so a change to any of them needs the maintainer's review.
+2. [`CODEOWNERS`](../../.github/CODEOWNERS) names the maintainer as owner of the agent rules, the model policy, the governance checks and CI, so a change to any of them needs the maintainer's review.
 3. Agents push with their own GitHub identity, never the maintainer's. GitHub does not let an author approve their own pull request, so while agents push as the maintainer, "requires review" either blocks every pull request or has to be bypassed. With a separate identity, only the maintainer can approve and merge.
 
 Contributors do not need an agent identity: their agents push to their own fork under their own account, and the pull request is reviewed like any other.
@@ -142,6 +143,7 @@ When several agents work at once:
 
 - `AGENTS.md` exists and each adapter in §1 exists, points at it and stays short;
 - a scoped `AGENTS.md` links the root one and stays short;
+- `CODEOWNERS` gives every rule an owner and lists the files that govern agents;
 - instruction files name only root `pnpm` scripts that exist;
 - the policy file is valid and fails closed;
 - local Markdown links resolve;
