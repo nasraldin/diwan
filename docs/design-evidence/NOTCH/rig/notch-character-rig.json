@@ -10,8 +10,9 @@
     "robot-v2",
     "monkey-v1",
     "donkey-v1",
-    "man-v1",
-    "woman-v1"
+    "omar-v1",
+    "mariam-v1",
+    "talin-v1"
   ],
   "rotationSign": "Figma rotation: positive = counter-clockwise on screen. Pose angles below are 'outward' degrees; apply start side as -angle and end side as +angle. Neck and root angles are applied as-is.",
   "joints": {
@@ -785,7 +786,7 @@
     }
   },
   "side": {
-    "note": "Side (profile) rig, canvas 320×420, ground 380, facing +x (direction of travel / the qibla). Characters: man-v1, woman-v1 (Outfit Everyday|Prayer), robot-v1, robot-v2. Angles here are CUMULATIVE Figma rotations (positive = counter-clockwise); a limb hanging down at angle a points along (sin a, cos a); the spine standing up at s points along (-sin s, -cos s), so negative s bends forward. Set each joint's rotation to (its cumulative angle - its parent's). Arms whose target is given are solved with 2-bone IK (upper 44, fore 40).",
+    "note": "Side (profile) rig, canvas 320×420, ground 380, facing +x (direction of travel / the qibla). Characters: omar-v1, mariam-v1, talin-v1 (Outfit Everyday|Prayer), robot-v1, robot-v2. Angles here are CUMULATIVE Figma rotations (positive = counter-clockwise); a limb hanging down at angle a points along (sin a, cos a); the spine standing up at s points along (-sin s, -cos s), so negative s bends forward. Set each joint's rotation to (its cumulative angle - its parent's). Arms whose target is given are solved with 2-bone IK (upper 44, fore 40).",
     "joints": {
       "root": {
         "pivot": [
@@ -952,7 +953,7 @@
       }
     },
     "prayer": {
-      "note": "Salah for man-v1 (Prayer outfit), woman-v1 (Prayer outfit), robot-v1, robot-v2 only. Order of one rak'ah: takbir, qiyam, ruku, i'tidal, sujud, jalsa, sujud; tashahhud and taslim in the last sitting; du'a after.",
+      "note": "Salah for omar-v1, mariam-v1 and talin-v1 (Prayer outfit), robot-v1, robot-v2 only. Order of one rak'ah: takbir, qiyam, ruku, i'tidal, sujud, jalsa, sujud; tashahhud and taslim in the last sitting; du'a after.",
       "takbir": {
         "arms": "IK to shoulder + (18|10 near|far, -64), hand 180",
         "label": {
@@ -1019,7 +1020,7 @@
       },
       "taslim": {
         "base": "jalsa",
-        "extra": "swap the profile head for the front face (scale 0.72) to turn right; for Prayer outfits overlay the front kufi / front hijab",
+        "extra": "swap the profile head for the front face (scale 0.72) to turn right; for Prayer outfits overlay the front kufi (Omar) or front hijab (Mariam, Talin)",
         "label": {
           "en": "Taslim",
           "ar": "تسليم"

@@ -509,3 +509,10 @@ Each is its own design change, built through the official MCP from library parts
 - Angles and IK rules in `docs/design-evidence/NOTCH/rig/notch-character-rig.json` (`expressions`, `side`).
 - Open: owner review of the prayer depiction (a scholar or community check is advised before release); side view has Graphite colours only; emotions for the side view are not drawn.
 - Layout (owner feedback on spacing): pose boards reflowed so characters never touch: Motion guide and Emotions 340 px columns and 540 px rows; Prayer positions 400 px columns; side-view moves 380 px columns. Page 06 is ordered as a left column (components, Awake, Floating v1, interaction sections Robot v1 → Robot v2 → Monkey → Donkey → Man → Woman, colour sections) and three rows on the right: front-view boards (Full body, Motion guide, Emotions); side view and prayer (Side view, Masjid assets, Prayer positions, Going to the masjid); archives (Full body V1, V2). Page 02 columns run Robot v1, Robot v2, Monkey, Donkey, Man, Woman.
+
+### Omar, Mariam, Talin and page 07 · 2026-11-12
+
+- Owner named the humans: Man v1 → **Omar v1** (عمر), Woman v1 → **Mariam v1** (مريم). Renamed every variant, layer, section, board label and settings chip in the Notch file (pages 02, 03, 06; others had none). docs/22 keys: `omar-v1`, `mariam-v1`.
+- New girl **Talin v1** (تالين, `talin-v1`): faces (`245:9726` …), full body on the shared rig, side view Everyday/Prayer, Identity mark, Avatar poses, page 02 startup and interaction, page 06 interaction and colour screens, settings chips on all 8 screens, and her rows on the motion guide, emotions, prayer and side-moves boards (poses copied from Mariam's joint angles; face overlays recoloured to her green eyes, skin and hair).
+- New page **07 · Characters on screen** (`251:14`): 8 MacBook scenes and 6 iPhone scenes using the Mockups `Device/MacBook` and `Device/iPhone`, plus the *Interaction rules* board.
+- Open for the owner: a roam-the-screen switch in Settings and a prayer-reminder opt-in (not drawn in settings yet); Arabic versions of page 07; a religious review of the prayer depiction before release.
