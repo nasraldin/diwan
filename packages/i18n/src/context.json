@@ -386,6 +386,17 @@
       "time": "14:02"
     }
   },
+  "home.usageToday": {
+    "where": ["S01 · Home"],
+    "note": "Title of Home's side rail listing each provider account's usage today."
+  },
+  "home.usageToday.open": {
+    "where": ["S01 · Home"],
+    "note": "Button that opens the Usage view."
+  },
+  "home.usageToday.empty": {
+    "where": ["S01 · Home"]
+  },
   "run.pauseNamed": {
     "args": {
       "title": "Refund rules"

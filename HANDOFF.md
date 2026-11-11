@@ -76,8 +76,9 @@ Related: FR-38/FR-39, US-08, S08, docs/04 `UsageRecord`, docs/06 §7.
    usage shows as an error instead of in the totals; raise the constant.
 6. **Capped sums** are a lower bound marked ≥ and `capped`, never rounded silently.
 7. **DIW-507 keeps** the period filter (7d/30d/month/custom), scope select, cost-per-day chart,
-   cost by project, budgets, Tasks done / Cost per task / Handoffs KPIs, deltas, and the Home rail
-   *Usage today* (S01). They need data this task doesn't have (projects, tasks, budgets, history).
+   cost by project, budgets, Tasks done / Cost per task / Handoffs KPIs and deltas. They need data
+   this task doesn't have (projects, tasks, budgets, history). Home's rail *Usage today* (S01) is
+   built here: docs/15 assigns it to DIW-114, and it needs only today's per-account usage.
 
 ## Done
 - Contracts: nullable `RunUsage.costUsd` / `UsageRecord.costUsd`, `getUsage` + `UsageSummary` family,

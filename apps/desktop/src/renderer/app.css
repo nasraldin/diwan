@@ -606,3 +606,10 @@ body {
 .dw-account__caption[data-tone="warning"] {
   color: var(--dw-text-warning);
 }
+
+/* A cooling account's limit line starts with a clock (S01 Usage today, S08 Accounts). */
+.dw-account__clock {
+  margin-inline-end: 4px;
+  color: var(--dw-icon-default);
+  vertical-align: -2px;
+}

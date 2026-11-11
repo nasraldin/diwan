@@ -494,7 +494,7 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
 
   it("Home shows Running now, empty at first, in all four variants and with the sidebar collapsed", async () => {
     await page.getByText("Nothing is running").waitFor();
-    await page.getByText("This Mac").waitFor();
+    await page.getByText("This Mac", { exact: true }).waitFor();
     await shots("s01-home-empty");
     // The window controls keep the 24 px corner inset while the sidebar is expanded (DIW-859).
     await expectWindowButtons("en", 24);
@@ -514,12 +514,19 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
   });
 
   it("Usage is empty before any run, in all four variants (DIW-114)", async () => {
-    await page.getByRole("button", { name: "Usage" }).click();
+    await page.getByRole("button", { name: "Usage", exact: true }).click();
     await page.getByText("No activity today").waitFor();
     await page.getByText("Accounts").waitFor();
     // Nothing used yet: no dollar figure, and a subscription's remaining is not made up.
     expect(await page.locator(".dw-kpi-tile__value").first().textContent()).toBe("$0.00");
     await shots("s08-usage-empty");
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Nothing is running").waitFor();
+    // Home's rail lists the same accounts, each with nothing used yet (S01 Usage today).
+    const rail = page.getByRole("complementary", { name: "Usage today" });
+    await expect.poll(() => rail.textContent()).toContain("No usage today");
+    await rail.getByRole("button", { name: "Open Usage" }).click();
+    await page.getByText("No activity today").waitFor();
     await page.getByRole("button", { name: "Home" }).click();
     await page.getByText("Nothing is running").waitFor();
   });
@@ -731,7 +738,7 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
       await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
     }
 
-    await page.getByRole("button", { name: "Usage" }).click();
+    await page.getByRole("button", { name: "Usage", exact: true }).click();
     await page.getByText("Runs today").waitFor();
     await page.getByText("Receipt export").waitFor();
     const claude = page.getByRole("article", { name: "Claude Code · This Mac" });
@@ -752,6 +759,17 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     // A run opens from the list.
     await page.getByRole("button", { name: /Receipt export/ }).click();
     await page.getByText("No price for these tokens").waitFor();
+
+    // Home's rail shows the same accounts: the subscription's remaining is ≈, Codex has no price.
+    await page.getByRole("button", { name: "Home" }).click();
+    const rail = page.getByRole("complementary", { name: "Usage today" });
+    const railClaude = rail.getByRole("article", { name: "Claude Code · This Mac" });
+    await expect.poll(() => railClaude.textContent()).toContain("≈ Remaining: not known yet");
+    await expect.poll(() => railClaude.textContent()).toMatch(/≈ \$\d+\.\d\d/);
+    await expect
+      .poll(() => rail.getByRole("article", { name: "Codex · This Mac" }).textContent())
+      .toContain("no price");
+    await shots("s01-home-usage-today");
   }, 300_000);
 
   it("keeps Usage's last figures and offers Try again when it can't load (DIW-114)", async () => {
@@ -763,7 +781,7 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     expect(server).toBeDefined();
     process.kill(server?.pid ?? 0, "SIGKILL");
     await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 10_000 });
-    await page.getByRole("button", { name: "Usage" }).click();
+    await page.getByRole("button", { name: "Usage", exact: true }).click();
     await page.getByText("Couldn’t load usage").waitFor({ timeout: 10_000 });
     await shots("s08-usage-error");
     await page.getByRole("button", { name: "Home" }).click();
@@ -772,7 +790,7 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
       .waitFor({ state: "detached", timeout: 60_000 });
     // The first call after the server's restart can still fail (a pooled connection to the
     // old process); Usage then tries again on its own after 30 seconds.
-    await page.getByRole("button", { name: "Usage" }).click();
+    await page.getByRole("button", { name: "Usage", exact: true }).click();
     await page.getByText("Runs today").waitFor({ timeout: 45_000 });
   }, 180_000);
 

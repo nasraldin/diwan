@@ -8,6 +8,7 @@ import type {
 import {
   Avatar,
   EmptyState,
+  Icon,
   InlineAlert,
   KpiTile,
   Progress,
@@ -65,9 +66,10 @@ function Parts({ parts }: { parts: readonly ReactNode[] }): React.JSX.Element {
 
 /**
  * The summary, kept fresh: loaded on open, again when a run changes (usage arrives with run
- * events), at the owner's midnight (a new day), and every 30 seconds after a failure.
+ * events), at the owner's midnight (a new day), and every 30 seconds after a failure. Shared by
+ * the Usage view and Home's *Usage today* rail.
  */
-function useUsage(): {
+export function useUsage(): {
   summary: UsageSummary | null;
   failed: boolean;
   loadedAt: Date | null;
@@ -367,8 +369,11 @@ function UsageRuns({ summary }: { summary: UsageSummary }): React.JSX.Element {
   );
 }
 
-/** One provider account today (S08 Accounts): state, what it used, what is left, its limit. */
-function AccountCard({
+/**
+ * One provider account today (S08 Accounts, and the Account Meters of S01's *Usage today*): state,
+ * what it used, what is left, its limit. A cooling account's limit line carries a clock.
+ */
+export function AccountCard({
   usage,
   runners,
   asOf,
@@ -445,6 +450,9 @@ function AccountCard({
       )}
       {limit !== null && (
         <p className="dw-account__caption" data-tone={limit.ahead ? "warning" : undefined}>
+          {account.state === "cooling" && (
+            <Icon name="Clock" size={14} className="dw-account__clock" />
+          )}
           {t(limit.key, limit.values)}
         </p>
       )}

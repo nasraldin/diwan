@@ -5852,6 +5852,27 @@
       "expected": "Diwan can’t load the runs right now."
     },
     {
+      "id": "en home.usageToday",
+      "locale": "en-GB",
+      "message": "Usage today",
+      "args": {},
+      "expected": "Usage today"
+    },
+    {
+      "id": "en home.usageToday.open",
+      "locale": "en-GB",
+      "message": "Open Usage",
+      "args": {},
+      "expected": "Open Usage"
+    },
+    {
+      "id": "en home.usageToday.empty",
+      "locale": "en-GB",
+      "message": "No accounts have reported usage yet. They show here once an agent does.",
+      "args": {},
+      "expected": "No accounts have reported usage yet. They show here once an agent does."
+    },
+    {
       "id": "en run.pause",
       "locale": "en-GB",
       "message": "Pause",
@@ -16148,6 +16169,27 @@
       "message": "تعذّر على ديوان تحميل عمليات التشغيل الآن.",
       "args": {},
       "expected": "تعذّر على ديوان تحميل عمليات التشغيل الآن."
+    },
+    {
+      "id": "ar home.usageToday",
+      "locale": "ar-u-nu-latn",
+      "message": "استهلاك اليوم",
+      "args": {},
+      "expected": "استهلاك اليوم"
+    },
+    {
+      "id": "ar home.usageToday.open",
+      "locale": "ar-u-nu-latn",
+      "message": "فتح الاستهلاك",
+      "args": {},
+      "expected": "فتح الاستهلاك"
+    },
+    {
+      "id": "ar home.usageToday.empty",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُبلغ أيّ حساب عن استهلاك بعد. تظهر الحسابات هنا حين يُبلغ وكيلٌ عنه.",
+      "args": {},
+      "expected": "لم يُبلغ أيّ حساب عن استهلاك بعد. تظهر الحسابات هنا حين يُبلغ وكيلٌ عنه."
     },
     {
       "id": "ar run.pause",
