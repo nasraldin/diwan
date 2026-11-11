@@ -18,9 +18,26 @@ Diwan Notch is an optional, living Mac desktop surface for supervising AI work. 
 
 The D symbol in `brand/svg/diwan-symbol-color.svg` remains the product logo. The notch character reuses its eye proportions inside its own soft graphite body; attached character views do not use the D silhouette as a face. Use the library `bg/accent` for primary actions and selected controls. All status highlights bind to existing semantic tokens: Running `status/running` (lapis), Needs you `status/needs-you` (saffron), In review `status/review` (violet), Done `status/done` (emerald), Failed `status/failed` (rose), Paused/Queued `status/idle` (ink).
 
-The physical camera anchor and upper attachment stay black in both themes. In Light, the expanded surface starts at the same top edge and blends vertically from black into charcoal below; it uses light text and dark neutral result rows. In Dark, the surface stays black/dark with light text. The surface is one continuous shape with the anchor, without a white strip, detached card or vertical gap. Shoulder joins and rounded lower corners preserve the attachment. Every case is presented inside an editable MacBook display with a menu bar and Diwan desktop treatment, in both languages and themes.
+The physical camera anchor and the top band of every notch surface stay black in both themes, so the notch reads as part of the hardware. Below the band the surface is frosted dark glass in both themes, with light text. See *Notch system* below.
 
-Light material stops: black at 0% and 22%, RGB(14,15,18) at 65%, charcoal RGB(38,41,46) at 100%, fully opaque. The top-black band scales with surface height; text contrast remains high throughout. The material is a neutral shell treatment; status colours and brand accents retain their semantic bindings. Define/export the corresponding notch material tokens with the production token implementation. Settings opens inside the attached notch and uses this same material in both themes, as does search. Text uses Geist/Readex Pro and figures use Geist Mono. The default animated character has a soft satin graphite body with two luminous eyes derived from Diwan’s capsule eye geometry (26:58 aspect, paired spacing). The startup body has softly raised upper corners and a shallow central dip; those corners flatten as it contracts into the notch. The D glyph is not animated or distorted into this body. Use brand cyan (#22D3EE) for the luminous eyes, with restrained finite glow; keep semantic status colours separate. Native bundled character variants may be added later; they never change permissions or behaviour.
+## Notch system
+
+Every notch surface is one `Notch shell` instance (page *00 · Notch system*, `274:54`): Style (Attached, Floating) × Size × Glow. Do not draw notch backgrounds, rims or halos by hand.
+
+| Size | Dimensions | Used for |
+|---|---|---|
+| Resting | 224×44 | eyes only (rest, dock, hover, compact interaction) |
+| Peek | 472×136 | title and one line: resting, running, progress, question, completed, locked |
+| Expanded | 672×320 | details and actions: approvals, questions, budget, provider, failure, attachments, Ask Diwan |
+| Panel | 672×520 | settings, search, workflows; long content scrolls inside |
+
+Material: a solid black band exactly as tall as the macOS menu bar (30 px), then frosted dark glass (translucent, background blur 44) with a light edge that only appears in the lower half and a soft shadow. Attached shells join the menu bar with 12 px shoulders; Floating shells are fully rounded and sit below the menu bar.
+
+Grid (every size): the eyes or avatar are centred in the black band (avatar at most 40 px tall); a 1 px light line sits 12 px below the band (y 42); content starts 16 px below the line (y 58; y 56 in Peek); 24 px sides and bottom; 16 px between sections; 4 px title→status; cards radius 16 at 6% white. Actions sit in a footer pinned 24 px from the bottom, with at most one Prominent `Capsule Button` at the end (right in English, left in Arabic); a helper note sits 12 px above the footer. Every block spans the full content width (624 px, 424 in Peek) and aligns to the reading start edge.
+
+State glow: Working cyan, Open indigo, Attention amber, Success green, Error red, None. It is a soft halo outside the box, strongest along the bottom and clipped to the outside of the shape, plus a faint wash inside the lowest 40% (≤ 7%). It never reaches the black band or the menu bar. Built from layers, never coloured shadows. State → glow: resting, paused, locked None; running, progress, timers, pipeline, agents, tool, tests Working; question, approval, agent question, blocked, budget, cooldown, basic mode, confirm attachment Attention; completed, review ready, task summary Success; offline, failure, upload failed Error; credit usage, handoff, attachments, Ask Diwan, settings, search, widgets Open.
+
+The owner controls the look in **Settings › Character** (all on device, see the settings table): State glow on/off, Glow colours (by state or the character colour) and Notch material (frosted glass or solid). With the macOS *Reduce transparency* setting on, the material is always solid; with *Reduce motion* on, glows don't animate.
 
 ## Surface model
 
@@ -141,13 +158,7 @@ During docking, the surface settles into a black upper attachment and dark graph
 
 Every notch surface uses the local `Notch Identity` component set (`112:826`, Character = Robot v1 / Monkey v1 / Donkey v1) centred horizontally in a reserved top band. The face never competes with the title as a leading icon. Settings views show the same resting identity in the camera attachment. Docking finishes on the same vertical eye anchor used by expanded content. Product status remains a separate semantic dot/label.
 
-The current MacBook specimens use these design-space defaults; native placement still adapts to safe screen bounds:
-
-- Expanded activity: 672×320, with 44px horizontal insets (24px clearance inside the 20px shoulder). Identity is 44×28 at top4; header is 28px high at y44; content begins y96. Two-column content uses 280px columns and a 24px gap.
-- Compact activity: 472×136, same identity/header anchors and 44px insets; secondary text begins y84. Numeric progress occupies a separate 64px field without colliding with the description.
-- Action footer: divider y248, 44px footer slot at y260, primary visual height40 and 16px bottom clearance. Primary is trailing: right in English, left in Arabic. Action copy names the destination/result.
-- Document shelf: three equal 184px tiles with 16px gaps, 12px internal padding, shared icon/title/meta alignment and mirrored order in Arabic.
-- Search: 672×344, same centred eye band; 44px input row at y42, scope at y104, result list at y136, keyboard guidance at y308. Result rows are 44px high with 8px gaps.
+Geometry follows *Notch system* above; native placement still adapts to safe screen bounds. Document tiles share the width equally with 12 px gaps and mirror their order in Arabic; numeric progress shares one row with its count (percentage at the start edge).
 
 Use auto-layout for header rows, detail lists, document tiles, search results and action footers. Keep body text at readable sizes and grow/scroll the content region for long content; never compress type or overlap the footer to preserve a specimen height. The layout rule applies equally across both themes and languages. Completed/remaining/total counts replace decorative charts where a historical series has no meaning.
 
@@ -155,13 +166,13 @@ Use auto-layout for header rows, detail lists, document tiles, search results an
 
 Activities is the reference for every attached surface. All mockups place the display and attachment at y36, centred at x720. The camera housing comes from `Device/MacBook` in Diwan — Mockups (184×20). Notch v1 covers it, so `Show camera housing` is off; Floating v1 leaves it visible. Activity, search and settings share outward upper shoulder joins and lower curves. Expanded width is 672px; content determines height. Compact activity deliberately retains 472px width.
 
-Settings is 672×520 with 44px insets, identity at top4, title at y44, four tabs at y84, five 44px control rows with 8px gaps starting y132, helper text y400, divider y444 and a trailing return action at y456. Long content scrolls within the body. Return is right in EN, left in AR.
+Settings uses the Panel size with section tabs under the header, grouped controls that scroll inside the body (an alpha fade at the bottom; a 4 px scrollbar sits in the side margin 8 px beyond the list on the end side, never over the rows, which keep the full content width), a helper note and a trailing return action pinned to the bottom. Return is right in EN, left in AR.
 
-The final resting character is 224×44, with 8px shoulder joins and 16px lower curves, attached at y36. In Notch v1 it covers the hardware. Floating v1 is the user-selected alternative described below. Floating character poses transition to the chosen geometry without resizing physical hardware.
+The resting notch is the Resting shell (224×44) attached under the menu bar. In Notch v1 it covers the hardware. Floating v1 is the user-selected alternative described below. Floating character poses transition to the chosen geometry without resizing physical hardware.
 
-### Soft glass controls
+### Action buttons
 
-Notch actions retain existing Capsule Button instances, labels, hit areas and trailing placement. Use a translucent graphite-blue vertical gradient (RGB83/96/130 at .88 alpha →49/62/91 at .80 →32/45/65 at .78), 12px corners, a 1px reflective edge and subtle upper inner highlight. Keep text white. Selected settings tabs and search rows use the same glass family with a fine spectral border; inactive controls use a restrained neutral sheen. These are notch-scoped material overrides, not changes to the shared product library. Production must also provide distinct hover, pressed, focus and disabled states, with a solid high-contrast fallback when transparency is reduced. Persistent glow is static, including reduced motion; it must not require an idle animation loop.
+Notch actions are Design System `Capsule Button` instances with no visual overrides: only Label / Label AR, Icon, Show icon, Show key, Variant and Direction change. One Prominent button per view (the default action, trailing); other actions use Glass. Arabic screens use `Direction=RTL`. Footers hug the button height and sit 24 px from the bottom. Do not restyle buttons per screen; change the library instead.
 
 ### Button label balance
 
@@ -179,7 +190,7 @@ Consistency checks must traverse every current screen: hardware anchor, child co
 
 ### Seamless top attachment
 
-Attached notch borders are open paths following the shoulders, sides and lower curve only. Omit the horizontal closing segment at the display edge; it must remain black and continuous with the Mac bezel. Floating character borders may remain closed. Expanded ambient lighting is clipped at the display top: a transparent frame at local y0 contains the halo silhouette and extends80px beyond the sides/bottom. This preserves visible side/lower glow without colouring the top attachment.
+The top band stays black and continuous with the Mac bezel and menu bar; no edge line or glow is drawn there.
 
 Activities uses the same40px action height,18px horizontal padding and equal8px vertical padding as Settings. Validate all 96 Activities actions across both languages/themes using a rendered control sheet as well as geometry checks.
 
@@ -227,6 +238,11 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 | Character · الشخصية | `notch.character` | `robot-v1`, `robot-v2`, `monkey-v1`, `donkey-v1`, `omar-v1`, `mariam-v1`, `talin-v1` | `robot-v1` |
 | Notch style · نمط الشريط | `notch.style` | `notch-v1`, `floating-v1` | `notch-v1` |
 | Character colour · لون الشخصية | `notch.characterColour` | `graphite`, `indigo`, `violet`, `ocean` | `graphite` |
+| Roam the screen · التجول على الشاشة | `notch.roam` | `true`, `false` | `true` |
+| Prayer time reminders · التذكير بأوقات الصلاة | `notch.prayerReminders` | `true`, `false` | `false` |
+| State glow · توهج الحالة | `notch.stateGlow` | `true`, `false` | `true` |
+| Glow colours · ألوان التوهج | `notch.glowColours` | `by-state`, `character-colour` | `by-state` |
+| Notch material · مادة الشريط | `notch.material` | `frosted-glass`, `solid` | `frosted-glass` |
 
 | Option | English | Arabic |
 |---|---|---|
@@ -246,11 +262,19 @@ Owners choose how the notch looks in **Settings → Character and motion**. Both
 
 **Robot v2.** Robot v1 with a glowing cyan smile under the eyes (same eye gradient). Robot v1 stays mouthless.
 
-**New characters in the notch.** `Notch Identity` adds Robot v2 (cyan eyes with a cyan smile), Omar v1 (cream eyes with dark pupils, curly-hair and beard outlines in the spectral rim stroke) and Mariam v1 (glowing orange eyes, a bun outline and a small coral flower). `Notch Avatar` has Idle, Listening, Thinking and Speaking for all six characters, using the same tilt and bob as Robot v1. Page 02 has Character startup and Interaction sections for Robot v2, Omar v1 and Mariam v1 (Dark and Light), and page 06 has their Ask Diwan interaction and colour sections. The Character picker in settings shows six chips in two rows: Robot, Monkey, Donkey, then Smiling robot, Omar, Woman. Rows align to the row's outer edge (right in English, left in Arabic, in reversed order).
+**New characters in the notch.** `Notch Identity` adds Robot v2 (cyan eyes with a cyan smile), Omar v1 (cream eyes with dark pupils, curly-hair and beard outlines in the spectral rim stroke) and Mariam v1 (glowing orange eyes, a bun outline and a small coral flower). `Notch Avatar` has Idle, Listening, Thinking and Speaking for all six characters, using the same tilt and bob as Robot v1. Page 02 has Character startup and Interaction sections for Robot v2, Omar v1 and Mariam v1 (Dark and Light), and *06 · Character styles & Ask Diwan* has their Ask Diwan interaction and colour sections. The Character picker in settings shows seven chips in two rows, in this order: Talin, Mariam, Omar, Robot, then Smiling robot, Monkey, Donkey (Arabic mirrors the order, reading right to left). Rows align to the row's outer edge (right in English, left in Arabic, in reversed order).
 
 **Talin v1.** A younger girl in the same toy style as Omar and Mariam: dark hair with rounded bangs and two pigtails with coral bows, big glossy green eyes with lashes, freckles, blush and a gap-tooth smile. Full body: a pinafore over a white tee, knee socks with a stripe and red sneakers; `Colour` changes the pinafore (Graphite = mustard). She has every view the other humans have (Identity, Avatar, startup, interaction, motion guide, emotions, side view with a pink prayer outfit, prayer positions, side moves).
 
-**Characters on screen.** Page *07 · Characters on screen* shows the character leaving the notch and living on the whole display as a personal assistant, on the Mockups `Device/MacBook` (8 scenes) and `Device/iPhone` (6 scenes): greeting from the notch or Dynamic Island, walking to what needs the owner and pointing, celebrating a finished run, puzzled at a failure, playing with the pointer or a tap, napping when idle, reacting to clicks and drags, laughing in chat, and prayer time (opt-in). The *Interaction rules* board maps each user action to a reaction. Reduce motion or Do not disturb keeps the character in the notch; full-screen apps and screen sharing hide it. Open for the owner: a Settings switch to let the character roam (off keeps it in the notch) and prayer reminders as a separate opt-in.
+**Faces.** Noses sit just below the eyes and mouths below the nose, like a cartoon baby face. Human mouths are a `Mouth` group masked by the lip shape, so teeth and tongue stay inside the lips. In profile the nose and chin are part of one head silhouette; Omar has a moustache over a small mouth inside the beard, and Mariam's and Talin's lips sit on the face outline.
+
+**Figma file map.** The Notch design is split into two files. *Diwan — Characters* is the character library: Cover, *Characters · 01 · Faces & notch marks* (`Notch Character`, `Notch Identity`, `Notch Avatar`), *02 · Full body & rig*, *03 · Motion guide*, *04 · Emotions & reactions*, *05 · Side view*, *06 · Masjid & prayer* (assets, prayer positions, storyboard), *07 · Speech bubble* (`Character bubble`), *99 · Archive*. *Diwan — Notch* holds use cases and screens and uses the characters from that library: Cover, *01 · Activities*, *02 · Character startup & interaction*, *03 · Settings*, *04 · Search & commands*, *05 · Workflows*, *06 · Character styles & Ask Diwan*, *07 · Characters on screen*. Sections are numbered in story order (for example `02.03a · Startup · Monkey v1`, `06.06 · Ask Diwan · Robot v1`, `C06.2 · Prayer positions`). Until the split is finished, both page groups live in *Diwan — Notch*.
+
+**Characters on screen.** Page *07 · Characters on screen* shows the character leaving the notch and living on the whole display as a personal assistant, on the Mockups `Device/MacBook` (8 scenes) and `Device/iPhone` (6 scenes): greeting from the notch or Dynamic Island, walking to what needs the owner and pointing, celebrating a finished run, puzzled at a failure, playing with the pointer or a tap, napping when idle, reacting to clicks and drags, laughing in chat, and prayer time (opt-in). The *Interaction rules* board maps each user action to a reaction. Reduce motion or Do not disturb keeps the character in the notch; full-screen apps and screen sharing hide it. `notch.roam` lets the character leave the notch (off keeps it in the notch). `notch.prayerReminders` is a separate opt-in and only applies to Omar, Mariam, Talin and the Robots. With the two new rows the Character and motion list is taller than the 672×520 notch, so it scrolls: a fade at the bottom and a thin scrollbar on the end side show it. Page 07 has every scene in English and Arabic (RTL: mirrored layout, characters face and walk the other way, Arabic copy with Western digits).
+
+**The character speaks in a bubble.** Every message from a character on screen uses the `Character bubble` component (*Characters · 07 · Speech bubble*): a speech bubble with a tone dot (Info, Success, Attention, Error, Prayer), a title, an optional body, progress bar and a Design System `Capsule Button` (Prominent, MD, no key hint). Shape: corner radius 22 with no outline; the tail is drawn in the same fill and flows out of the corner nearest the character (radius 6) with a rounded tip, so bubble and tail read as one shape. Theme: `Light` on light screens and `Dark glass` (translucent dark glass with background blur and a hairline edge, matching the notch) on dark screens. Placement is always the same: the tail tip sits 12 px beside the head at 60% of the head's height; the bubble is on the right in English (`Direction=LTR`) and on the left in Arabic (`RTL`), and moves with the character. It must stay inside the screen (24 px margin on desktop, 12 px on iPhone, below the status bar); if it doesn't fit, the character moves, never the bubble onto the face. One bubble per screen. Width 300 on desktop, 250 on iPhone.
+
+**Every state.** Page 07 *Every state* draws all 30 notch states (Resting through Future widgets) with a character on screen, in English and Arabic, on MacBook and iPhone (120 screens). Copy is the approved notch copy from page 01; each state has a matching pose or expression (for example Typing while running, Point for an approval, Sad when offline, Celebrate when tests finish). The character shown rotates through all seven so each one is seen in many states; in the product the owner's chosen character speaks.
 
 **Emotions and reactions.** Board *Characters · Emotions & reactions* (`233:7551`): every front character in 13 emotions (happy, laughing, love, shy, proud, excited, sad, crying, angry, scared, confused, bored, sleepy) and 10 reactions (greeting with the hand on the heart, clap, shrug, nod, head shake, hug, dance, facepalm). An expression is a body pose plus a face overlay (eyes, brows, mouth) and props (hearts, tears, anger mark, steam, sweat, question mark, Zzz, sparkles, music notes). The original eyes and mouth hide while it plays. Robot v1 stays mouthless.
 

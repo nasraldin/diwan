@@ -517,3 +517,69 @@ Each is its own design change, built through the official MCP from library parts
 - New page **07 · Characters on screen** (`251:14`): 8 MacBook scenes and 6 iPhone scenes using the Mockups `Device/MacBook` and `Device/iPhone`, plus the *Interaction rules* board.
 - Open for the owner: a roam-the-screen switch in Settings and a prayer-reminder opt-in (not drawn in settings yet); Arabic versions of page 07; a religious review of the prayer depiction before release.
 - Mouths (owner feedback: teeth not placed correctly on the human characters): Omar, Mariam and Talin mouths are now a `Mouth` group masked by the lip shape, so teeth and tongue can never sit outside the lips. Front: Omar's "o" with top teeth, Mariam's smile with a row of top teeth, Talin's gap teeth under a straight upper lip. Side: mouths moved onto the face outline. Applied to the components and every detached copy on pages 06 and 07; expression mouths still hide the original.
+
+### Faces, roaming, prayer reminders and Arabic page 07 · 2026-11-12
+
+- Owner feedback: mouths and noses not placed like a real cartoon face. Front: noses moved just below the eyes (Omar gained one), mouths moved down, expression mouths shifted to match. Side: each human head is now one silhouette with the nose bump and chin; Omar has a moustache and a small mouth inside the beard; lips sit on the face. Scaled copies (masjid storyboard, page 07) were regenerated from the corrected full-size poses instead of patched.
+- Review pass: Omar's Taslim no longer shows the profile behind the turned face; the Robot's side bolt is no longer a glowing second eye; prayer board copy includes Talin.
+- Settings › Character and motion (pages 03 and 06, EN/AR, Dark/Light): `Roam the screen` (on, laptop icon) and `Prayer time reminders` (off, Icon/Clock). The list now scrolls inside the 672×520 notch, with a bottom fade and a scrollbar on the end side.
+- Page 07: Arabic versions of all 14 scenes and the interaction rules (mirrored for RTL, Arabic copy in Readex Pro).
+
+### Speech bubble and every state on screen · 2026-11-12
+
+- Owner feedback: character info pop-ups were placed inconsistently and only a few examples existed. Added `Character bubble` (`265:1307`, Direction LTR/RTL × Tone Info/Success/Attention/Error/Prayer; Title, Body, Action, Show body/progress/action) with one placement rule beside the head, tail to the mouth.
+- Replaced every card or loose bubble in the page 07 example scenes with the component, anchored to the speaking character (EN and AR).
+- New section *Every state*: the 30 notch states × EN/AR × MacBook/iPhone = 120 screens, approved page 01 copy, a pose per state, the character's mark in the notch. Page 07 is grouped as Components · Behaviours · Every state.
+
+### File organisation · 2026-11-12
+
+- Owner asked for one file with all characters and motion, and another for use cases and screens, in story order.
+- Done in *Diwan — Notch*: character content moved to eight pages *Characters · 01 … 07, 99*; page 06 renamed *06 · Character styles & Ask Diwan* (screens only); the bubble component moved to *Characters · 07*; pages ordered Notch 01–07 then Characters; every section numbered in story order (02.xx, 06.xx, 07.x, C0x.x).
+- Next (needs the owner, the Figma API can't copy between files or publish): 1) File › Duplicate this file and rename the copy *Diwan — Characters*; 2) send its link; then I delete the screen pages there and the Characters pages here; 3) owner publishes *Diwan — Characters* as a library and enables it in *Diwan — Notch*; 4) I swap every local character instance in the Notch screens to the library components.
+
+### Notch redesign proposal · 2026-11-12
+
+- Owner asked for a modern glass notch, consistent across all states, with size tiers instead of ad-hoc sizes, black at the top to match the macOS notch and glass below.
+- New page *00 · Notch system*: `Notch shell` (`274:54`, Style Attached/Floating × Size Resting 224×44, Peek 472×136, Expanded 672×320, Panel 672×520). Material: solid black band (38 px attached, 26 px floating) fading into frosted dark glass (background blur 44, translucent fill, light edge brightest at the bottom, faint indigo inner glow, soft shadow); attached shells join the menu bar with 12 px shoulders.
+- Proposal section `00.2` shows Resting, Peek (running), Expanded (approval) and Panel (Ask Diwan) on the MacBook with one content grid: 24 px side padding, eyes + title + status header under the black band, details on a 6% white glass card, pill buttons at the bottom end.
+- Audit of today: page 01 uses only two sizes (472×136 and 672×320), each surface drawn separately with its own rim and halo. Waiting for owner approval before migrating the ~300 screens on pages 01–07 to `Notch shell`; docs/22 geometry is updated with the migration, not before.
+
+### Speech bubble rework · 2026-11-12
+
+- Owner feedback: bubbles not soft, tail inconsistent, some outside the device, some over the face on iPhone, two bubbles in one iPhone screen, no dark glass.
+- `Character bubble` now: radius 22, smooth tail from a 10 px corner, `Theme` = Light / Dark glass (20 variants). Dark-glass copies had lost their property bindings, which reset text to Title/Body; bindings restored and every bubble's copy re-applied.
+- All 138 bubbles on page 07 re-anchored from the head's real bounds and switched to Dark glass (all page 07 screens are Dark); characters move inward when a bubble would leave the screen. Removed the extra user message card in the iPhone chat scene. Audit: 0 bubbles outside a screen, 0 over a face.
+
+### Glow states, Design System buttons, seamless bubble · 2026-11-12
+
+- Owner approved the notch system and the top light line. `Notch shell` gained `Glow` = None / Working (cyan) / Open (indigo) / Attention (amber) / Success (green) / Error (red): the colour lights the bottom of the glass, its edge and the light line; Resting gets a soft coloured underglow. 48 variants.
+- Proposal screens use Design System `Capsule Button` (one Prominent with ↵, others Glass) and the state glows (Peek Working, Expanded Attention, Panel Open); frames pinned to the Color collection's Dark mode like the real notch screens.
+- Audit: every existing notch screen already uses the current `Capsule Button` (96 on page 01, 16 on 03, 224 on 05, 116 on 06, none outdated); the only hand-drawn buttons were in the proposal and the bubble, now replaced.
+- `Character bubble`: no outline, tail in the same fill flowing from a 6 px corner with a rounded tip (one shape); action is a nested `Capsule Button`; removed the stray example instance outside the component board. All 138 bubbles kept their copy and labels, re-anchored, 0 outside a screen, 0 over a face.
+- Next: roll the new `Notch shell` out to every notch screen (pages 01–07, EN/AR, Dark/Light), mapping each state to its size and glow.
+
+### Notch layout grid · 2026-11-12
+
+- Owner feedback: no clear spacing between the light line and the content. Fixed grid for every size (attached and floating): 38 px black band holding the centred eyes (as in Resting), light line exactly on the band edge, content 20 px below it, 24 px sides and bottom, 16 px between sections, 4 px title→status, cards radius 16 at 6% white, actions or composer pinned 24 px from the bottom with one Prominent `Capsule Button` at the end. Floating now uses the same 38 px band.
+- `Notch shell` light line moved to y 38 in all 48 variants; proposal screens rebuilt on the grid; new section `00.3 · Layout spec` with measurements.
+- Glow (owner feedback: the colour must not reach the menu bar and should end softly): each glow variant now has a `Halo` layer behind the glass that starts 24 px below the 38 px band, transparent at its top and strongest at the bottom (blur 26); Resting has a small halo under its bottom edge only. The coloured edge stays transparent through the band and ramps in below it. The old upward drop-shadow glow was removed. 40 variants updated.
+- Glow correction (owner: keep the earlier soft strength, only stop it before the menu bar): removed the strong halo layer; restored the soft inner glow (22%) and edge (45% at the bottom). The only change from the earlier version is that the coloured edge is transparent through the black band and fades in below it. Resting keeps a soft 30% underglow below its bottom edge.
+- Corner fix (owner screenshot): the 38 px black band stuck out 8 px below the 30 px macOS menu bar, and the inner-shadow glow climbed the side edges into it. Band is now exactly the menu bar height (30 px) in every size; the light line sits on it, content starts 20 px below (y 50). The edge-hugging inner glow was replaced by a `Glow tint` gradient that starts below the band (transparent at its top, 20% at the bottom), and the coloured edge only fades in from about a quarter of the way down. Spec board updated.
+- Glow and light line (owner: inner glow too sharp, glow should be around the box; light line needs space below the eyes): removed the inner `Glow tint`; the state glow is now a soft coloured halo outside the box only (drop shadow 32%, blur 36, offset 18, spread −6, not drawn under the glass), strongest along the bottom and fading out before the menu bar; the coloured edge appears only in the lower half. Light line moved to 12 px below the 30 px band (y 42); content starts 16 px below it (y 58). Spec board updated.
+- Inner touch (owner: a little colour inside, from the bottom only): `Glow tint` covers the lowest 40% of the box (max 140 px), 0 → 12%.
+- Regression fixed: the coloured drop shadow used for the outer glow spread up the sides into the black band at the menu bar corners. Replaced by a `Halo` layer behind the box, starting halfway down, transparent at its top, 40% at the bottom, blur 28 (Resting: a small halo under its bottom edge). Rule: the notch glow is built from layers, never coloured shadows; the top corner is checked at 4x after any glow change.
+- Regression fixed (owner: too much colour inside): the halo behind the see-through glass showed through it and was pulled in by the glass background blur. The halo now sits above the glass inside `Halo · outside`, clipped by a mask (canvas minus the notch shape) at the bottom of the group, so it renders only outside the box; the inner wash is 0 → 7% in the bottom 40%. Verified on Expanded/Attention, Peek/Working and Resting/Success: inside clean, glow outside along the bottom and lower sides, top corners at the menu bar pure black.
+- Resting glow (owner: detached and too low, not consistent): the Resting halo now follows the same rule as the other sizes, scaled down: starts halfway down the notch, hugs the bottom edge, transparent at its top, 40% at the bottom, blur 10, clipped to the outside. Checked next to Peek and Expanded.
+
+### Notch system rolled out everywhere · 2026-11-12
+
+- Every notch surface now uses `Notch shell`: page 01 (120: 24 Peek, 96 Expanded), 03 settings (16 Panel), 04 search (24 Panel), 05 workflows (108 Panel), 06 (12 floating Peek, 112 Ask Diwan Expanded with a 40 px avatar, 4 floating settings Panel), 02 docked/rest/interaction states (98 Resting; mid-animation frames keep their morphing drawings), 07 scenes (76 Resting). Old rims, halos, shell vectors, footer/input dividers and empty enclosure placeholders removed.
+- Content moved onto the grid (eyes in the 30 px band, content y 58, 24 px sides, footer pinned 24 px from the bottom, note 12 px above it); old-width blocks widened to 624/424; Arabic blocks re-anchored to the right; progress percentage leads on the start edge; document tiles share the width; search field grows; workflow bodies hug their cards; settings lists scroll with an alpha-mask fade.
+- Glow mapped per state (docs/22 *Notch system*).
+- Settings › Character (pages 03 and 06, EN/AR, Dark/Light): new rows State glow (toggle, on), Glow colours (By state / Character colour) and Notch material (Frosted glass / Solid) with matching option icons; keys `notch.stateGlow`, `notch.glowColours`, `notch.material`.
+- Final audit: 0 old notch parts, 0 temporary frames, 0 content off the grid, 0 overlaps on pages 01, 03, 04, 05, 06; spot renders in EN/AR and Light/Dark.
+- docs/22: new *Notch system* section replaces the old material, geometry, settings-layout and seamless-attachment rules.
+- Character picker order (owner): Talin, Mariam, Omar, Robot | Smiling robot, Monkey, Donkey on all 8 Character settings screens; Arabic mirrored.
+- Scrollbar (owner: it sat on top of the rows): on all 8 scrolling settings screens the scrollbar moved out of the list into the panel's side margin, 8 px beyond the rows on the end side (right in EN, left in AR); rows keep the full 624 px width on the grid.
+- Buttons (owner: actions not using the library): all 571 `Capsule Button` instances (pages 00, 01, 03, 05, 06, 07 and the speech bubble) carried visual overrides (custom glass fill, 12 px corners, sizes, shadows, strokes, fonts, icon colours). Reset to the library with label, icon, variant and direction kept; one Prominent per footer, others Glass; RTL on Arabic screens; footers hug and sit 24 px from the bottom. Audit: 0 buttons with visual overrides; 0 content off the grid; 0 overlaps. docs/22 *Soft glass controls* replaced by *Action buttons*.
+- For the Design System: on `Variant=Prominent` the icon renders in a low-contrast colour on the indigo fill; fix the icon colour in the library (not per instance).
