@@ -31,10 +31,25 @@ Found and fixed:
 
 Limits: the preview's dark side comes from the built-in Dark mode, not from the six values listed, so it shows how the switch behaves, not this exact theme. The saved theme's card shows the default theme's colours, because the Theme Card part cannot take custom colours. The colour picker is a local frame with fixed gradients (a colour picker's own colours cannot follow the theme).
 
+## Four more states, and the saved theme's card
+
+Later on 11 November 2026, in the same section:
+
+| Screen | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Editor, import refused: the file holds more than colours, so none of it was read | `321:67001` | `321:67428` | `321:67853` | `321:68303` |
+| The saved theme's menu: edit, rename, export, delete | `321:68751` | `321:69104` | `321:69451` | `321:69727` |
+| Delete the saved theme: a confirmation that says this Mac goes back to the Diwan theme | `321:69997` | `321:70100` | `321:70203` | `321:70306` |
+| A custom accent: a seventh swatch, selected | `321:70409` | `321:70740` | `321:71071` | `321:71328` |
+
+Looked at one variant of each ([import](editor-import-refused-en-light.png), [menu](own-theme-menu-ar-light.png), [delete](delete-own-theme-en-dark.png), custom accent in AR·Light). One fault found and fixed: in Arabic the custom swatch was first in reading order, not last ([before](custom-accent-ar-light-before-order-fix.png)); the result was not looked at again.
+
+In the four saved-theme frames, and so in the frames made from them: the saved theme's card now shows its own accent, and a line under the picker says it is below the recommended contrast in one pair and names the pair.
+
 ## Not done: still owed by DIW-814
 
-- A custom accent, and the open *Start from* menu.
-- A Theme Card that shows a custom theme's own colours (needs a library change).
-- Import: an invalid file, a file with code in it (refused); export done.
-- The saved theme marked "below recommended contrast"; rename and delete.
+- The open *Start from* menu, and how a custom accent's colour is chosen (it reuses the colour picker; not drawn on the accent).
+- A Theme Card that takes a custom theme's own background and text colours (the accent is overridden here; the rest needs a library change).
+- Import of a file that is not a theme file at all (unreadable).
+- The rename field itself, an import that succeeds, and export done.
 - The editor is built in place; when the library is published it should use *Sheet*.
