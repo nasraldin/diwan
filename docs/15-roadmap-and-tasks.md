@@ -535,7 +535,7 @@ A task is **Ready** only when every task it depends on is **Done**. P01–P02 (t
 
 ## Run details and context usage (proposed)
 
-Proposed on 11 November 2026, from the owner's request to show for each run what coding tools show for their own sessions: the environment, context usage, loaded tools, instruction files and changes. **Not approved yet**: the [specification](platform/run-details-and-context.md) (FR-90) has four open decisions for the owner. The [plan](superpowers/plans/2026-11-11-run-details-and-context.md) holds each task's files, interfaces, acceptance cases and order.
+Proposed on 11 November 2026, from the owner's request to show for each run what coding tools show for their own sessions: the environment, context usage, loaded tools, instruction files, changes and the list of steps with their durations. **Not approved yet**: the [specification](platform/run-details-and-context.md) (FR-90) has four open decisions for the owner. The [plan](superpowers/plans/2026-11-11-run-details-and-context.md) holds each task's files, interfaces, acceptance cases and order.
 
 It builds only on what exists (the runner, the adapters, run events and the Run view), so nothing in the platform plan blocks it. Its place in [What to build next](#what-to-build-next) is the owner's call; it fits beside the Phase 1 work on the Run view.
 
@@ -547,8 +547,20 @@ It builds only on what exists (the runner, the adapters, run events and the Run 
 | DIW-761 | Proposed | Codex adapter reports what its stream states and declares the rest unsupported | DIW-759 | S |
 | DIW-762 | Proposed | Runner lists instruction files, throttles context events and reports diff statistics after each checkpoint | DIW-759 | M |
 | DIW-763 | Proposed | Desktop Run details rail renders every section and state | DIW-758, 759, 760, 762 | M |
+| DIW-764 | Proposed | Timeline steps show running or finished and their duration: paired `command` and `tool_call` events from both adapters | DIW-758 | M |
 
 DIW-758 and DIW-759 can start together; DIW-760, 761 and 762 can then run in parallel, since each owns a different folder. The change request and its checks arrive in this panel with DIW-214, and artifacts with P26; neither is a task here.
+
+## Sharing a run (proposed)
+
+Proposed on 11 November 2026, from the owner's request for the private or public session link that coding tools offer. **Not approved yet.** Nothing exists today: no export, no link, no public route for run data. The [specification](platform/run-sharing.md) (FR-91) proposes a self-contained export file first, and a link on the owner's own server second and only if wanted, because a link is the first route that would serve owner data to an anonymous caller. The [plan](superpowers/plans/2026-11-11-run-sharing.md) holds each task's detail.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-765 | Proposed | Design the share dialog and the shared page, every state, EN/AR, light/dark | Specification approved | S |
+| DIW-766 | Proposed | Run snapshot builder (redacted, bounded, pure), the `run.share` action, the `run.shared` event, the snapshot route with step-up | Specification approved | M |
+| DIW-767 | Proposed | Export a run to one self-contained HTML file from the desktop app | DIW-765, DIW-766 | M |
+| DIW-768 | Proposed; needs the owner's decision and an accepted ADR | Share links: expiring, revocable, served by a public read-only route | DIW-767 | M |
 
 ## Audit follow-up tasks
 

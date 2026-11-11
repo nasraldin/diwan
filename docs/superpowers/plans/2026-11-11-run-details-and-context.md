@@ -32,13 +32,15 @@ flowchart LR
   T759 --> T760
   T759 --> T761
   T759 --> T762
+  T764["DIW-764<br/>Timeline steps:<br/>state and duration"]
   T758 --> T763
+  T758 --> T764
   T759 --> T763
   T762 --> T763
   T760 --> T763
 ```
 
-DIW-758 and DIW-759 can start together: one is Figma, the other is `packages/contracts` and the server projection. DIW-760, DIW-761 and DIW-762 can then run in parallel: each owns a different folder and all consume the contract DIW-759 merged. DIW-763 is last. DIW-761 does not block DIW-763: the rail must already handle an agent that reports nothing.
+DIW-758 and DIW-759 can start together: one is Figma, the other is `packages/contracts` and the server projection. DIW-760, DIW-761 and DIW-762 can then run in parallel: each owns a different folder and all consume the contract DIW-759 merged. DIW-763 is last. DIW-764 (steps on the Timeline) needs only the design: it touches the two existing events and the Timeline, not the new ones, so it can run beside the others as long as it and DIW-759 do not edit `run-events.ts` at the same time; whichever merges second rebases. DIW-761 does not block DIW-763: the rail must already handle an agent that reports nothing.
 
 ---
 
@@ -62,6 +64,7 @@ DIW-758 and DIW-759 can start together: one is Figma, the other is `packages/con
 
 ### Acceptance cases
 
+- timeline_steps_have_frames: a running step pinned with elapsed time, a finished step with duration and result, the steps filter, a step with no duration.
 - every_section_and_state_has_a_frame: Environment, Context (exact, approximate, not reported, near limit, final), Loaded (reported, not reported, a failed tool server), Instruction files, Changes (none, counts).
 - four_variants: EN·Light, EN·Dark, AR·Light, AR·Dark; numbers, paths and model ids stay left to right in Arabic.
 - library_parts_only: no new component unless the library lacks one; a new one is added to the library first ([20](../../20-component-coverage.md)).
@@ -282,3 +285,44 @@ Every step here is best effort around the run: a failure is logged without conte
 ### Failure and recovery boundary
 
 The rail is a view of the run row. If a section's data is missing or malformed it shows "not reported" and the rest of the Run view is unaffected.
+
+---
+
+## DIW-764: Timeline steps with state and duration
+
+**Depends on:** DIW-758
+**Traceability:** FR-90 (Activity); DIW-109, DIW-110, DIW-113
+**Review unit:** one vertical slice: two event fields, both adapters, the Timeline.
+
+### Files and ownership
+
+- `packages/contracts/src/events/run-events.ts` (`command`, `tool_call`: `stepId`, `phase`, `durationMs`, `failed`)
+- `packages/adapters/src/claude-code/translate.ts`, `packages/adapters/src/codex/events.ts`, their fixtures and the contract suite
+- `apps/desktop/src/renderer/run-view.tsx` (Timeline), i18n strings, snapshots
+- `docs/03-architecture.md` (§2.5 event table), `docs/screens/S04-run.md`
+
+### Interfaces
+
+- **Consumes:** each CLI's start and end of a tool call or command.
+- **Produces:** paired `started` and `finished` events sharing a `stepId`; no new event type, no new stored field.
+
+### Acceptance cases
+
+- old_events_still_valid: an event without the new fields parses as a finished step with no duration.
+- pair_gives_duration: a recorded tool call yields `started` then `finished` with the same `stepId` and a `durationMs` equal to the recorded gap.
+- unpaired_start_is_closed: when the run pauses or ends, a step still running is shown as cancelled, never as running forever.
+- single_report_has_no_duration: an agent that reports a step once produces one `finished` event with `durationMs` null.
+- running_steps_pinned_and_counted: the Timeline pins running steps, shows elapsed time that updates, and the filter groups Running and Finished, in EN-LTR and AR-RTL, light and dark.
+
+### Implementation steps
+
+- [ ] **1.** Record transcripts with a long-running command in both CLIs; note what each reports at start and end.
+- [ ] **2.** Tests first, from the cases.
+- [ ] **3.** Add the fields; regenerate OpenAPI and the Swift client.
+- [ ] **4.** Emit pairs from each adapter, measuring with the adapter's own clock between the CLI's start and end messages.
+- [ ] **5.** Build the Timeline states from the DIW-758 frames; strings in both languages.
+- [ ] **6.** Run the adapter, contract and desktop suites, then `pnpm verify`.
+
+### Failure and recovery boundary
+
+Pairing is presentation: if a `finished` never arrives, the run's own end closes the step. Nothing here can block a run or change its state.

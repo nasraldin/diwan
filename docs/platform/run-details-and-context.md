@@ -1,6 +1,6 @@
 # Run details and context usage
 
-**Status:** proposed on 11 November 2026; awaiting the owner's approval. Not implemented. Community scope. Requirement FR-90. Tasks DIW-758–763, in the [implementation plan](../superpowers/plans/2026-11-11-run-details-and-context.md).
+**Status:** proposed on 11 November 2026; awaiting the owner's approval. Not implemented. Community scope. Requirement FR-90. Tasks DIW-758–764, in the [implementation plan](../superpowers/plans/2026-11-11-run-details-and-context.md).
 
 **Scope diagram:** [how the data flows](#how-the-data-flows) below; it extends [starting a run](../architecture/scenarios.md#3-starting-a-run-on-a-local-folder-built) and the [runner components](../architecture/components.md#runner-appsrunner).
 
@@ -31,6 +31,7 @@ The Run view ([S04](../screens/S04-run.md)) has a details rail with the agent, m
 | Files changed | **Built** as a list | `file_changed` events; no line counts, no diff |
 | Lines added and removed | Not built | The runner checkpoints but reports no diff statistics |
 | Change request and checks | Not built | Needs code hosts (DIW-201/202) and DIW-214 |
+| Steps with their state and duration | Not built | The Timeline lists commands and tool calls, but a `command` or `tool_call` event has no duration and nothing pairs its start with its end |
 
 ## Principles
 
@@ -53,6 +54,17 @@ The existing **Run details** rail on S04 gains sections. The layout, components 
 | **Changes** | Files changed, lines added and removed against the run's base. Later: the change request, its state and its checks | Runner (Git); later the code host | no changes · counts · later: change request |
 
 Not in this feature: a list of "outputs" separate from Files changed. Deliverables other than source changes are [artifacts](documents-and-artifacts.md) (P26) and appear here when that exists.
+
+### Activity: what the agent is doing, and how long each step took
+
+Coding tools list a session's background steps with a state and a duration. In Diwan this belongs on the **Timeline**, which already shows each command and tool call; it is not a second list.
+
+- A step that has started and not finished is **running**: it is pinned at the top of the Timeline with its elapsed time, and the header shows how many are running.
+- A finished step shows its **duration** and its result: succeeded, failed (with the exit code for a command) or cancelled.
+- A filter narrows the Timeline to steps only, grouped as Running and Finished, newest first.
+- Durations come from the agent's own start and end of each step, measured by the adapter. Where an agent reports a step only once, the step has no duration and none is invented.
+
+Contract, additive: `command` and `tool_call` run events gain `stepId` (nullable; the same on a step's start and its end), `phase` (`started` · `finished`, default `finished` so today's events keep their meaning), `durationMs` (nullable) and, for `tool_call`, `failed` (nullable). The projection stores nothing new: the Timeline derives the list from the run's events, as it does today.
 
 ### Context states
 
@@ -140,6 +152,7 @@ Reporting never blocks or fails a run. A run that works without this feature wor
 - A run in a folder with `AGENTS.md` and a nested one lists both with sizes; a file outside the worktree never appears.
 - After a checkpoint the Changes section shows file, addition and deletion counts that match `git diff --shortstat` for the same range.
 - A tool-server address or secret in the agent's output never reaches the server.
+- A long-running command appears as running with a rising elapsed time, then as finished with a duration that matches the recorded transcript; a step reported once shows no duration.
 - English left-to-right and Arabic right-to-left, light and dark, for every state; numbers, paths and model ids keep their direction.
 
 ## Proposed terms

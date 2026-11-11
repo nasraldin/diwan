@@ -15,7 +15,7 @@ Footer composer: "Send a message to the agent…" (redirect) — Enter to send
 ```
 
 ## Run details rail: proposed additions
-Proposed, not designed or built: the rail gains Environment (with the model the agent reports), Context usage, Loaded tools and tool servers, Instruction files and Changes. Content and states: [run details and context usage](../platform/run-details-and-context.md) (FR-90, DIW-758–763).
+Proposed, not designed or built: the rail gains Environment (with the model the agent reports), Context usage, Loaded tools and tool servers, Instruction files and Changes. The Timeline gains each step's state and duration. Content and states: [run details and context usage](../platform/run-details-and-context.md) (FR-90, DIW-758–764). A Share action is proposed separately: [sharing a run](../platform/run-sharing.md) (FR-91, DIW-765–768).
 
 ## Special states
 - **Waiting (question):** amber card at top of Timeline with the question and answer field.
