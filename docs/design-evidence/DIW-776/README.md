@@ -58,6 +58,14 @@ The owner published the library on 11 November 2026. Then, in the Desktop App fi
 
 Existing instances elsewhere in the file still point at the older published version of the 26 fixed parts. Their Default variants were never affected; accept the library update in Figma's Libraries panel to move them all.
 
+## Fifth pass: Arabic text lost after the library update
+
+Publishing also released an older, pending library change: the Arabic variants of about 25 parts (Nav Item, Workspace Switcher, Breadcrumb, Project Item, Settings Row and others) now read their text from separate "… AR" properties. Once the update reached the Desktop App file, every Arabic instance showed the part's default Arabic text (every sidebar item read «الرئيسية»). The designed text was still stored on each instance in the original property.
+
+It was restored across all 15 pages: for each Arabic instance whose new property was still at its default while the original held the designed text, the text was copied across (about 7,000 instances; 2,682 on the Settings page alone). One batch timed out and was rerun; a recount on four pages found only instances whose designed text equals the default. Looked at: one Settings frame in AR·Dark after the restore. Other pages were checked by count, not by eye.
+
+The **Notch file** uses the same library and has not been checked for this.
+
 ## Not done: still owed by DIW-776
 
 - The narrow-width layout.

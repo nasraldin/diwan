@@ -431,3 +431,7 @@ Each is its own design change, built through the official MCP from library parts
 - **After the library was published (same day):** the account row is on 628 sidebars across 14 pages, the modal's search hides ⌘K, and the deep-link state is drawn ([DIW-776](../design-evidence/DIW-776/README.md)). **Run details rail (DIW-758, in progress):** three rows on page 04 ([evidence](../design-evidence/DIW-758/README.md)).
 - **Still to draw:** sharing a run (DIW-765), extensions (DIW-815), activity and Library (DIW-802), themes (DIW-779), the lifecycle-gap design tasks, the remaining states of DIW-758, 769, 776–778, and the Notch file.
 - **Export a run (DIW-765, in progress):** the dialog in two states on page 04 ([evidence](../design-evidence/DIW-765/README.md)).
+- **Arabic text restored (same day).** The published library moved Arabic text to separate properties and every Arabic instance fell back to defaults; about 7,000 instances on 15 pages were restored from the text still stored on them ([DIW-776](../design-evidence/DIW-776/README.md)). **Check the Notch file for the same loss before using it.**
+- **Extensions (DIW-815, in progress):** five screens in the Settings modal ([evidence](../design-evidence/DIW-815/README.md)). **Activity and Library (DIW-802, in progress):** the Activity row on page 05 and a new section S18 · Library `243:8961` ([evidence](../design-evidence/DIW-802/README.md)).
+- **Still to draw:** themes (DIW-779), the lifecycle-gap design tasks, the remaining states of every task above, and the Notch file.
+
