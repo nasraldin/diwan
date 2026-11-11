@@ -44,6 +44,10 @@ The owner accepted the audit's recommendations, and they are applied in docs/15 
 
 - **Enforcement path decided.** The repository will be made public and `main` protected then; until then the owner works alone. Agent governance §5 now sets out both halves: §5.1 protection, `CODEOWNERS` (its own pull request) and a separate agent identity; §5.2 three levels for knowing the model (declared, attested, restricted) and what each proves. DIW-757 (declared model check) is new. Both DIW-749 and DIW-757 wait for the owner to pin exact model ids.
 
+## Proposed feature: run details and context usage
+
+The owner asked whether Diwan shows, per run, what coding tools show for their sessions (environment, context usage, loaded tools, memory files, connectors, outputs, changes). It does not, beyond the agent, machine, folder, branch, checkpoint and cost already in the Run details rail. Added, all **Proposed** and awaiting approval: the specification `docs/platform/run-details-and-context.md` (FR-90), the plan `docs/superpowers/plans/2026-11-11-run-details-and-context.md`, and tasks DIW-758–763 in docs/15. Three terms are proposed in the specification, not yet in the glossary: a test requires each glossary term to have catalog keys, which belong to DIW-763; their Arabic needs the owner's review. What each agent can actually report is unverified until the adapter tasks record transcripts; the spec says so.
+
 ## Verification
 - First pass, macOS: `pnpm install --frozen-lockfile && pnpm verify` passed before and after its changes (49 of 49 Turborepo tasks).
 - Second pass, Linux container as root, Node 26.13.0: `pnpm check:governance` passes (137 Markdown files, 44 plan tasks, 16 of 16 policy tests); `pnpm audit --prod` reports no known vulnerabilities; all 51 Mermaid diagrams parse and render with Mermaid 11 in Chromium (run from a scratch folder, not a dependency), and the new ones were looked at. See the PR description for the build, lint, typecheck and test result in that container: the server tests cannot start their embedded PostgreSQL as root (DIW-756), which this branch does not change.

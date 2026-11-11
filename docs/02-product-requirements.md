@@ -218,3 +218,4 @@ These extend FR-64–75; all remain planned runtime work. Each linked domain own
 | FR-87 | Universal file access | Authorised revision/range reads, checked writes, isolated previews and preserved originals. [Spec](platform/documents-and-artifacts.md) |
 | FR-88 | Real infrastructure | Logical stages bind components to scoped targets/connections/strategies and respect GitOps ownership. [Spec](platform/deployment-and-releases.md) |
 | FR-89 | Integration lifecycle | Five modes, field-owned three-way sync, polling and reconciled approved cutover preserve source data. [Spec](platform/connector-sync-and-migration.md) |
+| FR-90 | Run details and context usage | **Proposed, not yet approved.** Every run shows its environment, the model it reports, how full its context is, what it loaded and what it changed; a value an agent does not report is shown as not reported, never estimated silently. [Spec](platform/run-details-and-context.md) |

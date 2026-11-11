@@ -533,6 +533,23 @@ flowchart LR
 
 A task is **Ready** only when every task it depends on is **Done**. P01–P02 (thick border) are in progress in PR #49; nothing else can start before P02.
 
+## Run details and context usage (proposed)
+
+Proposed on 11 November 2026, from the owner's request to show for each run what coding tools show for their own sessions: the environment, context usage, loaded tools, instruction files and changes. **Not approved yet**: the [specification](platform/run-details-and-context.md) (FR-90) has four open decisions for the owner. The [plan](superpowers/plans/2026-11-11-run-details-and-context.md) holds each task's files, interfaces, acceptance cases and order.
+
+It builds only on what exists (the runner, the adapters, run events and the Run view), so nothing in the platform plan blocks it. Its place in [What to build next](#what-to-build-next) is the owner's call; it fits beside the Phase 1 work on the Run view.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-758 | Proposed | Design the Run details sections on S04: Environment, Context, Loaded, Instruction files, Changes, every state, EN/AR, light/dark | Specification approved | S |
+| DIW-759 | Proposed | Contracts and projection: `RunSession`, `RunContextUsage`, `RunChanges`, run events `session`, `context`, `changes`, three nullable columns on `runs` | Specification approved | M |
+| DIW-760 | Proposed | Claude Code adapter reports the model, tools, tool servers and context usage, from recorded transcripts | DIW-759 | S |
+| DIW-761 | Proposed | Codex adapter reports what its stream states and declares the rest unsupported | DIW-759 | S |
+| DIW-762 | Proposed | Runner lists instruction files, throttles context events and reports diff statistics after each checkpoint | DIW-759 | M |
+| DIW-763 | Proposed | Desktop Run details rail renders every section and state | DIW-758, 759, 760, 762 | M |
+
+DIW-758 and DIW-759 can start together; DIW-760, 761 and 762 can then run in parallel, since each owns a different folder. The change request and its checks arrive in this panel with DIW-214, and artifacts with P26; neither is a task here.
+
 ## Audit follow-up tasks
 
 Found by the repository foundation audit (PR #49). The owner approved them on 11 November 2026. Each is its own pull request unless its row says it was delivered here; none is scheduled ahead of [What to build next](#what-to-build-next) except where a row says so.

@@ -14,6 +14,9 @@ Main (tabs): Timeline | Terminal | Files changed
 Footer composer: "Send a message to the agent…" (redirect) — Enter to send
 ```
 
+## Run details rail: proposed additions
+Proposed, not designed or built: the rail gains Environment (with the model the agent reports), Context usage, Loaded tools and tool servers, Instruction files and Changes. Content and states: [run details and context usage](../platform/run-details-and-context.md) (FR-90, DIW-758–763).
+
 ## Special states
 - **Waiting (question):** amber card at top of Timeline with the question and answer field.
 - **Rate limited:** "Claude limit reached · resets 14:00 · Codex continues from checkpoint a3f9c21" with link to the new run.
