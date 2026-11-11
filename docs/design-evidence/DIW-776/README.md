@@ -84,6 +84,25 @@ Every text and visibility property is bound in every variant, and Arabic variant
 
 Still built in place, with no library part: the Settings modal shell, the composer with its control row, a dialog with free content, a limits popover with several windows, a search-result row.
 
+## Seventh pass: the frames moved onto the library parts
+
+After the five parts were published, the built-in-place versions in the Desktop App file were replaced by instances:
+
+| Part | Replaced | Where |
+|---|---|---|
+| Settings Control Row | 571 rows | every Settings section and extension screen (page 06) |
+| Settings Control Row | 160 rows | the six lifecycle screens (page 10) |
+| Library Item | 32 cards | the Library grid |
+| Control Pill | 64 pills | the composer frames |
+| Context Bar | 8 bars | the run details rail |
+| Checkbox | 4 | the export dialog's "I understand" |
+
+Each replacement read the text and the control's state from the old layers first. Eight groups on page 06 were left as they are: they hold a segmented control, which the row part does not offer. Looked at after the swap: Autonomy and policy (EN·Light), Sign-in and security (AR·Dark), the composer (AR·Dark), run details near the limit (EN·Light), the export dialog (EN·Light, `../DIW-765/export-dialog-private-checkbox-en-light.png`). The composer's popovers were then moved above the composer box so they no longer cover the typed text; that last move was not looked at.
+
+### Icons drawn incomplete, and repaired
+
+After the colour variables moved, many icons across the file rendered with part of their shape missing (the Board icon as a plain square, search without its handle). Their stroke outlines were stale. Re-applying each icon vector's stroke weight rebuilt them: about 15,000 outlines on 13 pages, none failed. Looked at one Settings frame and one Arabic Board frame afterwards (`rows-swapped-icons-restored-en-light.png`); other pages were checked by count only. If an icon still looks cut off anywhere, nudging its stroke weight fixes it.
+
 ## Not done: still owed by DIW-776
 
 - The narrow-width layout.

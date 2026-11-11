@@ -56,9 +56,22 @@ Seen in the Run trial: the tile behind the "ran tests" step stays green. Tile co
 
 On the Board in Red–green · Light the *needs you* colour (an olive brown chosen by the search) made the most urgent card look muted (`board-red-green-light-before-amber.png`). It is now a darker amber-brown, `#804d00`, with a warm subtle background. The cost: its smallest difference from another status under protanopia falls from 29.8 to 14.2 (`scripts/cvd4.py`), still above today's 11.5. The library was published again and the published value is now `#804d00`; the Red–green · Light Board trial was not looked at again after that.
 
+## Theme and accent pickers
+
+Page 06, section `113:188`, two rows at the end, in the Settings modal under Appearance:
+
+| State | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Themes and accent: four theme cards (each drawn in its own theme, with its status colours), six accent swatches, mode, "Your own theme" | `255:40578` | `255:40774` | `255:40965` | `255:41161` |
+| Red–green and Green chosen, and applied to the whole frame | `255:41352` | `255:41543` | `255:41734` | `255:41925` |
+
+Each card and swatch carries its theme or accent as a variable mode, so it shows the real values and follows any later change to them. Looked at EN·Light (`pickers-en-light.png`) and the applied state in AR·Dark (`pickers-applied-ar-dark.png`).
+
+Owed here: the cards and swatches are built in place (a **Theme Card** and an **Accent Swatch** part would replace them); focus, hover and keyboard states; the mode control is shown as a value, not the three-way switch; the custom theme editor (DIW-814) is not drawn.
+
 ## Not done: still owed by DIW-779
 
 - The same tokens in code (`packages/tokens`, its Swift output and the theme tests): this task changed Figma only.
-- The theme and accent pickers in Settings › Appearance, and the custom theme editor (DIW-814), drawn with these modes; they need the library published first.
+- The custom theme editor (DIW-814).
 - The syntax themes for code and diffs.
 - Trying each theme on whole screens, not only on the specimen.
