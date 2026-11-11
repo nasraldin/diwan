@@ -27,7 +27,7 @@ The 12 frames above now use the library part *Composer With Controls* (`composer
 
 Looked at the commands menu in EN·Light and attachments in AR·Dark. Command names stay left to right in Arabic, as the specification says.
 
-The part gained a **Filled** state in the library (typed text in the primary colour), not yet published; these frames still show typed text in the placeholder colour.
+**The Filled state went wrong once.** It was added to the library by copying a variant, and the copy lost its property bindings, so after publishing, the 16 frames switched to it showed the placeholder text and no effort pill. The frames were put back on Default (a check confirmed each shows its own text again), the bindings were restored in the library, and a check now compares the number of bindings in every variant of every part on the parts page: all agree. An **Answering** state was added too (Send becomes Stop, drawn as a square because the library has no stop icon). Both are in the library, **not published**: `library-composer-states.png`. Until then the frames show typed text in the placeholder colour.
 
 ## Not done: still owed by DIW-769
 
