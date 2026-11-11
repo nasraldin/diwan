@@ -557,7 +557,7 @@ Approved by the owner on 11 November 2026 for the export file, from the request 
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-765 | Approved | Design the share dialog and the shared page, every state, EN/AR, light/dark | — | S |
+| DIW-765 | In progress: the export dialog is drawn in two states ([evidence](design-evidence/DIW-765/README.md)); progress, the exported file and the export list are owed | Design the share dialog and the shared page, every state, EN/AR, light/dark | — | S |
 | DIW-766 | Approved | Run snapshot builder (redacted, bounded, pure), the `run.share` action, the `run.shared` event, the snapshot route with step-up | — | M |
 | DIW-767 | Approved | Export a run to one self-contained HTML file from the desktop app | DIW-765, DIW-766 | M |
 | DIW-768 | Deferred by the owner, 11 November 2026; if reopened it needs an accepted ADR first | Share links: expiring, revocable, served by a public read-only route | DIW-767 | M |
