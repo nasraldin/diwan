@@ -4,7 +4,7 @@
 
 **Purpose:** see and control work that starts by itself: schedules and events, what they did, and what stopped them.
 
-**Where:** a tab of **Agents**, beside **Agents · Runs · Automations · Performance** ([10 §2](../10-ux-and-information-architecture.md#project-and-agents-tabs)).
+**Where:** a tab of **Agents**, after its existing tabs: **Live · Profiles · Accounts · Runners · Automations · Performance** ([10 §2](../10-ux-and-information-architecture.md#project-and-agents-tabs)).
 
 ## Layout
 - Yours: each automation with its trigger, what it does, its budget this month, and a switch.

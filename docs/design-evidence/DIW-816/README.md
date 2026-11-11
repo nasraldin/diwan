@@ -29,3 +29,5 @@ The Arabic frames of this page had two layout faults, found here and fixed in bo
 A tab of the project, per [10 › project and Agents tabs](../../10-ux-and-information-architecture.md#project-and-agents-tabs). All eight frames now have the tab strip with this screen selected, the matching sidebar item active, and a breadcrumb that ends in the screen's own name. The screen specification is in [docs/screens](../../screens/README.md).
 
 Looked at in AR·Light ([image](security-with-project-tabs-ar-light.png)).
+
+The Board itself now carries the same project tabs in place of its Board | List switch ([image](board-with-project-tabs-ar-light.png)).

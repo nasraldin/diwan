@@ -4,7 +4,7 @@
 
 **Purpose:** see, as counted figures, which agent and model does which kind of work well, and act on a suggestion.
 
-**Where:** a tab of **Agents**, beside **Agents · Runs · Automations · Performance** ([10 §2](../10-ux-and-information-architecture.md#project-and-agents-tabs)).
+**Where:** a tab of **Agents**, after its existing tabs: **Live · Profiles · Accounts · Runners · Automations · Performance** ([10 §2](../10-ux-and-information-architecture.md#project-and-agents-tabs)).
 
 ## Layout
 - Figures by agent and model for one kind of work, each with its sample size.

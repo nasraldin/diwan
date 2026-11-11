@@ -54,11 +54,11 @@ Decided on 11 November 2026 under the owner's standing approval to choose the di
 | Where | Tabs | Screens |
 |---|---|---|
 | **A project** (the sidebar's *Board*, scoped to the selected project) | Board · List · Specifications · Security · Operations | S02, [S21](screens/S21-specifications.md), [S19](screens/S19-project-security.md), [S22](screens/S22-operations.md) |
-| **Agents** | Agents · Runs · Automations · Performance | S07, [S20](screens/S20-automations.md), [S23](screens/S23-agent-performance.md) |
+| **Agents** | Live · Profiles · Accounts · Runners · Automations · Performance (the first four exist on S07; the last two are new) | S07, [S20](screens/S20-automations.md), [S23](screens/S23-agent-performance.md) |
 | A work item | … · Activity · Discussion | [S24](screens/S24-discussion.md) |
 | Any page | the terminal panel, docked at the bottom | [S25](screens/S25-terminal.md) |
 
-The sidebar keeps its items: Home, Board, Agents, Usage, Library, Settings. The Board's existing *Board | List* switch becomes the first two of the project tabs; the Board frames themselves still show the switch and are redrawn when the project tabs are built. The owner can overrule this placement; nothing is built on it yet.
+The sidebar keeps its items: Home, Board, Agents, Usage, Library, Settings. The Board's existing *Board | List* switch becomes the first two of the project tabs; the Board frames and the Agents frames were redrawn with these tabs on the same day. The owner can overrule this placement; nothing is built on it yet.
 
 ### iOS (tab bar)
 

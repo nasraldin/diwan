@@ -27,3 +27,5 @@ The Arabic frames of this page had two layout faults, found here and fixed in bo
 ## Where it lives (decided and drawn on 11 November 2026)
 
 A tab of Agents, per [10 › project and Agents tabs](../../10-ux-and-information-architecture.md#project-and-agents-tabs). All eight frames now have the tab strip with this screen selected, the matching sidebar item active, and a breadcrumb that ends in the screen's own name. The screen specification is in [docs/screens](../../screens/README.md).
+
+The Agents tabs are the page's existing four plus Automations and Performance; looked at in AR·Light ([image](performance-with-agents-tabs-ar-light.png)).
