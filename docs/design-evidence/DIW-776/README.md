@@ -132,6 +132,10 @@ Found: *Composer With Controls* has no filled state, so typed text shows in the 
 - **Activity Heatmap** description no longer says "no streak".
 - **Default tile colours:** four values darkened just enough for the white icon to reach 3 : 1 — orange in Light (`#f08c28` → `#d87e24`) and green, orange and teal in Dark. The other tiles already met it. After publishing it was looked at on the Run screen in Light and on the composer in Dark: the tiles read as before, slightly deeper. The stop icon shows in the composer's Answering state. The banner's alert icon had to be set on each warning banner by hand (8 in the export dialogs): an icon property has one default for the whole part, so Warning and Danger cannot default to a different icon than Info.
 
+## Tenth pass: window controls in the collapsed sidebar
+
+The owner reported that the window controls are off-centre in the collapsed sidebar, in the design and in the running app. In the library *Sidebar*, both collapsed variants had the controls 16 px from one edge and 4 px from the other; they are now centred (10 px each side), checked by measurement and by eye. Every other item in the rail was already centred. Not published yet; the collapsed frames in the Desktop App file use the library part and follow on the next publish. The same fault in the app is DIW-859.
+
 ## Not done: still owed by DIW-776
 
 - The narrow-width layout.
