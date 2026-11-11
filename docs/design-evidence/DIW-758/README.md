@@ -20,7 +20,7 @@ Looked at the first state in EN·Light and the third in AR·Dark. The other ten 
 
 One more row in the same section, *Steps with durations*: EN·Light `276:69530`, EN·Dark `276:69747`, AR·Light `276:69960`, AR·Dark `276:70177`. The Timeline with the *Steps only* filter on: running steps pinned at the top with their elapsed time and a count in the heading; finished steps with their duration and result (succeeded, failed with the exit code, cancelled); and a step the agent reported only once, which shows no duration and says why. Built from *Timeline Event*, *Section Header* and *Control Pill*. Looked at EN·Light and AR·Dark.
 
-*Timeline Event* now has **Failed** and **Cancelled** kinds in the library (a red tile with a cross, a grey tile with a stop), not yet published; the frames above still show failed and cancelled steps with the test and tool tiles until they are switched.
+*Timeline Event* now has **Failed** and **Cancelled** kinds in the library (a red tile with a cross, a grey tile with a stop), now published and used: the eight failed and cancelled steps in the four frames were switched, each keeping its text (`steps-failed-cancelled-en-light.png`, looked at in EN·Light).
 
 **Numbers in Arabic.** Durations were already right: «1 د 04 ث» reads number-then-unit from the right. Two things were wrong and are fixed in the Arabic frames of five pages: a percentage at the end of a line showed as «%84» (`arabic-percent-before.png`) and now shows «84%» (`arabic-percent-after.png`), by adding the same direction marks the platform formatter adds; and data sizes read «6.1 KB» and now read «6.1 كيلوبايت». The rule is proposed in [19 §4](../../19-voice-and-copy.md#4-arabic--العربية).
 

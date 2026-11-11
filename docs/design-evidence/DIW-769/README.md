@@ -57,15 +57,22 @@ Looked at the autonomy explanation (EN·Light) and connections (AR·Dark). The s
 
 ## Voice states in the library
 
-*Composer With Controls* has two more states, **Listening** (the microphone highlighted) and **Voice unavailable** (dimmed), with the same bindings as Default. Not published, and not yet drawn on a screen.
+*Composer With Controls* has two more states, **Listening** (the microphone highlighted) and **Voice unavailable** (dimmed), with the same bindings as Default. Published and drawn:
+
+| State | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Voice, listening: the microphone highlighted, and a line saying it runs on this Mac and nothing is sent until send is pressed | `279:42794` | `279:43174` | `279:43510` | `279:43890` |
+| Voice not available for the language: the microphone dimmed, and a line saying why and that no network service is used | `279:44226` | `279:44595` | `279:44931` | `279:45300` |
+| The composer with controls on the Run view (page 04, section `101:53202`): the agent's model, its limit, scope, where and autonomy | `279:20912` | `279:21114` | `279:21281` | `279:21483` |
+
+Looked at listening (EN·Light, `voice-listening-en-light.png`) and the Run view (AR·Dark, `run-view-composer-ar-dark.png`). The not-available state was not looked at.
 
 ## Not done: still owed by DIW-769
 
-- Attachments: the local-only warning, limits reached, an image refused by a model that cannot read images. Commands: no match, keyboard focus. Voice (listening, not available for the language).
+- Attachments: the local-only warning, limits reached, an image refused by a model that cannot read images. Commands: no match, keyboard focus.
 - A multi-line draft at its height limit, focus and disabled states.
 - The limits popover with several windows, an estimate ("≈"), "not reported", and an API-key account's budget.
 - An unavailable isolation class, and a less capable fallback named before continuing.
-- The composer where a run is started (S04), not only in the Assistant panel.
 
 ## Library gaps
 
