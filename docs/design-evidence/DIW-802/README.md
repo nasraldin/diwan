@@ -76,3 +76,24 @@ The empty calendar's own message says "No activity in this period. Choose anothe
 
 **Library (needs one publish):** a new `Icon/Star`, and a *Favourite* property on the Library Item that shows it in the corner of the preview opposite the *More* button ([image](library-item-favourite.png)). After the publish, switch it on for the favourites in the Library frames.
 
+## After the next publish: favourites, and the weekly and cumulative views
+
+- **Favourites are marked.** The *Favourite* property arrived and is switched on for the two favourite files in every Library frame (72 tiles; [image](library-favourites-marked-ar-light.png)). Seen on a screen, the outline star read as an empty toggle, so in the library it is now filled in the accent colour; **that needs one more publish**. The item menu and the viewer show a file that is a favourite, so their action now reads *Remove from favourites*.
+- **Loading** was looked at (EN·Light) and left as drawn.
+- **Weekly and cumulative**, two new rows in the Usage section:
+
+| Screen | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Activity, weekly: runs per week as bars | `337:23378` | `337:24076` | `337:24743` | `337:25489` |
+| Activity, cumulative: runs so far as a line | `337:26204` | `337:26906` | `337:27575` | `337:28319` |
+
+Looked at weekly in AR·Light ([image](activity-weekly-ar-light.png)) and cumulative in EN·Light ([image](activity-cumulative-en-light.png)). One fault fixed: the Arabic legend repeated the chart title.
+
+Limits, both from the library's chart parts, whose shapes and texts are samples:
+
+- **The cumulative line goes down in places. A running total cannot.** The drawing shows where the view sits and how it is labelled, not a valid curve; the built chart must be non-decreasing.
+- The bar heights, the axis numbers and the total (253) do not add up to each other.
+- The texts were set as overrides on each chart instance, because the chart parts expose no text properties.
+
+Still owed for Activity: a selected day with its runs, and the table view for screen readers.
+
