@@ -166,7 +166,7 @@ Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `crea
 | `activity` | string | Latest plain-language summary ("Writing tests for refund rules") |
 | `criteriaProgress` | { met, total } | |
 | `startedAt`, `endedAt`, `durationMs` | | |
-| `usage` | { inputTokens, outputTokens, cacheTokens, costUsd, exact: bool } | |
+| `usage` | { inputTokens, outputTokens, cacheTokens, costUsd?, exact: bool, capped: bool } | `costUsd` null when any of the run's usage has no known price; `exact` false when any is an estimate; `capped` when a sum stopped at 2^53 − 1 ([06 §7](06-agents-and-providers.md)) |
 | `handoffFrom` | runId? | Previous run this continues |
 | `checkpointSha` | string | |
 | `pauseReason` | `requested` · `runner_stopping` · `outbox_full` · `rate_limited` · `machine_lost` · `machine_revoked`? | Why a paused run is paused; null otherwise (§3.2) |
@@ -190,7 +190,7 @@ Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `paylo
 `id`, `name`, `description`, `content` (markdown + files), `scope`, `targets` (which adapters), `version`.
 
 ### UsageRecord
-`runId`, `providerAccountId`, `at`, `tokens` (`inputTokens`, `outputTokens`, `cacheTokens`), `costUsd`, `exact`.
+`runId`, `providerAccountId`, `at`, `tokens` (`inputTokens`, `outputTokens`, `cacheTokens`), `costUsd?` (null: no known price), `exact`. One per `usage` run event (the server keys it by the event's `runId` and `seq`); the Usage view sums them by the owner's day and by account (`UsageSummary`, DIW-114).
 
 ## 3. State machines
 

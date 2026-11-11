@@ -6,8 +6,10 @@ import {
   CountBadge,
   Icon,
   ICONS,
+  KpiTile,
   LanguageSwitch,
   NavItem,
+  Progress,
   RunRow,
   RunnerItem,
   Sidebar,
@@ -150,5 +152,43 @@ describe("review fixes (DIW-113 R5, R7)", () => {
     );
     expect(markup).toContain('<bdi class="dw-run-row__title">قواعد الاسترداد</bdi>');
     expect(markup).toContain('<bdi class="dw-run-row__activity-text">Writing tests</bdi>');
+  });
+
+  it("Run Row writes a cost figure left to right, and a cost sentence in the page's direction", () => {
+    const row = (cost: string | { text: string; figure: boolean }) =>
+      html(
+        <RunRow
+          agent={<span />}
+          taskKey="RUN-1"
+          title="t"
+          activity="a"
+          state="Running"
+          criteria={null}
+          cost={cost}
+          onOpen={() => undefined}
+        />,
+      );
+    expect(row("$0.42")).toContain('<bdi class="dw-run-row__cost" dir="ltr">$0.42</bdi>');
+    expect(row({ text: "≈ $0.42", figure: true })).toContain('dir="ltr">≈ $0.42</bdi>');
+    expect(row({ text: "116.5K من الرموز · بلا سعر", figure: false })).toContain(
+      // Not a bdi (dir=auto would resolve LTR from the leading figure): it inherits RTL.
+      '<span class="dw-run-row__cost dw-run-row__cost--text">116.5K من الرموز · بلا سعر</span>',
+    );
+  });
+});
+
+describe("KpiTile and Progress (DIW-114)", () => {
+  it("writes the figure left to right with its label and caption", () => {
+    const markup = html(<KpiTile label="Total cost" value="≈ $18.40" caption="Estimated" />);
+    expect(markup).toContain('<bdi class="dw-kpi-tile__value" dir="ltr">≈ $18.40</bdi>');
+    expect(markup).toContain(">Total cost<");
+    expect(markup).toContain('data-tone="secondary"');
+  });
+
+  it("fills from the start side, clamped, hidden from assistive technology", () => {
+    expect(html(<Progress value={0.42} />)).toContain("inline-size:42%");
+    expect(html(<Progress value={7} tone="Warning" />)).toContain("inline-size:100%");
+    expect(html(<Progress value={Number.NaN} />)).toContain("inline-size:0%");
+    expect(html(<Progress value={0.5} />)).toContain('aria-hidden="true"');
   });
 });

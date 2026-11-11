@@ -110,6 +110,7 @@ describe("auth routes", () => {
       "stopRun",
       "listWorkspaces",
       "createWorkspace",
+      "getUsage",
     ]);
   });
 

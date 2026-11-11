@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isAbsolute, relative } from "node:path";
 
-import type { RunUsage } from "@diwan/contracts";
+import type { RunUsageDelta } from "@diwan/contracts";
 
 import type { AdapterEvent } from "../adapter.js";
 import {
@@ -290,7 +290,7 @@ export class ClaudeTranslator {
   }
 
   /** The usage since the last report, or undefined when there is none. */
-  private usage(result: ResultMessage): RunUsage | undefined {
+  private usage(result: ResultMessage): RunUsageDelta | undefined {
     const total = Object.values(result.modelUsage).reduce<Totals>(
       (sum, model) => ({
         inputTokens: sum.inputTokens + model.inputTokens,

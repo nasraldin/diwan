@@ -13,8 +13,11 @@ export interface RunRowProps {
   state: "Running" | "Paused" | "Waiting" | "Queued";
   /** e.g. “3/5”, or null when the run has no criteria. */
   criteria: { met: number; total: number } | null;
-  /** Formatted cost, e.g. “$0.42”. */
-  cost: string;
+  /**
+   * The cost: a figure (“$0.42”, shown left to right in Mono), or a sentence in the page's
+   * language (“1.5K tokens · no price”, in its direction and font) when `figure` is false.
+   */
+  cost: string | { text: string; figure: boolean };
   /** Opens the run. */
   onOpen: () => void;
   /** The row's control: Pause while running; absent otherwise. */
@@ -62,9 +65,14 @@ export function RunRow({
             </span>
           </span>
         )}
-        <bdi className="dw-run-row__cost" dir="ltr">
-          {cost}
-        </bdi>
+        {typeof cost === "string" || cost.figure ? (
+          <bdi className="dw-run-row__cost" dir="ltr">
+            {typeof cost === "string" ? cost : cost.text}
+          </bdi>
+        ) : (
+          // Inherits the page's direction (a bdi would resolve LTR from the leading figure).
+          <span className="dw-run-row__cost dw-run-row__cost--text">{cost.text}</span>
+        )}
       </button>
       {control !== undefined && (
         <button

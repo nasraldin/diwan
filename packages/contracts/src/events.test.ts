@@ -58,6 +58,33 @@ describe("run events (docs/03 §2.5)", () => {
     }
   });
 
+  it("reads a usage event with no known price as null, never as 0 (Codex reports no model)", () => {
+    const parsed = RunEvent.parse({
+      runId: id(20),
+      seq: 1,
+      at,
+      type: "usage",
+      payload: {
+        inputTokens: 900,
+        outputTokens: 40,
+        cacheTokens: 300,
+        costUsd: null,
+        exact: false,
+      },
+    });
+    expect(parsed.type === "usage" && parsed.payload.costUsd).toBeNull();
+    // A missing cost is not an unknown one: the adapter must say null.
+    expect(
+      RunEvent.safeParse({
+        runId: id(20),
+        seq: 1,
+        at,
+        type: "usage",
+        payload: { inputTokens: 1, outputTokens: 1, cacheTokens: 0, exact: false },
+      }).success,
+    ).toBe(false);
+  });
+
   it("reads an error event without a code (older runners, adapters' own errors)", () => {
     const parsed = RunEvent.parse({
       runId: id(20),

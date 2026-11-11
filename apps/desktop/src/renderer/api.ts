@@ -10,6 +10,7 @@ import {
   type Runner,
   RunnerList,
   type StartRunRequest,
+  UsageSummary,
   type CreateWorkspaceRequest,
   Owner,
   type UpdateOwnerRequest,
@@ -64,6 +65,8 @@ export const api = {
     Run.parse(await call("resumeRun", { params: { runId } })),
   stopRun: async (runId: string): Promise<Run> =>
     Run.parse(await call("stopRun", { params: { runId } })),
+  getUsage: async (): Promise<UsageSummary> =>
+    UsageSummary.parse(await call("getUsage", { query: { period: "today" } })),
   updateOwner: async (body: UpdateOwnerRequest): Promise<Owner> =>
     Owner.parse(await call("updateOwner", { body })),
   listWorkspaces: async (): Promise<Workspace[]> =>

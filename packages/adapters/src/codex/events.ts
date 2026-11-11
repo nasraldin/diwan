@@ -360,8 +360,9 @@ export function usageEvent(usage: CodexUsage): AdapterEvent {
       inputTokens: Math.max(0, usage.input_tokens - usage.cached_input_tokens),
       outputTokens: usage.output_tokens,
       cacheTokens: usage.cached_input_tokens,
-      // The adapter knows neither the account kind nor prices: the server prices the tokens.
-      costUsd: 0,
+      // Codex reports no model and no price, so nobody can price these tokens: the cost is
+      // unknown (null), never $0. Usage shows the tokens and says they have no price.
+      costUsd: null,
       exact: false,
     },
   };

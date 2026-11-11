@@ -425,3 +425,197 @@ body {
   text-align: start;
   unicode-bidi: isolate;
 }
+
+/* Usage (S08, DIW-114): today, by account. KPI tiles are 212 px wide as in the frame; the
+   Accounts column is 396 px beside the runs, and drops below them in a narrow window. */
+.dw-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-inline-size: var(--dw-layout-content-max);
+}
+.dw-usage__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.dw-usage__title {
+  margin: 0;
+  color: var(--dw-text-primary);
+  font: 600 24px / var(--dw-title-l-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-title-l-ls);
+}
+.dw-usage__period {
+  color: var(--dw-text-secondary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-ls);
+}
+.dw-usage__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 12px;
+}
+.dw-usage__skeleton-kpi {
+  block-size: 114px;
+}
+.dw-usage__loading {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dw-usage__lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 396px;
+  gap: 16px;
+  align-items: start;
+}
+@media (width < 1100px) {
+  .dw-usage__lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.dw-usage__accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.dw-usage-card {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-material-group);
+}
+.dw-usage-card__title {
+  padding: 14px 16px 6px;
+}
+.dw-usage-card__note {
+  margin: 0;
+  padding: 10px 16px 14px;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+}
+.dw-usage-card .dw-empty-state {
+  padding: 16px;
+}
+.dw-usage-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.dw-usage-table th {
+  padding: 8px 12px;
+  color: var(--dw-text-tertiary);
+  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
+  text-align: start;
+  border-block-end: 1px solid var(--dw-material-hairline);
+}
+.dw-usage-table td {
+  padding: 10px 12px;
+  color: var(--dw-text-primary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+  border-block-end: 1px solid var(--dw-material-hairline);
+  vertical-align: middle;
+}
+.dw-usage-table tr:last-child td {
+  border-block-end: 0;
+}
+.dw-usage-table th:first-child,
+.dw-usage-table td:first-child {
+  padding-inline-start: 16px;
+}
+.dw-usage-table th:last-child,
+.dw-usage-table td:last-child {
+  padding-inline-end: 16px;
+}
+.dw-usage-table__number {
+  text-align: end;
+  white-space: nowrap;
+}
+.dw-usage-table th.dw-usage-table__number {
+  text-align: end;
+}
+.dw-usage-table__open {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.dw-usage-table__open:hover .dw-usage-table__title {
+  text-decoration: underline;
+}
+.dw-usage-table__open:focus-visible {
+  outline: 2px solid var(--dw-border-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.dw-usage-table__key {
+  color: var(--dw-text-secondary);
+  white-space: nowrap;
+}
+.dw-usage-table__agent {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+.dw-usage-table__muted {
+  color: var(--dw-text-secondary);
+  font-size: 12px;
+}
+.dw-account {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--dw-material-hairline);
+  border-radius: 14px;
+  background: var(--dw-material-group);
+}
+.dw-account__top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.dw-account__name {
+  overflow: hidden;
+  color: var(--dw-text-primary);
+  font: 500 13px / var(--dw-body-s-strong-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-body-s-strong-ls);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dw-account__caption {
+  margin: 0;
+  color: var(--dw-text-secondary);
+  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
+  letter-spacing: var(--dw-caption-ls);
+}
+.dw-account__caption[data-tone="warning"] {
+  color: var(--dw-text-warning);
+}
+
+/* A cooling account's limit line starts with a clock (S01 Usage today, S08 Accounts). */
+.dw-account__clock {
+  margin-inline-end: 4px;
+  color: var(--dw-icon-default);
+  vertical-align: -2px;
+}
+
+/* The run header's cost when it is a sentence (no price): the page's font and direction. */
+.dw-run-header__cost-text {
+  color: var(--dw-text-secondary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+}

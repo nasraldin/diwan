@@ -1,4 +1,4 @@
-import type { RunUsage } from "@diwan/contracts";
+import type { RunUsageDelta } from "@diwan/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { AdapterEvent, AgentAdapter } from "../adapter.js";
@@ -54,7 +54,7 @@ export interface AdapterContractSubject {
      */
     usage: {
       script: Script;
-      expect: RunUsage[];
+      expect: RunUsageDelta[];
       /**
        * For a CLI that reports usage once per turn and can only start another turn when the
        * owner answers (Codex): the answer the suite sends when the script asks a question.

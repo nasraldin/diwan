@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 
-export type Route = { page: "home" } | { page: "run"; runId: string };
+export type Route = { page: "home" } | { page: "usage" } | { page: "run"; runId: string };
 
 const RUN = /^#\/runs\/([0-9a-f-]{36})$/;
 
 export function parseRoute(hash: string): Route {
+  if (hash === "#/usage") return { page: "usage" };
   const run = RUN.exec(hash);
   return run?.[1] === undefined ? { page: "home" } : { page: "run", runId: run[1] };
 }
 
 export function navigate(route: Route): void {
-  window.location.hash = route.page === "home" ? "#/" : `#/runs/${route.runId}`;
+  window.location.hash =
+    route.page === "home" ? "#/" : route.page === "usage" ? "#/usage" : `#/runs/${route.runId}`;
 }
 
 /** The page's route lives in the hash, so the page URL (and the bridge's trust) never changes. */

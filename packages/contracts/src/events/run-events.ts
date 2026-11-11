@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { GitSha, Id, RunUsage, Timestamp } from "../primitives.js";
+import { GitSha, Id, RunUsageDelta, Timestamp } from "../primitives.js";
 import { RunPauseReason } from "../entities/run.js";
 import { publish } from "../registry.js";
 
@@ -76,7 +76,7 @@ export const RunEventCommand = event(
   z.object({ command: Text, exitCode: z.int().nullable().default(null) }),
 );
 export const RunEventQuestion = event("question", z.object({ questionId: Id, text: Text }));
-export const RunEventUsage = event("usage", RunUsage);
+export const RunEventUsage = event("usage", RunUsageDelta);
 export const RunEventRateLimited = event(
   "rate_limited",
   z.object({

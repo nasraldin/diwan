@@ -1,7 +1,7 @@
 import type { RunEvent } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
-import { type RunProgress, applyRunEvent } from "./projection.js";
+import { type RunProgress, applyRunEvent, unpricedLegacyUsage } from "./projection.js";
 
 const base: RunProgress = {
   state: "starting",
@@ -13,6 +13,8 @@ const base: RunProgress = {
   cacheTokens: 0,
   costMicroUsd: 0,
   usageExact: true,
+  costUnpriced: false,
+  usageCapped: false,
   checkpointSha: null,
   lastEventSeq: -1,
   pauseReason: null,
@@ -23,6 +25,91 @@ const event = (seq: number, type: RunEvent["type"], payload: unknown): RunEvent 
   ({ runId, seq, at: `2026-11-09T10:00:0${String(seq)}Z`, type, payload }) as RunEvent;
 
 describe("applyRunEvent (docs/04 §3.2)", () => {
+  it("sums usage in micro-dollars, so many small costs add up exactly (DIW-114)", () => {
+    const tenths = Array.from({ length: 10 }, (_, seq) =>
+      event(seq, "usage", {
+        inputTokens: 1,
+        outputTokens: 0,
+        cacheTokens: 0,
+        costUsd: 0.1,
+        exact: true,
+      }),
+    );
+    const total = tenths.reduce(applyRunEvent, base);
+    // 0.1 added ten times in floating point is 0.9999999999999999.
+    expect(total).toMatchObject({ costMicroUsd: 1_000_000, inputTokens: 10, usageExact: true });
+  });
+
+  it("stops a sum at 2^53 − 1 and says so, instead of losing precision silently (DIW-114)", () => {
+    const near = {
+      ...base,
+      inputTokens: Number.MAX_SAFE_INTEGER - 10,
+      costMicroUsd: Number.MAX_SAFE_INTEGER - 5,
+    };
+    const next = applyRunEvent(
+      near,
+      event(0, "usage", {
+        inputTokens: 1_000_000_000,
+        outputTokens: 3,
+        cacheTokens: 0,
+        costUsd: 100_000,
+        exact: true,
+      }),
+    );
+    expect(next).toMatchObject({
+      inputTokens: Number.MAX_SAFE_INTEGER,
+      outputTokens: 3,
+      costMicroUsd: Number.MAX_SAFE_INTEGER,
+      usageCapped: true,
+    });
+    expect(Number.isSafeInteger(next.inputTokens)).toBe(true);
+    // A sum that fits is exact and not capped.
+    expect(
+      applyRunEvent(
+        base,
+        event(0, "usage", {
+          inputTokens: 1_000_000_000,
+          outputTokens: 0,
+          cacheTokens: 0,
+          costUsd: 1,
+          exact: true,
+        }),
+      ).usageCapped,
+    ).toBe(false);
+  });
+
+  it("marks a run's cost unknown when any of its usage has no price (DIW-114)", () => {
+    const priced = applyRunEvent(
+      base,
+      event(0, "usage", {
+        inputTokens: 5,
+        outputTokens: 1,
+        cacheTokens: 0,
+        costUsd: 0.2,
+        exact: false,
+      }),
+    );
+    expect(priced.costUnpriced).toBe(false);
+    const unpriced = applyRunEvent(
+      priced,
+      event(1, "usage", {
+        inputTokens: 7,
+        outputTokens: 2,
+        cacheTokens: 9,
+        costUsd: null,
+        exact: false,
+      }),
+    );
+    expect(unpriced).toMatchObject({
+      inputTokens: 12,
+      outputTokens: 3,
+      cacheTokens: 9,
+      costMicroUsd: 200_000,
+      costUnpriced: true,
+      usageExact: false,
+    });
+  });
+
   it("follows a run from start to finish", () => {
     const events = [
       event(0, "started", { adapter: "codex", adapterVersion: "1" }),
@@ -120,5 +207,29 @@ describe("applyRunEvent (docs/04 §3.2)", () => {
       state: "cancelled",
       machineDone: true,
     });
+  });
+});
+
+describe("unpricedLegacyUsage (DIW-114 review)", () => {
+  const usage = (costUsd: number | null, exact: boolean) =>
+    event(0, "usage", { inputTokens: 900, outputTokens: 40, cacheTokens: 300, costUsd, exact });
+
+  it("reads an older runner's Codex usage (cost 0, not exact) as unpriced, never $0.00", () => {
+    const read = unpricedLegacyUsage("codex", usage(0, false));
+    expect(read.type === "usage" && read.payload.costUsd).toBeNull();
+    expect(applyRunEvent(base, read)).toMatchObject({ costUnpriced: true, costMicroUsd: 0 });
+  });
+
+  it("leaves every other usage as it came", () => {
+    for (const [adapter, each] of [
+      ["codex", usage(0.2, false)],
+      ["codex", usage(0, true)],
+      ["claude-code", usage(0, false)],
+      ["codex", usage(null, false)],
+    ] as const) {
+      expect(unpricedLegacyUsage(adapter, each)).toBe(each);
+    }
+    const other = event(1, "activity", { summary: "Reading" });
+    expect(unpricedLegacyUsage("codex", other)).toBe(other);
   });
 });

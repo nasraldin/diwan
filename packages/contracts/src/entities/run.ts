@@ -92,13 +92,14 @@ export const Run = publish(
 );
 export type Run = z.infer<typeof Run>;
 
+/** One `usage` run event, kept with its time and account (docs/04, FR-38). */
 export const UsageRecord = publish(
   z.object({
     runId: Id,
     providerAccountId: Id,
     at: Timestamp,
     tokens: TokenUsage,
-    costUsd: Usd,
+    costUsd: Usd.nullable().describe("Null when the tokens have no known price"),
     exact: z.boolean(),
   }),
   "UsageRecord",

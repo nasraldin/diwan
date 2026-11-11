@@ -29,6 +29,8 @@ import { pauseRevokedRuns } from "./runs/reconcile.js";
 import type { RunStore } from "./runs/store.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { registerSystemRoutes } from "./routes/system.js";
+import { registerUsageRoutes } from "./routes/usage.js";
+import { UsageStore } from "./usage/store.js";
 import { registerWorkspaceRoutes } from "./routes/workspaces.js";
 import type { WorkspaceStore } from "./workspaces/store.js";
 
@@ -205,6 +207,11 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     store: deps.workspaces,
     eventLog: deps.eventLog,
     auth: deps.auth.store,
+    now: deps.now,
+  });
+  registerUsageRoutes(app, {
+    usage: new UsageStore(deps.runs.db),
+    accounts: () => deps.runners.store.listAccounts(),
     now: deps.now,
   });
   registerEventRoutes(app, {

@@ -13,10 +13,70 @@ import { useState } from "react";
 import { displayText } from "./agent-text.js";
 import { api, problemKey, useConnection } from "./api.js";
 import { useT } from "./i18n.js";
-import { agentOf, formatCost } from "./present.js";
+import { agentOf } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
 import { StartRunDialog } from "./start-run.js";
+import { runCostShort, staleNotice } from "./usage-present.js";
+import { AccountCard, useUsage } from "./usage-view.js";
+
+/**
+ * S01's rail, *Usage today*: one Account Meter per provider account (the Usage view's account card:
+ * state, what it used today with ≈ for estimates, what is left of a subscription, and a cooling
+ * account's limit with its reset time), and a way to the Usage view.
+ */
+function UsageToday({ runners }: { runners: Runner[] }): React.JSX.Element {
+  const { t, intl } = useT();
+  const { summary, failed, loadedAt } = useUsage();
+  const stale = staleNotice({ failed, loadedAt, timeZone: summary?.timeZone ?? null }, t, intl);
+  return (
+    <aside className="dw-page__rail" aria-labelledby="usage-today">
+      <div className="dw-section__head">
+        <h2 id="usage-today" className="dw-section__title">
+          {t("home.usageToday")}
+        </h2>
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            navigate({ page: "usage" });
+          }}
+        >
+          {t("home.usageToday.open")}
+        </CapsuleButton>
+      </div>
+      {stale !== null && (
+        // Kept figures are said to be old, with their time (as on S08); Diwan tries again itself.
+        <p className="dw-account__caption" data-tone="warning" role="status">
+          {stale}
+        </p>
+      )}
+      {summary === null ? (
+        failed ? (
+          <p className="dw-account__caption" role="status">
+            {t("usage.error.title")}
+          </p>
+        ) : (
+          <div className="dw-list" aria-busy="true">
+            <span className="dw-visually-hidden">{t("usage.loading")}</span>
+            <div className="dw-skeleton" />
+          </div>
+        )
+      ) : summary.accounts.length === 0 ? (
+        <p className="dw-account__caption">{t("home.usageToday.empty")}</p>
+      ) : (
+        summary.accounts.map((each) => (
+          <AccountCard
+            key={each.account.id}
+            usage={each}
+            runners={runners}
+            asOf={summary.asOf}
+            timeZone={summary.timeZone}
+          />
+        ))
+      )}
+    </aside>
+  );
+}
 
 /** The greeting follows the time of day where the owner is. */
 function greetingKey(now: Date): string {
@@ -36,9 +96,9 @@ export interface HomeProps {
 }
 
 /**
- * S01 Home, the Running now part (DIW-113): greeting, the runs still going, and starting a run.
- * Needs you, Since you last looked and the rail (Usage today, Ready queue) come with the tasks
- * that make their data (approvals, questions, retro, usage, board).
+ * S01 Home: greeting, the runs still going and starting a run (DIW-113), and the rail's
+ * *Usage today* (DIW-114). Needs you, Since you last looked and the rail's Ready queue come with
+ * the tasks that make their data (approvals, questions, retro, board).
  */
 export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): React.JSX.Element {
   const { t, intl } = useT();
@@ -151,7 +211,7 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
                           : t(state === "Paused" ? "status.paused" : "run.activity.starting")
                       }
                       criteria={run.criteriaProgress.total > 0 ? run.criteriaProgress : null}
-                      cost={formatCost(run.usage.costUsd)}
+                      cost={runCostShort(run.usage, t)}
                       onOpen={() => {
                         navigate({ page: "run", runId: run.id });
                       }}
@@ -170,6 +230,7 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
             )}
           </section>
         </div>
+        <UsageToday runners={runners} />
       </div>
       <StartRunDialog open={starting} onOpenChange={setStarting} runners={runners} />
     </AppShell>
