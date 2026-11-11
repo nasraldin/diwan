@@ -524,3 +524,9 @@ Each is its own design change, built through the official MCP from library parts
 - Review pass: Omar's Taslim no longer shows the profile behind the turned face; the Robot's side bolt is no longer a glowing second eye; prayer board copy includes Talin.
 - Settings › Character and motion (pages 03 and 06, EN/AR, Dark/Light): `Roam the screen` (on, laptop icon) and `Prayer time reminders` (off, Icon/Clock). The list now scrolls inside the 672×520 notch, with a bottom fade and a scrollbar on the end side.
 - Page 07: Arabic versions of all 14 scenes and the interaction rules (mirrored for RTL, Arabic copy in Readex Pro).
+
+### Speech bubble and every state on screen · 2026-11-12
+
+- Owner feedback: character info pop-ups were placed inconsistently and only a few examples existed. Added `Character bubble` (`265:1307`, Direction LTR/RTL × Tone Info/Success/Attention/Error/Prayer; Title, Body, Action, Show body/progress/action) with one placement rule beside the head, tail to the mouth.
+- Replaced every card or loose bubble in the page 07 example scenes with the component, anchored to the speaking character (EN and AR).
+- New section *Every state*: the 30 notch states × EN/AR × MacBook/iPhone = 120 screens, approved page 01 copy, a pose per state, the character's mark in the notch. Page 07 is grouped as Components · Behaviours · Every state.
