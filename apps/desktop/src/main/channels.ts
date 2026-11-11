@@ -17,6 +17,10 @@ export const PREFERENCES_CHANNELS = {
   setFirstRunProgress: "diwan:preferences:set-first-run-progress",
 } as const;
 
+export const WINDOW_CHANNELS = {
+  setSidebarMode: "diwan:window:set-sidebar-mode",
+} as const;
+
 export const CONNECTION_CHANNELS = {
   get: "diwan:connection:get",
   check: "diwan:connection:check",

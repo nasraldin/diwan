@@ -19,6 +19,7 @@ import {
   registerControlPlaneIpc,
   registerPreferencesIpc,
   registerSessionIpc,
+  registerWindowIpc,
 } from "./ipc.js";
 import { FileStreamCursor } from "./stream-cursor.js";
 import { DATA_DIR_NAME, resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
@@ -27,6 +28,7 @@ import { APP_PARTITION, pageRequestAllowed, pageUrl, serveAppRequest } from "./p
 import { relyingParty } from "./relying-party.js";
 import { OwnerSession } from "./session.js";
 import { safeStorageProtector } from "./safe-storage.js";
+import { type SidebarMode, windowButtonPosition } from "./window-buttons.js";
 
 /**
  * Electron main process: the thin layer around the embedded control plane. It picks the data
@@ -58,27 +60,33 @@ const preferences = new PreferencesStore(dataDir, app.getPreferredSystemLanguage
 let window: BrowserWindow | null = null;
 let locale: Preferences["locale"] = "en";
 
+/** How the page draws its sidebar; a new page starts expanded and reports any change. */
+let sidebarMode: SidebarMode = "expanded";
+
 /**
  * The window controls sit inside the sidebar on the start side (docs/12 §5.1): top-left in
- * English, top-right in Arabic, 24 px from the window's corner as in the Figma frames.
+ * English, top-right in Arabic; 24 px from the corner when the sidebar is expanded, centred
+ * over the rail when it is collapsed. Runs on every change of mode, language or window size.
  */
-const TRAFFIC_LIGHTS = { inset: 24, width: 52 } as const;
 function placeWindowButtons(target: BrowserWindow): void {
   if (process.platform !== "darwin" || target.isDestroyed()) return;
-  const [width = 0] = target.getContentSize();
-  const x =
-    locale === "ar" ? width - TRAFFIC_LIGHTS.inset - TRAFFIC_LIGHTS.width : TRAFFIC_LIGHTS.inset;
-  target.setWindowButtonPosition({ x, y: TRAFFIC_LIGHTS.inset });
+  const [contentWidth = 0] = target.getContentSize();
+  target.setWindowButtonPosition(windowButtonPosition({ mode: sidebarMode, locale, contentWidth }));
 }
 
 function createWindow(): BrowserWindow {
+  sidebarMode = "expanded";
   const created = new BrowserWindow({
     width: 1280,
     height: 800,
     minWidth: 960,
     minHeight: 640,
     titleBarStyle: "hiddenInset",
-    trafficLightPosition: { x: TRAFFIC_LIGHTS.inset, y: TRAFFIC_LIGHTS.inset },
+    trafficLightPosition: windowButtonPosition({
+      mode: sidebarMode,
+      locale: "en",
+      contentWidth: 0,
+    }),
     webPreferences: {
       preload: join(here, "preload.cjs"),
       partition: APP_PARTITION,
@@ -197,6 +205,14 @@ if (!app.requestSingleInstanceLock()) {
       preferences,
       (saved) => {
         locale = saved.locale;
+        if (window !== null) placeWindowButtons(window);
+      },
+      guard,
+    );
+    registerWindowIpc(
+      ipcMain,
+      (mode) => {
+        sidebarMode = mode;
         if (window !== null) placeWindowButtons(window);
       },
       guard,
