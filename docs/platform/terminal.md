@@ -117,7 +117,7 @@ A **Terminal** section in Settings, under *You*, after Keyboard. It is a prefere
 | | Let programs write to the clipboard | Off |
 | | Reset terminal settings | — |
 
-Rules: a font the owner picks must be monospace, and if it lacks a character the default face fills in. A theme picked for the terminal alone is one of the app's themes; a custom terminal palette is not in the first version. Turning *Arabic and right-to-left text* off shows the text as the engine draws it, for a program that does its own ordering. The frame's direction is not a setting: it is always left to right.
+Rules: a font the owner picks must be monospace; one that is not is refused with an error line under the Font row and the font is left unchanged. If the chosen face lacks a character the default face fills in. Diwan's own lines in a terminal (starting, ended) are in the app language; what programs print is never translated. A theme picked for the terminal alone is one of the app's themes; a custom terminal palette is not in the first version. Turning *Arabic and right-to-left text* off shows the text as the engine draws it, for a program that does its own ordering. The frame's direction is not a setting: it is always left to right.
 
 ## Domain and contracts
 

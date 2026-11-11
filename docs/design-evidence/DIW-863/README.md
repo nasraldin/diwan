@@ -48,7 +48,23 @@ Looked at the first in EN·Light and the second in AR·Dark ([1](settings-termin
 
 - **The section list.** A *Terminal* item with its icon was added after Keyboard in all 157 existing Settings frames. Eighteen items no longer fitted the list's padding, so the top padding was trimmed (to 12 px, and to 8 px top and bottom in the 83 frames whose title and search are 2 px taller). No list overflows now. The two heights of title and search across frames are an older inconsistency that was not unified.
 
-Not drawn: the open menus (theme, font, shell), the font refused for not being monospace, the reset confirmation.
+Sub-screens, in the same section:
+
+| Screen | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Theme menu: follow the app, light, dark, high contrast, red–green, blue–yellow | `312:59041` | `312:59412` | `312:59777` | `312:60071` |
+| Font menu: the default, three other monospace faces, *Choose a font…* | `312:60359` | `312:60714` | `312:61069` | `312:61347` |
+| Shell menu: the login shell, bash, fish, *Choose a program…* | `312:61625` | `312:61947` | `312:62269` | `312:62514` |
+| Font refused: an error line under the Font row; the font is unchanged | `312:62759` | `312:63024` | `312:63287` | `312:63475` |
+| Reset confirmation | `312:63661` | `312:63927` | `312:64192` | `312:64381` |
+
+Looked at the theme menu (EN·Light), the font menu (AR·Light), the shell menu (EN·Light, [image](settings-shell-menu-en-light.png)) and the font refusal (AR·Dark, then AR·Light after its fix, [image](settings-font-refused-ar-light.png)). The reset confirmation was not looked at. Three faults were found and fixed:
+
+- **Menu items were not aligned:** the selected item had a check gutter and the others did not. Every item now has the gutter, with the check hidden on the unselected ones.
+- **The select did not look open:** each select that owns an open menu now uses its *Open* state.
+- **The font refusal was a banner** that pushed the last row past the modal's edge. It is now an error line under the Font row, in the danger colour, which is also where the owner is looking.
+
+The menus are local frames built from Menu Items. The font names in the menu other than the default are examples.
 
 ## The terminal panel
 
@@ -63,6 +79,9 @@ Desktop App › 04 · Agents & Runs, a new section **S25 · Terminal panel** `30
 | Refused by policy: not opened, with the rule named; *Ask for approval* | `309:29267` | `309:29398` | `309:29528` | `309:29659` |
 | Paste several lines: a confirmation that lists the lines | `309:29789` | `309:29906` | `309:30022` | `309:30139` |
 | Hidden direction characters: the character shown as a mark in the file name, with a warning | `309:30255` | `309:30369` | `309:30483` | `309:30597` |
+| Starting: the shell and folder being started | `311:35587` | `311:35690` | `311:35793` | `311:35896` |
+| Open a link: a confirmation that shows the address and says it came from a program | `311:35999` | `311:36116` | `311:36232` | `311:36349` |
+| Full height: the panel over the whole content area | `311:36465` | `311:36568` | `311:36671` | `311:36774` |
 
 Looked at the menu in EN·Light and the disconnected state in AR·Dark ([1](panel-new-terminal-menu-en-light.png), [2](panel-disconnected-ar-dark.png)). In Arabic the tabs start from the right and close sits at the left, while the terminal itself stays left to right.
 
@@ -70,7 +89,14 @@ Confirmed by the owner on 11 November 2026: the panel is docked at the bottom of
 
 Of the four later states, *Ended* was looked at in EN·Light, *Hidden direction characters* in AR·Light and *Paste several lines* in AR·Dark ([1](panel-ended-en-light.png), [2](panel-hidden-characters-ar-light.png), [3](panel-paste-ar-dark.png)); *Refused by policy* was not looked at. One fault was found and fixed in all Arabic frames of the section: the header's Arabic phrase «جهاز Mac هذا» has a Latin word inside it, and in the left-to-right header its words came out in the wrong order; each Arabic part of the header is now isolated so it reads as one phrase. The built header must do the same (the specification already requires the status line to be isolated).
 
-Not drawn: starting, the link confirmation, a resized or full-height panel, and the panel beside the Run view's own Terminal tab. The tab bar and the menu are local frames built from library parts, not a library part of their own.
+Checked later the same day, with what was found and fixed:
+
+- *Refused by policy* (AR·Light) had a large empty panel under its notice ([before](panel-refused-ar-light-before.png)); the panel now hugs the notice in all four frames.
+- The Arabic headers were looked at again after the isolation fix (AR·Dark): «جهاز Mac هذا» reads correctly.
+- *Starting* (AR·Light): Diwan's own "starting" line was in English inside the Arabic app; it is Arabic now. Program output stays as the program wrote it; only Diwan's own lines are translated.
+- *Open a link* (EN·Light) and *Full height* (EN·Dark, [image](panel-full-height-en-dark.png)) were looked at and left as drawn.
+
+Not drawn: dragging the panel's edge to resize it, and the panel beside the Run view's own Terminal tab. The tab bar and the menu are local frames built from library parts, not a library part of their own.
 
 ## The canvas was arranged (11 November 2026)
 
