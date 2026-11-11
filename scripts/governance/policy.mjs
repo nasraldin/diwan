@@ -39,7 +39,10 @@ export function validatePolicy(policy) {
       problems.push(`${where} must be an object`);
       return;
     }
-    for (const field of ["provider", "model"]) {
+    // A candidate whose exact id is not known yet names only its family. It can never be
+    // authorised in that form: authorizedModels always needs an exact model id.
+    const unpinned = !mustBeApproved && entry.model === undefined;
+    for (const field of unpinned ? ["provider", "family"] : ["provider", "model"]) {
       if (typeof entry[field] !== "string" || !ID.test(entry[field])) {
         problems.push(`${where}.${field} must be an exact lower-case id, with no wildcard`);
       }

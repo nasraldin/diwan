@@ -5,7 +5,7 @@
  *   node scripts/governance/authorize.mjs --provider <id> --model <id> [--identity-source <id>]
  *
  * Advisory: an agent can pass any values here. It is a real control only where a trusted
- * system supplies the identity (docs/engineering/agent-governance.md §4).
+ * system supplies the identity (docs/engineering/agent-governance.md §5).
  */
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";

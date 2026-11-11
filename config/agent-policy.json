@@ -1,5 +1,5 @@
 {
-  "$comment": "Which AI models may change this repository. Read docs/engineering/agent-governance.md before editing. A model is authorised only when it is listed in authorizedModels by exact id AND its identity comes from a trusted source listed in trustedIdentitySources. Both lists are empty until the maintainer approves them in a reviewed pull request, so every request is denied: the policy fails closed. Until a trusted source exists, enforcement stays advisory.",
+  "$comment": "Which AI models may change this repository. Read docs/engineering/agent-governance.md before editing. A model is authorised only when it is listed in authorizedModels by exact id AND its identity comes from a trusted source listed in trustedIdentitySources. Both lists are empty until the maintainer approves them in a reviewed pull request, so every request is denied: the policy fails closed. Until a trusted source exists, enforcement stays advisory. candidateModels records the maintainer's intended flagship models; a candidate authorises nothing.",
   "version": 1,
   "enforcement": "advisory",
   "defaultDecision": "deny",
@@ -7,10 +7,22 @@
   "authorizedModels": [],
   "candidateModels": [
     {
-      "provider": "anthropic",
-      "model": "claude-opus",
+      "provider": "openai",
+      "family": "gpt",
       "status": "proposed",
-      "note": "Model family the maintainer used for the PR #49 foundation audit. Not authorised: no exact model id is pinned and no trusted identity source exists."
+      "note": "The flagship GPT model used through Codex. Not authorised: the exact model id has not been verified and pinned, and no trusted identity source exists."
+    },
+    {
+      "provider": "anthropic",
+      "family": "claude-opus",
+      "status": "proposed",
+      "note": "The Claude Opus flagship line (the maintainer named Claude Opus 5 as the intended model). Not authorised: the maintainer has not verified its availability or pinned an exact model id, and no trusted identity source exists."
+    },
+    {
+      "provider": "fable",
+      "family": "fable",
+      "status": "proposed",
+      "note": "Fable 5, as named by the maintainer. Not authorised: the provider, the model identity and its availability must be verified first, then an exact model id pinned."
     }
   ]
 }
