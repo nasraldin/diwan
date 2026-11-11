@@ -24,11 +24,11 @@ Diwan has a terminal tab that shows what a run did. The owner asked for more: a 
 | | Today |
 |---|---|
 | Terminal part | Library `86:1064` and `Terminal` in `packages/ui`: a header with a state dot and a status line, and a screen |
-| Run transcript | `TerminalView` in `apps/desktop`: xterm.js 6.0.0, input disabled, written from run events with fixed styles; raw agent output stays on the machine ([14](../14-security-and-privacy.md)) |
+| Run transcript | `TerminalView` in `apps/desktop`: xterm.js 6.0.0, input disabled, written from run events with fixed styles, in the app theme (DIW-860); raw agent output stays on the machine ([14](../14-security-and-privacy.md)) |
 | A shell the owner types into | Not built. No pseudo-terminal exists in the runner or the desktop app |
 | Taking over a run's terminal | Planned in P13 (DIW-713) |
 | Arabic in the terminal | The frame is left to right. Arabic letters in the transcript are not joined or reordered by the terminal |
-| Theme | The screen is always dark; the header uses the theme's surface colour, so in a light theme a white header sits on a dark screen. This is the fault the owner reported; DIW-860 fixes it |
+| Theme | The Terminal part and the run transcript take every colour from theme tokens and recolour in place when the theme changes (DIW-860; [what is built](#theme)). The fault the owner reported, a white header on a screen that was always dark, is fixed in the code; the S04 snapshots still show it until they are taken again on a Mac |
 
 ## What it adds
 
@@ -88,7 +88,28 @@ How this is built is in the [plan](../superpowers/plans/2026-11-11-terminal.md#t
 
 ### Theme
 
-The terminal follows the app theme. Its surface, header, text and the sixteen terminal colours come from theme tokens, with a palette per theme that meets contrast on its own surface. The library part was changed on 11 November 2026; the built component follows in DIW-860.
+The terminal follows the app theme. Its surface, header, text and the sixteen terminal colours come from theme tokens, with a palette per theme that meets contrast on its own surface. The library part was changed on 11 November 2026.
+
+**Built in DIW-860** (the read-only run transcript; the sixteen-colour palette comes with the real terminal, DIW-866):
+
+| Part | Token |
+|---|---|
+| Surface, and the xterm.js screen | `bg/surface` |
+| Border | `border/default` |
+| Header | `bg/subtle` |
+| Status line | `text/secondary` |
+| Dot | `status/running` when live, `status/idle` when read-only |
+| Command lines | `text/accent` |
+| Passes | `text/success` |
+| Failures | `text/danger` |
+| Tool calls | `text/secondary` |
+| Other output | `text/primary` |
+| Selection | `bg/muted` |
+
+- xterm.js cannot read CSS variables, so `terminalTheme` (`apps/desktop/src/renderer/terminal-theme.ts`) reads each token's value from the page and gives xterm.js a theme. It is built again when the OS appearance or contrast setting changes, or when an attribute of the root element changes (`data-theme`, an accent, an inline token). The buffer is not touched, so the content stays.
+- A token with no value falls back to the text colour, never to a fixed one. The terminal colours the transcript does not write also take the text colour.
+- Tool-call lines were faint text (SGR 2), which xterm.js draws at half opacity: 3.4:1 on the light surface. They are now bright black (SGR 90), mapped to `text/secondary`.
+- A test computes the contrast of every style the transcript writes against the surface, in every theme the tokens define, and requires 4.5:1. The colour-vision and high-contrast themes are not in `packages/tokens` yet; the test reads the list of themes from the tokens, so it covers them once they are.
 
 ### Font
 
