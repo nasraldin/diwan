@@ -39,7 +39,8 @@ Section `243:8961`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 - No results: the Exports tab with *Last 7 days*, and *Clear filters*
 - Item menu: Open, Show where it came from, Download, Add to favourites, Delete
 - Delete refused: a dialog that names the gate and the task, with *Show the gate*
+- List view: one row per file, newest first
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-802/README.md).
 
-Not designed yet: the list view, the Documents, Exports and Favourites tabs with content, search, an item's viewer, a favourite, loading, could not load, the collapsed sidebar, real previews in the tiles, and an icon for the Library (the list icon stands in).
+Not designed yet: the control that switches between grid and list, the Documents, Exports and Favourites tabs with content, search, an item's viewer, a favourite, loading, could not load, the collapsed sidebar, real previews in the tiles, and an icon for the Library (the list icon stands in).

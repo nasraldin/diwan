@@ -11,6 +11,7 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 | Library, no results: Exports with *Last 7 days*, *Clear filters* | same section | `291:11023` | `291:11222` | `291:11421` | `291:11620` |
 | Library, item menu: open, show where it came from, download, favourite, delete | same section | `294:11500` | `294:11848` | `294:12205` | `294:12570` |
 | Library, delete refused: names the gate and the task, *Show the gate* | same section | `294:11779` | `294:12121` | `294:12484` | `294:12843` |
+| Library, list view: one row per file with where it came from and its date, newest first | same section | `300:13258` | `300:13537` | `300:13816` | `300:14095` |
 
 The Library frames add a **Library** item to the sidebar after Usage.
 
@@ -26,7 +27,7 @@ Looked at Activity in EN·Light and AR·Dark (the activity card had collapsed to
 
 - Activity: the weekly and cumulative views, a day selected with its runs, empty, loading, could not load, the table view for screen readers, each theme.
 - "How you work" with the model line absent, and the skills and connections lines.
-- Library: the list view, the other three tabs with content, search, an item's viewer, a favourite shown on an item. The item menu is built from Menu Items in a local frame. The library's Library Item now has a *More* button in the corner of its preview (property *Show more*, on by default; [image](library-item-more-button.png)); it appears in the screens after the library is published.
+- Library: the control that switches between grid and list (the list view itself is drawn, looked at in EN·Dark and AR·Light: [image](library-list-en-dark.png); its dates were first assigned by position and did not match the files, which was corrected), the other three tabs with content, search, an item's viewer, a favourite shown on an item. The item menu is built from Menu Items in a local frame. The library's Library Item now has a *More* button in the corner of its preview (property *Show more*, on by default; [image](library-item-more-button.png)); it appears in the screens after the library is published.
 
 The item menu and the refused delete were looked at in EN·Light ([menu](library-item-menu-en-light.png), [refused](library-delete-refused-en-light.png)) and the refused delete in AR·Dark; the rest were not looked at one by one.
 
