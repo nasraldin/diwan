@@ -23,7 +23,13 @@ Page **03 · Task detail**, a new row *Discussion*: EN·Light `285:21615`, EN·D
 - **Mention picker** (`287:23294`, `287:24036`, `287:24732`, `287:25474`): typing @ lists people and agents; a person without access to the project is shown and cannot be chosen; an agent says what mentioning it does. Looked at EN·Light (`mention-picker-en-light.png`).
 - **A thread on a diff line already exists** in the Diff screens (the reviewer's inline comment with reply and resolve). A second, separate thread drawn above the diff duplicated it and was removed. The inline comment is the pattern for diff-line threads.
 
-Still to draw: a thread on a run.
+## Third screen: a thread on a line of a run's diff
+
+Page **04 · Agents & Runs**, section `101:53202`, a new last row *S04 · Run · Files · Thread on a line*: EN·Light `292:22107`, EN·Dark `292:22370`, AR·Light `292:23091`, AR·Dark `292:23888`. The Files changed tab is scrolled to the diff of `refund.ts`; under it sits the open thread on line 128 (a person, the agent's reply, a mention, Resolve) and its reply field, above the run's own composer. Looked at EN·Light and AR·Dark ([1](thread-on-a-line-en-light.png), [2](thread-on-a-line-ar-dark.png)).
+
+Two faults were found and fixed while drawing it: the thread named `cancel.ts`, line 42, while the diff shown was `refund.ts`; and the reply field ran into the composer, so the frame shows the tab scrolled past the file list.
+
+The thread sits under the whole hunk, not between line 128 and line 129; a thread opened between two lines of a longer diff, and the marker on a line that has a thread, are still owed.
 
 ## Not done: still owed by DIW-843
 
