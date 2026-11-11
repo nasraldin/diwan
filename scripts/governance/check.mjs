@@ -62,6 +62,37 @@ for (const adapter of ADAPTERS) {
   }
 }
 
+// 1b. Code owners cover every file that governs agents (agent-governance.md §5.1). A path that
+// drops out of CODEOWNERS could be changed without the maintainer's review once main is protected.
+const CODEOWNERS = ".github/CODEOWNERS";
+const OWNED = [
+  "/AGENTS.md",
+  "/CLAUDE.md",
+  "/GEMINI.md",
+  "/.cursor/",
+  "/.github/",
+  "/config/agent-policy.json",
+  "/config/secret-scan-allowlist.json",
+  "/scripts/governance/",
+  "/docs/engineering/",
+];
+if (existsSync(join(root, CODEOWNERS))) {
+  const rules = read(CODEOWNERS)
+    .split("\n")
+    .map((line) => line.replace(/#.*/, "").trim().split(/\s+/))
+    .filter(([pattern]) => pattern.length > 0);
+  for (const [pattern, ...owners] of rules) {
+    if (owners.length === 0 || owners.some((owner) => !/^@[\w-]+(\/[\w-]+)?$/.test(owner))) {
+      report(CODEOWNERS, `${pattern} needs at least one owner written as @user or @org/team`);
+    }
+  }
+  for (const path of OWNED) {
+    if (!rules.some(([pattern]) => pattern === path)) report(CODEOWNERS, `does not list ${path}`);
+  }
+} else {
+  report(CODEOWNERS, "is missing");
+}
+
 // 2. Instruction files name only root scripts that exist.
 const scripts = new Set(Object.keys(JSON.parse(read("package.json")).scripts ?? {}));
 const PNPM_COMMANDS = new Set(["install", "add", "exec", "dlx", "run", "why", "outdated", "audit"]);
