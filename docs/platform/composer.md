@@ -1,6 +1,6 @@
 # Composer: the message box and its controls
 
-**Status:** proposed on 11 November 2026; awaiting the owner's approval. Not implemented beyond the basic text box. Community scope. Requirement FR-92. Tasks DIW-769–775, in the [implementation plan](../superpowers/plans/2026-11-11-composer.md).
+**Status:** approved target requirements (owner, 11 November 2026); not implemented beyond the basic text box. Community scope. Requirement FR-92. Tasks DIW-769–775, in the [implementation plan](../superpowers/plans/2026-11-11-composer.md).
 
 **Scope diagram:** [what each control reads and sets](#what-each-control-reads-and-sets) below. It sits in front of the [Assistant and notifications](../architecture/target-architecture.md#assistant-and-notifications-planned) components and the [supervision components](../architecture/target-architecture.md#supervision-components-planned).
 
@@ -204,14 +204,18 @@ Additive; no existing field changes meaning.
 - Dictation works with the network disabled, and is unavailable, in words, for a language without on-device support.
 - Every control works by keyboard, has a text name for a screen reader, and has snapshots in English left-to-right and Arabic right-to-left, light and dark.
 
-## Open decisions
+## Decisions
 
-1. **How a pinned model relates to quick/deep.** Proposed: Automatic keeps the quick/deep toggle; pinning a model hides it and shows effort instead. Alternative: keep both visible.
-2. **Where the pin lives.** Proposed: this conversation or this run only. Alternative: also allow a default model in the Assistant profile (it already has a provider chain).
-3. **Models a provider cannot list.** Proposed: the owner types the model id into the account. Alternative: Diwan maintains a list, which goes stale.
-4. **Dictation.** Proposed: on-device only, macOS first. Alternative: leave it to the system's own dictation key and add no button.
-5. **Attachments to a cloud provider from a local-only project.** Proposed: warn and let the owner continue. Alternative: refuse.
-6. **Enter to send.** Proposed: Enter sends, Shift+Enter is a new line, with a setting to swap them.
+Decided by the owner on 11 November 2026.
+
+1. **A pinned model and quick/deep.** Automatic keeps the quick/deep toggle. Pinning a model hides it and shows effort instead.
+2. **Where the pin lives.** This conversation or this run only. There is no saved default model.
+3. **Models a provider cannot list.** The owner types the model id into the account. Diwan keeps no list of its own.
+4. **Dictation.** On-device only, macOS first, with no network fallback.
+5. **A file from a local-only project sent to a cloud provider.** Warn, and let the owner continue.
+6. **Enter to send.** Enter sends and Shift+Enter makes a new line, with a setting to swap them.
+
+How each agent CLI lists models, sets effort and reports limits is still unverified; DIW-771 records it, and this approval does not confirm it.
 
 ## Out of scope
 

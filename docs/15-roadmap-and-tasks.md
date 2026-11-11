@@ -81,7 +81,7 @@ None of these is **Verified** or **Done**: no task has had its acceptance criter
 The order below follows from the dependencies that are written down. The owner approved it on 11 November 2026.
 
 1. **Merge PR #49**: DIW-701 and DIW-702 become Done, which unblocks every platform task.
-2. **Finish Phase 1**, which nothing else blocks: DIW-112 (workspace overview) and DIW-114 (Usage view). Beside it, on the same Run view: [run details and context usage](#run-details-and-context-usage) (DIW-758–764), then [sharing a run](#sharing-a-run) as an export file (DIW-765–767). Neither depends on later steps. Phase 1's exit criterion is a week of daily use.
+2. **Finish Phase 1**, which nothing else blocks: DIW-112 (workspace overview) and DIW-114 (Usage view). Beside it, on the same Run view: [run details and context usage](#run-details-and-context-usage) (DIW-758–764), then [sharing a run](#sharing-a-run) as an export file (DIW-765–767). Neither depends on later steps. The [composer](#composer) starts here too with DIW-769–773, which need only what is built; DIW-774 follows the Assistant (DIW-217). Phase 1's exit criterion is a week of daily use.
 3. **Close the question loop**: DIW-216, as the first slice of P06. The runner channel already supports `run.send`; only the route and UI are missing ([scenario 6](architecture/scenarios.md#6-an-agent-asks-a-question-partial)). It does not wait for P03; when P03 lands, the answer route is gated like every other run route.
 4. **Put policy in the run path**: P03 (DIW-703), then DIW-402 and DIW-403 ([the split](#decided-overlapping-phase-and-platform-tasks)), because nothing is policy-gated today ([security](architecture/security.md#where-authorisation-is-enforced)) and every later feature assumes it.
 5. Then the platform plan's [first batch](superpowers/plans/2026-11-10-platform-expansion/README.md#first-implementation-batch-after-plan-review): P07, P26, P08, P09–P10, P06.
@@ -562,19 +562,19 @@ Approved by the owner on 11 November 2026 for the export file, from the request 
 | DIW-767 | Approved | Export a run to one self-contained HTML file from the desktop app | DIW-765, DIW-766 | M |
 | DIW-768 | Deferred by the owner, 11 November 2026; if reopened it needs an accepted ADR first | Share links: expiring, revocable, served by a public read-only route | DIW-767 | M |
 
-## Composer (proposed)
+## Composer
 
-Proposed on 11 November 2026, from the owner's request to check Diwan's message box against the one coding tools have. **Not approved yet**: the [specification](platform/composer.md) (FR-92) has six open decisions. Today a basic `Composer` exists in `packages/ui` and the Assistant's composer is designed ([S16](screens/S16-assistant.md)); the model picker, effort, limits, commands, connections and the autonomy indicator were neither specified nor built. Because Diwan supervises agents from several providers, every model, effort level and limit shown comes from the owner's own accounts. The [plan](superpowers/plans/2026-11-11-composer.md) holds each task's detail and order.
+Approved by the owner on 11 November 2026, from the request to check Diwan's message box against the one coding tools have. Not built. The [specification](platform/composer.md) (FR-92) records the owner's six decisions. Today a basic `Composer` exists in `packages/ui` and the Assistant's composer is designed ([S16](screens/S16-assistant.md)); the model picker, effort, limits, commands, connections and the autonomy indicator were neither specified nor built. Because Diwan supervises agents from several providers, every model, effort level and limit shown comes from the owner's own accounts. The [plan](superpowers/plans/2026-11-11-composer.md) holds each task's detail and order.
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-769 | Proposed | Design the composer controls: model, effort, limits, where, scope, attachments, commands, connections, autonomy; every state, EN/AR | Specification approved | M |
-| DIW-770 | Proposed | Contracts: `ProviderModel`, `AccountLimitWindow`, `ModelChoice`; a model on `StartRunRequest` and `RunSpec` | Specification approved | S |
-| DIW-771 | Proposed | Adapters and the runner scan report each account's models, options and limit readings, and start a run with a chosen model and effort | DIW-770 | M |
-| DIW-772 | Proposed | Server stores what accounts offer, validates every choice and records it on the run | DIW-770, DIW-771 | M |
-| DIW-773 | Proposed | The composer component (multiline, drafts, Stop, control row) and starting a run with it: model, effort, limits, where | DIW-769, DIW-772 | M |
-| DIW-774 | Proposed | The Assistant's composer: scope, attachments, `/` commands, connection switches, the autonomy chip | DIW-773, DIW-217; DIW-501 for commands and connections | M |
-| DIW-775 | Proposed | Dictation on macOS, on-device only | DIW-773 | S |
+| DIW-769 | Approved | Design the composer controls: model, effort, limits, where, scope, attachments, commands, connections, autonomy; every state, EN/AR | — | M |
+| DIW-770 | Approved | Contracts: `ProviderModel`, `AccountLimitWindow`, `ModelChoice`; a model on `StartRunRequest` and `RunSpec` | — | S |
+| DIW-771 | Approved | Adapters and the runner scan report each account's models, options and limit readings, and start a run with a chosen model and effort | DIW-770 | M |
+| DIW-772 | Approved | Server stores what accounts offer, validates every choice and records it on the run | DIW-770, DIW-771 | M |
+| DIW-773 | Approved | The composer component (multiline, drafts, Stop, control row) and starting a run with it: model, effort, limits, where | DIW-769, DIW-772 | M |
+| DIW-774 | Approved | The Assistant's composer: scope, attachments, `/` commands, connection switches, the autonomy chip | DIW-773, DIW-217; DIW-501 for commands and connections | M |
+| DIW-775 | Approved | Dictation on macOS, on-device only | DIW-773 | S |
 
 DIW-769 and DIW-770 can start together. DIW-773 is useful before the Assistant exists: it lets the owner start a run with a chosen model and see the account's limits. DIW-774 waits for the Assistant.
 
