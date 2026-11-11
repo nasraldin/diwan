@@ -9,10 +9,12 @@ flowchart TB
   subgraph server["apps/server"]
     http["http/<br/>route registration, Zod validation,<br/>origin and host checks, error codes"]
     auth["auth/<br/>password, passkeys, TOTP, recovery codes,<br/>sessions, secrets, setup code"]
-    routes["routes/<br/>auth, owner, devices, runners, runs,<br/>workspaces, events, system"]
+    routes["routes/<br/>auth, owner, devices, runners, runs,<br/>usage, workspaces, events, system"]
     hub["runners/hub.ts<br/>RunnerHub: connections, commands,<br/>run ownership"]
     runs["runs/<br/>store, projection (applyRunEvent),<br/>reconcile"]
     events["events/<br/>EventLog.append, notifier"]
+    usage["usage/<br/>store, summary by day and account,<br/>period"]
+    workspaces["workspaces/<br/>store"]
     db["db/<br/>Drizzle schema, migrations"]
     embedded["embedded/<br/>child-process entry for the desktop"]
   end
@@ -22,6 +24,10 @@ flowchart TB
   routes --> auth
   routes --> runs
   routes --> hub
+  routes --> usage
+  routes --> workspaces
+  usage --> db
+  workspaces --> db
   hub --> events
   hub --> runs
   runs --> events

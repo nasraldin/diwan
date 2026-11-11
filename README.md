@@ -17,7 +17,7 @@ Community must remain complete on its own, with no commercial limits on users, p
 
 Start with the [vision](docs/01-vision-and-principles.md), [edition boundary](docs/23-editions-and-commercial-boundary.md) and [delivery plan](docs/15-roadmap-and-tasks.md#community-and-enterprise-delivery-track).
 
-> **Status: early development.** Phase 1 (Foundation) is in progress. There is no release or installer yet. The desktop app has first-run setup, sign-in, Home and Run views; the rest of the interface is still in development. Read [What works today](#what-works-today) before you try it.
+> **Status: early development.** Phase 1 (Foundation) is in progress. There is no release or installer yet. The desktop app has first-run setup, sign-in, and the Home, Run and Usage views; the rest of the interface is still in development. Read [What works today](#what-works-today) before you try it.
 
 ## Why Diwan exists
 
@@ -60,13 +60,13 @@ Phase 1 builds the foundation. The following implementations are present in sour
 - **Embedded control plane:** the Electron desktop app starts the server, an embedded Postgres and a Temporal dev server by itself, with no Docker. It can be packaged as an ad-hoc signed macOS app.
 - **Runner daemon:** registers a machine, sends heartbeats, scans the installed agent CLIs, creates the home folder, runs agents and streams their logs.
 - **Adapters:** Claude Code and Codex, with live events, token usage and rate-limit detection.
-- **Desktop UI:** first-run setup and sign-in (S12), Home’s Running now section and a Run view with timeline, read-only terminal, changed-file list, pause, resume, retry and stop. Both guided layouts and EN/AR × light/dark are implemented; the screen specs list remaining features.
+- **Desktop UI:** first-run setup and sign-in (S12), Home’s Running now section and a Run view with timeline, read-only terminal, changed-file list, pause, resume, retry and stop; a Usage view for today by account (DIW-114). Both guided layouts and EN/AR × light/dark are implemented; the screen specs list remaining features.
 - **Policy and text validation:** a standalone deterministic policy engine and the catalog validator. Policy decisions are not yet integrated into the application’s run path; runtime custom text and language packs are not built.
 - **Server deploy:** Docker Compose for Postgres, Temporal and the API, with nightly backups ([deploy/README.md](deploy/README.md)).
 
 Temporal’s open-source server can be self-hosted in production without a paid Temporal licence. The desktop currently embeds its development server; production uses a properly configured self-hosted service or optional Temporal Cloud. See [deployment and licensing](docs/13-tech-stack.md#temporal-production-use-and-licensing).
 
-Not built yet: workspace setup/overview (DIW-112), the Usage view (DIW-114), projects, the board, the Assistant, mobile/web apps, notification routing and delivery, and the Notch. Temporal workflows, code-host connectors and the main `diwan` CLI are scaffold packages; automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
+Not built yet: workspace setup/overview (DIW-112), the rest of the Usage view (period filter, charts and budgets: DIW-507), projects, the board, the Assistant, mobile/web apps, notification routing and delivery, and the Notch. Temporal workflows, code-host connectors and the main `diwan` CLI are scaffold packages; automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
 
 ## Quick start (for contributors)
 
