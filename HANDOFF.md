@@ -5,7 +5,7 @@ PR #49 carries three pieces of owner-approved work, all documentation, governanc
 
 1. Implementation-status corrections and the Community/Enterprise vision (ADR-0016, docs/23–24).
 2. The approved platform plan: ADR-0017–0019, FR-64–89, the `docs/platform/` specifications, DIW-701–744 and plans P01–P44.
-3. The repository foundation audit (11 November 2026): one agent instruction source, model authorisation policy, engineering and secure-development standards, skills governance, architecture diagrams, roadmap status and dependency graph, the PR template and `pnpm check:governance` in CI.
+3. The repository foundation audit (11 November 2026, two passes): one agent instruction source, model authorisation policy, engineering and secure-development standards, skills governance, architecture diagrams, roadmap status and dependency graph, the PR template and `pnpm check:governance` in CI.
 
 Branch: `docs/implementation-status-alignment` (worktree `~/Sources/diwan-wt/pr-49`). Open, not merged.
 
@@ -19,10 +19,22 @@ Branch: `docs/implementation-status-alignment` (worktree `~/Sources/diwan-wt/pr-
 - **Checks:** `pnpm check:governance` (in `pnpm verify` and the CI `verify` job) checks instruction adapters, root scripts named in instructions, the policy, local Markdown links, Mermaid blocks, the diagram index and the plan graph; 11 `node:test` cases cover the policy.
 - **PR template:** requirement/ADR/diagram links, scope and exclusions, self-review, security, and the agent and model used.
 
+## Done in the second audit pass (11 November 2026)
+
+A second session audited the first pass against the full mission and closed these gaps:
+
+- **Plans no longer require an unreviewed skill.** All 17 plan files told the implementer to use a third-party skill set, and the platform plans recommended subagent-driven development, against the skills policy and the no-delegated-writes rule. The headers now point at `AGENTS.md`; a check rejects a plan that requires a skill.
+- **Standards.** `engineering-standards.md` now carries the simplicity rules, the dependency questions, code quality, test levels, the self-review and the Definition of Done. New `documentation-standards.md`: where each kind of truth lives, which document wins, statuses, what a ready task contains, and the diagram rules.
+- **Agent rules.** `AGENTS.md` gains the before/while/after procedure (find the task, read its plan and diagrams, check the tree), the stop rule for an unauthorised session, and multi-agent ownership. `agent-governance.md` gains the order of authority, how each tool loads the rules and what was verified, the candidate model table, authorisation by kind of work, the policy test table and its limits, and how to add a tool or scoped instructions (none needed today).
+- **Model policy.** Candidates now record the owner's three intended flagship lines by family; none is authorised. 16 policy tests (was 11).
+- **Diagrams.** New pages: `target-architecture.md` (target containers, supervision, Assistant and notifications), `platform-features.md` (one scope diagram per platform domain) and `traceability.md` (component → specification → plan → task → tests, with a scope diagram for each of P01–P44). Added: a scenario index and four planned scenarios; provider account, runner connection, session and task status lifecycles; where authorisation is enforced, where each secret lives and the repository's own agent trust model; data ownership. Every platform specification links its diagram. 51 diagrams in all.
+- **Roadmap.** docs/15 gains statuses for the phase tasks (DIW-113 is Needs rework: implemented in part; nothing is Verified), "What to build next", the open decision on overlapping phase and platform tasks, and Proposed tasks DIW-752–756.
+- **Checks.** `pnpm check:governance` now also checks heading anchors in links, Mermaid keyword node names, plan task completeness, task and specification links to diagrams, scoped instruction files, and scans tracked files for credentials in well-known formats. CI runs `pnpm audit --prod`.
+- **ADR-0017–0019:** each had the same copied "Alternatives considered"; they now name the alternatives their own context mentions.
+
 ## Verification
-- Baseline before the audit changes: `pnpm install --frozen-lockfile && pnpm verify` passed (49 of 49 Turborepo tasks, exit 0, 5 min 20 s, macOS).
-- After the changes: see the PR #49 description for the final `pnpm verify` and `pnpm check:governance` results.
-- All 24 new or changed Mermaid diagrams rendered with `@mermaid-js/mermaid-cli` 11 (run once with npx outside the repository, not a dependency); the run lifecycle and dependency graph were checked visually.
+- First pass, macOS: `pnpm install --frozen-lockfile && pnpm verify` passed before and after its changes (49 of 49 Turborepo tasks).
+- Second pass, Linux container as root, Node 26.13.0: `pnpm check:governance` passes (137 Markdown files, 44 plan tasks, 16 of 16 policy tests); `pnpm audit --prod` reports no known vulnerabilities; all 51 Mermaid diagrams parse and render with Mermaid 11 in Chromium (run from a scratch folder, not a dependency), and the new ones were looked at. See the PR description for the build, lint, typecheck and test result in that container: the server tests cannot start their embedded PostgreSQL as root (DIW-756), which this branch does not change.
 - `pnpm verify` on macOS rewrites about 200 desktop snapshot images; they were restored, not committed (DIW-751).
 
 ## Decisions
@@ -34,7 +46,9 @@ Branch: `docs/implementation-status-alignment` (worktree `~/Sources/diwan-wt/pr-
 
 ## Next
 - Owner review of PR #49: https://github.com/nasraldin/diwan/pull/49.
-- Owner decisions on Proposed tasks DIW-745–751 (secret scanning, dependency audit, CodeQL, branch protection, trusted agent identity, the OWASP skill, snapshot churn).
+- Owner decisions on Proposed tasks DIW-745–756, first of all DIW-752: how overlapping phase and platform tasks are delivered (docs/15 › Open decision).
+- Owner approval of the two CI changes in this PR: the dependency audit step and the wider governance check.
+- Re-verify the Codex, Gemini CLI, Copilot and Cursor rows in agent governance §1 (DIW-755): only Claude Code's was checked against its documentation.
 - Remove root `HANDOFF.md` in a final commit once the PR is otherwise ready to merge.
 
 ## Open implementation decisions
