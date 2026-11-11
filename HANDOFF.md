@@ -28,9 +28,19 @@ A second session audited the first pass against the full mission and closed thes
 - **Agent rules.** `AGENTS.md` gains the before/while/after procedure (find the task, read its plan and diagrams, check the tree), the stop rule for an unauthorised session, and multi-agent ownership. `agent-governance.md` gains the order of authority, how each tool loads the rules and what was verified, the candidate model table, authorisation by kind of work, the policy test table and its limits, and how to add a tool or scoped instructions (none needed today).
 - **Model policy.** Candidates now record the owner's three intended flagship lines by family; none is authorised. 16 policy tests (was 11).
 - **Diagrams.** New pages: `target-architecture.md` (target containers, supervision, Assistant and notifications), `platform-features.md` (one scope diagram per platform domain) and `traceability.md` (component → specification → plan → task → tests, with a scope diagram for each of P01–P44). Added: a scenario index and four planned scenarios; provider account, runner connection, session and task status lifecycles; where authorisation is enforced, where each secret lives and the repository's own agent trust model; data ownership. Every platform specification links its diagram. 51 diagrams in all.
-- **Roadmap.** docs/15 gains statuses for the phase tasks (DIW-113 is Needs rework: implemented in part; nothing is Verified), "What to build next", the open decision on overlapping phase and platform tasks, and Proposed tasks DIW-752–756.
+- **Roadmap.** docs/15 gains statuses for the phase tasks (nothing is Verified), "What to build next", and follow-up tasks DIW-745–756.
 - **Checks.** `pnpm check:governance` now also checks heading anchors in links, Mermaid keyword node names, plan task completeness, task and specification links to diagrams, scoped instruction files, and scans tracked files for credentials in well-known formats. CI runs `pnpm audit --prod`.
 - **ADR-0017–0019:** each had the same copied "Alternatives considered"; they now name the alternatives their own context mentions.
+
+## Owner decisions applied (11 November 2026)
+
+The owner accepted the audit's recommendations, and they are applied in docs/15 and the plans:
+
+- **Overlapping tasks (DIW-752, done).** Each piece of work is delivered once. No earlier task was covered in full by a platform task, so scopes are divided: DIW-216 is the first slice of P06 and DIW-217 of P05; DIW-209 is narrowed to the board screen on P04; DIW-402 and DIW-403 follow P03; DIW-406 keeps the reviewer stage, and its QA stage and gate are superseded by P18, which gained that criterion.
+- **P03 corrected:** its approval step named states that are not in the contract; it now uses the existing `ApprovalState` values.
+- **DIW-113 is Implemented, not Needs rework.** The audit's first reading was wrong: the unbuilt sections of S01 and S04 belong to later tasks, now mapped in docs/15. DIW-753 is cancelled.
+- **Build order approved:** docs/15 › What to build next.
+- **CI changes approved** (dependency audit, wider governance check), and follow-up tasks DIW-745–756 approved; DIW-748 stays blocked on the GitHub plan.
 
 ## Verification
 - First pass, macOS: `pnpm install --frozen-lockfile && pnpm verify` passed before and after its changes (49 of 49 Turborepo tasks).
@@ -46,8 +56,7 @@ A second session audited the first pass against the full mission and closed thes
 
 ## Next
 - Owner review of PR #49: https://github.com/nasraldin/diwan/pull/49.
-- Owner decisions on Proposed tasks DIW-745–756, first of all DIW-752: how overlapping phase and platform tasks are delivered (docs/15 › Open decision).
-- Owner approval of the two CI changes in this PR: the dependency audit step and the wider governance check.
+- Start the next task from docs/15 › What to build next, each in its own pull request.
 - Re-verify the Codex, Gemini CLI, Copilot and Cursor rows in agent governance §1 (DIW-755): only Claude Code's was checked against its documentation.
 - Remove root `HANDOFF.md` in a final commit once the PR is otherwise ready to merge.
 

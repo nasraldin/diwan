@@ -32,7 +32,7 @@ The same rules bind the agents that build this repository and the design of the 
 
 ## 4. Controls, in the order they become necessary
 
-Diwan does not build security tooling it can adopt. Controls are added when the code they protect exists; each row not in place is a follow-up task in [docs/15](../15-roadmap-and-tasks.md#proposed-follow-up-tasks).
+Diwan does not build security tooling it can adopt. Controls are added when the code they protect exists; each row not in place is a follow-up task in [docs/15](../15-roadmap-and-tasks.md#audit-follow-up-tasks).
 
 | Control | When it is needed | State |
 |---|---|---|

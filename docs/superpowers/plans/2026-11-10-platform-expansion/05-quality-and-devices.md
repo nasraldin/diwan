@@ -158,6 +158,7 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 **Depends on:** P05, P16, P17
 **Traceability:** REV-18/19/21; DIW-403/405/406/408/409
+**Scope against earlier tasks:** this task supersedes DIW-406's QA stage and Definition of Done gate. DIW-406 keeps the reviewer stage. ([decision](../../../15-roadmap-and-tasks.md#decided-overlapping-phase-and-platform-tasks))
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
 
 ### Files and ownership
@@ -183,6 +184,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - stale_commit_evidence_blocks_gate: prior passing test is insufficient after incompatible changes.
 - fix_loop_stops_at_configured_budget: original failure remains and user receives an escalation.
 - different_attempt_verifier_required: implementer alone cannot approve its material fix.
+- awaiting_you_requires_ci_review_and_evidence: a work item reaches Awaiting You only with green CI, a recorded review and evidence for every acceptance criterion (moved from DIW-406).
 
 ### Implementation steps
 

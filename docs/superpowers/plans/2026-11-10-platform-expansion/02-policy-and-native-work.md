@@ -48,6 +48,7 @@ Make project work and supervisor actions pass deterministic authorisation before
 
 **Depends on:** P02 policy specification
 **Traceability:** REV-19/20; DIW-401/402/403/409
+**Scope against earlier tasks:** this task owns the action request, grant, mandatory constraints, the stored approval and the checks at dispatch and before the runner acts. DIW-402 (agent hooks, sandbox, command and path guards) and DIW-403 (ApprovalWorkflow, timeouts, *Always allow here*, S05) follow it and are not rebuilt here. ([decision](../../../15-roadmap-and-tasks.md#decided-overlapping-phase-and-platform-tasks))
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
 
 ### Files and ownership
@@ -84,7 +85,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **5.** Persist scoped approvals with authenticated approver identity and single-use/idempotent consumption where required.
 - [ ] **6.** Use authenticated transport for grants, verify issuer/audience and prevent replay; offline validation requires an explicit trust/expiry rule.
 - [ ] **7.** Wire server dispatch and runner pre-execution checks. Recheck destructive/privilege-changing actions at the side-effect boundary.
-- [ ] **8.** Persist approval REQUESTED/APPROVED/REJECTED/EXPIRED/CANCELLED transitions and re-evaluate authentic role, exact input, policy/version and expiry at consumption. Invalid/stale input produces a fresh approval request, never an implicit allow.
+- [ ] **8.** Persist approval transitions with the existing `ApprovalState` values (`pending`, `approved`, `denied`, `expired`, `auto_approved`, `escalated`: [04 §5](../../../04-domain-model.md#5-code-identifiers-packagescontracts)); a new state, such as one for a withdrawn request, needs a reviewed contract change first. Re-evaluate authentic role, exact input, policy/version and expiry at consumption. Invalid/stale input produces a fresh approval request, never an implicit allow.
 - [ ] **9.** Run `pnpm --filter @diwan/policy exec vitest run src/enforce.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **10.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
 - [ ] **11.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).
@@ -99,6 +100,7 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 **Depends on:** P02
 **Traceability:** REV-37; DIW-205/209/215/405
+**Scope against earlier tasks:** this task owns contracts, storage, rules, claims and readiness. The board screen is DIW-209, built on these routes afterwards. ([decision](../../../15-roadmap-and-tasks.md#decided-overlapping-phase-and-platform-tasks))
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
 
 ### Files and ownership
@@ -150,6 +152,7 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 **Depends on:** P03, P04, P24 for evidence retrieval
 **Traceability:** REV-18/36/46; DIW-217–220/405/409/509
+**Scope against earlier tasks:** DIW-217 (read tools, conversation store, panel S16) is this task's first slice and does not wait for P24. DIW-218–220 stay separate; this task preserves basic mode and does not build it. ([decision](../../../15-roadmap-and-tasks.md#decided-overlapping-phase-and-platform-tasks))
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
 
 ### Files and ownership
@@ -199,6 +202,7 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 
 **Depends on:** P03; P08 before default isolated execution
 **Traceability:** REV-06; DIW-113/201–203/214–216
+**Scope against earlier tasks:** DIW-216 (answer route, composer, Waiting for an answer) is this task's first slice and does not wait for P03. DIW-214 owns code-host webhooks and CI status; this task uses them. ([decision](../../../15-roadmap-and-tasks.md#decided-overlapping-phase-and-platform-tasks))
 **Review unit:** one independently reviewable delivery slice; split provider/engine expansion into child tasks before execution if it exceeds a focused PR.
 
 ### Files and ownership
