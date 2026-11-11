@@ -50,6 +50,22 @@ Looked at the first in EN·Light and the second in AR·Dark ([1](settings-termin
 
 Not drawn: the open menus (theme, font, shell), the font refused for not being monospace, the reset confirmation.
 
+## The terminal panel
+
+Desktop App › 04 · Agents & Runs, a new section **S25 · Terminal panel** `308:23636`. The panel is docked at the bottom of the content area, here over the Board, and keeps the sidebar and toolbar in place.
+
+| Screen | EN·Light | EN·Dark | AR·Light | AR·Dark |
+|---|---|---|---|---|
+| Panel: three tabs named by where they run, new terminal, close; a shell in the project with Arabic file names and an Arabic commit message | `308:23637` | `308:23776` | `308:23911` | `308:24049` |
+| New terminal menu: in this project, in a run's workspace, on a machine, choose a folder | `308:24184` | `308:24363` | `308:24539` | `308:24718` |
+| Disconnected: the machine's tab selected, a notice that the screen is kept and the shell is rejoined if it still runs, *New terminal* | `308:24894` | `308:25041` | `308:25186` | `308:25333` |
+
+Looked at the menu in EN·Light and the disconnected state in AR·Dark ([1](panel-new-terminal-menu-en-light.png), [2](panel-disconnected-ar-dark.png)). In Arabic the tabs start from the right and close sits at the left, while the terminal itself stays left to right.
+
+Decisions made while drawing, for the owner to confirm: the panel is docked at the bottom of whatever page is open, not a page of its own; a tab is named by its place (project, run, machine), with the shell and folder in the terminal's header.
+
+Not drawn: starting, ended with an exit status, refused by policy, the paste confirmation, the link confirmation, hidden direction characters shown, a resized or full-height panel, and the panel beside the Run view's own Terminal tab. The tab bar and the menu are local frames built from library parts, not a library part of their own.
+
 ## The canvas was arranged (11 November 2026)
 
 The owner reported boards lying on top of each other. Cause: sections had been grown as rows were added, without moving the section below, and one row was placed 120 px under another.
