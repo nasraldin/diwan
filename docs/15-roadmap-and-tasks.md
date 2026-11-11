@@ -640,25 +640,25 @@ The owner asked for nothing to be missed from idea to running product. [Coverage
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
 | | | **Security of the projects Diwan builds** (FR-97) | | |
-| DIW-816 | Approved | Design the security views | — | M |
+| DIW-816 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-816/README.md)); its other states and its place in the app are owed | Design the security views | — | M |
 | DIW-817 | Approved | Choose the scanners and define findings and scans | — | M |
 | DIW-818 | Approved | Scan for secrets before every push | DIW-817; DIW-402 | M |
 | DIW-819 | Approved | Dependency, code and licence scans, findings and their work items | DIW-817; P16, P26, DIW-214, P04 | M |
 | DIW-820 | Approved | Gates on findings, waivers and the bill of materials | DIW-819; P18, P34, P03 | M |
 | | | **Automations** (FR-98) | | |
-| DIW-821 | Approved | Design automations | — | M |
+| DIW-821 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-821/README.md)); its other states and its place in the app are owed | Design automations | — | M |
 | DIW-822 | Approved | The automation model and its policy actions | P03 | S |
 | DIW-823 | Approved | Schedules on the workflow engine | DIW-822; the first running workflow (DIW-206) | S |
 | DIW-824 | Approved | Event triggers, with loop and duplicate protection | DIW-822; DIW-214 for code host events | M |
 | DIW-825 | Approved | Actions, limits, budgets and templates | DIW-823, DIW-824; P04, DIW-507 | M |
 | | | **Specifications** (FR-99) | | |
-| DIW-826 | Approved | Design specifications | — | M |
+| DIW-826 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-826/README.md)); its other states and its place in the app are owed | Design specifications | — | M |
 | DIW-827 | Approved | The convention and the index | DIW-205 | M |
 | DIW-828 | Approved | Draft with the Assistant, review and approve | DIW-827; DIW-217, DIW-214 | S |
 | DIW-829 | Approved | From an approved specification to linked work | DIW-828; DIW-405, P04 | S |
 | DIW-830 | Approved | Change flags and coverage | DIW-829 | M |
 | | | **Operating the delivered product** (FR-100) | | |
-| DIW-831 | Approved | Design health, incidents and runbooks | — | M |
+| DIW-831 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-831/README.md)); its other states and its place in the app are owed | Design health, incidents and runbooks | — | M |
 | DIW-832 | Approved | Signals: health checks and alert webhooks | P33 | S |
 | DIW-833 | Approved | Incidents and their lifecycle | DIW-832; P03 | S |
 | DIW-834 | Approved | Timeline and the linked work item | DIW-833; P04, P34 | S |
@@ -669,11 +669,11 @@ The owner asked for nothing to be missed from idea to running product. [Coverage
 | DIW-838 | Approved | The change log | P34, P04 | S |
 | DIW-839 | Approved | Release notes: draft, edit, approve | DIW-838; DIW-217 | S |
 | | | **How well agents do** (FR-102) | | |
-| DIW-840 | Approved | Design the agent figures and suggestions | — | M |
+| DIW-840 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-840/README.md)); its other states and its place in the app are owed | Design the agent figures and suggestions | — | M |
 | DIW-841 | Approved | The performance roll-up and figures | DIW-840; DIW-760, DIW-406 | M |
 | DIW-842 | Approved | Suggestions for a profile's chain | DIW-841 | S |
 | | | **Discussion** (FR-103) | | |
-| DIW-843 | Approved | Design threads, comments and mentions | — | M |
+| DIW-843 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-843/README.md)); its other states and its place in the app are owed | Design threads, comments and mentions | — | M |
 | DIW-844 | Approved | Threads and comments | DIW-843; P04 | M |
 | DIW-845 | Approved | Mentions of people | DIW-844; DIW-301, P14 | S |
 | DIW-846 | Approved | Mentions of an agent | DIW-844; P03, DIW-773 | S |
