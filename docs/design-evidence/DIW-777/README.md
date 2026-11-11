@@ -31,7 +31,7 @@ Looked at *Sign-in and security* EN·Light (`sign-in-and-security-en-light.png`)
 | Passkeys: each with when it was added and last used, rename, remove, add; why the last one cannot be removed | `271:47844` | `271:48144` | `271:48442` | `271:48669` |
 | Devices and sessions: this device, others with platform, first sign-in, last active and address, a stale one, sign out everywhere else | `271:48894` | `271:49196` | `271:49498` | `271:49727` |
 
-Built from *Settings Control Row*. Looked at Devices (EN·Light) and Passkeys (AR·Light). How one gets back to the section (a back control) is not drawn; the path is shown as text under the title.
+Built from *Settings Control Row*. Looked at Devices (EN·Light) and Passkeys (AR·Light). Each has a back button at the leading edge of the close row (`passkeys-back-en-light.png`); in Arabic it sits on the right and points right.
 
 ## Not done
 

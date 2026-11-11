@@ -104,6 +104,8 @@ Typing `/` at the start of a message opens a menu.
 
 Which tool servers and connectors the supervisor may use for this conversation.
 
+- Opened from the composer's add (+) menu, beside attaching a file, a task or a screenshot; the menu shows how many connections are on.
+
 - Lists only connections that are already set up and allowed for this scope. Each has a switch; turning one off narrows this conversation and nothing else.
 - Turning on a connection that is not yet allowed is not possible here: **Manage** opens the settings where it is added and approved.
 - Each shows its state: connected, needs sign-in, failed.

@@ -53,11 +53,10 @@ The effort level names (Low, Medium, High, Max) are examples: each provider's ow
 
 Looked at the autonomy explanation (EN·Light) and connections (AR·Dark). The scope menu was not looked at. A check found no text outside any of the twelve menus.
 
-Found: the specification names a Connections control, but the composer part has no pill for it, so the menu is drawn with nothing that opens it. Where it opens from (the + button, or a pill of its own) is undecided.
+**Connections opens from the + button.** A new state, *Add menu* (`274:70513`, `274:70942`, `274:71330`, `274:71759`): attach a file, a task or a screenshot, and Connections as a submenu showing how many are on. The four standalone Connections frames are renamed *superseded by Add menu*. Looked at EN·Light (`add-menu-connections-en-light.png`). This is a design decision made here, not one the specification states; the composer specification should say it.
 
 ## Not done: still owed by DIW-769
 
-- What opens the Connections menu.
 - Attachments: the local-only warning, limits reached, an image refused by a model that cannot read images. Commands: no match, keyboard focus. Voice (listening, not available for the language).
 - A multi-line draft at its height limit, focus and disabled states.
 - The limits popover with several windows, an estimate ("≈"), "not reported", and an API-key account's budget.

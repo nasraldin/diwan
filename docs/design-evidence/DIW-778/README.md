@@ -25,7 +25,7 @@ Looked at *Autonomy and policy* EN·Light (`autonomy-and-policy-en-light.png`) a
 
 Over *Privacy and data*: EN·Light `271:49956`, EN·Dark `271:50046`, AR·Light `271:50136`, AR·Dark `271:50226`. The library *Dialog* with the erase wording. Looked at EN·Light (`erase-confirmation-en-light.png`); the first attempt had kept the dialog's old text in every variant and was corrected, and the Arabic ones were checked by reading their text back, not by eye.
 
-**Three things in it are wrong and are library gaps:** the typed confirmation the specification requires does not appear although it is switched on; the confirm button is the ordinary accent, not a danger tone; the icon is a generic box. *Dialog* needs a destructive type.
+**Corrected:** the note here first called three faults library gaps. That was wrong: the library *Dialog* already has a Destructive type with the typed confirmation, and the frames had used the Confirm type. They now use Destructive: an alert icon, "Type erase to confirm", and a danger-toned button. Looked at AR·Light (`erase-confirmation-destructive-ar-light.png`); the other three were checked by reading their text back.
 
 ## Not done
 

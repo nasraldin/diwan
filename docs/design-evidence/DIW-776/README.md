@@ -125,6 +125,13 @@ Looked at Settings Modal, Composer With Controls and Sheet once. Then the modal'
 
 Found: *Composer With Controls* has no filled state, so typed text shows in the placeholder colour.
 
+## Ninth pass: library fixes waiting for one publish
+
+- **Icon/Stop** added (key `6565f4da…`); the composer's Answering state uses it instead of a drawn square.
+- **Banner:** an Icon property, an alert icon by default for Warning and Danger (it showed a pause glyph), and a body that wraps.
+- **Activity Heatmap** description no longer says "no streak".
+- **Default tile colours:** four values darkened just enough for the white icon to reach 3 : 1 — orange in Light (`#f08c28` → `#d87e24`) and green, orange and teal in Dark. The other tiles already met it. This changes the default theme slightly on every screen that shows those tiles; it has **not been looked at on a screen**, and Figma's version history can undo it.
+
 ## Not done: still owed by DIW-776
 
 - The narrow-width layout.
