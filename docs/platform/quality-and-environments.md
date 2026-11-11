@@ -2,6 +2,8 @@
 
 **Status:** accepted Community scope; not implemented beyond the existing runner/worktree foundation. Requirements FR-65, FR-68 and FR-69. [Edition boundary](../23-editions-and-commercial-boundary.md).
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#quality-engine). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## 1. Isolated execution
 
 A git worktree separates file changes, but is not a complete operating-system isolation boundary. Community must support containers, virtual machines and remote runners for work that needs stronger isolation or a different platform.

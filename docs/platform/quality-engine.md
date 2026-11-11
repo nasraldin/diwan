@@ -2,6 +2,8 @@
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#quality-engine). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 Diwan owns QA planning and coordination while using existing test frameworks as execution tools. A person can review an AI-suggested strategy, write manual cases or ask in natural language. Plans must follow actual project requirements; unknown expected behaviour remains a question, not an invented test oracle.
 
 ## Work and evidence model

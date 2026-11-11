@@ -2,6 +2,8 @@
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#execution-environments). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 Diwan runs AI-driven coding, dependency installation, builds, tests and application processes in managed isolated environments by default. The host runs the control plane, stores persistent data/credentials and schedules resources. A git worktree is useful file separation, not an operating-system sandbox.
 
 ## Provider selection

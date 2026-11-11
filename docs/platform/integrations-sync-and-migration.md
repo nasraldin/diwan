@@ -2,6 +2,8 @@
 
 **Status:** accepted Community scope; not implemented. Requirement FR-70. The existing code-host package is a scaffold. [Edition boundary](../23-editions-and-commercial-boundary.md) · [Project lifecycle](../17-first-run-and-project-lifecycle.md).
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#connectors-sync-and-migration). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## 1. Connector responsibilities
 
 Community includes connectors for Jira, Confluence, GitHub, GitLab, Azure DevOps and Linear. Each connector states which records and operations it supports. A connector for work items does not automatically implement that service's repository, CI or document APIs.

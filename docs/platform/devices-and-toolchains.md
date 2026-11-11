@@ -2,6 +2,8 @@
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#execution-environments). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## Android
 
 Use official Android SDK command-line tools, ADB and Android Emulator, with the project's own Gradle/Flutter/React Native build configuration. Reuse existing native Espresso/Compose/Gradle Managed Device tests; Maestro/Appium adapters add supported E2E interaction. Tool setup discovers versions/acceleration, explains SDK terms/downloads, creates an appropriate AVD, boots it, waits for actual readiness, installs an app, interacts and collects evidence.

@@ -2,6 +2,8 @@
 
 **Status:** accepted Community scope; not implemented. Requirements FR-66–67. [Edition boundary](../23-editions-and-commercial-boundary.md).
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#architecture-intelligence-and-retrieval). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## 1. Code intelligence
 
 Diwan should help a person or an agent understand a codebase before changing it. Community includes a code graph, vector search, an architecture explorer and impact analysis. The useful result is an explanation tied to source, not a diagram that merely looks plausible.

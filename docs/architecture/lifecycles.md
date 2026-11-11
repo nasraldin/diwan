@@ -83,3 +83,91 @@ stateDiagram-v2
 ```
 
 Specified in [04 §3.3](../04-domain-model.md#33-approval) and [07](../07-settings-and-policies.md); approvals need the policy engine in the run path first (P03, DIW-403).
+
+## Provider account (planned transitions)
+
+The states are in the contract (`ProviderAccountState` in `packages/contracts/src/entities/provider-account.ts`) and specified in [04 §3.4](../04-domain-model.md#34-provider-account). Today an implicit `localCli` account is created from a machine's tool scan and disabled when its machine is removed; cooling and fallback are DIW-213.
+
+```mermaid
+stateDiagram-v2
+  [*] --> active: signed-in CLI found, or account added
+  active --> cooling: rate_limited, until resetAt
+  cooling --> active: reset time reached (ProviderCooldownWorkflow)
+  active --> exhausted: monthly cap reached
+  exhausted --> active: new period
+  active --> error: authentication failed
+  cooling --> error: authentication failed
+  error --> active: fixed
+  active --> disabled: owner, or machine removed
+  cooling --> disabled
+  exhausted --> disabled
+  error --> disabled
+  disabled --> active: owner enables it
+```
+
+Only an `active` account is chosen for a run or a fallback.
+
+## Runner connection (built)
+
+`RunnerState` in `packages/contracts/src/entities/runner.ts`; `apps/server/src/runners/hub.ts`; [ADR-0015](../adr/0015-runner-identity-and-channel.md).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Enrolled: one-time token used, public key registered
+  Enrolled --> offline
+  offline --> Authenticating: outbound WebSocket opens
+  Authenticating --> offline: signature wrong or no answer
+  Authenticating --> online: welcome, then hello with tools and active runs
+  online --> offline: silent for 60 s, socket closed, or server restart
+  online --> Revoked: owner removes the machine
+  offline --> Revoked: owner removes the machine
+  Revoked --> [*]
+```
+
+On `hello` the server reconciles runs ([scenario 5](scenarios.md#5-a-machine-comes-back-without-the-run-built)). Removing a machine closes its channel with 4401, disables its accounts and pauses its runs as `machine_revoked`. `draining` is in the contract for a planned graceful stop; nothing sets it yet. `Enrolled`, `Authenticating` and `Revoked` describe the channel and the `runners` row, not values of `RunnerState`.
+
+## Session (built)
+
+`apps/server/src/auth`; rules in [03 §2.1a](../03-architecture.md#21a-auth-appsserversrcauth) and [14 §3](../14-security-and-privacy.md#3-owner-authentication).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Active: sign-in with password, passkey or recovery code
+  Active --> Locked: idle for the platform's limit
+  Locked --> Active: passkey unlock
+  Active --> Active: refresh rotates the token pair
+  Active --> Ended: sign-out, device revoked, 30 days without refresh, or refresh token reused
+  Locked --> Ended: sign-out, device revoked, or expiry
+  Ended --> [*]
+```
+
+A locked session answers 401 `session_locked` on owner routes and its streams close with 4423; an ended one closes them with 4401. Credential changes also need a sign-in or unlock in the last 10 minutes (step-up).
+
+## Task status (process)
+
+How a roadmap task moves; the statuses and their evidence are in [docs/15](../15-roadmap-and-tasks.md#task-status) and [engineering standards §9](../engineering/engineering-standards.md#9-task-lifecycle).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Proposed
+  Proposed --> Approved: owner accepts
+  Proposed --> Cancelled
+  Approved --> Ready: dependencies Done, decisions settled
+  Approved --> Deferred
+  Deferred --> Approved
+  Ready --> InProgress: branch or pull request open
+  InProgress --> Blocked: cannot continue
+  Blocked --> InProgress: unblocked
+  InProgress --> Implemented: merged
+  Implemented --> Verified: every criterion has evidence
+  Verified --> Done: docs and diagrams match
+  Implemented --> NeedsRework: found wrong
+  Verified --> NeedsRework
+  Done --> NeedsRework
+  NeedsRework --> InProgress: the fixing task starts
+  Approved --> Superseded: replaced by another task
+  NeedsRework --> Superseded
+  Done --> [*]
+  Cancelled --> [*]
+  Superseded --> [*]
+```

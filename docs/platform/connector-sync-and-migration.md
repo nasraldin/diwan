@@ -2,6 +2,8 @@
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#connectors-sync-and-migration). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 The [Integration Hub overview](integrations-sync-and-migration.md) owns connector categories. This page defines execution semantics; ordinary connectors/sync/migration are Community.
 
 ## Five modes

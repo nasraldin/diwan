@@ -2,6 +2,8 @@
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#architecture-intelligence-and-retrieval). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 Exact/full-text search, semantic retrieval and graph traversal answer different questions. Exact search finds symbols/paths; vectors retrieve related concepts; Neo4j follows evidence-backed relationships. All results name project/repository/revision and source permissions. The supervisor explains evidence and uncertainty rather than treating similarity as dependency proof.
 
 Keep embeddings linked to canonical source/graph entities and model/configuration versions. Changing models invalidates incompatible vectors and schedules a rebuild. pgvector on PostgreSQL is the proposed semantic backend, not an installed dependency. sqlite-vec and a local SQLite operational-store migration are outside the approved platform direction.

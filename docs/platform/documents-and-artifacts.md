@@ -2,6 +2,8 @@
 
 **Status:** accepted Community scope; not implemented as a general file workspace. Requirement FR-71. [Edition boundary](../23-editions-and-commercial-boundary.md).
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#files-documents-and-database-studio). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## Purpose
 
 Engineering work includes specifications, office documents, screenshots, logs and test recordings as well as code. Community must let users inspect and compare those files in the context of their projects.

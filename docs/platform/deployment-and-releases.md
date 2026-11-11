@@ -2,6 +2,8 @@
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#delivery-and-releases). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## Distinct concepts
 
 | Concept | Meaning |

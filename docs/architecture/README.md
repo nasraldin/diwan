@@ -7,6 +7,7 @@ Each diagram marks what exists:
 - **built**: in the source and covered by tests;
 - **partial**: in the source, with part of its documented behaviour missing;
 - **planned**: specified, not built. Planned elements use dashed lines.
+- **proposed**: depends on a decision that is still open. The page names the decision; today that is the embeddings store ([platform features](platform-features.md#architecture-intelligence-and-retrieval)) and the open items listed under [target containers](target-architecture.md#target-containers).
 
 The [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot) has the evidence for each status.
 
@@ -16,15 +17,22 @@ The [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-
 | [Containers](containers.md) | The processes and stores that make up Diwan, built and planned | C4 level 2 |
 | [Components](components.md) | Inside the server, the runner and the desktop control plane | C4 level 3 |
 | [Deployment](deployment.md) | Where each container runs: one Mac, a server with Compose, and the multi-node target | Deployment |
-| [Data](data.md) | The PostgreSQL tables that exist today, and how they relate | Entity–relationship |
-| [Security](security.md) | Trust boundaries, what crosses them, and which controls are enforced | Trust boundaries |
-| [Lifecycles](lifecycles.md) | Run state as implemented; work item and approval states as planned | State machines |
-| [Scenarios](scenarios.md) | First run, starting a run, pause and resume, a lost machine, an agent question | Sequence |
+| [Data](data.md) | The PostgreSQL tables that exist today and how they relate; every store and what it is the authority for | Entity–relationship, data flow |
+| [Security](security.md) | Trust boundaries and what crosses them; where authorisation is enforced; where each secret lives; how agents that change this repository are controlled | Trust boundaries |
+| [Lifecycles](lifecycles.md) | Built: run, runner connection, session. Planned: work item, approval, provider account. Process: task status | State machines |
+| [Scenarios](scenarios.md) | An index of every primary journey; built: first run, enrolling a machine, starting a run, pause and resume, a lost machine, an agent question; planned: creating a project, approval, provider handoff, offline use | Sequence, flowchart |
+| [Target architecture](target-architecture.md) | The approved target: containers, the supervision components, the Assistant and notifications. Planned | C4 levels 2 and 3 |
+| [Platform feature scope](platform-features.md) | One diagram per platform domain: policy and grants, execution environments, collaboration, quality, files and databases, intelligence, delivery, connectors, editions. Planned | Mixed |
+| [Traceability](traceability.md) | Component → specification → plan → task → tests, and the scope diagram of every platform task | Tables |
 
 Other diagrams stay with the text they illustrate: the three planes and the target task flow in [03 §1](../03-architecture.md#1-three-planes) and [03 §3.1](../03-architecture.md#31-task-execution), the full target entity map in [04 §1](../04-domain-model.md#1-entity-map), the first-run steps in [17](../17-first-run-and-project-lifecycle.md), and the platform plan's task graph in [15](../15-roadmap-and-tasks.md#plan-dependency-graph).
 
+## How to read them
+
+Start at the [system context](system-context.md), then [containers](containers.md) for what exists and [target architecture](target-architecture.md) for where it is going. For a task, open [traceability](traceability.md): it names the components the task owns and its scope diagram. Then read the [lifecycle](lifecycles.md) and [scenario](scenarios.md) for the states and flows it touches, and [security](security.md) for the boundaries it crosses. The notation and rules are in [documentation standards §4](../engineering/documentation-standards.md#4-diagrams).
+
 ## Keeping them current
 
-- A pull request that changes a container, a component boundary, a table, a state or a flow updates the diagram in the same pull request ([engineering standards §3](../engineering/engineering-standards.md#3-before-you-open-or-update-a-pull-request)).
-- Diagrams are Mermaid in Markdown, so they render on GitHub and diff as text. `pnpm check:governance` checks that each block starts with a known diagram type and that this index lists every page.
+- A pull request that changes a container, a component boundary, a table, a state or a flow updates the diagram in the same pull request ([engineering standards §8](../engineering/engineering-standards.md#8-before-you-open-or-update-a-pull-request)).
+- Diagrams are Mermaid in Markdown, so they render on GitHub and diff as text. `pnpm check:governance` checks that each block starts with a known diagram type, that this index lists every page, and that every platform specification and task links a diagram. It does not render them: look at a changed diagram before you push.
 - Name things as the code and [glossary](../glossary.md) do.

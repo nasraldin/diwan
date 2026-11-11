@@ -2,6 +2,8 @@
 
 **Status:** accepted Community scope; not implemented. Requirement FR-64. [Edition boundary](../23-editions-and-commercial-boundary.md) · [Architecture](../03-architecture.md#7-community-platform-direction).
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#collaboration-and-project-authority). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## Purpose
 
 A developer can start on one machine, connect remote runners and later work with a team without changing editions. Community supports shared projects across local and remote Diwan nodes, with project roles and a clear authority for changes.

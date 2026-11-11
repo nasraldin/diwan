@@ -2,6 +2,8 @@
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#files-documents-and-database-studio). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## Discovery and permission
 
 Import can inspect code, ORM definitions, migrations, deployment manifests and explicitly supplied configuration before any database is running. Discovery is read-only and must not execute repository scripts. Parse secrets locally into secure references before sending reports to a model or index. Resolve connection network context; localhost in a container is not necessarily the host.

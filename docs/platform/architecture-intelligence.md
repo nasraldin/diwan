@@ -2,6 +2,8 @@
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
+**Scope diagram:** [platform feature scope](../architecture/platform-features.md#architecture-intelligence-and-retrieval). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
+
 ## Knowledge ownership
 
 Neo4j is the selected architecture/project graph backend. PostgreSQL remains authoritative for tasks, policies, approvals, assignments, events and indexing jobs. Project code and evidence are the basis for rebuildable knowledge; a graph does not control task locks. See [ADR-0017](../adr/0017-platform-data-and-orchestration.md).
