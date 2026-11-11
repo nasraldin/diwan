@@ -580,3 +580,4 @@ Each is its own design change, built through the official MCP from library parts
 - Final audit: 0 old notch parts, 0 temporary frames, 0 content off the grid, 0 overlaps on pages 01, 03, 04, 05, 06; spot renders in EN/AR and Light/Dark.
 - docs/22: new *Notch system* section replaces the old material, geometry, settings-layout and seamless-attachment rules.
 - Character picker order (owner): Talin, Mariam, Omar, Robot | Smiling robot, Monkey, Donkey on all 8 Character settings screens; Arabic mirrored.
+- Scrollbar (owner: it sat on top of the rows): on all 8 scrolling settings screens the scrollbar moved out of the list into the panel's side margin, 8 px beyond the rows on the end side (right in EN, left in AR); rows keep the full 624 px width on the grid.

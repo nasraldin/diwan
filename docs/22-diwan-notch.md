@@ -166,7 +166,7 @@ Use auto-layout for header rows, detail lists, document tiles, search results an
 
 Activities is the reference for every attached surface. All mockups place the display and attachment at y36, centred at x720. The camera housing comes from `Device/MacBook` in Diwan — Mockups (184×20). Notch v1 covers it, so `Show camera housing` is off; Floating v1 leaves it visible. Activity, search and settings share outward upper shoulder joins and lower curves. Expanded width is 672px; content determines height. Compact activity deliberately retains 472px width.
 
-Settings uses the Panel size with section tabs under the header, grouped controls that scroll inside the body (an alpha fade at the bottom and a thin scrollbar on the end side), a helper note and a trailing return action pinned to the bottom. Return is right in EN, left in AR.
+Settings uses the Panel size with section tabs under the header, grouped controls that scroll inside the body (an alpha fade at the bottom; a 4 px scrollbar sits in the side margin 8 px beyond the list on the end side, never over the rows, which keep the full content width), a helper note and a trailing return action pinned to the bottom. Return is right in EN, left in AR.
 
 The resting notch is the Resting shell (224×44) attached under the menu bar. In Notch v1 it covers the hardware. Floating v1 is the user-selected alternative described below. Floating character poses transition to the chosen geometry without resizing physical hardware.
 
