@@ -1,0 +1,1040 @@
+{
+  "source": "Figma Diwan — Notch, page 06: component set 'Notch Character · Full body' (169:3229), board 'Characters · Motion guide' (216:3480); 'Characters · Emotions & reactions' (233:7551); side set 'Notch Character · Side' (234:10253); 'Characters · Prayer positions' (237:9306); 'Characters · Going to the masjid' (239:9587); masjid assets (235:9484)",
+  "canvas": {
+    "width": 240,
+    "height": 420,
+    "ground": 380
+  },
+  "characters": [
+    "robot-v1",
+    "robot-v2",
+    "monkey-v1",
+    "donkey-v1",
+    "omar-v1",
+    "mariam-v1",
+    "talin-v1"
+  ],
+  "rotationSign": "Figma rotation: positive = counter-clockwise on screen. Pose angles below are 'outward' degrees; apply start side as -angle and end side as +angle. Neck and root angles are applied as-is.",
+  "joints": {
+    "root": {
+      "pivot": [
+        120,
+        302
+      ],
+      "parent": null,
+      "note": "hip centre; moves/rotates the whole body. Floor shadow is outside the root."
+    },
+    "neck": {
+      "pivot": [
+        120,
+        206
+      ],
+      "parent": "root"
+    },
+    "shoulder.start": {
+      "pivot": [
+        76,
+        222
+      ],
+      "parent": "root"
+    },
+    "elbow.start": {
+      "pivot": [
+        76,
+        266
+      ],
+      "parent": "shoulder.start"
+    },
+    "wrist.start": {
+      "pivot": [
+        76,
+        306
+      ],
+      "parent": "elbow.start",
+      "note": "monkey forearm is 50, so wrist at y 316"
+    },
+    "shoulder.end": {
+      "pivot": [
+        164,
+        222
+      ],
+      "parent": "root"
+    },
+    "elbow.end": {
+      "pivot": [
+        164,
+        266
+      ],
+      "parent": "shoulder.end"
+    },
+    "wrist.end": {
+      "pivot": [
+        164,
+        306
+      ],
+      "parent": "elbow.end"
+    },
+    "hip.start": {
+      "pivot": [
+        104,
+        302
+      ],
+      "parent": "root"
+    },
+    "knee.start": {
+      "pivot": [
+        104,
+        334
+      ],
+      "parent": "hip.start"
+    },
+    "ankle.start": {
+      "pivot": [
+        104,
+        366
+      ],
+      "parent": "knee.start"
+    },
+    "hip.end": {
+      "pivot": [
+        136,
+        302
+      ],
+      "parent": "root"
+    },
+    "knee.end": {
+      "pivot": [
+        136,
+        334
+      ],
+      "parent": "hip.end"
+    },
+    "ankle.end": {
+      "pivot": [
+        136,
+        366
+      ],
+      "parent": "knee.end"
+    },
+    "tail": {
+      "pivot": {
+        "monkey-v1": [
+          150,
+          298
+        ],
+        "donkey-v1": [
+          158,
+          296
+        ]
+      },
+      "parent": "root"
+    }
+  },
+  "drawOrder": [
+    "floor shadow",
+    "glow (satin characters)",
+    "root: tail, legs, torso, neck/head, arms"
+  ],
+  "rest": {
+    "shoulder": [
+      8,
+      8
+    ],
+    "elbow": [
+      -6,
+      -6
+    ]
+  },
+  "poses": {
+    "idle": {
+      "shoulder": [
+        8,
+        8
+      ],
+      "elbow": [
+        -6,
+        -6
+      ],
+      "note": "loop a 2 px breathe on root"
+    },
+    "walk-a": {
+      "shoulder": [
+        -6,
+        24
+      ],
+      "elbow": [
+        -10,
+        -30
+      ],
+      "hip": [
+        50,
+        0
+      ],
+      "knee": [
+        -60,
+        0
+      ],
+      "ankle": [
+        10,
+        0
+      ],
+      "rootRotate": -3
+    },
+    "walk-b": {
+      "shoulder": [
+        24,
+        -6
+      ],
+      "elbow": [
+        -30,
+        -10
+      ],
+      "hip": [
+        0,
+        50
+      ],
+      "knee": [
+        0,
+        -60
+      ],
+      "ankle": [
+        0,
+        10
+      ],
+      "rootRotate": 3,
+      "note": "loop walk-a -> walk-b, 220 ms each; translate the character while looping"
+    },
+    "run": {
+      "shoulder": [
+        -20,
+        50
+      ],
+      "elbow": [
+        -20,
+        -70
+      ],
+      "hip": [
+        65,
+        0
+      ],
+      "knee": [
+        -80,
+        0
+      ],
+      "ankle": [
+        15,
+        0
+      ],
+      "rootRotate": -6,
+      "rootY": -10,
+      "note": "mirror for the second key"
+    },
+    "jump-crouch": {
+      "shoulder": [
+        30,
+        30
+      ],
+      "elbow": [
+        10,
+        10
+      ],
+      "hip": [
+        40,
+        40
+      ],
+      "knee": [
+        -80,
+        -80
+      ],
+      "ankle": [
+        40,
+        40
+      ],
+      "rootY": 16
+    },
+    "jump-air": {
+      "shoulder": [
+        160,
+        160
+      ],
+      "elbow": [
+        10,
+        10
+      ],
+      "hip": [
+        30,
+        30
+      ],
+      "knee": [
+        -60,
+        -60
+      ],
+      "ankle": [
+        20,
+        20
+      ],
+      "rootY": -50,
+      "shadowWidth": 70
+    },
+    "wave": {
+      "shoulder": [
+        8,
+        110
+      ],
+      "elbow": [
+        -6,
+        60
+      ],
+      "neck": 6,
+      "note": "rock end elbow between 40 and 70"
+    },
+    "point": {
+      "shoulder": [
+        40,
+        90
+      ],
+      "elbow": [
+        -110,
+        0
+      ],
+      "neck": -6
+    },
+    "celebrate": {
+      "shoulder": [
+        150,
+        150
+      ],
+      "elbow": [
+        20,
+        20
+      ],
+      "hip": [
+        10,
+        10
+      ],
+      "rootY": -10
+    },
+    "think": {
+      "shoulder": [
+        -10,
+        -10
+      ],
+      "elbow": [
+        -80,
+        -160
+      ],
+      "neck": 8
+    },
+    "typing": {
+      "shoulder": [
+        10,
+        10
+      ],
+      "elbow": [
+        -100,
+        -100
+      ],
+      "note": "alternate elbows by ±8°"
+    },
+    "surprised": {
+      "shoulder": [
+        60,
+        60
+      ],
+      "elbow": [
+        60,
+        60
+      ],
+      "rootY": -6
+    },
+    "tired": {
+      "shoulder": [
+        2,
+        2
+      ],
+      "elbow": [
+        0,
+        0
+      ],
+      "neck": -12
+    }
+  },
+  "expressions": {
+    "note": "Front rig. Each expression = pose (outward degrees, as poses) + face overlay drawn in an 'Expression' layer inside Rig · neck, hiding the original eyes/mouth while it plays. eyes: open|happy|closed|squeeze|heart|star|small|half|lookdown|droop|angry|uneven. brows: sad|angry|raised|raised1. mouth: smile|small|grin|laugh|frown|flat|O|wobbly|shout (Robot v1 has no mouth). props float around the head.",
+    "happy": {
+      "pose": {
+        "shoulder": [
+          20,
+          20
+        ],
+        "elbow": [
+          -30,
+          -30
+        ],
+        "neck": 4,
+        "rootY": -4
+      },
+      "eyes": "happy",
+      "mouth": "grin",
+      "props": [
+        "blush"
+      ]
+    },
+    "laughing": {
+      "pose": {
+        "shoulder": [
+          20,
+          20
+        ],
+        "elbow": [
+          -120,
+          -120
+        ],
+        "neck": -8,
+        "rootY": -2
+      },
+      "eyes": "squeeze",
+      "mouth": "laugh",
+      "props": [
+        "joy-tears"
+      ]
+    },
+    "love": {
+      "pose": {
+        "shoulder": [
+          -16,
+          -16
+        ],
+        "elbow": [
+          -125,
+          -125
+        ],
+        "neck": 10
+      },
+      "eyes": "heart",
+      "mouth": "smile",
+      "props": [
+        "hearts",
+        "blush"
+      ]
+    },
+    "shy": {
+      "pose": {
+        "shoulder": [
+          -12,
+          -12
+        ],
+        "elbow": [
+          -24,
+          -24
+        ],
+        "neck": -10,
+        "hip": [
+          -6,
+          -6
+        ]
+      },
+      "eyes": "lookdown",
+      "mouth": "small",
+      "props": [
+        "blush"
+      ]
+    },
+    "proud": {
+      "pose": {
+        "shoulder": [
+          40,
+          40
+        ],
+        "elbow": [
+          -110,
+          -110
+        ],
+        "rootY": -2
+      },
+      "eyes": "happy",
+      "mouth": "smile",
+      "props": [
+        "sparkles"
+      ]
+    },
+    "excited": {
+      "pose": {
+        "shoulder": [
+          130,
+          150
+        ],
+        "elbow": [
+          30,
+          20
+        ],
+        "hip": [
+          20,
+          0
+        ],
+        "knee": [
+          -40,
+          0
+        ],
+        "rootY": -20
+      },
+      "eyes": "star",
+      "mouth": "grin",
+      "props": [
+        "sparkles"
+      ]
+    },
+    "sad": {
+      "pose": {
+        "shoulder": [
+          2,
+          2
+        ],
+        "elbow": [
+          0,
+          0
+        ],
+        "neck": -10,
+        "rootY": 3
+      },
+      "eyes": "droop",
+      "brows": "sad",
+      "mouth": "frown",
+      "props": [
+        "tear"
+      ]
+    },
+    "crying": {
+      "pose": {
+        "shoulder": [
+          -8,
+          -8
+        ],
+        "elbow": [
+          -150,
+          -150
+        ],
+        "neck": -6
+      },
+      "eyes": "squeeze",
+      "brows": "sad",
+      "mouth": "wobbly",
+      "props": [
+        "tear-streams"
+      ]
+    },
+    "angry": {
+      "pose": {
+        "shoulder": [
+          24,
+          24
+        ],
+        "elbow": [
+          10,
+          10
+        ],
+        "hip": [
+          10,
+          10
+        ]
+      },
+      "eyes": "angry",
+      "brows": "angry",
+      "mouth": "shout",
+      "props": [
+        "anger-mark",
+        "steam"
+      ]
+    },
+    "scared": {
+      "pose": {
+        "shoulder": [
+          -10,
+          -10
+        ],
+        "elbow": [
+          -160,
+          -160
+        ],
+        "hip": [
+          -8,
+          -8
+        ],
+        "rootY": 3
+      },
+      "eyes": "small",
+      "brows": "sad",
+      "mouth": "wobbly",
+      "props": [
+        "sweat-drop"
+      ],
+      "note": "tremble root ±1 px"
+    },
+    "confused": {
+      "pose": {
+        "shoulder": [
+          8,
+          130
+        ],
+        "elbow": [
+          -6,
+          70
+        ],
+        "neck": 10
+      },
+      "eyes": "uneven",
+      "brows": "raised1",
+      "mouth": "flat",
+      "props": [
+        "question-mark"
+      ]
+    },
+    "bored": {
+      "pose": {
+        "shoulder": [
+          4,
+          4
+        ],
+        "elbow": [
+          -6,
+          -6
+        ],
+        "neck": -14,
+        "rootRotate": 4
+      },
+      "eyes": "half",
+      "mouth": "flat"
+    },
+    "sleepy": {
+      "pose": {
+        "shoulder": [
+          2,
+          2
+        ],
+        "elbow": [
+          0,
+          0
+        ],
+        "neck": -16,
+        "rootRotate": -3
+      },
+      "eyes": "closed",
+      "mouth": "small",
+      "props": [
+        "zzz"
+      ]
+    },
+    "greeting": {
+      "pose": {
+        "shoulder": [
+          8,
+          -20
+        ],
+        "elbow": [
+          -6,
+          -120
+        ],
+        "neck": -6
+      },
+      "eyes": "happy",
+      "mouth": "smile",
+      "note": "hand on heart, small bow"
+    },
+    "clap-a": {
+      "pose": {
+        "shoulder": [
+          -6,
+          -6
+        ],
+        "elbow": [
+          -100,
+          -100
+        ]
+      },
+      "eyes": "happy",
+      "mouth": "grin"
+    },
+    "clap-b": {
+      "pose": {
+        "shoulder": [
+          12,
+          12
+        ],
+        "elbow": [
+          -80,
+          -80
+        ]
+      },
+      "eyes": "happy",
+      "mouth": "grin",
+      "note": "loop a <-> b, 150 ms"
+    },
+    "shrug": {
+      "pose": {
+        "shoulder": [
+          30,
+          30
+        ],
+        "elbow": [
+          60,
+          60
+        ],
+        "neck": 8
+      },
+      "brows": "raised",
+      "mouth": "flat"
+    },
+    "nod-yes": {
+      "pose": {
+        "neckY": 5
+      },
+      "eyes": "happy",
+      "mouth": "smile",
+      "note": "head dips 5 px twice"
+    },
+    "shake-no": {
+      "pose": {
+        "neck": -8
+      },
+      "brows": "sad",
+      "mouth": "flat",
+      "note": "neck ±8° twice"
+    },
+    "hug": {
+      "pose": {
+        "shoulder": [
+          100,
+          100
+        ],
+        "elbow": [
+          -20,
+          -20
+        ]
+      },
+      "eyes": "happy",
+      "mouth": "grin",
+      "props": [
+        "blush"
+      ]
+    },
+    "dance-a": {
+      "pose": {
+        "shoulder": [
+          150,
+          30
+        ],
+        "elbow": [
+          20,
+          -100
+        ],
+        "hip": [
+          20,
+          0
+        ],
+        "knee": [
+          -40,
+          0
+        ],
+        "rootRotate": -6
+      },
+      "eyes": "happy",
+      "mouth": "grin",
+      "props": [
+        "music-notes"
+      ]
+    },
+    "dance-b": {
+      "pose": {
+        "shoulder": [
+          30,
+          150
+        ],
+        "elbow": [
+          -100,
+          20
+        ],
+        "hip": [
+          0,
+          20
+        ],
+        "knee": [
+          0,
+          -40
+        ],
+        "rootRotate": 6
+      },
+      "eyes": "happy",
+      "mouth": "grin",
+      "props": [
+        "music-notes"
+      ]
+    },
+    "facepalm": {
+      "pose": {
+        "shoulder": [
+          8,
+          -10
+        ],
+        "elbow": [
+          -6,
+          -165
+        ],
+        "neck": -8
+      },
+      "eyes": "closed",
+      "mouth": "flat"
+    }
+  },
+  "side": {
+    "note": "Side (profile) rig, canvas 320×420, ground 380, facing +x (direction of travel / the qibla). Characters: omar-v1, mariam-v1, talin-v1 (Outfit Everyday|Prayer), robot-v1, robot-v2. Angles here are CUMULATIVE Figma rotations (positive = counter-clockwise); a limb hanging down at angle a points along (sin a, cos a); the spine standing up at s points along (-sin s, -cos s), so negative s bends forward. Set each joint's rotation to (its cumulative angle - its parent's). Arms whose target is given are solved with 2-bone IK (upper 44, fore 40).",
+    "joints": {
+      "root": {
+        "pivot": [
+          150,
+          300
+        ]
+      },
+      "spine": {
+        "pivot": [
+          150,
+          300
+        ],
+        "parent": "root"
+      },
+      "neck": {
+        "pivot": [
+          152,
+          208
+        ],
+        "parent": "spine"
+      },
+      "shoulder.far": {
+        "pivot": [
+          144,
+          222
+        ],
+        "parent": "spine"
+      },
+      "shoulder.near": {
+        "pivot": [
+          156,
+          222
+        ],
+        "parent": "spine"
+      },
+      "elbow": {
+        "offset": [
+          0,
+          44
+        ]
+      },
+      "wrist": {
+        "offset": [
+          0,
+          40
+        ]
+      },
+      "hip.far": {
+        "pivot": [
+          146,
+          300
+        ],
+        "parent": "root"
+      },
+      "hip.near": {
+        "pivot": [
+          154,
+          300
+        ],
+        "parent": "root"
+      },
+      "knee": {
+        "offset": [
+          0,
+          32
+        ]
+      },
+      "ankle": {
+        "offset": [
+          0,
+          32
+        ]
+      }
+    },
+    "drawOrder": [
+      "far leg",
+      "near leg",
+      "spine: far arm, torso, neck/head, near arm"
+    ],
+    "moves": {
+      "walk-a": {
+        "spine": -4,
+        "rootY": 3,
+        "leg.near": [
+          25,
+          5,
+          0
+        ],
+        "leg.far": [
+          -22,
+          -45,
+          -20
+        ],
+        "arm.near": [
+          -22,
+          -10
+        ],
+        "arm.far": [
+          22,
+          40
+        ],
+        "note": "leg = [thigh, shin, foot]; arm = [upper, fore]. Loop a -> b, 260 ms each, travel 46 px per step"
+      },
+      "walk-b": {
+        "spine": -4,
+        "rootY": 3,
+        "leg.far": [
+          25,
+          5,
+          0
+        ],
+        "leg.near": [
+          -22,
+          -45,
+          -20
+        ],
+        "arm.far": [
+          -22,
+          -10
+        ],
+        "arm.near": [
+          22,
+          40
+        ]
+      },
+      "run": {
+        "spine": -12,
+        "rootY": -6,
+        "leg.near": [
+          45,
+          10,
+          10
+        ],
+        "leg.far": [
+          -30,
+          -90,
+          -60
+        ],
+        "arm.near": [
+          -40,
+          40
+        ],
+        "arm.far": [
+          45,
+          110
+        ]
+      },
+      "shoes-off": {
+        "spine": -35,
+        "leg.near": [
+          60,
+          -30,
+          -10
+        ],
+        "arm.near": "IK to the near ankle, elbow out",
+        "arm.far": [
+          20,
+          30
+        ]
+      },
+      "wudu": {
+        "spine": -20,
+        "arms": "IK to shoulder + (56..58, 40..44): hands under the tap"
+      }
+    },
+    "prayer": {
+      "note": "Salah for omar-v1, mariam-v1 and talin-v1 (Prayer outfit), robot-v1, robot-v2 only. Order of one rak'ah: takbir, qiyam, ruku, i'tidal, sujud, jalsa, sujud; tashahhud and taslim in the last sitting; du'a after.",
+      "takbir": {
+        "arms": "IK to shoulder + (18|10 near|far, -64), hand 180",
+        "label": {
+          "en": "Takbir",
+          "ar": "تكبير"
+        }
+      },
+      "qiyam": {
+        "arms": "IK to shoulder + (30|26, 34), elbow back, hand 95",
+        "label": {
+          "en": "Qiyam",
+          "ar": "قيام"
+        }
+      },
+      "ruku": {
+        "spine": -82,
+        "neck": "head cumulative from -95 up to the first angle where the head clears the mat by 10 px",
+        "arms": "IK to knee + (10, -8), straight",
+        "label": {
+          "en": "Ruku",
+          "ar": "ركوع"
+        }
+      },
+      "itidal": {
+        "arm.near": [
+          2,
+          0
+        ],
+        "arm.far": [
+          -2,
+          0
+        ],
+        "label": {
+          "en": "I'tidal",
+          "ar": "اعتدال"
+        }
+      },
+      "sujud": {
+        "legs": "thigh 18, shin -90, foot -150; knees at ground-14 (root drops accordingly)",
+        "head": "cumulative -100 (forehead to the mat)",
+        "spine": "lower from -50 until the head touches the mat",
+        "arms": "IK to (shoulder.x + 38|28, ground-12), elbows up, palms flat (hand 90)",
+        "label": {
+          "en": "Sujud",
+          "ar": "سجود"
+        }
+      },
+      "jalsa": {
+        "rootY": 50,
+        "legs": "thigh 60, shin -90, foot -170 (sitting on the heels)",
+        "arms": "IK to hip + (24, -6), hands on the thighs, hand 70",
+        "label": {
+          "en": "Jalsa",
+          "ar": "جلسة"
+        }
+      },
+      "tashahhud": {
+        "base": "jalsa",
+        "extra": "near index finger raised",
+        "label": {
+          "en": "Tashahhud",
+          "ar": "تشهد"
+        }
+      },
+      "taslim": {
+        "base": "jalsa",
+        "extra": "swap the profile head for the front face (scale 0.72) to turn right; for Prayer outfits overlay the front kufi (Omar) or front hijab (Mariam, Talin)",
+        "label": {
+          "en": "Taslim",
+          "ar": "تسليم"
+        }
+      },
+      "dua": {
+        "base": "jalsa",
+        "neck": -6,
+        "arms": "IK to shoulder + (34|28, -22), palms up (hand 150)",
+        "label": {
+          "en": "Du'a",
+          "ar": "دعاء"
+        }
+      }
+    }
+  }
+}

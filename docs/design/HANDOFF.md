@@ -456,3 +456,64 @@ Each is its own design change, built through the official MCP from library parts
 - **Discussion decided and corrected (same day):** its own tab on the task, file names kept as written, a mention picker; the Diff screen's existing inline comment is the diff-line thread ([DIW-843](../design-evidence/DIW-843/README.md)). Working rule from the owner: an issue found is fixed at once, not listed for later.
 - **Collapsed sidebar window controls centred in the library** (owner's report); needs a publish. The app has the same fault: DIW-859 ([15](../15-roadmap-and-tasks.md#audit-follow-up-tasks)).
 
+## 2026-11-09 · Full-body characters
+
+- New section **Characters · Full body** (`169:3228`) on page 06, to the right of the other sections. The original `Notch Character` set and every screen using it are unchanged.
+- `Notch Character · Full body` (`169:3229`): Character (Robot v1, Monkey v1, Donkey v1, Man v1, Woman v1) × Colour (Graphite, Indigo, Violet, Ocean), 240×420 each.
+- The head is a linked `Notch Character` instance, so head edits flow into the full body. Each character has its own silhouette and style (owner feedback: the first pass gave all three the same body):
+  - Robot: floats with no legs. Egg-shaped body, chest visor light, shoulder joints, detached hover hands (one waving), cyan thruster and a faint floor shadow.
+  - Monkey: slim hoodie with cyan drawstrings, pocket and hem, one arm waving, joggers, light sneakers with cyan soles and an S-curl tail.
+  - Donkey: chunky pear body, brand-gradient scarf, messenger bag on a strap, hooves and a tufted tail.
+- For animation, each moving part is its own `Rig · …` layer (arms or hover hands, legs, tail, thruster, scarf, bag). Rotate it around its top centre (shoulder, hip or tail root). Start and end follow reading direction, like the eyes.
+- Open: the bodies are not used in any screen yet. Poses (walk, wave, sit) and Light-stage checks come next if the owner wants them.
+
+## 2026-11-10 · Human characters
+
+- Added Man v1 and Woman v1 (4 colours each) to `Notch Character` (`111:870`) and `Notch Character · Full body` (`169:3229`). Inspired by an owner reference of soft toy-like figures, redrawn in Diwan's satin style; nothing copied.
+- Made room in `Components · characters`: the set grew 600px, so `Notch Identity`, `Notch Avatar` and every page 06 section below moved down 600px. Positions only; contents unchanged. Existing variants untouched.
+- Man: curly hair, brows, jaw beard, smile; full body has a brand-gradient tee with a small Diwan-eyes logo, trousers, dark shoes and a mug with cyan steam (a thumbs-up was dropped because it could read as a rude gesture at small sizes). Woman: two buns, cyan flower clip, blush, open smile; full body has a spectral puff-sleeve dress with a frill, collar, leggings, sneakers with cyan soles, waving.
+- docs/22 settings values add `man-v1` / `woman-v1` (Man · رجل, Woman · امرأة); glossary updated.
+- Open: humans have no `Notch Identity` mark, `Notch Avatar` poses, startup sequence or settings chip yet. Owner to confirm the names before i18n keys are added.
+
+### Human characters, toy style · 2026-11-10
+
+- Owner wanted the humans to look like their reference, not like the satin animals. Redrew Man v1 and Woman v1 (faces in `111:870`, bodies in `169:3229`) as soft toy figures: radial clay shading, warm skin and hair, glossy pink (Man) and orange (Woman) eyes, beard/curly hair and top bun/flower. `Colour` now changes clothing only; Graphite = reference colours.
+- The owner had copied the full-body board as **Characters · Full body V1** (`202:3132`). Its human heads were instances of the shared faces, so the redraw changed them. Fixed: V1 now uses a frozen copy, `Notch Character · Humans V1 (frozen)` (`205:3720`), recreated from the first satin humans. Lesson: a copied board still follows its linked heads; freeze or detach heads when snapshotting a version.
+- Open: humans don't use the shared eye anchor, so they need their own startup/identity/avatar design.
+
+### One rig, Robot v2 and motion guide · 2026-11-10
+
+- Owner feedback: bodies were inconsistent (arms not coming out of the body). Rebuilt all 24 full bodies on one jointed rig with the same joint positions; each joint is a pivot frame (`Rig · shoulder/elbow/wrist/hip/knee/ankle start|end`, `Rig · neck`, `Rig · root`, `Rig · tail`). Feet point outward.
+- Added Robot v2 (Robot v1 + glowing smile) to `Notch Character` and the full-body set; the face set grew one row, so sections below on page 06 moved down 300px (positions only). Man v1 eyes are now black.
+- Snapshot before the rebuild: **Characters · Full body V2 (toy humans)** (`208:3456`, heads detached, frozen). V1 board untouched.
+- New board **Characters · Motion guide** (`216:3480`): 6 characters × 13 poses as detached copies (Figma can't rotate layers inside instances). Angles and pivots in `docs/design-evidence/NOTCH/rig/notch-character-rig.json`.
+- Open: Notch Identity / Avatar / startup for Robot v2 and the humans; settings picker chips for the new characters; a side view if the owner wants true profile walking.
+
+### New characters finished across the notch · 2026-11-12
+
+- `Notch Identity` (`112:826`): Robot v2, Man v1, Woman v1 marks. `Notch Avatar` (`119:944`): the four poses for each (cloned from Robot v1, character swapped). The components section grew 220px; sections below on page 06 moved down (positions only).
+- Page 02: Character startup and Interaction sections for Robot v2, Man v1, Woman v1, cloned from Monkey v1 with every step's state recreated (fade, rim, eye opening, blink, compress, rise, dock). Humans sleep with closed lids until Eyes waking and blink with lids.
+- Page 06: Interaction · full character sections for the three (12 screens each) and *Character colours · Ask Diwan · Smiling robot, Man, Woman* (12 screens).
+- Settings picker: six chips in two rows on all 8 Character and motion screens (page 03 and Floating v1 on page 06), EN and AR.
+- For DIW-777: Settings › Notch in the app modal must offer the same six characters with the same names (Robot, Smiling robot, Monkey, Donkey, Man, Woman).
+- Still open: a side view for profile walking; owner sign-off on the human names before i18n keys.
+
+### Emotions, side view, masjid and prayer · 2026-11-12
+
+- Owner asked for every emotion a user would expect and for Islamic masjid and prayer motion (Man, Woman, Robot only).
+- *Characters · Emotions & reactions* (`233:7551`): 6 characters × 23 expressions (13 emotions, 10 reactions) as detached copies with an `Expression` overlay inside Rig · neck.
+- `Notch Character · Side` (`234:10253`): profile Man/Woman (Everyday, Prayer), Robot v1, Robot v2 on a side rig with Rig · spine. Prayer outfit: thobe and kufi; hijab and prayer robe; barefoot.
+- Scene assets (`235:9484`): masjid (dome, minarets, crescents, lit door and windows), prayer mat side and top, wudu tap and basin.
+- *Characters · Prayer positions* (`237:9306`): the nine salah positions for the four characters, solved so hands reach the knees in ruku and forehead, palms, knees and toes touch the mat in sujud. Taslim swaps in the front face, with a front hijab or kufi for prayer outfits.
+- *Characters · Going to the masjid* (`239:9587`): six storyboard scenes plus side-view moves (walk A/B, run, shoes off, wudu, qiyam) for every side variant.
+- Angles and IK rules in `docs/design-evidence/NOTCH/rig/notch-character-rig.json` (`expressions`, `side`).
+- Open: owner review of the prayer depiction (a scholar or community check is advised before release); side view has Graphite colours only; emotions for the side view are not drawn.
+- Layout (owner feedback on spacing): pose boards reflowed so characters never touch: Motion guide and Emotions 340 px columns and 540 px rows; Prayer positions 400 px columns; side-view moves 380 px columns. Page 06 is ordered as a left column (components, Awake, Floating v1, interaction sections Robot v1 → Robot v2 → Monkey → Donkey → Man → Woman, colour sections) and three rows on the right: front-view boards (Full body, Motion guide, Emotions); side view and prayer (Side view, Masjid assets, Prayer positions, Going to the masjid); archives (Full body V1, V2). Page 02 columns run Robot v1, Robot v2, Monkey, Donkey, Man, Woman.
+
+### Omar, Mariam, Talin and page 07 · 2026-11-12
+
+- Owner named the humans: Man v1 → **Omar v1** (عمر), Woman v1 → **Mariam v1** (مريم). Renamed every variant, layer, section, board label and settings chip in the Notch file (pages 02, 03, 06; others had none). docs/22 keys: `omar-v1`, `mariam-v1`.
+- New girl **Talin v1** (تالين, `talin-v1`): faces (`245:9726` …), full body on the shared rig, side view Everyday/Prayer, Identity mark, Avatar poses, page 02 startup and interaction, page 06 interaction and colour screens, settings chips on all 8 screens, and her rows on the motion guide, emotions, prayer and side-moves boards (poses copied from Mariam's joint angles; face overlays recoloured to her green eyes, skin and hair).
+- New page **07 · Characters on screen** (`251:14`): 8 MacBook scenes and 6 iPhone scenes using the Mockups `Device/MacBook` and `Device/iPhone`, plus the *Interaction rules* board.
+- Open for the owner: a roam-the-screen switch in Settings and a prayer-reminder opt-in (not drawn in settings yet); Arabic versions of page 07; a religious review of the prayer depiction before release.
+- Mouths (owner feedback: teeth not placed correctly on the human characters): Omar, Mariam and Talin mouths are now a `Mouth` group masked by the lip shape, so teeth and tongue can never sit outside the lips. Front: Omar's "o" with top teeth, Mariam's smile with a row of top teeth, Talin's gap teeth under a straight upper lip. Side: mouths moved onto the face outline. Applied to the components and every detached copy on pages 06 and 07; expression mouths still hide the original.
