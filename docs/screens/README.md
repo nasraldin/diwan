@@ -25,6 +25,7 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 | [S15](S15-new-project.md) | New project wizard |
 | [S16](S16-assistant.md) | Diwan Assistant |
 | [S17](S17-languages.md) | Languages & text (planned) |
+| [S18](S18-library.md) | Library (planned) |
 
 ## Frame sizes
 

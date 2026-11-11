@@ -7,6 +7,8 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 | Usage · Activity: totals and the streak, the heatmap with Daily, Weekly, Cumulative, and "How you work" | section `109:3873`, last row | `241:5810` | `241:6868` | `241:7524` | `241:8582` |
 | Library: tabs, kind and date filters, a grid of files with where each came from | new section `243:8961` (S18 · Library) | `243:8962` | `243:9203` | `243:9441` | `243:9688` |
 | Library, empty | same section | `243:9932` | `243:10139` | `243:10345` | `243:10558` |
+| Library, Images tab: three images, breadcrumb *Images* | same section | `291:10103` | `291:10333` | `291:10563` | `291:10793` |
+| Library, no results: Exports with *Last 7 days*, *Clear filters* | same section | `291:11023` | `291:11222` | `291:11421` | `291:11620` |
 
 The Library frames add a **Library** item to the sidebar after Usage.
 
@@ -22,8 +24,9 @@ Looked at Activity in EN·Light and AR·Dark (the activity card had collapsed to
 
 - Activity: the weekly and cumulative views, a day selected with its runs, empty, loading, could not load, the table view for screen readers, each theme.
 - "How you work" with the model line absent, and the skills and connections lines.
-- Library: the list view, each tab, search, no results, an item's detail and viewer, favourite, a refused delete that names the gate.
-- The screen specification `docs/screens/S18-library.md` is not written.
+- Library: the list view, the other three tabs with content, search, an item's detail and viewer, favourite, a refused delete that names the gate.
+
+Added later the same day: the Images tab and the no-results state, looked at in AR·Light ([image](library-images-ar-light.png)) and EN·Dark ([image](library-no-results-en-dark.png)); the other six frames were not looked at one by one. Two faults were found and fixed while drawing them: the breadcrumb still said *All*, and the Arabic grid started from the left once it held fewer than four items. The screen specification is [S18](../../screens/S18-library.md).
 
 ## Found
 
