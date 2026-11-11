@@ -24,6 +24,7 @@ import {
   CONTROL_PLANE_CHANNELS,
   PREFERENCES_CHANNELS,
   SESSION_CHANNELS,
+  WINDOW_CHANNELS,
 } from "./channels.js";
 import type { Connections } from "./connection.js";
 import {
@@ -34,6 +35,7 @@ import {
 } from "./preferences.js";
 import { isAppPage } from "./protocol.js";
 import type { OwnerSession, RouteInput } from "./session.js";
+import type { SidebarMode } from "./window-buttons.js";
 
 /** Accepts calls only from the app's own page (`<origin>/index.html`, any route) in its main frame. */
 export type Guard = <A extends unknown[], T>(
@@ -127,10 +129,32 @@ export function registerPreferencesIpc(
   return unregister(ipcMain, PREFERENCES_CHANNELS);
 }
 
+const SidebarModeShape = z.enum(["expanded", "collapsed"]);
+
+/**
+ * The window: the page says how its sidebar is drawn, and `onSidebarMode` moves the macOS window
+ * controls to match (docs/12 §5.1). Only the page's own code produces the mode, so any other
+ * value throws.
+ */
+export function registerWindowIpc(
+  ipcMain: IpcMain,
+  onSidebarMode: (mode: SidebarMode) => void,
+  guard: Guard,
+): () => void {
+  ipcMain.handle(
+    WINDOW_CHANNELS.setSidebarMode,
+    guard((mode: unknown) => {
+      onSidebarMode(SidebarModeShape.parse(mode));
+    }),
+  );
+  return unregister(ipcMain, WINDOW_CHANNELS);
+}
+
 /**
  * The bridge's rule for bad input: what the owner types (a server URL, a password, a code, the
  * owner form, a file to save, a route's input) is answered with a typed refusal the page shows;
- * values only the page's own code produces (a language, a layout, an operation name) and
+ * values only the page's own code produces (a language, a layout, a sidebar mode, an operation
+ * name) and
  * changing where Diwan runs while signed in are programming errors and throw.
  */
 

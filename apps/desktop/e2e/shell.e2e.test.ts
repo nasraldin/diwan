@@ -142,6 +142,35 @@ async function setTheme(theme: "light" | "dark"): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
 }
 
+/** The macOS window controls are `inset` px from the window's start edge (52 px wide). */
+async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<void> {
+  await expect
+    .poll(() =>
+      app?.evaluate(
+        ({ BrowserWindow }, [rtl, fromEdge]) => {
+          const [target] = BrowserWindow.getAllWindows();
+          const position = target?.getWindowButtonPosition();
+          if (position === undefined || position === null) return null;
+          const [width = 0] = target?.getContentSize() ?? [];
+          return position.x === (rtl ? width - fromEdge - 52 : fromEdge) && position.y === 24;
+        },
+        [locale === "ar", inset] as const,
+      ),
+    )
+    .toBe(true);
+}
+
+/** Sets the window's width; returns the width it had. */
+async function resizeWindow(width: number): Promise<number> {
+  const before = await app?.evaluate(({ BrowserWindow }, next) => {
+    const [target] = BrowserWindow.getAllWindows();
+    const [current = 0, height = 0] = target?.getSize() ?? [];
+    target?.setSize(next, height);
+    return current;
+  }, width);
+  return before ?? width;
+}
+
 async function setLanguage(locale: "en" | "ar"): Promise<void> {
   await page.getByRole("radio", { name: locale === "en" ? "EN" : "عربي" }).click();
   await expect
@@ -386,9 +415,21 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByText("Nothing is running").waitFor();
     await page.getByText("This Mac").waitFor();
     await shots("s01-home-empty");
+    // The window controls keep the 24 px corner inset while the sidebar is expanded (DIW-859).
+    await expectWindowButtons("en", 24);
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await shots("s01-home-empty-collapsed");
+    // Collapsed, they are centred over the 72 px rail (18 px), from the right edge in Arabic,
+    // and stay there after a resize.
+    await expectWindowButtons("en", 18);
+    await setLanguage("ar");
+    await expectWindowButtons("ar", 18);
+    const size = await resizeWindow(1400);
+    await expectWindowButtons("ar", 18);
+    await resizeWindow(size);
+    await setLanguage("en");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expectWindowButtons("en", 24);
   });
 
   it("starts a run on a local folder and follows it live", async () => {
