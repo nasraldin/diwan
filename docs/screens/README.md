@@ -25,6 +25,14 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 | [S15](S15-new-project.md) | New project wizard |
 | [S16](S16-assistant.md) | Diwan Assistant |
 | [S17](S17-languages.md) | Languages & text (planned) |
+| [S18](S18-library.md) | Library (planned) |
+| [S19](S19-project-security.md) | Project security (planned) |
+| [S20](S20-automations.md) | Automations (planned) |
+| [S21](S21-specifications.md) | Specifications (planned) |
+| [S22](S22-operations.md) | Operations (planned) |
+| [S23](S23-agent-performance.md) | Agent performance (planned) |
+| [S24](S24-discussion.md) | Discussion (planned; a tab, not a page) |
+| [S25](S25-terminal.md) | Terminal (planned; a panel, not a page) |
 
 ## Frame sizes
 
@@ -55,3 +63,7 @@ Every screen is delivered **complete — never as a sample**: all four of **EN·
 | Agents | Planner, Builder, Reviewer, Security, QA, Docs, Manager |
 | Accounts | Claude Max (personal) · Codex (ChatGPT Pro) · Gemini API · opencode |
 | Arabic titles | AJR-142 *إضافة واجهة إلغاء الحجز مع قواعد الاسترداد* |
+
+## Approved platform screen work
+
+The [expanded workspace requirements](../10-ux-and-information-architecture.md#expanded-project-workspace) and DIW-701–744 add QA, managed environments/live control, architecture, Database Studio, file/artifact review, releases and connector mapping/cutover flows. Before implementing a surface, extend its existing spec or allocate an unused screen ID, with EN/AR, light/dark, keyboard/accessibility and partial/offline/conflict/permission states. These requirements do not mark new designs or routes as complete.

@@ -16,7 +16,7 @@ env:
   TURBO_TELEMETRY_DISABLED: "1"
 
 # A pull request runs only the checks its change can affect (docs/16 §8):
-# - verify always checks formatting, then builds, lints, typechecks and tests only the Turborepo
+# - verify always checks formatting, governance and the dependency audit, then builds, lints, typechecks and tests only the Turborepo
 #   tasks whose inputs the change touches (turbo.json declares them; a change to a global
 #   dependency or the lockfile selects every task). Push to main runs every task.
 # - swift client runs only when packages/contracts/** or this file changes.
@@ -25,8 +25,7 @@ env:
 jobs:
   changes:
     name: changes
-    # Plain git and bash only: the single-CPU runner costs a third of a standard one.
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux]
     timeout-minutes: 5
     outputs:
       scope: ${{ steps.diff.outputs.scope }}
@@ -68,7 +67,7 @@ jobs:
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-26.04
+    runs-on: [self-hosted, linux]
     timeout-minutes: 20
     steps:
       - name: Check out
@@ -96,12 +95,22 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          key: turbo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: |
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            turbo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Format
         run: pnpm format:check
+
+      # Agent instructions, the model policy, Markdown links, Mermaid and the plan graph
+      # (docs/engineering/agent-governance.md §8). Every change: it reads the whole repository.
+      - name: Governance
+        run: pnpm check:governance
+
+      # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
+      # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.
+      - name: Dependency audit
+        run: pnpm audit --prod
 
       - name: Build, lint, typecheck, test
         env:
@@ -127,10 +136,8 @@ jobs:
     name: swift client
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.swift != 'false') }}
-    runs-on: ubuntu-26.04
+    runs-on: [self-hosted, linux]
     timeout-minutes: 20
-    container:
-      image: swift:6.4.2-noble@sha256:bca121f6eb59fd80340d1296887b2698ed8f3eb9eca7d80c181f8af769dc7ee0
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -141,10 +148,12 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/contracts/swift/.build
-          # The toolchain is in the key: a new swift image must not reuse old build products.
-          key: swiftpm-6.4.2-noble-${{ hashFiles('packages/contracts/swift/Package.resolved', 'packages/contracts/swift/Package.swift') }}
+          # Update the Swift version in this key when upgrading the runner's toolchain.
+          key: swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/contracts/swift/Package.resolved', 'packages/contracts/swift/Package.swift') }}
           restore-keys: |
-            swiftpm-6.4.2-noble-
+            swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Build and test DiwanAPI
-        run: swift test --package-path packages/contracts/swift
+        run: |
+          swift --version
+          swift test --package-path packages/contracts/swift

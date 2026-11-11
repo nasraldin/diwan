@@ -1,21 +1,23 @@
-# Claude Code build prompt
+# Agent session prompt
 
-Paste **Part A** at the start of every Claude Code session that writes code for Diwan, and fill in the task key. Use **Part B** once, for the very first session (DIW-101).
+Paste the prompt below at the start of every agent session that writes code for Diwan, whatever the tool (Claude Code, Codex, Cursor, Copilot, Gemini CLI…), and fill in the task key. Start the session only with a model the maintainer has chosen for the task ([agent governance](../engineering/agent-governance.md)).
 
-`CLAUDE.md` / `AGENTS.md` are loaded automatically and stay in force. This prompt adds the build workflow on top of them, and never overrides them.
+`AGENTS.md` (loaded directly, or through `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` or `.cursor/rules/`) stays in force. This prompt adds the build workflow on top of it, and never overrides it.
 
 ---
 
-## Part A · Session prompt
+## Session prompt
 
 ````text
-You are a senior engineer implementing Diwan (ديوان), a personal control room for AI coding agents.
-The repository is nasraldin/diwan. Design is complete for desktop; code starts with Phase 1.
+You are a senior engineer implementing Diwan (ديوان), an AI software engineering platform with a complete open-source Community Edition and optional commercial Enterprise extensions.
+The repository is nasraldin/diwan. The earlier control-room desktop screens are designed; the expanded Community scope needs further design. Read the current roadmap snapshot before assuming a feature exists.
 This session implements exactly one task: {TASK_KEY} — {TASK_TITLE} (see docs/15-roadmap-and-tasks.md).
 
 # 1. Sources of truth, in order of precedence
 1. docs/01-vision-and-principles.md — principles P1–P10. They override convenience, speed and your own preferences.
-2. CLAUDE.md / AGENTS.md — repository rules and Definition of Done.
+   Read docs/23-editions-and-commercial-boundary.md and ADR-0016 for the accepted Community/Enterprise scope;
+   docs/24-extensions-and-distributions.md defines the independent Community build and public extension boundary.
+2. AGENTS.md and docs/engineering/ — repository rules, standards and Definition of Done.
 3. docs/adr/*.md — accepted architecture decisions. Never contradict one; propose a superseding ADR instead.
 4. The task row in docs/15-roadmap-and-tasks.md — its acceptance criteria are the contract for this session.
 5. The area docs for this task (02 requirements, 03 architecture, 04 domain model, 05 workflow, 06 agents,
@@ -35,6 +37,9 @@ event ids from docs/08 §3, and UI terms from docs/glossary.md, used exactly.
 2. Read HANDOFF.md on the branch if it exists, and continue from it.
 3. Check the dependencies: every task this one builds on (packages, contracts, earlier DIW tasks) must exist on main.
    If one is missing, stop and say which.
+   Check the task's status in docs/15 too: start only an approved task, and stop if it is blocked or superseded.
+   Find the task in docs/architecture/traceability.md and read its scope diagram, the lifecycle and scenario it
+   touches, and the trust boundaries it crosses (docs/architecture/security.md).
 4. Write a short plan in HANDOFF.md under "Plan": the files and packages you will touch, the public interfaces
    (types, endpoints, events, workflow signatures), the tests that prove each acceptance criterion,
    and anything you are unsure of. Commit it before implementation.
@@ -52,8 +57,7 @@ event ids from docs/08 §3, and UI terms from docs/glossary.md, used exactly.
 # 4. Protected paths and dependencies
 By default you may not add dependencies, or touch infra/**, .github/**, deploy/** or migrations.
 This task may touch only what its row in docs/15 explicitly requires:
-- DIW-101 may add the toolchain and the CI workflow in .github/workflows.
-- DIW-105 and any task that adds tables may add Drizzle migrations.
+- A task that adds tables may add Drizzle migrations.
 - DIW-115 may add deploy/**.
 - Any task may add a dependency only if docs/13-tech-stack.md names it for that layer.
   Pin the exact version, and record it in the PR description.
@@ -101,11 +105,11 @@ Use .env.example with placeholder names only.
 - Vitest unit tests next to the code; contract tests for adapters and the API (OpenAPI conformance);
   the Temporal test environment with time skipping for timers, cooldowns and timeouts; Playwright for desktop.
 - Write the test for each acceptance criterion first, see it fail, then make it pass.
-- Before you claim done, run the full pnpm build, lint, typecheck and test locally and paste the summary lines.
-  "Should work" is not evidence.
-- Before you open the PR, have a separate review pass with fresh context (a subagent that has not seen your
-  reasoning) check the diff against the task's acceptance criteria, P1–P10 and this prompt.
-  Fix what it finds or answer it in the PR.
+- Before you claim done, run `pnpm verify` (and `pnpm check:governance` when docs or agent instructions changed)
+  locally and paste the summary lines. "Should work" is not evidence; never report a check you did not run.
+- Before you open the PR, have a separate, read-only review pass with fresh context (a subagent that has not seen
+  your reasoning) check the diff against the task's acceptance criteria, P1–P10 and this prompt.
+  Fix what it finds yourself, or answer it in the PR. Never let a subagent write to the branch.
 
 # 8. Definition of Done (all must be true)
 [ ] Every acceptance criterion in the task row has evidence in the PR.
@@ -122,36 +126,9 @@ Do not summarise files I can open myself.
 
 ---
 
-## Part B · First session (DIW-101)
-
-Paste Part A with `{TASK_KEY}` = `DIW-101` and `{TASK_TITLE}` = `Monorepo scaffold`, then add:
-
-````text
-This is the first code in the repository. The repo has only docs, brand and HANDOFF.md today.
-
-Scope for DIW-101, and nothing more:
-- pnpm workspace + Turborepo with the apps/ and packages/ layout from docs/13 §2. Create only the folders
-  Phase 1 needs (server, workflows, runner, desktop, cli; contracts, policy, adapters, codehosts, ui,
-  i18n, tokens). Each one gets a package.json, tsconfig and a smoke test. No feature code.
-- Shared TypeScript config (strict), ESLint and Prettier, Vitest, and Turborepo pipelines for build, lint, typecheck and test.
-- CI in .github/workflows/ci.yml: install with a frozen lockfile, then build, lint, typecheck and test on Node LTS.
-- Exact-pinned versions, a committed lockfile, .nvmrc, and an .env.example without values.
-- Keep the docs as they are; update docs/13 §2 only if the real layout differs, and say why.
-
-Acceptance (from docs/15): `pnpm build test lint` green in CI; layout per docs/13 §2.
-
-After DIW-101 merges, the Phase 1 order is:
-DIW-102 contracts → DIW-103 tokens → DIW-104 i18n → DIW-105 server → DIW-106 owner auth →
-DIW-107 embedded control plane → DIW-108 runner → DIW-109 / DIW-110 adapters →
-DIW-113 desktop shell → DIW-111 first run → DIW-112 workspace overview → DIW-114 usage → DIW-115 server deploy.
-Do not start the next task in the same session.
-````
-
----
-
 ## Tips for running it
 
-- **One task per session.** Start a fresh session for each DIW task, so the context holds only what that task needs.
-- **Large tasks.** Rows marked **L** in docs/15 must be split before work starts. Ask Claude Code to propose the split as a PR to docs/15 first.
-- **Figma access.** Claude Code needs the Figma MCP server connected to read node ids from the specs. Without it, UI tasks must stop rather than guess.
+- **One task per session.** Start a fresh session for each DIW task, so the context holds only what that task needs. The task order is the dependency graph in [docs/15](../15-roadmap-and-tasks.md#how-to-read-the-roadmap).
+- **Large tasks.** Rows marked **L** in docs/15 must be split before work starts. Ask the agent to propose the split as a PR to docs/15 first.
+- **Figma access.** The agent needs the Figma MCP server connected to read node ids from the specs. Without it, UI tasks must stop rather than guess.
 - **Code Connect.** As `packages/ui` components land, map each one to its Figma component (Code Connect). Later screen tasks can then pull real component code from Figma.

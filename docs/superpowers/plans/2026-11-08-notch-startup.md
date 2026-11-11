@@ -1,6 +1,6 @@
 # Diwan notch startup implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
+> **For whoever implements this:** follow [`AGENTS.md`](../../../AGENTS.md) and the [engineering standards](../../engineering/engineering-standards.md), task by task in order. No skill is required: none is adopted ([AI skills](../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** Implement Diwan’s character wake-up → contraction → upward travel → attached-notch sequence with deterministic, interruptible animation.
 
@@ -13,7 +13,7 @@
 ## Global constraints
 
 - Work in task worktree; no changes to infra, deployment, CI or migrations for startup animation.
-- Existing Electron/React shell is currently scaffolded. Shell work from DIW-107/113 must be available before native integration; do not pretend a mock proves native behaviour.
+- The Electron/React shell and embedded control plane are implemented (DIW-107/113), with first run/sign-in (DIW-111). The Notch host, geometry and motion remain planned. Reuse the existing shell and validated IPC; do not treat a mock as proof of native behaviour. See the [implementation snapshot](../../15-roadmap-and-tasks.md#current-implementation-snapshot).
 - Node 26.13.0 and pnpm 12.18.0 are current repository pins; versions stay catalogued/locked.
 - No new package for SVG morphing. If React/Electron dependencies are not yet integrated, use the existing foundation tasks rather than silently broadening this change.
 - English Geist, Arabic Readex Pro; code Geist Mono. Character and top-centre geometry do not mirror in RTL.
