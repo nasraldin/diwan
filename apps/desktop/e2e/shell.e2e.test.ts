@@ -175,9 +175,76 @@ function pageDirection(): Promise<string> {
   );
 }
 
+/**
+ * How the terminal looks now (run in the page; no DOM types in this tsconfig): the panel, its
+ * header, the xterm.js screen, a command line's colour, and the text on the screen.
+ */
+function terminalLook(): Promise<{
+  panel: string;
+  header: string;
+  screen: string;
+  command: string;
+  text: string;
+}> {
+  return page.evaluate(() => {
+    interface Element {
+      textContent: string | null;
+      querySelector: (selector: string) => Element | null;
+      querySelectorAll: (selector: string) => Iterable<Element>;
+    }
+    const view = globalThis as unknown as {
+      document: Element;
+      getComputedStyle: (element: Element) => { backgroundColor: string; color: string };
+    };
+    const style = (element: Element | null | undefined) =>
+      element ? view.getComputedStyle(element) : { backgroundColor: "", color: "" };
+    const rows = view.document.querySelector(".xterm-rows");
+    const command = [...(rows?.querySelectorAll("span") ?? [])].find((span) =>
+      span.textContent?.includes("$ pnpm test"),
+    );
+    return {
+      panel: style(view.document.querySelector(".dw-terminal")).backgroundColor,
+      header: style(view.document.querySelector(".dw-terminal__head")).backgroundColor,
+      screen: style(view.document.querySelector(".xterm .xterm-scrollable-element"))
+        .backgroundColor,
+      command: style(command).color,
+      text: rows?.textContent ?? "",
+    };
+  });
+}
+
 async function setTheme(theme: "light" | "dark"): Promise<void> {
   // What the OS appearance does: the tokens follow prefers-color-scheme.
   await page.emulateMedia({ colorScheme: theme });
+}
+
+/** The macOS window controls are `inset` px from the window's start edge (52 px wide). */
+async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<void> {
+  await expect
+    .poll(() =>
+      app?.evaluate(
+        ({ BrowserWindow }, [rtl, fromEdge]) => {
+          const [target] = BrowserWindow.getAllWindows();
+          const position = target?.getWindowButtonPosition();
+          if (position === undefined || position === null) return null;
+          const [width = 0] = target?.getContentSize() ?? [];
+          return position.x === (rtl ? width - fromEdge - 52 : fromEdge) && position.y === 24;
+        },
+        [locale === "ar", inset] as const,
+      ),
+    )
+    .toBe(true);
+}
+
+/** Sets the window's width; returns the width it had. */
+async function resizeWindow(width: number): Promise<number> {
+  const before = await app?.evaluate(({ BrowserWindow }, next) => {
+    const [target] = BrowserWindow.getAllWindows();
+    const [current = 0, height = 0] = target?.getSize() ?? [];
+    target?.setSize(next, height);
+    return current;
+  }, width);
+  return before ?? width;
 }
 
 async function setLanguage(locale: "en" | "ar"): Promise<void> {
@@ -429,9 +496,21 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByText("Nothing is running").waitFor();
     await page.getByText("This Mac").waitFor();
     await shots("s01-home-empty");
+    // The window controls keep the 24 px corner inset while the sidebar is expanded (DIW-859).
+    await expectWindowButtons("en", 24);
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await shots("s01-home-empty-collapsed");
+    // Collapsed, they are centred over the 72 px rail (18 px), from the right edge in Arabic,
+    // and stay there after a resize.
+    await expectWindowButtons("en", 18);
+    await setLanguage("ar");
+    await expectWindowButtons("ar", 18);
+    const size = await resizeWindow(1400);
+    await expectWindowButtons("ar", 18);
+    await resizeWindow(size);
+    await setLanguage("en");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expectWindowButtons("en", 24);
   });
 
   it("Usage is empty before any run, in all four variants (DIW-114)", async () => {
@@ -479,6 +558,19 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await shots("s04-run-timeline");
     await page.getByRole("tab", { name: "Terminal" }).click();
     await page.locator(".xterm-rows").getByText("pnpm test --filter booking").waitFor();
+    // DIW-860: the terminal follows the theme, and a theme change recolours it where it stands.
+    const light = await terminalLook();
+    expect(light.screen).toBe(light.panel);
+    expect(light.text).toContain("$ pnpm test --filter booking");
+    await setTheme("dark");
+    await expect.poll(async () => (await terminalLook()).screen).not.toBe(light.screen);
+    const dark = await terminalLook();
+    expect(dark.screen).toBe(dark.panel);
+    expect(dark.header).not.toBe(light.header);
+    expect(dark.command).not.toBe(light.command);
+    expect(dark.text).toBe(light.text);
+    await setTheme("light");
+    await expect.poll(terminalLook).toEqual(light);
     await shots("s04-run-terminal");
     await page.getByRole("tab", { name: /Files changed/ }).click();
     await page.getByText("src/refund.ts").waitFor();

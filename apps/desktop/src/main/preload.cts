@@ -61,6 +61,7 @@ const channels = {
   copyText: "diwan:clipboard:copy-text",
   regenerateRecoveryCodes: "diwan:session:regenerate-recovery-codes",
   setFirstRunProgress: "diwan:preferences:set-first-run-progress",
+  setSidebarMode: "diwan:window:set-sidebar-mode",
 } as const;
 
 /** Subscribes to a main → renderer channel; returns the unsubscribe function. */
@@ -96,6 +97,9 @@ const api: DiwanDesktopApi = {
     setLayout: (layout) => ipcRenderer.invoke(channels.setLayout, layout) as Promise<Preferences>,
     setFirstRunProgress: (progress) =>
       ipcRenderer.invoke(channels.setFirstRunProgress, progress) as Promise<Preferences>,
+  },
+  window: {
+    setSidebarMode: (mode) => ipcRenderer.invoke(channels.setSidebarMode, mode) as Promise<void>,
   },
   connection: {
     get: () => ipcRenderer.invoke(channels.get) as Promise<ConnectionState>,

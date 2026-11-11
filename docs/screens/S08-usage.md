@@ -10,6 +10,9 @@
 - Table: top tasks by cost (key, title, runs, providers, cost).
 - Budgets: per project/profile with remaining and policy mode for `budget.exceed`.
 
+## Approved additions: Activity and How you work
+Approved by the owner on 11 November 2026, not yet designed or built: a twelve-month activity calendar with totals and streaks, and a counted summary of how the owner works. See [activity, insights and the Library](../platform/activity-and-library.md) (FR-94, DIW-802–804).
+
 ## Rules
 - Always label estimates ("≈ 38% left · learned from 6 limit events").
 - Currency USD; numbers in Western digits in both languages.

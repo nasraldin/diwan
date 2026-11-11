@@ -32,22 +32,23 @@ Server tests start an embedded Postgres by themselves, so you don't need Docker 
 2. **Commit in small steps** with [Conventional Commits](https://www.conventionalcommits.org): `feat(runner): …`, `fix(server): …`, `docs: …`, `chore: …`. Put the task key in the body when there is one. Sign off every commit (see [below](#developer-certificate-of-origin-dco)).
 3. **Run `pnpm verify`** before you push. It is the same check CI runs.
 4. **Open a pull request** against `main`. Title it `<KEY> <title>` for roadmap tasks, or `<type>: <title>` otherwise. Fill in the [pull request template](.github/pull_request_template.md): what changed, the issue or task it closes, and evidence for every acceptance criterion (a test name, a CI log line or a screenshot).
-5. **CI runs** the `verify` job (format check, then build, lint, typecheck and test for what your change affects) and, when `packages/contracts` changes, the Swift client job ([16 §8](docs/16-conventions.md)). Both must be green; a job your change does not need is skipped and counts as green.
+5. **CI runs** the `verify` job (format and governance checks, then build, lint, typecheck and test for what your change affects) and, when `packages/contracts` changes, the Swift client job ([16 §8](docs/16-conventions.md)). Both must be green; a job your change does not need is skipped and counts as green.
 6. **Review.** The maintainer reviews the change against the docs and the Definition of Done. Answer comments with commits on the same branch; don't force-push over a branch under review unless you are asked to, for example to add a missing sign-off.
 7. **Merge.** The maintainer merges once CI is green and review is done.
 
 ### Definition of Done
 
-From [CLAUDE.md §3](CLAUDE.md), which applies to people too:
+From [AGENTS.md §6](AGENTS.md#6-definition-of-done), which applies to people too:
 
 - Tests added or updated, and passing locally and in CI.
-- Lint and typecheck clean.
+- Lint and typecheck clean; `pnpm check:governance` clean.
 - UI changes: EN-LTR and AR-RTL snapshots updated, no hard-coded strings, and CSS logical properties only.
 - Every new or changed string passes the checklist in [docs/19 §6](docs/19-voice-and-copy.md) in both languages.
-- Docs and the [glossary](docs/glossary.md) updated where needed.
+- Docs, [architecture diagrams](docs/architecture/README.md) and the [glossary](docs/glossary.md) updated where needed.
 
 ## Coding and writing rules
 
+- **Standards:** [engineering standards](docs/engineering/engineering-standards.md) (one feature per pull request, evidence) and [secure development](docs/engineering/secure-development.md) apply to every change.
 - **Conventions:** [docs/16](docs/16-conventions.md) covers repository layout, code, git, i18n, tests and naming.
 - **Names:** entities, fields, action ids and event ids come from [docs/04](docs/04-domain-model.md), [docs/07 §4](docs/07-settings-and-policies.md) and [docs/08 §3](docs/08-notifications.md). UI terms come from the [glossary](docs/glossary.md), in English and Arabic.
 - **User-facing text:** every string goes into both `packages/i18n` catalogues, English and Arabic, in the same commit. Write it by [docs/19](docs/19-voice-and-copy.md): natural British English, and natural Modern Standard Arabic with no dialect and no word-for-word translation. If you don't write Arabic, say so in the pull request and the maintainer will help.
@@ -58,7 +59,7 @@ From [CLAUDE.md §3](CLAUDE.md), which applies to people too:
 
 ## Contributions made with AI agents
 
-You may use AI coding agents. Diwan is built that way. Agents follow the same rules as people, written for them in [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md), and the session workflow in [docs/prompts/claude-code-build.md](docs/prompts/claude-code-build.md).
+You may use AI coding agents. Diwan is built that way. Agents follow the same rules as people, written for them once in [AGENTS.md](AGENTS.md); `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point there. The session workflow is in [docs/prompts/agent-session.md](docs/prompts/agent-session.md), and which models may change the repository is in [agent governance](docs/engineering/agent-governance.md). Third-party agent skills need the [skills review](docs/engineering/ai-skills.md) before anyone adds them.
 
 An agent branch keeps a `HANDOFF.md` at the repository root with what is done, what is next, decisions and open questions. Remove it in a final commit before merge ([16 §2](docs/16-conventions.md)).
 
@@ -109,7 +110,7 @@ Force-push only your own branch, never `main`.
 
 Diwan is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree that your contribution is licensed under Apache-2.0, as section 5 of the licence describes. You keep the copyright in your contribution.
 
-Diwan follows an open-core model. Everything in this repository is Apache-2.0, and pull requests to it land under Apache-2.0. An enterprise edition may follow later; if it does, its code will live in a separate repository under its own commercial licence and never in this one. Nothing about it is decided yet.
+This is the Community repository. Everything here, including contributions, the public extension SDK and Community-owned connectors, remains Apache-2.0. Enterprise implementation belongs in a separate commercially licensed repository. Follow the accepted [edition boundary](docs/23-editions-and-commercial-boundary.md) and [extension architecture](docs/24-extensions-and-distributions.md): Community must build and run independently, and collaboration, QA, integrations and other core engineering capabilities must not depend on Enterprise code or a licence check. Third-party code keeps its own compatible licence and attribution.
 
 ## Code of Conduct
 

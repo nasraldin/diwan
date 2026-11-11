@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+> **Scope:** A1–B3 and the single-owner account describe the current foundation flow. The adopted product also includes Community teams and distributed project authority ([ADR-0016](adr/0016-community-and-enterprise.md)). Those onboarding paths need new designs; the existing wizard does not create team membership or Enterprise configuration.
+
 How Diwan goes from a fresh install to agents working on a real repository — and how Diwan **owns** each project's repository, clones and folders from then on.
 
 Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](screens/S14-workspace-overview.md) · [S15 New project wizard](screens/S15-new-project.md) · [S16 Assistant](screens/S16-assistant.md).
@@ -255,3 +257,19 @@ See [04 · Domain model](04-domain-model.md): `Owner`, `Device`, `Session`, `Cod
 2. **Move to server** exports Postgres + Temporal state, imports on server, verifies counts.
 3. Runners are re-pointed automatically; the embedded control plane shuts down.
 4. Devices sign in again with their existing credentials. Passkeys keep working, because the embedded server and the remote server use the same RP ID ([ADR-0014 › RP ID](adr/0014-owner-account-and-device-sessions.md#rp-id)); only changing the RP ID would make them unusable.
+
+## 11. Community setup and team growth
+
+A new Community installation must remain usable on one machine with local credentials and no vendor account or licence. Discover usable installed agents, and make provider/model selection explicit. A prepared offline installation uses locally available runtimes and models; downloading or paying for inference is never a hidden setup step.
+
+The current owner creates the installation's first workspace. Future team setup must add explicit membership and project roles, identify the project's authority and explain which nodes/runners can execute work. Define this evolution before adding sign-up, invitation or authority-transfer routes. Existing owner sessions cannot be treated as shared credentials.
+
+External-system import, two-way sync and full migration follow the [integration contract](platform/integrations-sync-and-migration.md). They add work/knowledge authority mappings alongside repository provisioning; a Jira connection does not replace Git or CI truth. Enterprise can distribute setup/governance centrally, but ordinary project creation, collaboration, connector use and migration remain Community.
+
+## Deep project import and managed tool setup
+
+[Project discovery and Studio](platform/database-studio.md) inspect manifests, code, ORM/migrations, supplied configuration, tests and infrastructure without running arbitrary repository scripts. Offline import can construct declared architecture/schema before a live connection is available. Expose coverage and unresolved facts.
+
+Present database candidates/environment/network context; obtain scoped access before live introspection and register verified connections in Studio. Keep source-declared and observed schema distinct. [Architecture indexing](platform/architecture-intelligence.md) and [retrieval](platform/knowledge-and-retrieval.md) run bounded resumable jobs tied to exact revisions.
+
+Offer [managed provider/toolchain setup](platform/devices-and-toolchains.md) when needed: detect, plan downloads/terms/privileges, verify/import, configure, validate and register. User-owned tools/resources remain separate from Diwan-owned resources. Never label a missing offline SDK or emulator as ready.

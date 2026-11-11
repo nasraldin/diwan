@@ -1,18 +1,24 @@
 # 02 · Product requirements (PRD)
 
-Version 0.1 · Owner: Nasr · Status: agreed baseline
+Version 0.2 · Owner: Nasr · Status: accepted Community/Enterprise direction, 2026-11-10
 
 Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks.md) and [screen specs](screens/README.md).
 
-## 1. Scope summary
+## 1. Scope and delivery
 
-| In scope (v1) | Out of scope (v1) |
+The product vision now includes a complete Community engineering platform and optional Enterprise governance modules ([ADR-0016](adr/0016-community-and-enterprise.md)). The [edition matrix](23-editions-and-commercial-boundary.md#2-feature-allocation) owns the allocation; this PRD owns requirements. The [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) owns current source status.
+
+The table below describes the existing foundation delivery scope, not permanent exclusions from Community. The [Community expansion](#217-community-platform-expansion) after the existing requirements adds the broader product scope. New requirements do not change current contracts or APIs.
+
+### Initial delivery scope
+
+| Initial delivery | Later work or continuing non-goal |
 |---|---|
-| Owner account with password + passkey, first-run setup | Teams, sharing, permissions for other people |
-| Workspaces → projects → board (Agentic Scrumban) | Sign-up for additional users |
-| Projects created/imported on **GitHub, GitLab (cloud or self-hosted) or local only**, with Diwan-managed clones | Bitbucket, Azure DevOps (later via CodeHost interface) |
+| Owner account with password + passkey, first-run setup | Team membership, sharing and project RBAC are planned Community work |
+| Workspaces → projects → board (Agentic Scrumban) | Additional-user access follows the collaboration/auth design |
+| Projects created/imported on **GitHub, GitLab (cloud or self-hosted) or local only**, with Diwan-managed clones | Azure DevOps is planned Community integration scope; Bitbucket remains unscheduled |
 | Diwan Assistant (chat, actions, provider fallback, basic mode) | |
-| Multi-provider agent execution with failover | Training or hosting models |
+| Multi-provider agent execution with failover | Training foundation models; mandatory hosted inference |
 | Supervisor (dispatcher + planner agent) | Non-code project management |
 | Policies, approvals, audit | Android app, Windows app |
 | Usage, credits and cost tracking | Billing |
@@ -97,7 +103,7 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 
 ### 2.13 Owner account & first run
 - **FR-47** First run per [S12](screens/S12-onboarding.md): language → where Diwan runs (this Mac / server) → owner account → about you → first workspace → workspace Overview.
-- **FR-48** Single owner account: full name, preferred name, email, password (≥ 12, breach check), passkey/Touch ID, 10 recovery codes, optional TOTP 2FA. No further sign-ups.
+- **FR-48** Initial single-owner account (current implementation; team access follows FR-64): full name, preferred name, email, password (≥ 12, breach check), passkey/Touch ID, 10 recovery codes, optional TOTP 2FA. No further sign-ups.
 - **FR-49** Sign-in required on every client; idle auto-lock (desktop 30 min default); new-device sign-in raises a Critical notification; device list with revoke.
 - **FR-50** Owner profile (timezone, working hours, update preference) drives greetings, quiet hours and default routing.
 - **FR-51** Embedded control plane on the Mac, or a self-hosted server; "Move to server" migration later.
@@ -117,8 +123,29 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 ### 2.16 Diwan Assistant
 - **FR-60** Assistant reachable from ⌘J/⌘K, panel, iOS (text + voice) and Telegram; answers from live data with source chips; acts via catalogued actions with confirmation cards ([18](18-diwan-assistant.md), [S16](screens/S16-assistant.md)).
 - **FR-61** Own profile and provider chain; per-message quick/deep routing; transparent fallback mid-conversation; "answered by" indicator.
-- **FR-62** Basic mode without any model (EN/AR intent grammar) for core commands; optional local model as last chain step.
+- **FR-62** Basic mode without any model (EN/AR intent grammar) for core commands. Community supports local models for offline answers; installing a compatible model is optional for the user. Cloud-provider fallback must never be required for core operation (FR-72).
 - **FR-63** During setup the Assistant can explain, recommend and fill checklist forms and the project wizard; it never submits and never handles auth or secrets.
+
+### 2.17 Community platform expansion
+
+These requirements extend FR-01–63 and are planned. They do not imply a completed design or implementation. Each needs the listed acceptance evidence before it can be called available.
+
+| ID | Requirement | Detail and acceptance evidence |
+|---|---|---|
+| FR-64 | Team collaboration, project roles and shared authority across local/remote nodes, without a commercial quota | [Collaboration](platform/collaboration-and-authority.md): two-user project access, denied unauthorised operations, revocation, reconnect and duplicate-assignment/stale-approval checks |
+| FR-65 | Isolated execution through containers, VMs and remote runners, with supported platform tooling | [Environments](platform/quality-and-environments.md#1-isolated-execution): host/guest matrix, sandbox isolation, reproducible setup and cleanup |
+| FR-66 | Code graph, vector search, architecture explorer and impact analysis | [Intelligence](platform/intelligence-and-databases.md#1-code-intelligence): revision-linked results, stale-index handling, access isolation and local operation |
+| FR-67 | Database Studio: SQL/NoSQL connections and browsing, ER diagrams and schema diffs | [Database Studio](platform/intelligence-and-databases.md#2-database-studio): scoped connections, denied writes, accurate schema comparisons and secret protection |
+| FR-68 | QA Engine with automated E2E and manual cases across web, desktop and mobile | [QA](platform/quality-and-environments.md#2-qa-engine): criteria-to-execution evidence, failed/retried history and stale-result rejection |
+| FR-69 | Unlimited named delivery environments, deployments and quality gates, including DEV/QA/PP/PROD | [Delivery](platform/quality-and-environments.md#3-dev-qa-pp-and-prod): revision-bound promotion, denied production changes and connector-specific recovery |
+| FR-70 | Ordinary connectors, full import/migration, two-way sync and conflict resolution for external work and knowledge systems | [Integrations](platform/integrations-sync-and-migration.md): repeatable import, authority mappings, concurrent edits, reconnect and reconciliation |
+| FR-71 | Code/text editing, office integration, PDF/media viewers, diffs and project artifacts | [Files](platform/documents-and-artifacts.md): access checks, safe previews, original preservation and portable export |
+| FR-72 | Local, on-premises and air-gapped Community operation with no required hosted or commercial service | [Distributions](24-extensions-and-distributions.md#5-local-and-air-gapped-deployment): offline install/operation, local inference when prepared, honest unavailable cloud features |
+| FR-73 | Independent Community builds and public extension APIs for optional Enterprise modules | [Extensions](24-extensions-and-distributions.md): build without private code, backend authorisation, offline licensing and safe expiry/export |
+| FR-74 | Logs, metrics, traces and export in Community | Record project/run/source context and redact secrets; verify an export and self-hosted collection path without Enterprise analytics |
+| FR-75 | Optional sprints alongside native boards, epics, tasks and dependencies | [Workflow](05-agentic-scrumban.md#9-team-planning-and-sprints): team planning must not force timeboxed dispatch or reset unfinished work |
+
+Enterprise adds the modules in [23 §3](23-editions-and-commercial-boundary.md#3-enterprise-modules). Their detailed schemas, policy scopes, operational targets and acceptance plans follow after Community foundations. Enterprise does not redefine FR-64–75 as paid features.
 
 ## 3. Key user stories
 
@@ -149,8 +176,8 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 |---|---|
 | Latency | Run events visible on desktop < 1 s, on iOS < 2 s after emission |
 | Reliability | No task state lost on crash of runner, server or client; workflows resume |
-| Availability | Single node; restart < 1 min; runners reconnect automatically |
-| Security | See [14](14-security-and-privacy.md); all traffic over Tailscale; Face ID for high-risk approvals |
+| Availability | Initial deployment: single node, restart < 1 min, runners reconnect automatically. Distributed authority and HA targets need a separate design; they are not Enterprise entitlements. |
+| Security | See [14](14-security-and-privacy.md): current private deployment controls remain; target Community adds project RBAC and private-network/offline support. High-risk approvals require appropriate authentication. |
 | Accessibility | WCAG AA contrast, keyboard-first desktop, Dynamic Type on iOS, VoiceOver labels |
 | i18n | 100% of UI strings externalised; RTL snapshot tests per screen |
 
@@ -160,3 +187,53 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 2. At least one provider limit handled automatically without the user intervening.
 3. Every merge in that week passed through an Approval card with evidence.
 4. Diwan's own backlog is planned, built and reviewed inside Diwan.
+
+## 6. Success criteria for the expanded platform
+
+- A team can complete planning, isolated execution, independent review, QA and delivery using Community alone.
+- Two authorised users can collaborate across nodes while unauthorised and stale actions are refused.
+- A prepared disconnected installation completes local work without a Diwan-hosted service or Enterprise licence.
+- A project can move from an external work system into Diwan with a reconciliation report and portable data.
+- Enterprise modules can be absent or expire without removing basic project access or Community export.
+
+These are later milestone gates, separate from the initial daily-use criteria above.
+
+## 2.18 Approved detailed platform requirements
+
+These extend FR-64–75; all remain planned runtime work. Each linked domain owns its full acceptance behaviour.
+
+| ID | Requirement | Acceptance and specification |
+|---|---|---|
+| FR-76 | Autonomous nodes | A node can operate alone, coordinate a project and join another with private credentials retained. [Spec](platform/collaboration-and-authority.md) |
+| FR-77 | Isolated development | Coding/build/test/package installation defaults to managed isolation; persist before cleanup. [Spec](platform/execution-environments.md) |
+| FR-78 | Provider capability routing | Preferences cannot override required guest/architecture/isolation/automation capability. [Spec](platform/execution-environments.md) |
+| FR-79 | Managed offline toolchains | Verify/import toolpacks and validate readiness without hidden network or user-resource deletion. [Spec](platform/devices-and-toolchains.md) |
+| FR-80 | QA planning | Manual, suggested and natural-language plans link requirements to cases/runs/defects. [Spec](platform/quality-engine.md) |
+| FR-81 | Automation presets | Three presets resolve through existing action modes plus mandatory restrictions. [Spec](07-settings-and-policies.md) |
+| FR-82 | Evidence gates | Missing/stale/unsupported required verification blocks completion; bounded waiver is explicit. [Spec](platform/quality-engine.md) |
+| FR-83 | Agent browser tools | Playwright and optional ego-lite share scoped sessions/actions/evidence/cancellation controls. [Spec](platform/quality-and-environments.md#browser-automation-tools) |
+| FR-84 | Neo4j graph | Revision-aware evidence graph projects idempotently from durable jobs; operational work survives graph outage. [Spec](platform/architecture-intelligence.md) |
+| FR-85 | Hybrid retrieval | Exact/vector/graph results preserve permissions, model version, source and uncertainty. [Spec](platform/knowledge-and-retrieval.md) |
+| FR-86 | Database discovery | Secret-safe offline discovery precedes scoped live inspection and schema drift analysis. [Spec](platform/database-studio.md) |
+| FR-87 | Universal file access | Authorised revision/range reads, checked writes, isolated previews and preserved originals. [Spec](platform/documents-and-artifacts.md) |
+| FR-88 | Real infrastructure | Logical stages bind components to scoped targets/connections/strategies and respect GitOps ownership. [Spec](platform/deployment-and-releases.md) |
+| FR-89 | Integration lifecycle | Five modes, field-owned three-way sync, polling and reconciled approved cutover preserve source data. [Spec](platform/connector-sync-and-migration.md) |
+| FR-90 | Run details and context usage | Approved 11 November 2026; planned. Every run shows its environment, the model it reports, how full its context is, what it loaded, what it changed, and each step's state and duration; a value an agent does not report is shown as not reported, never estimated silently. [Spec](platform/run-details-and-context.md) |
+| FR-91 | Sharing a run | Approved 11 November 2026; planned. The owner can give someone outside the installation a read-only, redacted copy of a run as a self-contained file. An expiring, revocable link on their own server is deferred. Nothing is shared without the owner's confirmation; no agent can share. [Spec](platform/run-sharing.md) |
+| FR-92 | Composer | Approved 11 November 2026; planned. One message box for the Assistant and for runs, with controls for model and effort, the account's limits, where the work runs, scope, attachments, commands, connections and the autonomy in effect. Models, effort levels and limits are those the owner's own provider accounts report; nothing vendor-specific is built in, and the composer can narrow what is used but never grant more. [Spec](platform/composer.md) |
+| FR-93 | Settings | Approved 11 November 2026; planned. Settings is a modal with search, organised as You (this person and device) and Workspace (everything with a scope). It adds account, sign-in management, appearance (built-in and custom themes) and accessibility, keyboard, Assistant, agents and runs, machines and keys, skills and connections, privacy and data, lockdown and preview features. The settings model, scopes and locks are unchanged. [Spec](platform/settings.md) |
+| FR-94 | Activity and insights | Approved 11 November 2026; planned. Usage shows a twelve-month activity calendar, lifetime totals, streaks and a counted summary of how the owner works; nothing is estimated or scored by a model. [Spec](platform/activity-and-library.md) |
+| FR-95 | Library | Approved 11 November 2026; planned. One screen lists every file: attachments, run outputs and exports, each linked to where it came from. It is a view over existing stores. [Spec](platform/activity-and-library.md#the-library-fr-95) |
+| FR-96 | Extensions and marketplaces | Approved in direction 11 November 2026; planned. Skills, connectors, commands, rules and plugins in the formats the market already uses, installed from existing marketplaces, a Git repository or a folder; every install is reviewed, approved and pinned; connector tools are policy actions; extensions can be built, packaged and published; Diwan's own store is later and optional. [Spec](platform/extensions.md) |
+| FR-97 | Security of built projects | Approved in direction 11 November 2026; planned. Every change is scanned for vulnerable dependencies, secrets, insecure code and licences with open-source, self-hosted scanners; a found secret blocks the push; findings are tracked, become work and close gates; each release has a bill of materials. [Spec](platform/project-security.md) |
+| FR-98 | Automations | Approved in direction 11 November 2026; planned. The owner defines schedules and event triggers that create work, start runs, run tests or scans, or notify, each under policy with a budget, visible, stoppable and protected against loops. [Spec](platform/automations.md) |
+| FR-99 | Specifications | Approved in direction 11 November 2026; planned. Specifications live in the project's repository, are drafted with the Assistant, approved by a person, turned into linked work, and flag that work when a requirement changes; coverage shows work and tests per requirement. [Spec](platform/specifications.md) |
+| FR-100 | Operating the delivered product | Approved in direction 11 November 2026; planned. Diwan reads health and alerts from deployed targets, opens incidents tied to a release, links the fix as work, follows runbooks under policy and drafts a review from the record. [Spec](platform/operations.md) |
+| FR-101 | Documentation, change logs and release notes | Approved in direction 11 November 2026; planned. Documentation that matches the change is a Definition of Done criterion; a change log is generated per release; release notes are drafted from it and approved by a person. [Spec](platform/documentation-and-release-notes.md) |
+| FR-102 | Agent performance | Approved in direction 11 November 2026; planned. Counted figures per profile, model and kind of work, with sample sizes, and suggestions for a profile's chain that change nothing until accepted. [Spec](platform/agent-performance.md) |
+| FR-103 | Discussion | Approved in direction 11 November 2026; planned. Threads, comments and mentions on work items, runs, change requests, specifications and incidents; mentioning an agent has no more power than its author; code host comments sync both ways. [Spec](platform/discussion.md) |
+| FR-104 | Design handoff | Approved in direction 11 November 2026; planned. A design frame is attached to work with its version and image, given to the run, and the built screen is compared with it as evidence. [Spec](platform/design-handoff.md) |
+| FR-105 | Estimating and forecasting | Approved in direction 11 November 2026; planned. Forecasts as ranges from the project's own history by a fixed method, with the capacity assumed; no forecast when history is too short; size suggestions. [Spec](platform/forecasting.md) |
+| FR-106 | Automation interface | Approved in direction 11 November 2026; planned. Scoped, expiring access tokens, a command line, signed outgoing webhooks and a written compatibility rule for the `/v1` API. [Spec](platform/automation-interface.md) |
+| FR-107 | Terminal | Approved in direction 11 November 2026; planned beyond the read-only run transcript. A terminal the owner can open in a project, a run's workspace or on a machine, with their own shell and plugins; its frame stays left to right in every language while Arabic text is typed, joined and ordered correctly; it follows the theme. [Spec](platform/terminal.md) |
+| FR-108 | Companion tools | Direction stated 11 November 2026; packaging undecided. Tools the main app uses, the terminal and the Notch first, also work by themselves: one implementation, no second authority. [Spec](platform/companion-tools.md) |
