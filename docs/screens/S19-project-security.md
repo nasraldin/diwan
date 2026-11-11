@@ -30,6 +30,7 @@ Not designed.
 Section `245:471`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Security: the held gate, three findings, four checks with one not run
 - Finding detail
+- Empty: first use, before there is anything to show
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-816/README.md).
 

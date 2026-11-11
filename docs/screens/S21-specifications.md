@@ -30,6 +30,7 @@ Not designed.
 Section `245:2327`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Specifications: what needs the owner, the list, a file that could not be read
 - Specification document
+- Empty: first use, before there is anything to show
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-826/README.md).
 

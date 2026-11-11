@@ -31,6 +31,7 @@ Not designed.
 Section `245:1410`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Automations: three automations, recent firings, add
 - Automation editor
+- Empty: first use, before there is anything to show
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-821/README.md).
 

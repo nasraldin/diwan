@@ -29,3 +29,7 @@ The Arabic frames of this page had two layout faults, found here and fixed in bo
 A tab of Agents, per [10 › project and Agents tabs](../../10-ux-and-information-architecture.md#project-and-agents-tabs). All eight frames now have the tab strip with this screen selected, the matching sidebar item active, and a breadcrumb that ends in the screen's own name. The screen specification is in [docs/screens](../../screens/README.md).
 
 Looked at in EN·Dark, where the breadcrumb still ended in *All* ([before](automations-with-agents-tabs-en-dark-before-breadcrumb-fix.png)); corrected in the four list frames of S20 and S23. The Arabic editor frames ran past the window after the tab strip was added; their spacing was tightened and the description line under the title hidden.
+
+## Empty state (11 November 2026)
+
+Same section, third row: EN·Light `333:8257`, EN·Dark `333:8343`, AR·Light `333:8429`, AR·Dark `333:8515`. No automations yet, with *New automation*. Built from the library's Empty State part. Looked at in EN·Light ([image](automations-empty-en-light.png)).

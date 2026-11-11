@@ -31,3 +31,7 @@ A tab of the project, per [10 › project and Agents tabs](../../10-ux-and-infor
 Looked at in AR·Light ([image](security-with-project-tabs-ar-light.png)).
 
 The Board itself now carries the same project tabs in place of its Board | List switch ([image](board-with-project-tabs-ar-light.png)).
+
+## Empty state (11 November 2026)
+
+Same section, third row: EN·Light `333:7916`, EN·Dark `333:8001`, AR·Light `333:8086`, AR·Dark `333:8172`. No checks have run yet, with *Set up checks*. Built from the library's Empty State part. Not looked at.

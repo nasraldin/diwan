@@ -30,6 +30,7 @@ Not designed.
 Section `246:1525`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Operations: environment health, incidents, runbooks
 - Incident view
+- Empty: first use, before there is anything to show
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-831/README.md).
 

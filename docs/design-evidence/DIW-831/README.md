@@ -29,3 +29,7 @@ The Arabic frames of this page had two layout faults, found here and fixed in bo
 A tab of the project, per [10 › project and Agents tabs](../../10-ux-and-information-architecture.md#project-and-agents-tabs). All eight frames now have the tab strip with this screen selected, the matching sidebar item active, and a breadcrumb that ends in the screen's own name. The screen specification is in [docs/screens](../../screens/README.md).
 
 In Arabic the page and its breadcrumb were titled «التشغيل», the word the app uses for a run; they now say «العمليات», as the tab does ([glossary](../../glossary.md#lifecycle-screens)).
+
+## Empty state (11 November 2026)
+
+Same section, third row: EN·Light `333:8917`, EN·Dark `333:9000`, AR·Light `333:9083`, AR·Dark `333:9166`. Nothing is connected yet, with *Connect an environment*. Built from the library's Empty State part. Not looked at.

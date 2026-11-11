@@ -30,6 +30,7 @@ Not designed.
 Section `246:2414`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Performance: figures for one kind of work, a suggestion
 - Suggestion detail
+- Empty: first use, before there is anything to show
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-840/README.md).
 
