@@ -1,6 +1,6 @@
 # Coverage of the software lifecycle
 
-**Status:** a gap analysis, written on 11 November 2026 at the owner's request. It is not a requirement: it lists what a software factory needs from the first idea to running the product, where Diwan already specifies it, and what is missing. Each gap is a **proposal** to specify next; none has a requirement number, a plan or a task until the owner picks it.
+**Status:** a gap analysis, written on 11 November 2026 at the owner's request. It lists what a software factory needs from the first idea to running the product, where Diwan already specifies it, and what was missing. The owner approved specifying all ten gaps the same day: each now has a specification (FR-97–FR-106) and tasks DIW-816–857 in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). None is built.
 
 **Scope diagram:** [the lifecycle and where the gaps are](#the-lifecycle-and-where-the-gaps-are) below; the built and planned parts are in the [target architecture](../architecture/target-architecture.md).
 
@@ -30,7 +30,7 @@ flowchart LR
   class req,design,secure,operate,maintain,learn gap
 ```
 
-Dashed stages have a gap described below. Solid stages are specified end to end.
+Dashed stages had a gap when this was written; each is now specified in the document linked in the table of gaps below. Solid stages were already specified end to end.
 
 ## Stage by stage
 
@@ -65,20 +65,20 @@ Dashed stages have a gap described below. Solid stages are specified end to end.
 
 ## The gaps, in the order I recommend
 
-Each would become one specification with its own plan, as the features of 11 November did.
+Each is now one specification, linked in the first column. The "State" column of the tables above records what was found before they were written.
 
-| | Gap | What it would add | Why this order |
+| | Gap | What it adds | Why this order |
 |---|---|---|---|
-| **G4** | **Security of the projects Diwan builds** | Scans for vulnerable dependencies, leaked secrets and insecure code as quality-engine adapters; licence checks and a bill of materials for each release; findings as work items; gates on severity. Self-hosted, open-source scanners only | Agents write code fast; without this, Diwan ships vulnerabilities at the same speed. It builds on the quality engine and gates already planned |
-| **G6** | **Schedules and triggers** | Work that starts by itself: on a schedule (weekly dependency update, nightly test run), or on an event (a new issue, a failed check, an alert). Each is a policy-checked rule with a budget, visible and stoppable | It is what makes Diwan a factory and not a tool you operate by hand, and G4 and G5 both need it |
-| **G1** | **Specifications** | A place to write a requirement or specification with the Assistant, review it, version it, and turn it into work items with acceptance criteria; changes to it flag the work that depends on it | Everything downstream is only as good as the specification. Diwan's own repository works this way already ([documentation standards](../engineering/documentation-standards.md)) |
-| **G5** | **Operating the delivered product** | Read health, logs and alerts from the targets Diwan deploys to, through connectors; an alert becomes an incident and a work item with the release that caused it; a runbook the agents may follow under policy | Closes the loop from deploy back to work. It needs delivery (P31–P34) first |
-| **G7** | **Documentation, change logs and release notes** | Documentation generated from the code and the specifications and kept current as a change-request step; a change log and release notes from the work items in a release | Small, and it uses evidence Diwan already holds |
-| **G8** | **How well agents do** | Per agent, model and kind of task: first-pass success, review rounds, rework, cost. Used to suggest the profile chain; never to change it silently | Lets the supervisor choose agents from evidence. Needs runs to report their model ([run details](run-details-and-context.md)) |
-| **G9** | **Discussion** | Comments and mentions on work items, runs and change requests between people, with notifications | Needed once there are teams (P14); not before |
-| **G2** | **Design handoff** | From a design file to work items with the frames attached; a visual check of the built screen against its frame as test evidence | Valuable, but it rests on a design connector and the quality engine |
-| **G3** | **Estimating and forecasting** | Sizes learned from past work, a forecast for a sprint or a release, capacity by account limits | Needs history before it can be honest |
-| **G10** | **An automation interface** | A supported way to drive Diwan from scripts: the CLI, scoped access tokens for the API, outgoing webhooks for every event | The contract exists; this is deciding what is supported and how it is authorised |
+| **G4** · [FR-97](project-security.md) | **Security of the projects Diwan builds** | Scans for vulnerable dependencies, leaked secrets and insecure code as quality-engine adapters; licence checks and a bill of materials for each release; findings as work items; gates on severity. Self-hosted, open-source scanners only | Agents write code fast; without this, Diwan ships vulnerabilities at the same speed. It builds on the quality engine and gates already planned |
+| **G6** · [FR-98](automations.md) | **Schedules and triggers** | Work that starts by itself: on a schedule (weekly dependency update, nightly test run), or on an event (a new issue, a failed check, an alert). Each is a policy-checked rule with a budget, visible and stoppable | It is what makes Diwan a factory and not a tool you operate by hand, and G4 and G5 both need it |
+| **G1** · [FR-99](specifications.md) | **Specifications** | A place to write a requirement or specification with the Assistant, review it, version it, and turn it into work items with acceptance criteria; changes to it flag the work that depends on it | Everything downstream is only as good as the specification. Diwan's own repository works this way already ([documentation standards](../engineering/documentation-standards.md)) |
+| **G5** · [FR-100](operations.md) | **Operating the delivered product** | Read health, logs and alerts from the targets Diwan deploys to, through connectors; an alert becomes an incident and a work item with the release that caused it; a runbook the agents may follow under policy | Closes the loop from deploy back to work. It needs delivery (P31–P34) first |
+| **G7** · [FR-101](documentation-and-release-notes.md) | **Documentation, change logs and release notes** | Documentation generated from the code and the specifications and kept current as a change-request step; a change log and release notes from the work items in a release | Small, and it uses evidence Diwan already holds |
+| **G8** · [FR-102](agent-performance.md) | **How well agents do** | Per agent, model and kind of task: first-pass success, review rounds, rework, cost. Used to suggest the profile chain; never to change it silently | Lets the supervisor choose agents from evidence. Needs runs to report their model ([run details](run-details-and-context.md)) |
+| **G9** · [FR-103](discussion.md) | **Discussion** | Comments and mentions on work items, runs and change requests between people, with notifications | Needed once there are teams (P14); not before |
+| **G2** · [FR-104](design-handoff.md) | **Design handoff** | From a design file to work items with the frames attached; a visual check of the built screen against its frame as test evidence | Valuable, but it rests on a design connector and the quality engine |
+| **G3** · [FR-105](forecasting.md) | **Estimating and forecasting** | Sizes learned from past work, a forecast for a sprint or a release, capacity by account limits | Needs history before it can be honest |
+| **G10** · [FR-106](automation-interface.md) | **An automation interface** | A supported way to drive Diwan from scripts: the CLI, scoped access tokens for the API, outgoing webhooks for every event | The contract exists; this is deciding what is supported and how it is authorised |
 
 ## What I checked and found no gap in
 

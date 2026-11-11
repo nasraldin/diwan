@@ -631,9 +631,66 @@ About a third of what was reviewed already exists in Diwan's code or documents a
 
 DIW-776–789, DIW-801 and DIW-806 need only what is built today. The rest wait for the work named in their row.
 
-## Lifecycle coverage: gaps to specify next
+## Lifecycle coverage: ten gaps, specified
 
-The owner asked for nothing to be missed from idea to running product. [Coverage of the software lifecycle](platform/lifecycle-coverage.md) walks every stage, records where Diwan already specifies it, and lists ten gaps (G1–G10) in a recommended order, starting with the security of the projects Diwan builds and with schedules and triggers. They are proposals: none has a requirement, a plan or tasks until the owner picks which to specify.
+The owner asked for nothing to be missed from idea to running product. [Coverage of the software lifecycle](platform/lifecycle-coverage.md) walks every stage and found ten gaps (G1–G10). On 11 November 2026 the owner approved specifying all of them. Each now has a specification (FR-97–FR-106) and tasks in one [implementation plan](superpowers/plans/2026-11-11-lifecycle-gaps.md). Not built. Each specification ends with open decisions that its first task settles before code.
+
+**None of this moves ahead of [What to build next](#what-to-build-next).** Most tasks wait for platform work named in their row. The two decision records (DIW-817, DIW-854) and the design tasks (DIW-816, 821, 826, 831, 840, 843) need nothing that is not built.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| | | **Security of the projects Diwan builds** (FR-97) | | |
+| DIW-816 | Approved | Design the security views | — | M |
+| DIW-817 | Approved | Choose the scanners and define findings and scans | — | M |
+| DIW-818 | Approved | Scan for secrets before every push | DIW-817; DIW-402 | M |
+| DIW-819 | Approved | Dependency, code and licence scans, findings and their work items | DIW-817; P16, P26, DIW-214, P04 | M |
+| DIW-820 | Approved | Gates on findings, waivers and the bill of materials | DIW-819; P18, P34, P03 | M |
+| | | **Automations** (FR-98) | | |
+| DIW-821 | Approved | Design automations | — | M |
+| DIW-822 | Approved | The automation model and its policy actions | P03 | S |
+| DIW-823 | Approved | Schedules on the workflow engine | DIW-822; the first running workflow (DIW-206) | S |
+| DIW-824 | Approved | Event triggers, with loop and duplicate protection | DIW-822; DIW-214 for code host events | M |
+| DIW-825 | Approved | Actions, limits, budgets and templates | DIW-823, DIW-824; P04, DIW-507 | M |
+| | | **Specifications** (FR-99) | | |
+| DIW-826 | Approved | Design specifications | — | M |
+| DIW-827 | Approved | The convention and the index | DIW-205 | M |
+| DIW-828 | Approved | Draft with the Assistant, review and approve | DIW-827; DIW-217, DIW-214 | S |
+| DIW-829 | Approved | From an approved specification to linked work | DIW-828; DIW-405, P04 | S |
+| DIW-830 | Approved | Change flags and coverage | DIW-829 | M |
+| | | **Operating the delivered product** (FR-100) | | |
+| DIW-831 | Approved | Design health, incidents and runbooks | — | M |
+| DIW-832 | Approved | Signals: health checks and alert webhooks | P33 | S |
+| DIW-833 | Approved | Incidents and their lifecycle | DIW-832; P03 | S |
+| DIW-834 | Approved | Timeline and the linked work item | DIW-833; P04, P34 | S |
+| DIW-835 | Approved | Runbooks, starting with rollback | DIW-833; P34, P03 | S |
+| DIW-836 | Approved | The incident review draft | DIW-834; DIW-217 | S |
+| | | **Documentation, change logs and release notes** (FR-101) | | |
+| DIW-837 | Approved | The documentation map and the Definition of Done criterion | DIW-406, P04 | S |
+| DIW-838 | Approved | The change log | P34, P04 | S |
+| DIW-839 | Approved | Release notes: draft, edit, approve | DIW-838; DIW-217 | S |
+| | | **How well agents do** (FR-102) | | |
+| DIW-840 | Approved | Design the agent figures and suggestions | — | M |
+| DIW-841 | Approved | The performance roll-up and figures | DIW-840; DIW-760, DIW-406 | M |
+| DIW-842 | Approved | Suggestions for a profile's chain | DIW-841 | S |
+| | | **Discussion** (FR-103) | | |
+| DIW-843 | Approved | Design threads, comments and mentions | — | M |
+| DIW-844 | Approved | Threads and comments | DIW-843; P04 | M |
+| DIW-845 | Approved | Mentions of people | DIW-844; DIW-301, P14 | S |
+| DIW-846 | Approved | Mentions of an agent | DIW-844; P03, DIW-773 | S |
+| DIW-847 | Approved | Code host comments, both ways | DIW-844; DIW-214 | S |
+| | | **Design handoff** (FR-104) | | |
+| DIW-848 | Approved | Design references on work items | DIW-807, P04, P26 | S |
+| DIW-849 | Approved | The visual check | DIW-848; P16, P17 | M |
+| DIW-850 | Approved | Accepted differences and changed designs | DIW-849 | S |
+| | | **Estimating and forecasting** (FR-105) | | |
+| DIW-851 | Approved | Cycle-time history | P04, DIW-209 | S |
+| DIW-852 | Approved | Forecasts as ranges, with capacity | DIW-851; DIW-772 | M |
+| DIW-853 | Approved | Size suggestions | DIW-851 | S |
+| | | **An automation interface** (FR-106) | | |
+| DIW-854 | Approved | Decide token authentication and the compatibility rule | — | S |
+| DIW-855 | Approved | Access tokens | DIW-854; P03 | M |
+| DIW-856 | Approved | The command line | DIW-855; DIW-407 | S |
+| DIW-857 | Approved | Outgoing webhooks | DIW-854; DIW-301 | M |
 
 ## Audit follow-up tasks
 
