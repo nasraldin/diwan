@@ -530,3 +530,9 @@ Each is its own design change, built through the official MCP from library parts
 - Owner feedback: character info pop-ups were placed inconsistently and only a few examples existed. Added `Character bubble` (`265:1307`, Direction LTR/RTL × Tone Info/Success/Attention/Error/Prayer; Title, Body, Action, Show body/progress/action) with one placement rule beside the head, tail to the mouth.
 - Replaced every card or loose bubble in the page 07 example scenes with the component, anchored to the speaking character (EN and AR).
 - New section *Every state*: the 30 notch states × EN/AR × MacBook/iPhone = 120 screens, approved page 01 copy, a pose per state, the character's mark in the notch. Page 07 is grouped as Components · Behaviours · Every state.
+
+### File organisation · 2026-11-12
+
+- Owner asked for one file with all characters and motion, and another for use cases and screens, in story order.
+- Done in *Diwan — Notch*: character content moved to eight pages *Characters · 01 … 07, 99*; page 06 renamed *06 · Character styles & Ask Diwan* (screens only); the bubble component moved to *Characters · 07*; pages ordered Notch 01–07 then Characters; every section numbered in story order (02.xx, 06.xx, 07.x, C0x.x).
+- Next (needs the owner, the Figma API can't copy between files or publish): 1) File › Duplicate this file and rename the copy *Diwan — Characters*; 2) send its link; then I delete the screen pages there and the Characters pages here; 3) owner publishes *Diwan — Characters* as a library and enables it in *Diwan — Notch*; 4) I swap every local character instance in the Notch screens to the library components.
