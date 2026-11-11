@@ -394,6 +394,10 @@
     "where": ["S01 · Home"],
     "note": "Button that opens the Usage view."
   },
+  "home.usageToday.stale": {
+    "where": ["S01 · Home"],
+    "args": { "time": "14:02" }
+  },
   "home.usageToday.empty": {
     "where": ["S01 · Home"]
   },

@@ -202,7 +202,12 @@ describe("expiry and idle lock", () => {
     expect((await call("/v1/owner", headers)).body).toEqual(LOCKED);
   });
 
-  it("listEvents does not count as activity", async () => {
+  // Background reads (the event list, and Usage, which Home refreshes on its own) never keep an
+  // unattended session unlocked.
+  it.each([
+    ["listEvents", "/v1/events"],
+    ["getUsage", "/v1/usage"],
+  ])("%s does not count as activity", async (_name, path) => {
     const signedIn = await signInNewDevice(server, { platform: "macos" });
     const credential = { deviceId: signedIn.device.id, deviceKey: signedIn.deviceKey };
     let tokens = signedIn.tokens;
@@ -213,13 +218,13 @@ describe("expiry and idle lock", () => {
         if (next === null || next === "reused") throw new Error("refresh failed");
         tokens = next;
       }
-      const response = await fetch(`${server.url}/v1/events`, {
+      const response = await fetch(`${server.url}${path}`, {
         headers: authHeaders(tokens.accessToken),
       });
       expect(response.status, `minute ${String(minute)}`).toBe(200);
     }
     clock.advance(MINUTE); // minute 31
-    const response = await fetch(`${server.url}/v1/events`, {
+    const response = await fetch(`${server.url}${path}`, {
       headers: authHeaders(tokens.accessToken),
     });
     expect(await response.json()).toEqual(LOCKED);

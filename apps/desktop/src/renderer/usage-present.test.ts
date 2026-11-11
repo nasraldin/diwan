@@ -60,12 +60,16 @@ describe("cost on every run (DIW-114)", () => {
   it("puts a run's cost in one short line for Home rows and the Run view header", () => {
     const t = (key: string, values?: Record<string, unknown>) =>
       `${key}:${String(values?.["tokens"])}`;
-    expect(runCostShort(usage(), t)).toBe("$0.42");
-    expect(runCostShort(usage({ exact: false }), t)).toBe("≈ $0.42");
-    expect(runCostShort(usage({ costUsd: null }), t)).toBe("usage.run.unpriced:\u20661.5K\u2069");
+    expect(runCostShort(usage(), t)).toEqual({ text: "$0.42", figure: true });
+    expect(runCostShort(usage({ exact: false }), t)).toEqual({ text: "≈ $0.42", figure: true });
+    // A sentence, not a figure: it follows the page's direction and font (only the count is LTR).
+    expect(runCostShort(usage({ costUsd: null }), t)).toEqual({
+      text: "usage.run.unpriced:\u20661.5K\u2069",
+      figure: false,
+    });
     expect(
       runCostShort(usage({ inputTokens: 0, outputTokens: 0, cacheTokens: 0, costUsd: 0 }), t),
-    ).toBe("—");
+    ).toEqual({ text: "—", figure: true });
   });
 
   it("writes token counts short, the same in both languages", () => {

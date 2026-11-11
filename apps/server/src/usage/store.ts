@@ -111,20 +111,29 @@ export class UsageStore {
       ]),
     );
 
+    // Both read from any day, but only for the accounts shown, one index lookup each
+    // (`…_account_at_idx`), so a refresh never scans every row ever written.
+    const ids = `{${accounts.map((account) => account.id).join(",")}}`;
     // How a signed-in CLI is paid for follows its latest usage, from any day.
     const latestExact = new Map(
       (
         await rows<{ provider_account_id: string; exact: boolean }>(sql`
-          SELECT DISTINCT ON (provider_account_id) provider_account_id, exact
-          FROM usage_records ORDER BY provider_account_id, at DESC, seq DESC`)
+          SELECT account.id AS provider_account_id, latest.exact
+          FROM unnest(${ids}::uuid[]) AS account(id)
+          CROSS JOIN LATERAL (
+            SELECT exact FROM usage_records
+            WHERE provider_account_id = account.id
+            ORDER BY at DESC, seq DESC LIMIT 1
+          ) AS latest`)
       ).map((row) => [row.provider_account_id, row.exact]),
     );
 
     const limitCounts = new Map(
       (
         await rows<{ provider_account_id: string; count: string }>(sql`
-          SELECT provider_account_id, count(*) AS count
-          FROM limit_events GROUP BY provider_account_id`)
+          SELECT account.id AS provider_account_id,
+            (SELECT count(*) FROM limit_events WHERE provider_account_id = account.id) AS count
+          FROM unnest(${ids}::uuid[]) AS account(id)`)
       ).map((row) => [row.provider_account_id, Number(row.count)]),
     );
     const lastLimits = new Map(

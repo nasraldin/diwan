@@ -133,6 +133,7 @@ export function RunView({
 
   const agent = agentOf(run.adapter);
   const badge = badgeOf(run.state);
+  const cost = runCostShort(run.usage, t);
   const runner = runners.find((each) => each.id === run.runnerId);
   const ended = !isActive(run);
   const paused = run.state === "paused";
@@ -180,9 +181,13 @@ export function RunView({
               <bdi className="dw-mono dw-run-header__elapsed" dir="ltr">
                 {formatElapsed(elapsed)}
               </bdi>
-              <bdi className="dw-mono" dir="ltr">
-                {runCostShort(run.usage, t)}
-              </bdi>
+              {cost.figure ? (
+                <bdi className="dw-mono" dir="ltr">
+                  {cost.text}
+                </bdi>
+              ) : (
+                <bdi className="dw-run-header__cost-text">{cost.text}</bdi>
+              )}
               {!ended && !paused && (
                 <CapsuleButton disabled={busy} onClick={() => void act(() => api.pauseRun(run.id))}>
                   {t("run.pause")}

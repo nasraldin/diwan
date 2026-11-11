@@ -17,8 +17,15 @@ export interface UsageRouteOptions {
  * from `usage` run events as they arrive.
  */
 export function registerUsageRoutes(app: FastifyInstance, options: UsageRouteOptions): void {
-  registerRoute(app, getUsage, async () => ({
-    status: 200,
-    body: await options.usage.today(options.now(), await options.accounts()),
-  }));
+  registerRoute(
+    app,
+    getUsage,
+    async () => ({
+      status: 200,
+      body: await options.usage.today(options.now(), await options.accounts()),
+    }),
+    // The desktop fetches Usage on its own (Home's rail, as runs change): that is not the owner
+    // at the Mac, so it must not hold off the idle lock (docs/14 §3).
+    { activity: false },
+  );
 }

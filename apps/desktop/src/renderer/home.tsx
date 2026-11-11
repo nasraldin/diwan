@@ -17,7 +17,7 @@ import { agentOf } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
 import { StartRunDialog } from "./start-run.js";
-import { runCostShort } from "./usage-present.js";
+import { runCostShort, zonedTime } from "./usage-present.js";
 import { AccountCard, useUsage } from "./usage-view.js";
 
 /**
@@ -26,8 +26,8 @@ import { AccountCard, useUsage } from "./usage-view.js";
  * account's limit with its reset time), and a way to the Usage view.
  */
 function UsageToday({ runners }: { runners: Runner[] }): React.JSX.Element {
-  const { t } = useT();
-  const { summary, failed } = useUsage();
+  const { t, intl } = useT();
+  const { summary, failed, loadedAt } = useUsage();
   return (
     <aside className="dw-page__rail" aria-labelledby="usage-today">
       <div className="dw-section__head">
@@ -43,6 +43,14 @@ function UsageToday({ runners }: { runners: Runner[] }): React.JSX.Element {
           {t("home.usageToday.open")}
         </CapsuleButton>
       </div>
+      {failed && summary !== null && loadedAt !== null && (
+        // Kept figures are said to be old, with their time (as on S08); Diwan tries again itself.
+        <p className="dw-account__caption" data-tone="warning" role="status">
+          {t("home.usageToday.stale", {
+            time: zonedTime(loadedAt.toISOString(), intl, summary.timeZone),
+          })}
+        </p>
+      )}
       {summary === null ? (
         failed ? (
           <p className="dw-account__caption" role="status">

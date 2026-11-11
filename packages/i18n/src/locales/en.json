@@ -308,6 +308,7 @@
   "home.loadFailed": "Diwan can’t load the runs right now.",
   "home.usageToday": "Usage today",
   "home.usageToday.open": "Open Usage",
+  "home.usageToday.stale": "Couldn’t load usage. These figures are from {time}.",
   "home.usageToday.empty": "No accounts have reported usage yet. They show here once an agent does.",
   "run.pause": "Pause",
   "run.stop": "Stop",

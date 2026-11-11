@@ -153,6 +153,27 @@ describe("review fixes (DIW-113 R5, R7)", () => {
     expect(markup).toContain('<bdi class="dw-run-row__title">قواعد الاسترداد</bdi>');
     expect(markup).toContain('<bdi class="dw-run-row__activity-text">Writing tests</bdi>');
   });
+
+  it("Run Row writes a cost figure left to right, and a cost sentence in the page's direction", () => {
+    const row = (cost: string | { text: string; figure: boolean }) =>
+      html(
+        <RunRow
+          agent={<span />}
+          taskKey="RUN-1"
+          title="t"
+          activity="a"
+          state="Running"
+          criteria={null}
+          cost={cost}
+          onOpen={() => undefined}
+        />,
+      );
+    expect(row("$0.42")).toContain('<bdi class="dw-run-row__cost" dir="ltr">$0.42</bdi>');
+    expect(row({ text: "≈ $0.42", figure: true })).toContain('dir="ltr">≈ $0.42</bdi>');
+    expect(row({ text: "116.5K من الرموز · بلا سعر", figure: false })).toContain(
+      '<bdi class="dw-run-row__cost dw-run-row__cost--text">116.5K من الرموز · بلا سعر</bdi>',
+    );
+  });
 });
 
 describe("KpiTile and Progress (DIW-114)", () => {

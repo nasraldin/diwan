@@ -92,20 +92,25 @@ export function usageWindow(window: string): { key: string; count: number } {
 
 /**
  * A run's cost in one short line (Home rows, the Run view header): `$0.42`, `≈ $0.42`, its
- * tokens when they have no price, and `—` before any usage is reported.
+ * tokens when they have no price, and `—` before any usage is reported. `figure` says whether it
+ * is a figure (shown left to right in Mono) or a sentence in the page's language (its direction
+ * and font, with only the token count isolated left to right).
  */
 export function runCostShort(
   usage: RunUsage,
   t: (key: string, values?: Record<string, unknown>) => string,
-): string {
+): { text: string; figure: boolean } {
   switch (costBasis(usage)) {
     case "none":
-      return "—";
+      return { text: "—", figure: true };
     case "unpriced":
-      return t("usage.run.unpriced", { tokens: ltr(formatTokens(totalTokens(usage))) });
+      return {
+        text: t("usage.run.unpriced", { tokens: ltr(formatTokens(totalTokens(usage))) }),
+        figure: false,
+      };
     case "exact":
     case "estimated":
-      return formatCost(usage) ?? "—";
+      return { text: formatCost(usage) ?? "—", figure: true };
   }
 }
 

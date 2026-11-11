@@ -613,3 +613,9 @@ body {
   color: var(--dw-icon-default);
   vertical-align: -2px;
 }
+
+/* The run header's cost when it is a sentence (no price): the page's font and direction. */
+.dw-run-header__cost-text {
+  color: var(--dw-text-secondary);
+  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
+}

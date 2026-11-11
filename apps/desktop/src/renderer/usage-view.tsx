@@ -111,10 +111,10 @@ export function useUsage(): {
   // after midnight that still answers yesterday) tries again instead of stalling.
   useEffect(() => {
     if (periodEnd === undefined) return;
-    const wait = Math.min(
-      MAX_DELAY_MS,
-      Math.max(1_000, Date.parse(periodEnd) - Date.now() + 1_000),
-    );
+    const untilEnd = Date.parse(periodEnd) - Date.now();
+    // Past the end already (this Mac's clock ahead of the server's): ask again every 30 seconds
+    // until the server's day rolls over, not every second.
+    const wait = Math.min(MAX_DELAY_MS, untilEnd < 0 ? RETRY_MS : untilEnd + 1_000);
     const timer = setTimeout(reload, wait);
     return () => {
       clearTimeout(timer);
@@ -127,10 +127,14 @@ export function useUsage(): {
     },
     [],
   );
+  // At most one fetch a second while runs change: a busy agent streams events faster than that,
+  // so waiting for a quiet second (a debounce) would never refresh while usage is growing.
   useServerEvents((event) => {
-    if (event.type !== "run.updated") return;
-    clearTimeout(refresh.current);
-    refresh.current = setTimeout(reload, REFRESH_MS);
+    if (event.type !== "run.updated" || refresh.current !== undefined) return;
+    refresh.current = setTimeout(() => {
+      refresh.current = undefined;
+      reload();
+    }, REFRESH_MS);
   });
   return { summary, failed, loadedAt, reload };
 }
@@ -405,11 +409,20 @@ export function AccountCard({
         ? [tokenText, t("usage.account.unpriced")]
         : cost.basis === "none"
           ? [t("usage.account.spent", { cost: ltr(cost.value) }), tokenText]
-          : [
-              t("usage.account.spent", { cost: ltr(cost.value) }),
-              tokenText,
-              t(cost.basis === "exact" ? "usage.account.exact" : "usage.account.estimated"),
-            ];
+          : cost.basis === "mixed"
+            ? [
+                t("usage.account.spent", { cost: ltr(cost.value) }),
+                tokenText,
+                t("usage.cost.mixed", {
+                  exact: ltr(formatUsd(usage.usage.exactCostUsd)),
+                  estimated: ltr(`≈ ${formatUsd(usage.usage.estimatedCostUsd)}`),
+                }),
+              ]
+            : [
+                t("usage.account.spent", { cost: ltr(cost.value) }),
+                tokenText,
+                t(cost.basis === "exact" ? "usage.account.exact" : "usage.account.estimated"),
+              ];
   // A subscription's remaining is learned, so it is always an estimate (≈), even unknown.
   const left: ReactNode[] | null =
     billing !== "subscription"

@@ -160,3 +160,15 @@ What DIW-114 adds was measured and is not on the slow path:
 
 ## Verification
 - See the PR body (pnpm verify summary, e2e 13/13, Swift client build + tests).
+
+## Coordinator review round (2026-11-12, head after b98780d)
+Independent review of b98780d: CHANGES REQUIRED; all fixed in this PR by the coordinator:
+- R1 (major, idle lock): `getUsage` registered with `activity: false`; `hook.test.ts` "getUsage does not count as activity" (seen failing first: no lock after 31 min).
+- R2 (major, RTL): `runCostShort` returns `{ text, figure }`; a no-price sentence renders in the page's direction and font (Run header, Run Row `cost--text`); tests in `usage-present.test.ts` and `ui.test.tsx` (seen failing first).
+- R3: refresh is a 1 s throttle (no trailing debounce), so busy runs still refresh.
+- R4: latest-billing and limit counts read only the shown accounts through the `(provider_account_id, at)` indexes (LATERAL / correlated count), no full scans.
+- R5: Home rail keeps stale figures with "Couldn't load usage. These figures are from {time}." (EN/AR).
+- R6: S01 DIW-113 paragraph, docs/06 §7 (figures stay in the runner log), docs/15 Phase 1 line.
+- R7: an account with exact and estimated usage shows both amounts.
+- R8: after the period end with a clock ahead of the server, retry every 30 s, not every second.
+Verification: server 409/409, desktop 472 passed / 11 skipped (e2e incl.), ui 66, i18n 10209; governance, format, lint, typecheck clean.
