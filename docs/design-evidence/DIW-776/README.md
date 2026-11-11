@@ -37,25 +37,35 @@ Added on the same day, below the first row (y 18070 onward), each in the four va
 
 Parts used: *Settings Row*, *Mode Menu*, *Empty State*, *Toast*, *Dialog*, *Nav Item*. Evidence: `modal-search-results-en-light.png`, `modal-search-none-ar-dark.png`, `modal-locked-undo-en-light.png`, `modal-sign-in-again-ar-light.png`. I looked at those four and at AR·Dark of the locked state before its fixes; the other eleven frames were built by the same script and not looked at one by one.
 
+## Third pass: the account menu and the library
+
+**Account menu.** Page **01 · Home**, section `79:2`, a new row *S01 · Home · Account menu*: EN·Light `221:8502`, EN·Dark `221:8733`, AR·Light `221:8911`, AR·Dark `221:9142`. An account row at the foot of the sidebar and the open menu with the nine items the specification lists (Settings, Usage, Language, Keyboard shortcuts, Help, Report a problem, About and updates, Lock, Sign out). Evidence: `account-menu-en-dark.png`; EN·Light and AR·Dark were also looked at with an earlier, shorter menu.
+
+**Library (*Diwan — Design System*, `JxR18l6GTSHFpcfXbFd2I2`), changed and not yet published:**
+
+- New part **Account Row** (`320:1323`): Default, Hover and Focus, expanded and collapsed, both directions. Added to the foot of all four *Sidebar* variants (`library-sidebar-with-account-row.png`).
+- **Unbound layers fixed.** In 26 component sets, variants other than Default had layers that ignored their properties (372 layers), among them *Settings Row* (Focus), *Mode Menu* (Focus, Disabled), *Capsule Button*, *Menu Item*, *Nav Item*, *Workspace Switcher* and *Text Field*. Each was bound to the same property as its Default variant; no existing binding was changed.
+- ***Toolbar Search*** has a new **Show shortcut** property, so a search field can hide the ⌘K hint.
+
+**The owner must publish the library** for these to reach the Desktop App file; it cannot be published through the API. Until then the account row in the four frames above is a *Workspace Switcher* instance standing in for *Account Row*, and the deep-link highlight and the plain search field cannot be drawn.
+
 ## Not done: still owed by DIW-776
 
-- **A deep-linked setting highlighted.** The *Settings Row* Focus variant cannot be used for it (see the library gaps), so the state is not drawn.
+- **After the library is published:** swap the stand-in account row for *Account Row*; draw the deep-linked setting with *Settings Row* (Focus); hide the ⌘K hint in the modal's search.
+- **The sidebar in the Desktop App frames is a local frame, not the library *Sidebar*.** So the account row does not appear in the existing frames, and will not after publishing either. Replacing the local sidebars with the library part across the file is its own piece of work.
 - The narrow-width layout.
-- The account menu at the foot of the sidebar.
-- The backdrop is the empty app shell. It should be a real screen (Home), since the modal opens over whatever the owner is doing.
-- The content pane of the first row still shows the old *Appearance & language* rows. The new Appearance content is DIW-777.
+- The backdrop of the modal frames is the empty app shell. It should be a real screen (Home).
+- The first modal row still shows the old *Appearance & language* content; the new one is in DIW-777.
 - The 56 page-layout frames in the section are untouched and are not yet marked as superseded.
 - The search-result and policy rows all carry the same tile icon; each should have its own.
 
-## Library gaps found
+## Library gaps still open
 
-- **A settings modal shell** as a library part. The modal here is a frame composed in place; it should become a component before more rows are drawn.
-- **A plain search field.** *Toolbar Search* always shows the ⌘K hint and has no property to hide it, so the modal's search shows a shortcut that does not apply. It also has no filled state: the query is shown in the placeholder's colour.
-- **Settings Row, Focus variant:** its label is not bound to the Label property and it has no description, in both directions, so it shows "Merge to main" whatever is set.
-- **Mode Menu, Disabled state:** its label is not bound either; the locked row shows "Auto" where "Ask" was set.
-- **A search-result row.** Results use *Settings Row* with the mode menu hidden; a result row with the section as a trailing label would be clearer.
-- **Icons:** no `Icon/Keyboard` and no `Icon/Palette`. Keyboard uses the list icon and Appearance the eye icon as stand-ins.
-- **A group label** for a section list (the *You* and *Workspace* captions are text in a frame).
+- **A settings modal shell** as a library part. The modal is a frame composed in place.
+- **A settings row with any control** (toggle, select, button, value). The sections of DIW-777 and DIW-778 build it in place.
+- **A search-result row** and a **filled state** for the search field.
+- **Icons:** no `Icon/Keyboard` and no `Icon/Palette`.
+- **A group label** for a section list.
 
 ## Arabic
 

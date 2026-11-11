@@ -420,3 +420,11 @@ Each is its own design change, built through the official MCP from library parts
 - Library gaps to close before more rows: a settings modal shell component, a plain search field (Toolbar Search cannot hide ⌘K), `Icon/Keyboard`, `Icon/Palette`, and a section-list group label.
 - Pitfall: properties of an instance cloned in a script cannot be read in that same script ("node does not exist"); read them in a later call, or pick variants by their position in the source.
 
+## Settings sections, account menu and library fixes (DIW-776–778, 2026-11-11)
+
+- **Library, not yet published.** New *Account Row* part (`320:1323`) at the foot of every *Sidebar* variant; 372 layers in 26 component sets bound to the properties they ignored in their non-Default variants; a *Show shortcut* property on *Toolbar Search*. **Publish the library** so the Desktop App file receives them: [DIW-776 evidence](../design-evidence/DIW-776/README.md).
+- **Account menu** on page 01 · Home (`221:8502`, `221:8733`, `221:8911`, `221:9142`), with the nine specified items.
+- **Every Settings section** in the modal, default state, four variants each: nine under You ([DIW-777](../design-evidence/DIW-777/README.md)) and eight under Workspace ([DIW-778](../design-evidence/DIW-778/README.md)), 68 frames. Other states and the screens their buttons open are not drawn.
+- **Found:** the sidebar in the Desktop App frames is a local frame, not the library *Sidebar*, so library changes to the sidebar do not reach existing frames.
+- **Next:** after publishing, finish DIW-776; make the modal shell and the settings row library parts; then DIW-779, 769, 758, 765, 815, 802 and the design tasks of the lifecycle gaps. The Notch file has not been touched.
+
