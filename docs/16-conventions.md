@@ -49,7 +49,7 @@
 - Code copied from elsewhere keeps its licence and attribution; check it is compatible with Apache-2.0 before you add it, and say where it came from in the PR.
 
 ## 8. CI
-- The three Linux CI jobs use the repository's self-hosted runner with GitHub's built-in `self-hosted` and `linux` labels. The runner provides Bash, Git 2.41 or later for the worktree tests, and Swift 6.4.2. A single runner executes one job at a time, so remaining jobs queue until it is available. The SwiftUI tokens check uses GitHub-hosted macOS.
+- The three Linux CI jobs use the repository's pool of three self-hosted runners with GitHub's built-in `self-hosted` and `linux` labels. Each runner provides Bash, Git 2.41 or later for the worktree tests, and Swift 6.4.2. The pool can run up to three jobs concurrently. The SwiftUI tokens check uses GitHub-hosted macOS.
 - `.github/workflows/ci.yml` runs on every pull request and on every push to `main`. A pull request runs only the checks its change can break; `main` runs all of them.
 - The `changes` job compares the pull request's merge commit with its first parent (the base it merges into), using `.github/scripts/ci-changes.sh` (NUL-separated paths, so no file name is misread; tested by `ci-changes.test.sh` in the same job). It decides two things:
   - **verify** always runs `pnpm format:check`, then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects none.
