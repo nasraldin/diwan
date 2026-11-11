@@ -21,6 +21,9 @@ The Arabic frames of this page had two layout faults, found here and fixed in bo
 ## Not done: still owed by DIW-840
 
 - The rebuilding state; the suggestion opened with accept and dismiss; where this sits on the Agents screen (it is drawn as its own page).
-- **Where it lives in the app.** No sidebar item or tab is drawn for it; the navigation is undecided.
 - Only this one state. The example names, numbers and dates are invented.
 - The specification's open decisions are not settled by this drawing.
+
+## Where it lives (decided and drawn on 11 November 2026)
+
+A tab of Agents, per [10 › project and Agents tabs](../../10-ux-and-information-architecture.md#project-and-agents-tabs). All eight frames now have the tab strip with this screen selected, the matching sidebar item active, and a breadcrumb that ends in the screen's own name. The screen specification is in [docs/screens](../../screens/README.md).

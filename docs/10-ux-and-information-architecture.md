@@ -42,10 +42,23 @@
 └──────────────┴──────────────────────────────────────────┴────────────────┘
 ```
 
-- **Five top-level views only**: Home, Board, Agents, Usage, Settings. Inbox lives in the right panel (desktop/web) and as a tab on iOS.
+- **Five top-level views only**: Home, Board, Agents, Usage, Settings. The Library (FR-95, planned) adds a sixth after Usage; everything else added since lives in a tab or a panel (see *Project and Agents tabs* below), not in the sidebar. Inbox lives in the right panel (desktop/web) and as a tab on iOS.
 - Sidebar lists workspaces → projects with running-count dots; selecting a **workspace** opens its Overview (S14), selecting a **project** scopes Board/Agents/Usage.
 - Top bar carries **✦ Ask Diwan** (⌘J) which opens the Assistant panel (S16); it shares the right panel with Notifications as tabs.
 - In Arabic the whole frame mirrors: sidebar on the right, panel on the left.
+
+#### Project and Agents tabs
+
+Decided on 11 November 2026 under the owner's standing approval to choose the direction, so that the lifecycle screens have a place without adding sidebar items:
+
+| Where | Tabs | Screens |
+|---|---|---|
+| **A project** (the sidebar's *Board*, scoped to the selected project) | Board · List · Specifications · Security · Operations | S02, [S21](screens/S21-specifications.md), [S19](screens/S19-project-security.md), [S22](screens/S22-operations.md) |
+| **Agents** | Agents · Runs · Automations · Performance | S07, [S20](screens/S20-automations.md), [S23](screens/S23-agent-performance.md) |
+| A work item | … · Activity · Discussion | [S24](screens/S24-discussion.md) |
+| Any page | the terminal panel, docked at the bottom | [S25](screens/S25-terminal.md) |
+
+The sidebar keeps its items: Home, Board, Agents, Usage, Library, Settings. The Board's existing *Board | List* switch becomes the first two of the project tabs; the Board frames themselves still show the switch and are redrawn when the project tabs are built. The owner can overrule this placement; nothing is built on it yet.
 
 ### iOS (tab bar)
 
@@ -73,6 +86,13 @@
 | S16 | Diwan Assistant | ✅ panel | ✅ | ✅ full screen | [S16](screens/S16-assistant.md) |
 | S17 | Languages & text (planned) | ✅ | ✅ | subset | [S17](screens/S17-languages.md) |
 | S18 | Library (planned) | ✅ | not specified | not specified | [S18](screens/S18-library.md) |
+| S19 | Project security (planned) | ✅ | not specified | not specified | [S19](screens/S19-project-security.md) |
+| S20 | Automations (planned) | ✅ | not specified | not specified | [S20](screens/S20-automations.md) |
+| S21 | Specifications (planned) | ✅ | not specified | not specified | [S21](screens/S21-specifications.md) |
+| S22 | Operations (planned) | ✅ | not specified | not specified | [S22](screens/S22-operations.md) |
+| S23 | Agent performance (planned) | ✅ | not specified | not specified | [S23](screens/S23-agent-performance.md) |
+| S24 | Discussion (planned; a tab) | ✅ | not specified | not specified | [S24](screens/S24-discussion.md) |
+| S25 | Terminal (planned; a panel) | ✅ | — | — | [S25](screens/S25-terminal.md) |
 
 ## 4. Key flows (design these as prototypes)
 

@@ -26,6 +26,13 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 | [S16](S16-assistant.md) | Diwan Assistant |
 | [S17](S17-languages.md) | Languages & text (planned) |
 | [S18](S18-library.md) | Library (planned) |
+| [S19](S19-project-security.md) | Project security (planned) |
+| [S20](S20-automations.md) | Automations (planned) |
+| [S21](S21-specifications.md) | Specifications (planned) |
+| [S22](S22-operations.md) | Operations (planned) |
+| [S23](S23-agent-performance.md) | Agent performance (planned) |
+| [S24](S24-discussion.md) | Discussion (planned; a tab, not a page) |
+| [S25](S25-terminal.md) | Terminal (planned; a panel, not a page) |
 
 ## Frame sizes
 

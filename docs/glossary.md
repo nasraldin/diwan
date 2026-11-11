@@ -121,6 +121,17 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Info | معلومة | Digest-worthy |
 
 
+## Lifecycle screens
+
+| Term (EN) | Arabic | Meaning |
+|---|---|---|
+| Operations | العمليات | The project tab for health, incidents and runbooks. Never «التشغيل», which is a run |
+| Specifications | المواصفات | The project tab for what the project must do |
+| Security | الأمان | The project tab for findings, the release gate and checks |
+| Automations | الأتمتة | The Agents tab for work that starts by itself |
+| Performance | الأداء | The Agents tab for counted figures by agent and model |
+| Terminal | الطرفية | The docked panel with the owner's shell |
+
 ## Guided flows
 
 | Term (EN) | Arabic | Meaning |

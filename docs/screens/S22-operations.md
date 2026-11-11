@@ -1,0 +1,36 @@
+# S22 · Operations · العمليات
+
+> **Status: approved in direction, planned** ([FR-100](../platform/operations.md)). Not built. Desktop design partly done in DIW-831: see *Design* at the end, including what is not designed yet.
+
+**Purpose:** watch what was released: is it healthy, what went wrong, and what is being done about it.
+
+**Where:** a tab of the project, beside **Board · List · Specifications · Security · Operations**. The sidebar keeps *Board* and the project active ([10 §2](../10-ux-and-information-architecture.md#project-and-agents-tabs)).
+
+## Layout
+- Environments with their health, including *unknown* when nothing reports.
+- Incidents, each tied to a release and a work item.
+- Runbooks.
+
+## Detail
+An incident: its state now, the linked fix, a timeline from the release to the acknowledgement, the rollback runbook, and marking it mitigated.
+
+## States
+- Unknown health is shown as unknown, never as healthy.
+- A runbook step that needs approval and the review draft are owed.
+
+## Rules
+- Figures, sizes, dates and money follow [19 §4](../19-voice-and-copy.md): Western digits in both languages.
+- File paths, keys, versions and commit ids are identifiers: never translated, never reordered.
+- In Arabic the page mirrors; the tabs start from the right.
+
+## iOS
+Not designed.
+
+## Design (Figma — Desktop App › 10 · Lifecycle)
+Section `246:1525`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
+- Operations: environment health, incidents, runbooks
+- Incident view
+
+Node ids and what was looked at are in the [evidence](../design-evidence/DIW-831/README.md).
+
+Not designed yet: a runbook step awaiting approval; the review draft; no environments connected; an alert source that stopped reporting.
