@@ -4,6 +4,157 @@ Each phase ends with something usable daily. Task IDs (`DIW-###`) become the fir
 
 Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work starts. FR/US references point to [02](02-product-requirements.md).
 
+## Current implementation snapshot
+
+Source inspection on 2026-11-10, based on `aceb2d0`. The Community/Enterprise vision adopted in ADR-0016 does not change this source baseline; its expanded capabilities remain planned. **Implemented** below means code is present, not that all task acceptance criteria, local checks or CI have been verified in this documentation pass. The phase tables remain the delivery plan; their task rows are not completion checkboxes.
+
+| Area / task | Source state | Evidence and limits |
+|---|---|---|
+| Foundation, contracts, tokens and i18n (DIW-101–104) | Implemented | Workspace manifests; `packages/contracts/src/api`, generated OpenAPI/Swift client; `packages/tokens`; `packages/i18n`. Schemas for future entities do not imply their features exist. |
+| API and owner auth (DIW-105–106) | Implemented | `apps/server/src/app.ts` registers health, events, owner/auth/devices, runners, runs and workspace routes. Projects, board, Assistant and approval routes are not registered. |
+| Embedded control plane and packaging (DIW-107/107b) | Implemented | `apps/desktop/src/control-plane`, `src/packaging` and `electron-builder.config.mjs`. Starts Postgres, Temporal dev server and API; starting Temporal is not an implemented workflow worker. Signing/passkey limits: [14 §5](14-security-and-privacy.md#5-desktop-app-signing). |
+| Runner and adapters (DIW-108–110) | Implemented | `apps/runner/src/{runner,runs,outbox,home,git}.ts`; Claude Code and Codex in `packages/adapters/src`. Checkpoints and handoff checks already exist; automatic cross-provider continuation remains planned. |
+| First run (DIW-111) | Implemented with documented gaps | `apps/desktop/src/renderer/first-run`, `sign-in.tsx`; [S12 implementation](screens/S12-onboarding.md#implementation-diw-111). Creates the first workspace, then opens Home. |
+| Workspace overview (DIW-112) | Planned | S14 checklist and embedded local-runner setup are not built. An existing runner can be enrolled separately. |
+| Desktop shell and local-folder runs (DIW-113) | Implemented in part | `apps/desktop/src/renderer/{app,home,run-view,start-run}.tsx`; [S01](screens/S01-home.md#implementation-diw-113) and [S04](screens/S04-run.md#implementation-diw-113) specify remaining sections/actions. Routes currently cover Home and Run only. |
+| Usage (DIW-114) | Partial foundation | Run usage events and summed run usage exist; a dedicated Usage view is not built. |
+| Server deployment (DIW-115) | Implemented | [Compose and backup/restore guide](../deploy/README.md); no deployment was exercised in this pass. |
+| Policy engine (DIW-401) | Standalone implementation | `packages/policy/src/{decide,conditions,explain,change}.ts`. Apps do not import it yet; workflow integration, approvals and full runner enforcement are pending. Existing adapter restrictions are not the complete policy system. |
+| Catalog validation (DIW-512) | Implemented | `packages/i18n/src/{validate,icu,context,skeleton}.ts` and shared format fixtures. Runtime text editing/publishing and language packs (DIW-513–516) remain planned. |
+| Workflows, code hosts and main CLI | Scaffold only | `apps/workflows/src/index.ts`, `packages/codehosts/src/index.ts`, `apps/cli/src/index.ts` export empty surfaces. The separate `diwan-runner` CLI is implemented. |
+| Board, Assistant, mobile/web clients, notification service and Notch | Planned | Contracts/designs exist for portions of these features. `apps/ios`, `apps/web`, `apps/android`, `packages/assistant`, `packages/notch-geometry` and `packages/notch-native` do not exist yet. Auth notifications are recorded by `apps/server/src/auth/notify.ts`; general routing/delivery is pending. |
+
+Historical design evidence and implementation plans describe their own starting points. Use this snapshot and the linked source/spec implementation sections for current status; do not infer completion from a Figma frame, task number or unchecked historical plan.
+
+## How to read the roadmap
+
+Four plans describe delivery. Each owns one question; none overrides another.
+
+| Plan | Owns | Use it for |
+|---|---|---|
+| [Current implementation snapshot](#current-implementation-snapshot) | What the source contains today | Whether something exists |
+| Phases 0–6 (DIW-001–605) | The original personal control-room tasks and their acceptance criteria | Foundation and control-room work |
+| [Approved platform backlog](#approved-platform-implementation-backlog) (DIW-701–744, plans P01–P44) | The expanded platform slices, their dependencies and gates | Platform work; the [dependency graph](#plan-dependency-graph) gives the order |
+| [Community and Enterprise stages](#community-and-enterprise-delivery-track) 1–6 | Product outcomes and the gate before each stage | Release scope, not task order |
+
+[What to build next](#what-to-build-next) gives the order across the plans, and the [traceability map](architecture/traceability.md) places each task in the architecture. The [Notch track](#diwan-notch-delivery-track) has its own plan. Where a backlog row extends an earlier task (its last column), finish or reconcile the earlier task first. If two plans disagree, stop and raise it; do not pick one.
+
+## Task status
+
+Every task row carries one status. It changes only with the evidence shown, in the pull request that earns it ([engineering standards §9](engineering/engineering-standards.md#9-task-lifecycle)).
+
+| Status | Meaning | Evidence to move here |
+|---|---|---|
+| Proposed | Suggested; not yet accepted | A row with the reason |
+| Approved | Accepted by the owner; not started | Owner approval recorded |
+| Ready | Definition of Ready met: every dependency Done, acceptance criteria and open decisions settled | Dependencies Done |
+| In progress | A branch or pull request is open | The pull request |
+| Implemented | Code merged | The merge commit |
+| Verified | Every acceptance criterion has evidence | Test names, CI run, screenshots |
+| Done | Implemented, verified and documented | All of the above |
+| Blocked | Cannot continue | What blocks it, and who can unblock it |
+| Deferred | Postponed by the owner | The decision |
+| Cancelled | Will not be done | The decision |
+| Superseded | Replaced by another task | Link to the replacement |
+| Needs rework | Done or implemented, but found wrong | What is wrong, and the task that fixes it |
+
+The phase tables (DIW-001–605) predate this column and their rows are not completion checkboxes. Their status is recorded here, from the [snapshot](#current-implementation-snapshot):
+
+| Tasks | Status | Evidence and what is still owed |
+|---|---|---|
+| DIW-101–110, 115 | Implemented | Code merged (snapshot). Not **Verified**: no pass recorded each acceptance criterion against evidence, and DIW-115's deployment was not exercised |
+| DIW-107, 107b | Implemented | Code merged; the fresh-Mac evidence belongs to DIW-107b. Notarised signing stays with the owner ([14 §5](14-security-and-privacy.md#5-desktop-app-signing)) |
+| DIW-111 | Implemented, with recorded gaps | [S12 implementation](screens/S12-onboarding.md#implementation-diw-111) lists what is not built |
+| DIW-113 | Implemented | The task's own scope is built: the shell, Home's Running now, the Run view and starting a run on a local folder. The sections of [S01](screens/S01-home.md#implementation-diw-113) and [S04](screens/S04-run.md#implementation-diw-113) that are not built were never part of this task: each waits for the task that produces its data ([below](#home-and-run-view-sections-still-to-build)) |
+| DIW-114 | In progress: foundation only | Run usage is captured and summed; the Usage view is not built |
+| DIW-112 | Approved | Not started |
+| DIW-211, 212 | Implemented in part, ahead of their phase | The runner already makes per-run worktrees and checkpoints and checks `HANDOFF.md`; per-task behaviour needs work items (DIW-209) |
+| DIW-401 | Implemented | `decide()` and its tests exist. No app calls it: wiring is DIW-402, DIW-403 and P03 |
+| DIW-512 | Implemented | The catalog validator and its tests |
+| Phase 0 design tasks (DIW-001–018) | See [`docs/design/HANDOFF.md`](design/HANDOFF.md) | Design status is kept there, not here |
+| Every other DIW-2xx–6xx task | Approved | Not started. A task sized **L → split** is not Ready until it is split into tasks of one pull request each |
+
+None of these is **Verified** or **Done**: no task has had its acceptance criteria checked against recorded evidence. The first task to touch each area records that evidence or opens the rework.
+
+## What to build next
+
+The order below follows from the dependencies that are written down. The owner approved it on 11 November 2026.
+
+1. **Merge PR #49**: DIW-701 and DIW-702 become Done, which unblocks every platform task.
+2. **Finish Phase 1**, which nothing else blocks: DIW-112 (workspace overview) and DIW-114 (Usage view). Beside it, on the same Run view: [run details and context usage](#run-details-and-context-usage) (DIW-758–764), then [sharing a run](#sharing-a-run) as an export file (DIW-765–767). Neither depends on later steps. The [composer](#composer) starts here too with DIW-769–773, which need only what is built; DIW-774 follows the Assistant (DIW-217). Phase 1's exit criterion is a week of daily use.
+3. **Close the question loop**: DIW-216, as the first slice of P06. The runner channel already supports `run.send`; only the route and UI are missing ([scenario 6](architecture/scenarios.md#6-an-agent-asks-a-question-partial)). It does not wait for P03; when P03 lands, the answer route is gated like every other run route.
+4. **Put policy in the run path**: P03 (DIW-703), then DIW-402 and DIW-403 ([the split](#decided-overlapping-phase-and-platform-tasks)), because nothing is policy-gated today ([security](architecture/security.md#where-authorisation-is-enforced)) and every later feature assumes it.
+5. Then the platform plan's [first batch](superpowers/plans/2026-11-10-platform-expansion/README.md#first-implementation-batch-after-plan-review): P07, P26, P08, P09–P10, P06.
+
+Tasks in one step that own different files may run in parallel ([documentation standards §3](engineering/documentation-standards.md#3-tasks)); steps run in order.
+
+### Home and Run view sections still to build
+
+DIW-113 built the parts of S01 and S04 that have data today. Each remaining section is delivered by the task that produces what it shows, so no extra task is needed (this closes DIW-753).
+
+| Screen section | Delivered with |
+|---|---|
+| S01 Needs you: questions | DIW-216 |
+| S01 Needs you: approvals | DIW-403 |
+| S01 Since you last looked | DIW-505 |
+| S01 rail: Usage today | DIW-114 |
+| S01 rail: Ready queue; S04 acceptance criteria | DIW-209 |
+| S01 workspace switcher and projects | DIW-112, DIW-205 |
+| S01 toolbar Search | DIW-508 |
+| S01 Ask Diwan | DIW-217 |
+| S01 Pause all, its confirmation and the Paused banner | DIW-408 |
+| S04 composer and Waiting for an answer | DIW-216 |
+| S04 handoff alert with *Open new run* | DIW-213 |
+| S04 file diff | P06 (DIW-706) |
+| S04 Take over | P13 (DIW-713); P06 must not present the read-only terminal as takeover |
+
+### Decided: overlapping phase and platform tasks
+
+**Owner decision, 11 November 2026 (DIW-752):** each piece of work is delivered once. Where a platform task covers an earlier task's acceptance criteria, the earlier task is Superseded and any criterion the platform task lacked moves into it. Where it does not, the two tasks keep separate scopes, stated below, and the one that defines the shared contract goes first.
+
+Comparing the acceptance criteria showed that no earlier task is covered in full, so none is Superseded outright. The scopes are divided instead:
+
+| Earlier task | Platform task | Who delivers what | Order |
+|---|---|---|---|
+| DIW-216 agent questions | P06 (DIW-706) session interaction and Git review | DIW-216 is the **first slice of P06**: the answer route, the composer and Waiting for an answer, built to P06's case `answer_resumes_exact_waiting_attempt`. P06 then adds checkpoints, restore, diff and review | DIW-216, then the rest of P06 |
+| DIW-214 change requests and CI status | P06 (DIW-706) | DIW-214 owns code-host webhooks and CI status on the card. P06 uses them for review actions and does not rebuild them | DIW-201/202, DIW-214, then P06's review step |
+| DIW-402 runner-side enforcement | P03 (DIW-703) constraints and grants | P03 owns the action request, the grant, mandatory constraints and the checks at server dispatch and before the runner acts. DIW-402 owns compiling policy into each agent's own controls (hooks, sandbox, command and path guards) and denying writes to the shared gitdir | P03, then DIW-402 |
+| DIW-403 ApprovalWorkflow and S05 | P03 (DIW-703) | P03 owns the stored approval, its binding to the exact input, revision and policy version, and its single use. DIW-403 owns waiting, timeout behaviour, *Always allow here* and the S05 screen | P03, then DIW-403 |
+| DIW-209 board and work items | P04 (DIW-704) native project work | P04 owns the contracts, storage, dependency and WIP rules, claims and readiness. DIW-209 is **narrowed to the board screen** (S02) on top of P04's routes | P04, then DIW-209 |
+| DIW-405 planner and S11 | P04, P05 | Unchanged. The planner proposes through P05's tools into P04's work items | P04, P05, then DIW-405 |
+| DIW-217 Assistant v1 | P05 (DIW-705) typed supervisor tools | DIW-217 is the **first slice of P05**: the read tools, the conversation store and the panel (S16), built to P05's tool contracts. It does not wait for P24. The rest of P05 adds action tools, model selection and evidence retrieval | DIW-217, then the rest of P05 |
+| DIW-218–220 Assistant routing, basic mode, setup mode | P05 (DIW-705) | Unchanged. P05 preserves basic mode and does not build it | DIW-217, then each |
+| DIW-404 dispatcher | P13 (DIW-713), P15 (DIW-715) | DIW-404 owns single-node dispatch, using P04's exclusive claim. P13 adds resource budgets, P15 adds assignments across nodes | P04, DIW-404, then P13 and P15 |
+| DIW-406 reviewer, QA stage and Definition of Done gate | P16–P18 (DIW-716–718) quality engine | DIW-406 is **narrowed to the reviewer stage**. Its QA stage and gate are **Superseded by P18**, which now carries the criterion "Awaiting You only with CI, review and evidence" | DIW-406 (reviewer), P16, P17, then P18 |
+
+The plan sections for P03–P06 and P18 state the same split. The rule in [How to read the roadmap](#how-to-read-the-roadmap) still applies to any pair not listed: stop and ask.
+
+## Community and Enterprise delivery track
+
+The personal control-room plan below is the starting point for the broader product adopted in [ADR-0016](adr/0016-community-and-enterprise.md). Existing DIW task IDs remain stable. They do not cover the whole new vision, and none of the expanded capabilities become implemented by appearing in this track.
+
+| Stage | Delivery outcome | Gate before moving on |
+|---|---|---|
+| 1 · Community MVP | Reliable agents, isolated execution, a native board and project import | A real project completes the supported workflow with checkpoints and verifiable results; stronger isolation work extends the current worktree baseline |
+| 2 · Engineering tools | Code intelligence, QA, Database Studio and document/file tools | Source-linked intelligence, revision-bound test evidence, safe database access and usable viewers/editors on the supported platform matrix |
+| 3 · Connected teams | Project membership/RBAC, shared authority, ordinary connectors, two-way sync and full migration | Two-user/node collaboration, access isolation, conflict recovery and migration reconciliation work without Enterprise |
+| 4 · Extension readiness | Public, versioned extension APIs and Enterprise licensing infrastructure | Community builds independently; module authorisation, offline licensing, safe expiry and export/downgrade have evidence |
+| 5 · Enterprise administration | Corporate identity, fleet management and central governance | Organisation policies do not weaken Community project permissions; disconnected customer operation is verified |
+| 6 · Enterprise programmes | Compliance, portfolio analytics and supported operations | Retention, attestations and reporting have their own acceptance plans; support offers state their actual commitments |
+
+Local/on-premises operation, offline installation, security, observability, data portability and EN/AR quality apply throughout. Local-model support belongs in Community; a user may still choose cloud providers. DEV/QA/PP/PROD delivery and gates stay Community and build on project, QA and policy foundations. Stage order does not make ordinary environment or integration capability a paid dependency.
+
+Prepare extension and data boundaries from the start, but do not build commercial modules ahead of the Community product. Split each new capability into scoped tasks with its domain/auth decisions and acceptance evidence before implementation. The capability requirements are [FR-64–75](02-product-requirements.md#217-community-platform-expansion); approved task keys are now mapped in the backlog below; estimates remain a scheduling decision.
+
+### Reconciliation with the existing phase plan
+
+- DIW-111/113 already provide first-run and desktop run-view foundations; DIW-112/114 remain unfinished.
+- DIW-201–221 cover the initial host/board/Assistant scope. External work-system sync, full migration and team authority need additional work; the existing tasks do not imply those features.
+- DIW-401 implements a standalone policy engine. Team roles, organisational policy distribution and backend module entitlements are separate integration/design work.
+- DIW-509 is the local-model integration task. Its old “optional” wording means installation is the user's choice, not that offline AI support is excluded from Community.
+- DIW-211/212 have partial foundations in the current runner. Additional containers/VMs, QA and deployment environments require their own tasks and evidence.
+- Mobile, web and Notch work retain their existing dependencies. No current screen or package is renamed to match an illustrative future package tree.
+
 ## Phase overview
 
 | Phase | Goal | You can… | Exit criteria |
@@ -74,15 +225,15 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-206 | **ProjectProvisionWorkflow** P1–P11, retry from failed step, no auto-delete | M | US-15/US-16; each step idempotent (re-run test) |
 | DIW-207 | Project templates (Node TS, Next.js, .NET API, Python FastAPI, SwiftUI, Terraform, Helm, docs) + generated AGENTS.md/CLAUDE.md + CI files per host | M | Template builds and tests pass in CI on creation |
 | DIW-208 | CloneWorkflow (on-demand clones on other machines), main-clone fast-forward, dirty detection | S | Never modifies a dirty main clone (test) |
-| DIW-209 | Board: work items, columns, DnD rules, WIP, DoR check, dependencies | M | S02 behaviours |
+| DIW-209 | Board screen S02 on P04's work items: columns, DnD rules, WIP, DoR indicator, dependencies. Storage and rules are P04 ([decision](#decided-overlapping-phase-and-platform-tasks)) | M | S02 behaviours |
 | DIW-210 | Temporal TaskWorkflow (implement → change request) | M | Survives server restart mid-run |
 | DIW-211 | Per-task worktrees in `.diwan/worktrees`, branch naming, checkpoint commits | S | Two tasks never share a worktree; main clone untouched |
 | DIW-212 | `HANDOFF.md` contract enforced by runner | S | Run cannot finish without updated handoff + checkpoint |
 | DIW-213 | Rate-limit handling: Cooling accounts, ProviderCooldownWorkflow, fallback chain | M | Simulated limit → next provider continues from checkpoint < 2 min |
 | DIW-214 | Change requests & CI status ingestion (GitHub + GitLab webhooks) | M | PR/MR linked on card; CI status visible |
 | DIW-215 | Task detail S03 (overview, runs, activity, diff) | M | Per spec |
-| DIW-216 | Agent questions: `question` → Needs you → answer → resume | S | Answer from desktop resumes the run |
-| DIW-217 | **Assistant v1**: panel S16, conversation store, read tools (`diwan.query`, repo read), source chips | M | Answers cite live data; EN/AR replies |
+| DIW-216 | Agent questions: `question` → Needs you → answer → resume. First slice of P06 ([decision](#decided-overlapping-phase-and-platform-tasks)) | S | Answer from desktop resumes the run |
+| DIW-217 | **Assistant v1**: panel S16, conversation store, read tools (`diwan.query`, repo read), source chips. First slice of P05 ([decision](#decided-overlapping-phase-and-platform-tasks)) | M | Answers cite live data; EN/AR replies |
 | DIW-218 | Assistant routing: quick/deep tiers, account selection, mid-turn fallback, "answered by" | M | Provider switch mid-conversation keeps context (test) |
 | DIW-219 | Assistant **basic mode** grammar (EN/AR) for core intents | S | US-18; works with all accounts cooling |
 | DIW-220 | Assistant setup mode: `diwan.form.fill` for checklist + wizard; actions as confirmation cards (always confirm until Phase 4 policies) | M | US-17; never submits; never touches auth fields |
@@ -107,12 +258,12 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | ID | Task | Size | Acceptance criteria |
 |---|---|---|---|
 | DIW-401 | Policy engine (`decide`) + action catalog (incl. `repo.*`, `project.create`, `assistant.*`) + scopes/locks + explain | M | Unit tests for every catalog action; explain output as in [07](07-settings-and-policies.md) |
-| DIW-402 | Runner-side enforcement (Claude hooks, Codex sandbox, command/path guards) | M | Blocked actions return reason to agent; audit entry; the agent sandbox denies writes to the shared gitdir's `config`, `config.worktree`, `info/` and `hooks/` (the main clone's `.git` and its `worktrees/<name>/` folders), so no agent can change the Git settings, attributes or hooks the runner and other runs read (docs/14 §2) |
-| DIW-403 | ApprovalWorkflow + S05 on all clients | M | Timeout behaviours; always-allow creates scoped rule |
+| DIW-402 | Runner-side enforcement (Claude hooks, Codex sandbox, command/path guards), after P03's grants ([decision](#decided-overlapping-phase-and-platform-tasks)) | M | Blocked actions return reason to agent; audit entry; the agent sandbox denies writes to the shared gitdir's `config`, `config.worktree`, `info/` and `hooks/` (the main clone's `.git` and its `worktrees/<name>/` folders), so no agent can change the Git settings, attributes or hooks the runner and other runs read (docs/14 §2) |
+| DIW-403 | ApprovalWorkflow + S05 on all clients, on P03's stored approvals ([decision](#decided-overlapping-phase-and-platform-tasks)) | M | Timeout behaviours; always-allow creates scoped rule |
 | DIW-404 | DispatcherWorkflow (ready-queue, capacity, WIP, path overlap, machine assignment) | M | Assignment reasons recorded; no double assignment |
 | DIW-405 | Planner + S11 proposal review (`plan.apply`) | M | Invalid planner JSON rejected; accepted items DoR-checked |
-| DIW-406 | Reviewer stage (different provider), QA stage (criteria evidence), DoD gate | M | Awaiting You only with CI + review + evidence |
-| DIW-407 | Settings UI S09 generated from schemas + CLI `diwan config` | M | Same keys in UI and CLI; audit + revert; i18n keys (EN/AR) for the scope levels (Global / «عام», Workspace, Project, Agent, [S09](screens/S09-settings.md)) and for the “Local only” code host ([S14](screens/S14-workspace-overview.md), [S15](screens/S15-new-project.md)) |
+| DIW-406 | Reviewer stage (different provider). The QA stage and DoD gate are Superseded by P18 ([decision](#decided-overlapping-phase-and-platform-tasks)) | M | A review by another provider's profile is recorded before QA; the gate criterion moved to P18 |
+| DIW-407 | Settings UI S09 generated from schemas + CLI `diwan config`, inside the modal shell of DIW-780 ([settings](platform/settings.md)) | M | Same keys in UI and CLI; audit + revert; i18n keys (EN/AR) for the scope levels (Global / «عام», Workspace, Project, Agent, [S09](screens/S09-settings.md)) and for the “Local only” code host ([S14](screens/S14-workspace-overview.md), [S15](screens/S15-new-project.md)) |
 | DIW-408 | Presets, Away mode, quiet hours, kill switches | S | Pause all stops runs < 10 s on every client |
 | DIW-409 | Assistant actions under policy (`assistant.act`, `assistant.run_command`), policy proposals | S | Auto actions skip confirmation; Ask shows card; policy changes always Ask 🔒 |
 
@@ -128,7 +279,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-506 | Adapters: opencode, gemini-cli | M | Contract tests pass |
 | DIW-507 | Usage view complete (charts, budgets, per task) | S | Per S08 |
 | DIW-508 | ⌘K command palette full (actions + Ask Diwan) | S | Per S10 |
-| DIW-509 | Optional local model (Ollama) as last Assistant chain step | S | Full answers with no cloud provider |
+| DIW-509 | Community local-model support (Ollama candidate), installed at the user’s choice | S | Full answers with a compatible local model and no cloud provider; absent model reported clearly |
 | DIW-510 | **Move to server** migration (embedded → self-hosted) | M | Data counts verified; runners re-pointed; devices re-sign-in |
 | DIW-511 | Architect "study this codebase" for imported projects | S | Produces AGENTS.md + overview as a change request |
 | DIW-512 | *(planned, [21](21-languages-and-text.md))* `validateCatalog` + `context.json` (with protected groups) + ICU-subset rule (incl. `=N` selectors) in `packages/i18n`; package tests use it (can start any time) | S | Every §5 error and warning has a test; built-ins pass with none; shared plural/format fixture file |
@@ -162,3 +313,425 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 ## Diwan Notch delivery track
 
 [Feature requirements](22-diwan-notch.md) define the optional Mac activity surface. The track depends on Phase 1 desktop/server foundations, Phase 2 Assistant/events and Phase 4 enforcement for mutations. Read-only activity, clocks/progress and startup can precede policy-gated actions. Attachments and settings follow their explicit contracts; future widgets remain deferred. Allocate board task IDs when implementation is scheduled; existing phase numbers do not change. Implementation tasks (N0.1–N6.4), platform matrix and dependencies: [notch native implementation plan](superpowers/plans/2026-11-08-notch-native-implementation.md) and [ADR-0013](adr/0013-notch-host.md).
+
+## Approved platform implementation backlog
+
+Owner approved the plan on 10 November 2026. These are documentation task keys, not newly created GitHub issues. Existing DIW-001–605 remain stable. The status column uses the [task statuses](#task-status) and is not runtime completion evidence: DIW-701/702 are documentation tasks that PR #49 delivers in substance (ADR-0017–0019, [platform specifications](platform/) and this backlog) and become Done when it merges; every other row is Approved, not started. Size/release dates are assigned when each slice is scheduled; broad provider/commercial expansions must be split before code.
+
+| Key | Status | Approved delivery slice | Plan | Existing work to extend |
+|---|---|---|---|---|
+| DIW-701 | In progress (PR #49) | Record PostgreSQL/Temporal core and Neo4j knowledge architecture | [P01](superpowers/plans/2026-11-10-platform-expansion/01-decisions-and-documentation.md) | DIW-105/107/107b/210/510 |
+| DIW-702 | In progress (PR #49) | Publish domain specifications and reconcile the roadmap | [P02](superpowers/plans/2026-11-10-platform-expansion/01-decisions-and-documentation.md) | All existing roadmap tasks; no renumbering |
+| DIW-703 | Approved | Add mandatory constraints and versioned action grants | [P03](superpowers/plans/2026-11-10-platform-expansion/02-policy-and-native-work.md) | DIW-401/402/403/409 |
+| DIW-704 | Approved | Persist native project work and readiness | [P04](superpowers/plans/2026-11-10-platform-expansion/02-policy-and-native-work.md) | DIW-205/209/215/405 |
+| DIW-705 | Approved | Expose typed supervisor tools and model selection | [P05](superpowers/plans/2026-11-10-platform-expansion/02-policy-and-native-work.md) | DIW-217–220/405/409/509 |
+| DIW-706 | Approved | Complete session interaction, checkpoints and Git review | [P06](superpowers/plans/2026-11-10-platform-expansion/02-policy-and-native-work.md) | DIW-113/201–203/214–216 |
+| DIW-707 | Approved | Define environment, guest and automation contracts | [P07](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | FR-65; DIW-402 |
+| DIW-708 | Approved | Persist isolated workspaces and recover before cleanup | [P08](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | DIW-208/211/212/402 |
+| DIW-709 | Approved | Manage provider installation and offline toolpacks | [P09](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | New toolchain work |
+| DIW-710 | Approved | Deliver the supported Tart execution slice | [P10](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | Mac isolation extension |
+| DIW-711 | Approved | Deliver Windows QEMU/WHPX execution | [P11](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | Windows platform extension |
+| DIW-712 | Approved | Deliver Linux KVM/libvirt and provider alternatives | [P12](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | Linux platform extension |
+| DIW-713 | Approved | Schedule background resources and safe live viewing | [P13](superpowers/plans/2026-11-10-platform-expansion/03-isolated-execution.md) | DIW-404/502 |
+| DIW-714 | Approved | Model node identity, membership and enrollment | [P14](superpowers/plans/2026-11-10-platform-expansion/04-collaboration.md) | FR-64; ADR-0014/0015 |
+| DIW-715 | Approved | Implement exclusive assignments and partition recovery | [P15](superpowers/plans/2026-11-10-platform-expansion/04-collaboration.md) | DIW-404; runner recovery foundation |
+| DIW-716 | Approved | Persist QA plans, cases, runs and manual results | [P16](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | DIW-209/406; FR-68 |
+| DIW-717 | Approved | Discover and execute existing test frameworks | [P17](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | DIW-406 |
+| DIW-718 | Approved | Build grounded QA planning, autonomy presets and gates | [P18](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | DIW-403/405/406/408/409 |
+| DIW-719 | Approved | Manage official Android toolchains and device leases | [P19](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | New; distinct from DIW-601–605 |
+| DIW-720 | Approved | Route iOS builds, devices and supported UI tests | [P20](superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md) | New iOS build/device provider |
+| DIW-721 | Approved | Authorise revision-bound workspace file access | [P21](superpowers/plans/2026-11-10-platform-expansion/06-workspace-and-documents.md) | FR-71; existing file references |
+| DIW-722 | Approved | Add code, PDF/media viewers and artifact review | [P22](superpowers/plans/2026-11-10-platform-expansion/06-workspace-and-documents.md) | DIW-215; FR-71 |
+| DIW-723 | Approved | Run LibreOffice processing in an isolated worker | [P23](superpowers/plans/2026-11-10-platform-expansion/06-workspace-and-documents.md) | FR-71 |
+| DIW-724 | Approved | Import projects with secret-safe staged discovery | [P24](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | DIW-205/511; FR-66/67 |
+| DIW-725 | Approved | Provide Database Studio connections, browsing and query control | [P25](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | FR-67 |
+| DIW-726 | Approved | Store immutable artifacts and reproducible evidence | [P26](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | FR-68/71; DIW-406 |
+| DIW-727 | Approved | Compare declared and live database schemas | [P27](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | FR-67/69 |
+| DIW-728 | Approved | Build a revision-aware source evidence graph | [P28](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | DIW-511; FR-66 |
+| DIW-729 | Approved | Analyse changes and display architecture evidence | [P29](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | FR-66 |
+| DIW-730 | Approved | Add permission-aware hybrid retrieval and local embeddings | [P30](superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | DIW-509/511; FR-66 |
+| DIW-731 | Approved | Model environments, targets, connections and bindings | [P31](superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | FR-69 |
+| DIW-732 | Approved | Connect Kubernetes, Linux hosts and container targets | [P32](superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | New delivery adapters |
+| DIW-733 | Approved | Respect GitOps authority and stage infrastructure expansion | [P33](superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | DIW-201/202; new delivery track |
+| DIW-734 | Approved | Promote immutable releases with gates and recovery | [P34](superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | DIW-406; FR-69 |
+| DIW-735 | Approved | Define work/document connector SDK and integration modes | [P35](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | DIW-201/202 partial overlap; FR-70 |
+| DIW-736 | Approved | Implement Jira progress and permission-aware Confluence ingestion | [P36](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | FR-70 |
+| DIW-737 | Approved | Build durable sync and three-way conflicts | [P37](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | FR-70 |
+| DIW-738 | Approved | Migrate with reconciliation and explicit authority cutover | [P38](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | FR-70 |
+| DIW-739 | Approved | Add remaining work systems and offline import/export | [P39](superpowers/plans/2026-11-10-platform-expansion/09-integrations.md) | DIW-201/202; FR-70 |
+| DIW-740 | Approved | Define public extension loading and Community independence | [P40](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | FR-72–75; docs 23/24 |
+| DIW-741 | Approved | Specify and implement safe offline Enterprise licensing | [P41](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | Commercial scope; no CE runtime implementation now |
+| DIW-742 | Approved | Stage Enterprise governance modules without closing Community | [P42](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | Commercial scope |
+| DIW-743 | Approved | Verify cross-platform clients and bilingual product flows | [P43](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | DIW-301–309/503/512–516/601–605; Notch track |
+| DIW-744 | Approved | Close observability, backup and upgrade recovery | [P44](superpowers/plans/2026-11-10-platform-expansion/10-distributions-and-release.md) | DIW-115/502/510; FR-73 |
+
+The [master plan](superpowers/plans/2026-11-10-platform-expansion/README.md) owns dependency gates and recovery sequencing. P01–P44 are stable plan references mapped above. Acceptance cases live beside each detailed task; no app/test evidence was generated by approving this documentation. Stage Community execution and evidence before broad connectors/commercial modules.
+
+### Plan dependency graph
+
+Generated from the **Depends on** line of each plan task and grouped by the master plan's [delivery gates](superpowers/plans/2026-11-10-platform-expansion/README.md#dependency-and-delivery-gates). An arrow points from a task to one that needs it. The dashed arrow is conditional: P21 needs P14 only for remote nodes. `pnpm check:governance` fails if the plans gain a cycle, an unknown dependency or a task missing from the table above; regenerate this graph when a **Depends on** line changes.
+
+```mermaid
+flowchart LR
+  subgraph G0["G0 reviewed specification"]
+    P01["P01 · DIW-701"]
+    P02["P02 · DIW-702"]
+  end
+  subgraph G1["G1 controlled local execution"]
+    P03["P03 · DIW-703"]
+    P06["P06 · DIW-706"]
+    P07["P07 · DIW-707"]
+    P08["P08 · DIW-708"]
+    P09["P09 · DIW-709"]
+    P10["P10 · DIW-710"]
+    P26["P26 · DIW-726"]
+  end
+  subgraph G2["G2 useful native factory"]
+    P04["P04 · DIW-704"]
+    P05["P05 · DIW-705"]
+    P16["P16 · DIW-716"]
+    P17["P17 · DIW-717"]
+    P18["P18 · DIW-718"]
+    P21["P21 · DIW-721"]
+    P22["P22 · DIW-722"]
+    P23["P23 · DIW-723"]
+    P24["P24 · DIW-724"]
+    P25["P25 · DIW-725"]
+    P27["P27 · DIW-727"]
+    P28["P28 · DIW-728"]
+    P29["P29 · DIW-729"]
+  end
+  subgraph G3["G3 distributed correctness"]
+    P14["P14 · DIW-714"]
+    P15["P15 · DIW-715"]
+  end
+  subgraph G4["G4 integration and delivery"]
+    P31["P31 · DIW-731"]
+    P32["P32 · DIW-732"]
+    P33["P33 · DIW-733"]
+    P34["P34 · DIW-734"]
+    P35["P35 · DIW-735"]
+    P36["P36 · DIW-736"]
+    P37["P37 · DIW-737"]
+    P38["P38 · DIW-738"]
+    P39["P39 · DIW-739"]
+  end
+  subgraph G5["G5 supported Community release"]
+    P11["P11 · DIW-711"]
+    P12["P12 · DIW-712"]
+    P13["P13 · DIW-713"]
+    P19["P19 · DIW-719"]
+    P20["P20 · DIW-720"]
+    P30["P30 · DIW-730"]
+    P43["P43 · DIW-743"]
+    P44["P44 · DIW-744"]
+  end
+  subgraph G6["G6 Enterprise"]
+    P40["P40 · DIW-740"]
+    P41["P41 · DIW-741"]
+    P42["P42 · DIW-742"]
+  end
+  P01 --> P02
+  P02 --> P03
+  P02 --> P04
+  P03 --> P05
+  P04 --> P05
+  P24 --> P05
+  P03 --> P06
+  P08 --> P06
+  P02 --> P07
+  P03 --> P08
+  P07 --> P08
+  P07 --> P09
+  P08 --> P10
+  P09 --> P10
+  P08 --> P11
+  P09 --> P11
+  P08 --> P12
+  P09 --> P12
+  P08 --> P13
+  P10 --> P13
+  P12 --> P13
+  P03 --> P14
+  P04 --> P14
+  P08 --> P15
+  P14 --> P15
+  P04 --> P16
+  P26 --> P16
+  P08 --> P17
+  P16 --> P17
+  P05 --> P18
+  P16 --> P18
+  P17 --> P18
+  P09 --> P19
+  P13 --> P19
+  P17 --> P19
+  P09 --> P20
+  P13 --> P20
+  P17 --> P20
+  P03 --> P21
+  P08 --> P21
+  P14 -.-> P21
+  P21 --> P22
+  P26 --> P22
+  P09 --> P23
+  P21 --> P23
+  P22 --> P23
+  P04 --> P24
+  P08 --> P24
+  P21 --> P24
+  P03 --> P25
+  P24 --> P25
+  P03 --> P26
+  P08 --> P26
+  P25 --> P27
+  P26 --> P27
+  P01 --> P28
+  P24 --> P28
+  P26 --> P28
+  P16 --> P29
+  P27 --> P29
+  P28 --> P29
+  P01 --> P30
+  P05 --> P30
+  P28 --> P30
+  P03 --> P31
+  P04 --> P31
+  P26 --> P32
+  P31 --> P32
+  P31 --> P33
+  P32 --> P33
+  P18 --> P34
+  P26 --> P34
+  P32 --> P34
+  P33 --> P34
+  P03 --> P35
+  P04 --> P35
+  P24 --> P36
+  P26 --> P36
+  P35 --> P36
+  P15 --> P37
+  P35 --> P37
+  P36 --> P37
+  P37 --> P38
+  P35 --> P39
+  P37 --> P39
+  P02 --> P40
+  P40 --> P41
+  P40 --> P42
+  P06 --> P43
+  P13 --> P43
+  P18 --> P43
+  P22 --> P43
+  P25 --> P43
+  P29 --> P43
+  P34 --> P43
+  P38 --> P43
+  classDef progress stroke-width:3px
+  class P01,P02 progress
+```
+
+A task is **Ready** only when every task it depends on is **Done**. P01–P02 (thick border) are in progress in PR #49; nothing else can start before P02.
+
+## Run details and context usage
+
+Approved by the owner on 11 November 2026, from the request to show for each run what coding tools show for their own sessions: the environment, context usage, loaded tools, instruction files, changes and the list of steps with their durations. Not built. The [specification](platform/run-details-and-context.md) (FR-90) records the owner's four decisions. The [plan](superpowers/plans/2026-11-11-run-details-and-context.md) holds each task's files, interfaces, acceptance cases and order.
+
+It builds only on what exists (the runner, the adapters, run events and the Run view), so nothing in the platform plan blocks it. It is scheduled beside the Phase 1 work on the Run view ([What to build next](#what-to-build-next), step 2).
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-758 | In progress: three states of the rail are drawn ([evidence](design-evidence/DIW-758/README.md)); the Timeline steps and other states are owed | Design the Run details sections on S04: Environment, Context, Loaded, Instruction files, Changes, every state, EN/AR, light/dark | — | S |
+| DIW-759 | Approved | Contracts and projection: `RunSession`, `RunContextUsage`, `RunChanges`, run events `session`, `context`, `changes`, three nullable columns on `runs` | — | M |
+| DIW-760 | Approved | Claude Code adapter reports the model, tools, tool servers and context usage, from recorded transcripts | DIW-759 | S |
+| DIW-761 | Approved | Codex adapter reports what its stream states and declares the rest unsupported | DIW-759 | S |
+| DIW-762 | Approved | Runner lists instruction files, throttles context events and reports diff statistics after each checkpoint | DIW-759 | M |
+| DIW-763 | Approved | Desktop Run details rail renders every section and state | DIW-758, 759, 760, 762 | M |
+| DIW-764 | Approved | Timeline steps show running or finished and their duration: paired `command` and `tool_call` events from both adapters | DIW-758 | M |
+
+DIW-758 and DIW-759 can start together; DIW-760, 761 and 762 can then run in parallel, since each owns a different folder. The change request and its checks arrive in this panel with DIW-214, and artifacts with P26; neither is a task here.
+
+## Sharing a run
+
+Approved by the owner on 11 November 2026 for the export file, from the request for the private or public session link that coding tools offer; share links are deferred. Nothing exists today: no export, no link, no public route for run data. The [specification](platform/run-sharing.md) (FR-91) delivers a self-contained export file, and defers a link on the owner's own server, because a link is the first route that would serve owner data to an anonymous caller. The [plan](superpowers/plans/2026-11-11-run-sharing.md) holds each task's detail.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-765 | In progress: the export dialog is drawn in two states ([evidence](design-evidence/DIW-765/README.md)); progress, the exported file and the export list are owed | Design the share dialog and the shared page, every state, EN/AR, light/dark | — | S |
+| DIW-766 | Approved | Run snapshot builder (redacted, bounded, pure), the `run.share` action, the `run.shared` event, the snapshot route with step-up | — | M |
+| DIW-767 | Approved | Export a run to one self-contained HTML file from the desktop app | DIW-765, DIW-766 | M |
+| DIW-768 | Deferred by the owner, 11 November 2026; if reopened it needs an accepted ADR first | Share links: expiring, revocable, served by a public read-only route | DIW-767 | M |
+
+## Composer
+
+Approved by the owner on 11 November 2026, from the request to check Diwan's message box against the one coding tools have. Not built. The [specification](platform/composer.md) (FR-92) records the owner's six decisions. Today a basic `Composer` exists in `packages/ui` and the Assistant's composer is designed ([S16](screens/S16-assistant.md)); the model picker, effort, limits, commands, connections and the autonomy indicator were neither specified nor built. Because Diwan supervises agents from several providers, every model, effort level and limit shown comes from the owner's own accounts. The [plan](superpowers/plans/2026-11-11-composer.md) holds each task's detail and order.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-769 | In progress: three states are drawn ([evidence](design-evidence/DIW-769/README.md)); the other controls and states are owed | Design the composer controls: model, effort, limits, where, scope, attachments, commands, connections, autonomy; every state, EN/AR | — | M |
+| DIW-770 | Approved | Contracts: `ProviderModel`, `AccountLimitWindow`, `ModelChoice`; a model on `StartRunRequest` and `RunSpec` | — | S |
+| DIW-771 | Approved | Adapters and the runner scan report each account's models, options and limit readings, and start a run with a chosen model and effort | DIW-770 | M |
+| DIW-772 | Approved | Server stores what accounts offer, validates every choice and records it on the run | DIW-770, DIW-771 | M |
+| DIW-773 | Approved | The composer component (multiline, drafts, Stop, control row) and starting a run with it: model, effort, limits, where | DIW-769, DIW-772 | M |
+| DIW-774 | Approved | The Assistant's composer: scope, attachments, `/` commands, connection switches, the autonomy chip | DIW-773, DIW-217; DIW-501 for commands and connections | M |
+| DIW-775 | Approved | Dictation on macOS, on-device only | DIW-773 | S |
+
+DIW-769 and DIW-770 can start together. DIW-773 is useful before the Assistant exists: it lets the owner start a run with a chosen model and see the account's limits. DIW-774 waits for the Assistant.
+
+## Settings, activity, Library and extensions
+
+Approved by the owner on 11 November 2026, after reviewing the settings, profile and account screens of several coding and chat products and asking for the same reach, organised for Diwan. Not built. Three specifications: [settings](platform/settings.md) (FR-93), which makes Settings a modal with search and adds the sections it lacked, and [activity, insights and the Library](platform/activity-and-library.md) (FR-94, FR-95), for what turned out not to be settings; and [extensions](platform/extensions.md) (FR-96), the skills, connectors, plugins and marketplaces system the owner asked for, built on the formats and marketplaces the market already has. Plans: [settings](superpowers/plans/2026-11-11-settings.md), [activity and Library](superpowers/plans/2026-11-11-activity-and-library.md), [extensions](superpowers/plans/2026-11-11-extensions.md).
+
+About a third of what was reviewed already exists in Diwan's code or documents and only needed a place; a third is new; a third belongs to a hosted, paid product and has a self-hosted counterpart or none ([what is left out, and why](platform/settings.md#left-out-and-why)).
+
+**DIW-780 is the first slice of DIW-407** (the Phase 4 settings task): the modal shell and per-device preferences. DIW-407 keeps scoped settings from schemas, the policy sections and the CLI.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-776 | In progress: the modal, five of its states and the account menu are drawn, and the account row is on every sidebar ([evidence](design-evidence/DIW-776/README.md)); the narrow width, a real backdrop and marking the old frames are owed | Design the Settings modal, its navigation and the account menu | — | S |
+| DIW-777 | In progress: the default state of all nine sections is drawn ([evidence](design-evidence/DIW-777/README.md)); other states and sub-screens are owed | Design the sections under You | 776 | M |
+| DIW-778 | In progress: the default state of all eight sections is drawn ([evidence](design-evidence/DIW-778/README.md)); other states and sub-screens are owed | Design the sections under Workspace | 776 | M |
+| DIW-779 | In progress: the themes and accents exist as Figma variables with their checks ([evidence](design-evidence/DIW-779/README.md)); the code tokens and the pickers are owed | Built-in themes and accents as design tokens, with contrast and status-colour checks | 777 | M |
+| DIW-780 | Approved | The Settings modal shell: search, deep links, per-device preferences, account menu. First slice of DIW-407 | 776 | M |
+| DIW-781 | Approved | Appearance settings | 779, 780 | M |
+| DIW-782 | Approved | Keyboard shortcuts: one command registry, rebinding, the shortcuts sheet | 780 | M |
+| DIW-783 | Approved | Account: photo, preferred name, change email, About | 777, 780 | M |
+| DIW-784 | Approved | Sign-in management on the server: change password, manage passkeys, passkey-only sign-in, sign out elsewhere | — | M |
+| DIW-785 | Approved | Sign-in and security screens, with recommendations | 777, 780, 784 | M |
+| DIW-786 | Approved | Security history: filters, search, export | 780 | S |
+| DIW-787 | Approved | Machines and keys | 778, 780 | S |
+| DIW-788 | Approved | Storage and retention | 778, 780 | M |
+| DIW-789 | Approved | Export everything and erase this installation | 778, 780 | M |
+| DIW-790 | Approved | What leaves this server, and shared runs | 780; DIW-766 | S |
+| DIW-791 | Approved | Archive and delete conversations and runs | 780; DIW-217 | S |
+| DIW-792 | Approved | Lockdown | 778; P03, DIW-402 | S |
+| DIW-793 | Approved | Assistant settings: instructions, memory, reasoning levels | 777, 780; DIW-217 | M |
+| DIW-794 | Approved | Private conversations, unlocked by passkey | 793 | S |
+| DIW-795 | Approved | Agents and runs settings: branch prefix, Timeline detail, change requests, review | 778, 780; DIW-407 | M |
+| DIW-796 | Approved | Skills and connections screens, with modes by risk | 778, 780; DIW-501, P03 | M |
+| DIW-797 | Superseded by DIW-809 | Add a skill or connection with review and pinning | — | — |
+| DIW-798 | Approved | Custom work item types | 778, 780; P04, DIW-209 | S |
+| DIW-799 | Approved | Environment secrets and setup files | 778, 780; P07, P08 | M |
+| DIW-800 | Approved | Sign the commits agents make | 787 | S |
+| DIW-801 | Approved | Preview features | 780 | S |
+| DIW-802 | In progress: Activity and the Library grid are drawn ([evidence](design-evidence/DIW-802/README.md)); [S18](screens/S18-library.md) is written and the Library's tabs, list, search, viewer, item menu and refused delete are drawn; Activity (all views and states) and the Library (tabs, list, search, viewers, menu, refused delete) are drawn; the Library's loading and could-not-load states and the collapsed sidebar are owed | Design the activity views and the Library | — | M |
+| DIW-803 | Approved | Daily usage roll-up, the activity calendar and totals | 802; DIW-114 | M |
+| DIW-804 | Approved | How you work: counted insights | 803; DIW-760, DIW-501 | S |
+| DIW-805 | Approved | The Library screen | 802; DIW-217, DIW-767, P26 as each exists | M |
+| DIW-806 | Approved | Confirm the extension formats against their published specifications and record the decision | — | S |
+| DIW-807 | Approved | The extension model: bundles, sources, the digest pin, `extension.install` | 806; DIW-501 | M |
+| DIW-808 | Approved | Sources and Discover: folder, Git, existing marketplaces | 807 | M |
+| DIW-809 | Approved | Staged install with review and pin | 808; 796 | M |
+| DIW-810 | Approved | Connector tools as policy actions, enforced at the runner | 807; P03, DIW-402 | M |
+| DIW-811 | Approved | Updates, withdrawals and removal | 809 | S |
+| DIW-812 | Approved | Author, validate, package and publish an extension | 807 | M |
+| DIW-813 | Deferred | Diwan's own store: needs its own decision on hosting and moderation | 812 | — |
+| DIW-814 | In progress: the editor, its dark side, colour picker, a refused import, a saved theme with its menu and delete confirmation, and a custom accent are drawn ([evidence](design-evidence/DIW-814/README.md)); the rename field, a successful import and a card with a theme's own colours are owed | Custom themes: an editor with a live preview, import and export | 779, 781 | M |
+| DIW-815 | In progress: five screens are drawn ([evidence](design-evidence/DIW-815/README.md)); navigation between them, refusals and the editor are owed | Design the extension screens: Yours, Discover, sources, review before install, updates, authoring | 776; 806 | M |
+
+DIW-776–789, DIW-801 and DIW-806 need only what is built today. The rest wait for the work named in their row.
+
+## Lifecycle coverage: ten gaps, specified
+
+The owner asked for nothing to be missed from idea to running product. [Coverage of the software lifecycle](platform/lifecycle-coverage.md) walks every stage and found ten gaps (G1–G10). On 11 November 2026 the owner approved specifying all of them. Each now has a specification (FR-97–FR-106) and tasks in one [implementation plan](superpowers/plans/2026-11-11-lifecycle-gaps.md). Not built. Each specification ends with open decisions that its first task settles before code.
+
+**None of this moves ahead of [What to build next](#what-to-build-next).** Most tasks wait for platform work named in their row. The two decision records (DIW-817, DIW-854) and the design tasks (DIW-816, 821, 826, 831, 840, 843) need nothing that is not built.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| | | **Security of the projects Diwan builds** (FR-97) | | |
+| DIW-816 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-816/README.md)); its other states and its place in the app are owed | Design the security views | — | M |
+| DIW-817 | Approved | Choose the scanners and define findings and scans | — | M |
+| DIW-818 | Approved | Scan for secrets before every push | DIW-817; DIW-402 | M |
+| DIW-819 | Approved | Dependency, code and licence scans, findings and their work items | DIW-817; P16, P26, DIW-214, P04 | M |
+| DIW-820 | Approved | Gates on findings, waivers and the bill of materials | DIW-819; P18, P34, P03 | M |
+| | | **Automations** (FR-98) | | |
+| DIW-821 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-821/README.md)); its other states and its place in the app are owed | Design automations | — | M |
+| DIW-822 | Approved | The automation model and its policy actions | P03 | S |
+| DIW-823 | Approved | Schedules on the workflow engine | DIW-822; the first running workflow (DIW-206) | S |
+| DIW-824 | Approved | Event triggers, with loop and duplicate protection | DIW-822; DIW-214 for code host events | M |
+| DIW-825 | Approved | Actions, limits, budgets and templates | DIW-823, DIW-824; P04, DIW-507 | M |
+| | | **Specifications** (FR-99) | | |
+| DIW-826 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-826/README.md)); its other states and its place in the app are owed | Design specifications | — | M |
+| DIW-827 | Approved | The convention and the index | DIW-205 | M |
+| DIW-828 | Approved | Draft with the Assistant, review and approve | DIW-827; DIW-217, DIW-214 | S |
+| DIW-829 | Approved | From an approved specification to linked work | DIW-828; DIW-405, P04 | S |
+| DIW-830 | Approved | Change flags and coverage | DIW-829 | M |
+| | | **Operating the delivered product** (FR-100) | | |
+| DIW-831 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-831/README.md)); its other states and its place in the app are owed | Design health, incidents and runbooks | — | M |
+| DIW-832 | Approved | Signals: health checks and alert webhooks | P33 | S |
+| DIW-833 | Approved | Incidents and their lifecycle | DIW-832; P03 | S |
+| DIW-834 | Approved | Timeline and the linked work item | DIW-833; P04, P34 | S |
+| DIW-835 | Approved | Runbooks, starting with rollback | DIW-833; P34, P03 | S |
+| DIW-836 | Approved | The incident review draft | DIW-834; DIW-217 | S |
+| | | **Documentation, change logs and release notes** (FR-101) | | |
+| DIW-837 | Approved | The documentation map and the Definition of Done criterion | DIW-406, P04 | S |
+| DIW-838 | Approved | The change log | P34, P04 | S |
+| DIW-839 | Approved | Release notes: draft, edit, approve | DIW-838; DIW-217 | S |
+| | | **How well agents do** (FR-102) | | |
+| DIW-840 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-840/README.md)); its other states and its place in the app are owed | Design the agent figures and suggestions | — | M |
+| DIW-841 | Approved | The performance roll-up and figures | DIW-840; DIW-760, DIW-406 | M |
+| DIW-842 | Approved | Suggestions for a profile's chain | DIW-841 | S |
+| | | **Discussion** (FR-103) | | |
+| DIW-843 | In progress: the first screen is drawn ([evidence](design-evidence/DIW-843/README.md)); its other states and its place in the app are owed | Design threads, comments and mentions | — | M |
+| DIW-844 | Approved | Threads and comments | DIW-843; P04 | M |
+| DIW-845 | Approved | Mentions of people | DIW-844; DIW-301, P14 | S |
+| DIW-846 | Approved | Mentions of an agent | DIW-844; P03, DIW-773 | S |
+| DIW-847 | Approved | Code host comments, both ways | DIW-844; DIW-214 | S |
+| | | **Design handoff** (FR-104) | | |
+| DIW-848 | Approved | Design references on work items | DIW-807, P04, P26 | S |
+| DIW-849 | Approved | The visual check | DIW-848; P16, P17 | M |
+| DIW-850 | Approved | Accepted differences and changed designs | DIW-849 | S |
+| | | **Estimating and forecasting** (FR-105) | | |
+| DIW-851 | Approved | Cycle-time history | P04, DIW-209 | S |
+| DIW-852 | Approved | Forecasts as ranges, with capacity | DIW-851; DIW-772 | M |
+| DIW-853 | Approved | Size suggestions | DIW-851 | S |
+| | | **An automation interface** (FR-106) | | |
+| DIW-854 | Approved | Decide token authentication and the compatibility rule | — | S |
+| DIW-855 | Approved | Access tokens | DIW-854; P03 | M |
+| DIW-856 | Approved | The command line | DIW-855; DIW-407 | S |
+| DIW-857 | Approved | Outgoing webhooks | DIW-854; DIW-301 | M |
+
+## Terminal and companion tools
+
+On 11 November 2026 the owner reported that the terminal's header ignores the dark theme, and stated three things: the terminal must be a real terminal usable anywhere, with the owner's shell and plugins; its frame stays left to right in Arabic while Arabic text inside it is fully supported; and it, like the Notch, must also work by itself. Specified in [terminal](platform/terminal.md) (FR-107) and [companion tools](platform/companion-tools.md) (FR-108), with the [implementation plan](superpowers/plans/2026-11-11-terminal.md).
+
+DIW-860–863 need only what is built today. **None of this moves ahead of [What to build next](#what-to-build-next).**
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-860 | In progress: built, tested and merged into this branch from [pull request 52](https://github.com/nasraldin/diwan/pull/52); light_theme, dark_theme, theme_switch and contrast have tests, every_theme covers Light and Dark, the only themes in the tokens ([evidence](design-evidence/DIW-860/README.md)); the S04 snapshots and the first run of the desktop end-to-end check are owed from a Mac | The terminal follows the theme: tokens instead of fixed dark values in the built component | — | S |
+| DIW-861 | Approved | Decision record for companion tools: packaging, how a standalone tool reaches Diwan, the package boundary | — | S |
+| DIW-862 | Approved | Measure Arabic joining and ordering in terminal engines against a fixture set; choose the approach | — | M |
+| DIW-863 | In progress: the library part follows the theme, the files were audited, an Arabic example, the Terminal section of Settings and the panel with tabs and twelve of its states, and the Settings section with its menus, font refusal and reset confirmation, are drawn ([evidence](design-evidence/DIW-863/README.md)); a look at every variant is owed | Design the terminal | — | M |
+| DIW-864 | Approved | Contracts for terminal sessions and the `terminal.open` policy action | — | S |
+| DIW-865 | Approved | Runner pseudo-terminal and the owner's login shell | DIW-864 | M |
+| DIW-866 | Approved | `packages/terminal`: the terminal component, with no dependency on the control plane | DIW-860 | M |
+| DIW-867 | Approved | Arabic display: joined letters and ordered lines over an unchanged buffer | DIW-862, DIW-866 | L |
+| DIW-868 | Approved | Arabic input, cursor, selection, copy and search | DIW-867 | M |
+| DIW-869 | Approved | Open a terminal anywhere: project, run workspace, machine, folder; tabs; policy and activity log | DIW-863–866 | M |
+| DIW-870 | Approved | Shell integration without editing the owner's files | DIW-869 | S |
+| DIW-871 | Approved | The standalone terminal | DIW-861, DIW-869 | M |
+| DIW-872 | Approved | Terminal settings: theme, font (CaskaydiaCove Nerd Font by default), cursor, shell, Arabic text, copy and paste rules | DIW-863, DIW-866 | M |
+
+## Audit follow-up tasks
+
+Found by the repository foundation audit (PR #49). The owner approved them on 11 November 2026. Each is its own pull request unless its row says it was delivered here; none is scheduled ahead of [What to build next](#what-to-build-next) except where a row says so.
+
+| Key | Status | Task | Why | Size |
+|---|---|---|---|---|
+| DIW-745 | Approved; first part delivered in PR #49 | Secret scanning of Git history and at push: GitHub push protection where the plan allows, otherwise a pinned `gitleaks` step in CI | `pnpm check:governance` now scans tracked files for well-known key formats, but not history, and not secrets without a recognisable format ([secure development §4](engineering/secure-development.md#4-controls-in-the-order-they-become-necessary)) | S |
+| DIW-746 | Implemented in PR #49 (CI change approved by the owner) | Dependency vulnerability audit in CI (`pnpm audit --prod`) | Renovate raises fixes but no check failed on a known vulnerability. The audit was clean when added; how an accepted advisory is ignored, and by whom, still needs a rule | S |
+| DIW-747 | Approved | Static analysis with CodeQL for TypeScript, before the first public release | No static analysis runs today | S |
+| DIW-748 | In progress: `CODEOWNERS` delivered; protection waits for the repository to be made public (owner decision, 11 November 2026) | Protect `main`: require a pull request, the `verify` and `swift client` checks and code-owner review; block force-pushes; give agents their own GitHub identity ([agent governance §5.1](engineering/agent-governance.md#51-nothing-reaches-main-without-the-maintainer-diw-748)). [`CODEOWNERS`](../.github/CODEOWNERS) is in place and has no effect until then | `main` is unprotected; CI and review are not enforced. Until the repository is public the owner works alone and accepts this | S |
+| DIW-749 | Approved | Attested agent identity: a launcher (a CI workflow with a pinned model, or the runner recording the adapter and model it started in a run event the agent cannot write) becomes a trusted identity source, and CI checks it against `config/agent-policy.json` ([agent governance §5.2](engineering/agent-governance.md#52-knowing-which-model-did-the-work-diw-749-diw-757)) | Only a launcher can prove which model ran. Needs DIW-748 and exact model ids pinned by the owner | M |
+| DIW-750 | Approved | Adopt the `owasp-security` skill after the full review, in its own pull request | Strongest candidate in the [skills evaluation](engineering/ai-skills.md#3-evaluation-11-november-2026) | S |
+| DIW-751 | Approved | Stop the desktop end-to-end tests rewriting committed snapshots on every local run (write to an ignored folder; update only on request) | `pnpm verify` on macOS leaves about 200 changed images in the working tree ([16 §8](16-conventions.md#8-ci)) | S |
+| DIW-752 | Done in PR #49 | Decide how overlapping phase and platform tasks are delivered, and mark the superseded ones ([decision](#decided-overlapping-phase-and-platform-tasks)) | Two plans described the same work at different depths | S |
+| DIW-753 | Cancelled | Define the unbuilt remainder of DIW-113 as its own task | Not needed: DIW-113's own scope is built, and every unbuilt section of S01 and S04 belongs to a later task ([mapping](#home-and-run-view-sections-still-to-build)). The audit's first reading, that DIW-113 needed rework, was wrong | — |
+| DIW-754 | Approved | Parse every Mermaid diagram in CI with a pinned Mermaid | `pnpm check:governance` checks the diagram type and known keyword mistakes only; two diagrams in PR #49 passed it and failed to parse until rendered by hand. Needs a development dependency | S |
+| DIW-755 | Approved | Re-verify how Codex, Gemini CLI, Copilot and Cursor load instruction files, against their current documentation | Only Claude Code's behaviour was verified in the audit ([agent governance §1](engineering/agent-governance.md#1-one-instruction-source)) | S |
+| DIW-756 | Approved | Let the server tests run when the user is root (containers, cloud agent sessions) | The embedded test PostgreSQL fails at `initdb` with "Permission denied" on its temporary folder when `pnpm verify` runs as root on Linux, so an agent in a container cannot run the server tests without `DIWAN_TEST_DATABASE_URL` | S |
+| DIW-858 | Approved | Number, unit, duration, size and money formatting helpers in `@diwan/i18n`, with a fixture per row of [19 §4](19-voice-and-copy.md#4-arabic--العربية) in both languages. The owner confirmed the rule on 11 November 2026 | — | S |
+| DIW-859 | In progress: built and merged into `main` by [pull request 51](https://github.com/nasraldin/diwan/pull/51) on the owner's instruction, signed off in the merge commit; unit tests pass in CI. The macOS end-to-end assertions in `apps/desktop/e2e/shell.e2e.test.ts` have never been run: run them on a Mac to close the task | Centre the window controls over the collapsed sidebar. The buttons are 52 px wide and placed 24 px from the window edge (`TRAFFIC_LIGHTS` in `apps/desktop/src/main/main.ts`); the collapsed rail is 72 px wide starting at 8 px, so they sit 16 px from its start and 4 px from its end. With the sidebar collapsed the inset must be 18 px (8 + (72 − 52) / 2), in both directions; the renderer has to tell the main process the sidebar mode. Acceptance: equal space on both sides of the controls in the collapsed rail in English and Arabic, unchanged when expanded, and correct after toggling and after a resize | Reported by the owner from the running app on 11 November 2026; the library *Sidebar* is corrected to match | S |
+| DIW-757 | Approved | Declared agent model: every agent commit carries an `Agent-Model` trailer, and CI fails a pull request whose agent commits declare no model or one that is not in `authorizedModels`; the policy gains the `declared` enforcement level | Catches a session started on the wrong model or a silent fallback, in interactive sessions where attestation is impossible. Needs exact model ids pinned by the owner first | S |

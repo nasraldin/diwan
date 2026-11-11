@@ -15,9 +15,10 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "verify": "pnpm format:check && turbo run build lint typecheck test",
+    "verify": "pnpm format:check && pnpm check:governance && turbo run build lint typecheck test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check:governance": "node scripts/governance/check.mjs && node --test scripts/governance/"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",

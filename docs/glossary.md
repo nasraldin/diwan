@@ -17,7 +17,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Bug | Bug | خلل | `bug` | Defect, treated as a task |
 | Acceptance criteria | Acceptance criteria | معايير القبول | `acceptanceCriteria` | Checklist that defines done for an item |
 | Dependency | Depends on / Blocks | يعتمد على / يحجب | `dependency` | Ordering between items |
-| Owner | Owner | المالك | `owner` | The single user account of a Diwan server |
+| Owner | Owner | المالك | `owner` | The initial installation account; currently the only account supported by the server. Planned team membership does not make every user an Owner |
 | Device | Device | جهاز متصل | `device` | A phone, Mac or browser the owner signs in on; can be revoked. Plural: الأجهزة المتصلة. Not a Machine |
 | Session | Session | جلسة | `session` | One signed-in period on one device |
 | Passkey | Passkey | مفتاح المرور | `passkey` | Touch ID / Face ID credential |
@@ -121,6 +121,19 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Info | معلومة | Digest-worthy |
 
 
+## Lifecycle screens
+
+Planned terms: these screens are not built, so the terms are not in the text catalogs yet. The task that builds each screen adds its keys and moves its row into a checked table (the tables headed *Term (EN)* and *Arabic* are tested against the catalogs by `packages/i18n/src/glossary.test.ts`).
+
+| Planned term | Planned Arabic | Meaning |
+|---|---|---|
+| Operations | العمليات | The project tab for health, incidents and runbooks. Never «التشغيل», which is a run |
+| Specifications | المواصفات | The project tab for what the project must do |
+| Security | الأمان | The project tab for findings, the release gate and checks |
+| Automations | الأتمتة | The Agents tab for work that starts by itself |
+| Performance | الأداء | The Agents tab for counted figures by agent and model |
+| Terminal | الطرفية | The docked panel with the owner's shell |
+
 ## Guided flows
 
 | Term (EN) | Arabic | Meaning |
@@ -130,3 +143,24 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Layout | التخطيط | How a flow is shown: *Conversation* (محادثة) or *Step by step* (خطوة بخطوة) |
 | Panel | لوحة | A rich control opened by a step (e.g. Agent freedom) beside the chat or as the page |
 | So far | حتى الآن | The rail summarising answers given in the current flow |
+
+## Edition and planning terminology
+
+Diwan Community (نسخة ديوان المجتمعية, CE) is the complete Apache-2.0 edition. Diwan Enterprise (نسخة ديوان للمؤسسات, EE) adds commercial organisation-wide governance and support. These product names are not current UI catalog keys; add any new UI terms and their keys together when their screens are implemented.
+
+Use “user” for a person, “device” for a signed-in client and “runner” for the execution service. The planned node and project-authority concepts are defined in [collaboration](platform/collaboration-and-authority.md); their contract identifiers and UI catalog terms are not decided yet. Do not reuse `Runner`, `Owner` or `AgentProfile` to mean them.
+
+## Approved platform planning terms
+
+These planned concepts become catalog/API identifiers only with their implementation tasks; they do not rename existing `Owner`, `Device`, `Runner`, `RunState` or `AutonomyMode` contracts.
+
+- **Node / عقدة:** an independently operating Diwan installation.
+- **Project authority / الجهة المنسّقة للمشروع:** the designated installation accepting shared project changes.
+- **Execution environment / بيئة التنفيذ:** managed isolated runtime for coding/build/test work.
+- **Deployment target / وجهة النشر:** infrastructure or distribution destination bound to a delivery stage.
+- **Evidence / دليل التحقّق:** revision-bound proof of a criterion, not an agent claim.
+- **Automation preset / إعداد مسبق للأتمتة:** Assisted/Supervised/Autonomous mapped to action rules; distinct from Off/Ask/Notify/Auto.
+- **Graph snapshot / لقطة الرسم البياني:** source-revision/extraction-bound knowledge with coverage and provenance.
+- **Sync authority / الجهة المعتمدة للمزامنة:** explicit record/field ownership across connected systems.
+
+Review final UI labels in both languages with the relevant screen; code identifiers are assigned by contract tasks, not inferred from translated prose.

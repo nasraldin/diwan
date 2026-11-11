@@ -2,11 +2,22 @@ import type { RunEvent } from "@diwan/contracts";
 
 import { fitRow, inertText } from "./agent-text.js";
 
-/** ANSI styles for the transcript; colours come from the terminal theme in terminal-view.tsx. */
+/** ANSI styles for the transcript; colours come from the terminal theme in terminal-theme.ts. */
 const CYAN = "\x1b[36m";
 const GREEN = "\x1b[32m";
 const RED = "\x1b[31m";
-const DIM = "\x1b[2m";
+/**
+ * Bright black, which the theme maps to the secondary text colour. Not faint (SGR 2): xterm.js
+ * draws faint text at half opacity, which is below 4.5:1 on a light surface.
+ */
+const QUIET = "\x1b[90m";
+/** Every style the transcript writes, by what it marks; a line with none is in the text colour. */
+export const TRANSCRIPT_STYLES = {
+  command: CYAN,
+  pass: GREEN,
+  failure: RED,
+  quiet: QUIET,
+} as const;
 const RESET = "\x1b[0m";
 /** Auto-wrap off (DECAWM): a line longer than its row is cut at the edge, never carried onto the next. */
 export const NO_WRAP = "\x1b[?7l";
@@ -35,7 +46,7 @@ export function transcript(events: readonly RunEvent[], columns: number): string
         break;
       case "tool_call":
         lines.push(
-          row(DIM, `› ${inertText(event.payload.tool)}: ${inertText(event.payload.summary)}`),
+          row(QUIET, `› ${inertText(event.payload.tool)}: ${inertText(event.payload.summary)}`),
         );
         break;
       case "error":

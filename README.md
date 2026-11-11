@@ -5,13 +5,19 @@
 <h1 align="center">Diwan · ديوان</h1>
 
 <p align="center"><b>Your council of agents.</b><br/>
-A personal control room for AI coding agents — plan, delegate, supervise and approve work across Claude Code, Codex, opencode, Gemini and more, from your desktop, iPad or phone.</p>
+An AI software engineering platform — plan, build, review, test and deliver with the agents you choose.</p>
 
 ---
 
-Diwan is an open-source, self-hosted control plane for the coding agents you already use. You run it on your Mac or your own server; it keeps the plan, the runs and the approvals in one place, so agents become interchangeable workers instead of terminal windows you have to watch.
+Diwan brings coding agents, project work and verification into one place. Run it on your own machine or servers, use the agents and models you choose, and keep control of the work from planning through delivery.
 
-> **Status: early development.** Phase 1 (Foundation) is in progress. There is no release, no installer and no user interface yet. Read [What works today](#what-works-today) before you try it.
+**Diwan Community** is the free, Apache-2.0 platform for developers and teams. Its target scope includes autonomous agents, isolated execution, collaboration, code intelligence, Database Studio, QA, environments, integrations and migration. **Diwan Enterprise** adds optional commercial modules for organisation-wide identity, governance, fleet management, compliance, portfolio reporting and support.
+
+Community must remain complete on its own, with no commercial limits on users, projects, environments, nodes or runners. Both editions are designed for local, on-premises and air-gapped use. Offline AI needs locally available models; cloud agents and external connectors need their own connections. These are product commitments, not claims that every feature is implemented.
+
+Start with the [vision](docs/01-vision-and-principles.md), [edition boundary](docs/23-editions-and-commercial-boundary.md) and [delivery plan](docs/15-roadmap-and-tasks.md#community-and-enterprise-delivery-track).
+
+> **Status: early development.** Phase 1 (Foundation) is in progress. There is no release or installer yet. The desktop app has first-run setup, sign-in, Home and Run views; the rest of the interface is still in development. Read [What works today](#what-works-today) before you try it.
 
 ## Why Diwan exists
 
@@ -43,20 +49,24 @@ Because the three are separate, any agent can be swapped for another without cha
 6. **Diwan owns your projects.** It creates or imports the repository on GitHub, GitLab or locally, provisions it properly and keeps an organised clone on every machine — agents only ever work in their own sandboxes.
 7. **Ask Diwan anything.** A built-in Assistant answers and acts through conversation, switches provider when credits run out, and still works in basic mode with no AI at all.
 
-Most of this is still design. The [roadmap](docs/15-roadmap-and-tasks.md) shows what is built and in which order the rest arrives.
+Most of this is still design. The [implementation snapshot](docs/15-roadmap-and-tasks.md#current-implementation-snapshot) records what exists in source. The [Community and Enterprise track](docs/15-roadmap-and-tasks.md#community-and-enterprise-delivery-track) sets the broader delivery order. The current server still supports one owner; team access and distributed project authority are planned Community work.
 
 ## What works today
 
-Phase 1 builds the foundation. Done so far (DIW-101 to DIW-110, DIW-107b and DIW-115 in the [roadmap](docs/15-roadmap-and-tasks.md)):
+Phase 1 builds the foundation. The following implementations are present in source (see the [implementation snapshot](docs/15-roadmap-and-tasks.md#current-implementation-snapshot) for evidence and limits):
 
 - **Monorepo and contracts:** pnpm and Turborepo workspace, Zod schemas for every entity, generated OpenAPI and a Swift client, design tokens from Figma (CSS and Swift), and English and Arabic message catalogues.
 - **Server:** Fastify API on PostgreSQL (Drizzle) with an event stream over WebSocket, and owner authentication: a single owner account, passkeys, TOTP, recovery codes and device sessions.
 - **Embedded control plane:** the Electron desktop app starts the server, an embedded Postgres and a Temporal dev server by itself, with no Docker. It can be packaged as an ad-hoc signed macOS app.
 - **Runner daemon:** registers a machine, sends heartbeats, scans the installed agent CLIs, creates the home folder, runs agents and streams their logs.
 - **Adapters:** Claude Code and Codex, with live events, token usage and rate-limit detection.
+- **Desktop UI:** first-run setup and sign-in (S12), Home’s Running now section and a Run view with timeline, read-only terminal, changed-file list, pause, resume, retry and stop. Both guided layouts and EN/AR × light/dark are implemented; the screen specs list remaining features.
+- **Policy and text validation:** a standalone deterministic policy engine and the catalog validator. Policy decisions are not yet integrated into the application’s run path; runtime custom text and language packs are not built.
 - **Server deploy:** Docker Compose for Postgres, Temporal and the API, with nightly backups ([deploy/README.md](deploy/README.md)).
 
-Not built yet: the desktop screens (first run, workspace overview, Run view, Usage view — DIW-111 to DIW-114), then projects, the board, the Assistant, mobile apps and notifications in later phases. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
+Temporal’s open-source server can be self-hosted in production without a paid Temporal licence. The desktop currently embeds its development server; production uses a properly configured self-hosted service or optional Temporal Cloud. See [deployment and licensing](docs/13-tech-stack.md#temporal-production-use-and-licensing).
+
+Not built yet: workspace setup/overview (DIW-112), the Usage view (DIW-114), projects, the board, the Assistant, mobile/web apps, notification routing and delivery, and the Notch. Temporal workflows, code-host connectors and the main `diwan` CLI are scaffold packages; automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
 
 ## Quick start (for contributors)
 
@@ -126,10 +136,21 @@ Start with the vision, then read in order. Every screen and every line of code s
 | 20 | [Component coverage](docs/20-component-coverage.md) | Shared library assets versus screen compositions; documentation-derived gaps and evidence |
 | 21 | [Languages & text](docs/21-languages-and-text.md) | Owner-added languages, custom text for any string, preview, publish and Diwan translation (planned) |
 | 22 | [Diwan Notch](docs/22-diwan-notch.md) | Desktop activity surface, timers, progress, attachments and startup |
+| 23 | [Community and Enterprise](docs/23-editions-and-commercial-boundary.md) | Feature allocation, commercial boundary and licence policy |
+| 24 | [Extensions and distributions](docs/24-extensions-and-distributions.md) | Independent Community builds, public APIs, Enterprise modules and offline licensing |
+| — | [Collaboration and project authority](docs/platform/collaboration-and-authority.md) | Team access, nodes, roles and authoritative project changes |
+| — | [Code intelligence and Database Studio](docs/platform/intelligence-and-databases.md) | Graphs, search, architecture, impact analysis and database tools |
+| — | [QA and execution environments](docs/platform/quality-and-environments.md) | Isolation, test cases/evidence and DEV/QA/PP/PROD delivery |
+| — | [Integrations, sync and migration](docs/platform/integrations-sync-and-migration.md) | Connectors, two-way sync, conflict handling and full migration |
+| — | [Documents, files and artifacts](docs/platform/documents-and-artifacts.md) | Editors, viewers, office tools and portable artifacts |
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |
 | — | [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repository |
-| — | [Claude Code build prompt](docs/prompts/claude-code-build.md) | The session prompt for implementing a DIW task with Claude Code |
+| — | [Agent session prompt](docs/prompts/agent-session.md) | The session prompt for implementing a DIW task with any coding agent |
+| — | [Engineering standards](docs/engineering/engineering-standards.md) | Quality bar, simplicity rules, one feature per PR, self-review and the Definition of Done |
+| — | [Documentation standards](docs/engineering/documentation-standards.md) | Where each kind of truth lives, which document wins, statuses, task definitions and diagram rules |
+| — | [Secure development](docs/engineering/secure-development.md), [agent governance](docs/engineering/agent-governance.md), [AI skills](docs/engineering/ai-skills.md) | Security rules for code and agents; which models may change the repository and what enforces it; third-party skill review |
+| — | [Architecture diagrams](docs/architecture/README.md) | System context, containers, components, target architecture, platform feature scope, deployment, data, security, lifecycles, scenarios and task [traceability](docs/architecture/traceability.md) |
 
 ## Design
 
@@ -148,7 +169,7 @@ Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
 
 Contributions are welcome: code, docs, Arabic and English copy, and bug reports. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Every commit needs a [Developer Certificate of Origin](https://developercertificate.org) sign-off (`git commit -s`); there is no CLA.
 
-AI coding agents follow the same rules as people, written for them in [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md).
+AI coding agents follow the same rules as people, written for them in [AGENTS.md](AGENTS.md); each tool's own file (`CLAUDE.md`, `GEMINI.md`, the Copilot and Cursor files) only points there.
 
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -160,4 +181,14 @@ Please don't report vulnerabilities in public issues. Use GitHub's private vulne
 
 Diwan is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Nasr Aldin; see [NOTICE](NOTICE).
 
-Diwan follows an open-core model. Everything in this repository is Apache-2.0 and stays that way, and contributions to it are accepted under Apache-2.0. An enterprise edition may follow later; if it does, its code will live in a separate repository under its own commercial licence and never in this one. Nothing about it is decided yet.
+Diwan follows an open-core model: a complete open-source Community Edition with optional commercial Enterprise extensions. Everything in this repository remains Apache-2.0, including Community contributions and public extension APIs. Enterprise implementation will live in a separate repository under a commercial licence. The [edition boundary](docs/23-editions-and-commercial-boundary.md) is accepted; Enterprise implementation, pricing and contract terms are still future work.
+
+## Approved platform specifications
+
+The [implementation plan](docs/superpowers/plans/2026-11-10-platform-expansion/README.md) maps to [DIW-701–744](docs/15-roadmap-and-tasks.md#approved-platform-implementation-backlog). The following describe target behaviour, not completed features:
+
+- [Execution environments](docs/platform/execution-environments.md) and [mobile devices/toolchains](docs/platform/devices-and-toolchains.md).
+- [Quality Engine](docs/platform/quality-engine.md), including [browser tools and ego-lite](docs/platform/quality-and-environments.md#browser-automation-tools).
+- [Architecture intelligence](docs/platform/architecture-intelligence.md), [hybrid retrieval](docs/platform/knowledge-and-retrieval.md) and [Database Studio](docs/platform/database-studio.md).
+- [Infrastructure and releases](docs/platform/deployment-and-releases.md), [connector sync/migration](docs/platform/connector-sync-and-migration.md) and [files/artifacts](docs/platform/documents-and-artifacts.md).
+- [Node collaboration](docs/platform/collaboration-and-authority.md) and [architecture decisions 0017–0019](docs/adr/README.md#approved-platform-decisions).

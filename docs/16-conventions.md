@@ -7,7 +7,8 @@
 - Screen changes → update the spec in `docs/screens/`.
 
 ## 2. Git
-- Trunk: `main` (protected; merges via PR only).
+- Trunk: `main`; merges via PR only. This is a working rule, not an enforced one: branch protection is unavailable on the repository's current GitHub plan, so nothing technically blocks a direct push or a merge with failing checks ([agent governance §3](engineering/agent-governance.md#3-enforced-and-advisory-controls); DIW-748).
+- One feature per pull request ([engineering standards §6](engineering/engineering-standards.md#6-one-feature-per-pull-request)).
 - Branches: `diwan/<KEY>-<short-slug>` for task work by agents (e.g. `diwan/DIW-109-claude-adapter`), `<type>/<slug>` for human work and for unplanned maintenance or security fixes that have no task key (e.g. `fix/minimatch-ghsa-g3hv`). Those PRs are titled `<type>: <title>` and link the advisory or issue instead of a task key.
 - Commits: Conventional Commits — `feat(runner): …`, `fix(server): …`, `docs: …`, `chore: …`. Reference the task key in the body.
 - Every commit is signed off under the [Developer Certificate of Origin](https://developercertificate.org) (`git commit -s` adds `Signed-off-by:`). There is no CLA. The sign-off belongs to the person who submits the change, even when an agent wrote it ([CONTRIBUTING.md](../CONTRIBUTING.md#developer-certificate-of-origin-dco)).
@@ -19,7 +20,7 @@
 - TypeScript strict mode; no `any` in exported APIs.
 - All external input validated with `packages/contracts` Zod schemas.
 - No business logic in clients; clients render server state and call API actions.
-- Pure functions for policy and dispatcher decisions; side effects in Temporal activities only.
+- Pure functions for policy and dispatcher decisions. Workflow side effects run in Temporal activities only; no workflow runs on Temporal yet (DIW-210), so today's run handling is server code with its own tests.
 - Every adapter implements the `AgentAdapter` interface and passes the contract test suite.
 - Logs via pino with `runId`, `taskKey`, `workflowId` fields; never log secret values.
 
@@ -45,15 +46,24 @@
 
 ## 7. Licence
 - Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"` and keeps `"private": true`, which only stops the packages being published to npm.
-- Contributions are accepted under Apache-2.0 (section 5 of the licence). Everything in this repository is Apache-2.0. Any future enterprise-edition code lives in a separate repository under its own commercial licence, never in this one ([README](../README.md#licence)).
+- Contributions are accepted under Apache-2.0 (section 5 of the licence). Everything in this Community repository remains Apache-2.0. Enterprise implementation lives in a separate commercially licensed repository. Community must build independently and retain the complete engineering capabilities in [23](23-editions-and-commercial-boundary.md); use the public extension boundary in [24](24-extensions-and-distributions.md).
 - Code copied from elsewhere keeps its licence and attribution; check it is compatible with Apache-2.0 before you add it, and say where it came from in the PR.
 
 ## 8. CI
 - The three Linux CI jobs use the repository's pool of three self-hosted runners with GitHub's built-in `self-hosted` and `linux` labels. Each runner provides Bash, Git 2.41 or later for the worktree tests, and Swift 6.4.2. The pool can run up to three jobs concurrently. The SwiftUI tokens check uses GitHub-hosted macOS.
 - `.github/workflows/ci.yml` runs on every pull request and on every push to `main`. A pull request runs only the checks its change can break; `main` runs all of them.
 - The `changes` job compares the pull request's merge commit with its first parent (the base it merges into), using `.github/scripts/ci-changes.sh` (NUL-separated paths, so no file name is misread; tested by `ci-changes.test.sh` in the same job). It decides two things:
-  - **verify** always runs `pnpm format:check`, then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects none.
+  - **verify** always runs `pnpm format:check`, `pnpm check:governance` and `pnpm audit --prod` (a known vulnerability in a production dependency fails the job) (agent instructions, model policy, Markdown links, Mermaid diagrams, the plan graph, task traceability and a credential scan: [agent governance §8](engineering/agent-governance.md#8-automated-checks)), then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects no Turborepo task, but the governance check still reads it.
   - **swift client** runs only when `packages/contracts/**` changes.
 - A change to `ci.yml` or those scripts runs everything, and so does a change to a Turborepo global dependency (`turbo.json`, the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `tsconfig.base.json`, `eslint.config.js`). If the `changes` job does not succeed, both jobs ignore its outputs and run in full.
 - `turbo.json` is the one list of what each task reads (`futureFlags.affectedUsingTaskInputs`). **A task that reads a file outside its package must declare it** in its `inputs` (`$TURBO_ROOT$/…`), or `--affected` will skip it when only that file changes: the i18n glossary test declares `docs/glossary.md`, the desktop tests declare `deploy/**`. Check with `TURBO_SCM_BASE=origin/main pnpm turbo run test --affected --dry-run`.
-- Skipped jobs report success, so `verify` and `swift client` can be required checks. `swift-tokens.yml` keeps its own `paths` filter and is not required ([13](13-tech-stack.md)).
+- On macOS, `pnpm verify` runs the desktop end-to-end tests, which save every screen state to `apps/desktop/e2e/screenshots` and so rewrite those images even when nothing visible changed. Commit them only from a UI change, and restore them otherwise (`git checkout -- apps/desktop/e2e/screenshots`).
+- Skipped jobs report success, so `verify` and `swift client` can be required checks once branch protection is available. `swift-tokens.yml` keeps its own `paths` filter and is not required ([13](13-tech-stack.md)).
+
+## 9. Product status and edition boundaries
+
+- Separate implemented behaviour, accepted target requirements and open design decisions. Use the [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) for source status; a requirement or Figma design is not completion evidence.
+- The [edition document](23-editions-and-commercial-boundary.md) owns feature allocation. Area documents own behaviour; the roadmap owns delivery order. Link between them instead of copying the whole edition matrix.
+- New mandatory Community dependencies need an open-source licence and self-hosting review. A commercial tier, hosted subscription or Enterprise module must not be needed for Community scaling or collaboration.
+- Public extension contracts belong in Community; proprietary implementation does not. Review dependency direction before adding an Enterprise-facing API.
+- Preserve accepted ADRs as decision history. Record a superseding decision and update the index and maintained area docs when the product direction changes.
