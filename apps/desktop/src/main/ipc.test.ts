@@ -3,8 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import type { EmbeddedControlPlane } from "../control-plane/control-plane.js";
 import type { ControlPlaneStatus } from "../control-plane/status.js";
-import { CONTROL_PLANE_CHANNELS, SESSION_CHANNELS } from "./channels.js";
-import { pageGuard, registerControlPlaneIpc, registerSessionIpc } from "./ipc.js";
+import { CONTROL_PLANE_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
+import {
+  pageGuard,
+  registerControlPlaneIpc,
+  registerSessionIpc,
+  registerWindowIpc,
+} from "./ipc.js";
 import type { OwnerSession } from "./session.js";
 
 const ORIGIN = "https://app.diwan.localhost";
@@ -262,6 +267,52 @@ describe("registerSessionIpc", () => {
 
   it("unregisters cleanly", () => {
     const { dispose, handlers } = setupSession();
+    dispose();
+    expect(handlers.size).toBe(0);
+  });
+});
+
+describe("registerWindowIpc (DIW-859)", () => {
+  function windowSetup() {
+    const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
+    const ipcMain = {
+      handle: (channel: string, handler: (event: IpcMainInvokeEvent) => unknown) => {
+        handlers.set(channel, handler);
+      },
+      removeHandler: (channel: string) => {
+        handlers.delete(channel);
+      },
+    } as unknown as IpcMain;
+    const modes: string[] = [];
+    const dispose = registerWindowIpc(ipcMain, (mode) => modes.push(mode), guard);
+    const send = (mode: unknown, url = PAGE) => {
+      const handler = handlers.get(WINDOW_CHANNELS.setSidebarMode);
+      if (handler === undefined) throw new Error("no handler");
+      return handler({ senderFrame: { url, parent: null } } as unknown as IpcMainInvokeEvent, mode);
+    };
+    return { handlers, modes, dispose, send };
+  }
+
+  it("passes on the sidebar mode the page reports", () => {
+    const { modes, send } = windowSetup();
+    send("collapsed");
+    send("expanded");
+    expect(modes).toEqual(["collapsed", "expanded"]);
+  });
+
+  it.each([["Collapsed"], ["rail"], [18], [null], [{ mode: "collapsed" }]])(
+    "refuses %j, which is not a sidebar mode",
+    (value) => {
+      const { modes, send } = windowSetup();
+      expect(() => send(value)).toThrow();
+      expect(modes).toEqual([]);
+    },
+  );
+
+  it("refuses another page, and unregisters cleanly", () => {
+    const { handlers, modes, dispose, send } = windowSetup();
+    expect(() => send("collapsed", "https://attacker.example/")).toThrow(/refused/);
+    expect(modes).toEqual([]);
     dispose();
     expect(handlers.size).toBe(0);
   });
