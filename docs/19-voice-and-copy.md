@@ -53,7 +53,7 @@ Diwan never says "we". The product never says "I".
 - **Spelling:** write tanwīn al-fatḥ on the letter before the alif (دائمًا، لاحقًا، شيئًا). Write hamzat al-qaṭʿ (أ، إ). Write «ى» and «ي» correctly. Use shadda only where it prevents a misreading (تحقّق، الإعداد).
 - **Punctuation:** Arabic comma «،», semicolon «؛» and question mark «؟». Use «» for quoted names («المنزل»). Never use English quotes in Arabic text.
 - **Numbers and times:** Western digits (0–9), as in [16 §4](16-conventions.md). Write ranges with an en dash (09:00–18:00) and wrap them in bidi isolation in code. In the Arabic catalog, every Latin, code or symbol example inside a sentence (Telegram, 09:30, <50, a–f, https://) is wrapped in U+2066 … U+2069 so it reads left to right; a test fails on any run left bare.
-- **Numbers with units** *(proposed on 11 November 2026 for the owner to confirm; the rest of this section is in force)*. One rule for every Arabic surface: **write the number first and its unit after it, as Arabic is read, and let one formatter produce it.**
+- **Numbers with units** *(confirmed by the owner on 11 November 2026)*. One rule for every Arabic surface: **write the number first and its unit after it, as Arabic is read, and let one formatter produce it.**
   | Kind | Write | Not | Why |
   |---|---|---|---|
   | Percentage | «84%» | «%84»، «٨٤٪» | Western digits, the sign straight after the number with no space. The formatter adds the marks that keep the sign on the number's right |

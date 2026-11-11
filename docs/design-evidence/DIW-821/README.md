@@ -12,6 +12,12 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 
 **Checked:** Looked at AR·Dark (`automations-ar-dark.png`).
 
+## Second screen: Automation editor
+
+Same section, second row: EN·Light `281:4373`, EN·Dark `281:4556`, AR·Light `281:4737`, AR·Dark `281:4920`. Shows when (trigger, days and time with its time zone, what to do if Diwan was off), what it does, its limits, and that it runs under policy. Built from *Settings Control Row*. Looked at AR·Dark after the layout fix (`editor-ar-dark.png`).
+
+The Arabic frames of this page had two layout faults, found here and fixed in both rows: the page title sat on the left, and a longer breadcrumb ran under the sidebar button.
+
 ## Not done: still owed by DIW-821
 
 - The editor (schedule with time zone, event with conditions, each action, limits); the full history; the template list; at-budget and failing states.

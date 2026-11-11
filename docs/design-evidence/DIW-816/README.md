@@ -12,6 +12,12 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 
 **Checked:** Looked at EN·Light (`project-security-en-light.png`).
 
+## Second screen: Finding detail
+
+Same section, second row: EN·Light `281:3741`, EN·Dark `281:3900`, AR·Light `281:4057`, AR·Dark `281:4216`. Shows what was found, the linked work item and how it closes, accept (reason and expiry) and dismiss. Built from *Settings Control Row*. Not looked at.
+
+The Arabic frames of this page had two layout faults, found here and fixed in both rows: the page title sat on the left, and a longer breadcrumb ran under the sidebar button.
+
 ## Not done: still owed by DIW-816
 
 - The finding detail with accept (reason, person, expiry) and dismiss; the blocked push on the run; project security settings; empty, stale data and scanner-missing states; the bill of materials.

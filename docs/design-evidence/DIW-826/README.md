@@ -12,6 +12,12 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 
 **Checked:** Not looked at; built by the same script as the two above.
 
+## Second screen: Specification document
+
+Same section, second row: EN·Light `281:5101`, EN·Dark `281:5230`, AR·Light `281:5359`, AR·Dark `281:5488`. Shows requirements with their status, work and tests, a requirement changed after approval, one with no test, an open question, coverage. Built from *Settings Control Row*. Looked at AR·Light before the layout fix (`document-ar-light-before-title-fix.png`); not again after it.
+
+The Arabic frames of this page had two layout faults, found here and fixed in both rows: the page title sat on the left, and a longer breadcrumb ran under the sidebar button.
+
 ## Not done: still owed by DIW-826
 
 - The specification document with its requirements; coverage (requirement, work, test, result); the draft with open questions; the flag on a work item.

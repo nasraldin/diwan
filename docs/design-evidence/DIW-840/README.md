@@ -12,6 +12,12 @@ Built on 11 November 2026 through the official Figma MCP in *Diwan — Desktop A
 
 **Checked:** Looked at AR·Light (`agent-performance-ar-light.png`).
 
+## Second screen: Suggestion detail
+
+Same section, second row: EN·Light `281:6205`, EN·Dark `281:6331`, AR·Light `281:6457`, AR·Dark `281:6583`. Shows the evidence with sample sizes and what it does not show, the change to the chain and its cost, accept and dismiss. Built from *Settings Control Row*. Not looked at.
+
+The Arabic frames of this page had two layout faults, found here and fixed in both rows: the page title sat on the left, and a longer breadcrumb ran under the sidebar button.
+
 ## Not done: still owed by DIW-840
 
 - The rebuilding state; the suggestion opened with accept and dismiss; where this sits on the Agents screen (it is drawn as its own page).

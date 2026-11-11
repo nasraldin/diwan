@@ -86,7 +86,6 @@ The owner also asked for a full extension system aligned with the market: `docs/
 - Remove root `HANDOFF.md` in a final commit once the PR is otherwise ready to merge.
 
 ## Open implementation decisions
-- **Arabic numbers with units:** a rule is proposed in docs/19 §4 (percentages, durations, sizes, money, counts) and awaits the owner; DIW-858 implements it.
 - Team identity and membership schema; authority topology/transfer, conflicts and disconnected revocation.
 - Graph/vector storage, environment/tool support matrix, database drivers and file-preview isolation.
 - Public extension loading/versioning, Enterprise licence format/recovery/grace policy and downgrade behaviour for in-flight commercial workflows.
