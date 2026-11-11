@@ -55,6 +55,10 @@ Looked at the autonomy explanation (EN·Light) and connections (AR·Dark). The s
 
 **Connections opens from the + button.** A new state, *Add menu* (`274:70513`, `274:70942`, `274:71330`, `274:71759`): attach a file, a task or a screenshot, and Connections as a submenu showing how many are on. The four standalone Connections frames are renamed *superseded by Add menu*. Looked at EN·Light (`add-menu-connections-en-light.png`). This is a design decision made here, not one the specification states; the composer specification should say it.
 
+## Voice states in the library
+
+*Composer With Controls* has two more states, **Listening** (the microphone highlighted) and **Voice unavailable** (dimmed), with the same bindings as Default. Not published, and not yet drawn on a screen.
+
 ## Not done: still owed by DIW-769
 
 - Attachments: the local-only warning, limits reached, an image refused by a model that cannot read images. Commands: no match, keyboard focus. Voice (listening, not available for the language).
