@@ -55,7 +55,7 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Policy file stays fail-closed (no wildcards, no unapproved entries) | Enforced in CI | `pnpm check:governance` in the `verify` job |
 | One instruction source, adapters point at `AGENTS.md` | Enforced in CI | `pnpm check:governance` |
 | Format, build, lint, typecheck and tests | Enforced in CI | `verify` job |
-| CI must pass before merge; no direct pushes to `main` | **Not enforced** | Branch protection is unavailable on the repository's current GitHub plan; the maintainer merges by hand |
+| CI must pass before merge; no direct pushes to `main` | **Not enforced** | Nothing yet. The owner protects `main` when the repository becomes public ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)); until then the maintainer merges by hand |
 | DCO sign-off on every commit | Advisory | Review; no DCO check runs |
 | No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. It does not read Git history or find a secret with no recognisable format; push protection or a full scanner is DIW-745 |
 | No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `verify` job (DIW-746) |
@@ -73,11 +73,39 @@ No later task inherits it. Until a trusted identity source exists, a session wor
 
 ## 5. What would make it enforced
 
-These are the controls that would turn the allowlist into an enforced rule, in the order they become useful. Each is a follow-up task, not part of this policy.
+Two separate things have to be true before the allowlist is a real control: nothing reaches `main` without the maintainer, and the model that did the work is known from something other than the agent's word.
 
-1. **Branch protection or a ruleset on `main`** requiring the `verify` job and a review: needs a GitHub plan that supports it, or a public repository.
-2. **A trusted launcher.** Diwan's own runner launches agents and knows which adapter and model it started ([06](../06-agents-and-providers.md)). When the runner records that identity in a run event the agent cannot write, that runner becomes a `trustedIdentitySources` entry.
-3. **A CI identity check**: CI calls the preflight with the identity the launcher recorded, and fails the pull request when it is denied.
+### 5.1 Nothing reaches `main` without the maintainer (DIW-748)
+
+**Owner decision, 11 November 2026:** the repository will be made public, and `main` is protected at that moment. Until then the maintainer works alone and merges by hand, and accepts that nothing blocks a direct push.
+
+When the repository is public:
+
+1. Protect `main`: require a pull request, the `verify` and `swift client` checks, and review from code owners; block force-pushes and deletion; apply the rule to administrators too.
+2. `.github/CODEOWNERS` (added by its own pull request) names the maintainer as owner of the agent rules, the model policy, the governance checks and CI, so a change to any of them needs the maintainer's review.
+3. Agents push with their own GitHub identity, never the maintainer's. GitHub does not let an author approve their own pull request, so while agents push as the maintainer, "requires review" either blocks every pull request or has to be bypassed. With a separate identity, only the maintainer can approve and merge.
+
+Contributors do not need an agent identity: their agents push to their own fork under their own account, and the pull request is reviewed like any other.
+
+### 5.2 Knowing which model did the work (DIW-749, DIW-757)
+
+A model cannot be asked what it is: it may not know, and the model that serves a session can differ from the one that was selected. The identity has to come from whatever launched the agent. That is possible in some places and not in others, so there are three levels, and each says exactly what it proves.
+
+| Level | Where it applies | Where the identity comes from | What it proves | Task |
+|---|---|---|---|---|
+| **Declared** | Any session, including an interactive one on the maintainer's machine | A commit trailer, `Agent-Model: <provider>/<exact-model-id>`, taken from the tool's own session data where it has any, otherwise from what the maintainer selected | That the model the session **reported** is on the allowlist. It catches the real everyday mistake: a session started on the wrong model, a silent fallback to a lesser one, a new tool. It does not stop an agent that lies | DIW-757 |
+| **Attested** | Agents started by a launcher: a CI workflow, or Diwan's runner | The launcher: the model pinned in a workflow file that code owners protect, or the runner's own record of what it started, in a run event the agent cannot write | That the launcher **started** that model. The agent's word is not involved | DIW-749 |
+| **Restricted** | Any agent that uses an API key | The provider, where it can limit a key to named models | That the key **cannot call** any other model | With DIW-749 |
+
+How each is checked:
+
+- **Declared.** CI reads the trailers of every commit in the pull request. A commit that an agent wrote (it carries an agent `Co-Authored-By` trailer, or comes from the agent identity) must declare a model, and the model must be in `authorizedModels`. The policy's `enforcement` becomes `declared`: more than advisory, and honest that the identity is not proven.
+- **Attested.** The launcher becomes a `trustedIdentitySources` entry. CI calls the preflight (`scripts/governance/authorize.mjs`) with the identity the launcher recorded, and fails the pull request when it is denied. Only then may `enforcement` be `enforced`.
+- **An interactive session can never be attested.** Nothing outside the session sees which model a desktop tool is talking to. For that work the declared level, the maintainer's review and §5.1 are the controls, and the documents say so.
+
+Before any level can be switched on, the maintainer pins the **exact** model ids in `authorizedModels`, by pull request. No agent does that for itself ([§2](#2-which-models-may-change-the-repository)). Until then every check would deny everything, which is why none is enabled.
+
+Neither level is worth much without §5.1: an agent that can push to `main`, or edit the policy, bypasses both.
 
 ## 6. Authorisation by kind of work
 
@@ -139,7 +167,7 @@ CI runs it in the `verify` job. These checks prove the files are consistent. The
 | Wildcard or family in `authorizedModels`; an entry that is not approved or has no approver | Policy invalid, everything denied |
 | Missing or invalid policy; `defaultDecision` other than deny; enforced without a trusted source | Everything denied |
 
-**What these tests cannot show.** They prove the function decides correctly for the identity it is given. Nothing here can tell whether that identity is true: a spoofed identity is denied only when it names a source that is not trusted, and a caller that lies about a trusted source would pass. Closing that needs a launcher or CI identity the agent cannot write ([§5](#5-what-would-make-it-enforced), DIW-749). An agent with write access can also skip the preflight or edit the policy; only review and branch protection (DIW-748) stand in the way.
+**What these tests cannot show.** They prove the function decides correctly for the identity it is given. Nothing here can tell whether that identity is true: a spoofed identity is denied only when it names a source that is not trusted, and a caller that lies about a trusted source would pass. Closing that needs a launcher or CI identity the agent cannot write ([§5.2](#52-knowing-which-model-did-the-work-diw-749-diw-757), DIW-749). An agent with write access can also skip the preflight or edit the policy; only review and branch protection (DIW-748) stand in the way.
 
 ## 9. Adding a tool or scoped instructions
 
