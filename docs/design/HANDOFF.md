@@ -434,4 +434,6 @@ Each is its own design change, built through the official MCP from library parts
 - **Arabic text restored (same day).** The published library moved Arabic text to separate properties and every Arabic instance fell back to defaults; about 7,000 instances on 15 pages were restored from the text still stored on them ([DIW-776](../design-evidence/DIW-776/README.md)). **Check the Notch file for the same loss before using it.**
 - **Extensions (DIW-815, in progress):** five screens in the Settings modal ([evidence](../design-evidence/DIW-815/README.md)). **Activity and Library (DIW-802, in progress):** the Activity row on page 05 and a new section S18 · Library `243:8961` ([evidence](../design-evidence/DIW-802/README.md)).
 - **Still to draw:** themes (DIW-779), the lifecycle-gap design tasks, the remaining states of every task above, and the Notch file.
+- **Notch file checked (same day):** no Arabic text was lost there; nothing changed in it.
+- **Themes and accents (DIW-779, in progress):** six theme modes and an Accent collection in the Design System, with a Themes page and computed contrast and colour-vision checks ([evidence](../design-evidence/DIW-779/README.md)). **Publish the library again** to use them in the Desktop App file. No one with a colour-vision deficiency has tried them yet.
 

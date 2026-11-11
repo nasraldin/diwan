@@ -591,7 +591,7 @@ About a third of what was reviewed already exists in Diwan's code or documents a
 | DIW-776 | In progress: the modal, five of its states and the account menu are drawn, and the account row is on every sidebar ([evidence](design-evidence/DIW-776/README.md)); the narrow width, a real backdrop and marking the old frames are owed | Design the Settings modal, its navigation and the account menu | — | S |
 | DIW-777 | In progress: the default state of all nine sections is drawn ([evidence](design-evidence/DIW-777/README.md)); other states and sub-screens are owed | Design the sections under You | 776 | M |
 | DIW-778 | In progress: the default state of all eight sections is drawn ([evidence](design-evidence/DIW-778/README.md)); other states and sub-screens are owed | Design the sections under Workspace | 776 | M |
-| DIW-779 | Approved | Built-in themes and accents as design tokens, with contrast and status-colour checks | 777 | M |
+| DIW-779 | In progress: the themes and accents exist as Figma variables with their checks ([evidence](design-evidence/DIW-779/README.md)); the code tokens and the pickers are owed | Built-in themes and accents as design tokens, with contrast and status-colour checks | 777 | M |
 | DIW-780 | Approved | The Settings modal shell: search, deep links, per-device preferences, account menu. First slice of DIW-407 | 776 | M |
 | DIW-781 | Approved | Appearance settings | 779, 780 | M |
 | DIW-782 | Approved | Keyboard shortcuts: one command registry, rebinding, the shortcuts sheet | 780 | M |

@@ -1,0 +1,405 @@
+{
+ "accents": {
+  "Indigo": {
+   "50": "#f1f0fe",
+   "200": "#c9c7fb",
+   "300": "#a9a7ff",
+   "400": "#8b88ff",
+   "500": "#5f5ce8",
+   "600": "#4b47e6",
+   "700": "#3a36c9",
+   "800": "#2d2a9e",
+   "950": "#1f1d45"
+  },
+  "Blue": {
+   "50": "#eef1fc",
+   "200": "#c1cbf3",
+   "300": "#9eadec",
+   "400": "#7c91e5",
+   "500": "#4865db",
+   "600": "#3253d7",
+   "700": "#2442b9",
+   "800": "#1c3391",
+   "950": "#101d52"
+  },
+  "Green": {
+   "50": "#d8f9eb",
+   "200": "#55e4aa",
+   "300": "#20c884",
+   "400": "#1baa70",
+   "500": "#147f54",
+   "600": "#126e48",
+   "700": "#0e5a3b",
+   "800": "#0b462e",
+   "950": "#06281a"
+  },
+  "Amber": {
+   "50": "#fbf0dd",
+   "200": "#f0c67a",
+   "300": "#e7a329",
+   "400": "#c98916",
+   "500": "#966610",
+   "600": "#82580e",
+   "700": "#6a480c",
+   "800": "#533809",
+   "950": "#2e1f05"
+  },
+  "Rose": {
+   "50": "#fdeef0",
+   "200": "#f6bec5",
+   "300": "#f097a2",
+   "400": "#eb6e7e",
+   "500": "#d91e36",
+   "600": "#bd1a2f",
+   "700": "#9c1627",
+   "800": "#7b111f",
+   "950": "#470a12"
+  },
+  "Violet": {
+   "50": "#f4efff",
+   "200": "#d5c3fd",
+   "300": "#bda1fc",
+   "400": "#a580fb",
+   "500": "#7e48f9",
+   "600": "#6b2cf8",
+   "700": "#4d07eb",
+   "800": "#3d06bb",
+   "950": "#24036f"
+  }
+ },
+ "themes": {
+  "Red–green · Light": {
+   "status/running": "#2f49c4",
+   "status/needs-you": "#665733",
+   "status/review": "#592466",
+   "status/done": "#0b96e6",
+   "status/failed": "#e64d0b",
+   "status/idle": "#747c8a",
+   "text/success": "#0976b5",
+   "text/warning": "#665733",
+   "text/danger": "#c9430a",
+   "text/review": "#592466",
+   "icon/success": "#0b96e6",
+   "icon/warning": "#665733",
+   "icon/danger": "#e64d0b",
+   "bg/success-subtle": "#e2f2fc",
+   "bg/warning-subtle": "#edebe7",
+   "bg/danger-subtle": "#fceae2",
+   "bg/review-subtle": "#ebe5ed",
+   "bg/running-subtle": "#e6e9f8",
+   "chart/series/1": "#2f49c4",
+   "chart/series/2": "#665733",
+   "chart/series/3": "#0b96e6",
+   "chart/series/4": "#592466",
+   "chart/series/5": "#e64d0b",
+   "border/warning": "#665733"
+  },
+  "Red–green · Dark": {
+   "status/running": "#6f8cf0",
+   "status/needs-you": "#f0e442",
+   "status/review": "#bf43a6",
+   "status/done": "#0dd7ff",
+   "status/failed": "#ff7a45",
+   "status/idle": "#a3aab6",
+   "text/success": "#0dd7ff",
+   "text/warning": "#f0e442",
+   "text/danger": "#ff7a45",
+   "text/review": "#cd6bb9",
+   "icon/success": "#0dd7ff",
+   "icon/warning": "#f0e442",
+   "icon/danger": "#ff7a45",
+   "bg/success-subtle": "#133d48",
+   "bg/warning-subtle": "#403f22",
+   "bg/danger-subtle": "#432a23",
+   "bg/review-subtle": "#361f36",
+   "bg/running-subtle": "#262e45",
+   "chart/series/1": "#6f8cf0",
+   "chart/series/2": "#f0e442",
+   "chart/series/3": "#0dd7ff",
+   "chart/series/4": "#bf43a6",
+   "chart/series/5": "#ff7a45",
+   "border/warning": "#f0e442"
+  },
+  "Blue–yellow · Light": {
+   "status/running": "#2f49c4",
+   "status/needs-you": "#a34a00",
+   "status/review": "#7b2fb3",
+   "status/done": "#167a3e",
+   "status/failed": "#c9183a",
+   "status/idle": "#747c8a",
+   "text/success": "#167a3e",
+   "text/warning": "#a34a00",
+   "text/danger": "#c9183a",
+   "text/review": "#7b2fb3",
+   "icon/success": "#167a3e",
+   "icon/warning": "#a34a00",
+   "icon/danger": "#c9183a",
+   "bg/success-subtle": "#e3efe8",
+   "bg/warning-subtle": "#f4e9e0",
+   "bg/danger-subtle": "#f9e3e7",
+   "bg/review-subtle": "#efe6f6",
+   "bg/running-subtle": "#e6e9f8",
+   "chart/series/1": "#2f49c4",
+   "chart/series/2": "#a34a00",
+   "chart/series/3": "#167a3e",
+   "chart/series/4": "#7b2fb3",
+   "chart/series/5": "#c9183a",
+   "border/warning": "#a34a00"
+  },
+  "Blue–yellow · Dark": {
+   "status/running": "#7d95f5",
+   "status/needs-you": "#ff9d4d",
+   "status/review": "#8c60bf",
+   "status/done": "#3ecf7a",
+   "status/failed": "#ff5c7a",
+   "status/idle": "#a3aab6",
+   "text/success": "#3ecf7a",
+   "text/warning": "#ff9d4d",
+   "text/danger": "#ff5c7a",
+   "text/review": "#a27fcb",
+   "icon/success": "#3ecf7a",
+   "icon/warning": "#ff9d4d",
+   "icon/danger": "#ff5c7a",
+   "bg/success-subtle": "#1c3b2d",
+   "bg/warning-subtle": "#433124",
+   "bg/danger-subtle": "#43242d",
+   "bg/review-subtle": "#2c253b",
+   "bg/running-subtle": "#292f46",
+   "chart/series/1": "#7d95f5",
+   "chart/series/2": "#ff9d4d",
+   "chart/series/3": "#3ecf7a",
+   "chart/series/4": "#8c60bf",
+   "chart/series/5": "#ff5c7a",
+   "border/warning": "#ff9d4d"
+  },
+  "High contrast · Light": {
+   "status/running": "#3349bd",
+   "status/needs-you": "#9c650a",
+   "status/review": "#7444db",
+   "status/done": "#178157",
+   "status/failed": "#c33045",
+   "status/idle": "#6b727f",
+   "text/success": "#178157",
+   "text/warning": "#9c650a",
+   "text/danger": "#c33045",
+   "text/review": "#7444db",
+   "icon/success": "#178157",
+   "icon/warning": "#9c650a",
+   "icon/danger": "#c33045",
+   "bg/success-subtle": "#e3f0eb",
+   "bg/warning-subtle": "#f3ede2",
+   "bg/danger-subtle": "#f8e6e9",
+   "bg/review-subtle": "#eee9fb",
+   "bg/running-subtle": "#e7e9f7",
+   "chart/series/1": "#3349bd",
+   "chart/series/2": "#9c650a",
+   "chart/series/3": "#178157",
+   "chart/series/4": "#7444db",
+   "chart/series/5": "#c33045",
+   "border/warning": "#9c650a",
+   "text/secondary": "#262a32",
+   "text/tertiary": "#3d434e",
+   "border/default": "#747c8a",
+   "border/strong": "#565d6a",
+   "border/input": "#3d434e",
+   "material/hairline": "#101218@0.32",
+   "icon/default": "#262a32",
+   "material/glass": "#ffffff@0.92",
+   "material/glass-thick": "#ffffff@0.96"
+  },
+  "High contrast · Dark": {
+   "status/running": "#9fb0ec",
+   "status/needs-you": "#f5c062",
+   "status/review": "#bfa6f4",
+   "status/done": "#6fcfa3",
+   "status/failed": "#f29aa5",
+   "status/idle": "#acb2bd",
+   "text/success": "#6fcfa3",
+   "text/warning": "#f5c062",
+   "text/danger": "#f29aa5",
+   "text/review": "#bfa6f4",
+   "icon/success": "#6fcfa3",
+   "icon/warning": "#f5c062",
+   "icon/danger": "#f29aa5",
+   "bg/success-subtle": "#263b35",
+   "bg/warning-subtle": "#413828",
+   "bg/danger-subtle": "#403036",
+   "bg/review-subtle": "#363346",
+   "bg/running-subtle": "#303544",
+   "chart/series/1": "#9fb0ec",
+   "chart/series/2": "#f5c062",
+   "chart/series/3": "#6fcfa3",
+   "chart/series/4": "#bfa6f4",
+   "chart/series/5": "#f29aa5",
+   "border/warning": "#f5c062",
+   "text/secondary": "#e2e5ea",
+   "text/tertiary": "#cdd2da",
+   "border/default": "#868d9a",
+   "border/strong": "#a3aab6",
+   "border/input": "#cdd2da",
+   "material/hairline": "#ffffff@0.36",
+   "icon/default": "#e2e5ea",
+   "bg/canvas": "#0d0f12",
+   "material/glass": "#1c1f26@0.92",
+   "material/glass-thick": "#2c303a@0.96"
+  }
+ },
+ "checks": {
+  "accent": {
+   "Indigo": {
+    "white on 600": 6.28,
+    "white on 500": 5.02,
+    "700 on white": 8.23,
+    "700 on subtle50": 7.31,
+    "300 on dark group": 6.87,
+    "600 focus on white": 6.28,
+    "400 focus on dark": 6.09
+   },
+   "Blue": {
+    "white on 600": 6.26,
+    "white on 500": 5.05,
+    "700 on white": 8.22,
+    "700 on subtle50": 7.29,
+    "300 on dark group": 6.86,
+    "600 focus on white": 6.26,
+    "400 focus on dark": 6.07
+   },
+   "Green": {
+    "white on 600": 6.27,
+    "white on 500": 5.01,
+    "700 on white": 8.25,
+    "700 on subtle50": 7.34,
+    "300 on dark group": 6.87,
+    "600 focus on white": 6.27,
+    "400 focus on dark": 6.06
+   },
+   "Amber": {
+    "white on 600": 6.27,
+    "white on 500": 4.99,
+    "700 on white": 8.25,
+    "700 on subtle50": 7.31,
+    "300 on dark group": 6.88,
+    "600 focus on white": 6.27,
+    "400 focus on dark": 6.1
+   },
+   "Rose": {
+    "white on 600": 6.26,
+    "white on 500": 5.01,
+    "700 on white": 8.21,
+    "700 on subtle50": 7.3,
+    "300 on dark group": 6.86,
+    "600 focus on white": 6.26,
+    "400 focus on dark": 6.09
+   },
+   "Violet": {
+    "white on 600": 6.29,
+    "white on 500": 5.02,
+    "700 on white": 8.25,
+    "700 on subtle50": 7.32,
+    "300 on dark group": 6.87,
+    "600 focus on white": 6.29,
+    "400 focus on dark": 6.11
+   }
+  },
+  "highContrast": {
+   "light secondary on white": 14.4,
+   "light tertiary on white": 9.9,
+   "light border on white": 4.2,
+   "dark secondary on group": 11.8,
+   "dark tertiary on group": 9.8,
+   "dark border on canvas": 8.2,
+   "min status light": 4.52,
+   "min status dark": 7.01
+  },
+  "statusText": {
+   "Red–green · Light": {
+    "text/success": 4.59,
+    "text/warning": 6.58,
+    "text/danger": 4.57,
+    "text/review": 10.48
+   },
+   "Red–green · Dark": {
+    "text/success": 8.66,
+    "text/warning": 11.29,
+    "text/danger": 5.78,
+    "text/review": 4.55
+   },
+   "Blue–yellow · Light": {
+    "text/success": 5.04,
+    "text/warning": 5.54,
+    "text/danger": 5.33,
+    "text/review": 6.76
+   },
+   "Blue–yellow · Dark": {
+    "text/success": 7.4,
+    "text/warning": 7.24,
+    "text/danger": 5.02,
+    "text/review": 4.58
+   },
+   "High contrast · Light": {
+    "text/success": 4.54,
+    "text/warning": 4.58,
+    "text/danger": 5.12,
+    "text/review": 5.45
+   },
+   "High contrast · Dark": {
+    "text/success": 7.91,
+    "text/warning": 8.96,
+    "text/danger": 7.07,
+    "text/review": 7.09
+   }
+  },
+  "colourVision": {
+   "Red-green · Light": {
+    "minDeltaE": {
+     "norm": 34.7,
+     "prot": 29.8,
+     "deut": 27.7,
+     "trit": 18.7
+    },
+    "minContrast": 3.0
+   },
+   "Red-green · Dark": {
+    "minDeltaE": {
+     "norm": 39.7,
+     "prot": 22.9,
+     "deut": 23.1,
+     "trit": 23.4
+    },
+    "minContrast": 3.25
+   },
+   "Blue-yellow · Light": {
+    "minDeltaE": {
+     "norm": 23.9,
+     "prot": 5.5,
+     "deut": 14.9,
+     "trit": 23.3
+    },
+    "minContrast": 3.92
+   },
+   "Blue-yellow · Dark": {
+    "minDeltaE": {
+     "norm": 25.7,
+     "prot": 15.3,
+     "deut": 6.4,
+     "trit": 23.8
+    },
+    "minContrast": 3.23
+   }
+  },
+  "currentPalette": {
+   "Light": {
+    "prot": 11.5,
+    "deut": 8.9,
+    "trit": 18.1,
+    "norm": 24.1
+   },
+   "Dark": {
+    "prot": 10.9,
+    "deut": 5.4,
+    "trit": 10.9,
+    "norm": 20.6
+   }
+  }
+ }
+}

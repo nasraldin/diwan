@@ -1,0 +1,48 @@
+# DIW-779 · Built-in themes and accents (design tokens in Figma)
+
+Built on 11 November 2026 through the official Figma MCP in *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`). Written from [settings › Appearance](../../platform/settings.md#appearance). **Not published:** the owner publishes the library for other files to receive it.
+
+## What was added
+
+- **Six theme modes on the Color collection**, beside Light and Dark: *High contrast*, *Red–green* and *Blue–yellow*, each in light and dark. Every token a theme does not change keeps the Light or Dark value. The values are in [`theme-tokens.json`](theme-tokens.json).
+- **An Accent collection** (`VariableCollectionId:326:14`) with six presets as modes: Indigo (the default, unchanged), Blue, Green, Amber, Rose, Violet. Nine tokens that pointed at the indigo primitives (`bg/accent`, `bg/accent-hover`, `bg/accent-subtle`, `text/accent`, `icon/accent`, `icon/accent-hover`, `border/focus`, `border/accent`, `chat/bubble-you`) now point at `accent/*`. With Indigo selected nothing changes.
+- **A Themes page** (`326:40438`) with one specimen per theme mode and per accent, light and dark, built from library parts: `themes-and-accents.png`.
+
+## Checks
+
+Computed by the scripts in `scripts/` (sRGB contrast by the WCAG formula; colour-vision simulation with the Machado, Oliveira and Fernandes matrices at full severity; difference as CIE76 ΔE). `cvd.py` holds the functions, `cvd3.py` tunes each status colour inside its own hue range, `tokens.py` derives the remaining tokens and prints the checks.
+
+**Status colours: the smallest difference between any two of the six statuses.** A larger number is easier to tell apart; under 10 two colours are hard to tell apart.
+
+| Palette | Typical vision | Protanopia | Deuteranopia | Tritanopia | Lowest contrast on its backgrounds |
+|---|---|---|---|---|---|
+| Today's Light | 24.1 | 11.5 | 8.9 | 18.1 | 3.2 |
+| Today's Dark | 20.6 | 10.9 | 5.4 | 10.9 | 4.07 |
+| Red–green · Light | 34.7 | 29.8 | 27.7 | 18.7 | 3.0 |
+| Red–green · Dark | 39.7 | 22.9 | 23.1 | 23.4 | 3.25 |
+| Blue–yellow · Light | 23.9 | 5.5 | 14.9 | 23.3 | 3.92 |
+| Blue–yellow · Dark | 25.7 | 15.3 | 6.4 | 23.8 | 3.23 |
+
+So today's palette leaves two statuses almost alike for red–green colour-blindness (5.4 in Dark), and the Red–green theme raises the worst pair to 22.9 or more. Each colour-vision theme is tuned for its own condition; the Blue–yellow theme is **not** suitable for red–green colour-blindness, and the table shows it.
+
+**Text:** status text is at least 4.5:1 on its surfaces in every theme (4.54 to 11.29). **High contrast:** secondary text 14.4:1 and tertiary 9.9:1 on white, 11.8:1 and 9.8:1 on the dark surface; status colours at least 4.5:1 in light and 7:1 in dark. **Accents:** every preset has white on the fill at 5.0:1 or more, accent text on white at 8.2:1, and the focus ring at 6:1 or more, because each ramp was generated to match the luminance of the indigo ramp step by step.
+
+## Looked at
+
+The whole Themes page once (`themes-and-accents.png`). It showed one defect: in High contrast · Dark the "off" toggle was nearly white and read as on. `border/strong` was softened in both High contrast modes; the page was **not** looked at again after that fix.
+
+## Limits: what these checks do not show
+
+- **No person with a colour-vision deficiency has looked at these.** A simulation is a model. The themes are proposals until they are tried by the people they are for.
+- Some colours are plain: "needs you" in Red–green · Light is an olive brown, chosen for separation, not beauty.
+- The check covers the six status colours against each other and against the surfaces. It does not cover every pair in the product (charts with many series, tile colours, diffs).
+- Status must never rest on colour alone; the badges also carry an icon and a word. That rule is unchanged.
+- The new modes hold plain colour values, not aliases to primitives. They should move to named primitives when the values are settled.
+- The specification says a **custom** theme cannot change status colours. The built-in colour-vision themes do change them: that is their purpose.
+
+## Not done: still owed by DIW-779
+
+- The same tokens in code (`packages/tokens`, its Swift output and the theme tests): this task changed Figma only.
+- The theme and accent pickers in Settings › Appearance, and the custom theme editor (DIW-814), drawn with these modes; they need the library published first.
+- The syntax themes for code and diffs.
+- Trying each theme on whole screens, not only on the specimen.
