@@ -568,7 +568,7 @@ Approved by the owner on 11 November 2026, from the request to check Diwan's mes
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-769 | Approved | Design the composer controls: model, effort, limits, where, scope, attachments, commands, connections, autonomy; every state, EN/AR | — | M |
+| DIW-769 | In progress: three states are drawn ([evidence](design-evidence/DIW-769/README.md)); the other controls and states are owed | Design the composer controls: model, effort, limits, where, scope, attachments, commands, connections, autonomy; every state, EN/AR | — | M |
 | DIW-770 | Approved | Contracts: `ProviderModel`, `AccountLimitWindow`, `ModelChoice`; a model on `StartRunRequest` and `RunSpec` | — | S |
 | DIW-771 | Approved | Adapters and the runner scan report each account's models, options and limit readings, and start a run with a chosen model and effort | DIW-770 | M |
 | DIW-772 | Approved | Server stores what accounts offer, validates every choice and records it on the run | DIW-770, DIW-771 | M |

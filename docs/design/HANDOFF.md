@@ -427,4 +427,4 @@ Each is its own design change, built through the official MCP from library parts
 - **Every Settings section** in the modal, default state, four variants each: nine under You ([DIW-777](../design-evidence/DIW-777/README.md)) and eight under Workspace ([DIW-778](../design-evidence/DIW-778/README.md)), 68 frames. Other states and the screens their buttons open are not drawn.
 - **Found:** the sidebar in the Desktop App frames is a local frame, not the library *Sidebar*, so library changes to the sidebar do not reach existing frames.
 - **Next:** after publishing, finish DIW-776; make the modal shell and the settings row library parts; then DIW-779, 769, 758, 765, 815, 802 and the design tasks of the lifecycle gaps. The Notch file has not been touched.
-
+- **Composer (DIW-769, in progress):** three rows on page 09 · Assistant: the control row, the model menu, and a pinned model with effort and the limits popover ([evidence](../design-evidence/DIW-769/README.md)). The composer with controls is composed in place and should become a library variant.
