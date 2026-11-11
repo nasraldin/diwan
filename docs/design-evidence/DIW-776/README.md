@@ -103,6 +103,24 @@ Each replacement read the text and the control's state from the old layers first
 
 After the colour variables moved, many icons across the file rendered with part of their shape missing (the Board icon as a plain square, search without its handle). Their stroke outlines were stale. Re-applying each icon vector's stroke weight rebuilt them: about 15,000 outlines on 13 pages, none failed. Looked at one Settings frame and one Arabic Board frame afterwards (`rows-swapped-icons-restored-en-light.png`); other pages were checked by count only. If an icon still looks cut off anywhere, nudging its stroke weight fixes it.
 
+## Eighth pass: the remaining library parts
+
+Added to the page *Parts · Settings, composer, library* in the Design System, **not yet published**:
+
+| Part | Set | What it is |
+|---|---|---|
+| **Settings Modal** | `338:42660` | The shell: section list with search and the two groups (each Nav Item exposed), close button, a content slot. Both directions (`library-settings-modal.png`) |
+| **Composer With Controls** | `338:42863` | Text, attach, model, effort (shown by a property), limits, voice, send; scope, where and autonomy below. Direction × Default, Focus (`../DIW-769/library-composer-with-controls.png`) |
+| **Sheet** | `337:42470` | A dialog with free content: title, one sentence, a content slot, two buttons |
+| **Slot** | `337:42440` | The placeholder a content slot swaps |
+| **Theme Card** | `337:42430` | Selected × Direction; takes its theme as a variable mode |
+| **Accent Swatch** | `337:42439` | Selected; takes its accent as a variable mode |
+| **Settings Control Row** | `332:42459` | Two new variants, *Control=Segmented* |
+
+Looked at Settings Modal, Composer With Controls and Sheet once. Then the modal's section icons, the Sheet's button labels and the composer's text style were corrected and not looked at again. Theme Card and Accent Swatch were not looked at as parts (the same drawing is in the pickers).
+
+**The frames in the Desktop App file do not use these seven yet.** After the library is published: the 100 or so modal frames, the composer frames, the export dialog and theme editor, the pickers, and the eight groups with a segmented control should move onto them.
+
 ## Not done: still owed by DIW-776
 
 - The narrow-width layout.

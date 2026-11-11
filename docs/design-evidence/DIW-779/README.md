@@ -50,7 +50,11 @@ The owner published the library. In the Desktop App file a new section **Theme t
 
 Two screens that were never touched by the workaround prove it: setting only the mode on a copy of the Run screen (Red–green · Dark, `253:207617`, `run-red-green-dark.png`) and of an Arabic Settings frame (Blue–yellow · Light, `253:207713`, `settings-ar-blue-yellow-light.png`) themes them fully. Both were looked at.
 
-Seen in the Run trial: the tile behind the "ran tests" step stays green. Tile colours are not status colours and no theme changes them; whether they should follow a colour-vision theme is undecided.
+### Tile colours follow the colour-vision themes (owner asked for a recommendation; applied)
+
+Seen in the Run trial: the tile behind the "ran tests" step stayed green. Tiles say what kind of step something is, and today's seven tile colours are harder to tell apart than the status colours were: their closest pair differs by 4.9 (Light) and 3.3 (Dark) under deuteranopia. The two colour-vision themes now set their own tile values ([`tile-tokens.json`](tile-tokens.json), `scripts/tiles.py`): the closest pair is 27.5 or more under protanopia and deuteranopia in Red–green, and 29.6 or more under tritanopia in Blue–yellow. In the library, **not published yet**.
+
+Two things this found and did not fix: several of these values are very dark (blue and red in Red–green), chosen for separation; and **today's default tiles have a white icon at 2.25–2.47 : 1**, below the 3 : 1 expected of an icon that carries meaning. That is in the default theme and is a separate decision.
 
 ### What the first whole-screen trial changed
 
