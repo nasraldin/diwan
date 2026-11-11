@@ -40,6 +40,12 @@ The whole Themes page once (`themes-and-accents.png`). It showed one defect: in 
 - The new modes hold plain colour values, not aliases to primitives. They should move to named primitives when the values are settled.
 - The specification says a **custom** theme cannot change status colours. The built-in colour-vision themes do change them: that is their purpose.
 
+## After the library was published
+
+The owner published the library. In the Desktop App file a new section **Theme trials (DIW-779)** `247:35124` on page 06 holds 16 whole screens: the Board in each of the six new theme modes (`247:35125`, `247:35197`, `247:35269`, `247:35341`, `247:35413`, `247:35485`) and Home in the five other accents, light (`247:35557` … `247:35873`) and dark (`247:35952` … `247:36268`).
+
+**They do not show the themes yet.** Three frames were looked at and all still render in the default colours: the file's layers are bound to the earlier copy of the Color collection, which has two modes. The new modes reach the file only when **the library update is accepted in the Desktop App file** (Figma › Libraries › Updates), which cannot be done through the API. The frames carry the right mode and should switch once that is done; that has not been seen.
+
 ## Not done: still owed by DIW-779
 
 - The same tokens in code (`packages/tokens`, its Swift output and the theme tests): this task changed Figma only.

@@ -66,6 +66,24 @@ It was restored across all 15 pages: for each Arabic instance whose new property
 
 The **Notch file** uses the same library and has not been checked for this.
 
+## Sixth pass: library parts for what was built in place
+
+Added to *Diwan — Design System* on a new page **Parts · Settings, composer, library** (`332:42348`), **not yet published** (`library-new-parts.png`):
+
+| Part | Set | Variants | Replaces |
+|---|---|---|---|
+| **Settings Control Row** | `332:42459` | Control (None, Toggle, Select, Button, Value, Mode) × Direction | The rows built in place in every Settings section, the extension screens and the lifecycle screens |
+| **Checkbox** | `332:42508` | Checked × Direction × State (Default, Focus, Disabled) | The toggle used for "I understand" in the export dialog |
+| **Control Pill** | `332:42533` | Direction × State (Default, Focus); label, optional icon and chevron | The pills in the composer's control row |
+| **Context Bar** | `332:42554` | Tone (Normal, Warning) × Direction | The bar built in place in the run details rail |
+| **Library Item** | `332:42575` | Direction × State (Default, Focus) | The cards in the Library grid |
+
+Every text and visibility property is bound in every variant, and Arabic variants read the "… AR" properties, as the rest of the library now does. Looked at the page once; then the Mode control's label in the row was corrected from "Auto" to "Ask" and not looked at again.
+
+**The frames in the Desktop App file still use the built-in-place versions.** Swapping them for these parts is owed, after the library is published and its update is accepted in that file.
+
+Still built in place, with no library part: the Settings modal shell, the composer with its control row, a dialog with free content, a limits popover with several windows, a search-result row.
+
 ## Not done: still owed by DIW-776
 
 - The narrow-width layout.
