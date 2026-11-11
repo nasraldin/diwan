@@ -70,29 +70,29 @@
  "themes": {
   "Red–green · Light": {
    "status/running": "#2f49c4",
-   "status/needs-you": "#665733",
+   "status/needs-you": "#804d00",
    "status/review": "#592466",
    "status/done": "#0b96e6",
    "status/failed": "#e64d0b",
    "status/idle": "#747c8a",
    "text/success": "#0976b5",
-   "text/warning": "#665733",
+   "text/warning": "#804d00",
    "text/danger": "#c9430a",
    "text/review": "#592466",
    "icon/success": "#0b96e6",
-   "icon/warning": "#665733",
+   "icon/warning": "#804d00",
    "icon/danger": "#e64d0b",
    "bg/success-subtle": "#e2f2fc",
-   "bg/warning-subtle": "#edebe7",
+   "bg/warning-subtle": "#ebe2d4",
    "bg/danger-subtle": "#fceae2",
    "bg/review-subtle": "#ebe5ed",
    "bg/running-subtle": "#e6e9f8",
    "chart/series/1": "#2f49c4",
-   "chart/series/2": "#665733",
+   "chart/series/2": "#804d00",
    "chart/series/3": "#0b96e6",
    "chart/series/4": "#592466",
    "chart/series/5": "#e64d0b",
-   "border/warning": "#665733"
+   "border/warning": "#804d00"
   },
   "Red–green · Dark": {
    "status/running": "#6f8cf0",
@@ -357,7 +357,8 @@
      "deut": 27.7,
      "trit": 18.7
     },
-    "minContrast": 3.0
+    "minContrast": 3.0,
+    "note": "needs-you changed to #804d00 after the whole-screen trial; its smallest difference from another status is now 14.2 under protanopia (25.9 deuteranopia, 46.6 typical)."
    },
    "Red-green · Dark": {
     "minDeltaE": {

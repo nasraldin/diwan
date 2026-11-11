@@ -44,7 +44,13 @@ The whole Themes page once (`themes-and-accents.png`). It showed one defect: in 
 
 The owner published the library. In the Desktop App file a new section **Theme trials (DIW-779)** `247:35124` on page 06 holds 16 whole screens: the Board in each of the six new theme modes (`247:35125`, `247:35197`, `247:35269`, `247:35341`, `247:35413`, `247:35485`) and Home in the five other accents, light (`247:35557` … `247:35873`) and dark (`247:35952` … `247:36268`).
 
-**They do not show the themes yet.** Three frames were looked at and all still render in the default colours: the file's layers are bound to the earlier copy of the Color collection, which has two modes. The new modes reach the file only when **the library update is accepted in the Desktop App file** (Figma › Libraries › Updates), which cannot be done through the API. The frames carry the right mode and should switch once that is done; that has not been seen.
+**They show the themes now, by a workaround.** After the owner accepted the update, the file's layers were still bound to the earlier copy of the Color collection (two modes). In the 16 trial frames every colour-bound fill and stroke was rebound to the published variable of the same key (315 layers per Board frame, 227 per Home frame, none failed), and each frame's mode was set on the published collection. Looked at: the whole section (`theme-trials-overview.png`), Red–green · Light and High contrast · Dark (`board-high-contrast-dark.png`) close up.
+
+**The rest of the Desktop App file is still on the earlier copy of the colour variables.** Its screens look right in Light and Dark, but no frame outside this section can use a theme or an accent until its colours move to the published variables. Either the pending variable update is accepted in Figma's Libraries panel, or the same rebinding is run across the file.
+
+### What the first whole-screen trial changed
+
+On the Board in Red–green · Light the *needs you* colour (an olive brown chosen by the search) made the most urgent card look muted (`board-red-green-light-before-amber.png`). It is now a darker amber-brown, `#804d00`, with a warm subtle background. The cost: its smallest difference from another status under protanopia falls from 29.8 to 14.2 (`scripts/cvd4.py`), still above today's 11.5. The library holds the new value but has **not been published since**, so the trial frame still shows the olive.
 
 ## Not done: still owed by DIW-779
 
