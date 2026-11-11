@@ -22,6 +22,7 @@ import type {
   SignInOutcome,
 } from "./api-shapes.js";
 import type { FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
+import type { SidebarMode } from "./window-buttons.js";
 
 export type {
   Connection,
@@ -79,6 +80,14 @@ export interface DiwanDesktopApi {
     setLayout(layout: FlowLayout): Promise<Preferences>;
     /** What first run on this Mac has done for the owner of its place (resume after a quit). */
     setFirstRunProgress(progress: FirstRunProgress | null): Promise<Preferences>;
+  };
+  /** The window itself. */
+  window: {
+    /**
+     * Tells the main process how the sidebar is drawn, so the macOS window controls sit inside
+     * it: 24 px from the corner when expanded, centred over the rail when collapsed (docs/12 §5.1).
+     */
+    setSidebarMode(mode: SidebarMode): Promise<void>;
   };
   /** Where this Mac's Diwan runs (first run A2). */
   connection: {

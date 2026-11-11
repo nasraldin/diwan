@@ -13,7 +13,7 @@ function event(type: RunEvent["type"], payload: Record<string, unknown>): RunEve
 
 /** A transcript line: one of the app's own styles, the text, the app's reset; nothing else. */
 // eslint-disable-next-line no-control-regex -- the app's own escape sequences.
-const LINE = /^\x1b\[(?:36|32|31|2)m([^]*)\x1b\[0m$/;
+const LINE = /^\x1b\[(?:36|32|31|90)m([^]*)\x1b\[0m$/;
 /** Anything a terminal acts on rather than prints: C0, DEL, C1. */
 // eslint-disable-next-line no-control-regex -- matching control characters is the point.
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
@@ -117,7 +117,7 @@ describe("agent text in the run terminal is inert", () => {
 
   it("cuts a line that would wrap, with an ellipsis, so it can never fake a row of its own", () => {
     const [line] = transcript([event("tool_call", { tool: "Bash", summary: "a".repeat(200) })], 80);
-    expect(line).toBe(`\x1b[2m› Bash: ${"a".repeat(71)}…\x1b[0m`);
+    expect(line).toBe(`\x1b[90m› Bash: ${"a".repeat(71)}…\x1b[0m`);
     const [spoof] = transcript(
       [event("command", { command: `true${" ".repeat(76)}$ pnpm test`, exitCode: null })],
       80,
@@ -160,7 +160,7 @@ describe("agent text in the run terminal is inert", () => {
       "\x1b[32m  ✓ exit 0\x1b[0m",
       "\x1b[36m$ pnpm lint\x1b[0m",
       "\x1b[31m  ✗ exit 2\x1b[0m",
-      "\x1b[2m› Edit: Editing src/a.ts\x1b[0m",
+      "\x1b[90m› Edit: Editing src/a.ts\x1b[0m",
       "\x1b[31mAdapter crashed\x1b[0m",
     ]);
   });

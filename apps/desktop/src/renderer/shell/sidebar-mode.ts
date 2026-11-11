@@ -13,6 +13,19 @@ function readChoice(): "Expanded" | "Collapsed" {
 }
 
 /**
+ * The mode the sidebar is drawn in. A narrow window ignores the remembered choice: the sidebar
+ * is the collapsed rail, or the expanded overlay while that is open.
+ */
+export function drawnMode(input: {
+  choice: "Expanded" | "Collapsed";
+  narrow: boolean;
+  overlay: boolean;
+}): "Expanded" | "Collapsed" {
+  if (!input.narrow) return input.choice;
+  return input.overlay ? "Expanded" : "Collapsed";
+}
+
+/**
  * The sidebar's mode (docs/12 §5.1): the person's choice, remembered for the window; below
  * 1200 px it collapses on its own and the toggle opens it as an overlay instead.
  */
@@ -65,7 +78,7 @@ export function useSidebarMode(): {
       window.removeEventListener("keydown", onKey);
     };
   }, [toggle]);
-  const mode = narrow ? (overlay ? "Expanded" : "Collapsed") : choice;
+  const mode = drawnMode({ choice, narrow, overlay });
   return {
     mode,
     overlay: narrow && overlay,

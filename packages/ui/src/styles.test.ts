@@ -26,6 +26,28 @@ describe("@diwan/ui styles (docs/16 §4)", () => {
       expect(css, name).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
     }
   });
+
+  it("colours the Terminal from theme tokens, as the library part does (DIW-860)", async () => {
+    const css = await readFile(new URL("run.css", stylesDir), "utf8");
+    const rules = [...css.matchAll(/^([^{}\n]*\.dw-terminal[^{}]*)\{([^}]*)\}/gm)];
+    const colours = rules.flatMap(([, selector = "", body = ""]) =>
+      [...body.matchAll(/^\s*(background|color|border):[^;]*var\((--dw-[a-z-]+)\)/gm)].map(
+        ([, property, token]) => `${selector.trim()} ${String(property)} ${String(token)}`,
+      ),
+    );
+    expect(colours).toEqual([
+      ".dw-terminal border --dw-border-default",
+      ".dw-terminal background --dw-bg-surface",
+      ".dw-terminal__head background --dw-bg-subtle",
+      ".dw-terminal__head color --dw-text-secondary",
+      ".dw-terminal__dot background --dw-status-idle",
+      '.dw-terminal[data-state="live"] .dw-terminal__dot background --dw-status-running',
+    ]);
+    // No primitive: a primitive is the same in every theme.
+    for (const [rule] of rules) {
+      expect(rule).not.toMatch(/--dw-(white|ink|lapis|saffron|emerald|rose|violet|indigo)\b/);
+    }
+  });
 });
 
 describe("DOM types (docs/15 DIW-113)", () => {

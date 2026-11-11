@@ -159,3 +159,46 @@ Full usage/profile/appearance pages remain screen compositions. This pass adds n
 Final independent review repairs distinguish empty capacity from unknown measurements, localize Arabic period dates and add a contiguous three-row Accordion specimen in every mode. [Review closeout](design-evidence/DESIGN-ANALYTICS/review-closeout.md) records the failed-then-passing assertions and implementation limits.
 
 Owner consistency follow-up: exposed chart bar tops use radius/xs (4px), theme previews radius/lg (12px), and card surfaces radius/xl (16px), with existing material/group and material/hairline tokens. Grouped rows retain flat joins within rounded containers. See the [consistency evidence](design-evidence/DESIGN-ANALYTICS/README.md#consistency-follow-up).
+
+## Added on 11 November 2026 (PR #49 design work)
+
+Counted by script in the library on 11 November 2026, in the same scope as above: **167 component sets with 1,526 variants, 4 standalone components, 97 icons, 99 brand marks.** Some of this is waiting for the owner to publish the library; [the design handoff](design/HANDOFF.md) says which.
+
+New parts, on the library page *Parts · Settings, composer, library*:
+
+| Part | Node | Variants | For |
+|---|---|---|---|
+| Settings Control Row | `332:42459` | 14 | A settings row with one control: none, toggle, select, button, value, mode, segmented |
+| Checkbox | `332:42508` | 12 | Lists with several choices |
+| Control Pill | `332:42533` | 4 | The composer's model, effort and place controls |
+| Context Bar | `332:42554` | 4 | The composer's context line |
+| Library Item | `332:42575` | 4 | A file tile, with *Show more* and *Favourite* |
+| Theme Card | `337:42430` | 4 | The theme picker |
+| Accent Swatch | `337:42439` | 2 | The accent picker |
+| Sheet | `337:42470` | 2 | A panel with a title and a content slot |
+| Settings Modal | `338:42660` | 2 | The Settings frame with a content slot |
+| Composer With Controls | `338:42863` | 12 | The composer and its states |
+| Slot | `337:42440` | 1 | The placeholder a Sheet or Settings Modal swaps |
+
+Changed parts:
+
+| Part | Node | Change |
+|---|---|---|
+| Terminal | `86:1064` | Every colour is a theme token; the font is Cascadia Code, standing in for CaskaydiaCove Nerd Font |
+| Diff Line | `86:1006` | *Show thread* marks a line that has a thread |
+| Banner | `78:968` | An *Icon* property, and wrapping text. Its default icon is the pause icon: set it on every use |
+| Timeline Event | `85:1337` | Kinds *Failed* and *Cancelled* |
+| Sidebar | `200:3667` | Collapsed: the window controls are centred in the rail |
+| Icons | — | `Icon/Stop`, `Icon/Star` |
+
+Themes: Red–green, Blue–yellow and High contrast, each light and dark, and six accents ([evidence](design-evidence/DIW-779/README.md)). These exist as Figma variables only; `packages/tokens` has Light and Dark (DIW-779).
+
+Known gaps, each recorded where it was found:
+
+- **Terminal has no text properties.** Its status line and its lines are edited as overrides on each instance. Decided on 11 November 2026: leave it. Adding a *Status* property would mean rebinding the layer under about a hundred customised instances for no change a reader of the screens would see.
+- **Menus are built in place**, which is the library's own rule: the Menu part (`80:1365`) is an assembled example, and its description says to build a menu from Menu Items and hairline separators in a thick-glass container, radius 12. The menus drawn this week were checked against it on 11 November 2026: eight had a different corner radius and eight lacked the separator before a destructive item; both are corrected. This is not a gap.
+- **The terminal panel's tab bar, the colour picker and the Library viewer** are local frames, not parts.
+- **Activity Heatmap's empty text** assumes a period was chosen. The screens override it for a new installation; the part itself still has the period wording as its default.
+- **Chart parts have sample shapes and no text properties.** Where a screen needs a chart of real data (Activity weekly and cumulative), it is drawn in place with theme colours and library text styles.
+- Settings Modal and Sheet are not applied to the frames drawn before them.
+

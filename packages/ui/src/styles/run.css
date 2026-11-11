@@ -246,16 +246,17 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border: 1px solid var(--dw-border-default);
   border-radius: 14px;
-  background: var(--dw-ink-950);
+  background: var(--dw-bg-surface);
 }
 .dw-terminal__head {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  background: var(--dw-bg-surface);
-  color: var(--dw-text-tertiary);
+  background: var(--dw-bg-subtle);
+  color: var(--dw-text-secondary);
   /* Arabic words in the status fall back to the sans face (Geist Mono has no Arabic). */
   font:
     400 12px / 18px "Geist Mono",
@@ -270,7 +271,7 @@
   background: var(--dw-status-idle);
 }
 .dw-terminal[data-state="live"] .dw-terminal__dot {
-  background: var(--dw-status-done);
+  background: var(--dw-status-running);
 }
 .dw-terminal__screen {
   padding: 12px 14px;

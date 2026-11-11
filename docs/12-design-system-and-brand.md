@@ -73,7 +73,7 @@ Design language: **macOS 27 / iOS 27 Liquid Glass** — floating glass sidebar a
 
 **v0.3 review changes:** accent moved from lapis to **Diwan Indigo** (`indigo/600` #4B47E6 light, `indigo/500` #5F5CE8 dark — white text 6.3:1 / 5.0:1); `text/tertiary` raised to #5E6573 / #9AA1AE so every text tier passes 4.5:1; status badges carry an icon + word, never colour alone; primary buttons get a soft indigo shadow; the brand gradient is reserved for Diwan itself (avatar ring, setup progress, welcome glow).
 
-Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR.
+Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR. The Terminal part follows the theme like every other part (since 11 November 2026; before that it was always dark); Arabic text inside its left-to-right frame is specified in [terminal](platform/terminal.md).
 
 | Page | Components |
 |---|---|
@@ -107,6 +107,7 @@ The sidebar has two modes, both glass, on the start side (the end side in Arabic
 | **Collapsed** | 72 (`layout/sidebar-collapsed`) | Workspace tile, navigation icons (the active one on a raised tile), project colour tiles with a running dot, machine icons with a status dot; groups are separated by a short divider |
 
 - **Toggle.** A sidebar button sits in the sidebar's top corner opposite the window controls (`Icon/Sidebar`, `Icon/Sidebar RTL` in Arabic). The shortcut is ⌘\. The choice is remembered per window.
+- **Window controls.** The macOS window controls (52 px wide) sit inside the sidebar, 24 px from the top of the window, on the start side: left in English, right in Arabic. Expanded, they are 24 px from the window's start edge. Collapsed, they are centred over the rail, 18 px from the edge (8 + (72 − 52) / 2), which leaves 10 px on each side. In a narrow window the open overlay is the expanded sidebar, so they take the 24 px inset while it is open. The app moves them when the sidebar mode, the window size or the language changes.
 - **Auto-collapse.** When the window is narrower than 1200 px (`layout/auto-collapse`), the sidebar collapses on its own and the toggle opens it as an overlay instead of pushing content.
 - **Collapsed hover.** Hovering an icon shows a Tooltip with the label and shortcut. The Projects group opens a **Sidebar Flyout** with every project, running counts and *New project*. The flyout also opens with Enter and closes with Esc.
 - **Every part has `Mode=Expanded/Collapsed`:** Nav Item (40 × 40; a count turns into a dot), Workspace Switcher (tile only), Project Item (tile and dot), Runner Item (icon and status dot), Sidebar Group Header (divider).

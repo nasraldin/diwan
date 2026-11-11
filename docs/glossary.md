@@ -121,6 +121,19 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Info | معلومة | Digest-worthy |
 
 
+## Lifecycle screens
+
+Planned terms: these screens are not built, so the terms are not in the text catalogs yet. The task that builds each screen adds its keys and moves its row into a checked table (the tables headed *Term (EN)* and *Arabic* are tested against the catalogs by `packages/i18n/src/glossary.test.ts`).
+
+| Planned term | Planned Arabic | Meaning |
+|---|---|---|
+| Operations | العمليات | The project tab for health, incidents and runbooks. Never «التشغيل», which is a run |
+| Specifications | المواصفات | The project tab for what the project must do |
+| Security | الأمان | The project tab for findings, the release gate and checks |
+| Automations | الأتمتة | The Agents tab for work that starts by itself |
+| Performance | الأداء | The Agents tab for counted figures by agent and model |
+| Terminal | الطرفية | The docked panel with the owner's shell |
+
 ## Guided flows
 
 | Term (EN) | Arabic | Meaning |

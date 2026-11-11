@@ -1,0 +1,70 @@
+{
+ "Red-green \u00b7 Light": {
+  "tiles": {
+   "green": "#19a65f",
+   "blue": "#0d3a59",
+   "indigo": "#5856d6",
+   "orange": "#f08c28",
+   "red": "#591b1b",
+   "gray": "#6a6d73",
+   "teal": "#0093bf"
+  },
+  "minDeltaE": {
+   "norm": 29.9,
+   "prot": 27.5,
+   "deut": 29.8,
+   "trit": 11.0
+  }
+ },
+ "Red-green \u00b7 Dark": {
+  "tiles": {
+   "green": "#30b270",
+   "blue": "#003459",
+   "indigo": "#6c6ae6",
+   "orange": "#f69638",
+   "red": "#591b1b",
+   "gray": "#6a6d73",
+   "teal": "#1d8ebf"
+  },
+  "minDeltaE": {
+   "norm": 34.0,
+   "prot": 28.8,
+   "deut": 28.3,
+   "trit": 14.3
+  }
+ },
+ "Blue-yellow \u00b7 Light": {
+  "tiles": {
+   "green": "#035900",
+   "blue": "#000a59",
+   "indigo": "#6549f2",
+   "orange": "#593728",
+   "red": "#e24848",
+   "gray": "#8e929c",
+   "teal": "#32a689"
+  },
+  "minDeltaE": {
+   "norm": 41.3,
+   "prot": 17.1,
+   "deut": 8.6,
+   "trit": 30.7
+  }
+ },
+ "Blue-yellow \u00b7 Dark": {
+  "tiles": {
+   "green": "#217311",
+   "blue": "#001659",
+   "indigo": "#4724f2",
+   "orange": "#593728",
+   "red": "#ec5a5a",
+   "gray": "#81858c",
+   "teal": "#28b0c4"
+  },
+  "minDeltaE": {
+   "norm": 33.9,
+   "prot": 17.9,
+   "deut": 21.2,
+   "trit": 29.6
+  }
+ }
+}
