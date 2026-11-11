@@ -37,11 +37,11 @@ Four plans describe delivery. Each owns one question; none overrides another.
 | [Approved platform backlog](#approved-platform-implementation-backlog) (DIW-701–744, plans P01–P44) | The expanded platform slices, their dependencies and gates | Platform work; the [dependency graph](#plan-dependency-graph) gives the order |
 | [Community and Enterprise stages](#community-and-enterprise-delivery-track) 1–6 | Product outcomes and the gate before each stage | Release scope, not task order |
 
-The [Notch track](#diwan-notch-delivery-track) has its own plan. Where a backlog row extends an earlier task (its last column), finish or reconcile the earlier task first. If two plans disagree, stop and raise it; do not pick one.
+[What to build next](#what-to-build-next) gives the order across the plans, and the [traceability map](architecture/traceability.md) places each task in the architecture. The [Notch track](#diwan-notch-delivery-track) has its own plan. Where a backlog row extends an earlier task (its last column), finish or reconcile the earlier task first. If two plans disagree, stop and raise it; do not pick one.
 
 ## Task status
 
-Every task row carries one status. It changes only with the evidence shown, in the pull request that earns it ([engineering standards §4](engineering/engineering-standards.md#4-task-lifecycle)).
+Every task row carries one status. It changes only with the evidence shown, in the pull request that earns it ([engineering standards §9](engineering/engineering-standards.md#9-task-lifecycle)).
 
 | Status | Meaning | Evidence to move here |
 |---|---|---|
@@ -58,7 +58,50 @@ Every task row carries one status. It changes only with the evidence shown, in t
 | Superseded | Replaced by another task | Link to the replacement |
 | Needs rework | Done or implemented, but found wrong | What is wrong, and the task that fixes it |
 
-The phase tables (DIW-001–605) predate this column; their rows are not completion checkboxes, and the [snapshot](#current-implementation-snapshot) gives their state.
+The phase tables (DIW-001–605) predate this column and their rows are not completion checkboxes. Their status is recorded here, from the [snapshot](#current-implementation-snapshot):
+
+| Tasks | Status | Evidence and what is still owed |
+|---|---|---|
+| DIW-101–110, 115 | Implemented | Code merged (snapshot). Not **Verified**: no pass recorded each acceptance criterion against evidence, and DIW-115's deployment was not exercised |
+| DIW-107, 107b | Implemented | Code merged; the fresh-Mac evidence belongs to DIW-107b. Notarised signing stays with the owner ([14 §5](14-security-and-privacy.md#5-desktop-app-signing)) |
+| DIW-111 | Implemented, with recorded gaps | [S12 implementation](screens/S12-onboarding.md#implementation-diw-111) lists what is not built |
+| DIW-113 | Needs rework: implemented in part | Home's Running now and the Run view exist; the rest of the task's scope is listed in [S01](screens/S01-home.md#implementation-diw-113) and [S04](screens/S04-run.md#implementation-diw-113). The remainder needs its own task (DIW-753) |
+| DIW-114 | In progress: foundation only | Run usage is captured and summed; the Usage view is not built |
+| DIW-112 | Approved | Not started |
+| DIW-211, 212 | Implemented in part, ahead of their phase | The runner already makes per-run worktrees and checkpoints and checks `HANDOFF.md`; per-task behaviour needs work items (DIW-209) |
+| DIW-401 | Implemented | `decide()` and its tests exist. No app calls it: wiring is DIW-402, DIW-403 and P03 |
+| DIW-512 | Implemented | The catalog validator and its tests |
+| Phase 0 design tasks (DIW-001–018) | See [`docs/design/HANDOFF.md`](design/HANDOFF.md) | Design status is kept there, not here |
+| Every other DIW-2xx–6xx task | Approved | Not started. A task sized **L → split** is not Ready until it is split into tasks of one pull request each |
+
+None of these is **Verified** or **Done**: no task has had its acceptance criteria checked against recorded evidence. The first task to touch each area records that evidence or opens the rework.
+
+## What to build next
+
+The order below follows from the dependencies that are written down. It is the default until the owner decides otherwise.
+
+1. **Merge PR #49**: DIW-701 and DIW-702 become Done, which unblocks every platform task.
+2. **Finish Phase 1**, which nothing else blocks: DIW-112 (workspace overview), DIW-114 (Usage view) and the unbuilt part of DIW-113. Phase 1's exit criterion is a week of daily use.
+3. **Close the question loop**: DIW-216. The runner channel already supports `run.send`; only the route and UI are missing ([scenario 6](architecture/scenarios.md#6-an-agent-asks-a-question-partial)).
+4. **Put policy in the run path**: P03 (DIW-703) with DIW-402 and DIW-403, because nothing is policy-gated today ([security](architecture/security.md#where-authorisation-is-enforced)) and every later feature assumes it.
+5. Then the platform plan's [first batch](superpowers/plans/2026-11-10-platform-expansion/README.md#first-implementation-batch-after-plan-review): P07, P26, P08, P09–P10, P06.
+
+Tasks in one step that own different files may run in parallel ([documentation standards §3](engineering/documentation-standards.md#3-tasks)); steps run in order.
+
+### Open decision: overlapping phase and platform tasks
+
+Many platform tasks **extend** an earlier phase task that is not built (the last column of the [backlog](#approved-platform-implementation-backlog)). The two plans do not say which is delivered, so an agent could build the same thing twice, or build the narrow version and then rework it. The pairs that matter first:
+
+| Earlier task (not built) | Platform task | Same thing? |
+|---|---|---|
+| DIW-402 runner-side enforcement, DIW-403 ApprovalWorkflow | P03 mandatory constraints and grants | P03 adds grants and constraints on top of the same enforcement points |
+| DIW-209 board and work items, DIW-405 planner | P04 native project work and readiness | P04 persists the same work items, with versioning |
+| DIW-216 agent questions, DIW-214 change requests | P06 session interaction and Git review | P06 covers the same interaction and adds review |
+| DIW-217–220 Assistant | P05 typed supervisor tools | P05 defines the tool layer the Assistant uses |
+| DIW-404 dispatcher | P13 resource scheduling, P15 exclusive assignments | Both extend dispatch |
+| DIW-406 reviewer and QA stages | P16–P18 quality engine | The quality engine replaces the single QA stage |
+
+**Recommended, for the owner to confirm (DIW-752):** deliver each pair once. Where the platform task covers the earlier task's acceptance criteria, mark the earlier task **Superseded** by it and move any criterion the platform task lacks into the platform task; otherwise build the earlier task first as the platform task's first slice. Until this is decided, the rule in [How to read the roadmap](#how-to-read-the-roadmap) stands: finish or reconcile the earlier task first, and stop and ask when the two disagree.
 
 ## Community and Enterprise delivery track
 
@@ -470,10 +513,15 @@ Found by the repository foundation audit (PR #49). They are **Proposed**: the ow
 
 | Key | Status | Task | Why | Size |
 |---|---|---|---|---|
-| DIW-745 | Proposed | Secret scanning: GitHub push protection where the plan allows, otherwise a pinned `gitleaks` step in CI | Agents commit to this repository; nothing scans for leaked credentials ([secure development §3](engineering/secure-development.md#3-controls-in-the-order-they-become-necessary)) | S |
-| DIW-746 | Proposed | Dependency vulnerability audit in CI (`pnpm audit --prod` with a reviewed allowlist) | Renovate raises fixes but no check fails on a known vulnerability | S |
+| DIW-745 | Proposed; first part delivered in PR #49 | Secret scanning of Git history and at push: GitHub push protection where the plan allows, otherwise a pinned `gitleaks` step in CI | `pnpm check:governance` now scans tracked files for well-known key formats, but not history, and not secrets without a recognisable format ([secure development §4](engineering/secure-development.md#4-controls-in-the-order-they-become-necessary)) | S |
+| DIW-746 | Implemented in PR #49, pending the owner's approval of the CI change | Dependency vulnerability audit in CI (`pnpm audit --prod`) | Renovate raises fixes but no check failed on a known vulnerability. The audit was clean when added; how an accepted advisory is ignored, and by whom, still needs a rule | S |
 | DIW-747 | Proposed | Static analysis with CodeQL for TypeScript, before the first public release | No static analysis runs today | S |
 | DIW-748 | Proposed | Protect `main`: require the `verify` and `swift client` checks and a review (needs a GitHub plan that supports it, or a public repository) | `main` is unprotected; CI and review are not enforced ([agent governance §3](engineering/agent-governance.md#3-enforced-and-advisory-controls)) | S |
 | DIW-749 | Proposed | Trusted agent identity: the runner records the adapter and model it launched in a run event the agent cannot write, and CI checks it against `config/agent-policy.json` | The model allowlist is advisory until identity comes from a trusted source ([agent governance §5](engineering/agent-governance.md#5-what-would-make-it-enforced)) | M |
 | DIW-750 | Proposed | Adopt the `owasp-security` skill after the full review, in its own pull request | Strongest candidate in the [skills evaluation](engineering/ai-skills.md#3-evaluation-11-november-2026) | S |
 | DIW-751 | Proposed | Stop the desktop end-to-end tests rewriting committed snapshots on every local run (write to an ignored folder; update only on request) | `pnpm verify` on macOS leaves about 200 changed images in the working tree ([16 §8](16-conventions.md#8-ci)) | S |
+| DIW-752 | Proposed | Decide how overlapping phase and platform tasks are delivered, and mark the superseded ones | Two plans describe the same work at different depths ([open decision](#open-decision-overlapping-phase-and-platform-tasks)) | S |
+| DIW-753 | Proposed | Define the unbuilt remainder of DIW-113 (Home sections and Run actions listed in S01 and S04) as its own task with acceptance criteria | DIW-113 is merged but only part of its scope exists; it is marked Needs rework | S |
+| DIW-754 | Proposed | Parse every Mermaid diagram in CI with a pinned Mermaid | `pnpm check:governance` checks the diagram type and known keyword mistakes only; two diagrams in PR #49 passed it and failed to parse until rendered by hand. Needs a development dependency | S |
+| DIW-755 | Proposed | Re-verify how Codex, Gemini CLI, Copilot and Cursor load instruction files, against their current documentation | Only Claude Code's behaviour was verified in the audit ([agent governance §1](engineering/agent-governance.md#1-one-instruction-source)) | S |
+| DIW-756 | Proposed | Let the server tests run when the user is root (containers, cloud agent sessions) | The embedded test PostgreSQL fails at `initdb` with "Permission denied" on its temporary folder when `pnpm verify` runs as root on Linux, so an agent in a container cannot run the server tests without `DIWAN_TEST_DATABASE_URL` | S |
