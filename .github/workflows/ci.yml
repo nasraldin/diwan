@@ -20,7 +20,8 @@ env:
 #   tasks whose inputs the change touches (turbo.json declares them; a change to a global
 #   dependency or the lockfile selects every task). Push to main runs every task.
 # - security always runs pinned scanners (gitleaks, osv-scanner + licences, actionlint,
-#   zizmor, shellcheck, hadolint) and a DCO check — docs/16 §8 / secure-development §4.
+#   zizmor, shellcheck, hadolint, Diwan Semgrep rules) and a DCO check — docs/16 §8 /
+#   secure-development §4. Trivy image scans wait for release images.
 # - swift client runs only when packages/contracts/** or this file changes.
 # The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
 # Changing this file or those scripts runs everything. If the changes job fails, verify and swift client run in full.
@@ -240,6 +241,11 @@ jobs:
 
       - name: Dockerfile lint (hadolint)
         run: hadolint deploy/server/Dockerfile
+
+      # Diwan-specific rules CodeQL will not own (HardenedGit misuse, logging secrets).
+      # Pinned Semgrep OSS CLI; config in config/semgrep/. No pnpm needed here.
+      - name: Custom Semgrep rules
+        run: bash .github/scripts/run-semgrep.sh
 
       - name: Developer Certificate of Origin
         env:

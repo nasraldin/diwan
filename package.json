@@ -19,7 +19,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:governance": "node scripts/governance/check.mjs && node --test scripts/governance/",
-    "check:mermaid": "node scripts/governance/check-mermaid.mjs"
+    "check:mermaid": "node scripts/governance/check-mermaid.mjs",
+    "check:semgrep": "bash .github/scripts/run-semgrep.sh"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
