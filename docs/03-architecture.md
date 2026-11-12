@@ -345,7 +345,7 @@ Adapter emits `question` → run status *Waiting* → task shows **Needs you** �
 homelab / VPS (Docker Compose, deploy/docker-compose.yaml)
 ├─ postgres       (diwan, temporal, temporal_visibility)
 ├─ temporal       (temporalio/server, Postgres persistence) + temporal-ui (optional, loopback)
-├─ diwan-server   (API, workers for server-side activities, notifications)
+├─ diwan-server   (API; workers for server-side activities and notifications are planned and not yet in the Compose server)
 ├─ backup         (nightly pg_dump sets)
 └─ minio          (optional, artifacts; not yet in the Compose file)
 
