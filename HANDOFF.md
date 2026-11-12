@@ -23,10 +23,33 @@ Confirmed in the code before acting:
 
 - **F2: `WorkspaceColor` and `WorkspaceIcon` are lists that grow.** Validated strictly, published in OpenAPI as strings with their known values (as `Provider` is), so an older app still decodes a workspace when a colour or icon is added. Trade-off: clients must handle an unknown value. Cost if wrong: one line each to close them again; no stored data changes.
 
+## Done
+
+- F1–F5 and D1–D8 as planned (commits on this branch). Every audit finding was confirmed in the code first; none was dropped.
+- The test fixture itself had drifted (`color: "workspace/teal"`, `icon: "Briefcase"`): corrected to documented values.
+- docs/15: DIW-102 has its own row, **Verified**. **Done** is owed the merge.
+
+## Checks run
+
+- `pnpm --filter @diwan/contracts test`: 386 passed (was 354). The new tests were seen failing against the old schemas (5 failures: digit keys in `Run` and `RunSpec`, the workspace rules, the committed OpenAPI).
+- `pnpm turbo run build typecheck --filter=...@diwan/contracts`: 16 tasks passed.
+- `pnpm turbo run lint test --filter=...@diwan/contracts --filter=!@diwan/desktop`: 16 tasks passed (server 35 files, runner 12, adapters 14, policy 5, i18n 9).
+- `@diwan/desktop`: lint passed; `vitest run src/renderer` 197 passed.
+- `swift test --package-path packages/contracts/swift`: 15 passed (Swift 6.4.2).
+- `pnpm format:check`, `pnpm check:governance`: passed.
+- **Not run:** the desktop end-to-end and control-plane integration tests (no desktop source changed; the e2e suite rewrites committed snapshots on macOS, DIW-751). CI runs the full `pnpm verify`.
+
 ## Out of scope (recorded for the coordinator)
 
-See the pull request.
+- `api/runs.ts`: the shared 409 description names only `run_not_active` and `run_refused`; docs/03 §2.1 lists four more codes those routes answer. Route text of DIW-113.
+- `UsagePeriod` is `today` only: DIW-507.
+- The price table (`packages/contracts/src/pricing.ts`) and the model in `usage` events: a follow-up named in docs/06 §7, with no task key yet.
+- `language.*` events and entities, BCP 47 `Locale`, `Notification.title/body` as message keys: DIW-513–516.
+- Setting `runs.context.warnAtPercent` (run details), `notch.*` settings (Notch track).
+- Platform entities of docs/04 §6: DIW-7xx. Work item storage contracts: P04 (DIW-704). Answer route: DIW-216.
+- `Platform` values for iPad and Android (ADR-0010): later client tasks.
+- Not checked by the audit and not done here: `api/auth.ts` shapes field by field against docs/14 §3 (DIW-106's audit), server storage against each `*Record` (DIW-105/106).
 
 ## Next
 
-Implement in the order above, run the checks, open the pull request.
+Coordinator: independent review, remove this file, merge.
