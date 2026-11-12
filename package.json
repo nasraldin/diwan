@@ -4,6 +4,7 @@
   "private": true,
   "description": "Diwan · ديوان — a personal control room for AI coding agents.",
   "license": "Apache-2.0",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "engines": {

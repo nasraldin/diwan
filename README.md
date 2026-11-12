@@ -179,7 +179,7 @@ Please don't report vulnerabilities in public issues. Use GitHub's private vulne
 
 ## Licence
 
-Diwan is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Nasr Aldin; see [NOTICE](NOTICE).
+Diwan is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Nasr Aldin \<ns@nasraldin.com\> ([nasraldin.com](https://nasraldin.com)); see [NOTICE](NOTICE).
 
 Diwan follows an open-core model: a complete open-source Community Edition with optional commercial Enterprise extensions. Everything in this repository remains Apache-2.0, including Community contributions and public extension APIs. Enterprise implementation will live in a separate repository under a commercial licence. The [edition boundary](docs/23-editions-and-commercial-boundary.md) is accepted; Enterprise implementation, pricing and contract terms are still future work.
 

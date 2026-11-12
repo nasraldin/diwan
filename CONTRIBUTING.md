@@ -2,7 +2,7 @@
 
 Thanks for your interest in Diwan. This guide explains how to set up the project, how changes get from your branch to `main`, and what every contribution needs.
 
-Diwan is in early development (Phase 1 of the [roadmap](docs/15-roadmap-and-tasks.md)), and one maintainer, [@nasraldin](https://github.com/nasraldin), reviews every change. Expect the docs to move faster than the code, and expect questions on your pull request.
+Diwan is in early development (Phase 1 of the [roadmap](docs/15-roadmap-and-tasks.md)), and one maintainer, [Nasr Aldin](https://nasraldin.com) ([`@nasraldin`](https://github.com/nasraldin), [ns@nasraldin.com](mailto:ns@nasraldin.com)), reviews every change. Expect the docs to move faster than the code, and expect questions on your pull request.
 
 ## Before you start
 
@@ -114,4 +114,4 @@ This is the Community repository. Everything here, including contributions, the 
 
 ## Code of Conduct
 
-Everyone taking part in Diwan follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a problem, contact the maintainer, [@nasraldin](https://github.com/nasraldin), on GitHub.
+Everyone taking part in Diwan follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a problem, contact the maintainer, [Nasr Aldin](https://nasraldin.com) ([`@nasraldin`](https://github.com/nasraldin), [ns@nasraldin.com](mailto:ns@nasraldin.com)).
