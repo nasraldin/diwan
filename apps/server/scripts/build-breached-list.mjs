@@ -41,9 +41,11 @@ const header = [
   "# Pwned Passwords by Troy Hunt (haveibeenpwned.com), CC BY 4.0",
   "# Rebuild: node apps/server/scripts/build-breached-list.mjs <path to the source list>",
 ];
-writeFileSync(
-  OUTPUT,
-  [...header, ...[...hashes].toSorted((left, right) => left.localeCompare(right))].join("\n") +
-    "\n",
-);
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left, right) => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
+writeFileSync(OUTPUT, [...header, ...[...hashes].toSorted(byCodeUnit)].join("\n") + "\n");
 console.log(`wrote ${String(hashes.size)} hashes`);

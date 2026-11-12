@@ -16,7 +16,8 @@ describe("breached-password list", () => {
     expect(data).toHaveLength(1212);
     expect(new Set(data).size).toBe(1212);
     expect(data.every((l) => /^[0-9A-F]{64}$/.test(l))).toBe(true);
-    expect(data).toEqual([...data].toSorted((left, right) => left.localeCompare(right)));
+    // Code-unit order, as the build script writes it (the lines are unique, as checked above).
+    expect(data.every((line, index) => index === 0 || (data[index - 1] ?? "") < line)).toBe(true);
   });
 
   it("finds a listed password and not an unlisted one", () => {

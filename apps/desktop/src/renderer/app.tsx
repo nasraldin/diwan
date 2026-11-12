@@ -341,4 +341,10 @@ function SignedIn({ ownerName }: Readonly<{ ownerName: string }>): React.JSX.Ele
   );
 }
 
-const byStart = (a: Run, b: Run) => (a.startedAt ?? "").localeCompare(b.startedAt ?? "");
+/** Oldest start first. ISO timestamps sort by code unit, the same on every machine. */
+const byStart = (a: Run, b: Run): number => {
+  const left = a.startedAt ?? "";
+  const right = b.startedAt ?? "";
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};

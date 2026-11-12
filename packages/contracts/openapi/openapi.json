@@ -3196,6 +3196,14 @@
           "assistant"
         ]
       },
+      "AnswerTier": {
+        "type": "string",
+        "enum": [
+          "quick",
+          "deep",
+          "basic"
+        ]
+      },
       "AnsweredBy": {
         "type": "object",
         "properties": {
@@ -3222,14 +3230,6 @@
         },
         "required": [
           "tier"
-        ]
-      },
-      "AnswerTier": {
-        "type": "string",
-        "enum": [
-          "quick",
-          "deep",
-          "basic"
         ]
       },
       "ApiError": {
@@ -3864,6 +3864,22 @@
           "refId"
         ]
       },
+      "AuthStatus": {
+        "type": "object",
+        "properties": {
+          "ownerExists": {
+            "type": "boolean"
+          },
+          "setupCodeRequired": {
+            "type": "boolean",
+            "description": "Creating the owner from this client needs the setup code the server printed"
+          }
+        },
+        "required": [
+          "ownerExists",
+          "setupCodeRequired"
+        ]
+      },
       "AuthenticationResponseJSON": {
         "type": "object",
         "properties": {
@@ -3924,22 +3940,6 @@
         ],
         "additionalProperties": {},
         "description": "WebAuthn Level 3 JSON of a passkey assertion"
-      },
-      "AuthStatus": {
-        "type": "object",
-        "properties": {
-          "ownerExists": {
-            "type": "boolean"
-          },
-          "setupCodeRequired": {
-            "type": "boolean",
-            "description": "Creating the owner from this client needs the setup code the server printed"
-          }
-        },
-        "required": [
-          "ownerExists",
-          "setupCodeRequired"
-        ]
       },
       "AutonomyMode": {
         "type": "string",
@@ -4587,35 +4587,6 @@
           "payload"
         ]
       },
-      "DomainEventRunnerUpdated": {
-        "type": "object",
-        "properties": {
-          "seq": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Position in the server's append-only event log"
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "type": {
-            "type": "string",
-            "const": "runner.updated"
-          },
-          "payload": {
-            "$ref": "#/components/schemas/Runner"
-          }
-        },
-        "required": [
-          "seq",
-          "at",
-          "type",
-          "payload"
-        ]
-      },
       "DomainEventRunUpdated": {
         "type": "object",
         "properties": {
@@ -4636,6 +4607,35 @@
           },
           "payload": {
             "$ref": "#/components/schemas/Run"
+          }
+        },
+        "required": [
+          "seq",
+          "at",
+          "type",
+          "payload"
+        ]
+      },
+      "DomainEventRunnerUpdated": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Position in the server's append-only event log"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "type": {
+            "type": "string",
+            "const": "runner.updated"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/Runner"
           }
         },
         "required": [
@@ -7272,6 +7272,132 @@
           "runs"
         ]
       },
+      "RunOutcome": {
+        "type": "string",
+        "enum": [
+          "succeeded",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "RunPauseReason": {
+        "type": "string",
+        "enum": [
+          "requested",
+          "runner_stopping",
+          "outbox_full",
+          "rate_limited",
+          "machine_lost",
+          "machine_revoked"
+        ]
+      },
+      "RunStage": {
+        "type": "string",
+        "enum": [
+          "plan",
+          "implement",
+          "review",
+          "qa",
+          "fix"
+        ]
+      },
+      "RunState": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "starting",
+          "running",
+          "waiting",
+          "paused",
+          "rate_limited",
+          "handed_off",
+          "succeeded",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "RunUsage": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "outputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cacheTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "costUsd": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Null when the tokens have no known price; for a run, when any of its usage has none"
+          },
+          "exact": {
+            "type": "boolean"
+          },
+          "capped": {
+            "default": false,
+            "description": "A sum reached 2^53 − 1 and stopped there; the figures are a lower bound",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "cacheTokens",
+          "costUsd",
+          "exact"
+        ]
+      },
+      "RunUsageDelta": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "outputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "cacheTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "costUsd": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Null when the tokens have no known price"
+          },
+          "exact": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "cacheTokens",
+          "costUsd",
+          "exact"
+        ]
+      },
       "Runner": {
         "type": "object",
         "properties": {
@@ -7476,132 +7602,6 @@
           "ready",
           "outdated",
           "missing"
-        ]
-      },
-      "RunOutcome": {
-        "type": "string",
-        "enum": [
-          "succeeded",
-          "failed",
-          "cancelled"
-        ]
-      },
-      "RunPauseReason": {
-        "type": "string",
-        "enum": [
-          "requested",
-          "runner_stopping",
-          "outbox_full",
-          "rate_limited",
-          "machine_lost",
-          "machine_revoked"
-        ]
-      },
-      "RunStage": {
-        "type": "string",
-        "enum": [
-          "plan",
-          "implement",
-          "review",
-          "qa",
-          "fix"
-        ]
-      },
-      "RunState": {
-        "type": "string",
-        "enum": [
-          "queued",
-          "starting",
-          "running",
-          "waiting",
-          "paused",
-          "rate_limited",
-          "handed_off",
-          "succeeded",
-          "failed",
-          "cancelled"
-        ]
-      },
-      "RunUsage": {
-        "type": "object",
-        "properties": {
-          "inputTokens": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "outputTokens": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "cacheTokens": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "costUsd": {
-            "type": [
-              "number",
-              "null"
-            ],
-            "minimum": 0,
-            "description": "Null when the tokens have no known price; for a run, when any of its usage has none"
-          },
-          "exact": {
-            "type": "boolean"
-          },
-          "capped": {
-            "default": false,
-            "description": "A sum reached 2^53 − 1 and stopped there; the figures are a lower bound",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "inputTokens",
-          "outputTokens",
-          "cacheTokens",
-          "costUsd",
-          "exact"
-        ]
-      },
-      "RunUsageDelta": {
-        "type": "object",
-        "properties": {
-          "inputTokens": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1000000000
-          },
-          "outputTokens": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1000000000
-          },
-          "cacheTokens": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1000000000
-          },
-          "costUsd": {
-            "type": [
-              "number",
-              "null"
-            ],
-            "minimum": 0,
-            "maximum": 100000,
-            "description": "Null when the tokens have no known price"
-          },
-          "exact": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "inputTokens",
-          "outputTokens",
-          "cacheTokens",
-          "costUsd",
-          "exact"
         ]
       },
       "Scope": {

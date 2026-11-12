@@ -335,7 +335,8 @@ const DATA = "docs/architecture/data.md";
 const migrations = files
   .map((file) => /^apps\/server\/drizzle\/(\d{4})_[^/]+\.sql$/.exec(file)?.[1])
   .filter((number) => number !== undefined)
-  .toSorted((left, right) => left.localeCompare(right, "en"));
+  // Four-digit migration numbers, in numeric order.
+  .toSorted((left, right) => Number(left) - Number(right));
 if (existsSync(join(root, DATA)) && migrations.length > 0) {
   const latest = migrations.at(-1);
   const covered = /migrations `(\d{4})`–`(\d{4})`/.exec(read(DATA));

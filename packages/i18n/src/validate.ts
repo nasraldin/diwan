@@ -199,6 +199,12 @@ function ending(text: string): Ending {
   return ENDINGS[trimmed.at(-1) ?? ""] ?? "none";
 }
 
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left: string, right: string): number => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
 const endings = (structure: MessageStructure): string[] =>
   [
     ...new Set(
@@ -206,7 +212,7 @@ const endings = (structure: MessageStructure): string[] =>
         ending(renderVariant(variant, { argument: () => PLACEHOLDER, pound: () => "1" })),
       ),
     ),
-  ].sort((left, right) => left.localeCompare(right));
+  ].sort(byCodeUnit);
 
 /** Text for term matching: no marks, no format characters, Arabic letter variants folded. */
 function fold(text: string, tag: string): string {

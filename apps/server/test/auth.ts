@@ -115,7 +115,11 @@ export async function expectStoredRecoveryCodes(
   codes: readonly string[],
 ): Promise<void> {
   const record = await server.auth.store.getOwnerRecord();
-  const byHash = (left: string, right: string) => left.localeCompare(right);
+  // Code-unit order: the same on every machine, whatever its locale.
+  const byHash = (left: string, right: string): number => {
+    if (left < right) return -1;
+    return left > right ? 1 : 0;
+  };
   const stored = (record?.recoveryCodes ?? []).map((code) => code.hash).sort(byHash);
   const key = deriveRecoveryCodeKey(server.secretKey);
   const expected = codes.map((code) => hashRecoveryCode(code, key)).sort(byHash);

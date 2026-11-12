@@ -86,6 +86,12 @@ export class IcuSyntaxError extends Error {
   }
 }
 
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left: string, right: string): number => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
 function parseAst(message: string): Element[] {
   try {
     // Tags are not part of the subset: `<b>` stays literal text and the markup check refuses it.
@@ -250,7 +256,7 @@ export function parseMessage(message: string): MessageStructure {
     unsupported.add("tooManyVariants");
   }
   return {
-    arguments: [...args].sort((left, right) => left.localeCompare(right)),
+    arguments: [...args].sort(byCodeUnit),
     plurals,
     selects,
     unsupported: [...unsupported],
