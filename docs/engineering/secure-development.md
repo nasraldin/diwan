@@ -51,6 +51,9 @@ Diwan does not build security tooling it can adopt. Controls are added when the 
 | Mermaid diagram parse in CI | Now | In place: `pnpm check:mermaid` with pinned `mermaid@12.3.0` in the `verify` job (DIW-754). `check:governance` still checks diagram type and keywords without a dependency |
 | Branch protection requiring CI and review | Now; needs a public repository | Checklist ready: [branch protection](branch-protection.md). Blocked until the owner makes the repository public (DIW-748) |
 | SBOM and signed release artifacts | With the first distributed build ([14 §5](../14-security-and-privacy.md)) | Scaffold ready: [`.github/scripts/sbom-and-sign.sh`](../../.github/scripts/sbom-and-sign.sh) (pinned Syft 1.57.1 + Cosign 3.1.4). Wire it into the packaging workflow when a release artifact path exists; do not run it on every pull request |
+| Container image scan (Trivy) | When Compose/desktop images are release artifacts | Scaffold ready: [`.github/scripts/trivy-scan-image.sh`](../../.github/scripts/trivy-scan-image.sh) (pinned Trivy 0.76.2, `vuln` + `misconfig`). Lockfile vulns stay with osv-scanner + `pnpm audit`; do not run Trivy fs on the repo for those |
+| OpenSSF Scorecard | Once the repository is public (DIW-748) | In place, gated: [`.github/workflows/scorecard.yml`](../../.github/workflows/scorecard.yml) (`ossf/scorecard-action` v2.5.0 on `ubuntu-26.04`). Skipped while private |
+| Diwan-specific Semgrep rules | Now (patterns CodeQL will not own) | In place: [`config/semgrep/diwan.yml`](../../config/semgrep/diwan.yml) in the `security` job (`pnpm check:semgrep` / [`.github/scripts/run-semgrep.sh`](../../.github/scripts/run-semgrep.sh), Semgrep 1.185.0). Covers raw `git` outside HardenedGit and logging secret-like fields |
 | Penetration test and threat-model review | Before Enterprise or multi-tenant use | Later |
 
 No paid service is a mandatory dependency: each row has a free or self-hosted option.

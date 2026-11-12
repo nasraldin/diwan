@@ -2,25 +2,28 @@
 
 ## Done
 
-- **DIW-754:** `pnpm check:mermaid` parses all 77 fenced Mermaid diagrams with pinned `mermaid@12.3.0` (current stable). DOMPurify is stubbed via `module.registerHooks` (`scripts/governance/dompurify-stub.mjs`). Wired into `verify` / CI after `check:governance`.
-- **DIW-747:** [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) — TypeScript / `javascript-typescript`, `security-extended`, digests pinned, `runs-on: ubuntu-26.04` (current Ubuntu LTS). Job `if: repository.visibility == 'public'` so private free plan stays green.
-- **DIW-745 / DIW-748:** Owner checklist in [`docs/engineering/branch-protection.md`](docs/engineering/branch-protection.md). Settings cannot ship in a PR; still blocked on making the repository public.
-- **Syft + Cosign:** Scaffold [`.github/scripts/install-release-tools.sh`](.github/scripts/install-release-tools.sh) + [`sbom-and-sign.sh`](.github/scripts/sbom-and-sign.sh) (Syft 1.57.1, Cosign 3.1.4, checksum-pinned; Cosign v3 `--bundle` / `.sigstore.json`). Wire into packaging when the first distributed artifact exists; not run on every PR.
-- Docs / roadmap rows updated (15, 16, secure-development, agent-governance, documentation-standards, architecture, CONTRIBUTING).
+- **DIW-754:** `pnpm check:mermaid` parses all 77 fenced Mermaid diagrams with pinned `mermaid@12.3.0`. DOMPurify stub via `module.registerHooks`. In `verify` / CI.
+- **DIW-747:** [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) — TypeScript, `security-extended`, `ubuntu-26.04`, public-gated.
+- **DIW-745 / DIW-748:** Owner checklist in [`docs/engineering/branch-protection.md`](docs/engineering/branch-protection.md). Still blocked on making the repository public.
+- **Syft + Cosign:** Scaffold for first distributed build (`.github/scripts/sbom-and-sign.sh`, Cosign v3 `--bundle`).
+- **Trivy:** Scaffold [`.github/scripts/trivy-scan-image.sh`](.github/scripts/trivy-scan-image.sh) (Trivy 0.76.2, `vuln` + `misconfig`). Wire when Compose/desktop images are release artifacts; lockfile vulns stay with osv + `pnpm audit`.
+- **OpenSSF Scorecard:** [`.github/workflows/scorecard.yml`](.github/workflows/scorecard.yml) — `ossf/scorecard-action` v2.5.0, `ubuntu-26.04`, public-gated (same as CodeQL).
+- **Semgrep (Diwan rules):** [`config/semgrep/diwan.yml`](config/semgrep/diwan.yml) — no raw `git` outside HardenedGit; no logging secret-like fields. `pnpm check:semgrep` / security job via pinned Semgrep 1.185.0.
+- Docs updated (16, secure-development, branch-protection, CODEOWNERS).
 
 ## Next
 
-- Owner: make the repository public, then apply [branch-protection.md](docs/engineering/branch-protection.md) (DIW-745 push protection + DIW-748).
-- When packaging produces a release artifact: call `sbom-and-sign.sh` from that workflow with `id-token: write` for keyless Cosign (or `COSIGN_PRIVATE_KEY`).
-- After public: confirm CodeQL `analyze` runs once on `main` before optionally requiring it as a status check.
+- Owner: make the repository public, then apply [branch-protection.md](docs/engineering/branch-protection.md) (push protection + branch protection); confirm Scorecard + CodeQL green on `main`.
+- When packaging publishes an image: call `trivy-scan-image.sh` and `sbom-and-sign.sh` from that workflow.
 - Open / update the PR for this branch when ready; remove this `HANDOFF.md` in the final pre-merge commit.
 
 ## Decisions
 
-- CodeQL stays public-gated (licence / free Code Security); no paid GHAS assumed.
-- Mermaid parse is a separate script/script entry so `check.mjs` stays dependency-free.
-- Release SBOM/sign is a script scaffold, not a dormant empty workflow.
+- CodeQL and Scorecard stay public-gated.
+- Trivy is not run on the working tree for lockfile vulns (already covered).
+- Semgrep ships only Diwan-specific rules (no registry packs); CodeQL owns general SAST.
+- Semgrep wheel SHA is verified; pip still resolves its runtime deps (no static binary release).
 
 ## Open questions
 
-- None for this slice. Agent GitHub identity account name is for the owner when enabling §4 of branch-protection.md.
+- None for this slice. Optional `SCORECARD_TOKEN` PAT after public for deeper Branch-Protection checks.
