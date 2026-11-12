@@ -62,8 +62,11 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Dependency licences stay on the allowlist | Enforced in CI | `osv-scanner --licenses` against `config/license-allowlist.txt` in the `security` job |
 | Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `security` job |
 | DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `security` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
+| Diwan-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/diwan.yml`](../../config/semgrep/diwan.yml) in the `security` job |
+| Static analysis (CodeQL) and OpenSSF Scorecard | Enforced in CI when public | [`codeql.yml`](../../.github/workflows/codeql.yml) and [`scorecard.yml`](../../.github/workflows/scorecard.yml); skipped while private (DIW-747 / DIW-748) |
 | Plan tasks complete; specifications and tasks linked to diagrams | Enforced in CI | `pnpm check:governance` |
 | Diagrams parse and read well | Enforced in CI | `pnpm check:mermaid` parses every fenced diagram with pinned `mermaid@12.3.0` (DIW-754). `check:governance` still checks the diagram type and keywords without a dependency ([documentation standards §4](documentation-standards.md#4-diagrams)) |
+| Every `package.json` names the owner | Enforced in CI | `pnpm check:governance` requires `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"` |
 | Diagrams and the snapshot match the code | Advisory, except one case | Review. CI checks only that the data diagram names the latest migration. DIW-114 merged on 11 November 2026 with the data, container and component diagrams and the README left behind; the follow-up of 12 November corrected them |
 | One feature per pull request | Advisory | The template asks; the reviewer decides |
 

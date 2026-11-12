@@ -9,7 +9,8 @@
 - **Trivy:** Scaffold [`.github/scripts/trivy-scan-image.sh`](.github/scripts/trivy-scan-image.sh) (Trivy 0.76.2, `vuln` + `misconfig`). Wire when Compose/desktop images are release artifacts; lockfile vulns stay with osv + `pnpm audit`.
 - **OpenSSF Scorecard:** [`.github/workflows/scorecard.yml`](.github/workflows/scorecard.yml) — `ossf/scorecard-action` v2.5.0, `ubuntu-26.04`, public-gated (same as CodeQL).
 - **Semgrep (Diwan rules):** [`config/semgrep/diwan.yml`](config/semgrep/diwan.yml) — no raw `git` outside HardenedGit; no logging secret-like fields. `pnpm check:semgrep` / security job via pinned Semgrep 1.185.0.
-- Docs updated (16, secure-development, branch-protection, CODEOWNERS).
+- Docs updated (15, 16, secure-development, agent-governance, branch-protection, documentation-standards, architecture, CONTRIBUTING, AGENTS.md, CODEOWNERS).
+- **Author:** every `package.json` has `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"`; NOTICE/SECURITY/CONTRIBUTING aligned; governance enforces it.
 
 ## Next
 
