@@ -246,10 +246,11 @@ jobs:
         run: hadolint deploy/server/Dockerfile
 
       # Diwan-specific rules CodeQL will not own (HardenedGit misuse, logging secrets).
-      # Pinned Semgrep OSS CLI; config in config/semgrep/. Needs python3 (+venv) on the runner.
+      # Pinned Semgrep via uv-managed CPython (install-semgrep.sh); config in config/semgrep/.
       - name: Custom Semgrep rules
         env:
           SEMGREP_VERSION: "1.185.0"
+          UV_VERSION: "0.13.7"
           SEMGREP_SEND_METRICS: "off"
         run: bash .github/scripts/run-semgrep.sh
 
