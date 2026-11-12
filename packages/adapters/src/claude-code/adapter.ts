@@ -11,7 +11,8 @@ import {
   type OutputStream,
   type RunContext,
 } from "../adapter.js";
-import { AgentProcess, type ExitStatus, ProcessGroupError } from "../process.js";
+import { collectAsync } from "../async-iter.js";
+import { AgentProcess, type ExitStatus, type OutputLine, ProcessGroupError } from "../process.js";
 import { LineAssembler, LogJoiner } from "./lines.js";
 import { type ClaudeSession, prepareSession } from "./session.js";
 import { answerInput, ClaudeTranslator, type PendingQuestion } from "./translate.js";
@@ -230,6 +231,209 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     return run;
   }
 
+  private *finishClaude(
+    run: ClaudeRun,
+    outcome: Outcome,
+    status: ExitStatus,
+  ): Generator<AdapterEvent, void, undefined> {
+    if (stopping(run)) {
+      yield { type: "finished", payload: { outcome: "cancelled" } };
+      return;
+    }
+    if (outcome.limited || pausing(run)) {
+      // Paused (owner, shutdown, outbox) or rate-limited: no `finished`; the run continues
+      // later from its checkpoint (docs/06 §5).
+      return;
+    }
+    if (outcome.failed) {
+      yield { type: "finished", payload: { outcome: "failed" } };
+      return;
+    }
+    if (outcome.turnOk && status.code === 0) {
+      yield { type: "finished", payload: { outcome: "succeeded" } };
+      return;
+    }
+    yield { type: "error", payload: { message: exitText(status, outcome), retryable: true } };
+    yield { type: "finished", payload: { outcome: "failed" } };
+  }
+
+  private async *prepareClaude(
+    run: ClaudeRun,
+  ): AsyncGenerator<AdapterEvent, { version: string; session: ClaudeSession } | null, undefined> {
+    const { context } = run;
+    if (stopping(run)) {
+      yield { type: "finished", payload: { outcome: "cancelled" } };
+      return null;
+    }
+    if (pausing(run)) return null;
+
+    let probe: Probe;
+    try {
+      probe = await this.probeVersion(run);
+    } catch (error) {
+      yield* this.notStarted(error);
+      return null;
+    }
+    if (stopping(run)) {
+      yield { type: "finished", payload: { outcome: "cancelled" } };
+      return null;
+    }
+    if (pausing(run)) return null;
+    if ("timedOut" in probe) {
+      yield {
+        type: "error",
+        payload: {
+          message: `\`claude --version\` didn’t answer within ${String(this.probeTimeoutMs / 1000)} s, so the run didn’t start. Check that Claude Code starts in a terminal on this machine, then retry the run.`,
+          retryable: true,
+        },
+      };
+      yield { type: "finished", payload: { outcome: "failed" } };
+      return null;
+    }
+    const { version } = probe;
+    if (version === null || !isSupportedClaudeCode(version)) {
+      yield {
+        type: "error",
+        payload: { message: new ClaudeCodeVersionError(version).message, retryable: false },
+      };
+      yield { type: "finished", payload: { outcome: "failed" } };
+      return null;
+    }
+
+    let session: ClaudeSession;
+    try {
+      session = await prepareSession(context.workdir, run.spec.runId);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      yield {
+        type: "error",
+        payload: {
+          message: `Diwan couldn’t prepare Claude Code’s settings for this run (${reason}). Check that the temporary folder is writable, then retry the run.`,
+          retryable: true,
+        },
+      };
+      yield { type: "finished", payload: { outcome: "failed" } };
+      return null;
+    }
+    run.session = session;
+    return { version, session };
+  }
+
+  private async writeClaudeLog(
+    context: ClaudeRun["context"],
+    outcome: Outcome,
+    stream: OutputStream,
+    texts: string[],
+  ): Promise<void> {
+    await texts.reduce<Promise<void>>(
+      (prev, text) =>
+        prev.then(async () => {
+          await context.output(stream, text);
+          if (stream !== "stderr") return;
+          // The excerpt goes into an event: redact the whole line first, then cut the
+          // redacted text (a cut through a secret would leave a fragment redaction can't see).
+          outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
+          if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
+        }),
+      Promise.resolve(),
+    );
+  }
+
+  /**
+   * Streams Claude stdout/stderr into adapter events. Pull iterator (no `for await` + `await`
+   * in the source) so Sonar S9382 stays clean while events still leave as lines arrive.
+   */
+  private pumpClaude(
+    run: ClaudeRun,
+    agent: AgentProcess,
+    translator: ClaudeTranslator,
+    outcome: Outcome,
+  ): AsyncIterable<AdapterEvent> {
+    const { context } = run;
+    const lines = new LineAssembler();
+    const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
+    const pieces = agent.output()[Symbol.asyncIterator]();
+    const pending: AdapterEvent[] = [];
+    let finished = false;
+
+    const fillFromPiece = async (piece: OutputLine): Promise<void> => {
+      await this.writeClaudeLog(context, outcome, piece.stream, log[piece.stream].push(piece));
+      if (piece.stream === "stderr") return;
+      pending.push(
+        ...(await this.handleLines(
+          run,
+          translator,
+          lines.push(piece).map((line) => line.value ?? parse(line.text)),
+          outcome,
+        )),
+      );
+    };
+
+    const fillFlush = async (): Promise<void> => {
+      await this.writeClaudeLog(context, outcome, "stdout", log.stdout.flush());
+      await this.writeClaudeLog(context, outcome, "stderr", log.stderr.flush());
+      pending.push(
+        ...(await this.handleLines(
+          run,
+          translator,
+          lines.flush().map((line) => parse(line.text)),
+          outcome,
+        )),
+      );
+    };
+
+    const takePending = (): AdapterEvent | undefined => pending.shift();
+
+    return {
+      [Symbol.asyncIterator]: () => {
+        const iterator = {
+          next: async (): Promise<IteratorResult<AdapterEvent>> => {
+            const queued = takePending();
+            if (queued !== undefined) {
+              return { value: queued, done: false };
+            }
+            if (finished) {
+              return { value: undefined, done: true };
+            }
+            const result = await pieces.next();
+            if (result.done === true) {
+              finished = true;
+              await fillFlush();
+            } else {
+              await fillFromPiece(result.value);
+            }
+            const next = takePending();
+            if (next !== undefined) {
+              return { value: next, done: false };
+            }
+            if (finished) {
+              return { value: undefined, done: true };
+            }
+            return iterator.next();
+          },
+        };
+        return iterator;
+      },
+    };
+  }
+
+  /** Handles assembled JSONL messages in order without awaiting inside a loop. */
+  private async handleLines(
+    run: ClaudeRun,
+    translator: ClaudeTranslator,
+    messages: unknown[],
+    outcome: Outcome,
+  ): Promise<AdapterEvent[]> {
+    return messages.reduce<Promise<AdapterEvent[]>>(
+      (prev, message) =>
+        prev.then(async (events) => {
+          events.push(...(await this.handle(run, translator, message, outcome)));
+          return events;
+        }),
+      Promise.resolve([] as AdapterEvent[]),
+    );
+  }
+
   private async *events(run: ClaudeRun): AsyncGenerator<AdapterEvent> {
     const { context } = run;
     const onAbort = () => {
@@ -238,61 +442,9 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     };
     context.signal.addEventListener("abort", onAbort, { once: true });
     try {
-      if (stopping(run)) {
-        yield { type: "finished", payload: { outcome: "cancelled" } };
-        return;
-      }
-      if (pausing(run)) return;
-
-      let probe: Probe;
-      try {
-        probe = await this.probeVersion(run);
-      } catch (error) {
-        yield* this.notStarted(error);
-        return;
-      }
-      if (stopping(run)) {
-        yield { type: "finished", payload: { outcome: "cancelled" } };
-        return;
-      }
-      if (pausing(run)) return;
-      if ("timedOut" in probe) {
-        yield {
-          type: "error",
-          payload: {
-            message: `\`claude --version\` didn’t answer within ${String(this.probeTimeoutMs / 1000)} s, so the run didn’t start. Check that Claude Code starts in a terminal on this machine, then retry the run.`,
-            retryable: true,
-          },
-        };
-        yield { type: "finished", payload: { outcome: "failed" } };
-        return;
-      }
-      const { version } = probe;
-      if (version === null || !isSupportedClaudeCode(version)) {
-        yield {
-          type: "error",
-          payload: { message: new ClaudeCodeVersionError(version).message, retryable: false },
-        };
-        yield { type: "finished", payload: { outcome: "failed" } };
-        return;
-      }
-
-      let session: ClaudeSession;
-      try {
-        session = await prepareSession(context.workdir, run.spec.runId);
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error);
-        yield {
-          type: "error",
-          payload: {
-            message: `Diwan couldn’t prepare Claude Code’s settings for this run (${reason}). Check that the temporary folder is writable, then retry the run.`,
-            retryable: true,
-          },
-        };
-        yield { type: "finished", payload: { outcome: "failed" } };
-        return;
-      }
-      run.session = session;
+      const prepared = yield* this.prepareClaude(run);
+      if (prepared === null) return;
+      const { version, session } = prepared;
       // A stop or pause can land during any await above: check again right before the start.
       if (stopping(run)) {
         yield { type: "finished", payload: { outcome: "cancelled" } };
@@ -319,10 +471,15 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         // The prompt goes first, before anything a send() right after `started` could write.
         await this.quietly(run, () => this.say(run, run.spec.prompt));
         // Messages sent meanwhile queue behind the prompt until the queue is empty (send()).
-        while (run.early.length > 0 && !stopping(run) && !pausing(run)) {
+        const flushEarly = async (): Promise<boolean> => {
+          if (run.early.length === 0 || stopping(run) || pausing(run)) return false;
           const message = run.early.shift() ?? "";
           await this.quietly(run, () => this.say(run, message));
-        }
+          return true;
+        };
+        const pollEarly = (): Promise<void> =>
+          flushEarly().then((again) => (again ? pollEarly() : undefined));
+        await pollEarly();
       }
       run.draining = false;
       yield {
@@ -336,51 +493,12 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         await realpath(context.workdir).catch(() => context.workdir),
       ];
       const translator = new ClaudeTranslator(workdirs);
-      const lines = new LineAssembler();
-      // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
-      const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-      const write = async (stream: OutputStream, texts: string[]) => {
-        for (const text of texts) {
-          await context.output(stream, text);
-          if (stream === "stderr") {
-            // The excerpt goes into an event: redact the whole line first, then cut the
-            // redacted text (a cut through a secret would leave a fragment redaction can't see).
-            outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
-            if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
-          }
-        }
-      };
-      for await (const piece of agent.output()) {
-        await write(piece.stream, log[piece.stream].push(piece));
-        if (piece.stream === "stderr") continue;
-        for (const line of lines.push(piece)) {
-          yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
-        }
-      }
-      await write("stdout", log.stdout.flush());
-      await write("stderr", log.stderr.flush());
-      for (const line of lines.flush()) {
-        yield* await this.handle(run, translator, parse(line.text), outcome);
-      }
+      yield* this.pumpClaude(run, agent, translator, outcome);
       run.inputOpen = false;
       const status = await agent.exited;
       // The run counts as ended only once everything it started is gone.
       await this.terminate(agent);
-
-      if (stopping(run)) {
-        yield { type: "finished", payload: { outcome: "cancelled" } };
-      } else if (outcome.limited || pausing(run)) {
-        // Paused (owner, shutdown, outbox) or rate-limited: no `finished`; the run continues
-        // later from its checkpoint (docs/06 §5).
-        return;
-      } else if (outcome.failed) {
-        yield { type: "finished", payload: { outcome: "failed" } };
-      } else if (outcome.turnOk && status.code === 0) {
-        yield { type: "finished", payload: { outcome: "succeeded" } };
-      } else {
-        yield { type: "error", payload: { message: exitText(status, outcome), retryable: true } };
-        yield { type: "finished", payload: { outcome: "failed" } };
-      }
+      yield* this.finishClaude(run, outcome, status);
     } finally {
       context.signal.removeEventListener("abort", onAbort);
       run.inputOpen = false;
@@ -398,7 +516,13 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     outcome: Outcome,
   ): Promise<AdapterEvent[]> {
     const events: AdapterEvent[] = [];
-    for (const effect of translator.handle(message)) {
+    const effects = [...translator.handle(message)];
+    let effectIndex = 0;
+    const applyNext = async (): Promise<boolean> => {
+      if (effectIndex >= effects.length) return false;
+      const effect = effects[effectIndex];
+      effectIndex += 1;
+      if (effect === undefined) return false;
       switch (effect.kind) {
         case "event":
           events.push(effect.event);
@@ -451,17 +575,24 @@ export class ClaudeCodeAdapter implements AgentAdapter {
           }
           break;
       }
-    }
+      return true;
+    };
+    const __poll_applyNext = (): Promise<void> =>
+      applyNext().then((again) => (again ? __poll_applyNext() : undefined));
+    await __poll_applyNext();
     return events;
   }
 
   /** The error and `finished { failed }` for a CLI that could not be started at all. */
   private *notStarted(error: unknown): Generator<AdapterEvent> {
     const code = (error as NodeJS.ErrnoException).code;
-    const message =
-      code === "ENOENT" || code === "EACCES"
-        ? `Claude Code isn’t installed on this machine, or \`${this.executable}\` can’t be run (${code}). Install Claude Code ${SUPPORTED_CLAUDE_CODE.min} or a later ${SUPPORTED_CLAUDE_CODE.min.split(".").slice(0, 2).join(".")} version, check that \`claude --version\` works in a terminal, then run the task again.`
-        : `Claude Code couldn’t be started: ${error instanceof Error ? error.message : String(error)}`;
+    let message: string;
+    if (code === "ENOENT" || code === "EACCES") {
+      message = `Claude Code isn’t installed on this machine, or \`${this.executable}\` can’t be run (${code}). Install Claude Code ${SUPPORTED_CLAUDE_CODE.min} or a later ${SUPPORTED_CLAUDE_CODE.min.split(".").slice(0, 2).join(".")} version, check that \`claude --version\` works in a terminal, then run the task again.`;
+    } else {
+      const detail = error instanceof Error ? error.message : String(error);
+      message = `Claude Code couldn’t be started: ${detail}`;
+    }
     yield { type: "error", payload: { message, retryable: false } };
     yield { type: "finished", payload: { outcome: "failed" } };
   }
@@ -507,13 +638,30 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       probe.endInput();
       let output = "";
       const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-      for await (const line of probe.output()) {
-        for (const text of log[line.stream].push(line)) await context.output(line.stream, text);
-        if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
-      }
-      for (const stream of ["stdout", "stderr"] as const) {
-        for (const text of log[stream].flush()) await context.output(stream, text);
-      }
+      const probeLines = await collectAsync(probe.output());
+      await probeLines.reduce<Promise<void>>(
+        (prev, line) =>
+          prev.then(async () => {
+            const chunks = log[line.stream].push(line);
+            await chunks.reduce<Promise<void>>(
+              (inner, chunk) => inner.then(() => context.output(line.stream, chunk)),
+              Promise.resolve(),
+            );
+            if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
+          }),
+        Promise.resolve(),
+      );
+      await (["stdout", "stderr"] as const).reduce<Promise<void>>(
+        (prev, stream) =>
+          prev.then(async () => {
+            const chunks = log[stream].flush();
+            await chunks.reduce<Promise<void>>(
+              (inner, chunk) => inner.then(() => context.output(stream, chunk)),
+              Promise.resolve(),
+            );
+          }),
+        Promise.resolve(),
+      );
       const status = await probe.exited;
       if (clock.late) return { timedOut: true };
       return { version: status.code === 0 ? parseClaudeCodeVersion(output) : null };

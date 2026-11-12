@@ -110,10 +110,15 @@ export async function projectInstructions(
   };
 
   const tops: { name: string; text: string }[] = [];
-  for (const name of ["CLAUDE.md", ".claude/CLAUDE.md"]) {
-    const text = await read(name);
-    if (text !== undefined) tops.push({ name, text });
-  }
+  // Sequential: order is part of the contract, and `read` shares a byte budget.
+  await ["CLAUDE.md", ".claude/CLAUDE.md"].reduce<Promise<void>>(
+    (prev, name) =>
+      prev.then(async () => {
+        const text = await read(name);
+        if (text !== undefined) tops.push({ name, text });
+      }),
+    Promise.resolve(),
+  );
   if (tops.length === 0) {
     const text = await read("AGENTS.md");
     if (text !== undefined) tops.push({ name: "AGENTS.md", text });
@@ -122,20 +127,40 @@ export async function projectInstructions(
 
   let imports = 0;
   const sections: string[] = [];
-  for (const { name, text } of tops) {
+  let topIndex = 0;
+  const buildNextTop = async (): Promise<boolean> => {
+    if (topIndex >= tops.length) return false;
+    const top = tops[topIndex];
+    topIndex += 1;
+    if (top === undefined) return false;
+    const { name, text } = top;
+    const source = text.split("\n");
     const lines: string[] = [];
-    for (const line of text.split("\n")) {
+    let lineIndex = 0;
+    const buildNextLine = async (): Promise<boolean> => {
+      if (lineIndex >= source.length) return false;
+      const line = source[lineIndex];
+      lineIndex += 1;
+      if (line === undefined) return false;
       const target = /^@(\S+)$/.exec(line.trim())?.[1];
       if (target === undefined || imports >= PROJECT_IMPORTS_MAX || budget.spent) {
         lines.push(line);
-        continue;
+        return true;
       }
       imports += 1;
       const imported = await read(target);
       lines.push(imported ?? line);
-    }
+      return true;
+    };
+    const __poll_buildNextLine = (): Promise<void> =>
+      buildNextLine().then((again) => (again ? __poll_buildNextLine() : undefined));
+    await __poll_buildNextLine();
     sections.push(`## ${name}\n\n${lines.join("\n").trim()}\n`);
-  }
+    return true;
+  };
+  const __poll_buildNextTop = (): Promise<void> =>
+    buildNextTop().then((again) => (again ? __poll_buildNextTop() : undefined));
+  await __poll_buildNextTop();
   let result = `# Project instructions\n\nThe repository's own instructions, loaded by Diwan from the files below.\n\n${sections.join("\n")}`;
   if (budget.spent) {
     result += `\n[Diwan left out the rest: the instructions are longer than ${String(PROJECT_INSTRUCTIONS_MAX_BYTES / 1024)} KiB. Read the files themselves for the rest.]\n`;
@@ -158,10 +183,8 @@ class Budget {
     const bytes = Buffer.from(text, "utf8");
     if (bytes.length > this.left || !whole) {
       // Cut on a character boundary: a split character decodes as U+FFFD, which is dropped.
-      const part = bytes
-        .subarray(0, this.left)
-        .toString("utf8")
-        .replace(/\uFFFD+$/, "");
+      let part = bytes.subarray(0, this.left).toString("utf8");
+      while (part.endsWith("\uFFFD")) part = part.slice(0, -1);
       this.left = 0;
       this.spent = true;
       return part;

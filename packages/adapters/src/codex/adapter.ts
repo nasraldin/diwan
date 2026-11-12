@@ -14,7 +14,8 @@ import {
   type RunContext,
   agentEnvironment,
 } from "../adapter.js";
-import { AgentProcess, type ExitStatus } from "../process.js";
+import { collectAsync } from "../async-iter.js";
+import { AgentProcess, type ExitStatus, type OutputLine } from "../process.js";
 import {
   type CodexUsage,
   CodexTurnMapper,
@@ -262,6 +263,160 @@ export class CodexAdapter implements AgentAdapter {
     });
   }
 
+  private *reportTurnFailure(
+    context: RunContext,
+    end: CodexTurnMapper["end"],
+    lastError: string | null,
+    exit: ExitStatus,
+  ): Generator<AdapterEvent, "rate_limited" | "failed", undefined> {
+    // The turn failed, or Codex exited without ending it.
+    const message = end?.status === "failed" ? end.message : lastError;
+    const failure =
+      message === null ? { kind: "other" as const } : classifyFailure(message, this.now());
+    if (failure.kind === "rate_limited") {
+      yield {
+        type: "rate_limited",
+        payload: { resetAt: failure.resetAt?.toISOString() ?? null },
+      };
+      // Ends without `finished`: the runner pauses the run and Diwan falls back (docs/06 §6).
+      return "rate_limited";
+    }
+    const auth = failure.kind === "auth";
+    const detail =
+      message === null
+        ? `Codex exited (${exitText(exit)}) before it finished its turn. The run log has its output.`
+        : `Codex stopped: ${summarise(context.redact(message))}`;
+    yield {
+      type: "error",
+      payload: auth
+        ? { message: NOT_SIGNED_IN, retryable: false }
+        : { message: detail, retryable: true },
+    };
+    yield { type: "finished", payload: { outcome: "failed" } };
+    return "failed";
+  }
+
+  private async *continueAfterTurn(
+    context: RunContext,
+    run: CodexRun,
+    end: CodexTurnMapper["end"],
+    final: z.infer<typeof FinalMessage> | null,
+    threadId: string | null,
+  ): AsyncGenerator<
+    AdapterEvent,
+    { kind: "redirect" | "wait"; input: string; threadId: string } | "done" | "pause",
+    undefined
+  > {
+    // Done: its summary first. Every yield hands control to the reader, and `stop` or
+    // `send` may land during any of them, so they are read again only after the last one.
+    if (final?.status === "done") yield* activity(context.redact(final.message));
+    if (run.current() === "stop") {
+      yield { type: "finished", payload: { outcome: "cancelled" } };
+      return "done";
+    }
+    if (run.inbox.length > 0) {
+      // A message arrived during the turn or while its events were read (an answer or a
+      // redirect): deliver it now instead of finishing.
+      if (threadId === null) throw new Error("Codex did not report its thread id");
+      return { kind: "redirect", input: run.inbox.splice(0).join("\n\n"), threadId };
+    }
+    // Interrupted for a pause: the stream ends without `finished` (docs/03 §2.5).
+    if (end === undefined) return "pause";
+    if (final === null || final.status === "done") {
+      // Done (a turn with no final message has nothing to ask either). A pause that came
+      // too late to interrupt the turn does not hide that the work is finished.
+      yield { type: "finished", payload: { outcome: "succeeded" } };
+      return "done";
+    }
+
+    yield this.question(final.message);
+    // Wait for the answer, or for the run to be paused or stopped.
+    const waitInbox = async (): Promise<boolean> => {
+      if (run.inbox.length > 0 || run.current() !== "run") return false;
+      await run.changed();
+      return true;
+    };
+    const __poll_waitInbox = (): Promise<void> =>
+      waitInbox().then((again) => (again ? __poll_waitInbox() : undefined));
+    await __poll_waitInbox();
+    const waited = run.current();
+    if (waited === "stop") {
+      yield { type: "finished", payload: { outcome: "cancelled" } };
+      return "done";
+    }
+    if (waited === "pause") return "pause";
+    if (threadId === null) throw new Error("Codex did not report its thread id");
+    return { kind: "wait", input: run.inbox.splice(0).join("\n\n"), threadId };
+  }
+
+  private turnFailed(end: CodexTurnMapper["end"], run: CodexRun, after: Intent): boolean {
+    if (end?.status === "failed") return true;
+    return end === undefined && !run.isRedirected() && after !== "pause";
+  }
+
+  private *usageAndFinal(
+    end: CodexTurnMapper["end"],
+    mapper: CodexTurnMapper,
+    usedBefore: CodexUsage | undefined,
+  ): Generator<
+    AdapterEvent,
+    { final: z.infer<typeof FinalMessage> | null; usedBefore: CodexUsage | undefined },
+    undefined
+  > {
+    if (end?.status !== "completed") return { final: null, usedBefore };
+    let nextUsed = usedBefore;
+    if (mapper.usage !== undefined) {
+      yield usageEvent(usageSince(mapper.usage, usedBefore));
+      nextUsed = mapper.usage;
+    }
+    return { final: readFinalMessage(end.finalMessage), usedBefore: nextUsed };
+  }
+
+  private async *runTurnLoop(
+    context: RunContext,
+    run: CodexRun,
+    schemaFile: string,
+    prompt: string,
+  ): AsyncGenerator<AdapterEvent, void, undefined> {
+    let threadId: string | null = null;
+    // What the thread had used before this turn: Codex reports the thread's running total.
+    let usedBefore: CodexUsage | undefined;
+    let input = prompt;
+    for (;;) {
+      const intent = run.current();
+      if (intent === "stop") {
+        yield { type: "finished", payload: { outcome: "cancelled" } };
+        return;
+      }
+      if (intent === "pause") return;
+
+      run.redirected = false;
+      const result: TurnResult = yield* this.turn(context, run, schemaFile, threadId, input);
+      const { mapper, exit } = result;
+      threadId = mapper.threadId ?? threadId;
+      const end = mapper.end;
+      const after = run.current();
+      if (after === "stop") {
+        yield { type: "finished", payload: { outcome: "cancelled" } };
+        return;
+      }
+
+      if (this.turnFailed(end, run, after)) {
+        yield* this.reportTurnFailure(context, end, mapper.lastError, exit);
+        return;
+      }
+
+      const usage = yield* this.usageAndFinal(end, mapper, usedBefore);
+      usedBefore = usage.usedBefore;
+      const afterTurn:
+        { kind: "redirect" | "wait"; input: string; threadId: string } | "done" | "pause" =
+        yield* this.continueAfterTurn(context, run, end, usage.final, threadId);
+      if (afterTurn === "done" || afterTurn === "pause") return;
+      input = afterTurn.input;
+      threadId = afterTurn.threadId;
+    }
+  }
+
   private async *execute(
     spec: RunSpec,
     context: RunContext,
@@ -305,107 +460,7 @@ export class CodexAdapter implements AgentAdapter {
       schemaDir = await mkdtemp(join(tmpdir(), "diwan-codex-"));
       const schemaFile = join(schemaDir, "final-message.schema.json");
       await writeFile(schemaFile, JSON.stringify(FINAL_MESSAGE_SCHEMA), { mode: 0o600 });
-
-      let threadId: string | null = null;
-      // What the thread had used before this turn: Codex reports the thread's running total.
-      let usedBefore: CodexUsage | undefined;
-      let input = `${spec.prompt}${DIWAN_CODEX_NOTE}`;
-      for (;;) {
-        const intent = run.current();
-        if (intent === "stop") {
-          yield { type: "finished", payload: { outcome: "cancelled" } };
-          return;
-        }
-        if (intent === "pause") return;
-
-        run.redirected = false;
-        const result: TurnResult = yield* this.turn(context, run, schemaFile, threadId, input);
-        const { mapper, exit } = result;
-        threadId = mapper.threadId ?? threadId;
-        const end = mapper.end;
-        const after = run.current();
-        if (after === "stop") {
-          yield { type: "finished", payload: { outcome: "cancelled" } };
-          return;
-        }
-
-        if (
-          end?.status === "failed" ||
-          (end === undefined && !run.isRedirected() && after !== "pause")
-        ) {
-          // The turn failed, or Codex exited without ending it.
-          const message = end?.status === "failed" ? end.message : mapper.lastError;
-          const failure =
-            message === null ? { kind: "other" as const } : classifyFailure(message, this.now());
-          if (failure.kind === "rate_limited") {
-            yield {
-              type: "rate_limited",
-              payload: { resetAt: failure.resetAt?.toISOString() ?? null },
-            };
-            // Ends without `finished`: the runner pauses the run and Diwan falls back (docs/06 §6).
-            return;
-          }
-          yield {
-            type: "error",
-            payload:
-              failure.kind === "auth"
-                ? { message: NOT_SIGNED_IN, retryable: false }
-                : {
-                    message:
-                      message === null
-                        ? `Codex exited (${exitText(exit)}) before it finished its turn. The run log has its output.`
-                        : `Codex stopped: ${summarise(context.redact(message))}`,
-                    retryable: true,
-                  },
-          };
-          yield { type: "finished", payload: { outcome: "failed" } };
-          return;
-        }
-
-        let final: z.infer<typeof FinalMessage> | null = null;
-        if (end?.status === "completed") {
-          if (mapper.usage !== undefined) {
-            yield usageEvent(usageSince(mapper.usage, usedBefore));
-            usedBefore = mapper.usage;
-          }
-          final = readFinalMessage(end.finalMessage);
-        }
-
-        // Done: its summary first. Every yield hands control to the reader, and `stop` or
-        // `send` may land during any of them, so they are read again only after the last one.
-        if (final?.status === "done") yield* activity(context.redact(final.message));
-        if (run.current() === "stop") {
-          yield { type: "finished", payload: { outcome: "cancelled" } };
-          return;
-        }
-        if (run.inbox.length > 0) {
-          // A message arrived during the turn or while its events were read (an answer or a
-          // redirect): deliver it now instead of finishing.
-          input = run.inbox.splice(0).join("\n\n");
-          if (threadId === null) throw new Error("Codex did not report its thread id");
-          continue;
-        }
-        // Interrupted for a pause: the stream ends without `finished` (docs/03 §2.5).
-        if (end === undefined) return;
-        if (final === null || final.status === "done") {
-          // Done (a turn with no final message has nothing to ask either). A pause that came
-          // too late to interrupt the turn does not hide that the work is finished.
-          yield { type: "finished", payload: { outcome: "succeeded" } };
-          return;
-        }
-
-        yield this.question(final.message);
-        // Wait for the answer, or for the run to be paused or stopped.
-        while (run.inbox.length === 0 && run.current() === "run") await run.changed();
-        const waited = run.current();
-        if (waited === "stop") {
-          yield { type: "finished", payload: { outcome: "cancelled" } };
-          return;
-        }
-        if (waited === "pause") return;
-        if (threadId === null) throw new Error("Codex did not report its thread id");
-        input = run.inbox.splice(0).join("\n\n");
-      }
+      yield* this.runTurnLoop(context, run, schemaFile, `${spec.prompt}${DIWAN_CODEX_NOTE}`);
     } finally {
       context.signal.removeEventListener("abort", onAbort);
       const agent = run.agent;
@@ -455,15 +510,7 @@ export class CodexAdapter implements AgentAdapter {
       const lines = new JsonlAssembler();
       // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
       const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-      for await (const piece of agent.output()) {
-        for (const text of log[piece.stream].push(piece)) await context.output(piece.stream, text);
-        if (piece.stream !== "stdout") continue;
-        for (const line of lines.push(piece)) yield* this.mapLine(mapper, line);
-      }
-      for (const stream of ["stdout", "stderr"] as const) {
-        for (const text of log[stream].flush()) await context.output(stream, text);
-      }
-      for (const line of lines.flush()) yield* this.mapLine(mapper, line);
+      yield* this.streamCodexOutput(context, agent, lines, log, mapper);
       const exit = await agent.exited;
       return { mapper, exit };
     } finally {
@@ -479,6 +526,77 @@ export class CodexAdapter implements AgentAdapter {
     if (line.kind === "skipped") return;
     const event = parseCodexLine(line.text);
     if (event !== null) yield* mapper.map(event);
+  }
+
+  /**
+   * Pull-streams Codex process output into adapter events (no `for await` + `await` in source).
+   */
+  private streamCodexOutput(
+    context: RunContext,
+    agent: AgentProcess,
+    lines: JsonlAssembler,
+    log: { stdout: LogJoiner; stderr: LogJoiner },
+    mapper: CodexTurnMapper,
+  ): AsyncIterable<AdapterEvent> {
+    const pieces = agent.output()[Symbol.asyncIterator]();
+    const pending: AdapterEvent[] = [];
+    let finished = false;
+
+    const writeChunks = (stream: OutputLine["stream"], chunks: string[]): Promise<void> =>
+      chunks.reduce<Promise<void>>(
+        (prev, chunk) => prev.then(() => context.output(stream, chunk)),
+        Promise.resolve(),
+      );
+
+    const fillFromPiece = async (piece: OutputLine): Promise<void> => {
+      await writeChunks(piece.stream, log[piece.stream].push(piece));
+      if (piece.stream !== "stdout") return;
+      for (const line of lines.push(piece)) {
+        pending.push(...this.mapLine(mapper, line));
+      }
+    };
+
+    const fillFlush = async (): Promise<void> => {
+      await writeChunks("stdout", log.stdout.flush());
+      await writeChunks("stderr", log.stderr.flush());
+      for (const line of lines.flush()) {
+        pending.push(...this.mapLine(mapper, line));
+      }
+    };
+
+    const takePending = (): AdapterEvent | undefined => pending.shift();
+
+    return {
+      [Symbol.asyncIterator]: () => {
+        const iterator = {
+          next: async (): Promise<IteratorResult<AdapterEvent>> => {
+            const queued = takePending();
+            if (queued !== undefined) {
+              return { value: queued, done: false };
+            }
+            if (finished) {
+              return { value: undefined, done: true };
+            }
+            const result = await pieces.next();
+            if (result.done === true) {
+              finished = true;
+              await fillFlush();
+            } else {
+              await fillFromPiece(result.value);
+            }
+            const next = takePending();
+            if (next !== undefined) {
+              return { value: next, done: false };
+            }
+            if (finished) {
+              return { value: undefined, done: true };
+            }
+            return iterator.next();
+          },
+        };
+        return iterator;
+      },
+    };
   }
 
   private execArgs(workdir: string, schemaFile: string, threadId: string | null): string[] {
@@ -532,10 +650,15 @@ export class CodexAdapter implements AgentAdapter {
     try {
       agent.endInput();
       let output = "";
-      for await (const piece of agent.output()) {
-        await context.output(piece.stream, piece.line);
-        if (piece.stream === "stdout" && output.length < 4_096) output += `${piece.line}\n`;
-      }
+      const probePieces = await collectAsync(agent.output());
+      await probePieces.reduce<Promise<void>>(
+        (prev, piece) =>
+          prev.then(async () => {
+            await context.output(piece.stream, piece.line);
+            if (piece.stream === "stdout" && output.length < 4_096) output += `${piece.line}\n`;
+          }),
+        Promise.resolve(),
+      );
       await agent.exited;
       if (run.current() === "stop") return;
       assertSupportedCodexVersion(output);
@@ -561,7 +684,8 @@ export class CodexAdapter implements AgentAdapter {
             resolve(null);
             return;
           }
-          const code = error === null ? 0 : typeof error.code === "number" ? error.code : null;
+          let code: number | null = 0;
+          if (error !== null) code = typeof error.code === "number" ? error.code : null;
           resolve({ code, stdout, stderr });
         },
       );

@@ -16,9 +16,6 @@ import {
 export { checkEvent, CONTRACT_PROMPT, fakeCli, startRun } from "./harness.js";
 export type { ContractRun, FakeCli, FakeRecord } from "./harness.js";
 
-/** A fake CLI script (a `.jsonl` file in the fake-cli.ts format) for one scenario. */
-type Script = string;
-
 /**
  * One adapter under the shared contract (docs/13, docs/16 §3: “every adapter implements
  * AgentAdapter and passes the shared contract suite”). The suite is adapter-agnostic: it knows
@@ -38,22 +35,22 @@ export interface AdapterContractSubject {
      * A run that does a little and finishes successfully. The prompt (`CONTRACT_PROMPT`) must
      * reach the CLI (argv or stdin), and the script should check that it was sent.
      */
-    finish: Script;
+    finish: string;
     /** Agent activity; `expect` lists events that must appear in this order (partial match). */
-    activity: { script: Script; expect: AdapterEvent[] };
+    activity: { script: string; expect: AdapterEvent[] };
     /**
      * The agent asks the owner a question, waits for `answer` (the script should check that it
      * arrived), then finishes successfully. `null` only for a CLI with no way to ask the owner
      * while it runs; the cases that need it are then skipped, visibly.
      */
-    question: { script: Script; answer: string; text: string | RegExp } | null;
+    question: { script: string; answer: string; text: string | RegExp } | null;
     /**
      * Exactly these `usage` events, in order: each is the usage since the previous one. The
      * script must report usage at least twice (two turns, or cumulative totals that grow), so
      * the delta rule is really exercised.
      */
     usage: {
-      script: Script;
+      script: string;
       expect: RunUsageDelta[];
       /**
        * For a CLI that reports usage once per turn and can only start another turn when the
@@ -62,26 +59,26 @@ export interface AdapterContractSubject {
       answer?: string;
     };
     /** The provider's usage limit: `rate_limited`, then the stream ends without `finished`. */
-    rateLimited: { script: Script; resetAt: string | null };
+    rateLimited: { script: string; resetAt: string | null };
     /** The agent reports a failure (signed out, say): an `error`, then `finished { failed }`. */
-    agentError: { script: Script; retryable: boolean };
+    agentError: { script: string; retryable: boolean };
     /** The CLI exits with an error code and no final result. */
-    crash: Script;
+    crash: string;
     /** A successful run whose output has a line that is not protocol (not JSON). */
-    malformedLine: Script;
+    malformedLine: string;
     /**
      * A successful run with one stdout line longer than AgentProcess's line limit (1 Mi
      * characters), so it arrives in `cut` pieces; `expect` is the event that line makes.
      */
-    longLine: { script: Script; expect: AdapterEvent };
+    longLine: { script: string; expect: AdapterEvent };
     /** A run that keeps going until it is stopped (`stop`, or the run's abort signal). */
-    cancel: Script;
+    cancel: string;
     /** A CLI that ignores every polite request to stop (`hang`): stop must still end it. */
-    cancelUnresponsive: Script;
+    cancelUnresponsive: string;
     /** A run that keeps going until it is paused. */
-    pause: Script;
+    pause: string;
     /** The CLI reports a version the adapter doesn't support; `null` when it pins none. */
-    unsupportedVersion: Script | null;
+    unsupportedVersion: string | null;
   };
 }
 
@@ -100,7 +97,19 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
   describe(`${subject.name} · adapter contract`, { timeout: 30_000 }, () => {
     const cleanup: (() => Promise<void>)[] = [];
     afterEach(async () => {
-      for (const dispose of cleanup.splice(0).reverse()) await dispose();
+      const disposers = cleanup.splice(0).reverse();
+      let index = 0;
+      const disposeNext = async (): Promise<boolean> => {
+        if (index >= disposers.length) return false;
+        const dispose = disposers[index];
+        index += 1;
+        if (dispose === undefined) return false;
+        await dispose();
+        return true;
+      };
+      const __poll_disposeNext = (): Promise<void> =>
+        disposeNext().then((again) => (again ? __poll_disposeNext() : undefined));
+      await __poll_disposeNext();
     });
 
     async function begin(

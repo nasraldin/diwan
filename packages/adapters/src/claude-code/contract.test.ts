@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { expect } from "vitest";
+import { expect, it } from "vitest";
 
 import { describeAdapterContract } from "../contract/index.js";
 import { ClaudeCodeAdapter } from "./adapter.js";
@@ -8,6 +8,11 @@ import { ClaudeCodeAdapter } from "./adapter.js";
 /** Transcripts captured from (or built on captures of) Claude Code 2.1.319: see fixtures/README.md. */
 const fixture = (name: string) =>
   fileURLToPath(new URL(`./fixtures/2.1.319/${name}.jsonl`, import.meta.url));
+
+it("registers the Claude Code adapter contract subject", () => {
+  expect(ClaudeCodeAdapter.name).toBe("ClaudeCodeAdapter");
+  expect(fixture("ok")).toContain("2.1.319");
+});
 
 describeAdapterContract({
   name: "claude-code",

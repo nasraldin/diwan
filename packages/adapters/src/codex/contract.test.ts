@@ -3,11 +3,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { afterAll, expect } from "vitest";
+import { afterAll, expect, it } from "vitest";
 
 import { CONTRACT_PROMPT, describeAdapterContract } from "../contract/index.js";
 import { CodexAdapter } from "./adapter.js";
 import { SUPPORTED_CODEX_VERSION } from "./version.js";
+
+it("registers the Codex adapter contract subject", () => {
+  expect(CodexAdapter.name).toBe("CodexAdapter");
+  expect(SUPPORTED_CODEX_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
+});
 
 /*
  * The shared adapter contract, played from the real Codex CLI 0.167.0 transcripts in

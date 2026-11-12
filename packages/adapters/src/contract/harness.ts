@@ -49,11 +49,16 @@ export async function fakeCli(script: string): Promise<FakeCli> {
   const folder = await realpath(await mkdtemp(join(tmpdir(), "diwan-fake-cli-")));
   const executable = join(folder, "agent");
   const record = join(folder, "record.jsonl");
-  const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
-  await writeFile(
-    executable,
-    `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(FAKE_CLI)} ${quote(script)} ${quote(record)} "$@"\n`,
-  );
+  const quote = (value: string) => {
+    const escaped = value.replaceAll("'", String.raw`'\''`);
+    return `'${escaped}'`;
+  };
+  const shebang = [
+    "#!/bin/sh",
+    `exec ${quote(process.execPath)} ${quote(FAKE_CLI)} ${quote(script)} ${quote(record)} "$@"`,
+    "",
+  ].join("\n");
+  await writeFile(executable, shebang);
   await chmod(executable, 0o755);
   const read = async (): Promise<FakeRecord> => {
     const text = await readFile(record, "utf8").catch(() => "");
@@ -113,10 +118,14 @@ export async function waitForRecord(
   }
   const deadline = Date.now() + timeoutMs;
   try {
-    for (;;) {
+    let result: Awaited<ReturnType<typeof read>> | undefined;
+    const step = async (): Promise<boolean> => {
       const seen = changes;
       const record = await read();
-      if (ready(record)) return record;
+      if (ready(record)) {
+        result = record;
+        return false;
+      }
       const left = deadline - Date.now();
       if (left <= 0) {
         throw new Error(
@@ -124,7 +133,7 @@ export async function waitForRecord(
         );
       }
       // A change during the read: read again at once. Otherwise wait for one (or the poll).
-      if (changes !== seen) continue;
+      if (changes !== seen) return true;
       await new Promise<void>((resolve) => {
         // Always a bounded look again: a watcher can miss or delay an event (macOS FSEvents
         // under load), and then only the deadline would end the wait. Its notifications only
@@ -136,7 +145,15 @@ export async function waitForRecord(
         };
       });
       wake = undefined;
+      return true;
+    };
+    const __poll_step = (): Promise<void> =>
+      step().then((again) => (again ? __poll_step() : undefined));
+    await __poll_step();
+    if (result === undefined) {
+      throw new Error("the fake CLI's record was never read");
     }
+    return result;
   } finally {
     watcher?.close();
   }
@@ -246,19 +263,31 @@ export async function startRun(
     events,
     next,
     until: async (type, timeoutMs) => {
-      for (;;) {
+      let matched: (typeof events)[number] | undefined;
+      const step = async (): Promise<boolean> => {
+        if (matched !== undefined) return false;
         const event = await next(timeoutMs);
         if (event === undefined) {
           throw new Error(`the stream ended before a ${type} event (events: ${types(events)})`);
         }
-        if (event.type === type) return event;
+        if (event.type === type) {
+          matched = event;
+          return false;
+        }
+        return true;
+      };
+      const poll = (): Promise<void> => step().then((again) => (again ? poll() : undefined));
+      await poll();
+      if (matched === undefined) {
+        throw new Error(`the stream ended before a matched event (events: ${types(events)})`);
       }
+      return matched;
     },
     rest: async (timeoutMs) => {
       const start = events.length;
-      while ((await next(timeoutMs)) !== undefined) {
-        // collecting
-      }
+      const collect = async (): Promise<boolean> => (await next(timeoutMs)) !== undefined;
+      const poll = (): Promise<void> => collect().then((again) => (again ? poll() : undefined));
+      await poll();
       return events.slice(start);
     },
     dispose: async () => {
@@ -266,12 +295,12 @@ export async function startRun(
       // after a timeout can finish; then close the stream, bounded, since its return() queues
       // behind that read.
       abort.abort();
-      for (const agent of registered) await agent.terminate(1_000).catch(() => undefined);
+      await Promise.all(registered.map((agent) => agent.terminate(1_000).catch(() => undefined)));
       await Promise.race([
         (async () => iterator.return?.())().catch(() => undefined),
         new Promise((resolve) => setTimeout(resolve, 2_000).unref()),
       ]);
-      for (const agent of registered) await agent.terminate(1_000).catch(() => undefined);
+      await Promise.all(registered.map((agent) => agent.terminate(1_000).catch(() => undefined)));
       Reflect.deleteProperty(process.env, RUNNER_ENV_MARKER);
       await rm(workdir, { recursive: true, force: true });
     },

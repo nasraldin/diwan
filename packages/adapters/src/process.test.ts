@@ -188,7 +188,7 @@ describe("AgentProcess", () => {
           ([, signal]) => signal !== 0 && signal !== undefined,
         );
         expect(signals).toEqual([]);
-        expect(kill.mock.calls.length).toBe(0);
+        expect(kill.mock.calls).toHaveLength(0);
       } finally {
         kill.mockRestore();
       }
