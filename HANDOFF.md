@@ -35,10 +35,24 @@
 - `pnpm verify`: 49/49 tasks. Tests: adapters 195 (6 skipped), contracts 354, desktop 450 (42 skipped: the
   macOS-only Electron e2e and Compose suites), i18n 10209, policy 403, runner 144 (1 skipped), server 409,
   tokens 249, ui 66, cli/codehosts/workflows 2 each.
-- Not run here: macOS-only desktop e2e and control-plane integration; Sonar scan (no token in this session).
+## Verify (owner's Mac, macOS arm64, Node 26.13.1, Swift 6.4.2, Xcode 27.2, at eced8ed)
+- `swift test --package-path packages/tokens/swift` (what the blocked `swift tokens` job runs): 7/7.
+- Desktop without `e2e/`: 451 passed, 11 skipped (Compose, opt-in) — including
+  `control-plane.integration.test.ts` 20/20, `guarded.test.ts` 11/11, `teardown.test.ts` 2/2.
+- Compose (`DIWAN_COMPOSE_TEST=1`, Lima Docker 29.9.2, Compose 5.7.1): 11/11; nothing left behind.
+- Desktop e2e (Electron, 31 tests): not run. The Mac's screen was locked, so no window is drawn and the
+  first-run e2e stopped at its first screenshot; stopped cleanly. Needs an unlocked, awake display.
+
+## Open questions
+- `vendor.test.ts` › "downloads, verifies, extracts…" failed once on the Mac in the full parallel run
+  (fetch to its own 127.0.0.1 test server: connect timeout after 10 s), then passed alone (6/6) and in a
+  second full run. The vendor code is unchanged by this branch and passes on Linux. Cause not found: the
+  test's worker was likely starved while the control-plane integration ran, or the Mac's network filter
+  delayed Node (on that Mac Node's `fetch` cannot reach the internet while `curl` can). Watch for it.
 
 ## Next
 1. Owner: in Sonar, settle the await-in-loop rule for sequential loops (quality profile or accept the issues
    with a reason); then a frozen-tree Sonar scan of this branch.
-2. Fix GitHub billing so `swift tokens` (macOS) can run; re-run it.
-3. CI green + review; remove this `HANDOFF.md` before merge.
+2. Desktop e2e on an unlocked Mac (worktree `~/Sources/diwan-wt/pr-64` is ready, vendor cache in place).
+3. Fix GitHub billing so `swift tokens` (macOS) can run in CI; it passes locally (above).
+4. CI green + review; remove this `HANDOFF.md` before merge.
