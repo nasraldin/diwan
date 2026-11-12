@@ -1,0 +1,56 @@
+# DIW-008 · iOS core (iPhone) — design evidence
+
+File: *Diwan — iOS & iPadOS* (`QdwuJKU1XuAwM1mKcXFUMS`). Built on 12 November 2026 through the official Figma MCP (Plugin API) from the published *Diwan — Design System* library: component instances, colour variables and text styles. No Figma Agent, no AI generation, nothing published. Figma session `6f0017f8-2147-4d76-bb0c-388e657aa37f`.
+
+Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark** (columns at x 80, 602, 1124, 1646 inside the section). Frames are iPhone 16 Pro, 402 × 874, named `S<nn> · <Screen> · <State> · <EN|AR> · <Light|Dark>`. Each frame sets the *Color* collection mode (Light or Dark) and the *Language* collection mode (English or العربية), so Arabic frames get Readex Pro through `font/sans` and every text keeps its library style.
+
+## Frames
+
+| Spec | Page | Section | Rows (states) |
+|---|---|---|---|
+| [S12](../../screens/S12-onboarding.md) Pair & sign in | 00 · Pair & sign in (S12) | `18:117` | Welcome (pure brand) · Connect, choose how (step 1 of 4) · Scanning the code · Server address checking · Reachable, sign in (step 2) · Can't reach it · Wrong password · Locked after 5 tries · Face ID offer (step 3) · Notifications before the system asks (step 4) · Paired · Returning, sign in with Face ID — 12 rows, 48 frames |
+| [S01](../../screens/S01-home.md) Home | 01 · Home | `12:104` | Default · Scrolled, Since you last looked expanded · Swipe on an approval · Question answered inline (count 3 → 2) · All clear · Toolbar menu (Pause all) · Pause all confirm · Paused · Offline · Still setting up (checklist, continue on your Mac) — 10 rows, 40 frames |
+| [S06](../../screens/S06-notifications.md) Inbox | 02 · Inbox | `20:4980` | Needs you · Swipe · Reply inline · Multi-select, approve low-risk together · Updates with a collapsed thread · Info · Delivery details (long-press) · Empty · Quiet hours · Offline · Pull to refresh — 11 rows, 44 frames |
+| [S05](../../screens/S05-approval.md) Approval | 03 · Approval flow | `22:73` | Medium sheet (high risk) · Large sheet with evidence and files · Face ID confirming · Approved (toast, count 3 → 2) · Deny with a required note · Always allow here (the rule and a dry run) · Low risk without Face ID · Decided elsewhere · Expired — 9 rows, 36 frames |
+| [S04](../../screens/S04-run.md) Run | 04 · Live run | `24:73` | Timeline running · Waiting for an answer · Files changed · File diff · Stop confirm · Handed off (finished, no composer) · Paused · Failed with Retry and the log tail — 8 rows, 32 frames |
+| [S16](../../screens/S16-assistant.md) Ask | 10 · Ask (S16) *(new page)* | `25:2926` | Empty with example prompts · Answer with cards, sources and *answered by* · Confirmation card · High risk with Face ID · Push-to-talk listening · Deep mode thinking · Provider switched · Basic mode — 8 rows, 32 frames |
+
+232 frames in all.
+
+## Decisions
+
+- **Ask** is the D button that sits beside the floating tab bar (the library *Tab Bar*), on Home and Inbox; it opens Ask full screen.
+- **Approval sheet content.** The library *Bottom Sheet* has a placeholder content slot. The real content (risk, *Why it needs you* policy line, evidence, files) is laid over that slot, which is emptied. Sheet titles wrap; the sheet stays anchored to the bottom edge.
+- **Face ID.** The library has no Face ID glyph: the Face ID hero uses `Icon/User`, and the system Face ID confirmation is drawn as a glass square over the sheet. The Face ID button keeps the library's own icon.
+- **Question items** in the Inbox show *Answer* and *Open*, never *Deny* (S06 decision).
+- **Inbox badge** on the tab bar follows the screen: 3 by default, 2 after an answer or approval, hidden when nothing needs you.
+- **Setting up on iPhone** is read only: checklist items keep their state but lose their desktop actions, with one note to continue on the Mac (S14 › iOS).
+- **Copy.** “Change request”, never “PR”, including where library defaults said “PR #48” (Push Notification, Bottom Sheet, Swipe Row and Notification Item text was overridden). Arabic lines that start with a Latin key or name start with U+200F; dollar amounts in Arabic text are isolated (U+2066 … U+2069), [19 §4](../../19-voice-and-copy.md#4-arabic--العربية). No Arabic prefix is joined to a Latin word.
+- **Status bar, Dynamic Island cut-out and home indicator** are system chrome, drawn with colour variables (there is no library part for them).
+
+## Library follow-ups (not changed here)
+
+- No **Face ID** icon (`Icon/Face ID`).
+- **Push Notification**, **Notification Item** and **Swipe Row** have fixed text per variant, and their English defaults say “PR #48”. They need text properties (with Arabic ones) and change-request copy.
+- **Bottom Sheet**: default title “Merge PR #48”; the content slot is a fixed-height placeholder (no slot component); the title does not wrap by default.
+- **Chat Bubble** wraps at 420 px and its max width cannot be overridden in an instance: on iPhone the message is resized to 290 px.
+- **Checklist Item** has no read-only (no action) variant for iPhone.
+- There is no iOS **status bar / home indicator** part.
+
+## Pitfalls
+
+- `importStyleByKeyAsync` started failing for every text style of the library half-way through the session (“Unable to create style for key …”), while components, variables and effect styles still imported. `getStyleByIdAsync` also returned null for styles already in use. Workaround: a hidden frame *Builder · text style samples* on the Archive page holds one styled text per style; the builder clones it, which keeps the style. Remove that frame and the shared plugin data keys `diwan/ios-lib`, `diwan/ios-styles` and `diwan/ios-style-samples` when the iOS work is finished.
+- Setting `fontName` on a styled text detaches its style. The first rows set Readex Pro by hand in Arabic frames; they were moved back onto the styles (60 texts on page 00, 80 on page 01) by cloning the matching sample.
+- `node.maxWidth` cannot be overridden in an instance.
+- Reading a property on a returned node (`r.c`) throws in the plugin sandbox; check `r.type` instead.
+
+## Checks
+
+- Every row has its four frames (232 = 58 rows × 4).
+- Screenshots were looked at for at least one EN and one AR frame of each row group (Home rows 0–9, S12 rows 0, 1, 4, 5, 9, 11, Inbox rows 0, 3, 4, 6–8, Approval rows 0, 1, 4, 5, 7, Run rows 0, 1, 3, 5, 7, Ask rows 0, 1, 3, 4, 7). Problems seen were fixed in place: clipped sheet titles, an overflowing policy line, Arabic font overrides, Capsule Arabic labels, chat bubble widths, the desktop actions in the checklist, the Inbox badge on empty and answered states.
+- Screenshots are not committed: the session's network policy blocks figma.com, so images could not be downloaded. Node ids above lead to every frame.
+- Not checked: iPhone SE (375 × 667) fit, Dynamic Type sizes, VoiceOver order. These belong to the implementation task (DIW-303) or a later design pass.
+
+## Builder
+
+[`scripts/ios-lib.js`](scripts/ios-lib.js) is the helper library every row script loaded (see its header for how).

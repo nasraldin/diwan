@@ -21,6 +21,8 @@ Approved on 11 November 2026, not yet designed or built: a model menu built from
 ## iOS
 Floating **Ask** button on Home and Inbox → full-screen chat; push-to-talk voice; same cards; Face ID on high-risk confirmation cards.
 
+
+Design (Figma — iOS & iPadOS › 10 · Ask (S16)), section `25:2926`, every row in the four variants: Empty with prompts · Answer with cards and sources · Confirmation card · High risk with Face ID · Push-to-talk listening · Deep mode thinking · Provider switched · Basic mode. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## Telegram
 Free-text messages to the bot go to the Assistant; actions return inline-keyboard confirmation cards; high-risk actions reply "Open Diwan to confirm".
 

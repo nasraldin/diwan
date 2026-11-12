@@ -26,6 +26,8 @@ Approved on 11 November 2026, not yet designed or built: the rail gains Environm
 ## iOS
 Timeline only (plus Files); composer at bottom; Pause/Stop in toolbar; starting a Live Activity is automatic for runs you open.
 
+
+Design (Figma — iOS & iPadOS › 04 · Live run), section `24:73`, every row in the four variants: Timeline running · Waiting for an answer · Files changed · File diff (LTR in Arabic) · Stop confirm · Handed off · Paused · Failed. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## Arabic
 UI mirrored; terminal, file paths, commands and logs LTR.
 

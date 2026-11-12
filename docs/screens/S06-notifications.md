@@ -11,6 +11,8 @@
 ## iOS Inbox tab
 Same tabs; swipe right = primary (Approve/Answer), swipe left = mark read; multi-select for batch approve (low risk); pull to refresh.
 
+
+Design (Figma — iOS & iPadOS › 02 · Inbox), section `20:4980`, every row in the four variants: Needs you · Swipe · Reply inline · Multi-select · Updates with a collapsed thread · Info · Delivery details (long-press) · Empty · Quiet hours · Offline · Pull to refresh. Question items show *Answer* and *Open* only. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## Notification settings shortcut
 ⋯ → Routing (opens S09 › Notifications).
 

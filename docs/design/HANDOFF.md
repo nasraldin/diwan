@@ -71,7 +71,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - S09 stall-timeout helper (Arabic) was ambiguous: now «يتفقّد ديوان الوكيل إذا مضت هذه المدة دون أي تقدّم». English unchanged: "Diwan checks on an agent that hasn’t made progress for this long".
 
 ## Next
-- Every desktop screen (S01–S12, S14–S16) is designed; S17 is partly designed (DIW-018). Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
+- Every desktop screen (S01–S12, S14–S16) is designed; S17 is partly designed (DIW-018). The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run and Ask ([below](#iphone-core-diw-008-2026-11-12)). Next in the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): Board, Task detail, Usage and Settings on iPhone, S13 system surfaces (DIW-009), then iPad (DIW-013). Android is on hold.
 
 ## Decisions
 - Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
@@ -592,3 +592,18 @@ Each is its own design change, built through the official MCP from library parts
 - New `07.4` (EN/AR): Dynamic Island compact and expanded, Lock Screen Live Activity plus a notification with the character as sender, Home Screen widgets.
 - New `07.5` (EN/AR): Android permission ask, the system *Display over other apps* setting (illustrative), floating over the home screen and over another app, the ongoing notification, and the notification-bubble alternative.
 - Design System follow-ups: add `Device/Android` to Diwan — Mockups (drawn by hand here); add character versions to `Live Activity`, `Widget` and `Push Notification` (the library shows the logo only, so 07.4 uses local compositions in the same style); add a Picture in Picture icon.
+
+## iPhone core (DIW-008, 2026-11-12)
+
+- *Diwan — iOS & iPadOS* had only a cover. It now has the iPhone core, 58 rows × EN/AR × Light/Dark = 232 frames (402 × 874), built through the official MCP from library parts, colour variables and the library's iOS text styles; nothing published. Frame map, decisions and library follow-ups: [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+  - S12 pair and sign in, page *00 · Pair & sign in (S12)* (new), section `18:117`, 12 rows
+  - S01 Home, page *01 · Home*, section `12:104`, 10 rows
+  - S06 Inbox, page *02 · Inbox*, section `20:4980`, 11 rows
+  - S05 Approval sheet, page *03 · Approval flow*, section `22:73`, 9 rows
+  - S04 Run, page *04 · Live run*, section `24:73`, 8 rows
+  - S16 Ask, page *10 · Ask (S16)* (new), section `25:2926`, 8 rows
+- Each frame sets the *Color* and *Language* modes; Arabic text takes Readex Pro from the Language mode, so no text style is detached. Rule for builders: never set `fontName` on a styled text in an Arabic frame.
+- Text-style imports failed mid-session (`importStyleByKeyAsync`: “Unable to create style for key”). The builder clones styled samples from a hidden frame on the Archive page instead. Remove that frame and the shared plugin data `diwan/ios-*` when the iOS work is done.
+- Library follow-ups (not changed): an `Icon/Face ID`; text properties (and change-request copy) for Push Notification, Notification Item and Swipe Row; a wrapping title and a real content slot for Bottom Sheet; a narrower Chat Bubble for iPhone; a read-only Checklist Item; an iOS status bar part.
+- Screenshots are not in the repo: figma.com is blocked from this session's shell. Node ids lead to every frame.
+- **Still to draw on iPhone:** Board (S02) and Task detail (S03), Usage (S08), Settings (S09), S13 system surfaces (DIW-009), the iPhone SE check, then iPad (DIW-013).

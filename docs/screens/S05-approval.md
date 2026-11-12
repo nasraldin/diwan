@@ -17,6 +17,8 @@
 ## iOS
 Bottom sheet (medium/large detents). High risk → Face ID before submit. Success haptic + toast "Merged". Push notification actions: Approve/Deny for low & medium risk only.
 
+
+Design (Figma — iOS & iPadOS › 03 · Approval flow), section `22:73`, every row in the four variants: Medium sheet (high risk) · Large sheet with evidence and files · Face ID confirming · Approved (toast) · Deny with a required note · Always allow here (rule and dry run) · Low risk without Face ID · Decided elsewhere · Expired. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## Telegram / WhatsApp / Email
 Same title, evidence summary and buttons. High-risk → "Open in Diwan" only.
 
