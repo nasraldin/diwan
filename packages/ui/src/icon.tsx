@@ -13,7 +13,7 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "children" | "n
  * *Icon/…* from the Figma library. Decorative by default (`aria-hidden`); its colour is
  * `currentColor`, so the parent sets an `icon/*` token.
  */
-export function Icon({ name, size = 20, ...rest }: IconProps): React.JSX.Element {
+export function Icon({ name, size = 20, ...rest }: Readonly<IconProps>): React.JSX.Element {
   const glyph = ICONS[name];
   return (
     <svg

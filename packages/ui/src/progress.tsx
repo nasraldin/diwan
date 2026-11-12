@@ -12,7 +12,11 @@ export interface ProgressProps {
  * *Progress*: a 4 px track filled from the start side. Decorative: the figure it shows is always
  * written next to it, so it is hidden from assistive technology.
  */
-export function Progress({ value, tone = "Running", className }: ProgressProps): React.JSX.Element {
+export function Progress({
+  value,
+  tone = "Running",
+  className,
+}: Readonly<ProgressProps>): React.JSX.Element {
   const percent = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0)) * 100;
   return (
     <span

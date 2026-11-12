@@ -34,7 +34,7 @@ export function ToolbarControls({
   languageLabel,
   more,
   className,
-}: ToolbarControlsProps): React.JSX.Element {
+}: Readonly<ToolbarControlsProps>): React.JSX.Element {
   return (
     <div className={cx("dw-toolbar-controls", className)}>
       <LayoutSwitch

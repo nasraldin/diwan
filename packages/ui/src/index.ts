@@ -4,7 +4,7 @@
  * the document's `dir` here (logical CSS mirrors every component). Styles:
  * `@diwan/ui/styles.css`, after `@diwan/tokens/tokens.css`.
  */
-export { Breadcrumb, type BreadcrumbProps } from "./breadcrumb.js";
+export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./breadcrumb.js";
 export { CountBadge, type CountBadgeProps } from "./count-badge.js";
 export { cx } from "./cx.js";
 export { GlassIconButton, type GlassIconButtonProps } from "./glass-icon-button.js";

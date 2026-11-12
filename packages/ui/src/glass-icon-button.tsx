@@ -22,7 +22,7 @@ export function GlassIconButton({
   size = "SM",
   className,
   ...rest
-}: GlassIconButtonProps): React.JSX.Element {
+}: Readonly<GlassIconButtonProps>): React.JSX.Element {
   return (
     <button
       type="button"

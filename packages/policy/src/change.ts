@@ -103,6 +103,91 @@ function contextAt(context: ActionContext, scope: Scope): ActionContext {
  * `context` is where the change is made: the scope chain down to the rule's level and the facts
  * its conditions name. Pure and total like {@link decide}.
  */
+function invalidChangeIssues(
+  change: ReturnType<typeof PolicyChange.safeParse>,
+  context: ReturnType<typeof ActionContext.safeParse>,
+  rules: ReturnType<typeof PolicyRuleSet.safeParse>,
+): PolicyChangeVerdict {
+  const issues = [
+    ["change", change.error?.issues ?? []] as const,
+    ["context", context.error?.issues ?? []] as const,
+    ["rules", rules.error?.issues ?? []] as const,
+  ].flatMap(([prefix, list]) =>
+    list.map((issue) => ({
+      path: [prefix, ...issue.path.map(String)].join("."),
+      messageKey: validationMessageKey(issue),
+    })),
+  );
+  return refused("invalid", "policy.changeRefusal.invalid", { issues });
+}
+
+function resolveChangeTarget(
+  proposal: PolicyChange,
+  ctx: ActionContext,
+  current: readonly PolicyRule[],
+  owner: boolean,
+): { target: PolicyRule; existing: PolicyRule | undefined } | PolicyChangeVerdict {
+  const existing = current.find(
+    (rule) => rule.id === (proposal.kind === "set" ? proposal.rule.id : proposal.ruleId),
+  );
+  if (proposal.kind === "set") {
+    // Provenance and version are the server's: from who is asking, never from the proposal.
+    return {
+      existing,
+      target: {
+        ...proposal.rule,
+        createdBy: owner ? "user" : "approval:proposal",
+        createdAt: ctx.now,
+        version: (existing?.version ?? 0) + 1,
+      },
+    };
+  }
+  if (existing === undefined) {
+    return refused("unknown_rule", "policy.changeRefusal.unknownRule");
+  }
+  return { target: existing, existing };
+}
+
+function checkSetProposal(
+  target: PolicyRule,
+  entry: ActionCatalogEntry | undefined,
+  ctx: ActionContext,
+  others: readonly PolicyRule[],
+  owner: boolean,
+): PolicyChangeVerdict | null {
+  if (
+    entry?.minimumMode !== undefined &&
+    target.scope.level === "global" &&
+    (MODE_STRICTNESS[target.mode] < MODE_STRICTNESS[entry.minimumMode] || !target.locked)
+  ) {
+    return refused(
+      owner ? "floor" : "owner_only",
+      owner ? "policy.changeRefusal.floor" : "policy.changeRefusal.ownerOnly",
+    );
+  }
+  const above = decide(target.action, contextAt(ctx, target.scope), others);
+  // A refused decision (too many unsure rules to check every case) says nothing about locks:
+  // never read its `lock: null` as "unlocked".
+  if (above.refusal !== null) {
+    return refused("undecidable", "policy.refusal.undecidable");
+  }
+  if (
+    above.lock !== null &&
+    SCOPE_LEVELS.indexOf(above.lock.scope.level) < SCOPE_LEVELS.indexOf(target.scope.level)
+  ) {
+    return refused("locked_above", "policy.changeRefusal.lockedAbove", {
+      scope: above.lock.scope,
+    });
+  }
+  // A proposal is judged against every lock that could cover the rule, whatever their
+  // conditions and whatever this context says: if any context could make it loosen a lock,
+  // only you can make it.
+  if (!owner && MODE_STRICTNESS[target.mode] < strictestLock(target, entry, ctx, others)) {
+    return refused("owner_only", "policy.changeRefusal.ownerOnly");
+  }
+  return null;
+}
+
 export function checkPolicyChange(
   change: unknown,
   context: unknown,
@@ -112,38 +197,16 @@ export function checkPolicyChange(
   const parsedContext = ActionContext.safeParse(context);
   const parsedRules = PolicyRuleSet.safeParse(rules);
   if (!parsedChange.success || !parsedContext.success || !parsedRules.success) {
-    const issues = [
-      ["change", parsedChange.error?.issues ?? []] as const,
-      ["context", parsedContext.error?.issues ?? []] as const,
-      ["rules", parsedRules.error?.issues ?? []] as const,
-    ].flatMap(([prefix, list]) =>
-      list.map((issue) => ({
-        path: [prefix, ...issue.path.map(String)].join("."),
-        messageKey: validationMessageKey(issue),
-      })),
-    );
-    return refused("invalid", "policy.changeRefusal.invalid", { issues });
+    return invalidChangeIssues(parsedChange, parsedContext, parsedRules);
   }
   const proposal = parsedChange.data;
   const ctx = parsedContext.data;
   const current = parsedRules.data;
   const owner = proposal.proposedBy === "owner";
 
-  const existing = current.find(
-    (rule) => rule.id === (proposal.kind === "set" ? proposal.rule.id : proposal.ruleId),
-  );
-  let target: PolicyRule;
-  if (proposal.kind === "set") {
-    // Provenance and version are the server's: from who is asking, never from the proposal.
-    target = {
-      ...proposal.rule,
-      createdBy: owner ? "user" : "approval:proposal",
-      createdAt: ctx.now,
-      version: (existing?.version ?? 0) + 1,
-    };
-  } else if (existing === undefined) {
-    return refused("unknown_rule", "policy.changeRefusal.unknownRule");
-  } else target = existing;
+  const resolved = resolveChangeTarget(proposal, ctx, current, owner);
+  if ("outcome" in resolved) return resolved;
+  const { target, existing } = resolved;
   const others = current.filter((rule) => rule.id !== target.id);
 
   // The rule must sit in the context's chain, and a replaced rule keeps its action and scope.
@@ -162,39 +225,9 @@ export function checkPolicyChange(
   }
 
   const entry = catalogEntry(target.action);
-  if (
-    proposal.kind === "set" &&
-    entry?.minimumMode !== undefined &&
-    target.scope.level === "global" &&
-    (MODE_STRICTNESS[target.mode] < MODE_STRICTNESS[entry.minimumMode] || !target.locked)
-  ) {
-    return refused(
-      owner ? "floor" : "owner_only",
-      owner ? "policy.changeRefusal.floor" : "policy.changeRefusal.ownerOnly",
-    );
-  }
-
   if (proposal.kind === "set") {
-    const above = decide(target.action, contextAt(ctx, target.scope), others);
-    // A refused decision (too many unsure rules to check every case) says nothing about locks:
-    // never read its `lock: null` as "unlocked".
-    if (above.refusal !== null) {
-      return refused("undecidable", "policy.refusal.undecidable");
-    }
-    if (
-      above.lock !== null &&
-      SCOPE_LEVELS.indexOf(above.lock.scope.level) < SCOPE_LEVELS.indexOf(target.scope.level)
-    ) {
-      return refused("locked_above", "policy.changeRefusal.lockedAbove", {
-        scope: above.lock.scope,
-      });
-    }
-    // A proposal is judged against every lock that could cover the rule, whatever their
-    // conditions and whatever this context says: if any context could make it loosen a lock,
-    // only you can make it.
-    if (!owner && MODE_STRICTNESS[target.mode] < strictestLock(target, entry, ctx, others)) {
-      return refused("owner_only", "policy.changeRefusal.ownerOnly");
-    }
+    const blocked = checkSetProposal(target, entry, ctx, others, owner);
+    if (blocked !== null) return blocked;
   }
 
   const stored = proposal.kind === "set" ? target : null;

@@ -29,7 +29,7 @@ export function NavItem({
   count,
   className,
   ...rest
-}: NavItemProps): React.JSX.Element {
+}: Readonly<NavItemProps>): React.JSX.Element {
   const collapsed = mode === "Collapsed";
   return (
     <button

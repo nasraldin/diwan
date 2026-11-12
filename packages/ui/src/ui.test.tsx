@@ -83,7 +83,7 @@ describe("RunnerItem", () => {
       <RunnerItem name="This Mac" meta="2 runs" state="Busy" stateLabel="Busy" />,
     );
     expect(expanded).toContain('data-state="busy"');
-    expect(expanded).toContain('aria-label="Busy"');
+    expect(expanded).toContain('class="dw-visually-hidden">Busy<');
     const collapsed = html(
       <RunnerItem
         name="This Mac"
@@ -93,16 +93,34 @@ describe("RunnerItem", () => {
         mode="Collapsed"
       />,
     );
-    expect(collapsed).toContain('aria-label="This Mac · 2 runs · Offline"');
+    expect(collapsed).toContain('class="dw-visually-hidden">This Mac · 2 runs · Offline<');
   });
 });
 
 describe("Breadcrumb", () => {
   it("marks the last item current and points the separator along the reading direction", () => {
-    const ltr = html(<Breadcrumb label="Breadcrumb" direction="ltr" items={["Home", "Today"]} />);
+    const ltr = html(
+      <Breadcrumb
+        label="Breadcrumb"
+        direction="ltr"
+        items={[
+          { id: "home", content: "Home" },
+          { id: "today", content: "Today" },
+        ]}
+      />,
+    );
     expect(ltr).toContain('aria-current="page">Today<');
     expect(ltr).toContain(ICONS["Chevron Right"].d);
-    const rtl = html(<Breadcrumb label="Breadcrumb" direction="rtl" items={["a", "b"]} />);
+    const rtl = html(
+      <Breadcrumb
+        label="Breadcrumb"
+        direction="rtl"
+        items={[
+          { id: "a", content: "a" },
+          { id: "b", content: "b" },
+        ]}
+      />,
+    );
     expect(rtl).toContain(ICONS["Chevron Left"].d);
   });
 });

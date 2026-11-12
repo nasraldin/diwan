@@ -33,10 +33,10 @@ export function globToRegExp(glob: string): RegExp {
       if (glob.charAt(index + 1) === "*") {
         const segmentStart = index === 0 || glob.charAt(index - 1) === "/";
         if (segmentStart && glob.charAt(index + 2) === "/") {
-          source += "(?:[\\s\\S]*/)?";
+          source += String.raw`(?:[\s\S]*/)?`;
           index += 2;
         } else {
-          source += "[\\s\\S]*";
+          source += String.raw`[\s\S]*`;
           index += 1;
         }
       } else {
@@ -45,7 +45,7 @@ export function globToRegExp(glob: string): RegExp {
     } else if (char === "?") {
       source += "[^/]";
     } else {
-      source += char.replace(SPECIAL, "\\$&");
+      source += char.replace(SPECIAL, String.raw`\$&`);
     }
   }
   return new RegExp(`^${source}$`);
@@ -157,17 +157,34 @@ export function inTimeWindow(window: WeeklyWindow, instant: string, timeZone: st
  * `unknown`, and so does a `paths` condition that only some of the touched paths match.
  * `risk` is the action's effective risk.
  */
-export function evaluateConditions(
+const known = <T>(value: T | null, test: (value: T) => boolean): Match => {
+  if (value === null) return "unknown";
+  return test(value) ? "yes" : "no";
+};
+
+function matchPaths(globs: readonly string[], touched: readonly string[] | null): Match {
+  if (touched === null) return "unknown";
+  // Each path matches if any glob matches it; unsure paths and partial matches are unknown.
+  const perPath = touched.map((path): Match => {
+    const results = new Set(globs.map((glob) => pathMatches(glob, path)));
+    if (results.has("yes")) return "yes";
+    return results.has("unknown") ? "unknown" : "no";
+  });
+  const all = (value: Match): boolean => perPath.every((result) => result === value);
+  if (all("no")) return "no";
+  if (all("yes")) return "yes";
+  return "unknown";
+}
+
+function collectConditionResults(
   conditions: PolicyConditions,
   context: ActionContext,
   risk: Risk,
-): ConditionResult {
+): [Fact, Match][] {
   const results: [Fact, Match][] = [];
   const check = (fact: Fact, result: Match): void => {
     results.push([fact, result]);
   };
-  const known = <T>(value: T | null, test: (value: T) => boolean): Match =>
-    value === null ? "unknown" : test(value) ? "yes" : "no";
 
   if (conditions.branch !== undefined) {
     const pattern = globToRegExp(conditions.branch);
@@ -176,21 +193,7 @@ export function evaluateConditions(
       known(context.branch, (branch) => pattern.test(branch)),
     );
   }
-  if (conditions.paths !== undefined) {
-    const globs = conditions.paths;
-    const touched = context.paths;
-    if (touched === null) check("paths", "unknown");
-    else {
-      // Each path matches if any glob matches it; unsure paths and partial matches are unknown.
-      const perPath = touched.map((path): Match => {
-        const results = globs.map((glob) => pathMatches(glob, path));
-        if (results.includes("yes")) return "yes";
-        return results.includes("unknown") ? "unknown" : "no";
-      });
-      const all = (value: Match): boolean => perPath.every((result) => result === value);
-      check("paths", all("no") ? "no" : all("yes") ? "yes" : "unknown");
-    }
-  }
+  if (conditions.paths !== undefined) check("paths", matchPaths(conditions.paths, context.paths));
   if (conditions.labels !== undefined) {
     const wanted = conditions.labels;
     check(
@@ -242,7 +245,15 @@ export function evaluateConditions(
   if (conditions.risk !== undefined) {
     check("risk", conditions.risk === risk ? "yes" : "no");
   }
+  return results;
+}
 
+export function evaluateConditions(
+  conditions: PolicyConditions,
+  context: ActionContext,
+  risk: Risk,
+): ConditionResult {
+  const results = collectConditionResults(conditions, context, risk);
   if (results.some(([, result]) => result === "no")) return { match: "no", unsure: [] };
   const unsure = results.filter(([, result]) => result === "unknown").map(([fact]) => fact);
   return unsure.length > 0 ? { match: "unknown", unsure } : { match: "yes", unsure: [] };

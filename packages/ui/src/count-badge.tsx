@@ -13,7 +13,7 @@ export function CountBadge({
   count,
   tone = "Neutral",
   className,
-}: CountBadgeProps): React.JSX.Element {
+}: Readonly<CountBadgeProps>): React.JSX.Element {
   return (
     <span className={cx("dw-count-badge", className)} data-tone={tone.toLowerCase()}>
       {count}

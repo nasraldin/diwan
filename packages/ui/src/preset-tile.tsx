@@ -30,7 +30,7 @@ export function PresetTile<T extends string>({
   title,
   description,
   shortcut,
-}: PresetTileProps<T>): React.JSX.Element {
+}: Readonly<PresetTileProps<T>>): React.JSX.Element {
   const id = useId();
   return (
     <label

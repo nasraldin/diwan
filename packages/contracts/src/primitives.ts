@@ -194,7 +194,7 @@ export function normaliseRepoPath(path: string): string | null {
 /** Whether `text` holds a C0 control character (newline, NUL, tab…) or DEL. */
 const hasControlCharacter = (text: string): boolean => {
   for (let index = 0; index < text.length; index += 1) {
-    const code = text.charCodeAt(index);
+    const code = text.codePointAt(index) ?? 0;
     if (code < 0x20 || code === 0x7f) return true;
   }
   return false;

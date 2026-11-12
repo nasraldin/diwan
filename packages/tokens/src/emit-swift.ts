@@ -10,11 +10,6 @@ function describe(value: ColorValue): string {
   return value.alias === undefined ? value.hex : `${value.alias} ${value.hex}`;
 }
 
-/** A number as a Swift literal: `40`, `-0.8`. */
-function num(n: number): string {
-  return String(n);
-}
-
 /**
  * Tokens.swift for the DiwanTokens package. Members are the iOS code syntax from Figma:
  * `Color.dw.<member>`, `CGFloat.dw.<member>` and `dwLanguage.<member>` (a DWLanguage, read
@@ -43,7 +38,7 @@ export function emitSwift(tokens: TokenSet): string {
     "  public enum dw {",
     ...tokens.dimensions.flatMap((d) => [
       `    /// \`${d.name}\``,
-      `    public static let ${d.member}: CGFloat = ${num(d.value)}`,
+      `    public static let ${d.member}: CGFloat = ${String(d.value)}`,
     ]),
     "  }",
     "}",
@@ -61,7 +56,7 @@ export function emitSwift(tokens: TokenSet): string {
     "  public static let english = DWLanguage(",
     ...tokens.language.map(
       (t, i, all) =>
-        `    ${t.member}: ${t.kind === "string" ? JSON.stringify(t.en) : num(t.en)}${i === all.length - 1 ? "" : ","}`,
+        `    ${t.member}: ${t.kind === "string" ? JSON.stringify(t.en) : String(t.en)}${i === all.length - 1 ? "" : ","}`,
     ),
     "  )",
     "",
@@ -69,7 +64,7 @@ export function emitSwift(tokens: TokenSet): string {
     "  public static let arabic = DWLanguage(",
     ...tokens.language.map(
       (t, i, all) =>
-        `    ${t.member}: ${t.kind === "string" ? JSON.stringify(t.ar) : num(t.ar)}${i === all.length - 1 ? "" : ","}`,
+        `    ${t.member}: ${t.kind === "string" ? JSON.stringify(t.ar) : String(t.ar)}${i === all.length - 1 ? "" : ","}`,
     ),
     "  )",
     "}",

@@ -270,7 +270,7 @@ describe("Settings Row and Mode Menu", () => {
         />
       </SettingsGroup>,
     );
-    expect(markup).toContain('role="group" aria-labelledby="protected"');
+    expect(markup).toContain('<fieldset class="dw-settings-group" aria-labelledby="protected"');
     expect(markup).toContain('data-tile="gray"');
     expect(markup).toContain('role="img" aria-label="Locked"');
     expect(markup).toContain("dw-mode-menu__trigger");

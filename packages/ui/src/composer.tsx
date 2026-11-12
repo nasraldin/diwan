@@ -43,7 +43,7 @@ export function Composer({
   disabled,
   inputRef,
   className,
-}: ComposerProps): React.JSX.Element {
+}: Readonly<ComposerProps>): React.JSX.Element {
   const hintId = useId();
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();

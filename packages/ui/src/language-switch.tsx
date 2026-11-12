@@ -27,7 +27,7 @@ export function LanguageSwitch({
   onChange,
   label,
   className,
-}: LanguageSwitchProps): React.JSX.Element {
+}: Readonly<LanguageSwitchProps>): React.JSX.Element {
   const onKeyDown = radioGroupKeyDown(
     OPTIONS.map((option) => option.value),
     value,
@@ -38,6 +38,7 @@ export function LanguageSwitch({
       className={cx("dw-language-switch", className)}
       role="radiogroup"
       aria-label={label}
+      tabIndex={-1}
       onKeyDown={onKeyDown}
     >
       {OPTIONS.map((option) => (

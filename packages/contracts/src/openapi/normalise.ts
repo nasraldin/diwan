@@ -107,6 +107,29 @@ const constOf = (schema: JsonSchema | undefined, property: string): string | und
  * fix the same property to a constant (`type`, `kind`). Generated clients then get named
  * cases (`.started`, `.rateLimited`) instead of positional ones, and decode in one step.
  */
+function oneOfRefs(members: unknown[]): string[] | undefined {
+  const targets = members.map((member) =>
+    isSchema(member) && typeof member["$ref"] === "string" && member["$ref"].startsWith(REF_PREFIX)
+      ? member["$ref"]
+      : undefined,
+  );
+  if (targets.includes(undefined)) return undefined;
+  return targets as string[];
+}
+
+function discriminatorMapping(
+  components: Readonly<Record<string, JsonSchema>>,
+  refs: readonly string[],
+  propertyName: string,
+): Record<string, string> | undefined {
+  const mapping: Record<string, string> = {};
+  for (const ref of refs) {
+    const value = constOf(components[ref.slice(REF_PREFIX.length)], propertyName);
+    if (value !== undefined) mapping[value] = ref;
+  }
+  return Object.keys(mapping).length === refs.length ? mapping : undefined;
+}
+
 export function addDiscriminators(
   components: Readonly<Record<string, JsonSchema>>,
 ): Record<string, JsonSchema> {
@@ -114,15 +137,8 @@ export function addDiscriminators(
   for (const [id, schema] of Object.entries(components)) {
     const members = schema["oneOf"];
     if (!Array.isArray(members) || members.length === 0) continue;
-    const targets = members.map((member) =>
-      isSchema(member) &&
-      typeof member["$ref"] === "string" &&
-      member["$ref"].startsWith(REF_PREFIX)
-        ? member["$ref"]
-        : undefined,
-    );
-    if (targets.some((target) => target === undefined)) continue;
-    const refs = targets as string[];
+    const refs = oneOfRefs(members);
+    if (refs === undefined) continue;
     const first = components[refs[0]?.slice(REF_PREFIX.length) ?? ""];
     const candidates = isSchema(first?.["properties"]) ? Object.keys(first["properties"]) : [];
     const propertyName = candidates.find((property) =>
@@ -131,12 +147,8 @@ export function addDiscriminators(
       ),
     );
     if (propertyName === undefined) continue;
-    const mapping: Record<string, string> = {};
-    for (const ref of refs) {
-      const value = constOf(components[ref.slice(REF_PREFIX.length)], propertyName);
-      if (value !== undefined) mapping[value] = ref;
-    }
-    if (Object.keys(mapping).length !== refs.length) {
+    const mapping = discriminatorMapping(components, refs, propertyName);
+    if (mapping === undefined) {
       throw new Error(`Component ${id} repeats a ${propertyName} value`);
     }
     out[id] = { ...schema, discriminator: { propertyName, mapping } };

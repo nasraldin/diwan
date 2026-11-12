@@ -42,7 +42,7 @@ export function InlineAlert({
   primary,
   secondary,
   className,
-}: InlineAlertProps): React.JSX.Element {
+}: Readonly<InlineAlertProps>): React.JSX.Element {
   const urgent = tone === "Error" || tone === "Warning";
   return (
     <div

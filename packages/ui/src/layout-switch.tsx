@@ -31,7 +31,7 @@ export function LayoutSwitch({
   conversationLabel,
   stepByStepLabel,
   className,
-}: LayoutSwitchProps): React.JSX.Element {
+}: Readonly<LayoutSwitchProps>): React.JSX.Element {
   const labels = { conversation: conversationLabel, "step-by-step": stepByStepLabel };
   const onKeyDown = radioGroupKeyDown(ORDER, value, onChange);
   return (
@@ -39,6 +39,7 @@ export function LayoutSwitch({
       className={cx("dw-layout-switch", className)}
       role="radiogroup"
       aria-label={label}
+      tabIndex={-1}
       onKeyDown={onKeyDown}
     >
       {ORDER.map((option) => (

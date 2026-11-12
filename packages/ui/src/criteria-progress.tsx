@@ -14,7 +14,7 @@ export function CriteriaProgress({
   total,
   label,
   className,
-}: CriteriaProgressProps): React.JSX.Element {
+}: Readonly<CriteriaProgressProps>): React.JSX.Element {
   const percent = total === 0 ? 0 : (met / total) * 100;
   return (
     <span className={cx("dw-criteria-progress", className)} role="img" aria-label={label}>

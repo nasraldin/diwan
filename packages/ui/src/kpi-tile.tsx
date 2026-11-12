@@ -20,7 +20,7 @@ export function KpiTile({
   caption,
   captionTone = "Secondary",
   className,
-}: KpiTileProps): React.JSX.Element {
+}: Readonly<KpiTileProps>): React.JSX.Element {
   return (
     <div className={cx("dw-kpi-tile", className)}>
       <span className="dw-kpi-tile__label">{label}</span>

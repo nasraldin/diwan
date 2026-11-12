@@ -14,7 +14,7 @@ export function AgentChip({
   agentName,
   role,
   className,
-}: AgentChipProps): React.JSX.Element {
+}: Readonly<AgentChipProps>): React.JSX.Element {
   return (
     <span className={cx("dw-agent-chip", className)}>
       <Avatar provider={provider} size="SM" />

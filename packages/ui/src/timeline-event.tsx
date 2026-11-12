@@ -30,7 +30,7 @@ export function TimelineEvent({
   detail,
   showLine = true,
   className,
-}: TimelineEventProps): React.JSX.Element {
+}: Readonly<TimelineEventProps>): React.JSX.Element {
   return (
     <li className={cx("dw-timeline-event", className)} data-kind={kind.toLowerCase()}>
       <span className="dw-timeline-event__rail" aria-hidden="true">

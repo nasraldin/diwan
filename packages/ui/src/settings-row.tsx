@@ -34,7 +34,7 @@ export function SettingsRow({
   control,
   separator = true,
   className,
-}: SettingsRowProps): React.JSX.Element {
+}: Readonly<SettingsRowProps>): React.JSX.Element {
   return (
     <div
       className={cx("dw-settings-row", className)}
@@ -78,10 +78,10 @@ export function SettingsGroup({
   labelledBy,
   children,
   className,
-}: SettingsGroupProps): React.JSX.Element {
+}: Readonly<SettingsGroupProps>): React.JSX.Element {
   return (
-    <div className={cx("dw-settings-group", className)} role="group" aria-labelledby={labelledBy}>
+    <fieldset className={cx("dw-settings-group", className)} aria-labelledby={labelledBy}>
       {children}
-    </div>
+    </fieldset>
   );
 }

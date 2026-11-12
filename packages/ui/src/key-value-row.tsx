@@ -16,7 +16,7 @@ export function KeyValueRow({
   value,
   mono = false,
   className,
-}: KeyValueRowProps): React.JSX.Element {
+}: Readonly<KeyValueRowProps>): React.JSX.Element {
   return (
     <div className={cx("dw-key-value-row", className)}>
       <dt className="dw-key-value-row__key">{label}</dt>

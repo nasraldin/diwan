@@ -24,7 +24,7 @@ export function PasswordStrength({
   label,
   id,
   className,
-}: PasswordStrengthProps): React.JSX.Element {
+}: Readonly<PasswordStrengthProps>): React.JSX.Element {
   return (
     <div
       id={id}
@@ -40,9 +40,7 @@ export function PasswordStrength({
           />
         ))}
       </span>
-      <span role="status" className="dw-password-strength__label">
-        {label}
-      </span>
+      <output className="dw-password-strength__label">{label}</output>
     </div>
   );
 }

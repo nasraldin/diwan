@@ -1,6 +1,9 @@
 /* Settings Row (library 70:1373), its group wrapper and Mode Menu (library 68:1363). */
 .dw-settings-group {
   overflow: visible;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
   border: 1px solid var(--dw-material-hairline);
   border-radius: 14px;
   background: var(--dw-material-group);

@@ -20,7 +20,7 @@ export function EmptyState({
   body,
   action,
   className,
-}: EmptyStateProps): React.JSX.Element {
+}: Readonly<EmptyStateProps>): React.JSX.Element {
   return (
     <div className={cx("dw-empty-state", className)}>
       <span className="dw-empty-state__tile" aria-hidden="true">

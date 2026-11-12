@@ -29,16 +29,11 @@ export function FieldStatus({
   message,
   id,
   className,
-}: FieldStatusProps): React.JSX.Element {
+}: Readonly<FieldStatusProps>): React.JSX.Element {
   return (
-    <p
-      id={id}
-      role="status"
-      className={cx("dw-field-status", className)}
-      data-state={state.toLowerCase()}
-    >
+    <output id={id} className={cx("dw-field-status", className)} data-state={state.toLowerCase()}>
       <Icon className="dw-field-status__icon" name={ICON[state]} size={14} />
       <span>{message}</span>
-    </p>
+    </output>
   );
 }
