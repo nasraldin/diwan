@@ -149,7 +149,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [Agent session prompt](docs/prompts/agent-session.md) | The session prompt for implementing a DIW task with any coding agent |
 | — | [Engineering standards](docs/engineering/engineering-standards.md) | Quality bar, simplicity rules, one feature per PR, self-review and the Definition of Done |
 | — | [Documentation standards](docs/engineering/documentation-standards.md) | Where each kind of truth lives, which document wins, statuses, task definitions and diagram rules |
-| — | [Secure development](docs/engineering/secure-development.md), [agent governance](docs/engineering/agent-governance.md), [AI skills](docs/engineering/ai-skills.md) | Security rules for code and agents; which models may change the repository and what enforces it; third-party skill review |
+| — | [Secure development](docs/engineering/secure-development.md), [agent governance](docs/engineering/agent-governance.md), [AI skills](docs/engineering/ai-skills.md), [SonarQube](docs/engineering/sonarqube.md), [branch protection](docs/engineering/branch-protection.md) | Security rules for code and agents; which models may change the repository; Sonar owner setup; `main` protection checklist |
 | — | [Architecture diagrams](docs/architecture/README.md) | System context, containers, components, target architecture, platform feature scope, deployment, data, security, lifecycles, scenarios and task [traceability](docs/architecture/traceability.md) |
 
 ## Design
