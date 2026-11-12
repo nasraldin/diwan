@@ -342,6 +342,27 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     );
   }, 300_000);
 
+  it("reads the backup age and retry settings from the environment and refuses bad values", async () => {
+    // Set the way deploy/.env sets them: through the Compose file, not on the container.
+    const nextRun = (env: NodeJS.ProcessEnv) =>
+      first.compose(["run", "--rm", "--no-deps", "-T", "backup", "next-run", "0"], undefined, env);
+    const accepted = await nextRun({
+      DIWAN_BACKUP_MAX_AGE_HOURS: "48",
+      DIWAN_BACKUP_RETRY_SECONDS: "600",
+    });
+    expect(accepted.code, accepted.stderr).toBe(0);
+    for (const [name, value] of [
+      ["DIWAN_BACKUP_MAX_AGE_HOURS", "0"],
+      ["DIWAN_BACKUP_MAX_AGE_HOURS", "soon"],
+      ["DIWAN_BACKUP_RETRY_SECONDS", "-5"],
+      ["DIWAN_BACKUP_RETRY_SECONDS", "1.5"],
+    ] as const) {
+      const refused = await nextRun({ [name]: value });
+      expect(refused.code, `${name}=${value}`).not.toBe(0);
+      expect(refused.stderr).toContain(`${name} must be a whole number from 1`);
+    }
+  }, 120_000);
+
   it("takes the nightly set by itself at DIWAN_BACKUP_AT", async () => {
     const before = await nightlySets(first);
     expect(before).toHaveLength(1); // the one taken at the first start
