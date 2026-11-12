@@ -1,6 +1,6 @@
 # DIW-008 · iOS core (iPhone) — design evidence
 
-Covers DIW-008 (iOS core, iPhone) and the push-notification part of DIW-009 (S13).
+Covers DIW-008 (iOS core, iPhone) and DIW-009 (S13 system surfaces).
 
 File: *Diwan — iOS & iPadOS* (`QdwuJKU1XuAwM1mKcXFUMS`). Built on 12 November 2026 through the official Figma MCP (Plugin API) from the published *Diwan — Design System* library: component instances, colour variables and text styles. No Figma Agent, no AI generation, nothing published. Figma session `6f0017f8-2147-4d76-bb0c-388e657aa37f`.
 
@@ -20,24 +20,24 @@ Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark** (columns at x
 | [S03](../../screens/S03-task-detail.md) Task detail | 05 · Board | `31:4396` | Overview: approval, question, failed (primary action by state) · Runs · Activity with *Why?* · Changes (file list) · More menu — 7 rows, 28 frames |
 | [S08](../../screens/S08-usage.md) Usage | 06 · Usage | `33:73` | Last 7 days (KPIs, cost per day) · Accounts (active, cooling, limit reached) · Top tasks and budgets as lists · Loading · Couldn't load — 5 rows, 20 frames |
 | [S09](../../screens/S09-settings.md) Settings | 07 · Settings | `34:73` | The iOS subset · Preset · Notifications (channels, severities, quiet hours) · Devices · Language · Away mode on — 6 rows, 24 frames |
+| [S13](../../screens/S13-ios-system.md) Live Activities, Dynamic Island, widgets | 08 · Live Activity & Widgets | `42:1068` | Lock screen with Live Activities running and needing you · Live Activities ended (done, failed) · Dynamic Island compact on the Home Screen with the Medium and Small widgets · Dynamic Island expanded with Pause · Lock Screen widget with a running Live Activity — 5 rows, 20 frames |
 | [S13](../../screens/S13-ios-system.md) Push notifications | 09 · Notifications (push) | `34:4647` | Lock screen, one per task (high risk without actions) · Approval (Approve, Deny, low risk) · Question (Reply) · Failure (Retry, Open) · Update (Open) — 5 rows, 20 frames |
 
-352 frames in all (88 rows × 4).
+372 frames in all (93 rows × 4).
 
 ## Decisions
 
 - **Ask** is the D button that sits beside the floating tab bar (the library *Tab Bar*), on Home and Inbox; it opens Ask full screen.
 - **Approval sheet content.** The library *Bottom Sheet* has a placeholder content slot. The real content (risk, *Why it needs you* policy line, evidence, files) is laid over that slot, which is emptied. Sheet titles wrap; the sheet stays anchored to the bottom edge.
-- **Face ID.** The library has no Face ID glyph: the Face ID hero uses `Icon/User`, and the system Face ID confirmation is drawn as a glass square over the sheet. The Face ID button keeps the library's own icon.
+- **Face ID** uses the new `Icon/Face ID`; the system Face ID confirmation is drawn as a glass square over the sheet.
 - **Question items** in the Inbox show *Answer* and *Open*, never *Deny* (S06 decision).
 - **Inbox badge** on the tab bar follows the screen: 3 by default, 2 after an answer or approval, hidden when nothing needs you.
 - **Setting up on iPhone** is read only: checklist items keep their state but lose their desktop actions, with one note to continue on the Mac (S14 › iOS).
 - **Copy.** “Change request”, never “PR”, including where library defaults said “PR #48” (Push Notification, Bottom Sheet, Swipe Row and Notification Item text was overridden). Arabic lines that start with a Latin key or name start with U+200F; dollar amounts in Arabic text are isolated (U+2066 … U+2069), [19 §4](../../19-voice-and-copy.md#4-arabic--العربية). No Arabic prefix is joined to a Latin word.
-- **Status bar, Dynamic Island cut-out and home indicator** are system chrome, drawn with colour variables (there is no library part for them).
 
-## Library changes (12 November 2026, waiting for a publish)
+## Library changes (12 November 2026, published)
 
-Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted. They reach the iOS file only after the library is published.
+Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted, and published by the owner the same day. After the publish, every iPhone frame's hand-drawn status bar and home indicator (352 of each) was replaced by the library Status Bar and Home Indicator (Default, or On dark on the Lock Screen and camera), and the Face ID stand-ins (the S12 Face ID offer, the S05 Face ID confirmation, the sheet's Face ID button) use Icon/Face ID.
 
 - **Live Activity** (`93:1209`): `Direction=LTR/RTL` (8 variants). The RTL variants are mirrored, set the Language mode to Arabic and carry Arabic copy for every state. New text properties: Key, Title, Title AR, Meta, Meta AR. The status pill and action button were solid white with white text (their 14% opacity had been lost); they are translucent again. “PR #51” became “Change request #51”.
 - **Dynamic Island** (`93:1249`): `Direction=LTR/RTL` (4 variants), text properties Key, Activity, Activity AR, Meta, Meta AR, Action, Action AR; the Pause button is translucent again.
@@ -45,7 +45,7 @@ Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted. They reach 
 - **Status Bar** (new, `392:1340`): Style Default / On dark × Direction LTR / RTL, 402 × 54 with the Dynamic Island cut-out and a Time text property.
 - **Home Indicator** (new, `392:1345`): Style Default / On dark.
 - **Icon/Face ID** (new, page *Icons*, `391:6418`): 20 × 20, 1.25 stroke, `icon/default`. Bottom Sheet's *Approve with Face ID* now uses it instead of Icon/Fingerprint.
-- **Bottom Sheet**: the title fills and wraps; default title “Merge change request #48” / «دمج طلب التغيير #48».
+- **Bottom Sheet**: the title fills and wraps; default title “Merge change request #48” / «دمج طلب التغيير #48»; the context line uses iOS/Subheadline instead of Mono (Mono has no Arabic letters, so Arabic context lines showed only the key). The Arabic sheets in the iOS file already override it to Readex Pro; *accept the library update* in the iOS file to replace that override.
 - **Swipe Row**, **Push Notification** and **Notification Item** (page *Notifications*): English defaults say “change request”, not “PR”.
 - **Inline Alert** (page *Feedback & Overlays*): the title fills and wraps in every variant.
 - **Task Card** (page *Cards*): `State=Dragging` now uses the ID and Title properties like the other states.
@@ -67,7 +67,7 @@ Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted. They reach 
 
 ## Checks
 
-- Every row has its four frames (352 = 88 rows × 4).
+- Every row has its four frames (372 = 93 rows × 4).
 - Screenshots were looked at for at least one EN and one AR frame of each row group (Home rows 0–9, S12 rows 0, 1, 4, 5, 9, 11, Inbox rows 0, 3, 4, 6–8, Approval rows 0, 1, 4, 5, 7, Run rows 0, 1, 3, 5, 7, Ask rows 0, 1, 3, 4, 7, Board rows 0, 2, 3, Task detail rows 0, 3, Usage rows 0, 3, Settings rows 0, 2, Push rows 0, 1, 2). Problems seen were fixed in place: clipped sheet titles, an overflowing policy line, Arabic font overrides, Capsule Arabic labels, chat bubble widths, the desktop actions in the checklist, the Inbox badge on empty and answered states.
 - Screenshots are not committed: the session's network policy blocks figma.com, so images could not be downloaded. Node ids above lead to every frame.
 - Not checked: iPhone SE (375 × 667) fit, Dynamic Type sizes, VoiceOver order. These belong to the implementation task (DIW-303) or a later design pass.
