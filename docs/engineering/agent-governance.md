@@ -10,13 +10,13 @@ The order of authority is: the [model policy](../../config/agent-policy.json) (w
 
 | Tool | File it reads | What the file does | How it loads the rules |
 |---|---|---|---|
-| Codex and other `AGENTS.md` readers | `AGENTS.md` | The rules | Reads the file directly |
-| Claude Code | `CLAUDE.md` | Imports `@AGENTS.md` | The import puts `AGENTS.md` in context. Claude Code reads `AGENTS.md` by itself only when no `CLAUDE.md` exists, so the import is required |
-| Gemini CLI | `GEMINI.md` | Imports `@AGENTS.md` | The import puts `AGENTS.md` in context |
-| GitHub Copilot | `.github/copilot-instructions.md` | Points at `AGENTS.md` and repeats the points most often missed | A Markdown link is not an import: Copilot may not open `AGENTS.md`. The repeated points are the fallback |
-| Cursor | `.cursor/rules/diwan.mdc` (always applied) | References `@AGENTS.md` and the standards | The rule is always in context; the reference includes the file |
+| Codex | `AGENTS.md` | The rules | Reads it directly: one file per directory from the repository root down to the working directory, joined in that order. The joined text is capped (32 KiB by default), and an `AGENTS.override.md` in a directory replaces that directory's `AGENTS.md`, so this repository must never contain one |
+| Claude Code | `CLAUDE.md` | Imports `@AGENTS.md` | The import puts `AGENTS.md` in context. By default Claude Code reads `AGENTS.md` by itself only when no `CLAUDE.md` exists, so while this file exists the import is required |
+| Gemini CLI | `GEMINI.md` | Imports `@AGENTS.md` | The import is resolved into context. A user can also make Gemini CLI read `AGENTS.md` directly with `context.fileName` in their own settings; the repository does not rely on that |
+| GitHub Copilot | `AGENTS.md` and `.github/copilot-instructions.md` | The rules; and a pointer that repeats the points most often missed | The cloud agent, Copilot CLI, code review on GitHub.com and VS Code chat read `AGENTS.md` directly. Chat on GitHub.com and in Visual Studio, JetBrains, Xcode and Eclipse read only `copilot-instructions.md`, and a Markdown link in it is not an import, so the repeated points are the fallback there |
+| Cursor | `AGENTS.md` and `.cursor/rules/diwan.mdc` (always applied) | The rules; and a pointer that repeats the points most often missed | Cursor reads `AGENTS.md` directly, at the root and in subdirectories. The rule is always in context, but a file it names is **not** included: the agent has to open it. That is why the rule repeats the essential points in its own body |
 
-**What was verified.** Claude Code's behaviour was checked against [its documentation](https://code.claude.com/docs/en/memory) on 11 November 2026. The other rows record the vendors' documented behaviour as the maintainers knew it; their documentation could not be reached during the audit, so they are **not re-verified**. Check a tool's current documentation before relying on its row, and after upgrading the tool. No tool is claimed to follow these rules: loading a file is not obeying it ([§3](#3-enforced-and-advisory-controls)).
+**What was verified.** Every row was checked against the vendor's documentation on 12 November 2026 (DIW-755): [Claude Code](https://code.claude.com/docs/en/memory), [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/), [GitHub Copilot](https://docs.github.com/en/copilot/reference/custom-instructions-support) and [Cursor](https://cursor.com/docs/rules). The check found two rows wrong: Cursor does not include a file that a rule names, and several Copilot surfaces now read `AGENTS.md`. Vendors change this behaviour without notice, so check a tool's current documentation before relying on its row, and after upgrading the tool. No tool is claimed to follow these rules: loading a file is not obeying it ([§3](#3-enforced-and-advisory-controls)).
 
 If a rule differs between tools, `AGENTS.md` wins and the adapter is fixed.
 
@@ -61,16 +61,17 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. It does not read Git history or find a secret with no recognisable format; push protection or a full scanner is DIW-745 |
 | No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `verify` job (DIW-746) |
 | Plan tasks complete; specifications and tasks linked to diagrams | Enforced in CI | `pnpm check:governance` |
-| Diagrams parse and read well | Advisory | The author renders them; CI checks only the diagram type ([documentation standards §4](documentation-standards.md#4-diagrams)) |
+| Diagrams parse and read well | Advisory | The author renders them; CI checks only the diagram type ([documentation standards §4](documentation-standards.md#4-diagrams)). All 77 diagrams parsed with Mermaid 12.2.0 when rendered by hand on 12 November 2026; the CI step is DIW-754 |
+| Diagrams and the snapshot match the code | Advisory, except one case | Review. CI checks only that the data diagram names the latest migration. DIW-114 merged on 11 November 2026 with the data, container and component diagrams and the README left behind; the follow-up of 12 November corrected them |
 | One feature per pull request | Advisory | The template asks; the reviewer decides |
 
 Never describe an advisory control as enforced, in docs, pull requests or reports.
 
-## 4. Bootstrap authorization (PR #49 only)
+## 4. Bootstrap authorization (ended)
 
-The maintainer explicitly authorised the agent session they launched to perform the repository foundation audit and add these controls in PR #49. That authorisation is temporary and task-scoped. It is not proof of the model's identity, not an entry in the policy file, and it ends when PR #49 is merged or closed. It does not extend to subagents.
+The maintainer explicitly authorised the agent session they launched to perform the repository foundation audit and add these controls in PR #49. That authorisation was temporary and task-scoped: not proof of the model's identity, not an entry in the policy file, and not extended to subagents. **It ended when PR #49 merged on 11 November 2026.**
 
-No later task inherits it. Until a trusted identity source exists, a session works because the maintainer launched and supervises it, and every change still goes through review; the policy remains deny-all and nothing may add an exception for itself.
+No later task inherits it. Each session since, including the one that made the follow-up corrections of 12 November 2026, works on the same basis as any other: the maintainer launched it for a named task. Until a trusted identity source exists, a session works because the maintainer launched and supervises it, and every change still goes through review; the policy remains deny-all and nothing may add an exception for itself.
 
 ## 5. What would make it enforced
 
@@ -122,7 +123,7 @@ Every change an agent makes by itself needs an authorised model ([§2](#2-which-
 | The model policy, trusted sources, these rules | The maintainer, by reviewed pull request. An agent may draft the change when the task asks; it never authorises itself |
 | Merging, releases, signing, production credentials | The maintainer only. No agent does these |
 
-When the check fails, or cannot be made, the answer is **deny**: stop before changing any file, apply no patch, run nothing that writes, do not commit or push, say why, and ask to be run by an authorised model. Today that check always fails ([§2](#2-which-models-may-change-the-repository)), so a session may write only because the maintainer launched and supervises it for a named task ([§4](#4-bootstrap-authorization-pr-49-only)).
+When the check fails, or cannot be made, the answer is **deny**: stop before changing any file, apply no patch, run nothing that writes, do not commit or push, say why, and ask to be run by an authorised model. Today that check always fails ([§2](#2-which-models-may-change-the-repository)), so a session may write only because the maintainer launched and supervises it for a named task ([§4](#4-bootstrap-authorization-ended)).
 
 ## 7. Subagents and delegation
 
@@ -141,13 +142,14 @@ When several agents work at once:
 
 `pnpm check:governance` runs `scripts/governance/check.mjs` and the policy tests. It checks that:
 
-- `AGENTS.md` exists and each adapter in §1 exists, points at it and stays short;
+- `AGENTS.md` exists and stays under the 32 KiB that Codex reads, no `AGENTS.override.md` exists, and each adapter in §1 exists, points at `AGENTS.md` and stays short;
 - a scoped `AGENTS.md` links the root one and stays short;
 - `CODEOWNERS` gives every rule an owner and lists the files that govern agents;
 - instruction files name only root `pnpm` scripts that exist;
 - the policy file is valid and fails closed;
 - local Markdown links resolve;
 - every Mermaid block starts with a known diagram type, and the [architecture index](../architecture/README.md) lists every diagram page;
+- the [data diagram](../architecture/data.md) names the latest migration in `apps/server/drizzle`;
 - every platform specification links its diagram, and every platform task is complete and has a row in the [traceability map](../architecture/traceability.md);
 - the platform plan's task graph is complete and acyclic, and matches the [docs/15](../15-roadmap-and-tasks.md) backlog;
 - no plan requires a third-party skill;

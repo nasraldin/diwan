@@ -57,7 +57,7 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 
 ## 5. Commands
 - `pnpm install` — install; Node from `.nvmrc`, pnpm 12.
-- `pnpm verify` — format check, governance check, then build, lint, typecheck and test in every workspace. CI runs the same.
+- `pnpm verify` — format check, governance check, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
 - `pnpm check:governance` — agent instructions, model policy, Markdown links, Mermaid diagrams, the plan graph, task traceability and a credential scan.
 - `pnpm format` — apply Prettier. Markdown is not formatted ([.prettierignore](.prettierignore)).
 

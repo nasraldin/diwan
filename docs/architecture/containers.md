@@ -15,6 +15,7 @@ flowchart LR
     server["API server<br/>apps/server · Fastify, REST and WebSocket<br/>built"]
     pg[("PostgreSQL<br/>state and event log<br/>built")]
     temporal["Temporal service<br/>started; no workflows<br/>partial"]
+    tsql[("Temporal's own store<br/>SQLite file on the desktop;<br/>PostgreSQL databases under Compose")]
     workflows["Workflow worker<br/>apps/workflows · scaffold"]
   end
 
@@ -32,7 +33,7 @@ flowchart LR
   web -.-> server
   cli -.-> server
   server -- "Drizzle" --> pg
-  temporal --> pg
+  temporal --> tsql
   workflows -.-> temporal
   workflows -.-> policy
   runner -- "outbound WebSocket,<br/>Ed25519 challenge (ADR-0015)" --> server
@@ -47,10 +48,10 @@ flowchart LR
 
 | Container | State | What it does today | What is missing |
 |---|---|---|---|
-| Desktop app | Built | First run, sign-in, Home's running runs, the Run view with pause, resume, retry and stop; starts the embedded control plane | Workspace overview (DIW-112), Usage (DIW-114), board and projects (Phase 2) |
-| API server | Built | Owner auth, devices and sessions, runner enrollment and channel (`RunnerHub`), runs and their events, workspaces, the event stream | Projects, work items, approvals, notifications, Assistant |
+| Desktop app | Built | First run, sign-in, Home's running runs, the Run view with pause, resume, retry and stop, the Usage view for today by account (DIW-114); starts the embedded control plane | Workspace overview (DIW-112), the rest of Usage (DIW-507), board and projects (Phase 2) |
+| API server | Built | Owner auth, devices and sessions, runner enrollment and channel (`RunnerHub`), runs and their events, usage per run and account (`GET /v1/usage`), workspaces, the event stream | Projects, work items, approvals, notifications, Assistant |
 | PostgreSQL | Built | All server state, and the event log every client reads ([data](data.md)) | Platform entities (P04 and later) |
-| Temporal | Partial | The desktop starts `temporal server start-dev`; Compose runs the Temporal service | No workflow runs on it; run handling is server code (DIW-210) |
+| Temporal | Partial | The desktop starts `temporal server start-dev`, which keeps its history in a SQLite file in the data folder (`apps/desktop/src/control-plane/temporal.ts`); Compose runs the Temporal service on its own PostgreSQL databases ([deployment](deployment.md)) | No workflow runs on it; run handling is server code (DIW-210) |
 | Runner daemon | Built | Enrolls, connects, scans tools, runs agents in hardened Git worktrees, keeps a durable outbox | Skill compilation and command/path enforcement through agent hooks (DIW-402) |
 | Policy engine | Built, unused | `decide()` is a pure, tested function | No app imports `@diwan/policy`, so no run, push or merge is policy-gated yet (P03, DIW-402/403) |
 | iOS, web, CLI | Planned / scaffold | `apps/cli` and `packages/codehosts` are placeholder packages | Phases 3 and 5 |

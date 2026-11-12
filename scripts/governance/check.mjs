@@ -50,6 +50,14 @@ const ADAPTERS = [
   ".cursor/rules/diwan.mdc",
 ];
 if (!existsSync(join(root, "AGENTS.md"))) report("AGENTS.md", "is missing");
+// Codex reads AGENTS.md directly, stops adding instructions at 32 KiB, and reads an
+// AGENTS.override.md instead of the AGENTS.md beside it (agent-governance.md §1).
+else if (statSync(join(root, "AGENTS.md")).size > 32 * 1024) {
+  report("AGENTS.md", "is larger than 32 KiB, which Codex truncates; move detail to the standards");
+}
+for (const path of files.filter((file) => /(^|\/)AGENTS\.override\.md$/.test(file))) {
+  report(path, "replaces AGENTS.md for Codex only; every tool must get the same rules");
+}
 for (const adapter of ADAPTERS) {
   if (!existsSync(join(root, adapter))) {
     report(adapter, "is missing");
@@ -230,6 +238,22 @@ if (existsSync(join(root, INDEX))) {
   }
 } else {
   report(INDEX, "is missing");
+}
+
+// 6b. The data diagram says which migrations it covers; it must name the latest one, so a new
+// table cannot merge while the diagram of "the tables that exist today" stays behind.
+const DATA = "docs/architecture/data.md";
+const migrations = files
+  .map((file) => /^apps\/server\/drizzle\/(\d{4})_[^/]+\.sql$/.exec(file)?.[1])
+  .filter((number) => number !== undefined)
+  .sort();
+if (existsSync(join(root, DATA)) && migrations.length > 0) {
+  const latest = migrations[migrations.length - 1];
+  const covered = /migrations `(\d{4})`–`(\d{4})`/.exec(read(DATA));
+  if (covered === null) report(DATA, "must say which migrations it covers, as `0000`–`NNNN`");
+  else if (covered[2] !== latest) {
+    report(DATA, `covers migrations up to ${covered[2]}, but ${latest} exists; update the diagram`);
+  }
 }
 
 // 7. The platform plan is a complete, acyclic graph that matches the docs/15 backlog.

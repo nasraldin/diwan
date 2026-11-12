@@ -1,6 +1,6 @@
 # Data
 
-> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0005` in `apps/server/drizzle`. The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
+> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`. The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
 
 ```mermaid
 erDiagram
@@ -67,6 +67,19 @@ erDiagram
     integer last_event_seq
     boolean machine_done
   }
+  usage_records {
+    uuid run_id PK, FK "with seq"
+    integer seq PK "the usage event's run seq"
+    uuid provider_account_id
+    bigint cost_micro_usd "null when no known price"
+    boolean exact
+  }
+  limit_events {
+    uuid run_id PK, FK "with seq"
+    integer seq PK "the rate_limited event's run seq"
+    uuid provider_account_id
+    timestamptz reset_at "null unless the provider said"
+  }
   workspaces {
     uuid id PK
     text name "unique ignoring case"
@@ -96,6 +109,10 @@ erDiagram
   runs |o..o{ runs : "continues (handoff_from)"
   runs ||..o{ events : "run.event rows"
   runner_runs |o..|| runs : "same run id"
+  runs ||--o{ usage_records : "one per usage event"
+  runs ||--o{ limit_events : "one per rate_limited event"
+  provider_accounts ||..o{ usage_records : "used by"
+  provider_accounts ||..o{ limit_events : "limit reached on"
 ```
 
 ## Notes
@@ -103,6 +120,7 @@ erDiagram
 - **The event log is the source of change.** Every state change the server publishes is one `events` row, with a gap-free `seq` handed out under the `event_log_head` lock, so clients replay in order. A run event also carries its own `(run_id, run_seq)`, unique, so a runner's replay after a reconnect is stored once ([03 §4](../03-architecture.md#4-data--storage)).
 - **`runs` is a projection** of its run events, updated by `applyRunEvent` in the same transaction ([lifecycles](lifecycles.md#run)).
 - **Secrets are encrypted at rest** with AES-256-GCM under the server secret key, which never enters the database ([14 §3](../14-security-and-privacy.md)). Runner and provider keys never reach the server: they stay in each machine's keychain.
+- **`usage_records` and `limit_events` are projections too** (DIW-114): one row per `usage` and per `rate_limited` run event, written in the transaction that stores the event and deleted with their run. The Usage view sums them by day and account ([S08](../screens/S08-usage.md#implementation-diw-114--today-by-account)).
 - `runs.work_item_id` and `runs.profile_id` exist for planned work items and agent profiles; no table backs them yet.
 - `owner` and `event_log_head` hold exactly one row, enforced by a check. Team accounts (FR-64) need a reviewed auth migration ([04](../04-domain-model.md)).
 
