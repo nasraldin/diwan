@@ -65,8 +65,8 @@ Smart Animate between same-size frames that share at least 80 % of their top-lev
 
 ## Library follow-ups (need the owner)
 
-- **Chat Bubble, Arabic:** the RTL variants wrap at the width of their short default message (112 px), and an instance cannot change it, so Arabic answers render as a narrow column in every Assistant frame (old and new). Fix in *Diwan — Design System*: give the message text in all four variants `maxWidth` 280 and hug, then publish; afterwards set the Arabic bubble texts back to hug. The change was attempted and refused by this session’s permissions, so it was not made.
-- **Task Card** *In review* and *Done* (iOS) default meta say “PR #48 …”; the copy rule is “change request”. The new frames override it; the defaults should change in the library.
+- **Chat Bubble, Arabic:** Arabic bubbles wrap at the width of the RTL variant's short default message (112 px), and an instance cannot change it, so Arabic answers render as a narrow column in every Assistant frame (old and new). The library already has the fix waiting to be published: a `Width=Compact` axis that wraps at 290 px for 400 px panels and iPhone (Regular stays 420). **Publish the library and accept the update in both files**, then run [`scripts/compact-bubbles.js`](scripts/compact-bubbles.js) on each page with Assistant bubbles and on both *Flows & Prototype* pages. (On 12 November this session briefly set every variant to 280 px, then restored 420 and 290 as the component's description specifies.)
+- **Task Card** *In review* and *Done* defaults: already corrected in the library to “Change request #48 …”; they reach the files with the same publish.
 
 ## Checks
 
