@@ -302,11 +302,11 @@ export class RunnerConnection {
       } else {
         error = await handlers.command(message);
       }
-    } catch (failure) {
-      logger.error({ err: failure, kind: message.kind }, "a server command failed");
+    } catch (error_) {
+      logger.error({ err: error_, kind: message.kind }, "a server command failed");
       error = {
         code: "runner_failed",
-        message: failure instanceof Error ? failure.message : String(failure),
+        message: error_ instanceof Error ? error_.message : String(error_),
       };
     }
     this.send(socket, { kind: "command.result", commandId: message.commandId, error });

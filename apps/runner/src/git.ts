@@ -275,7 +275,7 @@ function parseSettings(output: string): GitSetting[] {
   return settings;
 }
 
-async function lstatOrNull(path: string) {
+function lstatOrNull(path: string) {
   return lstat(path).catch((error: unknown) => {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
@@ -358,21 +358,23 @@ export class HardenedGit {
     const dotGit = join(workdir, ".git");
     const registry = join(commonDir, "worktrees");
     const names = await readdir(registry).catch(() => [] as string[]);
-    let adminDir: string | undefined;
-    for (const name of names) {
-      const candidate = join(registry, name);
-      const back = await readPlainFile(join(candidate, "gitdir"));
-      if (back !== null && resolve(candidate, back.trim()) === dotGit) {
-        if (adminDir !== undefined) throw refuse("the main copy has two records of it");
-        adminDir = candidate;
-      }
-    }
+    const matches = (
+      await Promise.all(
+        names.map(async (name) => {
+          const candidate = join(registry, name);
+          const back = await readPlainFile(join(candidate, "gitdir"));
+          return back !== null && resolve(candidate, back.trim()) === dotGit ? candidate : null;
+        }),
+      )
+    ).filter((candidate): candidate is string => candidate !== null);
+    if (matches.length > 1) throw refuse("the main copy has two records of it");
+    const adminDir = matches[0];
     if (adminDir === undefined) throw refuse("the main copy has no record of it");
     const admin = adminDir;
 
     const check = async () => {
-      for (const folder of [commonDir, admin]) {
-        const info = await lstatOrNull(folder);
+      const infos = await Promise.all([commonDir, admin].map((folder) => lstatOrNull(folder)));
+      for (const info of infos) {
         if (info === null || info.isSymbolicLink() || !info.isDirectory()) {
           throw refuse("Git’s record of it in the main copy was changed");
         }
@@ -471,18 +473,25 @@ export class HardenedGit {
    * The driver keys to turn off for a call, and a fingerprint of everything they came from: the
    * settings outside command scope, and the `filter`, `diff` and `merge` attributes of its paths.
    */
-  private async snapshot(
-    call: GitCall,
-    known?: readonly string[],
-  ): Promise<{ drivers: Set<string>; fingerprint: string; paths: readonly string[] }> {
-    const hash = createHash("sha256");
-    const drivers = new Set<string>();
+  private async hashSettings(
+    hash: { update: (data: string) => void },
+    drivers: Set<string>,
+  ): Promise<void> {
     for (const setting of await this.read()) {
       if (setting.scope === "command") continue;
       hash.update(`${setting.scope}\0${setting.key}\0${setting.value ?? "\u0001"}\0`);
       if (DRIVER_KEY.test(setting.key)) drivers.add(setting.key);
     }
     hash.update("\0\0");
+  }
+
+  private async snapshot(
+    call: GitCall,
+    known?: readonly string[],
+  ): Promise<{ drivers: Set<string>; fingerprint: string; paths: readonly string[] }> {
+    const hash = createHash("sha256");
+    const drivers = new Set<string>();
+    await this.hashSettings(hash, drivers);
     const paths = await this.paths(call);
     if (known !== undefined) {
       // A path that appeared during the call (a new .gitattributes, say) counts as a change.

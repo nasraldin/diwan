@@ -102,28 +102,35 @@ async function loadEvents(file: string, acked: number): Promise<Loaded> {
     crlfDelay: Infinity,
   });
   let index = 0;
-  for await (const line of reader) {
-    index += 1;
-    // A bad line followed by another one is damage, not a torn write.
-    if (torn !== undefined) throw new OutboxCorruptError(file, torn);
-    if (line === "") {
-      torn = index;
-      continue;
-    }
-    let event: RunEvent;
-    try {
-      event = RunEvent.parse(JSON.parse(line));
-    } catch {
-      torn = index;
-      continue;
-    }
-    if (lastSeq !== -1 && event.seq !== lastSeq + 1) throw new OutboxCorruptError(file, index);
-    lastSeq = event.seq;
-    last = event;
-    lines += 1;
-    good += Buffer.byteLength(line, "utf8") + 1;
-    if (event.seq > acked) unacked.push(event);
-  }
+  const it = reader[Symbol.asyncIterator]();
+  const readNext = (): Promise<boolean> =>
+    it.next().then((result) => {
+      if (result.done === true) return false;
+      const line = result.value;
+      index += 1;
+      // A bad line followed by another one is damage, not a torn write.
+      if (torn !== undefined) throw new OutboxCorruptError(file, torn);
+      if (line === "") {
+        torn = index;
+        return true;
+      }
+      let event: RunEvent;
+      try {
+        event = RunEvent.parse(JSON.parse(line));
+      } catch {
+        torn = index;
+        return true;
+      }
+      if (lastSeq !== -1 && event.seq !== lastSeq + 1) throw new OutboxCorruptError(file, index);
+      lastSeq = event.seq;
+      last = event;
+      lines += 1;
+      good += Buffer.byteLength(line, "utf8") + 1;
+      if (event.seq > acked) unacked.push(event);
+      return true;
+    });
+  const poll = (): Promise<void> => readNext().then((again) => (again ? poll() : undefined));
+  await poll();
   if (good > size) {
     // The last event is whole but its newline was lost: restore the newline, keep the event.
     await appendFile(file, "\n");
@@ -147,7 +154,7 @@ export class RunOutbox {
   private readonly folder: string;
   private handle: FileHandle;
   /** Events not yet acked, in seq order. */
-  private unacked: RunEvent[];
+  private readonly unacked: RunEvent[];
   private unackedSize: number;
   private buffer: string[] = [];
   private flushing: Promise<void> = Promise.resolve();
@@ -430,15 +437,15 @@ export class Outbox {
     const outbox = new Outbox(root);
     await mkdir(root, { recursive: true, mode: 0o700 });
     await outbox.pruneTombstones();
-    for (const entry of await readdir(root, { withFileTypes: true })) {
-      if (!entry.isDirectory() || !UUID.test(entry.name)) continue;
-      const run = await RunOutbox.load(join(root, entry.name));
-      if (run === null) continue;
-      if (run.done) {
-        await run.remove();
-        continue;
-      }
-      outbox.track(run);
+    const entries = (await readdir(root, { withFileTypes: true })).filter(
+      (entry) => entry.isDirectory() && UUID.test(entry.name),
+    );
+    const loaded = await Promise.all(
+      entries.map((entry) => RunOutbox.load(join(root, entry.name))),
+    );
+    await Promise.all(loaded.flatMap((run) => (run?.done === true ? [run.remove()] : [])));
+    for (const run of loaded) {
+      if (run?.done === false) outbox.track(run);
     }
     return outbox;
   }
@@ -448,7 +455,7 @@ export class Outbox {
       this.onDurable();
     };
     run.onAcked = () => {
-      for (const listener of [...this.ackListeners]) listener();
+      for (const listener of this.ackListeners) listener();
     };
     this.runs.set(run.runId, run);
   }
@@ -488,8 +495,8 @@ export class Outbox {
   }
 
   /** True when this machine already ran the run to its end and the server stored it all. */
-  async ended(runId: string): Promise<boolean> {
-    if (!UUID.test(runId)) return false;
+  ended(runId: string): Promise<boolean> {
+    if (!UUID.test(runId)) return Promise.resolve(false);
     return stat(join(this.root, ENDED, runId)).then(
       () => true,
       () => false,
@@ -501,10 +508,13 @@ export class Outbox {
     const folder = join(this.root, ENDED);
     const entries = await readdir(folder).catch(() => [] as string[]);
     const cutoff = Date.now() - TOMBSTONE_DAYS * 86_400_000;
-    for (const name of entries) {
-      const info = await stat(join(folder, name)).catch(() => null);
-      if (info !== null && info.mtimeMs < cutoff) await rm(join(folder, name), { force: true });
-    }
+    await Promise.all(
+      entries.map(async (name) => {
+        const path = join(folder, name);
+        const info = await stat(path).catch(() => null);
+        if (info !== null && info.mtimeMs < cutoff) await rm(path, { force: true });
+      }),
+    );
   }
 
   get(runId: string): RunOutbox | undefined {

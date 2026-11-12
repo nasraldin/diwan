@@ -38,7 +38,7 @@ interface ProbeContext {
   home: string;
 }
 
-const SEMVER = /(\d+\.\d+(?:\.\d+)?)/;
+const SEMVER = /(\d{1,9}\.\d{1,9}(?:\.\d{1,9})?)/;
 
 const exists = (path: string) =>
   access(path).then(
@@ -100,8 +100,10 @@ const PROBES: readonly Probe[] = [
     versionArgs: ["--version"],
     // Gemini CLI has no status command: Google sign-in leaves ~/.gemini/oauth_creds.json, and an
     // API key comes from GEMINI_API_KEY.
-    signedIn: async (_command, { env, home }) =>
-      (env["GEMINI_API_KEY"] ?? "") !== "" || exists(join(home, ".gemini", "oauth_creds.json")),
+    signedIn: (_command, { env, home }) =>
+      Promise.resolve(
+        (env["GEMINI_API_KEY"] ?? "") !== "" || exists(join(home, ".gemini", "oauth_creds.json")),
+      ),
   },
   { name: "git", kind: "git", commands: ["git"], versionArgs: ["--version"] },
   { name: "gh", kind: "helper", commands: ["gh"], versionArgs: ["--version"] },
@@ -182,43 +184,50 @@ export async function scanTools(options: ScanOptions = {}): Promise<RunnerTool[]
   const hasDeveloperDir = () =>
     (developerDir ??= run("xcode-select", ["-p"]).then((result) => result.code === 0));
 
-  return Promise.all(
-    PROBES.map(async (probe): Promise<RunnerTool> => {
-      const missing: RunnerTool = {
+  const toolAtPath = async (
+    probe: (typeof PROBES)[number],
+    path: string,
+  ): Promise<RunnerTool | null> => {
+    if (platform === "darwin" && XCODE_STUBS.has(path) && !(await hasDeveloperDir())) return null;
+    const result = await run(path, probe.versionArgs);
+    if (result.missing || result.code !== 0) return null;
+    const version = (probe.version ?? SEMVER).exec(`${result.stdout}\n${result.stderr}`)?.[1];
+    if (version === undefined) return null;
+    if (probe.signedIn !== undefined) {
+      const signedIn = await probe.signedIn(path, { run, env, home }).catch(() => false);
+      return {
         name: probe.name,
         kind: probe.kind,
-        version: null,
-        signedIn: false,
-        status: "missing",
+        version,
+        signedIn,
+        status: signedIn ? "signed_in" : "signed_out",
       };
-      for (const command of probe.commands) {
-        const path = await which(command, env, platform);
-        if (path === null) continue;
-        if (platform === "darwin" && XCODE_STUBS.has(path) && !(await hasDeveloperDir())) continue;
-        const result = await run(path, probe.versionArgs);
-        if (result.missing || result.code !== 0) continue;
-        const version = (probe.version ?? SEMVER).exec(`${result.stdout}\n${result.stderr}`)?.[1];
-        if (version === undefined) continue;
-        if (probe.signedIn !== undefined) {
-          const signedIn = await probe.signedIn(path, { run, env, home }).catch(() => false);
-          return {
-            name: probe.name,
-            kind: probe.kind,
-            version,
-            signedIn,
-            status: signedIn ? "signed_in" : "signed_out",
-          };
-        }
-        const outdated = probe.name === "git" && !atLeast(version, MIN_GIT_VERSION);
-        return {
-          name: probe.name,
-          kind: probe.kind,
-          version,
-          signedIn: false,
-          status: outdated ? "outdated" : "ready",
-        };
-      }
-      return missing;
-    }),
-  );
+    }
+    const outdated = probe.name === "git" && !atLeast(version, MIN_GIT_VERSION);
+    return {
+      name: probe.name,
+      kind: probe.kind,
+      version,
+      signedIn: false,
+      status: outdated ? "outdated" : "ready",
+    };
+  };
+
+  const scanProbe = async (probe: (typeof PROBES)[number]): Promise<RunnerTool> => {
+    for (const command of probe.commands) {
+      const path = await which(command, env, platform);
+      if (path === null) continue;
+      const found = await toolAtPath(probe, path);
+      if (found !== null) return found;
+    }
+    return {
+      name: probe.name,
+      kind: probe.kind,
+      version: null,
+      signedIn: false,
+      status: "missing",
+    };
+  };
+
+  return Promise.all(PROBES.map(scanProbe));
 }

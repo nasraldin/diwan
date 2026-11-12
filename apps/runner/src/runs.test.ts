@@ -1110,7 +1110,7 @@ describe("RunManager", () => {
           expect(codes).toEqual(expected);
           const errors = stored.filter((event) => event.type === "error");
           // The pause notice of an outbox-full run comes on top of its failures.
-          expect(errors.length).toBe(expected.length + (outboxFull ? 1 : 0));
+          expect(errors).toHaveLength(expected.length + (outboxFull ? 1 : 0));
           // The registered group was always terminated by the runner itself.
           expect(terminations).toBe(1);
           expect(runs.activeRuns()).toEqual([]);
