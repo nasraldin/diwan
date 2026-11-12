@@ -55,13 +55,13 @@ async function needsYou(o) {
     const e = await I('Empty', {Type:'Default'}, {Title: ['Nothing needs you', 'لا شيء بانتظارك'], Body: ['3 agents are working. You’ll hear from Diwan when something needs a decision.', '3 وكلاء يعملون، وسيخبرك ديوان حين يحتاج أمرٌ إلى قرارك.'], Action: ['Open board', 'فتح اللوحة']});
     const box = Vt([await head('Needs you', 'بانتظارك', null), e], {gap: 12, name: 'Needs you'}); fwAll(box); return box;
   }
-  const n = o.answered ? 2 : 3;
+  const n = (o.answered || o.approved) ? 2 : 3;
   const capB = await cap(['Approve all low-risk', 'الموافقة على كل ما هو منخفض الخطورة'], 'Plain', 'MD');
   const h = await head('Needs you', 'بانتظارك', n, 'Attention', bp() === 's' ? null : capB);
-  const a = bp() === 's' ? await approvalS() : await I('Approval', {}, {Title: ['Merge change request #48 into main', '‏دمج طلب التغيير ‎#48 في main'], Context: ['Ajrly · AJR-142 · high risk', 'أجرلي · AJR-142 · عالي الخطورة']});
+  const a = o.approved ? null : bp() === 's' ? await approvalS() : await I('Approval', {}, {Title: ['Merge change request #48 into main', '‏دمج طلب التغيير ‎#48 في main'], Context: ['Ajrly · AJR-142 · high risk', 'أجرلي · AJR-142 · عالي الخطورة']});
   const q = await I('Question', {State: o.answered ? 'Answered' : 'Waiting'}, {Context: ['Builder · AJR-142', 'المنفّذ · AJR-142'], Question: ['Should cancellation use soft delete or hard delete?', 'هل يستخدم الإلغاء الحذف المنطقي أم الحذف النهائي؟'], Answer: ['Soft delete', 'حذف منطقي'], Receipt: ['Answer sent to the agent', 'أُرسلت الإجابة إلى الوكيل']});
   const f = await I('TaskC', {State:'Failed'}, {ID:'AJR-151', Title: ['Email receipt template · tests failed', 'قالب إيصال البريد · فشلت الاختبارات']});
-  const list = Vt(o.answered ? [a, f, q] : [a, q, f], {gap: 8, name: 'Cards'}); fwAll(list);
+  const list = Vt(o.approved ? [q, f] : o.answered ? [a, f, q] : [a, q, f], {gap: 8, name: 'Cards'}); fwAll(list);
   const kids = [h, list]; if (bp() === 's') kids.push(capB);
   const box = Vt(kids, {gap: 12, name: 'Needs you'}); fwAll(box); if (bp() === 's') { capB.layoutSizingHorizontal = 'HUG'; }
   return box;
@@ -83,11 +83,11 @@ async function since() {
   const box = Vt([h, c], {gap: 12, name: 'Since you last looked'}); fwAll(box); return box;
 }
 async function build(s, k, i, col, state) {
-  const o = { answered: state === 'Answered', allClear: state === 'All clear', paused: state === 'Paused', offline: state === 'Offline', loading: state === 'Loading' };
+  const o = { approved: state === 'Approved', answered: state === 'Answered', allClear: state === 'All clear', paused: state === 'Paused', offline: state === 'Offline', loading: state === 'Loading' };
   const f = await frame(s, k, i, col, `S01 · Home · ${state}`);
   const navCollapsedXL = state === 'Navigation' && k === 'xl';
   // xl "Navigation": the owner collapsed the sidebar with the toggle
-  const sh = await shell(f, {nav: 'Home', crumbs: [['Home','الرئيسية'], ['Work','العمل'], ['Today','اليوم']], title: ['Home', 'الرئيسية'], inbox: o.allClear ? 0 : (o.answered ? 2 : 3), paused: o.paused, offline: o.offline});
+  const sh = await shell(f, {nav: 'Home', crumbs: [['Home','الرئيسية'], ['Work','العمل'], ['Today','اليوم']], title: ['Home', 'الرئيسية'], inbox: o.allClear ? 0 : ((o.answered || o.approved) ? 2 : 3), paused: o.paused, offline: o.offline});
   if (navCollapsedXL) { const old = sh.side; const nh = await L.sideHolder({collapsed: true, nav: 'Home'}); f.insertChild(f.children.indexOf(old), nh); nh.layoutSizingVertical = 'FILL'; old.remove(); }
   const c = sh.content;
   const greet = await T(tx('Good afternoon, Nasr.', 'مساء الخير يا نصر.'), k === 's' ? 'Title/L' : 'Title/XL', 'tp');
@@ -118,6 +118,6 @@ async function row(i, k, cols=[0,1,2,3]) {
   const ids = []; for (const col of cols) ids.push((await build(s, k, i, col, ROWS[i][0])).id);
   return ids;
 }
-return { row, ROWS };
+return { row, ROWS, build };
 }
 // ===== end home =====
