@@ -1,5 +1,13 @@
 import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, LogoSymbol, TextField } from "@diwan/ui";
-import { type SyntheticEvent, useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  type RefObject,
+  type SyntheticEvent,
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 
 import type { ControlPlaneStatus } from "../main/api.js";
 import logo from "./assets/logo-symbol-96.svg";
@@ -442,10 +450,11 @@ export function SignIn({
     if (!outcome.ok) dispatch({ type: "failed", attempt, failure: outcome, now: Date.now() });
   };
 
-  useEscapeSignIn(busy, state.mode, state.touchId, setMode);
+  const screen = useRef<HTMLDivElement>(null);
+  useEscapeSignIn(screen, busy, state.mode, state.touchId, setMode);
 
   return (
-    <div className="dw-sign-in-screen">
+    <div className="dw-sign-in-screen" ref={screen}>
       <BrandWindow
         toolbar={<CornerLanguage className="dw-flow__toolbar" />}
         footer={t("firstRun.chrome.footer")}
@@ -483,7 +492,8 @@ export function SignIn({
   );
 }
 
-function escapeMode(
+/** Where Esc goes from `mode`, or null when it does nothing (busy, or nowhere to go back to). */
+export function escapeMode(
   mode: SignInMode,
   touchId: boolean | null,
   busy: boolean,
@@ -582,22 +592,26 @@ function SignInStatus({ state }: Readonly<{ state: SignInState }>): React.JSX.El
 }
 
 function useEscapeSignIn(
+  screen: RefObject<HTMLDivElement | null>,
   busy: boolean,
   mode: SignInMode,
   touchId: boolean | null,
   setMode: (mode: SignInMode) => void,
 ): void {
-  // Esc goes back: from the recovery code, and from the password to Touch ID.
+  // Esc goes back: from the recovery code, and from the password to Touch ID. Only keys from
+  // inside this screen count (they bubble up to it), never Esc pressed elsewhere in the window.
   useEffect(() => {
+    const element = screen.current;
+    if (element === null) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
       const next = escapeMode(mode, touchId, busy, event.key);
       if (next !== null) setMode(next);
     };
-    window.addEventListener("keydown", onKey);
+    element.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      element.removeEventListener("keydown", onKey);
     };
-  }, [busy, mode, touchId, setMode]);
+  }, [screen, busy, mode, touchId, setMode]);
 }
 
 type SignInActionsProps = Readonly<{
