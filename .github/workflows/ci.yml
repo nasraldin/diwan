@@ -195,8 +195,11 @@ jobs:
       - name: Install security tools
         run: |
           set -euo pipefail
+          # Script prints only the bin directory on stdout (checksum chatter is on stderr).
           bin=$(bash .github/scripts/install-security-tools.sh)
+          # GITHUB_PATH applies to later steps only; export for same-step version checks.
           echo "$bin" >> "$GITHUB_PATH"
+          export PATH="$bin:$PATH"
           gitleaks version
           osv-scanner --version
           actionlint -version

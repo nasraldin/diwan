@@ -54,7 +54,8 @@ tmp=${RUNNER_TEMP:-$(mktemp -d)}
 download() {
   local url=$1 out=$2 sha=$3
   curl -fsSL "$url" -o "$out"
-  echo "${sha}  ${out}" | sha256sum -c -
+  # Status goes to stderr so command substitution captures only the final bin path.
+  echo "${sha}  ${out}" | sha256sum -c - >&2
 }
 
 download \
