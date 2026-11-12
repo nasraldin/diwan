@@ -10,7 +10,7 @@ import { HomeFolder } from "../src/home.js";
 /** Git with a fixed identity, so tests never depend on the developer's config. */
 export function git(cwd: string, ...args: string[]): string {
   return execFileSync(
-    "git",
+    "/usr/bin/git",
     [
       "-c",
       "user.name=Test",

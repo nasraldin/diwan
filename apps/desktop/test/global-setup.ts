@@ -35,7 +35,7 @@ export const VENDOR_ROOT = fileURLToPath(new URL("../vendor", import.meta.url));
 function allProcesses(): Promise<ProcessLine[]> {
   return new Promise((resolve) => {
     execFile(
-      "ps",
+      "/bin/ps",
       ["-ax", "-o", "pid=,command="],
       { maxBuffer: 16 * 1024 * 1024 },
       (_error, out) => {

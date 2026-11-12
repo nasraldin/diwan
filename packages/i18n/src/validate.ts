@@ -203,7 +203,7 @@ const endings = (structure: MessageStructure): string[] =>
         ending(renderVariant(variant, { argument: () => PLACEHOLDER, pound: () => "1" })),
       ),
     ),
-  ].sort();
+  ].sort((left, right) => left.localeCompare(right));
 
 /** Text for term matching: no marks, no format characters, Arabic letter variants folded. */
 function fold(text: string, tag: string): string {

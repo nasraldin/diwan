@@ -1,4 +1,4 @@
-import type { KeyObject } from "node:crypto";
+import { type KeyObject, randomInt } from "node:crypto";
 
 import {
   RUN_EVENT_BATCH_BYTES,
@@ -203,7 +203,7 @@ export class RunnerConnection {
     if (this.stopped) return;
     const { minBackoffMs, maxBackoffMs } = this.options;
     const base = Math.min(maxBackoffMs, minBackoffMs * 2 ** this.attempt);
-    const delay = base / 2 + Math.random() * (base / 2);
+    const delay = base / 2 + (randomInt(0, 1000) / 1000) * (base / 2);
     this.attempt += 1;
     this.retry = setTimeout(() => {
       this.connect();

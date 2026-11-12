@@ -63,7 +63,12 @@ const steps = readFileSync(scriptPath, "utf8")
   .filter((line) => line.trim() !== "")
   .map((line) => JSON.parse(line) as Step);
 
-record({ argv: args, cwd: process.cwd(), env: Object.keys(process.env).sort(), pid: process.pid });
+record({
+  argv: args,
+  cwd: process.cwd(),
+  env: Object.keys(process.env).sort((left, right) => left.localeCompare(right)),
+  pid: process.pid,
+});
 
 for (const step of steps) {
   if ("respond" in step && JSON.stringify(step.respond.args) === JSON.stringify(args)) {

@@ -138,8 +138,9 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
       expect(sent).toContain(CONTRACT_PROMPT);
       // Every process the CLI was started as was registered, and nothing else was.
       expect(run.registered.length).toBe(record.starts.length);
-      expect(run.registered.map((agent) => agent.pid).sort()).toEqual(
-        record.starts.map((start) => start.pid).sort(),
+      const byPid = (left: number, right: number) => left - right;
+      expect(run.registered.map((agent) => agent.pid).sort(byPid)).toEqual(
+        record.starts.map((start) => start.pid).sort(byPid),
       );
     });
 

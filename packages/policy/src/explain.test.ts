@@ -12,8 +12,9 @@ beforeAll(async () => {
   ar = await translator("ar");
 });
 
-const FSI = "⁨";
-const PDI = "⁩";
+// Unicode isolates as escapes so the source file contains no bidirectional characters (S6389).
+const FSI = "\u2068";
+const PDI = "\u2069";
 
 /** The docs/07 §2 example: `diwan config explain policy:git.merge --project ajrly --branch main`. */
 const docsExample = () =>

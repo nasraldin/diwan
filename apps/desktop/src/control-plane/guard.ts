@@ -148,7 +148,7 @@ child.once("exit", (code, signal) => {
 const pid = child.pid;
 if (pid !== undefined) {
   try {
-    const startedAt = execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], {
+    const startedAt = execFileSync("/bin/ps", ["-o", "lstart=", "-p", String(pid)], {
       env: { PATH: "/bin:/usr/bin", LC_ALL: "C" },
       encoding: "utf8",
     }).trim();

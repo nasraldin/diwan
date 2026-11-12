@@ -41,5 +41,8 @@ const header = [
   "# Pwned Passwords by Troy Hunt (haveibeenpwned.com), CC BY 4.0",
   "# Rebuild: node apps/server/scripts/build-breached-list.mjs <path to the source list>",
 ];
-writeFileSync(OUTPUT, [...header, ...[...hashes].sort()].join("\n") + "\n");
+writeFileSync(
+  OUTPUT,
+  [...header, ...[...hashes].sort((left, right) => left.localeCompare(right))].join("\n") + "\n",
+);
 console.log(`wrote ${String(hashes.size)} hashes`);

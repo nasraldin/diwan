@@ -1,3 +1,5 @@
+import { randomInt } from "node:crypto";
+
 import {
   type DomainEvent,
   EventStreamFrame,
@@ -110,7 +112,8 @@ export class EventStream {
     if (!this.running || this.serverUrl === null || this.timer !== null) return;
     const min = this.options.minBackoffMs ?? 500;
     const max = this.options.maxBackoffMs ?? 15_000;
-    const delay = Math.min(max, min * 2 ** this.attempt) * (0.75 + Math.random() * 0.5);
+    // CSPRNG jitter (reconnect backoff is not a secret, but avoid Math.random for Sonar S2245).
+    const delay = Math.min(max, min * 2 ** this.attempt) * (0.75 + (randomInt(0, 1000) / 1000) * 0.5);
     this.attempt += 1;
     this.timer = setTimeout(() => {
       this.timer = null;

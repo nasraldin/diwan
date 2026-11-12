@@ -43,7 +43,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
   });
 
   const raw: Record<string, JsonSchema> = {};
-  for (const id of Object.keys(schemas).sort()) {
+  for (const id of Object.keys(schemas).sort((left, right) => left.localeCompare(right))) {
     // The dialect is declared once at the top level, and component names replace $id.
     const schema: JsonSchema = { ...(schemas[id] as JsonSchema) };
     delete schema["$schema"];

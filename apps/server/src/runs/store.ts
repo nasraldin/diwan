@@ -247,7 +247,8 @@ export class RunStore {
     const current = await this.get(runId, tx, true);
     if (current === null) return null;
     const events = received.map((event) => unpricedLegacyUsage(current.run.adapter, event));
-    const next = events.reduce(applyRunEvent, current.progress);
+    // Explicit callback: Array.reduce also passes index and array; do not bind applyRunEvent directly.
+    const next = events.reduce((progress, event) => applyRunEvent(progress, event), current.progress);
     if (next === current.progress) return null;
     await this.recordUsage(current, events, tx);
     const [row] = await tx

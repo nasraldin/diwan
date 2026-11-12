@@ -232,7 +232,7 @@ export function parseMessage(message: string): MessageStructure {
     unsupported.add("tooManyVariants");
   }
   return {
-    arguments: [...args].sort(),
+    arguments: [...args].sort((left, right) => left.localeCompare(right)),
     plurals,
     selects,
     unsupported: [...unsupported],
