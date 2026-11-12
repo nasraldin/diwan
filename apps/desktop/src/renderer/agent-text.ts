@@ -1,7 +1,7 @@
 /**
  * Text that comes from an agent or its tools (commands, summaries, paths, questions, error
  * messages) is untrusted: it must show what really happened and nothing else (docs/14 §2). These
- * helpers make it safe to show, and keep what they replace visible as `\ufffd` (`�`) or a Control
+ * helpers make it safe to show, and keep what they replace visible as `\ufffd` (U+FFFD) or a Control
  * Picture, so the owner can see an attempt was made.
  */
 
@@ -22,7 +22,7 @@ const JOINING =
 /**
  * Text with at most {@link MAX_MARKS} combining marks on any one character, however they are
  * interleaved with joiners: stacked marks spill over nearby lines. The rest of a stack, joiners
- * included, becomes one `\ufffd` (`�`).
+ * included, becomes one `\ufffd` (U+FFFD).
  */
 function capMarks(text: string): string {
   let out = "";
@@ -79,8 +79,8 @@ const UNSAFE =
  * Agent text made inert for the run's terminal: it cannot move the cursor, erase or overwrite
  * lines, start a new line, change styles, set the title, make links or reach the clipboard, and
  * cannot hide or reorder characters. A C0 control becomes its Control Picture (`␛`, `␍`, `␊`, `␇`,
- * `␈`, `␀`), DEL `␡`, a tab a space, anything else from {@link UNSAFE} `�`, and marks past
- * {@link MAX_MARKS} on one character `�`.
+ * `␈`, `␀`), DEL `␡`, a tab a space, anything else from {@link UNSAFE} `\ufffd`, and marks past
+ * {@link MAX_MARKS} on one character `\ufffd`.
  */
 export function inertText(text: string): string {
   return capMarks(text).replace(UNSAFE, (char) => {

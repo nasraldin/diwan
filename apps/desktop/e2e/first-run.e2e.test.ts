@@ -55,7 +55,9 @@ async function launch(dataDir: string): Promise<Running> {
     executablePath: ELECTRON,
     args: [APP_DIR],
     env: { ...process.env, DIWAN_DATA_DIR: dataDir, DIWAN_RP_ID: RP_ID },
-    timeout: 60_000,
+    // Under turbo verify the machine may still be finishing server/runner suites; 60 s was
+    // cutting launches mid-boot. Match READY_MS busy-machine headroom.
+    timeout: 120_000,
   });
   running.push(app);
   const page = await app.firstWindow();

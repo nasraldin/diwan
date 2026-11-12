@@ -350,11 +350,12 @@ export class Supervisor {
     const interval = this.options.healthIntervalMs ?? 5_000;
     const unhealthyAfter = this.options.unhealthyAfter ?? 3;
     const timeoutMs = this.options.checkTimeoutMs ?? 3_000;
-    while (!signal.aborted) {
+    const checkRound = async (): Promise<boolean> => {
+      if (signal.aborted) return false;
       try {
         await sleep(interval, undefined, { signal });
       } catch {
-        return;
+        return false;
       }
       let index = 0;
       let stop = false;
@@ -389,10 +390,14 @@ export class Supervisor {
         if (entry.failures >= unhealthyAfter) this.scheduleRestart(entry);
         return true;
       };
-      const __poll_checkNext = (): Promise<void> =>
-        checkNext().then((again) => (again ? __poll_checkNext() : undefined));
-      await __poll_checkNext();
-    }
+      const pollCheckNext = (): Promise<void> =>
+        checkNext().then((again) => (again ? pollCheckNext() : undefined));
+      await pollCheckNext();
+      return true;
+    };
+    const pollRound = (): Promise<void> =>
+      checkRound().then((again) => (again ? pollRound() : undefined));
+    await pollRound();
   }
 
   /** Stops everything and reports `failed` with `error`. */
