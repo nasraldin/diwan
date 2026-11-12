@@ -29,6 +29,7 @@ catalog:
   i18next: 27.1.1
   i18next-icu: 2.7.0
   intl-messageformat: 12.1.4
+  mermaid: 12.2.0
   pg: 8.23.1
   pino: 10.4.0
   playwright-core: 1.65.0

@@ -15,15 +15,17 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "verify": "pnpm format:check && pnpm check:governance && turbo run build lint typecheck test",
+    "verify": "pnpm format:check && pnpm check:governance && pnpm check:mermaid && turbo run build lint typecheck test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:governance": "node scripts/governance/check.mjs && node --test scripts/governance/"
+    "check:governance": "node scripts/governance/check.mjs && node --test scripts/governance/",
+    "check:mermaid": "node scripts/governance/check-mermaid.mjs"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
+    "mermaid": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",

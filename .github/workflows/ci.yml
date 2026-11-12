@@ -109,6 +109,11 @@ jobs:
       - name: Governance
         run: pnpm check:governance
 
+      # Parse every fenced Mermaid diagram with a pinned mermaid (DIW-754). Needs the install
+      # above; check:governance stays dependency-free and only checks diagram type / keywords.
+      - name: Mermaid parse
+        run: pnpm check:mermaid
+
       # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
       # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.
       - name: Dependency audit
