@@ -5,6 +5,7 @@
 //   const L = await (new Function('return (' + figma.root.getSharedPluginData('diwan','ios-lib') + ')'))()();
 // Text is cloned from styled samples (shared plugin data 'ios-style-samples', a hidden frame on the Archive page)
 // because importStyleByKeyAsync started failing for text styles mid-session (see README › Pitfalls).
+// The iPad builder (DIW-013) loads this lib and adds ../../DIW-013/scripts/ipad-lib.js.
 // iPhone 16 Pro 402 × 874. Rows: label at ROW_Y(i), frames at +60; columns EN·Light, EN·Dark, AR·Light, AR·Dark.
 // Component, icon and variable keys are the published Diwan — Design System keys.
 async function LIB(){
@@ -136,6 +137,10 @@ async function sheet(f, detent, props, kids, o={}) {
 // Chat Bubble wraps at 420 px in the library; on iPhone long messages wrap at 290 px
 async function bubble(sender, en, ar, avatar=true) { const b = await I('Chat', {Sender: sender}, {Message: [en, ar], 'Show avatar': avatar}); const m = b.findOne(x => x.type === 'TEXT' && x.name === 'Message'); if (m.width > 290) { m.textAutoResize = 'HEIGHT'; m.resize(290, m.height); } return b; }
 const isAR = () => AR;
-return { bubble, sheet, setText, round, head, menu, nItem, T, H, Vt, fw, fwAll, surface, divider, card, I, icon, ic, btn, cap, glassBtn, secHead, tag, page, section, rowLabel, phone, homeIndicator, scrollEdge, nav, body, tabBar, scrim, paint, pad, tx, isAR, created, COLS, W, HH, RLM, V, S, ROW_Y, set, DEFS };
+// iPad helpers (DIW-013) live in ../../DIW-013/scripts/ipad-lib.js and use mode(), addKeys() and the exports below.
+function mode(ar, th) { AR = ar; TH = th; }
+function addKeys(o) { Object.assign(KEY, o); }
+const theme = () => TH;
+return { mode, addKeys, theme, COLOR, LANG, bubble, sheet, setText, round, head, menu, nItem, T, H, Vt, fw, fwAll, surface, divider, card, I, icon, ic, btn, cap, glassBtn, secHead, tag, page, section, rowLabel, phone, homeIndicator, scrollEdge, nav, body, tabBar, scrim, paint, pad, tx, isAR, created, COLS, W, HH, RLM, V, S, ROW_Y, set, DEFS };
 }
 // ===== end lib =====

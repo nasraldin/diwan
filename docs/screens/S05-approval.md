@@ -19,6 +19,7 @@ Bottom sheet (medium/large detents). High risk → Face ID before submit. Succes
 
 
 Design (Figma — iOS & iPadOS › 03 · Approval flow), section `22:73`, every row in the four variants: Medium sheet (high risk) · Large sheet with evidence and files · Face ID confirming · Approved (toast) · Deny with a required note · Always allow here (rule and dry run) · Low risk without Face ID · Decided elsewhere · Expired. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+iPad (Figma — iOS & iPadOS › 15 · iPad · Approval & Assistant), section `57:56522`, landscape and portrait in the four variants: the nine iPhone states as a centred 600 px sheet with Face ID. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Telegram / WhatsApp / Email
 Same title, evidence summary and buttons. High-risk → "Open in Diwan" only.
 

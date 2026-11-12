@@ -23,6 +23,7 @@ Floating **Ask** button on Home and Inbox → full-screen chat; push-to-talk voi
 
 
 Design (Figma — iOS & iPadOS › 10 · Ask (S16)), section `25:2926`, every row in the four variants: Empty with prompts · Answer with cards and sources · Confirmation card · High risk with Face ID · Push-to-talk listening · Deep mode thinking · Provider switched · Basic mode. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+iPad (Figma — iOS & iPadOS › 15 · iPad · Approval & Assistant), section `57:77480`, landscape and portrait in the four variants: the eight iPhone states in a 400 px trailing panel (leading in Arabic). [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Telegram
 Free-text messages to the bot go to the Assistant; actions return inline-keyboard confirmation cards; high-risk actions reply "Open Diwan to confirm".
 

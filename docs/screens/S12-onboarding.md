@@ -45,6 +45,8 @@ Same steps for **server pairing**: iOS starts with A1 → "Connect to your Diwan
 
 ### iPhone design (Figma — iOS & iPadOS › 00 · Pair & sign in)
 Section `18:117`, every row in EN·Light · EN·Dark · AR·Light · AR·Dark: Welcome (pure brand) · Connect (scan the code from the Mac, or enter the server address) · Scanning · Address checking · Reachable, sign in · Can't reach it (Tailscale help) · Wrong password · Locked after 5 tries · Face ID offer · Notifications before the system asks · Paired · Returning, sign in with Face ID. Steps: 1 Connect · 2 Sign in · 3 Face ID · 4 Notifications. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+### iPad design (Figma — iOS & iPadOS › 12 · iPad · First run & overview)
+Section `57:97759`, every row in landscape and portrait and in EN·Light · EN·Dark · AR·Light · AR·Dark: the twelve iPhone steps on a centred card, with Welcome and Welcome back as pure brand and no sidebar until paired. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Arabic
 All mirrored; step dots run right-to-left; email/URL inputs LTR.
 

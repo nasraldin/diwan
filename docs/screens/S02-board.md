@@ -33,6 +33,7 @@ Horizontal pager of columns with segmented header; long-press card → move menu
 
 
 Design (Figma — iOS & iPadOS › 05 · Board), section `30:708`, every row in the four variants: In progress (column pager) · Ready (WIP, not ready, blocked) · Awaiting you · Long-press move menu (allowed targets only; system-owned columns shown disabled with the reason) · + menu · Empty project · Project paused. The dispatcher strip sits above the tab bar. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+iPad (Figma — iOS & iPadOS › 14 · iPad · Board & Task), section `51:73`, landscape and portrait in the four variants: Start of the board · Scrolled to Awaiting you · Drag and drop (not allowed over Review, Backlog highlighted) · Long-press move menu · + menu · Empty project · Project paused. 4 columns in landscape, 3 in portrait, with horizontal scroll. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Arabic
 Columns flow right-to-left (Backlog rightmost). Column names from the [glossary](../glossary.md).
 

@@ -76,3 +76,9 @@ Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted, and publish
 ## Builder
 
 [`scripts/ios-lib.js`](scripts/ios-lib.js) is the helper library every row script loaded (see its header for how).
+
+## Later changes (DIW-013, 12 November 2026)
+
+- The lib now also exports `mode`, `addKeys`, `theme`, `COLOR` and `LANG` for the iPad builder ([DIW-013 evidence](../DIW-013/README.md)); the iPhone rows are unaffected.
+- Board *Ready* frames (section `30:708`): the second and third Task Cards showed AJR-142, because the library's `State=Blocked` and `State=Not ready` ignore the ID and Title properties. Their ID and title text now match the properties (AJR-152, AJR-153).
+- Inbox *Delivery details* in Arabic (section `20:4980`): the popover's texts had detached Readex Pro; they are back on the library text styles.
