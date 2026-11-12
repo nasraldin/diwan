@@ -252,6 +252,7 @@ jobs:
           SEMGREP_VERSION: "1.185.0"
           UV_VERSION: "0.13.7"
           SEMGREP_SEND_METRICS: "off"
+          UV_LINK_MODE: copy
         run: bash .github/scripts/run-semgrep.sh
 
       - name: Developer Certificate of Origin

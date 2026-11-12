@@ -64,6 +64,9 @@ fi
 
 venv=$prefix/venv
 echo "creating uv-managed CPython 3.12 venv at $venv" >&2
+# RUNNER_TEMP and uv's cache often sit on different filesystems on self-hosted
+# runners, so hardlinks fail; copy is the supported mode there.
+export UV_LINK_MODE=copy
 UV_PYTHON_DOWNLOADS=automatic "$uv" venv "$venv" --python 3.12 >&2
 
 api="https://pypi.org/pypi/semgrep/${SEMGREP_VERSION}/json"
