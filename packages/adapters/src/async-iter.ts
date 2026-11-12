@@ -24,3 +24,50 @@ export function forEachSequential<T>(
 ): Promise<void> {
   return items.reduce<Promise<void>>((prev, item) => prev.then(() => fn(item)), Promise.resolve());
 }
+
+/**
+ * Pull-stream `pieces` into queued items: each piece (and a final flush) may return items that
+ * this iterable yields as they appear. Shared by adapters so the pull loop is not duplicated.
+ */
+export function pullQueue<TPiece, TItem>(options: {
+  pieces: AsyncIterator<TPiece>;
+  onPiece: (piece: TPiece) => Promise<readonly TItem[]>;
+  onFlush: () => Promise<readonly TItem[]>;
+}): AsyncIterable<TItem> {
+  const pending: TItem[] = [];
+  let finished = false;
+
+  const takePending = (): TItem | undefined => pending.shift();
+
+  return {
+    [Symbol.asyncIterator]: () => {
+      const iterator = {
+        next: async (): Promise<IteratorResult<TItem>> => {
+          const queued = takePending();
+          if (queued !== undefined) {
+            return { value: queued, done: false };
+          }
+          if (finished) {
+            return { value: undefined, done: true };
+          }
+          const result = await options.pieces.next();
+          if (result.done === true) {
+            finished = true;
+            pending.push(...(await options.onFlush()));
+          } else {
+            pending.push(...(await options.onPiece(result.value)));
+          }
+          const next = takePending();
+          if (next !== undefined) {
+            return { value: next, done: false };
+          }
+          if (finished) {
+            return { value: undefined, done: true };
+          }
+          return iterator.next();
+        },
+      };
+      return iterator;
+    },
+  };
+}

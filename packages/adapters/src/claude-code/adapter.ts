@@ -11,7 +11,7 @@ import {
   type OutputStream,
   type RunContext,
 } from "../adapter.js";
-import { collectAsync } from "../async-iter.js";
+import { collectAsync, pullQueue } from "../async-iter.js";
 import { AgentProcess, type ExitStatus, type OutputLine, ProcessGroupError } from "../process.js";
 import { LineAssembler, LogJoiner } from "./lines.js";
 import { type ClaudeSession, prepareSession } from "./session.js";
@@ -352,69 +352,29 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     const { context } = run;
     const lines = new LineAssembler();
     const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-    const pieces = agent.output()[Symbol.asyncIterator]();
-    const pending: AdapterEvent[] = [];
-    let finished = false;
-
-    const fillFromPiece = async (piece: OutputLine): Promise<void> => {
-      await this.writeClaudeLog(context, outcome, piece.stream, log[piece.stream].push(piece));
-      if (piece.stream === "stderr") return;
-      pending.push(
-        ...(await this.handleLines(
+    return pullQueue({
+      pieces: agent.output()[Symbol.asyncIterator](),
+      onPiece: async (piece: OutputLine) => {
+        await this.writeClaudeLog(context, outcome, piece.stream, log[piece.stream].push(piece));
+        if (piece.stream === "stderr") return [];
+        return this.handleLines(
           run,
           translator,
           lines.push(piece).map((line) => line.value ?? parse(line.text)),
           outcome,
-        )),
-      );
-    };
-
-    const fillFlush = async (): Promise<void> => {
-      await this.writeClaudeLog(context, outcome, "stdout", log.stdout.flush());
-      await this.writeClaudeLog(context, outcome, "stderr", log.stderr.flush());
-      pending.push(
-        ...(await this.handleLines(
+        );
+      },
+      onFlush: async () => {
+        await this.writeClaudeLog(context, outcome, "stdout", log.stdout.flush());
+        await this.writeClaudeLog(context, outcome, "stderr", log.stderr.flush());
+        return this.handleLines(
           run,
           translator,
           lines.flush().map((line) => parse(line.text)),
           outcome,
-        )),
-      );
-    };
-
-    const takePending = (): AdapterEvent | undefined => pending.shift();
-
-    return {
-      [Symbol.asyncIterator]: () => {
-        const iterator = {
-          next: async (): Promise<IteratorResult<AdapterEvent>> => {
-            const queued = takePending();
-            if (queued !== undefined) {
-              return { value: queued, done: false };
-            }
-            if (finished) {
-              return { value: undefined, done: true };
-            }
-            const result = await pieces.next();
-            if (result.done === true) {
-              finished = true;
-              await fillFlush();
-            } else {
-              await fillFromPiece(result.value);
-            }
-            const next = takePending();
-            if (next !== undefined) {
-              return { value: next, done: false };
-            }
-            if (finished) {
-              return { value: undefined, done: true };
-            }
-            return iterator.next();
-          },
-        };
-        return iterator;
+        );
       },
-    };
+    });
   }
 
   /** Handles assembled JSONL messages in order without awaiting inside a loop. */

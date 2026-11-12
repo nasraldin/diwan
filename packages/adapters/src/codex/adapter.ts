@@ -14,7 +14,7 @@ import {
   type RunContext,
   agentEnvironment,
 } from "../adapter.js";
-import { collectAsync } from "../async-iter.js";
+import { collectAsync, pullQueue } from "../async-iter.js";
 import { AgentProcess, type ExitStatus, type OutputLine } from "../process.js";
 import {
   type CodexUsage,
@@ -538,65 +538,33 @@ export class CodexAdapter implements AgentAdapter {
     log: { stdout: LogJoiner; stderr: LogJoiner },
     mapper: CodexTurnMapper,
   ): AsyncIterable<AdapterEvent> {
-    const pieces = agent.output()[Symbol.asyncIterator]();
-    const pending: AdapterEvent[] = [];
-    let finished = false;
-
     const writeChunks = (stream: OutputLine["stream"], chunks: string[]): Promise<void> =>
       chunks.reduce<Promise<void>>(
         (prev, chunk) => prev.then(() => context.output(stream, chunk)),
         Promise.resolve(),
       );
 
-    const fillFromPiece = async (piece: OutputLine): Promise<void> => {
-      await writeChunks(piece.stream, log[piece.stream].push(piece));
-      if (piece.stream !== "stdout") return;
-      for (const line of lines.push(piece)) {
-        pending.push(...this.mapLine(mapper, line));
-      }
-    };
-
-    const fillFlush = async (): Promise<void> => {
-      await writeChunks("stdout", log.stdout.flush());
-      await writeChunks("stderr", log.stderr.flush());
-      for (const line of lines.flush()) {
-        pending.push(...this.mapLine(mapper, line));
-      }
-    };
-
-    const takePending = (): AdapterEvent | undefined => pending.shift();
-
-    return {
-      [Symbol.asyncIterator]: () => {
-        const iterator = {
-          next: async (): Promise<IteratorResult<AdapterEvent>> => {
-            const queued = takePending();
-            if (queued !== undefined) {
-              return { value: queued, done: false };
-            }
-            if (finished) {
-              return { value: undefined, done: true };
-            }
-            const result = await pieces.next();
-            if (result.done === true) {
-              finished = true;
-              await fillFlush();
-            } else {
-              await fillFromPiece(result.value);
-            }
-            const next = takePending();
-            if (next !== undefined) {
-              return { value: next, done: false };
-            }
-            if (finished) {
-              return { value: undefined, done: true };
-            }
-            return iterator.next();
-          },
-        };
-        return iterator;
+    return pullQueue({
+      pieces: agent.output()[Symbol.asyncIterator](),
+      onPiece: async (piece: OutputLine) => {
+        await writeChunks(piece.stream, log[piece.stream].push(piece));
+        if (piece.stream !== "stdout") return [];
+        const events: AdapterEvent[] = [];
+        for (const line of lines.push(piece)) {
+          events.push(...this.mapLine(mapper, line));
+        }
+        return events;
       },
-    };
+      onFlush: async () => {
+        await writeChunks("stdout", log.stdout.flush());
+        await writeChunks("stderr", log.stderr.flush());
+        const events: AdapterEvent[] = [];
+        for (const line of lines.flush()) {
+          events.push(...this.mapLine(mapper, line));
+        }
+        return events;
+      },
+    });
   }
 
   private execArgs(workdir: string, schemaFile: string, threadId: string | null): string[] {
