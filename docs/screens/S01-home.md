@@ -39,6 +39,9 @@ Approve/Deny/Always allow (Approval Card) · Answer question inline · Pause run
 ## iOS
 Large title "Home" · Needs you cards full width with swipe actions · Running now as compact rows · Since you last looked as an expandable card · Pause-all in the toolbar menu.
 
+
+Design (Figma — iOS & iPadOS › 01 · Home), section `12:104`, every row in the four variants: Default · Scrolled, *Since you last looked* expanded · Swipe on an approval · Question answered inline · All clear · Toolbar menu · Pause all confirm · Paused · Offline · Still setting up (read only, continue on your Mac). Ask is the D button beside the tab bar; the Inbox badge follows the count. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+iPad (Figma — iOS & iPadOS › 13 · iPad · Home & Inbox), section `48:78`, landscape and portrait in the four variants: Default · Swipe · Question answered inline · All clear · Pause all confirm · Paused · Offline. Sidebar with Inbox as a nav item; landscape shows *Since you last looked* as a second column. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Arabic
 Mirrored; greeting "مساء الخير يا نصر"; costs and keys LTR (`$0.42`, `AJR-142`); section titles: بانتظارك · قيد التشغيل الآن · منذ آخر زيارة.
 

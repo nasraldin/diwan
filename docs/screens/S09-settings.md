@@ -34,6 +34,8 @@ Left: section list · Top: **Scope switcher** (Global ▸ Workspace ▸ Project 
 ## iOS subset
 Presets, Away mode, quiet hours, pause switches, notification channels, language, devices.
 
+
+Design (Figma — iOS & iPadOS › 07 · Settings), section `34:73`, every row in the four variants: the iOS subset · Preset · Notifications (channels, severities, quiet hours) · Devices · Language · Away mode on. Everything else says it opens on the Mac. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## CLI parity
 Every item has a `diwan config` key shown in a copy button (⌘-click on desktop).
 

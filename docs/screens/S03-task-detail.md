@@ -38,6 +38,9 @@ Reassign profile · Change provider for next run · Pause · Split with Planner 
 ## iOS
 Full-screen push; tabs become a segmented control (Overview, Runs, Activity); Diff shows file list with per-file unified diff.
 
+
+Design (Figma — iOS & iPadOS › 05 · Board), section `31:4396`, every row in the four variants: Overview for approval, question and failed (primary action by state) · Runs · Activity with *Why?* · Changes (file list; each file opens the unified diff drawn on page 04) · More menu. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+iPad (Figma — iOS & iPadOS › 14 · iPad · Board & Task), section `55:22842`, landscape and portrait in the four variants: the seven iPhone states as the end column of a split view beside the board (the start column in Arabic). [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Arabic
 Mirrored; criteria text RTL; branch names, file paths, diff content always LTR.
 

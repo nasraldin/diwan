@@ -20,6 +20,8 @@ Approved by the owner on 11 November 2026, not yet designed or built: a twelve-m
 ## iOS
 KPIs + accounts cards + one chart (cost per day); tables collapsed into lists.
 
+
+Design (Figma — iOS & iPadOS › 06 · Usage), section `33:73`, every row in the four variants: Last 7 days (KPIs, cost per day) · Accounts · Top tasks and budgets as lists · Loading · Couldn't load. Usage opens from Settings; it has no tab. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## Design (Figma — Desktop App › 05 · Usage & Credits)
 Section `109:3873`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Last 7 days: period filter, a scope select (*All projects*), 5 KPIs, cost per day (Subscriptions ≈ $15.20 + API $3.20 = $18.40) and the Accounts column
