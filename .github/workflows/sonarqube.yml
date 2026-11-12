@@ -15,8 +15,9 @@ name: sonarqube
 # Organization (SonarQube Cloud only) is commented out below; not needed for now.
 #
 # Self-hosted linux (arm64): the JS/TS analyzer does not embed Node for aarch64,
-# so this job installs Node from .nvmrc. The runner also needs unzip, curl, and gpg
-# (SonarQube scan action prerequisites for self-hosted runners).
+# so this job installs a Sonar-supported Node LTS (22 or 24). The repo .nvmrc may
+# be newer; the scanner only supports those LTS lines. The runner also needs
+# unzip, curl, and gpg (SonarQube scan action prerequisites for self-hosted runners).
 on:
   push:
     branches: [main]
@@ -45,10 +46,11 @@ jobs:
           fetch-depth: 0
 
       # Linux aarch64 is not in the analyzer's embedded-Node list; provide Node.
-      - name: Set up Node.js (version from .nvmrc)
+      # Use Sonar's supported LTS (22.12 / 24.x), not .nvmrc — Node 26 triggers a scanner WARN.
+      - name: Set up Node.js (Sonar LTS)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: .nvmrc
+          node-version: "24"
           package-manager-cache: false
 
       # Official self-hosted prerequisite: gpg (+ dirmngr) verifies the scanner zip.
