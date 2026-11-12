@@ -2,7 +2,7 @@
   "name": "@diwan/server",
   "version": "0.0.0",
   "private": true,
-  "description": "Fastify API, WebSocket event stream, notifications, and GitHub/Telegram webhooks.",
+  "description": "The control-plane API: Fastify routes declared in @diwan/contracts, the PostgreSQL event log and its WebSocket stream.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {

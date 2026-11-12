@@ -35,7 +35,7 @@ export interface TestServerOptions {
   runnerHub?: ServerOptions["runnerHub"];
 }
 
-/** The server started in-process, the way the desktop app's embedded control plane starts it. */
+/** The server started in this process on a fresh database, through `startServer`, the entry both modes share. */
 export async function startTestServer(options: TestServerOptions = {}): Promise<TestServer> {
   const database = await createTestDatabase();
   const secretKey = randomBytes(32);

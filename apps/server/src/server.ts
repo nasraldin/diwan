@@ -29,7 +29,7 @@ export interface ServerOptions {
   databaseUrl: string;
   /**
    * Defaults to 127.0.0.1. Any interface is allowed (0.0.0.0, a Tailscale address): every
-   * route except health and first-run setup needs owner auth (docs/14).
+   * route needs owner auth except the ones its contract marks public (docs/03 §2.1, docs/14).
    */
   host?: string;
   /** Defaults to 4310; 0 picks a free port. */
@@ -94,8 +94,9 @@ export interface RunningServer {
 
 /**
  * Starts the control-plane API. Both modes use this: `main.ts` for the Compose server, and
- * the desktop app's embedded control plane (DIW-107), which calls it in-process with the URL
- * of its embedded Postgres. Pending migrations are applied before the port opens.
+ * `embedded/run.ts` for the desktop app's embedded control plane (DIW-107), a Node.js child
+ * process the app starts with the URL of its embedded Postgres. Pending migrations are
+ * applied before the port opens.
  */
 export async function startServer(options: ServerOptions): Promise<RunningServer> {
   const logger = options.logger ?? createLogger(options.logLevel ?? "info");

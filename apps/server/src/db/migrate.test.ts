@@ -11,8 +11,11 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { createTestDatabase, testLogger, type TestDatabase } from "../../test/database.js";
 import { authHeaders, signUpOwner } from "../../test/auth.js";
+import { FakeProcess } from "../../test/embedded-process.js";
 import { StreamClient } from "../../test/server.js";
 import { ConfigError } from "../config.js";
+import type { EmbeddedStartInput } from "../embedded/protocol.js";
+import { runEmbedded } from "../embedded/run.js";
 import { main } from "../main.js";
 import { startServer } from "../server.js";
 import {
@@ -82,7 +85,38 @@ async function health(url: string): Promise<{ status: number; body: unknown }> {
 }
 
 describe("migrations", () => {
-  it("run when the control plane is embedded (startServer in-process)", async () => {
+  it("run when the control plane is embedded (the child entry, runEmbedded)", async () => {
+    const database = await freshDatabase();
+    expect(await tables(database.url)).toEqual([]);
+
+    // What the desktop app sends its server child over IPC (03 §2.1 Modes).
+    const start: EmbeddedStartInput = {
+      type: "start",
+      databaseUrl: database.url,
+      host: "127.0.0.1",
+      port: 0,
+      logLevel: "silent",
+      secretKey: randomBytes(32).toString("base64"),
+    };
+    const child = new FakeProcess();
+    runEmbedded(child.asProcess());
+    cleanups.push(async () => {
+      child.emit("message", { type: "stop" });
+      await child.exited;
+    });
+    child.emit("message", start);
+
+    // The child reports `listening` only after the migrations ran: the port opens last.
+    const listening = await child.next("listening");
+    if (listening.type !== "listening") throw new Error("unreachable");
+    expect(await tables(database.url)).toEqual(ALL_TABLES);
+    expect(await health(listening.url)).toEqual({
+      status: 200,
+      body: { status: "ok", database: "up", version: "0.0.0" },
+    });
+  });
+
+  it("run when startServer is called directly, the entry both modes share", async () => {
     const database = await freshDatabase();
     expect(await tables(database.url)).toEqual([]);
 
