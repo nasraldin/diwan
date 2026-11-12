@@ -301,7 +301,9 @@ const startDaemon = (home: string, keyStores: KeyStores, adapter: FakeAdapter) =
     maxBackoffMs: 400,
   });
 
-describe("reconnect without losing events", () => {
+// Real server + Postgres + multi-MB outbox replay: needs headroom when turbo runs other
+// packages in parallel (quiet machine ~15–20 s; under load the 30 s package default is short).
+describe("reconnect without losing events", { timeout: 90_000 }, () => {
   it("survives the server being killed mid-run: every event stored once, in order", async () => {
     const context = await setup();
     const steps = 60;
@@ -415,8 +417,9 @@ describe("reconnect without losing events", () => {
     await until(
       async () => (await storedRunSeqs(context.databaseUrl, spec.runId)).length === steps + 3,
       "events stored",
+      60_000,
     );
-    await until(async () => (await context.runnerState()) === "online", "runner online");
+    await until(async () => (await context.runnerState()) === "online", "runner online", 30_000);
     await restarted.kill();
   });
 });

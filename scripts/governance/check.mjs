@@ -142,34 +142,70 @@ try {
 }
 
 // 4. Local Markdown links point at files that exist, and at headings that exist in them.
+/** Markdown `[text](url)` at `i`, or null. */
+function takeMarkdownLink(title, i) {
+  if (title[i] !== "[") return null;
+  const close = title.indexOf("]", i + 1);
+  if (close === -1 || title[close + 1] !== "(") return null;
+  const end = title.indexOf(")", close + 2);
+  if (end === -1) return null;
+  return { text: title.slice(i + 1, close), next: end + 1 };
+}
+
+/** HTML tag at `i` (same line), or null. */
+function takeHtmlTag(title, i) {
+  if (title[i] !== "<") return null;
+  const gt = title.indexOf(">", i + 1);
+  if (gt === -1 || title.slice(i + 1, gt).includes("\n")) return null;
+  return { next: gt + 1 };
+}
+
 /** Drop Markdown links and HTML tags from a heading title (no nested-quantifier regex). */
 function stripHeadingMarkup(title) {
   let out = "";
   let i = 0;
   while (i < title.length) {
-    const ch = title[i];
-    if (ch === "[") {
-      const close = title.indexOf("]", i + 1);
-      if (close !== -1 && title[close + 1] === "(") {
-        const end = title.indexOf(")", close + 2);
-        if (end !== -1) {
-          out += title.slice(i + 1, close);
-          i = end + 1;
-          continue;
-        }
-      }
+    const link = takeMarkdownLink(title, i);
+    if (link !== null) {
+      out += link.text;
+      i = link.next;
+      continue;
     }
-    if (ch === "<") {
-      const gt = title.indexOf(">", i + 1);
-      if (gt !== -1 && !title.slice(i + 1, gt).includes("\n")) {
-        i = gt + 1;
-        continue;
-      }
+    const tag = takeHtmlTag(title, i);
+    if (tag !== null) {
+      i = tag.next;
+      continue;
     }
-    out += ch;
+    out += title[i];
     i += 1;
   }
   return out;
+}
+
+/** GitHub heading slug base for one Markdown line, or null if it is not a heading. */
+function headingSlugBase(line) {
+  let level = 0;
+  while (level < 6 && line[level] === "#") level += 1;
+  if (level === 0 || level >= line.length) return null;
+  const afterHash = line[level];
+  if (afterHash !== " " && afterHash !== "\t") return null;
+  let title = line.slice(level).trim();
+  while (title.endsWith("#")) title = title.slice(0, -1).trimEnd();
+  return stripHeadingMarkup(title)
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}\p{M}\p{Pc} -]/gu, "")
+    .replaceAll(" ", "-");
+}
+
+/** First unused GitHub-style slug for `base` in `found`. */
+function uniqueSlug(found, base) {
+  let slug = base;
+  let suffix = 1;
+  while (found.has(slug)) {
+    suffix += 1;
+    slug = `${base}-${suffix}`;
+  }
+  return slug;
 }
 
 /** GitHub's heading anchors for a Markdown file: lower case, punctuation dropped, spaces to "-". */
@@ -179,24 +215,9 @@ function anchors(path) {
     const found = new Set();
     const text = read(path);
     for (const { line } of proseWithCode(text)) {
-      let level = 0;
-      while (level < 6 && line[level] === "#") level += 1;
-      if (level === 0 || level >= line.length) continue;
-      const afterHash = line[level];
-      if (afterHash !== " " && afterHash !== "\t") continue;
-      let title = line.slice(level).trim();
-      while (title.endsWith("#")) title = title.slice(0, -1).trimEnd();
-      const base = stripHeadingMarkup(title)
-        .toLowerCase()
-        .replaceAll(/[^\p{L}\p{N}\p{M}\p{Pc} -]/gu, "")
-        .replaceAll(" ", "-");
-      let slug = base;
-      let suffix = 1;
-      while (found.has(slug)) {
-        suffix += 1;
-        slug = `${base}-${suffix}`;
-      }
-      found.add(slug);
+      const base = headingSlugBase(line);
+      if (base === null) continue;
+      found.add(uniqueSlug(found, base));
     }
     for (const [, id] of text.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) found.add(id);
     anchorCache.set(path, found);
