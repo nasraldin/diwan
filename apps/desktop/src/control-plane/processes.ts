@@ -41,23 +41,11 @@ export function startTimeOf(pid: number): Promise<string | null> {
 /** Waits until the process is gone; false when it is still there after `timeoutMs`. */
 export async function waitForExit(pid: number, timeoutMs: number): Promise<boolean> {
   const deadline = Date.now() + timeoutMs;
-  let exited = !isAlive(pid);
-  const step = async (): Promise<boolean> => {
-    if (!isAlive(pid)) {
-      exited = true;
-      return false;
-    }
-    if (Date.now() >= deadline) {
-      exited = false;
-      return false;
-    }
+  while (isAlive(pid)) {
+    if (Date.now() >= deadline) return false;
     await sleep(50);
-    return true;
-  };
-  const __poll_step = (): Promise<void> =>
-    step().then((again) => (again ? __poll_step() : undefined));
-  await __poll_step();
-  return exited;
+  }
+  return true;
 }
 
 /**

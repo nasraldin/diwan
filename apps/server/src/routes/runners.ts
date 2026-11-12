@@ -1,7 +1,6 @@
 import { createPublicKey, randomUUID } from "node:crypto";
 
 import {
-  type ProviderAccount,
   RUNNER_ENROLLMENT_MINUTES,
   createRunnerEnrollment,
   enrollRunner,
@@ -109,21 +108,12 @@ export function registerRunnerRoutes(app: FastifyInstance, options: RunnerRouteO
       const updated = await store.update(current.id, { revokedAt: now(), state: "offline" }, tx);
       if (updated === null) throw new Error("revoked runner disappeared");
       const accounts = await store.listLocalCliAccounts(current.id, tx);
-      const disabled: ProviderAccount[] = [];
-      let accountIndex = 0;
-      const disableNext = async (): Promise<boolean> => {
-        if (accountIndex >= accounts.length) return false;
-        const account = accounts[accountIndex];
-        accountIndex += 1;
-        if (account === undefined) return false;
+      const disabled = [];
+      for (const account of accounts) {
         if (account.state !== "disabled") {
           disabled.push(await store.updateAccount(account.id, { state: "disabled" }, tx));
         }
-        return true;
-      };
-      const __poll_disableNext = (): Promise<void> =>
-        disableNext().then((again) => (again ? __poll_disableNext() : undefined));
-      await __poll_disableNext();
+      }
       await eventLog.append(
         [
           { type: "runner.updated", payload: toRunner(updated) },

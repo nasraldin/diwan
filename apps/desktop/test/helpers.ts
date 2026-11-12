@@ -180,21 +180,12 @@ export async function eventually<T>(
   timeoutMs = 30_000,
 ): Promise<T> {
   const deadline = Date.now() + timeoutMs;
-  let result: T | undefined;
-  const step = async (): Promise<boolean> => {
+  for (;;) {
     const value = await check();
-    if (value !== undefined && value !== false) {
-      result = value;
-      return false;
-    }
+    if (value !== undefined && value !== false) return value;
     if (Date.now() > deadline) throw new Error("condition not met in time");
     await new Promise((resolve) => setTimeout(resolve, 200));
-    return true;
-  };
-  const __poll_step = (): Promise<void> =>
-    step().then((again) => (again ? __poll_step() : undefined));
-  await __poll_step();
-  return result as T;
+  }
 }
 
 /**

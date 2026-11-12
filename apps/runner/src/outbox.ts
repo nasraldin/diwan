@@ -102,35 +102,28 @@ async function loadEvents(file: string, acked: number): Promise<Loaded> {
     crlfDelay: Infinity,
   });
   let index = 0;
-  const it = reader[Symbol.asyncIterator]();
-  const readNext = (): Promise<boolean> =>
-    it.next().then((result) => {
-      if (result.done === true) return false;
-      const line = result.value;
-      index += 1;
-      // A bad line followed by another one is damage, not a torn write.
-      if (torn !== undefined) throw new OutboxCorruptError(file, torn);
-      if (line === "") {
-        torn = index;
-        return true;
-      }
-      let event: RunEvent;
-      try {
-        event = RunEvent.parse(JSON.parse(line));
-      } catch {
-        torn = index;
-        return true;
-      }
-      if (lastSeq !== -1 && event.seq !== lastSeq + 1) throw new OutboxCorruptError(file, index);
-      lastSeq = event.seq;
-      last = event;
-      lines += 1;
-      good += Buffer.byteLength(line, "utf8") + 1;
-      if (event.seq > acked) unacked.push(event);
-      return true;
-    });
-  const poll = (): Promise<void> => readNext().then((again) => (again ? poll() : undefined));
-  await poll();
+  for await (const line of reader) {
+    index += 1;
+    // A bad line followed by another one is damage, not a torn write.
+    if (torn !== undefined) throw new OutboxCorruptError(file, torn);
+    if (line === "") {
+      torn = index;
+      continue;
+    }
+    let event: RunEvent;
+    try {
+      event = RunEvent.parse(JSON.parse(line));
+    } catch {
+      torn = index;
+      continue;
+    }
+    if (lastSeq !== -1 && event.seq !== lastSeq + 1) throw new OutboxCorruptError(file, index);
+    lastSeq = event.seq;
+    last = event;
+    lines += 1;
+    good += Buffer.byteLength(line, "utf8") + 1;
+    if (event.seq > acked) unacked.push(event);
+  }
   if (good > size) {
     // The last event is whole but its newline was lost: restore the newline, keep the event.
     await appendFile(file, "\n");

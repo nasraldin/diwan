@@ -26,25 +26,15 @@ export async function reconcileRunnerHello(
   tx: Executor,
 ): Promise<string[]> {
   const has = new Set(activeRuns);
-  const unsettled = await store.unsettledOn(runnerId, tx);
-  let index = 0;
-  const pauseNext = async (): Promise<boolean> => {
-    if (index >= unsettled.length) return false;
-    const record = unsettled[index];
-    index += 1;
-    if (record === undefined) return false;
-    if (has.has(record.run.id)) return true;
+  for (const record of await store.unsettledOn(runnerId, tx)) {
+    if (has.has(record.run.id)) continue;
     const paused = record.run.state === "paused";
     const updated = await store.setState(record.run.id, "paused", null, tx, {
       pauseReason: paused ? (record.progress.pauseReason ?? "requested") : "machine_lost",
       machineDone: true,
     });
     await eventLog.append({ type: "run.updated", payload: updated.run }, tx);
-    return true;
-  };
-  const __poll_pauseNext = (): Promise<void> =>
-    pauseNext().then((again) => (again ? __poll_pauseNext() : undefined));
-  await __poll_pauseNext();
+  }
   return endedButRunning(runnerId, activeRuns, tx);
 }
 
@@ -82,21 +72,11 @@ export async function pauseRevokedRuns(
   runnerId: string,
   tx: Executor,
 ): Promise<void> {
-  const active = await store.activeOn(runnerId, tx);
-  let index = 0;
-  const pauseNext = async (): Promise<boolean> => {
-    if (index >= active.length) return false;
-    const record = active[index];
-    index += 1;
-    if (record === undefined) return false;
+  for (const record of await store.activeOn(runnerId, tx)) {
     const updated = await store.setState(record.run.id, "paused", null, tx, {
       pauseReason: "machine_revoked",
       machineDone: true,
     });
     await eventLog.append({ type: "run.updated", payload: updated.run }, tx);
-    return true;
-  };
-  const __poll_pauseNext = (): Promise<void> =>
-    pauseNext().then((again) => (again ? __poll_pauseNext() : undefined));
-  await __poll_pauseNext();
+  }
 }

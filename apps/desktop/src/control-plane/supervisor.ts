@@ -208,18 +208,10 @@ export class Supervisor {
         await this.options.prepare?.();
         this.prepared = true;
       }
-      let index = 0;
-      const startNext = async (): Promise<boolean> => {
-        if (index >= this.entries.length || this.halt.signal.aborted) return false;
-        const next = this.entries[index];
-        index += 1;
-        if (next === undefined) return false;
-        await this.startComponent(next);
-        return true;
-      };
-      const __poll_startNext = (): Promise<void> =>
-        startNext().then((again) => (again ? __poll_startNext() : undefined));
-      await __poll_startNext();
+      for (const entry of this.entries) {
+        if (this.halt.signal.aborted) break;
+        await this.startComponent(entry);
+      }
     } catch (error) {
       const failure = asFailure(error, null);
       if (!this.halt.signal.aborted) {
@@ -336,68 +328,54 @@ export class Supervisor {
   /** Waits until every component before this one is ready. */
   private async dependenciesReady(entry: Entry, signal: AbortSignal): Promise<void> {
     const before = this.entries.slice(0, this.entries.indexOf(entry));
-    const step = async (): Promise<boolean> => {
-      if (before.every((each) => each.state === "ready")) return false;
+    while (!before.every((each) => each.state === "ready")) {
       await sleep(100, undefined, { signal });
-      return true;
-    };
-    const __poll_step = (): Promise<void> =>
-      step().then((again) => (again ? __poll_step() : undefined));
-    await __poll_step();
+    }
   }
 
   private async checkHealth(signal: AbortSignal): Promise<void> {
     const interval = this.options.healthIntervalMs ?? 5_000;
-    const unhealthyAfter = this.options.unhealthyAfter ?? 3;
-    const timeoutMs = this.options.checkTimeoutMs ?? 3_000;
-    const checkRound = async (): Promise<boolean> => {
-      if (signal.aborted) return false;
+    while (!signal.aborted) {
       try {
         await sleep(interval, undefined, { signal });
       } catch {
-        return false;
+        return;
       }
-      let index = 0;
-      let stop = false;
-      const checkNext = async (): Promise<boolean> => {
-        if (stop || isAborted(signal) || index >= this.entries.length) return false;
-        const entry = this.entries[index];
-        const at = index;
-        index += 1;
-        if (entry === undefined) return false;
-        // A component is only judged while everything it needs is up.
-        if (this.entries.slice(0, at).some((each) => each.state !== "ready")) {
-          stop = true;
-          return false;
-        }
-        if (!isLive(entry)) return true;
-        const healthy = await Promise.race([
-          entry.component.check().catch(() => false),
-          sleep(timeoutMs, false),
-        ]);
-        if (isAborted(signal) || !isLive(entry)) return true;
-        if (healthy) {
-          entry.failures = 0;
-          this.setState(entry, "ready");
-          return true;
-        }
-        entry.failures += 1;
-        this.logger.warn(
-          { component: entry.component.name, failures: entry.failures },
-          "health check failed",
-        );
-        this.setState(entry, "unhealthy");
-        if (entry.failures >= unhealthyAfter) this.scheduleRestart(entry);
-        return true;
-      };
-      const pollCheckNext = (): Promise<void> =>
-        checkNext().then((again) => (again ? pollCheckNext() : undefined));
-      await pollCheckNext();
-      return true;
-    };
-    const pollRound = (): Promise<void> =>
-      checkRound().then((again) => (again ? pollRound() : undefined));
-    await pollRound();
+      await this.checkRound(signal);
+    }
+  }
+
+  /** One health round: each live component in order, while everything before it is ready. */
+  private async checkRound(signal: AbortSignal): Promise<void> {
+    for (const [index, entry] of this.entries.entries()) {
+      if (isAborted(signal)) return;
+      // A component is only judged while everything it needs is up.
+      if (this.entries.slice(0, index).some((each) => each.state !== "ready")) return;
+      if (isLive(entry)) await this.checkEntry(entry, signal);
+    }
+  }
+
+  /** Checks one component; it is restarted after `unhealthyAfter` failures in a row. */
+  private async checkEntry(entry: Entry, signal: AbortSignal): Promise<void> {
+    const unhealthyAfter = this.options.unhealthyAfter ?? 3;
+    const timeoutMs = this.options.checkTimeoutMs ?? 3_000;
+    const healthy = await Promise.race([
+      entry.component.check().catch(() => false),
+      sleep(timeoutMs, false),
+    ]);
+    if (isAborted(signal) || !isLive(entry)) return;
+    if (healthy) {
+      entry.failures = 0;
+      this.setState(entry, "ready");
+      return;
+    }
+    entry.failures += 1;
+    this.logger.warn(
+      { component: entry.component.name, failures: entry.failures },
+      "health check failed",
+    );
+    this.setState(entry, "unhealthy");
+    if (entry.failures >= unhealthyAfter) this.scheduleRestart(entry);
   }
 
   /** Stops everything and reports `failed` with `error`. */
@@ -412,14 +390,8 @@ export class Supervisor {
   }
 
   private async stopComponents(skipWaitFor?: Entry): Promise<void> {
-    const stopping = [...this.entries].reverse();
-    let index = 0;
-    const stopNext = async (): Promise<boolean> => {
-      if (index >= stopping.length) return false;
-      const entry = stopping[index];
-      index += 1;
-      if (entry === undefined) return false;
-      if (entry.state === "stopped") return true;
+    for (const entry of [...this.entries].reverse()) {
+      if (entry.state === "stopped") continue;
       this.setState(entry, "stopping");
       try {
         await entry.component.stop();
@@ -427,11 +399,7 @@ export class Supervisor {
         this.logger.warn({ err: error, component: entry.component.name }, "stop failed");
       }
       this.setState(entry, "stopped");
-      return true;
-    };
-    const __poll_stopNext = (): Promise<void> =>
-      stopNext().then((again) => (again ? __poll_stopNext() : undefined));
-    await __poll_stopNext();
+    }
     const loops = this.entries
       .filter((entry) => entry !== skipWaitFor)
       .map((entry) => entry.restarting)

@@ -99,17 +99,12 @@ export class ChannelClient {
 
   async until(predicate: () => boolean, ms = 5_000): Promise<void> {
     const deadline = Date.now() + ms;
-    const step = async (): Promise<boolean> => {
-      if (predicate()) return false;
+    while (!predicate()) {
       if (Date.now() > deadline) {
         throw new Error(`Timed out; messages so far: ${JSON.stringify(this.messages)}`);
       }
       await new Promise((resolve) => setTimeout(resolve, 20));
-      return true;
-    };
-    const __poll_step = (): Promise<void> =>
-      step().then((again) => (again ? __poll_step() : undefined));
-    await __poll_step();
+    }
   }
 
   /** "welcome" once authenticated, or the close code when refused. */

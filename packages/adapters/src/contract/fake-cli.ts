@@ -63,19 +63,20 @@ const steps = readFileSync(scriptPath, "utf8")
   .filter((line) => line.trim() !== "")
   .map((line) => JSON.parse(line) as Step);
 
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left: string, right: string): number => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
 record({
   argv: args,
   cwd: process.cwd(),
-  env: Object.keys(process.env).sort((left, right) => left.localeCompare(right)),
+  env: Object.keys(process.env).sort(byCodeUnit),
   pid: process.pid,
 });
 
-let respondIndex = 0;
-const respondNext = async (): Promise<boolean> => {
-  if (respondIndex >= steps.length) return false;
-  const step = steps[respondIndex];
-  respondIndex += 1;
-  if (step === undefined) return false;
+for (const step of steps) {
   if ("respond" in step && JSON.stringify(step.respond.args) === JSON.stringify(args)) {
     if (step.respond.stdout !== undefined) process.stdout.write(step.respond.stdout);
     if (step.respond.stderr !== undefined) process.stderr.write(step.respond.stderr);
@@ -84,11 +85,7 @@ const respondNext = async (): Promise<boolean> => {
     process.stdout.end(() => process.exit(step.respond.exit));
     await new Promise(() => undefined);
   }
-  return true;
-};
-const __poll_respondNext = (): Promise<void> =>
-  respondNext().then((again) => (again ? __poll_respondNext() : undefined));
-await __poll_respondNext();
+}
 
 const lines: string[] = [];
 let buffered = "";
@@ -119,8 +116,7 @@ process.stdin.on("end", () => {
 /** Waits until `ready()` holds, or gives up after WAIT_LIMIT_MS. */
 async function until(ready: () => boolean, what: string): Promise<void> {
   const deadline = Date.now() + WAIT_LIMIT_MS;
-  const step = async (): Promise<boolean> => {
-    if (ready()) return false;
+  while (!ready()) {
     if (Date.now() > deadline) {
       process.stderr.write(`fake-cli: timed out waiting for ${what}\n`);
       process.exit(98);
@@ -129,11 +125,7 @@ async function until(ready: () => boolean, what: string): Promise<void> {
       wake = resolve;
       setTimeout(resolve, 50);
     });
-    return true;
-  };
-  const __poll_step = (): Promise<void> =>
-    step().then((again) => (again ? __poll_step() : undefined));
-  await __poll_step();
+  }
 }
 
 /** Writes and waits until the pipe took it, so output order and backpressure are real. */
@@ -144,20 +136,15 @@ const write = (stream: NodeJS.WriteStream, text: string): Promise<void> =>
   });
 
 let active = true;
-let stepIndex = 0;
-const playNext = async (): Promise<boolean> => {
-  if (stepIndex >= steps.length) return false;
-  const step = steps[stepIndex];
-  stepIndex += 1;
-  if (step === undefined) return false;
+for (const step of steps) {
   if ("when" in step) {
     const { argsInclude, argsExclude } = step.when;
     active =
       (argsInclude === undefined || args.includes(argsInclude)) &&
       (argsExclude === undefined || !args.includes(argsExclude));
-    return true;
+    continue;
   }
-  if (!active || "fake" in step || "respond" in step) return true;
+  if (!active || "fake" in step || "respond" in step) continue;
   if ("stdout" in step) {
     const cwd = JSON.stringify(process.cwd()).slice(1, -1);
     const line = step.stdout
@@ -191,9 +178,5 @@ const playNext = async (): Promise<boolean> => {
     setInterval(() => undefined, 60_000);
     await new Promise(() => undefined);
   }
-  return true;
-};
-const __poll_playNext = (): Promise<void> =>
-  playNext().then((again) => (again ? __poll_playNext() : undefined));
-await __poll_playNext();
+}
 process.exit(0);

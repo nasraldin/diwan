@@ -677,31 +677,7 @@ export class RunManager {
         },
         log,
       );
-      const terminated = await this.terminateRegistered(run);
-      let failureIndex = 0;
-      const recordNext = async (): Promise<boolean> => {
-        if (failureIndex >= terminated.length) return false;
-        const failure = terminated[failureIndex];
-        failureIndex += 1;
-        if (failure === undefined) return false;
-        log.error({ code: failure.code, reason: failure.message }, "run failed");
-        await this.record(
-          run,
-          {
-            type: "error",
-            payload: {
-              message: failure.message,
-              retryable: failure.retryable,
-              code: failure.code,
-            },
-          },
-          log,
-        );
-        return true;
-      };
-      const __poll_recordNext = (): Promise<void> =>
-        recordNext().then((again) => (again ? __poll_recordNext() : undefined));
-      await __poll_recordNext();
+      await this.recordErrors(run, await this.terminateRegistered(run), log, "error");
       await this.record(run, { type: "finished", payload: { outcome: "failed" } }, log);
       outcome = "failed";
     } finally {
@@ -806,36 +782,32 @@ export class RunManager {
       // The adapter's code too: a throw here is the adapter failing, like any other.
       const iterator = events[Symbol.asyncIterator]();
       result.iterator = iterator;
-      const step = async (): Promise<boolean> => {
+      for (;;) {
         // Over a cap: read nothing more until acks bring the run under it, or the deadline.
         if (this.overCap(run)) {
           guard.check();
           if ((await guard.waitForRoom()) === "expired") {
             failures.push({ code: "OUTBOX_FULL", message: OUTBOX_FULL_STOPPED, retryable: true });
-            return false;
+            break;
           }
         }
         result.nextPending = true;
         const next = await untilAborted(iterator.next(), guard.expired);
         if (next === "expired") {
           failures.push({ code: "OUTBOX_FULL", message: OUTBOX_FULL_STOPPED, retryable: true });
-          return false;
+          break;
         }
         result.nextPending = false;
-        if (next.done === true) return false;
+        if (next.done === true) break;
         const event = next.value;
         if (event.type === "finished") {
           result.finished = event.payload.outcome;
-          return false;
+          break;
         }
         if (event.type === "rate_limited") result.limited = true;
         await this.emit(outbox, redactor, countableUsage(event, log));
         guard.check();
-        return true;
-      };
-      const __poll_step = (): Promise<void> =>
-        step().then((again) => (again ? __poll_step() : undefined));
-      await __poll_step();
+      }
     } catch (error) {
       result.nextPending = false;
       failures.push({
@@ -949,29 +921,25 @@ export class RunManager {
     log: Logger,
     level: "warn" | "error",
   ): Promise<void> {
-    await items.reduce<Promise<void>>(
-      (prev, item) =>
-        prev.then(async () => {
-          if (level === "warn") {
-            log.warn({ code: item.code, reason: item.message }, "paused run needs attention");
-          } else {
-            log.error({ code: item.code, reason: item.message }, "run failed");
-          }
-          await this.record(
-            run,
-            {
-              type: "error",
-              payload: {
-                message: item.message,
-                retryable: level === "warn" ? true : item.retryable,
-                code: item.code,
-              },
-            },
-            log,
-          );
-        }),
-      Promise.resolve(),
-    );
+    for (const item of items) {
+      if (level === "warn") {
+        log.warn({ code: item.code, reason: item.message }, "paused run needs attention");
+      } else {
+        log.error({ code: item.code, reason: item.message }, "run failed");
+      }
+      await this.record(
+        run,
+        {
+          type: "error",
+          payload: {
+            message: item.message,
+            retryable: level === "warn" ? true : item.retryable,
+            code: item.code,
+          },
+        },
+        log,
+      );
+    }
   }
 
   private async recordTerminal(

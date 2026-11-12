@@ -394,15 +394,11 @@ export class AgentProcess {
     // gone; members we may signal get SIGKILL; still refused at the end means members we may
     // not signal remain.
     const deadline = Date.now() + REAP_WAIT_MS;
-    const step = async (): Promise<boolean> => {
-      if (this.state() !== "denied" || Date.now() >= deadline) return false;
+    while (this.state() === "denied" && Date.now() < deadline) {
       if (this.probeAfterDenial() === "ok") process.kill(-this.pid, "SIGKILL");
-      if (this.state() !== "denied") return false;
+      if (this.state() !== "denied") break;
       await new Promise((resolve) => setTimeout(resolve, 25).unref());
-      return true;
-    };
-    const poll = (): Promise<void> => step().then((again) => (again ? poll() : undefined));
-    await poll();
+    }
   }
 
   /**

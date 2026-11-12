@@ -11,11 +11,15 @@ import {
   type OutputStream,
   type RunContext,
 } from "../adapter.js";
-import { collectAsync, pullQueue } from "../async-iter.js";
-import { AgentProcess, type ExitStatus, type OutputLine, ProcessGroupError } from "../process.js";
+import { AgentProcess, type ExitStatus, ProcessGroupError } from "../process.js";
 import { LineAssembler, LogJoiner } from "./lines.js";
 import { type ClaudeSession, prepareSession } from "./session.js";
-import { answerInput, ClaudeTranslator, type PendingQuestion } from "./translate.js";
+import {
+  answerInput,
+  ClaudeTranslator,
+  type Effect as ClaudeEffect,
+  type PendingQuestion,
+} from "./translate.js";
 import {
   ClaudeCodeVersionError,
   isSupportedClaudeCode,
@@ -319,79 +323,46 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     return { version, session };
   }
 
+  /** Writes whole lines to the run log, and keeps a redacted tail of stderr for errors. */
   private async writeClaudeLog(
     context: ClaudeRun["context"],
     outcome: Outcome,
     stream: OutputStream,
-    texts: string[],
+    texts: readonly string[],
   ): Promise<void> {
-    await texts.reduce<Promise<void>>(
-      (prev, text) =>
-        prev.then(async () => {
-          await context.output(stream, text);
-          if (stream !== "stderr") return;
-          // The excerpt goes into an event: redact the whole line first, then cut the
-          // redacted text (a cut through a secret would leave a fragment redaction can't see).
-          outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
-          if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
-        }),
-      Promise.resolve(),
-    );
+    for (const text of texts) {
+      await context.output(stream, text);
+      if (stream !== "stderr") continue;
+      // The excerpt goes into an event: redact the whole line first, then cut the
+      // redacted text (a cut through a secret would leave a fragment redaction can't see).
+      outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
+      if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
+    }
   }
 
-  /**
-   * Streams Claude stdout/stderr into adapter events. Pull iterator (no `for await` + `await`
-   * in the source) so Sonar S9382 stays clean while events still leave as lines arrive.
-   */
-  private pumpClaude(
+  /** Streams Claude Code's output into adapter events, each line's events as it is handled. */
+  private async *pumpClaude(
     run: ClaudeRun,
     agent: AgentProcess,
     translator: ClaudeTranslator,
     outcome: Outcome,
-  ): AsyncIterable<AdapterEvent> {
+  ): AsyncGenerator<AdapterEvent> {
     const { context } = run;
     const lines = new LineAssembler();
+    // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
     const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-    return pullQueue({
-      pieces: agent.output()[Symbol.asyncIterator](),
-      onPiece: async (piece: OutputLine) => {
-        await this.writeClaudeLog(context, outcome, piece.stream, log[piece.stream].push(piece));
-        if (piece.stream === "stderr") return [];
-        return this.handleLines(
-          run,
-          translator,
-          lines.push(piece).map((line) => line.value ?? parse(line.text)),
-          outcome,
-        );
-      },
-      onFlush: async () => {
-        await this.writeClaudeLog(context, outcome, "stdout", log.stdout.flush());
-        await this.writeClaudeLog(context, outcome, "stderr", log.stderr.flush());
-        return this.handleLines(
-          run,
-          translator,
-          lines.flush().map((line) => parse(line.text)),
-          outcome,
-        );
-      },
-    });
-  }
-
-  /** Handles assembled JSONL messages in order without awaiting inside a loop. */
-  private async handleLines(
-    run: ClaudeRun,
-    translator: ClaudeTranslator,
-    messages: unknown[],
-    outcome: Outcome,
-  ): Promise<AdapterEvent[]> {
-    return messages.reduce<Promise<AdapterEvent[]>>(
-      (prev, message) =>
-        prev.then(async (events) => {
-          events.push(...(await this.handle(run, translator, message, outcome)));
-          return events;
-        }),
-      Promise.resolve([] as AdapterEvent[]),
-    );
+    for await (const piece of agent.output()) {
+      await this.writeClaudeLog(context, outcome, piece.stream, log[piece.stream].push(piece));
+      if (piece.stream === "stderr") continue;
+      for (const line of lines.push(piece)) {
+        yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
+      }
+    }
+    await this.writeClaudeLog(context, outcome, "stdout", log.stdout.flush());
+    await this.writeClaudeLog(context, outcome, "stderr", log.stderr.flush());
+    for (const line of lines.flush()) {
+      yield* await this.handle(run, translator, parse(line.text), outcome);
+    }
   }
 
   private async *events(run: ClaudeRun): AsyncGenerator<AdapterEvent> {
@@ -431,15 +402,10 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         // The prompt goes first, before anything a send() right after `started` could write.
         await this.quietly(run, () => this.say(run, run.spec.prompt));
         // Messages sent meanwhile queue behind the prompt until the queue is empty (send()).
-        const flushEarly = async (): Promise<boolean> => {
-          if (run.early.length === 0 || stopping(run) || pausing(run)) return false;
+        while (run.early.length > 0 && !stopping(run) && !pausing(run)) {
           const message = run.early.shift() ?? "";
           await this.quietly(run, () => this.say(run, message));
-          return true;
-        };
-        const pollEarly = (): Promise<void> =>
-          flushEarly().then((again) => (again ? pollEarly() : undefined));
-        await pollEarly();
+        }
       }
       run.draining = false;
       yield {
@@ -476,71 +442,69 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     outcome: Outcome,
   ): Promise<AdapterEvent[]> {
     const events: AdapterEvent[] = [];
-    const effects = [...translator.handle(message)];
-    let effectIndex = 0;
-    const applyNext = async (): Promise<boolean> => {
-      if (effectIndex >= effects.length) return false;
-      const effect = effects[effectIndex];
-      effectIndex += 1;
-      if (effect === undefined) return false;
-      switch (effect.kind) {
-        case "event":
-          events.push(effect.event);
-          break;
-        case "deny":
-          // After an interrupt stdin is closed and Claude Code is ending the turn anyway.
-          await this.quietly(run, () =>
-            this.respond(run, effect.requestId, {
-              behavior: "deny",
-              message: effect.message,
-              ...(effect.toolUseId === undefined ? {} : { toolUseID: effect.toolUseId }),
-            }),
-          );
-          break;
-        case "ask":
-          run.questions.push(effect.question);
-          break;
-        case "withdrawn":
-          run.questions = run.questions.filter(
-            (question) => question.requestId !== effect.requestId,
-          );
-          break;
-        case "rateLimited":
-          outcome.limited = true;
-          this.endInput(run);
-          break;
-        case "turnEnded":
-          // An interrupted turn (pause, stop) ends in an error result; that is expected.
-          if (effect.failure !== undefined && !run.stopping && !run.pausing && !outcome.limited) {
-            outcome.failed = true;
-            events.push({ type: "error", payload: effect.failure });
-          }
-          outcome.turnOk = effect.failure === undefined;
-          // The task's conversation is one turn (plus answers inside it): once it ends, close
-          // stdin so Claude Code finishes any background work and exits.
-          if (run.questions.length === 0) this.endInput(run);
-          break;
-        case "version":
-          if (!isSupportedClaudeCode(effect.version) && !outcome.failed) {
-            // The executable changed between the probe and the start.
-            outcome.failed = true;
-            events.push({
-              type: "error",
-              payload: {
-                message: new ClaudeCodeVersionError(effect.version).message,
-                retryable: false,
-              },
-            });
-            this.interrupt(run);
-          }
-          break;
-      }
-      return true;
-    };
-    const __poll_applyNext = (): Promise<void> =>
-      applyNext().then((again) => (again ? __poll_applyNext() : undefined));
-    await __poll_applyNext();
+    for (const effect of translator.handle(message)) {
+      await this.applyEffect(run, effect, outcome, events);
+    }
     return events;
+  }
+
+  /** Applies one effect of a message, in order; events it makes go to `events`. */
+  private async applyEffect(
+    run: ClaudeRun,
+    effect: ClaudeEffect,
+    outcome: Outcome,
+    events: AdapterEvent[],
+  ): Promise<void> {
+    switch (effect.kind) {
+      case "event":
+        events.push(effect.event);
+        break;
+      case "deny":
+        // After an interrupt stdin is closed and Claude Code is ending the turn anyway.
+        await this.quietly(run, () =>
+          this.respond(run, effect.requestId, {
+            behavior: "deny",
+            message: effect.message,
+            ...(effect.toolUseId === undefined ? {} : { toolUseID: effect.toolUseId }),
+          }),
+        );
+        break;
+      case "ask":
+        run.questions.push(effect.question);
+        break;
+      case "withdrawn":
+        run.questions = run.questions.filter((question) => question.requestId !== effect.requestId);
+        break;
+      case "rateLimited":
+        outcome.limited = true;
+        this.endInput(run);
+        break;
+      case "turnEnded":
+        // An interrupted turn (pause, stop) ends in an error result; that is expected.
+        if (effect.failure !== undefined && !run.stopping && !run.pausing && !outcome.limited) {
+          outcome.failed = true;
+          events.push({ type: "error", payload: effect.failure });
+        }
+        outcome.turnOk = effect.failure === undefined;
+        // The task's conversation is one turn (plus answers inside it): once it ends, close
+        // stdin so Claude Code finishes any background work and exits.
+        if (run.questions.length === 0) this.endInput(run);
+        break;
+      case "version":
+        if (!isSupportedClaudeCode(effect.version) && !outcome.failed) {
+          // The executable changed between the probe and the start.
+          outcome.failed = true;
+          events.push({
+            type: "error",
+            payload: {
+              message: new ClaudeCodeVersionError(effect.version).message,
+              retryable: false,
+            },
+          });
+          this.interrupt(run);
+        }
+        break;
+    }
   }
 
   /** The error and `finished { failed }` for a CLI that could not be started at all. */
@@ -598,30 +562,13 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       probe.endInput();
       let output = "";
       const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-      const probeLines = await collectAsync(probe.output());
-      await probeLines.reduce<Promise<void>>(
-        (prev, line) =>
-          prev.then(async () => {
-            const chunks = log[line.stream].push(line);
-            await chunks.reduce<Promise<void>>(
-              (inner, chunk) => inner.then(() => context.output(line.stream, chunk)),
-              Promise.resolve(),
-            );
-            if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
-          }),
-        Promise.resolve(),
-      );
-      await (["stdout", "stderr"] as const).reduce<Promise<void>>(
-        (prev, stream) =>
-          prev.then(async () => {
-            const chunks = log[stream].flush();
-            await chunks.reduce<Promise<void>>(
-              (inner, chunk) => inner.then(() => context.output(stream, chunk)),
-              Promise.resolve(),
-            );
-          }),
-        Promise.resolve(),
-      );
+      for await (const line of probe.output()) {
+        for (const chunk of log[line.stream].push(line)) await context.output(line.stream, chunk);
+        if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
+      }
+      for (const stream of ["stdout", "stderr"] as const) {
+        for (const chunk of log[stream].flush()) await context.output(stream, chunk);
+      }
       const status = await probe.exited;
       if (clock.late) return { timedOut: true };
       return { version: status.code === 0 ? parseClaudeCodeVersion(output) : null };

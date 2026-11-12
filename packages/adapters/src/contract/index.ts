@@ -97,19 +97,7 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
   describe(`${subject.name} · adapter contract`, { timeout: 30_000 }, () => {
     const cleanup: (() => Promise<void>)[] = [];
     afterEach(async () => {
-      const disposers = cleanup.splice(0).reverse();
-      let index = 0;
-      const disposeNext = async (): Promise<boolean> => {
-        if (index >= disposers.length) return false;
-        const dispose = disposers[index];
-        index += 1;
-        if (dispose === undefined) return false;
-        await dispose();
-        return true;
-      };
-      const __poll_disposeNext = (): Promise<void> =>
-        disposeNext().then((again) => (again ? __poll_disposeNext() : undefined));
-      await __poll_disposeNext();
+      for (const dispose of cleanup.splice(0).reverse()) await dispose();
     });
 
     async function begin(

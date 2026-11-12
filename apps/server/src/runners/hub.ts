@@ -732,14 +732,10 @@ export class RunnerHub {
       ]),
     );
     const changed: ProviderAccount[] = [];
-    await tools.reduce<Promise<void>>(
-      (prev, tool) =>
-        prev.then(async () => {
-          const next = await this.syncOneLocalCli(runner, tool, existing, tx);
-          if (next !== null) changed.push(next);
-        }),
-      Promise.resolve(),
-    );
+    for (const tool of tools) {
+      const next = await this.syncOneLocalCli(runner, tool, existing, tx);
+      if (next !== null) changed.push(next);
+    }
     return changed;
   }
 

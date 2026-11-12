@@ -157,35 +157,22 @@ async function stream(
   let cursor = after;
   let caughtUp = false;
   try {
-    const step = async (): Promise<boolean> => {
-      if (signal.aborted) return false;
+    while (!signal.aborted) {
       const version = notifier.version;
       const page = await eventLog.list(cursor, STREAM_PAGE);
-      let eventIndex = 0;
-      const sendNext = async (): Promise<boolean> => {
-        if (eventIndex >= page.events.length || isAborted(signal)) return false;
-        const event = page.events[eventIndex];
-        eventIndex += 1;
-        if (event === undefined) return false;
+      for (const event of page.events) {
+        // The client may leave while frames are in flight.
+        if (isAborted(signal)) return;
         await send(socket, { kind: "event", event });
         cursor = event.seq;
-        return true;
-      };
-      const __poll_sendNext = (): Promise<void> =>
-        sendNext().then((again) => (again ? __poll_sendNext() : undefined));
-      await __poll_sendNext();
-      if (isAborted(signal)) return false;
-      if (page.hasMore) return true;
+      }
+      if (page.hasMore) continue;
       if (!caughtUp) {
         await send(socket, { kind: "caught_up", lastSeq: cursor });
         caughtUp = true;
       }
       await notifier.waitForChange(version, signal);
-      return true;
-    };
-    const __poll_step = (): Promise<void> =>
-      step().then((again) => (again ? __poll_step() : undefined));
-    await __poll_step();
+    }
   } catch (error) {
     // A client that left mid-send is not a failure; it reconnects with its cursor.
     if (!signal.aborted && socket.readyState === socket.OPEN) {

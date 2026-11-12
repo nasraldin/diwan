@@ -14,8 +14,7 @@ import {
   type RunContext,
   agentEnvironment,
 } from "../adapter.js";
-import { collectAsync, pullQueue } from "../async-iter.js";
-import { AgentProcess, type ExitStatus, type OutputLine } from "../process.js";
+import { AgentProcess, type ExitStatus } from "../process.js";
 import {
   type CodexUsage,
   CodexTurnMapper,
@@ -331,14 +330,7 @@ export class CodexAdapter implements AgentAdapter {
 
     yield this.question(final.message);
     // Wait for the answer, or for the run to be paused or stopped.
-    const waitInbox = async (): Promise<boolean> => {
-      if (run.inbox.length > 0 || run.current() !== "run") return false;
-      await run.changed();
-      return true;
-    };
-    const __poll_waitInbox = (): Promise<void> =>
-      waitInbox().then((again) => (again ? __poll_waitInbox() : undefined));
-    await __poll_waitInbox();
+    while (run.inbox.length === 0 && run.current() === "run") await run.changed();
     const waited = run.current();
     if (waited === "stop") {
       yield { type: "finished", payload: { outcome: "cancelled" } };
@@ -528,43 +520,23 @@ export class CodexAdapter implements AgentAdapter {
     if (event !== null) yield* mapper.map(event);
   }
 
-  /**
-   * Pull-streams Codex process output into adapter events (no `for await` + `await` in source).
-   */
-  private streamCodexOutput(
+  /** Streams Codex's output into adapter events, each line's events as it is read. */
+  private async *streamCodexOutput(
     context: RunContext,
     agent: AgentProcess,
     lines: JsonlAssembler,
     log: { stdout: LogJoiner; stderr: LogJoiner },
     mapper: CodexTurnMapper,
-  ): AsyncIterable<AdapterEvent> {
-    const writeChunks = (stream: OutputLine["stream"], chunks: string[]): Promise<void> =>
-      chunks.reduce<Promise<void>>(
-        (prev, chunk) => prev.then(() => context.output(stream, chunk)),
-        Promise.resolve(),
-      );
-
-    return pullQueue({
-      pieces: agent.output()[Symbol.asyncIterator](),
-      onPiece: async (piece: OutputLine) => {
-        await writeChunks(piece.stream, log[piece.stream].push(piece));
-        if (piece.stream !== "stdout") return [];
-        const events: AdapterEvent[] = [];
-        for (const line of lines.push(piece)) {
-          events.push(...this.mapLine(mapper, line));
-        }
-        return events;
-      },
-      onFlush: async () => {
-        await writeChunks("stdout", log.stdout.flush());
-        await writeChunks("stderr", log.stderr.flush());
-        const events: AdapterEvent[] = [];
-        for (const line of lines.flush()) {
-          events.push(...this.mapLine(mapper, line));
-        }
-        return events;
-      },
-    });
+  ): AsyncGenerator<AdapterEvent> {
+    for await (const piece of agent.output()) {
+      for (const text of log[piece.stream].push(piece)) await context.output(piece.stream, text);
+      if (piece.stream !== "stdout") continue;
+      for (const line of lines.push(piece)) yield* this.mapLine(mapper, line);
+    }
+    for (const stream of ["stdout", "stderr"] as const) {
+      for (const text of log[stream].flush()) await context.output(stream, text);
+    }
+    for (const line of lines.flush()) yield* this.mapLine(mapper, line);
   }
 
   private execArgs(workdir: string, schemaFile: string, threadId: string | null): string[] {
@@ -618,15 +590,10 @@ export class CodexAdapter implements AgentAdapter {
     try {
       agent.endInput();
       let output = "";
-      const probePieces = await collectAsync(agent.output());
-      await probePieces.reduce<Promise<void>>(
-        (prev, piece) =>
-          prev.then(async () => {
-            await context.output(piece.stream, piece.line);
-            if (piece.stream === "stdout" && output.length < 4_096) output += `${piece.line}\n`;
-          }),
-        Promise.resolve(),
-      );
+      for await (const piece of agent.output()) {
+        await context.output(piece.stream, piece.line);
+        if (piece.stream === "stdout" && output.length < 4_096) output += `${piece.line}\n`;
+      }
       await agent.exited;
       if (run.current() === "stop") return;
       assertSupportedCodexVersion(output);

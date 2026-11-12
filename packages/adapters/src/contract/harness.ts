@@ -118,14 +118,10 @@ export async function waitForRecord(
   }
   const deadline = Date.now() + timeoutMs;
   try {
-    let result: Awaited<ReturnType<typeof read>> | undefined;
-    const step = async (): Promise<boolean> => {
+    for (;;) {
       const seen = changes;
       const record = await read();
-      if (ready(record)) {
-        result = record;
-        return false;
-      }
+      if (ready(record)) return record;
       const left = deadline - Date.now();
       if (left <= 0) {
         throw new Error(
@@ -133,7 +129,7 @@ export async function waitForRecord(
         );
       }
       // A change during the read: read again at once. Otherwise wait for one (or the poll).
-      if (changes !== seen) return true;
+      if (changes !== seen) continue;
       await new Promise<void>((resolve) => {
         // Always a bounded look again: a watcher can miss or delay an event (macOS FSEvents
         // under load), and then only the deadline would end the wait. Its notifications only
@@ -145,15 +141,7 @@ export async function waitForRecord(
         };
       });
       wake = undefined;
-      return true;
-    };
-    const __poll_step = (): Promise<void> =>
-      step().then((again) => (again ? __poll_step() : undefined));
-    await __poll_step();
-    if (result === undefined) {
-      throw new Error("the fake CLI's record was never read");
     }
-    return result;
   } finally {
     watcher?.close();
   }
@@ -263,31 +251,19 @@ export async function startRun(
     events,
     next,
     until: async (type, timeoutMs) => {
-      let matched: (typeof events)[number] | undefined;
-      const step = async (): Promise<boolean> => {
-        if (matched !== undefined) return false;
+      for (;;) {
         const event = await next(timeoutMs);
         if (event === undefined) {
           throw new Error(`the stream ended before a ${type} event (events: ${types(events)})`);
         }
-        if (event.type === type) {
-          matched = event;
-          return false;
-        }
-        return true;
-      };
-      const poll = (): Promise<void> => step().then((again) => (again ? poll() : undefined));
-      await poll();
-      if (matched === undefined) {
-        throw new Error(`the stream ended before a matched event (events: ${types(events)})`);
+        if (event.type === type) return event;
       }
-      return matched;
     },
     rest: async (timeoutMs) => {
       const start = events.length;
-      const collect = async (): Promise<boolean> => (await next(timeoutMs)) !== undefined;
-      const poll = (): Promise<void> => collect().then((again) => (again ? poll() : undefined));
-      await poll();
+      while ((await next(timeoutMs)) !== undefined) {
+        // collecting
+      }
       return events.slice(start);
     },
     dispose: async () => {
