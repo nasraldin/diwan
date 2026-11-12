@@ -9,13 +9,12 @@
 #
 # Environment:
 #   SYFT_VERSION / COSIGN_VERSION — optional pin overrides (defaults in install-release-tools.sh)
-#   COSIGN_YES=1 — required for keyless (OIDC) signing in CI
-#   COSIGN_PRIVATE_KEY — optional; when set, signs with that key instead of keyless
+#   COSIGN_PRIVATE_KEY — optional; when set, signs with that key instead of keyless OIDC
 #
-# Writes:
+# Writes (Cosign v3 bundle format — see sigstore/cosign v3.1 docs):
 #   <out-dir>/<artifact-basename>.cdx.json
-#   <out-dir>/<artifact-basename>.cdx.json.sig  (and .pem / .bundle per Cosign mode)
-#   <out-dir>/<artifact-basename>.sig
+#   <out-dir>/<artifact-basename>.sigstore.json
+#   <out-dir>/<artifact-basename>.cdx.json.sigstore.json
 set -euo pipefail
 
 artifact=${1:?usage: sbom-and-sign.sh <artifact-path> [out-dir]}
@@ -28,7 +27,6 @@ out=${2:-$(dirname "$artifact")}
 mkdir -p "$out"
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
-# shellcheck source=/dev/null
 bin=$(bash "$root/.github/scripts/install-release-tools.sh")
 export PATH="$bin:$PATH"
 
@@ -39,22 +37,19 @@ syft version
 cosign version
 
 # SBOM of the artifact itself (not the whole repository tree).
+# Syft 1.57: syft scan file:<path> -o cyclonedx-json=<file>
 syft scan "file:${artifact}" -o "cyclonedx-json=${sbom}"
 
 sign() {
   local target=$1
+  local bundle="${target}.sigstore.json"
+  # Cosign v3: --bundle is the supported output; detached --output-signature /
+  # --output-certificate are deprecated and removed from the v3.1 CLI surface.
   if [ -n "${COSIGN_PRIVATE_KEY:-}" ]; then
-    cosign sign-blob --yes --key "$COSIGN_PRIVATE_KEY" \
-      --output-signature "${target}.sig" \
-      --output-certificate "${target}.pem" \
-      "$target"
+    cosign sign-blob --yes --key "$COSIGN_PRIVATE_KEY" --bundle "$bundle" "$target"
   else
     # Keyless (Sigstore). Needs an OIDC identity in GitHub Actions (id-token: write).
-    COSIGN_YES=1 cosign sign-blob --yes \
-      --output-signature "${target}.sig" \
-      --output-certificate "${target}.pem" \
-      --bundle "${target}.bundle" \
-      "$target"
+    cosign sign-blob --yes --bundle "$bundle" "$target"
   fi
 }
 
@@ -62,4 +57,4 @@ sign "$artifact"
 sign "$sbom"
 
 echo "SBOM: $sbom"
-echo "Signed: $artifact and $sbom"
+echo "Signed bundles: ${artifact}.sigstore.json and ${sbom}.sigstore.json"

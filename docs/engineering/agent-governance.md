@@ -63,7 +63,7 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `security` job |
 | DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `security` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
 | Plan tasks complete; specifications and tasks linked to diagrams | Enforced in CI | `pnpm check:governance` |
-| Diagrams parse and read well | Advisory | The author renders them; CI checks only the diagram type ([documentation standards §4](documentation-standards.md#4-diagrams)). All 77 diagrams parsed with Mermaid 12.2.0 when rendered by hand on 12 November 2026; the CI step is DIW-754 |
+| Diagrams parse and read well | Enforced in CI | `pnpm check:mermaid` parses every fenced diagram with pinned `mermaid@12.3.0` (DIW-754). `check:governance` still checks the diagram type and keywords without a dependency ([documentation standards §4](documentation-standards.md#4-diagrams)) |
 | Diagrams and the snapshot match the code | Advisory, except one case | Review. CI checks only that the data diagram names the latest migration. DIW-114 merged on 11 November 2026 with the data, container and component diagrams and the README left behind; the follow-up of 12 November corrected them |
 | One feature per pull request | Advisory | The template asks; the reviewer decides |
 
