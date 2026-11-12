@@ -1,5 +1,7 @@
 # DIW-008 · iOS core (iPhone) — design evidence
 
+Covers DIW-008 (iOS core, iPhone) and the push-notification part of DIW-009 (S13).
+
 File: *Diwan — iOS & iPadOS* (`QdwuJKU1XuAwM1mKcXFUMS`). Built on 12 November 2026 through the official Figma MCP (Plugin API) from the published *Diwan — Design System* library: component instances, colour variables and text styles. No Figma Agent, no AI generation, nothing published. Figma session `6f0017f8-2147-4d76-bb0c-388e657aa37f`.
 
 Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark** (columns at x 80, 602, 1124, 1646 inside the section). Frames are iPhone 16 Pro, 402 × 874, named `S<nn> · <Screen> · <State> · <EN|AR> · <Light|Dark>`. Each frame sets the *Color* collection mode (Light or Dark) and the *Language* collection mode (English or العربية), so Arabic frames get Readex Pro through `font/sans` and every text keeps its library style.
@@ -14,8 +16,13 @@ Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark** (columns at x
 | [S05](../../screens/S05-approval.md) Approval | 03 · Approval flow | `22:73` | Medium sheet (high risk) · Large sheet with evidence and files · Face ID confirming · Approved (toast, count 3 → 2) · Deny with a required note · Always allow here (the rule and a dry run) · Low risk without Face ID · Decided elsewhere · Expired — 9 rows, 36 frames |
 | [S04](../../screens/S04-run.md) Run | 04 · Live run | `24:73` | Timeline running · Waiting for an answer · Files changed · File diff · Stop confirm · Handed off (finished, no composer) · Paused · Failed with Retry and the log tail — 8 rows, 32 frames |
 | [S16](../../screens/S16-assistant.md) Ask | 10 · Ask (S16) *(new page)* | `25:2926` | Empty with example prompts · Answer with cards, sources and *answered by* · Confirmation card · High risk with Face ID · Push-to-talk listening · Deep mode thinking · Provider switched · Basic mode — 8 rows, 32 frames |
+| [S02](../../screens/S02-board.md) Board | 05 · Board | `30:708` | In progress (column pager) · Ready (WIP, not ready, blocked) · Awaiting you · Long-press move menu (allowed targets only) · + menu · Empty project · Project paused — 7 rows, 28 frames |
+| [S03](../../screens/S03-task-detail.md) Task detail | 05 · Board | `31:4396` | Overview: approval, question, failed (primary action by state) · Runs · Activity with *Why?* · Changes (file list) · More menu — 7 rows, 28 frames |
+| [S08](../../screens/S08-usage.md) Usage | 06 · Usage | `33:73` | Last 7 days (KPIs, cost per day) · Accounts (active, cooling, limit reached) · Top tasks and budgets as lists · Loading · Couldn't load — 5 rows, 20 frames |
+| [S09](../../screens/S09-settings.md) Settings | 07 · Settings | `34:73` | The iOS subset · Preset · Notifications (channels, severities, quiet hours) · Devices · Language · Away mode on — 6 rows, 24 frames |
+| [S13](../../screens/S13-ios-system.md) Push notifications | 09 · Notifications (push) | `34:4647` | Lock screen, one per task (high risk without actions) · Approval (Approve, Deny, low risk) · Question (Reply) · Failure (Retry, Open) · Update (Open) — 5 rows, 20 frames |
 
-232 frames in all.
+352 frames in all (88 rows × 4).
 
 ## Decisions
 
@@ -36,6 +43,9 @@ Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark** (columns at x
 - **Chat Bubble** wraps at 420 px and its max width cannot be overridden in an instance: on iPhone the message is resized to 290 px.
 - **Checklist Item** has no read-only (no action) variant for iPhone.
 - There is no iOS **status bar / home indicator** part.
+- **Live Activity**, **Dynamic Island** and **Widget** have no RTL variants and no Arabic text properties. Their Arabic frames cannot be drawn from the library, so S13's Live Activity, Dynamic Island and widget rows (page 08) wait for them.
+- **Inline Alert**: the title hugs its text and runs past a narrow card. Every instance in this file has its title set to fill and wrap; the library should do this.
+- **Task Card** `State=Dragging` ignores the ID and title it is given: the lifted card in the Board move menu is a Queued card with a shadow and a small tilt.
 
 ## Pitfalls
 
@@ -46,8 +56,8 @@ Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark** (columns at x
 
 ## Checks
 
-- Every row has its four frames (232 = 58 rows × 4).
-- Screenshots were looked at for at least one EN and one AR frame of each row group (Home rows 0–9, S12 rows 0, 1, 4, 5, 9, 11, Inbox rows 0, 3, 4, 6–8, Approval rows 0, 1, 4, 5, 7, Run rows 0, 1, 3, 5, 7, Ask rows 0, 1, 3, 4, 7). Problems seen were fixed in place: clipped sheet titles, an overflowing policy line, Arabic font overrides, Capsule Arabic labels, chat bubble widths, the desktop actions in the checklist, the Inbox badge on empty and answered states.
+- Every row has its four frames (352 = 88 rows × 4).
+- Screenshots were looked at for at least one EN and one AR frame of each row group (Home rows 0–9, S12 rows 0, 1, 4, 5, 9, 11, Inbox rows 0, 3, 4, 6–8, Approval rows 0, 1, 4, 5, 7, Run rows 0, 1, 3, 5, 7, Ask rows 0, 1, 3, 4, 7, Board rows 0, 2, 3, Task detail rows 0, 3, Usage rows 0, 3, Settings rows 0, 2, Push rows 0, 1, 2). Problems seen were fixed in place: clipped sheet titles, an overflowing policy line, Arabic font overrides, Capsule Arabic labels, chat bubble widths, the desktop actions in the checklist, the Inbox badge on empty and answered states.
 - Screenshots are not committed: the session's network policy blocks figma.com, so images could not be downloaded. Node ids above lead to every frame.
 - Not checked: iPhone SE (375 × 667) fit, Dynamic Type sizes, VoiceOver order. These belong to the implementation task (DIW-303) or a later design pass.
 

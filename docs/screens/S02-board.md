@@ -31,6 +31,8 @@ Empty project ("Write your first feature and let the Planner break it down" + Pl
 ## iOS
 Horizontal pager of columns with segmented header; long-press card → move menu (allowed targets only); Plan this from the + menu.
 
+
+Design (Figma — iOS & iPadOS › 05 · Board), section `30:708`, every row in the four variants: In progress (column pager) · Ready (WIP, not ready, blocked) · Awaiting you · Long-press move menu (allowed targets only; system-owned columns shown disabled with the reason) · + menu · Empty project · Project paused. The dispatcher strip sits above the tab bar. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## Arabic
 Columns flow right-to-left (Backlog rightmost). Column names from the [glossary](../glossary.md).
 
