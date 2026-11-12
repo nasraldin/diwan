@@ -21,9 +21,39 @@ Not mine: **D2** (`getUsage` row in the 03 route table) belongs to DIW-114; anyt
 
 No behaviour changes, no contract, migration, i18n or dependency change.
 
+## Done
+
+- F1: new test `src/db/migrate.test.ts` › "run when the control plane is embedded (the child entry, runEmbedded)"; `FakeProcess` moved to `apps/server/test/embedded-process.ts`; the old test renamed "run when startServer is called directly, the entry both modes share"; comments reworded in `src/server.ts` and `test/server.ts`.
+- F2: `ServerOptions.host` comment. F3: `apps/server/package.json` description.
+- D1, D3: `docs/03-architecture.md` §2.1.
+- `docs/15`: DIW-105 has its own status row, **Verified**, with the test names.
+
+Nothing was dropped: every DIW-105 finding in the audit was confirmed.
+
 ## Acceptance criteria → evidence
 
-Filled in under Done.
+| Clause | Evidence (`apps/server`) |
+|---|---|
+| Events streamed over WS | `src/routes/events.test.ts` › "replays the log, says caught_up, then streams new events live"; "resumes after a disconnect from the last seq received, without repeats or gaps" |
+| Migrations run in Compose mode | `src/db/migrate.test.ts` › "run when the server is a process configured by the environment (Compose)" |
+| Migrations run in embedded mode | `src/db/migrate.test.ts` › "run when the control plane is embedded (the child entry, runEmbedded)" (new) |
+| Bodies validated with `@diwan/contracts` | `src/http/contract.test.ts` › "refuses %s with a 400 ApiError carrying i18n keys" |
+| Responses use public views | `src/http/contract.test.ts` › "serialise through the public schema, so record-only fields never leave the server"; "registers every route in @diwan/contracts" |
+
+## Decisions
+
+- The embedded test drives `runEmbedded` with a stand-in for the child's `process`, as the existing embedded tests do, against real Postgres. It does not fork `dist/embedded`: that path is covered by the desktop control-plane integration tests (DIW-107). Cost if wrong: a fault only in the fork wiring would not show in this test, but would in DIW-107's.
+- Status set to **Verified**, not Done: Done also needs the CI run on the merged head.
+
+## Checks
+
+- `pnpm format:check`: passed. `pnpm check:governance`: passed (191 Markdown files).
+- `pnpm turbo run lint typecheck test --filter=@diwan/server`: 5 tasks successful; 35 test files, 410 tests passed.
+- Not run: the full `pnpm verify` and the desktop end-to-end suite (no desktop code changed; left to CI).
+
+## Next
+
+Coordinator: review, remove this file, merge.
 
 ## Out of scope (recorded for the coordinator)
 
