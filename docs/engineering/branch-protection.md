@@ -47,10 +47,16 @@ Agents must not push with the maintainer's account: GitHub refuses an author app
 2. Grant it write access to task branches, not admin on `main`.
 3. Document the account name in the pull request that enables protection, and stop using the maintainer's credentials in agent sessions.
 
-## 5. Done when
+## 5. After public: confirm Scorecard and CodeQL ran
+
+1. Confirm [`.github/workflows/scorecard.yml`](../../.github/workflows/scorecard.yml) and [`.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml) each produced a successful run on `main` (they are skipped while private).
+2. Optional: add a fine-grained PAT with `contents: read` as `SCORECARD_TOKEN` and pass it as `repo_token` in the Scorecard workflow for deeper Branch-Protection checks.
+
+## 6. Done when
 
 - [ ] Repository is public.
 - [ ] The rule in §2 is active and an administrator cannot merge with failing checks.
 - [ ] Secret scanning and push protection in §3 are on.
 - [ ] Agents push with a non-maintainer identity (§4).
+- [ ] Scorecard and CodeQL have at least one green run on `main` (§5).
 - [ ] Update [docs/15](../15-roadmap-and-tasks.md#audit-follow-up-tasks) rows DIW-745 and DIW-748 to Done, and the "not protected" note in [architecture/security.md](../architecture/security.md).
