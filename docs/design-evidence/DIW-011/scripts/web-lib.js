@@ -170,8 +170,8 @@ async function toolbar(o={}) {
   }
   const crumb = o.crumbs ? await I('Crumb', {}, {'Level 1': o.crumbs[0], 'Level 2': o.crumbs[1], Current: o.crumbs[2]}) : null;
   if (crumb && k === 'm' && o.crumbs) { /* m keeps the full breadcrumb; it fits at 768 */ }
-  const search = k === 'm' ? await glass('Search', 'MD') : await I('TSearch', {}, {Placeholder: ['Search or ask Diwan…','ابحث أو اسأل ديوان…'], 'Show shortcut': k === 'xl'});
-  if (k === 'l') { search.resize(220, search.height); }
+  const search = k === 'm' ? await glass('Search', 'MD') : await I('TSearch', {}, {Placeholder: ['Search or ask Diwan…','ابحث أو اسأل ديوان…'], 'Show shortcut': k === 'xl' && !o.compact});
+  if (k === 'l' || o.compact) { search.resize(220, search.height); }
   const pause = await I('PauseBtn', {State: o.paused ? 'Paused' : 'Running'});
   const ask = await I('AskBtn');
   const acts = H([search, pause, ask], {gap: 8, name: 'Toolbar actions'});

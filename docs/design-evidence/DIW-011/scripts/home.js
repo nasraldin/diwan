@@ -30,8 +30,8 @@ async function readyQueue() {
 async function rail(k, o) {
   const [m1, m2] = await meters(k);
   const usageHead = await T(tx('Usage today', 'استهلاك اليوم'), 'Body/M Strong');
-  const meterBox = (k === 'm' || k === 'l') ? H([m1, m2], {gap: 12, name: 'Meters', align: 'MIN'}) : Vt([m1, m2], {gap: 12, name: 'Meters'});
-  if (k === 'm' || k === 'l') { m1.layoutSizingHorizontal = 'FILL'; m2.layoutSizingHorizontal = 'FILL'; } else fwAll(meterBox);
+  const meterBox = (k === 'm' || k === 'l' || o.narrow) ? H([m1, m2], {gap: 12, name: 'Meters', align: 'MIN'}) : Vt([m1, m2], {gap: 12, name: 'Meters'});
+  if (k === 'm' || k === 'l' || o.narrow) { m1.layoutSizingHorizontal = 'FILL'; m2.layoutSizingHorizontal = 'FILL'; } else fwAll(meterBox);
   const rq = H([await T(tx('Ready queue', 'قائمة الجاهز'), 'Body/M Strong'), await T(tx('4 ready · next up', '4 جاهزة · التالي'), 'Caption', 'ts')], {gap: 8, name: 'Ready head', align: 'CENTER'});
   const cards = o.loading ? [await I('Skeleton', {Shape:'Row'}), await I('Skeleton', {Shape:'Row'}), await I('Skeleton', {Shape:'Row'})] : await readyQueue();
   const q = Vt(cards, {gap: 8, name: 'Ready queue'}); fwAll(q);
@@ -82,12 +82,12 @@ async function since() {
   const c = card([body, d1, d2, foot], {name: 'Since you last looked', gap: 10});
   const box = Vt([h, c], {gap: 12, name: 'Since you last looked'}); fwAll(box); return box;
 }
-async function build(s, k, i, col, state) {
-  const o = { approved: state === 'Approved', answered: state === 'Answered', allClear: state === 'All clear', paused: state === 'Paused', offline: state === 'Offline', loading: state === 'Loading' };
+async function build(s, k, i, col, state, opt={}) {
+  const o = { narrow: !!opt.narrow, approved: state === 'Approved', answered: state === 'Answered', allClear: state === 'All clear', paused: state === 'Paused', offline: state === 'Offline', loading: state === 'Loading' };
   const f = await frame(s, k, i, col, `S01 · Home · ${state}`);
   const navCollapsedXL = state === 'Navigation' && k === 'xl';
   // xl "Navigation": the owner collapsed the sidebar with the toggle
-  const sh = await shell(f, {nav: 'Home', crumbs: [['Home','الرئيسية'], ['Work','العمل'], ['Today','اليوم']], title: ['Home', 'الرئيسية'], inbox: o.allClear ? 0 : ((o.answered || o.approved) ? 2 : 3), paused: o.paused, offline: o.offline});
+  const sh = await shell(f, {nav: 'Home', crumbs: [['Home','الرئيسية'], ['Work','العمل'], ['Today','اليوم']], title: ['Home', 'الرئيسية'], inbox: o.allClear ? 0 : ((o.answered || o.approved) ? 2 : 3), paused: o.paused, offline: o.offline, compact: o.narrow});
   if (navCollapsedXL) { const old = sh.side; const nh = await L.sideHolder({collapsed: true, nav: 'Home'}); f.insertChild(f.children.indexOf(old), nh); nh.layoutSizingVertical = 'FILL'; old.remove(); }
   const c = sh.content;
   const greet = await T(tx('Good afternoon, Nasr.', 'مساء الخير يا نصر.'), k === 's' ? 'Title/L' : 'Title/XL', 'tp');
@@ -99,7 +99,7 @@ async function build(s, k, i, col, state) {
   const mainKids = [g, banner, o.loading ? Vt([await head('Needs you', 'بانتظارك', null), await I('Skeleton', {Shape:'Card'}), await I('Skeleton', {Shape:'Row'})], {gap: 12, name: 'Needs you'}) : await needsYou(o), await running(o), o.loading || o.allClear ? null : await since()];
   const mc = Vt(mainKids, {gap: 24, name: 'Main column'}); fwAll(mc); for (const ch of mc.children) if (ch.type === 'FRAME' && ch.layoutMode === 'VERTICAL') fwAll(ch);
   const r = await rail(k, o);
-  if (k === 'xl') {
+  if (k === 'xl' && !o.narrow) {
     const row = H([mc, r], {gap: 32, name: 'Columns', align: 'MIN'}); c.appendChild(row); row.layoutSizingHorizontal = 'FILL'; mc.layoutSizingHorizontal = 'FILL'; r.resize(320, r.height); r.layoutSizingHorizontal = 'FIXED';
   } else {
     c.appendChild(mc); mc.layoutSizingHorizontal = 'FILL'; c.appendChild(r); r.layoutSizingHorizontal = 'FILL';
