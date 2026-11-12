@@ -11,8 +11,8 @@ name: sonarqube
 # Owner setup (GitHub → Settings → Secrets and variables → Actions):
 #   Secret:    SONAR_TOKEN          — analysis token from SonarQube Cloud or Server
 #   Variable:  SONAR_PROJECT_KEY    — project key from the Sonar project
-#   Variable:  SONAR_ORGANIZATION   — Cloud organization key (Cloud only; leave empty for Server)
 #   Variable:  SONAR_HOST_URL       — Server URL only (leave empty for SonarQube Cloud)
+# Organization (SonarQube Cloud only) is commented out below; not needed for now.
 #
 # Self-hosted linux (arm64): the JS/TS analyzer does not embed Node for aarch64,
 # so this job installs Node from .nvmrc. The runner also needs unzip, curl, and gpg
@@ -77,4 +77,5 @@ jobs:
         with:
           args: >-
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
-            ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
+          # Cloud organization is unused for now. Restore inside args when needed:
+          # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
