@@ -10,7 +10,7 @@
 // Toolbar Search, Pause Button and Ask Diwan Button.
 async function IPAD(L){
 const { T, H, Vt, I, ic, paint, fwAll, created, COLS, COLOR, LANG, tx } = L;
-L.addKeys({ Sidebar:'cf11b9d874f2ccc453c02353846f61294d7150a7', Crumb:'28de8b09a07e4fb4f9d980b255f690daaa578c0e', AskBtn:'96922126041920cd2c7db6f04dedbf3c82783367', PauseBtn:'f5ad34cf7adfb6a868c8ebe05d0f3901a74125ed', TSearch:'29287a8432aa743dfeaf5ea50365bb3ac6386412', SideHead:'86cf7e2a7cb28871bb44aa1e9d313413cc3c1de9' });
+L.addKeys({ Sidebar:'cf11b9d874f2ccc453c02353846f61294d7150a7', Crumb:'28de8b09a07e4fb4f9d980b255f690daaa578c0e', AskBtn:'96922126041920cd2c7db6f04dedbf3c82783367', PauseBtn:'f5ad34cf7adfb6a868c8ebe05d0f3901a74125ed', TSearch:'29287a8432aa743dfeaf5ea50365bb3ac6386412', SideHead:'86cf7e2a7cb28871bb44aa1e9d313413cc3c1de9', ColumnRail:'26242729d32cf6dfebd765d68f8681f282f65b45' });
 const AR = () => L.isAR();
 const IPX = [80, 1616, 3152, 4688];
 const ICOLS = COLS.map((c, i) => [c[0], c[1], IPX[i]]);
@@ -27,14 +27,10 @@ async function ipadSection(name, title, sub) {
   return s;
 }
 async function ipadRow(s, i, label) { L.mode(false, 'Light'); const y = IROW_Y(i); const old = s.findChild(n => n.name === `Row ${i}`); if (old) old.remove(); const t = await T(label, 'Title/M'); t.name = `Row ${i}`; s.appendChild(t); t.x = 80; t.y = y; const need = y + 60 + 1376 + 200; if (s.height < need) s.resizeWithoutConstraints(s.width, need); created.push(t.id); }
-// The library Status Bar is iPhone-only (402 wide, Dynamic Island). Two instances with the island hidden:
-// one keeps the time (start side), the other the indicators (end side). Library follow-up: an iPad variant.
+// The library Status Bar, Device=iPad (published 12 November 2026): 24 pt, no island, stretched to the frame width.
 async function ipadStatus(f, onDark) {
-  for (const end of [false, true]) {
-    const s = await I('StatusBar', {Style: onDark ? 'On dark' : 'Default'}); f.appendChild(s); s.name = end ? 'Status Bar · end' : 'Status Bar · start';
-    s.x = end ? f.width - 402 : 0; s.y = -12;
-    for (const c of s.children) { const left = c.x + c.width / 2 < 201; if (c.name === 'Dynamic Island' || (end ? left : !left)) c.visible = false; }
-  }
+  const s = await I('StatusBar', {Device: 'iPad', Style: onDark ? 'On dark' : 'Default'}); f.appendChild(s); s.name = 'Status Bar';
+  s.resize(f.width, 24); s.x = 0; s.y = 0;
 }
 // One iPad frame. orient 'L' or 'P', or a number (Split View width). Re-running replaces the frame of the same name.
 async function ipad(s, i, col, name, orient, o={}) {
@@ -52,7 +48,7 @@ async function ipad(s, i, col, name, orient, o={}) {
   created.push(f.id); return f;
 }
 // Home indicator, then the status bars brought to the front (the Sidebar is added after them)
-async function ipadHome(f, onDark) { const hI = await I('HomeInd', {Style: onDark ? 'On dark' : 'Default'}); f.appendChild(hI); hI.x = (f.width - hI.width) / 2; hI.y = f.height - 34; for (const n of f.children.filter(c => c.name.startsWith('Status Bar'))) f.appendChild(n); return hI; }
+async function ipadHome(f, onDark) { const hI = await I('HomeInd', {Style: onDark ? 'On dark' : 'Default'}); f.appendChild(hI); hI.x = (f.width - hI.width) / 2; hI.y = f.height - 34; for (const n of f.children.filter(c => c.name === 'Status Bar')) f.appendChild(n); return hI; }
 // Set component properties on any instance (nested ones too) by short name; [en, ar] pairs fill "X AR" when present
 async function props(inst, map) { const cp = inst.componentProperties, p = {}; const full = k => Object.keys(cp).find(d => d.split('#')[0] === k);
   for (const [k, v] of Object.entries(map)) { const fk = full(k); if (!fk) throw new Error(`${inst.name} has no property ${k}`);
@@ -108,21 +104,21 @@ function part(pf, name, deep) { const n = deep ? pf.findOne(x => x.name === name
 // Trailing panel (Assistant, task detail): opaque surface, radius 18
 function panel(f, x, y, w, h, name='Trailing panel') { const p = figma.createAutoLayout('VERTICAL', {name, itemSpacing: 0}); f.appendChild(p); p.resize(w, h); p.primaryAxisSizingMode = 'FIXED'; p.counterAxisSizingMode = 'FIXED'; p.x = x; p.y = y; p.fills = [paint('surface')]; p.strokes = [paint('hair')]; p.strokeWeight = 1; p.strokeAlign = 'INSIDE'; p.cornerRadius = 18; p.clipsContent = true; p.counterAxisAlignItems = AR() ? 'MAX' : 'MIN'; return p; }
 function iscrim(f, o=0.32) { const r = figma.createRectangle(); r.name = 'Scrim'; r.resize(f.width, f.height); r.fills = [{type:'SOLID', color:{r:0,g:0,b:0}, opacity:o}]; f.appendChild(r); return r; }
-// Centred sheet (iPad form sheet): the library Bottom Sheet at 600 wide, all corners rounded, no grabber, content over its slot
+// Centred sheet: the library Bottom Sheet, Presentation=Form sheet (600 wide, all corners rounded, no grabber), content laid over its slot
 async function formSheet(f, detent, p, kids, o={}) {
   if (!o.noScrim) iscrim(f, 0.3);
-  const sh = await I('Sheet', {Detent: detent}, p); f.appendChild(sh); sh.resize(o.w || 600, sh.height); sh.cornerRadius = 38;
+  const sh = await I('Sheet', {Presentation: 'Form sheet', Detent: detent}, p); f.appendChild(sh);
   const t = sh.findOne(n => n.type === 'TEXT' && n.name === 'Title'); const sp = sh.findOne(n => n.name === 'spacer'); if (sp) sp.visible = false; t.layoutGrow = 1; t.textAutoResize = 'HEIGHT';
   const cont = sh.findOne(n => n.name === 'Content'); cont.fills = []; cont.strokes = []; for (const k of cont.children) k.visible = false;
-  if (o.slotH) cont.resize(cont.width, o.slotH);
   const acts = sh.children[sh.children.length - 1];
   if (o.hideActions) acts.visible = false;
   if (o.noFaceId) { const ic0 = acts.findOne(n => n.type === 'INSTANCE' && n.name === 'Icon'); if (ic0) ic0.visible = false; }
   if (o.noSecondary) acts.children[1].visible = false;
-  const g = sh.findOne(n => /grabber/i.test(n.name)); if (g) g.visible = false;
   sh.x = Math.round((f.width - sh.width) / 2); sh.y = Math.round((f.height - sh.height) / 2);
   let c = null; if (kids && kids.length) { c = Vt(kids, {gap: 12, name: 'Sheet content'}); f.appendChild(c); c.resize(sh.width - 40, c.height); c.counterAxisSizingMode = 'FIXED'; c.x = sh.x + 20; c.y = sh.y + cont.y; fwAll(c); for (const k of c.children) if (k.type === 'FRAME' && k.layoutMode === 'VERTICAL') fwAll(k); }
   return {sh, c, cont}; }
-return { ICOLS, IROW_Y, ipadSection, ipadRow, ipadStatus, ipad, ipadHome, props, sidebar, toolbar, shell, cols, column, pageHead, phoneFrame, part, panel, iscrim, formSheet, NAV };
+// Collapsed board column: the library Column Rail
+async function columnRail(nameEn, nameAr, count, h, drop) { const r = await I('ColumnRail', {State: drop ? 'Drop target' : 'Default'}, {Name: nameEn, 'Name AR': nameAr}); r.resize(44, h); const cb = r.findOne(n => n.type === 'INSTANCE' && n.name === 'Count'); if (cb) await props(cb, {Count: String(count)}); r.name = `Collapsed column · ${nameEn}`; return r; }
+return { ICOLS, IROW_Y, ipadSection, ipadRow, ipadStatus, ipad, ipadHome, props, sidebar, toolbar, shell, cols, column, pageHead, phoneFrame, part, panel, iscrim, formSheet, columnRail, NAV };
 }
 // ===== end iPad lib =====

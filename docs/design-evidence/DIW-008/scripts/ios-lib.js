@@ -102,7 +102,7 @@ async function phone(s, i, col, name, o={}) {
   created.push(f.id); return f;
 }
 // Library Status Bar and Home Indicator (published 12 November 2026); before that they were drawn by hand
-async function statusBar(f, onDark) { const s = await I('StatusBar', {Style: onDark ? 'On dark' : 'Default'}); f.appendChild(s); s.x = 0; s.y = 0; return s; }
+async function statusBar(f, onDark) { const s = await I('StatusBar', {Device: 'iPhone', Style: onDark ? 'On dark' : 'Default'}); f.appendChild(s); s.x = 0; s.y = 0; return s; }
 async function homeIndicator(f, onDark) { const h = await I('HomeInd', {Style: onDark ? 'On dark' : 'Default'}); f.appendChild(h); h.x = 0; h.y = HH - 34; return h; }
 // Bottom fade under floating bars (the desktop "Scroll edge" pattern)
 function scrollEdge(f, h=150) { const fill = figma.createRectangle(); fill.name = 'Fill'; fill.resize(W, h); fill.fills = [paint('canvas')]; const m = figma.createRectangle(); m.name = 'Fade mask'; m.resize(W, h); m.fills = [{type:'GRADIENT_LINEAR', gradientTransform:[[0,1,0],[-1,0,1]], gradientStops:[{color:{r:0,g:0,b:0,a:0},position:0},{color:{r:0,g:0,b:0,a:.96},position:.55},{color:{r:0,g:0,b:0,a:1},position:1}]}]; m.isMask = true; f.appendChild(m); f.appendChild(fill); const g = figma.group([m, fill], f); g.name = 'Scroll edge'; g.x = 0; g.y = HH - h; return g; }
@@ -123,7 +123,7 @@ async function nItem(sev, title, bodyText, meta, o={}) { const x = await I('Noti
 // Bottom Sheet with real content laid over its Content slot (the slot's placeholder is hidden)
 async function sheet(f, detent, props, kids, o={}) {
   scrim(f, 0.3);
-  const sh = await I('Sheet', {Detent: detent}, props); f.appendChild(sh); sh.x = 0;
+  const sh = await I('Sheet', {Presentation: 'Bottom sheet', Detent: detent}, props); f.appendChild(sh); sh.x = 0;
   const t = sh.findOne(n => n.type === 'TEXT' && n.name === 'Title'); const sp = sh.findOne(n => n.name === 'spacer'); if (sp) sp.visible = false; t.layoutGrow = 1; t.textAutoResize = 'HEIGHT';
   const cont = sh.findOne(n => n.name === 'Content'); cont.fills = []; cont.strokes = []; for (const k of cont.children) k.visible = false;
   const acts = sh.children[sh.children.length - 1];

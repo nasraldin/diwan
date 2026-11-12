@@ -132,5 +132,5 @@ Decisions:
 - On iPhone, *This device* sits above History, so the device language and *Use built-in text* are in view without scrolling.
 - Single-string editing is pushed from the strings list; the draft bar floats above the tab bar and opens Review & publish as a sheet.
 - A string Diwan proposes to change is locked: its field is disabled and the proposal's Approval Card sits above it.
-- Progress bars keep the library's 160 px width: the library *Progress* fill is a fixed-width rectangle that can't be resized in an instance (library follow-up).
+- An Arabic value in a text field is right-aligned in English screens too: the field follows its text, not the screen.
 

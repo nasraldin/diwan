@@ -99,14 +99,17 @@ async function editList(f, o={}) {
   kids.push(card(rows, {name: 'Strings'}));
   return L.body(f, y, kids, {gap: 14});
 }
-async function field(label, value, o={}) { return I('Field', {State: o.state || 'Default'}, {Label: label, Value: [value, value], Helper: [o.helper || '', o.helper || ''], 'Show helper': !!o.helper, 'Show trailing icon': false}); }
+async function field(label, value, o={}) { const x = await I('Field', {State: o.state || 'Default'}, {Label: label, Value: [value, value], Helper: [o.helper || '', o.helper || ''], 'Show helper': !!o.helper, 'Show trailing icon': false});
+  // An Arabic value right-aligns in an English screen too: the field follows its text, not the screen
+  for (const t of x.findAll(n => n.type === 'TEXT' && /[\u0600-\u06FF]/.test(n.characters))) { for (const sg of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(sg.fontName); t.textAlignHorizontal = 'RIGHT'; }
+  return x; }
 async function checks(items) { const r = []; for (const [en, ar, met] of items) r.push(await I('Criterion', {Met: met === false ? 'false' : 'true'}, {Criterion: [en, ar], 'Evidence label': ''})); for (const x of r) { const ev = x.findAll(n => n.type === 'INSTANCE' || n.type === 'FRAME').find(n => /vidence|Chip|Tag/.test(n.name)); if (ev) ev.visible = false; } return group(['Checks', 'الفحوص'], r, {gname: 'Checks'}); }
 async function preview(where, inner) { const cap0 = await T(where, 'Caption', 'ts', {name: 'Where'}); const v = Vt([cap0, inner], {gap: 8, name: 'Preview frame', pad: [12, 12]}); v.fills = [paint('subtle')]; v.cornerRadius = 14; fwAll(v); return group(['Preview', 'معاينة'], [v], {gname: 'Preview'}); }
 async function stringEdit(f, o={}) {
   const y = await push(f, 'Edit text', 'تعديل النص');
   const key = o.key || 'settings.approvals.timeout.label';
   const kids = [];
-  kids.push(Vt([await mono(key), await T(tx('English · Wait for an answer', 'الإنجليزية · Wait for an answer'), 'Body/S', 'ts')], {gap: 4, name: 'Source'}));
+  kids.push(Vt([await mono(key), await T(tx('English · Wait for an answer', 'الإنجليزية · \u2066Wait for an answer\u2069'), 'Body/S', 'ts')], {gap: 4, name: 'Source'}));
   if (o.top) kids.push(...o.top);
   kids.push(await field(['Arabic', 'العربية'], 'مدة انتظار الإجابة', {state: o.disabled ? 'Disabled' : 'Focus', helper: tx('17 of 32 characters', '17 من 32 حرفًا')}));
   const sr = await I('SRow', {Control: 'Value'}, {Label: 'مدة انتظار الإجابة', 'Label AR': 'مدة انتظار الإجابة', Value: tx('10 min', '10 دقائق'), 'Value AR': '10 دقائق', 'Show description': false, 'Show separator': false});
@@ -118,12 +121,12 @@ async function stringEdit(f, o={}) {
   if (!o.noSave) { const s = await cap(tx('Save to draft', 'حفظ في المسودة'), 'Prominent', 'LG', {state: o.disabled ? 'Disabled' : 'Default'}); f.appendChild(s); s.resize(W - 32, s.height); s.x = 16; s.y = HH - 34 - 64 - 14 - s.height; }
   return c;
 }
-const PLURAL = [['zero · 0', 'صفر · 0', 'لا طلبات موافقة'], ['one · 1', 'مفرد · 1', 'طلب موافقة واحد'], ['two · 2', 'مثنى · 2', 'طلبا موافقة'], ['few · 3', 'قليل · 3', '# طلبات موافقة'], ['many · 11', 'كثير · 11', '# طلب موافقة'], ['other · 100', 'غير ذلك · 100', '# طلب موافقة']];
+const PLURAL = [['zero · 0', 'صفر · 0', 'لا طلبات موافقة'], ['one · 1', 'مفرد · 1', 'طلب موافقة واحد'], ['two · 2', 'مثنى · 2', 'طلبا موافقة'], ['few · 3', 'قليل · 3', '\u200F# طلبات موافقة'], ['many · 11', 'كثير · 11', '\u200F# طلب موافقة'], ['other · 100', 'غير ذلك · 100', '\u200F# طلب موافقة']];
 async function pluralEdit(f) {
   const y = await push(f, 'Edit text', 'تعديل النص');
-  const kids = [Vt([await mono('count.approval'), await T(tx('English · {count, plural, one {# approval} other {# approvals}}', 'الإنجليزية · {count, plural, one {# approval} other {# approvals}}'), 'Caption', 'ts')], {gap: 4, name: 'Source'})];
+  const kids = [Vt([await mono('count.approval'), await T(tx('English · {count, plural, one {# approval} other {# approvals}}', 'الإنجليزية · \u2066{count, plural, one {# approval} other {# approvals}}\u2069'), 'Caption', 'ts')], {gap: 4, name: 'Source'})];
   kids.push(await T(tx('Arabic needs 6 plural forms. # is the count.', 'تحتاج العربية إلى 6 صيغ للجمع، والرمز # هو العدد.'), 'Body/S', 'ts'));
-  const grid = []; for (let i = 0; i < 6; i += 2) { const a = await field(tx(PLURAL[i][0], PLURAL[i][1]), PLURAL[i][2], {state: i === 2 ? 'Focus' : 'Filled'}); const b = await field(tx(PLURAL[i + 1][0], PLURAL[i + 1][1]), PLURAL[i + 1][2], {state: 'Filled'}); grid.push(H([a, b], {gap: 10, name: 'Forms'})); }
+  const grid = []; for (let i = 0; i < 6; i += 2) { const a = await field([PLURAL[i][0], PLURAL[i][1]], PLURAL[i][2], {state: i === 2 ? 'Focus' : 'Filled'}); const b = await field([PLURAL[i + 1][0], PLURAL[i + 1][1]], PLURAL[i + 1][2], {state: 'Filled'}); grid.push(H([a, b], {gap: 10, name: 'Forms'})); }
   kids.push(Vt(grid, {gap: 10, name: 'Plural fields'}));
   const counts = []; for (const n of ['0', '1', '2', '3', '11', '100']) counts.push(await tag(n, n === '3' ? 'Accent' : 'Neutral'));
   const pv = Vt([H(counts, {gap: 6, name: 'Count'}), await T('3 طلبات موافقة', 'Body/M Strong')], {gap: 10, name: 'Sample'});
@@ -262,8 +265,8 @@ async function build(state, f) {
   }
   throw new Error('unknown state ' + state);
 }
-// The library Progress fill is a fixed-width rectangle that can't be resized in an instance: keep the bar at its native 160 px so the fill matches the value
-function fixProgress(f) { for (const p of f.findAll(n => n.type === 'INSTANCE' && n.name === 'Progress')) { p.layoutSizingHorizontal = 'FIXED'; p.resize(160, p.height); } }
+// Progress bars fill their row: the library fill scales with the bar since the 12 November publish (kept as a no-op for older row scripts)
+function fixProgress(f) {}
 return { STATES, build, push, row, group, draftBar, fixProgress };
 }
 // ===== end S17 iOS builder =====
