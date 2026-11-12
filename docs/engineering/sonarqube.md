@@ -12,7 +12,7 @@ Works with **SonarQube Server** or **SonarQube Cloud**. Diwan does not embed a S
 
 1. Generate a **Global analysis** token if the project does not exist yet (first CI scan can provision it when your account may create projects). After the project exists, prefer a **Project analysis** token for that key and revoke the global one.
 2. Choose the project key you want (for example `SWF`) and use it as `SONAR_PROJECT_KEY`.
-3. Set `SONAR_HOST_URL` to the server base URL (for example `https://sonar.example.com`). Leave `SONAR_ORGANIZATION` unset.
+3. Set `SONAR_HOST_URL` to the server base URL (for example `https://sonar.example.com`). The Cloud organization argument is commented out in the workflow for now.
 
 ### SonarQube Cloud
 
@@ -28,7 +28,7 @@ Repository → **Settings** → **Secrets and variables** → **Actions**:
 |---|---|---|
 | Secret | `SONAR_TOKEN` | Analysis token ([Server](https://docs.sonarsource.com/sonarqube-server/latest/user-guide/managing-tokens/); [Cloud](https://docs.sonarsource.com/sonarqube-cloud/managing-your-account/managing-tokens/)) |
 | Variable | `SONAR_PROJECT_KEY` | Project key (required — the workflow skips until this is set) |
-| Variable | `SONAR_ORGANIZATION` | Cloud organization key only; leave unset for Server |
+| Variable | `SONAR_ORGANIZATION` | Commented out in the workflow for now. Restore the `sonar.organization` argument when using Cloud. |
 | Variable | `SONAR_HOST_URL` | Server base URL only; leave unset for Cloud |
 
 ## 3. Confirm
