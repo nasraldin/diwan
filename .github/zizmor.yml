@@ -1,0 +1,7 @@
+# zizmor configuration for Diwan GitHub Actions.
+# Docs: https://docs.zizmor.sh/configuration/
+#
+# CI runs `zizmor --offline .github/workflows` (GITHUB_TOKEN is present on runners,
+# so --offline keeps audits local and avoids needing actions:read). Add
+# rules.<id>.ignore entries only with a reason in the pull request.
+rules: {}

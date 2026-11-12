@@ -1,0 +1,84 @@
+# OSV-Scanner configuration (osv-scanner v2.7.1).
+# Docs: https://google.github.io/osv-scanner/configuration/
+# Schema: IgnoredVulns, PackageOverrides, GoVersionOverride, ScanGoModVersion
+#   (internal/config in https://github.com/google/osv-scanner/tree/v2.7.1)
+#
+# Place this file next to the lockfile it covers. Directory-local configs do
+# not propagate to child directories; pass --config=./osv-scanner.toml in CI
+# so the same exceptions also apply to packages/contracts/swift/Package.resolved.
+#
+# Prefer fixing advisories (upgrade, or a pnpm-workspace.yaml override with a
+# tracking issue — docs/13) over ignoring them. No ignored advisories today:
+# the lockfile scan is clean after the overrides for GHSA-g3hv-75wg-m249
+# (minimatch) and GHSA-67mh-4wv8-2f99 (esbuild).
+#
+# Licence allowlist for --licenses lives in config/license-allowlist.txt.
+# When an ignore is unavoidable, use effectiveUntil (not deprecated ignoreUntil):
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# effectiveUntil = 2026-12-31
+# reason = "Why the advisory still matches, remaining consumers, and the exit condition."
+
+# OSV has no licence data for these Swift packages (reports UNKNOWN). Each
+# override matches the project's published LICENSE; remove when OSV fills them in.
+
+[[PackageOverrides]]
+name = "github.com/apple/swift-algorithms"
+ecosystem = "SwiftURL"
+license.override = ["Apache-2.0"]
+reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/apple/swift-argument-parser"
+ecosystem = "SwiftURL"
+license.override = ["Apache-2.0"]
+reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/apple/swift-collections"
+ecosystem = "SwiftURL"
+license.override = ["Apache-2.0"]
+reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/apple/swift-http-types"
+ecosystem = "SwiftURL"
+license.override = ["Apache-2.0"]
+reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/apple/swift-numerics"
+ecosystem = "SwiftURL"
+license.override = ["Apache-2.0"]
+reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/apple/swift-openapi-generator"
+ecosystem = "SwiftURL"
+license.override = ["Apache-2.0"]
+reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/apple/swift-openapi-runtime"
+ecosystem = "SwiftURL"
+license.override = ["Apache-2.0"]
+reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/apple/swift-openapi-urlsession"
+ecosystem = "SwiftURL"
+license.override = ["Apache-2.0"]
+reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/jpsim/Yams"
+ecosystem = "SwiftURL"
+license.override = ["MIT"]
+reason = "Yams LICENSE is MIT. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "github.com/mattpolzin/OpenAPIKit"
+ecosystem = "SwiftURL"
+license.override = ["MIT"]
+reason = "OpenAPIKit LICENSE is MIT. OSV reports UNKNOWN."
