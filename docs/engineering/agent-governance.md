@@ -64,6 +64,7 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `security` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
 | Diwan-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/diwan.yml`](../../config/semgrep/diwan.yml) in the `security` job |
 | Static analysis (CodeQL) and OpenSSF Scorecard | Enforced in CI when public | [`codeql.yml`](../../.github/workflows/codeql.yml) and [`scorecard.yml`](../../.github/workflows/scorecard.yml); skipped while private (DIW-747 / DIW-748) |
+| SonarQube / SonarQube Cloud | Enforced in CI when the owner configures the project | [`sonarqube.yml`](../../.github/workflows/sonarqube.yml); skipped until `SONAR_PROJECT_KEY` is set ([sonarqube.md](sonarqube.md)) |
 | Plan tasks complete; specifications and tasks linked to diagrams | Enforced in CI | `pnpm check:governance` |
 | Diagrams parse and read well | Enforced in CI | `pnpm check:mermaid` parses every fenced diagram with pinned `mermaid@12.3.0` (DIW-754). `check:governance` still checks the diagram type and keywords without a dependency ([documentation standards §4](documentation-standards.md#4-diagrams)) |
 | Every `package.json` names the owner | Enforced in CI | `pnpm check:governance` requires `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"` |
