@@ -88,20 +88,16 @@ export class TemporalComponent implements Component {
       this.logger.warn({ exit }, "temporal exited");
       this.exitListener?.();
     });
-    const step = async (): Promise<boolean> => {
+    for (;;) {
       if (process.done) {
         throw new ControlPlaneFailure("start_failed", "temporal", "exited while starting");
       }
       if (signal.aborted) {
         throw new ControlPlaneFailure("start_timeout", "temporal", "gave up waiting");
       }
-      if (await grpcHealthCheck(this.address(), undefined, 1_000)) return false;
+      if (await grpcHealthCheck(this.address(), undefined, 1_000)) break;
       await sleep(200);
-      return true;
-    };
-    const __poll_step = (): Promise<void> =>
-      step().then((again) => (again ? __poll_step() : undefined));
-    await __poll_step();
+    }
     this.logger.info({ port: grpc }, "temporal ready");
   }
 

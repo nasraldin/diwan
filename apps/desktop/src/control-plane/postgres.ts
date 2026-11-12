@@ -172,7 +172,7 @@ export class PostgresComponent implements Component {
   }
 
   private async waitUntilReady(process: GuardedProcess, signal: AbortSignal): Promise<void> {
-    const step = async (): Promise<boolean> => {
+    for (;;) {
       if (process.done) {
         throw new ControlPlaneFailure("start_failed", "postgres", "exited while starting");
       }
@@ -183,13 +183,9 @@ export class PostgresComponent implements Component {
         () => true,
         () => false,
       );
-      if (ready) return false;
+      if (ready) return;
       await sleep(200);
-      return true;
-    };
-    const __poll_step = (): Promise<void> =>
-      step().then((again) => (again ? __poll_step() : undefined));
-    await __poll_step();
+    }
   }
 
   private async ensureDatabase(): Promise<void> {

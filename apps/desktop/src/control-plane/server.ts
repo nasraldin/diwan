@@ -92,11 +92,10 @@ export class ServerComponent implements Component {
     const preferred =
       this.options.preferredPort === undefined ? PREFERRED_SERVER_PORT : this.options.preferredPort;
     let port = await state.port("server", preferred ?? undefined);
-    let attempt = 1;
-    const step = async (): Promise<boolean> => {
+    for (let attempt = 1; ; attempt += 1) {
       try {
         await this.startOn(port, signal);
-        return false;
+        return;
       } catch (error) {
         if (!(error instanceof PortTaken) || attempt >= SERVER_PORT_ATTEMPTS || signal.aborted) {
           throw error;
@@ -105,13 +104,8 @@ export class ServerComponent implements Component {
         await this.stop();
         this.logger.warn({ port, attempt }, "the API port was taken; trying another");
         port = await state.replacePort("server");
-        attempt += 1;
-        return true;
       }
-    };
-    const __poll_step = (): Promise<void> =>
-      step().then((again) => (again ? __poll_step() : undefined));
-    await __poll_step();
+    }
   }
 
   /** One API process on `port`, resolved once it listens. */

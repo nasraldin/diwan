@@ -503,6 +503,11 @@ export class OwnerSession {
     return this.handleUnauthorized(route, input, generation, answer);
   }
 
+  /**
+   * A 401 for a call made in `generation`: refresh once and retry `unauthorized`; a session
+   * the server still refuses is forgotten. If the place changed meanwhile, the answer is only
+   * "unauthorized" for this call: the new place's session is never touched (N1).
+   */
   private async handleUnauthorized(
     route: RouteDefinition,
     input: RouteInput,
@@ -512,27 +517,21 @@ export class OwnerSession {
     let answer = first;
     const code = ApiError.safeParse(answer.body).data?.code;
     if (code === "unauthorized") {
-      const retried = await this.retryAfterUnauthorized(route, input, generation);
-      if (retried !== null) answer = retried;
+      const refreshed = await this.refresh();
+      // The place changed meanwhile: only this call is refused (N1).
+      if (generation !== this.generation) return this.unauthorized();
+      // A refused refresh has already signed out; a failing server keeps the session for the
+      // next call (doRefresh).
+      if (!refreshed) return answer;
+      // The retry goes only to the place the refreshed token came from (N1).
+      answer = await this.send(route, input, this.access?.token ?? "");
+      if (generation !== this.generation) return this.unauthorized();
     }
     if (answer.status !== 401) return answer;
     const final = ApiError.safeParse(answer.body).data?.code;
     if (final === "unauthorized" || final === "session_locked") {
       await this.forget(final === "session_locked" ? "locked" : "expired");
     }
-    return answer;
-  }
-
-  private async retryAfterUnauthorized(
-    route: RouteDefinition,
-    input: RouteInput,
-    generation: number,
-  ): Promise<ApiAnswer | null> {
-    if (!(await this.refresh())) return null;
-    // The retry goes only to the place the refreshed token came from (N1).
-    if (generation !== this.generation) return this.unauthorized();
-    const answer = await this.send(route, input, this.access?.token ?? "");
-    if (generation !== this.generation) return this.unauthorized();
     return answer;
   }
 
