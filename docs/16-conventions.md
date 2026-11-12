@@ -50,15 +50,23 @@
 - Code copied from elsewhere keeps its licence and attribution; check it is compatible with Apache-2.0 before you add it, and say where it came from in the PR.
 
 ## 8. CI
-- The three Linux CI jobs use the repository's pool of three self-hosted runners with GitHub's built-in `self-hosted` and `linux` labels. Each runner provides Bash, Git 2.41 or later for the worktree tests, and Swift 6.4.2. The pool can run up to three jobs concurrently. The SwiftUI tokens check uses GitHub-hosted macOS.
+- The four Linux CI jobs use the repository's pool of three self-hosted runners with GitHub's built-in `self-hosted` and `linux` labels. Each runner provides Bash, Git 2.41 or later for the worktree tests, and Swift 6.4.2. The pool can run up to three jobs concurrently. The SwiftUI tokens check uses GitHub-hosted macOS.
 - `.github/workflows/ci.yml` runs on every pull request and on every push to `main`. A pull request runs only the checks its change can break; `main` runs all of them.
 - The `changes` job compares the pull request's merge commit with its first parent (the base it merges into), using `.github/scripts/ci-changes.sh` (NUL-separated paths, so no file name is misread; tested by `ci-changes.test.sh` in the same job). It decides two things:
   - **verify** always runs `pnpm format:check`, `pnpm check:governance` and `pnpm audit --prod` (a known vulnerability in a production dependency fails the job) (agent instructions, model policy, Markdown links, Mermaid diagrams, the plan graph, task traceability and a credential scan: [agent governance §8](engineering/agent-governance.md#8-automated-checks)), then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects no Turborepo task, but the governance check still reads it.
   - **swift client** runs only when `packages/contracts/**` changes.
-- A change to `ci.yml` or those scripts runs everything, and so does a change to a Turborepo global dependency (`turbo.json`, the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `tsconfig.base.json`, `eslint.config.js`). If the `changes` job does not succeed, both jobs ignore its outputs and run in full.
+- The **security** job always runs (configs and pins in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml); CLIs downloaded from GitHub releases with SHA-256 checks; token stays `contents: read`):
+  - pinned `gitleaks` history scan ([`.gitleaks.toml`](../.gitleaks.toml)) — DIW-745;
+  - pinned `osv-scanner` lockfile scan ([`osv-scanner.toml`](../osv-scanner.toml) via `--config`, so Swift `Package.resolved` is covered) and a licence allowlist ([`config/license-allowlist.txt`](../config/license-allowlist.txt));
+  - `actionlint` on `.github/workflows/**`;
+  - `zizmor --offline` on workflows ([`.github/zizmor.yml`](../.github/zizmor.yml));
+  - `shellcheck -S warning` on every `*.sh` outside `node_modules` / vendored trees;
+  - `hadolint` on `deploy/server/Dockerfile` ([`.hadolint.yaml`](../.hadolint.yaml));
+  - Developer Certificate of Origin: every non-merge commit introduced by the pull request or push must carry `Signed-off-by:` ([`.github/scripts/check-dco.sh`](../.github/scripts/check-dco.sh)).
+- A change to `ci.yml` or those scripts runs everything, and so does a change to a Turborepo global dependency (`turbo.json`, the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `tsconfig.base.json`, `eslint.config.js`). If the `changes` job does not succeed, verify and swift client ignore its outputs and run in full.
 - `turbo.json` is the one list of what each task reads (`futureFlags.affectedUsingTaskInputs`). **A task that reads a file outside its package must declare it** in its `inputs` (`$TURBO_ROOT$/…`), or `--affected` will skip it when only that file changes: the i18n glossary test declares `docs/glossary.md`, the desktop tests declare `deploy/**`. Check with `TURBO_SCM_BASE=origin/main pnpm turbo run test --affected --dry-run`.
 - On macOS, `pnpm verify` runs the desktop end-to-end tests, which save every screen state to `apps/desktop/e2e/screenshots` and so rewrite those images even when nothing visible changed. Commit them only from a UI change, and restore them otherwise (`git checkout -- apps/desktop/e2e/screenshots`).
-- Skipped jobs report success, so `verify` and `swift client` can be required checks once branch protection is available. `swift-tokens.yml` keeps its own `paths` filter and is not required ([13](13-tech-stack.md)).
+- Skipped jobs report success, so `verify`, `security` and `swift client` can be required checks once branch protection is available. `swift-tokens.yml` keeps its own `paths` filter and is not required ([13](13-tech-stack.md)).
 
 ## 9. Product status and edition boundaries
 

@@ -57,9 +57,11 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Format, build, lint, typecheck and tests | Enforced in CI | `verify` job |
 | Code owners cover the agent rules, the model policy, the governance checks and CI | Enforced in CI (the file); **not enforced** as a review rule | `pnpm check:governance` checks that [`CODEOWNERS`](../../.github/CODEOWNERS) lists them. It requires a review only once `main` is protected ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)) |
 | CI must pass before merge; no direct pushes to `main` | **Not enforced** | Nothing yet. The owner protects `main` when the repository becomes public ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)); until then the maintainer merges by hand |
-| DCO sign-off on every commit | Advisory | Review; no DCO check runs |
-| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. It does not read Git history or find a secret with no recognisable format; push protection or a full scanner is DIW-745 |
-| No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `verify` job (DIW-746) |
+| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. The `security` job runs a pinned `gitleaks` history scan with `.gitleaks.toml`. Push protection still waits on the plan (DIW-745 / DIW-748) |
+| No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `verify` job (DIW-746); the `security` job also runs a pinned `osv-scanner` with `osv-scanner.toml` |
+| Dependency licences stay on the allowlist | Enforced in CI | `osv-scanner --licenses` against `config/license-allowlist.txt` in the `security` job |
+| Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `security` job |
+| DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `security` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
 | Plan tasks complete; specifications and tasks linked to diagrams | Enforced in CI | `pnpm check:governance` |
 | Diagrams parse and read well | Advisory | The author renders them; CI checks only the diagram type ([documentation standards §4](documentation-standards.md#4-diagrams)). All 77 diagrams parsed with Mermaid 12.2.0 when rendered by hand on 12 November 2026; the CI step is DIW-754 |
 | Diagrams and the snapshot match the code | Advisory, except one case | Review. CI checks only that the data diagram names the latest migration. DIW-114 merged on 11 November 2026 with the data, container and component diagrams and the README left behind; the follow-up of 12 November corrected them |
@@ -83,7 +85,7 @@ Two separate things have to be true before the allowlist is a real control: noth
 
 When the repository is public:
 
-1. Protect `main`: require a pull request, the `verify` and `swift client` checks, and review from code owners; block force-pushes and deletion; apply the rule to administrators too.
+1. Protect `main`: require a pull request, the `verify`, `security` and `swift client` checks, and review from code owners; block force-pushes and deletion; apply the rule to administrators too.
 2. [`CODEOWNERS`](../../.github/CODEOWNERS) names the maintainer as owner of the agent rules, the model policy, the governance checks and CI, so a change to any of them needs the maintainer's review.
 3. Agents push with their own GitHub identity, never the maintainer's. GitHub does not let an author approve their own pull request, so while agents push as the maintainer, "requires review" either blocks every pull request or has to be bypassed. With a separate identity, only the maintainer can approve and merge.
 

@@ -40,8 +40,13 @@ Diwan does not build security tooling it can adopt. Controls are added when the 
 | Exact dependency pinning and Renovate | Since the first dependency | In place ([13 §5](../13-tech-stack.md)) |
 | SHA-pinned GitHub Actions, read-only CI token | Since CI | In place ([`ci.yml`](../../.github/workflows/ci.yml)) |
 | Credential scan of tracked files for well-known key formats | Now: agents commit to this repository | In place, in part: `pnpm check:governance`, with made-up test values listed in [`config/secret-scan-allowlist.json`](../../config/secret-scan-allowlist.json). It reads the working tree only |
-| Full secret scanning: Git history and push protection (GitHub push protection or a pinned `gitleaks` step) | Now | Proposed, DIW-745 |
+| Full secret scanning: Git history and push protection (GitHub push protection or a pinned `gitleaks` step) | Now | In place, in part: the `security` job in [`ci.yml`](../../.github/workflows/ci.yml) runs a pinned `gitleaks` history scan with [`.gitleaks.toml`](../../.gitleaks.toml). GitHub push protection still waits on the plan (DIW-745 / DIW-748) |
 | Dependency vulnerability audit in CI (`pnpm audit --prod`) | Now | In place ([`ci.yml`](../../.github/workflows/ci.yml)); an ignored advisory needs a reason in the pull request (DIW-746) |
+| Lockfile advisory scan in CI (`osv-scanner`) | Now | In place: the `security` job runs a pinned `osv-scanner` with [`osv-scanner.toml`](../../osv-scanner.toml) (`--config` so Swift `Package.resolved` is covered too). Prefer a fix or `pnpm-workspace.yaml` override over an ignore entry |
+| Licence allowlist in CI | Now | In place: `osv-scanner --licenses` against [`config/license-allowlist.txt`](../../config/license-allowlist.txt); Swift packages OSV marks `UNKNOWN` are overridden in `osv-scanner.toml` to their published SPDX ids |
+| GitHub Actions lint and security (`actionlint`, `zizmor`) | Now | In place in the `security` job (`zizmor --offline`, [`.github/zizmor.yml`](../../.github/zizmor.yml)) |
+| Shell and Dockerfile lint (`shellcheck`, `hadolint`) | Now | In place in the `security` job ([`.hadolint.yaml`](../../.hadolint.yaml)) |
+| Developer Certificate of Origin in CI | Now | In place: [`.github/scripts/check-dco.sh`](../../.github/scripts/check-dco.sh) on commits introduced by the pull request or push |
 | Static analysis (CodeQL) | Before the first public release | Proposed, DIW-747 |
 | Branch protection requiring CI and review | Now; needs a supporting GitHub plan | Proposed, DIW-748 |
 | SBOM and signed release artifacts | With the first distributed build ([14 §5](../14-security-and-privacy.md)) | Planned with release work |
