@@ -20,7 +20,11 @@
 # Which models may change the repository, and the checks that hold it.
 /config/agent-policy.json             @nasraldin
 /config/secret-scan-allowlist.json    @nasraldin
+/config/license-allowlist.txt         @nasraldin
 /scripts/governance/                  @nasraldin
+/.gitleaks.toml                       @nasraldin
+/osv-scanner.toml                     @nasraldin
+/.hadolint.yaml                       @nasraldin
 
 # CI, review rules and this file.
 /.github/                             @nasraldin
