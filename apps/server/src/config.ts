@@ -170,7 +170,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
   const parsed = Environment.safeParse(set);
   if (!parsed.success) {
     const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
-    throw new ConfigError(names.sort((left, right) => left.localeCompare(right)));
+    throw new ConfigError(names.toSorted((left, right) => left.localeCompare(right)));
   }
   const {
     DATABASE_URL,

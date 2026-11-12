@@ -107,13 +107,14 @@ export interface NewRun {
 
 /** Folder-safe slug of a title: lower-case letters, digits and hyphens, at most 40 long. */
 export function slugify(text: string, fallback: string): string {
-  const slug = text
+  let slug = text
     .normalize("NFKD")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40)
-    .replace(/-+$/, "");
+    .replaceAll(/[^a-z0-9]+/g, "-");
+  while (slug.startsWith("-")) slug = slug.slice(1);
+  while (slug.endsWith("-")) slug = slug.slice(0, -1);
+  slug = slug.slice(0, 40);
+  while (slug.endsWith("-")) slug = slug.slice(0, -1);
   return /^[a-z0-9]/.test(slug) ? slug : fallback;
 }
 
@@ -248,7 +249,10 @@ export class RunStore {
     if (current === null) return null;
     const events = received.map((event) => unpricedLegacyUsage(current.run.adapter, event));
     // Explicit callback: Array.reduce also passes index and array; do not bind applyRunEvent directly.
-    const next = events.reduce((progress, event) => applyRunEvent(progress, event), current.progress);
+    const next = events.reduce(
+      (progress, event) => applyRunEvent(progress, event),
+      current.progress,
+    );
     if (next === current.progress) return null;
     await this.recordUsage(current, events, tx);
     const [row] = await tx

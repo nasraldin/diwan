@@ -24,7 +24,7 @@ export class StreamRegistry {
   /** Closes every stream of a session or of a device with `code`; returns how many. */
   close(where: { sessionId: string } | { deviceId: string }, code: number): number {
     let closed = 0;
-    for (const [socket, entry] of [...this.sockets]) {
+    for (const [socket, entry] of this.sockets) {
       const match =
         "sessionId" in where
           ? entry.sessionId === where.sessionId

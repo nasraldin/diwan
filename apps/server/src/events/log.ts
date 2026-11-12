@@ -92,32 +92,34 @@ export class EventLog {
     return this.db.transaction((transaction) => this.write(transaction, parsed));
   }
 
-  private async write(tx: Executor, parsed: readonly ParsedInput[]): Promise<DomainEvent[]> {
-    // Take the head lock first: from here until commit, no other append runs, so the
-    // duplicate check below cannot race and seqs are handed out in commit order.
-    await tx
-      .insert(eventLogHead)
-      .values({ id: 1, seq: 0 })
-      .onConflictDoUpdate({ target: eventLogHead.id, set: { seq: sql`${eventLogHead.seq}` } });
-
+  private async loadExistingRunEvents(
+    tx: Executor,
+    parsed: readonly ParsedInput[],
+  ): Promise<Map<string, DomainEvent>> {
     const existing = new Map<string, DomainEvent>();
     const runRefs = parsed.flatMap((event) =>
       event.type === "run.event"
         ? [sql`(${event.payload.runId}::uuid, ${event.payload.seq}::int)`]
         : [],
     );
-    if (runRefs.length > 0) {
-      const rows = await tx
-        .select()
-        .from(events)
-        .where(sql`(${events.runId}, ${events.runSeq}) IN (${sql.join(runRefs, sql`, `)})`);
-      for (const row of rows) {
-        if (row.runId !== null && row.runSeq !== null) {
-          existing.set(runKey(row.runId, row.runSeq), toDomainEvent(row));
-        }
+    if (runRefs.length === 0) return existing;
+    const refs = sql.join(runRefs, sql`, `);
+    const rows = await tx
+      .select()
+      .from(events)
+      .where(sql`(${events.runId}, ${events.runSeq}) IN (${refs})`);
+    for (const row of rows) {
+      if (row.runId !== null && row.runSeq !== null) {
+        existing.set(runKey(row.runId, row.runSeq), toDomainEvent(row));
       }
     }
+    return existing;
+  }
 
+  private freshEvents(
+    parsed: readonly ParsedInput[],
+    existing: ReadonlyMap<string, DomainEvent>,
+  ): ParsedInput[] {
     const fresh: ParsedInput[] = [];
     const planned = new Set<string>();
     for (const event of parsed) {
@@ -130,33 +132,41 @@ export class EventLog {
       planned.add(key);
       fresh.push(event);
     }
+    return fresh;
+  }
 
-    let written: DomainEvent[] = [];
-    if (fresh.length > 0) {
-      const [head] = await tx
-        .update(eventLogHead)
-        .set({ seq: sql`${eventLogHead.seq} + ${fresh.length}` })
-        .where(eq(eventLogHead.id, 1))
-        .returning({ seq: eventLogHead.seq });
-      if (head === undefined) throw new Error("event_log_head row is missing");
-      const first = head.seq - fresh.length + 1;
-      const rows = await tx
-        .insert(events)
-        .values(
-          fresh.map((event, index) => ({
-            seq: first + index,
-            type: event.type,
-            payload: event.payload,
-            runId: event.type === "run.event" ? event.payload.runId : null,
-            runSeq: event.type === "run.event" ? event.payload.seq : null,
-          })),
-        )
-        .returning();
-      written = rows.sort((a, b) => a.seq - b.seq).map(toDomainEvent);
-      // Delivered to listeners when the transaction commits, never before.
-      await tx.execute(sql`SELECT pg_notify(${EVENTS_CHANNEL}, ${String(head.seq)})`);
-    }
+  private async insertFresh(tx: Executor, fresh: readonly ParsedInput[]): Promise<DomainEvent[]> {
+    if (fresh.length === 0) return [];
+    const [head] = await tx
+      .update(eventLogHead)
+      .set({ seq: sql`${eventLogHead.seq} + ${fresh.length}` })
+      .where(eq(eventLogHead.id, 1))
+      .returning({ seq: eventLogHead.seq });
+    if (head === undefined) throw new Error("event_log_head row is missing");
+    const first = head.seq - fresh.length + 1;
+    const rows = await tx
+      .insert(events)
+      .values(
+        fresh.map((event, index) => ({
+          seq: first + index,
+          type: event.type,
+          payload: event.payload,
+          runId: event.type === "run.event" ? event.payload.runId : null,
+          runSeq: event.type === "run.event" ? event.payload.seq : null,
+        })),
+      )
+      .returning();
+    const written = rows.toSorted((a, b) => a.seq - b.seq).map(toDomainEvent);
+    // Delivered to listeners when the transaction commits, never before.
+    await tx.execute(sql`SELECT pg_notify(${EVENTS_CHANNEL}, ${String(head.seq)})`);
+    return written;
+  }
 
+  private orderWritten(
+    parsed: readonly ParsedInput[],
+    existing: ReadonlyMap<string, DomainEvent>,
+    written: readonly DomainEvent[],
+  ): DomainEvent[] {
     // Answer in input order: new events in the order written, duplicates as stored.
     const byKey = new Map(existing);
     for (const event of written) {
@@ -174,6 +184,20 @@ export class EventLog {
       if (next === undefined) throw new Error("event vanished during append");
       return next;
     });
+  }
+
+  private async write(tx: Executor, parsed: readonly ParsedInput[]): Promise<DomainEvent[]> {
+    // Take the head lock first: from here until commit, no other append runs, so the
+    // duplicate check below cannot race and seqs are handed out in commit order.
+    await tx
+      .insert(eventLogHead)
+      .values({ id: 1, seq: 0 })
+      .onConflictDoUpdate({ target: eventLogHead.id, set: { seq: sql`${eventLogHead.seq}` } });
+
+    const existing = await this.loadExistingRunEvents(tx, parsed);
+    const fresh = this.freshEvents(parsed, existing);
+    const written = await this.insertFresh(tx, fresh);
+    return this.orderWritten(parsed, existing, written);
   }
 
   /** Events with `seq > after`, oldest first, at most `limit`. */

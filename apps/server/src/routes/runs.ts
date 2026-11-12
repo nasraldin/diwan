@@ -289,19 +289,19 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
   registerRoute(app, resumeRun, async ({ params }) => {
     const source = await runs.get(params.runId);
     if (source === null) return { status: 404, body: apiError("not_found") };
-    const refusal = (current: RunRecord) =>
-      !RESUMABLE.has(current.run.state)
-        ? isEnded(current.run.state)
-          ? apiError("run_not_active")
-          : apiError("run_not_paused")
-        : // A continuation goes to the same machine, which was removed: only Stop is left.
-          current.progress.pauseReason === "machine_revoked"
-          ? apiError("run_machine_removed")
-          : // Its machine is still writing the checkpoint: a continuation now would share the
-            // worktree with it.
-            !current.progress.machineDone
-            ? apiError("run_still_stopping")
-            : null;
+    const refusal = (current: RunRecord) => {
+      if (!RESUMABLE.has(current.run.state)) {
+        return isEnded(current.run.state) ? apiError("run_not_active") : apiError("run_not_paused");
+      }
+      // A continuation goes to the same machine, which was removed: only Stop is left.
+      if (current.progress.pauseReason === "machine_revoked") {
+        return apiError("run_machine_removed");
+      }
+      // Its machine is still writing the checkpoint: a continuation now would share the
+      // worktree with it.
+      if (!current.progress.machineDone) return apiError("run_still_stopping");
+      return null;
+    };
     const early = refusal(source);
     if (early !== null) return { status: 409, body: early };
     const continues: Continues = source.run.state === "failed" ? "failed" : "paused";

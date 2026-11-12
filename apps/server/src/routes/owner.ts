@@ -158,9 +158,9 @@ export function registerOwnerRoutes(app: FastifyInstance, options: OwnerRouteOpt
         if (record === null) throw new Error("owner insert not visible in its transaction");
         return { ...signedIn, owner: store.toOwner(record) };
       });
-    } catch (failure) {
-      if (isSecondOwner(failure)) return { status: 409, body: error("owner_exists") };
-      throw failure;
+    } catch (error_) {
+      if (isSecondOwner(error_)) return { status: 409, body: error("owner_exists") };
+      throw error_;
     }
     completed.afterCommit();
     // The owner exists now, so no code is asked for again; using it up says so explicitly.

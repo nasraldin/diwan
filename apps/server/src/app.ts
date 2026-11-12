@@ -114,10 +114,11 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   // An upgrade request answered with an error (bad cursor, refused origin) is written to a socket
   // Node's HTTP server no longer manages; end it here, or a client could hold it open and stall
   // shutdown.
-  app.addHook("onResponse", async (request, reply) => {
+  app.addHook("onResponse", (request, reply, done) => {
     if (request.headers.upgrade !== undefined && reply.statusCode >= 400) {
       request.raw.socket.destroy();
     }
+    done();
   });
 
   await app.register(websocket, {

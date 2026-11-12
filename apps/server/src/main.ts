@@ -63,12 +63,12 @@ const isEntry =
   process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isEntry) {
-  main(process.argv.slice(2), process.env).then(
-    (server) => {
-      if (server === undefined) return;
+  try {
+    const server = await main(process.argv.slice(2), process.env);
+    if (server !== undefined) {
       const stop = (signal: NodeJS.Signals) => {
         server.logger.info({ signal }, "shutting down");
-        server.close().then(
+        void server.close().then(
           () => process.exit(0),
           (error: unknown) => {
             server.logger.error({ err: error }, "shutdown failed");
@@ -78,12 +78,11 @@ if (isEntry) {
       };
       process.once("SIGTERM", stop);
       process.once("SIGINT", stop);
-    },
-    (error: unknown) => {
-      const message =
-        error instanceof ConfigError || error instanceof Error ? error.message : String(error);
-      process.stderr.write(`diwan-server: ${message}\n`);
-      process.exitCode = 1;
-    },
-  );
+    }
+  } catch (error: unknown) {
+    const message =
+      error instanceof ConfigError || error instanceof Error ? error.message : String(error);
+    process.stderr.write(`diwan-server: ${message}\n`);
+    process.exitCode = 1;
+  }
 }

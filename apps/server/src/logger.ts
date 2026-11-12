@@ -66,23 +66,23 @@ function isDatabaseError(error: Error): boolean {
  * of what failed (constraint, table, column), never its message or detail. Causes are
  * serialised the same way, never folded into the message or stack.
  */
-export function serializeError(error: unknown, seen = new Set<unknown>()): unknown {
-  if (!isErrorLike(error)) return error;
-  if (seen.has(error)) return { type: typeOf(error), circular: true };
-  seen.add(error);
-  const cause = isErrorLike(error.cause) ? serializeError(error.cause, seen) : undefined;
-  const withCause = (fields: Serialised): Serialised =>
-    cause === undefined ? fields : { ...fields, cause };
-
-  if (isQueryError(error)) return withCause({ type: typeOf(error), query: error.query });
-  if (isDatabaseError(error)) {
-    const fields: Serialised = { type: typeOf(error) };
-    for (const key of DATABASE_ERROR_FIELDS) {
-      const value = (error as unknown as Record<string, unknown>)[key];
-      if (value !== undefined) fields[key] = value;
-    }
-    return withCause(fields);
+function serializeDatabaseError(
+  error: Error,
+  withCause: (fields: Serialised) => Serialised,
+): unknown {
+  const fields: Serialised = { type: typeOf(error) };
+  for (const key of DATABASE_ERROR_FIELDS) {
+    const value = (error as unknown as Record<string, unknown>)[key];
+    if (value !== undefined) fields[key] = value;
   }
+  return withCause(fields);
+}
+
+function serializeGenericError(
+  error: Error,
+  seen: Set<unknown>,
+  withCause: (fields: Serialised) => Serialised,
+): unknown {
   const fields: Serialised = { type: typeOf(error), message: error.message, stack: error.stack };
   for (const [key, value] of Object.entries(error)) {
     if (key === "cause" || key in fields) continue;
@@ -93,6 +93,19 @@ export function serializeError(error: unknown, seen = new Set<unknown>()): unkno
     fields["aggregateErrors"] = errors.map((each: unknown) => serializeError(each, seen));
   }
   return withCause(fields);
+}
+
+export function serializeError(error: unknown, seen = new Set<unknown>()): unknown {
+  if (!isErrorLike(error)) return error;
+  if (seen.has(error)) return { type: typeOf(error), circular: true };
+  seen.add(error);
+  const cause = isErrorLike(error.cause) ? serializeError(error.cause, seen) : undefined;
+  const withCause = (fields: Serialised): Serialised =>
+    cause === undefined ? fields : { ...fields, cause };
+
+  if (isQueryError(error)) return withCause({ type: typeOf(error), query: error.query });
+  if (isDatabaseError(error)) return serializeDatabaseError(error, withCause);
+  return serializeGenericError(error, seen, withCause);
 }
 
 /**

@@ -381,7 +381,7 @@ describe("registration, heartbeat and scan", () => {
       ),
     );
     const events = (await server.eventLog.list(0, 200)).events;
-    expect(events.filter((event) => event.type === "provider_account.updated").length).toBe(5);
+    expect(events.filter((event) => event.type === "provider_account.updated")).toHaveLength(5);
   });
 });
 

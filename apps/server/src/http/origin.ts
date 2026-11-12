@@ -34,11 +34,13 @@ export function registerRequestGuard(app: FastifyInstance, options: RequestGuard
   for (const origin of options.allowedOrigins) hosts.add(hostName(new URL(origin).host));
 
   const refuse = (reply: FastifyReply) => sendError(reply, 403, "forbidden");
-  app.addHook("onRequest", async (request, reply) => {
+  app.addHook("onRequest", (request, reply, done) => {
     const origin = request.headers.origin;
     if (origin !== undefined && !origins.has(origin)) {
       request.log.warn({ origin }, "refused request from a web origin");
-      return refuse(reply);
+      void refuse(reply);
+      done();
+      return;
     }
     const header = request.headers.host;
     const name = header === undefined ? "" : hostName(header);
@@ -47,8 +49,10 @@ export function registerRequestGuard(app: FastifyInstance, options: RequestGuard
         { host: header },
         "refused request for a host name the server does not serve",
       );
-      return refuse(reply);
+      void refuse(reply);
+      done();
+      return;
     }
-    return undefined;
+    done();
   });
 }

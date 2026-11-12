@@ -70,7 +70,7 @@
 
 **Server (`apps/server/src`)**
 - `auth/password.ts`: argon2id PHC, NFC, policy.
-- `auth/breached.ts`: loads `data/breached-passwords.sha1.txt`.
+- `auth/breached.ts`: loads `data/breached-passwords.sha256.txt`.
 - `auth/tokens.ts`: token generation and hashing.
 - `auth/totp.ts`: RFC 6238 and base32.
 - `auth/recovery-codes.ts`: generate, normalise, hash.
@@ -85,7 +85,7 @@
 - `auth/sign-in.ts`: `SignInService`: the shared device and lock flow.
 - `routes/owner.ts`, `routes/auth.ts`, `routes/devices.ts`.
 - Modify: `config.ts`, `server.ts`, `app.ts`, `main.ts`, `http/route.ts`, `http/errors.ts`, `routes/events.ts`, `db/schema.ts`, `logger.ts`, `index.ts`.
-- `apps/server/data/breached-passwords.sha1.txt`, plus `apps/server/scripts/build-breached-list.mjs`.
+- `apps/server/data/breached-passwords.sha256.txt`, plus `apps/server/scripts/build-breached-list.mjs`.
 
 **Server tests (`apps/server/test`)**
 - `auth.ts`: `signUpOwner`, `signIn`, `authHeaders`.
@@ -249,13 +249,13 @@
 
 **Files:**
 - Create: `apps/server/src/auth/{password,breached,tokens,totp,recovery-codes}.ts` and `.test.ts` beside each
-- Create: `apps/server/scripts/build-breached-list.mjs`, `apps/server/data/breached-passwords.sha1.txt`
+- Create: `apps/server/scripts/build-breached-list.mjs`, `apps/server/data/breached-passwords.sha256.txt`
 - Modify: `apps/server/package.json` (`files` gains `data`)
 
 **Interfaces (produces):**
 - `hashPassword(password: string): Promise<string>` and `verifyPassword(password: string, phc: string): Promise<boolean>`. Both NFC-normalise first and use `crypto.argon2` (async) with the Global Constraints parameters. Verify parses the PHC string, recomputes, and compares with `timingSafeEqual`.
 - `checkPassword(password: string): "ok" | "too_short" | "too_long" | "breached"`.
-- `isBreached(password: string): boolean` takes the SHA-1 hex of the NFC password and looks it up in a `Set` loaded once from the data file. Lines starting with `#` are comments.
+- `isBreached(password: string): boolean` takes the SHA-256 hex of the NFC password and looks it up in a `Set` loaded once from the data file. Lines starting with `#` are comments.
 - `newToken(kind: "access" | "refresh" | "device"): string` and `hashToken(token: string): string` (SHA-256 hex).
 - `base32Encode(bytes: Buffer): string`, `newTotpSecret(): Buffer` (20 bytes), and `totpCode(secret: Buffer, step: number): string`.
 - `verifyTotp(secret: Buffer, code: string, now: Date, lastUsedStep: number | null): number | null`. It returns the matched step, and null when the code doesn't match or its step is ≤ `lastUsedStep`.

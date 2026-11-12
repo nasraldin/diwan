@@ -102,7 +102,10 @@ export interface WindowUse {
 export function windowMs(window: string): number {
   const amount = Number(window.slice(0, -1));
   const unit = window.slice(-1);
-  const minutes = unit === "m" ? 1 : unit === "h" ? 60 : 24 * 60;
+  let minutes: number;
+  if (unit === "m") minutes = 1;
+  else if (unit === "h") minutes = 60;
+  else minutes = 24 * 60;
   return amount * minutes * 60_000;
 }
 

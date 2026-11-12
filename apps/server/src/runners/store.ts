@@ -119,7 +119,7 @@ export class RunnerStore {
    * Uses up an enrollment token and creates the runner, atomically. Null when the token is
    * unknown, used or expired at `now`.
    */
-  async enroll(
+  enroll(
     tokenHash: string,
     now: Date,
     runner: { name: string; os: RunnerOs; publicKey: string },

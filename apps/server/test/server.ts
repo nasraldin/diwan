@@ -136,14 +136,19 @@ export class StreamClient {
   /** Resolves once `predicate` holds, or rejects after `ms`. */
   async until(predicate: () => boolean, ms = 5_000): Promise<void> {
     const deadline = Date.now() + ms;
-    while (!predicate()) {
+    const step = async (): Promise<boolean> => {
+      if (predicate()) return false;
       if (Date.now() > deadline)
         throw new Error(`Timed out; frames so far: ${JSON.stringify(this.frames)}`);
       await new Promise<void>((resolve) => {
         this.waiters.push(resolve);
         setTimeout(resolve, 50);
       });
-    }
+      return true;
+    };
+    const __poll_step = (): Promise<void> =>
+      step().then((again) => (again ? __poll_step() : undefined));
+    await __poll_step();
   }
 
   /** seqs of the event frames received so far. */

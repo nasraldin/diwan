@@ -59,6 +59,41 @@ export const isEnded = (state: RunState): boolean => ENDED.has(state);
  * it: a `question` or `rate_limited` replayed after a pause (a crashed runner's outbox) does not
  * move it back.
  */
+function applyUsage(
+  next: RunProgress,
+  payload: Extract<RunEvent, { type: "usage" }>["payload"],
+): void {
+  const add = (sum: number, value: number): number => {
+    const total = sum + value;
+    if (total <= Number.MAX_SAFE_INTEGER) return total;
+    next.usageCapped = true;
+    return Number.MAX_SAFE_INTEGER;
+  };
+  next.inputTokens = add(next.inputTokens, payload.inputTokens);
+  next.outputTokens = add(next.outputTokens, payload.outputTokens);
+  next.cacheTokens = add(next.cacheTokens, payload.cacheTokens);
+  if (payload.costUsd === null) next.costUnpriced = true;
+  else next.costMicroUsd = add(next.costMicroUsd, toMicroUsd(payload.costUsd));
+  next.usageExact &&= payload.exact;
+}
+
+function applyPaused(
+  next: RunProgress,
+  ended: boolean,
+  reason: Extract<RunEvent, { type: "paused" }>["payload"]["reason"],
+): void {
+  next.machineDone = true;
+  // A rate-limited run pauses too (reason rate_limited): it can be resumed once the
+  // account's limit resets (the fallback chain is DIW-213).
+  if (!ended && next.state !== "paused") {
+    next.state = "paused";
+    next.pauseReason = reason;
+  } else if (next.state === "paused" && next.pauseReason === "machine_lost") {
+    // The server guessed when the machine came back without it; the machine's own word wins.
+    next.pauseReason = reason;
+  }
+}
+
 export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
   if (event.seq <= run.lastEventSeq) return run;
   const at = new Date(event.at);
@@ -84,21 +119,9 @@ export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
     case "question":
       if (!ended && next.state !== "paused") next.state = "waiting";
       break;
-    case "usage": {
-      const add = (sum: number, value: number): number => {
-        const total = sum + value;
-        if (total <= Number.MAX_SAFE_INTEGER) return total;
-        next.usageCapped = true;
-        return Number.MAX_SAFE_INTEGER;
-      };
-      next.inputTokens = add(next.inputTokens, event.payload.inputTokens);
-      next.outputTokens = add(next.outputTokens, event.payload.outputTokens);
-      next.cacheTokens = add(next.cacheTokens, event.payload.cacheTokens);
-      if (event.payload.costUsd === null) next.costUnpriced = true;
-      else next.costMicroUsd = add(next.costMicroUsd, toMicroUsd(event.payload.costUsd));
-      next.usageExact &&= event.payload.exact;
+    case "usage":
+      applyUsage(next, event.payload);
       break;
-    }
     case "rate_limited":
       if (!ended && next.state !== "paused") next.state = "rate_limited";
       break;
@@ -106,16 +129,7 @@ export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
       next.checkpointSha = event.payload.sha;
       break;
     case "paused":
-      next.machineDone = true;
-      // A rate-limited run pauses too (reason rate_limited): it can be resumed once the
-      // account's limit resets (the fallback chain is DIW-213).
-      if (!ended && next.state !== "paused") {
-        next.state = "paused";
-        next.pauseReason = event.payload.reason;
-      } else if (next.state === "paused" && next.pauseReason === "machine_lost") {
-        // The server guessed when the machine came back without it; the machine's own word wins.
-        next.pauseReason = event.payload.reason;
-      }
+      applyPaused(next, ended, event.payload.reason);
       break;
     case "finished":
       next.machineDone = true;

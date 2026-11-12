@@ -279,7 +279,7 @@ describe("two-step sign-in setup", () => {
     expect(await sql(server, "SELECT failed_attempts FROM owner")).toEqual([
       { failed_attempts: 0 },
     ]);
-    expect((await sql(server, "SELECT id FROM secrets")).length).toBe(1);
+    expect(await sql(server, "SELECT id FROM secrets")).toHaveLength(1);
 
     const head = await server.eventLog.head();
     const owner = await json(

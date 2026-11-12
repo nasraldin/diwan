@@ -5,8 +5,10 @@ import type { Logger } from "pino";
 import * as schema from "./schema.js";
 
 export type Database = NodePgDatabase<typeof schema>;
+/** An open Drizzle transaction on {@link Database}. */
+export type DbTransaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 /** The database or an open transaction on it; event writes accept either. */
-export type Executor = Database | Parameters<Parameters<Database["transaction"]>[0]>[0];
+export type Executor = Database | DbTransaction;
 
 /**
  * Opens a connection pool. Timeouts keep a dead database from hanging requests. An idle
