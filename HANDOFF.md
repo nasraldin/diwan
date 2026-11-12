@@ -37,7 +37,7 @@ Nothing was dropped: every DIW-105 finding in the audit was confirmed.
 | Events streamed over WS | `src/routes/events.test.ts` › "replays the log, says caught_up, then streams new events live"; "resumes after a disconnect from the last seq received, without repeats or gaps" |
 | Migrations run in Compose mode | `src/db/migrate.test.ts` › "run when the server is a process configured by the environment (Compose)" |
 | Migrations run in embedded mode | `src/db/migrate.test.ts` › "run when the control plane is embedded (the child entry, runEmbedded)" (new) |
-| Bodies validated with `@diwan/contracts` | `src/http/contract.test.ts` › "refuses %s with a 400 ApiError carrying i18n keys" |
+| Requests validated with `@diwan/contracts` | Query: `src/http/contract.test.ts` › "refuses %s with a 400 ApiError carrying i18n keys". Body: `src/routes/runs.test.ts` › "needs a signed-in owner and an agent account on that machine"; `src/routes/totp.test.ts` › "disable needs a valid code" |
 | Responses use public views | `src/http/contract.test.ts` › "serialise through the public schema, so record-only fields never leave the server"; "registers every route in @diwan/contracts" |
 
 ## Decisions
@@ -59,3 +59,10 @@ Coordinator: review, remove this file, merge.
 
 - No CORS or preflight handling: the request guard admits an allowed `Origin`, but a browser client cannot call the API cross-origin. Belongs to the web client task (Phase 5).
 - Run-log compaction after 90 days (03 §4) has no task key.
+
+## Review round 1 (independent reviewer, head abcdc30)
+
+- R1 fixed: the body-validation clause now cites body tests (the earlier test proves query validation only).
+- R2 fixed: `apps/server/src/index.ts` header no longer names notifications/webhooks or "in-process".
+- R3: the status row cites the CI run on the pull request.
+- R4 not changed: the docs/03 system diagram is the target picture (it also shows the iOS and web clients); line 61 states what is planned.
