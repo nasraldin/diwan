@@ -4,6 +4,7 @@
   "private": true,
   "description": "Diwan · ديوان — a personal control room for AI coding agents.",
   "license": "Apache-2.0",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "engines": {
@@ -15,15 +16,18 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "verify": "pnpm format:check && pnpm check:governance && turbo run build lint typecheck test",
+    "verify": "pnpm format:check && pnpm check:governance && pnpm check:mermaid && turbo run build lint typecheck test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:governance": "node scripts/governance/check.mjs && node --test scripts/governance/"
+    "check:governance": "node scripts/governance/check.mjs && node --test scripts/governance/",
+    "check:mermaid": "node scripts/governance/check-mermaid.mjs",
+    "check:semgrep": "bash .github/scripts/run-semgrep.sh"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
+    "mermaid": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",

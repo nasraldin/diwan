@@ -96,7 +96,7 @@ Before asking for review, read your own diff as a reviewer would and fix what yo
 ## 8. Before you open or update a pull request
 
 - `pnpm verify` passes locally, or the pull request says which part could not run and why.
-- `pnpm check:governance` passes when you changed docs, agent instructions or the policy.
+- `pnpm check:governance` and `pnpm check:mermaid` pass when you changed docs, agent instructions, the policy or a Mermaid diagram.
 - Tests cover the new behaviour, including the failure paths, not only the happy path.
 - Docs, the [glossary](../glossary.md) and the [architecture diagrams](../architecture/README.md) match the change.
 - The self-review in [§7](#7-self-review) is done.
@@ -108,7 +108,7 @@ A task's status in [docs/15](../15-roadmap-and-tasks.md#task-status) changes onl
 A task is **done** when all of these hold:
 
 - [ ] It follows the approved architecture, or the deviation is recorded in an ADR.
-- [ ] Every acceptance criterion has evidence, and the tests, lint, type-check and `pnpm check:governance` pass in CI.
+- [ ] Every acceptance criterion has evidence, and the tests, lint, type-check, `pnpm check:governance` and `pnpm check:mermaid` pass in CI.
 - [ ] Security and authorisation rules for the boundaries it touches are tested.
 - [ ] The self-review is done and what it found is fixed.
 - [ ] Contracts other components use are unchanged, or the task approved the change and every caller is updated.
