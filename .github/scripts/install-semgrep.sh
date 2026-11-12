@@ -57,17 +57,21 @@ if [ "$expected" != "$sha" ]; then
 fi
 
 curl -fsSL "$url" -o "$tmp/$wheel"
-# macOS has shasum, not always sha256sum.
+# Status on stderr so callers are not forced to capture stdout. macOS: shasum.
 if command -v sha256sum >/dev/null; then
-  echo "${sha}  ${tmp}/${wheel}" | sha256sum -c -
+  echo "${sha}  ${tmp}/${wheel}" | sha256sum -c - >&2
 else
-  echo "${sha}  ${tmp}/${wheel}" | shasum -a 256 -c -
+  echo "${sha}  ${tmp}/${wheel}" | shasum -a 256 -c - >&2
 fi
 
-python3 -m venv "$venv"
+echo "creating venv at $venv" >&2
+if ! python3 -m venv "$venv"; then
+  echo "error: python3 -m venv failed (is the python3-venv package installed?)" >&2
+  exit 1
+fi
 # Install the verified wheel; pip resolves runtime deps from PyPI (not individually
 # checksummed here — Semgrep has no single static binary release like gitleaks).
-# Keep stdout clean: callers capture this script's stdout as the bin directory.
 "$venv/bin/pip" install --disable-pip-version-check --no-cache-dir "$tmp/$wheel" >&2
 "$venv/bin/semgrep" --version >&2
+# Optional: last line remains the bin dir for scripts that still capture stdout.
 echo "$venv/bin"
