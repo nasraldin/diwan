@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ValidationMessage as M } from "../messages.js";
 import { GitSha, Id, RunUsage, Timestamp, TokenUsage, Usd } from "../primitives.js";
 import { publish } from "../registry.js";
+import { WorkItemKey } from "./work-item.js";
 
 export const RunStage = publish(z.enum(["plan", "implement", "review", "qa", "fix"]), "RunStage");
 export type RunStage = z.infer<typeof RunStage>;
@@ -57,10 +58,7 @@ export const Run = publish(
     providerAccountId: Id,
     runnerId: Id,
     adapter: z.string().min(1).describe("AgentAdapter id, e.g. claude-code"),
-    taskKey: z
-      .string()
-      .regex(/^[A-Z]{2,5}-[1-9]\d*$/)
-      .describe("e.g. AJR-147, or RUN-12 for a run on a folder"),
+    taskKey: WorkItemKey.describe("e.g. AJR-147, or RUN-12 for a run on a folder"),
     title: z.string().trim().min(1).max(200).describe("The task's title"),
     branch: z.string().min(1).describe("diwan/<taskKey>-<slug>"),
     folder: z

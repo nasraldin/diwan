@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { RunnerAdapter, RunnerOs, RunnerTool } from "../entities/runner.js";
+import { WorkItemKey } from "../entities/work-item.js";
 import { RunEvent } from "../events/run-events.js";
 import { Id } from "../primitives.js";
 
@@ -98,7 +99,7 @@ export const RunSpec = z.object({
   providerAccountId: Id,
   workspace: Slug,
   project: Slug,
-  taskKey: z.string().regex(/^[A-Z]{2,5}-[1-9]\d*$/),
+  taskKey: WorkItemKey,
   slug: Slug,
   baseBranch: z
     .string()

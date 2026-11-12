@@ -22,6 +22,7 @@ import {
   ListEventsQuery,
   ProviderAccount,
   ProviderAccountRecord,
+  RunSpec,
   apiRegistry,
   apiRoutes,
   buildOpenApiDocument,
@@ -409,6 +410,27 @@ describe("event log queries", () => {
 });
 
 describe("wire shapes", () => {
+  it.each([
+    ["AJR-147", true],
+    ["RUN-12", true],
+    ["AJ2-1", true],
+    ["ajr-1", false],
+    ["ABCDEF-1", false],
+  ])("a run spec takes any work item key: %s → %s", (taskKey, valid) => {
+    const spec = {
+      runId: "00000000-0000-4000-8000-000000000020",
+      adapter: "codex",
+      providerAccountId: "00000000-0000-4000-8000-000000000009",
+      workspace: "work",
+      project: "ajrly",
+      taskKey,
+      slug: "refund-rules",
+      baseBranch: "main",
+      prompt: "Apply the refund rules.",
+    };
+    expect(RunSpec.safeParse(spec).success).toBe(valid);
+  });
+
   it("frames the stream by kind", () => {
     expect(EventStreamFrame.parse({ kind: "caught_up", lastSeq: 9 })).toEqual({
       kind: "caught_up",

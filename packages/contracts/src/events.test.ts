@@ -149,10 +149,31 @@ describe("domain events (docs/03 §2.1)", () => {
   it.each([
     ["task.updated", samples.WorkItem],
     ["run.event", samples.RunEvent],
+    ["run.updated", samples.Run],
     ["approval.created", samples.Approval],
     ["notification.created", samples.Notification],
+    ["device.updated", samples.Device],
+    ["owner.updated", samples.Owner],
+    ["runner.updated", samples.Runner],
+    ["provider_account.updated", samples.ProviderAccount],
+    ["workspace.updated", samples.Workspace],
   ])("wraps %s with its entity", (type, payload) => {
     expect(DomainEvent.safeParse({ seq: 1, at, type, payload }).error).toBeUndefined();
+  });
+
+  it("has a parse test for every variant", () => {
+    expect(DomainEvent.options.map((option) => option.shape.type.value)).toEqual([
+      "task.updated",
+      "run.event",
+      "run.updated",
+      "approval.created",
+      "notification.created",
+      "device.updated",
+      "owner.updated",
+      "runner.updated",
+      "provider_account.updated",
+      "workspace.updated",
+    ]);
   });
 
   it("rejects a payload of the wrong entity", () => {

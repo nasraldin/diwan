@@ -84,6 +84,45 @@ describe("field rules", () => {
     expect(contracts.WorkItemKey.safeParse(key).success).toBe(valid);
   });
 
+  it.each(["AJR-147", "RUN-12", "AJ2-1", "A1B2C-90"])(
+    "a run takes any work item key, digits included: %s",
+    (taskKey) => {
+      expect(contracts.Run.safeParse({ ...samples.Run, taskKey }).error).toBeUndefined();
+    },
+  );
+
+  it.each(["ajr-1", "AJR-0", "ABCDEF-1", "1AB-1", "AJR"])("a run refuses the key %s", (taskKey) => {
+    expect(contracts.Run.safeParse({ ...samples.Run, taskKey }).success).toBe(false);
+  });
+
+  it("keeps a workspace to the documented colours, icons and name length", () => {
+    const workspace = samples.Workspace;
+    expect(contracts.Workspace.safeParse(workspace).error).toBeUndefined();
+    expect(contracts.Workspace.safeParse({ ...workspace, color: "workspace/teal" }).success).toBe(
+      false,
+    );
+    expect(contracts.Workspace.safeParse({ ...workspace, icon: "Briefcase" }).success).toBe(false);
+    expect(contracts.Workspace.safeParse({ ...workspace, name: "W".repeat(41) }).success).toBe(
+      false,
+    );
+    expect(contracts.Workspace.safeParse({ ...workspace, name: "../etc" }).success).toBe(false);
+    expect(contracts.Workspace.parse({ ...workspace, name: "W".repeat(40) }).name).toHaveLength(40);
+  });
+
+  it("lists the workspace colours and icons of docs/04", () => {
+    expect(contracts.WorkspaceColor.options).toEqual(
+      ["indigo", "green", "orange", "red", "teal", "blue", "gray"].map((name) => `tile/${name}`),
+    );
+    expect(contracts.WorkspaceIcon.options).toEqual([
+      "Home",
+      "Board",
+      "Folder",
+      "Rocket",
+      "Sparkle",
+      "Terminal",
+    ]);
+  });
+
   it("uses the docs/04 board columns in order", () => {
     expect(contracts.BoardColumn.options).toEqual([
       "backlog",
@@ -577,9 +616,69 @@ const shapeKeys = (schema: z.ZodType): string[] => {
   throw new Error(`Not an object schema: ${def.type}`);
 };
 
+/** Fields of the shapes docs/04 §2 nests inside an entity. */
+const DOC_04_NESTED_FIELDS: readonly (readonly [string, z.ZodType, readonly string[]])[] = [
+  [
+    "Owner.passkeys[] (Passkey)",
+    contracts.Passkey,
+    [
+      "id",
+      "name",
+      "publicKey",
+      "counter",
+      "transports",
+      "deviceId",
+      "deviceType",
+      "backedUp",
+      "createdAt",
+      "lastUsedAt",
+    ],
+  ],
+  [
+    "Runner.tools[] (RunnerTool)",
+    contracts.RunnerTool,
+    ["name", "kind", "version", "signedIn", "status"],
+  ],
+  [
+    "Project.repo",
+    contracts.ProjectRepo,
+    ["hostId", "fullName", "url", "defaultBranch", "visibility"],
+  ],
+  [
+    "Project.context",
+    contracts.ProjectContext,
+    ["summary", "stack", "commands", "environments", "sensitivePaths", "rules"],
+  ],
+  [
+    "Project.context.commands",
+    contracts.ProjectContext.shape.commands,
+    ["install", "build", "test", "lint", "run"],
+  ],
+  [
+    "ProvisioningRun.steps[] (ProvisioningStep)",
+    contracts.ProvisioningStep,
+    ["id", "state", "error", "startedAt", "endedAt"],
+  ],
+  ["Notification.deliveries[] (Delivery)", contracts.Delivery, ["channel", "state", "at", "error"]],
+  [
+    "Run.usage (RunUsage)",
+    contracts.RunUsage,
+    ["inputTokens", "outputTokens", "cacheTokens", "costUsd", "exact", "capped"],
+  ],
+  [
+    "UsageRecord.tokens (TokenUsage)",
+    contracts.TokenUsage,
+    ["inputTokens", "outputTokens", "cacheTokens"],
+  ],
+];
+
 describe("canonical field names (docs/04 §2)", () => {
   it.each(Object.entries(DOC_04_FIELDS))("%s has exactly the documented fields", (name, fields) => {
     expect(shapeKeys(schemaOf(name as EntityName)).sort()).toEqual([...fields].sort());
+  });
+
+  it.each(DOC_04_NESTED_FIELDS)("%s has exactly the documented fields", (_name, schema, fields) => {
+    expect(shapeKeys(schema).sort()).toEqual([...fields].sort());
   });
 
   it("gives every run event the documented envelope (runId, seq, type, payload, at)", () => {

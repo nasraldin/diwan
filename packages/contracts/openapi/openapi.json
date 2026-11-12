@@ -6430,9 +6430,8 @@
             "description": "AgentAdapter id, e.g. claude-code"
           },
           "taskKey": {
-            "type": "string",
-            "pattern": "^[A-Z]{2,5}-[1-9]\\d*$",
-            "description": "e.g. AJR-147, or RUN-12 for a run on a folder"
+            "description": "e.g. AJR-147, or RUN-12 for a run on a folder",
+            "$ref": "#/components/schemas/WorkItemKey"
           },
           "title": {
             "type": "string",
@@ -8675,17 +8674,15 @@
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^(?!\\.)[^/\\\\:\\u0000-\\u001f\\u007f]+$"
           },
           "color": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Design token name"
+            "$ref": "#/components/schemas/WorkspaceColor"
           },
           "icon": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Icon name from the Figma library"
+            "$ref": "#/components/schemas/WorkspaceIcon"
           },
           "defaultPresetId": {
             "$ref": "#/components/schemas/PresetId"
@@ -8744,7 +8741,8 @@
       },
       "WorkspaceColor": {
         "type": "string",
-        "enum": [
+        "description": "Known values: tile/indigo, tile/green, tile/orange, tile/red, tile/teal, tile/blue, tile/gray. More may be added; treat unknown values gracefully.",
+        "examples": [
           "tile/indigo",
           "tile/green",
           "tile/orange",
@@ -8756,7 +8754,8 @@
       },
       "WorkspaceIcon": {
         "type": "string",
-        "enum": [
+        "description": "Known values: Home, Board, Folder, Rocket, Sparkle, Terminal. More may be added; treat unknown values gracefully.",
+        "examples": [
           "Home",
           "Board",
           "Folder",
