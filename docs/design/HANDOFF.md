@@ -71,7 +71,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - S09 stall-timeout helper (Arabic) was ambiguous: now «يتفقّد ديوان الوكيل إذا مضت هذه المدة دون أي تقدّم». English unchanged: "Diwan checks on an agent that hasn’t made progress for this long".
 
 ## Next
-- Every desktop screen (S01–S12, S14–S16) is designed; S17 is partly designed (DIW-018). The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). S17's iOS & iPadOS subset (DIW-018) is designed on iPhone and iPad ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)). The iOS & iPadOS file has no screens left in DIW-008/009/013; next are web (DIW-011) and prototypes (DIW-012). Android is on hold.
+- Every desktop screen (S01–S12, S14–S17) is designed; S17 (DIW-018) is complete on desktop and in the iOS & iPadOS subset. The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). S17's iOS & iPadOS subset (DIW-018) is designed on iPhone and iPad ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)), and its remaining desktop rows are drawn ([below](#s17-languages--text-remaining-desktop-rows-diw-018-2026-11-12)). The iOS & iPadOS file has no screens left in DIW-008/009/013; next are web (DIW-011) and prototypes (DIW-012). Android is on hold.
 
 ## Decisions
 - Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
@@ -642,3 +642,9 @@ Each is its own design change, built through the official MCP from library parts
 - Fixed after review: Progress bars fill their rows (library fill now scales); Arabic text-field values right-aligned in English frames; the Arabic plural fields' own labels; English/ICU inside Arabic lines isolated (U+2066 … U+2069); iPad Review & publish on the Form sheet.
 - Builder `diwan/s17-ios` joins the other shared plugin data to remove when the iOS work is finished.
 - DIW-018 still owes on desktop: B steps 1, 2 and 4; loading, error, locked and pack-disabled states; active packs in S09 *Appearance & language*.
+
+## S17 Languages & text, remaining desktop rows (DIW-018, 2026-11-12)
+
+- Page *06b · Languages & text (S17)* (`162:2`), section `162:3`, in *Diwan — Desktop App*: rows M–T added, 8 × 4 = 32 frames (the section now has 20 rows, 80 frames). Add language steps 1, 2 and 4; loading; couldn't load; locked by Diwan's proposal; pack disabled; S09 *Appearance & language* listing the active packs. Step 3 moved onto the library Radio. Frame map: [S17 › Design](../screens/S17-languages.md); checks, builder and pitfalls: [DIW-018 evidence](../design-evidence/DIW-018/README.md#remaining-desktop-rows-12-november-2026).
+- Nothing in S17 is left undrawn. Not changed: the settings modal (DIW-776/777) will move this page into the modal; S09's own drawn theme-card radios belong to that redraw.
+

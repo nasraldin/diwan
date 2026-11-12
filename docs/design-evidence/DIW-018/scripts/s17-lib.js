@@ -1,4 +1,7 @@
 // ===== S17 builder lib (DIW-018) — pasted at the top of every row script =====
+// Since 12 November 2026 it is also stored in the Desktop file as shared plugin data `diwan/s17-desk`, wrapped as
+// `async function S17D(){ …this file…; return { T, H, Vt, I, IA, prepare, … } }`; a row script loads it with
+// `const L = await (new Function('return (' + figma.root.getSharedPluginData('diwan', 's17-desk') + ')'))()();`
 const SECTION_ID = '162:3';
 const PAGE_ID = '162:2';
 const SRC = [ // S09 · Settings · Approvals frames: [id, lang, theme, x]
@@ -56,6 +59,8 @@ const KEYS = {
   EmptyState: '08c6524d61c29b2c909b8ec11b78ab16d487e10a', HelpCard: '906b270a24eb3fa2a3b2d0e2ef39f23e799437cf',
   KeyValue: '8a3800e8b8b471498456db310f864d97ce296b19', ApprovalCompact: 'f23043d900b2cbaf0771f5049d3dd110057a0260',
   SectionHeader: 'a1c801be9e48252d4775c4e032a2a3d7bdb05379', NavItem: 'fb569b67a44483f8d6a0dcff6e56550562ddef94',
+  Radio: '932e03a53f94c4e6462fafe403419e91a683abc3', Skeleton: '75843729c7315f759c9aceac381fc54dad5a7c5f',
+  ErrorState: '675dca62bfbffbffa21d62786332c662de12d3ec', MenuItem: '9d9aa032df9e8458af73d9a41a4ec26e920ecd5d',
 };
 const ICONS = {
   Plus: '68812e5d9131616ec7eed5434e859c2c5964b654', Sparkle: 'da004e22bde17f52cfdde81cff36fbe74e1e106f',
@@ -75,11 +80,17 @@ await Promise.all([
   ...['Regular', 'Medium'].map(s => figma.loadFontAsync({ family: 'Geist Mono', style: s })),
 ]);
 const V = {};
-await Promise.all(Object.entries(VAR_IDS).map(async ([k, id]) => { V[k] = await figma.variables.getVariableByIdAsync(id); }));
+// Variable ids change when the library is republished; keys (the part after "VariableID:") don't
+await Promise.all(Object.entries(VAR_IDS).map(async ([k, id]) => { V[k] = await figma.variables.importVariableByKeyAsync(id.split(':')[1].split('/')[0]); }));
 const SETS = {}, DEFS = {}, ICON = {};
 await Promise.all(Object.entries(KEYS).map(async ([k, key]) => { SETS[k] = await figma.importComponentSetByKeyAsync(key); DEFS[k] = SETS[k].componentPropertyDefinitions; }));
 await Promise.all(Object.entries(ICONS).map(async ([k, key]) => { ICON[k] = await figma.importComponentByKeyAsync(key); }));
 
+// Text styles: importStyleByKeyAsync and getStyleByIdAsync can both fail for library styles in a session
+// ("Unable to create style for key …"). So T() clones a text in the section that already has the style, which keeps it.
+const SAMPLE = {};
+{ const secN = await figma.getNodeByIdAsync(SECTION_ID); const texts = secN.findAll(n => n.type === 'TEXT' && typeof n.textStyleId === 'string' && n.textStyleId && typeof n.fontName === 'object');
+  for (const k of Object.keys(STYLES)) { const key = STYLES[k].slice(2).split(',')[0]; const hit = texts.find(t => t.textStyleId.startsWith('S:' + key + ',') && t.fontName.family !== 'Readex Pro') || texts.find(t => t.textStyleId.startsWith('S:' + key + ',')); if (hit) SAMPLE[k] = hit; } }
 let AR = false;
 const tx = (en, ar) => (AR ? ar : en);
 const created = [];
@@ -88,8 +99,9 @@ function paint(name, opacity) {
   return opacity == null ? p : { ...p, opacity };
 }
 async function T(chars, style = 'Body/S', color = 'text/primary', o = {}) {
-  const t = figma.createText();
-  await t.setTextStyleIdAsync(STYLES[style]);
+  let t;
+  if (SAMPLE[style]) { t = SAMPLE[style].clone(); figma.currentPage.appendChild(t); await figma.loadFontAsync(t.fontName); t.layoutGrow = 0; t.layoutAlign = 'INHERIT'; t.textAutoResize = 'WIDTH_AND_HEIGHT'; t.textDecoration = 'NONE'; }
+  else { t = figma.createText(); await t.setTextStyleIdAsync(STYLES[style]); }
   const mono = style.startsWith('Mono') || o.mono;
   if (o.mono && !style.startsWith('Mono')) t.fontName = { family: 'Geist Mono', style: 'Regular' };
   else if ((AR || /[\u0600-\u06FF]/.test(chars)) && !mono) t.fontName = { family: 'Readex Pro', style: t.fontName.style === 'Regular' ? 'Regular' : 'Medium' };
@@ -193,16 +205,17 @@ async function prepare(src, rowName, y, o = {}) {
   const bc = f.findOne(n => n.type === 'INSTANCE' && n.name === 'Breadcrumb');
   const bcDefs = Object.keys(bc.componentProperties);
   const bcRight = bc.x + bc.width;
-  bc.setProperties({ [bcDefs.find(k => k.startsWith('Current'))]: o.crumb || tx('Languages & text', 'اللغات والنصوص') });
+  const crumb = o.crumb || ['Languages & text', 'اللغات والنصوص']; // [en, ar]: the breadcrumb has Current and Current AR
+  bc.setProperties({ [bcDefs.find(k => k.split('#')[0] === 'Current')]: crumb[0], [bcDefs.find(k => k.split('#')[0] === 'Current AR')]: crumb[1] });
   if (AR) bc.x = bcRight - bc.width; // keep the RTL breadcrumb anchored at its start (right) edge
   const nav = f.children.find(c => c.name === 'Settings nav');
   for (const it of nav.children) if (it.type === 'INSTANCE' && it.componentProperties.State.value === 'Active') it.setProperties({ State: 'Default' });
   const appearance = nav.children[8];
   const item = appearance.clone();
   nav.insertChild(9, item);
-  const labelKey = Object.keys(item.componentProperties).find(k => k.startsWith('Label'));
+  const labelKey = Object.keys(item.componentProperties).find(k => k.split('#')[0] === 'Label'); const labelArKey = Object.keys(item.componentProperties).find(k => k.split('#')[0] === 'Label AR');
   const iconKey = Object.keys(item.componentProperties).find(k => k.startsWith('Icon'));
-  item.setProperties({ [labelKey]: tx('Languages & text', 'اللغات والنصوص'), [iconKey]: ICON.Message.id, State: 'Active' });
+  item.setProperties({ [labelKey]: 'Languages & text', [labelArKey]: 'اللغات والنصوص', [iconKey]: ICON.Message.id, State: 'Active' });
   item.name = 'Nav Item · Languages & text';
   const col = f.children.find(c => c.name === 'Column');
   if (!o.keep) for (const c of [...col.children]) c.remove();
@@ -231,4 +244,36 @@ async function rowLabel(label, y) {
 }
 const ROW_Y = i => 290 + i * 1120; // label y; frame at +60
 // Timeline: use Kind 'Step' for Diwan events ('Decision' adds a Why? link)
+
+// ----- Added 12 November 2026 for the remaining rows (B steps 1, 2, 4; loading, error, locked, pack disabled; S09 packs) -----
+// Like I(), but a value can be a pair [en, ar]: it fills both `X` and `X AR` when the component has both, else picks by language.
+async function IA(name, variant = {}, props = {}) {
+  const defs = DEFS[name], p = {};
+  for (const [k, v] of Object.entries(props)) {
+    if (!Array.isArray(v)) { p[k] = v; continue; }
+    if (Object.keys(defs).some(d => d.split('#')[0] === k + ' AR')) { p[k] = v[0]; p[k + ' AR'] = v[1]; } else p[k] = tx(v[0], v[1]);
+  }
+  return I(name, variant, p);
+}
+const RLM = '‏';
+const arLatin = s => (AR && /^[A-Za-z0-9#$⁦]/.test(s) ? RLM + s : s); // Arabic line that starts with Latin text
+async function radio(en, ar, selected, state = 'Default') { return IA('Radio', { Selected: selected ? 'true' : 'false', State: state }, { Label: [/^[\u0600-\u06FF]/.test(en) ? '\u200E' + en : en, arLatin(ar)] }); }
+// A choice card, as in B step 3: library Radio (+ tag), description lines; the chosen one is tinted
+async function option(label, lines, selected, o = {}) {
+  const head = H([await radio(label[0], label[1], selected), o.tag ? await tag(o.tag[0], o.tag[1]) : null], { gap: 8, name: 'Title' });
+  const texts = [];
+  for (const [i, l] of lines.entries()) texts.push(await T(l, i === 0 ? 'Body/S' : 'Caption', i === 0 ? 'text/secondary' : 'text/tertiary'));
+  const body = texts.length ? Vt(texts, { gap: 4, name: 'Text', pad: [0, 0, 0, 28] }) : null;
+  const f = Vt([head, body], { gap: 6, name: 'Option', pad: 16 });
+  f.fills = [paint(selected ? 'material/selected' : 'material/group')];
+  f.strokes = [selected ? paint('border/accent') : paint('material/hairline', 0.07)]; f.strokeWeight = selected ? 1.5 : 1; f.strokeAlign = 'INSIDE'; f.cornerRadius = 14;
+  if (body) { fw(body); fwAll(body); }
+  return f;
+}
+async function stepHeader(n, title, desc) {
+  return Vt([await T(tx(`STEP ${n} OF 4`, `الخطوة ${n} من 4`), 'Overline', 'text/tertiary'), await T(title, 'Title/L'), desc ? await T(desc, 'Body/S', 'text/secondary') : null], { gap: 6, name: 'Header' });
+}
+async function stepFooter(back, next) {
+  return H([back ? await btn(back, 'Ghost', 'MD') : null, await btn(next, 'Primary', 'MD')], { gap: 8, name: 'Footer', justify: AR ? 'MIN' : 'MAX' });
+}
 // ===== end lib =====

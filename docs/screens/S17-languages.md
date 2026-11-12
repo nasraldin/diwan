@@ -1,6 +1,6 @@
 # S17 · Languages & text · اللغات والنصوص
 
-> **Status: accepted, planned** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Desktop design partly done in DIW-018, and the iOS & iPadOS subset designed: see *Design* at the end, including what is not designed yet.
+> **Status: accepted, planned** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Designed in DIW-018 on desktop and in the iOS & iPadOS subset: see *Design* at the end. Not built yet (DIW-513).
 
 **Purpose:** add languages, change any text in any language, preview it on the real screens and publish it safely.
 
@@ -92,7 +92,7 @@ Empty (no packs: A shows the two built-ins and a short "Add a language" explaine
 
 ## Design (Figma — Desktop App › 06b · Languages & text (S17))
 
-Section `162:3` on page `162:2`, every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. Frames are built from the S09 Settings screen (same sidebar, toolbar, settings list and theme modes); the settings list gains **Languages & text** after *Appearance & language*. All numbers match the real catalog: 148 strings, 26 protected keys (counted in [21 §9](../21-languages-and-text.md)).
+Section `162:3` on page `162:2`, every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. 20 rows, 80 frames. Frames are built from the S09 Settings screen (same sidebar, toolbar, settings list and theme modes); the settings list gains **Languages & text** after *Appearance & language*. All numbers match the real catalog: 148 strings, 26 protected keys (counted in [21 §9](../21-languages-and-text.md)).
 
 | Row | Shows | Frames (EN·L, EN·D, AR·L, AR·D) |
 |---|---|---|
@@ -108,6 +108,14 @@ Section `162:3` on page `162:2`, every row in **EN·Light · EN·Dark · AR·Lig
 | J · Conflict | *Changed on iPhone 2 minutes ago* · *Use iPhone’s text* · *Keep mine* | `171:6511` `171:6867` `171:7221` `171:7557` |
 | K · Offline | Offline banner, every control disabled | `171:7892` `171:8110` `171:8320` `171:8538` |
 | L · Empty | Built-ins only, *Add a language* help card | `171:8749` `171:8927` `171:9102` `171:9280` |
+| M · Add language (step 1) | Which language: search, native and current-language names, region variants (`fr-CA`, `pt-BR`, `pt-PT`), direction and script, a right-to-left example (فارسی) | `366:9624` `366:9915` `366:10206` `366:10497` |
+| N · Add language (step 2) | Start from English (default) or العربية, with the chosen language and *Change* | `366:10861` `366:11114` `366:11366` `366:11619` |
+| O · Add language (step 4) | Review: language, start from, who translates, estimate (148 strings · ≈ $0.70); what happens next; *Create draft pack* | `366:11944` `366:12221` `366:12494` `366:12771` |
+| P · Loading | Skeleton rows for languages and history; *Add language* disabled; *This device* stays usable | `366:13117` `366:13283` `366:13448` `366:13614` |
+| Q · Error | *Couldn’t load languages* with *Try again*; published text still shows; *This device* stays usable | `366:14312` `366:14463` `366:14613` `366:14764` |
+| R · Locked | Editor: Diwan’s proposal for `settings.approvals.timeout.label` as an Approval Card above the editor; the row tagged *Waiting for approval*; the field disabled with the proposed text and its reason | `367:13786` `367:14190` `367:14592` `367:14999` |
+| S · Pack disabled | Français disabled: not offered as a device language, translations kept, *Enable* · *Delete*; the disable in History | `367:15402` `367:15732` `367:16059` `367:16389` |
+| T · S09 Appearance & language | The language control lists the built-ins and the active packs (English, العربية, Français) and *Manage languages…*; *Languages & text* in the settings list | `367:17486` `367:17814` `367:18131` `367:18460` |
 
 Decisions made in the design:
 - **The editor and Review hide the settings list** and use the full content width (three panes need it); every other row keeps it.
@@ -115,7 +123,11 @@ Decisions made in the design:
 - **Language names** are native in the Languages list (English, العربية, Français) and in the UI language elsewhere (tags, History).
 - **Arabic examples inside sentences** carry U+2066 … U+2069, as in `ar.json`.
 - **Icon:** the menu item uses `Icon/Message` until the library has a translate icon (library candidate, not published).
-- **Not designed yet:** B steps 1, 2 and 4; loading, error, locked (proposal pending) and pack-disabled states on desktop; active packs in S09 *Appearance & language* on desktop. They stay in DIW-018.
+- **Add language** uses the library *Radio* in every step (step 3's drawn circles were replaced on 12 November 2026). Step 1 shows a list, not a typed query, so a right-to-left language is in view.
+- **Locked:** the proposal's Approval Card sits above the editor (the inspector is too narrow for it); the locked string can't be edited, suggested or reset until the proposal is approved or denied.
+- **Pack disabled** keeps the translated strings; *Enable* makes it a device language again, *Delete* removes it.
+- **S09 *Appearance & language*:** the EN | عربي switch becomes a select, because packs make the list longer than two. Draft and disabled packs are not listed.
+- Every section and state above is designed on desktop; nothing in S17 is left undrawn.
 - No new library components. The candidates from the section above (*String Row*, *Plural Field Group*, *Draft Bar*, *Preview Frame*) are frames in the file for now; promote them when code starts (DIW-513).
 
 ## Design (Figma — iOS & iPadOS › 17 · Languages & text (S17))
