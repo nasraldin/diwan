@@ -7,7 +7,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Concept | English (UI) | Arabic (UI) | Code identifier | Meaning |
 |---|---|---|---|---|
 | Workspace | Workspace | مساحة العمل | `workspace` | Top-level grouping (Work, Home) with its own defaults |
-| Project | Project | المشروع | `project` | One product/codebase; links repos, agents, gates, budget |
+| Project | Project | المشروع | `project` | One product/codebase; links its repository, agents, gates, budget |
 | Repository | Repository | المستودع | `repo` | A Git repository linked to a project |
 | Board | Board | اللوحة | `board` | Agentic Scrumban board of a project |
 | Work item | Work item | عنصر عمل | `workItem` | Epic, Story, Task or Bug |
@@ -40,7 +40,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Concept | English | Arabic | Code | Meaning |
 |---|---|---|---|---|
 | Agent | Agent | الوكيل | `agent` | Agent profile: role + instructions + skills + provider chain |
-| Role | Role | الدور | `role` | Planner, Builder, Reviewer, Security, Architect, QA, Docs, Manager |
+| Role | Role | الدور | `role` | Planner, Builder, Reviewer, Security, Architect, QA, Docs, Manager, Assistant |
 | Provider | Provider | المزوّد | `provider` | Vendor/tool: Claude, Codex, Gemini, opencode… |
 | Provider account | Account | الحساب | `providerAccount` | One subscription or API key of a provider |
 | Run | Run | التشغيل | `run` | One attempt by one agent on one task |

@@ -377,6 +377,26 @@ import Testing
     #expect(account.resetAt == nil)
   }
 
+  @Test func workspaceWithAColourAndIconAddedLaterDecodes() throws {
+    let json = Data(
+      """
+      {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "name": "Work",
+        "color": "tile/a-colour-added-next-year",
+        "icon": "AnIconAddedNextYear",
+        "defaultPresetId": "balanced",
+        "archivedAt": null
+      }
+      """.utf8)
+
+    let workspace = try decoder().decode(Components.Schemas.Workspace.self, from: json)
+
+    #expect(workspace.color == "tile/a-colour-added-next-year")
+    #expect(workspace.icon == "AnIconAddedNextYear")
+    #expect(workspace.archivedAt == nil)
+  }
+
   @Test func settingValueKeepsAnyJson() throws {
     let json = Data(
       """

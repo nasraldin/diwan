@@ -118,7 +118,7 @@ The runner refuses to finish a run without a checkpoint commit and an updated `H
 | Rate limit | Adapter `rate_limited` event (parsed limit message, HTTP 429, CLI exit code) | Account → Cooling until `resetAt`; policy `provider.fallback` |
 | Auth failure | Adapter `error{auth}` | Account → Error; Critical notification; fallback |
 | Budget hit | Usage roll-up crosses budget | Policy `budget.exceed` |
-| Stall | No events for 10 min | Nudge → restart from checkpoint → Failed |
+| Stall | No events for `agents.stallTimeout` (default 10 min) | Nudge → restart from checkpoint → Failed |
 | Runner offline | Heartbeat lost 60 s | Run → Paused; may continue on another runner from checkpoint |
 
 Fallback picks the next **Active** account in the profile chain. For Reviewer, it skips providers equal to the Builder's provider unless none remain.
@@ -130,7 +130,7 @@ Fallback picks the next **Active** account in the profile chain. For Reviewer, i
 | API key | Exact: tokens × price table per model | Exact against your budget |
 | Subscription | Exact tokens/cost-equivalent from agent output and local logs | **Estimated**: learned from observed limit events and reset windows; shown with "≈" and a confidence hint |
 
-Adapters report usage as `usage` events, each the usage since the previous one (one `UsageRecord` each), so a run's usage is their sum. Usage is attached to every run and rolled up per task, project, workspace, profile, provider account and day. The price table lives in `packages/contracts/pricing.ts` and is updated by a scheduled check.
+Adapters report usage as `usage` events, each the usage since the previous one (one `UsageRecord` each), so a run's usage is their sum. Usage is attached to every run and rolled up per task, project, workspace, profile, provider account and day. The price table will live in `packages/contracts/src/pricing.ts`, updated by a scheduled check; it is not built yet (see *As built* below).
 
 **As built (DIW-114).** The server keeps one `usage_records` row per `usage` event (its time, account, tokens and cost in micro-dollars) and one `limit_events` row per `rate_limited`, written with the event (its time is the event's, on the runner's clock: a machine whose clock is off moves usage near midnight into the next or previous day). A cost is one of three things, and every surface says which: **exact** (`exact: true`, billed per token by an API key), an **estimate** (`exact: false`, a subscription's cost-equivalent, shown with ≈), or **no price** (`costUsd: null`; Codex today, whose events carry no model, so there is nothing to price; the tokens are still counted and shown). A run with no usage yet shows that, not $0.00. A signed-in CLI (`localCli`) counts as an API account when its latest usage was exact and as a subscription otherwise. A subscription's remaining is always shown with ≈: from a learned `LimitEstimate` when there is one (“≈ 58% left in the last 5 hours · learned from 6 limits”), otherwise as “≈ Remaining: not known yet” with how many limits it has reached. Runners before DIW-114 sent Codex usage as `costUsd: 0, exact: false`; the server reads that as no price too. Learning the estimates (and Cooling) is DIW-213; the price table and the model in `usage` events are a follow-up (until then nothing is priced by the server).
 

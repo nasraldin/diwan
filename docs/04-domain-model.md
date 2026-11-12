@@ -9,7 +9,7 @@ Entities, their key fields, and the state machines every client renders. Field n
 ```mermaid
 erDiagram
   WORKSPACE ||--o{ PROJECT : contains
-  PROJECT ||--o{ REPO : links
+  PROJECT ||--|| REPO : "primary repository"
   PROJECT ||--o{ WORK_ITEM : has
   WORK_ITEM ||--o{ WORK_ITEM : "parent of"
   WORK_ITEM }o--o{ WORK_ITEM : "depends on"
@@ -64,7 +64,7 @@ erDiagram
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `kind` | `github` · `gitlab` · `local` | |
-| `baseUrl` | string | gitlab.com or self-hosted URL; api.github.com |
+| `baseUrl` | string? | gitlab.com or self-hosted URL; api.github.com; null for `local` (and only then) |
 | `account` | string | Installation/user/group the connection acts for |
 | `scopes` | string[] | Granted permissions |
 | `secretRef` | string | Encrypted token / app key reference (server-side) |
@@ -76,8 +76,8 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | Field | Type | Notes |
 |---|---|---|
 | `id` | uuid | |
-| `name` | string | "Work", "Home"; 1–40 characters, unique ignoring case (each workspace has its folder `~/Diwan/<Workspace>`) |
-| `color`, `icon` | token, icon name | Sidebar identity: a `tile/*` token (`WorkspaceColor`: indigo, green, orange, red, teal, blue, gray) and an icon of the first-run picker (`WorkspaceIcon`: Home, Board, Folder, Rocket, Sparkle, Terminal) |
+| `name` | string | "Work", "Home"; 1–40 characters, safe as a folder name (`WorkspaceName`), unique ignoring case (each workspace has its folder `~/Diwan/<Workspace>`) |
+| `color`, `icon` | token, icon name | Sidebar identity: a `tile/*` token (`WorkspaceColor`: `tile/indigo`, `tile/green`, `tile/orange`, `tile/red`, `tile/teal`, `tile/blue`, `tile/gray`) and an icon of the first-run picker (`WorkspaceIcon`: `Home`, `Board`, `Folder`, `Rocket`, `Sparkle`, `Terminal`). The entity carries the same rules as the create request; both lists grow ([§5](#5-code-identifiers-packagescontracts)) |
 | `defaultPresetId` | id | Supervised / Balanced / Autopilot |
 | `archivedAt` | timestamp? | |
 
@@ -88,7 +88,7 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | `key` | string(2–5) | Prefix for item IDs: `AJR` → `AJR-142` |
 | `name`, `color` | | |
 | `source` | `created` · `imported` · `local` | How the project started |
-| `repo` | { hostId, fullName, url, defaultBranch, visibility } | Primary repository (`hostId` = local for local-only) |
+| `repo` | { hostId, fullName, url?, defaultBranch, visibility } | Primary repository (`hostId` = local for local-only, whose `url` is null) |
 | `context` | { summary, stack[], commands{install,build,test,lint,run}, environments[], sensitivePaths[], rules } | Written to AGENTS.md/CLAUDE.md |
 | `machines[]` | runnerId | Allowed machines (default: workspace machines) |
 | `provisioning` | { state, lastRunId } | `pending` · `running` · `ready` · `failed` |
@@ -135,12 +135,12 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | `label` | "Claude Max (personal)" | |
 | `state` | see §3.4 | |
 | `resetAt` | timestamp? | When Cooling ends |
-| `limits` | learned window/limit estimates | |
+| `limits` | `LimitEstimate[]` { window, limit, unit: tokens · requests · usd, confidence 0–1 } | Learned window/limit estimates |
 | `secretRef` | string | Points to runner keychain, never the secret. For `localCli`: `localCli:<runnerId>/<tool>`, naming the CLI's own sign-in on that machine |
 | `runnerId` | id? | The machine whose signed-in CLI this is; set only for `localCli` |
 
 ### Runner (machine)
-`id`, `name` ("MacBook"), `os`, `homeFolder` (default `~/Diwan`), `tools[]`, `adapters[]` (with versions), `maxConcurrency`, `workspaces[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt`. The server also keeps the runner's Ed25519 public key, its runner version and `revokedAt` ([ADR-0015](adr/0015-runner-identity-and-channel.md)); revoked runners are not listed.
+`id`, `name` ("MacBook"), `os` (`macos` · `linux` · `windows`), `homeFolder` (default `~/Diwan`), `tools[]`, `adapters[]` (with versions), `maxConcurrency`, `workspaces[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt`. The server also keeps the runner's Ed25519 public key, its runner version and `revokedAt` ([ADR-0015](adr/0015-runner-identity-and-channel.md)); revoked runners are not listed.
 
 `RunnerTool` is one row of the machine scan (S14 C1): `name` (`claude-code` · `codex` · `opencode` · `gemini-cli` · `git` · `gh` · `glab` · `node` · `pnpm` · `python` · `dotnet` · `swift`; a list that grows), `kind` (`agent` · `git` · `helper` · `runtime`), `version` (null when missing), `signedIn` (true only for a signed-in agent CLI) and `status`: `signed_in` · `signed_out` (an installed agent CLI) · `ready` (any other installed tool) · `outdated` (Git before 2.41) · `missing`.
 
@@ -175,7 +175,7 @@ Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `crea
 Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `payload`, `at`.
 
 ### Approval
-`id`, `workItemId?`, `runId?`, `action` (catalog id), `context` (branch, paths, diff stats, cost), `risk` (`low` · `medium` · `high`), `policyRuleId`, `lockedAt?`, `state` (§3.3), `decidedBy` (device id/channel), `decidedAt`, `note`, `expiresAt`.
+`id`, `workItemId?`, `runId?`, `action` (catalog id), `context` (branch, paths, diff stats, cost), `risk` (`low` · `medium` · `high`), `policyRuleId`, `lockedAt?`, `state` (§3.3), `decidedBy` ({ deviceId?, channel }), `decidedAt`, `note`, `expiresAt`.
 
 ### PolicyRule
 `id`, `scope` ({ level, refId }), `action`, `conditions` (paths, labels, branch, diffLines, costUsd, timeWindow), `mode`, `requireReview[]` (roles that must pass review first, default none), `perTaskUsd?` (per-task limit for `budget.exceed`), `locked: bool`, `version`, `createdBy` (`user` · `approval:allowAlways` · `approval:proposal`, set by the server from who asked, never by the proposal), `createdAt`. These carry the per-rule options of the [07 §5](07-settings-and-policies.md) config.
@@ -184,10 +184,10 @@ Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `paylo
 `key` (schema id), `scope`, `value`, `locked`, `version`. The key must be in the settings catalog, the value must match that setting's type and the scope must be one it allows. Effective value resolved per [07](07-settings-and-policies.md).
 
 ### Notification
-`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `deviceId?` (the device it is about, on auth notifications), `threadKey` (group per task), `actions[]`, `readAt`, `deliveries[]` ({ channel, state, at, error }). `severity` must be one the event carries in [08 §3](08-notifications.md). *Planned ([21 §11](21-languages-and-text.md)): `title`/`body` become `{ messageKey, params }`, rendered per device and per channel (each channel gets a `language`), so custom text and added languages reach notifications.*
+`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `deviceId?` (the device it is about, on auth notifications), `threadKey` (group per task), `actions[]` ({ id, labelKey }), `readAt`, `deliveries[]` ({ channel, state: pending · sent · delivered · failed, at, error? }). `severity` must be one the event carries in [08 §3](08-notifications.md). *Planned ([21 §11](21-languages-and-text.md)): `title`/`body` become `{ messageKey, params }`, rendered per device and per channel (each channel gets a `language`), so custom text and added languages reach notifications.*
 
 ### Skill
-`id`, `name`, `description`, `content` (markdown + files), `scope`, `targets` (which adapters), `version`.
+`id`, `name`, `description`, `content` ({ markdown, files[] of { path, content } }), `scope`, `targets` (which adapters), `version`.
 
 ### UsageRecord
 `runId`, `providerAccountId`, `at`, `tokens` (`inputTokens`, `outputTokens`, `cacheTokens`), `costUsd?` (null: no known price), `exact`. One per `usage` run event (the server keys it by the event's `runId` and `seq`); the Usage view sums them by the owner's day and by account (`UsageSummary`, DIW-114).
@@ -289,8 +289,8 @@ Conventions:
 - A field marked `?` above is **nullable**. The server always sends it (`null` when unset). A client may leave it out of a request, which means `null`; Swift's encoder drops nil keys, so this keeps it working.
 - Timestamps are ISO 8601 strings with an offset, with or without fractional seconds. ids are UUIDs; money is USD; time zones are IANA names (`Asia/Dubai`).
 - URLs in the API are `http`/`https` only, because clients render them as links.
-- **Lists that grow** (`Provider`, `Channel`, `ActionId`, `NotificationEventId`) are validated strictly by the server but published in OpenAPI as strings with their known values, so an older app keeps working when one is added. Clients must handle unknown values. Other lists (states, modes, roles) are closed enums.
-- **Event unions** (`RunEvent`, `DomainEvent`, `AssistantSource`) carry an OpenAPI `discriminator`, so generated clients get one named case per variant (`RunEventRateLimited` → Swift `.rateLimited`).
+- **Lists that grow** (`Provider`, `Channel`, `ActionId`, `NotificationEventId`, `RunnerToolName`, `ApiErrorCode`, `WorkspaceColor`, `WorkspaceIcon`) are validated strictly by the server but published in OpenAPI as strings with their known values, so an older app keeps working when one is added. Clients must handle unknown values. Other lists (states, modes, roles) are closed enums.
+- **Event unions** (`RunEvent`, `DomainEvent`, `EventStreamFrame`, `AssistantSource`) carry an OpenAPI `discriminator`, so generated clients get one named case per variant (`RunEventRateLimited` → Swift `.rateLimited`).
 - **Validation messages are i18n keys** (`ValidationMessage`, e.g. `validation.clockTime`), never English text. Their English and Arabic text lives in `packages/i18n`; clients pick the key with `validationMessageKey(issue)` ([13 §4](13-tech-stack.md)).
 - Working hours and policy time windows share one shape, `WeeklyWindow`; token counts share `TokenUsage` and `RunUsage`.
 - **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp`, `recoveryCodes` and the lock state (`failedAttempts`, `lockCount`, `lockedUntil`); `Device` leaves out `keyHash`; `Session` leaves out the token hashes, `accessExpiresAt`, `refreshedAt` and `revokedAt`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `DeviceRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).

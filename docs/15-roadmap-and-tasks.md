@@ -62,7 +62,8 @@ The phase tables (DIW-001–605) predate this column and their rows are not comp
 
 | Tasks | Status | Evidence and what is still owed |
 |---|---|---|
-| DIW-101–110, 115 | Implemented | Code merged (snapshot). Not **Verified**: no pass recorded each acceptance criterion against evidence, and DIW-115's deployment was not exercised |
+| DIW-101, 103–110, 115 | Implemented | Code merged (snapshot). Not **Verified**: no pass recorded each acceptance criterion against evidence, and DIW-115's deployment was not exercised |
+| DIW-102 | Verified | Realigned with the rewritten docs (pull request `diwan/DIW-102-realign`). Entities and nested shapes: `entities.test.ts` "docs/04 entities", "canonical field names (docs/04 §2)". Events: `events.test.ts` "has exactly the 12 normalised types", "lists the 19 v1 event ids", "wraps %s with its entity" (all 10 `DomainEvent` variants). Settings and actions: `catalogs.test.ts`. OpenAPI: `openapi.test.ts` "matches the committed openapi/openapi.json". Swift client: `packages/contracts/scripts/generate-swift-client.sh` and the CI job `swift client` (`DecodingTests`). **Done** is owed the merge |
 | DIW-107, 107b | Implemented | Code merged; the fresh-Mac evidence belongs to DIW-107b. Notarised signing stays with the owner ([14 §5](14-security-and-privacy.md#5-desktop-app-signing)) |
 | DIW-111 | Implemented | Code merged. Its gaps are recorded: [S12 implementation](screens/S12-onboarding.md#implementation-diw-111) lists what is not built |
 | DIW-113 | Implemented | The task's own scope is built: the shell, Home's Running now, the Run view and starting a run on a local folder. The sections of [S01](screens/S01-home.md#implementation-diw-113) and [S04](screens/S04-run.md#implementation-diw-113) that are not built were never part of this task: each waits for the task that produces its data ([below](#home-and-run-view-sections-still-to-build)) |
