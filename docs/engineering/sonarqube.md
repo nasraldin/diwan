@@ -29,7 +29,7 @@ The workflow runs only when `SONAR_PROJECT_KEY` is set. Until then the `sonarqub
 2. The `sonarqube` job on the self-hosted Linux runners should install Node from `.nvmrc`, run the scanner, and upload to your Sonar project.
 3. Open the project in Cloud or Server and confirm the latest analysis.
 
-Self-hosted runners need `unzip`, `curl`, and `gpg` on `PATH` ([action prerequisites](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud)).
+Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` on `PATH` ([action prerequisites](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud)). The workflow installs `gnupg` and `dirmngr` via `apt-get` when they are missing (passwordless `sudo` on the runner). Prefer baking them into the runner image so every job does not need that step.
 
 ## 4. What this does not replace
 

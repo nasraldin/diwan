@@ -51,6 +51,23 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
+      # Official self-hosted prerequisite: gpg (+ dirmngr) verifies the scanner zip.
+      # Do not set skipSignatureVerification — that disables the check.
+      - name: Ensure GPG for scanner signature verification
+        run: |
+          set -euo pipefail
+          if command -v gpg >/dev/null && command -v dirmngr >/dev/null; then
+            gpg --version | head -n 1
+            exit 0
+          fi
+          if ! command -v apt-get >/dev/null; then
+            echo "gpg and dirmngr are required on this runner (SonarQube scan action prerequisite)" >&2
+            exit 1
+          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnupg dirmngr
+          gpg --version | head -n 1
+
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
         env:
