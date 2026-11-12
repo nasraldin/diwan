@@ -71,7 +71,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - S09 stall-timeout helper (Arabic) was ambiguous: now «يتفقّد ديوان الوكيل إذا مضت هذه المدة دون أي تقدّم». English unchanged: "Diwan checks on an agent that hasn’t made progress for this long".
 
 ## Next
-- Every desktop screen (S01–S12, S14–S17) is designed; S17 (DIW-018) is complete on desktop and in the iOS & iPadOS subset. The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). S17's iOS & iPadOS subset (DIW-018) is designed on iPhone and iPad ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)), and its remaining desktop rows are drawn ([below](#s17-languages--text-remaining-desktop-rows-diw-018-2026-11-12)). The iOS & iPadOS file has no screens left in DIW-008/009/013; next are web (DIW-011) and prototypes (DIW-012). Android is on hold.
+- Every desktop screen (S01–S12, S14–S17) is designed; S17 (DIW-018) is complete on desktop and in the iOS & iPadOS subset. The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). S17's iOS & iPadOS subset (DIW-018) is designed on iPhone and iPad ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)), and its remaining desktop rows are drawn ([below](#s17-languages--text-remaining-desktop-rows-diw-018-2026-11-12)). The iOS & iPadOS file has no screens left in DIW-008/009/013. Prototypes (DIW-012) are started: every flow is wired as far as its frames go ([below](#prototypes-f0-f1f3-f7-diw-012-2026-11-12--started)); the missing frames come next, then web (DIW-011). Android is on hold.
 
 ## Decisions
 - Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
@@ -649,3 +649,21 @@ Each is its own design change, built through the official MCP from library parts
 - Nothing in S17 is left undrawn. The settings modal (DIW-776/777) will move this page into the modal.
 - Text style cleanup: rows A–L had detached every Arabic-frame text to set Readex Pro by hand (896 texts). All S17 texts, and 26 on the S09 page, are back on their library styles; Readex Pro comes from the *Language* mode, as in S09. Details: [DIW-018 evidence](../design-evidence/DIW-018/README.md#text-style-cleanup-12-november-2026).
 
+## Prototypes F0, F1–F3, F7 (DIW-012, 2026-11-12) — started
+
+- Wired from existing frames only, in EN·Light · EN·Dark · AR·Light · AR·Dark, one starting point per variant. Prototypes link only within a page, so each flow is built from **copies** of the source frames on the *Flows & Prototype* page of each file (owner-approved); the originals are unchanged. Each copy records its source id, and the builder can rebuild a flow after the originals change. Details, frame lists and checks: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+- **Owner rule:** a flow stops at the first step that has no frame. Every flow stops early, because the frames were drawn screen by screen with different example content:
+
+  | Flow | Platform | Section | Wired | Stops before |
+  |---|---|---|---|---|
+  | F0 First run | Desktop | `376:6816` | A1 → A2 → B1 → Touch ID → recovery codes → B2 → B3 → B3b → S14 C1 → Assistant joins → C3 → C4 → C5 (18 frames) | C5 said to the Assistant in the *Home* workspace; S15 and the Assistant-filled draft exist only in the *Work* workspace (Node template, not Next.js) |
+  | F1 Idea to running tasks | Desktop | `376:519` | Home → ⌘K palette | New item with *Plan this* (no frame); S11 plans a Payments epic that no Board or Home shows |
+  | F7 Ask Diwan | Desktop | `376:4476` | Home → ⌘J → Assistant empty | “Why is AJR-142 blocked?”, *Give it to Codex*, reassigned, *answered by Codex* |
+  | F2 Agent asks a question | iPhone | `88:6804` | Lock screen → long-press → Reply | The typed reply, the run resuming, the Inbox item answered |
+  | F3 Approve a merge | iPhone | `88:2` | Lock screen → sheet → evidence → Face ID → “Merged #48 into main” (5 frames) | AJR-142 in Done |
+  | F7 Ask Diwan | iPhone, iPad landscape and portrait | `88:7301`, `88:8500`, `88:11297` | Home → Ask → empty | Same as desktop F7 |
+
+- Not wired: F0 and F1 on iOS (Mac owner setup, ⌘K and S11 are not iOS flows), F2 and F3 on iPad (no iPad push frame), F2 and F3 on desktop (phone flows).
+- Each wired flow's last frame carries an annotation naming what is missing. Starting points: desktop 12, iOS 20, named `<Flow> · <title> · <platform> · <EN|AR> · <Light|Dark>`.
+- **Next for DIW-012:** draw the missing frames listed in the evidence (each flow's gap), then extend the specs in `scripts/flows.js` and re-run the builder. Not checked: playing the prototypes in presentation view.
+- Cleanup when DIW-012 is finished: the shared plugin data `diwan/proto-lib` on both file roots.
