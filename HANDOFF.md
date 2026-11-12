@@ -24,7 +24,7 @@ Acceptance criteria → evidence:
 ## Decisions
 
 - F3: pass the two variables through rather than declare them fixed. The script already supports them and the README's "26 hours" and "every hour" become the documented defaults. Cost if wrong: two optional settings to remove.
-- The static test parses the Compose file with the `yaml` package only if `apps/desktop` already depends on it; otherwise it uses `docker compose config`-free text checks. No new dependency.
+- The static test reads the Compose file as text: `apps/desktop` has no YAML parser and none is added. The file keeps one fixed layout, and the mutation check shows the reading is sound. Cost if wrong: a layout change breaks the test loudly, not silently.
 
 ## Out of scope (recorded for the coordinator)
 
@@ -33,6 +33,26 @@ Acceptance criteria → evidence:
 - Observability, off-host backup target, upgrade recovery: DIW-744.
 - minio/artifacts; the A2 screen itself (DIW-111).
 
-## Done / Next
+## Done
 
-Plan only so far.
+- F1: the opt-in suite was run on this branch against real Docker (Lima VM, Compose): **12 of 12 passed**, 248 s, on 12 November 2026 at the tree of commit `test(deploy): the backup age and retry settings reach the script through Compose`. It left no container, volume or image behind. A first run was spoiled by my own mutation check editing the Compose file while the stack started; it is not evidence and was repeated with nothing else touching `deploy/`.
+- F1: `compose.static.test.ts` (12 tests, always on). Each of seven deliberately broken Compose variants (a setting not passed, a Postgres port published, an unpinned image, the API on every interface, an undocumented setting, a password as a value, `privileged`) fails the matching test.
+- F3: both settings passed through, validated, documented; one opt-in test proves they reach the script through Compose and that bad values are refused.
+- F2 and the traceability row corrected; `deploy/README.md` names both suites.
+- docs/15: DIW-115 taken out of the grouped row and set to **Verified**, with the evidence and what is still owed for Done.
+
+## Checks
+
+- `pnpm format:check`: passed. `pnpm check:governance`: passed (191 Markdown files).
+- `pnpm turbo run lint typecheck --filter=@diwan/desktop`: passed.
+- `server-connection.test.ts` + `compose.static.test.ts`: 26 passed.
+- `DIWAN_COMPOSE_TEST=1 … compose.integration.test.ts`: 12 passed.
+- **Not run:** the rest of the desktop suite, including the e2e tests (they rewrite committed snapshots on macOS, DIW-751; this change touches no UI). CI runs the full `pnpm verify`. `shellcheck` is not installed here. The two Tailscale routes in `deploy/README.md` were not exercised.
+
+## Open questions
+
+None for the owner.
+
+## Next
+
+Independent review, then remove this file and merge (coordinator).
