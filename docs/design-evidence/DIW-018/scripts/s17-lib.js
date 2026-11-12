@@ -76,7 +76,7 @@ const ICONS = {
 
 await Promise.all([
   ...['Regular', 'Medium', 'SemiBold'].map(s => figma.loadFontAsync({ family: 'Geist', style: s })),
-  ...['Regular', 'Medium'].map(s => figma.loadFontAsync({ family: 'Readex Pro', style: s })),
+  ...['Regular', 'Medium', 'SemiBold'].map(s => figma.loadFontAsync({ family: 'Readex Pro', style: s })),
   ...['Regular', 'Medium'].map(s => figma.loadFontAsync({ family: 'Geist Mono', style: s })),
 ]);
 const V = {};
@@ -91,6 +91,7 @@ await Promise.all(Object.entries(ICONS).map(async ([k, key]) => { ICON[k] = awai
 const SAMPLE = {};
 { const secN = await figma.getNodeByIdAsync(SECTION_ID); const texts = secN.findAll(n => n.type === 'TEXT' && typeof n.textStyleId === 'string' && n.textStyleId && typeof n.fontName === 'object');
   for (const k of Object.keys(STYLES)) { const key = STYLES[k].slice(2).split(',')[0]; const hit = texts.find(t => t.textStyleId.startsWith('S:' + key + ',') && t.fontName.family !== 'Readex Pro') || texts.find(t => t.textStyleId.startsWith('S:' + key + ',')); if (hit) SAMPLE[k] = hit; } }
+const LANG_COLL = 'VariableCollectionId:48118e4eebb86ae2b53991c2ef665d15126024fa/13:97', AR_MODE = '13:3'; // Language collection; mode العربية
 let AR = false;
 const tx = (en, ar) => (AR ? ar : en);
 const created = [];
@@ -104,8 +105,15 @@ async function T(chars, style = 'Body/S', color = 'text/primary', o = {}) {
   else { t = figma.createText(); await t.setTextStyleIdAsync(STYLES[style]); }
   const mono = style.startsWith('Mono') || o.mono;
   if (o.mono && !style.startsWith('Mono')) t.fontName = { family: 'Geist Mono', style: 'Regular' };
-  else if ((AR || /[\u0600-\u06FF]/.test(chars)) && !mono) t.fontName = { family: 'Readex Pro', style: t.fontName.style === 'Regular' ? 'Regular' : 'Medium' };
+  await figma.loadFontAsync(t.fontName);
   t.characters = chars;
+  // Keep the library style: Arabic frames get Readex Pro from their Language mode. In English frames, Arabic-led text takes the
+  // Arabic mode on the text itself; an English sentence with an Arabic word gets Readex Pro on that run only.
+  if (!AR && !mono && /[؀-ۿ]/.test(chars)) {
+    const nAr = (chars.match(/[؀-ۿ]/g) || []).length, nLat = (chars.match(/[A-Za-z]/g) || []).length;
+    if (nAr >= nLat) t.setExplicitVariableModeForCollection(await figma.variables.getVariableCollectionByIdAsync(LANG_COLL), AR_MODE);
+    else { const re = /[؀-ۿ](?:[؀-ۿ‏\s،]*[؀-ۿ])?/g; let m; while ((m = re.exec(chars))) t.setRangeFontName(m.index, m.index + m[0].length, { family: 'Readex Pro', style: t.fontName.style }); }
+  }
   t.fills = [paint(color)];
   const rtlText = o.dir === 'rtl' || (o.dir !== 'ltr' && AR && !mono);
   t.textAlignHorizontal = o.align || (rtlText ? 'RIGHT' : 'LEFT');
