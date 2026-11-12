@@ -70,7 +70,8 @@ Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted, and publish
 - Every row has its four frames (372 = 93 rows × 4).
 - Screenshots were looked at for at least one EN and one AR frame of each row group (Home rows 0–9, S12 rows 0, 1, 4, 5, 9, 11, Inbox rows 0, 3, 4, 6–8, Approval rows 0, 1, 4, 5, 7, Run rows 0, 1, 3, 5, 7, Ask rows 0, 1, 3, 4, 7, Board rows 0, 2, 3, Task detail rows 0, 3, Usage rows 0, 3, Settings rows 0, 2, Push rows 0, 1, 2). Problems seen were fixed in place: clipped sheet titles, an overflowing policy line, Arabic font overrides, Capsule Arabic labels, chat bubble widths, the desktop actions in the checklist, the Inbox badge on empty and answered states.
 - Screenshots are not committed: the session's network policy blocks figma.com, so images could not be downloaded. Node ids above lead to every frame.
-- Not checked: iPhone SE (375 × 667) fit, Dynamic Type sizes, VoiceOver order. These belong to the implementation task (DIW-303) or a later design pass.
+- **iPhone SE (375 × 667)**: page *11 · iPhone SE check* (section `44:164`) reflows the four densest screens (Home, Inbox, the Approval sheet, Run) to 375 × 667 in the four variants, with the bottom bars lifted and no Dynamic Island. Everything fits; the Approval sheet's title wraps to two lines and the content below the fold scrolls. Nothing needed a layout change.
+- Not checked: Dynamic Type sizes, VoiceOver order. These belong to the implementation task (DIW-303) or a later design pass.
 
 ## Builder
 
