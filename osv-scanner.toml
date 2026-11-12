@@ -82,3 +82,9 @@ name = "github.com/mattpolzin/OpenAPIKit"
 ecosystem = "SwiftURL"
 license.override = ["MIT"]
 reason = "OpenAPIKit LICENSE is MIT. OSV reports UNKNOWN."
+
+[[PackageOverrides]]
+name = "khroma"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "khroma ships an MIT license file; package.json omits the field so deps.dev/OSV report UNKNOWN. Transitive via mermaid (DIW-754)."

@@ -47,7 +47,10 @@ for (const path of files) {
       problems.push(`${path}:${index + 1}: Mermaid block is not closed`);
       continue;
     }
-    const body = lines.slice(index + 1, end).join("\n").trim();
+    const body = lines
+      .slice(index + 1, end)
+      .join("\n")
+      .trim();
     if (body.length === 0) {
       problems.push(`${path}:${index + 1}: Mermaid block is empty`);
       continue;
