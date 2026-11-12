@@ -1,6 +1,10 @@
 import {
   ApiErrorCode,
+  AutonomyMode,
   type Locale as ContractLocale,
+  PresetId,
+  Risk,
+  ScopeLevel,
   Severity,
   StatusBadge,
   ValidationMessage,
@@ -43,6 +47,22 @@ describe("@diwan/contracts keys have text in English and Arabic", () => {
   it.each(Severity.options)("severity %s has a label and a group label", (severity) => {
     expectText(`severity.${severity}`);
     expectText(`severityGroup.${severity}`);
+  });
+
+  it.each(AutonomyMode.options)("mode %s", (mode) => {
+    expectText(`mode.${mode}`);
+  });
+
+  it.each(PresetId.options)("preset %s", (preset) => {
+    expectText(`preset.${preset}`);
+  });
+
+  it.each(Risk.options)("risk %s", (risk) => {
+    expectText(`risk.${risk}`);
+  });
+
+  it.each(ScopeLevel.options)("scope level %s", (level) => {
+    expectText(`scope.${level}`);
   });
 
   it.each([...settingsCatalog.values()].map((setting) => setting.descriptionKey))(
@@ -91,6 +111,19 @@ describe("@diwan/contracts keys have text in English and Arabic", () => {
       (key) => key.startsWith("error.") || key.startsWith("status."),
     );
     for (const key of catalogKeys) expect(codes.has(key), key).toBe(true);
+  });
+
+  it("has no mode.*, preset.*, risk.* or scope.* key left over from a removed value", () => {
+    const values = new Set<string>([
+      ...AutonomyMode.options.map((mode) => `mode.${mode}`),
+      ...PresetId.options.map((preset) => `preset.${preset}`),
+      ...Risk.options.map((risk) => `risk.${risk}`),
+      ...ScopeLevel.options.map((level) => `scope.${level}`),
+    ]);
+    const catalogKeys = Object.keys(catalogs.en).filter((key) =>
+      /^(mode|preset|risk|scope)\./.test(key),
+    );
+    for (const key of catalogKeys) expect(values.has(key), key).toBe(true);
   });
 
   it("has the same locales as the API", () => {
