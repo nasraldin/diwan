@@ -16,7 +16,7 @@ Read-only list with Accept all / Discard; editing deferred to desktop.
 
 ## Design (Figma — Desktop App › 02b · Plan proposal (S11))
 Section `120:2089`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
-- Review: a dependency graph (P-1 → P-2 and P-3 → P-4 and P-5 → P-6), two warnings (infra/** needs Security review; overlap in src/billing runs one after the other) and six proposed tasks, each with *Accept* and *Remove*
+- Review: a dependency graph (P-1 → P-3; P-2 and P-3 → P-4; P-2 → P-5; P-4 → P-6). P-1 and P-2 have no dependencies, so the dispatcher can start both once the plan is accepted (F1; changed in DIW-012), two warnings (infra/** needs Security review; overlap in src/billing runs one after the other) and six proposed tasks, each with *Accept* and *Remove*
 - Edit a task inline: P-3 is selected in the graph and its row expands into acceptance criteria, labels and expected paths
 - More actions (⋯): *Re-plan with notes*, *Copy plan as Markdown*, *Open in the Assistant*
 - Re-plan with notes: a dialog with the notes field and the estimated cost; the current plan stays until the new one is ready

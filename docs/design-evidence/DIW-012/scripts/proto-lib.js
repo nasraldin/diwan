@@ -14,7 +14,7 @@
 //
 // Spec (see flows.js):
 //   { key:'F0', title:'First run', platform:'Desktop', page:'1:12',
-//     steps:[ { src:'<EN·Light source frame id>', hots:[ { node:'<EN·Light node id>' | name:'<layer name>',
+//     steps:[ { src:'<EN·Light source frame id>', hots:[ { node:'<EN·Light node id>' | name:'<layer name>' | frame:true,
 //               to:<step index> | { step:<i>, lang:'other' }, trigger:'click'|'longpress'|'drag'|{ keys:[...] },
 //               tr:'auto'|'dissolve'|'smart'|'up' } ],
 //               after:{ ms:1500, to:<i> }, keys:[ { keys:[91,75], to:<i> } ] } ],
@@ -46,10 +46,11 @@ async function hotIn(enFrame, h){
   if (h.node) { const n = await figma.getNodeByIdAsync(h.node); if (!n) throw new Error('hot ' + h.node + ' missing'); return n; }
   const n = enFrame.findOne(x => x.name === h.name); if (!n) throw new Error('hot "' + h.name + '" not in ' + enFrame.name); return n;
 }
-function match(enFrame, enNode, vFrame, mirror){
+function match(enFrame, enNode, vFrame, mirror, textHint){
   if (vFrame === enFrame) return { node: enNode, d: 0 };
   const c0 = relCenter(enFrame, enNode, false);
-  const cands = deep(vFrame).filter(x => x.type === enNode.type && x.name === enNode.name);
+  let cands = deep(vFrame).filter(x => x.type === enNode.type && x.name === enNode.name);
+  if (textHint) cands = cands.filter(x => (x.type === 'TEXT' ? [x] : deep(x).filter(t => t.type === 'TEXT')).some(t => t.characters.includes(textHint)));
   let best = null, bd = 9;
   for (const c of cands){ const r = relCenter(vFrame, c, mirror); const d = Math.hypot(r.cx - c0.cx, r.cy - c0.cy); if (d < bd){ bd = d; best = c; } }
   if (!best) throw new Error('no match for "' + enNode.name + '" in ' + vFrame.name);
@@ -79,8 +80,9 @@ async function clone(spec, lang, theme){
     const S = await variantSource(E, lang, theme);
     const hots = [];
     for (let k = 0; k < (s.hots || []).length; k++){
+      if (s.hots[k].frame){ hots.push({ k, path: [], d: 0 }); continue; } // the whole frame is the hotspot
       const en = await hotIn(E, s.hots[k]);
-      const m = match(E, en, S, lang === 'AR');
+      const m = match(E, en, S, lang === 'AR', lang === 'AR' ? s.hots[k].ar : null); // `ar`: text that tells the Arabic layer apart
       if (m.d > 0.06) warn.push('step ' + i + ' hot ' + k + ' matched at distance ' + m.d.toFixed(3) + ' in ' + S.name);
       hots.push({ k, path: pathOf(S, m.node), d: +m.d.toFixed(3) });
     }
@@ -138,15 +140,16 @@ async function wire(spec){
         if (!n || !target) { report.push(v + ': step ' + i + ' hot ' + k + ' unresolved'); return; }
         const list = byNode.get(n) || []; list.push({ trigger: trig(h.trigger), actions: [nav(target.node, transitionFor(F, target.node, h.tr || 'auto'))] }); byNode.set(n, list);
       });
+      const own = byNode.get(F) || []; byNode.delete(F);
       for (const [n, list] of byNode){ await n.setReactionsAsync(list); links += list.length; }
-      const fr = [];
+      const fr = [...own];
       if (s.after) fr.push({ trigger: { type: 'AFTER_TIMEOUT', timeout: s.after.ms }, actions: [nav(r[s.after.to].node, transitionFor(F, r[s.after.to].node, s.after.tr || 'auto'))] });
       for (const k of (s.keys || [])) fr.push({ trigger: trig({ keys: k.keys }), actions: [nav(r[k.to].node, transitionFor(F, r[k.to].node, k.tr || 'auto'))] });
       await F.setReactionsAsync(fr); links += fr.length;
     }
     starts.push({ nodeId: r[0].node.id, name: flowName(spec, lang, theme) });
     const last = r[spec.steps.length - 1].node;
-    try { last.annotations = [{ label: 'End of the wired ' + spec.key + ' flow (DIW-012). Not drawn yet: ' + spec.gap }]; } catch (e) { report.push(v + ': annotation failed: ' + e.message); }
+    try { last.annotations = spec.gap ? [{ label: 'End of the wired ' + spec.key + ' flow (DIW-012). Not drawn yet: ' + spec.gap }] : []; } catch (e) { report.push(v + ': annotation failed: ' + e.message); }
     report.push(v + ': ' + spec.steps.length + ' frames, ' + links + ' links, start ' + r[0].node.id);
   }
   page.flowStartingPoints = starts;
