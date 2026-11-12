@@ -57,7 +57,7 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Format, build, lint, typecheck and tests | Enforced in CI | `verify` job |
 | Code owners cover the agent rules, the model policy, the governance checks and CI | Enforced in CI (the file); **not enforced** as a review rule | `pnpm check:governance` checks that [`CODEOWNERS`](../../.github/CODEOWNERS) lists them. It requires a review only once `main` is protected ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)) |
 | CI must pass before merge; no direct pushes to `main` | **Not enforced** | Nothing yet. The owner protects `main` when the repository becomes public ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)); until then the maintainer merges by hand |
-| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. The `security` job runs a pinned `gitleaks` history scan with `.gitleaks.toml`. Push protection still waits on the plan (DIW-745 / DIW-748) |
+| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. The `security` job runs a pinned `gitleaks` history scan with `.gitleaks.toml`. GitHub push protection waits on the public-repository checklist ([branch protection §3](branch-protection.md#3-secret-scanning-and-push-protection-diw-745); DIW-745 / DIW-748) |
 | No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `verify` job (DIW-746); the `security` job also runs a pinned `osv-scanner` with `osv-scanner.toml` |
 | Dependency licences stay on the allowlist | Enforced in CI | `osv-scanner --licenses` against `config/license-allowlist.txt` in the `security` job |
 | Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `security` job |
@@ -83,11 +83,12 @@ Two separate things have to be true before the allowlist is a real control: noth
 
 **Owner decision, 11 November 2026:** the repository will be made public, and `main` is protected at that moment. Until then the maintainer works alone and merges by hand, and accepts that nothing blocks a direct push.
 
-When the repository is public:
+When the repository is public, follow the step-by-step checklist in [branch protection](branch-protection.md):
 
 1. Protect `main`: require a pull request, the `verify`, `security` and `swift client` checks, and review from code owners; block force-pushes and deletion; apply the rule to administrators too.
 2. [`CODEOWNERS`](../../.github/CODEOWNERS) names the maintainer as owner of the agent rules, the model policy, the governance checks and CI, so a change to any of them needs the maintainer's review.
 3. Agents push with their own GitHub identity, never the maintainer's. GitHub does not let an author approve their own pull request, so while agents push as the maintainer, "requires review" either blocks every pull request or has to be bypassed. With a separate identity, only the maintainer can approve and merge.
+4. Enable GitHub secret scanning and push protection (DIW-745).
 
 Contributors do not need an agent identity: their agents push to their own fork under their own account, and the pull request is reviewed like any other.
 
@@ -150,14 +151,14 @@ When several agents work at once:
 - instruction files name only root `pnpm` scripts that exist;
 - the policy file is valid and fails closed;
 - local Markdown links resolve;
-- every Mermaid block starts with a known diagram type, and the [architecture index](../architecture/README.md) lists every diagram page;
+- every Mermaid block starts with a known diagram type, and the [architecture index](../architecture/README.md) lists every diagram page (parsing is a separate step: `pnpm check:mermaid`, DIW-754);
 - the [data diagram](../architecture/data.md) names the latest migration in `apps/server/drizzle`;
 - every platform specification links its diagram, and every platform task is complete and has a row in the [traceability map](../architecture/traceability.md);
 - the platform plan's task graph is complete and acyclic, and matches the [docs/15](../15-roadmap-and-tasks.md) backlog;
 - no plan requires a third-party skill;
 - no tracked file holds a credential in a well-known format ([secure development §4](secure-development.md#4-controls-in-the-order-they-become-necessary)).
 
-CI runs it in the `verify` job. These checks prove the files are consistent. They do not prove that an agent obeys them, and they cannot stop an agent that has write access.
+CI runs it in the `verify` job, then `pnpm check:mermaid`, which parses every fenced Mermaid diagram with a pinned `mermaid` (needs `pnpm install`; the keyword check above stays dependency-free). These checks prove the files are consistent. They do not prove that an agent obeys them, and they cannot stop an agent that has write access.
 
 ### Policy tests
 

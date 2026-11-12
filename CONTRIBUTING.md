@@ -41,7 +41,7 @@ Server tests start an embedded Postgres by themselves, so you don't need Docker 
 From [AGENTS.md §6](AGENTS.md#6-definition-of-done), which applies to people too:
 
 - Tests added or updated, and passing locally and in CI.
-- Lint and typecheck clean; `pnpm check:governance` clean.
+- Lint and typecheck clean; `pnpm check:governance` and `pnpm check:mermaid` clean.
 - UI changes: EN-LTR and AR-RTL snapshots updated, no hard-coded strings, and CSS logical properties only.
 - Every new or changed string passes the checklist in [docs/19 §6](docs/19-voice-and-copy.md) in both languages.
 - Docs, [architecture diagrams](docs/architecture/README.md) and the [glossary](docs/glossary.md) updated where needed.

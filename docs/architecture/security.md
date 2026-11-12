@@ -126,9 +126,9 @@ flowchart LR
   rules["AGENTS.md and adapters<br/>advisory"]
   preflight["Model policy and preflight<br/>advisory: identity is self-reported"]
   branch["Task branch"]
-  ci["CI: verify, governance,<br/>dependency audit, security<br/>(gitleaks, osv, licences,<br/>actionlint, zizmor, shellcheck,<br/>hadolint, DCO)<br/>enforced on the pull request"]
+  ci["CI: verify, governance,<br/>Mermaid parse, dependency audit,<br/>security (gitleaks, osv, licences,<br/>actionlint, zizmor, shellcheck,<br/>hadolint, DCO); CodeQL when public<br/>enforced on the pull request"]
   review["Maintainer review and merge<br/>by hand"]
-  main["main<br/>not protected: DIW-748"]
+  main["main<br/>not protected: DIW-748<br/>(checklist: branch-protection.md)"]
   launcher["Trusted launcher identity<br/>planned · DIW-749"]
 
   maintainer --> launch
