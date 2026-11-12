@@ -95,11 +95,14 @@ Before asking for review, read your own diff as a reviewer would and fix what yo
 
 ## 8. Before you open or update a pull request
 
-- `pnpm verify` passes locally, or the pull request says which part could not run and why.
+Do **not** open a pull request until every item below is true. Agents treat this as a hard gate ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)).
+
+- `pnpm verify` passes locally, or the pull request says which part could not run and why (never claim a check passed unless it ran).
 - `pnpm check:governance` and `pnpm check:mermaid` pass when you changed docs, agent instructions, the policy or a Mermaid diagram.
-- Tests cover the new behaviour, including the failure paths, not only the happy path.
+- Tests cover the new behaviour, including the failure paths, not only the happy path. A timed-out or failing test is fixed at the root cause (budget, race, hook, code) — not re-run until green and ignored.
 - Docs, the [glossary](../glossary.md) and the [architecture diagrams](../architecture/README.md) match the change.
-- The self-review in [§7](#7-self-review) is done.
+- The self-review in [§7](#7-self-review) is done and every finding is fixed.
+- **SonarQube (when configured):** every issue and Quality Gate failure introduced on new code is cleared by fixing the code — no `NOSONAR`, no rule suppressions, no "fix after the PR". Push the branch, run a local scanner and/or wait for the `sonarqube` CI job, then open or update the PR only when the branch is clean ([sonarqube.md](sonarqube.md#5-agents-before-a-pull-request)).
 
 ## 9. Task lifecycle
 
@@ -109,6 +112,7 @@ A task is **done** when all of these hold:
 
 - [ ] It follows the approved architecture, or the deviation is recorded in an ADR.
 - [ ] Every acceptance criterion has evidence, and the tests, lint, type-check, `pnpm check:governance` and `pnpm check:mermaid` pass in CI.
+- [ ] SonarQube (when configured) Quality Gate is green for the change; no new open issues left for a follow-up.
 - [ ] Security and authorisation rules for the boundaries it touches are tested.
 - [ ] The self-review is done and what it found is fixed.
 - [ ] Contracts other components use are unchanged, or the task approved the change and every caller is updated.

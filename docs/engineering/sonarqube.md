@@ -42,3 +42,27 @@ Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` ([action prerequi
 ## 4. What this does not replace
 
 CodeQL (DIW-747), Diwan Semgrep rules, gitleaks, and osv-scanner stay the repository’s CI security gates. SonarQube is an additional quality and security dashboard; do not drop those controls when Sonar is green.
+
+## 5. Agents: before a pull request
+
+When `SONAR_PROJECT_KEY` (and `SONAR_TOKEN`) are set, every agent session that changes product or tooling code must treat Sonar as a **hard gate before opening a PR** ([AGENTS.md §3](../../AGENTS.md#3-how-to-work), [engineering standards §8](engineering-standards.md#8-before-you-open-or-update-a-pull-request)):
+
+1. Finish the change, run `pnpm verify`, and self-review.
+2. Push the task branch (without opening a PR yet), or run a local scan against the same project key and host.
+3. Clear every **new-code** finding the change introduces: bugs, vulnerabilities, code smells, security hotspots, and Quality Gate failures (including new-code duplication and coverage when the gate tracks them).
+4. Fix findings by correcting the code. Do **not** use `NOSONAR`, rule suppressions, skipped tests, or "open the PR and fix Sonar later".
+5. Open or mark the pull request ready only when the branch’s new-code analysis is clean (CI `sonarqube` job and/or local scanner + project UI).
+
+Local scan (same scope as CI; use Node 24 for the scanner when the repo `.nvmrc` is newer — see the workflow):
+
+```bash
+# Token and host from the owner’s environment (never commit them).
+sonar-scanner \
+  -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
+  -Dsonar.host.url="$SONAR_HOST_URL" \
+  -Dsonar.token="$SONAR_TOKEN"
+```
+
+If Sonar is not configured yet, say so in the PR and still meet the same bar through `pnpm verify` and the engineering standards (complexity, await-in-loop, encoding, duplication, and the rest).
+
+Owner tip: set a Sonar Quality Gate that fails on new issues and require the `sonarqube` check (once it has reported successfully) under branch protection when `main` is protected ([branch protection](branch-protection.md)). Until then this gate is **advisory for merge** but **mandatory for agents before they open a PR**.
