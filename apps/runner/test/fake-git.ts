@@ -2,8 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 
-/** The real Git on a fixed path (tests may put a fake one first on PATH later). */
-const REAL_GIT = "/usr/bin/git";
+import { REAL_GIT } from "./real-git.js";
 
 export interface FakeGit {
   /** The folder holding the fake `git`; put first on PATH with {@link withPathFirst}. */

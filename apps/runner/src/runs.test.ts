@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { devNull, homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FakeAdapter, emit } from "../test/fake-adapter.js";
 import { fakeGit, withPathFirst } from "../test/fake-git.js";
+import { REAL_GIT } from "../test/real-git.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
 import { type GitCall, HardenedGit } from "./git.js";
 import { FileKeyStore, KeyStoreError } from "./keystore.js";
@@ -1352,13 +1352,12 @@ describe("RunManager", () => {
           `${STARTED} require('node:fs').writeFileSync('refund.ts', ''); ${WRITE_HANDOFF} ${SUCCEEDED}`,
       );
       // A git on PATH that records the environment it was given, then runs the real git.
-      const realGit = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
       const wrapper = join(home.root, "wrapper");
       await mkdir(wrapper);
       const seen = join(wrapper, "env.txt");
       await writeFile(
         join(wrapper, "git"),
-        `#!/bin/sh\necho "ARGS $*" >> '${seen}'\nenv >> '${seen}'\necho --- >> '${seen}'\nexec '${realGit}' "$@"\n`,
+        `#!/bin/sh\necho "ARGS $*" >> '${seen}'\nenv >> '${seen}'\necho --- >> '${seen}'\nexec '${REAL_GIT}' "$@"\n`,
         { mode: 0o755 },
       );
       const path = process.env["PATH"];

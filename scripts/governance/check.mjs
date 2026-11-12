@@ -9,20 +9,17 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { GIT } from "./git-path.mjs";
 import { validatePolicy } from "./policy.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 
 /** Every file Git would commit: tracked, plus new files that are not ignored. */
-const files = execFileSync(
-  "/usr/bin/git",
-  ["ls-files", "--cached", "--others", "--exclude-standard"],
-  {
-    cwd: root,
-    encoding: "utf8",
-  },
-)
+const files = execFileSync(GIT, ["ls-files", "--cached", "--others", "--exclude-standard"], {
+  cwd: root,
+  encoding: "utf8",
+})
   .split("\n")
   .filter((path) => path.length > 0 && existsSync(join(root, path)));
 const markdown = files.filter((path) => path.endsWith(".md") || path.endsWith(".mdc"));

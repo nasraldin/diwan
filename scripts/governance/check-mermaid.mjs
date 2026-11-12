@@ -11,6 +11,8 @@ import module from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { GIT } from "./git-path.mjs";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const stub = new URL("./dompurify-stub.mjs", import.meta.url).href;
 
@@ -26,14 +28,10 @@ module.registerHooks({
 const mermaid = (await import("mermaid")).default;
 mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
 
-const files = execFileSync(
-  "/usr/bin/git",
-  ["ls-files", "--cached", "--others", "--exclude-standard"],
-  {
-    cwd: root,
-    encoding: "utf8",
-  },
-)
+const files = execFileSync(GIT, ["ls-files", "--cached", "--others", "--exclude-standard"], {
+  cwd: root,
+  encoding: "utf8",
+})
   .split("\n")
   .filter((path) => path.length > 0 && existsSync(join(root, path)))
   .filter((path) => path.endsWith(".md") || path.endsWith(".mdc"));
