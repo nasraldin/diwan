@@ -35,17 +35,28 @@ Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark** (columns at x
 - **Copy.** “Change request”, never “PR”, including where library defaults said “PR #48” (Push Notification, Bottom Sheet, Swipe Row and Notification Item text was overridden). Arabic lines that start with a Latin key or name start with U+200F; dollar amounts in Arabic text are isolated (U+2066 … U+2069), [19 §4](../../19-voice-and-copy.md#4-arabic--العربية). No Arabic prefix is joined to a Latin word.
 - **Status bar, Dynamic Island cut-out and home indicator** are system chrome, drawn with colour variables (there is no library part for them).
 
-## Library follow-ups (not changed here)
+## Library changes (12 November 2026, waiting for a publish)
 
-- No **Face ID** icon (`Icon/Face ID`).
-- **Push Notification**, **Notification Item** and **Swipe Row** have fixed text per variant, and their English defaults say “PR #48”. They need text properties (with Arabic ones) and change-request copy.
-- **Bottom Sheet**: default title “Merge PR #48”; the content slot is a fixed-height placeholder (no slot component); the title does not wrap by default.
+Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted. They reach the iOS file only after the library is published.
+
+- **Live Activity** (`93:1209`): `Direction=LTR/RTL` (8 variants). The RTL variants are mirrored, set the Language mode to Arabic and carry Arabic copy for every state. New text properties: Key, Title, Title AR, Meta, Meta AR. The status pill and action button were solid white with white text (their 14% opacity had been lost); they are translucent again. “PR #51” became “Change request #51”.
+- **Dynamic Island** (`93:1249`): `Direction=LTR/RTL` (4 variants), text properties Key, Activity, Activity AR, Meta, Meta AR, Action, Action AR; the Pause button is translucent again.
+- **Widget** (`93:1306`): `Direction=LTR/RTL` (6 variants) with Arabic copy; the Lock Screen widget is translucent white again (it rendered as a blank white card); the Medium widget's rows fit its 170 pt height; “Merge PR #48” became “Merge change request #48”.
+- **Status Bar** (new, `392:1340`): Style Default / On dark × Direction LTR / RTL, 402 × 54 with the Dynamic Island cut-out and a Time text property.
+- **Home Indicator** (new, `392:1345`): Style Default / On dark.
+- **Icon/Face ID** (new, page *Icons*, `391:6418`): 20 × 20, 1.25 stroke, `icon/default`. Bottom Sheet's *Approve with Face ID* now uses it instead of Icon/Fingerprint.
+- **Bottom Sheet**: the title fills and wraps; default title “Merge change request #48” / «دمج طلب التغيير #48».
+- **Swipe Row**, **Push Notification** and **Notification Item** (page *Notifications*): English defaults say “change request”, not “PR”.
+- **Inline Alert** (page *Feedback & Overlays*): the title fills and wraps in every variant.
+- **Task Card** (page *Cards*): `State=Dragging` now uses the ID and Title properties like the other states.
+
+## Library follow-ups still open
+
+- **Push Notification** and **Notification Item** have fixed text per variant (no text properties); their copy is set by overriding the text layers.
+- **Bottom Sheet**: the content slot is a fixed-height placeholder, not a slot component.
 - **Chat Bubble** wraps at 420 px and its max width cannot be overridden in an instance: on iPhone the message is resized to 290 px.
 - **Checklist Item** has no read-only (no action) variant for iPhone.
-- There is no iOS **status bar / home indicator** part.
-- **Live Activity**, **Dynamic Island** and **Widget** have no RTL variants and no Arabic text properties. Their Arabic frames cannot be drawn from the library, so S13's Live Activity, Dynamic Island and widget rows (page 08) wait for them.
-- **Inline Alert**: the title hugs its text and runs past a narrow card. Every instance in this file has its title set to fill and wrap; the library should do this.
-- **Task Card** `State=Dragging` ignores the ID and title it is given: the lifted card in the Board move menu is a Queued card with a shadow and a small tilt.
+
 
 ## Pitfalls
 
