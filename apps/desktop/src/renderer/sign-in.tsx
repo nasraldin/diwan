@@ -1,12 +1,5 @@
 import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, LogoSymbol, TextField } from "@diwan/ui";
-import {
-  type KeyboardEvent,
-  type SyntheticEvent,
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { type SyntheticEvent, useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../main/api.js";
 import logo from "./assets/logo-symbol-96.svg";
@@ -18,7 +11,7 @@ import "./sign-in.css";
 import { type PasskeyFailure, getPasskey, platformAuthenticatorAvailable } from "./webauthn.js";
 
 /** The language switch in the top end corner of the brand screens (S12). */
-function CornerLanguage({ className }: { className: string }): React.JSX.Element {
+function CornerLanguage({ className }: Readonly<{ className: string }>): React.JSX.Element {
   const { t, locale, setLocale } = useT();
   return (
     <div className={className}>
@@ -41,13 +34,13 @@ export function UnreachableSurface({
   message,
   onRetry,
   onChangeServer,
-}: {
+}: Readonly<{
   /** i18n key of what is wrong. */
   message: string;
   onRetry: () => void;
   /** Only while signed out on a server. */
   onChangeServer: (() => void) | null;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   return (
     <div className="dw-centre">
@@ -74,9 +67,9 @@ export function UnreachableSurface({
 /** While the embedded control plane starts (or after it failed): what it is doing, and retry. */
 export function StartingSurface({
   status,
-}: {
+}: Readonly<{
   status: ControlPlaneStatus | null;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   const failed = status?.phase === "failed";
   return (
@@ -168,6 +161,9 @@ export function initialSignInState(
   reason: "expired" | "locked" | null,
   passkeyHere = true,
 ): SignInState {
+  let notice: Notice | null = null;
+  if (reason === "locked") notice = { key: "error.session_locked", tone: "info" };
+  else if (reason === "expired") notice = { key: "error.unauthorized", tone: "info" };
   return {
     touchId: null,
     passkeyHere,
@@ -175,52 +171,60 @@ export function initialSignInState(
     twoStep: false,
     pending: null,
     fieldError: null,
-    notice:
-      reason === "locked"
-        ? { key: "error.session_locked", tone: "info" }
-        : reason === "expired"
-          ? { key: "error.unauthorized", tone: "info" }
-          : null,
+    notice,
     lock: null,
   };
 }
 
 const failure = (key: string): Notice => ({ key, tone: "error" });
 
-/** What a refused attempt shows, and where. */
-function refused(
-  state: SignInState,
-  attempt: Attempt,
-  reason: SignInFailure,
-  now: number,
+function refusedPasskey(
+  settled: SignInState,
+  reason: Extract<SignInFailure, { passkey: string }>,
 ): SignInState {
-  const settled: SignInState = { ...state, pending: null, fieldError: null, notice: null };
-  if ("passkey" in reason) {
-    // No platform authenticator after all (Touch ID turned off): offer the password only.
-    if (reason.passkey === "unavailable") {
-      return {
-        ...settled,
-        touchId: false,
-        mode: "password",
-        notice: failure("signIn.passkeyFailed"),
-      };
-    }
-    return { ...settled, notice: failure("signIn.passkeyFailed") };
-  }
-  const { code, retryAfterSeconds } = reason;
-  if (code === "too_many_attempts" && retryAfterSeconds !== null && retryAfterSeconds > 0) {
+  // No platform authenticator after all (Touch ID turned off): offer the password only.
+  if (reason.passkey === "unavailable") {
     return {
       ...settled,
-      // As in Figma's Locked state: back to the Touch ID buttons when this Mac has Touch ID.
-      mode:
-        attempt === "password" && state.touchId === true && state.passkeyHere
-          ? "touchId"
-          : state.mode,
-      lock: {
-        until: now + retryAfterSeconds * 1000,
-        minutes: Math.max(1, Math.ceil(retryAfterSeconds / 60)),
-      },
+      touchId: false,
+      mode: "password",
+      notice: failure("signIn.passkeyFailed"),
     };
+  }
+  return { ...settled, notice: failure("signIn.passkeyFailed") };
+}
+
+function lockedAfterTooMany(
+  settled: SignInState,
+  state: SignInState,
+  attempt: Attempt,
+  retryAfterSeconds: number,
+  now: number,
+): SignInState {
+  return {
+    ...settled,
+    // As in Figma's Locked state: back to the Touch ID buttons when this Mac has Touch ID.
+    mode:
+      attempt === "password" && state.touchId === true && state.passkeyHere
+        ? "touchId"
+        : state.mode,
+    lock: {
+      until: now + retryAfterSeconds * 1000,
+      minutes: Math.max(1, Math.ceil(retryAfterSeconds / 60)),
+    },
+  };
+}
+
+function refusedApiCode(
+  settled: SignInState,
+  state: SignInState,
+  attempt: Attempt,
+  code: string,
+  retryAfterSeconds: number | null,
+  now: number,
+): SignInState {
+  if (code === "too_many_attempts" && retryAfterSeconds !== null && retryAfterSeconds > 0) {
+    return lockedAfterTooMany(settled, state, attempt, retryAfterSeconds, now);
   }
   if (code === "no_passkey") {
     // The account has no passkey, so Touch ID cannot sign in: stop offering it.
@@ -234,69 +238,105 @@ function refused(
   }
   if (code === "totp_required" && attempt === "password") {
     // The password was right; this new device also needs the two-step code.
-    // The code field appears under it, focused, with its helper saying where the code comes from.
     return { ...settled, mode: "password", twoStep: true };
   }
-  if (code === "unauthorized" && attempt === "password") {
-    // With the code asked for, the password was already accepted: the code is what is wrong.
-    return {
-      ...settled,
-      fieldError: state.twoStep ? "validation.twoStepCodeWrong" : "signIn.wrongPassword",
-    };
-  }
-  if (code === "unauthorized" && attempt === "recovery") {
-    return { ...settled, fieldError: "signIn.wrongRecoveryCode" };
-  }
-  if (code === "bad_request" && attempt === "recovery") {
-    return { ...settled, fieldError: "validation.recoveryCode" };
-  }
-  if ((code === "unauthorized" || code === "not_found") && attempt === "passkey") {
-    return { ...settled, notice: failure("signIn.passkeyNotRecognised") };
-  }
-  if (code === "bad_request" && attempt === "passkey") {
-    return { ...settled, notice: failure("signIn.passkeyFailed") };
-  }
+  const field = fieldErrorFor(attempt, code, state.twoStep);
+  if (field !== null) return { ...settled, fieldError: field };
+  const notice = noticeFor(attempt, code);
+  if (notice !== null) return { ...settled, notice: failure(notice) };
   return { ...settled, notice: failure(`error.${code}`) };
 }
 
-export function signInReducer(state: SignInState, action: SignInAction): SignInState {
-  switch (action.type) {
-    case "available":
-      // Touch ID first when this Mac has it and a passkey of the owner's is bound to it;
-      // otherwise straight to the password.
-      return {
-        ...state,
-        touchId: action.touchId,
-        mode:
-          state.mode === "password" && !state.twoStep && action.touchId && state.passkeyHere
-            ? "touchId"
-            : state.mode,
-      };
-    case "mode":
-      if (state.pending !== null) return state;
-      if (action.mode === "touchId" && state.touchId !== true) return state;
-      return {
-        ...state,
-        mode: action.mode,
-        // Leaving the password asks for it again, so the code is asked for again too.
-        twoStep: action.mode === "password" ? state.twoStep : false,
-        fieldError: null,
-        notice: state.notice?.tone === "info" ? state.notice : null,
-      };
-    case "start":
-      return { ...state, pending: action.attempt, fieldError: null, notice: null };
-    case "cancelled":
-      // The owner closed the Touch ID sheet: back to the Touch ID state, quietly.
-      return { ...state, pending: null };
-    case "failed":
-      return refused(state, action.attempt, action.failure, action.now);
-    case "edited":
-      return state.fieldError === null ? state : { ...state, fieldError: null };
-    case "tick":
-      return state.lock !== null && action.now >= state.lock.until
-        ? { ...state, lock: null }
-        : state;
+function fieldErrorFor(
+  attempt: Attempt,
+  code: string,
+  twoStep: boolean,
+): SignInState["fieldError"] {
+  if (code === "unauthorized" && attempt === "password") {
+    // With the code asked for, the password was already accepted: the code is what is wrong.
+    return twoStep ? "validation.twoStepCodeWrong" : "signIn.wrongPassword";
   }
+  if (code === "unauthorized" && attempt === "recovery") return "signIn.wrongRecoveryCode";
+  if (code === "bad_request" && attempt === "recovery") return "validation.recoveryCode";
+  return null;
+}
+
+function noticeFor(attempt: Attempt, code: string): string | null {
+  if ((code === "unauthorized" || code === "not_found") && attempt === "passkey") {
+    return "signIn.passkeyNotRecognised";
+  }
+  if (code === "bad_request" && attempt === "passkey") return "signIn.passkeyFailed";
+  return null;
+}
+
+/** What a refused attempt shows, and where. */
+function refused(
+  state: SignInState,
+  attempt: Attempt,
+  reason: SignInFailure,
+  now: number,
+): SignInState {
+  const settled: SignInState = { ...state, pending: null, fieldError: null, notice: null };
+  if ("passkey" in reason) return refusedPasskey(settled, reason);
+  return refusedApiCode(settled, state, attempt, reason.code, reason.retryAfterSeconds, now);
+}
+
+function availableMode(state: SignInState, touchId: boolean): SignInMode {
+  // Touch ID first when this Mac has it and a passkey of the owner's is bound to it;
+  // otherwise straight to the password.
+  if (state.mode === "password" && !state.twoStep && touchId && state.passkeyHere) return "touchId";
+  return state.mode;
+}
+
+function reduceMode(state: SignInState, mode: SignInMode): SignInState {
+  if (state.pending !== null) return state;
+  if (mode === "touchId" && state.touchId !== true) return state;
+  return {
+    ...state,
+    mode,
+    // Leaving the password asks for it again, so the code is asked for again too.
+    twoStep: mode === "password" ? state.twoStep : false,
+    fieldError: null,
+    notice: state.notice?.tone === "info" ? state.notice : null,
+  };
+}
+
+function clearLockIfDue(state: SignInState, now: number): SignInState {
+  if (state.lock === null || now < state.lock.until) return state;
+  return { ...state, lock: null };
+}
+
+const signInHandlers: {
+  [K in SignInAction["type"]]: (
+    state: SignInState,
+    action: Extract<SignInAction, { type: K }>,
+  ) => SignInState;
+} = {
+  available: (state, action) => ({
+    ...state,
+    touchId: action.touchId,
+    mode: availableMode(state, action.touchId),
+  }),
+  mode: (state, action) => reduceMode(state, action.mode),
+  start: (state, action) => ({
+    ...state,
+    pending: action.attempt,
+    fieldError: null,
+    notice: null,
+  }),
+  // The owner closed the Touch ID sheet: back to the Touch ID state, quietly.
+  cancelled: (state) => ({ ...state, pending: null }),
+  failed: (state, action) => refused(state, action.attempt, action.failure, action.now),
+  edited: (state) => (state.fieldError === null ? state : { ...state, fieldError: null }),
+  tick: (state, action) => clearLockIfDue(state, action.now),
+};
+
+export function signInReducer(state: SignInState, action: SignInAction): SignInState {
+  const handle = signInHandlers[action.type] as (
+    state: SignInState,
+    action: SignInAction,
+  ) => SignInState;
+  return handle(state, action);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -313,7 +353,7 @@ export function SignIn({
   ownerName,
   passkeyHere,
   host,
-}: {
+}: Readonly<{
   reason: "expired" | "locked" | null;
   /** The owner's preferred name from the last sign-in on this Mac, if any. */
   ownerName: string | null;
@@ -321,7 +361,7 @@ export function SignIn({
   passkeyHere: boolean;
   /** The server's host on a server connection; null when Diwan runs on this Mac. */
   host: string | null;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   const [state, dispatch] = useReducer(signInReducer, null, () =>
     initialSignInState(reason, passkeyHere),
@@ -370,11 +410,11 @@ export function SignIn({
     if (state.fieldError !== null) fieldRef.current?.select();
   }, [state.fieldError]);
 
-  const setMode = (mode: SignInMode) => {
+  const setMode = useCallback((mode: SignInMode) => {
     movedByOwner.current = true;
     setRevealed(false);
     dispatch({ type: "mode", mode });
-  };
+  }, []);
 
   const locked = state.lock !== null;
   const busy = state.pending !== null;
@@ -382,33 +422,7 @@ export function SignIn({
   const signInWithTouchId = async () => {
     if (busy) return;
     dispatch({ type: "start", attempt: "passkey" });
-    const failed = (reason: SignInFailure) => {
-      dispatch({ type: "failed", attempt: "passkey", failure: reason, now: Date.now() });
-    };
-    // A bridge call that throws (the main process refused or went away) ends the attempt.
-    const internal = { code: "internal" as const, retryAfterSeconds: null };
-    const options = await desktop.session.passkeySignInOptions().catch((error: unknown) => {
-      console.error("passkey sign-in options failed", error);
-      return { ok: false as const, ...internal, issues: [] };
-    });
-    if (!options.ok) {
-      failed(options);
-      return;
-    }
-    const assertion = await getPasskey(options.options);
-    if (!assertion.ok) {
-      if (assertion.failure === "cancelled") dispatch({ type: "cancelled" });
-      else failed({ passkey: assertion.failure === "exists" ? "failed" : assertion.failure });
-      return;
-    }
-    // Signed in: the app leaves this screen when the session changes.
-    const outcome = await desktop.session
-      .signInWithPasskey(assertion.value)
-      .catch((error: unknown) => {
-        console.error("passkey sign-in failed", error);
-        return { ok: false as const, ...internal };
-      });
-    if (!outcome.ok) failed(outcome);
+    await runPasskeySignIn(dispatch);
   };
 
   const submit = async (event: SyntheticEvent, attempt: "password" | "recovery") => {
@@ -428,14 +442,197 @@ export function SignIn({
     if (!outcome.ok) dispatch({ type: "failed", attempt, failure: outcome, now: Date.now() });
   };
 
-  // Esc goes back: from the recovery code, and from the password to Touch ID.
-  const back = (event: KeyboardEvent) => {
-    if (event.key !== "Escape" || busy) return;
-    if (state.mode === "recovery") setMode(state.touchId === true ? "touchId" : "password");
-    else if (state.mode === "password" && state.touchId === true) setMode("touchId");
-  };
+  useEscapeSignIn(busy, state.mode, state.touchId, setMode);
 
-  const recoveryLink = (
+  return (
+    <div className="dw-sign-in-screen">
+      <BrandWindow
+        toolbar={<CornerLanguage className="dw-flow__toolbar" />}
+        footer={t("firstRun.chrome.footer")}
+      >
+        {/* Dark mode only: a second, fainter aurora brings the assets' 0.16 up to Figma's 0.22. */}
+        <div className="dw-sign-in-screen__aurora-boost">
+          <BrandAurora />
+        </div>
+        <div className="dw-sign-in-screen__stack">
+          <LogoSymbol variant="Color" size={96} className="dw-sign-in-screen__logo" />
+          <SignInHeading ownerName={ownerName} host={host} />
+          <SignInStatus state={state} />
+          <SignInActions
+            state={state}
+            busy={busy}
+            locked={locked}
+            password={password}
+            twoStepCode={twoStepCode}
+            code={code}
+            revealed={revealed}
+            fieldRef={fieldRef}
+            buttonsRef={buttonsRef}
+            setPassword={setPassword}
+            setTwoStepCode={setTwoStepCode}
+            setCode={setCode}
+            setRevealed={setRevealed}
+            setMode={setMode}
+            dispatch={dispatch}
+            onTouchId={() => void signInWithTouchId()}
+            onSubmit={submit}
+          />
+        </div>
+      </BrandWindow>
+    </div>
+  );
+}
+
+function escapeMode(
+  mode: SignInMode,
+  touchId: boolean | null,
+  busy: boolean,
+  key: string,
+): SignInMode | null {
+  if (key !== "Escape" || busy) return null;
+  if (mode === "recovery") return touchId === true ? "touchId" : "password";
+  if (mode === "password" && touchId === true) return "touchId";
+  return null;
+}
+
+async function runPasskeySignIn(dispatch: React.Dispatch<SignInAction>): Promise<void> {
+  const failed = (reason: SignInFailure) => {
+    dispatch({ type: "failed", attempt: "passkey", failure: reason, now: Date.now() });
+  };
+  // A bridge call that throws (the main process refused or went away) ends the attempt.
+  const internal = { code: "internal" as const, retryAfterSeconds: null };
+  const options = await desktop.session.passkeySignInOptions().catch((error: unknown) => {
+    console.error("passkey sign-in options failed", error);
+    return { ok: false as const, ...internal, issues: [] };
+  });
+  if (!options.ok) {
+    failed(options);
+    return;
+  }
+  const assertion = await getPasskey(options.options);
+  if (!assertion.ok) {
+    if (assertion.failure === "cancelled") dispatch({ type: "cancelled" });
+    else failed({ passkey: assertion.failure === "exists" ? "failed" : assertion.failure });
+    return;
+  }
+  // Signed in: the app leaves this screen when the session changes.
+  const outcome = await desktop.session
+    .signInWithPasskey(assertion.value)
+    .catch((error: unknown) => {
+      console.error("passkey sign-in failed", error);
+      return { ok: false as const, ...internal };
+    });
+  if (!outcome.ok) failed(outcome);
+}
+
+function SignInHeading({
+  ownerName,
+  host,
+}: Readonly<{ ownerName: string | null; host: string | null }>): React.JSX.Element {
+  const { t } = useT();
+  const title =
+    ownerName === null || ownerName === ""
+      ? t("signIn.title")
+      : t("signIn.titleNamed", { name: ownerName });
+  return (
+    <>
+      <h1 className="dw-title-xl dw-sign-in-screen__title">{title}</h1>
+      <p className="dw-sign-in-screen__where">
+        {host === null ? (
+          <>
+            <Icon name="Laptop" size={14} />
+            <span>{t("signIn.thisMac")}</span>
+          </>
+        ) : (
+          <>
+            <Icon name="Server" size={14} />
+            <bdi className="dw-sign-in-screen__host" dir="ltr">
+              {host}
+            </bdi>
+          </>
+        )}
+      </p>
+    </>
+  );
+}
+
+function SignInStatus({ state }: Readonly<{ state: SignInState }>): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <div className="dw-sign-in-screen__status" aria-live="polite">
+      {state.lock !== null && (
+        <InlineAlert
+          className="dw-sign-in-screen__alert"
+          tone="Error"
+          title={t("signIn.lockedTitle")}
+          body={t("signIn.lockedBody", { minutes: state.lock.minutes })}
+        />
+      )}
+      {state.notice !== null && (
+        <p
+          className="dw-sign-in-screen__notice"
+          data-tone={state.notice.tone}
+          role={state.notice.tone === "error" ? "alert" : undefined}
+        >
+          {t(state.notice.key, state.notice.values)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function useEscapeSignIn(
+  busy: boolean,
+  mode: SignInMode,
+  touchId: boolean | null,
+  setMode: (mode: SignInMode) => void,
+): void {
+  // Esc goes back: from the recovery code, and from the password to Touch ID.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const next = escapeMode(mode, touchId, busy, event.key);
+      if (next !== null) setMode(next);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [busy, mode, touchId, setMode]);
+}
+
+type SignInActionsProps = Readonly<{
+  state: SignInState;
+  busy: boolean;
+  locked: boolean;
+  password: string;
+  twoStepCode: string;
+  code: string;
+  revealed: boolean;
+  fieldRef: React.RefObject<HTMLInputElement | null>;
+  buttonsRef: React.RefObject<HTMLDivElement | null>;
+  setPassword: (value: string) => void;
+  setTwoStepCode: (value: string) => void;
+  setCode: (value: string) => void;
+  setRevealed: React.Dispatch<React.SetStateAction<boolean>>;
+  setMode: (mode: SignInMode) => void;
+  dispatch: React.Dispatch<SignInAction>;
+  onTouchId: () => void;
+  onSubmit: (event: SyntheticEvent, attempt: "password" | "recovery") => Promise<void>;
+}>;
+
+function SignInActions(props: SignInActionsProps): React.JSX.Element | null {
+  if (props.state.touchId === null) return null;
+  if (props.state.mode === "touchId") return <SignInTouchIdActions {...props} />;
+  if (props.state.mode === "password") return <SignInPasswordForm {...props} />;
+  return <SignInRecoveryForm {...props} />;
+}
+
+function recoveryLinkOf(
+  busy: boolean,
+  setMode: (mode: SignInMode) => void,
+  t: (key: string) => string,
+): React.JSX.Element {
+  return (
     <CapsuleButton
       variant="Plain"
       size="MD"
@@ -447,225 +644,204 @@ export function SignIn({
       {t("signIn.recoveryLink")}
     </CapsuleButton>
   );
+}
 
-  // Checking for Touch ID takes a moment; there is nothing to choose until then.
-  let actions: React.JSX.Element | null = null;
-  if (state.touchId !== null && state.mode === "touchId") {
-    actions = (
-      <div className="dw-sign-in-screen__actions">
-        <div className="dw-sign-in-screen__buttons" ref={buttonsRef}>
-          {/* Enabled while locked: passkey sign-in is not locked (docs/03 §2.1). */}
-          <CapsuleButton
-            variant="Prominent"
-            size="LG"
-            icon="Fingerprint"
-            loading={state.pending === "passkey"}
-            loadingLabel={t("signIn.touchIdWaiting")}
-            disabled={busy && state.pending !== "passkey"}
-            onClick={() => void signInWithTouchId()}
-          >
-            {t("signIn.touchId")}
-          </CapsuleButton>
-          <CapsuleButton
-            variant="Glass"
-            size="LG"
-            disabled={busy || locked}
-            onClick={() => {
-              setMode("password");
-            }}
-          >
-            {t("signIn.usePassword")}
-          </CapsuleButton>
-        </div>
-        {recoveryLink}
-      </div>
-    );
-  } else if (state.touchId !== null && state.mode === "password") {
-    actions = (
-      <form
-        className="dw-sign-in-screen__actions"
-        onSubmit={(event) => void submit(event, "password")}
-      >
-        <TextField
-          ref={state.twoStep ? undefined : fieldRef}
-          className="dw-sign-in-screen__field"
-          label={t("signIn.password")}
-          type={revealed ? "text" : "password"}
-          autoComplete="current-password"
-          autoFocus
-          spellCheck={false}
-          value={password}
-          error={state.fieldError === null || state.twoStep ? undefined : t(state.fieldError)}
-          trailing={
-            <button
-              type="button"
-              className="dw-sign-in-screen__reveal"
-              // A title, not an aria-label, so the field stays the only thing labelled “Password”.
-              title={t("signIn.showPassword")}
-              aria-pressed={revealed}
-              onClick={() => {
-                setRevealed((shown) => !shown);
-              }}
-            >
-              <Icon name="Eye" size={16} />
-            </button>
-          }
-          onChange={(event) => {
-            setPassword(event.target.value);
-            dispatch({ type: "edited" });
+function SignInTouchIdActions({
+  state,
+  busy,
+  locked,
+  buttonsRef,
+  setMode,
+  onTouchId,
+}: SignInActionsProps): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <div className="dw-sign-in-screen__actions">
+      <div className="dw-sign-in-screen__buttons" ref={buttonsRef}>
+        {/* Enabled while locked: passkey sign-in is not locked (docs/03 §2.1). */}
+        <CapsuleButton
+          variant="Prominent"
+          size="LG"
+          icon="Fingerprint"
+          loading={state.pending === "passkey"}
+          loadingLabel={t("signIn.touchIdWaiting")}
+          disabled={busy && state.pending !== "passkey"}
+          onClick={onTouchId}
+        >
+          {t("signIn.touchId")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant="Glass"
+          size="LG"
+          disabled={busy || locked}
+          onClick={() => {
+            setMode("password");
           }}
-        />
-        {state.twoStep && (
-          <TextField
-            ref={fieldRef}
-            className="dw-sign-in-screen__field"
-            label={t("glossary.twoStepCode")}
-            dir="ltr"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={7}
-            autoFocus
-            spellCheck={false}
-            value={twoStepCode}
-            helper={t("validation.twoStepCode")}
-            error={state.fieldError === null ? undefined : t(state.fieldError)}
-            onChange={(event) => {
-              setTwoStepCode(event.target.value);
-              dispatch({ type: "edited" });
+        >
+          {t("signIn.usePassword")}
+        </CapsuleButton>
+      </div>
+      {recoveryLinkOf(busy, setMode, t)}
+    </div>
+  );
+}
+
+function SignInPasswordForm({
+  state,
+  busy,
+  locked,
+  password,
+  twoStepCode,
+  revealed,
+  fieldRef,
+  setPassword,
+  setTwoStepCode,
+  setRevealed,
+  setMode,
+  dispatch,
+  onSubmit,
+}: SignInActionsProps): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <form
+      className="dw-sign-in-screen__actions"
+      onSubmit={(event) => void onSubmit(event, "password")}
+    >
+      <TextField
+        ref={state.twoStep ? undefined : fieldRef}
+        className="dw-sign-in-screen__field"
+        label={t("signIn.password")}
+        type={revealed ? "text" : "password"}
+        autoComplete="current-password"
+        autoFocus
+        spellCheck={false}
+        value={password}
+        error={state.fieldError === null || state.twoStep ? undefined : t(state.fieldError)}
+        trailing={
+          <button
+            type="button"
+            className="dw-sign-in-screen__reveal"
+            // A title, not an aria-label, so the field stays the only thing labelled “Password”.
+            title={t("signIn.showPassword")}
+            aria-pressed={revealed}
+            onClick={() => {
+              setRevealed((shown) => !shown);
             }}
-          />
-        )}
-        <div className="dw-sign-in-screen__buttons">
-          <CapsuleButton
-            type="submit"
-            variant="Prominent"
-            size="LG"
-            shortcut="↵"
-            loading={state.pending === "password"}
-            disabled={locked || (busy && state.pending !== "password")}
           >
-            {t("signIn.submit")}
-          </CapsuleButton>
-          {state.touchId && (
-            <CapsuleButton
-              variant="Glass"
-              size="LG"
-              icon="Fingerprint"
-              disabled={busy}
-              onClick={() => {
-                setMode("touchId");
-              }}
-            >
-              {t("signIn.useTouchIdInstead")}
-            </CapsuleButton>
-          )}
-        </div>
-        {recoveryLink}
-      </form>
-    );
-  } else if (state.touchId !== null) {
-    actions = (
-      <form
-        className="dw-sign-in-screen__actions"
-        onSubmit={(event) => void submit(event, "recovery")}
-      >
+            <Icon name="Eye" size={16} />
+          </button>
+        }
+        onChange={(event) => {
+          setPassword(event.target.value);
+          dispatch({ type: "edited" });
+        }}
+      />
+      {state.twoStep && (
         <TextField
           ref={fieldRef}
           className="dw-sign-in-screen__field"
-          label={t("signIn.recoveryCode")}
+          label={t("glossary.twoStepCode")}
           dir="ltr"
-          autoComplete="off"
-          autoCapitalize="characters"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={7}
           autoFocus
           spellCheck={false}
-          value={code}
-          helper={t("signIn.recoveryHelper")}
+          value={twoStepCode}
+          helper={t("validation.twoStepCode")}
           error={state.fieldError === null ? undefined : t(state.fieldError)}
           onChange={(event) => {
-            setCode(event.target.value);
+            setTwoStepCode(event.target.value);
             dispatch({ type: "edited" });
           }}
         />
-        <div className="dw-sign-in-screen__buttons">
-          <CapsuleButton
-            type="submit"
-            variant="Prominent"
-            size="LG"
-            shortcut="↵"
-            loading={state.pending === "recovery"}
-            disabled={locked || (busy && state.pending !== "recovery")}
-          >
-            {t("signIn.useCode")}
-          </CapsuleButton>
+      )}
+      <div className="dw-sign-in-screen__buttons">
+        <CapsuleButton
+          type="submit"
+          variant="Prominent"
+          size="LG"
+          shortcut="↵"
+          loading={state.pending === "password"}
+          disabled={locked || (busy && state.pending !== "password")}
+        >
+          {t("signIn.submit")}
+        </CapsuleButton>
+        {state.touchId && (
           <CapsuleButton
             variant="Glass"
             size="LG"
+            icon="Fingerprint"
             disabled={busy}
             onClick={() => {
-              setMode(state.touchId ? "touchId" : "password");
+              setMode("touchId");
             }}
           >
-            {t(state.touchId ? "signIn.backToTouchId" : "signIn.backToPassword")}
+            {t("signIn.useTouchIdInstead")}
           </CapsuleButton>
-        </div>
-      </form>
-    );
-  }
+        )}
+      </div>
+      {recoveryLinkOf(busy, setMode, t)}
+    </form>
+  );
+}
 
+function SignInRecoveryForm({
+  state,
+  busy,
+  locked,
+  code,
+  fieldRef,
+  setCode,
+  setMode,
+  dispatch,
+  onSubmit,
+}: SignInActionsProps): React.JSX.Element {
+  const { t } = useT();
   return (
-    <div className="dw-sign-in-screen" onKeyDown={back}>
-      <BrandWindow
-        toolbar={<CornerLanguage className="dw-flow__toolbar" />}
-        footer={t("firstRun.chrome.footer")}
-      >
-        {/* Dark mode only: a second, fainter aurora brings the assets' 0.16 up to Figma's 0.22. */}
-        <div className="dw-sign-in-screen__aurora-boost">
-          <BrandAurora />
-        </div>
-        <div className="dw-sign-in-screen__stack">
-          <LogoSymbol variant="Color" size={96} className="dw-sign-in-screen__logo" />
-          <h1 className="dw-title-xl dw-sign-in-screen__title">
-            {ownerName === null || ownerName === ""
-              ? t("signIn.title")
-              : t("signIn.titleNamed", { name: ownerName })}
-          </h1>
-          <p className="dw-sign-in-screen__where">
-            {host === null ? (
-              <>
-                <Icon name="Laptop" size={14} />
-                <span>{t("signIn.thisMac")}</span>
-              </>
-            ) : (
-              <>
-                <Icon name="Server" size={14} />
-                <bdi className="dw-sign-in-screen__host" dir="ltr">
-                  {host}
-                </bdi>
-              </>
-            )}
-          </p>
-          <div className="dw-sign-in-screen__status" aria-live="polite">
-            {state.lock !== null && (
-              <InlineAlert
-                className="dw-sign-in-screen__alert"
-                tone="Error"
-                title={t("signIn.lockedTitle")}
-                body={t("signIn.lockedBody", { minutes: state.lock.minutes })}
-              />
-            )}
-            {state.notice !== null && (
-              <p
-                className="dw-sign-in-screen__notice"
-                data-tone={state.notice.tone}
-                role={state.notice.tone === "error" ? "alert" : undefined}
-              >
-                {t(state.notice.key, state.notice.values)}
-              </p>
-            )}
-          </div>
-          {actions}
-        </div>
-      </BrandWindow>
-    </div>
+    <form
+      className="dw-sign-in-screen__actions"
+      onSubmit={(event) => void onSubmit(event, "recovery")}
+    >
+      <TextField
+        ref={fieldRef}
+        className="dw-sign-in-screen__field"
+        label={t("signIn.recoveryCode")}
+        dir="ltr"
+        autoComplete="off"
+        autoCapitalize="characters"
+        autoFocus
+        spellCheck={false}
+        value={code}
+        helper={t("signIn.recoveryHelper")}
+        error={state.fieldError === null ? undefined : t(state.fieldError)}
+        onChange={(event) => {
+          setCode(event.target.value);
+          dispatch({ type: "edited" });
+        }}
+      />
+      <div className="dw-sign-in-screen__buttons">
+        <CapsuleButton
+          type="submit"
+          variant="Prominent"
+          size="LG"
+          shortcut="↵"
+          loading={state.pending === "recovery"}
+          disabled={locked || (busy && state.pending !== "recovery")}
+        >
+          {t("signIn.useCode")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant="Glass"
+          size="LG"
+          disabled={busy}
+          onClick={() => {
+            setMode(state.touchId ? "touchId" : "password");
+          }}
+        >
+          {t(state.touchId ? "signIn.backToTouchId" : "signIn.backToPassword")}
+        </CapsuleButton>
+      </div>
+    </form>
   );
 }

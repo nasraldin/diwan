@@ -259,6 +259,53 @@ export class OwnerSession {
    * server printed (the embedded control plane hands it over itself). The recovery codes go to
    * the page once, for B1c; the server keeps only their hashes.
    */
+  private async finishCreatedOwner(
+    result: CreateOwnerResult,
+    generation: number,
+  ): Promise<CreateOwnerOutcome> {
+    try {
+      await this.options.onOwnerCreated?.(this.place ?? "this_mac");
+    } catch {
+      // The owner exists but this Mac could not note it: keep no session, and treat a retry
+      // like a lost answer (sign in with the same password, new codes).
+      this.unansweredCreate = this.place;
+      return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
+    }
+    await this.useSignIn(result, generation);
+    if (generation !== this.generation) return { ...this.moved(), issues: [] };
+    return { ok: true, recoveryCodes: result.recoveryCodes.codes };
+  }
+
+  private async recoverLostCreate(
+    input: CreateOwnerInput,
+    place: string,
+  ): Promise<CreateOwnerOutcome> {
+    const signedIn = await this.signInWithPassword(input.password);
+    if (signedIn.ok) {
+      // This window created that owner: note it before any code is replaced (R4-2), so a
+      // failed write stops here with the old codes still valid and no session kept.
+      try {
+        await this.options.onOwnerCreated?.(place);
+      } catch {
+        await this.signOut();
+        this.unansweredCreate = this.place;
+        return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
+      }
+      const codes = await this.regenerateRecoveryCodes();
+      if (codes.ok) return { ok: true, recoveryCodes: codes.codes };
+      return codes;
+    }
+    // The lost request may have committed with the password typed then: the owner may be
+    // ours, so the intent stays and the page asks for that password (not "another device").
+    this.unansweredCreate = this.place;
+    return {
+      ok: false,
+      code: signedIn.code === "too_many_attempts" ? signedIn.code : "unauthorized",
+      issues: [],
+      retryAfterSeconds: signedIn.retryAfterSeconds,
+    };
+  }
+
   async createOwner(
     input: CreateOwnerInput,
     setupCode: string | null,
@@ -276,18 +323,7 @@ export class OwnerSession {
     });
     if (generation !== this.generation) return { ...this.moved(), issues: [] };
     if (answer.status === 201) {
-      const result = CreateOwnerResult.parse(answer.body);
-      try {
-        await this.options.onOwnerCreated?.(this.place ?? "this_mac");
-      } catch {
-        // The owner exists but this Mac could not note it: keep no session, and treat a retry
-        // like a lost answer (sign in with the same password, new codes).
-        this.unansweredCreate = this.place;
-        return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
-      }
-      await this.useSignIn(result, generation);
-      if (generation !== this.generation) return { ...this.moved(), issues: [] };
-      return { ok: true, recoveryCodes: result.recoveryCodes.codes };
+      return this.finishCreatedOwner(CreateOwnerResult.parse(answer.body), generation);
     }
     const refusal = this.failure(answer);
     const lostEarlier = this.unansweredCreate !== null && this.unansweredCreate === this.place;
@@ -298,30 +334,7 @@ export class OwnerSession {
     // owner_exists (an owner made on another device, whose codes may be saved there) is left
     // alone: the owner signs in, and the codes are not rotated.
     if (refusal.code === "owner_exists" && lostEarlier) {
-      const signedIn = await this.signInWithPassword(input.password);
-      if (signedIn.ok) {
-        // This window created that owner: note it before any code is replaced (R4-2), so a
-        // failed write stops here with the old codes still valid and no session kept.
-        try {
-          await this.options.onOwnerCreated?.(place);
-        } catch {
-          await this.signOut();
-          this.unansweredCreate = this.place;
-          return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
-        }
-        const codes = await this.regenerateRecoveryCodes();
-        if (codes.ok) return { ok: true, recoveryCodes: codes.codes };
-        return codes;
-      }
-      // The lost request may have committed with the password typed then: the owner may be
-      // ours, so the intent stays and the page asks for that password (not "another device").
-      this.unansweredCreate = this.place;
-      return {
-        ok: false,
-        code: signedIn.code === "too_many_attempts" ? signedIn.code : "unauthorized",
-        issues: [],
-        retryAfterSeconds: signedIn.retryAfterSeconds,
-      };
+      return this.recoverLostCreate(input, place);
     }
     // A definite answer that this Mac created nothing: the intent goes (an unanswered request
     // keeps it, since the server may have committed).
@@ -484,23 +497,42 @@ export class OwnerSession {
     const token = await this.accessToken();
     // A token is only ever sent to the place it came from (S1).
     if (token === null || generation !== this.generation) return this.unauthorized();
-    let answer = await this.send(route, input, token);
+    const answer = await this.send(route, input, token);
     if (generation !== this.generation) return this.unauthorized();
-    if (answer.status === 401) {
-      const code = ApiError.safeParse(answer.body).data?.code;
-      if (code === "unauthorized" && (await this.refresh())) {
-        // The retry goes only to the place the refreshed token came from (N1).
-        if (generation !== this.generation) return this.unauthorized();
-        answer = await this.send(route, input, this.access?.token ?? "");
-        if (generation !== this.generation) return this.unauthorized();
-      }
-      if (answer.status === 401) {
-        const final = ApiError.safeParse(answer.body).data?.code;
-        if (final === "unauthorized" || final === "session_locked") {
-          await this.forget(final === "session_locked" ? "locked" : "expired");
-        }
-      }
+    if (answer.status !== 401) return answer;
+    return this.handleUnauthorized(route, input, generation, answer);
+  }
+
+  private async handleUnauthorized(
+    route: RouteDefinition,
+    input: RouteInput,
+    generation: number,
+    first: ApiAnswer,
+  ): Promise<ApiAnswer> {
+    let answer = first;
+    const code = ApiError.safeParse(answer.body).data?.code;
+    if (code === "unauthorized") {
+      const retried = await this.retryAfterUnauthorized(route, input, generation);
+      if (retried !== null) answer = retried;
     }
+    if (answer.status !== 401) return answer;
+    const final = ApiError.safeParse(answer.body).data?.code;
+    if (final === "unauthorized" || final === "session_locked") {
+      await this.forget(final === "session_locked" ? "locked" : "expired");
+    }
+    return answer;
+  }
+
+  private async retryAfterUnauthorized(
+    route: RouteDefinition,
+    input: RouteInput,
+    generation: number,
+  ): Promise<ApiAnswer | null> {
+    if (!(await this.refresh())) return null;
+    // The retry goes only to the place the refreshed token came from (N1).
+    if (generation !== this.generation) return this.unauthorized();
+    const answer = await this.send(route, input, this.access?.token ?? "");
+    if (generation !== this.generation) return this.unauthorized();
     return answer;
   }
 

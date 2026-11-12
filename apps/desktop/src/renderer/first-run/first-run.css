@@ -175,7 +175,16 @@
   position: fixed;
   z-index: 10;
   inset: 0;
+  box-sizing: border-box;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: none;
   background: var(--dw-bg-canvas);
+  color: inherit;
 }
 
 .dw-flow-host {

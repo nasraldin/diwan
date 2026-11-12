@@ -7,15 +7,7 @@ import {
   FieldStatus,
   SoFarItem,
 } from "@diwan/ui";
-import {
-  type KeyboardEvent,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";
 import { GuidedWindow, timeLeftKey } from "./chrome.js";
@@ -91,7 +83,7 @@ export function ConversationLayout({
   toolbar,
   controlPlane,
   onSignIn,
-}: LayoutProps): React.JSX.Element {
+}: Readonly<LayoutProps>): React.JSX.Element {
   const { t, intl, locale } = useT();
   const say = useSay();
   const [asides, setAsides] = useState<readonly Aside[]>([]);
@@ -269,15 +261,6 @@ export function ConversationLayout({
     };
   }, []);
 
-  /** ↵ in an empty composer picks the default answer. */
-  const composerKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Enter" || event.metaKey || draft.trim() !== "" || prominent === undefined) {
-      return;
-    }
-    event.preventDefault();
-    pick(prominent.id);
-  };
-
   // The newest message and the answers stay in view above the composer: a new message, a
   // language switch, the panel opening or a reflow (a font arriving, the window resized) all
   // anchor the log at the bottom again, unless the owner has scrolled up to read.
@@ -317,6 +300,27 @@ export function ConversationLayout({
   useEffect(() => {
     if (!arrivedWithForm.current) composerInput.current?.focus();
   }, []);
+  // ↵ in an empty composer picks the default answer (listener on the input, not a wrapper).
+  useEffect(() => {
+    const input = composerInput.current;
+    if (input === null) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (
+        event.key !== "Enter" ||
+        event.metaKey ||
+        draft.trim() !== "" ||
+        prominent === undefined
+      ) {
+        return;
+      }
+      event.preventDefault();
+      pick(prominent.id);
+    };
+    input.addEventListener("keydown", onKey);
+    return () => {
+      input.removeEventListener("keydown", onKey);
+    };
+  }, [draft, prominent, pick]);
 
   const items = soFar(state).map((item, i, all) => (
     <SoFarItem
@@ -401,10 +405,9 @@ export function ConversationLayout({
         );
       case "replies":
         return (
-          <div
+          <fieldset
             key={i}
             className="dw-chat__inline dw-chat__replies"
-            role="group"
             aria-label={t("firstRun.chat.answers")}
           >
             {message.replies.map((reply, n) => (
@@ -421,7 +424,7 @@ export function ConversationLayout({
                 {say(reply.text)}
               </CapsuleButton>
             ))}
-          </div>
+          </fieldset>
         );
     }
   };
@@ -439,11 +442,10 @@ export function ConversationLayout({
         <div className="dw-chat__column">
           <div className="dw-chat__scroll" ref={scroller} onScroll={onScroll}>
             <div className="dw-chat__log" ref={log} role="log" aria-label={t("firstRun.chat.log")}>
-              {messages.map(render)}
+              {messages.map((message, index) => render(message, index))}
             </div>
           </div>
-          {/* ↵ on an empty composer picks the default answer (keys bubble up from its box). */}
-          <div className="dw-chat__composer" onKeyDown={composerKey}>
+          <div className="dw-chat__composer">
             <Composer
               value={draft}
               onChange={setDraft}

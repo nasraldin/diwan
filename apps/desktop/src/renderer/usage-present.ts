@@ -63,16 +63,12 @@ export type TotalsBasis = "exact" | "estimated" | "mixed" | "unpriced" | "none";
 export function totalsCost(totals: UsageTotals): { value: string; basis: TotalsBasis } {
   const priced = totals.exactCostUsd + totals.estimatedCostUsd;
   const estimated = totals.estimatedCostUsd > 0;
-  const basis: TotalsBasis =
-    totals.exactCostUsd > 0 && estimated
-      ? "mixed"
-      : estimated
-        ? "estimated"
-        : totals.exactCostUsd > 0
-          ? "exact"
-          : totals.unpricedTokens > 0
-            ? "unpriced"
-            : "none";
+  let basis: TotalsBasis;
+  if (totals.exactCostUsd > 0 && estimated) basis = "mixed";
+  else if (estimated) basis = "estimated";
+  else if (totals.exactCostUsd > 0) basis = "exact";
+  else if (totals.unpricedTokens > 0) basis = "unpriced";
+  else basis = "none";
   if (basis === "unpriced") return { value: "—", basis };
   return { value: mark(formatUsd(priced), estimated, totals.capped), basis };
 }
@@ -81,12 +77,10 @@ export function totalsCost(totals: UsageTotals): { value: string; basis: TotalsB
 export function usageWindow(window: string): { key: string; count: number } {
   const count = Number(window.slice(0, -1));
   const unit = window.slice(-1);
-  const key =
-    unit === "m"
-      ? "usage.window.minutes"
-      : unit === "h"
-        ? "usage.window.hours"
-        : "usage.window.days";
+  let key: string;
+  if (unit === "m") key = "usage.window.minutes";
+  else if (unit === "h") key = "usage.window.hours";
+  else key = "usage.window.days";
   return { key, count };
 }
 

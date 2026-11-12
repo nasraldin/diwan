@@ -19,7 +19,7 @@ function ps(pid: number, field: "command" | "lstart"): Promise<string | null> {
       "/bin/ps",
       // -ww: never truncate the command line.
       ["-ww", "-o", `${field}=`, "-p", String(pid)],
-      { env: { PATH: "/bin:/usr/bin", LC_ALL: "C" } },
+      { env: { LC_ALL: "C" } },
       (error, stdout) => {
         const text = stdout.trim();
         resolve(error !== null || text === "" ? null : text);
@@ -41,11 +41,23 @@ export function startTimeOf(pid: number): Promise<string | null> {
 /** Waits until the process is gone; false when it is still there after `timeoutMs`. */
 export async function waitForExit(pid: number, timeoutMs: number): Promise<boolean> {
   const deadline = Date.now() + timeoutMs;
-  while (isAlive(pid)) {
-    if (Date.now() >= deadline) return false;
+  let exited = !isAlive(pid);
+  const step = async (): Promise<boolean> => {
+    if (!isAlive(pid)) {
+      exited = true;
+      return false;
+    }
+    if (Date.now() >= deadline) {
+      exited = false;
+      return false;
+    }
     await sleep(50);
-  }
-  return true;
+    return true;
+  };
+  const __poll_step = (): Promise<void> =>
+    step().then((again) => (again ? __poll_step() : undefined));
+  await __poll_step();
+  return exited;
 }
 
 /**

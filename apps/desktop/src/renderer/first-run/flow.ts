@@ -176,11 +176,10 @@ export function resumeState(
   }
   if (at.signedIn) {
     const progress = at.progress ?? { codesSaved: false, touchIdDecided: false };
-    const step: Step = !progress.touchIdDecided
-      ? "touch_id"
-      : !progress.codesSaved
-        ? "recovery"
-        : "about";
+    let step: Step;
+    if (!progress.touchIdDecided) step = "touch_id";
+    else if (!progress.codesSaved) step = "recovery";
+    else step = "about";
     return {
       ...state,
       step,
@@ -213,6 +212,18 @@ export function passwordStrength(password: string, breached: boolean): PasswordS
   return length >= 16 || kinds >= 3 ? "Strong" : "Fair";
 }
 
+/**
+ * A local shape check for the owner email field (one `@`, a dot in the domain, no spaces). The
+ * server still validates the address; this only keeps Continue off for an obvious mistype.
+ */
+export function looksLikeEmail(value: string): boolean {
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@") || value.includes(" ")) return false;
+  const domain = value.slice(at + 1);
+  const dot = domain.indexOf(".");
+  return dot > 0 && dot < domain.length - 1 && !domain.includes(" ");
+}
+
 /** Why B1's Continue is off, or null when the form can be sent. */
 export function ownerFormProblem(state: FlowState, needsSetupCode: boolean): FieldError | null {
   const { owner } = state;
@@ -220,7 +231,7 @@ export function ownerFormProblem(state: FlowState, needsSetupCode: boolean): Fie
   if (owner.preferredName.trim() === "") {
     return { field: "preferredName", key: "firstRun.owner.required" };
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(owner.email.trim())) {
+  if (!looksLikeEmail(owner.email.trim())) {
     return { field: "email", key: "firstRun.owner.emailInvalid" };
   }
   if (codePoints(owner.password) < 12) {
@@ -300,98 +311,99 @@ export function nextStep(step: Step): Step {
   return order[Math.min(order.indexOf(step) + 1, order.length - 1)] ?? "done";
 }
 
+type ActionHandler<T extends Action["type"]> = (
+  state: FlowState,
+  action: Extract<Action, { type: T }>,
+) => FlowState;
+
+const reduceHandlers: { [K in Action["type"]]: ActionHandler<K> } = {
+  start: (state) => ({ ...state, step: "where" }),
+  go: (state, action) => ({ ...state, step: action.step, error: null }),
+  choose_where: (state, action) => ({
+    ...state,
+    where: action.where,
+    server: action.where === "server" ? state.server : { state: "idle" },
+  }),
+  server_input: (state, action) => ({
+    ...state,
+    serverInput: action.value,
+    server: { state: "idle" },
+  }),
+  server_checking: (state) => ({ ...state, server: { state: "checking" } }),
+  server_checked: (state, action) => ({ ...state, server: action.status }),
+  give_name: (state, action) => {
+    const fullName = action.fullName.trim();
+    if (fullName === "") return state;
+    // "Nasr Aldin" → "Nasr": the owner can change it in the form.
+    const first = fullName.split(/\s+/u)[0] ?? fullName;
+    return {
+      ...state,
+      nameGiven: true,
+      owner: {
+        ...state.owner,
+        fullName,
+        preferredName: state.owner.preferredName === "" ? first : state.owner.preferredName,
+      },
+    };
+  },
+  owner_field: (state, action) => {
+    const owner = { ...state.owner, [action.field]: action.value };
+    const clears =
+      state.ownerError !== null &&
+      (state.ownerError.field === action.field || state.ownerError.field === "form");
+    return { ...state, owner, ownerError: clears ? null : state.ownerError };
+  },
+  busy: (state, action) => ({ ...state, busy: action.busy }),
+  owner_refused: (state, action) => ({
+    ...state,
+    busy: false,
+    ownerError: action.error,
+    breachedPassword: action.breached === true ? state.owner.password : state.breachedPassword,
+  }),
+  owner_created: (state, action) => ({
+    ...state,
+    busy: false,
+    ownerError: null,
+    recoveryCodes: action.recoveryCodes,
+    // The password is not kept once the owner exists.
+    owner: { ...state.owner, password: "", confirm: "", setupCode: "" },
+    breachedPassword: null,
+    step: "touch_id",
+  }),
+  touch_id: (state, action) => ({
+    ...state,
+    touchId: action.state,
+    step: action.state === "added" || action.state === "skipped" ? "recovery" : state.step,
+  }),
+  codes: (state, action) => ({
+    ...state,
+    recoveryCodes: action.codes,
+    codesSaved: false,
+    busy: false,
+  }),
+  reauth: (state, action) => ({
+    ...state,
+    busy: false,
+    reauth: action.for === null ? null : { for: action.for, error: action.error ?? null },
+  }),
+  codes_saved: (state, action) => ({ ...state, codesSaved: action.saved }),
+  about: (state, action) => ({ ...state, about: { ...state.about, ...action.change } }),
+  hours_answered: (state) => ({ ...state, hoursAnswered: true }),
+  workspace: (state, action) => ({
+    ...state,
+    workspace: { ...state.workspace, ...action.change },
+    error: null,
+  }),
+  workspace_named: (state) => ({ ...state, workspaceNamed: true }),
+  error: (state, action) => ({ ...state, error: action.key, busy: false }),
+  touch_id_settle: (state) => ({
+    ...state,
+    busy: false,
+    touchId: state.touchId === "waiting" ? "cancelled" : state.touchId,
+    server: state.server.state === "checking" ? { state: "idle" } : state.server,
+  }),
+};
+
 export function reduce(state: FlowState, action: Action): FlowState {
-  switch (action.type) {
-    case "start":
-      return { ...state, step: "where" };
-    case "go":
-      return { ...state, step: action.step, error: null };
-    case "choose_where":
-      return {
-        ...state,
-        where: action.where,
-        server: action.where === "server" ? state.server : { state: "idle" },
-      };
-    case "server_input":
-      return { ...state, serverInput: action.value, server: { state: "idle" } };
-    case "server_checking":
-      return { ...state, server: { state: "checking" } };
-    case "server_checked":
-      return { ...state, server: action.status };
-    case "give_name": {
-      const fullName = action.fullName.trim();
-      if (fullName === "") return state;
-      // "Nasr Aldin" → "Nasr": the owner can change it in the form.
-      const first = fullName.split(/\s+/u)[0] ?? fullName;
-      return {
-        ...state,
-        nameGiven: true,
-        owner: {
-          ...state.owner,
-          fullName,
-          preferredName: state.owner.preferredName === "" ? first : state.owner.preferredName,
-        },
-      };
-    }
-    case "owner_field": {
-      const owner = { ...state.owner, [action.field]: action.value };
-      const clears =
-        state.ownerError !== null &&
-        (state.ownerError.field === action.field || state.ownerError.field === "form");
-      return { ...state, owner, ownerError: clears ? null : state.ownerError };
-    }
-    case "busy":
-      return { ...state, busy: action.busy };
-    case "owner_refused":
-      return {
-        ...state,
-        busy: false,
-        ownerError: action.error,
-        breachedPassword: action.breached === true ? state.owner.password : state.breachedPassword,
-      };
-    case "owner_created":
-      return {
-        ...state,
-        busy: false,
-        ownerError: null,
-        recoveryCodes: action.recoveryCodes,
-        // The password is not kept once the owner exists.
-        owner: { ...state.owner, password: "", confirm: "", setupCode: "" },
-        breachedPassword: null,
-        step: "touch_id",
-      };
-    case "touch_id":
-      return {
-        ...state,
-        touchId: action.state,
-        step: action.state === "added" || action.state === "skipped" ? "recovery" : state.step,
-      };
-    case "codes":
-      return { ...state, recoveryCodes: action.codes, codesSaved: false, busy: false };
-    case "reauth":
-      return {
-        ...state,
-        busy: false,
-        reauth: action.for === null ? null : { for: action.for, error: action.error ?? null },
-      };
-    case "codes_saved":
-      return { ...state, codesSaved: action.saved };
-    case "about":
-      return { ...state, about: { ...state.about, ...action.change } };
-    case "hours_answered":
-      return { ...state, hoursAnswered: true };
-    case "workspace":
-      return { ...state, workspace: { ...state.workspace, ...action.change }, error: null };
-    case "workspace_named":
-      return { ...state, workspaceNamed: true };
-    case "error":
-      return { ...state, error: action.key, busy: false };
-    case "touch_id_settle":
-      return {
-        ...state,
-        busy: false,
-        touchId: state.touchId === "waiting" ? "cancelled" : state.touchId,
-        server: state.server.state === "checking" ? { state: "idle" } : state.server,
-      };
-  }
+  return (reduceHandlers[action.type] as (s: FlowState, a: Action) => FlowState)(state, action);
 }

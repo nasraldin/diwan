@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import type { TestProject } from "vitest/node";
 
+import { parsePsLine } from "./helpers.js";
 import {
   type ProcessLine,
   registeredIdentities,
@@ -42,9 +43,8 @@ function allProcesses(): Promise<ProcessLine[]> {
         resolve(
           out
             .split("\n")
-            .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line))
-            .filter((match) => match !== null)
-            .map((match) => ({ pid: Number(match[1]), command: match[2] ?? "" }))
+            .map(parsePsLine)
+            .filter((each) => each !== null)
             .filter((each) => each.pid !== process.pid),
         );
       },

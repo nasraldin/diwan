@@ -208,10 +208,18 @@ export class Supervisor {
         await this.options.prepare?.();
         this.prepared = true;
       }
-      for (const entry of this.entries) {
-        if (this.halt.signal.aborted) break;
-        await this.startComponent(entry);
-      }
+      let index = 0;
+      const startNext = async (): Promise<boolean> => {
+        if (index >= this.entries.length || this.halt.signal.aborted) return false;
+        const next = this.entries[index];
+        index += 1;
+        if (next === undefined) return false;
+        await this.startComponent(next);
+        return true;
+      };
+      const __poll_startNext = (): Promise<void> =>
+        startNext().then((again) => (again ? __poll_startNext() : undefined));
+      await __poll_startNext();
     } catch (error) {
       const failure = asFailure(error, null);
       if (!this.halt.signal.aborted) {
@@ -328,9 +336,14 @@ export class Supervisor {
   /** Waits until every component before this one is ready. */
   private async dependenciesReady(entry: Entry, signal: AbortSignal): Promise<void> {
     const before = this.entries.slice(0, this.entries.indexOf(entry));
-    while (!before.every((each) => each.state === "ready")) {
+    const step = async (): Promise<boolean> => {
+      if (before.every((each) => each.state === "ready")) return false;
       await sleep(100, undefined, { signal });
-    }
+      return true;
+    };
+    const __poll_step = (): Promise<void> =>
+      step().then((again) => (again ? __poll_step() : undefined));
+    await __poll_step();
   }
 
   private async checkHealth(signal: AbortSignal): Promise<void> {
@@ -343,20 +356,29 @@ export class Supervisor {
       } catch {
         return;
       }
-      for (const [index, entry] of this.entries.entries()) {
-        if (isAborted(signal)) return;
+      let index = 0;
+      let stop = false;
+      const checkNext = async (): Promise<boolean> => {
+        if (stop || isAborted(signal) || index >= this.entries.length) return false;
+        const entry = this.entries[index];
+        const at = index;
+        index += 1;
+        if (entry === undefined) return false;
         // A component is only judged while everything it needs is up.
-        if (this.entries.slice(0, index).some((each) => each.state !== "ready")) break;
-        if (!isLive(entry)) continue;
+        if (this.entries.slice(0, at).some((each) => each.state !== "ready")) {
+          stop = true;
+          return false;
+        }
+        if (!isLive(entry)) return true;
         const healthy = await Promise.race([
           entry.component.check().catch(() => false),
           sleep(timeoutMs, false),
         ]);
-        if (isAborted(signal) || !isLive(entry)) continue;
+        if (isAborted(signal) || !isLive(entry)) return true;
         if (healthy) {
           entry.failures = 0;
           this.setState(entry, "ready");
-          continue;
+          return true;
         }
         entry.failures += 1;
         this.logger.warn(
@@ -365,7 +387,11 @@ export class Supervisor {
         );
         this.setState(entry, "unhealthy");
         if (entry.failures >= unhealthyAfter) this.scheduleRestart(entry);
-      }
+        return true;
+      };
+      const __poll_checkNext = (): Promise<void> =>
+        checkNext().then((again) => (again ? __poll_checkNext() : undefined));
+      await __poll_checkNext();
     }
   }
 
@@ -381,8 +407,14 @@ export class Supervisor {
   }
 
   private async stopComponents(skipWaitFor?: Entry): Promise<void> {
-    for (const entry of [...this.entries].reverse()) {
-      if (entry.state === "stopped") continue;
+    const stopping = [...this.entries].reverse();
+    let index = 0;
+    const stopNext = async (): Promise<boolean> => {
+      if (index >= stopping.length) return false;
+      const entry = stopping[index];
+      index += 1;
+      if (entry === undefined) return false;
+      if (entry.state === "stopped") return true;
       this.setState(entry, "stopping");
       try {
         await entry.component.stop();
@@ -390,7 +422,11 @@ export class Supervisor {
         this.logger.warn({ err: error, component: entry.component.name }, "stop failed");
       }
       this.setState(entry, "stopped");
-    }
+      return true;
+    };
+    const __poll_stopNext = (): Promise<void> =>
+      stopNext().then((again) => (again ? __poll_stopNext() : undefined));
+    await __poll_stopNext();
     const loops = this.entries
       .filter((entry) => entry !== skipWaitFor)
       .map((entry) => entry.restarting)

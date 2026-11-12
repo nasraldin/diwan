@@ -149,7 +149,7 @@ const pid = child.pid;
 if (pid !== undefined) {
   try {
     const startedAt = execFileSync("/bin/ps", ["-o", "lstart=", "-p", String(pid)], {
-      env: { PATH: "/bin:/usr/bin", LC_ALL: "C" },
+      env: { LC_ALL: "C" },
       encoding: "utf8",
     }).trim();
     if (startedAt === "") throw new Error("no start time");

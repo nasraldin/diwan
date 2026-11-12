@@ -113,7 +113,8 @@ export class EventStream {
     const min = this.options.minBackoffMs ?? 500;
     const max = this.options.maxBackoffMs ?? 15_000;
     // CSPRNG jitter (reconnect backoff is not a secret, but avoid Math.random for Sonar S2245).
-    const delay = Math.min(max, min * 2 ** this.attempt) * (0.75 + (randomInt(0, 1000) / 1000) * 0.5);
+    const delay =
+      Math.min(max, min * 2 ** this.attempt) * (0.75 + (randomInt(0, 1000) / 1000) * 0.5);
     this.attempt += 1;
     this.timer = setTimeout(() => {
       this.timer = null;

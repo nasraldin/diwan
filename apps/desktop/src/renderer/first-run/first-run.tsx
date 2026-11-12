@@ -33,7 +33,7 @@ export function FirstRun({
   connection,
   onDone,
   onSignIn,
-}: {
+}: Readonly<{
   initial: FlowState;
   layout: FlowLayout;
   onLayout: (layout: FlowLayout) => void;
@@ -41,13 +41,10 @@ export function FirstRun({
   connection: ConnectionState;
   onDone: () => void;
   onSignIn: () => void;
-}): React.JSX.Element {
-  const place =
-    connection.kind === "this_mac"
-      ? "this_mac"
-      : connection.kind === "server"
-        ? connection.url
-        : null;
+}>): React.JSX.Element {
+  let place: string | null = null;
+  if (connection.kind === "this_mac") place = "this_mac";
+  else if (connection.kind === "server") place = connection.url;
   const [state, actions] = useFirstRun(initial, { controlPlane, onWorkspace: onDone, place });
   const { locale } = useT();
   const { dispatch } = actions;

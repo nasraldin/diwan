@@ -151,7 +151,21 @@ let dataDir: string;
 let startRunner: () => Promise<RunnerDaemon>;
 
 async function shot(name: string): Promise<void> {
-  await page.waitForTimeout(250);
+  // Wait for fonts and a settled frame before capturing (avoids a fixed sleep).
+  await page.evaluate(async () => {
+    const g = globalThis as unknown as {
+      document: { fonts: { ready: Promise<unknown> } };
+      requestAnimationFrame: (cb: () => void) => number;
+    };
+    await g.document.fonts.ready;
+    await new Promise<void>((resolve) => {
+      g.requestAnimationFrame(() => {
+        g.requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  });
   // CSS pixels (1440 × 900, the Figma frame size), JPEG: small enough to keep in the repo.
   await page.screenshot({
     path: join(SHOTS, `${name}.jpg`),

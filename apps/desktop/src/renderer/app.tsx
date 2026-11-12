@@ -38,11 +38,85 @@ type Screen =
   /** The API did not answer while deciding; `message` is the i18n key of why. */
   | { kind: "unreachable"; message: string };
 
+async function screenForSignedIn(
+  connection: Exclude<ConnectionState, { kind: "none" }>,
+  session: Extract<SessionState, { status: "signed_in" }>,
+  progress: FirstRunProgress | null,
+): Promise<Screen> {
+  const where = connection.kind;
+  const workspaces = await api.listWorkspaces().catch((error: unknown) => {
+    console.error("listing workspaces failed", error);
+    return null;
+  });
+  if (workspaces === null) return { kind: "unreachable", message: "error.unavailable" };
+  if (workspaces.length > 0) return { kind: "shell" };
+  const place = where === "server" ? connection.url : "this_mac";
+  // Only what this Mac recorded for this place counts.
+  const resumeProgress = progress !== null && progress.place === place ? progress : null;
+  return {
+    kind: "first_run",
+    initial: resumeState(systemTimeZone(), {
+      signedIn: true,
+      where,
+      ownerName: session.ownerName,
+      progress: resumeProgress,
+    }),
+  };
+}
+
+async function screenForSignedOut(
+  connection: Exclude<ConnectionState, { kind: "none" }>,
+): Promise<Screen> {
+  const where = connection.kind;
+  const auth = await desktop.connection.authStatus();
+  if (auth === null) {
+    return {
+      kind: "unreachable",
+      message: where === "server" ? "firstRun.server.error.unreachable" : "error.unavailable",
+    };
+  }
+  if (auth.ownerExists) return { kind: "sign_in" };
+  return {
+    kind: "first_run",
+    initial: resumeState(systemTimeZone(), { signedIn: false, where }),
+  };
+}
+
+async function decideAppScreen(
+  connection: Exclude<ConnectionState, { kind: "none" }>,
+  session: SessionState,
+  progress: FirstRunProgress | null,
+  run: { cancelled: boolean },
+  setScreen: (screen: Screen) => void,
+): Promise<void> {
+  const next =
+    session.status === "signed_in"
+      ? await screenForSignedIn(connection, session, progress)
+      : await screenForSignedOut(connection);
+  if (!run.cancelled) setScreen(next);
+}
+
+function isApiReady(
+  connection: ConnectionState | null,
+  status: ControlPlaneStatus | null,
+): boolean {
+  if (connection?.kind === "server") return true;
+  if (connection?.kind !== "this_mac" || status === null) return false;
+  return status.phase === "ready" || status.phase === "degraded";
+}
+
+/** Signing out leaves the shell for Sign in; signing in decides again. */
+function screenAfterSessionChange(screen: Screen, session: SessionState | null): Screen | null {
+  if (screen.kind === "shell" && session?.status === "signed_out") return { kind: "sign_in" };
+  if (screen.kind === "sign_in" && session?.status === "signed_in") return { kind: "loading" };
+  return null;
+}
+
 export function App(): React.JSX.Element {
   const [status, setStatus] = useState<ControlPlaneStatus | null>(null);
   const [session, setSession] = useState<SessionState | null>(null);
   const [connection, setConnection] = useState<ConnectionState | null>(null);
-  const [layout, setLayoutState] = useState<FlowLayout>("conversation");
+  const [layout, setLayout] = useState<FlowLayout>("conversation");
   const [progress, setProgress] = useState<FirstRunProgress | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
   /** Bumped by Try again: decides the screen again. */
@@ -53,7 +127,7 @@ export function App(): React.JSX.Element {
     void desktop.session.get().then(setSession);
     void desktop.connection.get().then(setConnection);
     void desktop.preferences.get().then((saved) => {
-      setLayoutState(saved.layout);
+      setLayout(saved.layout);
       setProgress(saved.firstRun);
     });
     const offStatus = desktop.controlPlane.onStatus(setStatus);
@@ -66,16 +140,12 @@ export function App(): React.JSX.Element {
     };
   }, []);
 
-  const setLayout = useCallback((next: FlowLayout) => {
-    setLayoutState(next);
+  const changeLayout = useCallback((next: FlowLayout) => {
+    setLayout(next);
     void desktop.preferences.setLayout(next);
   }, []);
 
-  const apiReady =
-    connection?.kind === "server" ||
-    (connection?.kind === "this_mac" &&
-      status !== null &&
-      (status.phase === "ready" || status.phase === "degraded"));
+  const apiReady = isApiReady(connection, status);
 
   // Decide the screen, unless a first run is on screen (it ends itself).
   useEffect(() => {
@@ -87,101 +157,63 @@ export function App(): React.JSX.Element {
     // Decide once the saved session has been checked against the API.
     if (!apiReady || session.status === "restoring") return;
     const run = { cancelled: false };
-    void (async () => {
-      const where = connection.kind;
-      if (session.status === "signed_in") {
-        const workspaces = await api.listWorkspaces().catch((error: unknown) => {
-          console.error("listing workspaces failed", error);
-          return null;
-        });
-        if (run.cancelled) return;
-        if (workspaces === null) {
-          setScreen({ kind: "unreachable", message: "error.unavailable" });
-          return;
-        }
-        setScreen(
-          workspaces.length === 0
-            ? {
-                kind: "first_run",
-                initial: resumeState(systemTimeZone(), {
-                  signedIn: true,
-                  where,
-                  ownerName: session.ownerName,
-                  // Only what this Mac recorded for this place counts.
-                  progress:
-                    progress !== null &&
-                    progress.place === (where === "server" ? connection.url : "this_mac")
-                      ? progress
-                      : null,
-                }),
-              }
-            : { kind: "shell" },
-        );
-        return;
-      }
-      const auth = await desktop.connection.authStatus();
-      if (run.cancelled) return;
-      if (auth === null) {
-        setScreen({
-          kind: "unreachable",
-          message: where === "server" ? "firstRun.server.error.unreachable" : "error.unavailable",
-        });
-        return;
-      }
-      setScreen(
-        auth.ownerExists
-          ? { kind: "sign_in" }
-          : {
-              kind: "first_run",
-              initial: resumeState(systemTimeZone(), { signedIn: false, where }),
-            },
-      );
-    })();
+    void decideAppScreen(connection, session, progress, run, setScreen);
     return () => {
       run.cancelled = true;
     };
   }, [screen.kind, connection, session, apiReady, attempt, progress]);
 
-  // Signing out (or the server ending the session) leaves the shell for Sign in; signing in
-  // decides again (a workspace may still be missing).
   useEffect(() => {
-    if (screen.kind === "shell" && session?.status === "signed_out") setScreen({ kind: "sign_in" });
-    if (screen.kind === "sign_in" && session?.status === "signed_in") {
-      setScreen({ kind: "loading" });
-    }
+    const next = screenAfterSessionChange(screen, session);
+    if (next !== null) setScreen(next);
   }, [screen.kind, session]);
 
+  return renderAppScreen({
+    screen,
+    session,
+    connection,
+    status,
+    layout,
+    changeLayout,
+    setScreen,
+    setAttempt,
+  });
+}
+
+function changeServerAction(
+  connection: ConnectionState | null,
+  session: SessionState | null,
+  setScreen: (screen: Screen) => void,
+): (() => void) | null {
+  if (connection?.kind !== "server" || session?.status === "signed_in") return null;
+  return () => {
+    void desktop.connection.reset().then(() => {
+      setScreen({ kind: "loading" });
+    });
+  };
+}
+
+function renderAppScreen(args: {
+  screen: Screen;
+  session: SessionState | null;
+  connection: ConnectionState | null;
+  status: ControlPlaneStatus | null;
+  layout: FlowLayout;
+  changeLayout: (next: FlowLayout) => void;
+  setScreen: (screen: Screen) => void;
+  setAttempt: React.Dispatch<React.SetStateAction<number>>;
+}): React.JSX.Element {
+  const { screen, session, connection, status, layout, changeLayout, setScreen, setAttempt } = args;
   if (screen.kind === "first_run") {
-    // The session ended during first run (idle lock, expiry): sign in again over the flow,
-    // which stays at its step (U4).
-    const ended = session?.status === "signed_out" && session.reason !== null ? session : null;
     return (
-      <SessionCover
-        flow={
-          <FirstRun
-            initial={screen.initial}
-            layout={layout}
-            onLayout={setLayout}
-            controlPlane={status}
-            connection={connection ?? { kind: "none" }}
-            onDone={() => {
-              setScreen({ kind: "shell" });
-            }}
-            onSignIn={() => {
-              setScreen({ kind: "sign_in" });
-            }}
-          />
-        }
-        cover={
-          ended === null ? null : (
-            <SignIn
-              reason={ended.reason}
-              ownerName={ended.ownerName}
-              passkeyHere={ended.passkeyHere}
-              host={connection?.kind === "server" ? connection.host : null}
-            />
-          )
-        }
+      <FirstRunScreen
+        screen={screen}
+        session={session}
+        connection={connection}
+        status={status}
+        layout={layout}
+        changeLayout={changeLayout}
+        setScreen={setScreen}
       />
     );
   }
@@ -193,15 +225,7 @@ export function App(): React.JSX.Element {
           setScreen({ kind: "loading" });
           setAttempt((count) => count + 1);
         }}
-        onChangeServer={
-          connection?.kind === "server" && session?.status !== "signed_in"
-            ? () => {
-                void desktop.connection.reset().then(() => {
-                  setScreen({ kind: "loading" });
-                });
-              }
-            : null
-        }
+        onChangeServer={changeServerAction(connection, session, setScreen)}
       />
     );
   }
@@ -221,8 +245,59 @@ export function App(): React.JSX.Element {
   return <StartingSurface status={connection?.kind === "server" ? null : status} />;
 }
 
+function FirstRunScreen({
+  screen,
+  session,
+  connection,
+  status,
+  layout,
+  changeLayout,
+  setScreen,
+}: Readonly<{
+  screen: Extract<Screen, { kind: "first_run" }>;
+  session: SessionState | null;
+  connection: ConnectionState | null;
+  status: ControlPlaneStatus | null;
+  layout: FlowLayout;
+  changeLayout: (next: FlowLayout) => void;
+  setScreen: (screen: Screen) => void;
+}>): React.JSX.Element {
+  // The session ended during first run (idle lock, expiry): sign in again over the flow,
+  // which stays at its step (U4).
+  const ended = session?.status === "signed_out" && session.reason !== null ? session : null;
+  return (
+    <SessionCover
+      flow={
+        <FirstRun
+          initial={screen.initial}
+          layout={layout}
+          onLayout={changeLayout}
+          controlPlane={status}
+          connection={connection ?? { kind: "none" }}
+          onDone={() => {
+            setScreen({ kind: "shell" });
+          }}
+          onSignIn={() => {
+            setScreen({ kind: "sign_in" });
+          }}
+        />
+      }
+      cover={
+        ended === null ? null : (
+          <SignIn
+            reason={ended.reason}
+            ownerName={ended.ownerName}
+            passkeyHere={ended.passkeyHere}
+            host={connection?.kind === "server" ? connection.host : null}
+          />
+        )
+      }
+    />
+  );
+}
+
 /** Runs and machines, kept live from the event stream, for the shell and its pages. */
-function SignedIn({ ownerName }: { ownerName: string }): React.JSX.Element {
+function SignedIn({ ownerName }: Readonly<{ ownerName: string }>): React.JSX.Element {
   const route = useRoute();
   const [runs, setRuns] = useState<Run[] | null>(null);
   const [runners, setRunners] = useState<Runner[]>([]);
@@ -255,11 +330,13 @@ function SignedIn({ ownerName }: { ownerName: string }): React.JSX.Element {
       setRunners((current) => [...current.filter((each) => each.id !== runner.id), runner]);
     }
   });
-  return route.page === "run" ? (
-    <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />
-  ) : route.page === "usage" ? (
-    <UsageView runners={runners} activeRuns={runs ?? []} />
-  ) : (
+  if (route.page === "run") {
+    return <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
+  }
+  if (route.page === "usage") {
+    return <UsageView runners={runners} activeRuns={runs ?? []} />;
+  }
+  return (
     <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
   );
 }

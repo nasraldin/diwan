@@ -101,8 +101,8 @@ describe("process identity (R6 regression)", () => {
     const startedAt = (await startTimeOf(pid)) ?? "";
     // What `ps` printed for the same instant in another zone is a different string.
     const elsewhere = await new Promise<string>((resolve) => {
-      const ps = spawn("ps", ["-o", "lstart=", "-p", String(pid)], {
-        env: { PATH: "/bin:/usr/bin", LC_ALL: "C", TZ: "Pacific/Kiritimati" },
+      const ps = spawn("/bin/ps", ["-o", "lstart=", "-p", String(pid)], {
+        env: { LC_ALL: "C", TZ: "Pacific/Kiritimati" },
       });
       let out = "";
       ps.stdout.on("data", (chunk: Buffer) => (out += chunk.toString()));

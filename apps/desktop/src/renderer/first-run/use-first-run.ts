@@ -413,14 +413,12 @@ function fail(dispatch: (action: Action) => void, error: unknown): void {
 
 /** Resolves true once the embedded control plane is ready, false if it fails first. */
 function embeddedUp(status: ControlPlaneStatus | null): Promise<boolean> {
-  const settled = (each: ControlPlaneStatus | null): boolean | null =>
-    each === null
-      ? null
-      : each.phase === "ready" || each.phase === "degraded"
-        ? true
-        : each.phase === "failed"
-          ? false
-          : null;
+  const settled = (each: ControlPlaneStatus | null): boolean | null => {
+    if (each === null) return null;
+    if (each.phase === "ready" || each.phase === "degraded") return true;
+    if (each.phase === "failed") return false;
+    return null;
+  };
   const now = settled(status);
   if (now !== null) return Promise.resolve(now);
   return new Promise((resolve) => {

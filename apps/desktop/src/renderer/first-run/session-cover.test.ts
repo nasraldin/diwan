@@ -13,7 +13,7 @@ describe("SessionCover (UI-N1)", () => {
       cover: createElement("input", { "aria-label": "Password" }),
     });
     expect(html).toMatch(/<div class="dw-flow-host" inert="" data-flow-blocked="">/);
-    expect(html).toContain('role="dialog"');
+    expect(html).toMatch(/<dialog class="dw-flow-reauth" open=""/);
     expect(html).toContain('aria-modal="true"');
     expect(html).toMatch(/aria-labelledby="[^"]+"/);
     expect(html).toContain("Sign in again to carry on setting up Diwan");
@@ -22,7 +22,7 @@ describe("SessionCover (UI-N1)", () => {
   it("leaves the flow alone when the session is fine", () => {
     const html = render(SessionCover, { flow: createElement("button", null, "Go"), cover: null });
     expect(html).not.toContain("inert");
-    expect(html).not.toContain('role="dialog"');
+    expect(html).not.toContain("<dialog");
   });
 });
 

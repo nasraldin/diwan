@@ -142,12 +142,23 @@ export interface ProcessLine {
   command: string;
 }
 
+/** One `ps -o pid=,command=` line: leading spaces, pid, then the rest of the command. */
+export function parsePsLine(line: string): ProcessLine | null {
+  const trimmed = line.trimStart();
+  if (trimmed === "") return null;
+  const breakAt = trimmed.search(/\s/);
+  if (breakAt <= 0) return null;
+  const pid = Number(trimmed.slice(0, breakAt));
+  if (!Number.isInteger(pid) || pid <= 0) return null;
+  return { pid, command: trimmed.slice(breakAt).trimStart() };
+}
+
 /** Every process whose command line mentions `text` (a data folder): ours, by construction. */
 export async function processesMentioning(text: string): Promise<ProcessLine[]> {
   const { execFile } = await import("node:child_process");
   const stdout = await new Promise<string>((resolve, reject) => {
     execFile(
-      "ps",
+      "/bin/ps",
       ["-ax", "-o", "pid=,command="],
       { maxBuffer: 16 * 1024 * 1024 },
       (error, out) => {
@@ -158,9 +169,8 @@ export async function processesMentioning(text: string): Promise<ProcessLine[]> 
   });
   return stdout
     .split("\n")
-    .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line))
-    .filter((match) => match !== null)
-    .map((match) => ({ pid: Number(match[1]), command: match[2] ?? "" }))
+    .map(parsePsLine)
+    .filter((each) => each !== null)
     .filter((each) => each.command.includes(text) && each.pid !== process.pid);
 }
 
@@ -170,12 +180,21 @@ export async function eventually<T>(
   timeoutMs = 30_000,
 ): Promise<T> {
   const deadline = Date.now() + timeoutMs;
-  for (;;) {
+  let result: T | undefined;
+  const step = async (): Promise<boolean> => {
     const value = await check();
-    if (value !== undefined && value !== false) return value;
+    if (value !== undefined && value !== false) {
+      result = value;
+      return false;
+    }
     if (Date.now() > deadline) throw new Error("condition not met in time");
     await new Promise((resolve) => setTimeout(resolve, 200));
-  }
+    return true;
+  };
+  const __poll_step = (): Promise<void> =>
+    step().then((again) => (again ? __poll_step() : undefined));
+  await __poll_step();
+  return result as T;
 }
 
 /**
@@ -191,7 +210,7 @@ export async function buildInitdbStandIn(dir: string, realInitdb: string): Promi
   const program = join(dir, "initdb-stand-in");
   await writeFile(
     source,
-    `#include <stdio.h>
+    String.raw`#include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -205,7 +224,7 @@ int main(int argc, char **argv) {
         mkdir(argv[i] + 9, 0700);
         snprintf(version, sizeof version, "%s/PG_VERSION", argv[i] + 9);
         FILE *file = fopen(version, "w");
-        if (file != NULL) { fputs("18\\n", file); fclose(file); }
+        if (file != NULL) { fputs("18\n", file); fclose(file); }
       }
     }
     for (;;) pause();

@@ -111,7 +111,8 @@ export class ControlPlaneFailure extends Error {
     detail: string,
     options?: ErrorOptions,
   ) {
-    super(`${code}${component === null ? "" : ` (${component})`}: ${detail}`, options);
+    const where = component === null ? "" : ` (${component})`;
+    super(`${code}${where}: ${detail}`, options);
     this.name = "ControlPlaneFailure";
     this.code = code;
     this.component = component;

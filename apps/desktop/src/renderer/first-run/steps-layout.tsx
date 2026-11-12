@@ -147,7 +147,7 @@ export function StepsLayout({
   toolbar,
   controlPlane,
   onSignIn,
-}: LayoutProps): React.JSX.Element {
+}: Readonly<LayoutProps>): React.JSX.Element {
   const { t, intl, dir } = useT();
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -192,8 +192,10 @@ export function StepsLayout({
   });
 
   const items = ITEMS.map((item) => {
-    const itemState: StepItemState =
-      item.number < current ? "Done" : item.number === current ? "Current" : "Upcoming";
+    let itemState: StepItemState;
+    if (item.number < current) itemState = "Done";
+    else if (item.number === current) itemState = "Current";
+    else itemState = "Upcoming";
     const value = itemState === "Done" ? stepValue(t, intl, state, item.number) : undefined;
     return (
       <StepItem
@@ -555,17 +557,20 @@ function WhereBody({
   actions,
   choice,
   onChoose,
-}: {
+}: Readonly<{
   state: FlowState;
   actions: LayoutProps["actions"];
   choice: "this_mac" | "server";
   onChoose: (where: "this_mac" | "server") => void;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   const id = useId();
   const statusId = `${id}-status`;
   const line = serverStatusLine(state.server);
   const checking = state.server.state === "checking";
+  let fieldStatus: "Validating" | "Success" | undefined;
+  if (checking) fieldStatus = "Validating";
+  else if (state.server.state === "reachable") fieldStatus = "Success";
   return (
     <>
       <ChoiceCardGroup label={t("firstRun.sidebar.where")}>
@@ -603,9 +608,7 @@ function WhereBody({
               autoComplete="url"
               spellCheck={false}
               value={state.serverInput}
-              status={
-                checking ? "Validating" : state.server.state === "reachable" ? "Success" : undefined
-              }
+              status={fieldStatus}
               aria-invalid={
                 state.server.state === "unreachable" || state.server.state === "taken" || undefined
               }
@@ -645,10 +648,10 @@ function WhereBody({
 function FreedomCards({
   state,
   actions,
-}: {
+}: Readonly<{
   state: FlowState;
   actions: LayoutProps["actions"];
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   const id = useId();
   return (

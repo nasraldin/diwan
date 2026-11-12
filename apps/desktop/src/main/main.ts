@@ -163,7 +163,8 @@ if (!app.requestSingleInstanceLock()) {
     });
   }
 
-  void app.whenReady().then(async () => {
+  await app.whenReady();
+  {
     // The window's partition answers only the app's origin, from the renderer folder; any
     // other request it makes never reaches the network (src/main/protocol.ts).
     const pageSession = session.fromPartition(APP_PARTITION);
@@ -367,5 +368,5 @@ if (!app.requestSingleInstanceLock()) {
     running.logger.info({ packaged: app.isPackaged, rpId: rp.rpId }, "app ready");
     await connections.start();
     window = createWindow();
-  });
+  }
 }

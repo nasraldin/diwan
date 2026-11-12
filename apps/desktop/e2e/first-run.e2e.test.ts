@@ -79,7 +79,21 @@ async function close(app: ElectronApplication): Promise<void> {
 }
 
 async function shot(page: Page, name: string): Promise<void> {
-  await page.waitForTimeout(300);
+  // Wait for fonts and a settled frame before capturing (avoids a fixed sleep).
+  await page.evaluate(async () => {
+    const g = globalThis as unknown as {
+      document: { fonts: { ready: Promise<unknown> } };
+      requestAnimationFrame: (cb: () => void) => number;
+    };
+    await g.document.fonts.ready;
+    await new Promise<void>((resolve) => {
+      g.requestAnimationFrame(() => {
+        g.requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  });
   await page.screenshot({
     path: join(SHOTS, `${name}.jpg`),
     type: "jpeg",
@@ -317,7 +331,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
         { name: "Home", color: "tile/indigo", icon: "Home", defaultPresetId: "balanced" },
       ],
     });
-    expect((await app.context().credentials.get({ rpId: RP_ID })).length).toBe(1);
+    expect(await app.context().credentials.get({ rpId: RP_ID })).toHaveLength(1);
 
     console.info(`US-14 timings (s from launch): ${JSON.stringify(timings)}`);
     expect(timings.workspaceCreated).toBeLessThan(180);
@@ -463,12 +477,13 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
     ).toBe(true);
     await page.keyboard.press("1");
     await page.keyboard.press("Meta+Enter");
-    await page.waitForTimeout(500);
-    const owner = await fetch(`${serverUrl}/v1/owner`, { headers: bearer });
-    expect(
-      ((await owner.json()) as { workingHours: { days: number[] } }).workingHours.days,
-    ).toEqual([7, 1, 2, 3, 4]);
-    expect(await page.locator(".dw-flow-host").getAttribute("inert")).not.toBeNull();
+    await expect.poll(() => page.locator(".dw-flow-host").getAttribute("inert")).not.toBeNull();
+    await expect
+      .poll(async () => {
+        const owner = await fetch(`${serverUrl}/v1/owner`, { headers: bearer });
+        return ((await owner.json()) as { workingHours: { days: number[] } }).workingHours.days;
+      })
+      .toEqual([7, 1, 2, 3, 4]);
 
     // Signing in again lifts the cover; the flow is still at B2.
     await dialog.getByLabel("Password", { exact: true }).fill(OWNER.password);
