@@ -115,14 +115,15 @@ The `backup` service writes one *nightly* set a night at `DIWAN_BACKUP_AT` (defa
 in `DIWAN_BACKUP_TZ` (default `UTC`). On a night when the clocks go forward past that time
 (02:30 in most US and EU zones), it runs at the first minute after the change; when a time
 happens twice, it runs at the first. At start it takes a catch-up set when there is no nightly
-set yet, the newest is older than 26 hours, or a night was missed while the stack was down, so
+set yet, the newest is older than `DIWAN_BACKUP_MAX_AGE_HOURS` (default 26), or a night was missed while the stack was down, so
 `up --wait` turns healthy after downtime too. A set is a folder named by its UTC
 time holding `diwan.dump`, `temporal.dump`, `temporal_visibility.dump` (`pg_dump -Fc`, each read
 back with `pg_restore --list`), `SHA256SUMS` and `MANIFEST`; it appears only when complete.
 The newest `DIWAN_BACKUP_KEEP` (default 14) nightly sets are kept. Labelled sets (`manual` from
 `diwan-backup now`, `pre-restore`, …) are kept apart, the newest `DIWAN_BACKUP_KEEP_LABELLED`
 (default 14), so taking sets by hand never pushes out the nightly history. The health check
-fails when the newest nightly set is older than 26 hours. A failed night is retried every hour. The service starts once Postgres
+fails when the newest nightly set is older than `DIWAN_BACKUP_MAX_AGE_HOURS`. A failed set is tried
+again after `DIWAN_BACKUP_RETRY_SECONDS` (default 3600, one hour). The service starts once Postgres
 and Temporal's setup are done, not after the server, so backups go on while the server is
 unhealthy.
 
@@ -202,6 +203,17 @@ docker compose down -v     # deletes them: only after copying the backups and th
 ```
 
 ## Test
+
+Two suites cover this folder. The first reads the Compose file, the scripts and `.env.example`
+without Docker and runs with every `pnpm verify`: pinned images, no published port beyond the
+API on loopback, least privilege, secrets as files, and every setting documented.
+
+```sh
+pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.static.test.ts
+```
+
+The second starts the real stack and needs Docker with Compose. It is opt-in, so CI does not
+run it: run it after changing anything here.
 
 ```sh
 DIWAN_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts

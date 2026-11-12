@@ -53,6 +53,10 @@ check_settings() {
   echo "$KEEP" | grep -Eq '^[1-9][0-9]*$' || fail "DIWAN_BACKUP_KEEP must be a whole number from 1"
   echo "$KEEP_LABELLED" | grep -Eq '^[1-9][0-9]*$' ||
     fail "DIWAN_BACKUP_KEEP_LABELLED must be a whole number from 1"
+  echo "$MAX_AGE_HOURS" | grep -Eq '^[1-9][0-9]*$' ||
+    fail "DIWAN_BACKUP_MAX_AGE_HOURS must be a whole number from 1"
+  echo "$RETRY_SECONDS" | grep -Eq '^[1-9][0-9]*$' ||
+    fail "DIWAN_BACKUP_RETRY_SECONDS must be a whole number from 1"
 }
 
 connect() {
