@@ -28,7 +28,7 @@ Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark** (columns at x
 ## Decisions
 
 - **Ask** is the D button that sits beside the floating tab bar (the library *Tab Bar*), on Home and Inbox; it opens Ask full screen.
-- **Approval sheet content.** The library *Bottom Sheet* has a placeholder content slot. The real content (risk, *Why it needs you* policy line, evidence, files) is laid over that slot, which is emptied. Sheet titles wrap; the sheet stays anchored to the bottom edge.
+- **Approval sheet content.** The real content (risk, *Why it needs you* policy line, evidence, files) goes in the library *Bottom Sheet*'s `Sheet content` slot (until 12 November it was laid over a fixed-height placeholder; see Later changes). Sheet titles wrap; the sheet stays anchored to the bottom edge.
 - **Face ID** uses the new `Icon/Face ID`; the system Face ID confirmation is drawn as a glass square over the sheet.
 - **Question items** in the Inbox show *Answer* and *Open*, never *Deny* (S06 decision).
 - **Inbox badge** on the tab bar follows the screen: 3 by default, 2 after an answer or approval, hidden when nothing needs you.
@@ -53,7 +53,6 @@ Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted, and publish
 ## Library follow-ups still open
 
 - **Push Notification** and **Notification Item** have fixed text per variant (no text properties); their copy is set by overriding the text layers.
-- **Bottom Sheet**: the content slot is a fixed-height placeholder, not a slot component.
 - **Chat Bubble** wraps at 420 px and its max width cannot be overridden in an instance: on iPhone the message is resized to 290 px.
 - **Checklist Item** has no read-only (no action) variant for iPhone.
 
@@ -70,7 +69,7 @@ Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted, and publish
 - Every row has its four frames (372 = 93 rows × 4).
 - Screenshots were looked at for at least one EN and one AR frame of each row group (Home rows 0–9, S12 rows 0, 1, 4, 5, 9, 11, Inbox rows 0, 3, 4, 6–8, Approval rows 0, 1, 4, 5, 7, Run rows 0, 1, 3, 5, 7, Ask rows 0, 1, 3, 4, 7, Board rows 0, 2, 3, Task detail rows 0, 3, Usage rows 0, 3, Settings rows 0, 2, Push rows 0, 1, 2). Problems seen were fixed in place: clipped sheet titles, an overflowing policy line, Arabic font overrides, Capsule Arabic labels, chat bubble widths, the desktop actions in the checklist, the Inbox badge on empty and answered states.
 - Screenshots are not committed: the session's network policy blocks figma.com, so images could not be downloaded. Node ids above lead to every frame.
-- **iPhone SE (375 × 667)**: page *11 · iPhone SE check* (section `44:164`) reflows the four densest screens (Home, Inbox, the Approval sheet, Run) to 375 × 667 in the four variants, with the bottom bars lifted and no Dynamic Island. Everything fits; the Approval sheet's title wraps to two lines and the content below the fold scrolls. Nothing needed a layout change.
+- **iPhone SE (375 × 667)**: page *11 · iPhone SE check* (section `44:164`) reflows the four densest screens (Home, Inbox, the Approval sheet, Run) to 375 × 667 in the four variants, with the bottom bars lifted and no Dynamic Island. Everything fits; the Approval sheet's title wraps to two lines and the content below the fold scrolls. Since the sheet content moved into the library slot (12 November), the Arabic Approval sheet is 35 pt taller so its *Always allow here…* link is not cut off.
 - Not checked: Dynamic Type sizes, VoiceOver order. These belong to the implementation task (DIW-303) or a later design pass.
 
 ## Builder
@@ -83,3 +82,4 @@ Made in *Diwan — Design System*, page *iOS & iPadOS* unless noted, and publish
 - Board *Ready* frames (section `30:708`): the second and third Task Cards showed AJR-142, because the library's `State=Blocked` and `State=Not ready` ignore the ID and Title properties. Their ID and title text now match the properties (AJR-152, AJR-153).
 - Inbox *Delivery details* in Arabic (section `20:4980`): the popover's texts had detached Readex Pro; they are back on the library text styles.
 - Status Bar and Bottom Sheet gained iPad variants in the library (`Device=iPad`, `Presentation=Form sheet`); the iPhone builder now asks for `Device=iPhone` and `Presentation=Bottom sheet` explicitly. Task Card *Blocked* and *Not ready* now bind ID and Title in the library, so the text fixes on the Board *Ready* frames match the properties.
+- Bottom Sheet's content area is now a native slot, `Sheet content` (published). The 36 iPhone sheets (pages 03 and 11) moved their content into it, and the builder's `sheet()` fills the slot. On iPhone SE the Arabic approval title wraps to two lines, so the content no longer fitted the medium detent: those two sheets are 35 pt taller (a custom detent), and `sheet()` now grows any sheet whose content is taller than its detent.

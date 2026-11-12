@@ -120,19 +120,21 @@ async function menu(items, w=250) { const ref = await I('Menu'); const m = figma
   m.resize(w, m.height); m.counterAxisSizingMode = 'FIXED'; return m; }
 // Notification Item has no text properties: its title, body and meta are text overrides
 async function nItem(sev, title, bodyText, meta, o={}) { const x = await I('Notif', {Severity: sev, Read: o.read ? 'True' : 'False', Mode: o.mode || 'Default'}); await setText(x, {title: title, body: bodyText, meta: meta}); return x; }
-// Bottom Sheet with real content laid over its Content slot (the slot's placeholder is hidden)
+// Bottom Sheet with the content in its Sheet content slot (a native slot since 12 November 2026; before, content was laid over a placeholder)
 async function sheet(f, detent, props, kids, o={}) {
   scrim(f, 0.3);
   const sh = await I('Sheet', {Presentation: 'Bottom sheet', Detent: detent}, props); f.appendChild(sh); sh.x = 0;
   const t = sh.findOne(n => n.type === 'TEXT' && n.name === 'Title'); const sp = sh.findOne(n => n.name === 'spacer'); if (sp) sp.visible = false; t.layoutGrow = 1; t.textAutoResize = 'HEIGHT';
-  const cont = sh.findOne(n => n.name === 'Content'); cont.fills = []; cont.strokes = []; for (const k of cont.children) k.visible = false;
   const acts = sh.children[sh.children.length - 1];
   if (o.hideActions) acts.visible = false;
   if (o.noFaceId) { const ic = acts.findOne(n => n.type === 'INSTANCE' && n.name === 'Icon'); if (ic) ic.visible = false; }
   if (o.noSecondary) acts.children[1].visible = false;
+  const slot = sh.findOne(n => n.type === 'SLOT'); for (const k of [...slot.children]) k.remove();
+  for (const k of kids.filter(Boolean)) { slot.appendChild(k); k.layoutSizingHorizontal = 'FILL'; if (k.type === 'TEXT') k.textAutoResize = 'HEIGHT'; if (k.type === 'FRAME' && k.layoutMode === 'VERTICAL') fwAll(k); }
+  // A detent's height is fixed; when its content is taller (e.g. a wrapped Arabic title on iPhone SE), grow it to fit (a custom detent).
+  const vis = slot.children.filter(c => c.visible); const need = vis.reduce((a, c) => a + c.height, 0) + Math.max(0, vis.length - 1) * slot.itemSpacing + slot.paddingTop + slot.paddingBottom;
+  if (need > slot.height + 1) sh.resize(sh.width, sh.height + Math.ceil(need - slot.height));
   sh.y = HH - sh.height;
-  const c = Vt(kids, {gap: 12, name: 'Sheet content'}); f.appendChild(c); c.resize(362, c.height); c.counterAxisSizingMode = 'FIXED'; c.x = 20; c.y = sh.y + cont.y; fwAll(c);
-  for (const k of c.children) if (k.type === 'FRAME' && k.layoutMode === 'VERTICAL') fwAll(k);
   return sh; }
 // Chat Bubble wraps at 420 px in the library; on iPhone long messages wrap at 290 px
 async function bubble(sender, en, ar, avatar=true) { const b = await I('Chat', {Sender: sender}, {Message: [en, ar], 'Show avatar': avatar}); const m = b.findOne(x => x.type === 'TEXT' && x.name === 'Message'); if (m.width > 290) { m.textAutoResize = 'HEIGHT'; m.resize(290, m.height); } return b; }

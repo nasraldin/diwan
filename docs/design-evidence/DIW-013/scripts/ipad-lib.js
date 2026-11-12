@@ -104,19 +104,19 @@ function part(pf, name, deep) { const n = deep ? pf.findOne(x => x.name === name
 // Trailing panel (Assistant, task detail): opaque surface, radius 18
 function panel(f, x, y, w, h, name='Trailing panel') { const p = figma.createAutoLayout('VERTICAL', {name, itemSpacing: 0}); f.appendChild(p); p.resize(w, h); p.primaryAxisSizingMode = 'FIXED'; p.counterAxisSizingMode = 'FIXED'; p.x = x; p.y = y; p.fills = [paint('surface')]; p.strokes = [paint('hair')]; p.strokeWeight = 1; p.strokeAlign = 'INSIDE'; p.cornerRadius = 18; p.clipsContent = true; p.counterAxisAlignItems = AR() ? 'MAX' : 'MIN'; return p; }
 function iscrim(f, o=0.32) { const r = figma.createRectangle(); r.name = 'Scrim'; r.resize(f.width, f.height); r.fills = [{type:'SOLID', color:{r:0,g:0,b:0}, opacity:o}]; f.appendChild(r); return r; }
-// Centred sheet: the library Bottom Sheet, Presentation=Form sheet (600 wide, all corners rounded, no grabber), content laid over its slot
+// Centred sheet: the library Bottom Sheet, Presentation=Form sheet (600 wide, all corners rounded, no grabber), content in its Sheet content slot
 async function formSheet(f, detent, p, kids, o={}) {
   if (!o.noScrim) iscrim(f, 0.3);
   const sh = await I('Sheet', {Presentation: 'Form sheet', Detent: detent}, p); f.appendChild(sh);
   const t = sh.findOne(n => n.type === 'TEXT' && n.name === 'Title'); const sp = sh.findOne(n => n.name === 'spacer'); if (sp) sp.visible = false; t.layoutGrow = 1; t.textAutoResize = 'HEIGHT';
-  const cont = sh.findOne(n => n.name === 'Content'); cont.fills = []; cont.strokes = []; for (const k of cont.children) k.visible = false;
   const acts = sh.children[sh.children.length - 1];
   if (o.hideActions) acts.visible = false;
   if (o.noFaceId) { const ic0 = acts.findOne(n => n.type === 'INSTANCE' && n.name === 'Icon'); if (ic0) ic0.visible = false; }
   if (o.noSecondary) acts.children[1].visible = false;
+  const slot = sh.findOne(n => n.type === 'SLOT'); for (const k of [...slot.children]) k.remove();
+  for (const k of (kids || []).filter(Boolean)) { slot.appendChild(k); k.layoutSizingHorizontal = 'FILL'; if (k.type === 'TEXT') k.textAutoResize = 'HEIGHT'; if (k.type === 'FRAME' && k.layoutMode === 'VERTICAL') fwAll(k); }
   sh.x = Math.round((f.width - sh.width) / 2); sh.y = Math.round((f.height - sh.height) / 2);
-  let c = null; if (kids && kids.length) { c = Vt(kids, {gap: 12, name: 'Sheet content'}); f.appendChild(c); c.resize(sh.width - 40, c.height); c.counterAxisSizingMode = 'FIXED'; c.x = sh.x + 20; c.y = sh.y + cont.y; fwAll(c); for (const k of c.children) if (k.type === 'FRAME' && k.layoutMode === 'VERTICAL') fwAll(k); }
-  return {sh, c, cont}; }
+  return {sh, slot}; }
 // Collapsed board column: the library Column Rail
 async function columnRail(nameEn, nameAr, count, h, drop) { const r = await I('ColumnRail', {State: drop ? 'Drop target' : 'Default'}, {Name: nameEn, 'Name AR': nameAr}); r.resize(44, h); const cb = r.findOne(n => n.type === 'INSTANCE' && n.name === 'Count'); if (cb) await props(cb, {Count: String(count)}); r.name = `Collapsed column · ${nameEn}`; return r; }
 return { ICOLS, IROW_Y, ipadSection, ipadRow, ipadStatus, ipad, ipadHome, props, sidebar, toolbar, shell, cols, column, pageHead, phoneFrame, part, panel, iscrim, formSheet, columnRail, NAV };
