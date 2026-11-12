@@ -82,7 +82,7 @@ QR pairing is deferred to the iOS pairing work (DIW-303, [ADR-0014](adr/0014-own
 
 1. A signed-in device (desktop, already on the tailnet) shows a pairing QR containing a one-time code.
 2. iOS/web scans or enters it → the server creates a session for the new device through the same sign-in path, with the usual new-device notification.
-3. Devices are listed in **Settings → Devices** with last seen, revocable instantly.
+3. Devices are listed in **Settings › Sign-in and security › Devices and sessions** with last seen, revocable instantly. *Pair a device* there shows the QR code and the one-time code (desktop design: S09 › Devices and sessions · Pair a device / Pairing code).
 
 ## 3c. Runner credentials
 Decided in [ADR-0015](adr/0015-runner-identity-and-channel.md).

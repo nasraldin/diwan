@@ -9,7 +9,7 @@ L.addKeys({ SideHead:'86cf7e2a7cb28871bb44aa1e9d313413cc3c1de9', KV:'8a3800e8b8b
 const ROWS = [
   ['Default', 'Default: columns with WIP, blocked, handoff and awaiting-you cards; the dispatcher strip'],
   ['Task detail', 'Task detail open (S03): a question for you; end-edge sheet, full screen on 390'],
-  ['Moving a task', 'Moving a task: drag to the Backlog rail (an allowed target) on 1440–768; Move to menu on 390, system-owned columns disabled'],
+  ['Moving a task', 'Moving a task: a running task dragged to the Backlog rail (any column → Backlog is allowed) on 1440–768; Move to menu on 390, system-owned columns disabled'],
   ['Backlog open', 'Backlog open, In progress over its WIP limit'],
   ['Loading', 'Loading: skeleton cards'],
   ['Empty', 'Empty project: start with your first feature'],
@@ -147,10 +147,10 @@ async function build(s, k, i, col, state) {
       const wrap = Vt([hdr, m], {gap: 8, name: 'Move to', pad: [12, 4, 4, 4]}); surface(wrap, {fill: 'surface', stroke: 'hair', radius: 16, shadow: 'Shadow/MD'}); fwAll(wrap); hdr.layoutSizingHorizontal = 'HUG'; L.pad(hdr.parent, [12, 16, 4, 16]); m.effects = []; m.strokes = [];
       dialogLayer(f, wrap);
     } else {
-      const d = await taskCard('AJR-151', {state: 'Dragging'}); f.appendChild(d); d.layoutPositioning = 'ABSOLUTE'; d.resize(k === 'xl' ? 200 : 236, d.height); d.rotation = isAR() ? 2 : -2;
+      const d = await taskCard('AJR-147', {state: 'Dragging'}); f.appendChild(d); d.layoutPositioning = 'ABSOLUTE'; d.resize(k === 'xl' ? 200 : 236, d.height); d.rotation = isAR() ? 2 : -2;
       const bl = area.findAll(n => n.type === 'INSTANCE' && n.name === 'Column Rail').find(r => r.findAll(t => t.type === 'TEXT').some(t => /Backlog|المهام المؤجلة/.test(t.characters))); await setP(bl, {State: 'Drop target'}); const bb = bl.absoluteBoundingBox, fb = f.absoluteBoundingBox;
       d.x = isAR() ? bb.x - fb.x - d.width + 30 : bb.x - fb.x + 14; d.y = bb.y - fb.y + 140;
-      const src = area.findOne(n => n.name === 'Column · Ready').children[1]; src.opacity = 0.35;
+      const src = area.findOne(n => n.name === 'Column · In progress').children[1]; src.opacity = 0.35;
     }
   }
   return f;

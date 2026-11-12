@@ -14,7 +14,9 @@ const ROWS = [
   ['Basic mode', 'Basic mode: every provider is cooling down'],
 ];
 async function bubble(sender, en, ar) {
-  const b = await I('Chat', {Sender: sender}, {Message: [en, ar], 'Show avatar': sender === 'Diwan'});
+  await L.set('Chat'); const compact = !!L.DEFS.Chat.Width; // Width=Compact (library, 12 November 2026) wraps at 290
+  const b = await I('Chat', compact ? {Sender: sender, Width: 'Compact'} : {Sender: sender}, {Message: [en, ar], 'Show avatar': sender === 'Diwan'});
+  if (compact) return b;
   const m = b.findOne(x => x.type === 'TEXT' && x.name === 'Message'); const max = bp() === 's' ? 270 : 290;
   // The RTL variant's message is fixed at 112 px wide in the library: let it hug, then wrap at the panel's width
   if (m) { m.textAutoResize = 'WIDTH_AND_HEIGHT'; if (m.width > max) { m.textAutoResize = 'HEIGHT'; m.resize(max, m.height); } }

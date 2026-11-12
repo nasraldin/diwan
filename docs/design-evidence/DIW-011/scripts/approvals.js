@@ -55,7 +55,8 @@ async function modal(state) {
 }
 async function passkeyDialog() {
   const d = await I('Dialog', {Type: 'Confirm'}, {Title: ['Confirm with your passkey', 'التأكيد بمفتاح المرور'], Body: ['This merge is high risk, so Diwan asks for your passkey before it goes ahead.', 'هذا الدمج عالي الخطورة، لذا يطلب ديوان مفتاح المرور قبل المتابعة.'], Confirm: ['Use passkey', 'استخدام مفتاح المرور'], Cancel: ['Cancel', 'إلغاء'], 'Show confirm field': false});
-  const ico = d.findAll(n => n.type === 'INSTANCE' && n.mainComponent && /^Icon\//.test(n.mainComponent.name))[0]; if (ico) ico.swapComponent(await L.ic('Fingerprint'));
+  if (Object.keys(d.componentProperties).some(k => k.startsWith('Icon#'))) await setP(d, {Icon: 'Fingerprint'});
+  else { const ico = d.findAll(n => n.type === 'INSTANCE' && n.mainComponent && /^Icon\//.test(n.mainComponent.name))[0]; if (ico) ico.swapComponent(await L.ic('Fingerprint')); }
   return d;
 }
 async function alwaysAllow() {
@@ -63,7 +64,8 @@ async function alwaysAllow() {
   const t = await T(tx('Always allow this here?', 'هل تريد السماح بهذا دائمًا هنا؟'), 'Title/S');
   const b = await T(tx('Diwan saves a rule, so merges like this one in Ajrly go ahead without asking you. You can change or remove it in Settings › Policies.', 'يحفظ ديوان قاعدة، فتمضي عمليات الدمج المشابهة في أجرلي دون أن تُسأل. يمكنك تعديلها أو حذفها من الإعدادات › السياسات.'), 'Body/S', 'ts');
   const scope = Vt([await T(tx('Applies to', 'النطاق'), 'Caption Strong', 'ts'), await I('Select', {State: 'Default'}, {Value: ['Project Ajrly', 'المشروع أجرلي'], 'Show icon': false})], {gap: 6, name: 'Scope'});
-  const rule = await I('RuleRow', {Result: 'Matches'});
+  await L.set('RuleRow'); const props = !!Object.keys(L.DEFS.RuleRow).find(k => k.startsWith('Condition 1'));
+  const rule = props ? await I('RuleRow', {Result: 'Matches'}, {'Condition 1': ['action is git.merge', 'الإجراء git.merge'], 'Condition 2': ['project is Ajrly', 'المشروع أجرلي']}) : await I('RuleRow', {Result: 'Matches'});
   // The library row shows a git.push example; this rule is the merge being approved, saved as Auto for Ajrly
   for (const t of rule.findAll(n => n.type === 'TEXT')) { const m = {'action is git.push': 'action is git.merge', 'branch matches release/*': 'project is Ajrly', 'الإجراء git.push': 'الإجراء git.merge', 'الفرع يطابق release/*': 'المشروع أجرلي'}[t.characters]; if (m) { await figma.loadFontAsync(t.fontName); t.characters = m; } }
   const mm = rule.findOne(n => n.type === 'INSTANCE' && n.name === 'Mode Menu'); if (mm) await setP(mm, {Label: ['Auto', 'تلقائي']});

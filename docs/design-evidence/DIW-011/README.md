@@ -39,15 +39,29 @@ Docs gave the four widths and the desktop sidebar rules ([12 §5.1](../../12-des
 - **Sheets and panels are opaque** (`bg/surface`, Shadow/MD): the glass material let the board show through and hurt legibility.
 - **Copy.** “Change request”, never “PR”: the Task Card's *In review* line and the Approval Card title were overridden. Arabic follows [19 §4](../../19-voice-and-copy.md#4-arabic--العربية) (agent roles «المنفّذ»، «المراجِع»، «ضمان الجودة»; U+200F before lines that start with a Latin key). New strings: the web sign-in and pairing set above, the passkey dialog, the Move to menu.
 
-## Library follow-ups (not changed; the library was not edited or published)
+## Fixes after review (12 November 2026)
 
-- **Chat Bubble** (RTL): the message is fixed at 112 px wide and resizing it in an instance has no effect, so Arabic Diwan answers wrap very narrowly (same on desktop S16).
-- **Task Card**: `State=Handoff` ignores the ID and Title properties (set by text override here); the *In review* and *Done* LTR lines still say “PR #48”; `State=Dragging` always shows a running card.
-- **Rule Row**: fixed example content (`git.push`, `release/*`) with no properties, and no compact layout: on 390 it is clipped inside the dialog.
-- **Approval Card Compact** truncates its title below about 400 px; the 390 Home stacks the same content from parts instead.
-- **Run Row** needs about 600 px; below that the web uses Task Card Compact.
-- **Sidebar** defaults: every Nav Item's *Label AR* is «الرئيسية», the second collapsed project is “ISKAN”, and the *MACHINES* header's *Label AR* is «المشاريع» (all set per instance here).
-- **Dialog** has no icon property (the passkey dialog swaps the nested icon).
+### Library (*Diwan — Design System*), changed but **not yet published**
+- **Chat Bubble**: new `Width=Regular|Compact` property (8 variants). Compact wraps the message at 290 px for 400 px panels, iPhone and the web on 390. A message can't be resized in an instance (Figma ignores it), which is why Arabic answers wrapped at 112 px.
+- **Task Card**: *Handoff* now binds ID and Title (EN) / Title AR (RTL); the *In review* and *Done* lines say “Change request #48”.
+- **Approval Card** and **Approval Card Compact**: title defaults say “change request”; the compact card's title and context wrap instead of running out of the card.
+- **Toast**: default message says “change request”.
+- **Rule Row**: new text properties *Condition 1*, *Condition 2*, *Condition 1 AR*, *Condition 2 AR*; the dry-run line wraps; the LTR condition row wraps on narrow widths. The RTL row stays on one line: auto layout wraps left to right, which would put the Arabic “when” on the second line.
+- **Dialog**: new *Icon* instance-swap property (Confirm keeps Icon/Pause, Destructive keeps Icon/Alert).
+- **Sidebar**: Nav Item *Label AR* defaults per item, the second project is Auvra/«أوفرا» in every variant, the machines header is «الأجهزة».
+
+After the owner publishes, the builders pick these up on their own (they check for the new properties): rebuild the Assistant rows (Compact bubbles) and the Approvals *Passkey* and *Always allow* rows (Dialog icon, Rule Row conditions), and accept the library update in the Web, Desktop and iOS files.
+
+### Desktop (*Diwan — Desktop App*, page 06 · Settings & Policies, section `113:188`)
+- Two new rows in the four variants: *Devices and sessions · Pair a device* (a *Pair a device* row at the top of the list) and *Devices and sessions · Pairing code* (a dialog with the QR Block for an iPhone, the one-time code `7Q4-K2M` for a browser, “Works once” and “Waiting for the other device…”).
+
+### iOS & iPadOS and web copy
+- Every “Settings › Devices … Pair iPhone” line on iPhone (pages 00 and 07) and iPad (page 12) now says *Settings › Devices and sessions › Pair a device* (41 texts), and «يتم إقران…» became «يُقرَن الجهاز الجديد…» (no يتمّ calque, [19 §4](../../19-voice-and-copy.md#4-arabic--العربية)). The web *Pair this browser*, *Code expired* and *Signed in* rows use the same path.
+- *Moving a task* on the web now drags a running task (AJR-147) to the Backlog rail, so the library's *Dragging* card (a running card) matches the task.
+
+### Still open
+- **Rule Row in Arabic on 390**: needs a narrow layout with its own line order (one line per part). Building it was blocked in this session; until then the Arabic *Always allow* dialog on 390 clips the row's end.
+- **Run Row** needs about 600 px, so narrow layouts use Task Card Compact for running work. That's a choice, not a defect.
 
 ## Checks
 
