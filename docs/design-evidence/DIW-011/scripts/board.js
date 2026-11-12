@@ -134,7 +134,6 @@ async function build(s, k, i, col, state) {
   if (k === 's') {
     const p = await pager(state, o); c.appendChild(p.tv); p.tv.layoutSizingHorizontal = 'FILL';
     area = Vt([p.col], {gap: 0, name: 'Column area'}); area.clipsContent = true; c.appendChild(area); area.layoutSizingHorizontal = 'FILL'; area.layoutSizingVertical = 'FILL'; p.col.layoutSizingHorizontal = 'FILL';
-    if (o.empty) p.col.visible = true;
   } else {
     const {vp, row} = await columns(state, o); c.appendChild(vp); vp.layoutSizingHorizontal = 'FILL'; vp.layoutSizingVertical = 'FILL'; if (k === 'xl') row.layoutSizingHorizontal = 'FILL'; row.layoutSizingVertical = 'FILL'; area = vp;
   }

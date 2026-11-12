@@ -41,6 +41,8 @@ Large title "Home" · Needs you cards full width with swipe actions · Running n
 
 
 Design (Figma — iOS & iPadOS › 01 · Home), section `12:104`, every row in the four variants: Default · Scrolled, *Since you last looked* expanded · Swipe on an approval · Question answered inline · All clear · Toolbar menu · Pause all confirm · Paused · Offline · Still setting up (read only, continue on your Mac). Ask is the D button beside the tab bar; the Inbox badge follows the count. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+
+Web (Figma — Diwan — Web › 02 · Home (responsive)), at 1440, 1024, 768 and 390 in the four variants: Default · Question answered inline · All clear · Paused · Offline · Pause all confirm · Loading · Navigation (collapsed on 1440, open over the content on 1024 and 768, drawer on 390). The rail sits beside the main column from 1280 and follows it below. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
 iPad (Figma — iOS & iPadOS › 13 · iPad · Home & Inbox), section `48:78`, landscape and portrait in the four variants: Default · Swipe · Question answered inline · All clear · Pause all confirm · Paused · Offline. Sidebar with Inbox as a nav item; landscape shows *Since you last looked* as a second column. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Arabic
 Mirrored; greeting "مساء الخير يا نصر"; costs and keys LTR (`$0.42`, `AJR-142`); section titles: بانتظارك · قيد التشغيل الآن · منذ آخر زيارة.

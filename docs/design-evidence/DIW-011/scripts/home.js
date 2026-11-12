@@ -35,6 +35,7 @@ async function rail(k, o) {
   const rq = H([await T(tx('Ready queue', 'قائمة الجاهز'), 'Body/M Strong'), await T(tx('4 ready · next up', '4 جاهزة · التالي'), 'Caption', 'ts')], {gap: 8, name: 'Ready head', align: 'CENTER'});
   const cards = o.loading ? [await I('Skeleton', {Shape:'Row'}), await I('Skeleton', {Shape:'Row'}), await I('Skeleton', {Shape:'Row'})] : await readyQueue();
   const q = Vt(cards, {gap: 8, name: 'Ready queue'}); fwAll(q);
+  if (o.loading) meterBox.remove();
   const usage = Vt([usageHead, o.loading ? Vt([await I('Skeleton', {Shape:'Card'})], {name:'Meters'}) : meterBox], {gap: 12, name: 'Usage today'}); fwAll(usage);
   const ready = Vt([rq, q], {gap: 12, name: 'Ready'}); fw(q);
   const r = Vt([usage, ready], {gap: 24, name: 'Rail'}); fwAll(r);
@@ -85,6 +86,8 @@ async function since() {
 async function build(s, k, i, col, state, opt={}) {
   const o = { narrow: !!opt.narrow, approved: state === 'Approved', answered: state === 'Answered', allClear: state === 'All clear', paused: state === 'Paused', offline: state === 'Offline', loading: state === 'Loading' };
   const f = await frame(s, k, i, col, `S01 · Home · ${state}`);
+  // The rail sits beside the main column only when the content is at least 960 wide (frame ≥ 1280); 1200–1279 uses one column
+  if (k === 'xl' && !opt.narrow) f.minWidth = 1280;
   const navCollapsedXL = state === 'Navigation' && k === 'xl';
   // xl "Navigation": the owner collapsed the sidebar with the toggle
   const sh = await shell(f, {nav: 'Home', crumbs: [['Home','الرئيسية'], ['Work','العمل'], ['Today','اليوم']], title: ['Home', 'الرئيسية'], inbox: o.allClear ? 0 : ((o.answered || o.approved) ? 2 : 3), paused: o.paused, offline: o.offline, compact: o.narrow});

@@ -71,7 +71,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - S09 stall-timeout helper (Arabic) was ambiguous: now «يتفقّد ديوان الوكيل إذا مضت هذه المدة دون أي تقدّم». English unchanged: "Diwan checks on an agent that hasn’t made progress for this long".
 
 ## Next
-- Every desktop screen (S01–S12, S14–S17) is designed; S17 (DIW-018) is complete on desktop and in the iOS & iPadOS subset. The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). S17's iOS & iPadOS subset (DIW-018) is designed on iPhone and iPad ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)), and its remaining desktop rows are drawn ([below](#s17-languages--text-remaining-desktop-rows-diw-018-2026-11-12)). The iOS & iPadOS file has no screens left in DIW-008/009/013; next are web (DIW-011) and prototypes (DIW-012). Android is on hold.
+- Every desktop screen (S01–S12, S14–S17) is designed; S17 (DIW-018) is complete on desktop and in the iOS & iPadOS subset. The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). S17's iOS & iPadOS subset (DIW-018) is designed on iPhone and iPad ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)), and its remaining desktop rows are drawn ([below](#s17-languages--text-remaining-desktop-rows-diw-018-2026-11-12)). The iOS & iPadOS file has no screens left in DIW-008/009/013. The web (DIW-011) is designed: sign-in and pairing, Home, Board with task detail, Approvals and the Assistant at 1440, 1024, 768 and 390 ([below](#web-diw-011-2026-11-12)). Next are the prototypes (DIW-012). Android is on hold.
 
 ## Decisions
 - Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
@@ -649,3 +649,17 @@ Each is its own design change, built through the official MCP from library parts
 - Nothing in S17 is left undrawn. The settings modal (DIW-776/777) will move this page into the modal.
 - Text style cleanup: rows A–L had detached every Arabic-frame text to set Readex Pro by hand (896 texts). All S17 texts, and 26 on the S09 page, are back on their library styles; Readex Pro comes from the *Language* mode, as in S09. Details: [DIW-018 evidence](../design-evidence/DIW-018/README.md#text-style-cleanup-12-november-2026).
 
+## Web (DIW-011, 2026-11-12)
+
+- *Diwan — Web* (`ZFszKuWVvrpmZtWZzb3Pf7`) had empty pages. It now has the web surface, **39 rows × 4 widths (1440, 1024, 768, 390) × EN/AR × Light/Dark = 624 frames**, built through the official MCP from library parts, colour variables and the library's text and effect styles; nothing published. Frame map, responsive rules, decisions, checks and library follow-ups: [DIW-011 evidence](../design-evidence/DIW-011/README.md).
+  - S12 sign-in & pairing, page *01 · Device pairing & sign-in*, 11 rows
+  - S01 Home, page *02 · Home (responsive)*, 8 rows
+  - S02 Board with S03 task detail, page *03 · Board (responsive)*, 7 rows
+  - S05 Approvals, page *04 · Approvals*, 7 rows
+  - S16 Assistant, page *07 · Assistant (responsive)* (new), 6 rows
+  - The responsive rules are on the *Breakpoints* page and in [screens/README](../screens/README.md#web-layout-rules). Pages *05 · Usage* and *06 · Settings* stay empty (not in DIW-011).
+- Fully responsive: every frame is auto layout from the root with min/max widths for its range, so it reflows when resized; overlays are absolute layers that stretch.
+- The web never creates the owner and has no address step; a browser joins with the owner's password (and two-step code), a passkey, a recovery code or a one-time pairing code from the Mac. High risk on the web asks for the passkey.
+- Owed elsewhere: the desktop *Settings › Devices* needs a *Pair a browser* action that shows the one-time code (only *Pair iPhone* is drawn); library follow-ups are listed in the evidence (RTL Chat Bubble width, Task Card Handoff and “PR” lines, Rule Row content and compact layout).
+- Builders are stored in the Web file as shared plugin data `diwan/web-*` with a hidden samples frame on the Archive page; remove them when the web design work is finished.
+- **Still to draw:** prototypes (DIW-012), and the owed desktop states listed under the Settings, composer, run, library and lifecycle tasks above.

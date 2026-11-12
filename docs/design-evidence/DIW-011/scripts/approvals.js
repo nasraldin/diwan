@@ -64,6 +64,9 @@ async function alwaysAllow() {
   const b = await T(tx('Diwan saves a rule, so merges like this one in Ajrly go ahead without asking you. You can change or remove it in Settings › Policies.', 'يحفظ ديوان قاعدة، فتمضي عمليات الدمج المشابهة في أجرلي دون أن تُسأل. يمكنك تعديلها أو حذفها من الإعدادات › السياسات.'), 'Body/S', 'ts');
   const scope = Vt([await T(tx('Applies to', 'النطاق'), 'Caption Strong', 'ts'), await I('Select', {State: 'Default'}, {Value: ['Project Ajrly', 'المشروع أجرلي'], 'Show icon': false})], {gap: 6, name: 'Scope'});
   const rule = await I('RuleRow', {Result: 'Matches'});
+  // The library row shows a git.push example; this rule is the merge being approved, saved as Auto for Ajrly
+  for (const t of rule.findAll(n => n.type === 'TEXT')) { const m = {'action is git.push': 'action is git.merge', 'branch matches release/*': 'project is Ajrly', 'الإجراء git.push': 'الإجراء git.merge', 'الفرع يطابق release/*': 'المشروع أجرلي'}[t.characters]; if (m) { await figma.loadFontAsync(t.fontName); t.characters = m; } }
+  const mm = rule.findOne(n => n.type === 'INSTANCE' && n.name === 'Mode Menu'); if (mm) await setP(mm, {Label: ['Auto', 'تلقائي']});
   const acts = H([await btn(['Cancel', 'إلغاء'], 'Secondary', 'MD'), await btn(['Create rule', 'إنشاء القاعدة'], 'Primary', 'MD')], {gap: 8, name: 'Actions', justify: isAR() ? 'MIN' : 'MAX'});
   const d = Vt([t, b, scope, rule, acts], {gap: 14, name: 'Always allow dialog', pad: 20}); surface(d, {fill: 'surface', stroke: 'hair', radius: 20, shadow: 'Shadow/MD'});
   d.resize(k === 's' ? 366 : (k === 'm' ? 600 : 640), 100); d.counterAxisSizingMode = 'FIXED'; d.primaryAxisSizingMode = 'AUTO'; fwAll(d); for (const c of scope.children) c.layoutSizingHorizontal = 'FILL';
