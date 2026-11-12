@@ -1,6 +1,6 @@
 # S17 · Languages & text · اللغات والنصوص
 
-> **Status: accepted, planned** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Desktop design partly done in DIW-018: see *Design* at the end, including what is not designed yet.
+> **Status: accepted, planned** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Desktop design partly done in DIW-018, and the iOS & iPadOS subset designed: see *Design* at the end, including what is not designed yet.
 
 **Purpose:** add languages, change any text in any language, preview it on the real screens and publish it safely.
 
@@ -115,5 +115,22 @@ Decisions made in the design:
 - **Language names** are native in the Languages list (English, العربية, Français) and in the UI language elsewhere (tags, History).
 - **Arabic examples inside sentences** carry U+2066 … U+2069, as in `ar.json`.
 - **Icon:** the menu item uses `Icon/Message` until the library has a translate icon (library candidate, not published).
-- **Not designed yet:** B steps 1, 2 and 4; loading, error, locked (proposal pending) and pack-disabled states; the iOS & iPadOS subset; active packs in S09 *Appearance & language*. They stay in DIW-018.
+- **Not designed yet:** B steps 1, 2 and 4; loading, error, locked (proposal pending) and pack-disabled states on desktop; active packs in S09 *Appearance & language* on desktop. They stay in DIW-018.
 - No new library components. The candidates from the section above (*String Row*, *Plural Field Group*, *Draft Bar*, *Preview Frame*) are frames in the file for now; promote them when code starts (DIW-513).
+
+## Design (Figma — iOS & iPadOS › 17 · Languages & text (S17))
+
+The iOS & iPadOS subset from *Platforms*, on page `64:83`, built from the published library. Every row is in **EN·Light · EN·Dark · AR·Light · AR·Dark**; iPad rows come in landscape and portrait. [Evidence](../design-evidence/DIW-018/README.md#ios--ipados-subset-12-november-2026).
+
+| Section | Node | Rows |
+|---|---|---|
+| iPhone | `64:84` | Settings (*Languages & text* in You) · A Languages (built-ins, French pack 75 %, this device, History) · A with Diwan's proposal to approve · Language on this iPhone (built-ins and active packs) · *Use built-in text on this device* on · Edit text (search, All · Drafts · Custom, strings, draft bar) · Single string (field, preview, checks, Suggest with Diwan, Reset) · Plural string (Arabic's six forms, count preview) · E Review & publish (sheet) · Published (Undo toast, History) · D Source changed · Conflict (changed on the Mac) · Locked (proposal waits for approval) · H Terms first · H Progress by section · H Waiting for a provider, failed batch · Offline · Loading · Couldn't load · French pack disabled · Empty — 21 rows, 84 frames |
+| iPad | `68:6775` | The same 21 states in the iPad shell (Settings in the sidebar, breadcrumb, content 720 wide, Review & publish as a centred sheet), landscape and portrait — 42 rows, 168 frames |
+
+Decisions:
+- No *Add language*, import or bulk editor on iOS: a note on A sends them to the Mac or the web, and the empty state's help card says where.
+- On iPhone, *This device* sits above History, so the device language and *Use built-in text* are in view without scrolling.
+- Single-string editing is pushed from the strings list; the draft bar floats above the tab bar and opens Review & publish as a sheet.
+- A string Diwan proposes to change is locked: its field is disabled and the proposal's Approval Card sits above it.
+- Progress bars keep the library's 160 px width: the library *Progress* fill is a fixed-width rectangle that can't be resized in an instance (library follow-up).
+

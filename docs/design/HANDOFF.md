@@ -37,7 +37,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Built through the official MCP (Plugin API), no Figma Agent, no AI generation, nothing published. Frames are clones of S09 *Approvals* (`113:11953`, `113:12278`, `113:12601`, `113:13046`) with new content from library components, text styles and colour variables only (2,272 instances, 0 image fills; fonts Geist, Geist Mono, Readex Pro).
 - The builder is stored this time: `docs/design-evidence/DIW-018/scripts/s17-lib.js` (helpers, RTL rules, ids) and `row-a.js`. Pitfalls found: `clone()` of a section child lands on the page (move it back into the section); set the breadcrumb label after switching language; Arabic text in English frames needs Readex Pro (Geist has no Arabic glyphs); an empty auto-layout frame defaults to 100 px tall.
 - Session `fa582761-bd57-467e-b0d9-90da64c2ab15`. Evidence screenshots in `docs/design-evidence/DIW-018/`.
-- Not done (stays in DIW-018): B steps 1, 2 and 4; loading, error, locked and pack-disabled states; the iOS subset; active packs in S09 *Appearance & language*. A translate icon for the library is a candidate.
+- Not done (stays in DIW-018): B steps 1, 2 and 4; loading, error, locked and pack-disabled states; active packs in S09 *Appearance & language*. The iOS & iPadOS subset was drawn on 12 November ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)). A translate icon for the library is a candidate.
 - DIW-018 was first committed as DIW-014, which S10 already used; renamed before merge.
 
 ## Library publish follow-up (2026-10-30)
@@ -71,7 +71,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - S09 stall-timeout helper (Arabic) was ambiguous: now «يتفقّد ديوان الوكيل إذا مضت هذه المدة دون أي تقدّم». English unchanged: "Diwan checks on an agent that hasn’t made progress for this long".
 
 ## Next
-- Every desktop screen (S01–S12, S14–S16) is designed; S17 is partly designed (DIW-018). The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). Next in the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S17's iOS subset (DIW-018). Android is on hold.
+- Every desktop screen (S01–S12, S14–S16) is designed; S17 is partly designed (DIW-018). The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). S17's iOS & iPadOS subset (DIW-018) is designed on iPhone and iPad ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)). The iOS & iPadOS file has no screens left in DIW-008/009/013; next are web (DIW-011) and prototypes (DIW-012). Android is on hold.
 
 ## Decisions
 - Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
@@ -632,4 +632,13 @@ Each is its own design change, built through the official MCP from library parts
 - Fixed on the way in the iPhone frames: Task Card ID/title text in the Board *Ready* frames (the library's Blocked and Not ready variants ignore their properties), and the Arabic Delivery details texts back on their styles.
 - Library follow-ups (not changed): an iPad Status Bar (the frames use two iPhone instances with the island hidden), Task Card Blocked/Not ready property binding and a failed state, a board column rail part, an iPad form-sheet Bottom Sheet with a real content slot, Project Card text properties.
 - Cleanup when the iOS work is finished: remove the shared plugin data `diwan/ios-lib`, `diwan/ipad-lib`, `diwan/ios-styles`, `diwan/ios-style-samples` and the hidden *Builder · text style samples* frame on the Archive page.
-- **Still to draw:** S17's iOS subset (DIW-018), web (DIW-011), prototypes (DIW-012, including the iPad frames), and the owed desktop states listed under the Settings, composer, run, library and lifecycle tasks above.
+- **Still to draw:** web (DIW-011), prototypes (DIW-012, including the iPad frames), and the owed desktop states listed under the Settings, composer, run, library and lifecycle tasks above.
+
+## S17 Languages & text, iOS & iPadOS (DIW-018, 2026-11-12)
+
+- Page *17 · Languages & text (S17)* (`64:83`) in *Diwan — iOS & iPadOS*: iPhone section `64:84`, 21 rows × 4 = 84 frames; iPad section `68:6775`, 21 states × landscape and portrait × 4 = 168 frames. Built from library parts; nothing published. Frame map and decisions: [S17 › Design (iOS & iPadOS)](../screens/S17-languages.md#design-figma--ios--ipados--17--languages--text-s17); checks and builder: [DIW-018 evidence](../design-evidence/DIW-018/README.md#ios--ipados-subset-12-november-2026).
+- Rows: Settings entry, A Languages (with proposal, built-in text on, pack disabled, empty), Language on this iPhone, Edit text list with the draft bar, single and plural string editing, Review & publish, Published with Undo, Source changed, Conflict, Locked, Diwan translates (terms first, progress, waiting/failed), Offline, Loading, Couldn't load.
+- iOS has no Add language, import or bulk editor (spec › Platforms); the screens say where to do it.
+- Library follow-ups (not changed): Progress fill can't follow a resized bar (bars stay 160 px); Text Field can't right-align an Arabic value in an English screen.
+- Builder `diwan/s17-ios` joins the other shared plugin data to remove when the iOS work is finished.
+- DIW-018 still owes on desktop: B steps 1, 2 and 4; loading, error, locked and pack-disabled states; active packs in S09 *Appearance & language*.
