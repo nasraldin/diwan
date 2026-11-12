@@ -821,18 +821,6 @@ export class RunManager {
     return result;
   }
 
-  /**
-   * Ends a run, in fixed steps that each always run whatever happened before (docs/06 §5):
-   * 1. close the adapter's stream (its cleanup), bounded, catching synchronous and asynchronous
-   *    failures alike;
-   * 2. terminate every process group the adapter registered;
-   * 3. note a run log that could not be written;
-   * 4. checkpoint commit and handoff check (not for a cancelled run);
-   * 5. store one `error` per failure, primary first, then exactly one terminal event.
-   * Failures are only ever added to the list, never replaced or dropped, and each is logged.
-   * The run succeeded only when its adapter said so and the list is empty. Returns the outcome
-   * (undefined: paused without a failure, which ends without `finished`).
-   */
   private async closeAdapterStream(
     run: ActiveRun,
     consumed: Consumed,
@@ -958,6 +946,18 @@ export class RunManager {
     await this.record(run, { type: "paused", payload: { reason } }, log);
   }
 
+  /**
+   * Ends a run, in fixed steps that each always run whatever happened before (docs/06 §5):
+   * 1. close the adapter's stream (its cleanup), bounded, catching synchronous and asynchronous
+   *    failures alike;
+   * 2. terminate every process group the adapter registered;
+   * 3. note a run log that could not be written;
+   * 4. checkpoint commit and handoff check (not for a cancelled run);
+   * 5. store one `error` per failure, primary first, then exactly one terminal event.
+   * Failures are only ever added to the list, never replaced or dropped, and each is logged.
+   * The run succeeded only when its adapter said so and the list is empty. Returns the outcome
+   * (undefined: paused without a failure, which ends without `finished`).
+   */
   private async finalizeRun(
     run: ActiveRun,
     consumed: Consumed,

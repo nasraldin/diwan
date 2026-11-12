@@ -102,11 +102,6 @@ const constOf = (schema: JsonSchema | undefined, property: string): string | und
   return isSchema(field) && typeof field["const"] === "string" ? field["const"] : undefined;
 };
 
-/**
- * Adds an OpenAPI `discriminator` to every `oneOf` whose members are references that each
- * fix the same property to a constant (`type`, `kind`). Generated clients then get named
- * cases (`.started`, `.rateLimited`) instead of positional ones, and decode in one step.
- */
 function oneOfRefs(members: unknown[]): string[] | undefined {
   const targets = members.map((member) =>
     isSchema(member) && typeof member["$ref"] === "string" && member["$ref"].startsWith(REF_PREFIX)
@@ -130,6 +125,11 @@ function discriminatorMapping(
   return Object.keys(mapping).length === refs.length ? mapping : undefined;
 }
 
+/**
+ * Adds an OpenAPI `discriminator` to every `oneOf` whose members are references that each
+ * fix the same property to a constant (`type`, `kind`). Generated clients then get named
+ * cases (`.started`, `.rateLimited`) instead of positional ones, and decode in one step.
+ */
 export function addDiscriminators(
   components: Readonly<Record<string, JsonSchema>>,
 ): Record<string, JsonSchema> {

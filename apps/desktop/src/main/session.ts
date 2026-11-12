@@ -254,11 +254,6 @@ export class OwnerSession {
     return this.finishSignIn(answer, generation);
   }
 
-  /**
-   * First run B1: creates the server's owner and signs this Mac in. `setupCode` is the code the
-   * server printed (the embedded control plane hands it over itself). The recovery codes go to
-   * the page once, for B1c; the server keeps only their hashes.
-   */
   private async finishCreatedOwner(
     result: CreateOwnerResult,
     generation: number,
@@ -306,6 +301,11 @@ export class OwnerSession {
     };
   }
 
+  /**
+   * First run B1: creates the server's owner and signs this Mac in. `setupCode` is the code the
+   * server printed (the embedded control plane hands it over itself). The recovery codes go to
+   * the page once, for B1c; the server keeps only their hashes.
+   */
   async createOwner(
     input: CreateOwnerInput,
     setupCode: string | null,

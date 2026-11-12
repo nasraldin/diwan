@@ -469,10 +469,6 @@ export class HardenedGit {
       throw new GitFilterError(first.path, first.filter, filtered.length - 1);
   }
 
-  /**
-   * The driver keys to turn off for a call, and a fingerprint of everything they came from: the
-   * settings outside command scope, and the `filter`, `diff` and `merge` attributes of its paths.
-   */
   private async hashSettings(
     hash: { update: (data: string) => void },
     drivers: Set<string>,
@@ -485,6 +481,10 @@ export class HardenedGit {
     hash.update("\0\0");
   }
 
+  /**
+   * The driver keys to turn off for a call, and a fingerprint of everything they came from: the
+   * settings outside command scope, and the `filter`, `diff` and `merge` attributes of its paths.
+   */
   private async snapshot(
     call: GitCall,
     known?: readonly string[],

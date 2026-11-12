@@ -152,11 +152,6 @@ export function inTimeWindow(window: WeeklyWindow, instant: string, timeZone: st
   );
 }
 
-/**
- * Evaluates every condition of a rule; all must hold. A missing fact makes its condition
- * `unknown`, and so does a `paths` condition that only some of the touched paths match.
- * `risk` is the action's effective risk.
- */
 const known = <T>(value: T | null, test: (value: T) => boolean): Match => {
   if (value === null) return "unknown";
   return test(value) ? "yes" : "no";
@@ -248,6 +243,11 @@ function collectConditionResults(
   return results;
 }
 
+/**
+ * Evaluates every condition of a rule; all must hold. A missing fact makes its condition
+ * `unknown`, and so does a `paths` condition that only some of the touched paths match.
+ * `risk` is the action's effective risk.
+ */
 export function evaluateConditions(
   conditions: PolicyConditions,
   context: ActionContext,

@@ -23,6 +23,12 @@ export interface OpenApiDocument {
 
 const COMPONENT_PREFIX = "#/components/schemas/";
 
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left: string, right: string): number => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
 /**
  * Builds the OpenAPI 3.1 document from every schema published with `publish()`.
  * OpenAPI 3.1 schemas are JSON Schema 2020-12, which Zod emits natively. Objects stay open
@@ -30,12 +36,6 @@ const COMPONENT_PREFIX = "#/components/schemas/";
  * `paths` lists every route in `apiRoutes`; every route that is not public carries
  * `security: [{ bearer: [] }]` (the session's access token, docs/03 §2.1a).
  */
-/** Code-unit order: the same on every machine, whatever its locale. */
-const byCodeUnit = (left: string, right: string): number => {
-  if (left < right) return -1;
-  return left > right ? 1 : 0;
-};
-
 export function buildOpenApiDocument(version: string): OpenApiDocument {
   const { schemas } = z.toJSONSchema(apiRegistry, {
     target: "draft-2020-12",

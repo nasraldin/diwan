@@ -49,16 +49,6 @@ export function unpricedLegacyUsage(adapter: string, event: RunEvent): RunEvent 
 
 export const isEnded = (state: RunState): boolean => ENDED.has(state);
 
-/**
- * Applies one run event to a run (docs/04 §3.2). Pure and idempotent: an event at or below
- * `lastEventSeq` (a runner's replay) changes nothing. An ended run only takes its checkpoint and
- * usage. The owner's pause is the server's own state change (`pauseRun`); the agent's last events
- * after it do not undo it, and its `paused` event then marks the machine done. A machine that
- * pauses a run by itself (shutting down, outbox full, a provider limit) says so with
- * `paused { reason }`. Once a run is paused, only the machine's `paused` or `finished` changes
- * it: a `question` or `rate_limited` replayed after a pause (a crashed runner's outbox) does not
- * move it back.
- */
 function applyUsage(
   next: RunProgress,
   payload: Extract<RunEvent, { type: "usage" }>["payload"],
@@ -94,6 +84,16 @@ function applyPaused(
   }
 }
 
+/**
+ * Applies one run event to a run (docs/04 §3.2). Pure and idempotent: an event at or below
+ * `lastEventSeq` (a runner's replay) changes nothing. An ended run only takes its checkpoint and
+ * usage. The owner's pause is the server's own state change (`pauseRun`); the agent's last events
+ * after it do not undo it, and its `paused` event then marks the machine done. A machine that
+ * pauses a run by itself (shutting down, outbox full, a provider limit) says so with
+ * `paused { reason }`. Once a run is paused, only the machine's `paused` or `finished` changes
+ * it: a `question` or `rate_limited` replayed after a pause (a crashed runner's outbox) does not
+ * move it back.
+ */
 export function applyRunEvent(run: RunProgress, event: RunEvent): RunProgress {
   if (event.seq <= run.lastEventSeq) return run;
   const at = new Date(event.at);

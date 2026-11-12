@@ -142,7 +142,6 @@ export async function callRoute<R extends RouteDefinition>(
   return send(await serverUrl(baseUrl, options.tailnet), route, body, options);
 }
 
-/** {@link callRoute} on a URL that already passed {@link serverUrl}; sends no credentials. */
 function throwFetchFailure(error: unknown): never {
   const code = causeCode(error);
   if (TLS_CODES.test(code)) {
@@ -168,6 +167,7 @@ async function readJsonBody(response: Response): Promise<unknown> {
   }
 }
 
+/** {@link callRoute} on a URL that already passed {@link serverUrl}; sends no credentials. */
 async function send<R extends RouteDefinition>(
   url: string,
   route: R,

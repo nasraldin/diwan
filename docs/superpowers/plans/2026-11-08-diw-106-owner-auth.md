@@ -28,7 +28,7 @@
 - **Logging:** never log a password, token, device key, TOTP secret or code, recovery code, setup code or secret key (docs/16 §3). The setup code goes to stderr through a callback, never to pino.
 - **Dependencies:** the only new runtime dependency is `@simplewebauthn/server@14.1.0`, added to the pnpm catalog. It must be at least 24 h old (`minimumReleaseAge: 1440`); if it isn't, use the newest 14.x that is. Nothing else, and no `allowBuilds` change.
 - **Password:** at least 12 Unicode code points after NFC; at most 1,024. Hashed with argon2id `m=65536, t=3, p=4`, a 16-byte salt and a 32-byte tag, stored as a PHC string `$argon2id$v=19$m=65536,t=3,p=4$<salt b64>$<hash b64>` (unpadded standard base64).
-- **Breached list:** SHA-1 of every entry in the NCSC "100k most used passwords" list (derived from HIBP Pwned Passwords) that is at least 12 code points after NFC: 1,212 entries. Source: SecLists `Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt`, sha256 `c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0`. Credit "Pwned Passwords by Troy Hunt (haveibeenpwned.com), CC BY 4.0".
+- **Breached list:** SHA-256 of every entry in the NCSC "100k most used passwords" list (derived from HIBP Pwned Passwords) that is at least 12 code points after NFC: 1,212 entries. Source: SecLists `Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt`, sha256 `c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0`. Credit "Pwned Passwords by Troy Hunt (haveibeenpwned.com), CC BY 4.0".
 - **Tokens:** 32 random bytes, base64url, with a prefix: access `dwa_`, refresh `dwr_`, device key `dwd_`. Stored only as SHA-256 hex.
 - **Token lifetimes:** access tokens last 15 min. Refresh tokens last 30 days, sliding on each refresh. Device keys never expire; revoking the device ends them. WebAuthn challenges last 5 min and are single use; expired challenges are deleted whenever a new challenge is created. The setup code lasts 60 min, is single use, and is printed again only on restart.
 - **Idle lock (minutes per platform):** `macos` 30, `web` 15, `ios` 5, `cli` 30.
@@ -268,7 +268,7 @@
     - "verify accepts the password and refuses another";
     - "a password signs in whether typed as NFC or NFD": hash `"كلمةسرّطويلةé1"` in NFD, verify the NFC form → true;
     - `checkPassword`: "11 code points is too_short (Arabic counted by code point)" (`"أبجدهوزحطيك"`), "q1w2e3r4t5y6 is breached", 1,025 chars is `too_long`, a random 16-char string is `ok`.
-  - `breached.test.ts`: "the data file has 1,212 unique sorted SHA-1 lines and the credit header" (it contains `CC BY 4.0`).
+  - `breached.test.ts`: "the data file has 1,212 unique sorted SHA-256 lines and the credit header" (it contains `CC BY 4.0`).
   - `totp.test.ts`:
     - "RFC 6238 SHA-1 vectors": secret `Buffer.from("12345678901234567890")`, steps for T = 59, 1111111109, 1111111111, 1234567890, 2000000000 → the last 6 digits of `94287082`, `07081804`, `14050471`, `89005924`, `69279037`;
     - "accepts ±1 step and refuses ±2";
@@ -282,7 +282,7 @@
   - `tokens.test.ts`: the prefixes, a length of 47, and a hash of 64 hex characters.
 - [ ] **Step 2: Run them and confirm they fail.** Run `pnpm --filter @diwan/server exec vitest run src/auth`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
-  - The script `build-breached-list.mjs <list.txt>` checks the source sha256 from Global Constraints, keeps the NFC entries of 12 or more code points, writes the sorted unique uppercase SHA-1 hex lines, and puts header comments first: source, sha256, credit, how to rebuild.
+  - The script `build-breached-list.mjs <list.txt>` checks the source sha256 from Global Constraints, keeps the NFC entries of 12 or more code points, writes the sorted unique uppercase SHA-256 hex lines, and puts header comments first: source, sha256, credit, how to rebuild.
   - Run it once on the downloaded list. Keep the list in the scratchpad; never commit the plaintext.
 - [ ] **Step 4: Run them and confirm they pass.** Same command. Expected: PASS.
 - [ ] **Step 5: Commit.** `feat(server): password, TOTP, token and recovery-code primitives; breached-password list (DIW-106)`

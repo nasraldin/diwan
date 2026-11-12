@@ -183,10 +183,6 @@ function pluralHeader(message: string, element: Element): string {
   return firstForm < 0 ? source : source.slice(0, firstForm);
 }
 
-/**
- * Reads a message's ICU structure: arguments, plural and select forms, features outside the
- * Diwan subset (docs/21 §3) and every variant. Throws `IcuSyntaxError` if it is not valid ICU.
- */
 const FORMAT_FEATURES: Readonly<Partial<Record<Element["type"], UnsupportedFeature>>> = {
   [ELEMENT.number]: "number",
   [ELEMENT.date]: "date",
@@ -243,6 +239,10 @@ function walkMessage(
   }
 }
 
+/**
+ * Reads a message's ICU structure: arguments, plural and select forms, features outside the
+ * Diwan subset (docs/21 §3) and every variant. Throws `IcuSyntaxError` if it is not valid ICU.
+ */
 export function parseMessage(message: string): MessageStructure {
   const ast = parseAst(message);
   const args = new Set<string>();

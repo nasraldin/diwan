@@ -60,12 +60,6 @@ function isDatabaseError(error: Error): boolean {
   return typeof code === "string" && typeof severity === "string";
 }
 
-/**
- * The `err` serializer: pino's own, except that no query parameter reaches the log. A failed
- * query keeps its type, SQL text and cause; a Postgres error keeps its type, code and the names
- * of what failed (constraint, table, column), never its message or detail. Causes are
- * serialised the same way, never folded into the message or stack.
- */
 function serializeDatabaseError(
   error: Error,
   withCause: (fields: Serialised) => Serialised,
@@ -95,6 +89,12 @@ function serializeGenericError(
   return withCause(fields);
 }
 
+/**
+ * The `err` serializer: pino's own, except that no query parameter reaches the log. A failed
+ * query keeps its type, SQL text and cause; a Postgres error keeps its type, code and the names
+ * of what failed (constraint, table, column), never its message or detail. Causes are
+ * serialised the same way, never folded into the message or stack.
+ */
 export function serializeError(error: unknown, seen = new Set<unknown>()): unknown {
   if (!isErrorLike(error)) return error;
   if (seen.has(error)) return { type: typeOf(error), circular: true };

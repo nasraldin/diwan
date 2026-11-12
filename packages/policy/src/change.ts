@@ -85,24 +85,6 @@ function contextAt(context: ActionContext, scope: Scope): ActionContext {
   return { ...context, scope: chain };
 }
 
-/**
- * Checks a proposed change to the policy rules (docs/07 §2, §10, P4).
- *
- * - A rule below a lock is refused (`locked_above`): a narrower scope can never change it.
- * - Floors hold (`floor`): `policy.change` and `language.change` are Ask or Off, locked at Global.
- * - An agent or the Assistant can never loosen a lock (`owner_only`), not even through an
- *   approval: you do that yourself in Settings › Policies. This is judged against every lock that
- *   could cover the rule, whatever its conditions, not just under `context`. They can't lock a
- *   rule either, or remove or loosen one you locked.
- * - `createdBy`, `createdAt` and `version` are set here from who is asking: `user` for you,
- *   `approval:proposal` for an approved proposal (which, like any non-`user` rule, can never
- *   loosen a catalog lock).
- * - Anything else from an agent or the Assistant is a `policy.change` action, decided by the
- *   engine (Ask, locked at Global). Your own change applies directly.
- *
- * `context` is where the change is made: the scope chain down to the rule's level and the facts
- * its conditions name. Pure and total like {@link decide}.
- */
 function invalidChangeIssues(
   change: ReturnType<typeof PolicyChange.safeParse>,
   context: ReturnType<typeof ActionContext.safeParse>,
@@ -188,6 +170,24 @@ function checkSetProposal(
   return null;
 }
 
+/**
+ * Checks a proposed change to the policy rules (docs/07 §2, §10, P4).
+ *
+ * - A rule below a lock is refused (`locked_above`): a narrower scope can never change it.
+ * - Floors hold (`floor`): `policy.change` and `language.change` are Ask or Off, locked at Global.
+ * - An agent or the Assistant can never loosen a lock (`owner_only`), not even through an
+ *   approval: you do that yourself in Settings › Policies. This is judged against every lock that
+ *   could cover the rule, whatever its conditions, not just under `context`. They can't lock a
+ *   rule either, or remove or loosen one you locked.
+ * - `createdBy`, `createdAt` and `version` are set here from who is asking: `user` for you,
+ *   `approval:proposal` for an approved proposal (which, like any non-`user` rule, can never
+ *   loosen a catalog lock).
+ * - Anything else from an agent or the Assistant is a `policy.change` action, decided by the
+ *   engine (Ask, locked at Global). Your own change applies directly.
+ *
+ * `context` is where the change is made: the scope chain down to the rule's level and the facts
+ * its conditions name. Pure and total like {@link decide}.
+ */
 export function checkPolicyChange(
   change: unknown,
   context: unknown,

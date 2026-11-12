@@ -373,10 +373,6 @@ function UsageRuns({ summary }: Readonly<{ summary: UsageSummary }>): React.JSX.
   );
 }
 
-/**
- * One provider account today (S08 Accounts, and the Account Meters of S01's *Usage today*): state,
- * what it used, what is left, its limit. A cooling account's limit line carries a clock.
- */
 function accountDisplayName(
   account: UsageAccount["account"],
   runners: readonly Runner[],
@@ -434,6 +430,10 @@ function accountLeftParts(usage: UsageAccount, t: ReturnType<typeof useT>["t"]):
   ];
 }
 
+/**
+ * One provider account today (S08 Accounts, and the Account Meters of S01's *Usage today*): state,
+ * what it used, what is left, its limit. A cooling account's limit line carries a clock.
+ */
 export function AccountCard({
   usage,
   runners,
