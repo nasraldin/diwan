@@ -15,10 +15,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 
 /** Every file Git would commit: tracked, plus new files that are not ignored. */
-const files = execFileSync("/usr/bin/git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
-  cwd: root,
-  encoding: "utf8",
-})
+const files = execFileSync(
+  "/usr/bin/git",
+  ["ls-files", "--cached", "--others", "--exclude-standard"],
+  {
+    cwd: root,
+    encoding: "utf8",
+  },
+)
   .split("\n")
   .filter((path) => path.length > 0 && existsSync(join(root, path)));
 const markdown = files.filter((path) => path.endsWith(".md") || path.endsWith(".mdc"));
@@ -138,6 +142,36 @@ try {
 }
 
 // 4. Local Markdown links point at files that exist, and at headings that exist in them.
+/** Drop Markdown links and HTML tags from a heading title (no nested-quantifier regex). */
+function stripHeadingMarkup(title) {
+  let out = "";
+  let i = 0;
+  while (i < title.length) {
+    const ch = title[i];
+    if (ch === "[") {
+      const close = title.indexOf("]", i + 1);
+      if (close !== -1 && title[close + 1] === "(") {
+        const end = title.indexOf(")", close + 2);
+        if (end !== -1) {
+          out += title.slice(i + 1, close);
+          i = end + 1;
+          continue;
+        }
+      }
+    }
+    if (ch === "<") {
+      const gt = title.indexOf(">", i + 1);
+      if (gt !== -1 && !title.slice(i + 1, gt).includes("\n")) {
+        i = gt + 1;
+        continue;
+      }
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
 /** GitHub's heading anchors for a Markdown file: lower case, punctuation dropped, spaces to "-". */
 const anchorCache = new Map();
 function anchors(path) {
@@ -145,16 +179,23 @@ function anchors(path) {
     const found = new Set();
     const text = read(path);
     for (const { line } of proseWithCode(text)) {
-      const heading = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
-      if (heading === null) continue;
-      const base = heading[1]
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/<[^>]+>/g, "")
+      let level = 0;
+      while (level < 6 && line[level] === "#") level += 1;
+      if (level === 0 || level >= line.length) continue;
+      const afterHash = line[level];
+      if (afterHash !== " " && afterHash !== "\t") continue;
+      let title = line.slice(level).trim();
+      while (title.endsWith("#")) title = title.slice(0, -1).trimEnd();
+      const base = stripHeadingMarkup(title)
         .toLowerCase()
-        .replace(/[^\p{L}\p{N}\p{M}\p{Pc} -]/gu, "")
-        .replace(/ /g, "-");
+        .replaceAll(/[^\p{L}\p{N}\p{M}\p{Pc} -]/gu, "")
+        .replaceAll(" ", "-");
       let slug = base;
-      for (let count = 1; found.has(slug); count += 1) slug = `${base}-${count}`;
+      let suffix = 1;
+      while (found.has(slug)) {
+        suffix += 1;
+        slug = `${base}-${suffix}`;
+      }
       found.add(slug);
     }
     for (const [, id] of text.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) found.add(id);
@@ -183,12 +224,10 @@ for (const path of markdown) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
       const [file, fragment] = raw.split("#");
       const target = decodeURIComponent(file.split("?")[0]);
-      const resolved =
-        target.length === 0
-          ? path
-          : target.startsWith("/")
-            ? target.slice(1)
-            : posix.normalize(posix.join(posix.dirname(path), target));
+      let resolved;
+      if (target.length === 0) resolved = path;
+      else if (target.startsWith("/")) resolved = target.slice(1);
+      else resolved = posix.normalize(posix.join(posix.dirname(path), target));
       if (!existsSync(join(root, resolved))) {
         report(`${path}:${number}`, `broken link ${raw}`);
       } else if (fragment !== undefined && fragment.length > 0 && /\.mdc?$/.test(resolved)) {
@@ -209,36 +248,53 @@ const MERMAID = new Set(
     "architecture-beta kanban"
   ).split(" "),
 );
+function mermaidBodyStart(lines, index) {
+  let next = index + 1;
+  if (lines[next]?.trim() === "---") {
+    next += 1;
+    while (next < lines.length && lines[next].trim() !== "---") next += 1;
+    next += 1;
+  }
+  while (next < lines.length && /^\s*(%%.*)?$/.test(lines[next])) next += 1;
+  return next;
+}
+
+function checkMermaidKeywords(path, lines, start, end) {
+  for (let at = start + 1; at < end; at += 1) {
+    const reserved = /^\s*(graph|end|subgraph|style|class|default)\s*[[({]/.exec(lines[at]);
+    if (reserved !== null) {
+      report(`${path}:${at + 1}`, `"${reserved[1]}" is a Mermaid keyword; rename the node`);
+    }
+  }
+}
+
+function checkMermaidSemicolons(path, lines, start, end, type) {
+  for (let at = start + 1; at < end; at += 1) {
+    if (lines[at].includes(";")) report(`${path}:${at + 1}`, `";" splits this ${type} line`);
+  }
+}
+
+function checkMermaidBlock(path, lines, index) {
+  const next = mermaidBodyStart(lines, index);
+  const type = lines[next]?.trim().split(/\s+/)[0] ?? "";
+  if (!MERMAID.has(type)) report(`${path}:${index + 1}`, `Mermaid block starts with "${type}"`);
+  const end = lines.findIndex((candidate, at) => at > index && /^\s*```\s*$/.test(candidate));
+  if (end === -1) report(`${path}:${index + 1}`, "Mermaid block is not closed");
+  // A flowchart node named after a keyword does not parse.
+  if (end !== -1 && /^(flowchart|graph)$/.test(type)) {
+    checkMermaidKeywords(path, lines, next, end);
+  }
+  // These diagrams read `;` as a line break, so a label with one silently becomes stray nodes.
+  if (end !== -1 && /^(stateDiagram|stateDiagram-v2|sequenceDiagram)$/.test(type)) {
+    checkMermaidSemicolons(path, lines, next, end, type);
+  }
+}
+
 for (const path of markdown) {
   const lines = read(path).split("\n");
   lines.forEach((line, index) => {
     if (!/^\s*```mermaid\s*$/.test(line)) return;
-    let next = index + 1;
-    if (lines[next]?.trim() === "---") {
-      next += 1;
-      while (next < lines.length && lines[next].trim() !== "---") next += 1;
-      next += 1;
-    }
-    while (next < lines.length && /^\s*(%%.*)?$/.test(lines[next])) next += 1;
-    const type = lines[next]?.trim().split(/\s+/)[0] ?? "";
-    if (!MERMAID.has(type)) report(`${path}:${index + 1}`, `Mermaid block starts with "${type}"`);
-    const end = lines.findIndex((candidate, at) => at > index && /^\s*```\s*$/.test(candidate));
-    if (end === -1) report(`${path}:${index + 1}`, "Mermaid block is not closed");
-    // A flowchart node named after a keyword does not parse.
-    if (end !== -1 && /^(flowchart|graph)$/.test(type)) {
-      for (let at = next + 1; at < end; at += 1) {
-        const reserved = /^\s*(graph|end|subgraph|style|class|default)\s*[[({]/.exec(lines[at]);
-        if (reserved !== null) {
-          report(`${path}:${at + 1}`, `"${reserved[1]}" is a Mermaid keyword; rename the node`);
-        }
-      }
-    }
-    // These diagrams read `;` as a line break, so a label with one silently becomes stray nodes.
-    if (end !== -1 && /^(stateDiagram|stateDiagram-v2|sequenceDiagram)$/.test(type)) {
-      for (let at = next + 1; at < end; at += 1) {
-        if (lines[at].includes(";")) report(`${path}:${at + 1}`, `";" splits this ${type} line`);
-      }
-    }
+    checkMermaidBlock(path, lines, index);
   });
 }
 
@@ -261,9 +317,9 @@ const DATA = "docs/architecture/data.md";
 const migrations = files
   .map((file) => /^apps\/server\/drizzle\/(\d{4})_[^/]+\.sql$/.exec(file)?.[1])
   .filter((number) => number !== undefined)
-  .sort();
+  .toSorted((left, right) => left.localeCompare(right, "en"));
 if (existsSync(join(root, DATA)) && migrations.length > 0) {
-  const latest = migrations[migrations.length - 1];
+  const latest = migrations.at(-1);
   const covered = /migrations `(\d{4})`–`(\d{4})`/.exec(read(DATA));
   if (covered === null) report(DATA, "must say which migrations it covers, as `0000`–`NNNN`");
   else if (covered[2] !== latest) {
@@ -379,16 +435,17 @@ for (const path of markdown.filter((file) => file.startsWith("docs/superpowers/"
 
 // 11. No credential in a tracked file. High-signal patterns only: this catches a pasted key, not
 // every possible secret, and it reads the working tree, not Git history.
+/** @type {ReadonlyArray<readonly [string, RegExp]>} */
 const SECRETS = [
   ["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/g],
   ["an AWS access key id", /\bAKIA[0-9A-Z]{16}\b/g],
-  ["a GitHub token", /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b/g],
-  ["a GitLab token", /\bglpat-[A-Za-z0-9_-]{20,}\b/g],
-  ["a Slack token", /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/g],
-  ["an Anthropic API key", /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g],
-  ["an OpenAI API key", /\bsk-(?:proj-)?[A-Za-z0-9_-]{40,}\b/g],
-  ["a Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/g],
-  ["a Telegram bot token", /\b[0-9]{8,10}:AA[A-Za-z0-9_-]{33}\b/g],
+  ["a GitHub token", /\b(?:gh[pousr]_\w{36,}|github_pat_\w{60,})\b/g],
+  ["a GitLab token", /\bglpat-[\w-]{20,}\b/g],
+  ["a Slack token", /\bxox[baprs]-[\w-]{20,}\b/g],
+  ["an Anthropic API key", /\bsk-ant-[\w-]{20,}\b/g],
+  ["an OpenAI API key", /\bsk-(?:proj-)?[\w-]{40,}\b/g],
+  ["a Google API key", /\bAIza[\w-]{35}\b/g],
+  ["a Telegram bot token", /\b\d{8,10}:AA[\w-]{33}\b/g],
 ];
 const ALLOWLIST = "config/secret-scan-allowlist.json";
 let allowed = [];
@@ -414,7 +471,9 @@ for (const path of files) {
   if (text.includes("\u0000")) continue;
   scanned += 1;
   for (const [kind, pattern] of SECRETS) {
-    for (const [match] of text.matchAll(pattern)) {
+    /** @type {RegExp} */
+    const regex = pattern;
+    for (const [match] of text.matchAll(regex)) {
       if (allowed.some((entry) => entry.path === path && entry.match === match)) continue;
       const line = text.slice(0, text.indexOf(match)).split("\n").length;
       report(`${path}:${line}`, `looks like ${kind}; remove it, and revoke it if it was real`);
