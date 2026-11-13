@@ -41,12 +41,12 @@ Docs gave the four widths and the desktop sidebar rules ([12 §5.1](../../12-des
 
 ## Fixes after review (12 November 2026)
 
-### Library (*Diwan — Design System*), changed but **not yet published**
+### Library (*Diwan — Design System*): published 13 November; the second round below needs another publish
 - **Chat Bubble**: new `Width=Regular|Compact` property (8 variants). Compact wraps the message at 290 px for 400 px panels, iPhone and the web on 390. A message can't be resized in an instance (Figma ignores it), which is why Arabic answers wrapped at 112 px.
 - **Task Card**: *Handoff* now binds ID and Title (EN) / Title AR (RTL); the *In review* and *Done* lines say “Change request #48”.
 - **Approval Card** and **Approval Card Compact**: title defaults say “change request”; the compact card's title and context wrap instead of running out of the card.
 - **Toast**: default message says “change request”.
-- **Rule Row**: new text properties *Condition 1*, *Condition 2*, *Condition 1 AR*, *Condition 2 AR*; the dry-run line wraps; the LTR condition row wraps on narrow widths. The RTL row stays on one line: auto layout wraps left to right, which would put the Arabic “when” on the second line.
+- **Rule Row**: new text properties *Condition 1*, *Condition 2*, *Condition 1 AR*, *Condition 2 AR*; the dry-run line wraps. Narrow widths: see below.
 - **Dialog**: new *Icon* instance-swap property (Confirm keeps Icon/Pause, Destructive keeps Icon/Alert).
 - **Sidebar**: Nav Item *Label AR* defaults per item, the second project is Auvra/«أوفرا» in every variant, the machines header is «الأجهزة».
 
@@ -59,8 +59,11 @@ After the owner publishes, the builders pick these up on their own (they check f
 - Every “Settings › Devices … Pair iPhone” line on iPhone (pages 00 and 07) and iPad (page 12) now says *Settings › Devices and sessions › Pair a device* (41 texts), and «يتم إقران…» became «يُقرَن الجهاز الجديد…» (no يتمّ calque, [19 §4](../../19-voice-and-copy.md#4-arabic--العربية)). The web *Pair this browser*, *Code expired* and *Signed in* rows use the same path.
 - *Moving a task* on the web now drags a running task (AJR-147) to the Backlog rail, so the library's *Dragging* card (a running card) matches the task.
 
-### Still open
-- **Rule Row in Arabic on 390**: needs a narrow layout with its own line order (one line per part). Building it was blocked in this session; until then the Arabic *Always allow* dialog on 390 clips the row's end.
+### Rule Row in Arabic on narrow widths (13 November 2026)
+- **Why wrapping can't work:** Figma's auto layout always fills left to right, and an RTL variant is a mirrored copy. Wrapping the mirrored row moves the Arabic «عندما» (“when”) to the second line. In code, CSS `flex-wrap` under `dir="rtl"` gets this right, but a single Figma component can't show it.
+- **Fix:** a new `Layout=Wide|Stacked` property (8 variants). *Wide* is the one-line rule for desktop dialogs and settings; wrapping is off again in every Wide variant. *Stacked* puts each clause on its own line in reading order, with a label column: **When** [condition 1] / **and** [condition 2] / **then** [mode] ⋯. Arabic mirrors it: «عندما» / «و» / «فإن» on the right, chips after them. Use Stacked below about 480 px, in both languages, so English and Arabic stay structurally the same.
+- **Also fixed:** in the Arabic variants the dry-run check mark now sits at the start (right).
+- **Bindings:** copying variants inside a set, or moving a bound text into a new frame, drops its property reference, so the Stacked chips and the *Compact* chat bubbles (published unbound on 12 November) were rebound and tested with real instances.
 - **Run Row** needs about 600 px, so narrow layouts use Task Card Compact for running work. That's a choice, not a defect.
 
 ## Checks
