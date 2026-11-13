@@ -19,6 +19,7 @@ import {
   createOwner,
   revokeDevice,
   EventStreamFrame,
+  CreateWorkspaceRequest,
   ListEventsQuery,
   ProviderAccount,
   ProviderAccountRecord,
@@ -371,6 +372,16 @@ describe("defineRoute", () => {
       }).auth,
     ).toBe("owner");
     expect(defineRoute({ ...base, responses: { 200: ok, 403: forbidden } }).auth).toBe("public");
+  });
+
+  it("refuses a request body that would drop unknown keys (docs/04 §5)", () => {
+    const responses = { 200: ok, 403: forbidden };
+    expect(() =>
+      defineRoute({ ...base, method: "POST", body: CreateWorkspaceRequest, responses }),
+    ).not.toThrow();
+    expect(() =>
+      defineRoute({ ...base, method: "POST", body: ProviderAccount, responses }),
+    ).toThrow(/strict object/);
   });
 
   it("every route must document the request guard's 403", () => {

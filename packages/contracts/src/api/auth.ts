@@ -170,7 +170,7 @@ export const TotpEnrolment = publish(
 );
 export type TotpEnrolment = z.infer<typeof TotpEnrolment>;
 
-export const TotpCodeRequest = publish(z.object({ code: TwoStepCode }), "TotpCodeRequest");
+export const TotpCodeRequest = publish(z.strictObject({ code: TwoStepCode }), "TotpCodeRequest");
 export type TotpCodeRequest = z.infer<typeof TotpCodeRequest>;
 
 export const PasskeySignInOptions = publish(
@@ -192,7 +192,7 @@ export const PasskeyRegistrationOptions = publish(
 export type PasskeyRegistrationOptions = z.infer<typeof PasskeyRegistrationOptions>;
 
 export const PasswordSignInRequest = publish(
-  z.object({
+  z.strictObject({
     password: SignInPassword,
     twoStepCode: TwoStepCode.nullable()
       .default(null)
@@ -204,19 +204,19 @@ export const PasswordSignInRequest = publish(
 export type PasswordSignInRequest = z.infer<typeof PasswordSignInRequest>;
 
 export const RecoveryCodeSignInRequest = publish(
-  z.object({ recoveryCode: RecoveryCodeInput, ...signInDeviceFields }),
+  z.strictObject({ recoveryCode: RecoveryCodeInput, ...signInDeviceFields }),
   "RecoveryCodeSignInRequest",
 );
 export type RecoveryCodeSignInRequest = z.infer<typeof RecoveryCodeSignInRequest>;
 
 export const PasskeySignInRequest = publish(
-  z.object({ challengeId: Id, response: AuthenticationResponseJSON, ...signInDeviceFields }),
+  z.strictObject({ challengeId: Id, response: AuthenticationResponseJSON, ...signInDeviceFields }),
   "PasskeySignInRequest",
 );
 export type PasskeySignInRequest = z.infer<typeof PasskeySignInRequest>;
 
 export const RefreshSessionRequest = publish(
-  z.object({
+  z.strictObject({
     refreshToken: z.string().regex(secret("dwr"), M.refreshToken),
     credential: DeviceCredential.describe("The device the session belongs to"),
   }),
@@ -225,13 +225,13 @@ export const RefreshSessionRequest = publish(
 export type RefreshSessionRequest = z.infer<typeof RefreshSessionRequest>;
 
 export const UnlockSessionRequest = publish(
-  z.object({ challengeId: Id, response: AuthenticationResponseJSON }),
+  z.strictObject({ challengeId: Id, response: AuthenticationResponseJSON }),
   "UnlockSessionRequest",
 );
 export type UnlockSessionRequest = z.infer<typeof UnlockSessionRequest>;
 
 export const AddPasskeyRequest = publish(
-  z.object({ challengeId: Id, name: Passkey.shape.name, response: RegistrationResponseJSON }),
+  z.strictObject({ challengeId: Id, name: Passkey.shape.name, response: RegistrationResponseJSON }),
   "AddPasskeyRequest",
 );
 export type AddPasskeyRequest = z.infer<typeof AddPasskeyRequest>;

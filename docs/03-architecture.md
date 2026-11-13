@@ -62,7 +62,7 @@ flowchart TB
 
 **Routes are contracts.** Each endpoint is declared once in `packages/contracts/src/api` with `defineRoute` (operation id, path, query/params/body and one schema per status). The server registers it from that definition, validates the request with it, and serialises the response through it; the OpenAPI document lists it under `paths`, and the Swift client gets a method per `operationId`. Bodies and responses must be published components, and server-only `*Record` schemas are never published, so a route can only answer with a public view. Serialising through the view also drops record-only fields (`secretRef`, hashes) if a handler passes a full record. A body that breaks its own schema becomes a `500`, never a malformed response.
 
-Each route declares who may call it (`auth` in `defineRoute`): **public** (anyone), **session** (a signed-in session, even an idle-locked one) or **owner** (an unlocked session). A route with no contract, a 404 included, counts as owner. Non-public routes publish bearer security and document 401. Every route documents the request guard's 403 (below), and a 429 publishes its `Retry-After` header.
+Each route declares who may call it (`auth` in `defineRoute`): **public** (anyone), **session** (a signed-in session, even an idle-locked one) or **owner** (an unlocked session). A route with no contract, a 404 included, counts as owner. Non-public routes publish bearer security and document 401. Every route documents the request guard's 403 (below), and a 429 publishes its `Retry-After` header. A request body is a strict object: an unknown key is a 400, never dropped ([04 §5](04-domain-model.md#5-code-identifiers-packagescontracts)).
 
 | Operation | Route | Auth | Answers |
 |---|---|---|---|

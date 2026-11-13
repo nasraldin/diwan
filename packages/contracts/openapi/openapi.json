@@ -3491,7 +3491,8 @@
           "challengeId",
           "name",
           "response"
-        ]
+        ],
+        "additionalProperties": false
       },
       "AgentProfile": {
         "type": "object",
@@ -4523,7 +4524,8 @@
           "timezone",
           "password",
           "device"
-        ]
+        ],
+        "additionalProperties": false
       },
       "CreateOwnerResult": {
         "type": "object",
@@ -4591,7 +4593,8 @@
           "color",
           "icon",
           "defaultPresetId"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Delivery": {
         "type": "object",
@@ -5131,7 +5134,8 @@
           "name",
           "os",
           "publicKey"
-        ]
+        ],
+        "additionalProperties": false
       },
       "EventPage": {
         "type": "object",
@@ -5641,7 +5645,8 @@
           "challengeId",
           "response",
           "device"
-        ]
+        ],
+        "additionalProperties": false
       },
       "PasswordSignInRequest": {
         "type": "object",
@@ -5690,7 +5695,8 @@
         "required": [
           "password",
           "device"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Platform": {
         "type": "string",
@@ -6682,7 +6688,8 @@
         "required": [
           "recoveryCode",
           "device"
-        ]
+        ],
+        "additionalProperties": false
       },
       "RefreshSessionRequest": {
         "type": "object",
@@ -6699,7 +6706,8 @@
         "required": [
           "refreshToken",
           "credential"
-        ]
+        ],
+        "additionalProperties": false
       },
       "RegistrationResponseJSON": {
         "type": "object",
@@ -8381,7 +8389,8 @@
           "folder",
           "title",
           "prompt"
-        ]
+        ],
+        "additionalProperties": false
       },
       "StatusBadge": {
         "type": "string",
@@ -8470,7 +8479,8 @@
         },
         "required": [
           "code"
-        ]
+        ],
+        "additionalProperties": false
       },
       "TotpEnrolment": {
         "type": "object",
@@ -8507,7 +8517,8 @@
         "required": [
           "challengeId",
           "response"
-        ]
+        ],
+        "additionalProperties": false
       },
       "UpdateOwnerRequest": {
         "type": "object",
@@ -8521,7 +8532,8 @@
           "updatePreference": {
             "$ref": "#/components/schemas/UpdatePreference"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "UpdatePreference": {
         "type": "string",

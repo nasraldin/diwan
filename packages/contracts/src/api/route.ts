@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 
 import { apiRegistry } from "../registry.js";
 import { ApiError } from "./errors.js";
@@ -52,6 +52,8 @@ const OPERATION_ID = /^[a-z][A-Za-z]+$/;
 const PATH = /^\/v\d+(\/([a-z][a-z-]*|\{[a-z][A-Za-z]*\}))+$/;
 
 const isPublished = (schema: z.ZodType): boolean => apiRegistry.get(schema) !== undefined;
+const isStrictObject = (schema: z.ZodType): boolean =>
+  schema instanceof z.ZodObject && schema.def.catchall instanceof z.ZodNever;
 
 /**
  * Checks a route and returns it unchanged. Bodies and responses must be published components:
@@ -75,6 +77,11 @@ export function defineRoute<const R extends RouteDefinition>(route: R): R {
   }
   if (route.body !== undefined && !isPublished(route.body)) {
     throw new Error(`${where}: the request body must be a published schema`);
+  }
+  // A key the server does not know is refused (400), never dropped: a misspelt optional field
+  // would otherwise become its default without a word (docs/04 §5).
+  if (route.body !== undefined && !isStrictObject(route.body)) {
+    throw new Error(`${where}: the request body must be a strict object (z.strictObject)`);
   }
   const statuses = Object.keys(route.responses);
   if (statuses.length === 0) throw new Error(`${where}: no responses`);

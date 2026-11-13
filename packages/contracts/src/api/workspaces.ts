@@ -14,7 +14,7 @@ import { defineRoute } from "./route.js";
 
 /** First run B3 "Your first workspace" (and later, New workspace). */
 export const CreateWorkspaceRequest = publish(
-  z.object({
+  z.strictObject({
     name: WorkspaceName,
     color: WorkspaceColor,
     icon: WorkspaceIcon,
