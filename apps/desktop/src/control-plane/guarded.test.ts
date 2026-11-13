@@ -223,6 +223,12 @@ describe("the app dies before the guard reports its program (R11 regression)", (
       const value = Number((await readFile(flag, "utf8").catch(() => "0")).trim());
       return value > 0 ? value : false;
     }, 30_000);
+    // R11 only if the kill lands inside the lookup: the hold has not ended yet.
+    const holdEnded = await readFile(`${flag}.done`).then(
+      () => true,
+      () => false,
+    );
+    expect(holdEnded).toBe(false);
     parent.kill("SIGKILL");
     await new Promise((resolve) => parent.once("exit", resolve));
 

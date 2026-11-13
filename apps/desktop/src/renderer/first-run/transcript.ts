@@ -298,7 +298,10 @@ function appendTouchId(ctx: TranscriptCtx): void {
   end("touch_id", replies, state.busy);
 }
 
-/** B1c · Recovery codes (50:16645). After a restart the codes are new ones. */
+/**
+ * B1c · Recovery codes (50:16645). After a restart the codes are new ones (the first were never
+ * confirmed saved), and whether Touch ID was added before it is not known here.
+ */
 function appendRecovery(ctx: TranscriptCtx): void {
   if (
     !ctx.reached("recovery") ||
@@ -366,7 +369,7 @@ function appendAbout(ctx: TranscriptCtx): void {
   end("about", replies, state.busy);
 }
 
-/** B3 · First workspace (52:17024). */
+/** B3 · First workspace (52:17024): the name in chat, colour and icon in the panel. */
 function appendWorkspace(ctx: TranscriptCtx): void {
   if (!ctx.reached("workspace")) return;
   const { state, past, say, you, end, reply } = ctx;

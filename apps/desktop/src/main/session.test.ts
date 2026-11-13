@@ -621,7 +621,7 @@ describe("a 401 whose refresh or retry ends after the session moved (N1)", () =>
       const { session, states, release, getOwner } = await refusedAtA({ hold });
       const calling = session.call(getOwner, {});
       await new Promise((resolve) => setTimeout(resolve, 20));
-      // The move waits for a refresh in flight, so it starts before the held request ends.
+      // The move starts while the held request is still in flight at A.
       const moving = session.setServer(B.url, B.place);
       await new Promise((resolve) => setTimeout(resolve, 20));
       release();
@@ -647,6 +647,20 @@ describe("a 401 whose refresh or retry ends after the session moved (N1)", () =>
     ) as { refreshToken: string | null };
     // The token the first refresh rotated to is still saved: the session was kept.
     expect(saved.refreshToken).toBe(secret("dwr", "a"));
+  });
+
+  it("signs out as expired when the refresh after the 401 is refused", async () => {
+    const { session, states, getOwner, dataDir, protector } = await refusedAtA({
+      hold: null,
+      refresh: 401,
+    });
+    const answer = await session.call(getOwner, {});
+    expect(answer.status).toBe(401);
+    expect(states.at(-1)).toMatchObject({ status: "signed_out", reason: "expired" });
+    const saved = JSON.parse(
+      (await protector.decrypt(await readFile(join(dataDir, "session.bin")))).plainText,
+    ) as { refreshToken: string | null };
+    expect(saved.refreshToken).toBeNull();
   });
 
   it("still signs out when the retry after a successful refresh is refused again", async () => {

@@ -213,15 +213,15 @@ export function passwordStrength(password: string, breached: boolean): PasswordS
 }
 
 /**
- * A local shape check for the owner email field (one `@`, a dot in the domain, no spaces). The
+ * A local shape check for the owner email field (one `@`, a dot in the domain, no white space). The
  * server still validates the address; this only keeps Continue off for an obvious mistype.
  */
 export function looksLikeEmail(value: string): boolean {
+  if (/\s/u.test(value)) return false;
   const at = value.indexOf("@");
-  if (at <= 0 || at !== value.lastIndexOf("@") || value.includes(" ")) return false;
-  const domain = value.slice(at + 1);
-  const dot = domain.indexOf(".");
-  return dot > 0 && dot < domain.length - 1 && !domain.includes(" ");
+  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
+  // The domain has a dot with something on both sides of it.
+  return value.slice(at + 2, -1).includes(".");
 }
 
 /** Why B1's Continue is off, or null when the form can be sent. */

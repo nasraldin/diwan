@@ -246,6 +246,7 @@ function refusedApiCode(
   }
   if (code === "totp_required" && attempt === "password") {
     // The password was right; this new device also needs the two-step code.
+    // The code field appears under it, focused, with its helper saying where the code comes from.
     return { ...settled, mode: "password", twoStep: true };
   }
   const field = fieldErrorFor(attempt, code, state.twoStep);

@@ -494,12 +494,9 @@ describe("first-run initdb is supervised (R2 regression)", () => {
     const initdb = await slowInitdb(dataDir);
     const app = await startFixture(dataDir, new MemoryKeyProtector(), initdb);
     await eventually(isInitdb(initdb));
-    expect(app.killed).toBe(false);
     app.kill("SIGKILL");
     await eventually(async () => (await processesMentioning(dataDir)).length === 0, 30_000);
-    const leftover = await processesMentioning(dataDir);
-    expect(leftover).toEqual([]);
-    expect(leftover).toHaveLength(0);
+    expect(await processesMentioning(dataDir)).toEqual([]);
   });
 });
 

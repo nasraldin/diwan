@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   STEP_NUMBER,
   initialState,
+  looksLikeEmail,
   nextStep,
   ownerFormProblem,
   passwordError,
@@ -178,5 +179,27 @@ describe("B1b and B2", () => {
       touchId: "cancelled",
       server: { state: "idle" },
     });
+  });
+});
+
+describe("looksLikeEmail", () => {
+  it.each([
+    ["nasr@example.com", true],
+    ["a@b.c", true],
+    ["a@.b.c", true],
+    ["first.last@sub.example.co", true],
+    ["", false],
+    ["@example.com", false],
+    ["nasr@", false],
+    ["nasr@example", false],
+    ["nasr@example.", false],
+    ["nasr@.com", false],
+    ["a@b@c.d", false],
+    ["a b@c.d", false],
+    ["a\tb@c.d", false],
+    ["a\u00a0@b.c", false],
+    ["a@b.c\nd", false],
+  ])("%j → %s", (value, expected) => {
+    expect(looksLikeEmail(value)).toBe(expected);
   });
 });

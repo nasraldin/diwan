@@ -300,10 +300,12 @@ export function ConversationLayout({
   useEffect(() => {
     if (!arrivedWithForm.current) composerInput.current?.focus();
   }, []);
-  // ↵ in an empty composer picks the default answer (listener on the input, not a wrapper).
+  // ↵ on an empty composer picks the default answer: from the input or the Send button, so the
+  // listener sits on the composer's box (a native one: the box itself is not interactive).
+  const composerBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const input = composerInput.current;
-    if (input === null) return;
+    const box = composerBox.current;
+    if (box === null) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (
         event.key !== "Enter" ||
@@ -316,9 +318,9 @@ export function ConversationLayout({
       event.preventDefault();
       pick(prominent.id);
     };
-    input.addEventListener("keydown", onKey);
+    box.addEventListener("keydown", onKey);
     return () => {
-      input.removeEventListener("keydown", onKey);
+      box.removeEventListener("keydown", onKey);
     };
   }, [draft, prominent, pick]);
 
@@ -445,7 +447,7 @@ export function ConversationLayout({
               {messages.map((message, index) => render(message, index))}
             </div>
           </div>
-          <div className="dw-chat__composer">
+          <div className="dw-chat__composer" ref={composerBox}>
             <Composer
               value={draft}
               onChange={setDraft}
