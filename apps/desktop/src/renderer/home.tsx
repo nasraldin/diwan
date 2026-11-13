@@ -1,4 +1,4 @@
-import type { Run, Runner } from "@diwan/contracts";
+import type { Run, Runner, UsageSummary } from "@diwan/contracts";
 import {
   AgentChip,
   Banner,
@@ -25,7 +25,7 @@ import { AccountCard, useUsage } from "./usage-view.js";
  * state, what it used today with ≈ for estimates, what is left of a subscription, and a cooling
  * account's limit with its reset time), and a way to the Usage view.
  */
-function UsageToday({ runners }: { runners: Runner[] }): React.JSX.Element {
+function UsageToday({ runners }: Readonly<{ runners: Runner[] }>): React.JSX.Element {
   const { t, intl } = useT();
   const { summary, failed, loadedAt } = useUsage();
   const stale = staleNotice({ failed, loadedAt, timeZone: summary?.timeZone ?? null }, t, intl);
@@ -46,35 +46,61 @@ function UsageToday({ runners }: { runners: Runner[] }): React.JSX.Element {
       </div>
       {stale !== null && (
         // Kept figures are said to be old, with their time (as on S08); Diwan tries again itself.
-        <p className="dw-account__caption" data-tone="warning" role="status">
+        <output className="dw-account__caption" data-tone="warning">
           {stale}
-        </p>
+        </output>
       )}
-      {summary === null ? (
-        failed ? (
-          <p className="dw-account__caption" role="status">
-            {t("usage.error.title")}
-          </p>
-        ) : (
-          <div className="dw-list" aria-busy="true">
-            <span className="dw-visually-hidden">{t("usage.loading")}</span>
-            <div className="dw-skeleton" />
-          </div>
-        )
-      ) : summary.accounts.length === 0 ? (
-        <p className="dw-account__caption">{t("home.usageToday.empty")}</p>
-      ) : (
-        summary.accounts.map((each) => (
-          <AccountCard
-            key={each.account.id}
-            usage={each}
-            runners={runners}
-            asOf={summary.asOf}
-            timeZone={summary.timeZone}
-          />
-        ))
-      )}
+      <UsageTodayBody
+        summary={summary}
+        failed={failed}
+        runners={runners}
+        empty={t("home.usageToday.empty")}
+        error={t("usage.error.title")}
+        loading={t("usage.loading")}
+      />
     </aside>
+  );
+}
+
+function UsageTodayBody({
+  summary,
+  failed,
+  runners,
+  empty,
+  error,
+  loading,
+}: Readonly<{
+  summary: UsageSummary | null;
+  failed: boolean;
+  runners: Runner[];
+  empty: string;
+  error: string;
+  loading: string;
+}>): React.JSX.Element {
+  if (summary === null) {
+    if (failed) return <output className="dw-account__caption">{error}</output>;
+    return (
+      <div className="dw-list" aria-busy="true">
+        <span className="dw-visually-hidden">{loading}</span>
+        <div className="dw-skeleton" />
+      </div>
+    );
+  }
+  if (summary.accounts.length === 0) {
+    return <p className="dw-account__caption">{empty}</p>;
+  }
+  return (
+    <>
+      {summary.accounts.map((each) => (
+        <AccountCard
+          key={each.account.id}
+          usage={each}
+          runners={runners}
+          asOf={summary.asOf}
+          timeZone={summary.timeZone}
+        />
+      ))}
+    </>
   );
 }
 
@@ -100,7 +126,13 @@ export interface HomeProps {
  * *Usage today* (DIW-114). Needs you, Since you last looked and the rail's Ready queue come with
  * the tasks that make their data (approvals, questions, retro, board).
  */
-export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): React.JSX.Element {
+export function Home({
+  ownerName,
+  runs,
+  failed,
+  onRetry,
+  runners,
+}: Readonly<HomeProps>): React.JSX.Element {
   const { t, intl } = useT();
   const connection = useConnection();
   const [starting, setStarting] = useState(false);
@@ -117,7 +149,12 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
     }
   };
   return (
-    <AppShell trail={[t("nav.home")]} runners={runners} runs={runs ?? []} home>
+    <AppShell
+      trail={[{ id: "home", content: t("nav.home") }]}
+      runners={runners}
+      runs={runs ?? []}
+      home
+    >
       <div className="dw-page">
         <div className="dw-page__main">
           <div className="dw-heading">
@@ -159,80 +196,112 @@ export function Home({ ownerName, runs, failed, onRetry, runners }: HomeProps): 
               )}
             </div>
             {problem !== null && <InlineAlert tone="Error" title={t(problem)} />}
-            {failed && runs === null ? (
-              <InlineAlert
-                tone="Error"
-                title={t("home.loadFailed")}
-                primary={{ label: t("controlPlane.action.retry"), onClick: onRetry }}
-              />
-            ) : runs === null ? (
-              <div className="dw-list" aria-busy="true">
-                <div className="dw-skeleton" />
-                <div className="dw-skeleton" />
-              </div>
-            ) : runs.length === 0 ? (
-              <EmptyState
-                icon="Play"
-                title={t("home.empty.title")}
-                body={t("home.empty.body")}
-                action={
-                  <CapsuleButton
-                    variant="Prominent"
-                    onClick={() => {
-                      setStarting(true);
-                    }}
-                  >
-                    {t("home.startRun")}
-                  </CapsuleButton>
-                }
-              />
-            ) : (
-              <div className="dw-list">
-                {runs.map((run) => {
-                  const agent = agentOf(run.adapter);
-                  const state =
-                    run.state === "paused" || run.state === "rate_limited"
-                      ? "Paused"
-                      : run.state === "waiting"
-                        ? "Waiting"
-                        : run.state === "queued" || run.state === "starting"
-                          ? "Queued"
-                          : "Running";
-                  return (
-                    <RunRow
-                      key={run.id}
-                      state={state}
-                      agent={<AgentChip provider={agent.provider} agentName={agent.name} />}
-                      taskKey={run.taskKey}
-                      title={displayText(run.title)}
-                      activity={
-                        run.activity !== ""
-                          ? displayText(run.activity)
-                          : t(state === "Paused" ? "status.paused" : "run.activity.starting")
-                      }
-                      criteria={run.criteriaProgress.total > 0 ? run.criteriaProgress : null}
-                      cost={runCostShort(run.usage, t)}
-                      onOpen={() => {
-                        navigate({ page: "run", runId: run.id });
-                      }}
-                      control={
-                        state === "Running" || state === "Waiting"
-                          ? {
-                              label: t("run.pauseNamed", { title: run.title }),
-                              onClick: () => void pause(run),
-                            }
-                          : undefined
-                      }
-                    />
-                  );
-                })}
-              </div>
-            )}
+            <RunningNowBody
+              runs={runs}
+              failed={failed}
+              onRetry={onRetry}
+              onStart={() => {
+                setStarting(true);
+              }}
+              onPause={(run) => {
+                void pause(run);
+              }}
+            />
           </section>
         </div>
         <UsageToday runners={runners} />
       </div>
       <StartRunDialog open={starting} onOpenChange={setStarting} runners={runners} />
     </AppShell>
+  );
+}
+
+function runRowState(run: Run): "Paused" | "Waiting" | "Queued" | "Running" {
+  if (run.state === "paused" || run.state === "rate_limited") return "Paused";
+  if (run.state === "waiting") return "Waiting";
+  if (run.state === "queued" || run.state === "starting") return "Queued";
+  return "Running";
+}
+
+function RunningNowBody({
+  runs,
+  failed,
+  onRetry,
+  onStart,
+  onPause,
+}: Readonly<{
+  runs: Run[] | null;
+  failed: boolean;
+  onRetry: () => void;
+  onStart: () => void;
+  onPause: (run: Run) => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  if (failed && runs === null) {
+    return (
+      <InlineAlert
+        tone="Error"
+        title={t("home.loadFailed")}
+        primary={{ label: t("controlPlane.action.retry"), onClick: onRetry }}
+      />
+    );
+  }
+  if (runs === null) {
+    return (
+      <div className="dw-list" aria-busy="true">
+        <div className="dw-skeleton" />
+        <div className="dw-skeleton" />
+      </div>
+    );
+  }
+  if (runs.length === 0) {
+    return (
+      <EmptyState
+        icon="Play"
+        title={t("home.empty.title")}
+        body={t("home.empty.body")}
+        action={
+          <CapsuleButton variant="Prominent" onClick={onStart}>
+            {t("home.startRun")}
+          </CapsuleButton>
+        }
+      />
+    );
+  }
+  return (
+    <div className="dw-list">
+      {runs.map((run) => {
+        const agent = agentOf(run.adapter);
+        const state = runRowState(run);
+        let activity: string;
+        if (run.activity !== "") activity = displayText(run.activity);
+        else activity = t(state === "Paused" ? "status.paused" : "run.activity.starting");
+        return (
+          <RunRow
+            key={run.id}
+            state={state}
+            agent={<AgentChip provider={agent.provider} agentName={agent.name} />}
+            taskKey={run.taskKey}
+            title={displayText(run.title)}
+            activity={activity}
+            criteria={run.criteriaProgress.total > 0 ? run.criteriaProgress : null}
+            cost={runCostShort(run.usage, t)}
+            onOpen={() => {
+              navigate({ page: "run", runId: run.id });
+            }}
+            control={
+              state === "Running" || state === "Waiting"
+                ? {
+                    label: t("run.pauseNamed", { title: run.title }),
+                    onClick: () => {
+                      onPause(run);
+                    },
+                  }
+                : undefined
+            }
+          />
+        );
+      })}
+    </div>
   );
 }

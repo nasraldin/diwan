@@ -15,7 +15,7 @@ import {
   type Status,
   StatusBadge,
 } from "@diwan/ui";
-import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import { displayText } from "./agent-text.js";
 import { api, useServerEvents } from "./api.js";
@@ -51,11 +51,11 @@ const ACCOUNT_BADGE: Record<ProviderAccountState, { status: Status; key: string 
 };
 
 /** Parts of one caption line, with the library's `·` between them. */
-function Parts({ parts }: { parts: readonly ReactNode[] }): React.JSX.Element {
+function Parts({ parts }: Readonly<{ parts: readonly string[] }>): React.JSX.Element {
   return (
     <>
       {parts.map((part, index) => (
-        <Fragment key={index}>
+        <Fragment key={part}>
           {index > 0 && <span aria-hidden="true"> · </span>}
           {part}
         </Fragment>
@@ -148,13 +148,16 @@ export function useUsage(): {
 export function UsageView({
   runners,
   activeRuns,
-}: {
+}: Readonly<{
   runners: Runner[];
   activeRuns: Run[];
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t, intl } = useT();
   const { summary, failed, loadedAt, reload } = useUsage();
-  const trail = [t("nav.usage"), t("usage.today")];
+  const trail = [
+    { id: "usage", content: t("nav.usage") },
+    { id: "today", content: t("usage.today") },
+  ];
   const problem = failed && (
     <InlineAlert
       tone="Error"
@@ -190,13 +193,8 @@ export function UsageView({
           )}
         </div>
         {problem}
-        {summary === null ? (
-          failed ? null : (
-            <UsageLoading />
-          )
-        ) : (
-          <UsageBody summary={summary} runners={runners} />
-        )}
+        {summary === null && !failed && <UsageLoading />}
+        {summary !== null && <UsageBody summary={summary} runners={runners} />}
       </div>
     </AppShell>
   );
@@ -228,22 +226,24 @@ function UsageLoading(): React.JSX.Element {
 function UsageBody({
   summary,
   runners,
-}: {
+}: Readonly<{
   summary: UsageSummary;
   runners: Runner[];
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   const { totals } = summary;
   const cost = totalsCost(totals);
-  const costCaption =
-    cost.basis === "mixed"
-      ? t("usage.cost.mixed", {
-          exact: ltr(formatUsd(totals.exactCostUsd)),
-          estimated: ltr(`≈ ${formatUsd(totals.estimatedCostUsd)}`),
-        })
-      : cost.basis === "unpriced"
-        ? t("usage.cost.unpriced", { tokens: ltr(formatTokens(totals.unpricedTokens)) })
-        : t(`usage.cost.${cost.basis}`);
+  let costCaption: string;
+  if (cost.basis === "mixed") {
+    costCaption = t("usage.cost.mixed", {
+      exact: ltr(formatUsd(totals.exactCostUsd)),
+      estimated: ltr(`≈ ${formatUsd(totals.estimatedCostUsd)}`),
+    });
+  } else if (cost.basis === "unpriced") {
+    costCaption = t("usage.cost.unpriced", { tokens: ltr(formatTokens(totals.unpricedTokens)) });
+  } else {
+    costCaption = t(`usage.cost.${cost.basis}`);
+  }
   const unpricedToo =
     cost.basis !== "unpriced" && totals.unpricedTokens > 0
       ? t("usage.cost.unpriced", { tokens: ltr(formatTokens(totals.unpricedTokens)) })
@@ -295,7 +295,7 @@ function UsageBody({
   );
 }
 
-function UsageRuns({ summary }: { summary: UsageSummary }): React.JSX.Element {
+function UsageRuns({ summary }: Readonly<{ summary: UsageSummary }>): React.JSX.Element {
   const { t } = useT();
   return (
     <section className="dw-usage-card" aria-labelledby="usage-runs">
@@ -373,6 +373,63 @@ function UsageRuns({ summary }: { summary: UsageSummary }): React.JSX.Element {
   );
 }
 
+function accountDisplayName(
+  account: UsageAccount["account"],
+  runners: readonly Runner[],
+  t: ReturnType<typeof useT>["t"],
+): string {
+  const agent = agentOfProvider(account.provider).name;
+  const machine = runners.find((runner) => runner.id === account.runnerId)?.name;
+  if (account.kind !== "localCli") return account.label;
+  if (machine === undefined) return agent;
+  return t("usage.account.name", { agent, machine });
+}
+
+function accountUsedParts(usage: UsageAccount, t: ReturnType<typeof useT>["t"]): string[] {
+  const cost = totalsCost(usage.usage);
+  const tokens = totalTokens(usage.usage);
+  const tokenText = t("usage.account.tokens", { tokens: ltr(formatTokens(tokens)) });
+  const spent = t("usage.account.spent", { cost: ltr(cost.value) });
+  if (tokens === 0) return [t("usage.cost.none")];
+  if (cost.basis === "unpriced") return [tokenText, t("usage.account.unpriced")];
+  if (cost.basis === "none") return [spent, tokenText];
+  if (cost.basis === "mixed") {
+    return [
+      spent,
+      tokenText,
+      t("usage.cost.mixed", {
+        exact: ltr(formatUsd(usage.usage.exactCostUsd)),
+        estimated: ltr(`≈ ${formatUsd(usage.usage.estimatedCostUsd)}`),
+      }),
+    ];
+  }
+  return [
+    spent,
+    tokenText,
+    t(cost.basis === "exact" ? "usage.account.exact" : "usage.account.estimated"),
+  ];
+}
+
+function accountLeftParts(usage: UsageAccount, t: ReturnType<typeof useT>["t"]): string[] | null {
+  // A subscription's remaining is learned, so it is always an estimate (≈), even unknown.
+  if (usage.billing !== "subscription") return null;
+  const { remaining } = usage;
+  if (remaining === null) {
+    return [
+      t("usage.remaining.unknown"),
+      t("usage.remaining.limits", { count: usage.limitEvents }),
+    ];
+  }
+  const { key, count } = usageWindow(remaining.window);
+  return [
+    t("usage.remaining.left", {
+      percent: ltr(`≈ ${String(Math.round(remaining.fractionLeft * 100))}%`),
+      window: t(key, { count }),
+    }),
+    t("usage.remaining.learned", { count: usage.limitEvents }),
+  ];
+}
+
 /**
  * One provider account today (S08 Accounts, and the Account Meters of S01's *Usage today*): state,
  * what it used, what is left, its limit. A cooling account's limit line carries a clock.
@@ -382,63 +439,18 @@ export function AccountCard({
   runners,
   asOf,
   timeZone,
-}: {
+}: Readonly<{
   usage: UsageAccount;
   runners: Runner[];
   asOf: string;
   timeZone: string;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t, intl } = useT();
-  const { account, billing, remaining, lastLimit } = usage;
-  const agent = agentOfProvider(account.provider).name;
-  const machine = runners.find((runner) => runner.id === account.runnerId)?.name;
-  const name =
-    account.kind === "localCli"
-      ? machine === undefined
-        ? agent
-        : t("usage.account.name", { agent, machine })
-      : account.label;
+  const { account, remaining, lastLimit } = usage;
+  const name = accountDisplayName(account, runners, t);
   const badge = ACCOUNT_BADGE[account.state];
-  const cost = totalsCost(usage.usage);
-  const tokens = totalTokens(usage.usage);
-  const tokenText = t("usage.account.tokens", { tokens: ltr(formatTokens(tokens)) });
-  const used: ReactNode[] =
-    tokens === 0
-      ? [t("usage.cost.none")]
-      : cost.basis === "unpriced"
-        ? [tokenText, t("usage.account.unpriced")]
-        : cost.basis === "none"
-          ? [t("usage.account.spent", { cost: ltr(cost.value) }), tokenText]
-          : cost.basis === "mixed"
-            ? [
-                t("usage.account.spent", { cost: ltr(cost.value) }),
-                tokenText,
-                t("usage.cost.mixed", {
-                  exact: ltr(formatUsd(usage.usage.exactCostUsd)),
-                  estimated: ltr(`≈ ${formatUsd(usage.usage.estimatedCostUsd)}`),
-                }),
-              ]
-            : [
-                t("usage.account.spent", { cost: ltr(cost.value) }),
-                tokenText,
-                t(cost.basis === "exact" ? "usage.account.exact" : "usage.account.estimated"),
-              ];
-  // A subscription's remaining is learned, so it is always an estimate (≈), even unknown.
-  const left: ReactNode[] | null =
-    billing !== "subscription"
-      ? null
-      : remaining === null
-        ? [t("usage.remaining.unknown"), t("usage.remaining.limits", { count: usage.limitEvents })]
-        : [
-            t("usage.remaining.left", {
-              percent: ltr(`≈ ${String(Math.round(remaining.fractionLeft * 100))}%`),
-              window: (() => {
-                const { key, count } = usageWindow(remaining.window);
-                return t(key, { count });
-              })(),
-            }),
-            t("usage.remaining.learned", { count: usage.limitEvents }),
-          ];
+  const used = accountUsedParts(usage, t);
+  const left = accountLeftParts(usage, t);
   const limit = lastLimit === null ? null : limitCaption(lastLimit, asOf, timeZone, intl);
   const tight =
     account.state === "cooling" ||

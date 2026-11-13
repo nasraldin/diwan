@@ -46,7 +46,11 @@ export interface StatusBadgeProps {
 }
 
 /** *Status Badge*: one of the fixed statuses, same colour and icon on every surface. */
-export function StatusBadge({ status, label, className }: StatusBadgeProps): React.JSX.Element {
+export function StatusBadge({
+  status,
+  label,
+  className,
+}: Readonly<StatusBadgeProps>): React.JSX.Element {
   const look = LOOK[status];
   return (
     <span className={cx("dw-status-badge", className)} data-tone={look.tone}>

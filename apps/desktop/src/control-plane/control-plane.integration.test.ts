@@ -496,6 +496,7 @@ describe("first-run initdb is supervised (R2 regression)", () => {
     await eventually(isInitdb(initdb));
     app.kill("SIGKILL");
     await eventually(async () => (await processesMentioning(dataDir)).length === 0, 30_000);
+    expect(await processesMentioning(dataDir)).toEqual([]);
   });
 });
 

@@ -20,7 +20,11 @@ const grouped = (chars: string): string =>
  * Returns `XXXX-XXXX-XXXX`, or null when it cannot be a setup code.
  */
 export function normaliseSetupCode(input: string): string | null {
-  const chars = input.toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  const chars = input
+    .toUpperCase()
+    .replaceAll(/[\s-]/g, "")
+    .replaceAll("O", "0")
+    .replaceAll(/[IL]/g, "1");
   return CODE.test(chars) ? grouped(chars) : null;
 }
 

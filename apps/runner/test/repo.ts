@@ -7,10 +7,12 @@ import type { RunSpec } from "@diwan/contracts";
 
 import { HomeFolder } from "../src/home.js";
 
+import { REAL_GIT } from "./real-git.js";
+
 /** Git with a fixed identity, so tests never depend on the developer's config. */
 export function git(cwd: string, ...args: string[]): string {
   return execFileSync(
-    "git",
+    REAL_GIT,
     [
       "-c",
       "user.name=Test",

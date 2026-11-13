@@ -34,12 +34,12 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const noteId = `${inputId}-note`;
   const note = error ?? helper;
   const shownStatus = error === undefined ? status : undefined;
-  const statusIcon =
-    shownStatus === "Validating" ? (
-      <Icon className="dw-text-field__spinner" name="Retry" size={16} />
-    ) : shownStatus === "Success" ? (
-      <Icon name="Check" size={16} />
-    ) : undefined;
+  let statusIcon: ReactNode | undefined;
+  if (shownStatus === "Validating") {
+    statusIcon = <Icon className="dw-text-field__spinner" name="Retry" size={16} />;
+  } else if (shownStatus === "Success") {
+    statusIcon = <Icon name="Check" size={16} />;
+  }
   const end = trailing ?? statusIcon;
   return (
     <div

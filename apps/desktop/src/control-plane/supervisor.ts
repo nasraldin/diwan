@@ -335,38 +335,47 @@ export class Supervisor {
 
   private async checkHealth(signal: AbortSignal): Promise<void> {
     const interval = this.options.healthIntervalMs ?? 5_000;
-    const unhealthyAfter = this.options.unhealthyAfter ?? 3;
-    const timeoutMs = this.options.checkTimeoutMs ?? 3_000;
     while (!signal.aborted) {
       try {
         await sleep(interval, undefined, { signal });
       } catch {
         return;
       }
-      for (const [index, entry] of this.entries.entries()) {
-        if (isAborted(signal)) return;
-        // A component is only judged while everything it needs is up.
-        if (this.entries.slice(0, index).some((each) => each.state !== "ready")) break;
-        if (!isLive(entry)) continue;
-        const healthy = await Promise.race([
-          entry.component.check().catch(() => false),
-          sleep(timeoutMs, false),
-        ]);
-        if (isAborted(signal) || !isLive(entry)) continue;
-        if (healthy) {
-          entry.failures = 0;
-          this.setState(entry, "ready");
-          continue;
-        }
-        entry.failures += 1;
-        this.logger.warn(
-          { component: entry.component.name, failures: entry.failures },
-          "health check failed",
-        );
-        this.setState(entry, "unhealthy");
-        if (entry.failures >= unhealthyAfter) this.scheduleRestart(entry);
-      }
+      await this.checkRound(signal);
     }
+  }
+
+  /** One health round: each live component in order, while everything before it is ready. */
+  private async checkRound(signal: AbortSignal): Promise<void> {
+    for (const [index, entry] of this.entries.entries()) {
+      if (isAborted(signal)) return;
+      // A component is only judged while everything it needs is up.
+      if (this.entries.slice(0, index).some((each) => each.state !== "ready")) return;
+      if (isLive(entry)) await this.checkEntry(entry, signal);
+    }
+  }
+
+  /** Checks one component; it is restarted after `unhealthyAfter` failures in a row. */
+  private async checkEntry(entry: Entry, signal: AbortSignal): Promise<void> {
+    const unhealthyAfter = this.options.unhealthyAfter ?? 3;
+    const timeoutMs = this.options.checkTimeoutMs ?? 3_000;
+    const healthy = await Promise.race([
+      entry.component.check().catch(() => false),
+      sleep(timeoutMs, false),
+    ]);
+    if (isAborted(signal) || !isLive(entry)) return;
+    if (healthy) {
+      entry.failures = 0;
+      this.setState(entry, "ready");
+      return;
+    }
+    entry.failures += 1;
+    this.logger.warn(
+      { component: entry.component.name, failures: entry.failures },
+      "health check failed",
+    );
+    this.setState(entry, "unhealthy");
+    if (entry.failures >= unhealthyAfter) this.scheduleRestart(entry);
   }
 
   /** Stops everything and reports `failed` with `error`. */

@@ -32,7 +32,7 @@ export function Dialog({
   children,
   actions,
   className,
-}: DialogProps): React.JSX.Element {
+}: Readonly<DialogProps>): React.JSX.Element {
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>

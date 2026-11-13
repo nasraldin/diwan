@@ -20,7 +20,7 @@ export function DiwanAvatar({
   size = "SM",
   state = "Idle",
   className,
-}: DiwanAvatarProps): React.JSX.Element {
+}: Readonly<DiwanAvatarProps>): React.JSX.Element {
   return (
     <span
       className={cx("dw-diwan-avatar", className)}

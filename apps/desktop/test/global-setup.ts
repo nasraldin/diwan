@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import type { TestProject } from "vitest/node";
 
+import { parsePsLine } from "./helpers.js";
 import {
   type ProcessLine,
   registeredIdentities,
@@ -35,16 +36,15 @@ export const VENDOR_ROOT = fileURLToPath(new URL("../vendor", import.meta.url));
 function allProcesses(): Promise<ProcessLine[]> {
   return new Promise((resolve) => {
     execFile(
-      "ps",
+      "/bin/ps",
       ["-ax", "-o", "pid=,command="],
       { maxBuffer: 16 * 1024 * 1024 },
       (_error, out) => {
         resolve(
           out
             .split("\n")
-            .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line))
-            .filter((match) => match !== null)
-            .map((match) => ({ pid: Number(match[1]), command: match[2] ?? "" }))
+            .map(parsePsLine)
+            .filter((each) => each !== null)
             .filter((each) => each.pid !== process.pid),
         );
       },

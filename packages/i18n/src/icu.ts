@@ -86,6 +86,12 @@ export class IcuSyntaxError extends Error {
   }
 }
 
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left: string, right: string): number => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
 function parseAst(message: string): Element[] {
   try {
     // Tags are not part of the subset: `<b>` stays literal text and the markup check refuses it.
@@ -125,38 +131,45 @@ interface PluralScope {
   exact: number | null;
 }
 
+function expandElement(
+  element: Element,
+  paths: VariantPart[][],
+  plural: PluralScope | null,
+): VariantPart[][] {
+  if (element.type === ELEMENT.literal) {
+    const part: VariantPart = { kind: "text", text: element.value ?? "" };
+    return paths.map((path) => [...path, part]);
+  }
+  if (element.type === ELEMENT.pound) {
+    // `#` outside a plural is plain text in ICU.
+    const part: VariantPart =
+      plural === null
+        ? { kind: "text", text: "#" }
+        : { kind: "pound", argument: plural.argument, exact: plural.exact };
+    return paths.map((path) => [...path, part]);
+  }
+  if (element.type === ELEMENT.argument) {
+    const part: VariantPart = { kind: "argument", name: element.value ?? "" };
+    return paths.map((path) => [...path, part]);
+  }
+  const forms: VariantPart[][] = [];
+  for (const [selector, option] of Object.entries(element.options ?? {})) {
+    const scope =
+      element.type === ELEMENT.plural
+        ? {
+            argument: element.value ?? "",
+            exact: EXACT_SELECTOR.test(selector) ? Number(selector.slice(1)) : null,
+          }
+        : plural;
+    forms.push(...expand(option.value, scope));
+  }
+  return paths.flatMap((path) => forms.map((form) => [...path, ...form]));
+}
+
 function expand(elements: readonly Element[], plural: PluralScope | null): VariantPart[][] {
   let paths: VariantPart[][] = [[]];
   for (const element of elements) {
-    let next: VariantPart[][];
-    if (element.type === ELEMENT.literal) {
-      const part: VariantPart = { kind: "text", text: element.value ?? "" };
-      next = paths.map((path) => [...path, part]);
-    } else if (element.type === ELEMENT.pound) {
-      // `#` outside a plural is plain text in ICU.
-      const part: VariantPart =
-        plural === null
-          ? { kind: "text", text: "#" }
-          : { kind: "pound", argument: plural.argument, exact: plural.exact };
-      next = paths.map((path) => [...path, part]);
-    } else if (element.type === ELEMENT.argument) {
-      const part: VariantPart = { kind: "argument", name: element.value ?? "" };
-      next = paths.map((path) => [...path, part]);
-    } else {
-      const forms: VariantPart[][] = [];
-      for (const [selector, option] of Object.entries(element.options ?? {})) {
-        const scope =
-          element.type === ELEMENT.plural
-            ? {
-                argument: element.value ?? "",
-                exact: EXACT_SELECTOR.test(selector) ? Number(selector.slice(1)) : null,
-              }
-            : plural;
-        forms.push(...expand(option.value, scope));
-      }
-      next = paths.flatMap((path) => forms.map((form) => [...path, ...form]));
-    }
-    paths = next;
+    paths = expandElement(element, paths, plural);
   }
   return paths;
 }
@@ -170,6 +183,62 @@ function pluralHeader(message: string, element: Element): string {
   return firstForm < 0 ? source : source.slice(0, firstForm);
 }
 
+const FORMAT_FEATURES: Readonly<Partial<Record<Element["type"], UnsupportedFeature>>> = {
+  [ELEMENT.number]: "number",
+  [ELEMENT.date]: "date",
+  [ELEMENT.time]: "time",
+  [ELEMENT.tag]: "tag",
+};
+
+function notePlural(
+  message: string,
+  element: Element,
+  unsupported: Set<UnsupportedFeature>,
+  plurals: { argument: string; selectors: string[] }[],
+): void {
+  const selectors = Object.keys(element.options ?? {});
+  if (element.pluralType === "ordinal") unsupported.add("selectordinal");
+  // The parser gives `offset: 0` for both no offset and `offset:0`, so read the header.
+  if ((element.offset ?? 0) !== 0 || /\boffset\s*:/.test(pluralHeader(message, element))) {
+    unsupported.add("offset");
+  }
+  const known = new Set<string>(PLURAL_CATEGORIES);
+  if (selectors.some((s) => !known.has(s) && !EXACT_SELECTOR.test(s))) {
+    unsupported.add("pluralSelector");
+  }
+  plurals.push({ argument: element.value ?? "", selectors });
+}
+
+function walkMessage(
+  message: string,
+  elements: readonly Element[],
+  args: Set<string>,
+  plurals: { argument: string; selectors: string[] }[],
+  selects: { argument: string; selectors: string[] }[],
+  unsupported: Set<UnsupportedFeature>,
+): void {
+  for (const element of elements) {
+    const feature = FORMAT_FEATURES[element.type];
+    if (feature !== undefined) unsupported.add(feature);
+    else if (element.type === ELEMENT.plural) notePlural(message, element, unsupported, plurals);
+    else if (element.type === ELEMENT.select) {
+      selects.push({
+        argument: element.value ?? "",
+        selectors: Object.keys(element.options ?? {}),
+      });
+    }
+    if (element.type !== ELEMENT.literal && element.type !== ELEMENT.pound) {
+      if (element.value !== undefined) args.add(element.value);
+    }
+    for (const option of Object.values(element.options ?? {})) {
+      walkMessage(message, option.value, args, plurals, selects, unsupported);
+    }
+    if (element.children !== undefined) {
+      walkMessage(message, element.children, args, plurals, selects, unsupported);
+    }
+  }
+}
+
 /**
  * Reads a message's ICU structure: arguments, plural and select forms, features outside the
  * Diwan subset (docs/21 §3) and every variant. Throws `IcuSyntaxError` if it is not valid ICU.
@@ -181,58 +250,13 @@ export function parseMessage(message: string): MessageStructure {
   const selects: { argument: string; selectors: string[] }[] = [];
   const unsupported = new Set<UnsupportedFeature>();
 
-  const walk = (elements: readonly Element[]): void => {
-    for (const element of elements) {
-      switch (element.type) {
-        case ELEMENT.number:
-          unsupported.add("number");
-          break;
-        case ELEMENT.date:
-          unsupported.add("date");
-          break;
-        case ELEMENT.time:
-          unsupported.add("time");
-          break;
-        case ELEMENT.tag:
-          unsupported.add("tag");
-          break;
-        case ELEMENT.plural: {
-          const selectors = Object.keys(element.options ?? {});
-          if (element.pluralType === "ordinal") unsupported.add("selectordinal");
-          // The parser gives `offset: 0` for both no offset and `offset:0`, so read the header.
-          if ((element.offset ?? 0) !== 0 || /\boffset\s*:/.test(pluralHeader(message, element))) {
-            unsupported.add("offset");
-          }
-          const known = new Set<string>(PLURAL_CATEGORIES);
-          if (selectors.some((s) => !known.has(s) && !EXACT_SELECTOR.test(s))) {
-            unsupported.add("pluralSelector");
-          }
-          plurals.push({ argument: element.value ?? "", selectors });
-          break;
-        }
-        case ELEMENT.select:
-          selects.push({
-            argument: element.value ?? "",
-            selectors: Object.keys(element.options ?? {}),
-          });
-          break;
-        default:
-          break;
-      }
-      if (element.type !== ELEMENT.literal && element.type !== ELEMENT.pound) {
-        if (element.value !== undefined) args.add(element.value);
-      }
-      for (const option of Object.values(element.options ?? {})) walk(option.value);
-      if (element.children !== undefined) walk(element.children);
-    }
-  };
-  walk(ast);
+  walkMessage(message, ast, args, plurals, selects, unsupported);
 
   if (unsupported.size === 0 && countVariants(ast) > MAX_VARIANTS) {
     unsupported.add("tooManyVariants");
   }
   return {
-    arguments: [...args].sort(),
+    arguments: [...args].sort(byCodeUnit),
     plurals,
     selects,
     unsupported: [...unsupported],

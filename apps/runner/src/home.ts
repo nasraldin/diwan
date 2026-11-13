@@ -117,9 +117,11 @@ export class HomeFolder {
     });
     const home = new HomeFolder(await realpath(root));
     await mkdir(home.internal, { recursive: true, mode: 0o700 });
-    for (const folder of ["worktrees", "logs", "cache", "outbox"]) {
-      await mkdir(join(home.internal, folder), { recursive: true, mode: 0o700 });
-    }
+    await Promise.all(
+      ["worktrees", "logs", "cache", "outbox"].map((folder) =>
+        mkdir(join(home.internal, folder), { recursive: true, mode: 0o700 }),
+      ),
+    );
     await mkdir(home.gitHome, { recursive: true, mode: 0o700 });
     return home;
   }
@@ -227,22 +229,42 @@ export class HomeFolder {
       .find((entry) => entry.path !== undefined && resolve(entry.path) === path);
     if (registered !== undefined && spec.newBranch === true) throw new BranchExistsError(branch);
     if (registered !== undefined) {
-      if (registered.branch !== branch) {
-        throw new WorktreeError(
-          `${path} is a sandbox for another branch (${registered.branch ?? "detached"})`,
-        );
-      }
-      await this.assertSandbox(path);
-      const git = await this.sandboxGit(path, mainClone);
-      // No index yet: an earlier start stopped between creating the sandbox and writing its files.
-      // Only an untouched folder is filled in; anything else in it is kept and the start refused.
-      if ((await lstat(join(git.gitDir, "index")).catch(() => null)) === null) {
-        const entries = await readdir(path);
-        if (entries.some((entry) => entry !== ".git")) throw new UnfinishedSandboxError(path);
-        await this.checkOut(main, git, path);
-      }
-      return { path, branch, mainClone, git };
+      return this.reuseWorktree(registered.branch, path, branch, mainClone, main);
     }
+    return this.createWorktree(spec, path, branch, mainClone, main);
+  }
+
+  private async reuseWorktree(
+    registeredBranch: string | undefined,
+    path: string,
+    branch: string,
+    mainClone: string,
+    main: HardenedGit,
+  ): Promise<Worktree> {
+    if (registeredBranch !== branch) {
+      throw new WorktreeError(
+        `${path} is a sandbox for another branch (${registeredBranch ?? "detached"})`,
+      );
+    }
+    await this.assertSandbox(path);
+    const git = await this.sandboxGit(path, mainClone);
+    // No index yet: an earlier start stopped between creating the sandbox and writing its files.
+    // Only an untouched folder is filled in; anything else in it is kept and the start refused.
+    if ((await lstat(join(git.gitDir, "index")).catch(() => null)) === null) {
+      const entries = await readdir(path);
+      if (entries.some((entry) => entry !== ".git")) throw new UnfinishedSandboxError(path);
+      await this.checkOut(main, git, path);
+    }
+    return { path, branch, mainClone, git };
+  }
+
+  private async createWorktree(
+    spec: RunSpec,
+    path: string,
+    branch: string,
+    mainClone: string,
+    main: HardenedGit,
+  ): Promise<Worktree> {
     await main.run(["worktree", "prune"]);
     // One level at a time, so a link created meanwhile is not followed by a recursive mkdir.
     await mkdir(join(this.worktrees, spec.project), { mode: 0o700 }).catch((error: unknown) => {

@@ -23,6 +23,12 @@ export interface OpenApiDocument {
 
 const COMPONENT_PREFIX = "#/components/schemas/";
 
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left: string, right: string): number => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
 /**
  * Builds the OpenAPI 3.1 document from every schema published with `publish()`.
  * OpenAPI 3.1 schemas are JSON Schema 2020-12, which Zod emits natively. Request bodies are
@@ -44,7 +50,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
   });
 
   const raw: Record<string, JsonSchema> = {};
-  for (const id of Object.keys(schemas).sort()) {
+  for (const id of Object.keys(schemas).sort(byCodeUnit)) {
     // The dialect is declared once at the top level, and component names replace $id.
     const schema: JsonSchema = { ...(schemas[id] as JsonSchema) };
     delete schema["$schema"];

@@ -1,6 +1,7 @@
 import type { Run, Runner } from "@diwan/contracts";
 import {
   Breadcrumb,
+  type BreadcrumbItem,
   LanguageSwitch,
   NavItem,
   RunnerItem,
@@ -19,7 +20,7 @@ import { navigate } from "../route.js";
 import { useSidebarMode } from "./sidebar-mode.js";
 
 /** The brand aurora behind every app screen: three blurred brand-colour ellipses (Figma assets). */
-export function Aurora({ variant = "app" }: { variant?: "app" }): React.JSX.Element {
+export function Aurora({ variant = "app" }: Readonly<{ variant?: "app" }>): React.JSX.Element {
   return (
     <div className="dw-app-aurora" data-variant={variant} aria-hidden="true">
       <img className="dw-app-aurora__violet" src={auroraViolet} alt="" />
@@ -76,7 +77,7 @@ function useOverlayFocus(open: boolean, container: React.RefObject<HTMLDivElemen
 
 export interface AppShellProps {
   /** The breadcrumb, from the top level down. */
-  trail: readonly ReactNode[];
+  trail: readonly BreadcrumbItem[];
   /** Machines for the sidebar, with the active runs on each. */
   runners: readonly Runner[];
   runs: readonly Run[];
@@ -100,7 +101,7 @@ export function AppShell({
   home,
   current,
   children,
-}: AppShellProps): React.JSX.Element {
+}: Readonly<AppShellProps>): React.JSX.Element {
   const { t, dir, locale, setLocale } = useT();
   const sidebar = useSidebarMode();
   const collapsed = sidebar.mode === "Collapsed";
@@ -153,7 +154,10 @@ export function AppShell({
           )}
           {runners.map((runner) => {
             const active = runs.filter((run) => run.runnerId === runner.id).length;
-            const state = runner.state !== "online" ? "Offline" : active > 0 ? "Busy" : "Online";
+            let state: "Offline" | "Busy" | "Online";
+            if (runner.state !== "online") state = "Offline";
+            else if (active > 0) state = "Busy";
+            else state = "Online";
             return (
               <RunnerItem
                 key={runner.id}

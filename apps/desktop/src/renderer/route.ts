@@ -11,8 +11,15 @@ export function parseRoute(hash: string): Route {
 }
 
 export function navigate(route: Route): void {
-  window.location.hash =
-    route.page === "home" ? "#/" : route.page === "usage" ? "#/usage" : `#/runs/${route.runId}`;
+  if (route.page === "home") {
+    window.location.hash = "#/";
+    return;
+  }
+  if (route.page === "usage") {
+    window.location.hash = "#/usage";
+    return;
+  }
+  window.location.hash = `#/runs/${route.runId}`;
 }
 
 /** The page's route lives in the hash, so the page URL (and the bridge's trust) never changes. */

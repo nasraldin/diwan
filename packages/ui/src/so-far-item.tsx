@@ -26,7 +26,7 @@ export function SoFarItem({
   last = false,
   stateLabel,
   className,
-}: SoFarItemProps): React.JSX.Element {
+}: Readonly<SoFarItemProps>): React.JSX.Element {
   return (
     <li
       className={cx("dw-so-far-item", className)}

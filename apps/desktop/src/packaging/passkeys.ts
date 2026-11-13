@@ -82,14 +82,15 @@ export function passkeyBuild(
 }
 
 const escapeXml = (value: string): string =>
-  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 /** The app bundle's entitlements: JIT (as `jit.plist`) plus what passkeys need. */
 export function appEntitlementsPlist(build: PasskeyBuild): string {
   const domain = `webcredentials:${build.rpId}${build.developerMode ? "?mode=developer" : ""}`;
+  const appIdentifier = `${build.teamId}.${build.appId}`;
   const entries = [
     "    <key>com.apple.security.cs.allow-jit</key>\n    <true/>",
-    `    <key>com.apple.application-identifier</key>\n    <string>${escapeXml(`${build.teamId}.${build.appId}`)}</string>`,
+    `    <key>com.apple.application-identifier</key>\n    <string>${escapeXml(appIdentifier)}</string>`,
     `    <key>com.apple.developer.team-identifier</key>\n    <string>${escapeXml(build.teamId)}</string>`,
     `    <key>keychain-access-groups</key>\n    <array>\n      <string>${escapeXml(build.keychainAccessGroup)}</string>\n    </array>`,
     ...(build.platformPasskeys
@@ -135,5 +136,6 @@ export const isMainApp = (file: string): boolean =>
 
 /** The `apple-app-site-association` the owner serves at `https://<rpId>/.well-known/`. */
 export function appSiteAssociation(build: PasskeyBuild): string {
-  return `${JSON.stringify({ webcredentials: { apps: [`${build.teamId}.${build.appId}`] } }, null, 2)}\n`;
+  const appIdentifier = `${build.teamId}.${build.appId}`;
+  return `${JSON.stringify({ webcredentials: { apps: [appIdentifier] } }, null, 2)}\n`;
 }

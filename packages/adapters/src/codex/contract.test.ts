@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { afterAll, expect } from "vitest";
+import { afterAll, expect, it } from "vitest";
 
 import { CONTRACT_PROMPT, describeAdapterContract } from "../contract/index.js";
 import { CodexAdapter } from "./adapter.js";
@@ -57,6 +57,13 @@ const script = (name: string, steps: Step[]): string => {
 const command = transcript("command");
 const [threadStarted = "", turnStarted = "", ...afterStart] = command;
 const ANSWER = "Call it hello.txt.";
+
+// The scripts below split the capture into its first two lines and the rest: they must be these.
+it("builds its scripts from a capture that opens with thread.started, then turn.started", () => {
+  expect(JSON.parse(threadStarted)).toMatchObject({ type: "thread.started" });
+  expect(JSON.parse(turnStarted)).toEqual({ type: "turn.started" });
+  expect(afterStart.length).toBeGreaterThan(0);
+});
 
 const finish = script("finish", [
   version(),

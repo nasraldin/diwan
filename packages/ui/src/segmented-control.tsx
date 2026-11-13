@@ -38,7 +38,7 @@ export function SegmentedControl<T extends string>({
   labelledBy,
   disabled,
   className,
-}: SegmentedControlProps<T>): React.JSX.Element {
+}: Readonly<SegmentedControlProps<T>>): React.JSX.Element {
   return (
     <div
       role="radiogroup"

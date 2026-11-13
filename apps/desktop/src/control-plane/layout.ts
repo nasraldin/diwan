@@ -49,19 +49,21 @@ export function dataLayout(root: string): DataLayout {
 /** Creates the folders (owner-only) and checks they can be written. */
 export async function prepareLayout(layout: DataLayout): Promise<void> {
   try {
-    for (const dir of [
-      layout.root,
-      layout.controlPlane,
-      join(layout.controlPlane, "temporal"),
-      layout.runDir,
-      layout.logsDir,
-    ]) {
-      await mkdir(dir, { recursive: true, mode: 0o700 });
-    }
+    await Promise.all(
+      [
+        layout.root,
+        layout.controlPlane,
+        join(layout.controlPlane, "temporal"),
+        layout.runDir,
+        layout.logsDir,
+      ].map((dir) => mkdir(dir, { recursive: true, mode: 0o700 })),
+    );
     // Owner-only even when the folder already existed (Electron creates the root itself).
-    for (const dir of [layout.root, layout.controlPlane, layout.runDir, layout.logsDir]) {
-      await chmod(dir, 0o700);
-    }
+    await Promise.all(
+      [layout.root, layout.controlPlane, layout.runDir, layout.logsDir].map((dir) =>
+        chmod(dir, 0o700),
+      ),
+    );
     await access(layout.controlPlane, constants.W_OK);
     await access(layout.logsDir, constants.W_OK);
   } catch (error) {

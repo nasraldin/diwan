@@ -1,10 +1,8 @@
-import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 
-/** The real Git, found before any test puts a fake one first on PATH. */
-const REAL_GIT = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+import { REAL_GIT } from "./real-git.js";
 
 export interface FakeGit {
   /** The folder holding the fake `git`; put first on PATH with {@link withPathFirst}. */

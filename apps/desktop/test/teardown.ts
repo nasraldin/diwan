@@ -26,14 +26,19 @@ export async function registeredIdentities(root: string): Promise<ProcessIdentit
     if (parsed.success) identities.push(parsed.data);
   }
   const folders = await readdir(root).catch(() => [] as string[]);
-  for (const folder of folders) {
-    const runDir = join(root, folder, "control-plane", "run");
-    const records = await readdir(runDir).catch(() => [] as string[]);
-    for (const name of records.filter((each) => each.endsWith(".json"))) {
-      const identity = await readRecord(join(runDir, name));
-      if (identity !== null) identities.push(identity);
-    }
-  }
+  const fromRecords = await Promise.all(
+    folders.map(async (folder) => {
+      const runDir = join(root, folder, "control-plane", "run");
+      const records = await readdir(runDir).catch(() => [] as string[]);
+      const loaded = await Promise.all(
+        records
+          .filter((each) => each.endsWith(".json"))
+          .map((name) => readRecord(join(runDir, name))),
+      );
+      return loaded.filter((identity) => identity !== null);
+    }),
+  );
+  identities.push(...fromRecords.flat());
   return identities;
 }
 
@@ -57,10 +62,9 @@ export function unregisteredMentions(
  */
 export async function stopRegistered(root: string): Promise<ProcessIdentity[]> {
   const { isSameProcess, terminateIdentified } = await import("../src/control-plane/processes.js");
-  const running: ProcessIdentity[] = [];
-  for (const identity of await registeredIdentities(root)) {
-    if (await isSameProcess(identity)) running.push(identity);
-  }
+  const identities = await registeredIdentities(root);
+  const same = await Promise.all(identities.map((identity) => isSameProcess(identity)));
+  const running = identities.filter((_, index) => same[index]);
   await Promise.all(running.map((identity) => terminateIdentified(identity, [["SIGTERM", 5_000]])));
   return running;
 }

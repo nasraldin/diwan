@@ -31,7 +31,7 @@ export function totpCode(secret: Buffer, step: number): string {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(step));
   const mac = createHmac("sha1", secret).update(counter).digest();
-  const offset = (mac[mac.length - 1] ?? 0) & 0x0f;
+  const offset = (mac.at(-1) ?? 0) & 0x0f;
   const binary = mac.readUInt32BE(offset) & 0x7fffffff;
   return String(binary % 10 ** DIGITS).padStart(DIGITS, "0");
 }
@@ -58,6 +58,6 @@ export function verifyTotp(
 }
 
 export function otpauthUri(secretBase32: string, email: string): string {
-  const label = encodeURIComponent(`Diwan:${email}`).replace(/%3A/g, ":");
+  const label = encodeURIComponent(`Diwan:${email}`).replaceAll("%3A", ":");
   return `otpauth://totp/${label}?secret=${secretBase32}&issuer=Diwan&algorithm=SHA1&digits=6&period=${String(PERIOD_SECONDS)}`;
 }

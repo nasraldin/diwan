@@ -63,7 +63,18 @@ const steps = readFileSync(scriptPath, "utf8")
   .filter((line) => line.trim() !== "")
   .map((line) => JSON.parse(line) as Step);
 
-record({ argv: args, cwd: process.cwd(), env: Object.keys(process.env).sort(), pid: process.pid });
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left: string, right: string): number => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
+record({
+  argv: args,
+  cwd: process.cwd(),
+  env: Object.keys(process.env).sort(byCodeUnit),
+  pid: process.pid,
+});
 
 for (const step of steps) {
   if ("respond" in step && JSON.stringify(step.respond.args) === JSON.stringify(args)) {

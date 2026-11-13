@@ -16,13 +16,10 @@
   --dw-ui-shadow-lg: 0 4px 8px -2px rgb(13 15 23 / 0.08), 0 24px 48px -8px rgb(13 15 23 / 0.18);
   /* Shadow/XS: drop shadow (0,1) r2 #0D0F170F. */
   --dw-ui-shadow-xs: 0 1px 2px rgb(13 15 23 / 0.06);
-}
-
-/* DIW-111 first-run components. */
-:root {
   /*
    * Paint opacity on top of a token, as the library binds it: glass-thick at 82 % and
    * glass-edge at 95 % on Capsule Button, Glass Icon Button, Layout Switch and Composer.
+   * (DIW-111 first-run components.)
    */
   --dw-ui-glass-thick-82: color-mix(in srgb, var(--dw-material-glass-thick) 82%, transparent);
   --dw-ui-glass-edge-95: color-mix(in srgb, var(--dw-material-glass-edge) 95%, transparent);

@@ -32,7 +32,7 @@ export function ChoiceCard<T extends string>({
   description,
   tag,
   shortcut,
-}: ChoiceCardProps<T>): React.JSX.Element {
+}: Readonly<ChoiceCardProps<T>>): React.JSX.Element {
   const id = useId();
   return (
     <label

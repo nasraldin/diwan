@@ -49,11 +49,16 @@ export async function fakeCli(script: string): Promise<FakeCli> {
   const folder = await realpath(await mkdtemp(join(tmpdir(), "diwan-fake-cli-")));
   const executable = join(folder, "agent");
   const record = join(folder, "record.jsonl");
-  const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
-  await writeFile(
-    executable,
-    `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(FAKE_CLI)} ${quote(script)} ${quote(record)} "$@"\n`,
-  );
+  const quote = (value: string) => {
+    const escaped = value.replaceAll("'", String.raw`'\''`);
+    return `'${escaped}'`;
+  };
+  const shebang = [
+    "#!/bin/sh",
+    `exec ${quote(process.execPath)} ${quote(FAKE_CLI)} ${quote(script)} ${quote(record)} "$@"`,
+    "",
+  ].join("\n");
+  await writeFile(executable, shebang);
   await chmod(executable, 0o755);
   const read = async (): Promise<FakeRecord> => {
     const text = await readFile(record, "utf8").catch(() => "");
@@ -266,12 +271,12 @@ export async function startRun(
       // after a timeout can finish; then close the stream, bounded, since its return() queues
       // behind that read.
       abort.abort();
-      for (const agent of registered) await agent.terminate(1_000).catch(() => undefined);
+      await Promise.all(registered.map((agent) => agent.terminate(1_000).catch(() => undefined)));
       await Promise.race([
         (async () => iterator.return?.())().catch(() => undefined),
         new Promise((resolve) => setTimeout(resolve, 2_000).unref()),
       ]);
-      for (const agent of registered) await agent.terminate(1_000).catch(() => undefined);
+      await Promise.all(registered.map((agent) => agent.terminate(1_000).catch(() => undefined)));
       Reflect.deleteProperty(process.env, RUNNER_ENV_MARKER);
       await rm(workdir, { recursive: true, force: true });
     },

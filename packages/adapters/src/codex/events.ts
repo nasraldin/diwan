@@ -83,6 +83,9 @@ export const CodexEvent = z.discriminatedUnion("type", [
 ]);
 export type CodexEvent = z.infer<typeof CodexEvent>;
 
+/** Phases of an item event in the Codex JSONL stream. */
+type CodexItemPhase = "item.started" | "item.updated" | "item.completed";
+
 /** Parses one stdout line. Null for anything that is not a Codex event this version knows. */
 export function parseCodexLine(line: string): CodexEvent | null {
   let json: unknown;
@@ -195,10 +198,92 @@ export class CodexTurnMapper {
     return text === null ? [] : this.activity(text);
   }
 
-  private mapItem(
-    phase: "item.started" | "item.updated" | "item.completed",
-    item: CodexItem,
+  private mapCommand(
+    phase: CodexItemPhase,
+    item: Extract<CodexItem, { type: "command_execution" }>,
   ): AdapterEvent[] {
+    if (phase === "item.started") {
+      return [...this.flushMessage(), ...this.activity(`Running ${this.say(item.command, 200)}`)];
+    }
+    if (phase !== "item.completed") return [];
+    return [
+      ...this.flushMessage(),
+      {
+        type: "command",
+        payload: {
+          command: item.command === "" ? "(empty command)" : item.command,
+          exitCode: item.exit_code ?? null,
+        },
+      },
+    ];
+  }
+
+  private mapFileChange(
+    phase: CodexItemPhase,
+    item: Extract<CodexItem, { type: "file_change" }>,
+  ): AdapterEvent[] {
+    if (phase !== "item.completed") return [];
+    if (item.status !== "completed") {
+      return [
+        ...this.flushMessage(),
+        ...this.activity("A change to the files could not be applied"),
+      ];
+    }
+    const kindOf = (kind: string): "added" | "deleted" | "modified" => {
+      if (kind === "add") return "added";
+      if (kind === "delete") return "deleted";
+      return "modified";
+    };
+    return [
+      ...this.flushMessage(),
+      ...item.changes
+        .filter((change) => change.path !== "")
+        .map((change): AdapterEvent => ({
+          type: "file_changed",
+          payload: {
+            path: this.relativePath(change.path),
+            change: kindOf(change.kind),
+            previousPath: null,
+          },
+        })),
+    ];
+  }
+
+  private mapMcpTool(
+    phase: CodexItemPhase,
+    item: Extract<CodexItem, { type: "mcp_tool_call" }>,
+  ): AdapterEvent[] {
+    if (phase !== "item.completed") return [];
+    const tool = `${item.server}.${item.tool}`;
+    let summary: string;
+    if (item.status === "failed") {
+      const errorDetail = item.error ? this.say(item.error.message, 300) : "";
+      const detail = errorDetail === "" ? "" : `: ${errorDetail}`;
+      summary = `${tool} failed${detail}`;
+    } else {
+      summary = `Used ${tool}`;
+    }
+    return [...this.flushMessage(), { type: "tool_call", payload: { tool, summary } }];
+  }
+
+  private mapCompletedTool(phase: CodexItemPhase, tool: string, summary: string): AdapterEvent[] {
+    if (phase !== "item.completed") return [];
+    return [...this.flushMessage(), { type: "tool_call", payload: { tool, summary } }];
+  }
+
+  private mapTodoList(item: Extract<CodexItem, { type: "todo_list" }>): AdapterEvent[] {
+    const done = item.items.filter((step) => step.completed).length;
+    const next = item.items.find((step) => !step.completed);
+    const summary =
+      next === undefined
+        ? `Plan: all ${String(item.items.length)} steps done`
+        : `Plan: ${String(done)} of ${String(item.items.length)} steps done; next: ${this.say(next.text, 300)}`;
+    if (item.items.length === 0 || summary === this.lastTodo) return [];
+    this.lastTodo = summary;
+    return this.activity(summary);
+  }
+
+  private mapItem(phase: CodexItemPhase, item: CodexItem): AdapterEvent[] {
     switch (item.type) {
       case "agent_message": {
         if (phase !== "item.completed") return [];
@@ -211,96 +296,25 @@ export class CodexTurnMapper {
           ? this.activity(reasoningSummary(this.redact(item.text)))
           : [];
       case "command_execution":
-        if (phase === "item.started") {
-          return [
-            ...this.flushMessage(),
-            ...this.activity(`Running ${this.say(item.command, 200)}`),
-          ];
-        }
-        if (phase !== "item.completed") return [];
-        return [
-          ...this.flushMessage(),
-          {
-            type: "command",
-            payload: {
-              command: item.command === "" ? "(empty command)" : item.command,
-              exitCode: item.exit_code ?? null,
-            },
-          },
-        ];
+        return this.mapCommand(phase, item);
       case "file_change":
-        if (phase !== "item.completed") return [];
-        if (item.status !== "completed") {
-          return [
-            ...this.flushMessage(),
-            ...this.activity("A change to the files could not be applied"),
-          ];
-        }
-        return [
-          ...this.flushMessage(),
-          ...item.changes
-            .filter((change) => change.path !== "")
-            .map((change): AdapterEvent => ({
-              type: "file_changed",
-              payload: {
-                path: this.relativePath(change.path),
-                change:
-                  change.kind === "add"
-                    ? "added"
-                    : change.kind === "delete"
-                      ? "deleted"
-                      : "modified",
-                previousPath: null,
-              },
-            })),
-        ];
-      case "mcp_tool_call": {
-        if (phase !== "item.completed") return [];
-        const tool = `${item.server}.${item.tool}`;
-        const summary =
-          item.status === "failed"
-            ? `${tool} failed${item.error ? `: ${this.say(item.error.message, 300)}` : ""}`
-            : `Used ${tool}`;
-        return [...this.flushMessage(), { type: "tool_call", payload: { tool, summary } }];
-      }
+        return this.mapFileChange(phase, item);
+      case "mcp_tool_call":
+        return this.mapMcpTool(phase, item);
       case "collab_tool_call":
-        if (phase !== "item.completed") return [];
-        return [
-          ...this.flushMessage(),
-          {
-            type: "tool_call",
-            payload: {
-              tool: item.tool,
-              summary: COLLAB_SUMMARIES[item.tool] ?? `Used ${item.tool}`,
-            },
-          },
-        ];
+        return this.mapCompletedTool(
+          phase,
+          item.tool,
+          COLLAB_SUMMARIES[item.tool] ?? `Used ${item.tool}`,
+        );
       case "web_search":
-        if (phase !== "item.completed") return [];
-        return [
-          ...this.flushMessage(),
-          {
-            type: "tool_call",
-            payload: {
-              tool: "web_search",
-              summary:
-                item.query === ""
-                  ? "Searched the web"
-                  : `Searched the web: ${this.say(item.query, 300)}`,
-            },
-          },
-        ];
-      case "todo_list": {
-        const done = item.items.filter((step) => step.completed).length;
-        const next = item.items.find((step) => !step.completed);
-        const summary =
-          next === undefined
-            ? `Plan: all ${String(item.items.length)} steps done`
-            : `Plan: ${String(done)} of ${String(item.items.length)} steps done; next: ${this.say(next.text, 300)}`;
-        if (item.items.length === 0 || summary === this.lastTodo) return [];
-        this.lastTodo = summary;
-        return this.activity(summary);
-      }
+        return this.mapCompletedTool(
+          phase,
+          "web_search",
+          item.query === "" ? "Searched the web" : `Searched the web: ${this.say(item.query, 300)}`,
+        );
+      case "todo_list":
+        return this.mapTodoList(item);
       case "error":
         // Non-fatal by Codex's own definition (warnings, model reroutes); the run log has them.
         return [];

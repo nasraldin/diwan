@@ -85,7 +85,7 @@ export class JsonlAssembler {
   /** Index of the character that closes the top-level object, or -1 when it is not in `text`. */
   private scan(text: string): number {
     for (let index = 0; index < text.length; index += 1) {
-      const char = text.charCodeAt(index);
+      const char = text.codePointAt(index) ?? 0;
       if (this.inString) {
         if (this.escaped) this.escaped = false;
         else if (char === BACKSLASH) this.escaped = true;

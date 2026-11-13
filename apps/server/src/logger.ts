@@ -60,6 +60,35 @@ function isDatabaseError(error: Error): boolean {
   return typeof code === "string" && typeof severity === "string";
 }
 
+function serializeDatabaseError(
+  error: Error,
+  withCause: (fields: Serialised) => Serialised,
+): unknown {
+  const fields: Serialised = { type: typeOf(error) };
+  for (const key of DATABASE_ERROR_FIELDS) {
+    const value = (error as unknown as Record<string, unknown>)[key];
+    if (value !== undefined) fields[key] = value;
+  }
+  return withCause(fields);
+}
+
+function serializeGenericError(
+  error: Error,
+  seen: Set<unknown>,
+  withCause: (fields: Serialised) => Serialised,
+): unknown {
+  const fields: Serialised = { type: typeOf(error), message: error.message, stack: error.stack };
+  for (const [key, value] of Object.entries(error)) {
+    if (key === "cause" || key in fields) continue;
+    fields[key] = isErrorLike(value) ? serializeError(value, seen) : value;
+  }
+  const { errors } = error as { errors?: unknown };
+  if (Array.isArray(errors)) {
+    fields["aggregateErrors"] = errors.map((each: unknown) => serializeError(each, seen));
+  }
+  return withCause(fields);
+}
+
 /**
  * The `err` serializer: pino's own, except that no query parameter reaches the log. A failed
  * query keeps its type, SQL text and cause; a Postgres error keeps its type, code and the names
@@ -75,24 +104,8 @@ export function serializeError(error: unknown, seen = new Set<unknown>()): unkno
     cause === undefined ? fields : { ...fields, cause };
 
   if (isQueryError(error)) return withCause({ type: typeOf(error), query: error.query });
-  if (isDatabaseError(error)) {
-    const fields: Serialised = { type: typeOf(error) };
-    for (const key of DATABASE_ERROR_FIELDS) {
-      const value = (error as unknown as Record<string, unknown>)[key];
-      if (value !== undefined) fields[key] = value;
-    }
-    return withCause(fields);
-  }
-  const fields: Serialised = { type: typeOf(error), message: error.message, stack: error.stack };
-  for (const [key, value] of Object.entries(error)) {
-    if (key === "cause" || key in fields) continue;
-    fields[key] = isErrorLike(value) ? serializeError(value, seen) : value;
-  }
-  const { errors } = error as { errors?: unknown };
-  if (Array.isArray(errors)) {
-    fields["aggregateErrors"] = errors.map((each: unknown) => serializeError(each, seen));
-  }
-  return withCause(fields);
+  if (isDatabaseError(error)) return serializeDatabaseError(error, withCause);
+  return serializeGenericError(error, seen, withCause);
 }
 
 /**

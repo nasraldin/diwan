@@ -22,11 +22,11 @@ export function render<P extends object>(
   locale: Locale = "en",
 ): string {
   return renderToStaticMarkup(
-    createElement(I18nProvider, {
-      initial: locale,
-      instances: translations,
-      children: createElement(component, props),
-    }),
+    createElement(
+      I18nProvider,
+      { initial: locale, instances: translations },
+      createElement(component, props),
+    ),
   );
 }
 

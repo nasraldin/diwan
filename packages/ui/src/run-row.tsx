@@ -37,7 +37,7 @@ export function RunRow({
   onOpen,
   control,
   className,
-}: RunRowProps): React.JSX.Element {
+}: Readonly<RunRowProps>): React.JSX.Element {
   const percent =
     criteria === null || criteria.total === 0 ? 0 : (criteria.met / criteria.total) * 100;
   return (

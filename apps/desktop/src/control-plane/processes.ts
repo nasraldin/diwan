@@ -16,10 +16,10 @@ export function isAlive(pid: number): boolean {
 function ps(pid: number, field: "command" | "lstart"): Promise<string | null> {
   return new Promise((resolve) => {
     execFile(
-      "ps",
+      "/bin/ps",
       // -ww: never truncate the command line.
       ["-ww", "-o", `${field}=`, "-p", String(pid)],
-      { env: { PATH: "/bin:/usr/bin", LC_ALL: "C" } },
+      { env: { LC_ALL: "C" } },
       (error, stdout) => {
         const text = stdout.trim();
         resolve(error !== null || text === "" ? null : text);

@@ -31,7 +31,7 @@ export function Tabs<T extends string>({
   label,
   idPrefix,
   className,
-}: TabsProps<T>): React.JSX.Element {
+}: Readonly<TabsProps<T>>): React.JSX.Element {
   const list = useRef<HTMLDivElement>(null);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = items.findIndex((item) => item.id === selected);
@@ -54,6 +54,7 @@ export function Tabs<T extends string>({
         className="dw-tabs__list"
         role="tablist"
         aria-label={label}
+        tabIndex={-1}
         onKeyDown={onKeyDown}
       >
         {items.map((item) => {

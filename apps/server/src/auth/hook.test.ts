@@ -141,6 +141,9 @@ describe("the event stream", () => {
     const { tokens } = await signInNewDevice(server);
     const client = new StreamClient(server.url, "", { headers: authHeaders(tokens.accessToken) });
     await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
+    expect(client.frames.some((frame) => frame.kind === "caught_up")).toBe(true);
+    expect(client.frames.length).toBeGreaterThan(0);
+    expect(client.socket.readyState).toBe(client.socket.OPEN);
     await client.close();
   });
 

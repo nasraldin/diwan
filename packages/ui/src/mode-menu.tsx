@@ -36,7 +36,7 @@ export function ModeMenu({
   why,
   disabled,
   className,
-}: ModeMenuProps): React.JSX.Element {
+}: Readonly<ModeMenuProps>): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -119,6 +119,7 @@ export function ModeMenu({
           className="dw-mode-menu__menu"
           role="menu"
           aria-label={label}
+          tabIndex={-1}
           onKeyDown={onMenuKeyDown}
         >
           {modes.map((option) => (
@@ -141,7 +142,7 @@ export function ModeMenu({
           ))}
           {why !== undefined && (
             <>
-              <div className="dw-mode-menu__separator" role="separator" />
+              <hr className="dw-mode-menu__separator" />
               <button
                 type="button"
                 role="menuitem"

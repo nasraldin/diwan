@@ -146,6 +146,269 @@ const isResumed = (state: FlowState): boolean => state.resumedAt !== null;
 const seenBefore = (state: FlowState, step: Step): boolean =>
   state.resumedAt === null || index(state.resumedAt) < index(step);
 
+type Draft = Exclude<Message, { kind: "diwan" }> | { readonly kind: "diwan"; readonly text: Text };
+
+interface TranscriptCtx {
+  readonly state: FlowState;
+  readonly out: Draft[];
+  readonly reached: (step: Step) => boolean;
+  readonly past: (step: Step) => boolean;
+  readonly current: (step: Step) => boolean;
+  readonly resumed: boolean;
+  readonly say: (key: string, values?: Record<string, Text>) => void;
+  readonly you: (text: Text) => void;
+  readonly end: (step: Step, replies: readonly Reply[] | null, disabled?: boolean) => void;
+  readonly reply: (id: ReplyId, key: string, values?: Record<string, Text>) => Reply;
+}
+
+function appendServerBranch(ctx: TranscriptCtx): Reply[] | null {
+  const { state, past, say, you, reply, out } = ctx;
+  you(k(SHARED.server));
+  say("firstRun.chat.server.ask");
+  const { server } = state;
+  const address = state.serverInput.trim();
+  if (address !== "" && (server.state !== "idle" || past("where"))) you(lit(address));
+  let replies: Reply[] | null = null;
+  switch (server.state) {
+    case "checking":
+      say("firstRun.chat.server.checking");
+      out.push({ kind: "status", tone: "Checking", text: k(SHARED.checking) });
+      break;
+    case "reachable":
+      say("firstRun.chat.server.found");
+      out.push({ kind: "status", tone: "Success", text: k(SHARED.connected) });
+      replies = [
+        reply("continue_server", SHARED.continue),
+        reply("use_this_mac", SHARED.useThisMac),
+      ];
+      break;
+    case "unreachable":
+      say(
+        server.code === "unreachable"
+          ? "firstRun.chat.server.unreachable"
+          : "firstRun.chat.server.refused",
+      );
+      out.push({ kind: "status", tone: "Error", text: k(serverErrorKey(server.code)) });
+      replies = [reply("check_again", SHARED.checkAgain), reply("use_this_mac", SHARED.useThisMac)];
+      break;
+    case "taken":
+      say("firstRun.chat.server.taken");
+      out.push({ kind: "status", tone: "Taken", text: k(SHARED.taken) });
+      replies = [
+        reply("sign_in", SHARED.signInInstead),
+        reply("different_server", SHARED.useDifferent),
+      ];
+      break;
+    case "idle":
+      break;
+  }
+  if (past("where") && server.state === "reachable") you(k(SHARED.continue));
+  return replies;
+}
+
+/** A2 · Where Diwan runs (and the server branch, 48:3675). */
+function appendWhere(ctx: TranscriptCtx): void {
+  if (ctx.resumed || !ctx.reached("where")) return;
+  const { state, current, past, say, you, end, reply, out } = ctx;
+  let replies: Reply[] | null = null;
+  say("firstRun.chat.where.ask");
+  say("firstRun.chat.where.explain");
+  out.push({
+    kind: "where",
+    selected: state.where,
+    active: current("where") && !state.busy && state.server.state !== "checking",
+    replies: [reply("this_mac", SHARED.thisMac), reply("server", SHARED.server)],
+  });
+  if (state.where === "this_mac") {
+    you(k(SHARED.thisMac));
+    if (past("where")) say("firstRun.chat.where.done");
+  } else if (state.where === "server") {
+    replies = appendServerBranch(ctx);
+  }
+  end("where", replies);
+}
+
+function ownerPasswordHints(ctx: TranscriptCtx): void {
+  const { state, say } = ctx;
+  // As in the panel: refused or breached, or too short once the owner has moved on to
+  // the confirmation (the field itself turns red when it loses focus).
+  const { password, confirm } = state.owner;
+  const error =
+    passwordError(state) ??
+    (password !== "" && confirm !== "" && passwordStrength(password, false) === "Weak"
+      ? "firstRun.owner.passwordShort"
+      : null);
+  if (error === "firstRun.owner.passwordShort") say("firstRun.chat.owner.passwordShort");
+  if (error === "firstRun.owner.passwordBreached") {
+    say("firstRun.chat.owner.passwordBreached");
+  }
+}
+
+/** B1 · Owner account (49:7805): the name in chat, then the form in the panel. */
+function appendOwner(ctx: TranscriptCtx): void {
+  if (ctx.resumed || !ctx.reached("owner")) return;
+  const { state, current, say, you, end } = ctx;
+  say("firstRun.chat.owner.askName");
+  if (state.nameGiven) {
+    const name = state.owner.fullName.trim() || state.owner.preferredName.trim();
+    if (name !== "") {
+      you(lit(name));
+      say("firstRun.chat.owner.niceToMeet", { name: lit(name) });
+    }
+    say("firstRun.chat.owner.panelOpened");
+    if (current("owner")) ownerPasswordHints(ctx);
+  }
+  end("owner", null);
+}
+
+/** B1b · Touch ID (50:10848); offered again after a restart unless it was added or skipped. */
+function appendTouchId(ctx: TranscriptCtx): void {
+  if (!ctx.reached("touch_id") || (ctx.resumed && ctx.state.resumedAt !== "touch_id")) return;
+  const { state, resumed, say, you, end, reply } = ctx;
+  let replies: Reply[] | null = null;
+  if (!resumed) say("firstRun.chat.touchId.created");
+  switch (state.touchId) {
+    case "offer":
+      say("firstRun.chat.touchId.offer");
+      replies = [
+        reply("touch_id", SHARED.setUpTouchId),
+        reply("skip_touch_id", SHARED.skipTouchId),
+      ];
+      break;
+    case "waiting":
+    case "added":
+      say("firstRun.chat.touchId.offer");
+      you(k(SHARED.setUpTouchId));
+      break;
+    case "cancelled":
+      say("firstRun.chat.touchId.offer");
+      you(k(SHARED.setUpTouchId));
+      say("firstRun.chat.touchId.cancelled");
+      replies = [reply("touch_id", SHARED.tryAgain), reply("skip_touch_id", SHARED.skipTouchId)];
+      break;
+    case "unavailable":
+      say("firstRun.chat.touchId.unavailable");
+      replies = [reply("skip_touch_id", SHARED.continue)];
+      break;
+    case "skipped":
+      say("firstRun.chat.touchId.offer");
+      you(k(SHARED.skipTouchId));
+      break;
+  }
+  end("touch_id", replies, state.busy);
+}
+
+/**
+ * B1c · Recovery codes (50:16645). After a restart the codes are new ones (the first were never
+ * confirmed saved), and whether Touch ID was added before it is not known here.
+ */
+function appendRecovery(ctx: TranscriptCtx): void {
+  if (
+    !ctx.reached("recovery") ||
+    (ctx.resumed && index(ctx.state.resumedAt ?? "recovery") > index("recovery"))
+  ) {
+    return;
+  }
+  const { state, resumed, say, you, end } = ctx;
+  if (seenBefore(state, "recovery")) {
+    say(
+      state.touchId === "added"
+        ? "firstRun.chat.recovery.touchIdOn"
+        : "firstRun.chat.recovery.passwordOnly",
+    );
+  }
+  say("firstRun.chat.recovery.save");
+  if (resumed) say("firstRun.chat.recovery.newCodes");
+  if (state.codesSaved) {
+    you(k(SHARED.codesSaved));
+    say("firstRun.chat.recovery.ready");
+  }
+  end("recovery", null);
+}
+
+function appendHoursAnswered(ctx: TranscriptCtx): Reply[] | null {
+  const { state, past, say, you, reply } = ctx;
+  const { about } = state;
+  const hours = lit(`${about.start}–${about.end}`);
+  if (about.days === "custom") {
+    you(k("firstRun.chat.about.customHours"));
+    say("firstRun.chat.about.customSet");
+  } else if (about.days === "sun_thu") {
+    you(k("firstRun.chat.about.sunThuAnswer"));
+    say("firstRun.chat.about.sunThuSet", { hours });
+  } else {
+    you(k("firstRun.chat.about.monFriAnswer"));
+    say("firstRun.chat.about.monFriSet", { hours });
+  }
+  say("firstRun.chat.about.askHear");
+  if (past("about")) {
+    you(k(SHARED.hear[about.hear]));
+    say(`firstRun.chat.about.heard.${about.hear}`);
+    return null;
+  }
+  const order: UpdatePreference[] = ["balanced", "needs_me_only", "everything"];
+  return order.map((hear) => reply(HEAR_REPLY[hear], SHARED.hear[hear]));
+}
+
+/** B2 · About you (51:15276): working hours, then how much to hear. */
+function appendAbout(ctx: TranscriptCtx): void {
+  if (!ctx.reached("about")) return;
+  const { state, past, say, end, reply } = ctx;
+  if (state.codesElsewhere) say("firstRun.chat.codesElsewhere");
+  const name = state.owner.preferredName.trim();
+  if (name === "") say("firstRun.chat.about.askHoursUnnamed");
+  else say("firstRun.chat.about.askHours", { name: lit(name) });
+  const replies: Reply[] | null =
+    state.hoursAnswered || past("about")
+      ? appendHoursAnswered(ctx)
+      : [
+          reply("hours_sun_thu", "firstRun.chat.about.sunThuReply"),
+          reply("hours_mon_fri", "firstRun.chat.about.monFriReply"),
+          reply("hours_custom", "firstRun.chat.about.customHours"),
+        ];
+  end("about", replies, state.busy);
+}
+
+/** B3 · First workspace (52:17024): the name in chat, colour and icon in the panel. */
+function appendWorkspace(ctx: TranscriptCtx): void {
+  if (!ctx.reached("workspace")) return;
+  const { state, past, say, you, end, reply } = ctx;
+  let replies: Reply[] | null = null;
+  say("firstRun.chat.workspace.ask");
+  if (state.workspaceNamed || past("workspace")) {
+    const name = lit(state.workspace.name.trim());
+    you(name);
+    say("firstRun.chat.workspace.named", { name });
+  } else {
+    replies = (Object.keys(NAME_REPLIES) as (keyof typeof NAME_REPLIES)[]).map((id) =>
+      reply(id, NAME_REPLIES[id]),
+    );
+  }
+  end("workspace", replies);
+}
+
+/** B3b · Agent freedom (53:18269). */
+function appendFreedom(ctx: TranscriptCtx): void {
+  if (!ctx.reached("freedom")) return;
+  const { state, current, past, say, you, end, reply } = ctx;
+  const name = lit(state.workspace.name.trim());
+  const preset = k(SHARED.preset[state.workspace.preset]);
+  say("firstRun.chat.freedom.ask", { name });
+  const creating = current("freedom") && state.busy;
+  const replies: Reply[] = [
+    reply("go_with", "firstRun.chat.freedom.goWith", { preset }),
+    reply("explain", "firstRun.chat.freedom.explain"),
+  ];
+  if (state.workspace.preset !== "supervised") {
+    replies.push(reply("stricter", "firstRun.chat.freedom.stricter"));
+  }
+  end("freedom", creating ? null : replies);
+  if (creating || past("freedom")) {
+    you(k("firstRun.chat.freedom.goWith", { preset }));
+    say("firstRun.chat.freedom.creating", { name });
+  }
+}
+
 /** The conversation for this state, oldest first. */
 export function transcript(state: FlowState, asides: readonly Aside[] = []): Message[] {
   const at = index(state.step);
@@ -154,8 +417,6 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
   const current = (step: Step) => state.step === step;
   const resumed = isResumed(state);
 
-  type Draft =
-    Exclude<Message, { kind: "diwan" }> | { readonly kind: "diwan"; readonly text: Text };
   const out: Draft[] = [{ kind: "time" }];
   const say = (key: string, values?: Record<string, Text>) => {
     out.push({ kind: "diwan", text: k(key, values) });
@@ -177,228 +438,28 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
     text: k(key, values),
   });
 
+  const ctx: TranscriptCtx = {
+    state,
+    out,
+    reached,
+    past,
+    current,
+    resumed,
+    say,
+    you,
+    end,
+    reply,
+  };
+
   // After a restart only what this window knows is said: no answers from before it.
   if (resumed) say("firstRun.chat.resumed");
-
-  // A2 · Where Diwan runs (and the server branch, 48:3675).
-  if (!resumed && reached("where")) {
-    let replies: Reply[] | null = null;
-    say("firstRun.chat.where.ask");
-    say("firstRun.chat.where.explain");
-    out.push({
-      kind: "where",
-      selected: state.where,
-      active: current("where") && !state.busy && state.server.state !== "checking",
-      replies: [reply("this_mac", SHARED.thisMac), reply("server", SHARED.server)],
-    });
-    if (state.where === "this_mac") {
-      you(k(SHARED.thisMac));
-      if (past("where")) say("firstRun.chat.where.done");
-    } else if (state.where === "server") {
-      you(k(SHARED.server));
-      say("firstRun.chat.server.ask");
-      const { server } = state;
-      const address = state.serverInput.trim();
-      if (address !== "" && (server.state !== "idle" || past("where"))) you(lit(address));
-      switch (server.state) {
-        case "checking":
-          say("firstRun.chat.server.checking");
-          out.push({ kind: "status", tone: "Checking", text: k(SHARED.checking) });
-          break;
-        case "reachable":
-          say("firstRun.chat.server.found");
-          out.push({ kind: "status", tone: "Success", text: k(SHARED.connected) });
-          replies = [
-            reply("continue_server", SHARED.continue),
-            reply("use_this_mac", SHARED.useThisMac),
-          ];
-          break;
-        case "unreachable":
-          say(
-            server.code === "unreachable"
-              ? "firstRun.chat.server.unreachable"
-              : "firstRun.chat.server.refused",
-          );
-          out.push({ kind: "status", tone: "Error", text: k(serverErrorKey(server.code)) });
-          replies = [
-            reply("check_again", SHARED.checkAgain),
-            reply("use_this_mac", SHARED.useThisMac),
-          ];
-          break;
-        case "taken":
-          say("firstRun.chat.server.taken");
-          out.push({ kind: "status", tone: "Taken", text: k(SHARED.taken) });
-          replies = [
-            reply("sign_in", SHARED.signInInstead),
-            reply("different_server", SHARED.useDifferent),
-          ];
-          break;
-        case "idle":
-          break;
-      }
-      if (past("where") && server.state === "reachable") you(k(SHARED.continue));
-    }
-    end("where", replies);
-  }
-
-  // B1 · Owner account (49:7805): the name in chat, then the form in the panel.
-  if (!resumed && reached("owner")) {
-    say("firstRun.chat.owner.askName");
-    if (state.nameGiven) {
-      const name = state.owner.fullName.trim() || state.owner.preferredName.trim();
-      if (name !== "") {
-        you(lit(name));
-        say("firstRun.chat.owner.niceToMeet", { name: lit(name) });
-      }
-      say("firstRun.chat.owner.panelOpened");
-      if (current("owner")) {
-        // As in the panel: refused or breached, or too short once the owner has moved on to
-        // the confirmation (the field itself turns red when it loses focus).
-        const { password, confirm } = state.owner;
-        const error =
-          passwordError(state) ??
-          (password !== "" && confirm !== "" && passwordStrength(password, false) === "Weak"
-            ? "firstRun.owner.passwordShort"
-            : null);
-        if (error === "firstRun.owner.passwordShort") say("firstRun.chat.owner.passwordShort");
-        if (error === "firstRun.owner.passwordBreached") {
-          say("firstRun.chat.owner.passwordBreached");
-        }
-      }
-    }
-    end("owner", null);
-  }
-
-  // B1b · Touch ID (50:10848); offered again after a restart unless it was added or skipped.
-  if (reached("touch_id") && (!resumed || state.resumedAt === "touch_id")) {
-    let replies: Reply[] | null = null;
-    if (!resumed) say("firstRun.chat.touchId.created");
-    switch (state.touchId) {
-      case "offer":
-        say("firstRun.chat.touchId.offer");
-        replies = [
-          reply("touch_id", SHARED.setUpTouchId),
-          reply("skip_touch_id", SHARED.skipTouchId),
-        ];
-        break;
-      case "waiting":
-      case "added":
-        say("firstRun.chat.touchId.offer");
-        you(k(SHARED.setUpTouchId));
-        break;
-      case "cancelled":
-        say("firstRun.chat.touchId.offer");
-        you(k(SHARED.setUpTouchId));
-        say("firstRun.chat.touchId.cancelled");
-        replies = [reply("touch_id", SHARED.tryAgain), reply("skip_touch_id", SHARED.skipTouchId)];
-        break;
-      case "unavailable":
-        say("firstRun.chat.touchId.unavailable");
-        replies = [reply("skip_touch_id", SHARED.continue)];
-        break;
-      case "skipped":
-        say("firstRun.chat.touchId.offer");
-        you(k(SHARED.skipTouchId));
-        break;
-    }
-    end("touch_id", replies, state.busy);
-  }
-
-  // B1c · Recovery codes (50:16645). After a restart the codes are new ones (the first were
-  // never confirmed saved), and whether Touch ID was added before it is not known here.
-  if (
-    reached("recovery") &&
-    (!resumed || index(state.resumedAt ?? "recovery") <= index("recovery"))
-  ) {
-    if (seenBefore(state, "recovery")) {
-      say(
-        state.touchId === "added"
-          ? "firstRun.chat.recovery.touchIdOn"
-          : "firstRun.chat.recovery.passwordOnly",
-      );
-    }
-    say("firstRun.chat.recovery.save");
-    if (resumed) say("firstRun.chat.recovery.newCodes");
-    if (state.codesSaved) {
-      you(k(SHARED.codesSaved));
-      say("firstRun.chat.recovery.ready");
-    }
-    end("recovery", null);
-  }
-
-  // B2 · About you (51:15276): working hours, then how much to hear.
-  if (reached("about")) {
-    let replies: Reply[] | null = null;
-    if (state.codesElsewhere) say("firstRun.chat.codesElsewhere");
-    const name = state.owner.preferredName.trim();
-    if (name === "") say("firstRun.chat.about.askHoursUnnamed");
-    else say("firstRun.chat.about.askHours", { name: lit(name) });
-    if (state.hoursAnswered || past("about")) {
-      const { about } = state;
-      const hours = lit(`${about.start}–${about.end}`);
-      if (about.days === "custom") {
-        you(k("firstRun.chat.about.customHours"));
-        say("firstRun.chat.about.customSet");
-      } else if (about.days === "sun_thu") {
-        you(k("firstRun.chat.about.sunThuAnswer"));
-        say("firstRun.chat.about.sunThuSet", { hours });
-      } else {
-        you(k("firstRun.chat.about.monFriAnswer"));
-        say("firstRun.chat.about.monFriSet", { hours });
-      }
-      say("firstRun.chat.about.askHear");
-      if (past("about")) {
-        you(k(SHARED.hear[about.hear]));
-        say(`firstRun.chat.about.heard.${about.hear}`);
-      } else {
-        const order: UpdatePreference[] = ["balanced", "needs_me_only", "everything"];
-        replies = order.map((hear) => reply(HEAR_REPLY[hear], SHARED.hear[hear]));
-      }
-    } else {
-      replies = [
-        reply("hours_sun_thu", "firstRun.chat.about.sunThuReply"),
-        reply("hours_mon_fri", "firstRun.chat.about.monFriReply"),
-        reply("hours_custom", "firstRun.chat.about.customHours"),
-      ];
-    }
-    end("about", replies, state.busy);
-  }
-
-  // B3 · First workspace (52:17024): the name in chat, colour and icon in the panel.
-  if (reached("workspace")) {
-    let replies: Reply[] | null = null;
-    say("firstRun.chat.workspace.ask");
-    if (state.workspaceNamed || past("workspace")) {
-      const name = lit(state.workspace.name.trim());
-      you(name);
-      say("firstRun.chat.workspace.named", { name });
-    } else {
-      replies = (Object.keys(NAME_REPLIES) as (keyof typeof NAME_REPLIES)[]).map((id) =>
-        reply(id, NAME_REPLIES[id]),
-      );
-    }
-    end("workspace", replies);
-  }
-
-  // B3b · Agent freedom (53:18269).
-  if (reached("freedom")) {
-    const name = lit(state.workspace.name.trim());
-    const preset = k(SHARED.preset[state.workspace.preset]);
-    say("firstRun.chat.freedom.ask", { name });
-    const creating = current("freedom") && state.busy;
-    const replies: Reply[] = [
-      reply("go_with", "firstRun.chat.freedom.goWith", { preset }),
-      reply("explain", "firstRun.chat.freedom.explain"),
-    ];
-    if (state.workspace.preset !== "supervised") {
-      replies.push(reply("stricter", "firstRun.chat.freedom.stricter"));
-    }
-    end("freedom", creating ? null : replies);
-    if (creating || past("freedom")) {
-      you(k("firstRun.chat.freedom.goWith", { preset }));
-      say("firstRun.chat.freedom.creating", { name });
-    }
-  }
+  appendWhere(ctx);
+  appendOwner(ctx);
+  appendTouchId(ctx);
+  appendRecovery(ctx);
+  appendAbout(ctx);
+  appendWorkspace(ctx);
+  appendFreedom(ctx);
 
   // The avatar shows on the first bubble of each run of Diwan messages.
   return out.map((message, i): Message => {
@@ -482,8 +543,11 @@ function daysText(about: FlowState["about"]): Text {
 /** The six So-far Items for this state, with the values the Figma tables show. */
 export function soFar(state: FlowState): SoFar[] {
   const at = index(state.step);
-  const stage = (from: Step, to: Step = from): SoFarState =>
-    at > index(to) ? "Done" : at >= index(from) ? "Current" : "Upcoming";
+  const stage = (from: Step, to: Step = from): SoFarState => {
+    if (at > index(to)) return "Done";
+    if (at >= index(from)) return "Current";
+    return "Upcoming";
+  };
   const item = (label: string, itemState: SoFarState, value: () => Text): SoFar => ({
     label: `firstRun.chat.soFar.${label}`,
     state: itemState,

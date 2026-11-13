@@ -42,6 +42,7 @@ import {
   type DaysPreset,
   type FlowState,
   type OwnerForm,
+  looksLikeEmail,
   ownerFormProblem,
   passwordError,
   passwordStrength,
@@ -73,8 +74,11 @@ export function needsSetupCode(state: FlowState): boolean {
   );
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
-const SETUP_CODE = /^[\s-]*([0-9A-Za-z][\s-]*){12}$/u;
+/** Twelve letters or digits once spaces and hyphens are stripped (setup-code shape only). */
+function looksLikeSetupCode(input: string): boolean {
+  const chars = input.replace(/[\s-]/g, "");
+  return chars.length === 12 && /^[0-9A-Za-z]{12}$/u.test(chars);
+}
 
 /**
  * The i18n key to show under each B1 field now: the server's or Continue's refusal first
@@ -92,7 +96,7 @@ export function ownerFieldErrors(
   if (seen("preferredName") && owner.preferredName.trim() === "") {
     errors.preferredName = "firstRun.owner.required";
   }
-  if (seen("email") && !EMAIL.test(owner.email.trim()))
+  if (seen("email") && !looksLikeEmail(owner.email.trim()))
     errors.email = "firstRun.owner.emailInvalid";
   if (
     seen("password") &&
@@ -104,7 +108,7 @@ export function ownerFieldErrors(
   if (seen("confirm") && owner.confirm !== "" && owner.confirm !== owner.password) {
     errors.confirm = "firstRun.owner.passwordMismatch";
   }
-  if (seen("setupCode") && needsSetupCode(state) && !SETUP_CODE.test(owner.setupCode)) {
+  if (seen("setupCode") && needsSetupCode(state) && !looksLikeSetupCode(owner.setupCode)) {
     errors.setupCode = "firstRun.owner.setupCodeNeeded";
   }
   const password = passwordError(state);
@@ -133,10 +137,10 @@ export function embeddedWait(
 export function ControlPlaneFailed({
   controlPlane,
   onRetry,
-}: {
+}: Readonly<{
   controlPlane: ControlPlaneStatus | null;
   onRetry: () => void;
-}): React.JSX.Element | null {
+}>): React.JSX.Element | null {
   const { t } = useT();
   if (controlPlane?.phase !== "failed" || controlPlane.error === null) return null;
   return (
@@ -165,7 +169,7 @@ const STRENGTH_LABEL = {
  * asks for it), and the lock footnote. `page` sets them in two-column rows; `panel` stacks them.
  * Field errors sit under their field; a refusal of the whole form is an Inline Alert.
  */
-export function OwnerFields({ state, actions, variant }: FormProps): React.JSX.Element {
+export function OwnerFields({ state, actions, variant }: Readonly<FormProps>): React.JSX.Element {
   const { t } = useT();
   const [touched, setTouched] = useState<ReadonlySet<OwnerField>>(new Set());
   const [revealed, setRevealed] = useState(false);
@@ -298,7 +302,10 @@ export function OwnerFields({ state, actions, variant }: FormProps): React.JSX.E
  * password again (docs/14 §3), then `reauthenticate` retries the action. No Figma frame.
  * Not a <form>: the Step-by-step page is one already; ↵ in the field confirms.
  */
-export function ReauthPrompt({ state, actions }: Omit<FormProps, "variant">): React.JSX.Element {
+export function ReauthPrompt({
+  state,
+  actions,
+}: Readonly<Omit<FormProps, "variant">>): React.JSX.Element {
   const { t } = useT();
   const [password, setPassword] = useState("");
   const confirm = () => {
@@ -352,18 +359,40 @@ export function ReauthPrompt({ state, actions }: Omit<FormProps, "variant">): Re
  * is not available. `state.error` (a refused registration) shows as an Error alert; a sign-in
  * that is too old to add a passkey asks for the password (`ReauthPrompt`).
  */
-export function TouchIdBody({ state, actions, variant }: FormProps): React.JSX.Element {
+export function TouchIdBody({ state, actions, variant }: Readonly<FormProps>): React.JSX.Element {
   const { t } = useT();
   const waiting = state.touchId === "waiting";
+  let alert: React.JSX.Element | null = null;
+  if (state.reauth?.for === "passkey") {
+    alert = <ReauthPrompt state={state} actions={actions} />;
+  } else if (state.error !== null) {
+    alert = <InlineAlert tone="Error" title={t(state.error)} />;
+  } else if (state.touchId === "cancelled") {
+    alert = (
+      <InlineAlert
+        tone="Warning"
+        title={t("firstRun.touchId.cancelledTitle")}
+        body={t("firstRun.touchId.cancelledBody")}
+      />
+    );
+  } else if (state.touchId === "unavailable") {
+    alert = (
+      <InlineAlert
+        tone="Warning"
+        title={t("firstRun.touchId.unavailableTitle")}
+        body={t("firstRun.touchId.unavailableBody")}
+      />
+    );
+  }
   return (
     <div className="dw-fr-touch" data-variant={variant}>
       <div className="dw-fr-touch__hero">
         <span className="dw-fr-touch__tile" data-waiting={waiting || undefined} aria-hidden="true">
           <Icon name="Fingerprint" size={44} />
         </span>
-        <p className="dw-fr-touch__waiting" role="status">
+        <output className="dw-fr-touch__waiting">
           {waiting ? t("firstRun.touchId.touchSensor") : ""}
-        </p>
+        </output>
       </div>
       <ul className="dw-fr-facts">
         <li>
@@ -375,23 +404,7 @@ export function TouchIdBody({ state, actions, variant }: FormProps): React.JSX.E
           <span>{t("firstRun.touchId.factApprovals")}</span>
         </li>
       </ul>
-      {state.reauth?.for === "passkey" ? (
-        <ReauthPrompt state={state} actions={actions} />
-      ) : state.error !== null ? (
-        <InlineAlert tone="Error" title={t(state.error)} />
-      ) : state.touchId === "cancelled" ? (
-        <InlineAlert
-          tone="Warning"
-          title={t("firstRun.touchId.cancelledTitle")}
-          body={t("firstRun.touchId.cancelledBody")}
-        />
-      ) : state.touchId === "unavailable" ? (
-        <InlineAlert
-          tone="Warning"
-          title={t("firstRun.touchId.unavailableTitle")}
-          body={t("firstRun.touchId.unavailableBody")}
-        />
-      ) : null}
+      {alert}
     </div>
   );
 }
@@ -422,31 +435,33 @@ export function recoveryFileText(
  * After a restart there are none until new ones arrive (`loadCodes`): a loading line, the
  * password when the sign-in is too old, or Try again after a failure (the layout shows it).
  */
-export function RecoveryBody({ state, actions, variant }: FormProps): React.JSX.Element {
+export function RecoveryBody({ state, actions, variant }: Readonly<FormProps>): React.JSX.Element {
   const { t } = useT();
   const helperId = useId();
   const codes = state.recoveryCodes;
   if (codes.length === 0) {
+    let empty: React.JSX.Element;
+    if (state.reauth?.for === "codes") {
+      empty = <ReauthPrompt state={state} actions={actions} />;
+    } else if (state.error !== null && !state.busy) {
+      empty = (
+        <CapsuleButton
+          className="dw-fr-recovery__retry"
+          variant="Glass"
+          size="MD"
+          onClick={() => {
+            void actions.loadCodes();
+          }}
+        >
+          {t("firstRun.recovery.retry")}
+        </CapsuleButton>
+      );
+    } else {
+      empty = <output className="dw-fr-caption">{t("firstRun.recovery.loading")}</output>;
+    }
     return (
       <div className="dw-fr-recovery" data-variant={variant}>
-        {state.reauth?.for === "codes" ? (
-          <ReauthPrompt state={state} actions={actions} />
-        ) : state.error !== null && !state.busy ? (
-          <CapsuleButton
-            className="dw-fr-recovery__retry"
-            variant="Glass"
-            size="MD"
-            onClick={() => {
-              void actions.loadCodes();
-            }}
-          >
-            {t("firstRun.recovery.retry")}
-          </CapsuleButton>
-        ) : (
-          <p className="dw-fr-caption" role="status">
-            {t("firstRun.recovery.loading")}
-          </p>
-        )}
+        {empty}
       </div>
     );
   }
@@ -589,7 +604,7 @@ export function AboutFields({
         />
       </div>
       {about.days === "custom" && (
-        <div className="dw-fr-chips" role="group" aria-label={t("firstRun.about.customDays")}>
+        <fieldset className="dw-fr-chips" aria-label={t("firstRun.about.customDays")}>
           {WEEK.map((day) => {
             const name = weekdayName(intl, day);
             const chosen = about.customDays.includes(day);
@@ -609,7 +624,7 @@ export function AboutFields({
               />
             );
           })}
-        </div>
+        </fieldset>
       )}
       {problem !== null && (
         <p className="dw-fr-caption" data-tone="danger" role="alert">
@@ -715,7 +730,11 @@ export function localisedSuggestion(name: string, locale: Locale): string | null
  * puts colour and icon side by side; `panel` stacks them. A suggestion is stored as the text the
  * owner sees («المنزل» in Arabic).
  */
-export function WorkspaceFields({ state, actions, variant }: FormProps): React.JSX.Element {
+export function WorkspaceFields({
+  state,
+  actions,
+  variant,
+}: Readonly<FormProps>): React.JSX.Element {
   const { t } = useT();
   const id = useId();
   const [touched, setTouched] = useState(false);
@@ -845,7 +864,7 @@ const MODE: Record<AutonomyMode, ActionMode> = {
  * a disabled Mode Menu, and the caption. The per-action "What agents do alone" list is not shown:
  * docs/07 §8 does not define per-action modes for each preset (an owner question).
  */
-export function FreedomBody({ state, actions, variant }: FormProps): React.JSX.Element {
+export function FreedomBody({ state, actions, variant }: Readonly<FormProps>): React.JSX.Element {
   const { t } = useT();
   const id = useId();
   const modeLabels: Record<ActionMode, string> = {

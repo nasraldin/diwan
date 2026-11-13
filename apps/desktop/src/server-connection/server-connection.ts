@@ -132,6 +132,31 @@ export async function callRoute<R extends RouteDefinition>(
   return send(await serverUrl(baseUrl, options.tailnet), route, body, options);
 }
 
+function throwFetchFailure(error: unknown): never {
+  const code = causeCode(error);
+  if (TLS_CODES.test(code)) {
+    throw new ServerConnectionError("tls_failed", `TLS failed (${code})`, { cause: error });
+  }
+  const reason = error instanceof Error && error.name === "TimeoutError" ? "timed out" : code;
+  throw new ServerConnectionError("unreachable", `no answer (${reason || "network error"})`, {
+    cause: error,
+  });
+}
+
+async function readJsonBody(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch (error) {
+    // The timeout covers the body too: a server that stalls after its headers is unreachable.
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new ServerConnectionError("unreachable", "no answer (timed out)", { cause: error });
+    }
+    throw new ServerConnectionError("not_diwan", `${String(response.status)} without JSON`, {
+      cause: error,
+    });
+  }
+}
+
 /** {@link callRoute} on a URL that already passed {@link serverUrl}; sends no credentials. */
 async function send<R extends RouteDefinition>(
   url: string,
@@ -154,28 +179,10 @@ async function send<R extends RouteDefinition>(
       signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
   } catch (error) {
-    const code = causeCode(error);
-    if (TLS_CODES.test(code)) {
-      throw new ServerConnectionError("tls_failed", `TLS failed (${code})`, { cause: error });
-    }
-    const reason = error instanceof Error && error.name === "TimeoutError" ? "timed out" : code;
-    throw new ServerConnectionError("unreachable", `no answer (${reason || "network error"})`, {
-      cause: error,
-    });
+    throwFetchFailure(error);
   }
   const spec = route.responses[response.status];
-  let json: unknown;
-  try {
-    json = await response.json();
-  } catch (error) {
-    // The timeout covers the body too: a server that stalls after its headers is unreachable.
-    if (error instanceof Error && error.name === "TimeoutError") {
-      throw new ServerConnectionError("unreachable", "no answer (timed out)", { cause: error });
-    }
-    throw new ServerConnectionError("not_diwan", `${String(response.status)} without JSON`, {
-      cause: error,
-    });
-  }
+  const json = await readJsonBody(response);
   // The request guard can refuse any route (403 forbidden, docs/03 §2.1), whatever it answers
   // otherwise: that is a reachable Diwan server that does not accept this host name or origin.
   if (response.status === 403) {

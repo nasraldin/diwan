@@ -151,7 +151,21 @@ let dataDir: string;
 let startRunner: () => Promise<RunnerDaemon>;
 
 async function shot(name: string): Promise<void> {
-  await page.waitForTimeout(250);
+  // Wait for fonts and a settled frame before capturing (avoids a fixed sleep).
+  await page.evaluate(async () => {
+    const g = globalThis as unknown as {
+      document: { fonts: { ready: Promise<unknown> } };
+      requestAnimationFrame: (cb: () => void) => number;
+    };
+    await g.document.fonts.ready;
+    await new Promise<void>((resolve) => {
+      g.requestAnimationFrame(() => {
+        g.requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  });
   // CSS pixels (1440 × 900, the Figma frame size), JPEG: small enough to keep in the repo.
   await page.screenshot({
     path: join(SHOTS, `${name}.jpg`),
@@ -286,6 +300,7 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
       executablePath: ELECTRON,
       args: [APP_DIR],
       env: { ...process.env, DIWAN_DATA_DIR: dataDir },
+      // Busy turbo verify: Electron boot can exceed 60 s while other packages finish.
       timeout: 60_000,
     });
     page = await app.firstWindow();
@@ -642,10 +657,11 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByLabel("What should the agent do?").fill("print hostile output");
     await page.getByRole("button", { name: "Start run" }).click();
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
-    // Timeline: what the agent wrote stays visible, in order, without its bidi override.
-    const timeline = (await page.locator(".dw-run").textContent()) ?? "";
-    expect(timeline).toContain("ls notes\ufffdtxt.exe");
-    expect(timeline).not.toMatch(/[\u202a-\u202e\u2066-\u2069]/);
+    // Timeline: what the agent wrote stays visible, in order, without its bidi override. The
+    // status shows from the run's summary; its events can still be arriving, so wait for them.
+    const timelineText = async () => (await page.locator(".dw-run").textContent()) ?? "";
+    await expect.poll(timelineText).toContain("ls notes\ufffdtxt.exe");
+    expect(await timelineText()).not.toMatch(/[\u202a-\u202e\u2066-\u2069]/);
     await page.getByRole("tab", { name: "Terminal" }).click();
     const terminal = page.locator(".xterm-rows");
     await terminal.getByText("exit 1").waitFor();

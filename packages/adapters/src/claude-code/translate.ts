@@ -162,6 +162,26 @@ export class ClaudeTranslator {
     return effects;
   }
 
+  private effectsForToolResult(
+    tool: { name: string; input: Record<string, unknown> },
+    isError: boolean | undefined,
+    toolUseResult: unknown,
+  ): Effect[] {
+    const effects: Effect[] = [];
+    if (tool.name === "Bash" && typeof tool.input["command"] === "string") {
+      // Claude Code's Bash result has no exit code (`BashOutput`), so it stays unknown.
+      const command = tool.input["command"].trim();
+      if (command !== "") {
+        effects.push(event({ type: "command", payload: { command, exitCode: null } }));
+      }
+    }
+    if (FILE_TOOLS.has(tool.name) && isError !== true) {
+      const change = this.fileChange(tool, toolUseResult);
+      if (change !== undefined) effects.push(change);
+    }
+    return effects;
+  }
+
   private user(message: object): Effect[] {
     const parsed = UserMessage.safeParse(message);
     if (!parsed.success || typeof parsed.data.message.content === "string") return [];
@@ -173,17 +193,9 @@ export class ClaudeTranslator {
       const tool = this.tools.get(id);
       this.tools.delete(id);
       if (tool === undefined || this.denied.has(id)) continue;
-      if (tool.name === "Bash" && typeof tool.input["command"] === "string") {
-        // Claude Code's Bash result has no exit code (`BashOutput`), so it stays unknown.
-        const command = tool.input["command"].trim();
-        if (command !== "") {
-          effects.push(event({ type: "command", payload: { command, exitCode: null } }));
-        }
-      }
-      if (FILE_TOOLS.has(tool.name) && result.data.is_error !== true) {
-        const change = this.fileChange(tool, parsed.data.tool_use_result);
-        if (change !== undefined) effects.push(change);
-      }
+      effects.push(
+        ...this.effectsForToolResult(tool, result.data.is_error, parsed.data.tool_use_result),
+      );
     }
     return effects;
   }
@@ -195,11 +207,9 @@ export class ClaudeTranslator {
     const written = FileWriteOutput.safeParse(output);
     const withPath = FilePathOutput.safeParse(output);
     const inputPath = tool.input["file_path"] ?? tool.input["notebook_path"];
-    const path = withPath.success
-      ? withPath.data.filePath
-      : typeof inputPath === "string"
-        ? inputPath
-        : undefined;
+    let path: string | undefined;
+    if (withPath.success) path = withPath.data.filePath;
+    else if (typeof inputPath === "string") path = inputPath;
     if (path === undefined || path === "") return undefined;
     const change = written.success && written.data.type === "create" ? "added" : "modified";
     return event({
@@ -334,15 +344,19 @@ export class ClaudeTranslator {
       return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
     };
     const path = text("file_path") ?? text("notebook_path") ?? text("path");
-    const summary =
-      name === "Bash"
-        ? (text("description") ?? text("command"))
-        : (text("description") ??
-          (path === undefined ? undefined : this.show(path)) ??
-          text("pattern") ??
-          text("url") ??
-          text("query") ??
-          text("prompt"));
+    let summary: string | undefined;
+    if (name === "Bash") {
+      summary = text("description") ?? text("command");
+    } else {
+      const shown = path === undefined ? undefined : this.show(path);
+      summary =
+        text("description") ??
+        shown ??
+        text("pattern") ??
+        text("url") ??
+        text("query") ??
+        text("prompt");
+    }
     return summary ?? name;
   }
 

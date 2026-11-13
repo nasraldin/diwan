@@ -163,6 +163,8 @@ if (!app.requestSingleInstanceLock()) {
     });
   }
 
+  // Not a top-level await: Electron emits `ready` only after the ESM entry has finished
+  // evaluating, so awaiting it here would never return.
   void app.whenReady().then(async () => {
     // The window's partition answers only the app's origin, from the renderer folder; any
     // other request it makes never reaches the network (src/main/protocol.ts).

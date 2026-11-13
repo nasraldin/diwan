@@ -70,9 +70,26 @@ const Slug = z
   .regex(/^[a-z0-9][a-z0-9-]{0,62}$/)
   .describe("Folder-safe slug: lower-case letters, digits and hyphens");
 
-/** Variables a run's secrets may not set: the agent's base environment and loader controls. */
-const RESERVED_ENV =
-  /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_[A-Z]+|TERM|TMPDIR|TZ|XDG_[A-Z_]+|NODE_OPTIONS|NODE_PATH|LD_[A-Z_]+|DYLD_[A-Z_]+|GIT_[A-Z_]+)$/;
+/** Exact names a run's secrets may not set: the agent's base environment and loader controls. */
+const RESERVED_ENV_EXACT = new Set([
+  "PATH",
+  "HOME",
+  "USER",
+  "LOGNAME",
+  "SHELL",
+  "LANG",
+  "TERM",
+  "TMPDIR",
+  "TZ",
+  "NODE_OPTIONS",
+  "NODE_PATH",
+]);
+
+/** Prefixes whose whole family is reserved (`LC_*`, `XDG_*`, loader and Git overrides). */
+const RESERVED_ENV_PREFIXES = ["LC_", "XDG_", "LD_", "DYLD_", "GIT_"] as const;
+
+const isReservedEnv = (name: string): boolean =>
+  RESERVED_ENV_EXACT.has(name) || RESERVED_ENV_PREFIXES.some((prefix) => name.startsWith(prefix));
 
 /** An environment variable the runner fills from its own keychain; the value never leaves it. */
 export const RunSecret = z.object({
@@ -80,7 +97,7 @@ export const RunSecret = z.object({
     .string()
     .regex(/^[A-Z_][A-Z0-9_]*$/)
     // A secret never replaces what the runner sets up for the agent or changes how it loads code.
-    .refine((name) => !RESERVED_ENV.test(name)),
+    .refine((name) => !isReservedEnv(name)),
   ref: z
     .string()
     .regex(/^[A-Za-z0-9._:/@-]{1,200}$/)

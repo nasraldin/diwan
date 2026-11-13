@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { GUARD_SOURCE, emptyDataDir } from "../../test/helpers.js";
+import { GUARD_SOURCE, emptyDataDir, eventually } from "../../test/helpers.js";
 import { childEnvironment, spawnGuarded } from "./guarded.js";
 import { isAlive, startTimeOf } from "./processes.js";
 import { RotatingLog } from "./rotating-log.js";
@@ -216,22 +216,33 @@ describe("the app dies before the guard reports its program (R11 regression)", (
         )
       ).trim(),
     );
-    // Wait until the guard is inside its start-time lookup, then kill its parent.
-    let programPid = 0;
-    for (let tries = 0; tries < 200 && programPid === 0; tries++) {
-      programPid = Number((await readFile(flag, "utf8").catch(() => "0")).trim());
-      if (programPid === 0) await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-    expect(programPid).toBeGreaterThan(0);
+    // Wait until the guard is inside its start-time lookup, then kill its parent. The preload
+    // holds for 1.5 s; under a busy turbo verify that hand-off can take longer than a short
+    // fixed poll, so wait until the flag is set (or 30 s).
+    const programPid = await eventually(async () => {
+      const value = Number((await readFile(flag, "utf8").catch(() => "0")).trim());
+      return value > 0 ? value : false;
+    }, 30_000);
+    // R11 only if the kill lands inside the lookup: the hold has not ended yet.
+    const holdEnded = await readFile(`${flag}.done`).then(
+      () => true,
+      () => false,
+    );
+    expect(holdEnded).toBe(false);
     parent.kill("SIGKILL");
     await new Promise((resolve) => parent.once("exit", resolve));
 
     // The guard finishes its lookup, finds the channel gone, stops the program and leaves.
-    for (let tries = 0; tries < 100 && (isAlive(guardPid) || isAlive(programPid)); tries++) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+    let leftover: number[] | undefined;
+    try {
+      await eventually(() => {
+        if (isAlive(guardPid) || isAlive(programPid)) return Promise.resolve(false);
+        return Promise.resolve(true);
+      }, 30_000);
+    } finally {
+      leftover = [guardPid, programPid].filter((pid) => isAlive(pid));
+      for (const pid of leftover) process.kill(pid, "SIGKILL");
     }
-    const leftover = [guardPid, programPid].filter((pid) => isAlive(pid));
-    for (const pid of leftover) process.kill(pid, "SIGKILL");
     expect(leftover).toEqual([]);
   });
 });

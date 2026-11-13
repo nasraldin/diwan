@@ -33,19 +33,26 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 **While you work:**
 - Work only inside your task branch/worktree. Never push to `main`, never force-push over someone else's work, never merge.
 - One feature per pull request ([engineering standards §6](docs/engineering/engineering-standards.md#6-one-feature-per-pull-request)). Record out-of-scope findings as tasks instead of fixing them on the side.
-- Build the simplest thing that meets the task ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)): reuse what exists; no speculative feature, abstraction, option or service. Accepted foundations (PostgreSQL, Temporal, isolated execution, self-hosting) are never swapped for a stand-in.
+- Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Accepted foundations (PostgreSQL, Temporal, isolated execution, self-hosting) are never swapped for a stand-in.
 - Respect accepted ADRs, package boundaries and the contracts other components depend on. An architecture change needs a new ADR; never edit an accepted one.
 - If you change behaviour, update the matching doc and diagram in the same PR. A task is not done while they contradict the code.
 - If a product decision is unclear, or two documents disagree, **ask** (Diwan `ask` tool or PR comment) instead of guessing.
 - Never add dependencies, touch `infra/**`, `.github/**`, `deploy/**` or migrations without the task explicitly asking for it.
 - Commit early and often with Conventional Commits that reference the task key, signed off (`git commit -s`, [DCO](CONTRIBUTING.md#developer-certificate-of-origin-dco)).
 - Several agents: one owner per task, separate files, the task that defines a shared contract goes first, and no edits to another task's work ([agent governance §7](docs/engineering/agent-governance.md#7-subagents-and-delegation)).
+- Fix failures at the root cause. Never dismiss a failing or timed-out check as a "flake" and move on: raise a real budget, fix a broken hook or race, or change the code. Never silence Sonar with `NOSONAR`, suppressions or skip directives.
+
+**Before you open a pull request (hard gate):**
+- Do not open a pull request until the change is ready for review under [engineering standards §8](docs/engineering/engineering-standards.md#8-before-you-open-or-update-a-pull-request).
+- `pnpm verify` must pass locally (or the PR description must say exactly what could not run and why — never claim it passed).
+- Self-review the full diff and fix what you find ([engineering standards §7](docs/engineering/engineering-standards.md#7-self-review)).
+- **SonarQube:** when analysis is configured for this repository ([sonarqube.md](docs/engineering/sonarqube.md)), clear every issue and Quality Gate failure your change introduces (bugs, vulnerabilities, smells, security hotspots, new-code duplication and coverage gaps the gate tracks) **before** opening the PR. Fix the code correctly; do not open "and fix Sonar later". Push the branch and use a local `sonar-scanner` run and/or the `sonarqube` CI job on that push; open the PR only when new-code findings for the branch are clean. If Sonar is not configured yet, say so in the PR and still write to the same bar (complexity, await-in-loop, encoding, duplication, and the rest of the standards).
 
 **Before you stop:**
 - Review your own diff ([engineering standards §7](docs/engineering/engineering-standards.md#7-self-review)) and fix what you find.
 - Every acceptance criterion needs evidence: a test name, a CI log line or a screenshot. Never report a check as passing unless you ran it and it passed; say what you did not run. Never change a task's status without its evidence.
 - Keep `HANDOFF.md` at the repo root of your branch up to date before you stop for any reason (done, next, decisions, open questions). Commit it.
-- When the PR is otherwise ready to merge (CI green, review done), remove the root `HANDOFF.md` in a final commit (`chore(<KEY>): remove HANDOFF.md before merge`) and push it, without being asked. Its notes stay in the branch history and the PR, and must not reach `main` (docs/16 §2).
+- When the PR is otherwise ready to merge (CI green, review done, Sonar clean when configured), remove the root `HANDOFF.md` in a final commit (`chore(<KEY>): remove HANDOFF.md before merge`) and push it, without being asked. Its notes stay in the branch history and the PR, and must not reach `main` (docs/16 §2).
 - Design work (Figma) records its status in `docs/design/HANDOFF.md` instead, which stays on `main` permanently. Read it before design work; don't remove it.
 
 ## 4. Security
@@ -68,6 +75,7 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 ## 6. Definition of Done
 - [ ] Tests added/updated and passing locally and in CI.
 - [ ] Lint and type-check clean; `pnpm check:governance` and `pnpm check:mermaid` clean.
+- [ ] SonarQube (when configured): Quality Gate green on the branch; no open issues introduced by the change; no `NOSONAR`/suppressions used to clear them.
 - [ ] UI changes: EN-LTR and AR-RTL snapshots updated; no hard-coded strings; logical CSS properties.
 - [ ] Every new or changed string passes the checklist in `docs/19-voice-and-copy.md` §6 in both languages.
 - [ ] Docs, diagrams and glossary updated where needed; the task status in docs/15 matches its evidence.

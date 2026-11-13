@@ -76,11 +76,11 @@ export async function machoMinimumMacOS(path: string): Promise<MacOSVersion> {
     } else {
       offsets.push(0);
     }
+    const found = await Promise.all(offsets.map((offset) => sliceMinimum(file, offset)));
     let highest: MacOSVersion | null = null;
-    for (const offset of offsets) {
-      const found = await sliceMinimum(file, offset);
-      if (found !== null && (highest === null || compareVersions(found, highest) > 0)) {
-        highest = found;
+    for (const each of found) {
+      if (each !== null && (highest === null || compareVersions(each, highest) > 0)) {
+        highest = each;
       }
     }
     if (highest === null) throw new Error(`${path} names no minimum macOS version`);
@@ -92,10 +92,10 @@ export async function machoMinimumMacOS(path: string): Promise<MacOSVersion> {
 
 /** The highest minimum among `paths`: what the app as a whole needs. */
 export async function minimumMacOS(paths: readonly string[]): Promise<string> {
+  const found = await Promise.all(paths.map((path) => machoMinimumMacOS(path)));
   let highest: MacOSVersion | null = null;
-  for (const path of paths) {
-    const found = await machoMinimumMacOS(path);
-    if (highest === null || compareVersions(found, highest) > 0) highest = found;
+  for (const each of found) {
+    if (highest === null || compareVersions(each, highest) > 0) highest = each;
   }
   if (highest === null) throw new Error("no programs given");
   return formatVersion(highest);

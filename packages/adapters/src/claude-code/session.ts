@@ -158,10 +158,8 @@ class Budget {
     const bytes = Buffer.from(text, "utf8");
     if (bytes.length > this.left || !whole) {
       // Cut on a character boundary: a split character decodes as U+FFFD, which is dropped.
-      const part = bytes
-        .subarray(0, this.left)
-        .toString("utf8")
-        .replace(/\uFFFD+$/, "");
+      let part = bytes.subarray(0, this.left).toString("utf8");
+      while (part.endsWith("\uFFFD")) part = part.slice(0, -1);
       this.left = 0;
       this.spent = true;
       return part;

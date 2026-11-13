@@ -31,6 +31,12 @@ export interface ExitStatus {
   signal: NodeJS.Signals | null;
 }
 
+/** Result of probing the agent process group with signal 0. */
+type ProbeResult = "ok" | "ESRCH" | "EPERM";
+
+/** Process-group liveness as far as this agent knows. */
+type GroupState = "alive" | "denied" | "gone";
+
 export interface AgentProcessOptions {
   cwd: string;
   env: Readonly<Record<string, string>>;
@@ -93,16 +99,70 @@ export class AgentProcess {
    * - `gone`: empty. Its id may be reused by an unrelated group, so it is never signalled again.
    * Every change goes through {@link observe}.
    */
-  private group: "alive" | "denied" | "gone" = "alive";
+  private group: GroupState = "alive";
 
-  private constructor(child: ChildProcess) {
+  private constructor(child: ChildProcess, exited: Promise<ExitStatus>) {
     if (child.pid === undefined) throw new Error("process has no pid");
     this.child = child;
     this.pid = child.pid;
-    let drained: () => void = () => undefined;
-    const outputDone = new Promise<void>((resolve) => {
-      drained = resolve;
-    });
+    this.exited = exited;
+  }
+
+  /** Splits one chunk into queued lines / cut pieces and pauses when the buffer is full. */
+  private onStreamData(state: PartialLine, chunk: string): void {
+    this.queuedBytes += chunk.length;
+    state.text += chunk;
+    this.splitStreamBuffer(state);
+    this.pauseIfOverCap();
+    this.notify();
+  }
+
+  /** Consumes complete lines / over-long pieces from an unfinished stream buffer. */
+  private splitStreamBuffer(state: PartialLine): void {
+    for (;;) {
+      const newline = state.text.indexOf("\n");
+      const limit = OUTPUT_LINE_MAX_CHARS;
+      if (newline > limit || (newline === -1 && state.text.length >= limit)) {
+        // The line is longer than the limit: hand out a piece now, before its newline.
+        this.cutPiece(state, limit);
+        continue;
+      }
+      if (newline === -1) return;
+      this.enqueueCompleteLine(state, newline);
+    }
+  }
+
+  private enqueueCompleteLine(state: PartialLine, newline: number): void {
+    const line = state.text.slice(0, newline);
+    state.text = state.text.slice(newline + 1);
+    this.queuedBytes -= 1;
+    const text = line.endsWith("\r") ? line.slice(0, -1) : line;
+    this.queuedBytes -= line.length - text.length;
+    // The tail of a cut line is marked too; a cut that ended exactly at the newline has none.
+    if (!(state.cutting && text === "")) {
+      this.queue.push(
+        state.cutting
+          ? { stream: state.stream, line: text, cut: true }
+          : { stream: state.stream, line: text },
+      );
+      this.queuedBytes += 1;
+    }
+    state.cutting = false;
+  }
+
+  private pauseIfOverCap(): void {
+    if (this.queuedBytes <= OUTPUT_BUFFER_MAX_BYTES) return;
+    // Over the cap with nothing queued, the reader could never drain what would let us
+    // resume: hand out the unfinished lines as cut pieces first.
+    if (!this.paused) {
+      this.paused = true;
+      for (const reader of this.readers) reader.pause();
+    }
+    this.ensureDrainable();
+  }
+
+  /** Wires stdout/stderr splitting and exit tracking; call once from {@link wrap}. */
+  private watch(child: ChildProcess, drained: () => void): void {
     for (const [name, stream] of [
       ["stdout", child.stdout],
       ["stderr", child.stderr],
@@ -116,43 +176,7 @@ export class AgentProcess {
       const state: PartialLine = { stream: name, text: "", cutting: false };
       this.partials.add(state);
       stream.on("data", (chunk: string) => {
-        this.queuedBytes += chunk.length;
-        state.text += chunk;
-        for (;;) {
-          const newline = state.text.indexOf("\n");
-          const limit = OUTPUT_LINE_MAX_CHARS;
-          if (newline > limit || (newline === -1 && state.text.length >= limit)) {
-            // The line is longer than the limit: hand out a piece now, before its newline.
-            this.cutPiece(state, limit);
-            continue;
-          }
-          if (newline === -1) break;
-          const line = state.text.slice(0, newline);
-          state.text = state.text.slice(newline + 1);
-          this.queuedBytes -= 1;
-          const text = line.endsWith("\r") ? line.slice(0, -1) : line;
-          this.queuedBytes -= line.length - text.length;
-          // The tail of a cut line is marked too; a cut that ended exactly at the newline has none.
-          if (!(state.cutting && text === "")) {
-            this.queue.push(
-              state.cutting
-                ? { stream: name, line: text, cut: true }
-                : { stream: name, line: text },
-            );
-            this.queuedBytes += 1;
-          }
-          state.cutting = false;
-        }
-        if (this.queuedBytes > OUTPUT_BUFFER_MAX_BYTES) {
-          // Over the cap with nothing queued, the reader could never drain what would let us
-          // resume: hand out the unfinished lines as cut pieces first.
-          if (!this.paused) {
-            this.paused = true;
-            for (const reader of this.readers) reader.pause();
-          }
-          this.ensureDrainable();
-        }
-        this.notify();
+        this.onStreamData(state, chunk);
       });
       let ended = false;
       const end = () => {
@@ -169,17 +193,31 @@ export class AgentProcess {
       stream.once("close", end);
       stream.once("error", end);
     }
+  }
+
+  /** Builds an {@link AgentProcess} around an already-spawned child (async work stays here). */
+  private static wrap(child: ChildProcess): AgentProcess {
+    let drained: () => void = () => undefined;
+    const outputDone = new Promise<void>((resolve) => {
+      drained = resolve;
+    });
     const exit = new Promise<ExitStatus>((resolve) => {
       child.once("exit", (code, signal) => {
-        this.leaderExited = true;
         resolve({ code, signal });
       });
     });
-    this.exited = Promise.all([exit, outputDone]).then(([status]) => {
-      this.status = status;
-      this.notify();
-      return status;
+    const exited = Promise.all([exit, outputDone]).then(([status]) => status);
+    const agent = new AgentProcess(child, exited);
+    void exit.then(() => {
+      agent.leaderExited = true;
+      agent.notify();
     });
+    void exited.then((status) => {
+      agent.status = status;
+      agent.notify();
+    });
+    agent.watch(child, drained);
+    return agent;
   }
 
   /**
@@ -207,21 +245,28 @@ export class AgentProcess {
         // listeners an EPIPE on a dying agent's stdin would be an unhandled 'error' event.
         child.on("error", () => undefined);
         child.stdin.on("error", () => undefined);
-        resolve(new AgentProcess(child));
+        resolve(AgentProcess.wrap(child));
       });
     });
   }
 
-  /** Output lines as they arrive; ends once the process has exited and both streams are drained. */
+  private resumeIfDrained(): void {
+    if (!this.paused || this.queuedBytes >= OUTPUT_BUFFER_MAX_BYTES / 2) return;
+    this.paused = false;
+    for (const reader of this.readers) reader.resume();
+  }
+
+  /**
+   * Output lines as they arrive; ends once the process has exited and both streams are drained.
+   * A plain loop on purpose: each step waits for the previous line, in order, and holds nothing
+   * once handed out.
+   */
   async *output(): AsyncGenerator<OutputLine> {
     for (;;) {
       const next = this.queue.shift();
       if (next !== undefined) {
         this.queuedBytes -= next.line.length + 1;
-        if (this.paused && this.queuedBytes < OUTPUT_BUFFER_MAX_BYTES / 2) {
-          this.paused = false;
-          for (const reader of this.readers) reader.resume();
-        }
+        this.resumeIfDrained();
         yield next;
         continue;
       }
@@ -323,21 +368,23 @@ export class AgentProcess {
       for (const reader of this.readers) reader.resume();
     }
     const status = await this.exited;
-    if (this.state() === "denied") {
-      // The leader is reaped. A member that just died is a zombie until launchd/init reaps it, and
-      // macOS answers EPERM for a group of zombies, so ask again for a short while: ESRCH means
-      // gone; members we may signal get SIGKILL; still refused at the end means members we may
-      // not signal remain.
-      const deadline = Date.now() + REAP_WAIT_MS;
-      while (this.state() === "denied" && Date.now() < deadline) {
-        if (this.probeAfterDenial() === "ok") process.kill(-this.pid, "SIGKILL");
-        if (this.state() !== "denied") break;
-        await new Promise((resolve) => setTimeout(resolve, 25).unref());
-      }
-    }
+    if (this.state() === "denied") await this.reapDeniedGroup();
     // Members we may not signal may still run: never report a clean stop.
     if (this.state() === "denied") throw new ProcessGroupError(this.pid);
     return status;
+  }
+
+  private async reapDeniedGroup(): Promise<void> {
+    // The leader is reaped. A member that just died is a zombie until launchd/init reaps it, and
+    // macOS answers EPERM for a group of zombies, so ask again for a short while: ESRCH means
+    // gone; members we may signal get SIGKILL; still refused at the end means members we may
+    // not signal remain.
+    const deadline = Date.now() + REAP_WAIT_MS;
+    while (this.state() === "denied" && Date.now() < deadline) {
+      if (this.probeAfterDenial() === "ok") process.kill(-this.pid, "SIGKILL");
+      if (this.state() !== "denied") break;
+      await new Promise((resolve) => setTimeout(resolve, 25).unref());
+    }
   }
 
   /**
@@ -372,7 +419,7 @@ export class AgentProcess {
    * Probes the group after a refusal. Only ESRCH changes the state (to gone): a refusal is never
    * cleared by anything else, and a successful probe means members we may signal are left.
    */
-  private probeAfterDenial(): "ok" | "ESRCH" | "EPERM" {
+  private probeAfterDenial(): ProbeResult {
     try {
       process.kill(-this.pid, 0);
       return "ok";
@@ -388,7 +435,7 @@ export class AgentProcess {
   }
 
   /** Probes the group (signal 0) and records what it says. */
-  private probe(): "ok" | "ESRCH" | "EPERM" {
+  private probe(): ProbeResult {
     try {
       process.kill(-this.pid, 0);
       this.observe("ok");
@@ -411,7 +458,7 @@ export class AgentProcess {
    *   exit is reported.
    * - ok: no change.
    */
-  private observe(result: "ok" | "ESRCH" | "EPERM"): void {
+  private observe(result: ProbeResult): void {
     if (this.group === "gone" || result === "ok") return;
     if (result === "ESRCH") {
       if (this.leaderExited) this.group = "gone";
@@ -421,7 +468,7 @@ export class AgentProcess {
   }
 
   /** Read through a method: a terminate() running at the same time may change it. */
-  private state(): "alive" | "denied" | "gone" {
+  private state(): GroupState {
     return this.group;
   }
 

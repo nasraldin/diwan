@@ -14,10 +14,10 @@ export type Translate = (key: string, values?: Record<string, unknown>) => strin
 export function RunErrorText({
   payload,
   t,
-}: {
+}: Readonly<{
   payload: Extract<RunEvent, { type: "error" }>["payload"];
   t: Translate;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const key = runErrorKey(payload.code);
   if (key !== null) return <span>{t(key)}</span>;
   return (

@@ -27,7 +27,7 @@ export function ChatBubble({
   senderLabel,
   children,
   className,
-}: ChatBubbleProps): React.JSX.Element {
+}: Readonly<ChatBubbleProps>): React.JSX.Element {
   return (
     <div className={cx("dw-chat-bubble", className)} data-sender={sender.toLowerCase()}>
       {sender === "Diwan" && (

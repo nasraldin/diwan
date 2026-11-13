@@ -24,7 +24,7 @@ export function PanelHeader({
   titleId,
   level = 2,
   className,
-}: PanelHeaderProps): React.JSX.Element {
+}: Readonly<PanelHeaderProps>): React.JSX.Element {
   const Heading = level === 2 ? "h2" : "h3";
   return (
     <header className={cx("dw-panel-header", className)}>

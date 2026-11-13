@@ -11,6 +11,8 @@ import module from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { GIT } from "./git-path.mjs";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const stub = new URL("./dompurify-stub.mjs", import.meta.url).href;
 
@@ -26,7 +28,7 @@ module.registerHooks({
 const mermaid = (await import("mermaid")).default;
 mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
 
-const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+const files = execFileSync(GIT, ["ls-files", "--cached", "--others", "--exclude-standard"], {
   cwd: root,
   encoding: "utf8",
 })
@@ -35,7 +37,7 @@ const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclud
   .filter((path) => path.endsWith(".md") || path.endsWith(".mdc"));
 
 const problems = [];
-let blocks = 0;
+const toParse = [];
 
 for (const path of files) {
   const text = readFileSync(join(root, path), "utf8");
@@ -55,15 +57,21 @@ for (const path of files) {
       problems.push(`${path}:${index + 1}: Mermaid block is empty`);
       continue;
     }
-    blocks += 1;
+    toParse.push({ path, index, body });
+  }
+}
+
+const blocks = toParse.length;
+await Promise.all(
+  toParse.map(async ({ path, index, body }) => {
     try {
       await mermaid.parse(body);
     } catch (error) {
       const message = error instanceof Error ? error.message.split("\n")[0] : String(error);
       problems.push(`${path}:${index + 1}: ${message}`);
     }
-  }
-}
+  }),
+);
 
 if (problems.length > 0) {
   for (const problem of problems) console.error(problem);

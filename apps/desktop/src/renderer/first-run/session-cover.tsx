@@ -11,14 +11,14 @@ import { useT } from "../i18n.js";
 export function SessionCover({
   flow,
   cover,
-}: {
+}: Readonly<{
   flow: ReactNode;
   /** The Sign in screen, or null when the session is fine. */
   cover: ReactNode | null;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   const labelId = useId();
-  const dialog = useRef<HTMLDivElement | null>(null);
+  const dialog = useRef<HTMLDialogElement | null>(null);
   const open = cover !== null;
   // Where focus was in the flow: read before the cover makes the flow inert (by then focus has
   // already left for <body>), so it can go back there.
@@ -26,7 +26,7 @@ export function SessionCover({
   useEffect(() => {
     const remember = (event: FocusEvent) => {
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest("[role='dialog']") === null) {
+      if (target instanceof HTMLElement && target.closest("dialog, [role='dialog']") === null) {
         lastInFlow.current = target;
       }
     };
@@ -55,10 +55,10 @@ export function SessionCover({
         {flow}
       </div>
       {open && (
-        <div
+        <dialog
           ref={dialog}
           className="dw-flow-reauth"
-          role="dialog"
+          open
           aria-modal="true"
           aria-labelledby={labelId}
           tabIndex={-1}
@@ -67,7 +67,7 @@ export function SessionCover({
             {t("firstRun.sessionEnded")}
           </span>
           {cover}
-        </div>
+        </dialog>
       )}
     </>
   );

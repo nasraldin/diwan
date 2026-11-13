@@ -41,7 +41,7 @@ export function TimeRange({
   endLabel,
   disabled,
   className,
-}: TimeRangeProps): React.JSX.Element {
+}: Readonly<TimeRangeProps>): React.JSX.Element {
   const box = (value: string, name: string, onChange: (value: string) => void) => (
     <label className="dw-time-range__box">
       <Icon name="Clock" size={14} />
@@ -63,8 +63,7 @@ export function TimeRange({
     </label>
   );
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={label}
       className={cx("dw-time-range", className)}
       data-disabled={disabled === true || undefined}
@@ -74,6 +73,6 @@ export function TimeRange({
         –
       </span>
       {box(end, endLabel, onEndChange)}
-    </div>
+    </fieldset>
   );
 }

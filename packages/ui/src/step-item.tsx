@@ -29,7 +29,7 @@ export function StepItem({
   stateLabel,
   onSelect,
   className,
-}: StepItemProps): React.JSX.Element {
+}: Readonly<StepItemProps>): React.JSX.Element {
   const glyph = state in GLYPH ? GLYPH[state as keyof typeof GLYPH] : undefined;
   const content = (
     <>

@@ -5,18 +5,19 @@ import { isBreached } from "./breached.js";
 
 describe("breached-password list", () => {
   const text = readFileSync(
-    new URL("../../data/breached-passwords.sha1.txt", import.meta.url),
+    new URL("../../data/breached-passwords.sha256.txt", import.meta.url),
     "utf8",
   );
   const lines = text.split("\n").filter((l) => l !== "");
   const data = lines.filter((l) => !l.startsWith("#"));
 
-  it("the data file has 1,212 unique sorted SHA-1 lines and the credit header", () => {
+  it("the data file has 1,212 unique sorted SHA-256 lines and the credit header", () => {
     expect(text).toContain("CC BY 4.0");
     expect(data).toHaveLength(1212);
     expect(new Set(data).size).toBe(1212);
-    expect(data.every((l) => /^[0-9A-F]{40}$/.test(l))).toBe(true);
-    expect(data).toEqual([...data].sort());
+    expect(data.every((l) => /^[0-9A-F]{64}$/.test(l))).toBe(true);
+    // Code-unit order, as the build script writes it (the lines are unique, as checked above).
+    expect(data.every((line, index) => index === 0 || (data[index - 1] ?? "") < line)).toBe(true);
   });
 
   it("finds a listed password and not an unlisted one", () => {

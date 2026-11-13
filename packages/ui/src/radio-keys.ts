@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
 
-const KEYS = ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"];
+const KEYS = new Set(["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"]);
 
 /**
  * The option an arrow, Home or End key moves to in a one-tab-stop radio group (ARIA radio group
@@ -13,15 +13,13 @@ export function nextRadioOption<T>(
   key: string,
   rtl: boolean,
 ): T | null {
-  if (!KEYS.includes(key)) return null;
+  if (!KEYS.has(key)) return null;
   const index = options.indexOf(value);
   const forward = key === "ArrowDown" || key === (rtl ? "ArrowLeft" : "ArrowRight");
-  const next =
-    key === "Home"
-      ? 0
-      : key === "End"
-        ? options.length - 1
-        : (index + (forward ? 1 : -1) + options.length) % options.length;
+  let next: number;
+  if (key === "Home") next = 0;
+  else if (key === "End") next = options.length - 1;
+  else next = (index + (forward ? 1 : -1) + options.length) % options.length;
   return options[next] ?? null;
 }
 

@@ -19,8 +19,11 @@ export function SectionHeader({
   id,
   level = 3,
   className,
-}: SectionHeaderProps): React.JSX.Element {
-  const Heading = level === 2 ? "h2" : level === 3 ? "h3" : "h4";
+}: Readonly<SectionHeaderProps>): React.JSX.Element {
+  let Heading: "h2" | "h3" | "h4";
+  if (level === 2) Heading = "h2";
+  else if (level === 3) Heading = "h3";
+  else Heading = "h4";
   return (
     <div className={cx("dw-section-header", className)}>
       <Heading id={id} className="dw-section-header__label">

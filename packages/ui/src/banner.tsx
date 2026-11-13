@@ -15,9 +15,15 @@ export interface BannerProps {
 const ICON: Record<BannerProps["tone"], IconName> = { Warning: "Pause", Offline: "Globe" };
 
 /** *Banner*: a full-width notice with at most one action. */
-export function Banner({ tone, title, body, action, className }: BannerProps): React.JSX.Element {
+export function Banner({
+  tone,
+  title,
+  body,
+  action,
+  className,
+}: Readonly<BannerProps>): React.JSX.Element {
   return (
-    <div className={cx("dw-banner", className)} data-tone={tone.toLowerCase()} role="status">
+    <output className={cx("dw-banner", className)} data-tone={tone.toLowerCase()}>
       <Icon className="dw-banner__icon" name={ICON[tone]} size={18} />
       <span className="dw-banner__text">
         <span className="dw-banner__title">{title}</span>
@@ -33,6 +39,6 @@ export function Banner({ tone, title, body, action, className }: BannerProps): R
           {action.label}
         </button>
       )}
-    </div>
+    </output>
   );
 }

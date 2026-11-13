@@ -102,12 +102,12 @@ function StepsWelcome({
   other,
   onLanguage,
   onStart,
-}: {
+}: Readonly<{
   locale: Locale;
   other: Locale;
   onLanguage: (locale: Locale) => void;
   onStart: () => void;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   const labelId = useId();
   const name = (each: Locale) => catalogs[each]["firstRun.welcome.languageName"];

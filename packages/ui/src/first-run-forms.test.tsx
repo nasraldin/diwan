@@ -72,7 +72,7 @@ describe("Field Status (82:1001)", () => {
     ["Taken", "taken", "Close"],
   ] as const)("%s is a status with its icon", (state, attr, icon) => {
     const markup = html(<FieldStatus state={state} message="m" />);
-    expect(markup).toContain('role="status"');
+    expect(markup).toContain("<output");
     expect(markup).toContain(`data-state="${attr}"`);
     expect(markup).toContain(ICONS[icon].d);
   });
@@ -87,7 +87,7 @@ describe("Password Strength (42:302)", () => {
     const markup = html(<PasswordStrength strength={strength} label="label text" />);
     expect(markup.match(/dw-password-strength__bar"/g)).toHaveLength(4);
     expect(markup.match(/data-filled="true"/g)).toHaveLength(filled);
-    expect(markup).toContain('role="status" class="dw-password-strength__label">label text<');
+    expect(markup).toContain('<output class="dw-password-strength__label">label text<');
   });
 });
 
@@ -181,7 +181,7 @@ describe("Time Range (82:937)", () => {
         endLabel="End"
       />,
     );
-    expect(markup).toContain('role="group" aria-label="Working hours"');
+    expect(markup).toContain('<fieldset aria-label="Working hours"');
     expect(markup.match(/dir="ltr"/g)).toHaveLength(2);
     expect(markup).toContain('aria-label="Start" value="09:00"');
     expect(markup).toContain('aria-label="End" value="18:00"');

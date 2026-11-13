@@ -28,7 +28,8 @@ See docs/16 §2 and CONTRIBUTING.md.
 ## Checklist
 
 - [ ] `pnpm verify` passes locally (it includes `pnpm check:governance`).
-- [ ] Tests added or updated for the change, including failure paths.
+- [ ] Tests added or updated for the change, including failure paths; timeouts and failures fixed at the root cause (not dismissed as flakes).
+- [ ] SonarQube (when configured): Quality Gate green on this branch; no new open issues; no `NOSONAR`/suppressions (docs/engineering/sonarqube.md §5). Cleared **before** this PR was opened.
 - [ ] Docs, diagrams and the glossary updated where behaviour or names changed (docs/16 §1).
 - [ ] Self-reviewed the diff: simple, follows the architecture, secure, reliable, nothing left behind (docs/engineering/engineering-standards.md §7).
 - [ ] The task's status in docs/15 matches the evidence above.

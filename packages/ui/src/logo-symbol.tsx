@@ -27,7 +27,7 @@ export function LogoSymbol({
   className,
 }: LogoSymbolProps): React.JSX.Element {
   // SVG ids are document-global: give each instance its own.
-  const id = useId().replace(/:/g, "");
+  const id = useId().replaceAll(":", "");
   const a11y =
     label === undefined
       ? ({ "aria-hidden": true, focusable: false } as const)
@@ -150,7 +150,7 @@ export function LogoSymbol({
 }
 
 /** *Brand/Eye glow*: drop shadow 0 0 18 (at 512) rgba(34,211,238,.75), exported from Figma. */
-function EyeGlow({ id, x }: { id: string; x: string }): React.JSX.Element {
+function EyeGlow({ id, x }: Readonly<{ id: string; x: string }>): React.JSX.Element {
   return (
     <filter
       id={id}

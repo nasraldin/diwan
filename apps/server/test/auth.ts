@@ -115,9 +115,14 @@ export async function expectStoredRecoveryCodes(
   codes: readonly string[],
 ): Promise<void> {
   const record = await server.auth.store.getOwnerRecord();
-  const stored = (record?.recoveryCodes ?? []).map((code) => code.hash).sort();
+  // Code-unit order: the same on every machine, whatever its locale.
+  const byHash = (left: string, right: string): number => {
+    if (left < right) return -1;
+    return left > right ? 1 : 0;
+  };
+  const stored = (record?.recoveryCodes ?? []).map((code) => code.hash).sort(byHash);
   const key = deriveRecoveryCodeKey(server.secretKey);
-  const expected = codes.map((code) => hashRecoveryCode(code, key)).sort();
+  const expected = codes.map((code) => hashRecoveryCode(code, key)).sort(byHash);
   if (JSON.stringify(stored) !== JSON.stringify(expected)) {
     throw new Error("stored recovery codes are not HMAC-SHA256 of the codes under the derived key");
   }

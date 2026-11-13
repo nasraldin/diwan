@@ -1,5 +1,5 @@
 import type * as Electron from "electron";
-import type { IpcRendererEvent } from "electron";
+type IpcRendererEvent = Electron.IpcRendererEvent;
 
 import type {
   AuthStatus,

@@ -27,7 +27,7 @@ export class ClaudeCodeVersionError extends Error {
   }
 }
 
-const VERSION = /(\d+)\.(\d+)\.(\d+)/;
+const VERSION = /(?<!\d)(\d{1,9})\.(\d{1,9})\.(\d{1,9})/;
 
 /** The x.y.z version in `claude --version` output (`2.1.319 (Claude Code)`), or null. */
 export function parseClaudeCodeVersion(output: string): string | null {

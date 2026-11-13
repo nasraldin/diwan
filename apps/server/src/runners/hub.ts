@@ -194,7 +194,7 @@ export class RunnerHub {
     this.stopped = true;
     for (const socket of this.pending.keys()) socket.terminate();
     this.pending.clear();
-    for (const socket of [...this.slotWaiters.keys()]) this.dropWaiter(socket);
+    for (const socket of this.slotWaiters.keys()) this.dropWaiter(socket);
     if (this.sweeper !== undefined) clearInterval(this.sweeper);
     for (const connection of this.connections.values()) {
       for (const pending of connection.pending.values()) {
@@ -566,24 +566,9 @@ export class RunnerHub {
       case "hello":
         await this.onHello(connection, message);
         return;
-      case "heartbeat": {
-        const updated = await this.options.store.update(connection.runnerId, {
-          lastHeartbeatAt: this.options.now(),
-        });
-        // A late offline update from an earlier socket is corrected by the next heartbeat.
-        if (updated !== null && updated.state !== "online") {
-          await this.updateRunner(connection, { state: "online" });
-        }
-        connection.send({ kind: "heartbeat.ack" });
-        if (message.activeRuns.length > 0) {
-          const stale = await this.options.onRunnerHeartbeat(
-            connection.runnerId,
-            message.activeRuns,
-          );
-          this.stopStale(connection, stale);
-        }
+      case "heartbeat":
+        await this.onHeartbeat(connection, message);
         return;
-      }
       case "scan":
         await this.updateRunner(connection, { tools: message.tools });
         return;
@@ -677,6 +662,59 @@ export class RunnerHub {
     return true;
   }
 
+  private async onHeartbeat(
+    connection: Connection,
+    message: Extract<RunnerMessage, { kind: "heartbeat" }>,
+  ): Promise<void> {
+    const updated = await this.options.store.update(connection.runnerId, {
+      lastHeartbeatAt: this.options.now(),
+    });
+    // A late offline update from an earlier socket is corrected by the next heartbeat.
+    if (updated !== null && updated.state !== "online") {
+      await this.updateRunner(connection, { state: "online" });
+    }
+    connection.send({ kind: "heartbeat.ack" });
+    if (message.activeRuns.length > 0) {
+      const stale = await this.options.onRunnerHeartbeat(connection.runnerId, message.activeRuns);
+      this.stopStale(connection, stale);
+    }
+  }
+
+  private async syncOneLocalCli(
+    runner: RunnerRecord,
+    tool: RunnerTool,
+    existing: ReadonlyMap<string | null, ProviderAccount>,
+    tx: Executor,
+  ): Promise<ProviderAccount | null> {
+    const { store } = this.options;
+    const provider = LOCAL_CLI_PROVIDERS[tool.name];
+    if (provider === undefined) return null;
+    const label = `local:${tool.name}@${runner.name}`;
+    const account = existing.get(tool.name);
+    if (account === undefined) {
+      if (tool.status !== "signed_in") return null;
+      return store.insertLocalCliAccount(
+        { runnerId: runner.id, tool: tool.name, provider, label },
+        tx,
+      );
+    }
+    // Disabled is the owner's choice (or a revoked machine); a scan never overrides it.
+    if (account.state === "disabled") return null;
+    const signedIn = tool.status === "signed_in";
+    let state = account.state;
+    if (signedIn) {
+      if (account.state === "error") state = "active";
+    } else if (
+      account.state === "active" ||
+      account.state === "cooling" ||
+      account.state === "exhausted"
+    ) {
+      state = "error";
+    }
+    if (state === account.state && label === account.label) return null;
+    return store.updateAccount(account.id, { state, label }, tx);
+  }
+
   /**
    * Implicit `localCli` accounts (docs/06 §2a): a signed-in agent CLI becomes an Active account
    * `local:<tool>@<machine>`; signed out or uninstalled, it turns to Error until it is signed in
@@ -687,40 +725,16 @@ export class RunnerHub {
     tools: readonly RunnerTool[],
     tx: Executor,
   ): Promise<ProviderAccount[]> {
-    const { store } = this.options;
     const existing = new Map(
-      (await store.listLocalCliAccounts(runner.id, tx)).map((account) => [account.tool, account]),
+      (await this.options.store.listLocalCliAccounts(runner.id, tx)).map((account) => [
+        account.tool,
+        account,
+      ]),
     );
     const changed: ProviderAccount[] = [];
     for (const tool of tools) {
-      const provider = LOCAL_CLI_PROVIDERS[tool.name];
-      if (provider === undefined) continue;
-      const label = `local:${tool.name}@${runner.name}`;
-      const account = existing.get(tool.name);
-      if (account === undefined) {
-        if (tool.status === "signed_in") {
-          changed.push(
-            await store.insertLocalCliAccount(
-              { runnerId: runner.id, tool: tool.name, provider, label },
-              tx,
-            ),
-          );
-        }
-        continue;
-      }
-      // Disabled is the owner's choice (or a revoked machine); a scan never overrides it.
-      if (account.state === "disabled") continue;
-      const signedIn = tool.status === "signed_in";
-      const state = signedIn
-        ? account.state === "error"
-          ? "active"
-          : account.state
-        : account.state === "active" || account.state === "cooling" || account.state === "exhausted"
-          ? "error"
-          : account.state;
-      if (state !== account.state || label !== account.label) {
-        changed.push(await store.updateAccount(account.id, { state, label }, tx));
-      }
+      const next = await this.syncOneLocalCli(runner, tool, existing, tx);
+      if (next !== null) changed.push(next);
     }
     return changed;
   }

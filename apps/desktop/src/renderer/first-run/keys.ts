@@ -58,7 +58,7 @@ export function flowOwnsKey(event: KeyboardEvent): boolean {
   if (typeof document === "undefined") return true;
   if (document.querySelector("[data-flow-blocked]") !== null) return false;
   const target = event.target;
-  return !(target instanceof Element) || target.closest("[role='dialog']") === null;
+  return !(target instanceof Element) || target.closest("dialog, [role='dialog']") === null;
 }
 
 /** Calls `handler` for each first-run shortcut pressed while the component is shown. */

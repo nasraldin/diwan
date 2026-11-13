@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { devNull, homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FakeAdapter, emit } from "../test/fake-adapter.js";
 import { fakeGit, withPathFirst } from "../test/fake-git.js";
+import { REAL_GIT } from "../test/real-git.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
 import { type GitCall, HardenedGit } from "./git.js";
 import { FileKeyStore, KeyStoreError } from "./keystore.js";
@@ -1110,7 +1110,7 @@ describe("RunManager", () => {
           expect(codes).toEqual(expected);
           const errors = stored.filter((event) => event.type === "error");
           // The pause notice of an outbox-full run comes on top of its failures.
-          expect(errors.length).toBe(expected.length + (outboxFull ? 1 : 0));
+          expect(errors).toHaveLength(expected.length + (outboxFull ? 1 : 0));
           // The registered group was always terminated by the runner itself.
           expect(terminations).toBe(1);
           expect(runs.activeRuns()).toEqual([]);
@@ -1156,6 +1156,46 @@ describe("RunManager", () => {
         retryable: true,
         code: "ADAPTER_FAILED",
       });
+    });
+
+    it("R18: a group the adapter registers while the runner stops another is ended too", async () => {
+      const ended: number[] = [];
+      const group = (pid: number, onTerminate: () => void = () => undefined) =>
+        ({
+          pid,
+          terminate: () => {
+            onTerminate();
+            ended.push(pid);
+            return Promise.resolve({ code: 0, signal: null });
+          },
+        }) as unknown as AgentProcess;
+      const adapter: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        start: (_spec, context) => {
+          // Still alive while its first group stops (as after a cleanup timeout): starts another.
+          context.register(
+            group(4245, () => {
+              context.register(group(4246));
+            }),
+          );
+          return {
+            [Symbol.asyncIterator]: () => {
+              throw new Error("stream refused to open");
+            },
+          };
+        },
+        send: () => Promise.resolve(),
+        pause: () => Promise.resolve(),
+        stop: () => Promise.resolve(),
+      };
+      const { runs } = await setup(() => "", { adapters: [adapter] });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      expect(ended).toEqual([4245, 4246]);
     });
 
     it("R20: a paused run without its handoff stays paused (no finished), with a retryable error", async () => {
@@ -1352,13 +1392,12 @@ describe("RunManager", () => {
           `${STARTED} require('node:fs').writeFileSync('refund.ts', ''); ${WRITE_HANDOFF} ${SUCCEEDED}`,
       );
       // A git on PATH that records the environment it was given, then runs the real git.
-      const realGit = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
       const wrapper = join(home.root, "wrapper");
       await mkdir(wrapper);
       const seen = join(wrapper, "env.txt");
       await writeFile(
         join(wrapper, "git"),
-        `#!/bin/sh\necho "ARGS $*" >> '${seen}'\nenv >> '${seen}'\necho --- >> '${seen}'\nexec '${realGit}' "$@"\n`,
+        `#!/bin/sh\necho "ARGS $*" >> '${seen}'\nenv >> '${seen}'\necho --- >> '${seen}'\nexec '${REAL_GIT}' "$@"\n`,
         { mode: 0o755 },
       );
       const path = process.env["PATH"];

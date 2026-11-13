@@ -543,3 +543,130 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
     expect(session.state()).toMatchObject({ status: "signed_out" });
   });
 });
+
+describe("a 401 whose refresh or retry ends after the session moved (N1)", () => {
+  /**
+   * A session signed in at A whose first owner call is refused as `unauthorized`. `hold` names
+   * the request at A that waits for `release()`: the refresh after that 401, or the retried call.
+   */
+  async function refusedAtA(options: { hold: "refresh" | "retry" | null; refresh?: number }) {
+    const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
+    const protector = new MemoryKeyProtector();
+    const states: { status: string; reason?: string | null }[] = [];
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let ownerCalls = 0;
+    let refreshes = 0;
+    const session = new OwnerSession({
+      dataDir,
+      protector,
+      device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
+      onChange: (state) => states.push(state),
+      fetch: async (input) => {
+        const url = input instanceof Request ? input.url : input.toString();
+        if (url.startsWith(A.url) && url.endsWith("/v1/auth/refresh")) {
+          refreshes += 1;
+          // The first refresh gets the call its access token; the second is the one after the 401.
+          if (refreshes === 1) return Response.json(tokens("a"));
+          if (options.hold === "refresh") await held;
+          if (options.refresh !== undefined && options.refresh !== 200) {
+            return Response.json(
+              { code: "internal", issues: [], retryAfterSeconds: null },
+              {
+                status: options.refresh,
+              },
+            );
+          }
+          return Response.json(tokens("r"));
+        }
+        if (url.startsWith(A.url) && url.endsWith("/v1/owner")) {
+          ownerCalls += 1;
+          if (ownerCalls === 1) {
+            return Response.json(
+              { code: "unauthorized", issues: [], retryAfterSeconds: null },
+              { status: 401 },
+            );
+          }
+          if (options.hold === "retry") await held;
+          return Response.json(
+            { code: "unauthorized", issues: [], retryAfterSeconds: null },
+            { status: 401 },
+          );
+        }
+        return Response.json(tokens("n"));
+      },
+    });
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(
+      join(dataDir, "session.bin"),
+      await protector.encrypt(
+        JSON.stringify({
+          version: 1,
+          credential: DEVICE,
+          refreshToken: secret("dwr", "s"),
+          ownerName: "Nasr",
+          place: A.place,
+        }),
+      ),
+    );
+    await session.setServer(A.url, A.place);
+    const { getOwner } = await import("@diwan/contracts");
+    return { session, states, release, getOwner, dataDir, protector };
+  }
+
+  for (const hold of ["refresh", "retry"] as const) {
+    it(`a ${hold} that ends after the move refuses only that call, and never signs B out as expired`, async () => {
+      const { session, states, release, getOwner } = await refusedAtA({ hold });
+      const calling = session.call(getOwner, {});
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      // The move starts while the held request is still in flight at A.
+      const moving = session.setServer(B.url, B.place);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      release();
+      const [answer] = await Promise.all([calling, moving]);
+      expect(answer.status).toBe(401);
+      // B is where the move left it: signed out with no reason, never "expired" by A's call.
+      expect(states.at(-1)).toMatchObject({ status: "signed_out", reason: null });
+      expect(states.some((state) => state.reason === "expired")).toBe(false);
+    });
+  }
+
+  it("keeps the session when the refresh fails on the server (5xx), for the next call", async () => {
+    const { session, states, getOwner, dataDir, protector } = await refusedAtA({
+      hold: null,
+      refresh: 503,
+    });
+    const before = states.length;
+    const answer = await session.call(getOwner, {});
+    expect(answer.status).toBe(401);
+    expect(states.slice(before)).toEqual([]);
+    const saved = JSON.parse(
+      (await protector.decrypt(await readFile(join(dataDir, "session.bin")))).plainText,
+    ) as { refreshToken: string | null };
+    // The token the first refresh rotated to is still saved: the session was kept.
+    expect(saved.refreshToken).toBe(secret("dwr", "a"));
+  });
+
+  it("signs out as expired when the refresh after the 401 is refused", async () => {
+    const { session, states, getOwner, dataDir, protector } = await refusedAtA({
+      hold: null,
+      refresh: 401,
+    });
+    const answer = await session.call(getOwner, {});
+    expect(answer.status).toBe(401);
+    expect(states.at(-1)).toMatchObject({ status: "signed_out", reason: "expired" });
+    const saved = JSON.parse(
+      (await protector.decrypt(await readFile(join(dataDir, "session.bin")))).plainText,
+    ) as { refreshToken: string | null };
+    expect(saved.refreshToken).toBeNull();
+  });
+
+  it("still signs out when the retry after a successful refresh is refused again", async () => {
+    const { session, states, getOwner } = await refusedAtA({ hold: null });
+    const answer = await session.call(getOwner, {});
+    expect(answer.status).toBe(401);
+    expect(states.at(-1)).toMatchObject({ status: "signed_out", reason: "expired" });
+  });
+});

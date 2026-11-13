@@ -66,12 +66,12 @@ export function ConversationPanel({
   state,
   actions,
   controlPlane,
-}: {
+}: Readonly<{
   state: FlowState;
   actions: FirstRunActions;
   /** B1 on this Mac waits for the embedded control plane (starting, failed). */
   controlPlane: ControlPlaneStatus | null;
-}): React.JSX.Element | null {
+}>): React.JSX.Element | null {
   const { t } = useT();
   const titleId = useId();
   const content = panelContent(state, actions, t, controlPlane);

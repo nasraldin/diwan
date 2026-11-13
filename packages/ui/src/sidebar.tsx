@@ -32,7 +32,7 @@ export function Sidebar({
   label,
   children,
   className,
-}: SidebarProps): React.JSX.Element {
+}: Readonly<SidebarProps>): React.JSX.Element {
   return (
     <nav className={cx("dw-sidebar", className)} data-mode={mode.toLowerCase()} aria-label={label}>
       <GlassIconButton
@@ -63,7 +63,7 @@ export function SidebarGroupHeader({
   label,
   mode = "Expanded",
   className,
-}: SidebarGroupHeaderProps): React.JSX.Element {
+}: Readonly<SidebarGroupHeaderProps>): React.JSX.Element {
   if (mode === "Collapsed") {
     return (
       <div
@@ -107,16 +107,17 @@ export function RunnerItem({
   icon = "Laptop",
   stateLabel,
   className,
-}: RunnerItemProps): React.JSX.Element {
+}: Readonly<RunnerItemProps>): React.JSX.Element {
   const collapsed = mode === "Collapsed";
   return (
     <div
       className={cx("dw-runner-item", className)}
       data-mode={mode.toLowerCase()}
       data-state={state.toLowerCase()}
-      role={collapsed ? "img" : undefined}
-      aria-label={collapsed ? `${name} · ${meta} · ${stateLabel}` : undefined}
     >
+      {collapsed && (
+        <span className="dw-visually-hidden">{`${name} · ${meta} · ${stateLabel}`}</span>
+      )}
       <Icon className="dw-runner-item__icon" name={icon} size={16} />
       {!collapsed && (
         <span className="dw-runner-item__text">
@@ -124,11 +125,8 @@ export function RunnerItem({
           <span className="dw-runner-item__meta">{meta}</span>
         </span>
       )}
-      <span
-        className="dw-runner-item__status"
-        role={collapsed ? undefined : "img"}
-        aria-label={collapsed ? undefined : stateLabel}
-      />
+      {!collapsed && <span className="dw-visually-hidden">{stateLabel}</span>}
+      <span className="dw-runner-item__status" aria-hidden="true" />
     </div>
   );
 }

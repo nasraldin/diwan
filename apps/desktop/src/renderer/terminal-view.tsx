@@ -22,7 +22,12 @@ export interface TerminalViewProps {
 }
 
 /** *Terminal* with xterm.js inside: read-only, in the app theme, left to right in Arabic too. */
-export function TerminalView({ events, live, status, tail }: TerminalViewProps): React.JSX.Element {
+export function TerminalView({
+  events,
+  live,
+  status,
+  tail,
+}: Readonly<TerminalViewProps>): React.JSX.Element {
   const host = useRef<HTMLDivElement>(null);
   const term = useRef<XTerm | null>(null);
   const written = useRef(0);

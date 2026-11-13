@@ -13,11 +13,11 @@ export function safeStorageProtector(
   platform: NodeJS.Platform = process.platform,
 ): KeyProtector {
   return {
-    async isAvailable() {
+    isAvailable() {
       if (platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text") {
-        return false;
+        return Promise.resolve(false);
       }
-      return safeStorage.isAsyncEncryptionAvailable();
+      return Promise.resolve(safeStorage.isAsyncEncryptionAvailable());
     },
     encrypt: (plainText) => safeStorage.encryptStringAsync(plainText),
     async decrypt(encrypted) {

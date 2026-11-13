@@ -30,7 +30,7 @@ function isTemporaryRecordName(file: string, name: string): boolean {
   return record !== undefined && isRecordName(record, name);
 }
 
-async function entries(dir: string): Promise<Dirent[]> {
+function entries(dir: string): Promise<Dirent[]> {
   return readdir(dir, { withFileTypes: true }).catch(() => [] as Dirent[]);
 }
 
@@ -49,12 +49,14 @@ export async function recordFiles(dir: string, name: string): Promise<string[]> 
  * was killed between writing and renaming. A newer one may be a guard publishing right now.
  */
 async function removeStaleTemporaries(dir: string, name: string, before: number): Promise<void> {
-  for (const each of await entries(dir)) {
-    if (!each.isFile() || !isTemporaryRecordName(each.name, name)) continue;
-    const file = join(dir, each.name);
-    const info = await stat(file).catch(() => null);
-    if (info !== null && info.mtimeMs < before) await rm(file, { force: true });
-  }
+  await Promise.all(
+    (await entries(dir)).map(async (each) => {
+      if (!each.isFile() || !isTemporaryRecordName(each.name, name)) return;
+      const file = join(dir, each.name);
+      const info = await stat(file).catch(() => null);
+      if (info !== null && info.mtimeMs < before) await rm(file, { force: true });
+    }),
+  );
 }
 
 /**
@@ -75,16 +77,19 @@ export async function reapRecords(
   steps: readonly (readonly [NodeJS.Signals, number])[],
 ): Promise<number[]> {
   const passStarted = Date.now();
-  const stopped: number[] = [];
   await removeStaleTemporaries(dir, name, passStarted);
-  for (const file of await recordFiles(dir, name)) {
-    const recorded = await readRecord(file);
-    if (recorded !== null && (await isSameProcess(recorded))) {
-      if (recorded.command !== expectedCommand) continue;
-      await terminateIdentified(recorded, steps);
-      stopped.push(recorded.pid);
-    }
-    await rm(file, { force: true });
-  }
-  return stopped;
+  const stopped = await Promise.all(
+    (await recordFiles(dir, name)).map(async (file) => {
+      const recorded = await readRecord(file);
+      if (recorded !== null && (await isSameProcess(recorded))) {
+        if (recorded.command !== expectedCommand) return null;
+        await terminateIdentified(recorded, steps);
+        await rm(file, { force: true });
+        return recorded.pid;
+      }
+      await rm(file, { force: true });
+      return null;
+    }),
+  );
+  return stopped.filter((pid): pid is number => pid !== null);
 }

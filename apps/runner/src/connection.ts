@@ -1,4 +1,4 @@
-import type { KeyObject } from "node:crypto";
+import { type KeyObject, randomInt } from "node:crypto";
 
 import {
   RUN_EVENT_BATCH_BYTES,
@@ -203,7 +203,7 @@ export class RunnerConnection {
     if (this.stopped) return;
     const { minBackoffMs, maxBackoffMs } = this.options;
     const base = Math.min(maxBackoffMs, minBackoffMs * 2 ** this.attempt);
-    const delay = base / 2 + Math.random() * (base / 2);
+    const delay = base / 2 + (randomInt(0, 1000) / 1000) * (base / 2);
     this.attempt += 1;
     this.retry = setTimeout(() => {
       this.connect();
@@ -302,11 +302,11 @@ export class RunnerConnection {
       } else {
         error = await handlers.command(message);
       }
-    } catch (failure) {
-      logger.error({ err: failure, kind: message.kind }, "a server command failed");
+    } catch (error_) {
+      logger.error({ err: error_, kind: message.kind }, "a server command failed");
       error = {
         code: "runner_failed",
-        message: failure instanceof Error ? failure.message : String(failure),
+        message: error_ instanceof Error ? error_.message : String(error_),
       };
     }
     this.send(socket, { kind: "command.result", commandId: message.commandId, error });

@@ -1,13 +1,24 @@
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { expect } from "vitest";
+import { expect, it } from "vitest";
 
 import { describeAdapterContract } from "../contract/index.js";
 import { ClaudeCodeAdapter } from "./adapter.js";
 
 /** Transcripts captured from (or built on captures of) Claude Code 2.1.319: see fixtures/README.md. */
-const fixture = (name: string) =>
-  fileURLToPath(new URL(`./fixtures/2.1.319/${name}.jsonl`, import.meta.url));
+const used = new Set<string>();
+const fixture = (name: string) => {
+  const path = fileURLToPath(new URL(`./fixtures/2.1.319/${name}.jsonl`, import.meta.url));
+  used.add(path);
+  return path;
+};
+
+// A missing transcript would make the fake CLI fail its scenario for an unrelated reason.
+it("plays only transcripts that exist", () => {
+  expect(used.size).toBeGreaterThan(0);
+  for (const path of used) expect(existsSync(path), path).toBe(true);
+});
 
 describeAdapterContract({
   name: "claude-code",

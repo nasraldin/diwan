@@ -22,7 +22,7 @@ export function StartRunDialog({
   open,
   onOpenChange,
   runners,
-}: StartRunDialogProps): React.JSX.Element {
+}: Readonly<StartRunDialogProps>): React.JSX.Element {
   const { t } = useT();
   const ids = { machine: useId(), agent: useId(), prompt: useId() };
   const online = runners.filter((runner) => runner.state === "online");
@@ -67,8 +67,8 @@ export function StartRunDialog({
       setTitle("");
       setPrompt("");
       navigate({ page: "run", runId: run.id });
-    } catch (caught) {
-      setError(problemKey(caught));
+    } catch (error_) {
+      setError(problemKey(error_));
     } finally {
       setBusy(false);
     }
@@ -147,11 +147,10 @@ export function StartRunDialog({
             ))}
           </select>
         </div>
-        {online.length === 0 ? (
-          <p className="dw-form-error">{t("start.noMachines")}</p>
-        ) : agents.length === 0 ? (
+        {online.length === 0 && <p className="dw-form-error">{t("start.noMachines")}</p>}
+        {online.length > 0 && agents.length === 0 && (
           <p className="dw-form-error">{t("start.noAgents")}</p>
-        ) : null}
+        )}
         <div className="dw-start-form__folder">
           <TextField
             label={t("start.folder")}

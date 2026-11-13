@@ -40,10 +40,10 @@ export function BrandAurora(): React.JSX.Element {
 export function FlowToolbar({
   layout,
   onLayout,
-}: {
+}: Readonly<{
   layout: FlowLayout;
   onLayout: (layout: FlowLayout) => void;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t, locale, setLocale } = useT();
   return (
     <div className="dw-flow__toolbar">
@@ -68,11 +68,11 @@ export function BrandWindow({
   toolbar,
   footer,
   children,
-}: {
+}: Readonly<{
   toolbar: ReactNode;
   footer: string;
   children: ReactNode;
-}): React.JSX.Element {
+}>): React.JSX.Element {
   return (
     <div className="dw-flow dw-flow--brand">
       <BrandAurora />
@@ -95,7 +95,7 @@ export function GuidedWindow({
   items,
   children,
   page,
-}: {
+}: Readonly<{
   toolbar: ReactNode;
   /** 1–4 ("Setting up · N of 4"). */
   step: number;
@@ -108,7 +108,7 @@ export function GuidedWindow({
   children: ReactNode;
   /** `conversation` or `steps`, for the page's own layout. */
   page: "conversation" | "steps";
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const { t } = useT();
   return (
     <div className="dw-flow dw-flow--guided" data-page={page}>

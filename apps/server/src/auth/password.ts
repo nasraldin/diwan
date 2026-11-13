@@ -27,7 +27,7 @@ function derive(password: string, salt: Buffer, tagLength: number): Promise<Buff
   });
 }
 
-const b64 = (bytes: Buffer): string => bytes.toString("base64").replace(/=+$/, "");
+const b64 = (bytes: Buffer): string => bytes.toString("base64").replaceAll("=", "");
 
 /** Hashes the NFC form of the password as an argon2id PHC string. */
 export async function hashPassword(password: string): Promise<string> {

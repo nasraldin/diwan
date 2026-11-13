@@ -38,7 +38,7 @@ export function CapsuleButton({
   type = "button",
   onClick,
   ...rest
-}: CapsuleButtonProps): React.JSX.Element {
+}: Readonly<CapsuleButtonProps>): React.JSX.Element {
   const click = (event: MouseEvent<HTMLButtonElement>) => {
     if (loading) {
       // Also stops a submit button from submitting its form again.

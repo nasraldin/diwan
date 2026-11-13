@@ -66,7 +66,7 @@ export class EventNotifier {
 
   private wake(): void {
     this.changes += 1;
-    for (const waiter of [...this.waiters]) waiter();
+    for (const waiter of this.waiters) waiter();
   }
 
   private async connect(): Promise<void> {

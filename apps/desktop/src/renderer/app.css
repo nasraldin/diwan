@@ -18,6 +18,9 @@ body {
   isolation: isolate;
   background: var(--dw-bg-canvas);
   --dw-app-sidebar: var(--dw-layout-sidebar-expanded);
+  --dw-app-start: calc(
+    var(--dw-layout-window-inset) + var(--dw-app-sidebar) + var(--dw-layout-content-gutter)
+  );
 }
 .dw-app[data-sidebar="collapsed"] {
   --dw-app-sidebar: var(--dw-layout-sidebar-collapsed);
@@ -25,11 +28,6 @@ body {
 /* The overlay sidebar (narrow windows) floats over the page, which keeps the collapsed width. */
 .dw-app[data-overlay] {
   --dw-app-sidebar: var(--dw-layout-sidebar-collapsed);
-}
-.dw-app {
-  --dw-app-start: calc(
-    var(--dw-layout-window-inset) + var(--dw-app-sidebar) + var(--dw-layout-content-gutter)
-  );
 }
 
 .dw-app-aurora {
@@ -598,6 +596,7 @@ body {
   white-space: nowrap;
 }
 .dw-account__caption {
+  display: block;
   margin: 0;
   color: var(--dw-text-secondary);
   font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);

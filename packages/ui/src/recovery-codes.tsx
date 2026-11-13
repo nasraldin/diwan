@@ -28,7 +28,7 @@ export function RecoveryCodes({
   onDownload,
   onCopy,
   className,
-}: RecoveryCodesProps): React.JSX.Element {
+}: Readonly<RecoveryCodesProps>): React.JSX.Element {
   return (
     <div className={cx("dw-recovery-codes", className)} dir="ltr">
       <ol className="dw-recovery-codes__list" aria-label={label}>

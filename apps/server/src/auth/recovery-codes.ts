@@ -21,7 +21,11 @@ export function newRecoveryCodes(): string[] {
 
 /** Accepts any case, spaces and hyphens; O reads as 0 and I or L as 1. Returns null if invalid. */
 export function normaliseRecoveryCode(input: string): string | null {
-  const chars = input.toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  const chars = input
+    .toUpperCase()
+    .replaceAll(/[\s-]/g, "")
+    .replaceAll("O", "0")
+    .replaceAll(/[IL]/g, "1");
   if (!new RegExp(`^[${ALPHABET}]{${String(CODE_CHARS)}}$`).test(chars)) return null;
   return `${chars.slice(0, 5)}-${chars.slice(5)}`;
 }

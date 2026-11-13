@@ -24,7 +24,7 @@ export function ColourSwatch<T extends string>({
   className,
   colour,
   label,
-}: ColourSwatchProps<T>): React.JSX.Element {
+}: Readonly<ColourSwatchProps<T>>): React.JSX.Element {
   return (
     <label
       className={cx("dw-colour-swatch", className)}

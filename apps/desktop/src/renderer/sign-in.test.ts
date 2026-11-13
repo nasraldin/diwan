@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 // sign-in.tsx reaches the preload bridge when it loads; the reducer under test never calls it.
 vi.stubGlobal("window", { diwan: {} });
-const { initialSignInState, signInReducer } = await import("./sign-in.js");
+const { escapeMode, initialSignInState, signInReducer } = await import("./sign-in.js");
 type State = ReturnType<typeof initialSignInState>;
 
 const NOW = 1_000_000;
@@ -198,5 +198,24 @@ describe("S12 Sign in state", () => {
     // Leaving the password (for a recovery code) asks for both again when coming back.
     const away = signInReducer(wrong, { type: "mode", mode: "recovery" });
     expect(signInReducer(away, { type: "mode", mode: "password" }).twoStep).toBe(false);
+  });
+});
+
+describe("S12 Sign in: Esc goes back", () => {
+  it("goes from the recovery code to Touch ID, or to the password without Touch ID", () => {
+    expect(escapeMode("recovery", true, false, "Escape")).toBe("touchId");
+    expect(escapeMode("recovery", false, false, "Escape")).toBe("password");
+    expect(escapeMode("recovery", null, false, "Escape")).toBe("password");
+  });
+
+  it("goes from the password to Touch ID only when this Mac has it", () => {
+    expect(escapeMode("password", true, false, "Escape")).toBe("touchId");
+    expect(escapeMode("password", false, false, "Escape")).toBeNull();
+  });
+
+  it("does nothing on Touch ID, while an attempt is waiting, or for another key", () => {
+    expect(escapeMode("touchId", true, false, "Escape")).toBeNull();
+    expect(escapeMode("recovery", true, true, "Escape")).toBeNull();
+    expect(escapeMode("recovery", true, false, "Enter")).toBeNull();
   });
 });

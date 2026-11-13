@@ -1,5 +1,12 @@
 import { type Locale, createI18n, direction, intlLocale } from "@diwan/i18n";
-import { type ReactNode, createContext, useCallback, useContext, useMemo, useState } from "react";
+import {
+  type PropsWithChildren,
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 
 import { desktop } from "./bridge.js";
 
@@ -33,19 +40,20 @@ export function I18nProvider({
   initial,
   instances,
   children,
-}: {
-  initial: Locale;
-  instances: Record<Locale, I18n>;
-  children: ReactNode;
-}): React.JSX.Element {
-  const [locale, setCurrent] = useState<Locale>(() => {
+}: Readonly<
+  PropsWithChildren<{
+    initial: Locale;
+    instances: Record<Locale, I18n>;
+  }>
+>): React.JSX.Element {
+  const [locale, setLocale] = useState<Locale>(() => {
     applyDocument(initial);
     return initial;
   });
-  const setLocale = useCallback(async (next: Locale) => {
+  const changeLocale = useCallback(async (next: Locale) => {
     const saved = await desktop.preferences.setLocale(next);
     applyDocument(saved.locale);
-    setCurrent(saved.locale);
+    setLocale(saved.locale);
   }, []);
   const value = useMemo<Translator>(() => {
     const instance = instances[locale];
@@ -54,9 +62,9 @@ export function I18nProvider({
       dir: direction(locale),
       intl: intlLocale(locale),
       t: (key, values) => instance.t(key, values ?? {}),
-      setLocale,
+      setLocale: changeLocale,
     };
-  }, [locale, instances, setLocale]);
+  }, [locale, instances, changeLocale]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

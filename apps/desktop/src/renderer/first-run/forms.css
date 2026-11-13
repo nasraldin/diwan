@@ -74,6 +74,7 @@
   text-transform: uppercase;
 }
 .dw-fr-caption {
+  display: block;
   margin: 0;
   color: var(--dw-text-tertiary);
   font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
@@ -132,6 +133,7 @@
   }
 }
 .dw-fr-touch__waiting {
+  display: block;
   margin: 0;
   color: var(--dw-text-accent);
   font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
@@ -221,6 +223,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: none;
 }
 .dw-fr-chips__label {
   color: var(--dw-text-secondary);

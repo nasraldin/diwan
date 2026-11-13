@@ -26,7 +26,7 @@ export function Avatar({
   size = "MD",
   initial,
   className,
-}: AvatarProps): React.JSX.Element {
+}: Readonly<AvatarProps>): React.JSX.Element {
   return (
     <span
       className={cx("dw-avatar", className)}

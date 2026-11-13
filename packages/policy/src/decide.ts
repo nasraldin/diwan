@@ -204,14 +204,19 @@ interface Baseline {
   readonly locked: boolean;
 }
 
+function compareRuleIds(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
 /** Locked rules beat unlocked ones; then the strictest mode; then the lowest rule id. */
 function pick(candidates: readonly Candidate[]): Candidate | undefined {
   const locked = candidates.filter((candidate) => candidate.locked);
   const pool = locked.length > 0 ? locked : candidates;
   return [...pool].sort(
     (a, b) =>
-      strictness(b.rule.mode) - strictness(a.rule.mode) ||
-      (a.rule.id < b.rule.id ? -1 : a.rule.id > b.rule.id ? 1 : 0),
+      strictness(b.rule.mode) - strictness(a.rule.mode) || compareRuleIds(a.rule.id, b.rule.id),
   )[0];
 }
 
@@ -322,18 +327,15 @@ export function decide(action: unknown, context: unknown, rules: unknown): Decis
   return evaluate(entry, parsedContext.data, parsedRules.data);
 }
 
-function evaluate(
-  entry: ActionCatalogEntry,
-  context: ActionContext,
+function collectCandidates(
+  action: string,
   rules: readonly PolicyRule[],
-): Decision {
-  const action = entry.id;
-  const base = catalogBaseline(entry, context);
-  const risk = raise(base.risk, context.risk);
-  const floor = entry.minimumMode;
-  const present = contextLevels(context);
-  const levels = SCOPE_LEVELS.filter((level) => present.has(level));
-
+  present: ReadonlyMap<ScopeLevel, string | null>,
+  context: ActionContext,
+  risk: Risk,
+  base: Baseline,
+  floor: AutonomyMode | undefined,
+): { candidates: Candidate[]; ignored: Ignored[] } {
   const candidates: Candidate[] = [];
   const ignored: Ignored[] = [];
   for (const rule of rules) {
@@ -358,23 +360,28 @@ function evaluate(
       candidates.push(candidate);
     }
   }
+  return { candidates, ignored };
+}
 
-  // Unknown facts never loosen: the answer must be at least as strict as it would be for any
-  // value the unknown facts could take. Each unsure rule may match or not, so every combination
-  // is resolved and the strictest wins (ties: the one assuming the fewest rules). Facts can be
-  // correlated, so some combinations can't happen; checking them anyway only errs on the strict side.
+/**
+ * Unknown facts never loosen: every combination of unsure rules is resolved and the strictest
+ * wins (ties: fewest assumed). Checking impossible combinations only errs on the strict side.
+ */
+function resolveStrictest(
+  levels: readonly ScopeLevel[],
+  base: Baseline,
+  candidates: readonly Candidate[],
+): Resolution | "undecidable" {
   const certain = candidates.filter((candidate) => candidate.certain);
   const unsure = candidates
     .filter((candidate) => !candidate.certain)
-    .sort((a, b) => (a.rule.id < b.rule.id ? -1 : a.rule.id > b.rule.id ? 1 : 0));
-  if (unsure.length > MAX_UNSURE_RULES) {
-    return refuse(entry.id, "undecidable", "policy.refusal.undecidable", [], risk);
-  }
+    .sort((a, b) => compareRuleIds(a.rule.id, b.rule.id));
+  if (unsure.length > MAX_UNSURE_RULES) return "undecidable";
   let final = resolve(levels, base, certain);
   let finalStrictness = strictness(final.values.get(final.effective)?.mode ?? base.mode);
   let finalAssumed = 0;
   for (let mask = 1; mask < 2 ** unsure.length; mask += 1) {
-    const assumed = unsure.filter((_, index) => (mask & (1 << index)) !== 0);
+    const assumed = unsure.filter((_, i) => (mask & (1 << i)) !== 0);
     const option = resolve(levels, base, [...certain, ...assumed]);
     const optionStrictness = strictness(option.values.get(option.effective)?.mode ?? base.mode);
     if (
@@ -386,35 +393,41 @@ function evaluate(
       finalAssumed = assumed.length;
     }
   }
+  return final;
+}
 
-  const effectiveValue = final.values.get(final.effective) ?? {
-    mode: base.mode,
-    locked: base.locked,
-    candidate: null,
-  };
-  const scopeOf = (level: ScopeLevel): Scope => ({ level, refId: present.get(level) ?? null });
+function rowStatus(level: ScopeLevel, value: LevelValue | undefined, final: Resolution): RowStatus {
+  if (value === undefined) return "none";
+  if (level === final.effective) return "effective";
+  if (final.lockedLevel !== null && levelIndex(level) > levelIndex(final.lockedLevel)) {
+    return "ignoredLocked";
+  }
+  return "overridden";
+}
 
+function buildChain(
+  levels: readonly ScopeLevel[],
+  final: Resolution,
+  ignored: readonly Ignored[],
+  scopeOf: (level: ScopeLevel) => Scope,
+): ChainRow[] {
   const chain: ChainRow[] = [];
   for (const level of levels) {
     const value = final.values.get(level);
-    let status: RowStatus = "none";
-    if (value !== undefined) {
-      if (level === final.effective) status = "effective";
-      else if (final.lockedLevel !== null && levelIndex(level) > levelIndex(final.lockedLevel)) {
-        status = "ignoredLocked";
-      } else status = "overridden";
-    }
+    const status = rowStatus(level, value, final);
     const skipped = ignored
       .filter((item) => item.candidate.rule.scope.level === level)
       .sort((a, b) => (a.candidate.rule.id < b.candidate.rule.id ? -1 : 1));
     // A level whose only rules were ignored shows them instead of an empty row.
     if (value !== undefined || skipped.length === 0) {
+      let source: "catalog" | "rule" | null = null;
+      if (value !== undefined) source = value.candidate === null ? "catalog" : "rule";
       chain.push({
         scope: scopeOf(level),
         mode: value?.mode ?? null,
         ruleId: value?.candidate?.rule.id ?? null,
         locked: value?.locked ?? false,
-        source: value === undefined ? null : value.candidate === null ? "catalog" : "rule",
+        source,
         status,
         assumed: value?.candidate?.certain === false ? value.candidate.unsure : [],
       });
@@ -431,20 +444,61 @@ function evaluate(
       });
     }
   }
+  return chain;
+}
 
-  let lock: Lock | null = null;
-  if (final.lockedLevel !== null) {
-    const locking = final.values.get(final.lockedLevel)?.candidate?.rule;
-    // A lock kept from the catalog (a stricter rule from an approval) is still the catalog's.
-    const lockingRule = locking?.locked === true ? locking : null;
-    lock = {
-      scope: scopeOf(final.lockedLevel),
-      source: lockingRule === null ? "catalog" : "rule",
-      ruleId: lockingRule?.id ?? null,
-      lockedAt: lockingRule?.createdAt ?? null,
-      lockedOn: lockingRule === null ? null : localDate(lockingRule.createdAt, context.timeZone),
-    };
+function buildLock(
+  final: Resolution,
+  scopeOf: (level: ScopeLevel) => Scope,
+  timeZone: string,
+): Lock | null {
+  if (final.lockedLevel === null) return null;
+  const locking = final.values.get(final.lockedLevel)?.candidate?.rule;
+  // A lock kept from the catalog (a stricter rule from an approval) is still the catalog's.
+  const lockingRule = locking?.locked === true ? locking : null;
+  return {
+    scope: scopeOf(final.lockedLevel),
+    source: lockingRule === null ? "catalog" : "rule",
+    ruleId: lockingRule?.id ?? null,
+    lockedAt: lockingRule?.createdAt ?? null,
+    lockedOn: lockingRule === null ? null : localDate(lockingRule.createdAt, timeZone),
+  };
+}
+
+function evaluate(
+  entry: ActionCatalogEntry,
+  context: ActionContext,
+  rules: readonly PolicyRule[],
+): Decision {
+  const action = entry.id;
+  const base = catalogBaseline(entry, context);
+  const risk = raise(base.risk, context.risk);
+  const floor = entry.minimumMode;
+  const present = contextLevels(context);
+  const levels = SCOPE_LEVELS.filter((level) => present.has(level));
+
+  const { candidates, ignored } = collectCandidates(
+    action,
+    rules,
+    present,
+    context,
+    risk,
+    base,
+    floor,
+  );
+  const final = resolveStrictest(levels, base, candidates);
+  if (final === "undecidable") {
+    return refuse(entry.id, "undecidable", "policy.refusal.undecidable", [], risk);
   }
+
+  const effectiveValue = final.values.get(final.effective) ?? {
+    mode: base.mode,
+    locked: base.locked,
+    candidate: null,
+  };
+  const scopeOf = (level: ScopeLevel): Scope => ({ level, refId: present.get(level) ?? null });
+  const chain = buildChain(levels, final, ignored, scopeOf);
+  const lock = buildLock(final, scopeOf, context.timeZone);
 
   const effectiveRule = effectiveValue.candidate?.rule ?? null;
   return {

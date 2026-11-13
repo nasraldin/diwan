@@ -35,7 +35,7 @@ export function RadioGroup({
   labelledBy,
   children,
   className,
-}: RadioGroupProps): React.JSX.Element {
+}: Readonly<RadioGroupProps>): React.JSX.Element {
   return (
     <div
       role="radiogroup"
@@ -49,6 +49,9 @@ export function RadioGroup({
 }
 
 /** *Choice Card* row: cards side by side, equal height, wrapping when the column is narrow. */
-export function ChoiceCardGroup({ className, ...rest }: RadioGroupProps): React.JSX.Element {
+export function ChoiceCardGroup({
+  className,
+  ...rest
+}: Readonly<RadioGroupProps>): React.JSX.Element {
   return <RadioGroup className={cx("dw-choice-card-group", className)} {...rest} />;
 }

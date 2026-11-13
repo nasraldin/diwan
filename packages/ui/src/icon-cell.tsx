@@ -23,7 +23,7 @@ export function IconCell<T extends string>({
   className,
   icon,
   label,
-}: IconCellProps<T>): React.JSX.Element {
+}: Readonly<IconCellProps<T>>): React.JSX.Element {
   return (
     <label
       className={cx("dw-icon-cell", className)}

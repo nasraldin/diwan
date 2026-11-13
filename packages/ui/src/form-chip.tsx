@@ -31,7 +31,7 @@ export function Chip({
   removeLabel,
   disabled,
   className,
-}: ChipProps): React.JSX.Element {
+}: Readonly<ChipProps>): React.JSX.Element {
   if (type === "Suggested") {
     return (
       <button

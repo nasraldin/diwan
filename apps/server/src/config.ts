@@ -163,6 +163,12 @@ export function loadSecretKey(path: string): Buffer {
   return key;
 }
 
+/** Code-unit order: the same on every machine, whatever its locale. */
+const byCodeUnit = (left: string, right: string): number => {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+};
+
 /** Reads the server configuration from environment variables (`.env.example` lists them). */
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ServerConfig {
   // An empty value (`DIWAN_PORT=` copied from .env.example) means "not set": use the default.
@@ -170,7 +176,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
   const parsed = Environment.safeParse(set);
   if (!parsed.success) {
     const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
-    throw new ConfigError(names.sort());
+    throw new ConfigError(names.toSorted(byCodeUnit));
   }
   const {
     DATABASE_URL,

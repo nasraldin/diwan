@@ -14,7 +14,12 @@ import {
 import { AgentProcess, type ExitStatus, ProcessGroupError } from "../process.js";
 import { LineAssembler, LogJoiner } from "./lines.js";
 import { type ClaudeSession, prepareSession } from "./session.js";
-import { answerInput, ClaudeTranslator, type PendingQuestion } from "./translate.js";
+import {
+  answerInput,
+  ClaudeTranslator,
+  type Effect as ClaudeEffect,
+  type PendingQuestion,
+} from "./translate.js";
 import {
   ClaudeCodeVersionError,
   isSupportedClaudeCode,
@@ -230,6 +235,145 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     return run;
   }
 
+  private *finishClaude(
+    run: ClaudeRun,
+    outcome: Outcome,
+    status: ExitStatus,
+  ): Generator<AdapterEvent, void, undefined> {
+    if (stopping(run)) {
+      yield { type: "finished", payload: { outcome: "cancelled" } };
+      return;
+    }
+    if (outcome.limited || pausing(run)) {
+      // Paused (owner, shutdown, outbox) or rate-limited: no `finished`; the run continues
+      // later from its checkpoint (docs/06 §5).
+      return;
+    }
+    if (outcome.failed) {
+      yield { type: "finished", payload: { outcome: "failed" } };
+      return;
+    }
+    if (outcome.turnOk && status.code === 0) {
+      yield { type: "finished", payload: { outcome: "succeeded" } };
+      return;
+    }
+    yield {
+      type: "error",
+      payload: { message: exitText(status, outcome), retryable: true, code: null },
+    };
+    yield { type: "finished", payload: { outcome: "failed" } };
+  }
+
+  private async *prepareClaude(
+    run: ClaudeRun,
+  ): AsyncGenerator<AdapterEvent, { version: string; session: ClaudeSession } | null, undefined> {
+    const { context } = run;
+    if (stopping(run)) {
+      yield { type: "finished", payload: { outcome: "cancelled" } };
+      return null;
+    }
+    if (pausing(run)) return null;
+
+    let probe: Probe;
+    try {
+      probe = await this.probeVersion(run);
+    } catch (error) {
+      yield* this.notStarted(error);
+      return null;
+    }
+    if (stopping(run)) {
+      yield { type: "finished", payload: { outcome: "cancelled" } };
+      return null;
+    }
+    if (pausing(run)) return null;
+    if ("timedOut" in probe) {
+      yield {
+        type: "error",
+        payload: {
+          message: `\`claude --version\` didn’t answer within ${String(this.probeTimeoutMs / 1000)} s, so the run didn’t start. Check that Claude Code starts in a terminal on this machine, then retry the run.`,
+          retryable: true,
+          code: null,
+        },
+      };
+      yield { type: "finished", payload: { outcome: "failed" } };
+      return null;
+    }
+    const { version } = probe;
+    if (version === null || !isSupportedClaudeCode(version)) {
+      yield {
+        type: "error",
+        payload: {
+          message: new ClaudeCodeVersionError(version).message,
+          retryable: false,
+          code: null,
+        },
+      };
+      yield { type: "finished", payload: { outcome: "failed" } };
+      return null;
+    }
+
+    let session: ClaudeSession;
+    try {
+      session = await prepareSession(context.workdir, run.spec.runId);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      yield {
+        type: "error",
+        payload: {
+          message: `Diwan couldn’t prepare Claude Code’s settings for this run (${reason}). Check that the temporary folder is writable, then retry the run.`,
+          retryable: true,
+          code: null,
+        },
+      };
+      yield { type: "finished", payload: { outcome: "failed" } };
+      return null;
+    }
+    run.session = session;
+    return { version, session };
+  }
+
+  /** Writes whole lines to the run log, and keeps a redacted tail of stderr for errors. */
+  private async writeClaudeLog(
+    context: ClaudeRun["context"],
+    outcome: Outcome,
+    stream: OutputStream,
+    texts: readonly string[],
+  ): Promise<void> {
+    for (const text of texts) {
+      await context.output(stream, text);
+      if (stream !== "stderr") continue;
+      // The excerpt goes into an event: redact the whole line first, then cut the
+      // redacted text (a cut through a secret would leave a fragment redaction can't see).
+      outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
+      if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
+    }
+  }
+
+  /** Streams Claude Code's output into adapter events, each line's events as it is handled. */
+  private async *pumpClaude(
+    run: ClaudeRun,
+    agent: AgentProcess,
+    translator: ClaudeTranslator,
+    outcome: Outcome,
+  ): AsyncGenerator<AdapterEvent> {
+    const { context } = run;
+    const lines = new LineAssembler();
+    // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
+    const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
+    for await (const piece of agent.output()) {
+      await this.writeClaudeLog(context, outcome, piece.stream, log[piece.stream].push(piece));
+      if (piece.stream === "stderr") continue;
+      for (const line of lines.push(piece)) {
+        yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
+      }
+    }
+    await this.writeClaudeLog(context, outcome, "stdout", log.stdout.flush());
+    await this.writeClaudeLog(context, outcome, "stderr", log.stderr.flush());
+    for (const line of lines.flush()) {
+      yield* await this.handle(run, translator, parse(line.text), outcome);
+    }
+  }
+
   private async *events(run: ClaudeRun): AsyncGenerator<AdapterEvent> {
     const { context } = run;
     const onAbort = () => {
@@ -238,67 +382,9 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     };
     context.signal.addEventListener("abort", onAbort, { once: true });
     try {
-      if (stopping(run)) {
-        yield { type: "finished", payload: { outcome: "cancelled" } };
-        return;
-      }
-      if (pausing(run)) return;
-
-      let probe: Probe;
-      try {
-        probe = await this.probeVersion(run);
-      } catch (error) {
-        yield* this.notStarted(error);
-        return;
-      }
-      if (stopping(run)) {
-        yield { type: "finished", payload: { outcome: "cancelled" } };
-        return;
-      }
-      if (pausing(run)) return;
-      if ("timedOut" in probe) {
-        yield {
-          type: "error",
-          payload: {
-            message: `\`claude --version\` didn’t answer within ${String(this.probeTimeoutMs / 1000)} s, so the run didn’t start. Check that Claude Code starts in a terminal on this machine, then retry the run.`,
-            retryable: true,
-            code: null,
-          },
-        };
-        yield { type: "finished", payload: { outcome: "failed" } };
-        return;
-      }
-      const { version } = probe;
-      if (version === null || !isSupportedClaudeCode(version)) {
-        yield {
-          type: "error",
-          payload: {
-            message: new ClaudeCodeVersionError(version).message,
-            retryable: false,
-            code: null,
-          },
-        };
-        yield { type: "finished", payload: { outcome: "failed" } };
-        return;
-      }
-
-      let session: ClaudeSession;
-      try {
-        session = await prepareSession(context.workdir, run.spec.runId);
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error);
-        yield {
-          type: "error",
-          payload: {
-            message: `Diwan couldn’t prepare Claude Code’s settings for this run (${reason}). Check that the temporary folder is writable, then retry the run.`,
-            retryable: true,
-            code: null,
-          },
-        };
-        yield { type: "finished", payload: { outcome: "failed" } };
-        return;
-      }
-      run.session = session;
+      const prepared = yield* this.prepareClaude(run);
+      if (prepared === null) return;
+      const { version, session } = prepared;
       // A stop or pause can land during any await above: check again right before the start.
       if (stopping(run)) {
         yield { type: "finished", payload: { outcome: "cancelled" } };
@@ -342,54 +428,12 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         await realpath(context.workdir).catch(() => context.workdir),
       ];
       const translator = new ClaudeTranslator(workdirs);
-      const lines = new LineAssembler();
-      // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
-      const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-      const write = async (stream: OutputStream, texts: string[]) => {
-        for (const text of texts) {
-          await context.output(stream, text);
-          if (stream === "stderr") {
-            // The excerpt goes into an event: redact the whole line first, then cut the
-            // redacted text (a cut through a secret would leave a fragment redaction can't see).
-            outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
-            if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
-          }
-        }
-      };
-      for await (const piece of agent.output()) {
-        await write(piece.stream, log[piece.stream].push(piece));
-        if (piece.stream === "stderr") continue;
-        for (const line of lines.push(piece)) {
-          yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
-        }
-      }
-      await write("stdout", log.stdout.flush());
-      await write("stderr", log.stderr.flush());
-      for (const line of lines.flush()) {
-        yield* await this.handle(run, translator, parse(line.text), outcome);
-      }
+      yield* this.pumpClaude(run, agent, translator, outcome);
       run.inputOpen = false;
       const status = await agent.exited;
       // The run counts as ended only once everything it started is gone.
       await this.terminate(agent);
-
-      if (stopping(run)) {
-        yield { type: "finished", payload: { outcome: "cancelled" } };
-      } else if (outcome.limited || pausing(run)) {
-        // Paused (owner, shutdown, outbox) or rate-limited: no `finished`; the run continues
-        // later from its checkpoint (docs/06 §5).
-        return;
-      } else if (outcome.failed) {
-        yield { type: "finished", payload: { outcome: "failed" } };
-      } else if (outcome.turnOk && status.code === 0) {
-        yield { type: "finished", payload: { outcome: "succeeded" } };
-      } else {
-        yield {
-          type: "error",
-          payload: { message: exitText(status, outcome), retryable: true, code: null },
-        };
-        yield { type: "finished", payload: { outcome: "failed" } };
-      }
+      yield* this.finishClaude(run, outcome, status);
     } finally {
       context.signal.removeEventListener("abort", onAbort);
       run.inputOpen = false;
@@ -408,70 +452,81 @@ export class ClaudeCodeAdapter implements AgentAdapter {
   ): Promise<AdapterEvent[]> {
     const events: AdapterEvent[] = [];
     for (const effect of translator.handle(message)) {
-      switch (effect.kind) {
-        case "event":
-          events.push(effect.event);
-          break;
-        case "deny":
-          // After an interrupt stdin is closed and Claude Code is ending the turn anyway.
-          await this.quietly(run, () =>
-            this.respond(run, effect.requestId, {
-              behavior: "deny",
-              message: effect.message,
-              ...(effect.toolUseId === undefined ? {} : { toolUseID: effect.toolUseId }),
-            }),
-          );
-          break;
-        case "ask":
-          run.questions.push(effect.question);
-          break;
-        case "withdrawn":
-          run.questions = run.questions.filter(
-            (question) => question.requestId !== effect.requestId,
-          );
-          break;
-        case "rateLimited":
-          outcome.limited = true;
-          this.endInput(run);
-          break;
-        case "turnEnded":
-          // An interrupted turn (pause, stop) ends in an error result; that is expected.
-          if (effect.failure !== undefined && !run.stopping && !run.pausing && !outcome.limited) {
-            outcome.failed = true;
-            events.push({ type: "error", payload: { ...effect.failure, code: null } });
-          }
-          outcome.turnOk = effect.failure === undefined;
-          // The task's conversation is one turn (plus answers inside it): once it ends, close
-          // stdin so Claude Code finishes any background work and exits.
-          if (run.questions.length === 0) this.endInput(run);
-          break;
-        case "version":
-          if (!isSupportedClaudeCode(effect.version) && !outcome.failed) {
-            // The executable changed between the probe and the start.
-            outcome.failed = true;
-            events.push({
-              type: "error",
-              payload: {
-                message: new ClaudeCodeVersionError(effect.version).message,
-                retryable: false,
-                code: null,
-              },
-            });
-            this.interrupt(run);
-          }
-          break;
-      }
+      await this.applyEffect(run, effect, outcome, events);
     }
     return events;
+  }
+
+  /** Applies one effect of a message, in order; events it makes go to `events`. */
+  private async applyEffect(
+    run: ClaudeRun,
+    effect: ClaudeEffect,
+    outcome: Outcome,
+    events: AdapterEvent[],
+  ): Promise<void> {
+    switch (effect.kind) {
+      case "event":
+        events.push(effect.event);
+        break;
+      case "deny":
+        // After an interrupt stdin is closed and Claude Code is ending the turn anyway.
+        await this.quietly(run, () =>
+          this.respond(run, effect.requestId, {
+            behavior: "deny",
+            message: effect.message,
+            ...(effect.toolUseId === undefined ? {} : { toolUseID: effect.toolUseId }),
+          }),
+        );
+        break;
+      case "ask":
+        run.questions.push(effect.question);
+        break;
+      case "withdrawn":
+        run.questions = run.questions.filter((question) => question.requestId !== effect.requestId);
+        break;
+      case "rateLimited":
+        outcome.limited = true;
+        this.endInput(run);
+        break;
+      case "turnEnded":
+        // An interrupted turn (pause, stop) ends in an error result; that is expected.
+        if (effect.failure !== undefined && !run.stopping && !run.pausing && !outcome.limited) {
+          outcome.failed = true;
+          events.push({ type: "error", payload: { ...effect.failure, code: null } });
+        }
+        outcome.turnOk = effect.failure === undefined;
+        // The task's conversation is one turn (plus answers inside it): once it ends, close
+        // stdin so Claude Code finishes any background work and exits.
+        if (run.questions.length === 0) this.endInput(run);
+        break;
+      case "version":
+        if (!isSupportedClaudeCode(effect.version) && !outcome.failed) {
+          // The executable changed between the probe and the start.
+          outcome.failed = true;
+          events.push({
+            type: "error",
+            payload: {
+              message: new ClaudeCodeVersionError(effect.version).message,
+              retryable: false,
+              code: null,
+            },
+          });
+          this.interrupt(run);
+        }
+        break;
+    }
   }
 
   /** The error and `finished { failed }` for a CLI that could not be started at all. */
   private *notStarted(error: unknown): Generator<AdapterEvent> {
     const code = (error as NodeJS.ErrnoException).code;
-    const message =
-      code === "ENOENT" || code === "EACCES"
-        ? `Claude Code isn’t installed on this machine, or \`${this.executable}\` can’t be run (${code}). Install Claude Code ${SUPPORTED_CLAUDE_CODE.min} or a later ${SUPPORTED_CLAUDE_CODE.min.split(".").slice(0, 2).join(".")} version, check that \`claude --version\` works in a terminal, then run the task again.`
-        : `Claude Code couldn’t be started: ${error instanceof Error ? error.message : String(error)}`;
+    let message: string;
+    if (code === "ENOENT" || code === "EACCES") {
+      message = `Claude Code isn’t installed on this machine, or \`${this.executable}\` can’t be run (${code}). Install Claude Code ${SUPPORTED_CLAUDE_CODE.min} or a later ${SUPPORTED_CLAUDE_CODE.min.split(".").slice(0, 2).join(".")} version, check that \`claude --version\` works in a terminal, then run the task again.`;
+    } else {
+      const detail = error instanceof Error ? error.message : String(error);
+      message = `Claude Code couldn’t be started: ${detail}`;
+    }
     yield { type: "error", payload: { message, retryable: false, code: null } };
     yield { type: "finished", payload: { outcome: "failed" } };
   }
@@ -518,11 +573,11 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       let output = "";
       const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
       for await (const line of probe.output()) {
-        for (const text of log[line.stream].push(line)) await context.output(line.stream, text);
+        for (const chunk of log[line.stream].push(line)) await context.output(line.stream, chunk);
         if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
       }
       for (const stream of ["stdout", "stderr"] as const) {
-        for (const text of log[stream].flush()) await context.output(stream, text);
+        for (const chunk of log[stream].flush()) await context.output(stream, chunk);
       }
       const status = await probe.exited;
       if (clock.late) return { timedOut: true };
