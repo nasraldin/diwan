@@ -255,7 +255,10 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
       cleanup.push(() => run.dispose());
       const events = await run.rest();
       expect(events).toEqual([
-        { type: "error", payload: { message: expect.any(String) as string, retryable: false } },
+        {
+          type: "error",
+          payload: { message: expect.any(String) as string, retryable: false, code: null },
+        },
         { type: "finished", payload: { outcome: "failed" } },
       ]);
       const info = await adapter.detect();

@@ -118,7 +118,7 @@ describe("Arabic copy (docs/19 §4)", () => {
     it("avoids the calques in docs/19 §4", () => {
       expect(ar).not.toMatch(/(^|\s)قم\s?ب/);
       expect(ar).not.toMatch(/(^|\s)يتم(ّ)?\s/);
-      expect(ar).not.toMatch(/الالتزام|كخيار|بدل\s/);
+      expect(ar).not.toMatch(/الالتزام|كخيار|بدل\s|الشحن|يحتاجني/);
     });
   });
 });
@@ -133,8 +133,13 @@ describe("English copy (docs/19 §3)", () => {
 
     it("avoids the words docs/19 lists", () => {
       expect(en).not.toMatch(
-        /\b(invalid|oops|successfully|seamlessly|simply|utili[sz]e|leverage|functionality|kindly|in order to|please note|error occurred)\b/i,
+        /\b(invalid|oops|successfully|seamlessly|simply|powerful|utili[sz]e|leverage|functionality|kindly|in order to|please note|error occurred)\b/i,
       );
+    });
+
+    it("is not one of the button labels docs/19 §3 rules out", () => {
+      expect(en.trim()).not.toMatch(/^(ok|okay|submit|yes)$/i);
+      expect(en).not.toMatch(/\bclick here\b/i);
     });
 
     it("is British English", () => {

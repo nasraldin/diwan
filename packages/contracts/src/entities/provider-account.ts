@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ValidationMessage as M } from "../messages.js";
 import { Duration, Id, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 
@@ -48,13 +49,38 @@ const providerAccountFields = {
     .describe("The machine whose signed-in CLI this is; set only for localCli"),
 };
 
+/** `runnerId` names the machine of a `localCli` account, and only of one (docs/04 §2). */
+const machineMatchesKind = (account: { kind: ProviderAccountKind; runnerId: string | null }) =>
+  (account.kind === "localCli") === (account.runnerId !== null);
+const machineMessage = { message: M.localCliAccount, path: ["runnerId"] };
+
+/**
+ * A `localCli` account's reference names the CLI's own sign-in on its machine:
+ * `localCli:<runnerId>/<tool>` (docs/04 §2).
+ */
+const secretRefMatchesKind = (account: {
+  kind: ProviderAccountKind;
+  runnerId: string | null;
+  secretRef: string;
+}) =>
+  account.kind !== "localCli" ||
+  (account.runnerId !== null &&
+    account.secretRef.startsWith(`localCli:${account.runnerId}/`) &&
+    /^[a-z][a-z0-9-]*$/.test(account.secretRef.slice(`localCli:${account.runnerId}/`.length)));
+
 /** A provider account as the server stores it, with its keychain reference. */
-export const ProviderAccountRecord = z.object({
-  ...providerAccountFields,
-  secretRef: z.string().min(1).describe("Points to the runner keychain, never the secret"),
-});
+export const ProviderAccountRecord = z
+  .object({
+    ...providerAccountFields,
+    secretRef: z.string().min(1).describe("Points to the runner keychain, never the secret"),
+  })
+  .refine(machineMatchesKind, machineMessage)
+  .refine(secretRefMatchesKind, { message: M.localCliAccount, path: ["secretRef"] });
 export type ProviderAccountRecord = z.infer<typeof ProviderAccountRecord>;
 
 /** A provider account as clients see it: no keychain reference. */
-export const ProviderAccount = publish(z.object(providerAccountFields), "ProviderAccount");
+export const ProviderAccount = publish(
+  z.object(providerAccountFields).refine(machineMatchesKind, machineMessage),
+  "ProviderAccount",
+);
 export type ProviderAccount = z.infer<typeof ProviderAccount>;

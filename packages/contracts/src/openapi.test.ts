@@ -5,6 +5,9 @@ import { describe, expect, it } from "vitest";
 import manifest from "../package.json" with { type: "json" };
 import {
   OPENAPI_VERSION,
+  type RouteDefinition,
+  apiRegistry,
+  apiRoutes,
   buildOpenApiDocument,
   publishedIds,
   serialiseOpenApiDocument,
@@ -165,8 +168,19 @@ describe("OpenAPI document", () => {
     ).toEqual([]);
   });
 
-  it("keeps objects open so new fields do not break older clients", () => {
-    expect(JSON.stringify(schemas)).not.toContain('"additionalProperties":false');
+  it("closes request bodies and keeps every other object open (docs/04 §5)", () => {
+    const bodies = new Set(
+      (apiRoutes as readonly RouteDefinition[]).flatMap((route) =>
+        route.body === undefined ? [] : [apiRegistry.get(route.body)?.id],
+      ),
+    );
+    expect(bodies.size).toBeGreaterThan(0);
+    for (const [id, schema] of Object.entries(schemas)) {
+      // A client sends only what the server knows; the server may add fields older clients skip.
+      expect(schema["additionalProperties"] === false, id).toBe(bodies.has(id));
+      const nested = Object.entries(schema).filter(([key]) => key !== "additionalProperties");
+      expect(JSON.stringify(nested), id).not.toContain('"additionalProperties":false');
+    }
   });
 
   it("matches the committed openapi/openapi.json (run `pnpm --filter @diwan/contracts openapi`)", () => {

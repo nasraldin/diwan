@@ -25,8 +25,9 @@ const COMPONENT_PREFIX = "#/components/schemas/";
 
 /**
  * Builds the OpenAPI 3.1 document from every schema published with `publish()`.
- * OpenAPI 3.1 schemas are JSON Schema 2020-12, which Zod emits natively. Objects stay open
- * (no `additionalProperties: false`) so older clients keep working when fields are added.
+ * OpenAPI 3.1 schemas are JSON Schema 2020-12, which Zod emits natively. Request bodies are
+ * closed (`additionalProperties: false`): the server refuses a key it does not know. Every
+ * other object stays open, so older clients keep working when the server adds fields.
  * `paths` lists every route in `apiRoutes`; every route that is not public carries
  * `security: [{ bearer: [] }]` (the session's access token, docs/03 §2.1a).
  */
@@ -119,7 +120,21 @@ function parameters(location: "query" | "path", object: z.ZodObject | undefined)
 function operation(route: RouteDefinition): JsonSchema {
   const responses: Record<string, JsonSchema> = {};
   for (const [status, spec] of Object.entries(route.responses)) {
-    responses[status] = { description: spec.description, content: json(spec.schema) };
+    const response: JsonSchema = { description: spec.description, content: json(spec.schema) };
+    if (spec.headers !== undefined) {
+      response["headers"] = Object.fromEntries(
+        Object.entries(spec.headers).map(([name, header]) => {
+          const schema = z.toJSONSchema(header.schema, {
+            target: "draft-2020-12",
+            io: "output",
+            unrepresentable: "throw",
+          }) as JsonSchema;
+          delete schema["$schema"];
+          return [name, { description: header.description, schema }];
+        }),
+      );
+    }
+    responses[status] = response;
   }
   const op: JsonSchema = {
     operationId: route.operationId,

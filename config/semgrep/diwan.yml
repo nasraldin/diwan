@@ -1,0 +1,74 @@
+# Diwan-specific Semgrep rules (CodeQL will not own these).
+# Run: pnpm check:semgrep  →  semgrep scan --config config/semgrep --error
+rules:
+  - id: diwan.runner-no-raw-git
+    languages: [typescript]
+    severity: ERROR
+    message: >
+      Runner Git must go through HardenedGit (apps/runner/src/git.ts). A raw
+      git process bypasses the worktree jail and driver turn-off (docs/14 §2).
+    metadata:
+      category: security
+      technology: [git]
+    paths:
+      include:
+        - /apps/runner/src/**/*.ts
+      exclude:
+        - /apps/runner/src/git.ts
+        - /apps/runner/src/**/*.test.ts
+        - /apps/runner/src/**/*.e2e.test.ts
+    pattern-either:
+      - pattern: execFile("git", ...)
+      - pattern: execFileSync("git", ...)
+      - pattern: spawn("git", ...)
+      - pattern: spawnSync("git", ...)
+      - pattern: runProgram("git", ...)
+
+  - id: diwan.no-log-secret-field
+    languages: [typescript]
+    severity: ERROR
+    message: >
+      Do not log secret-like fields. Use createLogger redact paths (server) or
+      redactingLogger / Redactor (runner) so credentials never reach logs (docs/14).
+    metadata:
+      category: security
+    paths:
+      include:
+        - /apps/**/*.ts
+        - /packages/**/*.ts
+      exclude:
+        - "**/*.test.ts"
+        - "**/*.e2e.test.ts"
+        - "**/logger.ts"
+        - "**/redact.ts"
+    pattern-either:
+      - pattern: "console.log(..., {..., password: $X, ...}, ...)"
+      - pattern: "console.log(..., {..., secret: $X, ...}, ...)"
+      - pattern: "console.log(..., {..., token: $X, ...}, ...)"
+      - pattern: "console.log(..., {..., accessToken: $X, ...}, ...)"
+      - pattern: "console.log(..., {..., refreshToken: $X, ...}, ...)"
+      - pattern: "console.log(..., {..., secretKey: $X, ...}, ...)"
+      - pattern: "console.info(..., {..., password: $X, ...}, ...)"
+      - pattern: "console.info(..., {..., secret: $X, ...}, ...)"
+      - pattern: "console.info(..., {..., token: $X, ...}, ...)"
+      - pattern: "$LOGGER.info({..., password: $X, ...}, ...)"
+      - pattern: "$LOGGER.info({..., secret: $X, ...}, ...)"
+      - pattern: "$LOGGER.info({..., token: $X, ...}, ...)"
+      - pattern: "$LOGGER.info({..., accessToken: $X, ...}, ...)"
+      - pattern: "$LOGGER.info({..., refreshToken: $X, ...}, ...)"
+      - pattern: "$LOGGER.info({..., secretKey: $X, ...}, ...)"
+      - pattern: "$LOGGER.info({..., setupCode: $X, ...}, ...)"
+      - pattern: "$LOGGER.info({..., databaseUrl: $X, ...}, ...)"
+      - pattern: "$LOGGER.debug({..., password: $X, ...}, ...)"
+      - pattern: "$LOGGER.debug({..., secret: $X, ...}, ...)"
+      - pattern: "$LOGGER.debug({..., token: $X, ...}, ...)"
+      - pattern: "$LOGGER.debug({..., accessToken: $X, ...}, ...)"
+      - pattern: "$LOGGER.debug({..., refreshToken: $X, ...}, ...)"
+      - pattern: "$LOGGER.debug({..., secretKey: $X, ...}, ...)"
+      - pattern: "$LOGGER.warn({..., password: $X, ...}, ...)"
+      - pattern: "$LOGGER.warn({..., secret: $X, ...}, ...)"
+      - pattern: "$LOGGER.warn({..., token: $X, ...}, ...)"
+      - pattern: "$LOGGER.error({..., password: $X, ...}, ...)"
+      - pattern: "$LOGGER.error({..., secret: $X, ...}, ...)"
+      - pattern: "$LOGGER.error({..., token: $X, ...}, ...)"
+      - pattern: "$LOGGER.error({..., secretKey: $X, ...}, ...)"

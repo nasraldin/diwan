@@ -1,4 +1,5 @@
 import {
+  ApiError,
   ProviderAccount,
   type RouteDefinition,
   apiRoutes,
@@ -95,6 +96,23 @@ describe("contract conformance", () => {
     });
   });
 
+  it("refuses a body with a key the contract does not know, and creates nothing", async () => {
+    const body = { name: "Work", color: "tile/teal", icon: "Folder", defaultPresetId: "balanced" };
+    const response = await fetch(`${server.url}/v1/workspaces`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json" },
+      body: JSON.stringify({ ...body, colour: "tile/red" }),
+    });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      code: "bad_request",
+      issues: [{ path: ["body"], message: "validation.issue.unrecognized_keys" }],
+      retryAfterSeconds: null,
+    });
+    const list = await fetch(`${server.url}/v1/workspaces`, { headers });
+    expect(await list.json()).toEqual({ workspaces: [] });
+  });
+
   it("answers unknown routes with a 404 ApiError", async () => {
     const response = await fetch(`${server.url}/v1/nope`, { headers });
     expect(response.status).toBe(404);
@@ -115,7 +133,10 @@ describe("public views", () => {
     summary: "Test",
     tags: ["test"],
     auth: "public",
-    responses: { 200: { description: "Account", schema: ProviderAccount } },
+    responses: {
+      200: { description: "Account", schema: ProviderAccount },
+      403: { description: "Origin or host refused", schema: ApiError },
+    },
   });
   const record = {
     id: "00000000-0000-4000-8000-000000000009",

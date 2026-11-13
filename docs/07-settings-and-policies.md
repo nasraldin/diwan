@@ -4,7 +4,7 @@
 
 ## 1. One settings model, every client
 
-All settings are declared once as Zod schemas in `packages/contracts/settings`, each with metadata:
+All settings are declared once as Zod schemas in `packages/contracts/src/settings`, each with metadata:
 
 ```ts
 defineSetting({

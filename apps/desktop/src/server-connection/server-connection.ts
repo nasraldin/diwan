@@ -186,11 +186,15 @@ async function send<R extends RouteDefinition>(
       cause: error,
     });
   }
-  if (spec === undefined) {
+  // The request guard can refuse any route (403 forbidden, docs/03 §2.1), whatever it answers
+  // otherwise: that is a reachable Diwan server that does not accept this host name or origin.
+  if (response.status === 403) {
     const apiError = ApiError.safeParse(json);
-    if (response.status === 403 && apiError.success && apiError.data.code === "forbidden") {
+    if (apiError.success && apiError.data.code === "forbidden") {
       throw new ServerConnectionError("forbidden", "the server refused this host name or origin");
     }
+  }
+  if (spec === undefined) {
     throw new ServerConnectionError("not_diwan", `unexpected status ${String(response.status)}`);
   }
   const parsed = spec.schema.safeParse(json);

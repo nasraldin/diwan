@@ -1,0 +1,23 @@
+# SPDX license identifiers allowed in Diwan dependencies (docs/13 §6, Apache-2.0).
+# Used by the security CI job: osv-scanner --licenses="$(paste -sd, - < this file)".
+# One SPDX id per line. Blank lines and # comments are ignored.
+# Prefer fixing or replacing a package over adding a licence here.
+
+0BSD
+Apache-2.0
+BlueOak-1.0.0
+BSD-2-Clause
+BSD-3-Clause
+BSL-1.0
+CC0-1.0
+CC-BY-3.0
+CC-BY-4.0
+EPL-2.0
+ISC
+MIT
+MPL-2.0
+OFL-1.1
+Python-2.0
+Unlicense
+WTFPL
+Zlib

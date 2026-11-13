@@ -4,6 +4,7 @@
   "private": true,
   "description": "Electron desktop shell, with the embedded control plane and an optional local runner.",
   "license": "Apache-2.0",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "exports": {
     ".": {

@@ -151,8 +151,8 @@ export const samples = {
   Workspace: {
     id: id(5),
     name: "Work",
-    color: "workspace/teal",
-    icon: "Briefcase",
+    color: "tile/teal",
+    icon: "Folder",
     defaultPresetId: "balanced",
     archivedAt: null,
   },

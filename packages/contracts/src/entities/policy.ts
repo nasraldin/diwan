@@ -14,6 +14,7 @@ import {
 } from "../primitives.js";
 import { publish } from "../registry.js";
 import { AgentRole } from "./agent-profile.js";
+import { Provider } from "./provider-account.js";
 
 /** Scope levels, most general first (docs/07 §2). The most specific scope wins. */
 export const ScopeLevel = publish(
@@ -47,7 +48,7 @@ export const PolicyConditions = publish(
     diffLines: NumericComparison.optional(),
     filesChanged: NumericComparison.optional(),
     costUsd: NumericComparison.optional(),
-    provider: z.string().min(1).optional(),
+    provider: Provider.optional(),
     profile: z.string().min(1).optional(),
     timeWindow: TimeWindow.optional(),
     risk: Risk.optional(),

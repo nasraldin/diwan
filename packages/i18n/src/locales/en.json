@@ -159,6 +159,7 @@
   "validation.enrollmentToken": "Paste the whole one-time code from Add machine, exactly as it was shown.",
   "validation.gitSha": "Enter a commit ID of 7 to 64 characters, using 0–9 and a–f, like 3f9a2c1.",
   "validation.httpUrl": "Enter a web address that starts with http:// or https://.",
+  "validation.httpsUrl": "Enter a web address that starts with https://.",
   "validation.numericComparison": "Enter a number, with <, <=, >, >= or = before it if you need one, like <50.",
   "validation.nothingToUpdate": "Change at least one thing before saving.",
   "validation.passwordBreached": "This password appears in known data leaks. Choose a different one.",
@@ -208,6 +209,10 @@
   "validation.issue.invalid_element": "One of the entries in this list isn’t allowed. Remove or change it.",
   "validation.issue.invalid_value": "Choose one of the allowed values.",
   "validation.issue.custom": "Check this value.",
+  "validation.localCliAccount": "An account signed in through an agent’s CLI belongs to one machine. Other accounts don’t name a machine.",
+  "validation.pauseReason": "A paused run needs a reason, and only a paused run has one.",
+  "validation.previousPath": "Give the old path for a renamed file, and only for a renamed file.",
+  "validation.runnerToolStatus": "This tool’s sign-in and version don’t match its status. Scan the machine again.",
 
   "error.bad_request": "Some of what was sent isn’t right. Check the marked fields and try again.",
   "error.forbidden": "This server doesn’t accept requests from this address. Add it to the allowed hosts or origins on the server.",

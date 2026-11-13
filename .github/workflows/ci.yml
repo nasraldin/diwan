@@ -19,9 +19,12 @@ env:
 # - verify always checks formatting, governance and the dependency audit, then builds, lints, typechecks and tests only the Turborepo
 #   tasks whose inputs the change touches (turbo.json declares them; a change to a global
 #   dependency or the lockfile selects every task). Push to main runs every task.
+# - security always runs pinned scanners (gitleaks, osv-scanner + licences, actionlint,
+#   zizmor, shellcheck, hadolint, Diwan Semgrep rules) and a DCO check — docs/16 §8 /
+#   secure-development §4. Trivy image scans wait for release images.
 # - swift client runs only when packages/contracts/** or this file changes.
 # The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
-# Changing this file or those scripts runs everything. If the changes job fails, both jobs run in full.
+# Changing this file or those scripts runs everything. If the changes job fails, verify and swift client run in full.
 jobs:
   changes:
     name: changes
@@ -107,6 +110,11 @@ jobs:
       - name: Governance
         run: pnpm check:governance
 
+      # Parse every fenced Mermaid diagram with a pinned mermaid (DIW-754). Needs the install
+      # above; check:governance stays dependency-free and only checks diagram type / keywords.
+      - name: Mermaid parse
+        run: pnpm check:mermaid
+
       # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
       # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.
       - name: Dependency audit
@@ -157,3 +165,110 @@ jobs:
         run: |
           swift --version
           swift test --package-path packages/contracts/swift
+
+  # Secret history, lockfile advisories + licences, Actions lint/security, shell/Dockerfile
+  # lint, and DCO. Always runs. Pinned CLI releases with checksums (no Docker, no proprietary
+  # gitleaks-action licence, no security-events write) so self-hosted runners stay on the
+  # repository's contents: read token.
+  security:
+    name: security
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      OSV_SCANNER_VERSION: "2.7.1"
+      ACTIONLINT_VERSION: "1.7.12"
+      ZIZMOR_VERSION: "1.32.0"
+      SHELLCHECK_VERSION: "0.11.0"
+      HADOLINT_VERSION: "2.15.1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history: gitleaks and the DCO check need every commit, not only the tip.
+          fetch-depth: 0
+
+      - name: Test the DCO checker
+        run: bash .github/scripts/check-dco.test.sh
+
+      - name: Install security tools
+        run: |
+          set -euo pipefail
+          # Script prints only the bin directory on stdout (checksum chatter is on stderr).
+          bin=$(bash .github/scripts/install-security-tools.sh)
+          # GITHUB_PATH applies to later steps only; export for same-step version checks.
+          echo "$bin" >> "$GITHUB_PATH"
+          export PATH="$bin:$PATH"
+          gitleaks version
+          osv-scanner --version
+          actionlint -version
+          zizmor --version
+          shellcheck --version
+          hadolint --version
+
+      - name: Secret scan (gitleaks)
+        # Explicit --config so a rename cannot silently fall back to the embedded default.
+        run: gitleaks detect --source . --config .gitleaks.toml --verbose
+
+      - name: Dependency vulnerability scan (osv-scanner)
+        # --config applies the root osv-scanner.toml to every lockfile found under -r,
+        # including packages/contracts/swift/Package.resolved.
+        run: osv-scanner scan source --config=./osv-scanner.toml -r .
+
+      - name: Licence allowlist (osv-scanner)
+        # SPDX allowlist in config/license-allowlist.txt (docs/13 §6). Swift packages whose
+        # licence OSV reports as UNKNOWN are overridden in osv-scanner.toml.
+        run: |
+          set -euo pipefail
+          allowlist=$(grep -vE '^\s*(#|$)' config/license-allowlist.txt | paste -sd, -)
+          osv-scanner scan source --config=./osv-scanner.toml --licenses="$allowlist" -r .
+
+      - name: Workflow lint (actionlint)
+        run: actionlint -color
+
+      - name: Workflow security (zizmor)
+        # --offline: GITHUB_TOKEN is set on runners; keep audits local (no actions:read).
+        run: zizmor --offline .github/workflows
+
+      - name: Shell lint (shellcheck)
+        run: |
+          set -euo pipefail
+          # -r: do not run shellcheck if find matches nothing (GNU xargs on the Linux runners).
+          find . -name '*.sh' \
+            -not -path './node_modules/*' \
+            -not -path './.git/*' \
+            -not -path './apps/desktop/vendor/*' \
+            -print0 \
+            | xargs -0 -r shellcheck -S warning -x
+
+      - name: Dockerfile lint (hadolint)
+        run: hadolint deploy/server/Dockerfile
+
+      # Diwan-specific rules CodeQL will not own (HardenedGit misuse, logging secrets).
+      # Pinned Semgrep via uv-managed CPython (install-semgrep.sh); config in config/semgrep/.
+      - name: Custom Semgrep rules
+        env:
+          SEMGREP_VERSION: "1.185.0"
+          UV_VERSION: "0.13.7"
+          SEMGREP_SEND_METRICS: "off"
+          UV_LINK_MODE: copy
+        run: bash .github/scripts/run-semgrep.sh
+
+      - name: Developer Certificate of Origin
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          # Pull requests check out GitHub's merge commit: first parent is the base, second
+          # is the PR tip. Pushes check only the commits the push introduced.
+          if [ "$EVENT" = pull_request ]; then
+            range='HEAD^1..HEAD^2'
+          elif [ "$EVENT" = push ] && [ -n "${BEFORE:-}" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            range="${BEFORE}..HEAD"
+          else
+            echo "DCO: no bounded commit range for event=$EVENT; checking the tip only"
+            range='HEAD^1..HEAD'
+          fi
+          bash .github/scripts/check-dco.sh "$range"

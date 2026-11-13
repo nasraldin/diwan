@@ -2,8 +2,9 @@
   "name": "@diwan/contracts",
   "version": "0.0.0",
   "private": true,
-  "description": "Zod schemas for entities, events, settings, actions and pricing; the OpenAPI source.",
+  "description": "Zod schemas for entities, events, settings and actions; the OpenAPI source.",
   "license": "Apache-2.0",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "exports": {
     ".": {

@@ -65,7 +65,7 @@ export const ListRunEventsQuery = z.object({
  * (an implicit `localCli` account), which also picks the adapter.
  */
 export const StartRunRequest = publish(
-  z.object({
+  z.strictObject({
     runnerId: Id,
     providerAccountId: Id,
     folder: z

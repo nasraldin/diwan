@@ -67,3 +67,5 @@ The Assistant filling the wizard from a sentence is designed with S16.
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the wizard stays the same size and centres in the wider space.
+
+**Flow states (DIW-012):** Desktop App › 00c, section *S15 · Flow states (DIW-012)*: D7, provisioning and ready for Ajrly in the Home workspace with the Next.js template (F0, `386:25471`, `386:27147`, `386:28639`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).

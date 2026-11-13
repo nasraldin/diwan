@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { z } from "zod";
+import { z } from "zod";
 
 import * as contracts from "./index.js";
 import { sampleIds, samples } from "./fixtures.test-helper.js";
@@ -82,6 +82,143 @@ describe("field rules", () => {
     ["ajr-1", false],
   ])("work item key %s → %s", (key, valid) => {
     expect(contracts.WorkItemKey.safeParse(key).success).toBe(valid);
+  });
+
+  it.each(["AJR-147", "RUN-12", "AJ2-1", "A1B2C-90"])(
+    "a run takes any work item key, digits included: %s",
+    (taskKey) => {
+      expect(contracts.Run.safeParse({ ...samples.Run, taskKey }).error).toBeUndefined();
+    },
+  );
+
+  it.each(["ajr-1", "AJR-0", "ABCDEF-1", "1AB-1", "AJR"])("a run refuses the key %s", (taskKey) => {
+    expect(contracts.Run.safeParse({ ...samples.Run, taskKey }).success).toBe(false);
+  });
+
+  it("keeps pauseReason for a paused run, and only for one (docs/04 §2)", () => {
+    const run = samples.Run;
+    expect(
+      contracts.Run.safeParse({ ...run, state: "paused", pauseReason: "requested" }).error,
+    ).toBeUndefined();
+    expect(contracts.Run.safeParse({ ...run, state: "paused", pauseReason: null }).success).toBe(
+      false,
+    );
+    expect(
+      contracts.Run.safeParse({ ...run, state: "running", pauseReason: "requested" }).success,
+    ).toBe(false);
+  });
+
+  it("ties a localCli account to its machine, and only a localCli account (docs/04 §2)", () => {
+    const account = samples.ProviderAccount;
+    const secretRef = `localCli:${account.runnerId}/claude-code`;
+    expect(contracts.ProviderAccount.safeParse(account).error).toBeUndefined();
+    expect(contracts.ProviderAccount.safeParse({ ...account, runnerId: null }).success).toBe(false);
+    expect(
+      contracts.ProviderAccount.safeParse({ ...account, kind: "apiKey", runnerId: null }).error,
+    ).toBeUndefined();
+    expect(contracts.ProviderAccount.safeParse({ ...account, kind: "apiKey" }).success).toBe(false);
+    expect(
+      contracts.ProviderAccountRecord.safeParse({ ...account, secretRef }).error,
+    ).toBeUndefined();
+    for (const wrong of [
+      "keychain:claude",
+      `localCli:${id(7)}/claude-code`,
+      `localCli:${account.runnerId}/`,
+      `localCli:${account.runnerId}/claude-code/extra`,
+    ]) {
+      expect(
+        contracts.ProviderAccountRecord.safeParse({ ...account, secretRef: wrong }).success,
+        wrong,
+      ).toBe(false);
+    }
+    expect(
+      contracts.ProviderAccountRecord.safeParse({
+        ...account,
+        kind: "apiKey",
+        runnerId: null,
+        secretRef: "keychain:claude-api",
+      }).error,
+    ).toBeUndefined();
+  });
+
+  it("keeps a scanned tool's signedIn and version in line with its status (docs/04 §2)", () => {
+    const tool = {
+      name: "claude-code",
+      kind: "agent",
+      version: "2.3.1",
+      signedIn: true,
+      status: "signed_in",
+    };
+    expect(contracts.RunnerTool.safeParse(tool).error).toBeUndefined();
+    expect(contracts.RunnerTool.safeParse({ ...tool, status: "signed_out" }).success).toBe(false);
+    expect(
+      contracts.RunnerTool.safeParse({ ...tool, signedIn: false, status: "signed_out" }).error,
+    ).toBeUndefined();
+    expect(contracts.RunnerTool.safeParse({ ...tool, version: null }).success).toBe(false);
+    expect(
+      contracts.RunnerTool.safeParse({ ...tool, version: null, signedIn: false, status: "missing" })
+        .error,
+    ).toBeUndefined();
+    expect(
+      contracts.RunnerTool.safeParse({ ...tool, signedIn: false, status: "missing" }).success,
+    ).toBe(false);
+  });
+
+  it("takes repository paths, never ones that climb out, for approvals and answer sources", () => {
+    const context = { branch: null, paths: ["src/refunds.ts"], diffStats: null, costUsd: null };
+    expect(contracts.ApprovalContext.safeParse(context).error).toBeUndefined();
+    expect(
+      contracts.ApprovalContext.safeParse({ ...context, paths: ["../../etc/passwd"] }).success,
+    ).toBe(false);
+    const file = { kind: "file", title: "refunds.ts", projectId: id(10), path: "src/refunds.ts" };
+    expect(contracts.AssistantSource.safeParse(file).error).toBeUndefined();
+    expect(contracts.AssistantSource.safeParse({ ...file, path: "/etc/passwd" }).success).toBe(
+      false,
+    );
+  });
+
+  it("links answer sources to https pages only (docs/04 §2)", () => {
+    const web = { kind: "web", title: "Refund rules", url: "https://example.com/refunds" };
+    expect(contracts.AssistantSource.safeParse(web).error).toBeUndefined();
+    expect(
+      contracts.AssistantSource.safeParse({ ...web, url: "http://example.com/refunds" }).success,
+    ).toBe(false);
+    expect(
+      contracts.AssistantSource.safeParse({ ...web, url: "javascript:alert(1)" }).success,
+    ).toBe(false);
+  });
+
+  it("names a provider in a policy condition, never free text (docs/07 §5)", () => {
+    expect(contracts.PolicyConditions.safeParse({ provider: "claude" }).error).toBeUndefined();
+    expect(contracts.PolicyConditions.safeParse({ provider: "Claude Max" }).success).toBe(false);
+  });
+
+  it("keeps a workspace to the documented colours, icons and name length", () => {
+    const workspace = samples.Workspace;
+    expect(contracts.Workspace.safeParse(workspace).error).toBeUndefined();
+    expect(contracts.Workspace.safeParse({ ...workspace, color: "workspace/teal" }).success).toBe(
+      false,
+    );
+    expect(contracts.Workspace.safeParse({ ...workspace, icon: "Briefcase" }).success).toBe(false);
+    expect(contracts.Workspace.safeParse({ ...workspace, name: "W".repeat(41) }).success).toBe(
+      false,
+    );
+    expect(contracts.Workspace.safeParse({ ...workspace, name: "../etc" }).success).toBe(false);
+    expect(contracts.Workspace.parse({ ...workspace, name: "W".repeat(40) }).name).toHaveLength(40);
+  });
+
+  it("lists the workspace colours and icons of docs/04", () => {
+    expect(contracts.WorkspaceColor.options).toEqual(
+      ["indigo", "green", "orange", "red", "teal", "blue", "gray"].map((name) => `tile/${name}`),
+    );
+    expect(contracts.WorkspaceIcon.options).toEqual([
+      "Home",
+      "Board",
+      "Folder",
+      "Rocket",
+      "Sparkle",
+      "Terminal",
+    ]);
   });
 
   it("uses the docs/04 board columns in order", () => {
@@ -571,15 +708,136 @@ const DOC_04_FIELDS: Record<Exclude<EntityName, "RunEvent">, readonly string[]> 
   UsageRecord: ["runId", "providerAccountId", "at", "tokens", "costUsd", "exact"],
 };
 
-const shapeKeys = (schema: z.ZodType): string[] => {
-  const def = (schema as unknown as { def: { type: string; shape?: object; in?: z.ZodType } }).def;
-  if (def.shape !== undefined) return Object.keys(def.shape);
-  throw new Error(`Not an object schema: ${def.type}`);
+/** The object a field holds, through `nullable`, `optional`, `default` and arrays. */
+const objectOf = (schema: z.ZodType): z.ZodObject => {
+  let current: z.ZodType = schema;
+  for (;;) {
+    if (current instanceof z.ZodObject) return current;
+    if (
+      current instanceof z.ZodNullable ||
+      current instanceof z.ZodOptional ||
+      current instanceof z.ZodDefault
+    ) {
+      current = current.def.innerType as z.ZodType;
+    } else if (current instanceof z.ZodArray) {
+      current = current.element as z.ZodType;
+    } else {
+      throw new Error(`Not an object schema: ${current.def.type}`);
+    }
+  }
 };
+
+const shapeKeys = (schema: z.ZodType): string[] => Object.keys(objectOf(schema).shape);
+
+/** Fields of the shapes docs/04 §2 nests inside an entity. */
+const DOC_04_NESTED_FIELDS: readonly (readonly [string, z.ZodType, readonly string[]])[] = [
+  [
+    "Owner.passkeys[] (Passkey)",
+    contracts.Passkey,
+    [
+      "id",
+      "name",
+      "publicKey",
+      "counter",
+      "transports",
+      "deviceId",
+      "deviceType",
+      "backedUp",
+      "createdAt",
+      "lastUsedAt",
+    ],
+  ],
+  [
+    "Runner.tools[] (RunnerTool)",
+    contracts.RunnerTool,
+    ["name", "kind", "version", "signedIn", "status"],
+  ],
+  [
+    "Project.repo",
+    contracts.ProjectRepo,
+    ["hostId", "fullName", "url", "defaultBranch", "visibility"],
+  ],
+  [
+    "Project.context",
+    contracts.ProjectContext,
+    ["summary", "stack", "commands", "environments", "sensitivePaths", "rules"],
+  ],
+  [
+    "Project.context.commands",
+    contracts.ProjectContext.shape.commands,
+    ["install", "build", "test", "lint", "run"],
+  ],
+  [
+    "ProvisioningRun.steps[] (ProvisioningStep)",
+    contracts.ProvisioningStep,
+    ["id", "state", "error", "startedAt", "endedAt"],
+  ],
+  ["Notification.deliveries[] (Delivery)", contracts.Delivery, ["channel", "state", "at", "error"]],
+  [
+    "Run.usage (RunUsage)",
+    contracts.RunUsage,
+    ["inputTokens", "outputTokens", "cacheTokens", "costUsd", "exact", "capped"],
+  ],
+  [
+    "UsageRecord.tokens (TokenUsage)",
+    contracts.TokenUsage,
+    ["inputTokens", "outputTokens", "cacheTokens"],
+  ],
+  [
+    "OwnerRecord.totp",
+    contracts.OwnerRecord.shape.totp,
+    ["secretRef", "confirmedAt", "lastUsedStep"],
+  ],
+  ["OwnerRecord.recoveryCodes[]", contracts.OwnerRecord.shape.recoveryCodes, ["hash", "usedAt"]],
+  ["Project.provisioning", contracts.Project.shape.provisioning, ["state", "lastRunId"]],
+  ["Project.budget (Budget)", contracts.Budget, ["daily", "monthly"]],
+  [
+    "WorkItem.acceptanceCriteria[] (AcceptanceCriterion)",
+    contracts.AcceptanceCriterion,
+    ["id", "text", "evidence"],
+  ],
+  ["WorkItem.flags (WorkItemFlags)", contracts.WorkItemFlags, ["blocked", "needsYou", "failed"]],
+  [
+    "ProviderAccount.limits[] (LimitEstimate)",
+    contracts.LimitEstimate,
+    ["window", "limit", "unit", "confidence"],
+  ],
+  ["ProvisioningRun.plan[]", contracts.ProvisioningRun.shape.plan, ["id", "text"]],
+  [
+    "AssistantMessage.answeredBy (AnsweredBy)",
+    contracts.AnsweredBy,
+    ["providerAccountId", "model", "tier"],
+  ],
+  ["Approval.decidedBy (ApprovalDecider)", contracts.ApprovalDecider, ["deviceId", "channel"]],
+  ["PolicyRule.scope (Scope)", contracts.Scope, ["level", "refId"]],
+  [
+    "PolicyRule.conditions (PolicyConditions, docs/07 §5)",
+    contracts.PolicyConditions,
+    [
+      "branch",
+      "paths",
+      "labels",
+      "diffLines",
+      "filesChanged",
+      "costUsd",
+      "provider",
+      "profile",
+      "timeWindow",
+      "risk",
+    ],
+  ],
+  ["Notification.actions[] (NotificationAction)", contracts.NotificationAction, ["id", "labelKey"]],
+  ["Skill.content", contracts.Skill.shape.content, ["markdown", "files"]],
+  ["Skill.content.files[]", contracts.Skill.shape.content.shape.files, ["path", "content"]],
+];
 
 describe("canonical field names (docs/04 §2)", () => {
   it.each(Object.entries(DOC_04_FIELDS))("%s has exactly the documented fields", (name, fields) => {
     expect(shapeKeys(schemaOf(name as EntityName)).sort()).toEqual([...fields].sort());
+  });
+
+  it.each(DOC_04_NESTED_FIELDS)("%s has exactly the documented fields", (_name, schema, fields) => {
+    expect(shapeKeys(schema).sort()).toEqual([...fields].sort());
   });
 
   it("gives every run event the documented envelope (runId, seq, type, payload, at)", () => {
@@ -606,5 +864,8 @@ describe("canonical field names (docs/04 §2)", () => {
     );
     expect(Object.keys(contracts.DeviceRecord.shape)).toContain("keyHash");
     expect(Object.keys(contracts.ProviderAccountRecord.shape)).toContain("secretRef");
+    expect(Object.keys(contracts.CodeHostConnectionRecord.shape)).toContain("secretRef");
+    expect(Object.keys(contracts.ProviderAccount.shape)).not.toContain("secretRef");
+    expect(Object.keys(contracts.CodeHostConnection.shape)).not.toContain("secretRef");
   });
 });

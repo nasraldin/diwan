@@ -35,9 +35,9 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 ## S17 Languages & text (DIW-018, 2026-11-08)
 - New page **06b · Languages & text (S17)** `162:2`, section `162:3`: 12 rows × EN/AR × Light/Dark = 48 frames. Frame map and design decisions: [S17](../screens/S17-languages.md) › Design.
 - Built through the official MCP (Plugin API), no Figma Agent, no AI generation, nothing published. Frames are clones of S09 *Approvals* (`113:11953`, `113:12278`, `113:12601`, `113:13046`) with new content from library components, text styles and colour variables only (2,272 instances, 0 image fills; fonts Geist, Geist Mono, Readex Pro).
-- The builder is stored this time: `docs/design-evidence/DIW-018/scripts/s17-lib.js` (helpers, RTL rules, ids) and `row-a.js`. Pitfalls found: `clone()` of a section child lands on the page (move it back into the section); set the breadcrumb label after switching language; Arabic text in English frames needs Readex Pro (Geist has no Arabic glyphs); an empty auto-layout frame defaults to 100 px tall.
+- The builder is stored this time: `docs/design-evidence/DIW-018/scripts/s17-lib.js` (helpers, RTL rules, ids) and `row-a.js`. Pitfalls found: `clone()` of a section child lands on the page (move it back into the section); set the breadcrumb label after switching language; Arabic text in English frames needs Readex Pro (Geist has no Arabic glyphs) — set it with the Language mode or on the Arabic run, never by detaching the style (fixed on 12 November, see below); an empty auto-layout frame defaults to 100 px tall.
 - Session `fa582761-bd57-467e-b0d9-90da64c2ab15`. Evidence screenshots in `docs/design-evidence/DIW-018/`.
-- Not done (stays in DIW-018): B steps 1, 2 and 4; loading, error, locked and pack-disabled states; the iOS subset; active packs in S09 *Appearance & language*. A translate icon for the library is a candidate.
+- Not done (stays in DIW-018): B steps 1, 2 and 4; loading, error, locked and pack-disabled states; active packs in S09 *Appearance & language*. The iOS & iPadOS subset was drawn on 12 November ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)). A translate icon for the library is a candidate.
 - DIW-018 was first committed as DIW-014, which S10 already used; renamed before merge.
 
 ## Library publish follow-up (2026-10-30)
@@ -71,7 +71,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - S09 stall-timeout helper (Arabic) was ambiguous: now «يتفقّد ديوان الوكيل إذا مضت هذه المدة دون أي تقدّم». English unchanged: "Diwan checks on an agent that hasn’t made progress for this long".
 
 ## Next
-- Every desktop screen (S01–S12, S14–S16) is designed; S17 is partly designed (DIW-018). Next is the iOS and iPadOS file (`QdwuJKU1XuAwM1mKcXFUMS`): S13 system surfaces, then the iPhone and iPad versions of each screen. Android is on hold.
+- Every desktop screen (S01–S12, S14–S17) is designed; S17 (DIW-018) is complete on desktop and in the iOS & iPadOS subset. The iPhone core (DIW-008) is designed: pair and sign in, Home, Inbox, Approval, Run, Ask, Board, Task detail, Usage and Settings, and S13 push notifications ([below](#iphone-core-diw-008-2026-11-12)). S13 is complete on iPhone (DIW-009) and the iPhone SE fit check is done (page 11). The iPad layouts (DIW-013) are designed: S12, S14, S01, S06, S02, S03, S05 and S16 in landscape and portrait, and a Split View check ([below](#ipad-diw-013-2026-11-12)). S17's iOS & iPadOS subset (DIW-018) is designed on iPhone and iPad ([below](#s17-languages--text-ios--ipados-diw-018-2026-11-12)), and its remaining desktop rows are drawn ([below](#s17-languages--text-remaining-desktop-rows-diw-018-2026-11-12)). The iOS & iPadOS file has no screens left in DIW-008/009/013. Prototypes (DIW-012) run end to end on desktop, iPhone and iPad ([below](#prototypes-f0-f1f3-f7-diw-012-2026-11-12)). The web (DIW-011) is designed: sign-in and pairing, Home, Board with task detail, Approvals and the Assistant at 1440, 1024, 768 and 390 ([below](#web-diw-011-2026-11-12)). Android is on hold.
 
 ## Decisions
 - Board: any column collapses to a rail. Backlog and Done start collapsed, so five working columns fit beside the sidebar.
@@ -592,3 +592,83 @@ Each is its own design change, built through the official MCP from library parts
 - New `07.4` (EN/AR): Dynamic Island compact and expanded, Lock Screen Live Activity plus a notification with the character as sender, Home Screen widgets.
 - New `07.5` (EN/AR): Android permission ask, the system *Display over other apps* setting (illustrative), floating over the home screen and over another app, the ongoing notification, and the notification-bubble alternative.
 - Design System follow-ups: add `Device/Android` to Diwan — Mockups (drawn by hand here); add character versions to `Live Activity`, `Widget` and `Push Notification` (the library shows the logo only, so 07.4 uses local compositions in the same style); add a Picture in Picture icon.
+
+## iPhone core (DIW-008, 2026-11-12)
+
+- *Diwan — iOS & iPadOS* had only a cover. It now has the iPhone core, 88 rows × EN/AR × Light/Dark = 352 frames (402 × 874), built through the official MCP from library parts, colour variables and the library's iOS text styles; nothing published. Frame map, decisions and library follow-ups: [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+  - S12 pair and sign in, page *00 · Pair & sign in (S12)* (new), section `18:117`, 12 rows
+  - S01 Home, page *01 · Home*, section `12:104`, 10 rows
+  - S06 Inbox, page *02 · Inbox*, section `20:4980`, 11 rows
+  - S05 Approval sheet, page *03 · Approval flow*, section `22:73`, 9 rows
+  - S04 Run, page *04 · Live run*, section `24:73`, 8 rows
+  - S16 Ask, page *10 · Ask (S16)* (new), section `25:2926`, 8 rows
+  - S02 Board, page *05 · Board*, section `30:708`, 7 rows; S03 Task detail, same page, section `31:4396`, 7 rows
+  - S08 Usage, page *06 · Usage*, section `33:73`, 5 rows
+  - S09 Settings (iOS subset), page *07 · Settings*, section `34:73`, 6 rows
+  - S13 push notifications (DIW-009, part), page *09 · Notifications (push)*, section `34:4647`, 5 rows
+- Each frame sets the *Color* and *Language* modes; Arabic text takes Readex Pro from the Language mode, so no text style is detached. Rule for builders: never set `fontName` on a styled text in an Arabic frame.
+- Text-style imports failed mid-session (`importStyleByKeyAsync`: “Unable to create style for key”). The builder clones styled samples from a hidden frame on the Archive page instead. Remove that frame and the shared plugin data `diwan/ios-*` when the iOS work is done.
+- Library follow-ups (not changed): RTL variants and Arabic text for Live Activity, Dynamic Island and Widget (they block S13's remaining rows); a wrapping title in Inline Alert; Task Card `Dragging` that takes its ID and title; an `Icon/Face ID`; text properties (and change-request copy) for Push Notification, Notification Item and Swipe Row; a wrapping title and a real content slot for Bottom Sheet; a narrower Chat Bubble for iPhone; a read-only Checklist Item; an iOS status bar part.
+- Screenshots are not in the repo: figma.com is blocked from this session's shell. Node ids lead to every frame.
+- **Still to draw:** S17's iOS subset (DIW-018), web (DIW-011), prototypes (DIW-012), and the owed desktop states listed under the Settings, composer, run, library and lifecycle tasks above.
+
+### Library additions for iOS (2026-11-12) — published
+
+- In *Diwan — Design System*: RTL variants with Arabic copy and text properties for **Live Activity**, **Dynamic Island** and **Widget**; new **Status Bar** and **Home Indicator** parts; new **Icon/Face ID** (used by Bottom Sheet's Face ID button); Inline Alert titles wrap; Task Card *Dragging* takes its ID and title; Live Activity, Dynamic Island and Lock Screen widget translucency restored; change-request copy in Swipe Row, Push Notification, Notification Item and Bottom Sheet defaults. Details: [DIW-008 evidence](../design-evidence/DIW-008/README.md#library-changes-12-november-2026-published).
+- Published by the owner. Then: S13 Live Activities, Dynamic Island and widgets drawn on page 08 (section `42:1068`, 5 rows × 4); the hand-drawn status bars and home indicators in all 352 earlier iPhone frames replaced by the library parts; Face ID stand-ins replaced by Icon/Face ID. Bottom Sheet's context line moved from Mono to iOS/Subheadline in the library after the publish: published again by the owner the same day; accept the update in the iOS file (Libraries › Updates) so the older instances pick it up.
+
+## iPad (DIW-013, 2026-11-12)
+
+- *Diwan — iOS & iPadOS* now has the iPad layouts: **134 rows × EN/AR × Light/Dark = 536 frames**, landscape 1376 × 1032 and portrait 1032 × 1376 for every state, plus a Split View ½ check at 688 × 1032. Built through the official MCP from library parts, colour variables and the library's iOS text styles; nothing published. Frame map, layout decisions, checks and library follow-ups: [DIW-013 evidence](../design-evidence/DIW-013/README.md).
+  - S12 pair & sign in, page *12 · iPad · First run & overview (S12, S14)*, section `57:97759`, 24 rows
+  - S14 workspace overview, same page, section `58:3128`, 6 rows
+  - S01 Home, page *13 · iPad · Home & Inbox (S01, S06)*, section `48:78`, 14 rows
+  - S06 Inbox, same page, section `49:26780`, 22 rows
+  - S02 Board, page *14 · iPad · Board & Task (S02, S03)*, section `51:73`, 14 rows; S03 Task detail, same page, section `55:22842`, 14 rows
+  - S05 Approval, page *15 · iPad · Approval & Assistant (S05, S16)*, section `57:56522`, 18 rows; S16 Ask, same page, section `57:77480`, 16 rows
+  - Split View ½, page *16 · iPad · Split View check*, section `59:73`, 6 rows. ⅓ and portrait ½ are compact: the iPhone rows are those designs.
+- Shell: library Sidebar (Expanded; Collapsed in portrait task detail and Ask, and in Split View) with Inbox as a nav item and its badge following the screen; toolbar with Breadcrumb, Toolbar Search (landscape), Pause Button and Ask Diwan Button. Board 4 columns in landscape and 3 in portrait with Backlog/Done rails; task detail as the end column of a split view; approval as a centred 600 px sheet with Face ID; Ask as a 400 px trailing panel (leading in Arabic).
+- Each iPad frame clones the matching iPhone frame's content (same state, language, theme), so copy and Arabic are shared. Builder: [`ipad-lib.js`](../design-evidence/DIW-013/scripts/ipad-lib.js) on top of [`ios-lib.js`](../design-evidence/DIW-008/scripts/ios-lib.js), both stored in the iOS file as shared plugin data (`diwan/ios-lib`, `diwan/ipad-lib`).
+- Fixed on the way in the iPhone frames: Task Card ID/title text in the Board *Ready* frames (the library's Blocked and Not ready variants ignore their properties), and the Arabic Delivery details texts back on their styles.
+- Library changes (published 12 November, twice): Status Bar `Device=iPad`, Bottom Sheet `Presentation=Form sheet`, Task Card Blocked/Not ready bound to ID and Title plus a new `State=Failed`, a new **Column Rail**, Project Card text properties, Progress fill that scales with the bar. The iPad frames now use them (776 status bars, 212 rails, 76 form sheets, the Auvra card, AJR-151 as Failed in In progress on the Task detail *failed* rows). Details: [DIW-013 evidence › Library changes](../design-evidence/DIW-013/README.md#library-changes-12-november-2026-published). Then (published): Bottom Sheet's fixed-height content placeholder became a native slot, `Sheet content`; all 116 sheets (pages 03, 11, 15, 16, 17) hold their content in it, and the builders fill the slot.
+- Cleanup when the iOS work is finished: remove the shared plugin data `diwan/ios-lib`, `diwan/ipad-lib`, `diwan/ios-styles`, `diwan/ios-style-samples` and the hidden *Builder · text style samples* frame on the Archive page.
+- **Still to draw:** web (DIW-011), prototypes (DIW-012, including the iPad frames), and the owed desktop states listed under the Settings, composer, run, library and lifecycle tasks above.
+
+## S17 Languages & text, iOS & iPadOS (DIW-018, 2026-11-12)
+
+- Page *17 · Languages & text (S17)* (`64:83`) in *Diwan — iOS & iPadOS*: iPhone section `64:84`, 21 rows × 4 = 84 frames; iPad section `68:6775`, 21 states × landscape and portrait × 4 = 168 frames. Built from library parts; nothing published. Frame map and decisions: [S17 › Design (iOS & iPadOS)](../screens/S17-languages.md#design-figma--ios--ipados--17--languages--text-s17); checks and builder: [DIW-018 evidence](../design-evidence/DIW-018/README.md#ios--ipados-subset-12-november-2026).
+- Rows: Settings entry, A Languages (with proposal, built-in text on, pack disabled, empty), Language on this iPhone, Edit text list with the draft bar, single and plural string editing, Review & publish, Published with Undo, Source changed, Conflict, Locked, Diwan translates (terms first, progress, waiting/failed), Offline, Loading, Couldn't load.
+- iOS has no Add language, import or bulk editor (spec › Platforms); the screens say where to do it.
+- Fixed after review: Progress bars fill their rows (library fill now scales); Arabic text-field values right-aligned in English frames; the Arabic plural fields' own labels; English/ICU inside Arabic lines isolated (U+2066 … U+2069); iPad Review & publish on the Form sheet.
+- Builder `diwan/s17-ios` joins the other shared plugin data to remove when the iOS work is finished.
+- DIW-018 still owes on desktop: B steps 1, 2 and 4; loading, error, locked and pack-disabled states; active packs in S09 *Appearance & language*.
+
+## S17 Languages & text, remaining desktop rows (DIW-018, 2026-11-12)
+
+- Page *06b · Languages & text (S17)* (`162:2`), section `162:3`, in *Diwan — Desktop App*: rows M–T added, 8 × 4 = 32 frames (the section now has 20 rows, 80 frames). Add language steps 1, 2 and 4; loading; couldn't load; locked by Diwan's proposal; pack disabled; S09 *Appearance & language* listing the active packs. Step 3 moved onto the library Radio. Frame map: [S17 › Design](../screens/S17-languages.md); checks, builder and pitfalls: [DIW-018 evidence](../design-evidence/DIW-018/README.md#remaining-desktop-rows-12-november-2026).
+- Nothing in S17 is left undrawn. The settings modal (DIW-776/777) will move this page into the modal.
+- Text style cleanup: rows A–L had detached every Arabic-frame text to set Readex Pro by hand (896 texts). All S17 texts, and 26 on the S09 page, are back on their library styles; Readex Pro comes from the *Language* mode, as in S09. Details: [DIW-018 evidence](../design-evidence/DIW-018/README.md#text-style-cleanup-12-november-2026).
+
+## Prototypes F0, F1–F3, F7 (DIW-012, 2026-11-12)
+
+- **Every flow runs end to end**, in EN·Light · EN·Dark · AR·Light · AR·Dark, one starting point per variant: desktop F0 (23 frames), F1 (9) and F7 (6); iPhone F2 (6), F3 (6) and F7 (6); iPad F7 in landscape and portrait (6 each). They are on the *Flows & Prototype* page of each file, built from copies of the source frames because prototypes link only within a page (owner-approved). Frame lists, ids, checks and the builders: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+- **New flow states** (the screens were drawn with unrelated example content, so no flow could finish): 48 rows of four variants, each in a `<Screen> · Flow states (DIW-012)` section on its screen's page. F0: C5 asked to the Assistant, D7, provisioning, ready and Ajrly's empty board, all in the *Home* workspace with Next.js. F1: the *Plan a feature* dialog, the board after accepting, the dispatcher starting AJR-154 and AJR-155, Home with them running. F7 (desktop, iPhone, iPad): why AJR-142 is blocked, the reassign confirmation card, done, and the later answer by Codex · Claude back at 14:00. F2: the typed reply, the lock screen after it, the Inbox answered from the notification, the resumed run. F3: the board's Done column with AJR-142.
+- **Plan example corrected:** in S11, P-2 no longer depends on P-1, so the dispatcher can start two tasks as F1 says ([S11](../screens/S11-plan-proposal.md)).
+- **Fixed on the way:** Arabic S11 *Accepted* rows without titles; «التوثيق» for P-6's role; «اللغة» in the Arabic palette; Arabic Ready cards that named the Planner; the English policy line on the Arabic S16 confirmation card.
+- **Arabic chat bubbles fixed (13 November):** after the library publish, every bubble in a 400 px Assistant panel or on iPhone uses Chat Bubble `Width=Compact` (wraps at 290 px) and every Chat Bubble was moved to the latest published variant (the files held an older Compact copy without the message binding). Arabic answers now wrap at full width everywhere; checks in the [evidence](../design-evidence/DIW-012/README.md#arabic-chat-bubbles-done-13-november).
+- Play-tested by the owner on 13 November. Cleanup done: `diwan/proto-lib` and `diwan/compose-lib` removed from both file roots (the scripts are in `docs/design-evidence/DIW-012/scripts/`).
+
+## Web (DIW-011, 2026-11-12)
+
+- *Diwan — Web* (`ZFszKuWVvrpmZtWZzb3Pf7`) had empty pages. It now has the web surface, **39 rows × 4 widths (1440, 1024, 768, 390) × EN/AR × Light/Dark = 624 frames**, built through the official MCP from library parts, colour variables and the library's text and effect styles; nothing published. Frame map, responsive rules, decisions, checks and library follow-ups: [DIW-011 evidence](../design-evidence/DIW-011/README.md).
+  - S12 sign-in & pairing, page *01 · Device pairing & sign-in*, 11 rows
+  - S01 Home, page *02 · Home (responsive)*, 8 rows
+  - S02 Board with S03 task detail, page *03 · Board (responsive)*, 7 rows
+  - S05 Approvals, page *04 · Approvals*, 7 rows
+  - S16 Assistant, page *07 · Assistant (responsive)* (new), 6 rows
+  - The responsive rules are on the *Breakpoints* page and in [screens/README](../screens/README.md#web-layout-rules). Pages *05 · Usage* and *06 · Settings* stay empty (not in DIW-011).
+- Fully responsive: every frame is auto layout from the root with min/max widths for its range, so it reflows when resized; overlays are absolute layers that stretch.
+- The web never creates the owner and has no address step; a browser joins with the owner's password (and two-step code), a passkey, a recovery code or a one-time pairing code from the Mac. High risk on the web asks for the passkey.
+- Fixed after review: desktop *Settings › Devices and sessions* has *Pair a device* and the pairing-code dialog (section `113:188`, two rows × 4); iPhone, iPad and web pairing copy point there. Library fixes (Chat Bubble `Width=Compact`, Task Card Handoff binding and copy, Approval Card wrapping and copy, Rule Row conditions, Dialog icon, Sidebar defaults, Toast copy) are made but **waiting for the owner to publish**; then rebuild the Assistant rows and the Approvals *Passkey* and *Always allow* rows, and accept the update in the Web, Desktop and iOS files. Still open: an Arabic narrow layout for Rule Row ([DIW-011 evidence](../design-evidence/DIW-011/README.md#fixes-after-review-12-november-2026)).
+- Builders are stored in the Web file as shared plugin data `diwan/web-*` with a hidden samples frame on the Archive page; remove them when the web design work is finished.
+- **Still to draw:** the owed desktop states listed under the Settings, composer, run, library and lifecycle tasks above.

@@ -343,19 +343,30 @@ import Testing
     #expect(options.options.additionalProperties["somethingNew"] != nil)
   }
 
-  @Test func clientHasTheServerOperations() {
+  @Test func clientHasTheServerOperations() throws {
     // Compile-time check that the generated client exposes each route by its operationId.
     let operations: [Any] = [
       Client.getHealth, Client.listEvents, Client.getAuthStatus, Client.createOwner,
-      Client.getOwner, Client.signInWithPassword, Client.signInWithRecoveryCode,
-      Client.getPasskeySignInOptions, Client.signInWithPasskey, Client.refreshSession,
-      Client.signOut, Client.getUnlockOptions, Client.unlockSession,
+      Client.getOwner, Client.updateOwner, Client.signInWithPassword,
+      Client.signInWithRecoveryCode, Client.getPasskeySignInOptions, Client.signInWithPasskey,
+      Client.refreshSession, Client.signOut, Client.getUnlockOptions, Client.unlockSession,
       Client.getPasskeyRegistrationOptions, Client.addPasskey, Client.startTotpEnrolment,
       Client.confirmTotp, Client.disableTotp, Client.regenerateRecoveryCodes, Client.listDevices,
-      Client.revokeDevice, Client.confirmDevice,
+      Client.revokeDevice, Client.confirmDevice, Client.createRunnerEnrollment,
+      Client.enrollRunner, Client.listRunners, Client.revokeRunner, Client.listProviderAccounts,
+      Client.listRuns, Client.startRun, Client.getRun, Client.listRunEvents, Client.pauseRun,
+      Client.resumeRun, Client.stopRun, Client.listWorkspaces, Client.createWorkspace,
+      Client.getUsage,
     ]
-    #expect(operations.count == 22)
+    // Every operation in the document is listed above, so a new route fails here until it is.
+    let documented = try documentOperationIds()
+    #expect(operations.count == documented.count)
     #expect(Operations.ListEvents.Input.Query(after: 40, limit: 100).after == 40)
+  }
+
+  @Test func infoNamesTheDocumentsOpenAPIVersion() throws {
+    let document = try JSONSerialization.jsonObject(with: Data(contentsOf: documentURL()))
+    #expect((document as? [String: Any])?["openapi"] as? String == DiwanAPIInfo.openAPIVersion)
   }
 
   @Test func valuesAddedLaterStillDecode() throws {
@@ -375,6 +386,26 @@ import Testing
 
     #expect(account.provider == "a-provider-added-next-year")
     #expect(account.resetAt == nil)
+  }
+
+  @Test func workspaceWithAColourAndIconAddedLaterDecodes() throws {
+    let json = Data(
+      """
+      {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "name": "Work",
+        "color": "tile/a-colour-added-next-year",
+        "icon": "AnIconAddedNextYear",
+        "defaultPresetId": "balanced",
+        "archivedAt": null
+      }
+      """.utf8)
+
+    let workspace = try decoder().decode(Components.Schemas.Workspace.self, from: json)
+
+    #expect(workspace.color == "tile/a-colour-added-next-year")
+    #expect(workspace.icon == "AnIconAddedNextYear")
+    #expect(workspace.archivedAt == nil)
   }
 
   @Test func settingValueKeepsAnyJson() throws {
@@ -400,4 +431,19 @@ import Testing
     let date = try configuration.dateTranscoder.decode("2026-11-07T07:13:00.000Z")
     #expect(date == Date(timeIntervalSince1970: 1_794_035_580))
   }
+}
+
+/// The OpenAPI document the client is generated from (Sources/DiwanAPI/openapi.json).
+private func documentURL() -> URL {
+  URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .appendingPathComponent("Sources/DiwanAPI/openapi.json")
+}
+
+/// Every operationId in the document.
+private func documentOperationIds() throws -> Set<String> {
+  let document = try JSONSerialization.jsonObject(with: Data(contentsOf: documentURL()))
+  let paths = (document as? [String: Any])?["paths"] as? [String: [String: Any]] ?? [:]
+  return Set(
+    paths.values.flatMap { $0.values }.compactMap { ($0 as? [String: Any])?["operationId"] as? String })
 }

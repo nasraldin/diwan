@@ -4,6 +4,7 @@
   "private": true,
   "description": "The `diwan` command-line client.",
   "license": "Apache-2.0",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "exports": {
     ".": {
