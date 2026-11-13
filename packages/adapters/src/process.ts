@@ -258,43 +258,29 @@ export class AgentProcess {
 
   /**
    * Output lines as they arrive; ends once the process has exited and both streams are drained.
-   * Pull iterator (not `async *` + `for (;;)` + `await`) so Sonar S9382 stays clean while
-   * streaming behaviour matches the previous generator.
+   * A plain loop on purpose: each step waits for the previous line, in order, and holds nothing
+   * once handed out.
    */
-  output(): AsyncGenerator<OutputLine, void, undefined> {
-    const iterator: AsyncGenerator<OutputLine, void, undefined> = {
-      next: (): Promise<IteratorResult<OutputLine, void>> => {
-        const queued = this.queue.shift();
-        if (queued !== undefined) {
-          this.queuedBytes -= queued.line.length + 1;
-          this.resumeIfDrained();
-          return Promise.resolve({ value: queued, done: false });
-        }
-        if (this.status !== undefined && this.openStreams === 0) {
-          return Promise.resolve({ value: undefined, done: true });
-        }
-        // Invariant: paused ⇒ something is queued. Nothing is, so the unfinished lines are what
-        // holds the cap: hand them out as cut pieces, or resume when there are none, before waiting.
-        if (this.paused) {
-          this.ensureDrainable();
-          return iterator.next();
-        }
-        return new Promise<void>((resolve) => {
-          this.wake = resolve;
-        }).then(() => iterator.next());
-      },
-      return: (): Promise<IteratorResult<OutputLine, void>> =>
-        Promise.resolve({ value: undefined, done: true }),
-      throw: (error: unknown): Promise<IteratorResult<OutputLine, void>> =>
-        Promise.reject(error instanceof Error ? error : new Error(String(error))),
-      [Symbol.asyncIterator]() {
-        return iterator;
-      },
-      [Symbol.asyncDispose]: async (): Promise<void> => {
-        await iterator.return();
-      },
-    };
-    return iterator;
+  async *output(): AsyncGenerator<OutputLine> {
+    for (;;) {
+      const next = this.queue.shift();
+      if (next !== undefined) {
+        this.queuedBytes -= next.line.length + 1;
+        this.resumeIfDrained();
+        yield next;
+        continue;
+      }
+      if (this.status !== undefined && this.openStreams === 0) return;
+      // Invariant: paused ⇒ something is queued. Nothing is, so the unfinished lines are what
+      // holds the cap: hand them out as cut pieces, or resume when there are none, before waiting.
+      if (this.paused) {
+        this.ensureDrainable();
+        continue;
+      }
+      await new Promise<void>((resolve) => {
+        this.wake = resolve;
+      });
+    }
   }
 
   /** Restores "paused ⇒ queue not empty": cuts unfinished lines, or resumes the streams. */

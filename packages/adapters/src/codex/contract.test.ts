@@ -9,11 +9,6 @@ import { CONTRACT_PROMPT, describeAdapterContract } from "../contract/index.js";
 import { CodexAdapter } from "./adapter.js";
 import { SUPPORTED_CODEX_VERSION } from "./version.js";
 
-it("registers the Codex adapter contract subject", () => {
-  expect(CodexAdapter.name).toBe("CodexAdapter");
-  expect(SUPPORTED_CODEX_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-});
-
 /*
  * The shared adapter contract, played from the real Codex CLI 0.167.0 transcripts in
  * fixtures/0.167.0 (see its README). The fake-CLI scripts are built from them here, so the
@@ -62,6 +57,13 @@ const script = (name: string, steps: Step[]): string => {
 const command = transcript("command");
 const [threadStarted = "", turnStarted = "", ...afterStart] = command;
 const ANSWER = "Call it hello.txt.";
+
+// The scripts below split the capture into its first two lines and the rest: they must be these.
+it("builds its scripts from a capture that opens with thread.started, then turn.started", () => {
+  expect(JSON.parse(threadStarted)).toMatchObject({ type: "thread.started" });
+  expect(JSON.parse(turnStarted)).toEqual({ type: "turn.started" });
+  expect(afterStart.length).toBeGreaterThan(0);
+});
 
 const finish = script("finish", [
   version(),
