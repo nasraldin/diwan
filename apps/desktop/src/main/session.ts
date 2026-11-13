@@ -30,6 +30,8 @@ import {
 } from "@diwan/contracts";
 import { z } from "zod";
 
+import { serverUrl as checkTransport } from "../server-connection/server-connection.js";
+
 import type { KeyProtector } from "../control-plane/secret-key.js";
 import type {
   ApiAnswer,
@@ -94,7 +96,16 @@ export interface OwnerSessionOptions {
   fetch?: typeof fetch;
   /** Per request; default 15 s. */
   timeoutMs?: number;
+  /**
+   * The transport rule (docs/14 §3c, ADR-0015), checked before a request leaves: https
+   * anywhere, plain http only to loopback or a node the local tailscaled (TUN mode) lists.
+   * Throws when the URL is refused. Default: the A2 check's {@link checkTransport}.
+   */
+  transport?: (url: string) => Promise<unknown>;
 }
+
+/** How long a plain-http tailnet URL stays verified before tailscaled is asked again. */
+const TRANSPORT_RECHECK_MS = 30_000;
 
 /** The request parts a route takes. */
 export interface RouteInput {
@@ -107,6 +118,8 @@ export class OwnerSession {
   readonly file: string;
   private readonly options: OwnerSessionOptions;
   private serverUrl: string | null = null;
+  /** The URL that last passed the transport rule, and when. */
+  private transportVerified: { url: string; at: number } | null = null;
   private stored: Stored | null = null;
   /** A device credential kept after sign-out, so signing in again is not a new device. */
   private credential: DeviceCredential | null = null;
@@ -664,6 +677,11 @@ export class OwnerSession {
       if (value === undefined) throw new Error(`missing path parameter ${name}`);
       return encodeURIComponent(value);
     });
+    if (!(await this.transportAllowed(this.serverUrl))) {
+      // Tailscale stopped, or the saved URL no longer passes the rule: nothing is sent (no
+      // password, setup code or token on plain http). The page shows the server as offline.
+      return { status: 503, body: { code: "unavailable", issues: [], retryAfterSeconds: null } };
+    }
     const url = new URL(path, this.serverUrl);
     for (const [key, value] of Object.entries(input.query ?? {})) {
       url.searchParams.set(key, String(value));
@@ -692,5 +710,24 @@ export class OwnerSession {
       return { status: 500, body: { code: "internal", issues: [], retryAfterSeconds: null } };
     }
     return { status: response.status, body: parsed.data };
+  }
+
+  /**
+   * The saved URL passed the A2 check once; the rule is checked again before requests, because
+   * Tailscale can stop (or switch to userspace mode) between A2, B1 and a relaunch. https and
+   * loopback answer at once; a tailnet URL's verdict is kept for {@link TRANSPORT_RECHECK_MS}.
+   */
+  async transportAllowed(url: string): Promise<boolean> {
+    const now = Date.now();
+    const verified = this.transportVerified;
+    if (verified?.url === url && now - verified.at < TRANSPORT_RECHECK_MS) return true;
+    try {
+      await (this.options.transport ?? checkTransport)(url);
+    } catch {
+      this.transportVerified = null;
+      return false;
+    }
+    this.transportVerified = { url, at: now };
+    return true;
   }
 }

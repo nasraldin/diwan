@@ -19,9 +19,11 @@ import {
   createOwner,
   revokeDevice,
   EventStreamFrame,
+  CreateWorkspaceRequest,
   ListEventsQuery,
   ProviderAccount,
   ProviderAccountRecord,
+  RunSpec,
   apiRegistry,
   apiRoutes,
   buildOpenApiDocument,
@@ -60,8 +62,27 @@ describe("API routes", () => {
     expect(Object.keys(document.paths)).toHaveLength(new Set(routes.map((r) => r.path)).size);
   });
 
-  it("every route declares auth", () => {
-    expect(routes.every((route) => ["public", "session", "owner"].includes(route.auth))).toBe(true);
+  it("publish the request guard's 403 on every operation (docs/03 §2.1)", () => {
+    for (const route of routes) {
+      const operation = document.paths[route.path]?.[route.method.toLowerCase()];
+      expect(operation?.["responses"], route.operationId).toHaveProperty("403");
+    }
+  });
+
+  it("publish Retry-After on every 429 (docs/03 §2.1a)", () => {
+    const limited = routes.filter((route) => 429 in route.responses);
+    expect(limited.map((route) => route.operationId)).toEqual(
+      expect.arrayContaining(["signInWithPassword", "getPasskeySignInOptions"]),
+    );
+    for (const route of limited) {
+      const operation = document.paths[route.path]?.[route.method.toLowerCase()] as {
+        responses: Record<string, { headers?: Record<string, { schema: unknown }> }>;
+      };
+      expect(
+        operation.responses["429"]?.headers?.["Retry-After"]?.schema,
+        route.operationId,
+      ).toEqual({ type: "integer", exclusiveMinimum: 0, maximum: Number.MAX_SAFE_INTEGER });
+    }
   });
 
   it("keep the WebSocket stream out of paths (OpenAPI cannot describe it)", () => {
@@ -335,6 +356,7 @@ describe("defineRoute", () => {
   } as const;
   const ok = { description: "ok", schema: ProviderAccount };
   const unauthorized = { description: "Not signed in", schema: ApiError };
+  const forbidden = { description: "Origin or host refused", schema: ApiError };
 
   it("a non-public route must document 401", () => {
     expect(() => defineRoute({ ...base, auth: "owner", responses: { 200: ok } })).toThrow(/401/);
@@ -343,9 +365,28 @@ describe("defineRoute", () => {
       /401/,
     );
     expect(
-      defineRoute({ ...base, auth: "owner", responses: { 200: ok, 401: unauthorized } }).auth,
+      defineRoute({
+        ...base,
+        auth: "owner",
+        responses: { 200: ok, 401: unauthorized, 403: forbidden },
+      }).auth,
     ).toBe("owner");
-    expect(defineRoute({ ...base, responses: { 200: ok } }).auth).toBe("public");
+    expect(defineRoute({ ...base, responses: { 200: ok, 403: forbidden } }).auth).toBe("public");
+  });
+
+  it("refuses a request body that would drop unknown keys (docs/04 §5)", () => {
+    const responses = { 200: ok, 403: forbidden };
+    expect(() =>
+      defineRoute({ ...base, method: "POST", body: CreateWorkspaceRequest, responses }),
+    ).not.toThrow();
+    expect(() =>
+      defineRoute({ ...base, method: "POST", body: ProviderAccount, responses }),
+    ).toThrow(/strict object/);
+  });
+
+  it("every route must document the request guard's 403", () => {
+    expect(() => defineRoute({ ...base, responses: { 200: ok } })).toThrow(/403/);
+    expect(() => defineRoute({ ...base, responses: { 200: ok, 403: ok } })).toThrow(/403/);
   });
 
   it("refuses a route without a known auth level", () => {
@@ -409,6 +450,27 @@ describe("event log queries", () => {
 });
 
 describe("wire shapes", () => {
+  it.each([
+    ["AJR-147", true],
+    ["RUN-12", true],
+    ["AJ2-1", true],
+    ["ajr-1", false],
+    ["ABCDEF-1", false],
+  ])("a run spec takes any work item key: %s → %s", (taskKey, valid) => {
+    const spec = {
+      runId: "00000000-0000-4000-8000-000000000020",
+      adapter: "codex",
+      providerAccountId: "00000000-0000-4000-8000-000000000009",
+      workspace: "work",
+      project: "ajrly",
+      taskKey,
+      slug: "refund-rules",
+      baseBranch: "main",
+      prompt: "Apply the refund rules.",
+    };
+    expect(RunSpec.safeParse(spec).success).toBe(valid);
+  });
+
   it("frames the stream by kind", () => {
     expect(EventStreamFrame.parse({ kind: "caught_up", lastSeq: 9 })).toEqual({
       kind: "caught_up",

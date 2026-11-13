@@ -89,9 +89,11 @@ sudo systemctl daemon-reload
 
 Even so, tailscaled can get its address a moment after it starts, so option A is the safer one.
 
-Never publish on every interface. The `secrets` step refuses `DIWAN_PUBLISH_ADDRESS=0.0.0.0`
-(or `::`), so `up` fails, unless you also set `DIWAN_PUBLISH_ALL_INTERFACES=yes`. Only do that
-behind a firewall that admits nothing but the tailnet.
+Never publish beyond the tailnet. The `secrets` step refuses any `DIWAN_PUBLISH_ADDRESS` that
+is not loopback (`127.0.0.0/8`, `::1`) or a Tailscale address (`100.64.0.0/10`,
+`fd7a:115c:a1e0::/48`), so `up` fails on `0.0.0.0`, `::`, a LAN or a public address, unless you
+also set `DIWAN_PUBLISH_ALL_INTERFACES=yes`. Only do that behind a firewall that admits nothing
+but the tailnet.
 
 Passkeys use `DIWAN_RP_ID` and `DIWAN_RP_ORIGINS`, not the server URL: use the same RP ID as on
 the Mac ([ADR-0014 › RP ID](../docs/adr/0014-owner-account-and-device-sessions.md#rp-id)).
@@ -115,14 +117,15 @@ The `backup` service writes one *nightly* set a night at `DIWAN_BACKUP_AT` (defa
 in `DIWAN_BACKUP_TZ` (default `UTC`). On a night when the clocks go forward past that time
 (02:30 in most US and EU zones), it runs at the first minute after the change; when a time
 happens twice, it runs at the first. At start it takes a catch-up set when there is no nightly
-set yet, the newest is older than 26 hours, or a night was missed while the stack was down, so
+set yet, the newest is older than `DIWAN_BACKUP_MAX_AGE_HOURS` (default 26), or a night was missed while the stack was down, so
 `up --wait` turns healthy after downtime too. A set is a folder named by its UTC
 time holding `diwan.dump`, `temporal.dump`, `temporal_visibility.dump` (`pg_dump -Fc`, each read
 back with `pg_restore --list`), `SHA256SUMS` and `MANIFEST`; it appears only when complete.
 The newest `DIWAN_BACKUP_KEEP` (default 14) nightly sets are kept. Labelled sets (`manual` from
 `diwan-backup now`, `pre-restore`, …) are kept apart, the newest `DIWAN_BACKUP_KEEP_LABELLED`
 (default 14), so taking sets by hand never pushes out the nightly history. The health check
-fails when the newest nightly set is older than 26 hours. A failed night is retried every hour. The service starts once Postgres
+fails when the newest nightly set is older than `DIWAN_BACKUP_MAX_AGE_HOURS`. A failed set is tried
+again after `DIWAN_BACKUP_RETRY_SECONDS` (default 3600, one hour). The service starts once Postgres
 and Temporal's setup are done, not after the server, so backups go on while the server is
 unhealthy.
 
@@ -201,7 +204,35 @@ docker compose down        # keeps the volumes (data, secrets, backups)
 docker compose down -v     # deletes them: only after copying the backups and the secret key
 ```
 
+## The server image
+
+`deploy/server/Dockerfile` builds `diwan-server`. Its entrypoint puts `DATABASE_URL` together
+from a password file, so the password is never in the Compose file, `docker inspect` or the
+logs. Compose sets these; they matter only if you run the image some other way:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DIWAN_DATABASE_PASSWORD_FILE` | required, unless `DATABASE_URL` is set | File holding the role's password (lowercase hex, as `secrets` makes it) |
+| `DIWAN_DATABASE_HOST` | `postgres` | Postgres host |
+| `DIWAN_DATABASE_PORT` | `5432` | Postgres port |
+| `DIWAN_DATABASE_USER` | `diwan` | Role the server connects as |
+| `DIWAN_DATABASE_NAME` | `diwan` | Database |
+
+Set `DATABASE_URL` instead to give the whole URL yourself. The runtime image has Node.js and the
+server only: npm, npx, corepack and yarn are removed.
+
 ## Test
+
+Two suites cover this folder. The first reads the Compose file, the scripts and `.env.example`
+without Docker and runs with every `pnpm verify`: pinned images, no published port beyond the
+API on loopback, least privilege, secrets as files, and every setting documented.
+
+```sh
+pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.static.test.ts
+```
+
+The second starts the real stack and needs Docker with Compose. It is opt-in, so CI does not
+run it: run it after changing anything here.
 
 ```sh
 DIWAN_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts

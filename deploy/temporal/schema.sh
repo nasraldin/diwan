@@ -36,11 +36,16 @@ for database in temporal temporal_visibility; do
     temporal) dir="$SCHEMAS/temporal/versioned" ;;
     *) dir="$SCHEMAS/visibility/versioned" ;;
   esac
-  # update-schema fails on a database that has no schema_version table yet; that is the only
-  # case in which setup-schema runs (it creates the version table at 0.0).
-  if ! sql --db "$database" update-schema -d "$dir" >/dev/null 2>&1; then
+  # update-schema fails on a database that has no schema_version table yet; setup-schema then
+  # creates it at 0.0. If setup-schema fails too, the first failure was something else (a
+  # password, the network): show it instead of only the follow-on error.
+  if ! first=$(sql --db "$database" update-schema -d "$dir" 2>&1); then
     echo "temporal-schema: setting up $database" >&2
-    sql --db "$database" setup-schema -v 0.0
+    if ! sql --db "$database" setup-schema -v 0.0; then
+      echo "temporal-schema: $database could not be updated or set up; update-schema said:" >&2
+      printf '%s\n' "$first" | tail -n 20 >&2
+      exit 1
+    fi
   fi
   sql --db "$database" update-schema -d "$dir"
   echo "temporal-schema: $database is current" >&2

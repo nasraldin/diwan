@@ -8,13 +8,57 @@ import { publish } from "../registry.js";
 export const PresetId = publish(z.enum(["supervised", "balanced", "autopilot"]), "PresetId");
 export type PresetId = z.infer<typeof PresetId>;
 
+/**
+ * The workspace colours: the library's `tile/*` tokens (Figma *Colour Swatch*). A list that
+ * grows (docs/04 §5): clients must handle a value they do not know.
+ */
+export const WorkspaceColor = publish(
+  z.enum([
+    "tile/indigo",
+    "tile/green",
+    "tile/orange",
+    "tile/red",
+    "tile/teal",
+    "tile/blue",
+    "tile/gray",
+  ]),
+  "WorkspaceColor",
+  { extensible: true },
+);
+export type WorkspaceColor = z.infer<typeof WorkspaceColor>;
+
+/**
+ * The icons a workspace can have: the S12 B3 icon picker (Figma *Icon Cell*). A list that
+ * grows (docs/04 §5).
+ */
+export const WorkspaceIcon = publish(
+  z.enum(["Home", "Board", "Folder", "Rocket", "Sparkle", "Terminal"]),
+  "WorkspaceIcon",
+  { extensible: true },
+);
+export type WorkspaceIcon = z.infer<typeof WorkspaceIcon>;
+
+/**
+ * A workspace name: what the sidebar and the folder `~/Diwan/<Workspace>` show. NFC, 1–40
+ * characters, and safe as a folder name on macOS and Linux: no `/`, `\`, `:`, control
+ * characters, and no leading dot (no hidden folder, no `.` or `..`).
+ */
+export const WorkspaceName = z
+  .string()
+  .trim()
+  .normalize("NFC")
+  .min(1, M.workspaceName)
+  .max(40, M.workspaceName)
+  // eslint-disable-next-line no-control-regex -- control characters are what it refuses
+  .regex(/^(?!\.)[^/\\:\u0000-\u001f\u007f]+$/u, M.workspaceName);
+
 /** Top-level grouping (Work, Home) with its own defaults. */
 export const Workspace = publish(
   z.object({
     id: Id,
-    name: z.string().trim().min(1),
-    color: z.string().min(1).describe("Design token name"),
-    icon: z.string().min(1).describe("Icon name from the Figma library"),
+    name: WorkspaceName,
+    color: WorkspaceColor,
+    icon: WorkspaceIcon,
     defaultPresetId: PresetId,
     archivedAt: Timestamp.nullable().default(null),
   }),

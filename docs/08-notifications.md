@@ -60,7 +60,7 @@ notifications:
       escalate: { after: 30m, to: [whatsapp] }
     - when: { severity: update, workspace: home }  to: [inapp]
     - when: { severity: info }               digest: { daily: "08:00", to: email }
-  quietHours: "23:00-07:00"
+  quietHours: { start: "23:00", end: "07:00" }   # the notifications.quietHours setting (07 §1)
   awayMode:
     needs_you: [push, telegram]
   groupBy: thread

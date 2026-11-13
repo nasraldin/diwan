@@ -1,13 +1,17 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { CreateOwnerResult, RecoveryCodeSignInRequest } from "@diwan/contracts";
+import type { RecoveryCodeSignInRequest } from "@diwan/contracts";
 import { SignInResult, signInWithRecoveryCode } from "@diwan/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { callRoute, checkServer, createOwner } from "./server-connection.js";
+import { MemoryKeyProtector } from "../../test/helpers.js";
+import { OwnerSession } from "../main/session.js";
+import { callRoute, checkServer, serverUrl } from "./server-connection.js";
 
 /**
  * DIW-115 end to end on real Docker: the Compose stack in deploy/ comes up with one command,
@@ -169,13 +173,36 @@ const OWNER = {
   timezone: "Asia/Dubai",
   password: "correct horse battery staple",
   device: { name: "Layla’s MacBook", platform: "macos" as const, locale: "en" as const },
-  credential: null,
 };
 
+/** The archive of `set` with the line for `dump` taken out of its SHA256SUMS (built on the host). */
+async function withoutSum(archive: Buffer, set: string, dump: string): Promise<Buffer> {
+  const dir = await mkdtemp(join(tmpdir(), "diwan-sums-"));
+  try {
+    const tarFile = join(dir, "set.tar");
+    await writeFile(tarFile, archive);
+    const unpack = await exec("tar", ["-C", dir, "-xf", tarFile]);
+    expect(unpack.code, unpack.stderr).toBe(0);
+    const sums = join(dir, set, "SHA256SUMS");
+    const kept = (await readFile(sums, "utf8"))
+      .split("\n")
+      .filter((line) => !line.endsWith(` ${dump}`) && !line.endsWith(`*${dump}`));
+    await writeFile(sums, kept.join("\n"));
+    const pack = await exec("tar", ["-C", dir, "-cf", join(dir, "out.tar"), set]);
+    expect(pack.code, pack.stderr).toBe(0);
+    return await readFile(join(dir, "out.tar"));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+// The tests share two stacks and run in file order (Vitest's default within a file): bringing a
+// stack up takes minutes, so each test builds on the state the earlier ones left. Run the file
+// whole; one test alone (-t) does not have that state.
 describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
   const first = new Stack();
   const second = new Stack();
-  let owner: CreateOwnerResult;
+  let recoveryCodes: string[] = [];
 
   beforeAll(async () => {
     // Build the server image once from this checkout (later `up`s reuse it).
@@ -257,11 +284,26 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       setupCodeRequired: true,
     });
 
-    const refused = await createOwner(first.url, OWNER);
-    expect(refused).toMatchObject({
+    // B1 the way the app does it: the owner session (src/main/session.ts), which checks the
+    // transport rule again before the password and setup code leave.
+    const session = new OwnerSession({
+      dataDir: await mkdtemp(join(tmpdir(), "diwan-compose-session-")),
+      protector: new MemoryKeyProtector(),
+      device: () => OWNER.device,
+      onChange: () => undefined,
+      transport: (url) => serverUrl(url, noTailscale),
+    });
+    await session.setServer(first.url, first.url);
+    const input = {
+      fullName: OWNER.fullName,
+      preferredName: OWNER.preferredName,
+      email: OWNER.email,
+      password: OWNER.password,
+      timezone: OWNER.timezone,
+    };
+    expect(await session.createOwner(input, null)).toMatchObject({
       ok: false,
-      status: 403,
-      error: { code: "setup_code_required" },
+      code: "setup_code_required",
     });
 
     const container = (await first.ok(["ps", "-q", "server"])).trim();
@@ -269,11 +311,11 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       (await exec("docker", ["logs", container])).stderr,
     )?.[1];
     expect(code).toBeDefined();
-    const created = await createOwner(first.url, { ...OWNER, setupCode: code ?? null });
-    if (!created.ok)
-      throw new Error(`createOwner answered ${String(created.status)} ${created.error.code}`);
-    owner = created.result;
-    expect(owner.recoveryCodes.codes).toHaveLength(10);
+    const created = await session.createOwner(input, code ?? null);
+    if (!created.ok) throw new Error(`createOwner answered ${created.code}`);
+    recoveryCodes = created.recoveryCodes;
+    expect(recoveryCodes).toHaveLength(10);
+    expect(session.state()).toMatchObject({ status: "signed_in" });
 
     await expect(checkServer(first.url, { tailnet: noTailscale })).resolves.toMatchObject({
       next: "sign_in",
@@ -342,6 +384,34 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     );
   }, 300_000);
 
+  it("reads the backup age and retry settings from the environment and refuses bad values", async () => {
+    // Set the way deploy/.env sets them: through the Compose file, not on the container.
+    const nextRun = (env: NodeJS.ProcessEnv) =>
+      first.compose(["run", "--rm", "--no-deps", "-T", "backup", "next-run", "0"], undefined, env);
+    const accepted = await nextRun({
+      DIWAN_BACKUP_MAX_AGE_HOURS: "48",
+      DIWAN_BACKUP_RETRY_SECONDS: "600",
+    });
+    expect(accepted.code, accepted.stderr).toBe(0);
+    for (const [name, value] of [
+      ["DIWAN_BACKUP_MAX_AGE_HOURS", "0"],
+      ["DIWAN_BACKUP_MAX_AGE_HOURS", "soon"],
+      ["DIWAN_BACKUP_RETRY_SECONDS", "-5"],
+      ["DIWAN_BACKUP_RETRY_SECONDS", "1.5"],
+    ] as const) {
+      const refused = await nextRun({ [name]: value });
+      expect(refused.code, `${name}=${value}`).not.toBe(0);
+      expect(refused.stderr).toContain(`${name} must be a whole number from 1`);
+    }
+    // A mistyped zone would quietly run the set at a UTC hour: it is refused instead.
+    expect((await nextRun({ DIWAN_BACKUP_TZ: "Asia/Dubai" })).code).toBe(0);
+    for (const zone of ["Asia/Dubay", "../etc/passwd", "UTC; date"]) {
+      const refused = await nextRun({ DIWAN_BACKUP_TZ: zone });
+      expect(refused.code, zone).not.toBe(0);
+      expect(refused.stderr, zone).toContain("DIWAN_BACKUP_TZ");
+    }
+  }, 120_000);
+
   it("takes the nightly set by itself at DIWAN_BACKUP_AT", async () => {
     const before = await nightlySets(first);
     expect(before).toHaveLength(1); // the one taken at the first start
@@ -358,6 +428,26 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     expect(nightly).toBeDefined();
     // Taken at the scheduled minute (the set is named by its UTC start time).
     expect(nightly?.slice(9, 13)).toBe(at.replace(":", ""));
+    // A whole set: the three dumps, its manifest and sums, and every dump matches its sum.
+    const contents = await first.ok(["exec", "-T", "backup", "ls", `/backups/${nightly ?? ""}`]);
+    expect(contents.trim().split("\n").sort()).toEqual([
+      "MANIFEST",
+      "SHA256SUMS",
+      "diwan.dump",
+      "temporal.dump",
+      "temporal_visibility.dump",
+    ]);
+    await first.ok([
+      "exec",
+      "-T",
+      "-w",
+      `/backups/${nightly ?? ""}`,
+      "backup",
+      "sha256sum",
+      "--check",
+      "--strict",
+      "SHA256SUMS",
+    ]);
   }, 480_000);
 
   it("catches up at start when the newest nightly set is too old, and stays healthy", async () => {
@@ -412,12 +502,21 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     expect(await labelledSets(first, "manual")).toHaveLength(2);
   }, 300_000);
 
-  it("refuses to publish the API on every interface unless asked for", async () => {
-    const refused = await first.compose(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
-      DIWAN_PUBLISH_ADDRESS: "0.0.0.0",
-    });
-    expect(refused.code).not.toBe(0);
-    expect(refused.stderr).toMatch(/DIWAN_PUBLISH_ALL_INTERFACES=yes/);
+  it("refuses to publish the API beyond loopback and the tailnet unless asked for", async () => {
+    for (const address of ["0.0.0.0", "::", "192.168.1.20", "203.0.113.7", "100.128.0.1"]) {
+      const refused = await first.compose(
+        ["run", "--rm", "--no-deps", "-T", "secrets"],
+        undefined,
+        { DIWAN_PUBLISH_ADDRESS: address },
+      );
+      expect(refused.code, address).not.toBe(0);
+      expect(refused.stderr, address).toMatch(/DIWAN_PUBLISH_ALL_INTERFACES=yes/);
+    }
+    for (const address of ["127.0.0.1", "100.101.102.103", "fd7a:115c:a1e0::1"]) {
+      await first.ok(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
+        DIWAN_PUBLISH_ADDRESS: address,
+      });
+    }
     await first.ok(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
       DIWAN_PUBLISH_ADDRESS: "0.0.0.0",
       DIWAN_PUBLISH_ALL_INTERFACES: "yes",
@@ -507,6 +606,13 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     );
     expect(wrong.code).not.toBe(0);
     expect(wrong.stderr).toMatch(/is not the set you expected/);
+    // A SHA256SUMS that leaves a dump out would let that dump go unchecked: refused.
+    const unlisted = await second.compose(
+      ["exec", "-T", "backup", "diwan-restore", "-"],
+      await withoutSum(archive, set, "temporal_visibility.dump"),
+    );
+    expect(unlisted.code).not.toBe(0);
+    expect(unlisted.stderr).toMatch(/does not list temporal_visibility\.dump/);
 
     await second.ok(
       ["exec", "-T", "backup", "diwan-restore", "--expect-sha256", sums, "-"],
@@ -529,7 +635,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       second.url,
       signInWithRecoveryCode,
       {
-        recoveryCode: owner.recoveryCodes.codes[0] ?? "",
+        recoveryCode: recoveryCodes[0] ?? "",
         device: { name: "Layla’s iPhone", platform: "ios", locale: "en" },
         credential: null,
       } satisfies RecoveryCodeSignInRequest,

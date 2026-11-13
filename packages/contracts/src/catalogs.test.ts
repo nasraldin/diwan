@@ -61,8 +61,8 @@ describe("action catalog (docs/07 §4)", () => {
     });
   });
 
-  it("asks for actions that are not configured yet", () => {
-    expect(defaultForAction("cloud.bill.pay")).toEqual({ mode: "ask", lockedAtGlobal: false });
+  it("refuses an action that is not in the catalog (Off, never guessed)", () => {
+    expect(defaultForAction("cloud.bill.pay")).toEqual({ mode: "off", lockedAtGlobal: false });
   });
 
   it("requires typed confirmation only to delete a repository", () => {
@@ -85,6 +85,28 @@ describe("action catalog (docs/07 §4)", () => {
       if (entry.lockedAtGlobal) expect(entry.risk, entry.id).toBe("high");
     }
     expect(catalogEntry("git.merge")?.onDefaultBranch?.risk).toBe("high");
+  });
+
+  it("gives every action the baseline risk of docs/07 §4", () => {
+    const low = new Set([
+      "agent.run.start",
+      "agent.run.resume_after_limit",
+      "provider.fallback",
+      "git.push",
+      "git.pr.open",
+      "task.create",
+      "repo.protect",
+      "assistant.act",
+    ]);
+    for (const entry of actionCatalog) {
+      const expected =
+        entry.lockedAtGlobal || entry.id === "files.write.sensitive"
+          ? "high"
+          : low.has(entry.id)
+            ? "low"
+            : "medium";
+      expect(entry.risk, entry.id).toBe(expected);
+    }
   });
 
   it("finds an entry by id, and nothing for an unknown id", () => {
@@ -155,5 +177,15 @@ describe("settings", () => {
     expect(() => defineSetting({ ...base, key: "a.b", scopes: ["global", "global"] })).toThrow(
       SettingDefinitionError,
     );
+  });
+
+  it("refuses scopes out of the docs/07 §2 order", () => {
+    const base = { type: z.boolean(), default: true, risk: "low", surface: ["desktop"] } as const;
+    expect(() =>
+      defineSetting({ ...base, key: "a.b", scopes: ["global", "project", "workspace"] }),
+    ).toThrow(SettingDefinitionError);
+    expect(
+      defineSetting({ ...base, key: "a.b", scopes: ["global", "workspace", "run"] }).scopes,
+    ).toEqual(["global", "workspace", "run"]);
   });
 });

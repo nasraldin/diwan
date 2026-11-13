@@ -25,6 +25,9 @@ export const TokenCount = z.int().nonnegative();
 /** An `http` or `https` URL. Other schemes (`javascript:`, `file:`) are refused: clients render these as links. */
 export const HttpUrl = z.url({ protocol: /^https?$/, error: M.httpUrl });
 
+/** An `https` URL: a page Diwan links to as a source (docs/04 §2, AssistantMessage). */
+export const HttpsUrl = z.url({ protocol: /^https$/, error: M.httpsUrl });
+
 /** UI language. */
 export const Locale = publish(z.enum(["en", "ar"]), "Locale");
 export type Locale = z.infer<typeof Locale>;
@@ -127,9 +130,11 @@ export const USAGE_EVENT_MAX_COST_USD = 100_000;
 
 /** Token counts and cost. `exact` is false when the cost is an estimate (a subscription's cost-equivalent). */
 const usageFields = {
-  costUsd: Usd.nullable().describe(
-    "Null when the tokens have no known price; for a run, when any of its usage has none",
-  ),
+  costUsd: Usd.nullable()
+    .default(null)
+    .describe(
+      "Null when the tokens have no known price; for a run, when any of its usage has none",
+    ),
   exact: z.boolean(),
 };
 
@@ -147,6 +152,7 @@ export const RunUsageDelta = publish(
     cacheTokens: TokenCount.max(USAGE_EVENT_MAX_TOKENS),
     costUsd: Usd.max(USAGE_EVENT_MAX_COST_USD)
       .nullable()
+      // No default: an adapter must say `null` (no known price); a missing cost is refused.
       .describe("Null when the tokens have no known price"),
     exact: usageFields.exact,
   }),

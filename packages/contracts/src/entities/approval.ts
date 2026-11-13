@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { ActionId } from "../actions.js";
-import { Id, Risk, Timestamp, Usd } from "../primitives.js";
+import { Id, RepoPath, Risk, Timestamp, Usd } from "../primitives.js";
 import { publish } from "../registry.js";
 import { Channel } from "./notification.js";
 
@@ -26,7 +26,7 @@ export type DiffStats = z.infer<typeof DiffStats>;
 export const ApprovalContext = publish(
   z.object({
     branch: z.string().min(1).nullable().default(null),
-    paths: z.array(z.string().min(1)),
+    paths: z.array(RepoPath).describe("Repository paths the action touches"),
     diffStats: DiffStats.nullable().default(null),
     costUsd: Usd.nullable().default(null).describe("Cost so far"),
   }),

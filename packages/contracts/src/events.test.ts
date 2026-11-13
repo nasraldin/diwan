@@ -93,7 +93,16 @@ describe("run events (docs/03 §2.5)", () => {
       type: "error",
       payload: { message: "Adapter crashed", retryable: true },
     });
-    expect(parsed.type === "error" && parsed.payload.code).toBeUndefined();
+    expect(parsed.type === "error" && parsed.payload.code).toBeNull();
+  });
+
+  it("sets previousPath on a renamed file, and only then", () => {
+    const changed = (payload: Record<string, unknown>) =>
+      RunEvent.safeParse({ runId: id(20), seq: 1, at, type: "file_changed", payload }).success;
+    expect(changed({ path: "src/b.ts", change: "renamed", previousPath: "src/a.ts" })).toBe(true);
+    expect(changed({ path: "src/b.ts", change: "renamed", previousPath: null })).toBe(false);
+    expect(changed({ path: "src/b.ts", change: "added", previousPath: "src/a.ts" })).toBe(false);
+    expect(changed({ path: "src/b.ts", change: "added" })).toBe(true);
   });
 
   it("rejects a payload that belongs to another type", () => {
@@ -149,10 +158,31 @@ describe("domain events (docs/03 §2.1)", () => {
   it.each([
     ["task.updated", samples.WorkItem],
     ["run.event", samples.RunEvent],
+    ["run.updated", samples.Run],
     ["approval.created", samples.Approval],
     ["notification.created", samples.Notification],
+    ["device.updated", samples.Device],
+    ["owner.updated", samples.Owner],
+    ["runner.updated", samples.Runner],
+    ["provider_account.updated", samples.ProviderAccount],
+    ["workspace.updated", samples.Workspace],
   ])("wraps %s with its entity", (type, payload) => {
     expect(DomainEvent.safeParse({ seq: 1, at, type, payload }).error).toBeUndefined();
+  });
+
+  it("has a parse test for every variant", () => {
+    expect(DomainEvent.options.map((option) => option.shape.type.value)).toEqual([
+      "task.updated",
+      "run.event",
+      "run.updated",
+      "approval.created",
+      "notification.created",
+      "device.updated",
+      "owner.updated",
+      "runner.updated",
+      "provider_account.updated",
+      "workspace.updated",
+    ]);
   });
 
   it("rejects a payload of the wrong entity", () => {

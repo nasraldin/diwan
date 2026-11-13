@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { ScopeLevel } from "../entities/policy.js";
+import { ScopeLevel } from "../entities/policy.js";
 import type { Risk } from "../primitives.js";
 import { ValidationMessage } from "../messages.js";
 import { publish } from "../registry.js";
@@ -56,6 +56,13 @@ export function defineSetting<T extends z.ZodType>(input: SettingInput<T>): Sett
   }
   if (new Set(input.scopes).size !== input.scopes.length) {
     throw new SettingDefinitionError(input.key, "scopes must not repeat");
+  }
+  const order = input.scopes.map((scope) => ScopeLevel.options.indexOf(scope));
+  if (order.some((rank, index) => index > 0 && rank < (order[index - 1] ?? -1))) {
+    throw new SettingDefinitionError(
+      input.key,
+      "scopes must run from global down (docs/07 §2: global, workspace, project, …)",
+    );
   }
   const parsedDefault = input.type.safeParse(input.default);
   if (!parsedDefault.success) {

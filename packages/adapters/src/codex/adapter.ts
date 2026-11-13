@@ -288,8 +288,8 @@ export class CodexAdapter implements AgentAdapter {
     yield {
       type: "error",
       payload: auth
-        ? { message: NOT_SIGNED_IN, retryable: false }
-        : { message: detail, retryable: true },
+        ? { message: NOT_SIGNED_IN, retryable: false, code: null }
+        : { message: detail, retryable: true, code: null },
     };
     yield { type: "finished", payload: { outcome: "failed" } };
     return "failed";
@@ -437,7 +437,10 @@ export class CodexAdapter implements AgentAdapter {
           error instanceof UnsupportedCodexVersionError ||
           error instanceof CodexNotInstalledError
         ) {
-          yield { type: "error", payload: { message: error.message, retryable: false } };
+          yield {
+            type: "error",
+            payload: { message: error.message, retryable: false, code: null },
+          };
           yield { type: "finished", payload: { outcome: "failed" } };
           return;
         }

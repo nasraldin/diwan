@@ -39,6 +39,11 @@ Approve/Deny/Always allow (Approval Card) · Answer question inline · Pause run
 ## iOS
 Large title "Home" · Needs you cards full width with swipe actions · Running now as compact rows · Since you last looked as an expandable card · Pause-all in the toolbar menu.
 
+
+Design (Figma — iOS & iPadOS › 01 · Home), section `12:104`, every row in the four variants: Default · Scrolled, *Since you last looked* expanded · Swipe on an approval · Question answered inline · All clear · Toolbar menu · Pause all confirm · Paused · Offline · Still setting up (read only, continue on your Mac). Ask is the D button beside the tab bar; the Inbox badge follows the count. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+
+Web (Figma — Diwan — Web › 02 · Home (responsive)), at 1440, 1024, 768 and 390 in the four variants: Default · Question answered inline · All clear · Paused · Offline · Pause all confirm · Loading · Navigation (collapsed on 1440, open over the content on 1024 and 768, drawer on 390). The rail sits beside the main column from 1280 and follows it below. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
+iPad (Figma — iOS & iPadOS › 13 · iPad · Home & Inbox), section `48:78`, landscape and portrait in the four variants: Default · Swipe · Question answered inline · All clear · Pause all confirm · Paused · Offline. Sidebar with Inbox as a nav item; landscape shows *Since you last looked* as a second column. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Arabic
 Mirrored; greeting "مساء الخير يا نصر"; costs and keys LTR (`$0.42`, `AJR-142`); section titles: بانتظارك · قيد التشغيل الآن · منذ آخر زيارة.
 
@@ -63,3 +68,5 @@ Built in `apps/desktop` from section `79:2`: the greeting, the summary line, **R
 
 ## Implementation (DIW-114)
 The end rail's **Usage today** (320 px, the start side in Arabic): one Account Meter per provider account, the same card as [S08 Accounts](S08-usage.md#implementation-diw-114--today-by-account): state badge (*Active*, *Cooling down*, …), what it used today with how sure that is (*exact*, `≈` estimate, *no price*), for a subscription what is left (always `≈`, or “≈ Remaining: not known yet”), and a cooling account's latest limit with a clock and its reset time. *Open Usage* opens S08. States: loading, no accounts yet, couldn't load (a short line; when figures were loaded before, they stay with their time, as on S08; Home's runs are unaffected), live with Usage (at most one refresh a second while runs change). Usage fetches in the background never count as the owner's activity, so they don't hold off the idle lock. The rail's *Ready queue* stays with DIW-209. Screenshots: `apps/desktop/e2e/screenshots/s01-home-usage-today.*`.
+
+**Flow states (DIW-012):** Desktop App › 01 · Home, section *S01 · Flow states (DIW-012)*: Home with AJR-154 and AJR-155 just started under *Running now* (F1, `385:46525`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).

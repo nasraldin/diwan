@@ -29,3 +29,5 @@ Decisions:
 ## Diwan Notch search entry
 
 The optional desktop notch exposes the same search and command model, with ⌘K for search and ⌘J for Ask Diwan. The dedicated empty/typing/results/scoped/no-results/disconnected designs are in the single [Diwan — Notch file](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93?node-id=12-292). Behaviour, privacy and evidence requirements are in [21](../22-diwan-notch.md#search-and-command-entry). Commands retain their policy/confirmation gates.
+
+**Flow states (DIW-012):** Desktop App › 08 · Command palette, section *S10 · Flow states (DIW-012)*: the *Plan a feature* dialog opened from the palette, with *Plan this* (F1, `385:17993`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ValidationMessage as M } from "../messages.js";
 import { Id, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 
@@ -56,13 +57,22 @@ export type RunnerToolStatus = z.infer<typeof RunnerToolStatus>;
 
 /** A tool found by the runner's tool scan: one row of the S14 C1 table. */
 export const RunnerTool = publish(
-  z.object({
-    name: RunnerToolName,
-    kind: RunnerToolKind,
-    version: z.string().min(1).nullable().default(null).describe("Null when missing"),
-    signedIn: z.boolean().describe("True only when status is signed_in"),
-    status: RunnerToolStatus,
-  }),
+  z
+    .object({
+      name: RunnerToolName,
+      kind: RunnerToolKind,
+      version: z.string().min(1).nullable().default(null).describe("Null when missing"),
+      signedIn: z.boolean().describe("True only when status is signed_in"),
+      status: RunnerToolStatus,
+    })
+    .refine((tool) => tool.signedIn === (tool.status === "signed_in"), {
+      message: M.runnerToolStatus,
+      path: ["signedIn"],
+    })
+    .refine((tool) => (tool.version === null) === (tool.status === "missing"), {
+      message: M.runnerToolStatus,
+      path: ["version"],
+    }),
   "RunnerTool",
 );
 export type RunnerTool = z.infer<typeof RunnerTool>;

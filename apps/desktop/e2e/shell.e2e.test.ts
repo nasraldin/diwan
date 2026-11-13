@@ -121,14 +121,14 @@ const script = (spec: RunSpec) =>
       ${emit({ type: "command", payload: { command: HOSTILE.erase, exitCode: 1 } })}
       ${emit({ type: "tool_call", payload: { tool: "Bash", summary: HOSTILE.title } })}
       ${emit({ type: "command", payload: { command: HOSTILE.wrap, exitCode: null } })}
-      ${emit({ type: "error", payload: { message: HOSTILE.c1, retryable: false } })}
+      ${emit({ type: "error", payload: { message: HOSTILE.c1, retryable: false, code: null } })}
       ${emit({ type: "finished", payload: { outcome: "failed" } })}
       process.exit(1);`
         : spec.prompt.includes("fail")
           ? `
       ${emit({ type: "started", payload: { adapter: "claude-code", adapterVersion: "2.1.0" } })}
       ${emit({ type: "command", payload: { command: "pnpm test --filter booking", exitCode: 1 } })}
-      ${emit({ type: "error", payload: { message: "1 of 43 tests failed: refund_partial_spec", retryable: true } })}
+      ${emit({ type: "error", payload: { message: "1 of 43 tests failed: refund_partial_spec", retryable: true, code: null } })}
       ${emit({ type: "finished", payload: { outcome: "failed" } })}
       process.exit(1);`
           : `

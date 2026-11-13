@@ -1,51 +1,20 @@
 import { z } from "zod";
 
-import { PresetId, Workspace } from "../entities/workspace.js";
-import { ValidationMessage as M } from "../messages.js";
+import {
+  PresetId,
+  Workspace,
+  WorkspaceColor,
+  WorkspaceIcon,
+  WorkspaceName,
+} from "../entities/workspace.js";
 import { publish } from "../registry.js";
 import { ApiError } from "./errors.js";
 import { commonErrors, ownerUnauthorized } from "./responses.js";
 import { defineRoute } from "./route.js";
 
-/** The workspace colours: the library's `tile/*` tokens (Figma *Colour Swatch*). */
-export const WorkspaceColor = publish(
-  z.enum([
-    "tile/indigo",
-    "tile/green",
-    "tile/orange",
-    "tile/red",
-    "tile/teal",
-    "tile/blue",
-    "tile/gray",
-  ]),
-  "WorkspaceColor",
-);
-export type WorkspaceColor = z.infer<typeof WorkspaceColor>;
-
-/** The icons a workspace can have: the S12 B3 icon picker (Figma *Icon Cell*). */
-export const WorkspaceIcon = publish(
-  z.enum(["Home", "Board", "Folder", "Rocket", "Sparkle", "Terminal"]),
-  "WorkspaceIcon",
-);
-export type WorkspaceIcon = z.infer<typeof WorkspaceIcon>;
-
-/**
- * A workspace name: what the sidebar and the folder `~/Diwan/<Workspace>` show. NFC, 1–40
- * characters, and safe as a folder name on macOS and Linux: no `/`, `\`, `:`, control
- * characters, and no leading dot (no hidden folder, no `.` or `..`).
- */
-export const WorkspaceName = z
-  .string()
-  .trim()
-  .normalize("NFC")
-  .min(1, M.workspaceName)
-  .max(40, M.workspaceName)
-  // eslint-disable-next-line no-control-regex -- control characters are what it refuses
-  .regex(/^(?!\.)[^/\\:\u0000-\u001f\u007f]+$/u, M.workspaceName);
-
 /** First run B3 "Your first workspace" (and later, New workspace). */
 export const CreateWorkspaceRequest = publish(
-  z.object({
+  z.strictObject({
     name: WorkspaceName,
     color: WorkspaceColor,
     icon: WorkspaceIcon,

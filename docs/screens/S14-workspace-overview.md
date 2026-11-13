@@ -42,6 +42,9 @@ Locked item tooltip explains the prerequisite · host connection error with retr
 ## iOS
 Overview shows checklist read-only with deep links "Continue on your Mac" except C6 (pair this phone) and Telegram; dashboard state is the workspace view of Home.
 
+## iPad
+Design (Figma — iOS & iPadOS › 12 · iPad · First run & overview), section `58:3128`, landscape and portrait in the four variants: Still setting up (read only; *Pair your iPad* acts here) · Dashboard after setup (Needs you, Running now, Projects, Machines & accounts) · Nothing needs you. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
+
 ## Arabic
 Mirrored; paths, commands and tokens LTR in code blocks.
 
@@ -61,3 +64,5 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the dashboard grows up to the 1280 px reading width.
+
+**Flow states (DIW-012):** Desktop App › 00b, section *S14 · Flow states (DIW-012)*: C5 with the request made to the Assistant and the filled draft (F0, `386:15289`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).

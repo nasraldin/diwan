@@ -1,14 +1,4 @@
-import {
-  ApiError,
-  AuthStatus,
-  type CreateOwnerRequest,
-  CreateOwnerResult,
-  Health,
-  type RouteDefinition,
-  createOwner as createOwnerRoute,
-  getAuthStatus,
-  getHealth,
-} from "@diwan/contracts";
+import { ApiError, type RouteDefinition, getAuthStatus, getHealth } from "@diwan/contracts";
 import {
   InsecureServerUrlError,
   type TailnetStatus,
@@ -193,11 +183,15 @@ async function send<R extends RouteDefinition>(
   }
   const spec = route.responses[response.status];
   const json = await readJsonBody(response);
-  if (spec === undefined) {
+  // The request guard can refuse any route (403 forbidden, docs/03 §2.1), whatever it answers
+  // otherwise: that is a reachable Diwan server that does not accept this host name or origin.
+  if (response.status === 403) {
     const apiError = ApiError.safeParse(json);
-    if (response.status === 403 && apiError.success && apiError.data.code === "forbidden") {
+    if (apiError.success && apiError.data.code === "forbidden") {
       throw new ServerConnectionError("forbidden", "the server refused this host name or origin");
     }
+  }
+  if (spec === undefined) {
     throw new ServerConnectionError("not_diwan", `unexpected status ${String(response.status)}`);
   }
   const parsed = spec.schema.safeParse(json);
@@ -227,32 +221,14 @@ export async function checkServer(
   if (health.status !== 200) {
     throw new ServerConnectionError("not_diwan", `health answered ${String(health.status)}`);
   }
-  const { version } = Health.parse(health.body);
+  // `send` already parsed the body with the schema the route documents for 200.
+  const { version } = health.body;
   const status = await send(url, getAuthStatus, undefined, options);
   if (status.status !== 200) {
     throw new ServerConnectionError("not_diwan", `auth status answered ${String(status.status)}`);
   }
-  const auth = AuthStatus.parse(status.body);
+  const auth = status.body;
   return auth.ownerExists
     ? { url, version, next: "sign_in" }
     : { url, version, next: "create_owner", setupCodeRequired: auth.setupCodeRequired };
-}
-
-/** What `createOwner` answered: the new owner signed in on this device, or why not. */
-export type CreateOwnerOutcome =
-  { ok: true; result: CreateOwnerResult } | { ok: false; status: number; error: ApiError };
-
-/**
- * Creates the owner on a server `checkServer` accepted (`url` is its result's URL): B1 sends
- * the owner's details with the setup code the server printed. 403 `setup_code_required` means a
- * missing, wrong or expired code; 409 `owner_exists` that someone else was first.
- */
-export async function createOwner(
-  url: string,
-  request: z.input<typeof CreateOwnerRequest>,
-  options: ServerConnectionOptions = {},
-): Promise<CreateOwnerOutcome> {
-  const answer = await callRoute(url, createOwnerRoute, request, options);
-  if (answer.status === 201) return { ok: true, result: CreateOwnerResult.parse(answer.body) };
-  return { ok: false, status: answer.status, error: ApiError.parse(answer.body) };
 }

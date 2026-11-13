@@ -206,6 +206,8 @@ services:
       DIWAN_BACKUP_AT: ${DIWAN_BACKUP_AT:-02:30}
       DIWAN_BACKUP_KEEP: ${DIWAN_BACKUP_KEEP:-14}
       DIWAN_BACKUP_KEEP_LABELLED: ${DIWAN_BACKUP_KEEP_LABELLED:-14}
+      DIWAN_BACKUP_MAX_AGE_HOURS: ${DIWAN_BACKUP_MAX_AGE_HOURS:-26}
+      DIWAN_BACKUP_RETRY_SECONDS: ${DIWAN_BACKUP_RETRY_SECONDS:-3600}
     volumes:
       - ${DIWAN_BACKUP_DIR:-backups}:/backups
       - secrets:/run/diwan-secrets:ro
@@ -215,8 +217,8 @@ services:
       - /tmp:uid=999,gid=999,mode=0700
     networks: [backend]
     healthcheck:
-      # The newest nightly set is less than 26 hours old (the service takes a catch-up set at
-      # start when it is not).
+      # The newest nightly set is younger than DIWAN_BACKUP_MAX_AGE_HOURS (26; the service takes
+      # a catch-up set at start when it is not).
       test: ["CMD", "/usr/local/bin/diwan-backup", "check"]
       interval: 5m
       timeout: 10s
