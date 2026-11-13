@@ -26,10 +26,17 @@ function stream(options: {
   probeStatus?: number;
   malformed?: string[];
   connected?: boolean[];
+  /** The transport rule's verdict; allowed unless a test says otherwise. */
+  allowed?: () => boolean;
 }) {
   const probes: string[] = [];
   const events = new EventStream({
-    session: { accessToken: () => Promise.resolve("dwa_test"), ended: () => Promise.resolve() },
+    session: {
+      accessToken: () => Promise.resolve("dwa_test"),
+      transportAllowed: () => Promise.resolve(options.allowed?.() ?? true),
+      ended: () => Promise.resolve(),
+    },
+    ...(options.allowed === undefined ? {} : { minBackoffMs: 10, maxBackoffMs: 20 }),
     onEvent: () => undefined,
     onConnected: (value) => options.connected?.push(value),
     onMalformed: (detail) => options.malformed?.push(detail),
@@ -50,6 +57,20 @@ async function connected(): Promise<FakeSocket> {
 }
 
 describe("EventStream (DIW-113 R8)", () => {
+  it("sends no token while the transport rule refuses the server, and connects once it passes", async () => {
+    let allowed = false;
+    const { events, probes } = stream({ allowed: () => allowed });
+    FakeSocket.last = undefined;
+    events.setServer(SERVER);
+    events.start();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(FakeSocket.last).toBeUndefined();
+    expect(probes).toEqual([]);
+    allowed = true;
+    await connected();
+    events.stop();
+  });
+
   it("logs and ignores a malformed frame, and keeps reading", async () => {
     const malformed: string[] = [];
     const flags: boolean[] = [];

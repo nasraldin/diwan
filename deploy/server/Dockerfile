@@ -51,6 +51,10 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build --chown=root:root /out /app
 COPY --chown=root:root --chmod=0555 deploy/server/entrypoint.sh /usr/local/bin/diwan-server
+# The Node image ships npm, npx and corepack; the server never runs them, so they go.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* \
+     /usr/local/bin/yarn /usr/local/bin/yarnpkg
 USER diwan:diwan
 EXPOSE 4310
 # GET /v1/health is 200 only when the database is reachable and fully migrated.

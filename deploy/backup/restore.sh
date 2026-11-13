@@ -47,7 +47,7 @@ password_file_of() {
   esac
 }
 
-export PGHOST=${PGHOST:-postgres} PGPORT=${PGPORT:-5432}
+export PGHOST="${PGHOST:-postgres}" PGPORT="${PGPORT:-5432}"
 ADMIN_PASSWORD=$(cat "$SECRETS/postgres-password")
 # Passwords reach libpq through PGPASSWORD in this process's environment for one command each,
 # never through argv.
@@ -95,6 +95,9 @@ if [ -n "$expected" ]; then
 fi
 for database in $DATABASES; do
   [ -f "$dir/$database.dump" ] || fail "$set_name has no $database.dump"
+  # sha256sum --check verifies only the lines SHA256SUMS has: every dump must be one of them.
+  grep -Eq "^[0-9a-f]{64} [ *]$database\.dump$" "$dir/SHA256SUMS" ||
+    fail "$set_name's SHA256SUMS does not list $database.dump"
 done
 (cd "$dir" && sha256sum --check --quiet --strict SHA256SUMS) || fail "$set_name does not match its SHA256SUMS"
 for database in $DATABASES; do

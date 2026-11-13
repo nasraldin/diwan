@@ -558,7 +558,7 @@
   "firstRun.server.error.unreachable": "Can’t reach this address. Is Tailscale running on both machines?",
   "firstRun.server.error.tls_failed": "This server’s certificate can’t be trusted. Check the address and the server’s certificate",
   "firstRun.server.error.not_diwan": "Something answers at this address, but it isn’t a Diwan server",
-  "firstRun.server.error.not_ready": "The server is still starting. Try again in a minute",
+  "firstRun.server.error.not_ready": "The server answers, but its database isn’t ready. If it just started, try again in a minute. If not, check its database",
   "firstRun.server.error.forbidden": "The server turned this Mac away. Check its allowed hosts and origins",
   "firstRun.server.signInInstead": "Sign in instead",
   "firstRun.server.useThisMac": "Use this Mac instead",

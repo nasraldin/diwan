@@ -494,6 +494,38 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
     return session;
   }
 
+  it("sends no password or setup code when the transport rule refuses the server now", async () => {
+    // A2 passed while Tailscale ran; it stopped before B1. Nothing may leave on plain http.
+    const tailnet = "http://100.101.102.103:4100";
+    const sent: string[] = [];
+    let allowed = false;
+    const checked: string[] = [];
+    const session = new OwnerSession({
+      dataDir: await mkdtemp(join(tmpdir(), "diwan-session-")),
+      protector: new MemoryKeyProtector(),
+      device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
+      onChange: () => undefined,
+      transport: (url) => {
+        checked.push(url);
+        return allowed ? Promise.resolve() : Promise.reject(new Error("Tailscale is not running"));
+      },
+      fetch: (request) => {
+        sent.push(request instanceof Request ? request.url : request.toString());
+        return Promise.resolve(Response.json(created, { status: 201 }));
+      },
+    });
+    await session.setServer(tailnet, tailnet);
+    expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toMatchObject({
+      ok: false,
+      code: "unavailable",
+    });
+    expect(sent).toEqual([]);
+    allowed = true;
+    expect(await session.createOwner(input, "ABCD-EFGH-JKMN")).toMatchObject({ ok: true });
+    expect(sent).toEqual([`${tailnet}/v1/owner`]);
+    expect(checked.every((url) => url === tailnet)).toBe(true);
+  });
+
   it("writes the record for this place before answering ok", async () => {
     const recorded: string[] = [];
     const session = await make(async (place) => {
