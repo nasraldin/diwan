@@ -103,10 +103,10 @@ A1 language → A2 this Mac → B1 owner account + Touch ID → B2 about you →
 ⌘J → "Why is AJR-142 blocked?" → answer with source chips → "Give it to Codex" → confirmation card → Confirm → task reassigned; later "answered by Codex · Claude back at 14:00" when Claude is cooling.
 
 ### F1 · From idea to running tasks
-⌘K "New item" → write feature → **Plan this** → S11 proposal (5 tasks, deps, criteria) → *Accept all* → items in Ready → dispatcher starts 2 runs → Home shows them under *Running now*.
+⌘K *Plan a feature…* (the palette's new-item action for features) → write the feature → **Plan this** → S11 proposal (six tasks with dependencies and criteria; five meet the Definition of Ready) → *Accept all* → five items in Ready, one in Backlog → dispatcher starts the 2 with no dependencies → Home shows them under *Running now*.
 
 ### F2 · Agent asks a question (away from desk)
-Push "Builder asks: soft-delete or hard-delete?" → long-press → reply "Soft delete" → run resumes → Inbox item marked answered on all devices.
+Push "Builder asks: soft-delete or hard-delete?" → long-press → reply "Soft delete" → run resumes → Inbox item marked answered on all devices (open Diwan: the item says it was answered from the notification, and the run's timeline shows the answer).
 
 ### F3 · Approve a merge from the phone
 Push "Approve: merge PR #48 into main" → tap → S05 sheet (evidence: CI ✓, review ✓, 5/5 criteria, +184 −32, $1.84) → Approve → Face ID → "Merged" toast → task moves to Done.
