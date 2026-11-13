@@ -657,10 +657,11 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
     await page.getByLabel("What should the agent do?").fill("print hostile output");
     await page.getByRole("button", { name: "Start run" }).click();
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
-    // Timeline: what the agent wrote stays visible, in order, without its bidi override.
-    const timeline = (await page.locator(".dw-run").textContent()) ?? "";
-    expect(timeline).toContain("ls notes\ufffdtxt.exe");
-    expect(timeline).not.toMatch(/[\u202a-\u202e\u2066-\u2069]/);
+    // Timeline: what the agent wrote stays visible, in order, without its bidi override. The
+    // status shows from the run's summary; its events can still be arriving, so wait for them.
+    const timelineText = async () => (await page.locator(".dw-run").textContent()) ?? "";
+    await expect.poll(timelineText).toContain("ls notes\ufffdtxt.exe");
+    expect(await timelineText()).not.toMatch(/[\u202a-\u202e\u2066-\u2069]/);
     await page.getByRole("tab", { name: "Terminal" }).click();
     const terminal = page.locator(".xterm-rows");
     await terminal.getByText("exit 1").waitFor();
