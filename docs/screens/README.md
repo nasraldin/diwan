@@ -51,6 +51,13 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 - Assistant opens as a trailing panel (leading in Arabic).
 - Compact width (Split View ⅓) → iPhone layout.
 
+### Web layout rules
+Web is fully responsive; the four frame widths stand for these ranges ([DIW-011 evidence](../design-evidence/DIW-011/README.md#responsive-rules-decided-here)):
+- **≥ 1200 (1440):** desktop layout: expanded sidebar, full toolbar, Inbox | Assistant panel docked at the end edge. Home keeps its rail beside the main column from 1280.
+- **1024–1199 (1024):** the sidebar collapses to the 72 px rail; panels and sheets open over the content; board columns scroll sideways.
+- **768–1023 (768):** rail; compact toolbar; one column; panels, sheets and the review modal over a scrim.
+- **< 768 (390):** top bar with the sidebar as a drawer; panels, task detail and the review open full screen; the board becomes a column pager and Move to replaces drag.
+
 Every screen is delivered **complete — never as a sample**: all four of **EN·Light, EN·Dark, AR·Light, AR·Dark**, every state the spec lists, real sample data, and only library components and variables. Frames of one screen sit in one Section, one row per combination, labelled.
 
 ## Sample data (use everywhere for consistency)
