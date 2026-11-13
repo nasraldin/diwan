@@ -25,7 +25,8 @@ concurrency:
 jobs:
   swift-tokens:
     name: swift tokens
-    runs-on: macos-26
+    # The owner's Mac, one fresh Tart VM per job (.github/runners/macos/README.md).
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 20
     steps:
       - name: Check out
