@@ -43,7 +43,7 @@ afterEach(async () => {
  * each plus its checks: a slow phase then fails naming itself and the last status, never as a
  * bare test timeout (which, at 120 s, used to be shorter than one launch's own limits).
  */
-const LAUNCH_MS = 120_000;
+const LAUNCH_MS = 60_000;
 /** The control plane's start, Postgres → Temporal → API, on a busy machine. */
 const READY_MS = 120_000;
 /**

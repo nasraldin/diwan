@@ -17,35 +17,30 @@ const hex2 = (f) =>
 const toHex = ({ r, g, b, a = 1 }) =>
   "#" + hex2(r) + hex2(g) + hex2(b) + (Math.round(a * 255) === 255 ? "" : hex2(a));
 
-const localCollections = await figma.variables.getLocalVariableCollectionsAsync();
-const collections = await localCollections.reduce(async (prev, c) => {
-  const list = await prev;
-  const loaded = await Promise.all(
-    c.variableIds.map((id) => figma.variables.getVariableByIdAsync(id)),
-  );
-  const variables = await Promise.all(
-    loaded.map(async (v) => {
-      const values = Object.fromEntries(
-        await Promise.all(
-          c.modes.map(async (m) => {
-            const x = v.valuesByMode[m.modeId];
-            if (typeof x === "object" && x !== null && "type" in x && x.type === "VARIABLE_ALIAS") {
-              return [m.name, { alias: (await figma.variables.getVariableByIdAsync(x.id)).name }];
-            }
-            if (typeof x === "object" && x !== null && "r" in x) return [m.name, toHex(x)];
-            if (typeof x === "number") return [m.name, round(x)];
-            return [m.name, x];
-          }),
-        ),
-      );
-      const codeSyntax = {};
-      if (v.codeSyntax.WEB) codeSyntax.WEB = v.codeSyntax.WEB;
-      if (v.codeSyntax.iOS) codeSyntax.iOS = v.codeSyntax.iOS;
-      return { name: v.name, type: v.resolvedType, codeSyntax, values };
-    }),
-  );
-  list.push({ name: c.name, modes: c.modes.map((m) => m.name), variables });
-  return list;
-}, Promise.resolve([]));
+const collections = [];
+for (const c of await figma.variables.getLocalVariableCollectionsAsync()) {
+  const variables = [];
+  for (const id of c.variableIds) {
+    const v = await figma.variables.getVariableByIdAsync(id);
+    const values = {};
+    for (const m of c.modes) {
+      const x = v.valuesByMode[m.modeId];
+      if (typeof x === "object" && x !== null && "type" in x && x.type === "VARIABLE_ALIAS") {
+        values[m.name] = { alias: (await figma.variables.getVariableByIdAsync(x.id)).name };
+      } else if (typeof x === "object" && x !== null && "r" in x) {
+        values[m.name] = toHex(x);
+      } else if (typeof x === "number") {
+        values[m.name] = round(x);
+      } else {
+        values[m.name] = x;
+      }
+    }
+    const codeSyntax = {};
+    if (v.codeSyntax.WEB) codeSyntax.WEB = v.codeSyntax.WEB;
+    if (v.codeSyntax.iOS) codeSyntax.iOS = v.codeSyntax.iOS;
+    variables.push({ name: v.name, type: v.resolvedType, codeSyntax, values });
+  }
+  collections.push({ name: c.name, modes: c.modes.map((m) => m.name), variables });
+}
 
 return { fileKey: "JxR18l6GTSHFpcfXbFd2I2", collections };

@@ -57,7 +57,7 @@ async function launch(dataDir: string): Promise<Running> {
     env: { ...process.env, DIWAN_DATA_DIR: dataDir, DIWAN_RP_ID: RP_ID },
     // Under turbo verify the machine may still be finishing server/runner suites; 60 s was
     // cutting launches mid-boot. Match READY_MS busy-machine headroom.
-    timeout: 120_000,
+    timeout: 60_000,
   });
   running.push(app);
   const page = await app.firstWindow();
@@ -474,7 +474,7 @@ describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
             document: { activeElement: { closest: (s: string) => unknown } | null };
           }
         ).document;
-        return doc.activeElement?.closest("[role='dialog']") !== null;
+        return doc.activeElement?.closest("dialog, [role='dialog']") !== null;
       }),
     ).toBe(true);
     await page.keyboard.press("1");

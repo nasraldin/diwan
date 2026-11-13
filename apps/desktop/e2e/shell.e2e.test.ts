@@ -301,7 +301,7 @@ describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
       args: [APP_DIR],
       env: { ...process.env, DIWAN_DATA_DIR: dataDir },
       // Busy turbo verify: Electron boot can exceed 60 s while other packages finish.
-      timeout: 120_000,
+      timeout: 60_000,
     });
     page = await app.firstWindow();
     await app.evaluate(({ BrowserWindow }) => {

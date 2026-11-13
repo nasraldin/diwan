@@ -163,8 +163,9 @@ if (!app.requestSingleInstanceLock()) {
     });
   }
 
-  await app.whenReady();
-  {
+  // Not a top-level await: Electron emits `ready` only after the ESM entry has finished
+  // evaluating, so awaiting it here would never return.
+  void app.whenReady().then(async () => {
     // The window's partition answers only the app's origin, from the renderer folder; any
     // other request it makes never reaches the network (src/main/protocol.ts).
     const pageSession = session.fromPartition(APP_PARTITION);
@@ -368,5 +369,5 @@ if (!app.requestSingleInstanceLock()) {
     running.logger.info({ packaged: app.isPackaged, rpId: rp.rpId }, "app ready");
     await connections.start();
     window = createWindow();
-  }
+  });
 }

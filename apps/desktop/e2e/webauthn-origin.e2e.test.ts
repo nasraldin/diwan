@@ -35,7 +35,7 @@ describe.skipIf(!onMac)("WebAuthn on the page origin (S3)", () => {
         DIWAN_DATA_DIR: await emptyAppDataDir(),
         DIWAN_RP_ID: "diwan.localhost",
       },
-      timeout: 120_000,
+      timeout: 60_000,
     });
     const page = await app.firstWindow();
     await page.waitForLoadState("domcontentloaded");
