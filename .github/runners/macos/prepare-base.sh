@@ -16,6 +16,8 @@ if tart list --quiet | grep -qx "$BASE"; then
 fi
 
 tart clone "$IMAGE" "$BASE"
+# The desktop e2e opens a 1440 × 900 window: the display must be larger. 6 CPUs and 12 GB for it.
+tart set "$BASE" --display 1920x1200 --cpu 6 --memory 12288
 tart run --no-graphics "$BASE" &
 run_pid=$!
 trap 'tart stop "$BASE" --timeout 60 >/dev/null 2>&1 || true; wait "$run_pid" 2>/dev/null || true' EXIT
@@ -37,5 +39,7 @@ tart exec "$BASE" bash -c "
   ~/actions-runner/config.sh --version
   xcodebuild -version
   swift --version
+  # Forget the image's saved display mode, so clones start at the size set above.
+  sudo rm -f /Library/Preferences/com.apple.windowserver.displays.plist
 "
 echo "$BASE is ready"

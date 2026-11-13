@@ -23,6 +23,7 @@ env:
 #   zizmor, shellcheck, hadolint, Diwan Semgrep rules) and a DCO check — docs/16 §8 /
 #   secure-development §4. Trivy image scans wait for release images.
 # - swift client runs only when packages/contracts/** or this file changes.
+# - desktop e2e (macOS, self-hosted Tart VM) runs when the change reaches @diwan/desktop's tests.
 # The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
 # Changing this file or those scripts runs everything. If the changes job fails, verify and swift client run in full.
 jobs:
@@ -170,6 +171,70 @@ jobs:
   # lint, and DCO. Always runs. Pinned CLI releases with checksums (no Docker, no proprietary
   # gitleaks-action licence, no security-events write) so self-hosted runners stay on the
   # repository's contents: read token.
+  desktop-e2e:
+    # The desktop app's Electron e2e (apps/desktop/e2e) needs macOS with a window server. It runs
+    # on the owner's Mac, one fresh Tart VM per job (.github/runners/macos/README.md), whenever
+    # the change reaches @diwan/desktop's tests (every task on main or when the changes job failed).
+    name: desktop e2e
+    needs: changes
+    # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Set up Node.js (version from .nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up pnpm (version from packageManager)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Does the change reach the desktop app?
+        id: reach
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          SCOPE: ${{ needs.changes.outputs.scope }}
+        run: |
+          set -euo pipefail
+          run=true
+          if [ "$CHANGES" = success ] && [ "$SCOPE" = affected ]; then
+            # The same --affected selection as verify, limited to the desktop app's tests.
+            tasks=$(TURBO_SCM_BASE=$(git rev-parse 'HEAD^1') TURBO_SCM_HEAD=$(git rev-parse HEAD) \
+              pnpm -s turbo run test --affected --filter=@diwan/desktop --dry=json |
+              node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{console.log(JSON.parse(s).tasks.filter((t)=>t.taskId==="@diwan/desktop#test").length)})')
+            [ "$tasks" -gt 0 ] || run=false
+          fi
+          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build the desktop app and what it uses
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm turbo run build --filter=@diwan/desktop...
+
+      - name: Electron e2e
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm --filter @diwan/desktop exec vitest run e2e
+
+      - name: Keep the screenshots of a failed run
+        if: failure() && steps.reach.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-e2e-screenshots
+          path: apps/desktop/e2e/screenshots
+          retention-days: 7
+
   security:
     name: security
     runs-on: [self-hosted, linux]

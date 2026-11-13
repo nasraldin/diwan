@@ -1,12 +1,12 @@
 # macOS CI runner (Tart, one VM per job)
 
-The `swift tokens` job ([`swift-tokens.yml`](../../workflows/swift-tokens.yml)) needs macOS: the DiwanTokens package uses SwiftUI. It runs on the owner's Mac, each job in a fresh [Tart](https://tart.run) VM:
+Two jobs need macOS: `swift tokens` ([`swift-tokens.yml`](../../workflows/swift-tokens.yml); the DiwanTokens package uses SwiftUI) and `desktop e2e` ([`ci.yml`](../../workflows/ci.yml); the Electron app's end-to-end tests need a window server). They run on the owner's Mac, each job in a fresh [Tart](https://tart.run) VM:
 
 1. [`job-runner.sh`](job-runner.sh) asks GitHub for a one-job (JIT) runner with the labels `self-hosted`, `macOS`, `ARM64`.
 2. It clones the base VM, boots it headless, and starts the runner inside with that config (passed on stdin).
 3. The runner takes one job and exits; the script deletes the clone and starts the next one.
 
-No job sees another job's files, and no runner credential outlives its job. The VM runs on [Softnet](https://github.com/cirruslabs/softnet): it reaches the internet but not this Mac or the local network. The workflow refuses pull requests from forks, so only this repository's code runs here. One VM (4 CPUs, 8 GB) waits for a job at a time, so macOS jobs run one after another.
+No job sees another job's files, and no runner credential outlives its job. The VM runs on [Softnet](https://github.com/cirruslabs/softnet): it reaches the internet but not this Mac or the local network. The workflow refuses pull requests from forks, so only this repository's code runs here. One VM (6 CPUs, 12 GB, a 1920 × 1200 display in the owner's logged-in session) waits for a job at a time, so macOS jobs run one after another.
 
 ## Requirements
 
