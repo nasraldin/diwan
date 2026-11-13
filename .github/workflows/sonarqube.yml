@@ -16,8 +16,9 @@ name: sonarqube
 #
 # Self-hosted linux (arm64): the JS/TS analyzer does not embed Node for aarch64,
 # so this job installs a Sonar-supported Node LTS (22 or 24). The repo .nvmrc may
-# be newer; the scanner only supports those LTS lines. The runner also needs
-# unzip, curl, and gpg (SonarQube scan action prerequisites for self-hosted runners).
+# be newer; the scanner only supports those LTS lines. The runner image must provide unzip,
+# curl, gpg and dirmngr (SonarQube scan action prerequisites for self-hosted runners); the
+# job only checks them.
 on:
   push:
     branches: [main]
@@ -53,21 +54,18 @@ jobs:
           node-version: "24"
           package-manager-cache: false
 
-      # Official self-hosted prerequisite: gpg (+ dirmngr) verifies the scanner zip.
-      # Do not set skipSignatureVerification — that disables the check.
-      - name: Ensure GPG for scanner signature verification
+      # Official self-hosted prerequisite: gpg (+ dirmngr) verifies the scanner zip. The runner
+      # image provides them (docs/engineering/sonarqube.md §3); a job never installs packages
+      # on a runner. Do not set skipSignatureVerification: that disables the check.
+      - name: Check GPG for scanner signature verification
         run: |
           set -euo pipefail
-          if command -v gpg >/dev/null && command -v dirmngr >/dev/null; then
-            gpg --version | head -n 1
-            exit 0
-          fi
-          if ! command -v apt-get >/dev/null; then
-            echo "gpg and dirmngr are required on this runner (SonarQube scan action prerequisite)" >&2
-            exit 1
-          fi
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gnupg dirmngr
+          for tool in gpg dirmngr unzip curl; do
+            command -v "$tool" >/dev/null || {
+              echo "$tool is missing on this runner: add it to the runner image" >&2
+              exit 1
+            }
+          done
           gpg --version | head -n 1
 
       - name: SonarQube Scan
