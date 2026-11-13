@@ -189,7 +189,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-013 | iPad layouts for S12, S14, S01, S02, S03, S05, S06, S16 (portrait + landscape, Split View check) | L → split | iPad rules in [screens/README](screens/README.md); EN/AR |
 | DIW-010 | Desktop S07 Agents, S08 Usage, S09 Settings, S10 ⌘K, S11 Plan | L → split | Each per spec |
 | DIW-011 | Web: sign-in/pairing + responsive Home/Board/Approvals/Assistant | M | 1440/1024/768/390. All drawn in *Diwan — Web* (39 rows × 4 widths × EN/AR × Light/Dark, 624 frames); frame map and responsive rules in the [DIW-011 evidence](design-evidence/DIW-011/README.md) |
-| DIW-012 | Prototypes F0 (first run), F1–F3, F7 | S | Clickable on desktop and iOS frames |
+| DIW-012 | Prototypes F0 (first run), F1–F3, F7 | S | Clickable on desktop and iOS frames. All five flows run end to end in EN/AR × Light/Dark (desktop F0, F1, F7; iPhone F2, F3, F7; iPad F7), with the missing states drawn; play-tested by the owner 13 Nov; [evidence](design-evidence/DIW-012/README.md), status in [HANDOFF](design/HANDOFF.md) |
 | DIW-018 | S17 Languages & text: A–I and all states (desktop EN/AR, light/dark) + iOS subset | M | Every section and state in [S17](screens/S17-languages.md); editor with plural fields and preview; mirrored AR. All drawn on desktop (20 rows) and on iOS & iPadOS; frame maps in S17 › Design, design status in [HANDOFF](design/HANDOFF.md) |
 
 ## Phase 1 · Foundation

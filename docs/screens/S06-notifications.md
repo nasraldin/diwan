@@ -43,3 +43,5 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Inbox panel keeps 400 px; Home beside it gets wider.
+
+**Flow states (DIW-012):** iOS & iPadOS › 02 · Inbox, section *S06 · Flow states (DIW-012)*: a question answered from the notification, shown as answered (F2, `92:6154`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
