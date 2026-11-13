@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  analyze:
-    name: analyze
+  repo-codeql-linux:
+    name: repo codeql (linux)
     if: ${{ github.event.repository.visibility == 'public' }}
     # Latest Ubuntu LTS on GitHub-hosted runners (docs/13: current LTS; ubuntu-latest
     # is migrating here through November 2026 — pin the LTS label explicitly).

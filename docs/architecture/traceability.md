@@ -10,7 +10,7 @@ Where the code is, what specifies it, and the tests that are its evidence. Test 
 
 | Component | Diagram | Specification | Tasks | Tests |
 |---|---|---|---|---|
-| Contracts and OpenAPI (`packages/contracts`) | [components](components.md) | [04](../04-domain-model.md), [03 §2.1](../03-architecture.md#21-api-server-appsserver) | DIW-102 | `packages/contracts/src/**`; Swift client in CI (`swift client`) |
+| Contracts and OpenAPI (`packages/contracts`) | [components](components.md) | [04](../04-domain-model.md), [03 §2.1](../03-architecture.md#21-api-server-appsserver) | DIW-102 | `packages/contracts/src/**`; Swift client in CI (`contracts swift (linux)`) |
 | API server, event log and stream (`apps/server`) | [components](components.md#api-server-appsserver), [data](data.md) | [03 §2.1](../03-architecture.md#21-api-server-appsserver) | DIW-105 | `apps/server/src/**` |
 | Owner auth, devices and sessions | [session lifecycle](lifecycles.md#session-built), [security](security.md) | [14 §3](../14-security-and-privacy.md#3-owner-authentication), [ADR-0014](../adr/0014-owner-account-and-device-sessions.md) | DIW-106 | `apps/server/src/auth/**`, `apps/server/src/routes/**` |
 | Runner channel and `RunnerHub` | [enrolling a machine](scenarios.md#2-enrolling-a-machine-built), [runner connection](lifecycles.md#runner-connection-built) | [ADR-0015](../adr/0015-runner-identity-and-channel.md), [14 §3c](../14-security-and-privacy.md#3c-runner-credentials) | DIW-108 | `apps/server/src/runners/**`, `apps/runner/src/**` |

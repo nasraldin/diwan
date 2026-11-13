@@ -23,8 +23,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  swift-tokens:
-    name: swift tokens
+  tokens-swift-macos:
+    name: tokens swift (macos)
     # The owner's Mac, one fresh Tart VM per job (.github/runners/macos/README.md).
     runs-on: [self-hosted, macOS, ARM64]
     # Never a fork's code on the owner's Mac: pull requests from this repository only.

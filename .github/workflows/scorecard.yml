@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  analysis:
-    name: analysis
+  repo-scorecard-linux:
+    name: repo scorecard (linux)
     if: ${{ github.event.repository.visibility == 'public' }}
     # Current Ubuntu LTS on GitHub-hosted runners (docs/13).
     runs-on: ubuntu-26.04

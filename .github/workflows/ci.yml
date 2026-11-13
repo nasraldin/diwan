@@ -16,19 +16,20 @@ env:
   TURBO_TELEMETRY_DISABLED: "1"
 
 # A pull request runs only the checks its change can affect (docs/16 §8):
-# - verify always checks formatting, governance and the dependency audit, then builds, lints, typechecks and tests only the Turborepo
+# - repo verify (linux) always checks formatting, governance and the dependency audit, then builds, lints, typechecks and tests only the Turborepo
 #   tasks whose inputs the change touches (turbo.json declares them; a change to a global
 #   dependency or the lockfile selects every task). Push to main runs every task.
-# - security always runs pinned scanners (gitleaks, osv-scanner + licences, actionlint,
+# - repo security (linux) always runs pinned scanners (gitleaks, osv-scanner + licences, actionlint,
 #   zizmor, shellcheck, hadolint, Diwan Semgrep rules) and a DCO check — docs/16 §8 /
 #   secure-development §4. Trivy image scans wait for release images.
-# - swift client runs only when packages/contracts/** or this file changes.
-# - desktop e2e (macOS, self-hosted Tart VM) runs when the change reaches @diwan/desktop's tests.
-# The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
-# Changing this file or those scripts runs everything. If the changes job fails, verify and swift client run in full.
+# - contracts swift (linux) runs only when packages/contracts/** or this file changes.
+# - desktop e2e (macos; self-hosted Tart VM) runs when the change reaches @diwan/desktop's tests.
+# The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the repo changes (linux) job.
+# Job names follow `<area> <check> (<os>)` (docs/16 §8).
+# Changing this file or those scripts runs everything. If the changes job fails, verify, contracts swift and desktop e2e run in full.
 jobs:
-  changes:
-    name: changes
+  repo-changes-linux:
+    name: repo changes (linux)
     runs-on: [self-hosted, linux]
     timeout-minutes: 5
     outputs:
@@ -66,9 +67,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY" || true
           echo "$result" | grep -E '^(scope|swift)=' >> "$GITHUB_OUTPUT"
 
-  verify:
-    name: verify
-    needs: changes
+  repo-verify-linux:
+    name: repo verify (linux)
+    needs: repo-changes-linux
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
     if: ${{ !cancelled() }}
     runs-on: [self-hosted, linux]
@@ -123,8 +124,8 @@ jobs:
 
       - name: Build, lint, typecheck, test
         env:
-          CHANGES: ${{ needs.changes.result }}
-          SCOPE: ${{ needs.changes.outputs.scope }}
+          CHANGES: ${{ needs.repo-changes-linux.result }}
+          SCOPE: ${{ needs.repo-changes-linux.outputs.scope }}
         run: |
           # Trust the scope only from a changes job that succeeded; anything else runs every task.
           if [ "$CHANGES" = success ] && [ "$SCOPE" = affected ]; then
@@ -136,15 +137,15 @@ jobs:
             pnpm turbo run build lint typecheck test
           fi
 
-  swift-client:
+  contracts-swift-linux:
     # The iOS client (packages/contracts/swift) is generated from openapi.json. The verify job
     # proves openapi.json is current; this job proves the Swift client still builds and decodes.
     # It runs only when packages/contracts/** or this workflow changes (or the changes job fails). A job skipped by `if:`
     # reports success, so this can still be a required check (a workflow-level paths filter
     # would leave it pending instead).
-    name: swift client
-    needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.swift != 'false') }}
+    name: contracts swift (linux)
+    needs: repo-changes-linux
+    if: ${{ !cancelled() && (needs.repo-changes-linux.result != 'success' || needs.repo-changes-linux.outputs.swift != 'false') }}
     runs-on: [self-hosted, linux]
     timeout-minutes: 20
     steps:
@@ -171,12 +172,12 @@ jobs:
   # lint, and DCO. Always runs. Pinned CLI releases with checksums (no Docker, no proprietary
   # gitleaks-action licence, no security-events write) so self-hosted runners stay on the
   # repository's contents: read token.
-  desktop-e2e:
+  desktop-e2e-macos:
     # The desktop app's Electron e2e (apps/desktop/e2e) needs macOS with a window server. It runs
     # on the owner's Mac, one fresh Tart VM per job (.github/runners/macos/README.md), whenever
     # the change reaches @diwan/desktop's tests (every task on main or when the changes job failed).
-    name: desktop e2e
-    needs: changes
+    name: desktop e2e (macos)
+    needs: repo-changes-linux
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: [self-hosted, macOS, ARM64]
@@ -205,8 +206,8 @@ jobs:
       - name: Does the change reach the desktop app?
         id: reach
         env:
-          CHANGES: ${{ needs.changes.result }}
-          SCOPE: ${{ needs.changes.outputs.scope }}
+          CHANGES: ${{ needs.repo-changes-linux.result }}
+          SCOPE: ${{ needs.repo-changes-linux.outputs.scope }}
         run: |
           set -euo pipefail
           run=true
@@ -235,8 +236,8 @@ jobs:
           path: apps/desktop/e2e/screenshots
           retention-days: 7
 
-  security:
-    name: security
+  repo-security-linux:
+    name: repo security (linux)
     runs-on: [self-hosted, linux]
     timeout-minutes: 15
     env:
