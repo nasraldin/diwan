@@ -13,12 +13,15 @@ No job sees another job's files, and no runner credential outlives its job. The 
 - Apple silicon Mac with [Tart](https://tart.run) 2.41 or later, `gh` and `jq` (Homebrew).
 - `gh auth login` as a repository admin: registering a runner needs admin rights.
 - Disk for the base image (about 80 GB).
-- Softnet runs as root without a password prompt. Allow exactly that binary, once:
+- Softnet runs as root. Install a root-owned, setuid copy where only root can change it (never a sudo rule for Homebrew's copy: your user can replace that file). Repeat after each `brew upgrade softnet`:
 
   ```bash
-  echo "$(whoami) ALL=(root) NOPASSWD: $(readlink -f /opt/homebrew/bin/softnet), /opt/homebrew/bin/softnet" | sudo tee /etc/sudoers.d/diwan-softnet
-  sudo chmod 0440 /etc/sudoers.d/diwan-softnet && sudo visudo -cf /etc/sudoers.d/diwan-softnet
+  sudo install -o root -g wheel -m 4755 "$(readlink -f /opt/homebrew/bin/softnet)" /usr/local/bin/softnet
   ```
+
+## Who can run code here
+
+The repository is private, and its Actions setting refuses workflows from fork pull requests (`run_workflows_from_fork_pull_requests: false`). That setting, not the workflow file, keeps outside code off this Mac: a pull request can edit its own workflow. The job's `if:` (same-repository pull requests only) is a second layer. **If the repository goes public**, take this runner off pull requests first (or move to an organisation runner group limited to `main`'s workflow).
 
 ## Set up
 
