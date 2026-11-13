@@ -53,6 +53,19 @@ Acceptance criteria → evidence:
 
 None for the owner.
 
+## Deep review (13 November 2026)
+
+Main (with #58–#60) merged in. Two read-only audits (deploy/ against docs/03 §5, 14, 13 and the standards; the tests and the desktop connection code against the acceptance criteria), every finding checked in the code, then fixed:
+
+- **Security:** the owner session and the event stream sent the password, setup code and tokens to the saved URL without checking the transport rule again; only A2 checked it. Both now check it before anything leaves (`OwnerSession.transportAllowed`, a tailnet verdict kept 30 s); while refused, nothing is sent and the server shows offline. Test: `session.test.ts` › "sends no password or setup code when the transport rule refuses the server now"; `event-stream.test.ts` › "sends no token while the transport rule refuses…".
+- **Publish address:** only loopback or a Tailscale address unless `DIWAN_PUBLISH_ALL_INTERFACES=yes` (a LAN or public IP was accepted; docs/14 §2 says Tailscale only).
+- **Backups:** an unknown `DIWAN_BACKUP_TZ` is refused (it ran at a UTC hour); restore requires `SHA256SUMS` to list every dump; a failed checksum is no longer hidden by a pipe; `export`/`sums` take only a set's name. `temporal-schema` shows the first error. Namespace and retention are constants (they were unpassed settings). The runtime image drops npm, npx, corepack, yarn. shellcheck clean at info level.
+- **Tests:** the A2 integration test creates the owner through the app's `OwnerSession` (the unused `createOwner()` helper is gone); the static test fails on any Compose form it can't read (five broken variants each fail it); the nightly set's contents are verified; TZ and sums-coverage refusals are tested.
+- **Copy:** `firstRun.server.error.not_ready` covers a database that is down, in English and Arabic.
+- **Not changed, on purpose:** `deploy/backups` in the build ignore file stays (an operator can point `DIWAN_BACKUP_DIR` beside the Compose file)
+
+Checks: `DIWAN_COMPOSE_TEST=1` suite 12/12 on real Docker (image rebuilt); full `pnpm verify` 49/49 (the first run hit a 10 s connect timeout in `vendor.test.ts`, untouched by this PR; it passed 3/3 alone and in the second full run); shellcheck clean. Screenshots discarded (DIW-751). Still owed for Done, as before: the two Tailscale routes were not exercised.
+
 ## Next
 
-Independent review, then remove this file and merge (coordinator).
+CI green, then this file is removed and the maintainer merges.
