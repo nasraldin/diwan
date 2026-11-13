@@ -63,10 +63,11 @@ Smart Animate between same-size frames that share at least 80 % of their top-lev
 - S02 Arabic: Ready cards named the Planner («المخطِّط») where English says Builder; now «المنفّذ» (36 cards).
 - S16 Arabic *Confirm action*: the confirmation card showed the English policy line; now «السياسة run.pause ← تلقائي · مساحة العمل».
 
-## Library follow-ups (need the owner)
+## Arabic chat bubbles (done 13 November)
 
-- **Chat Bubble, Arabic:** Arabic bubbles wrap at the width of the RTL variant's short default message (112 px), and an instance cannot change it, so Arabic answers render as a narrow column in every Assistant frame (old and new). The library already has the fix waiting to be published: a `Width=Compact` axis that wraps at 290 px for 400 px panels and iPhone (Regular stays 420). **Publish the library and accept the update in both files**, then run [`scripts/compact-bubbles.js`](scripts/compact-bubbles.js) on each page with Assistant bubbles and on both *Flows & Prototype* pages. (On 12 November this session briefly set every variant to 280 px, then restored 420 and 290 as the component's description specifies.)
-- **Task Card** *In review* and *Done* defaults: already corrected in the library to “Change request #48 …”; they reach the files with the same publish.
+Arabic bubbles used to wrap at the width of the RTL variant's short default message (112 px), so Arabic Assistant answers rendered as a narrow column. After the owner published the library's Chat Bubble `Width=Compact` (wraps at 290 px; Regular stays 420) and the Task Card defaults that say “change request”, [`scripts/compact-bubbles.js`](scripts/compact-bubbles.js) switched every bubble in a 400 px Assistant panel or on iPhone to Compact: desktop 09 · Assistant (92) and 00b (12), iOS 10 · Ask (84), 15 · iPad (168), 16 · Split View (8), and both *Flows & Prototype* pages (44 and 96). Wide layouts (S12 conversation, S16 full view) stay Regular.
+
+The files held an older copy of the Compact variants whose message text was not bound to `Message` / `Message AR`, so the first switch showed the default question in every switched bubble (the messages were kept in the properties). Every Chat Bubble on those pages and on 00a was then moved to the latest published variant with its properties set again (desktop 618, iOS 356). Checks: every bubble's shown text equals its `Message` (LTR) or `Message AR` (RTL), no Compact text is wider than 290 px and none Regular wider than 420, no bubble leaves its panel, and Figma's server render shows Arabic answers wrapping at full width on desktop, iPhone and iPad (old and new frames, and the prototype copies). (On 12 November this session had briefly set every variant to 280 px, then restored 420 and 290 as the component's description specifies.)
 
 ## Checks
 

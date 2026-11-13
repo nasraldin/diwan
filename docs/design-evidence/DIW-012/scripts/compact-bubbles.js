@@ -17,4 +17,13 @@ for (const b of deep(page).filter(n => n.type === 'INSTANCE' && n.name === 'Chat
   for (const t of b.findAll(n => n.type === 'TEXT')) if (t.textAutoResize !== 'WIDTH_AND_HEIGHT') t.textAutoResize = 'WIDTH_AND_HEIGHT';
   switched++;
 }
+// Then, on every page with Chat Bubbles (wide layouts included), move each bubble to the latest published
+// variant and set its properties again. On 13 November the files held an older copy of the Compact variants
+// whose message text was not bound to Message / Message AR, so switched bubbles showed the default question;
+// some bubbles that already pointed at the latest copy still rendered the default until refreshed:
+//   const set = await figma.importComponentSetByKeyAsync('e378a7d63d7b59f9cb1784d6a796d23cfc277468');
+//   const byName = Object.fromEntries(set.children.map(c => [c.name, c]));
+//   for (const b of bubbles){ const mc = await b.getMainComponentAsync();
+//     const keep = Object.fromEntries(Object.entries(b.componentProperties).filter(([k, v]) => v.type === 'TEXT' || v.type === 'BOOLEAN').map(([k, v]) => [k, v.value]));
+//     b.swapComponent(byName[mc.name]); b.setProperties(keep); }
 return { page: page.name, switched, skipped, noAxis };
