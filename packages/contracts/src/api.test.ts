@@ -23,6 +23,7 @@ import {
   ListEventsQuery,
   ProviderAccount,
   ProviderAccountRecord,
+  RunSecret,
   RunSpec,
   apiRegistry,
   apiRoutes,
@@ -502,5 +503,28 @@ describe("wire shapes", () => {
       ApiIssue.safeParse({ path: ["query"], message: "validation.issue.too_big" }).success,
     ).toBe(true);
     expect(ApiIssue.safeParse({ path: [], message: "Too big" }).success).toBe(false);
+  });
+
+  it("refuses secret names that would replace the agent's environment or loader settings", () => {
+    const named = (env: string) => RunSecret.safeParse({ env, ref: "diwan/key" }).success;
+    for (const env of ["GITHUB_TOKEN", "OPENAI_API_KEY", "MY_GIT_TOKEN", "LDAP_PASSWORD"]) {
+      expect(named(env), env).toBe(true);
+    }
+    for (const env of [
+      "PATH",
+      "HOME",
+      "NODE_OPTIONS",
+      "LC_ALL",
+      "LC_",
+      "XDG_CONFIG_HOME",
+      "LD_PRELOAD",
+      "LD_LIBRARY_PATH_64",
+      "DYLD_INSERT_LIBRARIES",
+      "GIT_DIR",
+      "GIT_CONFIG_KEY_0",
+      "GIT_CONFIG_VALUE_0",
+    ]) {
+      expect(named(env), env).toBe(false);
+    }
   });
 });
