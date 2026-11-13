@@ -41,7 +41,7 @@ Docs gave the four widths and the desktop sidebar rules ([12 §5.1](../../12-des
 
 ## Fixes after review (12 November 2026)
 
-### Library (*Diwan — Design System*): published 13 November; the second round below needs another publish
+### Library (*Diwan — Design System*): published 13 November
 - **Chat Bubble**: new `Width=Regular|Compact` property (8 variants). Compact wraps the message at 290 px for 400 px panels, iPhone and the web on 390. A message can't be resized in an instance (Figma ignores it), which is why Arabic answers wrapped at 112 px.
 - **Task Card**: *Handoff* now binds ID and Title (EN) / Title AR (RTL); the *In review* and *Done* lines say “Change request #48”.
 - **Approval Card** and **Approval Card Compact**: title defaults say “change request”; the compact card's title and context wrap instead of running out of the card.
@@ -50,7 +50,7 @@ Docs gave the four widths and the desktop sidebar rules ([12 §5.1](../../12-des
 - **Dialog**: new *Icon* instance-swap property (Confirm keeps Icon/Pause, Destructive keeps Icon/Alert).
 - **Sidebar**: Nav Item *Label AR* defaults per item, the second project is Auvra/«أوفرا» in every variant, the machines header is «الأجهزة».
 
-After the owner publishes, the builders pick these up on their own (they check for the new properties): rebuild the Assistant rows (Compact bubbles) and the Approvals *Passkey* and *Always allow* rows (Dialog icon, Rule Row conditions), and accept the library update in the Web, Desktop and iOS files.
+Published on 13 November (twice; the second round added Rule Row `Layout` and rebound the Compact bubbles). The web was rebuilt on the published parts: all Assistant rows (Compact bubbles, so Arabic answers wrap at the panel width) and the Approvals *Passkey* (Icon/Fingerprint through the Dialog's *Icon* property) and *Always allow* rows (Rule Row conditions `git.merge` / project Ajrly, *Stacked* on 390). Audit after the rebuild: 112 + 96 frames, no unstyled text, no “PR #”, no strays. Still for the owner: accept the library update in the Web, Desktop and iOS files (Libraries › Updates) so the other existing frames pick up the fixes.
 
 ### Desktop (*Diwan — Desktop App*, page 06 · Settings & Policies, section `113:188`)
 - Two new rows in the four variants: *Devices and sessions · Pair a device* (a *Pair a device* row at the top of the list) and *Devices and sessions · Pairing code* (a dialog with the QR Block for an iPhone, the one-time code `7Q4-K2M` for a browser, “Works once” and “Waiting for the other device…”).
