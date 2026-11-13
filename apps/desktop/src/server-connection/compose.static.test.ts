@@ -31,6 +31,8 @@ function serviceBlocks(text: string): Map<string, string> {
   const blocks = new Map<string, string>();
   let name = "";
   for (const line of body.split("\n")) {
+    // A commented-out line says nothing about the stack: the checks below never see one.
+    if (/^\s*#/.test(line)) continue;
     const header = /^ {2}([a-z][a-z0-9-]*):$/.exec(line);
     if (header?.[1] !== undefined) {
       name = header[1];
@@ -63,6 +65,27 @@ function publishedPorts(text: string): string[] {
   return ports;
 }
 
+/** A service's `depends_on` entries (`name: { condition: … }`), read from that block only. */
+function dependsOn(text: string): string[] {
+  const lines = text.split("\n");
+  const at = lines.findIndex((line) => /^ {4}depends_on:$/.test(line));
+  if (at === -1) return [];
+  const entries: string[] = [];
+  for (const line of lines.slice(at + 1)) {
+    const entry = /^ {6}([a-z][a-z0-9-]*: \{ condition: [a-z_]+ \})$/.exec(line);
+    if (entry?.[1] === undefined) break;
+    entries.push(entry[1]);
+  }
+  return entries;
+}
+
+/** The Compose file without whole-line comments. */
+const uncommented = (text: string): string =>
+  text
+    .split("\n")
+    .filter((line) => !/^\s*#/.test(line))
+    .join("\n");
+
 const LONG_RUNNING = ["postgres", "temporal", "server", "backup", "temporal-ui"];
 const ONE_SHOT = ["secrets", "db-access", "temporal-schema", "temporal-namespace"];
 
@@ -73,15 +96,43 @@ beforeAll(async () => {
 });
 
 describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () => {
+  it("keeps the one layout these checks can read, so none of them passes on a form it skips", () => {
+    const text = uncommented(compose);
+    // Ports are a block list (read by publishedPorts), never a flow list or a string.
+    expect(text).not.toMatch(/^[ \t]+ports:[ \t]*\S/m);
+    // Environment is a mapping (KEY: value), never `- KEY=value` or a file the checks can't see.
+    expect(text).not.toMatch(/^[ \t]+- [A-Z][A-Z0-9_]*=/m);
+    expect(text).not.toMatch(/^[ \t]+env_file:/m);
+    // No value carries a trailing comment, so a pinned-looking image can't hide behind one.
+    expect(text).not.toMatch(/^[ \t]+[a-z_-]+:[^#\n]*[ \t]#/m);
+    // Capabilities are added in flow form, on one line, where the check reads them.
+    expect(text).not.toMatch(/^[ \t]+cap_add:[ \t]*$/m);
+    // depends_on is a block of `name: { condition: … }` entries (read by dependsOn).
+    for (const [name, body] of services) {
+      const declared = /^ {4}depends_on:/m.test(body);
+      expect(declared ? dependsOn(body).length : 0, name).toBe(
+        (body.match(/^ {6}[a-z][a-z0-9-]*: \{ condition:/gm) ?? []).length,
+      );
+      if (declared) expect(body, name).toMatch(/^ {4}depends_on:$/m);
+    }
+  });
+
   it("defines exactly the services of docs/03 §5", () => {
     expect([...services.keys()].sort()).toEqual([...LONG_RUNNING, ...ONE_SHOT].sort());
   });
 
   it("pins every image by version and digest, except the server image it builds", () => {
-    const images = [...compose.matchAll(/^\s*(?:image|x-[a-z-]+-image):\s*(?:&\S+\s+)?(\S+)$/gm)]
-      .map((match) => match[1] ?? "")
+    const text = uncommented(compose);
+    const lines = text.split("\n").filter((line) => /^\s*(?:image|x-[a-z-]+-image):/.test(line));
+    const images = lines
+      .map((line) => /^\s*(?:image|x-[a-z-]+-image):\s*(?:&\S+\s+)?(\S+)$/.exec(line)?.[1] ?? line)
       .filter((image) => !image.startsWith("*"));
     expect(images.length).toBeGreaterThanOrEqual(4);
+    // Every alias names a pinned anchor above.
+    for (const line of lines) {
+      const alias = /^\s*image: \*([a-z-]+)$/.exec(line)?.[1];
+      if (alias !== undefined) expect(text, alias).toMatch(new RegExp(`&${alias} \\S+@sha256:`));
+    }
     for (const image of images) {
       if (image.startsWith("diwan-server:")) continue;
       expect(image).toMatch(/^[a-z0-9./-]+:\d+\.\d+(\.\d+)?[a-z0-9.-]*@sha256:[0-9a-f]{64}$/);
@@ -138,6 +189,7 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
       expect(block(name), name).toMatch(/^ {4}<<: \*one-shot$/m);
     }
     // Only the secrets step adds capabilities back, and only the three it needs.
+    expect(uncommented(compose).match(/cap_add/g)).toHaveLength(1);
     for (const [name, text] of services) {
       const added = /^ {4}cap_add: \[(.*)\]$/m.exec(text)?.[1];
       expect(added, name).toBe(name === "secrets" ? "CHOWN, FOWNER, DAC_READ_SEARCH" : undefined);
@@ -158,14 +210,15 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
   });
 
   it("starts in dependency order: database, then Temporal, then its namespace, then backups", () => {
-    expect(block("postgres")).toContain("secrets: { condition: service_completed_successfully }");
-    expect(block("temporal-schema")).toContain("postgres: { condition: service_healthy }");
-    expect(block("temporal")).toContain(
+    const waits = (name: string) => dependsOn(block(name));
+    expect(waits("postgres")).toContain("secrets: { condition: service_completed_successfully }");
+    expect(waits("temporal-schema")).toContain("postgres: { condition: service_healthy }");
+    expect(waits("temporal")).toContain(
       "temporal-schema: { condition: service_completed_successfully }",
     );
-    expect(block("temporal-namespace")).toContain("temporal: { condition: service_healthy }");
-    expect(block("server")).toContain("postgres: { condition: service_healthy }");
-    expect(block("backup")).toContain(
+    expect(waits("temporal-namespace")).toContain("temporal: { condition: service_healthy }");
+    expect(waits("server")).toContain("postgres: { condition: service_healthy }");
+    expect(waits("backup")).toContain(
       "temporal-namespace: { condition: service_completed_successfully }",
     );
     // Backups must go on while the server is unhealthy.

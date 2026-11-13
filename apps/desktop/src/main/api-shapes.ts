@@ -42,7 +42,7 @@ export type SignInOutcome =
 export type ConnectionState =
   { kind: "none" } | { kind: "this_mac" } | { kind: "server"; url: string; host: string };
 
-/** Why a server cannot be used (`ServerConnectionErrorCode`); each has `serverCheck.error.*` text. */
+/** Why a server cannot be used (`ServerConnectionErrorCode`); each has `firstRun.server.error.*` text. */
 export type ServerCheckErrorCode =
   | "invalid_url"
   | "insecure_url"

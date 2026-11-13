@@ -558,7 +558,7 @@
   "firstRun.server.error.unreachable": "تعذّر الوصول إلى العنوان. هل يعمل \u2066Tailscale\u2069 على الجهازين؟",
   "firstRun.server.error.tls_failed": "لا يمكن الوثوق بشهادة هذا الخادم. تحقّق من العنوان ومن شهادة الخادم",
   "firstRun.server.error.not_diwan": "هناك ما يستجيب على هذا العنوان، لكنه ليس خادم ديوان",
-  "firstRun.server.error.not_ready": "ما زال الخادم قيد التشغيل. أعد المحاولة بعد دقيقة",
+  "firstRun.server.error.not_ready": "يستجيب الخادم، لكن قاعدة بياناته ليست جاهزة. إن كان قد بدأ للتو فأعد المحاولة بعد دقيقة، وإلا فتحقّق من قاعدة بياناته",
   "firstRun.server.error.forbidden": "رفض الخادم اتصال جهاز \u2066Mac\u2069 هذا. تحقّق من المضيفات والمصادر المسموح بها على الخادم",
   "firstRun.server.signInInstead": "تسجيل الدخول بدلًا من ذلك",
   "firstRun.server.useThisMac": "استخدام جهاز \u2066Mac\u2069 هذا بدلًا من ذلك",

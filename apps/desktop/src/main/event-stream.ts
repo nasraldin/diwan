@@ -11,6 +11,8 @@ import { FORWARDED_EVENTS } from "./api-shapes.js";
 /** What the stream needs from the session. */
 export interface StreamSession {
   accessToken(): Promise<string | null>;
+  /** Whether `url` passes the transport rule now; the token is never sent when it does not. */
+  transportAllowed(url: string): Promise<boolean>;
   ended(reason: "expired" | "locked"): Promise<void>;
 }
 
@@ -163,6 +165,12 @@ export class EventStream {
       if (token !== null) this.scheduleReconnect();
       return;
     }
+    // Tailscale may have stopped since A2: no token on plain http then, and try again later.
+    if (!(await this.options.session.transportAllowed(base))) {
+      this.scheduleReconnect();
+      return;
+    }
+    if (this.isStale(base)) return;
     let after: number;
     try {
       after = this.lastSeq ?? (await this.firstCursor(base, token));

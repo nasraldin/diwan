@@ -8918,9 +8918,9 @@
     {
       "id": "en firstRun.server.error.not_ready",
       "locale": "en-GB",
-      "message": "The server is still starting. Try again in a minute",
+      "message": "The server answers, but its database isn’t ready. If it just started, try again in a minute. If not, check its database",
       "args": {},
-      "expected": "The server is still starting. Try again in a minute"
+      "expected": "The server answers, but its database isn’t ready. If it just started, try again in a minute. If not, check its database"
     },
     {
       "id": "en firstRun.server.error.forbidden",
@@ -19281,9 +19281,9 @@
     {
       "id": "ar firstRun.server.error.not_ready",
       "locale": "ar-u-nu-latn",
-      "message": "ما زال الخادم قيد التشغيل. أعد المحاولة بعد دقيقة",
+      "message": "يستجيب الخادم، لكن قاعدة بياناته ليست جاهزة. إن كان قد بدأ للتو فأعد المحاولة بعد دقيقة، وإلا فتحقّق من قاعدة بياناته",
       "args": {},
-      "expected": "ما زال الخادم قيد التشغيل. أعد المحاولة بعد دقيقة"
+      "expected": "يستجيب الخادم، لكن قاعدة بياناته ليست جاهزة. إن كان قد بدأ للتو فأعد المحاولة بعد دقيقة، وإلا فتحقّق من قاعدة بياناته"
     },
     {
       "id": "ar firstRun.server.error.forbidden",

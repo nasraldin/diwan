@@ -7,14 +7,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
+import { createOwner as createOwnerRoute } from "@diwan/contracts";
 import type { TailnetStatus } from "@diwan/runner/transport";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
   ServerConnectionError,
+  callRoute,
   type ServerConnectionErrorCode,
   checkServer,
-  createOwner,
   serverUrl,
 } from "./server-connection.js";
 
@@ -265,8 +266,19 @@ describe("checkServer", () => {
   });
 });
 
-describe("createOwner", () => {
-  it("never sends the password or setup code to a URL the transport rule refuses", async () => {
+describe("callRoute", () => {
+  const body = {
+    fullName: "Layla Haddad",
+    preferredName: "Layla",
+    email: "layla@example.com",
+    timezone: "Asia/Dubai",
+    password: "correct horse battery staple",
+    device: { name: "Layla’s MacBook", platform: "macos", locale: "en" },
+    credential: null,
+    setupCode: "ABCD-EFGH-JKMN",
+  };
+
+  it("never sends a body (a password, a setup code) to a URL the transport rule refuses", async () => {
     const calls: string[] = [];
     const recording: typeof fetch = (input) => {
       calls.push(input instanceof Request ? input.url : input.toString());
@@ -274,43 +286,22 @@ describe("createOwner", () => {
     };
     expect(
       await failure(
-        createOwner(
-          "http://diwan.lan:4310",
-          {
-            fullName: "Layla Haddad",
-            preferredName: "Layla",
-            email: "layla@example.com",
-            timezone: "Asia/Dubai",
-            password: "correct horse battery staple",
-            device: { name: "Layla’s MacBook", platform: "macos", locale: "en" },
-            credential: null,
-            setupCode: "ABCD-EFGH-JKMN",
-          },
-          { fetch: recording, tailnet: noTailscale },
-        ),
+        callRoute("http://diwan.lan:4310", createOwnerRoute, body, {
+          fetch: recording,
+          tailnet: noTailscale,
+        }),
       ),
     ).toBe("insecure_url");
     expect(calls).toEqual([]);
   });
 
-  it("returns the server's ApiError for a documented refusal", async () => {
+  it("returns a documented refusal with its ApiError", async () => {
     const url = await serve((_request, response) => {
       json(response, 403, { code: "setup_code_required", issues: [], retryAfterSeconds: null });
     });
-    await expect(
-      createOwner(url, {
-        fullName: "Layla Haddad",
-        preferredName: "Layla",
-        email: "layla@example.com",
-        timezone: "Asia/Dubai",
-        password: "correct horse battery staple",
-        device: { name: "Layla’s MacBook", platform: "macos", locale: "en" },
-        credential: null,
-      }),
-    ).resolves.toEqual({
-      ok: false,
+    await expect(callRoute(url, createOwnerRoute, body)).resolves.toEqual({
       status: 403,
-      error: { code: "setup_code_required", issues: [], retryAfterSeconds: null },
+      body: { code: "setup_code_required", issues: [], retryAfterSeconds: null },
     });
   });
 });
