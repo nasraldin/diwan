@@ -20,13 +20,9 @@ The maintainer asked for a deep review of the whole package against DIW-102's pl
 
 Full `pnpm verify` on macOS: 49/49 tasks (contracts 412, server 410, runner 145, adapters 193 + 6 skipped that need real CLIs, policy 403, i18n 11 056, desktop 474 + 11 skipped, desktop e2e). Rewritten screenshots discarded (DIW-751). `swift test`: 16 passed.
 
-## Open question for the maintainer
+## Decision (maintainer, 13 November 2026)
 
-- **Unknown keys in request bodies are dropped, not refused.** Engineering standards §1.5 asks for a refusal, never a silent default; docs/04 §5 is built so older and newer clients tolerate each other's fields. Making bodies strict would refuse a newer iPhone app's extra field on an older self-hosted server. Not changed; needs a decision.
-
-## Not changed, on purpose
-
-- The runner channel stays non-strict for the same compatibility reason (runner and server versions can differ).
+- **Unknown keys in request bodies are refused** (400 `bad_request`, issue `unrecognized_keys`), never dropped. Done in the commit after `4c1c7f2`: every body is a `z.strictObject` and `defineRoute` requires it; OpenAPI closes request bodies only; docs/04 §5 and docs/03 state it; a server test shows the 400 and that nothing is created. The runner channel stays tolerant (a machine can run a newer runner than the server). Full `pnpm verify` 49/49 and `swift test` 16 passed after it.
 
 ## Next
 
