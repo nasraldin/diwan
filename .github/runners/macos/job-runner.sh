@@ -3,6 +3,7 @@
 # (prepare-base.sh): it registers a one-job (JIT) runner, runs it in the clone, then deletes the
 # clone. No job sees another's files, and no runner credential outlives its job. Run by launchd
 # (com.diwan.macos-runner.plist); uses the host's `gh` login, which must be a repository admin.
+# Softnet must be able to run as root without a password (README.md).
 set -euo pipefail
 
 export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -53,7 +54,8 @@ while true; do
 
   log "starting $vm (runner $runner_id)"
   tart clone "$BASE" "$vm"
-  tart run --no-graphics "$vm" >/dev/null 2>&1 &
+  # Softnet: the VM reaches the internet (GitHub, SwiftPM) but not this Mac or the local network.
+  tart run --no-graphics --net-softnet "$vm" &
   run_pid=$!
   ready=false
   for _ in $(seq 1 60); do

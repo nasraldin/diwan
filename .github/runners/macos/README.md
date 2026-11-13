@@ -6,22 +6,32 @@ The `swift tokens` job ([`swift-tokens.yml`](../../workflows/swift-tokens.yml)) 
 2. It clones the base VM, boots it headless, and starts the runner inside with that config (passed on stdin).
 3. The runner takes one job and exits; the script deletes the clone and starts the next one.
 
-No job sees another job's files, and no runner credential outlives its job. One VM (4 CPUs, 8 GB) waits for a job at a time, so macOS jobs run one after another.
+No job sees another job's files, and no runner credential outlives its job. The VM runs on [Softnet](https://github.com/cirruslabs/softnet): it reaches the internet but not this Mac or the local network. The workflow refuses pull requests from forks, so only this repository's code runs here. One VM (4 CPUs, 8 GB) waits for a job at a time, so macOS jobs run one after another.
 
 ## Requirements
 
 - Apple silicon Mac with [Tart](https://tart.run) 2.41 or later, `gh` and `jq` (Homebrew).
 - `gh auth login` as a repository admin: registering a runner needs admin rights.
 - Disk for the base image (about 80 GB).
+- Softnet runs as root without a password prompt. Allow exactly that binary, once:
+
+  ```bash
+  echo "$(whoami) ALL=(root) NOPASSWD: $(readlink -f /opt/homebrew/bin/softnet), /opt/homebrew/bin/softnet" | sudo tee /etc/sudoers.d/diwan-softnet
+  sudo chmod 0440 /etc/sudoers.d/diwan-softnet && sudo visudo -cf /etc/sudoers.d/diwan-softnet
+  ```
 
 ## Set up
 
 ```bash
-# 1. The base VM: macOS + Xcode 27.1 + the pinned GitHub Actions runner (SHA-256 checked).
+# 1. The base VM: macOS + Xcode 27.1 (image pinned by digest) + the pinned GitHub Actions runner
+#    (SHA-256 checked).
 .github/runners/macos/prepare-base.sh
 
-# 2. The service, in your login session (it starts now and at every login).
-sed -e "s|__SCRIPT__|$PWD/.github/runners/macos/job-runner.sh|" \
+# 2. The service, in your login session (it starts now and at every login). It runs its own copy
+#    of the script, so no checkout of the repository has to stay in place.
+mkdir -p ~/.diwan-macos-runner
+cp .github/runners/macos/job-runner.sh ~/.diwan-macos-runner/
+sed -e "s|__SCRIPT__|$HOME/.diwan-macos-runner/job-runner.sh|" \
     -e "s|__LOG__|$HOME/Library/Logs/diwan-macos-runner.log|" \
     .github/runners/macos/com.diwan.macos-runner.plist > ~/Library/LaunchAgents/com.diwan.macos-runner.plist
 launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.diwan.macos-runner.plist
@@ -33,5 +43,6 @@ The runner shows in GitHub under Settings → Actions → Runners as `diwan-maco
 
 - Log: `~/Library/Logs/diwan-macos-runner.log`.
 - Stop: `launchctl bootout "gui/$(id -u)/com.diwan.macos-runner"`. The script deletes its VM and the idle runner's registration.
-- New Xcode image or runner version: change `IMAGE`, `RUNNER_VERSION` and `RUNNER_SHA256` in `prepare-base.sh` (the checksum is in the runner's release notes), stop the service, `tart delete diwan-macos-runner-base`, run `prepare-base.sh`, start the service.
+- New script version: copy it to `~/.diwan-macos-runner/` again and restart the service (bootout, then bootstrap).
+- New Xcode image or runner version: change `IMAGE` (by digest), `RUNNER_VERSION` and `RUNNER_SHA256` in `prepare-base.sh` (the checksum is in the runner's release notes), stop the service, `tart delete diwan-macos-runner-base`, run `prepare-base.sh`, start the service.
 - The service runs only while the owner is logged in; a job waits in the queue otherwise.
