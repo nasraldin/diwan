@@ -34,5 +34,5 @@ Start at the [system context](system-context.md), then [containers](containers.m
 ## Keeping them current
 
 - A pull request that changes a container, a component boundary, a table, a state or a flow updates the diagram in the same pull request ([engineering standards §8](../engineering/engineering-standards.md#8-before-you-open-or-update-a-pull-request)).
-- Diagrams are Mermaid in Markdown, so they render on GitHub and diff as text. `pnpm check:governance` checks that each block starts with a known diagram type, that this index lists every page, that every platform specification and task links a diagram, and that the data diagram names the latest migration. It does not render them: look at a changed diagram before you push.
+- Diagrams are Mermaid in Markdown, so they render on GitHub and diff as text. `pnpm check:governance` checks that each block starts with a known diagram type, that this index lists every page, that every platform specification and task links a diagram, and that the data diagram names the latest migration. `pnpm check:mermaid` parses every block. Neither renders for review: look at a changed diagram before you push.
 - Name things as the code and [glossary](../glossary.md) do.

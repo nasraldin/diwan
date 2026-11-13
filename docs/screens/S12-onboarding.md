@@ -40,8 +40,15 @@ Error states: weak password, breached password, passkey cancelled (can skip).
 Card: lockup, "Welcome back, Nasr" · **Sign in with Touch ID** (primary) · "Use password" · "Use recovery code". After 5 failed attempts: a lock (1 minute, longer if it happens again) + Critical notification to other devices.
 
 ## iOS / web
-Same steps for **server pairing**: iOS starts with A1 → "Connect to your Diwan" (scan QR from desktop Settings → Devices, or enter server URL + sign in) → Face ID enable → notifications permission. iOS never creates the owner.
+Same steps for **server pairing**: iOS starts with A1 → "Connect to your Diwan" (scan the QR code from desktop Settings › Sign-in and security › Devices and sessions › *Pair a device*, or enter server URL + sign in) → Face ID enable → notifications permission. iOS never creates the owner.
 
+
+### iPhone design (Figma — iOS & iPadOS › 00 · Pair & sign in)
+Section `18:117`, every row in EN·Light · EN·Dark · AR·Light · AR·Dark: Welcome (pure brand) · Connect (scan the code from the Mac, or enter the server address) · Scanning · Address checking · Reachable, sign in · Can't reach it (Tailscale help) · Wrong password · Locked after 5 tries · Face ID offer · Notifications before the system asks · Paired · Returning, sign in with Face ID. Steps: 1 Connect · 2 Sign in · 3 Face ID · 4 Notifications. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+### iPad design (Figma — iOS & iPadOS › 12 · iPad · First run & overview)
+Section `57:97759`, every row in landscape and portrait and in EN·Light · EN·Dark · AR·Light · AR·Dark: the twelve iPhone steps on a centred card, with Welcome and Welcome back as pure brand and no sidebar until paired. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
+### Web design (Figma — Diwan — Web › 01 · Device pairing & sign-in)
+At 1440, 1024, 768 and 390, every row in EN·Light · EN·Dark · AR·Light · AR·Dark: Sign in · Two-step code · Wrong password · Locked (the passkey still works) · Passkey, waiting for the browser · Recovery code · Pair this browser with a one-time code from the Mac (Settings › Devices) · Code expired or used · Signed in · Welcome back · No owner yet (set up on your Mac first). The web app is served by the owner's server, so there is no address step, and the web never creates the owner. Centred 440 px card on 1440–768, full width on 390. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
 ## Arabic
 All mirrored; step dots run right-to-left; email/URL inputs LTR.
 

@@ -4,6 +4,7 @@
   "private": true,
   "description": "React components that mirror the Figma library Diwan — Design System.",
   "license": "Apache-2.0",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "exports": {
     ".": {

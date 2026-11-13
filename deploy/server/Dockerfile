@@ -12,6 +12,8 @@ FROM ${NODE_IMAGE} AS build
 # npm registry, checked against the tarball's sha512 before it is unpacked. (Node 26 no longer
 # ships corepack.) To upgrade: `npm view @pnpm/exe.linux-<arch>@<version> dist.integrity`.
 ARG TARGETARCH
+# Single-quoted node -e so the shell does not expand $integrity / $url before Node.
+# hadolint ignore=SC2016
 RUN set -eu; \
   case "$TARGETARCH" in \
     arm64) arch=arm64; integrity=sha512-2dpyVBCHT+FfpuQh9i+7MXAqNWYLCvD5vYr5p6Eimxoga8USLnjbUgyj72AOrO0hjc5ri3TEFP3jiyBHjkSZpQ== ;; \

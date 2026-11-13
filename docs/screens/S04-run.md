@@ -26,6 +26,8 @@ Approved on 11 November 2026, not yet designed or built: the rail gains Environm
 ## iOS
 Timeline only (plus Files); composer at bottom; Pause/Stop in toolbar; starting a Live Activity is automatic for runs you open.
 
+
+Design (Figma — iOS & iPadOS › 04 · Live run), section `24:73`, every row in the four variants: Timeline running · Waiting for an answer · Files changed · File diff (LTR in Arabic) · Stop confirm · Handed off · Paused · Failed. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## Arabic
 UI mirrored; terminal, file paths, commands and logs LTR.
 
@@ -58,3 +60,5 @@ Built in `apps/desktop` from section `101:53202`: header across both columns (Ag
 
 ## Implementation (DIW-114)
 The header's cost and the run details show the run's usage: *Tokens* (input · output · cache) and *Cost so far* with how sure it is: `$0.42 · exact` (API), `≈ $0.42 · estimate` (a subscription's cost-equivalent), *No price for these tokens* (Codex reports no model), or *No usage reported yet* (never “$0.00”). Home's Running now rows show the same in one short line. Usage an agent reports outside the bounds ([06 §7](../06-agents-and-providers.md)) shows on the timeline as an error with its own EN/AR text. Screenshot: `apps/desktop/e2e/screenshots/s04-run-unpriced.*`.
+
+**Flow states (DIW-012):** iOS & iPadOS › 04 · Live run, section *S04 · Flow states (DIW-012)*: the AJR-142 run resumed after an answer from the notification (F2, `92:9290`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).

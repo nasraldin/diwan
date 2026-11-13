@@ -21,6 +21,11 @@ Approved on 11 November 2026, not yet designed or built: a model menu built from
 ## iOS
 Floating **Ask** button on Home and Inbox → full-screen chat; push-to-talk voice; same cards; Face ID on high-risk confirmation cards.
 
+
+Design (Figma — iOS & iPadOS › 10 · Ask (S16)), section `25:2926`, every row in the four variants: Empty with prompts · Answer with cards and sources · Confirmation card · High risk with Face ID · Push-to-talk listening · Deep mode thinking · Provider switched · Basic mode. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
+
+Web (Figma — Diwan — Web › 07 · Assistant (responsive)), at 1440, 1024, 768 and 390 in the four variants: Empty · Answer with cards and sources · Confirm action · Deep thinking · Provider switched · Basic mode. The panel shares Inbox | Assistant tabs: docked (400) on 1440 with Home in one column beside it, over the content on 1024, over a scrim on 768, full screen on 390. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
+iPad (Figma — iOS & iPadOS › 15 · iPad · Approval & Assistant), section `57:77480`, landscape and portrait in the four variants: the eight iPhone states in a 400 px trailing panel (leading in Arabic). [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Telegram
 Free-text messages to the bot go to the Assistant; actions return inline-keyboard confirmation cards; high-risk actions reply "Open Diwan to confirm".
 
@@ -49,3 +54,5 @@ The panel is opaque content with glass tabs and controls. It sits on the end sid
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Assistant panel keeps 400 px; Home beside it gets wider.
 
 First composer-control frames (DIW-769, in progress), section `77:2`: node ids and what is still owed are in the [design evidence](../design-evidence/DIW-769/README.md).
+
+**Flow states (DIW-012):** Section *S16 · Flow states (DIW-012)* on Desktop App › 09 and iOS & iPadOS › 10 (iPad: › 15, *S16 · iPad · Flow states (DIW-012)*): why AJR-142 is blocked, the reassign confirmation card, done, and the later answer by Codex · Claude back at 14:00 (F7; desktop `383:24567`, `384:25419`, `384:26491`, `384:27645`; iPhone `90:1982`, `90:2418`, `90:2750`, `90:3170`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).

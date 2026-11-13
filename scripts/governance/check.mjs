@@ -113,6 +113,21 @@ for (const path of ["AGENTS.md", ...ADAPTERS, "CONTRIBUTING.md", "docs/prompts/a
   }
 }
 
+// 2b. Every package.json names the owner (docs/16 §7).
+const PACKAGE_AUTHOR = "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)";
+for (const path of files.filter((candidate) => /(^|\/)package\.json$/.test(candidate))) {
+  try {
+    const pkg = JSON.parse(read(path));
+    if (pkg.license !== "Apache-2.0") report(path, `license must be "Apache-2.0"`);
+    if (pkg.author !== PACKAGE_AUTHOR) {
+      report(path, `author must be "${PACKAGE_AUTHOR}"`);
+    }
+    if (pkg.private !== true) report(path, `private must be true`);
+  } catch (error) {
+    report(path, `cannot be read: ${error.message}`);
+  }
+}
+
 // 3. The model policy is valid and fails closed.
 try {
   for (const problem of validatePolicy(JSON.parse(read("config/agent-policy.json")))) {
