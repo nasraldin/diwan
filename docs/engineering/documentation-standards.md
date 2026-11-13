@@ -82,7 +82,7 @@ Diagrams are engineering documentation, kept as carefully as the text.
 ### Keeping them true
 
 - A pull request that changes a container, a component boundary, a table, a state or a flow updates the diagram in the same pull request. A task is not done while a diagram or specification contradicts the code ([engineering standards §9](engineering-standards.md#9-task-lifecycle)).
-- `pnpm check:governance` checks that every Mermaid block starts with a known diagram type and is closed, that the architecture index lists every diagram page, that every platform specification links its diagram, that every platform task has a row in the [traceability map](../architecture/traceability.md), and that the [data diagram](../architecture/data.md) names the latest database migration. It does **not** parse or render Mermaid, and it cannot tell whether any other diagram matches the code: render a new or changed diagram (GitHub's preview, or the Mermaid CLI) and look at it before you push.
+- `pnpm check:governance` checks that every Mermaid block starts with a known diagram type and is closed, that the architecture index lists every diagram page, that every platform specification links its diagram, that every platform task has a row in the [traceability map](../architecture/traceability.md), and that the [data diagram](../architecture/data.md) names the latest database migration. `pnpm check:mermaid` (DIW-754) then parses every block with a pinned `mermaid`. Neither check can tell whether a diagram matches the code: look at a new or changed diagram (GitHub's preview) before you push.
 
 ## 5. Writing
 

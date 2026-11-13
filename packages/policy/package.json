@@ -4,6 +4,7 @@
   "private": true,
   "description": "Policy engine: pure functions that decide Off, Ask, Notify or Auto for each action.",
   "license": "Apache-2.0",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "exports": {
     ".": {

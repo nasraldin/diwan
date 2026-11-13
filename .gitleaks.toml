@@ -1,0 +1,54 @@
+# Title for the gitleaks configuration file.
+# Syntax: https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#configuration
+# Default rules extended below:
+# https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml
+title = "Diwan Gitleaks"
+
+# minVersion indicates the minimum Gitleaks version required to use this config
+# ([[allowlists]] and targetRules need v8.25.0+).
+minVersion = "v8.25.0"
+
+# useDefault and path can NOT be used at the same time. Choose one.
+[extend]
+# useDefault will extend the default gitleaks config built in to the binary.
+useDefault = true
+
+# ⚠️ In v8.25.0 `[allowlist]` was replaced with `[[allowlists]]`.
+# Global allowlists have a higher order of precedence than rule-specific allowlists.
+# Paths already covered by the default allowlist (lockfiles, node_modules, .git,
+# images, …) are not repeated here.
+
+[[allowlists]]
+description = "Local build and packaging output trees"
+paths = [
+  '''(^|/)dist/''',
+  '''(^|/)coverage/''',
+  '''(^|/)\.turbo/''',
+  '''(^|/)\.build/''',
+  '''(^|/)apps/desktop/(vendor|release)/''',
+]
+
+[[allowlists]]
+description = "Figma design evidence and committed token exports (content hashes and public file keys, not credentials)"
+paths = [
+  '''(^|/)docs/design-evidence/''',
+  '''(^|/)packages/tokens/figma/''',
+]
+
+# targetRules scopes this allowlist to named rules (v8.25.0+); it is not global.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+description = "Synthetic credentials used only as test fixtures"
+# regexes default to checking the extracted secret (regexTarget = "secret").
+regexes = [
+  '''(?i)sk-test-[0-9a-z_-]+''',
+  '''(?i)sk-diwan-secret-[0-9a-z_-]+''',
+  '''q1w2e3r4t5y6''',
+  '''b2aa3032a1cecd1273bc686ed9fb5eead3acca459a0202ec7b7a458e2e075d3c''',
+]
+
+[[allowlists]]
+description = "Obvious placeholders in example files and docs"
+regexes = [
+  '''(?i)(your[-_]?(secret|token|key|password)|change[-_]?with[-_]?your[-_]?value|placeholder|<set in .+>|<paste .+>|<openssl rand .+>|REDACTED|EXAMPLE|xxxxxxxx)''',
+]

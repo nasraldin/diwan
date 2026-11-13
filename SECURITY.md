@@ -2,8 +2,10 @@
 
 ## Security maintainer
 
-**Nasr Aldin ([`@nasraldin`](https://github.com/nasraldin))** maintains Diwan and
-handles security reports, vulnerability triage, fixes and coordinated disclosure.
+**Nasr Aldin** ([`@nasraldin`](https://github.com/nasraldin),
+[ns@nasraldin.com](mailto:ns@nasraldin.com), [nasraldin.com](https://nasraldin.com))
+maintains Diwan and handles security reports, vulnerability triage, fixes and
+coordinated disclosure.
 
 Repository: [nasraldin/diwan](https://github.com/nasraldin/diwan).
 
