@@ -54,7 +54,7 @@ Published on 13 November (twice; the second round added Rule Row `Layout` and re
 
 ### Follow-through in the other files (13 November)
 - **Desktop S16** (`77:2`): all 76 Chat Bubbles use `Width=Compact`, so Arabic answers in the 400 px panel wrap at the panel's width instead of 112 px (the original cause). iPhone and iPad bubbles were already Compact.
-- **Arabic role names on desktop:** 74 Arabic texts still used the English names (Builder, Reviewer, Planner, Manager), on pages 02b, 03, 06, 08, 09 and *Flows & Prototype*. They now use the names fixed in the [design handoff](../design/HANDOFF.md): «المنفّذ»، «المراجِع»، «المخطِّط»، «المدير». The Web and iOS files had none.
+- **Arabic role names on desktop:** 74 Arabic texts still used the English names (Builder, Reviewer, Planner, Manager), on pages 02b, 03, 06, 08, 09 and *Flows & Prototype*. They now use the names fixed in the [design handoff](../../design/HANDOFF.md): «المنفّذ»، «المراجِع»، «المخطِّط»، «المدير». The Web and iOS files had none.
 
 ### Desktop (*Diwan — Desktop App*, page 06 · Settings & Policies, section `113:188`)
 - Two new rows in the four variants: *Devices and sessions · Pair a device* (a *Pair a device* row at the top of the list) and *Devices and sessions · Pairing code* (a dialog with the QR Block for an iPhone, the one-time code `7Q4-K2M` for a browser, “Works once” and “Waiting for the other device…”).
