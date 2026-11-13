@@ -42,7 +42,7 @@ erDiagram
 | `fullName`, `preferredName` | string | Greetings and notifications use `preferredName` |
 | `email` | string | Notifications, recovery |
 | `passwordHash` | argon2id | |
-| `passkeys[]` | `Passkey` | WebAuthn credentials, public material only: `id`, `name` (“MacBook”), `publicKey`, `counter`, `transports[]`, `deviceId?`, `deviceType` (`singleDevice` · `multiDevice` = synced), `backedUp`, `createdAt`, `lastUsedAt?` |
+| `passkeys[]` | `Passkey` | WebAuthn credentials, public material only: `id`, `name` (“MacBook”, 1–64 characters), `publicKey`, `counter`, `transports[]`, `deviceId?`, `deviceType` (`singleDevice` · `multiDevice` = synced), `backedUp`, `createdAt`, `lastUsedAt?` |
 | `totp` | { secretRef, confirmedAt, lastUsedStep? }? | Optional 2FA. The secret is encrypted at rest ([14 §3](14-security-and-privacy.md)); the record holds only a reference. `lastUsedStep` is the last 30 s step a code was accepted for, so no code works twice |
 | `twoStepEnabled` | bool | Public view only, derived from `totp` |
 | `recoveryCodes[]` | { hash, usedAt? } | Single use; `hash` is HMAC-SHA256 keyed from the server secret key ([14 §3](14-security-and-privacy.md)) |
@@ -58,7 +58,7 @@ erDiagram
 `Session`: `id`, `deviceId`, `createdAt`, `lastActiveAt` (last request; the idle lock counts from here), `authenticatedAt` (last sign-in or passkey unlock; step-up counts from here), `expiresAt` (30 days after the last refresh), `idleLockMinutes`. `SessionRecord` adds `accessTokenHash`, `accessExpiresAt`, `refreshTokenHash` (the rotating refresh token), `previousRefreshTokenHash?` (the token it replaced, accepted once within the refresh grace), `refreshedAt` and `revokedAt?`. Token hashes are SHA-256. See [03 §2.1a](03-architecture.md).
 
 ### SetupChecklist
-`workspaceId`, `items[]` ({ id: C1…C6, state: pending · active · done · skipped · locked, completedAt }).
+`workspaceId`, `items[]` ({ id: C1…C6, state: pending · active · done · skipped · locked, completedAt? }).
 
 ### CodeHostConnection
 | Field | Type | Notes |
@@ -70,7 +70,7 @@ erDiagram
 | `secretRef` | string | Encrypted token / app key reference (server-side) |
 | `state` | `connected` · `error` · `revoked` | |
 
-Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVisibility`, `defaultBranch`.
+Workspace defaults (`WorkspaceCodeHostDefaults`): `workspaceId`, `defaultHostId`, `defaultOwner` (user/org/group), `defaultVisibility` (`private` · `internal` · `public`), `defaultBranch`.
 
 ### Workspace
 | Field | Type | Notes |
@@ -88,13 +88,13 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | `key` | string(2–5) | Prefix for item IDs: `AJR` → `AJR-142` |
 | `name`, `color` | | |
 | `source` | `created` · `imported` · `local` | How the project started |
-| `repo` | { hostId, fullName, url?, defaultBranch, visibility } | Primary repository (`hostId` = local for local-only, whose `url` is null) |
-| `context` | { summary, stack[], commands{install,build,test,lint,run}, environments[], sensitivePaths[], rules } | Written to AGENTS.md/CLAUDE.md |
+| `repo` | { hostId, fullName, url?, defaultBranch, visibility: private · internal · public } | Primary repository (`hostId` = local for local-only, whose `url` is null) |
+| `context` | { summary, stack[], commands{install?, build?, test?, lint?, run?}, environments[], sensitivePaths[], rules } | Written to AGENTS.md/CLAUDE.md |
 | `machines[]` | runnerId | Allowed machines (default: workspace machines) |
-| `provisioning` | { state, lastRunId } | `pending` · `running` · `ready` · `failed` |
+| `provisioning` | { state, lastRunId? } | `pending` · `running` · `ready` · `failed` |
 | `defaultAgents` | map role → profileId | |
 | `wipLimits` | map column → int | |
-| `budget` | { daily, monthly } USD | |
+| `budget` | { daily?, monthly? } USD | Null: no limit |
 | `state` | `active` · `paused` · `archived` | |
 
 ### WorkItem
@@ -110,7 +110,7 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | `parentId`, `dependsOn[]` | | |
 | `column` | see §3.1 | Board position |
 | `assignedProfileId` | id? | Optional pin to an agent profile |
-| `branch`, `prNumber` | | |
+| `branch`, `prNumber` | string?, int? | Set once a run has a branch and a pull request |
 | `flags` | { blocked, needsYou, failed } | Derived, see §4 |
 | `cost` | USD | Sum of runs |
 
@@ -124,7 +124,7 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | `providerChain[]` | providerAccountId ordered | Fallback order |
 | `allowedTools`, `deniedCommands` | | Compiled into runner rules |
 | `maxConcurrentRuns` | int | |
-| `budget` | USD/day | |
+| `budget` | USD/day? | Null: no limit |
 | `scope` | global · workspace · project | Where it's available |
 
 ### ProviderAccount
@@ -140,51 +140,51 @@ Workspace defaults: `defaultHostId`, `defaultOwner` (user/org/group), `defaultVi
 | `runnerId` | id? | The machine whose signed-in CLI this is; set only for `localCli` |
 
 ### Runner (machine)
-`id`, `name` ("MacBook"), `os` (`macos` · `linux` · `windows`), `homeFolder` (default `~/Diwan`), `tools[]`, `adapters[]` (with versions), `maxConcurrency`, `workspaces[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt`. The server also keeps the runner's Ed25519 public key, its runner version and `revokedAt` ([ADR-0015](adr/0015-runner-identity-and-channel.md)); revoked runners are not listed.
+`id`, `name` ("MacBook"), `os` (`macos` · `linux` · `windows`), `homeFolder` (default `~/Diwan`), `tools[]`, `adapters[]` (with versions), `maxConcurrency`, `workspaces[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt?`. The server also keeps the runner's Ed25519 public key, its runner version and `revokedAt` ([ADR-0015](adr/0015-runner-identity-and-channel.md)); revoked runners are not listed.
 
 `RunnerTool` is one row of the machine scan (S14 C1): `name` (`claude-code` · `codex` · `opencode` · `gemini-cli` · `git` · `gh` · `glab` · `node` · `pnpm` · `python` · `dotnet` · `swift`; a list that grows), `kind` (`agent` · `git` · `helper` · `runtime`), `version` (null when missing), `signedIn` (true only for a signed-in agent CLI) and `status`: `signed_in` · `signed_out` (an installed agent CLI) · `ready` (any other installed tool) · `outdated` (Git before 2.41) · `missing`.
 
 ### ProjectClone
-`projectId`, `runnerId`, `path` (`<home>/<Workspace>/<project>`), `headSha`, `state` (`cloning` · `ready` · `dirty` · `error`), `lastSyncedAt`. `dirty` = the owner has local changes; Diwan will not fast-forward it.
+`projectId`, `runnerId`, `path` (`<home>/<Workspace>/<project>`), `headSha?`, `state` (`cloning` · `ready` · `dirty` · `error`), `lastSyncedAt?`. `dirty` = the owner has local changes; Diwan will not fast-forward it.
 
 ### ProvisioningRun
-`id`, `projectId`, `plan[]` (step ids P1–P11 with text), `steps[]` ({ id, state: pending · running · done · failed · skipped, error?, startedAt, endedAt }), `createdRepo?`.
+`id`, `projectId`, `plan[]` (step ids P1–P11 with text), `steps[]` ({ id, state: pending · running · done · failed · skipped, error?, startedAt?, endedAt? }), `createdRepo?`.
 
 ### AssistantConversation / AssistantMessage
-Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `createdAt`. Message: `id`, `conversationId`, `role` (user · assistant · tool), `content`, `cards[]` (task, approval, confirmation, usage), `sources[]` (typed: a work item, a run, a file in a project, or an https page), `answeredBy` ({ providerAccountId, model, tier: quick · deep · basic }), `usage`, `createdAt`.
+Conversation: `id`, `title`, `context` (workspace/project/task), `pinned`, `createdAt`. Message: `id`, `conversationId`, `role` (user · assistant · tool), `content`, `cards[]` (task, approval, confirmation, usage), `sources[]` (typed: a work item, a run, a file in a project by its repository path, or an https page), `answeredBy` ({ providerAccountId, model, tier: quick · deep · basic }), `usage`, `createdAt`.
 
 ### Run
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `workItemId`, `profileId`, `providerAccountId`, `runnerId` | | `workItemId` and `profileId` are null for a run started on a local folder (DIW-113, before the board) |
 | `adapter` | string | The AgentAdapter id (`claude-code`) |
-| `taskKey`, `title` | | The work item's key and title; a run on a folder has its own (`RUN-12`) |
+| `taskKey`, `title` | `WorkItemKey`, string(1–200) | The work item's key and title; a run on a folder has its own (`RUN-12`) |
 | `branch` | string | `diwan/<taskKey>-<slug>` |
 | `folder` | path? | The local folder of a run on a folder |
 | `stage` | `plan` · `implement` · `review` · `qa` · `fix` | |
 | `state` | see §3.2 | |
 | `activity` | string | Latest plain-language summary ("Writing tests for refund rules") |
 | `criteriaProgress` | { met, total } | |
-| `startedAt`, `endedAt`, `durationMs` | | |
+| `startedAt`, `endedAt`, `durationMs` | timestamp?, timestamp?, int? | |
 | `usage` | { inputTokens, outputTokens, cacheTokens, costUsd?, exact: bool, capped: bool } | `costUsd` null when any of the run's usage has no known price; `exact` false when any is an estimate; `capped` when a sum stopped at 2^53 − 1 ([06 §7](06-agents-and-providers.md)) |
 | `handoffFrom` | runId? | Previous run this continues |
-| `checkpointSha` | string | |
+| `checkpointSha` | string? | |
 | `pauseReason` | `requested` · `runner_stopping` · `outbox_full` · `rate_limited` · `machine_lost` · `machine_revoked`? | Why a paused run is paused; null otherwise (§3.2) |
 
 ### RunEvent
 Append-only: `runId`, `seq`, `type` (see [03 §2.5](03-architecture.md)), `payload`, `at`.
 
 ### Approval
-`id`, `workItemId?`, `runId?`, `action` (catalog id), `context` (branch, paths, diff stats, cost), `risk` (`low` · `medium` · `high`), `policyRuleId`, `lockedAt?`, `state` (§3.3), `decidedBy` ({ deviceId?, channel }), `decidedAt`, `note`, `expiresAt`.
+`id`, `workItemId?`, `runId?`, `action` (catalog id), `context` (branch?, paths (repository paths), diff stats?, cost?), `risk` (`low` · `medium` · `high`), `policyRuleId?` (null when the catalog default applied), `lockedAt?`, `state` (§3.3), `decidedBy?` ({ deviceId?, channel }), `decidedAt?`, `note?`, `expiresAt?`.
 
 ### PolicyRule
-`id`, `scope` ({ level, refId }), `action`, `conditions` (paths, labels, branch, diffLines, costUsd, timeWindow), `mode`, `requireReview[]` (roles that must pass review first, default none), `perTaskUsd?` (per-task limit for `budget.exceed`), `locked: bool`, `version`, `createdBy` (`user` · `approval:allowAlways` · `approval:proposal`, set by the server from who asked, never by the proposal), `createdAt`. These carry the per-rule options of the [07 §5](07-settings-and-policies.md) config.
+`id`, `scope` ({ level, refId }), `action`, `conditions` (branch, paths, labels, diffLines, filesChanged, costUsd, provider, profile, timeWindow, risk; [07 §5](07-settings-and-policies.md#5-rules-with-conditions)), `mode`, `requireReview[]` (roles that must pass review first, default none), `perTaskUsd?` (per-task limit for `budget.exceed`), `locked: bool`, `version`, `createdBy` (`user` · `approval:allowAlways` · `approval:proposal`, set by the server from who asked, never by the proposal), `createdAt`. These carry the per-rule options of the [07 §5](07-settings-and-policies.md) config.
 
 ### Setting
 `key` (schema id), `scope`, `value`, `locked`, `version`. The key must be in the settings catalog, the value must match that setting's type and the scope must be one it allows. Effective value resolved per [07](07-settings-and-policies.md).
 
 ### Notification
-`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `deviceId?` (the device it is about, on auth notifications), `threadKey` (group per task), `actions[]` ({ id, labelKey }), `readAt`, `deliveries[]` ({ channel, state: pending · sent · delivered · failed, at, error? }). `severity` must be one the event carries in [08 §3](08-notifications.md). *Planned ([21 §11](21-languages-and-text.md)): `title`/`body` become `{ messageKey, params }`, rendered per device and per channel (each channel gets a `language`), so custom text and added languages reach notifications.*
+`id`, `event` (catalog id), `severity` (`critical` · `needs_you` · `update` · `info`), `title`, `body` (each `{ en, ar }`, so every device shows its own language), `workItemId?`, `deviceId?` (the device it is about, on auth notifications), `threadKey` (group per task), `actions[]` ({ id, labelKey }), `readAt?`, `deliveries[]` ({ channel, state: pending · sent · delivered · failed, at, error? }). `severity` must be one the event carries in [08 §3](08-notifications.md). *Planned ([21 §11](21-languages-and-text.md)): `title`/`body` become `{ messageKey, params }`, rendered per device and per channel (each channel gets a `language`), so custom text and added languages reach notifications.*
 
 ### Skill
 `id`, `name`, `description`, `content` ({ markdown, files[] of { path, content } }), `scope`, `targets` (which adapters), `version`.
@@ -247,7 +247,7 @@ A paused run records why (`pauseReason`): the owner (`requested`), its runner sh
 
 ### 3.3 Approval
 
-`Pending → Approved | Denied | Expired → (timeout behaviour: Denied | AutoApproved | Escalated→Pending)`
+`Pending → Approved | Denied | Expired → (timeout behaviour: Denied | AutoApproved | Escalated → Pending)`
 
 ### 3.4 Provider account
 
@@ -294,7 +294,7 @@ Conventions:
 - **Validation messages are i18n keys** (`ValidationMessage`, e.g. `validation.clockTime`), never English text. Their English and Arabic text lives in `packages/i18n`; clients pick the key with `validationMessageKey(issue)` ([13 §4](13-tech-stack.md)).
 - Working hours and policy time windows share one shape, `WeeklyWindow`; token counts share `TokenUsage` and `RunUsage`.
 - **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp`, `recoveryCodes` and the lock state (`failedAttempts`, `lockCount`, `lockedUntil`); `Device` leaves out `keyHash`; `Session` leaves out the token hashes, `accessExpiresAt`, `refreshedAt` and `revokedAt`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `DeviceRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
-- The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema, and a path per route in `apiRoutes`, [03 §2.1](03-architecture.md)). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`, and CI builds and tests it on every PR. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.
+- The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema, and a path per route in `apiRoutes`, [03 §2.1](03-architecture.md)). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`, and CI builds and tests it (job `swift client`) on every pull request that changes `packages/contracts`. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.
 
 ## 6. Community domain evolution
 
