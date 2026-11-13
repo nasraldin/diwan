@@ -1158,6 +1158,46 @@ describe("RunManager", () => {
       });
     });
 
+    it("R18: a group the adapter registers while the runner stops another is ended too", async () => {
+      const ended: number[] = [];
+      const group = (pid: number, onTerminate: () => void = () => undefined) =>
+        ({
+          pid,
+          terminate: () => {
+            onTerminate();
+            ended.push(pid);
+            return Promise.resolve({ code: 0, signal: null });
+          },
+        }) as unknown as AgentProcess;
+      const adapter: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        start: (_spec, context) => {
+          // Still alive while its first group stops (as after a cleanup timeout): starts another.
+          context.register(
+            group(4245, () => {
+              context.register(group(4246));
+            }),
+          );
+          return {
+            [Symbol.asyncIterator]: () => {
+              throw new Error("stream refused to open");
+            },
+          };
+        },
+        send: () => Promise.resolve(),
+        pause: () => Promise.resolve(),
+        stop: () => Promise.resolve(),
+      };
+      const { runs } = await setup(() => "", { adapters: [adapter] });
+      const spec = runSpec();
+      await runs.start(spec);
+      await runs.settled(spec.runId);
+      expect(ended).toEqual([4245, 4246]);
+    });
+
     it("R20: a paused run without its handoff stays paused (no finished), with a retryable error", async () => {
       const { runs, events } = await setup(
         () =>

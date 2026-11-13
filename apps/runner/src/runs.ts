@@ -1014,24 +1014,33 @@ export class RunManager {
 
   /**
    * Terminates every agent process group the adapter registered, directly. Each refusal is
-   * returned as its own failure, with its group id (R18).
+   * returned as its own failure, with its group id (R18). The groups of a round stop together;
+   * an adapter whose cleanup timed out may still register one meanwhile, so rounds repeat until
+   * every registered group has been terminated.
    */
   private async terminateRegistered(run: ActiveRun): Promise<RunFailure[]> {
-    const results = await Promise.all(
-      [...run.processes].map(async (agent): Promise<RunFailure | null> => {
-        try {
-          await agent.terminate(AGENT_STOP_GRACE_MS);
-          return null;
-        } catch (error) {
-          return {
-            code: "PROCESS_GROUP",
-            message: run.redactor.text(errorText(error)),
-            retryable: false,
-          };
-        }
-      }),
-    );
-    return results.flatMap((failure) => (failure === null ? [] : [failure]));
+    const failures: RunFailure[] = [];
+    const done = new Set<AgentProcess>();
+    const pending = (): AgentProcess[] => [...run.processes].filter((agent) => !done.has(agent));
+    for (let round = pending(); round.length > 0; round = pending()) {
+      for (const agent of round) done.add(agent);
+      const results = await Promise.all(
+        round.map(async (agent): Promise<RunFailure | null> => {
+          try {
+            await agent.terminate(AGENT_STOP_GRACE_MS);
+            return null;
+          } catch (error) {
+            return {
+              code: "PROCESS_GROUP",
+              message: run.redactor.text(errorText(error)),
+              retryable: false,
+            };
+          }
+        }),
+      );
+      for (const failure of results) if (failure !== null) failures.push(failure);
+    }
+    return failures;
   }
 
   /** Stores an event; a failure to store is logged and never stops the run from ending. */
