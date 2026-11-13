@@ -21,19 +21,19 @@ Settings → Branches → Add branch protection rule → Branch name pattern: `m
 | Require review from Code Owners | On ([`CODEOWNERS`](../../.github/CODEOWNERS)) |
 | Require status checks to pass before merging | On |
 | Require branches to be up to date before merging | On |
-| Status checks that are required | `repo verify (linux)`, `repo security (linux)`, `contracts swift (linux)` |
+| Status checks that are required | `verify`, `security`, `swift client` |
 | Require conversation resolution before merging | On |
 | Do not allow bypassing the above settings | On (applies to administrators) |
 | Allow force pushes | Off |
 | Allow deletions | Off |
 
-Do **not** require the CodeQL job until the repository is public and [`codeql.yml`](../../.github/workflows/codeql.yml) has produced at least one successful `repo codeql (linux)` run: a required check that has never reported leaves pull requests blocked.
+Do **not** require the CodeQL job until the repository is public and [`codeql.yml`](../../.github/workflows/codeql.yml) has produced at least one successful `analyze` run: a required check that has never reported leaves pull requests blocked.
 
-Optional later: require the CodeQL `repo codeql (linux)` check once it is green on `main`.
+Optional later: require the CodeQL `analyze` check once it is green on `main`.
 
 ## 3. Secret scanning and push protection (DIW-745)
 
-History scanning already runs in CI (`gitleaks` in the `repo security (linux)` job). Push protection needs GitHub Secret Scanning on a public repository (or Advanced Security on a private one).
+History scanning already runs in CI (`gitleaks` in the `security` job). Push protection needs GitHub Secret Scanning on a public repository (or Advanced Security on a private one).
 
 1. Settings → Code security → Secret scanning → Enable.
 2. Push protection → Enable (blocks pushes and pull-request commits that match known secret patterns).

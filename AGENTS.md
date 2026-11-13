@@ -60,7 +60,7 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 - `pnpm verify` — format check, governance, Mermaid parse, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
 - `pnpm check:governance` — agent instructions, model policy, Markdown links, Mermaid diagram types, the plan graph, task traceability, package author/licence and a credential scan.
 - `pnpm check:mermaid` — parse every fenced Mermaid diagram with pinned `mermaid` (needs install; DIW-754).
-- `pnpm check:semgrep` — Diwan-specific Semgrep rules (HardenedGit, secret logging); also in the CI `repo security (linux)` job.
+- `pnpm check:semgrep` — Diwan-specific Semgrep rules (HardenedGit, secret logging); also in the CI `security` job.
 - `pnpm format` — apply Prettier. Markdown is not formatted ([.prettierignore](.prettierignore)).
 
 Package-level commands are in the [README](README.md#more-commands) and each `package.json`. Use only commands that exist there.

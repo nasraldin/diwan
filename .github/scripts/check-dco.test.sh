@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regression tests for check-dco.sh. ci.yml runs it in the repo security (linux) job; run locally with
+# Regression tests for check-dco.sh. ci.yml runs it in the security job; run locally with
 # `bash .github/scripts/check-dco.test.sh`.
 set -euo pipefail
 

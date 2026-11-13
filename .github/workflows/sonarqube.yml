@@ -31,8 +31,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  repo-sonarqube-linux:
-    name: repo sonarqube (linux)
+  sonarqube:
+    name: sonarqube
     if: ${{ vars.SONAR_PROJECT_KEY != '' }}
     runs-on: [self-hosted, linux]
     timeout-minutes: 30

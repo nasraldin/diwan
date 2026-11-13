@@ -52,17 +52,17 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 |---|---|---|
 | Rules in `AGENTS.md` and adapters | Advisory | The agent's compliance |
 | Model allowlist and preflight (`scripts/governance/authorize.mjs`) | Advisory | The agent's compliance; any caller can pass any identity |
-| Policy file stays fail-closed (no wildcards, no unapproved entries) | Enforced in CI | `pnpm check:governance` in the `repo verify (linux)` job |
+| Policy file stays fail-closed (no wildcards, no unapproved entries) | Enforced in CI | `pnpm check:governance` in the `verify` job |
 | One instruction source, adapters point at `AGENTS.md` | Enforced in CI | `pnpm check:governance` |
-| Format, build, lint, typecheck and tests | Enforced in CI | `repo verify (linux)` job |
+| Format, build, lint, typecheck and tests | Enforced in CI | `verify` job |
 | Code owners cover the agent rules, the model policy, the governance checks and CI | Enforced in CI (the file); **not enforced** as a review rule | `pnpm check:governance` checks that [`CODEOWNERS`](../../.github/CODEOWNERS) lists them. It requires a review only once `main` is protected ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)) |
 | CI must pass before merge; no direct pushes to `main` | **Not enforced** | Nothing yet. The owner protects `main` when the repository becomes public ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)); until then the maintainer merges by hand |
-| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. The `repo security (linux)` job runs a pinned `gitleaks` history scan with `.gitleaks.toml`. GitHub push protection waits on the public-repository checklist ([branch protection §3](branch-protection.md#3-secret-scanning-and-push-protection-diw-745); DIW-745 / DIW-748) |
-| No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `repo verify (linux)` job (DIW-746); the `repo security (linux)` job also runs a pinned `osv-scanner` with `osv-scanner.toml` |
-| Dependency licences stay on the allowlist | Enforced in CI | `osv-scanner --licenses` against `config/license-allowlist.txt` in the `repo security (linux)` job |
-| Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `repo security (linux)` job |
-| DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `repo security (linux)` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
-| Diwan-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/diwan.yml`](../../config/semgrep/diwan.yml) in the `repo security (linux)` job |
+| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. The `security` job runs a pinned `gitleaks` history scan with `.gitleaks.toml`. GitHub push protection waits on the public-repository checklist ([branch protection §3](branch-protection.md#3-secret-scanning-and-push-protection-diw-745); DIW-745 / DIW-748) |
+| No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `verify` job (DIW-746); the `security` job also runs a pinned `osv-scanner` with `osv-scanner.toml` |
+| Dependency licences stay on the allowlist | Enforced in CI | `osv-scanner --licenses` against `config/license-allowlist.txt` in the `security` job |
+| Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `security` job |
+| DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `security` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
+| Diwan-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/diwan.yml`](../../config/semgrep/diwan.yml) in the `security` job |
 | Static analysis (CodeQL) and OpenSSF Scorecard | Enforced in CI when public | [`codeql.yml`](../../.github/workflows/codeql.yml) and [`scorecard.yml`](../../.github/workflows/scorecard.yml); skipped while private (DIW-747 / DIW-748) |
 | SonarQube / SonarQube Cloud | Enforced in CI when the owner configures the project | [`sonarqube.yml`](../../.github/workflows/sonarqube.yml); skipped until `SONAR_PROJECT_KEY` is set ([sonarqube.md](sonarqube.md)) |
 | Plan tasks complete; specifications and tasks linked to diagrams | Enforced in CI | `pnpm check:governance` |
@@ -89,7 +89,7 @@ Two separate things have to be true before the allowlist is a real control: noth
 
 When the repository is public, follow the step-by-step checklist in [branch protection](branch-protection.md):
 
-1. Protect `main`: require a pull request, the `repo verify (linux)`, `repo security (linux)` and `contracts swift (linux)` checks, and review from code owners; block force-pushes and deletion; apply the rule to administrators too.
+1. Protect `main`: require a pull request, the `verify`, `security` and `swift client` checks, and review from code owners; block force-pushes and deletion; apply the rule to administrators too.
 2. [`CODEOWNERS`](../../.github/CODEOWNERS) names the maintainer as owner of the agent rules, the model policy, the governance checks and CI, so a change to any of them needs the maintainer's review.
 3. Agents push with their own GitHub identity, never the maintainer's. GitHub does not let an author approve their own pull request, so while agents push as the maintainer, "requires review" either blocks every pull request or has to be bypassed. With a separate identity, only the maintainer can approve and merge.
 4. Enable GitHub secret scanning and push protection (DIW-745).
@@ -162,7 +162,7 @@ When several agents work at once:
 - no plan requires a third-party skill;
 - no tracked file holds a credential in a well-known format ([secure development §4](secure-development.md#4-controls-in-the-order-they-become-necessary)).
 
-CI runs it in the `repo verify (linux)` job, then `pnpm check:mermaid`, which parses every fenced Mermaid diagram with a pinned `mermaid` (needs `pnpm install`; the keyword check above stays dependency-free). These checks prove the files are consistent. They do not prove that an agent obeys them, and they cannot stop an agent that has write access.
+CI runs it in the `verify` job, then `pnpm check:mermaid`, which parses every fenced Mermaid diagram with a pinned `mermaid` (needs `pnpm install`; the keyword check above stays dependency-free). These checks prove the files are consistent. They do not prove that an agent obeys them, and they cannot stop an agent that has write access.
 
 ### Policy tests
 

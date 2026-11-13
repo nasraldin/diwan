@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Downloads pinned security CLIs into $1 (or $RUNNER_TEMP/security-bin) and prints
-# that directory. Versions and SHA-256 digests match the repo security (linux) job in ci.yml.
+# that directory. Versions and SHA-256 digests match the security job in ci.yml.
 # Arch: linux x86_64 / aarch64 only (self-hosted runners, docs/16 §8).
 set -euo pipefail
 
