@@ -8,7 +8,6 @@
   - Adapters vitest default 5 s → 30 s (fake-CLI under turbo).
   - Runner reconnect e2e describe → 90 s (multi-MB backlog ~16 s alone).
   - Server vitest 20 s → 60 s (starts ~12 s alone; starved under turbo).
-  - Desktop Electron launch 60 s → 120 s (same busy-machine headroom as READY_MS).
 - **CI `verify` (runner):** test helpers and governance scripts ran a hardcoded `/usr/bin/git`, older than CI's
   `/usr/local/bin/git` 2.56.1. `apps/runner/test/real-git.ts` and `scripts/governance/git-path.mjs` now resolve
   the first `git` on absolute PATH entries once, without a shell.
@@ -25,6 +24,31 @@
 - **Docs:** doc comments moved back above their functions; docs/14 and the DIW-106 plan say SHA-256.
 - **Sign-in Esc:** scoped to the screen's element again (was a window listener); `escapeMode` tested.
 - Removed the unrelated `.impeccable/` entry from `.prettierignore`.
+
+### Deep review after merging main (14 November 2026)
+- **Merge:** `main` (DIW-102/104/105/115 realign) merged; conflicts in `server-connection.ts` (PR's
+  `readJsonBody` + main's guard-403 check) and both adapters (PR's helper split + main's `code: null`).
+- **Runner R18:** `terminateRegistered` took a snapshot, so a group the adapter registered while another
+  stopped (cleanup timeout) was never ended. Now stops in rounds until none is left; test
+  `R18: a group the adapter registers while the runner stops another is ended too` (fails on the snapshot).
+- **Adapters:** `AgentProcess.output()` is the plain `async *` loop again (the hand-made iterator only
+  dodged S9382 and lost a second `next()`'s wake and `return()`). Filler `name` tests replaced with real
+  checks (transcripts exist; the Codex capture opens with thread.started, turn.started). Version regex
+  anchored after a digit.
+- **Contracts:** `RunSecret` now refuses `GIT_CONFIG_KEY_0`, `LD_LIBRARY_PATH_64`, `LC_` (old regex let
+  digits through: a Git config injection); tested.
+- **Desktop:** owner email check matches the old rule again (any white space refused, `a@.b.c` allowed;
+  table test); ↵ from the composer's Send button picks the default answer again (listener on the box);
+  e2e session-cover focus check finds `<dialog>`; R11 guard test proves its kill lands inside the hold
+  (`.done` marker); N1 test for a refused refresh (signed out, expired, token cleared); padding asserts
+  and a wrong test comment fixed; comments lost in splits restored.
+- `export-variables.js` back to its plain loops; server vitest comment corrected.
+- **Desktop launch deadlock:** `main.ts` had moved to a top-level `await app.whenReady()`. Electron emits
+  `ready` only after the ESM entry's top-level awaits finish (docs/tutorial/esm.md), so the app never
+  started: every Electron e2e timed out at 120 s on the Mac (Linux CI skips them). Back to
+  `void app.whenReady().then(...)`; the e2e launch budgets the PR had doubled are 60 s again (`main`'s).
+- **Sonar** (scratch project `SWF-pr64`, scan of this tree): 418 open on main → 53, all S9382
+  await-in-loop on loops that must stay sequential (owner decision). No bugs, vulnerabilities or other smells.
 
 ## Decisions
 - Sequential awaits stay loops: they run in one transaction or in event/output order. Sonar's
