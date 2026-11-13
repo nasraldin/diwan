@@ -50,6 +50,15 @@ Confirmed in the code before acting:
 - `Platform` values for iPad and Android (ADR-0010): later client tasks.
 - Not checked by the audit and not done here: `api/auth.ts` shapes field by field against docs/14 §3 (DIW-106's audit), server storage against each `*Record` (DIW-105/106).
 
+## Final review (13 November 2026)
+
+Main (with #58 and #59) merged in; checked on the maintainer's Mac.
+
+- docs/15 status rows: DIW-102, DIW-104 and DIW-105 each keep their own **Verified** row; the summary line names all three. The DIW-102 row is worded like the others and cites CI on #60.
+- docs/03: the merge left two `getUsage` rows (#58 added one too); the fuller one from `main` stays.
+- Out-of-scope findings without a key are now **Proposed** tasks: DIW-885 (price table and the model in `usage` events; docs/06 links it) and DIW-886 (each run route's 409 lists the codes it sends).
+- Checks: full `pnpm verify` passed (49/49 tasks, including desktop e2e on macOS; the rewritten screenshots were discarded, DIW-751). `swift test` passed (15). After the doc edits: `pnpm format:check`, `pnpm check:governance` and `pnpm check:mermaid` (77 diagrams) passed.
+
 ## Next
 
-Coordinator: independent review, remove this file, merge.
+CI green on #60, then this file is removed and the maintainer merges.

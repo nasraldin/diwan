@@ -101,7 +101,6 @@ Each route declares who may call it (`auth` in `defineRoute`): **public** (anyon
 | `listRunEvents` | `GET /v1/runs/{runId}/events?after=<seq>&limit=<1–500>` | owner | `RunEventPage`: the run's timeline, oldest first |
 | `pauseRun` | `POST /v1/runs/{runId}/pause` | owner | The paused `Run`; 409 `run_not_active` when it already ended or is paused |
 | `resumeRun` | `POST /v1/runs/{runId}/resume` | owner | 201: a new `Run` on the same branch, sandbox and machine that continues from the paused or failed run's checkpoint and `HANDOFF.md` (`handoffFrom`); the old run becomes `handed_off` (S04 Resume and Retry) |
-| `getUsage` | `GET /v1/usage?period=today` | owner | `UsageSummary`: tokens and cost in the owner's day, by provider account, with the runs that cost the most (S08, DIW-114) |
 | `stopRun` | `POST /v1/runs/{runId}/stop` | owner | The `Run`; it ends `cancelled` when the machine reports it. A paused run (no agent left) is cancelled at once |
 | `listWorkspaces` | `GET /v1/workspaces` | owner | `WorkspaceList`, oldest first (empty until first run B3) |
 | `createWorkspace` | `POST /v1/workspaces` | owner | 201 `Workspace` (`CreateWorkspaceRequest { name, color, icon, defaultPresetId }`: a `tile/*` colour and an icon of the B3 picker); 409 `workspace_exists` when a workspace has that name, ignoring case (each has its folder `~/Diwan/<Workspace>`); publishes `workspace.updated` |
