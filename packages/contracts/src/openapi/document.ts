@@ -119,7 +119,21 @@ function parameters(location: "query" | "path", object: z.ZodObject | undefined)
 function operation(route: RouteDefinition): JsonSchema {
   const responses: Record<string, JsonSchema> = {};
   for (const [status, spec] of Object.entries(route.responses)) {
-    responses[status] = { description: spec.description, content: json(spec.schema) };
+    const response: JsonSchema = { description: spec.description, content: json(spec.schema) };
+    if (spec.headers !== undefined) {
+      response["headers"] = Object.fromEntries(
+        Object.entries(spec.headers).map(([name, header]) => {
+          const schema = z.toJSONSchema(header.schema, {
+            target: "draft-2020-12",
+            io: "output",
+            unrepresentable: "throw",
+          }) as JsonSchema;
+          delete schema["$schema"];
+          return [name, { description: header.description, schema }];
+        }),
+      );
+    }
+    responses[status] = response;
   }
   const op: JsonSchema = {
     operationId: route.operationId,

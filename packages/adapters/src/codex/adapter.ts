@@ -290,7 +290,10 @@ export class CodexAdapter implements AgentAdapter {
           error instanceof UnsupportedCodexVersionError ||
           error instanceof CodexNotInstalledError
         ) {
-          yield { type: "error", payload: { message: error.message, retryable: false } };
+          yield {
+            type: "error",
+            payload: { message: error.message, retryable: false, code: null },
+          };
           yield { type: "finished", payload: { outcome: "failed" } };
           return;
         }
@@ -349,13 +352,14 @@ export class CodexAdapter implements AgentAdapter {
             type: "error",
             payload:
               failure.kind === "auth"
-                ? { message: NOT_SIGNED_IN, retryable: false }
+                ? { message: NOT_SIGNED_IN, retryable: false, code: null }
                 : {
                     message:
                       message === null
                         ? `Codex exited (${exitText(exit)}) before it finished its turn. The run log has its output.`
                         : `Codex stopped: ${summarise(context.redact(message))}`,
                     retryable: true,
+                    code: null,
                   },
           };
           yield { type: "finished", payload: { outcome: "failed" } };

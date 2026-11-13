@@ -93,7 +93,16 @@ describe("run events (docs/03 §2.5)", () => {
       type: "error",
       payload: { message: "Adapter crashed", retryable: true },
     });
-    expect(parsed.type === "error" && parsed.payload.code).toBeUndefined();
+    expect(parsed.type === "error" && parsed.payload.code).toBeNull();
+  });
+
+  it("sets previousPath on a renamed file, and only then", () => {
+    const changed = (payload: Record<string, unknown>) =>
+      RunEvent.safeParse({ runId: id(20), seq: 1, at, type: "file_changed", payload }).success;
+    expect(changed({ path: "src/b.ts", change: "renamed", previousPath: "src/a.ts" })).toBe(true);
+    expect(changed({ path: "src/b.ts", change: "renamed", previousPath: null })).toBe(false);
+    expect(changed({ path: "src/b.ts", change: "added", previousPath: "src/a.ts" })).toBe(false);
+    expect(changed({ path: "src/b.ts", change: "added" })).toBe(true);
   });
 
   it("rejects a payload that belongs to another type", () => {

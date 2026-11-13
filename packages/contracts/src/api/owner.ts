@@ -39,7 +39,7 @@ export const createOwner = defineRoute({
     ...commonErrors,
     403: {
       description:
-        "The setup code is missing, wrong or expired (setup_code_required), or the origin is not allowed (forbidden)",
+        "The setup code is missing, wrong or expired (setup_code_required), or the request came from a web origin or host name the server does not accept (forbidden)",
       schema: ApiError,
     },
     409: { description: "The server already has an owner (owner_exists)", schema: ApiError },

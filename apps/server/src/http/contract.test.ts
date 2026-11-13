@@ -1,4 +1,5 @@
 import {
+  ApiError,
   ProviderAccount,
   type RouteDefinition,
   apiRoutes,
@@ -115,7 +116,10 @@ describe("public views", () => {
     summary: "Test",
     tags: ["test"],
     auth: "public",
-    responses: { 200: { description: "Account", schema: ProviderAccount } },
+    responses: {
+      200: { description: "Account", schema: ProviderAccount },
+      403: { description: "Origin or host refused", schema: ApiError },
+    },
   });
   const record = {
     id: "00000000-0000-4000-8000-000000000009",

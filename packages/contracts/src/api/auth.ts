@@ -8,9 +8,10 @@ import { ApiError } from "./errors.js";
 import { revokeDevice } from "./devices.js";
 import { createRunnerEnrollment, revokeRunner } from "./runners.js";
 import {
-  STEP_UP_RULE,
   commonErrors,
+  retryAfterHeader,
   sessionUnauthorized,
+  STEP_UP_RULE,
   stepUpUnauthorized,
 } from "./responses.js";
 import { defineRoute } from "./route.js";
@@ -242,6 +243,7 @@ const locked = {
   description:
     "Sign-in is locked after repeated failures (too_many_attempts); retry after retryAfterSeconds",
   schema: ApiError,
+  headers: retryAfterHeader,
 } as const;
 
 export const getAuthStatus = defineRoute({
@@ -307,6 +309,7 @@ export const getPasskeySignInOptions = defineRoute({
       description:
         "Anonymous challenge budget exhausted (challenge_rate_limited); retry after retryAfterSeconds",
       schema: ApiError,
+      headers: retryAfterHeader,
     },
   },
 });

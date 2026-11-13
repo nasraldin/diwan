@@ -2726,6 +2726,13 @@
       "expected": "Enter a web address that starts with http:// or https://."
     },
     {
+      "id": "en validation.httpsUrl",
+      "locale": "en-GB",
+      "message": "Enter a web address that starts with https://.",
+      "args": {},
+      "expected": "Enter a web address that starts with https://."
+    },
+    {
       "id": "en validation.numericComparison",
       "locale": "en-GB",
       "message": "Enter a number, with <, <=, >, >= or = before it if you need one, like <50.",
@@ -3060,6 +3067,34 @@
       "message": "Check this value.",
       "args": {},
       "expected": "Check this value."
+    },
+    {
+      "id": "en validation.localCliAccount",
+      "locale": "en-GB",
+      "message": "An account signed in through an agent’s CLI belongs to one machine. Other accounts don’t name a machine.",
+      "args": {},
+      "expected": "An account signed in through an agent’s CLI belongs to one machine. Other accounts don’t name a machine."
+    },
+    {
+      "id": "en validation.pauseReason",
+      "locale": "en-GB",
+      "message": "A paused run needs a reason, and only a paused run has one.",
+      "args": {},
+      "expected": "A paused run needs a reason, and only a paused run has one."
+    },
+    {
+      "id": "en validation.previousPath",
+      "locale": "en-GB",
+      "message": "Give the old path for a renamed file, and only for a renamed file.",
+      "args": {},
+      "expected": "Give the old path for a renamed file, and only for a renamed file."
+    },
+    {
+      "id": "en validation.runnerToolStatus",
+      "locale": "en-GB",
+      "message": "This tool’s sign-in and version don’t match its status. Scan the machine again.",
+      "args": {},
+      "expected": "This tool’s sign-in and version don’t match its status. Scan the machine again."
     },
     {
       "id": "en error.bad_request",
@@ -13054,6 +13089,13 @@
       "expected": "اكتب عنوان ويب أوله ⁦http://⁩ أو ⁦https://⁩."
     },
     {
+      "id": "ar validation.httpsUrl",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب عنوان ويب أوله ⁦https://⁩.",
+      "args": {},
+      "expected": "اكتب عنوان ويب أوله ⁦https://⁩."
+    },
+    {
       "id": "ar validation.numericComparison",
       "locale": "ar-u-nu-latn",
       "message": "اكتب رقمًا، وقبله علامة مقارنة إن احتجت إليها (⁦<⁩ أو ⁦<=⁩ أو ⁦>⁩ أو ⁦>=⁩ أو ⁦=⁩)، مثل ⁦<50⁩.",
@@ -13388,6 +13430,34 @@
       "message": "تحقّق من هذه القيمة.",
       "args": {},
       "expected": "تحقّق من هذه القيمة."
+    },
+    {
+      "id": "ar validation.localCliAccount",
+      "locale": "ar-u-nu-latn",
+      "message": "الحساب المسجَّل عبر أداة سطر الأوامر الخاصة بالوكيل يتبع جهازًا واحدًا، أما الحسابات الأخرى فلا تُنسب إلى جهاز.",
+      "args": {},
+      "expected": "الحساب المسجَّل عبر أداة سطر الأوامر الخاصة بالوكيل يتبع جهازًا واحدًا، أما الحسابات الأخرى فلا تُنسب إلى جهاز."
+    },
+    {
+      "id": "ar validation.pauseReason",
+      "locale": "ar-u-nu-latn",
+      "message": "يحتاج التشغيل المتوقف مؤقتًا إلى سبب، ولا يكون السبب إلا للتشغيل المتوقف مؤقتًا.",
+      "args": {},
+      "expected": "يحتاج التشغيل المتوقف مؤقتًا إلى سبب، ولا يكون السبب إلا للتشغيل المتوقف مؤقتًا."
+    },
+    {
+      "id": "ar validation.previousPath",
+      "locale": "ar-u-nu-latn",
+      "message": "اذكر المسار القديم للملف الذي غُيّر اسمه، ولا تذكره لغيره.",
+      "args": {},
+      "expected": "اذكر المسار القديم للملف الذي غُيّر اسمه، ولا تذكره لغيره."
+    },
+    {
+      "id": "ar validation.runnerToolStatus",
+      "locale": "ar-u-nu-latn",
+      "message": "لا تتوافق حالة تسجيل الدخول والإصدار لهذه الأداة مع حالتها. افحص الجهاز من جديد.",
+      "args": {},
+      "expected": "لا تتوافق حالة تسجيل الدخول والإصدار لهذه الأداة مع حالتها. افحص الجهاز من جديد."
     },
     {
       "id": "ar error.bad_request",

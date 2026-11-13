@@ -16,6 +16,8 @@ const ROUTE_AUTH: readonly RouteAuth[] = ["public", "session", "owner"];
 export interface ResponseSpec<S extends z.ZodType = z.ZodType> {
   description: string;
   schema: S;
+  /** Response headers the client may read (`Retry-After`), published in OpenAPI. */
+  headers?: Readonly<Record<string, { description: string; schema: z.ZodType }>>;
 }
 
 /**
@@ -54,7 +56,8 @@ const isPublished = (schema: z.ZodType): boolean => apiRegistry.get(schema) !== 
 /**
  * Checks a route and returns it unchanged. Bodies and responses must be published components:
  * server-only `*Record` schemas are never published, so no route can return one (docs/04 §5).
- * A route that needs a session must document its 401 `ApiError`.
+ * A route that needs a session must document its 401 `ApiError`, and every route the request
+ * guard's 403.
  */
 export function defineRoute<const R extends RouteDefinition>(route: R): R {
   const where = `${route.method} ${route.path}`;
@@ -86,6 +89,10 @@ export function defineRoute<const R extends RouteDefinition>(route: R): R {
   }
   if (route.auth !== "public" && route.responses[401]?.schema !== ApiError) {
     throw new Error(`${where}: a route that needs a session must document 401 with ApiError`);
+  }
+  // The request guard runs before every route (docs/03 §2.1), so every route can answer 403.
+  if (route.responses[403]?.schema !== ApiError) {
+    throw new Error(`${where}: every route must document the request guard's 403 with ApiError`);
   }
   return route;
 }

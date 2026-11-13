@@ -25,9 +25,10 @@ export const runnerChannel = { path: "/v1/runners/connect" } as const;
 export const RUNNER_AUTH_TIMEOUT_SECONDS = 5;
 
 /**
- * Sockets still waiting for their `auth`, per server. When full, the oldest waiting socket is
- * closed to make room, so a flood of idle sockets cannot keep a real runner out: it answers its
- * challenge within milliseconds.
+ * Sockets still waiting for their `auth`, per server (and {@link RUNNER_PENDING_AUTH_PER_ADDRESS}
+ * per address). When full, the oldest waiting socket of the busiest address is
+ * closed to make room (ADR-0015 §4), so a flood of idle sockets mostly evicts itself and cannot
+ * keep a real runner out: it answers its challenge within milliseconds.
  */
 export const RUNNER_PENDING_AUTH_MAX = 64;
 

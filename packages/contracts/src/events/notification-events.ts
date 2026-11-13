@@ -37,8 +37,8 @@ export const NotificationEventId = publish(
 export type NotificationEventId = z.infer<typeof NotificationEventId>;
 
 /**
- * Severities each event may carry (docs/08 §3). The first is the default; events with two
- * pick one per occurrence (for example a high-risk security finding is critical).
+ * Severities each event may carry (docs/08 §3). An event with two picks one per occurrence (for
+ * example a high-risk security finding is critical); neither is a default.
  */
 export const notificationEventCatalog: Readonly<
   Record<NotificationEventId, readonly [Severity, ...Severity[]]>

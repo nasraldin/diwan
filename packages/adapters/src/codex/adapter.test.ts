@@ -220,6 +220,7 @@ describe("CodexAdapter", () => {
           message:
             "Codex isn't signed in on this machine, or its sign-in has expired. Run `codex login` on this machine, then retry the run.",
           retryable: false,
+          code: null,
         },
       },
       { type: "finished", payload: { outcome: "failed" } },
@@ -240,6 +241,7 @@ describe("CodexAdapter", () => {
         payload: {
           message: `This machine has Codex CLI 0.166.1, and Diwan supports ${SUPPORTED_CODEX_VERSION}. Install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
           retryable: false,
+          code: null,
         },
       },
       { type: "finished", payload: { outcome: "failed" } },

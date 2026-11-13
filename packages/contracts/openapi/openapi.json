@@ -26,6 +26,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -119,6 +129,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "409": {
             "description": "`after` is past the end of the log (cursor_ahead): read again from 0",
             "content": {
@@ -172,6 +192,16 @@
           },
           "400": {
             "description": "The request failed validation (bad_request)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -243,7 +273,7 @@
             }
           },
           "403": {
-            "description": "The setup code is missing, wrong or expired (setup_code_required), or the origin is not allowed (forbidden)",
+            "description": "The setup code is missing, wrong or expired (setup_code_required), or the request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -318,6 +348,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -401,6 +441,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -472,12 +522,32 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Sign-in is locked after repeated failures (too_many_attempts); retry after retryAfterSeconds",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Whole seconds until a retry is allowed (the same as retryAfterSeconds)",
+                "schema": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
                 }
               }
             }
@@ -554,12 +624,32 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Sign-in is locked after repeated failures (too_many_attempts); retry after retryAfterSeconds",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Whole seconds until a retry is allowed (the same as retryAfterSeconds)",
+                "schema": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
                 }
               }
             }
@@ -616,12 +706,32 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Anonymous challenge budget exhausted (challenge_rate_limited); retry after retryAfterSeconds",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Whole seconds until a retry is allowed (the same as retryAfterSeconds)",
+                "schema": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
                 }
               }
             }
@@ -690,6 +800,16 @@
           },
           "401": {
             "description": "Unknown passkey, failed check, or an expired or used challenge (unauthorized)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -770,6 +890,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -836,6 +966,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -894,6 +1034,16 @@
           },
           "401": {
             "description": "No valid session: missing, expired, revoked or signed out (unauthorized)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -988,6 +1138,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -1047,6 +1207,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1132,6 +1302,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -1191,6 +1371,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1286,6 +1476,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -1363,6 +1563,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -1430,6 +1640,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -1488,6 +1708,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1567,6 +1797,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1664,6 +1904,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such device (not_found)",
             "content": {
@@ -1733,6 +1983,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), the session is idle-locked (session_locked), or its last sign-in or unlock is too old (reauth_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1813,6 +2073,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -1870,6 +2140,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1957,6 +2237,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such runner (not_found)",
             "content": {
@@ -2026,6 +2316,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2117,6 +2417,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -2184,6 +2494,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2292,6 +2612,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2412,6 +2742,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such run (not_found)",
             "content": {
@@ -2493,6 +2833,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2610,6 +2960,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such run (not_found)",
             "content": {
@@ -2719,6 +3079,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such run (not_found)",
             "content": {
@@ -2816,6 +3186,16 @@
               }
             }
           },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server fault",
             "content": {
@@ -2883,6 +3263,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2974,6 +3364,16 @@
           },
           "401": {
             "description": "No valid session (unauthorized), or the session is idle-locked (session_locked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request came from a web origin or host name the server does not accept (forbidden)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3445,7 +3845,8 @@
             "items": {
               "type": "string",
               "minLength": 1
-            }
+            },
+            "description": "Repository paths the action touches"
           },
           "diffStats": {
             "type": [
@@ -3706,6 +4107,7 @@
                   "null"
                 ],
                 "minimum": 0,
+                "default": null,
                 "description": "Null when the tokens have no known price; for a run, when any of its usage has none"
               },
               "exact": {
@@ -3721,7 +4123,6 @@
               "inputTokens",
               "outputTokens",
               "cacheTokens",
-              "costUsd",
               "exact"
             ],
             "default": null
@@ -5338,8 +5739,7 @@
             "pattern": "^(<|<=|>|>=|=)?\\d+(\\.\\d+)?$"
           },
           "provider": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "#/components/schemas/Provider"
           },
           "profile": {
             "type": "string",
@@ -6403,6 +6803,7 @@
             ],
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "default": null,
             "description": "Null for a run started on a local folder"
           },
           "profileId": {
@@ -6412,6 +6813,7 @@
             ],
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "default": null,
             "description": "Null for a run started on a local folder"
           },
           "providerAccountId": {
@@ -6550,8 +6952,6 @@
         },
         "required": [
           "id",
-          "workItemId",
-          "profileId",
           "providerAccountId",
           "runnerId",
           "adapter",
@@ -6802,9 +7202,13 @@
                 "type": "boolean"
               },
               "code": {
-                "description": "The runner's or adapter's failure code (e.g. HANDOFF_MISSING); clients show their own text for codes they know",
-                "type": "string",
-                "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+                "default": null,
+                "description": "The runner's or adapter's failure code (e.g. HANDOFF_MISSING); clients show their own text for codes they know"
               }
             },
             "required": [
@@ -6869,7 +7273,7 @@
                 "minLength": 1,
                 "maxLength": 16384,
                 "default": null,
-                "description": "Set when renamed"
+                "description": "Set when renamed, and only then"
               }
             },
             "required": [
@@ -7339,6 +7743,7 @@
               "null"
             ],
             "minimum": 0,
+            "default": null,
             "description": "Null when the tokens have no known price; for a run, when any of its usage has none"
           },
           "exact": {
@@ -7354,7 +7759,6 @@
           "inputTokens",
           "outputTokens",
           "cacheTokens",
-          "costUsd",
           "exact"
         ]
       },
@@ -8272,6 +8676,7 @@
               "null"
             ],
             "minimum": 0,
+            "default": null,
             "description": "Null when the tokens have no known price"
           },
           "exact": {
@@ -8283,7 +8688,6 @@
           "providerAccountId",
           "at",
           "tokens",
-          "costUsd",
           "exact"
         ]
       },
