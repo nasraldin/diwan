@@ -56,19 +56,35 @@ write() {
   log "made $name"
 }
 
-# Compose cannot check a value, and this step runs before every other service, so it refuses
-# to let the API be published on every interface (docs/14: no public ports) unless the
-# operator says so explicitly.
-check_publish_address() {
-  case "${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}" in
-    0.0.0.0 | :: | "[::]" | "*")
-      if [ "${DIWAN_PUBLISH_ALL_INTERFACES:-}" != "yes" ]; then
-        log "DIWAN_PUBLISH_ADDRESS=${DIWAN_PUBLISH_ADDRESS} would publish the API on every interface; use 127.0.0.1 with tailscale serve, or the tailnet IP (deploy/README.md). To do it anyway, also set DIWAN_PUBLISH_ALL_INTERFACES=yes"
-        exit 1
-      fi
-      log "warning: the API is published on every interface (DIWAN_PUBLISH_ALL_INTERFACES=yes)"
+# Whether an address is loopback or Tailscale's own: 127.0.0.0/8, ::1, 100.64.0.0/10 (the
+# addresses tailscaled gives nodes) or fd7a:115c:a1e0::/48 (its IPv6 range).
+private_to_host_or_tailnet() {
+  address=$(printf '%s' "$1" | tr 'A-F' 'a-f' | tr -d '[]')
+  case "$address" in
+    127.*.*.* | ::1) return 0 ;;
+    fd7a:115c:a1e0:*) return 0 ;;
+    100.*.*.*)
+      second=$(printf '%s' "$address" | cut -d. -f2)
+      case "$second" in
+        "" | *[!0-9]*) return 1 ;;
+      esac
+      [ "$second" -ge 64 ] && [ "$second" -le 127 ]
       ;;
+    *) return 1 ;;
   esac
+}
+
+# Compose cannot check a value, and this step runs before every other service, so it refuses
+# to publish the API anywhere but loopback or the tailnet (docs/14 §2: no public ports,
+# Tailscale only) unless the operator says so explicitly.
+check_publish_address() {
+  address=${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}
+  private_to_host_or_tailnet "$address" && return 0
+  if [ "${DIWAN_PUBLISH_ALL_INTERFACES:-}" != "yes" ]; then
+    log "DIWAN_PUBLISH_ADDRESS=$address is neither loopback nor a tailnet address, so it could publish the API beyond your tailnet; use 127.0.0.1 with tailscale serve, or the tailnet IP (deploy/README.md). To do it anyway, also set DIWAN_PUBLISH_ALL_INTERFACES=yes"
+    exit 1
+  fi
+  log "warning: the API is published on $address, outside loopback and the tailnet (DIWAN_PUBLISH_ALL_INTERFACES=yes)"
 }
 
 ensure() {

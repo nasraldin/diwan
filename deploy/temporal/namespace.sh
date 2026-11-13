@@ -1,11 +1,12 @@
 #!/bin/sh
 # Waits for the Temporal cluster to be healthy, then makes sure the namespace Diwan's workflows
 # use exists, with the workflow-history retention of docs/03 §4 (30 days). Safe to run again.
+# Both are fixed by the docs, not settings.
 set -eu
 
 : "${TEMPORAL_ADDRESS:=temporal:7233}"
-: "${DIWAN_TEMPORAL_NAMESPACE:=default}"
-: "${DIWAN_TEMPORAL_RETENTION:=30d}"
+DIWAN_TEMPORAL_NAMESPACE=default
+DIWAN_TEMPORAL_RETENTION=30d
 
 tries=0
 until temporal operator cluster health --address "$TEMPORAL_ADDRESS" >/dev/null 2>&1; do

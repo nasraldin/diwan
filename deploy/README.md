@@ -89,9 +89,11 @@ sudo systemctl daemon-reload
 
 Even so, tailscaled can get its address a moment after it starts, so option A is the safer one.
 
-Never publish on every interface. The `secrets` step refuses `DIWAN_PUBLISH_ADDRESS=0.0.0.0`
-(or `::`), so `up` fails, unless you also set `DIWAN_PUBLISH_ALL_INTERFACES=yes`. Only do that
-behind a firewall that admits nothing but the tailnet.
+Never publish beyond the tailnet. The `secrets` step refuses any `DIWAN_PUBLISH_ADDRESS` that
+is not loopback (`127.0.0.0/8`, `::1`) or a Tailscale address (`100.64.0.0/10`,
+`fd7a:115c:a1e0::/48`), so `up` fails on `0.0.0.0`, `::`, a LAN or a public address, unless you
+also set `DIWAN_PUBLISH_ALL_INTERFACES=yes`. Only do that behind a firewall that admits nothing
+but the tailnet.
 
 Passkeys use `DIWAN_RP_ID` and `DIWAN_RP_ORIGINS`, not the server URL: use the same RP ID as on
 the Mac ([ADR-0014 › RP ID](../docs/adr/0014-owner-account-and-device-sessions.md#rp-id)).
@@ -201,6 +203,23 @@ every table of the three databases and signs in with a recovery code.
 docker compose down        # keeps the volumes (data, secrets, backups)
 docker compose down -v     # deletes them: only after copying the backups and the secret key
 ```
+
+## The server image
+
+`deploy/server/Dockerfile` builds `diwan-server`. Its entrypoint puts `DATABASE_URL` together
+from a password file, so the password is never in the Compose file, `docker inspect` or the
+logs. Compose sets these; they matter only if you run the image some other way:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DIWAN_DATABASE_PASSWORD_FILE` | required, unless `DATABASE_URL` is set | File holding the role's password (lowercase hex, as `secrets` makes it) |
+| `DIWAN_DATABASE_HOST` | `postgres` | Postgres host |
+| `DIWAN_DATABASE_PORT` | `5432` | Postgres port |
+| `DIWAN_DATABASE_USER` | `diwan` | Role the server connects as |
+| `DIWAN_DATABASE_NAME` | `diwan` | Database |
+
+Set `DATABASE_URL` instead to give the whole URL yourself. The runtime image has Node.js and the
+server only: npm, npx, corepack and yarn are removed.
 
 ## Test
 

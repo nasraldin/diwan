@@ -57,10 +57,26 @@ check_settings() {
     fail "DIWAN_BACKUP_MAX_AGE_HOURS must be a whole number from 1"
   echo "$RETRY_SECONDS" | grep -Eq '^[1-9][0-9]*$' ||
     fail "DIWAN_BACKUP_RETRY_SECONDS must be a whole number from 1"
+  # date(1) reads an unknown zone as UTC without a word: the set would run at the wrong hour.
+  case "${TZ:-UTC}" in
+    "" | /* | *..* | *[!A-Za-z0-9_+/-]*) fail "DIWAN_BACKUP_TZ must be a time zone name such as Asia/Dubai" ;;
+  esac
+  [ "${TZ:-UTC}" = UTC ] || [ -f "/usr/share/zoneinfo/$TZ" ] ||
+    fail "DIWAN_BACKUP_TZ=$TZ is not a time zone this image knows (e.g. Asia/Dubai)"
+}
+
+# A set's name as diwan-backup list prints it; nothing that could reach outside $BACKUPS.
+valid_set_name() {
+  # shellcheck disable=SC2254 # SET_PATTERN is a glob on purpose (a set's name shape).
+  case "$1" in
+    "" | */* | .*) return 1 ;;
+    $SET_PATTERN) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
 connect() {
-  export PGHOST=${PGHOST:-postgres} PGPORT=${PGPORT:-5432} PGUSER=${PGUSER:-postgres}
+  export PGHOST="${PGHOST:-postgres}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-postgres}"
   # libpq reads PGPASSWORD; it is set in this process only, never in Docker's environment.
   PGPASSWORD=$(cat "$SECRETS/postgres-password")
   export PGPASSWORD
@@ -175,7 +191,11 @@ take() {
 }
 
 # The SHA-256 of a set's SHA256SUMS: one value that pins every dump in it.
-sums_of() { sha256sum "$BACKUPS/$1/SHA256SUMS" | cut -d' ' -f1; }
+sums_of() {
+  # Two steps: in a pipe, a failed sha256sum would be hidden behind cut's success.
+  line=$(sha256sum "$BACKUPS/$1/SHA256SUMS") || return 1
+  echo "${line%% *}"
+}
 
 # Only one set at a time, whether the nightly run or `now`; diwan-restore holds the same lock
 # for its whole run and sets DIWAN_BACKUP_LOCK_HELD for the set it takes itself.
@@ -289,7 +309,9 @@ check() {
 
 export_set() {
   name=${1:?name the set to export (diwan-backup list)}
-  [ -d "$BACKUPS/$name" ] && echo "$name" | grep -q '^[0-9]' || fail "no set $name"
+  if ! valid_set_name "$name" || [ ! -d "$BACKUPS/$name" ]; then
+    fail "no set $name"
+  fi
   tar -C "$BACKUPS" -cf - "$name"
 }
 
@@ -301,7 +323,9 @@ case "${1:-run}" in
     ;;
   list) sets ;;
   sums)
-    [ -f "$BACKUPS/${2:?name a set}/SHA256SUMS" ] || fail "no set ${2}"
+    if ! valid_set_name "${2:?name a set}" || [ ! -f "$BACKUPS/$2/SHA256SUMS" ]; then
+      fail "no set ${2}"
+    fi
     sums_of "$2"
     ;;
   export) export_set "${2:-}" ;;
