@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { publish } from "../registry.js";
 import { ApiError } from "./errors.js";
+import { guardForbidden } from "./responses.js";
 import { defineRoute } from "./route.js";
 
 /** Readiness of the control plane. The embedded supervisor and Compose health checks poll it. */
@@ -26,6 +27,7 @@ export const getHealth = defineRoute({
   auth: "public",
   responses: {
     200: { description: "Ready", schema: Health },
+    ...guardForbidden,
     503: { description: "Not ready", schema: Health },
     500: { description: "Server fault", schema: ApiError },
   },

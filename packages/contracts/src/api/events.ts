@@ -3,6 +3,7 @@ import { z } from "zod";
 import { DomainEvent } from "../events/domain-events.js";
 import { publish } from "../registry.js";
 import { ApiError } from "./errors.js";
+import { guardForbidden } from "./responses.js";
 import { defineRoute } from "./route.js";
 
 /** Position in the server's event log. Grows by one per event, with no gaps. */
@@ -48,6 +49,7 @@ export const listEvents = defineRoute({
   responses: {
     200: { description: "A page of events", schema: EventPage },
     400: { description: "Invalid query", schema: ApiError },
+    ...guardForbidden,
     401: {
       description:
         "No valid session (unauthorized), or the session is idle-locked (session_locked)",

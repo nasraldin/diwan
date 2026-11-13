@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { ValidationMessage as M } from "../messages.js";
-import { HttpUrl, Id, RunUsage, Timestamp } from "../primitives.js";
+import { HttpsUrl, Id, RepoPath, RunUsage, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 
 /** What a conversation is about. Unset ids mean the wider context. */
@@ -78,12 +78,12 @@ export const AssistantSource = publish(
         kind: z.literal("file"),
         title: z.string().min(1),
         projectId: Id,
-        path: z.string().min(1).describe("Path inside the project's repository"),
+        path: RepoPath.describe("Path inside the project's repository"),
       }),
       "AssistantSourceFile",
     ),
     publish(
-      z.object({ kind: z.literal("web"), title: z.string().min(1), url: HttpUrl }),
+      z.object({ kind: z.literal("web"), title: z.string().min(1), url: HttpsUrl }),
       "AssistantSourceWeb",
     ),
   ]),

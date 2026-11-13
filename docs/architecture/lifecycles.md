@@ -76,7 +76,8 @@ stateDiagram-v2
   Pending --> Expired
   Expired --> Denied: timeout behaviour deny
   Expired --> AutoApproved: timeout behaviour auto-approve
-  Expired --> Pending: timeout behaviour escalate
+  Expired --> Escalated: timeout behaviour escalate
+  Escalated --> Pending: asked again, more widely
   Approved --> [*]
   Denied --> [*]
   AutoApproved --> [*]

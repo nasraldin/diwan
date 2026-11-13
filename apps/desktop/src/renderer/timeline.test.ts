@@ -50,7 +50,10 @@ describe("agent text on the run page cannot reorder itself (review R1)", () => {
 
   it("keeps them out of an error's Details", () => {
     const html = renderToStaticMarkup(
-      createElement(RunErrorText, { payload: { message: ATTACK, retryable: false }, t }),
+      createElement(RunErrorText, {
+        payload: { message: ATTACK, retryable: false, code: null },
+        t,
+      }),
     );
     expect(html).not.toMatch(REORDERING);
   });

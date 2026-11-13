@@ -33,7 +33,7 @@ export type RunnerEnrollment = z.infer<typeof RunnerEnrollment>;
  * Ed25519 key pair it made. The private key never leaves the machine's keychain.
  */
 export const EnrollRunnerRequest = publish(
-  z.object({
+  z.strictObject({
     token: EnrollmentToken,
     name: z.string().trim().min(1).max(64),
     os: RunnerOs,

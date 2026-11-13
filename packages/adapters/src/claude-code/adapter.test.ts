@@ -273,6 +273,7 @@ describe("ClaudeCodeAdapter", () => {
         payload: {
           message: expect.stringContaining("didn’t answer within") as string,
           retryable: true,
+          code: null,
         },
       },
       { type: "finished", payload: { outcome: "failed" } },
@@ -367,6 +368,7 @@ describe("ClaudeCodeAdapter", () => {
         message:
           "Claude Code exited with code 1 before it finished its work:\nError: simulated crash (Diwan contract test)",
         retryable: true,
+        code: null,
       },
     });
   });

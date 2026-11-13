@@ -89,8 +89,8 @@ const entry = (
 };
 
 /**
- * Default modes and locks (docs/07 §4). Actions not listed here default to `ask`
- * until configured; see {@link defaultForAction}.
+ * Default modes and locks (docs/07 §4). A new action gets its row here, with `ask` until it is
+ * configured; an id with no row is refused (Off), see {@link defaultForAction}.
  */
 export const actionCatalog: readonly ActionCatalogEntry[] = Object.freeze([
   entry("agent.run.start", "auto", "low"),
@@ -125,9 +125,12 @@ export const actionCatalog: readonly ActionCatalogEntry[] = Object.freeze([
   entry("language.change", "ask", "high", { lockedAtGlobal: true, minimumMode: "ask" }),
 ]);
 
-/** Default for actions that are not yet configured (docs/07 §4). */
-export const UNCONFIGURED_ACTION_DEFAULT: ActionDefault = Object.freeze({
-  mode: "ask",
+/**
+ * What an id that is not in the catalog gets: refused (Off), never guessed (docs/07 §4). The
+ * policy engine refuses it the same way (`unknown_action`).
+ */
+export const UNKNOWN_ACTION_DEFAULT: ActionDefault = Object.freeze({
+  mode: "off",
   lockedAtGlobal: false,
 });
 
@@ -137,7 +140,7 @@ export function defaultForAction(
   options: { onDefaultBranch?: boolean } = {},
 ): ActionDefault {
   const found = actionCatalog.find((candidate) => candidate.id === id);
-  if (found === undefined) return { ...UNCONFIGURED_ACTION_DEFAULT };
+  if (found === undefined) return { ...UNKNOWN_ACTION_DEFAULT };
   const chosen =
     options.onDefaultBranch === true && found.onDefaultBranch !== undefined
       ? found.onDefaultBranch

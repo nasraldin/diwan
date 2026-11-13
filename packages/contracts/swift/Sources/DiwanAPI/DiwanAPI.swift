@@ -4,7 +4,8 @@
 import Foundation
 import OpenAPIRuntime
 
-/// Version of the OpenAPI document this package was built from.
+/// The OpenAPI specification version of the document the client is generated from (its `openapi`
+/// field, `OPENAPI_VERSION` in @diwan/contracts); a test keeps them equal.
 public enum DiwanAPIInfo {
   public static let openAPIVersion = "3.1.0"
 }

@@ -64,9 +64,10 @@ describe("shared catalogs cannot be changed by a caller", () => {
       mode: "ask",
       lockedAtGlobal: true,
     });
-    const unknown = contracts.defaultForAction("not.yet.configured");
+    const unknown = contracts.defaultForAction("not.in.the.catalog");
     unknown.mode = "auto";
-    expect(contracts.UNCONFIGURED_ACTION_DEFAULT.mode).toBe("ask");
+    expect(contracts.UNKNOWN_ACTION_DEFAULT.mode).toBe("off");
+    expect(contracts.defaultForAction("not.in.the.catalog").mode).toBe("off");
   });
 
   it("freezes every action entry and its default-branch override", () => {

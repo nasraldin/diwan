@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { GitSha, Id, RunUsageDelta, Timestamp } from "../primitives.js";
 import { RunPauseReason } from "../entities/run.js";
+import { ValidationMessage as M } from "../messages.js";
 import { publish } from "../registry.js";
 
 /** Normalised run event types every adapter emits (docs/03 §2.5). */
@@ -65,11 +66,16 @@ export const RunEventToolCall = event(
 );
 export const RunEventFileChanged = event(
   "file_changed",
-  z.object({
-    path: Text,
-    change: z.enum(["added", "modified", "deleted", "renamed"]),
-    previousPath: Text.nullable().default(null).describe("Set when renamed"),
-  }),
+  z
+    .object({
+      path: Text,
+      change: z.enum(["added", "modified", "deleted", "renamed"]),
+      previousPath: Text.nullable().default(null).describe("Set when renamed, and only then"),
+    })
+    .refine((file) => (file.change === "renamed") === (file.previousPath !== null), {
+      message: M.previousPath,
+      path: ["previousPath"],
+    }),
 );
 export const RunEventCommand = event(
   "command",
@@ -105,7 +111,8 @@ export const RunEventError = event(
     code: z
       .string()
       .regex(/^[A-Z][A-Z0-9_]{1,63}$/)
-      .optional()
+      .nullable()
+      .default(null)
       .describe(
         "The runner's or adapter's failure code (e.g. HANDOFF_MISSING); clients show their own text for codes they know",
       ),

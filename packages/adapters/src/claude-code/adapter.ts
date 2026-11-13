@@ -262,6 +262,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
           payload: {
             message: `\`claude --version\` didn’t answer within ${String(this.probeTimeoutMs / 1000)} s, so the run didn’t start. Check that Claude Code starts in a terminal on this machine, then retry the run.`,
             retryable: true,
+            code: null,
           },
         };
         yield { type: "finished", payload: { outcome: "failed" } };
@@ -271,7 +272,11 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       if (version === null || !isSupportedClaudeCode(version)) {
         yield {
           type: "error",
-          payload: { message: new ClaudeCodeVersionError(version).message, retryable: false },
+          payload: {
+            message: new ClaudeCodeVersionError(version).message,
+            retryable: false,
+            code: null,
+          },
         };
         yield { type: "finished", payload: { outcome: "failed" } };
         return;
@@ -287,6 +292,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
           payload: {
             message: `Diwan couldn’t prepare Claude Code’s settings for this run (${reason}). Check that the temporary folder is writable, then retry the run.`,
             retryable: true,
+            code: null,
           },
         };
         yield { type: "finished", payload: { outcome: "failed" } };
@@ -378,7 +384,10 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       } else if (outcome.turnOk && status.code === 0) {
         yield { type: "finished", payload: { outcome: "succeeded" } };
       } else {
-        yield { type: "error", payload: { message: exitText(status, outcome), retryable: true } };
+        yield {
+          type: "error",
+          payload: { message: exitText(status, outcome), retryable: true, code: null },
+        };
         yield { type: "finished", payload: { outcome: "failed" } };
       }
     } finally {
@@ -429,7 +438,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
           // An interrupted turn (pause, stop) ends in an error result; that is expected.
           if (effect.failure !== undefined && !run.stopping && !run.pausing && !outcome.limited) {
             outcome.failed = true;
-            events.push({ type: "error", payload: effect.failure });
+            events.push({ type: "error", payload: { ...effect.failure, code: null } });
           }
           outcome.turnOk = effect.failure === undefined;
           // The task's conversation is one turn (plus answers inside it): once it ends, close
@@ -445,6 +454,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
               payload: {
                 message: new ClaudeCodeVersionError(effect.version).message,
                 retryable: false,
+                code: null,
               },
             });
             this.interrupt(run);
@@ -462,7 +472,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       code === "ENOENT" || code === "EACCES"
         ? `Claude Code isn’t installed on this machine, or \`${this.executable}\` can’t be run (${code}). Install Claude Code ${SUPPORTED_CLAUDE_CODE.min} or a later ${SUPPORTED_CLAUDE_CODE.min.split(".").slice(0, 2).join(".")} version, check that \`claude --version\` works in a terminal, then run the task again.`
         : `Claude Code couldn’t be started: ${error instanceof Error ? error.message : String(error)}`;
-    yield { type: "error", payload: { message, retryable: false } };
+    yield { type: "error", payload: { message, retryable: false, code: null } };
     yield { type: "finished", payload: { outcome: "failed" } };
   }
 

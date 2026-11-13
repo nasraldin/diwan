@@ -62,8 +62,13 @@ export const KNOWN_RUN_ERRORS = [
 ] as const;
 
 /** The catalog key for a run error's code, or null when the desktop has no text for it. */
-export function runErrorKey(code: string | undefined): string | null {
-  if (code === undefined || !(KNOWN_RUN_ERRORS as readonly string[]).includes(code)) return null;
+export function runErrorKey(code: string | null | undefined): string | null {
+  if (
+    code === null ||
+    code === undefined ||
+    !(KNOWN_RUN_ERRORS as readonly string[]).includes(code)
+  )
+    return null;
   const [first = "", ...rest] = code.toLowerCase().split("_");
   return `run.error.${first}${rest.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("")}`;
 }

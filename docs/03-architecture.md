@@ -62,7 +62,7 @@ flowchart TB
 
 **Routes are contracts.** Each endpoint is declared once in `packages/contracts/src/api` with `defineRoute` (operation id, path, query/params/body and one schema per status). The server registers it from that definition, validates the request with it, and serialises the response through it; the OpenAPI document lists it under `paths`, and the Swift client gets a method per `operationId`. Bodies and responses must be published components, and server-only `*Record` schemas are never published, so a route can only answer with a public view. Serialising through the view also drops record-only fields (`secretRef`, hashes) if a handler passes a full record. A body that breaks its own schema becomes a `500`, never a malformed response.
 
-Each route declares who may call it (`auth` in `defineRoute`): **public** (anyone), **session** (a signed-in session, even an idle-locked one) or **owner** (an unlocked session). A route with no contract, a 404 included, counts as owner. Non-public routes publish bearer security and document 401.
+Each route declares who may call it (`auth` in `defineRoute`): **public** (anyone), **session** (a signed-in session, even an idle-locked one) or **owner** (an unlocked session). A route with no contract, a 404 included, counts as owner. Non-public routes publish bearer security and document 401. Every route documents the request guard's 403 (below), and a 429 publishes its `Retry-After` header. A request body is a strict object: an unknown key is a 400, never dropped ([04 §5](04-domain-model.md#5-code-identifiers-packagescontracts)).
 
 | Operation | Route | Auth | Answers |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Each route declares who may call it (`auth` in `defineRoute`): **public** (anyon
 | `startRun` | `POST /v1/runs` | owner | 201 `Run`: a run on a local folder (`StartRunRequest { runnerId, providerAccountId, folder, title, prompt }`); the `localCli` account picks the agent. 404 for an unknown machine or account; 409 `run_refused` (issue `validation.runRefused*` with the machine's reason; the run is failed); 502 `runner_unavailable` |
 | `getRun` | `GET /v1/runs/{runId}` | owner | `Run` |
 | `listRunEvents` | `GET /v1/runs/{runId}/events?after=<seq>&limit=<1–500>` | owner | `RunEventPage`: the run's timeline, oldest first |
-| `pauseRun` | `POST /v1/runs/{runId}/pause` | owner | The paused `Run`; 409 `run_not_active` when it already ended or is paused |
+| `pauseRun` | `POST /v1/runs/{runId}/pause` | owner | The paused `Run`; 409 `run_not_active` when it already ended, `run_already_paused` when it is paused |
 | `resumeRun` | `POST /v1/runs/{runId}/resume` | owner | 201: a new `Run` on the same branch, sandbox and machine that continues from the paused or failed run's checkpoint and `HANDOFF.md` (`handoffFrom`); the old run becomes `handed_off` (S04 Resume and Retry) |
 | `stopRun` | `POST /v1/runs/{runId}/stop` | owner | The `Run`; it ends `cancelled` when the machine reports it. A paused run (no agent left) is cancelled at once |
 | `listWorkspaces` | `GET /v1/workspaces` | owner | `WorkspaceList`, oldest first (empty until first run B3) |
@@ -137,7 +137,7 @@ A run never stays Running for a machine that no longer has it (`apps/server/src/
 - **Idle lock, enforced by the server.** A session locks after `idleLockMinutes` without activity: macOS 30, web 15, iOS 5, CLI 30 (`idleLockMinutes` in `packages/contracts`). Activity is any request to an owner route except the event routes (`listEvents` and the stream) and `getUsage`, which the desktop refreshes on its own, so polling or a stream left open never holds off the lock. A locked session gets 401 `session_locked` on owner routes and its streams close with 4423; session routes (unlock, sign-out) still work.
 - **Anonymous challenge budget.** Sign-in options permit at most 60 new challenges per rolling 60 seconds across every process sharing the database. Existing challenge rows (used ones included) are the budget; a transaction advisory lock makes the check and insertion atomic. Requests over budget write no row and answer 429 `challenge_rate_limited` with `retryAfterSeconds` and `Retry-After`. This is separate from the password failure lock, authenticated unlock/registration, and verification of an already issued challenge. Expired challenges are pruned on insertion; the 5-minute TTL bounds anonymous rows to 300.
 - **Unlock by passkey only.** `getUnlockOptions` + `unlockSession` verify a passkey (Touch ID / Face ID) and keep the same session and device. An owner with no passkey gets 409 `no_passkey` and signs in again with the password on the same device; that is a known device, so there is no new-device alert.
-- **Step-up.** Operations that change sign-in credentials, and revoking a device (`STEP_UP_OPERATIONS`: passkey registration, TOTP start, confirm and turn-off, regenerating recovery codes, `revokeDevice`) need a sign-in or passkey unlock on the session in the last 10 minutes (`Session.authenticatedAt`); otherwise 401 `reauth_required`.
+- **Step-up.** Operations that change sign-in credentials, and revoking a device (`STEP_UP_OPERATIONS`: passkey registration, TOTP start, confirm and turn-off, regenerating recovery codes, `revokeDevice`, and for machines `createRunnerEnrollment` and `revokeRunner`, [ADR-0015](adr/0015-runner-identity-and-channel.md)) need a sign-in or passkey unlock on the session in the last 10 minutes (`Session.authenticatedAt`); otherwise 401 `reauth_required`.
 - **Authorization at commit.** Credential/device mutations and authenticated challenge creation repeat the request’s access rule inside their write transaction, after locking owner → caller device → caller session. They reject a session that was revoked, signed out, expired, idle-locked, refreshed to a different access token, or lost recent authentication while waiting. The locks stay held until the change and its events commit. Public sign-in and refresh keep their own credential checks; ordinary reads keep the early request check.
 - Auth changes publish `device.updated` and `owner.updated` on the event stream, and the new-device and failed-attempt notifications ([08 §3](08-notifications.md)).
 - The embedded control plane on a Mac uses the same auth; its secret key comes from the macOS Keychain (DIW-107).
@@ -218,7 +218,7 @@ Every event carries `runId`, `seq` and `at`, plus a typed `payload` (`packages/c
 | `started` | `adapter`, `adapterVersion` |
 | `activity` | `summary` |
 | `tool_call` | `tool`, `summary` |
-| `file_changed` | `path`, `change` (added · modified · deleted · renamed), `previousPath?` |
+| `file_changed` | `path`, `change` (added · modified · deleted · renamed), `previousPath?` (set for `renamed`, and only then) |
 | `command` | `command`, `exitCode?` |
 | `question` | `questionId`, `text` |
 | `usage` | `inputTokens`, `outputTokens`, `cacheTokens` (each at most 1 billion), `costUsd` (at most $100,000; null when the tokens have no known price), `exact` ([06 §7](06-agents-and-providers.md)) |

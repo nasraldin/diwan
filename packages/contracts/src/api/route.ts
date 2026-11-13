@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 
 import { apiRegistry } from "../registry.js";
 import { ApiError } from "./errors.js";
@@ -16,6 +16,8 @@ const ROUTE_AUTH: readonly RouteAuth[] = ["public", "session", "owner"];
 export interface ResponseSpec<S extends z.ZodType = z.ZodType> {
   description: string;
   schema: S;
+  /** Response headers the client may read (`Retry-After`), published in OpenAPI. */
+  headers?: Readonly<Record<string, { description: string; schema: z.ZodType }>>;
 }
 
 /**
@@ -50,11 +52,14 @@ const OPERATION_ID = /^[a-z][A-Za-z]+$/;
 const PATH = /^\/v\d+(\/([a-z][a-z-]*|\{[a-z][A-Za-z]*\}))+$/;
 
 const isPublished = (schema: z.ZodType): boolean => apiRegistry.get(schema) !== undefined;
+const isStrictObject = (schema: z.ZodType): boolean =>
+  schema instanceof z.ZodObject && schema.def.catchall instanceof z.ZodNever;
 
 /**
  * Checks a route and returns it unchanged. Bodies and responses must be published components:
  * server-only `*Record` schemas are never published, so no route can return one (docs/04 §5).
- * A route that needs a session must document its 401 `ApiError`.
+ * A route that needs a session must document its 401 `ApiError`, and every route the request
+ * guard's 403.
  */
 export function defineRoute<const R extends RouteDefinition>(route: R): R {
   const where = `${route.method} ${route.path}`;
@@ -73,6 +78,11 @@ export function defineRoute<const R extends RouteDefinition>(route: R): R {
   if (route.body !== undefined && !isPublished(route.body)) {
     throw new Error(`${where}: the request body must be a published schema`);
   }
+  // A key the server does not know is refused (400), never dropped: a misspelt optional field
+  // would otherwise become its default without a word (docs/04 §5).
+  if (route.body !== undefined && !isStrictObject(route.body)) {
+    throw new Error(`${where}: the request body must be a strict object (z.strictObject)`);
+  }
   const statuses = Object.keys(route.responses);
   if (statuses.length === 0) throw new Error(`${where}: no responses`);
   for (const status of statuses) {
@@ -86,6 +96,10 @@ export function defineRoute<const R extends RouteDefinition>(route: R): R {
   }
   if (route.auth !== "public" && route.responses[401]?.schema !== ApiError) {
     throw new Error(`${where}: a route that needs a session must document 401 with ApiError`);
+  }
+  // The request guard runs before every route (docs/03 §2.1), so every route can answer 403.
+  if (route.responses[403]?.schema !== ApiError) {
+    throw new Error(`${where}: every route must document the request guard's 403 with ApiError`);
   }
   return route;
 }
