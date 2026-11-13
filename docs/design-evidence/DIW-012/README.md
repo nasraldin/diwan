@@ -75,7 +75,7 @@ The files held an older copy of the Compact variants whose message text was not 
 - Every hotspot was read back with its text in Arabic (and English): each is the intended control. Two Arabic layers needed a text hint because the position match picked a neighbour (*Plan a feature…* in the palette, *Open the draft*); the hint is in `flows.js`.
 - Every new state was looked at in screenshots in English and Arabic (at least one theme each); problems seen were fixed in place (texts left from the source frame, “PR” copy, the review card status, tab strip scrolled to Done, active nav item, sidebar progress, Arabic breadcrumb position).
 - Screenshots are not committed: figma.com is blocked from this session’s shell. Node ids lead to every frame.
-- Not checked: playing the prototypes in Figma’s presentation view (the API cannot), so timing and Smart Animate feel are unreviewed.
+- Played in presentation view by the owner on 13 November.
 
 ## Pitfalls
 
@@ -85,6 +85,6 @@ The files held an older copy of the Compact variants whose message text was not 
 - Exact text replacement skips substring matches when an exact match exists elsewhere in the frame: give longer strings their own pair.
 - `AFTER_TIMEOUT` and the press delay are milliseconds; transition durations are seconds.
 
-## Cleanup
+## Cleanup (done 13 November)
 
-When DIW-012 is finished, remove the shared plugin data `diwan/proto-lib` and `diwan/compose-lib` from both file roots (with the other builder keys listed in [HANDOFF](../../design/HANDOFF.md)).
+The owner play-tested the prototypes on 13 November. The builder libraries were then removed from both file roots (`diwan/proto-lib`, `diwan/compose-lib`); the scripts stay in [`scripts/`](scripts/) and would have to be stored again (see the header of each file) to rebuild a flow. The per-frame records stay: each prototype copy keeps its source frame id (`diwan` / `proto`) and each flow-state frame its base frame (`diwan` / `state`, `state-base`), so every frame can be traced to where it came from.

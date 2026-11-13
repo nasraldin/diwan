@@ -656,5 +656,4 @@ Each is its own design change, built through the official MCP from library parts
 - **Plan example corrected:** in S11, P-2 no longer depends on P-1, so the dispatcher can start two tasks as F1 says ([S11](../screens/S11-plan-proposal.md)).
 - **Fixed on the way:** Arabic S11 *Accepted* rows without titles; «التوثيق» for P-6's role; «اللغة» in the Arabic palette; Arabic Ready cards that named the Planner; the English policy line on the Arabic S16 confirmation card.
 - **Arabic chat bubbles fixed (13 November):** after the library publish, every bubble in a 400 px Assistant panel or on iPhone uses Chat Bubble `Width=Compact` (wraps at 290 px) and every Chat Bubble was moved to the latest published variant (the files held an older Compact copy without the message binding). Arabic answers now wrap at full width everywhere; checks in the [evidence](../design-evidence/DIW-012/README.md#arabic-chat-bubbles-done-13-november).
-- Not checked: playing the prototypes in presentation view.
-- Cleanup when DIW-012 is closed: shared plugin data `diwan/proto-lib` and `diwan/compose-lib` on both file roots.
+- Play-tested by the owner on 13 November. Cleanup done: `diwan/proto-lib` and `diwan/compose-lib` removed from both file roots (the scripts are in `docs/design-evidence/DIW-012/scripts/`).
