@@ -82,7 +82,7 @@ Owner decisions (14 November 2026):
 
 - [ ] **1.** Scripts that build an Ubuntu LTS desktop image (GNOME, Wayland) and a Windows 11 image for QEMU, from pinned sources, with Node.js from `.nvmrc`, pnpm, Git and a guest agent for run/copy.
 - [ ] **1a.** The QEMU provider for `pnpm e2e` (Linux and Windows guests; HVF, KVM or WHPX, and a clear error when acceleration is missing, never a silent software emulation), tested against these images.
-- [ ] **2.** The same images for local runs and for CI (the job runner gains Linux and Windows guests, each with its own runner labels).
+- [x] **2.** The same images for local runs and for CI (the job runner gains Linux and Windows guests, each with its own runner labels): `scripts/e2e/ci-runner.mjs`, [`.github/runners/qemu`](../../../.github/runners/qemu/README.md).
 - [ ] **3.** Coordinate with DIW-711 and DIW-712, which build QEMU and libvirt providers for execution environments: share the image recipes, keep the test tool separate from the runner's providers.
 
 ## Risks

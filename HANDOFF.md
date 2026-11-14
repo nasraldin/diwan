@@ -17,6 +17,13 @@ Branch builds on DIW-887 (PR #69). Plan: docs/superpowers/plans/2026-11-14-deskt
 - DIW-888's `package:win` built inside the VM: per-CPU NSIS installers.
 - Needs DIW-888 (Windows vendor entries) merged first for `pnpm e2e --os windows` on main.
 
+## CI runner (done on the owner's Mac)
+- `scripts/e2e/ci-runner.mjs` (tests in `ci-runner.test.mjs`; tool tests 40/40): `prepare <windows|linux>` builds the runner base from the e2e image (Windows: Git for Windows 2.56.1 + Actions runner 2.338.2, SHA-256 pinned; 2 min 20 s); `serve <guest>` registers a JIT runner per job, runs it in a fresh clone (config on stdin over SSH), deletes clone and unused registration.
+- Labels: Windows `self-hosted, Windows, ARM64`; Linux `self-hosted, ARM64, linux-desktop` (no `linux`, so container-runner jobs never land on it).
+- `.github/runners/qemu/` README + launchd plist; installed as `com.diwan.qemu-runner.windows` on the owner's Mac; runner came online ("Listening for Jobs"). Linux service to install when DIW-889 adds a `linux-desktop` job.
+- Known gap (documented): QEMU user networking reaches the host's localhost and LAN; Softnet has no QEMU equivalent without root. Same-repository code only.
+- README documents the e2e tools (qemu, wimlib, mtools, 7-Zip off macOS, DIWAN_WINDOWS_ISO, DIWAN_WINDOWS_PRODUCT_KEY); docs/16 §8 and the plan updated.
+
 ## Next
-1. CI: the job runner on the owner's Mac gains Linux and Windows QEMU guests (own labels), for `desktop build (windows)` (DIW-888) and later `desktop e2e (linux|windows)` (DIW-889/890).
-2. README (tools: qemu, wimlib, mtools; 7-Zip off macOS; DIWAN_WINDOWS_ISO), docs/16 §8, plan; docs/15 status.
+1. Evidence: `desktop build (windows)` (PR #70) green on this runner.
+2. Merge order: #70 first, then this PR (`pnpm e2e --os windows` needs #70's Windows vendor entries). docs/15 DIW-891 → Implemented with the evidence; remove this file before merge.
