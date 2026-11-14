@@ -52,11 +52,24 @@ describe("choose", () => {
     }
   });
 
-  it("names the tasks that bring Linux and Windows VMs, from any host", () => {
-    assert.match(choose(mac, { ...defaults, os: "linux" }).error, /DIW-891.*DIW-889/);
+  it("runs Linux in a QEMU VM from any host", () => {
+    for (const host of [
+      mac,
+      { platform: "linux", arch: "x64" },
+      { platform: "win32", arch: "x64" },
+    ]) {
+      assert.deepEqual(choose(host, { ...defaults, os: "linux" }), {
+        mode: "vm",
+        guest: "linux",
+        provider: "qemu",
+      });
+    }
+  });
+
+  it("names the tasks that bring Windows VMs", () => {
     assert.match(
       choose({ platform: "win32", arch: "x64" }, defaults).error,
-      /windows VMs come with DIW-891.*DIW-890/,
+      /Windows VMs come with.*DIW-891.*DIW-890/,
     );
   });
 
