@@ -47,7 +47,7 @@ DIW-887 and DIW-888 can run in parallel. DIW-743 (cross-platform release evidenc
 ## DIW-887: `pnpm e2e` runs the desktop e2e in a VM
 
 - [ ] **1.** Add `pnpm e2e [--os macos|linux|windows] [--keep] [--host]`: detects the host OS and architecture, refuses a guest the host cannot run (with the reason), and defaults to the host's own OS.
-- [ ] **2.** A small provider seam with two providers: Tart (macOS guests) and QEMU (Linux and Windows guests; HVF, KVM or WHPX, and a clear error when acceleration is missing, never a silent software emulation). Operations: clone, boot, wait, run, copy in, copy out, delete. Argument arrays, timeouts, bounded output.
+- [ ] **2.** A small provider seam (clone, boot, wait, run, copy in, copy out, delete; argument arrays, timeouts, bounded output) with the Tart provider for macOS guests. Linux and Windows guests are refused with the task that brings them (DIW-891): a QEMU provider without images could not be tested.
 - [ ] **3.** Copy in a snapshot of the working tree (tracked and untracked, not ignored files); build and run in the guest with a package cache disk kept between runs; copy out `apps/desktop/e2e/screenshots`, the logs and the report.
 - [ ] **4.** macOS guest first, from the CI base (`prepare-base.sh`), so local and CI runs match.
 - [ ] **5.** `pnpm verify` stops running the e2e; update AGENTS.md §5, docs/16 §8 and the screenshot rule (DIW-751).
@@ -76,6 +76,7 @@ DIW-887 and DIW-888 can run in parallel. DIW-743 (cross-platform release evidenc
 ## DIW-891: Linux and Windows QEMU base images
 
 - [ ] **1.** Scripts that build an Ubuntu LTS desktop image (GNOME, Wayland) and a Windows 11 image for QEMU, from pinned sources, with Node.js from `.nvmrc`, pnpm, Git and a guest agent for run/copy.
+- [ ] **1a.** The QEMU provider for `pnpm e2e` (Linux and Windows guests; HVF, KVM or WHPX, and a clear error when acceleration is missing, never a silent software emulation), tested against these images.
 - [ ] **2.** The same images for local runs and for CI (the job runner gains Linux and Windows guests, each with its own runner labels).
 - [ ] **3.** Coordinate with DIW-711 and DIW-712, which build QEMU and libvirt providers for execution environments: share the image recipes, keep the test tool separate from the runner's providers.
 
