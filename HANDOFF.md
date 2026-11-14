@@ -16,6 +16,8 @@ Plan: docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md (PR #68
 
 - CI `desktop build (linux)` green (run 43579059410): AppImage + deb for x64 and arm64 built on the arm64 Linux runner.
 
+- Windows package built in DIW-891's Windows 11 Arm64 VM (QEMU, owner's Mac; DIW-888 + DIW-891 combined locally): `package:win` exit 0 in 388 s; `diwan-0.0.0-windows-arm64-setup.exe` (201 MB) and `-x64-setup.exe` (213 MB); the arm64 package holds arm64 Temporal and Node.js and `@embedded-postgres/windows-x64`. A combined installer is no longer built (`buildUniversalInstaller: false`).
+
 ## Next
 1. Windows: build `package:win` in DIW-891's Windows VM (install with `pnpm install --cpu=x64 --cpu=arm64` there), then CI `desktop build (windows)`.
 2. Each package starts to its first window: Linux and Windows VMs (DIW-891), with DIW-889/890.

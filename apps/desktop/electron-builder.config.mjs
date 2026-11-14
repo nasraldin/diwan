@@ -170,6 +170,8 @@ export default {
     artifactName: "diwan-${version}-windows-${arch}-setup.${ext}",
   },
   nsis: {
+    // One installer per CPU (no combined installer carrying both).
+    buildUniversalInstaller: false,
     // Per-user install, no administrator prompt; the owner chooses the folder.
     oneClick: false,
     perMachine: false,
