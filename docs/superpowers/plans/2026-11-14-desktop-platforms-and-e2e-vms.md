@@ -55,6 +55,11 @@ DIW-887 and DIW-888 can run in parallel. DIW-743 (cross-platform release evidenc
 
 ## DIW-888: desktop builds for Linux and Windows
 
+Owner decisions (14 November 2026):
+
+- **Windows x64 and arm64.** No official PostgreSQL build exists for Windows on Arm (PostgreSQL.org and EDB ship x64 only; `@embedded-postgres` has no `windows-arm64`). The arm64 app runs the x64 Postgres from `@embedded-postgres/windows-x64` under Windows 11's x64 emulation; everything else (Electron, Node.js, Temporal) is native arm64. Revisit when an official arm64 build appears.
+- **The Windows port is written now; the Windows package is built on Windows.** A cross-build from Linux needs Wine for the `.exe` resources, so the Windows package is built and started in CI in the Windows VM from DIW-891, which follows DIW-888 directly.
+
 - [ ] **1.** Build targets: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`, `win32-arm64`. The vendor manifest gains the Windows programs (Temporal CLI, Node.js), each pinned by SHA-256; embedded Postgres for each target.
 - [ ] **2.** electron-builder configuration per OS, unsigned in CI: Linux AppImage and `.deb`, Windows NSIS installer (formats confirmed against [P43](2026-11-10-platform-expansion/10-distributions-and-release.md)). macOS stays as it is.
 - [ ] **3.** CI jobs `desktop build (linux)` and `desktop build (windows)` on every change that reaches `@diwan/desktop`, in a fresh VM; artefacts kept for 7 days.
