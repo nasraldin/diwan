@@ -19,3 +19,6 @@ apps/desktop/vendor/
 
 # Packaged desktop app (electron-builder output).
 apps/desktop/release/
+
+# `pnpm e2e` results (log, screenshots) copied back from the VM.
+.e2e-results/
