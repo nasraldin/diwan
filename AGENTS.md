@@ -64,7 +64,8 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 
 ## 5. Commands
 - `pnpm install` — install; Node from `.nvmrc`, pnpm 12.
-- `pnpm verify` — format check, governance, Mermaid parse, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
+- `pnpm verify` — format check, governance, Mermaid parse, the tool tests, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
+- `pnpm e2e` — the desktop end-to-end tests in a fresh VM (never on the host unless `--host`); results in `.e2e-results/`. Run it for desktop changes; CI runs it on macOS.
 - `pnpm check:governance` — agent instructions, model policy, Markdown links, Mermaid diagram types, the plan graph, task traceability, package author/licence and a credential scan.
 - `pnpm check:mermaid` — parse every fenced Mermaid diagram with pinned `mermaid` (needs install; DIW-754).
 - `pnpm check:semgrep` — Diwan-specific Semgrep rules (HardenedGit, secret logging); also in the CI `security` job.

@@ -93,7 +93,10 @@ pnpm --filter @diwan/contracts swift     # build and test the Swift client
 pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
 pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
 pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
+pnpm e2e                                 # desktop end-to-end tests in a fresh VM (see below)
 ```
+
+`pnpm e2e` runs the desktop end-to-end tests in a VM of this machine's OS, never on the machine itself: a snapshot of the working tree goes in, and the log and screenshots come back to `.e2e-results/`. Today it supports macOS VMs on an Apple silicon Mac (Tart; build the base VM once with [`.github/runners/macos/prepare-base.sh`](.github/runners/macos/README.md)); Linux and Windows VMs come with DIW-889–891. `--keep` leaves the VM running, `--host` runs on this machine instead.
 
 ### Run the server yourself
 
