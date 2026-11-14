@@ -19,7 +19,7 @@ Plan: docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md (PR #68
 - Windows package built in DIW-891's Windows 11 Arm64 VM (QEMU, owner's Mac; DIW-888 + DIW-891 combined locally): `package:win` exit 0 in 388 s; `diwan-0.0.0-windows-arm64-setup.exe` (201 MB) and `-x64-setup.exe` (213 MB); the arm64 package holds arm64 Temporal and Node.js and `@embedded-postgres/windows-x64`. A combined installer is no longer built (`buildUniversalInstaller: false`).
 
 ## Next
-1. Windows: build `package:win` in DIW-891's Windows VM (install with `pnpm install --cpu=x64 --cpu=arm64` there), then CI `desktop build (windows)`.
+1. Done: CI `desktop build (windows)` green on DIW-891's QEMU Windows runner (run 43652835492, job 132625032143, 14 min 37 s): `diwan-0.0.0-windows-arm64-setup.exe` (200.8 MB) and `-x64-setup.exe` (213.5 MB).
 2. Each package starts to its first window: Linux and Windows VMs (DIW-891), with DIW-889/890.
 3. docs/15 DIW-888 status once #68 is merged.
 
