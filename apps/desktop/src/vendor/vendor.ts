@@ -46,7 +46,8 @@ export function vendoredPath(
   target: VendorPlatform = currentPlatform(),
 ): string {
   const spec = VENDOR[tool];
-  return join(root, tool, spec.version, target, spec.binary);
+  const binary = target.startsWith("win32-") ? `${spec.binary}.exe` : spec.binary;
+  return join(root, tool, spec.version, target, binary);
 }
 
 const isExecutable = (path: string): Promise<boolean> =>
@@ -73,9 +74,14 @@ async function download(url: string, file: string): Promise<string> {
   return hash.digest("hex");
 }
 
+/**
+ * Extracts one member with the system `tar`, which detects the format: gzip everywhere, and the
+ * zip Node.js ships for Windows with bsdtar (macOS, and Windows' own `tar.exe`), where Windows
+ * packages are built (docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md).
+ */
 function extract(archive: string, into: string, member: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    execFile("tar", ["-xzf", archive, "-C", into, member], (error) => {
+    execFile("tar", ["-xf", archive, "-C", into, member], (error) => {
       if (error === null) resolve();
       else reject(new Error(`cannot extract ${member}`, { cause: error }));
     });
@@ -99,7 +105,7 @@ export async function ensureArchive(binary: string, archive: VendorArchive): Pro
   const scratch = `${folder}.${randomBytes(6).toString("hex")}.partial`;
   await mkdir(scratch, { recursive: true });
   try {
-    const archiveFile = join(scratch, "archive.tar.gz");
+    const archiveFile = join(scratch, "archive");
     const actual = await download(archive.url, archiveFile);
     if (actual !== archive.sha256) throw new VendorChecksumError(archive.url);
     await extract(archiveFile, scratch, archive.member);
