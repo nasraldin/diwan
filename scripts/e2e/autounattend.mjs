@@ -49,7 +49,8 @@ export function autounattend({
   const keyFile = "C:\\ProgramData\\ssh\\administrators_authorized_keys";
   const firstLogon = [
     // OpenSSH Server (a Windows capability), started now and at every boot.
-    `powershell -NoProfile -Command "Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0"`,
+    // OpenSSH Server from the MSI on the answer drive (its letter is not fixed).
+    `powershell -NoProfile -Command "$msi = Get-PSDrive -PSProvider FileSystem | ForEach-Object { Join-Path $_.Root 'OpenSSH.msi' } | Where-Object { Test-Path $_ } | Select-Object -First 1; Start-Process msiexec.exe -Wait -ArgumentList '/i', $msi, '/qn'"`,
     `powershell -NoProfile -Command "Set-Service -Name sshd -StartupType Automatic; Start-Service sshd"`,
     // The account is an administrator: its key goes in the administrators' file, readable only
     // by Administrators and SYSTEM (sshd refuses it otherwise).

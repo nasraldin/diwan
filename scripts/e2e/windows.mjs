@@ -14,12 +14,12 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { connect } from "node:net";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
 import { WINDOWS_USER, autounattend } from "./autounattend.mjs";
 import { STATE } from "./qemu.mjs";
+import { windowsMedia } from "./windows-media.mjs";
 
 /**
  * The Windows ISOs the image is built from, by guest CPU: the file name Microsoft gives it and
@@ -51,7 +51,7 @@ export const VIRTIO_WIN = {
 };
 
 /** Bump when the recipe changes, so an image built by the old one is rebuilt. */
-const RECIPE = "1";
+const RECIPE = "2";
 
 export function windowsImage(system) {
   return `diwan-windows-11-${system}-${WINDOWS_ISO[system].sha256.slice(0, 8)}-r${RECIPE}`;
@@ -63,53 +63,45 @@ async function sha256Of(file) {
   return hash.digest("hex");
 }
 
-async function virtioWin() {
+/**
+ * Win32-OpenSSH (Microsoft), installed from its MSI at first logon: faster than the Windows
+ * capability, which downloads from Windows Update. SHA-256 from the GitHub release's digests.
+ */
+export const OPENSSH = {
+  aarch64: {
+    url: "https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.4.0.0p1-Preview/OpenSSH-ARM64-v10.4.0.0.msi",
+    file: "OpenSSH-ARM64-v10.4.0.0.msi",
+    sha256: "75fa139d8975eedb706d9180f454e2148af09d417692825f383fe00610b00e21",
+  },
+  x86_64: {
+    url: "https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.4.0.0p1-Preview/OpenSSH-Win64-v10.4.0.0.msi",
+    file: "OpenSSH-Win64-v10.4.0.0.msi",
+    sha256: "788d8643464a01eb63640a2fd746f9ed23d106b5a901a35f88dc8cd40e446ac9",
+  },
+};
+
+/** `file` from `url` into ~/.diwan-e2e/downloads, once, checked against `sha256` every time. */
+async function download({ url, file, sha256 }) {
   const dir = join(STATE, "downloads");
   mkdirSync(dir, { recursive: true });
-  const path = join(dir, VIRTIO_WIN.file);
+  const path = join(dir, file);
   if (!existsSync(path)) {
-    console.log(`e2e: downloading ${VIRTIO_WIN.file}`);
-    const got = spawnSync(
-      "curl",
-      ["-fsSL", "--retry", "3", "-o", `${path}.partial`, VIRTIO_WIN.url],
-      {
-        stdio: "inherit",
-      },
-    );
-    if (got.status !== 0) throw new Error(`downloading ${VIRTIO_WIN.file} failed`);
+    console.log(`e2e: downloading ${file}`);
+    const got = spawnSync("curl", ["-fsSL", "--retry", "3", "-o", `${path}.partial`, url], {
+      stdio: "inherit",
+    });
+    if (got.status !== 0) throw new Error(`downloading ${file} failed`);
     renameSync(`${path}.partial`, path);
   }
-  if ((await sha256Of(path)) !== VIRTIO_WIN.sha256) {
+  if ((await sha256Of(path)) !== sha256) {
     throw new Error(`${path} does not match its pinned SHA-256: delete it to download it again`);
   }
   return path;
 }
 
-/**
- * Presses Down through QEMU's QMP socket for `seconds`: it answers the ISO's "Press any key to
- * boot from CD", and in Setup it only moves the focus (Enter could press Setup's Cancel).
- */
-function pressKey(socket, seconds) {
-  return new Promise((resolve) => {
-    const deadline = Date.now() + seconds * 1000;
-    const tick = () => {
-      if (Date.now() > deadline) {
-        resolve();
-        return;
-      }
-      const client = connect(socket, () => {
-        client.write('{"execute":"qmp_capabilities"}\n');
-        client.write(
-          '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"down"}]}}\n',
-        );
-        setTimeout(() => client.end(), 200);
-      });
-      client.on("error", () => undefined);
-      client.on("close", () => setTimeout(tick, 1500));
-    };
-    tick();
-  });
-}
+const openSsh = (system) => download(OPENSSH[system]);
+
+const virtioWin = () => download(VIRTIO_WIN);
 
 /**
  * Builds the image with `provider` (a Windows QEMU provider) from `iso`, unless it exists;
@@ -157,20 +149,8 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
   // The answer file on a small FAT drive Setup finds by itself.
   const answers = join(dir, "unattend");
   mkdirSync(answers);
-  // The firmware does not start a USB CD by itself; its shell runs startup.nsh from any drive,
-  // and this one starts the drive that holds Windows Setup.
-  writeFileSync(
-    join(answers, "startup.nsh"),
-    [
-      "@echo -off",
-      "for %a run (0 9)",
-      "  if exist FS%a:\\sources\\install.wim then",
-      `    FS%a:\\EFI\\BOOT\\${system === "aarch64" ? "BOOTAA64" : "BOOTX64"}.EFI`,
-      "  endif",
-      "endfor",
-      "",
-    ].join("\r\n"),
-  );
+  // OpenSSH Server, installed at first logon from this drive (no Windows Update download).
+  copyFileSync(await openSsh(system), join(answers, "OpenSSH.msi"));
   writeFileSync(
     join(answers, "autounattend.xml"),
     autounattend({
@@ -183,13 +163,29 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
     }),
   );
   const qmp = join(dir, "qmp.sock");
-  console.log(`e2e: installing ${expected.version} into ${name} (30–90 minutes, once)`);
+  // Windows writes to every disk it sees (a disk signature, mount data): the cached media stays
+  // unchanged under a throwaway overlay, or Setup finds it read-only and does not use it.
+  const media = join(dir, "media.qcow2");
+  const overlay = spawnSync("qemu-img", [
+    "create",
+    "-q",
+    "-f",
+    "qcow2",
+    "-b",
+    windowsMedia(iso, expected.sha256),
+    "-F",
+    "raw",
+    media,
+  ]);
+  if (overlay.status !== 0) throw new Error(`qemu-img create failed: ${String(overlay.stderr)}`);
+  console.log(`e2e: installing ${expected.version} into ${name} (once)`);
   try {
     await provider.boot(name, [
+      // The install media on NVMe: the firmware boots it, Setup reads it (windows-media.mjs).
       "-drive",
-      `if=none,id=install,media=cdrom,readonly=on,file=${iso}`,
+      `if=none,id=install,format=qcow2,file=${media}`,
       "-device",
-      "usb-storage,drive=install,removable=on",
+      "nvme,drive=install,serial=install",
       "-drive",
       `if=none,id=drivers,media=cdrom,readonly=on,file=${drivers}`,
       "-device",
@@ -201,7 +197,6 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
       "-qmp",
       `unix:${qmp},server=on,wait=off`,
     ]);
-    await pressKey(qmp, 90);
     // Setup, the first logon commands, then `shutdown /s`.
     await provider.waitExit(name, 120 * 60_000);
 
@@ -233,6 +228,7 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
     throw error;
   }
   rmSync(answers, { recursive: true, force: true });
+  rmSync(media, { force: true });
   rmSync(qmp, { force: true });
   writeFileSync(join(dir, "ready"), "");
   return name;

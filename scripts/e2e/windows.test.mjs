@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { GENERIC_PRO_KEY, WINDOWS_USER, autounattend } from "./autounattend.mjs";
 import { recipe } from "./guests.mjs";
 import { powershellEncoded } from "./qemu.mjs";
-import { VIRTIO_WIN, WINDOWS_ISO, windowsImage } from "./windows.mjs";
+import { OPENSSH, VIRTIO_WIN, WINDOWS_ISO, windowsImage } from "./windows.mjs";
 
 describe("Windows image pins", () => {
   it("records each ISO and virtio-win by SHA-256, and names the image after its ISO", () => {
@@ -13,6 +13,13 @@ describe("Windows image pins", () => {
       assert.match(iso.name, /\.iso$/);
     }
     assert.match(VIRTIO_WIN.sha256, /^[0-9a-f]{64}$/);
+    for (const msi of Object.values(OPENSSH)) {
+      assert.match(msi.sha256, /^[0-9a-f]{64}$/);
+      assert.match(
+        msi.url,
+        /^https:\/\/github\.com\/PowerShell\/Win32-OpenSSH\/releases\/download\//,
+      );
+    }
     assert.match(VIRTIO_WIN.url, /^https:\/\/fedorapeople\.org\/.*virtio-win-0\.1\.302\.iso$/);
     assert.match(
       windowsImage("aarch64"),
@@ -50,7 +57,11 @@ describe("autounattend", () => {
   });
 
   it("enables OpenSSH Server with the image's key for administrators only, then shuts down", () => {
-    assert.ok(answers.includes("OpenSSH.Server~~~~0.0.1.0"));
+    assert.ok(answers.includes("OpenSSH.msi"));
+    assert.ok(
+      answers.includes("msiexec.exe -Wait -ArgumentList &apos;/i&apos;") ||
+        answers.includes("msiexec.exe -Wait -ArgumentList '/i'"),
+    );
     assert.ok(answers.includes("ssh-ed25519 AAAAkey diwan-e2e"));
     assert.ok(answers.includes("administrators_authorized_keys"));
     assert.ok(answers.includes("/inheritance:r"));
