@@ -58,14 +58,9 @@ export function choose({ platform, arch }, options) {
     }
     return { mode: "vm", guest, provider: "tart" };
   }
-  if (guest === "linux") {
-    // QEMU, accelerated by this host (qemu.mjs refuses a host without HVF, KVM or WHPX).
-    return { mode: "vm", guest, provider: "qemu" };
-  }
-  return {
-    error:
-      "Windows VMs come with the Windows image (DIW-891), and the desktop app runs on Windows with DIW-890",
-  };
+  // Linux and Windows: QEMU, accelerated by this host (qemu.mjs refuses a host without HVF, KVM
+  // or WHPX). Windows needs the owner's Windows ISO (windows.mjs).
+  return { mode: "vm", guest, provider: "qemu" };
 }
 
 /**

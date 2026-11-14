@@ -13,6 +13,8 @@ import { choose, imageKey, parseArgs, snapshotFiles } from "./plan.mjs";
 import { qemuProvider } from "./qemu.mjs";
 import { runCommand, tartProvider } from "./tart.mjs";
 import { USER as UBUNTU_USER, ensureUbuntu } from "./ubuntu.mjs";
+import { WINDOWS_USER } from "./autounattend.mjs";
+import { ensureWindows } from "./windows.mjs";
 
 /** The CI runner's base VM: macOS + Xcode (.github/runners/macos/prepare-base.sh). */
 const MACOS_BASE = process.env.DIWAN_E2E_BASE ?? "diwan-macos-runner-base";
@@ -52,17 +54,11 @@ function versions(root) {
   return { node: nvmrc, pnpm, packageManager: manifest.packageManager };
 }
 
-/** Copies the working tree into the guest's ~/diwan. */
-async function copyIn(provider, vm, root, GUEST_REPO) {
+/** Copies the working tree into the guest's checkout folder (the recipe's `unpack`). */
+async function copyIn(provider, vm, root, guest) {
   const { stream, count } = snapshotTar(root);
   console.log(`e2e: copying ${String(count)} files into ${vm}`);
-  const { code } = await provider.exec(
-    vm,
-    `rm -rf ${GUEST_REPO} && mkdir -p ${GUEST_REPO} && tar -x -f - -C ${GUEST_REPO}`,
-    {
-      input: stream,
-    },
-  );
+  const { code } = await provider.exec(vm, guest.unpack, { input: stream, raw: guest.raw });
   if (code !== 0) throw new Error("copying the working tree into the VM failed");
 }
 
@@ -109,7 +105,7 @@ async function preparedImage(provider, guest, base, root, tools) {
   try {
     if ((await provider.exec(building, guest.installTools(tools))).code !== 0)
       throw new Error("installing Node.js and pnpm failed");
-    await copyIn(provider, building, root, guest.repo);
+    await copyIn(provider, building, root, guest);
     if ((await provider.exec(building, guest.warmCaches)).code !== 0)
       throw new Error("filling the caches failed");
     await provider.stop(building);
@@ -135,6 +131,11 @@ async function machineFor(choice) {
     }
     return { provider, guest: recipe("macos"), base: MACOS_BASE };
   }
+  if (choice.guest === "windows") {
+    const provider = qemuProvider({ host, user: WINDOWS_USER, windows: true });
+    const base = await ensureWindows(provider);
+    return { provider, guest: recipe("windows", provider.acceleration.system), base };
+  }
   const provider = qemuProvider({ host, user: UBUNTU_USER });
   const base = await ensureUbuntu(provider);
   return { provider, guest: recipe("linux", provider.acceleration.system), base };
@@ -142,7 +143,6 @@ async function machineFor(choice) {
 
 async function inVm(root, choice, options) {
   const { provider, guest, base } = await machineFor(choice);
-  const GUEST_REPO = guest.repo;
   const tools = versions(root);
   const image = await preparedImage(provider, guest, base, root, tools);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -165,7 +165,7 @@ async function inVm(root, choice, options) {
   process.once("SIGTERM", onSignal);
   try {
     stop = await start(provider, vm);
-    await copyIn(provider, vm, root, GUEST_REPO);
+    await copyIn(provider, vm, root, guest);
     console.log(`e2e: running the desktop e2e in ${vm} (log: ${results}/e2e.log)`);
     const { code } = await provider.exec(vm, guest.runTests, {
       output: (chunk) => {
@@ -174,7 +174,8 @@ async function inVm(root, choice, options) {
       },
     });
     const shots = createWriteStream(join(results, "screenshots.tar"));
-    await provider.exec(vm, `tar -c -f - -C ${GUEST_REPO}/apps/desktop/e2e screenshots`, {
+    await provider.exec(vm, guest.packScreenshots, {
+      raw: guest.raw,
       output: (chunk) => shots.write(chunk),
     });
     shots.end();

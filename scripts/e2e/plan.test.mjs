@@ -66,11 +66,18 @@ describe("choose", () => {
     }
   });
 
-  it("names the tasks that bring Windows VMs", () => {
-    assert.match(
-      choose({ platform: "win32", arch: "x64" }, defaults).error,
-      /Windows VMs come with.*DIW-891.*DIW-890/,
-    );
+  it("runs Windows in a QEMU VM from any host", () => {
+    for (const host of [
+      mac,
+      { platform: "linux", arch: "x64" },
+      { platform: "win32", arch: "arm64" },
+    ]) {
+      assert.deepEqual(choose(host, { ...defaults, os: "windows" }), {
+        mode: "vm",
+        guest: "windows",
+        provider: "qemu",
+      });
+    }
   });
 
   it("runs on the host only when asked, and only for the host's own OS", () => {
