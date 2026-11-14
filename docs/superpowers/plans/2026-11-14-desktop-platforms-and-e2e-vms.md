@@ -4,7 +4,7 @@
 
 **Goal:** the desktop app builds and passes its end-to-end tests on macOS, Linux and Windows from now on, and those tests never run on the developer's own machine: they run in a fresh VM of the target OS, created with the right tool for the developer's OS.
 
-**Plan status:** DIW-887–891 are **Proposed** (14 November 2026). The owner decided two points: Windows VMs use QEMU on every host (as [P11](2026-11-10-platform-expansion/03-isolated-execution.md#p11-deliver-windows-qemuwhpx-execution) does for execution environments), and Linux and Windows desktop builds start now, not after the macOS app is finished, to avoid a large port later. Nothing is built.
+**Plan status:** DIW-887–891 approved by the owner on 14 November 2026. The owner decided two points: Windows VMs use QEMU on every host (as [P11](2026-11-10-platform-expansion/03-isolated-execution.md#p11-deliver-windows-qemuwhpx-execution) does for execution environments), and Linux and Windows desktop builds start now, not after the macOS app is finished, to avoid a large port later. Nothing is built.
 
 **Why now:** the desktop e2e runs on the developer's Mac today (it opens windows and rewrites screenshots, [16 §8](../../16-conventions.md#8-ci)), and the app supports only macOS: its vendor manifest has no Windows programs, and the control plane relies on POSIX process groups, `/bin/ps` and the macOS Keychain. Every macOS-only assumption added from here makes the Linux and Windows port larger.
 
