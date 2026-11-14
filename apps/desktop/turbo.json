@@ -3,7 +3,14 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "inputs": ["$TURBO_DEFAULT$", "!src/**/*.test.ts", "!test/**", "!e2e/**", "!vitest.config.ts"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/**/*.test.ts",
+        "!test/**",
+        "!e2e/**",
+        "!vitest.config.ts",
+        "!vitest.e2e.config.ts"
+      ]
     },
     "test": {
       "dependsOn": ["^build", "build"],

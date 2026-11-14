@@ -21,6 +21,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p src/renderer/tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "vendor": "node dist/vendor/cli.js",
     "start": "node dist/vendor/cli.js && electron .",
     "package": "node dist/vendor/cli.js && electron-builder --config electron-builder.config.mjs --mac",

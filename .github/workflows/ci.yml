@@ -117,6 +117,10 @@ jobs:
       - name: Mermaid parse
         run: pnpm check:mermaid
 
+      # The `pnpm e2e` VM tool's own tests (scripts/e2e/, node:test; no VM needed).
+      - name: Tool tests
+        run: pnpm test:tools
+
       # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
       # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.
       - name: Dependency audit
@@ -216,7 +220,7 @@ jobs:
 
       - name: Electron e2e
         if: steps.reach.outputs.run == 'true'
-        run: pnpm --filter @diwan/desktop exec vitest run e2e
+        run: pnpm --filter @diwan/desktop run test:e2e
 
       - name: Keep the screenshots of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
