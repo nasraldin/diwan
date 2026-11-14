@@ -103,10 +103,12 @@ async function preparedImage(provider, guest, base, root, tools) {
     throw error;
   });
   try {
-    if ((await provider.exec(building, guest.installTools(tools))).code !== 0)
+    // Shown as they run: a failure here must say why.
+    const show = { output: (chunk) => process.stdout.write(chunk) };
+    if ((await provider.exec(building, guest.installTools(tools), show)).code !== 0)
       throw new Error("installing Node.js and pnpm failed");
     await copyIn(provider, building, root, guest);
-    if ((await provider.exec(building, guest.warmCaches)).code !== 0)
+    if ((await provider.exec(building, guest.warmCaches, show)).code !== 0)
       throw new Error("filling the caches failed");
     await provider.stop(building);
     await provider.save(building, image);

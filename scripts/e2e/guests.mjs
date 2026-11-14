@@ -54,7 +54,7 @@ export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"`;
  * PowerShell (Windows PowerShell 5.1, the one Windows ships): a native command's exit code does
  * not stop a script, so every step goes through `Run`, which does.
  */
-const PS_PRELUDE = `function Run { & $args[0] @($args | Select-Object -Skip 1); if ($LASTEXITCODE -ne 0) { throw "$($args[0]) failed ($LASTEXITCODE)" } }
+const PS_PRELUDE = `function Run { $command = $args[0]; [object[]]$rest = @($args | Select-Object -Skip 1); & $command @rest; if ($LASTEXITCODE -ne 0) { throw "$command failed ($LASTEXITCODE)" } }
 $ProgressPreference = 'SilentlyContinue'
 $env:PATH = "$HOME\\.diwan-node;$env:PATH"`;
 

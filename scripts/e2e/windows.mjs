@@ -51,7 +51,7 @@ export const VIRTIO_WIN = {
 };
 
 /** Bump when the recipe changes, so an image built by the old one is rebuilt. */
-const RECIPE = "2";
+const RECIPE = "3";
 
 export function windowsImage(system) {
   return `diwan-windows-11-${system}-${WINDOWS_ISO[system].sha256.slice(0, 8)}-r${RECIPE}`;
@@ -77,6 +77,23 @@ export const OPENSSH = {
     url: "https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.4.0.0p1-Preview/OpenSSH-Win64-v10.4.0.0.msi",
     file: "OpenSSH-Win64-v10.4.0.0.msi",
     sha256: "788d8643464a01eb63640a2fd746f9ed23d106b5a901a35f88dc8cd40e446ac9",
+  },
+};
+
+/**
+ * The Microsoft Visual C++ runtime (VCRUNTIME140.dll), which Turborepo's Windows binary needs and
+ * a fresh Windows lacks. Versioned download URLs: Microsoft puts the file's SHA-256 in the path.
+ */
+export const VC_REDIST = {
+  aarch64: {
+    url: "https://download.visualstudio.microsoft.com/download/pr/d7450eb5-03e1-436d-9e7e-deb5fe4759b3/5139E1440C3A20B92153A4DB561C069A0175AAF76C276C3E5B6F56099EDCF4B0/VC_redist.arm64.exe",
+    file: "VC_redist.arm64.exe",
+    sha256: "5139e1440c3a20b92153a4db561c069a0175aaf76c276c3e5b6f56099edcf4b0",
+  },
+  x86_64: {
+    url: "https://download.visualstudio.microsoft.com/download/pr/e9604e21-4b79-4096-a4b3-1b63d4b55b4d/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe",
+    file: "VC_redist.x64.exe",
+    sha256: "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b",
   },
 };
 
@@ -151,6 +168,7 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
   mkdirSync(answers);
   // OpenSSH Server, installed at first logon from this drive (no Windows Update download).
   copyFileSync(await openSsh(system), join(answers, "OpenSSH.msi"));
+  copyFileSync(await download(VC_REDIST[system]), join(answers, "vc_redist.exe"));
   writeFileSync(
     join(answers, "autounattend.xml"),
     autounattend({
@@ -197,8 +215,11 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
       "-qmp",
       `unix:${qmp},server=on,wait=off`,
     ]);
+    const started = Date.now();
+    const elapsed = () => `${String(Math.round((Date.now() - started) / 1000))} s`;
     // Setup, the first logon commands, then `shutdown /s`.
     await provider.waitExit(name, 120 * 60_000);
+    console.log(`e2e: Windows Setup finished in ${elapsed()}; checking the image`);
 
     // Proven before it counts: it boots from its disk, OpenSSH answers with the image's key, and
     // PowerShell runs as the local account. Its host key is recorded on this first connection.
@@ -209,12 +230,43 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
       const scan = spawnSync("ssh-keyscan", ["-t", "ed25519", "-p", String(port), "127.0.0.1"], {
         encoding: "utf8",
       });
-      scanned = scan.stdout.trim();
+      // ssh-keyscan prints a `# host:port banner` comment before the key line.
+      scanned =
+        scan.stdout
+          .split("\n")
+          .find((line) => line.trim() !== "" && !line.startsWith("#"))
+          ?.trim() ?? "";
       if (scanned === "") await new Promise((resolve) => setTimeout(resolve, 3_000));
     }
     if (scanned === "") throw new Error(`${name}: OpenSSH did not answer after Setup`);
     writeFileSync(join(dir, "known_hosts"), `diwan-e2e ${scanned.split(" ").slice(1).join(" ")}\n`);
-    await provider.waitReady(name);
+    try {
+      await provider.waitReady(name, 120_000);
+    } catch (error) {
+      // Why the image's key was refused: the end of a verbose attempt.
+      const keys = join(dir, "id_ed25519");
+      const verbose = spawnSync(
+        "ssh",
+        [
+          "-v",
+          "-i",
+          keys,
+          "-o",
+          `UserKnownHostsFile=${join(dir, "known_hosts")}`,
+          "-o",
+          "HostKeyAlias=diwan-e2e",
+          "-o",
+          "BatchMode=yes",
+          "-p",
+          String(port),
+          `${WINDOWS_USER}@127.0.0.1`,
+          "whoami",
+        ],
+        { encoding: "utf8" },
+      );
+      console.error(verbose.stderr.split("\n").slice(-25).join("\n"));
+      throw error;
+    }
     const check = await provider.exec(
       name,
       `if ((whoami) -notmatch '${WINDOWS_USER}$') { exit 1 }`,
@@ -222,9 +274,13 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
     if (check.code !== 0)
       throw new Error(`${name}: PowerShell over SSH did not run as ${WINDOWS_USER}`);
     await provider.stop(name);
+    console.log(`e2e: ${name} is ready (${elapsed()} in all)`);
   } catch (error) {
     await provider.stop(name).catch(() => undefined);
-    rmSync(dir, { recursive: true, force: true });
+    // DIWAN_E2E_KEEP_FAILED=1 keeps it for a look (boot it with the provider, or qemu-img info).
+    if (process.env.DIWAN_E2E_KEEP_FAILED === "1")
+      console.error(`e2e: kept the failed image in ${dir}`);
+    else rmSync(dir, { recursive: true, force: true });
     throw error;
   }
   rmSync(answers, { recursive: true, force: true });

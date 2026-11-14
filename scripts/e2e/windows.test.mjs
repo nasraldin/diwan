@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { GENERIC_PRO_KEY, WINDOWS_USER, autounattend } from "./autounattend.mjs";
 import { recipe } from "./guests.mjs";
 import { powershellEncoded } from "./qemu.mjs";
-import { OPENSSH, VIRTIO_WIN, WINDOWS_ISO, windowsImage } from "./windows.mjs";
+import { OPENSSH, VC_REDIST, VIRTIO_WIN, WINDOWS_ISO, windowsImage } from "./windows.mjs";
 
 describe("Windows image pins", () => {
   it("records each ISO and virtio-win by SHA-256, and names the image after its ISO", () => {
@@ -13,6 +13,10 @@ describe("Windows image pins", () => {
       assert.match(iso.name, /\.iso$/);
     }
     assert.match(VIRTIO_WIN.sha256, /^[0-9a-f]{64}$/);
+    for (const { url, sha256 } of Object.values(VC_REDIST)) {
+      // Microsoft's versioned URL carries the file's own SHA-256.
+      assert.ok(url.includes(`/${sha256.toUpperCase()}/`));
+    }
     for (const msi of Object.values(OPENSSH)) {
       assert.match(msi.sha256, /^[0-9a-f]{64}$/);
       assert.match(
@@ -58,6 +62,8 @@ describe("autounattend", () => {
 
   it("enables OpenSSH Server with the image's key for administrators only, then shuts down", () => {
     assert.ok(answers.includes("OpenSSH.msi"));
+    assert.ok(answers.includes("vc_redist.exe"));
+    assert.ok(answers.indexOf("vc_redist.exe") < answers.indexOf("OpenSSH.msi"));
     assert.ok(
       answers.includes("msiexec.exe -Wait -ArgumentList &apos;/i&apos;") ||
         answers.includes("msiexec.exe -Wait -ArgumentList '/i'"),
@@ -108,6 +114,9 @@ describe("Windows guest", () => {
 
   it("encodes PowerShell as UTF-16LE base64, stopping on errors", () => {
     const decoded = Buffer.from(powershellEncoded("whoami"), "base64").toString("utf16le");
-    assert.equal(decoded, "$ErrorActionPreference = 'Stop'\nwhoami");
+    assert.equal(
+      decoded,
+      "$ErrorActionPreference = 'Stop'\n$ProgressPreference = 'SilentlyContinue'\nwhoami",
+    );
   });
 });

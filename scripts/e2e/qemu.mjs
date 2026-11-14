@@ -5,9 +5,11 @@
 // Plan: DIW-891 in docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md.
 import { spawn, spawnSync } from "node:child_process";
 import {
+  closeSync,
   copyFileSync,
   existsSync,
   mkdirSync,
+  openSync,
   readFileSync,
   readdirSync,
   renameSync,
@@ -43,7 +45,9 @@ export function shQuote(text) {
 
 /** A PowerShell script as `-EncodedCommand` wants it: base64 of its UTF-16LE text. */
 export function powershellEncoded(script) {
-  return Buffer.from(`$ErrorActionPreference = 'Stop'\n${script}`, "utf16le").toString("base64");
+  // Progress records would reach the caller as CLIXML on stderr; errors stop the script.
+  const prelude = "$ErrorActionPreference = 'Stop'\n$ProgressPreference = 'SilentlyContinue'\n";
+  return Buffer.from(`${prelude}${script}`, "utf16le").toString("base64");
 }
 
 /** A free TCP port on 127.0.0.1. */
@@ -294,7 +298,11 @@ export function qemuProvider({
           windows,
           extra,
         });
-        const child = startVm(qemu, args, { stdio: ["ignore", "ignore", "inherit"] });
+        // QEMU's messages go to the machine's folder, not the caller's terminal: a running VM
+        // must not hold the caller's output open.
+        const log = openSync(join(dir, "qemu.log"), "a");
+        const child = startVm(qemu, args, { stdio: ["ignore", "ignore", log] });
+        closeSync(log);
         machines.set(name, child);
         // User networking reaches the host and its network through NAT: not isolated like Softnet.
         return { child, isolated: false };
@@ -303,7 +311,11 @@ export function qemuProvider({
     async waitReady(name, timeoutMs = 300_000) {
       const deadline = Date.now() + timeoutMs;
       while (Date.now() < deadline) {
-        const { code } = await run("ssh", ssh(name, ["true"]), { timeoutMs: 10_000, quiet: true });
+        // `exit 0`: valid in Bash and in cmd.exe, Windows OpenSSH's default shell (`true` is not).
+        const { code } = await run("ssh", ssh(name, ["exit 0"]), {
+          timeoutMs: 10_000,
+          quiet: true,
+        });
         if (code === 0) return;
         await new Promise((resolve) => setTimeout(resolve, 3_000));
       }
@@ -311,14 +323,15 @@ export function qemuProvider({
     },
     /**
      * Runs a script in the guest: Bash (login shell) on Linux, PowerShell on Windows (encoded, so
-     * no quoting reaches cmd.exe); `options.raw` sends the command line as it is (Windows: for
+     * no quoting reaches cmd.exe; execution policy bypassed for this process only, so npm's and
+     * pnpm's .ps1 shims run, without changing the machine's policy); `options.raw` sends the command line as it is (Windows: for
      * cmd.exe programs that read binary stdin, such as tar). stdin from `options.input`.
      */
     exec: (name, script, options = {}) => {
       let command;
       if (options.raw === true) command = script;
       else if (windows)
-        command = `powershell -NoProfile -NonInteractive -EncodedCommand ${powershellEncoded(script)}`;
+        command = `powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ${powershellEncoded(script)}`;
       else command = `bash -lc ${shQuote(script)}`;
       return run("ssh", ssh(name, [command]), options);
     },
