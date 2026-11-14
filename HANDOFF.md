@@ -25,5 +25,5 @@ Branch builds on DIW-887 (PR #69). Plan: docs/superpowers/plans/2026-11-14-deskt
 - README documents the e2e tools (qemu, wimlib, mtools, 7-Zip off macOS, DIWAN_WINDOWS_ISO, DIWAN_WINDOWS_PRODUCT_KEY); docs/16 §8 and the plan updated.
 
 ## Next
-1. Evidence: `desktop build (windows)` (PR #70) green on this runner.
+1. Done: `desktop build (windows)` (PR #70) green on this runner (run 43652835492, 14 min 37 s); the service then deleted the clone and registered the next runner.
 2. Merge order: #70 first, then this PR (`pnpm e2e --os windows` needs #70's Windows vendor entries). docs/15 DIW-891 → Implemented with the evidence; remove this file before merge.
