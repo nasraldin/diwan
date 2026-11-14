@@ -14,11 +14,12 @@ Plan: docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md (PR #68
 - CI: `desktop build (linux)` (Linux runners, `pnpm install --cpu=x64 --cpu=arm64`); the "reaches the desktop app" check is now `.github/scripts/desktop-affected.sh`, shared with `desktop e2e (macos)`. No artefact upload: ~850 MB per run exceeds a private repo's artefact storage.
 - Docs: docs/13 (packaging, vendored programs, allowBuilds), docs/03 §2.7b layout, docs/16 §8.
 
+- CI `desktop build (linux)` green (run 43579059410): AppImage + deb for x64 and arm64 built on the arm64 Linux runner.
+
 ## Next
-1. CI `desktop build (linux)` green on the Linux runners.
-2. Windows: build `package:win` in DIW-891's Windows VM (install with `pnpm install --cpu=x64 --cpu=arm64` there), then CI `desktop build (windows)`.
-3. Each package starts to its first window: Linux and Windows VMs (DIW-891), with DIW-889/890.
-4. docs/15 DIW-888 status once #68 is merged.
+1. Windows: build `package:win` in DIW-891's Windows VM (install with `pnpm install --cpu=x64 --cpu=arm64` there), then CI `desktop build (windows)`.
+2. Each package starts to its first window: Linux and Windows VMs (DIW-891), with DIW-889/890.
+3. docs/15 DIW-888 status once #68 is merged.
 
 ## Open questions
 - None yet.
