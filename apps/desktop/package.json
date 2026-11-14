@@ -4,6 +4,7 @@
   "private": true,
   "description": "Electron desktop shell, with the embedded control plane and an optional local runner.",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/nasraldin/diwan",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "exports": {
@@ -22,7 +23,9 @@
     "test": "vitest run",
     "vendor": "node dist/vendor/cli.js",
     "start": "node dist/vendor/cli.js && electron .",
-    "package": "node dist/vendor/cli.js && electron-builder --config electron-builder.config.mjs --mac"
+    "package": "node dist/vendor/cli.js && electron-builder --config electron-builder.config.mjs --mac",
+    "package:linux": "electron-builder --config electron-builder.config.mjs --linux",
+    "package:win": "electron-builder --config electron-builder.config.mjs --win"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",

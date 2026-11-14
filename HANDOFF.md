@@ -8,11 +8,17 @@ Plan: docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md (PR #68
 - Tests (`src/vendor/vendor.test.ts`): zip extraction (bsdtar hosts), `.exe` naming and members; 8/8 on macOS.
 - Real check: all four Windows programs vendored from their release URLs through the built code; `file` reports PE32+ x86-64 and Aarch64.
 
+- Postgres: `postgresPackage()` maps Windows (x64 and arm64) to `@embedded-postgres/windows-x64` with `.exe` programs; its postinstall allowed. Tested.
+- electron-builder per OS (target from `--mac`/`--linux`/`--win`): vendors both CPUs of the target OS, refuses to package without that OS's Postgres packages, ships only the package's own Postgres; macOS signing/passkeys/minimum only for `--mac`; Linux AppImage + deb, Windows NSIS (per-user); artefacts `diwan-<version>-linux-<arch>.<ext>`, `diwan-<version>-windows-<arch>-setup.exe`. `package:linux`, `package:win` scripts; `homepage` added (deb needs it).
+- On the owner's Mac: `package:linux` built all four Linux packages (AppImage + deb, x64 + arm64); each holds only its own Postgres and ELF programs of the right CPU. `package` (macOS) unchanged: darwin-arm64 only, minimum macOS 13.5, `codesign --verify --deep --strict` passes.
+- CI: `desktop build (linux)` (Linux runners, `pnpm install --cpu=x64 --cpu=arm64`); the "reaches the desktop app" check is now `.github/scripts/desktop-affected.sh`, shared with `desktop e2e (macos)`. No artefact upload: ~850 MB per run exceeds a private repo's artefact storage.
+- Docs: docs/13 (packaging, vendored programs, allowBuilds), docs/03 §2.7b layout, docs/16 §8.
+
 ## Next
-1. `@embedded-postgres/windows-x64` (catalog, `allowBuilds` if it has a script) and the Postgres path on Windows (`postgres.exe`, x64 on arm64 too).
-2. electron-builder per OS: keep the macOS config; Linux AppImage + deb; Windows NSIS (x64, arm64). Mac-only parts (signing, passkeys, Mach-O minimum) only for `--mac`.
-3. CI `desktop build (linux)` on the Linux runners (arm64 native; check x64 cross-packaging).
-4. Docs: docs/13 §5 (vendored programs), docs/16 §8, docs/15 DIW-888 status.
+1. CI `desktop build (linux)` green on the Linux runners.
+2. Windows: build `package:win` in DIW-891's Windows VM (install with `pnpm install --cpu=x64 --cpu=arm64` there), then CI `desktop build (windows)`.
+3. Each package starts to its first window: Linux and Windows VMs (DIW-891), with DIW-889/890.
+4. docs/15 DIW-888 status once #68 is merged.
 
 ## Open questions
 - None yet.
