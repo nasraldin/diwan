@@ -48,6 +48,13 @@ regexes = [
 ]
 
 [[allowlists]]
+targetRules = ["generic-api-key"]
+description = "Microsoft's published generic install key for Windows 11 Pro: it selects the edition and does not activate (scripts/e2e/autounattend.mjs)"
+regexes = [
+  '''VK7JG-NPHTM-C97JM-9MPGT-3V66T''',
+]
+
+[[allowlists]]
 description = "Obvious placeholders in example files and docs"
 regexes = [
   '''(?i)(your[-_]?(secret|token|key|password)|change[-_]?with[-_]?your[-_]?value|placeholder|<set in .+>|<paste .+>|<openssl rand .+>|REDACTED|EXAMPLE|xxxxxxxx)''',

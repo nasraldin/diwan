@@ -29,6 +29,19 @@ export interface PostgresBinaries {
 }
 
 /**
+ * The `@embedded-postgres` package for a platform, and its programs' file suffix. Windows packages
+ * are named `windows-*`, and Windows on Arm uses the x64 one under Windows' x64 emulation: no
+ * official PostgreSQL build exists for it (owner decision, DIW-888).
+ */
+export function postgresPackage(
+  os: NodeJS.Platform,
+  cpu: string,
+): { name: string; suffix: "" | ".exe" } {
+  if (os === "win32") return { name: "@embedded-postgres/windows-x64", suffix: ".exe" };
+  return { name: `@embedded-postgres/${os}-${cpu}`, suffix: "" };
+}
+
+/**
  * The Postgres binaries that `embedded-postgres` ships for this platform. They are used
  * directly: importing `embedded-postgres` itself installs process-wide signal hooks that would
  * cut the control plane's ordered shutdown short.
@@ -36,7 +49,7 @@ export interface PostgresBinaries {
 export function postgresBinaries(): PostgresBinaries {
   const entry = createRequire(import.meta.url).resolve("embedded-postgres");
   const require = createRequire(entry);
-  const name = `@embedded-postgres/${platform()}-${arch()}`;
+  const { name, suffix } = postgresPackage(platform(), arch());
   let platformEntry: string;
   try {
     platformEntry = require.resolve(name);
@@ -46,7 +59,10 @@ export function postgresBinaries(): PostgresBinaries {
     });
   }
   const bin = join(dirname(platformEntry), "..", "native", "bin");
-  const binaries = { initdb: join(bin, "initdb"), postgres: join(bin, "postgres") };
+  const binaries = {
+    initdb: join(bin, `initdb${suffix}`),
+    postgres: join(bin, `postgres${suffix}`),
+  };
   for (const path of Object.values(binaries)) {
     if (!existsSync(path)) {
       throw new ControlPlaneFailure("binary_missing", "postgres", `${path} is missing`);
