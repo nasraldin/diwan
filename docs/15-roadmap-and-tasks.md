@@ -792,3 +792,18 @@ The desktop app supports only macOS today, and its end-to-end tests run on the d
 | DIW-889 | Approved | Run the desktop app on Linux: process supervision without macOS-only calls, `safeStorage` with libsecret failing closed, XDG paths, sign-in without Touch ID; the e2e passes in an Ubuntu desktop VM; CI `desktop e2e (linux)` | DIW-888 builds it; this makes it work and proves it | L |
 | DIW-890 | Approved | Run the desktop app on Windows: process supervision with Job Objects, `safeStorage` (DPAPI), `%LOCALAPPDATA%` paths; the e2e passes in a Windows 11 VM under QEMU; CI `desktop e2e (windows)` | The control plane relies on POSIX process groups, signals and `/bin/ps` | L |
 | DIW-891 | Approved | Scripts for reproducible QEMU base images (Ubuntu LTS desktop, Windows 11) from pinned sources, and the QEMU provider (HVF, KVM or WHPX) that `pnpm e2e` and CI's VM runner use with them; recipes shared with DIW-711 and DIW-712 | DIW-887, 889 and 890 need Linux and Windows VMs that every developer and CI build the same way | M |
+
+### Desktop window and backdrop (16 November 2026)
+
+On 15–16 November 2026 the owner stated that the desktop window is one design on every operating system (no system title bar, one set of window controls in the sidebar), that toolbar controls have an *Icon and text* and an *Icon only* display at one height, and that the window backdrop is a choice: Glow, the wave wallpaper, Plain, or an image from the owner's machine. The design is drawn in the design system and unpublished ([design handoff](design/HANDOFF.md#desktop-window-backdrop-and-appearance-controls-2026-11-16)). Requirement FR-109, [specification](platform/desktop-window.md), [ADR-0020](adr/0020-one-desktop-window-on-every-os.md) (proposed), [plan](superpowers/plans/2026-11-16-desktop-window-and-backdrop.md). **Every row is Proposed until the owner approves the plan**; DIW-899 is a decision and goes first.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-892 | Proposed | Export the glow, wallpaper and scrim colour tokens (twenty, with alpha, light and dark) to `packages/tokens` | 899; 779 for the high-contrast values | S |
+| DIW-893 | Proposed | `WindowBackdrop` in `packages/ui` and the desktop shell: Glow (default), Waves and Plain, mirrored in Arabic, light and dark, with the contrast check | 892 | M |
+| DIW-894 | Proposed | Window chrome on Linux: frameless window, drawn window controls in the sidebar, drag and resize areas, system shortcuts; the same window e2e as macOS | 889, 893, ADR-0020 accepted | M |
+| DIW-895 | Proposed | Window chrome on Windows: as DIW-894, plus snap layouts and the system menu | 890, 893, ADR-0020 accepted | M |
+| DIW-896 | Proposed | Toolbar labels: the *Icon and text* / *Icon only* preference, and every toolbar control 36 high | 780 for its place in Settings | S |
+| DIW-897 | Proposed | Background setting: the backdrop cards, browsing for an image, validation, the local copy and its failure states | 893, 781, 898 (steps 1–3) | M |
+| DIW-898 | Proposed (design) | Design follow-ups: picked-image states, a picture icon, a decision on dim and blur, Dark boards for three Foundations pages, primitives for the accessibility-mode colours, overlapping parts, publish the library, align the Flows and Desktop App windows | — | M |
+| DIW-899 | Proposed (decision) | Decide the names and palette the code uses: the Figma library now carries a new brand name, palette and `--eg-*` code syntax; the repository says Diwan and `--dw-*`. The next token export follows whichever is decided | — | S |

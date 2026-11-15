@@ -202,3 +202,43 @@ Known gaps, each recorded where it was found:
 - **Chart parts have sample shapes and no text properties.** Where a screen needs a chart of real data (Activity weekly and cumulative), it is drawn in place with theme colours and library text styles.
 - Settings Modal and Sheet are not applied to the frames drawn before them.
 
+## Desktop window and appearance parts (15–16 November 2026)
+
+Added to the unpublished design system file while cleaning it for publication and drawing the desktop window ([specification](platform/desktop-window.md), [design handoff](design/HANDOFF.md#desktop-window-backdrop-and-appearance-controls-2026-11-16)). Nothing here is in code.
+
+New parts:
+
+| Part | Page | Node | Variants | For |
+|---|---|---|---|---|
+| Window Backdrop | App Shell | `599:4622` | 8 | Style Glow, Wallpaper, Image, Plain × Direction. The artwork behind every desktop window |
+| Backdrop Card | Foundations · Themes & accents | `610:2193` | 18 | A choice in the background picker: Glow, Waves, Your image, Plain (each selected or not) and Browse, LTR and RTL |
+| Window Controls | App Shell | `563:2954` | 2 | The one set of window controls, LTR and RTL. Used by Sidebar and by every example window |
+| Tray Menu | App Shell | `563:3350` | 2 | The tray or menu-bar menu, LTR and RTL |
+
+Changed parts:
+
+| Part | Node | Change |
+|---|---|---|
+| Toolbar Search | `83:1026` | New `Display` (Icon and text, Icon only); 36 high (was 40); default placeholder "Search or ask…" / «ابحث أو اسأل…» |
+| Pause Button | `83:1047` | New `Display`; icon 16 (was 14); gap 8 (was 6) |
+| Ask Diwan Button | `83:1070` | New `Display`; 36 high (was 34). The part is named *Ask Ergonda Button* in the file |
+| Sidebar | `200:3667` | Its window controls are now Window Controls instances |
+| Theme Option Card | `137:1680` | Selected radio matches the Radio part: accent circle with a centred dot |
+| Theme Card, Accent Swatch | `337:42430`, `337:42439` | Moved from *Parts* to *Foundations · Themes & accents* |
+| Checkbox (with label) | `332:42508` | Renamed **Checkbox Field**; the bare control on Inputs & Controls keeps the name Checkbox |
+| iOS and Android parts | — | Every iOS part is `iOS/…`; Android parts are `Android/…` (were `And/…`) |
+
+Removed: the per-system *Window Title Bar* part and the Windows and Linux variants of Window Controls and Tray Menu, drawn on 14–15 November and rejected by the owner ([ADR-0020](adr/0020-one-desktop-window-on-every-os.md)).
+
+New variables and styles: `glow/iris`, `glow/teal`, `glow/rose`, `backdrop/scrim`, sixteen `wallpaper/*` colours ([values](platform/desktop-window.md#tokens)); effect styles *Shadow/Accent*, *Shadow/Pressed*, *Glass/Bar*, *Blur/Ambient*, *Blur/Soft*.
+
+Example frames (section `563:2919`, 20 windows): icon and text, icon only, wallpaper backdrop, sidebar collapsed and full screen, each in EN·Light, AR·Light, EN·Dark, AR·Dark. Appearance panel (section `610:2036`): the same four variants.
+
+Known gaps, recorded as DIW-898:
+
+- *Your image* shows a gradient placeholder: the Figma API used cannot place a picture. Its replace, remove and refused states are not drawn.
+- No Slider part, so no dim or blur control; no picture icon in the icon set.
+- Foundations · Icons, Tokens and Bilingual & RTL have a Light board only.
+- About 60 colour-vision and high-contrast values are raw in the Color collection, with no primitives behind them. *Shadow/Accent* is fixed at the default accent.
+- Parts that may overlap and were not merged: Theme Card and Theme Option Card; Colour Swatch and Accent Swatch; Settings Row and Settings Control Row; Composer and Composer With Controls; Language Switch and Locale Trigger.
+- The eight guided-flow windows on the Flows page start their toolbar at x 304, not the documented 296.

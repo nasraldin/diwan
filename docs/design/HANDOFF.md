@@ -672,3 +672,40 @@ Each is its own design change, built through the official MCP from library parts
 - Fixed after review: desktop *Settings › Devices and sessions* has *Pair a device* and the pairing-code dialog (section `113:188`, two rows × 4); iPhone, iPad and web pairing copy point there. Library fixes (Chat Bubble `Width=Compact`, Task Card Handoff binding and copy, Approval Card wrapping and copy, Rule Row conditions, Dialog icon, Sidebar defaults, Toast copy) are made but **waiting for the owner to publish**; then rebuild the Assistant rows and the Approvals *Passkey* and *Always allow* rows, and accept the update in the Web, Desktop and iOS files. Still open: an Arabic narrow layout for Rule Row ([DIW-011 evidence](../design-evidence/DIW-011/README.md#fixes-after-review-12-november-2026)).
 - Builders are stored in the Web file as shared plugin data `diwan/web-*` with a hidden samples frame on the Archive page; remove them when the web design work is finished.
 - **Still to draw:** the owed desktop states listed under the Settings, composer, run, library and lifecycle tasks above.
+
+## Desktop window, backdrop and appearance controls (2026-11-16)
+
+Work in *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`) on 15–16 November 2026, through the official MCP (Plugin API); no Figma Agent, no AI generation, **nothing published**. Session `c66e9d86-6420-4346-8f81-fe919700cb4a`. Specification: [desktop window](../platform/desktop-window.md); parts and node ids: [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026); tasks DIW-892–899 (all Proposed).
+
+### Done
+
+- **Cleanup pass for publication, every page.** About 980 hard-coded fills and strokes bound to variables; about 780 text layers given their matching text style; 148 layers moved from raw effects to effect styles. 19 variables no longer use *All scopes*; opaque raw values in the Color collection alias primitives. 63 parts gained a description. *Brand · Typography* no longer repeats the font lists of *Brand · Fonts*. Boards: Light and Dark on the top row, other boards stacked below, same order in the layers panel; every board frame carries an explicit Light or Dark mode. Pages: *Screens* separator renamed *Product areas*; new *Platforms* separator before iOS & iPadOS and Android.
+- **One desktop window** ([ADR-0020](../adr/0020-one-desktop-window-on-every-os.md), proposed). The per-system *Window Title Bar* and the Windows and Linux control variants drawn on 14–15 November are removed: the owner rejected them (duplicate controls, three designs). Window Controls is one part (LTR, RTL); Sidebar and the guided-flow windows use instances of it.
+- **Example windows**, section `563:2919` on App Shell: 20 frames at the original shell (26 radius, floating sidebar inset 8, content 16 after it): icon and text, icon only, wallpaper backdrop, sidebar collapsed, full screen (1920 × 1080, no radius, no shadow), each EN·Light, AR·Light, EN·Dark, AR·Dark.
+- **Toolbar controls.** Toolbar Search, Pause Button and the Ask button gained `Display` (Icon and text, Icon only). Every toolbar control is 36 high; icons 16, gap 8. A clipping Toolbar frame that cut the controls' shadows into a box is fixed here and in eight other frames.
+- **Window Backdrop**, section `606:7092`: Glow, Wallpaper, Image and Plain, LTR and RTL, coloured only by new variables (`glow/*`, `wallpaper/*`, `backdrop/scrim`). The wave wallpaper is rebuilt as vectors from *Diwan — Mockups* › *Screen/macOS Desktop* (`dlphG7gLp1ALTUU8nTCTpu`, `1:18`) and recoloured to the library's current palette. All 16 guided-flow and example windows that had loose glow ellipses now use the part.
+- **Appearance controls**, section `610:2036` on Foundations · Themes & accents: Theme Card and Accent Swatch moved here from Parts; new Backdrop Card; four assembled Appearance panels (appearance, colour vision and contrast, accent, background). Theme Option Card's selected radio now matches the Radio part.
+
+### Checked, and not checked
+
+- Checked by screenshot: Buttons; Android Light and Dark; the App Shell desktop section; EN·Light and AR·Dark of each window row; the Window Backdrop board; all four Appearance panels; one Theme Option Card.
+- Not looked at one by one: the remaining window variants (built by the same scripts), the other pages after the cleanup pass, and the guided-flow windows after the backdrop swap.
+- Structural re-audit after the pass: no overlapping boards, no board without an explicit mode. No contrast measurement was run on the new backdrops; DIW-893 and DIW-897 own it.
+
+### Decisions (owner, 15–16 November 2026)
+
+- One window design on macOS, Linux and Windows; no system title bar; one set of window controls, in the sidebar.
+- Toolbar controls have two displays at one height.
+- The window glow comes from tokens; the wave wallpaper is a built-in backdrop; the owner can browse for an image; collapsed-sidebar and full-screen windows are part of the set.
+- Repository documents keep the Diwan names for now.
+
+### Open questions
+
+- **Names and palette (DIW-899).** The library now uses the new brand name, palette and `--eg-*` code syntax; the repository says Diwan and `--dw-*`. A token export before this is decided would rename every token in the code.
+- Whether *Your image* gets dim and blur controls (needs a Slider part).
+- Whether the 20 example windows and the eight guided-flow windows stay in the design system file or move to *Diwan — Desktop App*, which holds the screens.
+- The overlapping parts and the other gaps listed in [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026).
+
+### Next
+
+DIW-898 (design follow-ups), then publish the library. *Diwan — Desktop App* (`hSP2B27tqrvRslqODuVMeU`) was not opened in this work: its frames still show the earlier toolbar heights and loose glows until the library is published and pulled in.

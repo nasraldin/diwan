@@ -112,6 +112,8 @@ The sidebar has two modes, both glass, on the start side (the end side in Arabic
 - **Collapsed hover.** Hovering an icon shows a Tooltip with the label and shortcut. The Projects group opens a **Sidebar Flyout** with every project, running counts and *New project*. The flyout also opens with Enter and closes with Esc.
 - **Every part has `Mode=Expanded/Collapsed`:** Nav Item (40 × 40; a count turns into a dot), Workspace Switcher (tile only), Project Item (tile and dot), Runner Item (icon and status dot), Sidebar Group Header (divider).
 
+- **Other desktop systems, toolbar and backdrop** *(proposed 16 November 2026)*. The window is the same on Linux and Windows, where the app draws these controls itself; the toolbar's two displays, the maximised and full-screen states and the window backdrop are in [desktop window](platform/desktop-window.md) ([ADR-0020](adr/0020-one-desktop-window-on-every-os.md)).
+
 **Page content.** Content starts 16 px after the sidebar (`layout/content-gutter`): x 296 expanded, x 96 collapsed (mirrored in Arabic). When the sidebar collapses, the extra 200 px goes to the content:
 - **Fill:** boards, tables, charts and grids stretch to the window edge (Board columns, Agents tables, Usage charts).
 - **Reading pages** (Home, Task, Run, Settings, Plan, Workspace overview) grow up to a 1280 px content width (`layout/content-max`) and stay start-aligned. Side rails keep their width (Home rail 320, Run rail 320).
