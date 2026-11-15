@@ -1,6 +1,6 @@
 # Releases, changelog, user guide and desktop e2e on every OS — design
 
-**Status:** agreed with the owner in conversation on 15 November 2026; this document is for review before the plan.
+**Status:** approved by the owner on 16 November 2026.
 **Tasks:** DIW-889 and DIW-890 (already approved), and the new DIW-892 (changelog), DIW-893 (releases), DIW-894 (user guide). DIW-895 (an x64 test machine in the owner's homelab) is recorded here and planned later.
 
 ## Intent
@@ -77,11 +77,11 @@ Diwan gets installed by people other than its owner. Testers the owner invites c
   - for notarisation, `APPLE_API_KEY` (the App Store Connect API key's .p8 text; the job writes it to a temporary file and passes its path), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`;
   - for passkeys, `MACOS_PROVISIONING_PROFILE` (the base64 Developer ID provisioning profile; the job writes it to a file).
 
-  Not secret, so repository variables: `CSC_NAME` (`Developer ID Application: <name> (<Team ID>)`), `APPLE_TEAM_ID`, `PASSKEY_RP_ID`.
+  Not secret, so repository variables: `CSC_NAME` (`Developer ID Application: <name> (<Team ID>)`), `APPLE_TEAM_ID`, and later `PASSKEY_RP_ID` and `APP_BUNDLE_ID`.
 
   The names are generic on purpose: the platform is being renamed, so nothing new carries the old name. The release workflow passes them to the build under whatever names the app reads then (today `DIWAN_TEAM_ID`, `DIWAN_RP_ID` and `DIWAN_PROVISIONING_PROFILE`). The owner adds all of them. The Tart VM receives them only in the signing job, which imports the certificate into a temporary keychain and deletes it at the end.
 - The release workflow's commit to `main` comes from `github-actions[bot]` with `contents: write`, only in the release job. It does not trigger another release (its title is `chore(release): …`).
-- The macOS build keeps passkeys: the Developer ID build has the Team ID entitlements docs/14 §5 describes. Its RP ID is `ergonda.com` (the owner's choice: the platform is being renamed, and the new name is used here, ahead of the rest). Touch ID passkeys need no file on the domain. iCloud Keychain passkeys (`DIWAN_PLATFORM_PASSKEYS=1`) also need `https://ergonda.com/.well-known/apple-app-site-association`; they stay off until the owner serves it. The owner registers the App ID `com.ergonda.desktop` (new, so it takes the new name; an Apple App ID cannot be renamed later) with Associated Domains, and its Developer ID provisioning profile, before the first release. The release build uses that bundle ID: if the repository-wide rename has not changed `APP_ID` in `apps/desktop/electron-builder.config.mjs` by then, DIW-893 does. `notarize` is turned on in electron-builder only when the notarisation secrets are present.
+- The macOS build keeps passkeys: the Developer ID build has the Team ID entitlements docs/14 §5 describes. Its RP ID and bundle ID are values, not code: the repository variables `PASSKEY_RP_ID` and `APP_BUNDLE_ID`, passed to the build. The owner is still choosing the product's new name, and an Apple App ID and an RP ID cannot be renamed once used, so passkeys stay off in releases until the owner has the name, registers the App ID (with Associated Domains) and its Developer ID provisioning profile, and sets the variables. Until then a release is signed and notarised, with password and recovery codes only (the build already does this when the passkey values are absent). Touch ID passkeys need no file on the domain; iCloud Keychain passkeys also need `https://<RP ID>/.well-known/apple-app-site-association`. `notarize` is turned on in electron-builder only when the notarisation secrets are present.
 - Runners: macOS on Tart, Windows on QEMU (both on the owner's Mac), Linux on the owner's containers. While the repository is private, only same-repository code runs on them. Before it goes public, both VM runners come off pull requests (their READMEs say so).
 - **x64 is built but not run.** The VM runners are arm64 (the owner's Mac is Apple silicon), so the Windows and Linux x64 packages are built in CI and never started. Until DIW-895 adds an x64 machine in the owner's homelab as a runner, the release notes mark them "not yet tested on x64 hardware". DIW-895 then runs the same e2e on x64 Windows and Linux, and the mark goes.
 - Release artefacts are kept forever as Release assets. The CI builds on pull requests keep theirs as workflow artefacts for 7 days (DIW-888).
@@ -93,8 +93,8 @@ Diwan gets installed by people other than its owner. Testers the owner invites c
 - The guide documents Gatekeeper's "Open Anyway" anyway, with screenshots (from a VM or the owner's Mac).
 - The changelog and release shape above ("look good ok"), and the guide and e2e shape ("ok").
 - Signing secrets are repository secrets until the repository is public, then a `release` environment.
-- The passkey RP ID is `ergonda.com`, the platform's coming name.
-- Everything new uses the new name (Ergonda) or a generic one, never `diwan`; renaming what already exists is another agent's pull request.
+- The product name is not settled. Nothing new carries a product name in code, configuration, file names, secrets or variables: names are generic, and the name itself (product name, bundle ID, RP ID) is a value kept in one place, so the rename changes values, not code.
+- Passkeys in releases wait for the new name (above).
 - x64 ships marked untested; an x64 machine in the owner's homelab tests it later (DIW-895).
 
 ## Calls made by the agent (the owner can overturn these)
@@ -110,8 +110,8 @@ Diwan gets installed by people other than its owner. Testers the owner invites c
 - The release commit goes straight to `main` while nothing protects it. Before the repository goes public and branch protection is applied (DIW-745/748), the workflow moves to a path protection allows (a GitHub App on the ruleset's bypass list, or a release pull request). That move is part of the go-public checklist.
 - Releases also get docs/16 §8's supply-chain step: an SBOM per package (Syft) on every release. Cosign keyless signatures start when the repository is public, because keyless signing records the repository's identity in Sigstore's public log.
 
-- The App ID is `com.ergonda.desktop` (the owner said `com.ergonda`; `.desktop` leaves room for the iPhone and iPad apps).
-- The user guide and the changelog name the product as the app shows it when they are written: Ergonda once the rename has landed. Installer file names follow the app's product name the same way.
+- Installer file names, the executable name and the release title come from the app's product name value, never a literal. The user guide and the changelog name the product as the app shows it when they are written.
+- New tooling (scripts, runners, VM and image names, environment variables) gets generic names; the VM tooling of DIW-887/891 is renamed to generic names in PR #71 as well, since it is not merged yet.
 
 ## Left to the builder
 
