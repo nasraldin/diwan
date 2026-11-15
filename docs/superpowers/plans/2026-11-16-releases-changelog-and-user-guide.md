@@ -17,7 +17,7 @@
 - Repository variables: `RELEASE_REPOSITORY`, `CSC_NAME`, `APPLE_TEAM_ID`; later `PASSKEY_RP_ID`, `APP_BUNDLE_ID`. With no `PASSKEY_RP_ID`, a release has no passkeys (password and recovery codes).
 - SemVer from `0.1.0`. Below 1.0: `feat` or `!` → minor, `fix` or `perf` → patch; `docs`, `ci`, `chore`, `test`, `refactor`, `build`, `style` → no release.
 - Changelog: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); `## Unreleased`; headings Added, Changed, Deprecated, Removed, Fixed, Security; each line written for users (docs/19) and ending with its PR link.
-- Release asset names come from the product name value: `<name>-<version>-macos-arm64.dmg`, `-windows-<arch>-setup.exe`, `-linux-<arch>.AppImage`, `-linux-<arch>.deb`; plus `SHA256SUMS.txt` and one SBOM per package.
+- Release asset names come from the product name value: `<name>-<version>-macos-arm64.dmg`, `-windows-<arch>-setup.exe`, `-linux-<arch>.AppImage`, `-linux-<arch>.deb` (x64 is `x86_64` for the AppImage and `amd64` for the .deb, each format's own convention); plus `SHA256SUMS.txt` and one SBOM per package.
 - x64 Windows and Linux packages are marked "not yet tested on x64 hardware" in the notes until DIW-929.
 - Release only from `main`; never from a fork or a pull request. Actions pinned by SHA. DCO sign-off on every commit.
 - Waiver lines in a PR body: `Changelog: not needed — <reason>` and `User guide: not affected — <reason>`; the reason is required.
