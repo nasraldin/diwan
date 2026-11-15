@@ -13,6 +13,7 @@ import { postgresBinaries, postgresPackage } from "./dist/control-plane/postgres
 import { withEntitlementsPerFile } from "./dist/packaging/entitlements.js";
 import { appEntitlementsPlist, packagedPasskeys, passkeyBuild } from "./dist/packaging/passkeys.js";
 import { minimumMacOS } from "./dist/packaging/macho.js";
+import { releaseEnv } from "./dist/packaging/release-env.js";
 import { VENDOR } from "./dist/vendor/manifest.js";
 import { ensureVendored } from "./dist/vendor/vendor.js";
 
@@ -29,7 +30,10 @@ const ARCHS = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];
 // The product's name and bundle ID are values, kept only here: file and executable names derive
 // from them, so a rename changes these two lines.
 const PRODUCT_NAME = "Diwan";
-const APP_ID = "io.github.nasraldin.diwan";
+// A release (RELEASE=1, the release workflow) may give the bundle ID, and must be signed and
+// notarised (src/packaging/release-env.ts).
+const RELEASE = releaseEnv(process.env);
+const APP_ID = RELEASE.appId ?? "io.github.nasraldin.diwan";
 const FILE_NAME = PRODUCT_NAME.toLowerCase();
 
 // The vendored programs for both architectures (checked against their pinned SHA-256; a stale or
@@ -83,7 +87,7 @@ async function macOptions() {
   // Passkeys (Touch ID, optional iCloud Keychain passkeys) only in a build the owner signs with
   // a provisioning profile; otherwise the app has password and recovery codes only
   // (src/packaging/passkeys.ts, docs/14 §3).
-  const passkeys = passkeyBuild(process.env, APP_ID);
+  const passkeys = passkeyBuild({ ...process.env, ...RELEASE.passkeys }, APP_ID);
   let appEntitlements;
   if (passkeys !== null) {
     appEntitlements = join(mkdtempSync(join(tmpdir(), "app-entitlements-")), "app.plist");
@@ -92,7 +96,9 @@ async function macOptions() {
   return {
     passkeys,
     mac: {
-      target: [{ target: "dir", arch: ARCHS }],
+      // A release ships a disk image; otherwise the app folder is enough.
+      target: [{ target: process.env["RELEASE"] === "1" ? "dmg" : "dir", arch: ARCHS }],
+      artifactName: `${FILE_NAME}-\${version}-macos-\${arch}.\${ext}`,
       category: "public.app-category.developer-tools",
       // Highest `minos` of the vendored programs and Postgres (Node.js 26: 13.5), so an older
       // macOS gets Apple's "not supported" message instead of a control plane that cannot start.
@@ -110,7 +116,8 @@ async function macOptions() {
         ...(appEntitlements === undefined ? {} : { appEntitlements }),
       }),
       ...(passkeys === null ? {} : { provisioningProfile: passkeys.provisioningProfile }),
-      notarize: false,
+      // With the App Store Connect API key (APPLE_API_KEY, _ID, _ISSUER), as a release has.
+      notarize: RELEASE.notarize,
     },
   };
 }
