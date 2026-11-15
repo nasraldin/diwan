@@ -48,6 +48,7 @@ Every change people using the app would notice, newest first. The format follows
 - The product's documents: first run, projects, the Assistant, iPad and Android plans, and the platform architecture and delivery plan ([#1](https://github.com/nasraldin/diwan/pull/1), [#2](https://github.com/nasraldin/diwan/pull/2), [#49](https://github.com/nasraldin/diwan/pull/49), [#56](https://github.com/nasraldin/diwan/pull/56)).
 - Languages the owner adds, and custom interface text ([#17](https://github.com/nasraldin/diwan/pull/17)).
 - Open source under Apache-2.0, with contributing and security policies ([#37](https://github.com/nasraldin/diwan/pull/37)).
+- Designs and plans for one desktop window on every operating system, shell panels (notifications and a side workspace) and project navigation, and the rule that the product's name lives in one place ([#72](https://github.com/nasraldin/diwan/pull/72)).
 - Plans for Linux and Windows builds and for running the end-to-end tests in VMs ([#68](https://github.com/nasraldin/diwan/pull/68)).
 
 #### CI and tooling

@@ -109,7 +109,7 @@ jobs:
       # Agent instructions, the model policy, Markdown links, Mermaid and the plan graph
       # (docs/engineering/agent-governance.md §8). Every change: it reads the whole repository.
       - name: Governance
-        # On a pull request it also checks the changelog line (DIW-892): the checkout is the merge
+        # On a pull request it also checks the changelog line (DIW-926): the checkout is the merge
         # commit, so HEAD^1 is the base. Title and body reach the script only through env.
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}

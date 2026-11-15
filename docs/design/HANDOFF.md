@@ -672,3 +672,147 @@ Each is its own design change, built through the official MCP from library parts
 - Fixed after review: desktop *Settings › Devices and sessions* has *Pair a device* and the pairing-code dialog (section `113:188`, two rows × 4); iPhone, iPad and web pairing copy point there. Library fixes (Chat Bubble `Width=Compact`, Task Card Handoff binding and copy, Approval Card wrapping and copy, Rule Row conditions, Dialog icon, Sidebar defaults, Toast copy) are made but **waiting for the owner to publish**; then rebuild the Assistant rows and the Approvals *Passkey* and *Always allow* rows, and accept the update in the Web, Desktop and iOS files. Still open: an Arabic narrow layout for Rule Row ([DIW-011 evidence](../design-evidence/DIW-011/README.md#fixes-after-review-12-november-2026)).
 - Builders are stored in the Web file as shared plugin data `diwan/web-*` with a hidden samples frame on the Archive page; remove them when the web design work is finished.
 - **Still to draw:** the owed desktop states listed under the Settings, composer, run, library and lifecycle tasks above.
+
+## Desktop window, backdrop and appearance controls (2026-11-16)
+
+Work in *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`) on 15–16 November 2026, through the official MCP (Plugin API); no Figma Agent, no AI generation, **nothing published**. Session `c66e9d86-6420-4346-8f81-fe919700cb4a`. Specification: [desktop window](../platform/desktop-window.md); parts and node ids: [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026); tasks DIW-892–899 (all Proposed).
+
+### Done
+
+- **Cleanup pass for publication, every page.** About 980 hard-coded fills and strokes bound to variables; about 780 text layers given their matching text style; 148 layers moved from raw effects to effect styles. 19 variables no longer use *All scopes*; opaque raw values in the Color collection alias primitives. 63 parts gained a description. *Brand · Typography* no longer repeats the font lists of *Brand · Fonts*. Boards: Light and Dark on the top row, other boards stacked below, same order in the layers panel; every board frame carries an explicit Light or Dark mode. Pages: *Screens* separator renamed *Product areas*; new *Platforms* separator before iOS & iPadOS and Android.
+- **One desktop window** ([ADR-0020](../adr/0020-one-desktop-window-on-every-os.md), proposed). The per-system *Window Title Bar* and the Windows and Linux control variants drawn on 14–15 November are removed: the owner rejected them (duplicate controls, three designs). Window Controls is one part (LTR, RTL); Sidebar and the guided-flow windows use instances of it.
+- **Example windows**, section `563:2919` on App Shell: 20 frames at the original shell (26 radius, floating sidebar inset 8, content 16 after it): icon and text, icon only, wallpaper backdrop, sidebar collapsed, full screen (1920 × 1080, no radius, no shadow), each EN·Light, AR·Light, EN·Dark, AR·Dark.
+- **Toolbar controls.** Toolbar Search, Pause Button and the Ask button gained `Display` (Icon and text, Icon only). Every toolbar control is 36 high; icons 16, gap 8. A clipping Toolbar frame that cut the controls' shadows into a box is fixed here and in eight other frames.
+- **Window Backdrop**, section `606:7092`: Glow, Wallpaper, Image and Plain, LTR and RTL, coloured only by new variables (`glow/*`, `wallpaper/*`, `backdrop/scrim`). The wave wallpaper is rebuilt as vectors from *Diwan — Mockups* › *Screen/macOS Desktop* (`dlphG7gLp1ALTUU8nTCTpu`, `1:18`) and recoloured to the library's current palette. All 16 guided-flow and example windows that had loose glow ellipses now use the part.
+- **Appearance controls**, section `610:2036` on Foundations · Themes & accents: Theme Card and Accent Swatch moved here from Parts; new Backdrop Card; four assembled Appearance panels (appearance, colour vision and contrast, accent, background). Theme Option Card's selected radio now matches the Radio part.
+
+### Checked, and not checked
+
+- Checked by screenshot: Buttons; Android Light and Dark; the App Shell desktop section; EN·Light and AR·Dark of each window row; the Window Backdrop board; all four Appearance panels; one Theme Option Card.
+- Not looked at one by one: the remaining window variants (built by the same scripts), the other pages after the cleanup pass, and the guided-flow windows after the backdrop swap.
+- Structural re-audit after the pass: no overlapping boards, no board without an explicit mode. No contrast measurement was run on the new backdrops; DIW-893 and DIW-897 own it.
+
+### Decisions (owner, 15–16 November 2026)
+
+- One window design on macOS, Linux and Windows; no system title bar; one set of window controls, in the sidebar.
+- Toolbar controls have two displays at one height.
+- The window glow comes from tokens; the wave wallpaper is a built-in backdrop; the owner can browse for an image; collapsed-sidebar and full-screen windows are part of the set.
+- Repository documents keep the Diwan names for now.
+
+### Open questions
+
+- **Names and palette (DIW-899).** The library now uses the new brand name, palette and `--eg-*` code syntax; the repository says Diwan and `--dw-*`. A token export before this is decided would rename every token in the code.
+- Whether *Your image* gets dim and blur controls (needs a Slider part).
+- Whether the 20 example windows and the eight guided-flow windows stay in the design system file or move to *Diwan — Desktop App*, which holds the screens.
+- The overlapping parts and the other gaps listed in [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026).
+
+### Next
+
+DIW-898 (design follow-ups), then publish the library. *Diwan — Desktop App* (`hSP2B27tqrvRslqODuVMeU`) was not opened in this work: its frames still show the earlier toolbar heights and loose glows until the library is published and pulled in.
+
+## Shell panels: notifications and the side workspace (2026-11-16)
+
+Work in *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`) on 16 November 2026, through the official MCP (Plugin API); no Figma Agent, no AI generation, **nothing published**. Session `c66e9d86-6420-4346-8f81-fe919700cb4a`. Specification: [shell panels](../platform/shell-panels.md); parts and node ids: [20](../20-component-coverage.md#shell-panel-parts-16-november-2026); tasks DIW-900–910.
+
+### Done
+
+- **Toolbar Icon Button** for Notifications, Side workspace and Sidebar. The sidebar's bare toggle icon is replaced by it in the Sidebar part and in the eight guided-flow windows on Flows (spacing below it adjusted so nothing moved).
+- **Notifications Panel** (Default, Empty; LTR, RTL) with the *Inbox* and *Assistant* tabs, filters *All · Needs you · Updates · Info*, *Today* and *Earlier*, and the ⋯ menu (*Mark all as read*, *Archive all*, *Notification settings*, *Clear all*).
+- **Side Workspace** (New tab, Browser, Terminal, Changes; LTR, RTL) with Workspace Tab and Tool Tile. New tab shows the *Workspace* views (Home, Board, Agents, Usage, Settings), the *Tools* (Browser, Terminal, Changes, Files, Editor, Database, Review, Runs) and *Recent*. Tab strip buttons: Dock position, Expand, Open in window.
+- **Resizing.** Panel Resize Handle (vertical and horizontal) and a *Panel sizing* rule on both boards. Content was made to reflow: the New tab block fills to 456 and centres, browser placeholders fill to a maximum, code lines never wrap.
+- **Layouts** of the side workspace: at the side, along the bottom, full view, own window.
+- **Boards**: *Shell panels · Light* `614:7129` and *Shell panels · Dark* `620:11852`, side by side. 60 example windows added to section `563:2919` (80 in all).
+- **Icons**: Expand, Collapse, New Window, Panel Bottom.
+- 42 stray Workspace Tab instances left at the page's top level by an earlier script were removed.
+
+### Checked, and not checked
+
+- Checked by screenshot: the Dark board; the Toolbar Icon Button and Sidebar sets; both New tab variants; the handle set; each panel view at 400 and at 720 or 800; and at least one window of every new row (about a third of the 60).
+- Not looked at one by one: the remaining windows (the same builds in the other language or mode); other pages that use Diff Line and Skeleton after their change.
+- Structural checks after each step: no overlapping sections or windows; no tab strip wider than its panel in any window. No contrast measurement was run.
+
+### Decisions (owner, 16 November 2026)
+
+- Notifications and Side workspace buttons in the toolbar; the sidebar toggle uses the same button.
+- Notifications in an end-side panel with mark read, archive and clear; an item opens its details.
+- A side workspace with the built-in browser and most tools, and the workspace's own views.
+- Both panels resizable, content reflowing; widths 400–560 (notifications) and 400 upward from a 560 default (side workspace), the page keeping 480.
+- The side workspace can be full view, its own window, or docked along the bottom at full width.
+
+### Choices made while drawing, to confirm (DIW-900)
+
+- The side workspace's tab strip has no close button; the toolbar button closes it.
+- Along the bottom it spans the page area and the sidebar keeps its full height; heights 320 default, 200 minimum, page keeps 240.
+- In full view the shell toolbar stays. In its own window the title row shows the breadcrumb, and one button docks it back.
+- The sidebar toggle stays in the default look in both modes.
+- *Archive all* takes read items only; a waiting approval or question is never archived or cleared.
+
+### Open questions
+
+- Whether [S25](../screens/S25-terminal.md)'s bottom terminal panel becomes the side workspace docked along the bottom.
+- Settings as a tab, when Settings is approved as a modal (FR-93).
+- The rest are in [shell panels › Open](../platform/shell-panels.md#open) and the gaps in [20](../20-component-coverage.md#shell-panel-parts-16-november-2026).
+
+### Next
+
+DIW-900 (decisions), then DIW-910 (design follow-ups) and publishing the library. *Diwan — Desktop App* and *Diwan — Mockups* were not opened: they still show the earlier sidebar toggle and the S06 rail.
+
+## Project navigation (2026-11-16)
+
+Same file, session and method as the section above; **nothing published**. Specification: [project navigation](../platform/project-navigation.md); tasks DIW-911–917.
+
+### Done
+
+- **Sidebar** `200:3667` gained `Level` (Workspace, Project): eight variants. The project level has a back row with the workspace's name, the project as the switcher, then Overview, Board, Specifications; *Build*: Runs, Changes, Files, Database; *Ship*: DevOps, Security, Quality, SEO; then Project settings. Expanded and collapsed, LTR and RTL. Existing instances keep the workspace level.
+- **Eight example windows** in section `563:2919` (88 in all): *Project sidebar* and *Project sidebar · Collapsed*, each EN·Light, AR·Light, EN·Dark, AR·Dark.
+
+### Checked, and not checked
+
+- Checked by screenshot: the four project-level variants side by side; three of the eight windows. No overlapping sections or windows after the set grew.
+- Not drawn: everything in DIW-917 (the Sections setting, the project Overview, the switcher menu, counts, New tab at the project level, the App Shell boards with the project level, roll-up cards).
+
+### Decisions (owner, 16 November 2026)
+
+- DevOps, Security, SEO and later areas belong to each project; the workspace keeps its five views; no *Other* item; the sidebar becomes the project's navigation.
+
+### Open questions
+
+- In [project navigation › Open](../platform/project-navigation.md#open): the section list and groups, DevOps and Operations, SEO's specification, the Arabic for DevOps.
+
+## Final audit before publishing (2026-11-16)
+
+Same file, session and method; **nothing published** — publishing is the owner's step in Figma.
+
+### Done
+
+- **Audit of every page** by script: strays at page level, overlaps between sections and inside them, items outside their section, broken instances, parts without a description, duplicate part names. One overlap (the icon grid had grown) and one undersized section were fixed; nothing else was found.
+- **Third-party marks.** Every `Brand/*` instance (544) now binds `Appearance` to a new variable, `brand/appearance`, so the dark version shows on dark surfaces. Checked on a dark setup screen: the GitHub mark is now white.
+- **Marks and icons added** where a label named a provider or had no icon: Registry Item kind chips, Assistant Header, Setup Wizard summary, iOS Live Activity, the notifications ⋯ menu. New icons Archive and Trash.
+
+### Checked, and not checked
+
+- Checked by screenshot: Registry Item, Assistant Header, the Setup Wizard summary in light and dark, the Live Activity, the dark ⋯ menus, the Icons section.
+- Not looked at: the other 500-odd mark instances after binding (same operation; the script reported no failure), and the other colour modes (colour-vision and high contrast) for marks.
+- "Icon with text" was applied where the audit found a label with no icon in the parts listed. It was not a review of every text label in the file.
+
+### Before publishing (owner)
+
+- Decide DIW-899 (names and palette) first if the library should publish under one name.
+- Publish from Figma's Assets panel. The 80-odd example windows and the guided-flow windows are frames, not parts, and do not publish.
+
+## Neutral names in the design system (2026-11-16)
+
+Same file, session and method; **nothing published**. Rule: [ADR-0022](../adr/0022-product-name-in-one-place.md); plan: DIW-918–925.
+
+### Done
+
+- Code syntax of all 323 variables is `var(--ds-…)` (was `var(--eg-…)`).
+- 161 part, variant and layer names no longer contain the product name: *Ask Assistant Button*, *Assistant Avatar*, `Sender=Assistant`, *Wallpaper · Waves*, *Theme · Default · Light* and *Dark*, and others. No part, variant, property, layer, style, variable or page name contains it now.
+- New variables in the Language collection: `brand/name` (per language), `brand/name-latin` and `brand/name-arabic`. 78 text layers that show exactly the name are bound to them; checked by screenshot that they render unchanged.
+
+### Not done, and why
+
+- 393 text layers contain the name inside a longer string (51 on the brand pages); a text layer cannot be bound in part. They change with one script when the name is chosen (DIW-925).
+- Twenty text properties default to the name; a property's default cannot be bound to a variable.
+- Two style descriptions and some part descriptions mention the name in prose.
+- The Figma file's own name, and the Desktop App, iOS & iPadOS and Mockups files.

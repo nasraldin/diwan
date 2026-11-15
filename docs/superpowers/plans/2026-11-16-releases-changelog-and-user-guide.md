@@ -4,7 +4,7 @@
 
 **Goal:** The desktop app is proven by e2e on macOS, Linux and Windows; every user-facing merge to `main` ships as a signed, versioned GitHub Release built from `CHANGELOG.md`; a step-by-step user guide with screenshots stays current because the checks enforce it.
 
-**Architecture:** Four tasks in order: e2e on Linux and Windows (DIW-889, DIW-890, already planned in [desktop platforms and e2e in VMs](2026-11-14-desktop-platforms-and-e2e-vms.md); this plan adds their CI jobs), the changelog and its pull-request check (DIW-892), the release workflow (DIW-893), the user guide and its freshness check (DIW-894). Release logic is plain Node.js modules under `scripts/release/` with `node:test` tests; the workflow only calls them. The pull-request checks are one module, `scripts/governance/pull-request.mjs`, run by `pnpm check:governance` when CI gives it the pull request.
+**Architecture:** Four tasks in order: e2e on Linux and Windows (DIW-889, DIW-890, already planned in [desktop platforms and e2e in VMs](2026-11-14-desktop-platforms-and-e2e-vms.md); this plan adds their CI jobs), the changelog and its pull-request check (DIW-926), the release workflow (DIW-927), the user guide and its freshness check (DIW-928). Release logic is plain Node.js modules under `scripts/release/` with `node:test` tests; the workflow only calls them. The pull-request checks are one module, `scripts/governance/pull-request.mjs`, run by `pnpm check:governance` when CI gives it the pull request.
 
 **Tech Stack:** Node.js (`.nvmrc`), `node:test`, GitHub Actions (self-hosted: Linux containers, Tart macOS, QEMU Windows and Linux desktop), electron-builder, `gh`, Syft.
 
@@ -18,7 +18,7 @@
 - SemVer from `0.1.0`. Below 1.0: `feat` or `!` → minor, `fix` or `perf` → patch; `docs`, `ci`, `chore`, `test`, `refactor`, `build`, `style` → no release.
 - Changelog: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); `## Unreleased`; headings Added, Changed, Deprecated, Removed, Fixed, Security; each line written for users (docs/19) and ending with its PR link.
 - Release asset names come from the product name value: `<name>-<version>-macos-arm64.dmg`, `-windows-<arch>-setup.exe`, `-linux-<arch>.AppImage`, `-linux-<arch>.deb`; plus `SHA256SUMS.txt` and one SBOM per package.
-- x64 Windows and Linux packages are marked "not yet tested on x64 hardware" in the notes until DIW-895.
+- x64 Windows and Linux packages are marked "not yet tested on x64 hardware" in the notes until DIW-929.
 - Release only from `main`; never from a fork or a pull request. Actions pinned by SHA. DCO sign-off on every commit.
 - Waiver lines in a PR body: `Changelog: not needed — <reason>` and `User guide: not affected — <reason>`; the reason is required.
 
@@ -36,8 +36,8 @@
 
 **Files:** Modify `docs/15-roadmap-and-tasks.md` (the "Desktop platforms and e2e VMs" section).
 
-- [ ] **Step 1:** Add rows DIW-892 (changelog and its check), DIW-893 (release workflow, signing, notarisation), DIW-894 (user guide and its check), each Approved, linking the design and this plan; DIW-895 (an x64 machine in the owner's homelab as a CI runner; e2e on x64 Windows and Linux; removes the "not yet tested" mark) as Proposed.
-- [ ] **Step 2:** `pnpm check:governance` passes. Commit `docs(DIW-892): record DIW-892 to DIW-895`.
+- [ ] **Step 1:** Add rows DIW-926 (changelog and its check), DIW-927 (release workflow, signing, notarisation), DIW-928 (user guide and its check), each Approved, linking the design and this plan; DIW-929 (an x64 machine in the owner's homelab as a CI runner; e2e on x64 Windows and Linux; removes the "not yet tested" mark) as Proposed.
+- [ ] **Step 2:** `pnpm check:governance` passes. Commit `docs(DIW-926): record DIW-926 to DIW-929`.
 
 ### Task 1: Desktop e2e on Linux (DIW-889) and its CI job
 
@@ -54,7 +54,7 @@ Scope and steps 1–3: [DIW-889 in the platforms plan](2026-11-14-desktop-platfo
 
 Scope: [DIW-890 in the platforms plan](2026-11-14-desktop-platforms-and-e2e-vms.md#diw-890-desktop-runtime-on-windows). Same shape as Task 1: `pnpm e2e --os windows` passes; CI job `desktop e2e (windows)` on `[self-hosted, Windows, ARM64]` with `defaults.run.shell: bash`; docs/15 DIW-890 → Implemented.
 
-### Task 3: CHANGELOG and the pull-request check (DIW-892)
+### Task 3: CHANGELOG and the pull-request check (DIW-926)
 
 **Files:**
 - Create: `CHANGELOG.md`, `scripts/governance/pull-request.mjs`, `scripts/governance/pull-request.test.mjs`, `.github/pull_request_template.md`
@@ -74,9 +74,9 @@ Scope: [DIW-890 in the platforms plan](2026-11-14-desktop-platforms-and-e2e-vms.
 - [ ] **Step 3:** Implement the four functions; `check.mjs` runs `checkChangelog` with the base `CHANGELOG.md` from `git show $PR_BASE:CHANGELOG.md` (empty when absent).
 - [ ] **Step 4:** Tests pass.
 - [ ] **Step 5: Write `CHANGELOG.md`:** header per Keep a Changelog; the history (PRs #1–#71) under `## Unreleased`, so the first release cuts it into `0.1.0`: Added, Changed, Fixed and Security, with `#### <area>` sub-headings under Added (Desktop app, Server, Runner and agents, Contracts and shared packages, Design, Documentation, CI and tooling); one user-facing line per PR from `gh pr list --state merged --limit 200 --json number,title,body`, each ending `([#N](https://github.com/<owner>/<repo>/pull/N))`. No product name in the headings; the text says "the app".
-- [ ] **Step 6:** PR template with the two waiver lines commented out and a checkbox for the changelog line. AGENTS.md and docs/16 §2 rules. `pnpm check:governance` passes; commit `feat(DIW-892): CHANGELOG and the pull-request changelog check`.
+- [ ] **Step 6:** PR template with the two waiver lines commented out and a checkbox for the changelog line. AGENTS.md and docs/16 §2 rules. `pnpm check:governance` passes; commit `feat(DIW-926): CHANGELOG and the pull-request changelog check`.
 
-### Task 4: Version and notes (DIW-893, library)
+### Task 4: Version and notes (DIW-927, library)
 
 **Files:** Create `scripts/release/version.mjs`, `scripts/release/version.test.mjs`; add `scripts/release/` to `test:tools` in `package.json`.
 
@@ -86,9 +86,9 @@ Scope: [DIW-890 in the platforms plan](2026-11-14-desktop-platforms-and-e2e-vms.
 - `releaseNotes(text: string, version: string, assets: {name: string, platform: string, arch: string}[]): string` — that version's section, then a download table (Platform, CPU, File) linking `https://github.com/<repo>/releases/download/v<version>/<name>`, then the x64 note when an x64 asset is present, then "Checksums: SHA256SUMS.txt".
 
 - [ ] **Step 1: Failing tests:** `nextVersion("0.1.0", ["docs: a", "fix: b"]) === "0.1.1"`; `(["fix: a", "feat: b"]) === "0.2.0"`; `(["refactor!: a"]) === "0.2.0"`; `(["ci: a"]) === null`; `nextVersion("1.2.3", ["feat!: a"]) === "2.0.0"` (from 1.0, `!` is major and `feat` minor). `cutChangelog` on a fixture gives the exact expected text and throws on an empty Unreleased. `releaseNotes` contains the section, one table row per asset, and the x64 line only with x64 assets.
-- [ ] **Step 2–4:** fail, implement, pass. Commit `feat(DIW-893): version, changelog cut and release notes`.
+- [ ] **Step 2–4:** fail, implement, pass. Commit `feat(DIW-927): version, changelog cut and release notes`.
 
-### Task 5: Packaging values from the release (DIW-893)
+### Task 5: Packaging values from the release (DIW-927)
 
 **Files:** Modify `apps/desktop/electron-builder.config.mjs`; create `apps/desktop/src/packaging/release-env.ts` and its test.
 
@@ -97,7 +97,7 @@ Scope: [DIW-890 in the platforms plan](2026-11-14-desktop-platforms-and-e2e-vms.
 - [ ] **Step 1: Failing tests:** each mapping; `RELEASE=1` without `CSC_LINK` throws `"a release must be signed"`; `RELEASE=1` without `APPLE_API_ISSUER` throws `"a release must be notarised"`; outside a release, missing values are fine.
 - [ ] **Step 2–4:** fail, implement, pass; the config uses it (`appId`, `mac.notarize`). `pnpm --filter @diwan/desktop run package` still makes the ad-hoc local build. Commit.
 
-### Task 6: The release workflow (DIW-893)
+### Task 6: The release workflow (DIW-927)
 
 **Files:** Create `.github/workflows/release.yml`, `scripts/release/prepare.mjs` (CLI over Task 4: reads `git log <last tag>..HEAD` squash titles, writes the cut changelog and versions, prints `version=` for `$GITHUB_OUTPUT`), `scripts/release/sums.sh`; modify `scripts/governance/check.mjs` (the secret names appear in no workflow but `release.yml`) with its test.
 
@@ -106,10 +106,10 @@ Scope: [DIW-890 in the platforms plan](2026-11-14-desktop-platforms-and-e2e-vms.
 - [ ] **Step 3: `build-macos`** (`[self-hosted, macOS, ARM64]`, the Tart runner): checkout the tag; import `CSC_LINK` into a temporary keychain (`security create-keychain`, `import`, `set-key-partition-list`), deleted in an `always()` step; write `APPLE_API_KEY` and `MACOS_PROVISIONING_PROFILE` to `$RUNNER_TEMP` files; `RELEASE=1 pnpm --filter @diwan/desktop run package`; `xcrun stapler validate` and `spctl -a -vv` on the app; upload the DMG as a job artefact (retention 1 day).
 - [ ] **Step 4: `build-windows`** (`[self-hosted, Windows, ARM64]`) and **`build-linux`** (`[self-hosted, linux]`): the steps of `desktop build (windows|linux)` at the tag; upload the packages (retention 1 day).
 - [ ] **Step 5: `publish`** (`[self-hosted, linux]`, needs all builds): download the packages; `sums.sh` writes `SHA256SUMS.txt`; Syft writes one SPDX JSON per package; `releaseNotes` writes the notes; `gh release create v<version> --verify-tag --notes-file notes.md <files>`; delete the job artefacts.
-- [ ] **Step 6:** actionlint and zizmor clean; the governance secret-name check and its test pass. Commit `feat(DIW-893): release workflow`.
-- [ ] **Step 7: First release:** after the owner has added the secrets and said go, run it once with `workflow_dispatch`, which publishes `v0.1.0`. Evidence: the Release URL; a fresh macOS VM opens the DMG's app with no Gatekeeper warning (`spctl` accepted), the Windows and Linux arm64 packages start (Task 8's screenshots). docs/15 DIW-892 and DIW-893 → Implemented.
+- [ ] **Step 6:** actionlint and zizmor clean; the governance secret-name check and its test pass. Commit `feat(DIW-927): release workflow`.
+- [ ] **Step 7: First release:** after the owner has added the secrets and said go, run it once with `workflow_dispatch`, which publishes `v0.1.0`. Evidence: the Release URL; a fresh macOS VM opens the DMG's app with no Gatekeeper warning (`spctl` accepted), the Windows and Linux arm64 packages start (Task 8's screenshots). docs/15 DIW-926 and DIW-927 → Implemented.
 
-### Task 7: The user guide and its check (DIW-894)
+### Task 7: The user guide and its check (DIW-928)
 
 **Files:** Create `docs/user-guide/README.md`, `install-macos.md`, `install-windows.md`, `install-linux.md`, `first-run.md`, `everyday-use.md`, `update-and-uninstall.md`, `docs/user-guide/sources.json`, `docs/user-guide/images/`, `scripts/user-guide/copy-screenshots.mjs`; modify `scripts/governance/pull-request.mjs` and its test, `AGENTS.md`, README's docs map.
 
@@ -119,8 +119,8 @@ Scope: [DIW-890 in the platforms plan](2026-11-14-desktop-platforms-and-e2e-vms.
 - [ ] **Step 2–4:** fail, implement (globs with `path.matchesGlob`), pass; wire into `check.mjs` beside the changelog check.
 - [ ] **Step 5: Pages:** per platform, download (from the Release's table), install, first start (macOS: notarised, plus "if macOS still blocks it" with System Settings → Privacy & Security → Open Anyway; Windows: SmartScreen "More info → Run anyway"; Linux: `chmod +x` the AppImage, or `sudo apt install ./<file>.deb`), uninstall. Shared pages: creating the owner account, sign-in (password, recovery codes; passkeys where the build has them), the main screens as they exist. Each step one sentence and one screenshot. Copy follows docs/19; the product name appears in prose only as the app shows it.
 - [ ] **Step 6: Screenshots:** `copy-screenshots.mjs` copies the named e2e screenshots (English and Arabic) from `apps/desktop/e2e/screenshots/` into `docs/user-guide/images/`; OS screenshots captured once from the VMs (QEMU `screendump`, Tart for macOS) on a real Release's packages.
-- [ ] **Step 7:** AGENTS.md: "A change to a path in `docs/user-guide/sources.json` updates the matching page and screenshots in the same PR, or says why not with the waiver line." `pnpm check:governance` passes. docs/15 DIW-894 → Implemented. Commit `feat(DIW-894): user guide and its freshness check`.
+- [ ] **Step 7:** AGENTS.md: "A change to a path in `docs/user-guide/sources.json` updates the matching page and screenshots in the same PR, or says why not with the waiver line." `pnpm check:governance` passes. docs/15 DIW-928 → Implemented. Commit `feat(DIW-928): user guide and its freshness check`.
 
 ### Task 8: Evidence on every OS
 
-- [ ] **Step 1:** For the first Release: screenshots of the app's first window from the macOS DMG, the Windows arm64 installer and the Linux arm64 AppImage and .deb, in their VMs; attached to the DIW-893 pull request and used by the guide.
+- [ ] **Step 1:** For the first Release: screenshots of the app's first window from the macOS DMG, the Windows arm64 installer and the Linux arm64 AppImage and .deb, in their VMs; attached to the DIW-927 pull request and used by the guide.

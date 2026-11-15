@@ -502,7 +502,7 @@ for (const path of files) {
 }
 
 // 12. On a pull request (CI sets PR_TITLE, PR_BODY and PR_BASE, the base commit): a user-facing
-// change adds its CHANGELOG.md line, or says why none is needed (DIW-892).
+// change adds its CHANGELOG.md line, or says why none is needed (DIW-926).
 const pullRequest = process.env["PR_TITLE"];
 if (pullRequest !== undefined) {
   const base = process.env["PR_BASE"] ?? "";

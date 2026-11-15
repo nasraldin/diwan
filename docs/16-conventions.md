@@ -12,7 +12,7 @@
 - Branches: `diwan/<KEY>-<short-slug>` for task work by agents (e.g. `diwan/DIW-109-claude-adapter`), `<type>/<slug>` for human work and for unplanned maintenance or security fixes that have no task key (e.g. `fix/minimatch-ghsa-g3hv`). Those PRs are titled `<type>: <title>` and link the advisory or issue instead of a task key.
 - Commits: Conventional Commits — `feat(runner): …`, `fix(server): …`, `docs: …`, `chore: …`. Reference the task key in the body.
 - Every commit is signed off under the [Developer Certificate of Origin](https://developercertificate.org) (`git commit -s` adds `Signed-off-by:`). There is no CLA. The sign-off belongs to the person who submits the change, even when an agent wrote it ([CONTRIBUTING.md](../CONTRIBUTING.md#developer-certificate-of-origin-dco)).
-- PR title: a Conventional Commit, `<type>(<KEY>): <title>` (for example `feat(DIW-111): desktop first run`). The squash merge takes it as the commit title, and on `main` a `feat`, `fix` or `perf` title, or one with `!`, releases a new version (DIW-893). The description follows the [pull request template](../.github/pull_request_template.md) and includes an acceptance-criteria checklist with evidence.
+- PR title: a Conventional Commit, `<type>(<KEY>): <title>` (for example `feat(DIW-111): desktop first run`). The squash merge takes it as the commit title, and on `main` a `feat`, `fix` or `perf` title, or one with `!`, releases a new version (DIW-927). The description follows the [pull request template](../.github/pull_request_template.md) and includes an acceptance-criteria checklist with evidence.
 - Changelog: a pull request that changes what people using the app get adds its lines to [`CHANGELOG.md`](../CHANGELOG.md) under `## Unreleased` (Added, Changed, Deprecated, Removed, Fixed or Security), written for them ([docs/19](19-voice-and-copy.md)), each ending with the pull request's link. A `feat`, `fix` or `perf` pull request without one says why in its description: `Changelog: not needed — <reason>`. `pnpm check:governance` checks both on every pull request.
 - Every agent branch carries an up-to-date `HANDOFF.md`. When the PR is otherwise ready to merge, the agent removes it in a final commit and pushes, so it never reaches `main`.
 - Design work (Figma screens, design system, iOS design) keeps its status in [`docs/design/HANDOFF.md`](design/HANDOFF.md). That file is permanent on `main`, is updated by every design PR, and is never removed on merge.
@@ -44,6 +44,8 @@
 - Entity and field names exactly as in [04](04-domain-model.md).
 - Action ids exactly as in [07 §4](07-settings-and-policies.md).
 - Event ids exactly as in [08 §3](08-notifications.md).
+
+*Proposed 16 November 2026 ([ADR-0022](adr/0022-product-name-in-one-place.md)):* no identifier, token, package, environment variable or file name contains the product name; it lives in one brand configuration. Not yet true of the code (DIW-918–924).
 
 ## 7. Licence
 - Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"`, `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"`, and `"private": true` (which only stops the packages being published to npm).

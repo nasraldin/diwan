@@ -1,5 +1,5 @@
 // Checks on a pull request, beyond the repository-wide ones in check.mjs: a user-facing change
-// adds its CHANGELOG.md line (DIW-892), or says in the PR body why none is needed. check.mjs runs
+// adds its CHANGELOG.md line (DIW-926), or says in the PR body why none is needed. check.mjs runs
 // these when CI gives it the pull request (PR_TITLE, PR_BODY, PR_BASE).
 
 /** The version bump a squash title releases: `feat` or `!` minor, `fix` or `perf` patch. */
