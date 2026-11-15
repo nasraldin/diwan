@@ -242,3 +242,42 @@ Known gaps, recorded as DIW-898:
 - About 60 colour-vision and high-contrast values are raw in the Color collection, with no primitives behind them. *Shadow/Accent* is fixed at the default accent.
 - Parts that may overlap and were not merged: Theme Card and Theme Option Card; Colour Swatch and Accent Swatch; Settings Row and Settings Control Row; Composer and Composer With Controls; Language Switch and Locale Trigger.
 - The eight guided-flow windows on the Flows page start their toolbar at x 304, not the documented 296.
+
+## Shell panel parts (16 November 2026)
+
+Added to the unpublished design system file for the notifications panel and the side workspace ([specification](platform/shell-panels.md), [design handoff](design/HANDOFF.md#shell-panels-notifications-and-the-side-workspace-2026-11-16)). Nothing here is in code.
+
+New parts, all on App Shell:
+
+| Part | Node | Variants | For |
+|---|---|---|---|
+| Toolbar Icon Button | `614:7164` | 12 | Kind Notifications, Side workspace, Sidebar × State Default, Active × Direction; boolean *Unread* for the count badge. 36 × 36, icon 16 |
+| Workspace Tab | `614:7197` | 4 | Selected or not × Direction; label (EN, AR) and icon are properties. 28 high, icon 14 |
+| Tool Tile | `614:7222` | 6 | State Default, Hover, Focus × Direction; label and icon are properties. 88 high, fills its row |
+| Notifications Panel | `614:7711` | 4 | State Default, Empty × Direction. 400 × 884, resizable to 560 |
+| Side Workspace | `615:8587` | 8 | View New tab, Browser, Terminal, Changes × Direction. 560 × 884; resizable; also used along the bottom, in full view and in its own window |
+| Panel Resize Handle | `625:20154` | 6 | State Default, Hover, Dragging × Orientation Vertical, Horizontal |
+
+New icons on Foundations · Icons: Expand `627:254`, Collapse `627:259`, New Window `627:264`, Panel Bottom `630:254`.
+
+Changed parts:
+
+| Part | Node | Change |
+|---|---|---|
+| Sidebar | `200:3667` | Its show and hide control is a Toolbar Icon Button (Kind=Sidebar) in all four variants. The eight guided-flow windows on Flows use the same |
+| Diff Line | `86:1006` | Code never wraps: one line, clipped. The Context variant is a fixed 22 high like Add and Del |
+| Skeleton (Shape=Row) | — | Its bars shrink in a narrow container; their earlier widths are the maximum |
+| Notifications Panel, Empty | `614:7711` | The Inbox count is hidden |
+
+Example frames (section `563:2919`, 60 more windows, 80 in all), each in EN·Light, AR·Light, EN·Dark, AR·Dark: notifications open, all caught up, wide (560); side workspace on New tab, Browser, Terminal, Changes; with the sidebar collapsed; narrow (400) and wide (640) with the handle; along the bottom; full view; own window (960 × 720); full screen with each panel. Boards: *Shell panels · Light* `614:7129` and *Shell panels · Dark* `620:11852`.
+
+Known gaps, recorded as DIW-910:
+
+- The browser's loading, failed, certificate, refused and crashed states are not drawn. Its page is a skeleton placeholder.
+- No confirmation for *Clear all*; no "no longer available" item; the too-narrow behaviour is not drawn.
+- Toolbar Icon Button has no hover, pressed, focus or disabled look; Workspace Tab has no hover or focus; many tabs are not drawn.
+- The five workspace views, Files, Editor, Database, Review and Runs are tiles with no view behind them.
+- Along the bottom only the Terminal view is drawn.
+- The notifications header still has the earlier open-externally button; the Assistant tab is not drawn at the resized widths.
+- *Mark all read* (heading) and *Mark all as read* (menu) are two wordings of one action.
+- The Mockups and Desktop App files still show the earlier sidebar toggle and the S06 rail.

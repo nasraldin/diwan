@@ -807,3 +807,21 @@ On 15–16 November 2026 the owner stated that the desktop window is one design 
 | DIW-897 | Proposed | Background setting: the backdrop cards, browsing for an image, validation, the local copy and its failure states | 893, 781, 898 (steps 1–3) | M |
 | DIW-898 | Proposed (design) | Design follow-ups: picked-image states, a picture icon, a decision on dim and blur, Dark boards for three Foundations pages, primitives for the accessibility-mode colours, overlapping parts, publish the library, align the Flows and Desktop App windows | — | M |
 | DIW-899 | Proposed (decision) | Decide the names and palette the code uses: the Figma library now carries a new brand name, palette and `--eg-*` code syntax; the repository says Diwan and `--dw-*`. The next token export follows whichever is decided | — | S |
+
+### Shell panels: notifications and the side workspace (16 November 2026)
+
+On 16 November 2026 the owner asked for two toolbar buttons: one opens every notification in a panel on the end side, where an item opens its details and the list can be marked read, archived and cleared; the other opens a side workspace with the built-in browser, the terminal, changes, the other tools and the workspace's own views in tabs, resizable, which can dock at the side or along the bottom, fill the page area or open as its own window. The sidebar's show and hide control becomes the same button. The design is drawn in the design system and unpublished ([design handoff](design/HANDOFF.md#shell-panels-notifications-and-the-side-workspace-2026-11-16)). Requirement FR-110, [specification](platform/shell-panels.md), [ADR-0021](adr/0021-side-workspace-and-built-in-browser.md) (proposed), [plan](superpowers/plans/2026-11-16-shell-panels.md). **Every row is Proposed until the owner approves the plan**; DIW-900 is a decision and goes first.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-900 | Proposed (decision) | Settle the open decisions: where the terminal lives (S25's bottom dock and the side workspace), which tools ship first, Settings as a tab or the modal, what archive and clear mean, the bottom heights, shortcuts; accept or change ADR-0021 | — | S |
+| DIW-901 | Proposed | `ToolbarIconButton` in `packages/ui`: the sidebar toggle, the notifications button with its count and the side workspace button | 900; 896 | S |
+| DIW-902 | Proposed | Panel area and resizing in the desktop shell: one panel at a time, at the side or along the bottom, the resize handle by pointer and keyboard, limits, the per-device preference, the icon-only toolbar under 880 | 901 | M |
+| DIW-903 | Proposed | Archived and cleared state for notifications: contracts, migration, API operations and events; a waiting approval or question is never archived or cleared, enforced on the server | 900; 301 | S |
+| DIW-904 | Proposed | Notifications panel changes to S06: opened by the bell, *All* filter, day headings, an item opens its subject, the ⋯ menu actions with confirmation, the empty state, 400 to 560 | 902, 903; 302 | M |
+| DIW-905 | Proposed | Side workspace: the tool registry, tabs, the tab strip, the New tab view, per-project tabs kept on the device, moving between side and bottom | 902 | M |
+| DIW-906 | Proposed | Terminal and Changes tabs, mounting the existing components with their own policy checks | 905; 866, 869 | M |
+| DIW-907 | Proposed (tracking) | The remaining tools as their features land: the five workspace views, Files, Editor, Database, Review, Runs | 905 and each tool's own task | M |
+| DIW-908 | Proposed | Built-in browser: a sandboxed view owned by the main process, its own session per project, navigation and request guards, the address and security state, refusals, clear browsing data, a threat-model row | 905; ADR-0021 accepted; 910 (steps 1–2) | L |
+| DIW-909 | Proposed | Full view and the side workspace's own window: the second window, moving tabs, sessions and views, lock, sign-out and close for a set of windows | 905; 908 | M |
+| DIW-910 | Proposed (design) | Design follow-ups: the browser's states, the clear-all confirmation, the too-narrow behaviour, control states, the tools drawn as tiles only, the other views docked along the bottom, the Assistant tab resized, S06 and S25 in the Desktop App file, publish | — | M |

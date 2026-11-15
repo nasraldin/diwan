@@ -709,3 +709,50 @@ Work in *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`) on 15–16 November
 ### Next
 
 DIW-898 (design follow-ups), then publish the library. *Diwan — Desktop App* (`hSP2B27tqrvRslqODuVMeU`) was not opened in this work: its frames still show the earlier toolbar heights and loose glows until the library is published and pulled in.
+
+## Shell panels: notifications and the side workspace (2026-11-16)
+
+Work in *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`) on 16 November 2026, through the official MCP (Plugin API); no Figma Agent, no AI generation, **nothing published**. Session `c66e9d86-6420-4346-8f81-fe919700cb4a`. Specification: [shell panels](../platform/shell-panels.md); parts and node ids: [20](../20-component-coverage.md#shell-panel-parts-16-november-2026); tasks DIW-900–910.
+
+### Done
+
+- **Toolbar Icon Button** for Notifications, Side workspace and Sidebar. The sidebar's bare toggle icon is replaced by it in the Sidebar part and in the eight guided-flow windows on Flows (spacing below it adjusted so nothing moved).
+- **Notifications Panel** (Default, Empty; LTR, RTL) with the *Inbox* and *Assistant* tabs, filters *All · Needs you · Updates · Info*, *Today* and *Earlier*, and the ⋯ menu (*Mark all as read*, *Archive all*, *Notification settings*, *Clear all*).
+- **Side Workspace** (New tab, Browser, Terminal, Changes; LTR, RTL) with Workspace Tab and Tool Tile. New tab shows the *Workspace* views (Home, Board, Agents, Usage, Settings), the *Tools* (Browser, Terminal, Changes, Files, Editor, Database, Review, Runs) and *Recent*. Tab strip buttons: Dock position, Expand, Open in window.
+- **Resizing.** Panel Resize Handle (vertical and horizontal) and a *Panel sizing* rule on both boards. Content was made to reflow: the New tab block fills to 456 and centres, browser placeholders fill to a maximum, code lines never wrap.
+- **Layouts** of the side workspace: at the side, along the bottom, full view, own window.
+- **Boards**: *Shell panels · Light* `614:7129` and *Shell panels · Dark* `620:11852`, side by side. 60 example windows added to section `563:2919` (80 in all).
+- **Icons**: Expand, Collapse, New Window, Panel Bottom.
+- 42 stray Workspace Tab instances left at the page's top level by an earlier script were removed.
+
+### Checked, and not checked
+
+- Checked by screenshot: the Dark board; the Toolbar Icon Button and Sidebar sets; both New tab variants; the handle set; each panel view at 400 and at 720 or 800; and at least one window of every new row (about a third of the 60).
+- Not looked at one by one: the remaining windows (the same builds in the other language or mode); other pages that use Diff Line and Skeleton after their change.
+- Structural checks after each step: no overlapping sections or windows; no tab strip wider than its panel in any window. No contrast measurement was run.
+
+### Decisions (owner, 16 November 2026)
+
+- Notifications and Side workspace buttons in the toolbar; the sidebar toggle uses the same button.
+- Notifications in an end-side panel with mark read, archive and clear; an item opens its details.
+- A side workspace with the built-in browser and most tools, and the workspace's own views.
+- Both panels resizable, content reflowing; widths 400–560 (notifications) and 400 upward from a 560 default (side workspace), the page keeping 480.
+- The side workspace can be full view, its own window, or docked along the bottom at full width.
+
+### Choices made while drawing, to confirm (DIW-900)
+
+- The side workspace's tab strip has no close button; the toolbar button closes it.
+- Along the bottom it spans the page area and the sidebar keeps its full height; heights 320 default, 200 minimum, page keeps 240.
+- In full view the shell toolbar stays. In its own window the title row shows the breadcrumb, and one button docks it back.
+- The sidebar toggle stays in the default look in both modes.
+- *Archive all* takes read items only; a waiting approval or question is never archived or cleared.
+
+### Open questions
+
+- Whether [S25](../screens/S25-terminal.md)'s bottom terminal panel becomes the side workspace docked along the bottom.
+- Settings as a tab, when Settings is approved as a modal (FR-93).
+- The rest are in [shell panels › Open](../platform/shell-panels.md#open) and the gaps in [20](../20-component-coverage.md#shell-panel-parts-16-november-2026).
+
+### Next
+
+DIW-900 (decisions), then DIW-910 (design follow-ups) and publishing the library. *Diwan — Desktop App* and *Diwan — Mockups* were not opened: they still show the earlier sidebar toggle and the S06 rail.

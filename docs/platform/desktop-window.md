@@ -44,6 +44,8 @@ The trailing toolbar controls (search, *Pause all*, *Ask Diwan*, and in guided f
 
 Every toolbar control is 36 high in both displays; *Icon only* is 36 × 36. Icons are 16, the gap between icon and label is 8. The breadcrumb is text and does not change.
 
+The toolbar ends with two round buttons, Notifications and Side workspace, and the sidebar's show and hide control is the same button; they are icon only in both displays ([shell panels](shell-panels.md#toolbar-buttons), proposed). When a panel leaves the page under 880 wide, the page's toolbar uses *Icon only* whatever the setting says ([shell panels](shell-panels.md#panel-area-and-resizing)).
+
 ### Window states
 
 | State | What changes |
@@ -116,7 +118,7 @@ The colour names above (iris, teal, rose, plum) are the palette the Figma librar
 
 Figma *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), unpublished. Node ids and variant counts are in [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026).
 
-- Page **App Shell**: section *Desktop window* `563:2919` (Window Controls, Tray Menu, the shortcut map, the window rule and 20 example windows: icon and text, icon only, wallpaper backdrop, sidebar collapsed, full screen, each in English and Arabic, light and dark) and section *Window Backdrop* `606:7092`.
+- Page **App Shell**: section *Desktop window* `563:2919` (Window Controls, Tray Menu, the shortcut map, the window rule and 20 example windows: icon and text, icon only, wallpaper backdrop, sidebar collapsed, full screen, each in English and Arabic, light and dark; the same section holds 60 more for [shell panels](shell-panels.md#design-source)) and section *Window Backdrop* `606:7092`.
 - Page **Foundations · Themes & accents**: section *Appearance controls* `610:2036` (Theme Card, Accent Swatch, Backdrop Card and four assembled Appearance panels).
 
 ## Proposed strings
