@@ -67,6 +67,8 @@ Dashed tasks belong to other plans. DIW-896 and DIW-898 can start as soon as the
 
 ## DIW-899: Decide the names and palette the code uses
 
+> **Decided by the owner on 16 November 2026:** neither name. Code and configuration use neutral names, and the product name lives in one brand configuration ([ADR-0022](../../adr/0022-product-name-in-one-place.md), [neutral names plan](2026-11-16-neutral-names.md)). The token export this task gates is DIW-919, with the `--ds-*` prefix. The text below is kept as the record of the question.
+
 **Why first:** the Figma library now carries the new brand name, a new palette (iris, teal, leaf, sun, rose, plum) and `--eg-*` code syntax. The repository, `packages/tokens` and every document say Diwan, `--dw-*` and the earlier palette ([12 §2](../../12-design-system-and-brand.md#2-tokens), [13](../../13-tech-stack.md)). The token generator takes every name from Figma, so the next export would rename every token in the code.
 
 - [ ] **1.** The owner decides: the repository adopts the Figma names and palette (a rebrand task of its own: README, [12](../../12-design-system-and-brand.md), [13](../../13-tech-stack.md), glossary, `packages/tokens`, `packages/ui`, i18n keys, fonts), or the Figma code syntax returns to `--dw-*` until then.

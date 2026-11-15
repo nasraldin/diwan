@@ -4,7 +4,7 @@
 
 **Scope diagram:** none of its own. This is navigation in the desktop renderer's sidebar ([desktop window](desktop-window.md), [12 §5.1](../12-design-system-and-brand.md#51-sidebar-modes-and-page-layout-desktop)), inside the desktop app of [containers](../architecture/containers.md); the one stored fact is which sections a project shows.
 
-**Names.** This page uses the repository's current names (Diwan, `--dw-*`).
+**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--dw-*` tokens, which become `--ds-*` (DIW-919).
 
 ## Purpose
 

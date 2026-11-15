@@ -806,7 +806,7 @@ On 15–16 November 2026 the owner stated that the desktop window is one design 
 | DIW-896 | Proposed | Toolbar labels: the *Icon and text* / *Icon only* preference, and every toolbar control 36 high | 780 for its place in Settings | S |
 | DIW-897 | Proposed | Background setting: the backdrop cards, browsing for an image, validation, the local copy and its failure states | 893, 781, 898 (steps 1–3) | M |
 | DIW-898 | Proposed (design) | Design follow-ups: picked-image states, a picture icon, a decision on dim and blur, Dark boards for three Foundations pages, primitives for the accessibility-mode colours, overlapping parts, publish the library, align the Flows and Desktop App windows | — | M |
-| DIW-899 | Proposed (decision) | Decide the names and palette the code uses: the Figma library now carries a new brand name, palette and `--eg-*` code syntax; the repository says Diwan and `--dw-*`. The next token export follows whichever is decided | — | S |
+| DIW-899 | Decided by the owner, 16 November 2026 | Names the code uses: **neither name**. Code and configuration use neutral names and the product name lives in one brand configuration ([ADR-0022](adr/0022-product-name-in-one-place.md), proposed for its details). The design system file already uses `--ds-*` code syntax and neutral part names. The work is DIW-918–925 | — | S |
 
 ### Shell panels: notifications and the side workspace (16 November 2026)
 
@@ -839,3 +839,18 @@ On 16 November 2026 the owner noted that opening a project shows no navigation o
 | DIW-915 | Proposed | Workspace roll-ups on Home and the workspace overview that open a project's section | 914 | S |
 | DIW-916 | Proposed (documents) | Write the SEO specification for FR-112, or record the decision to drop it | 911 | S |
 | DIW-917 | Proposed (design) | Design follow-ups: the Sections setting, the project Overview, the switcher menu and flyout, counts, New tab at the project level, the App Shell boards, roll-up cards | — | M |
+
+### Neutral names (16 November 2026)
+
+On 16 November 2026 the owner stated that the product name is not final and must not appear in code or configuration: neutral names everywhere, and the name in one place, so that choosing the final name changes only the brand. This answers DIW-899. Today the name appears about 2,360 times in 374 code and configuration files. [ADR-0022](adr/0022-product-name-in-one-place.md) (proposed), [plan](superpowers/plans/2026-11-16-neutral-names.md). The design system file is done; **every code row is Proposed until the owner approves the plan**.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-918 | Proposed | `config/brand.json` and its schema: display name per language, CLI name, app id, URL scheme, data folder, database and Temporal names, Keychain service, domains | ADR-0022 accepted | S |
+| DIW-919 | Proposed | Tokens: `--dw-*` to `--ds-*` (about 2,020 uses), generator and Swift output regenerated | library published | M |
+| DIW-920 | Proposed | Packages: `@diwan/*` to `@repo/*` in eleven workspaces | — | M |
+| DIW-921 | Proposed | Environment variables: `DIWAN_*` to `APP_*` (about thirty), including `deploy/`, `infra/` and `.github/`; the server refuses old names | — | M |
+| DIW-922 | Proposed | System identifiers (product name, app id, URL scheme, data folder, database, Temporal, Keychain) read from the brand configuration | 918 | M |
+| DIW-923 | Proposed | Strings interpolate `{brand}`; feature terms in the glossary lose the name | 918 | M |
+| DIW-924 | Proposed | Governance check that fails on the name outside the brand configuration and documents; document file names; the rule in AGENTS.md and 16 §6 | 919–923 | S |
+| DIW-925 | Proposed (design) | When the name is chosen: the brand-name variables, the text layers that contain the name in a sentence, the brand pages and the other Figma files | — | S |

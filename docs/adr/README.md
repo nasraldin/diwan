@@ -39,3 +39,4 @@ ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. 
 |---|---|---|
 | [0020](0020-one-desktop-window-on-every-os.md) | One desktop window design on every operating system | Proposed |
 | [0021](0021-side-workspace-and-built-in-browser.md) | The side workspace hosts existing tools, and its browser is an isolated view | Proposed |
+| [0022](0022-product-name-in-one-place.md) | The product name lives in one place; code and configuration use neutral names | Proposed |

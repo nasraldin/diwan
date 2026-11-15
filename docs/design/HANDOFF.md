@@ -799,3 +799,20 @@ Same file, session and method; **nothing published** — publishing is the owner
 
 - Decide DIW-899 (names and palette) first if the library should publish under one name.
 - Publish from Figma's Assets panel. The 80-odd example windows and the guided-flow windows are frames, not parts, and do not publish.
+
+## Neutral names in the design system (2026-11-16)
+
+Same file, session and method; **nothing published**. Rule: [ADR-0022](../adr/0022-product-name-in-one-place.md); plan: DIW-918–925.
+
+### Done
+
+- Code syntax of all 323 variables is `var(--ds-…)` (was `var(--eg-…)`).
+- 161 part, variant and layer names no longer contain the product name: *Ask Assistant Button*, *Assistant Avatar*, `Sender=Assistant`, *Wallpaper · Waves*, *Theme · Default · Light* and *Dark*, and others. No part, variant, property, layer, style, variable or page name contains it now.
+- New variables in the Language collection: `brand/name` (per language), `brand/name-latin` and `brand/name-arabic`. 78 text layers that show exactly the name are bound to them; checked by screenshot that they render unchanged.
+
+### Not done, and why
+
+- 393 text layers contain the name inside a longer string (51 on the brand pages); a text layer cannot be bound in part. They change with one script when the name is chosen (DIW-925).
+- Twenty text properties default to the name; a property's default cannot be bound to a variable.
+- Two style descriptions and some part descriptions mention the name in prose.
+- The Figma file's own name, and the Desktop App, iOS & iPadOS and Mockups files.

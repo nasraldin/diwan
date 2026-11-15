@@ -4,7 +4,7 @@
 
 **Scope diagram:** none of its own. Where the choices are stored is in [settings](settings.md#where-each-setting-is-stored-and-enforced) (this device); the window itself is the Electron renderer and main process in [containers](../architecture/containers.md).
 
-**Names.** This page uses the repository's current names (Diwan, `--dw-*`). The Figma library has moved to the new brand name and writes `--eg-*` in its code syntax; DIW-899 settles which one the code uses before any token on this page is exported.
+**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--dw-*` tokens, which become `--ds-*` (DIW-919).
 
 ## Purpose
 
@@ -163,7 +163,7 @@ Stated by the owner on 15–16 November 2026:
 
 ## Open
 
-- **Names and palette** in code: DIW-899.
+- **Names** in code: decided by the owner on 16 November 2026 — neutral names, the product name in one place ([ADR-0022](../adr/0022-product-name-in-one-place.md)). The **palette** export follows the library as published (DIW-919).
 - **Dim and blur for *Your image*.** The library has no slider part, so the veil is fixed. A control is a later design task (DIW-898).
 - **States of a picked image** (replace, remove, refused file) are specified here and not yet drawn (DIW-898).
 - **A neutral control style** for Linux and Windows in place of the macOS-style dots: not asked for; one library part if it is.
