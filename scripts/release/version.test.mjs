@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { cutChangelog, nextVersion, releaseNotes } from "./version.mjs";
+import { assetFor, cutChangelog, nextVersion, releaseNotes } from "./version.mjs";
 
 describe("nextVersion", () => {
   it("takes the largest bump over every title since the last release", () => {
@@ -111,5 +111,20 @@ describe("releaseNotes", () => {
 
   it("says nothing about x64 when there is no x64 package", () => {
     assert.doesNotMatch(releaseNotes(cut, "0.2.0", "o/r", assets.slice(0, 1)), /x64 hardware/);
+  });
+});
+
+describe("assetFor", () => {
+  it("names each package's platform and CPU, and nothing else", () => {
+    assert.deepEqual(assetFor("app-0.1.0-macos-arm64.dmg"), {
+      name: "app-0.1.0-macos-arm64.dmg",
+      platform: "macOS",
+      arch: "arm64",
+    });
+    assert.equal(assetFor("app-0.1.0-windows-x64-setup.exe")?.platform, "Windows");
+    assert.equal(assetFor("app-0.1.0-linux-arm64.AppImage")?.platform, "Linux (AppImage)");
+    assert.equal(assetFor("app-0.1.0-linux-x64.deb")?.arch, "x64");
+    assert.equal(assetFor("app-0.1.0-windows-x64-setup.exe.blockmap"), null);
+    assert.equal(assetFor("latest-linux.yml"), null);
   });
 });

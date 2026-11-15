@@ -11,6 +11,7 @@ import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GIT } from "./git-path.mjs";
 import { checkChangelog } from "./pull-request.mjs";
+import { secretsOutsideRelease } from "./release-secrets.mjs";
 import { validatePolicy } from "./policy.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -499,6 +500,15 @@ for (const path of files) {
       report(`${path}:${line}`, `looks like ${kind}; remove it, and revoke it if it was real`);
     }
   }
+}
+
+// 11b. The signing secrets appear in the release workflow only (DIW-927).
+for (const message of secretsOutsideRelease(
+  files
+    .filter((path) => path.startsWith(".github/workflows/"))
+    .map((path) => ({ path, text: read(path) })),
+)) {
+  problems.push(message);
 }
 
 // 12. On a pull request (CI sets PR_TITLE, PR_BODY and PR_BASE, the base commit): a user-facing

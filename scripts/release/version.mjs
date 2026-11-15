@@ -85,3 +85,18 @@ export function releaseNotes(text, version, repo, assets) {
   lines.push(`Checksums: [SHA256SUMS.txt](${base}/SHA256SUMS.txt)`);
   return `${lines.join("\n")}\n`;
 }
+
+/** What a release file is for, from its name; null for anything that is not a package. */
+export function assetFor(name) {
+  const patterns = [
+    [/-macos-(arm64|x64)\.dmg$/, "macOS"],
+    [/-windows-(arm64|x64)-setup\.exe$/, "Windows"],
+    [/-linux-(arm64|x64)\.AppImage$/, "Linux (AppImage)"],
+    [/-linux-(arm64|x64)\.deb$/, "Linux (.deb)"],
+  ];
+  for (const [pattern, platform] of patterns) {
+    const match = pattern.exec(name);
+    if (match !== null) return { name, platform, arch: match[1] };
+  }
+  return null;
+}
