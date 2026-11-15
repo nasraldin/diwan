@@ -197,6 +197,13 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
   ]);
   if (overlay.status !== 0) throw new Error(`qemu-img create failed: ${String(overlay.stderr)}`);
   console.log(`e2e: installing ${expected.version} into ${name} (once)`);
+  // Interrupted mid-build (Ctrl-C, SIGTERM): the answer file goes before the process does.
+  const forgetAnswers = () => {
+    rmSync(answers, { recursive: true, force: true });
+    process.exit(130);
+  };
+  process.once("SIGINT", forgetAnswers);
+  process.once("SIGTERM", forgetAnswers);
   try {
     await provider.boot(name, [
       // The install media on NVMe: the firmware boots it, Setup reads it (windows-media.mjs).
@@ -277,10 +284,15 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
     console.log(`e2e: ${name} is ready (${elapsed()} in all)`);
   } catch (error) {
     await provider.stop(name).catch(() => undefined);
+    // The answer file can hold the owner's product key: it never outlives the build.
+    rmSync(answers, { recursive: true, force: true });
     // E2E_KEEP_FAILED=1 keeps it for a look (boot it with the provider, or qemu-img info).
     if (process.env.E2E_KEEP_FAILED === "1") console.error(`e2e: kept the failed image in ${dir}`);
     else rmSync(dir, { recursive: true, force: true });
     throw error;
+  } finally {
+    process.off("SIGINT", forgetAnswers);
+    process.off("SIGTERM", forgetAnswers);
   }
   rmSync(answers, { recursive: true, force: true });
   rmSync(media, { force: true });

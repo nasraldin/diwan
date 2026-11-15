@@ -62,9 +62,16 @@ async function copyIn(provider, vm, root, guest) {
   if (code !== 0) throw new Error("copying the working tree into the VM failed");
 }
 
-/** Boots `vm`, waits for it, and returns a stop-and-delete function. */
-async function start(provider, vm) {
+/**
+ * Boots `vm`, waits for it, and returns a stop-and-delete function. While it waits, `onBoot`
+ * holds one that kills the VM at once, so an interrupted boot leaves no VM running.
+ */
+async function start(provider, vm, onBoot = () => undefined) {
   const { child, isolated } = await provider.boot(vm);
+  onBoot(async () => {
+    child.kill("SIGKILL");
+    await provider.delete(vm);
+  });
   if (!isolated) {
     console.log(
       "e2e: the VM uses shared NAT and can reach this machine's network (Tart: set up Softnet, .github/runners/macos/README.md)",
@@ -166,7 +173,9 @@ async function inVm(root, choice, options) {
   process.once("SIGINT", onSignal);
   process.once("SIGTERM", onSignal);
   try {
-    stop = await start(provider, vm);
+    stop = await start(provider, vm, (early) => {
+      stop = early;
+    });
     await copyIn(provider, vm, root, guest);
     console.log(`e2e: running the desktop e2e in ${vm} (log: ${results}/e2e.log)`);
     const { code } = await provider.exec(vm, guest.runTests, {

@@ -188,6 +188,27 @@ function register(repo, name, labels) {
   return { id: runner.id, jit };
 }
 
+/** Offline runners of this guest a crash left registered (a runner that ran its job is gone). */
+function leftoverRunners(repo, prefix) {
+  const done = spawnSync(
+    "gh",
+    [
+      "api",
+      "--paginate",
+      `repos/${repo}/actions/runners`,
+      "--jq",
+      '.runners[] | select(.status == "offline") | "\\(.id) \\(.name)"',
+    ],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+  );
+  if (done.status !== 0) return [];
+  return done.stdout
+    .split("\n")
+    .map((line) => line.split(" "))
+    .filter(([id, name]) => id && name?.startsWith(prefix))
+    .map(([id, name]) => ({ id: Number(id), name }));
+}
+
 const unregister = (repo, id) =>
   spawnSync("gh", ["api", "-X", "DELETE", `repos/${repo}/actions/runners/${String(id)}`], {
     stdio: "ignore",
@@ -210,6 +231,11 @@ async function serve(guest) {
       log(`removing leftover ${old}`);
       await provider.delete(old);
     }
+  }
+
+  for (const old of leftoverRunners(repo, prefix)) {
+    log(`unregistering leftover runner ${old.name}`);
+    unregister(repo, old.id);
   }
 
   let current = null;
@@ -237,10 +263,11 @@ async function serve(guest) {
     }
     log(`starting ${vm} (runner ${String(registered.id)})`);
     current = { vm, runnerId: registered.id, child: null };
-    await provider.clone(base, vm);
-    const { child } = await provider.boot(vm);
-    current.child = child;
     try {
+      // Inside the try: a failed clone or boot (a full disk) still unregisters the runner.
+      await provider.clone(base, vm);
+      const { child } = await provider.boot(vm);
+      current.child = child;
       await provider.waitReady(vm);
       const done = await provider.exec(vm, startScript(guest), {
         input: Readable.from([`${registered.jit}\n`]),

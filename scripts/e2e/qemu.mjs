@@ -169,7 +169,8 @@ export function qemuProvider({
   const exited = (name) =>
     new Promise((resolve) => {
       const child = machines.get(name);
-      if (child === undefined || child.exitCode !== null) resolve();
+      // A child killed by a signal has a signalCode and no exitCode.
+      if (child === undefined || child.exitCode !== null || child.signalCode !== null) resolve();
       else child.once("exit", () => resolve());
     });
 
@@ -275,11 +276,23 @@ export function qemuProvider({
       clearTimeout(timer);
       return { code: 0 };
     },
-    /** Waits for the machine to power itself off (image builders), up to `timeoutMs`. */
+    /**
+     * Waits for the machine to power itself off (image builders). After `timeoutMs` it is killed
+     * and this throws: a half-built disk must not be used.
+     */
     async waitExit(name, timeoutMs) {
-      const timer = setTimeout(() => machines.get(name)?.kill("SIGKILL"), timeoutMs);
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        machines.get(name)?.kill("SIGKILL");
+      }, timeoutMs);
       await exited(name);
       clearTimeout(timer);
+      if (timedOut) {
+        throw new Error(
+          `${name} did not power off in ${String(Math.round(timeoutMs / 60_000))} min`,
+        );
+      }
       return machines.get(name)?.exitCode ?? null;
     },
     /** Boots the machine headless; `extra` adds QEMU arguments (the image builders use it). */

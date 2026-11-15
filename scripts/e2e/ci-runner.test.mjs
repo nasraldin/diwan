@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { CI_GUESTS, prepareScript, startScript } from "./ci-runner.mjs";
 
 describe("CI runner guests", () => {
-  it("pins every download by SHA-256 to its GitHub release", () => {
+  it("records a SHA-256 and a GitHub release URL for every download (the values are the publishers')", () => {
     for (const guest of Object.values(CI_GUESTS)) {
       for (const pin of [...Object.values(guest.runner), ...Object.values(guest.git ?? {})]) {
         assert.match(pin.sha256, /^[0-9a-f]{64}$/);
@@ -28,7 +28,17 @@ describe("CI runner guests", () => {
     const windows = prepareScript("windows", "aarch64");
     assert.ok(windows.includes(CI_GUESTS.windows.git.aarch64.sha256));
     assert.ok(windows.includes(CI_GUESTS.windows.runner.aarch64.sha256));
-    assert.ok(windows.indexOf("Get-FileHash") < windows.indexOf("Start-Process $git"));
+    // Fetch refuses a file whose hash differs, and each download goes through it with its pin.
+    assert.match(
+      windows,
+      /\(Get-FileHash \$file -Algorithm SHA256\)\.Hash\.ToLower\(\) -ne \$sha\) \{ throw /,
+    );
+    const { git, runner } = CI_GUESTS.windows;
+    const fetchGit = `Fetch "${git.aarch64.url}" "${git.aarch64.sha256}"`;
+    const fetchRunner = `Fetch "${runner.aarch64.url}" "${runner.aarch64.sha256}"`;
+    assert.ok(windows.indexOf(fetchGit) !== -1);
+    assert.ok(windows.indexOf(fetchGit) < windows.indexOf("Start-Process $git"));
+    assert.ok(windows.indexOf(fetchRunner) < windows.indexOf("Expand-Archive"));
     assert.ok(windows.includes("PathOption=CmdTools"));
     const linux = prepareScript("linux", "x86_64");
     assert.ok(linux.includes(`${CI_GUESTS.linux.runner.x86_64.sha256}  runner.tar.gz`));

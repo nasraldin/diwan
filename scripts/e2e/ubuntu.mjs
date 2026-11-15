@@ -206,7 +206,9 @@ export async function ensureUbuntu(provider) {
     }),
     "vendor-data": "",
   });
-  // The image folder must exist under its final name for the provider to boot it.
+  // The image folder must exist under its final name for the provider to boot it. An
+  // interrupted earlier build may have left one there, without its `ready` file.
+  rmSync(dir, { recursive: true, force: true });
   renameSync(building, dir);
   try {
     await provider.boot(name, [
