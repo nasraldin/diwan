@@ -88,3 +88,4 @@ Each event has one template with locale variants (`en`, `ar`). *Planned ([21 §7
 - Desktop: right-hand panel (collapsible), tabs **Needs you · Updates · Info**, grouped by thread, keyboard navigation (`J/K`, `A` approve, `D` deny, `E` mark done).
 - iOS: Inbox tab with the same tabs, swipe actions, batch approve for low-risk.
 - Web: same as desktop panel; full-screen on narrow widths.
+- *Proposed 16 November 2026, not approved:* archived and cleared states, and the rule that a waiting approval or question is never archived or cleared ([shell panels](platform/shell-panels.md#mark-read-archive-clear), DIW-903).

@@ -4,6 +4,8 @@
 
 **Purpose:** run any command, anywhere in Diwan, in the owner's own shell.
 
+> **Open (16 November 2026):** the proposed side workspace has a Terminal tab and can dock along the bottom of the page. Whether this page's bottom panel becomes that layout is decided in DIW-900 ([shell panels › Open](../platform/shell-panels.md#open)). This page is unchanged until then.
+
 **Where:** a panel docked at the bottom of whatever page is open; it is not a page of its own. It pushes the page's content up and never covers the page's own controls. Its settings are a section of Settings ([S09](S09-settings.md)).
 
 ## Layout

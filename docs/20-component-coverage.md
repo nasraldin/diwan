@@ -202,3 +202,109 @@ Known gaps, each recorded where it was found:
 - **Chart parts have sample shapes and no text properties.** Where a screen needs a chart of real data (Activity weekly and cumulative), it is drawn in place with theme colours and library text styles.
 - Settings Modal and Sheet are not applied to the frames drawn before them.
 
+## Desktop window and appearance parts (15–16 November 2026)
+
+Added to the unpublished design system file while cleaning it for publication and drawing the desktop window ([specification](platform/desktop-window.md), [design handoff](design/HANDOFF.md#desktop-window-backdrop-and-appearance-controls-2026-11-16)). Nothing here is in code.
+
+New parts:
+
+| Part | Page | Node | Variants | For |
+|---|---|---|---|---|
+| Window Backdrop | App Shell | `599:4622` | 8 | Style Glow, Wallpaper, Image, Plain × Direction. The artwork behind every desktop window |
+| Backdrop Card | Foundations · Themes & accents | `610:2193` | 18 | A choice in the background picker: Glow, Waves, Your image, Plain (each selected or not) and Browse, LTR and RTL |
+| Window Controls | App Shell | `563:2954` | 2 | The one set of window controls, LTR and RTL. Used by Sidebar and by every example window |
+| Tray Menu | App Shell | `563:3350` | 2 | The tray or menu-bar menu, LTR and RTL |
+
+Changed parts:
+
+| Part | Node | Change |
+|---|---|---|
+| Toolbar Search | `83:1026` | New `Display` (Icon and text, Icon only); 36 high (was 40); default placeholder "Search or ask…" / «ابحث أو اسأل…» |
+| Pause Button | `83:1047` | New `Display`; icon 16 (was 14); gap 8 (was 6) |
+| Ask Diwan Button | `83:1070` | New `Display`; 36 high (was 34). The part is named *Ask Ergonda Button* in the file |
+| Sidebar | `200:3667` | Its window controls are now Window Controls instances |
+| Theme Option Card | `137:1680` | Selected radio matches the Radio part: accent circle with a centred dot |
+| Theme Card, Accent Swatch | `337:42430`, `337:42439` | Moved from *Parts* to *Foundations · Themes & accents* |
+| Checkbox (with label) | `332:42508` | Renamed **Checkbox Field**; the bare control on Inputs & Controls keeps the name Checkbox |
+| iOS and Android parts | — | Every iOS part is `iOS/…`; Android parts are `Android/…` (were `And/…`) |
+
+Removed: the per-system *Window Title Bar* part and the Windows and Linux variants of Window Controls and Tray Menu, drawn on 14–15 November and rejected by the owner ([ADR-0020](adr/0020-one-desktop-window-on-every-os.md)).
+
+New variables and styles: `glow/iris`, `glow/teal`, `glow/rose`, `backdrop/scrim`, sixteen `wallpaper/*` colours ([values](platform/desktop-window.md#tokens)); effect styles *Shadow/Accent*, *Shadow/Pressed*, *Glass/Bar*, *Blur/Ambient*, *Blur/Soft*.
+
+Example frames (section `563:2919`, 20 windows): icon and text, icon only, wallpaper backdrop, sidebar collapsed and full screen, each in EN·Light, AR·Light, EN·Dark, AR·Dark. Appearance panel (section `610:2036`): the same four variants.
+
+Known gaps, recorded as DIW-898:
+
+- *Your image* shows a gradient placeholder: the Figma API used cannot place a picture. Its replace, remove and refused states are not drawn.
+- No Slider part, so no dim or blur control; no picture icon in the icon set.
+- Foundations · Icons, Tokens and Bilingual & RTL have a Light board only.
+- About 60 colour-vision and high-contrast values are raw in the Color collection, with no primitives behind them. *Shadow/Accent* is fixed at the default accent.
+- Parts that may overlap and were not merged: Theme Card and Theme Option Card; Colour Swatch and Accent Swatch; Settings Row and Settings Control Row; Composer and Composer With Controls; Language Switch and Locale Trigger.
+- The eight guided-flow windows on the Flows page start their toolbar at x 304, not the documented 296.
+
+## Shell panel parts (16 November 2026)
+
+Added to the unpublished design system file for the notifications panel and the side workspace ([specification](platform/shell-panels.md), [design handoff](design/HANDOFF.md#shell-panels-notifications-and-the-side-workspace-2026-11-16)). Nothing here is in code.
+
+New parts, all on App Shell:
+
+| Part | Node | Variants | For |
+|---|---|---|---|
+| Toolbar Icon Button | `614:7164` | 12 | Kind Notifications, Side workspace, Sidebar × State Default, Active × Direction; boolean *Unread* for the count badge. 36 × 36, icon 16 |
+| Workspace Tab | `614:7197` | 4 | Selected or not × Direction; label (EN, AR) and icon are properties. 28 high, icon 14 |
+| Tool Tile | `614:7222` | 6 | State Default, Hover, Focus × Direction; label and icon are properties. 88 high, fills its row |
+| Notifications Panel | `614:7711` | 4 | State Default, Empty × Direction. 400 × 884, resizable to 560 |
+| Side Workspace | `615:8587` | 8 | View New tab, Browser, Terminal, Changes × Direction. 560 × 884; resizable; also used along the bottom, in full view and in its own window |
+| Panel Resize Handle | `625:20154` | 6 | State Default, Hover, Dragging × Orientation Vertical, Horizontal |
+
+New icons on Foundations · Icons: Expand `627:254`, Collapse `627:259`, New Window `627:264`, Panel Bottom `630:254`.
+
+Changed parts:
+
+| Part | Node | Change |
+|---|---|---|
+| Sidebar | `200:3667` | Its show and hide control is a Toolbar Icon Button (Kind=Sidebar). The eight guided-flow windows on Flows use the same. New `Level` (Workspace, Project): eight variants, Level × Mode × Direction; the project level has a back row, the project as switcher, and sections in groups ([project navigation](platform/project-navigation.md)) |
+| Diff Line | `86:1006` | Code never wraps: one line, clipped. The Context variant is a fixed 22 high like Add and Del |
+| Skeleton (Shape=Row) | — | Its bars shrink in a narrow container; their earlier widths are the maximum |
+| Notifications Panel, Empty | `614:7711` | The Inbox count is hidden |
+
+Project navigation adds eight windows to the same section (*Project sidebar*, expanded and collapsed), 88 in all.
+
+Example frames (section `563:2919`, 60 more windows, 80 before the project windows), each in EN·Light, AR·Light, EN·Dark, AR·Dark: notifications open, all caught up, wide (560); side workspace on New tab, Browser, Terminal, Changes; with the sidebar collapsed; narrow (400) and wide (640) with the handle; along the bottom; full view; own window (960 × 720); full screen with each panel. Boards: *Shell panels · Light* `614:7129` and *Shell panels · Dark* `620:11852`.
+
+Known gaps, recorded as DIW-910:
+
+- The browser's loading, failed, certificate, refused and crashed states are not drawn. Its page is a skeleton placeholder.
+- No confirmation for *Clear all*; no "no longer available" item; the too-narrow behaviour is not drawn.
+- Toolbar Icon Button has no hover, pressed, focus or disabled look; Workspace Tab has no hover or focus; many tabs are not drawn.
+- The five workspace views, Files, Editor, Database, Review and Runs are tiles with no view behind them.
+- Along the bottom only the Terminal view is drawn.
+- The notifications header still has the earlier open-externally button; the Assistant tab is not drawn at the resized widths.
+- *Mark all read* (heading) and *Mark all as read* (menu) are two wordings of one action.
+- The Mockups and Desktop App files still show the earlier sidebar toggle and the S06 rail.
+
+## Final audit before publishing (16 November 2026)
+
+A last pass over every page of the design system file ([design handoff](design/HANDOFF.md#final-audit-before-publishing-2026-11-16)). Nothing here is in code.
+
+| Change | Where | Detail |
+|---|---|---|
+| Third-party marks follow the colour mode | Variable `brand/appearance` in the Color collection (Light or Dark per mode); all 544 `Brand/*` instances bind their `Appearance` to it | Before, 358 of 380 marks used the light version wherever they were, so a dark mark such as GitHub's disappeared on dark surfaces |
+| Registry Item | `116:208` | The kind chip has an icon: Skill, Rule, Command from the icon set; MCP uses the MCP mark |
+| Assistant Header | `87:1003` | The provider line shows the provider's mark (Quick and Deep) |
+| Setup Wizard, step 4 | `467:1760` | Summary rows: the GitHub mark, a folder icon and an agent icon before each label; the Claude Code and Codex marks beside the agents |
+| iOS/Live Activity | `93:1209` | The activity line shows the provider's mark |
+| Notifications ⋯ menu | App Shell, both boards | *Archive all* and *Clear all* have icons, like the other two items |
+| Icons | Foundations · Icons | New: Archive, Trash (with Expand, Collapse, New Window, Panel Bottom: 110 icons) |
+| App Shell · Light | section `463:6191` | Resized to contain its board |
+
+Audit results: no stray layer at page level, no overlapping section or board, no item outside its section, no broken instance, no part without a description, no duplicate part name, on any page.
+
+Left as they are, on purpose:
+
+- **Chart legends** (Legend Item, used by Bar Chart, Line Chart, Chart Frame, Chart Tooltip) name Claude and Codex with a colour key only. The key is what ties a label to its series; a mark there needs three swap properties on Legend Item (DIW-898).
+- **Sentences** that mention a provider (notification titles and bodies, push notifications, the task card's handoff line) keep their severity or status icon; a mark inside prose is not added.
+- **iOS/Dynamic Island** is too small for a second mark.
+- 488 of the 498 third-party marks are not used by any part. They are the catalogue the product draws from, not dead layers.
+- Eleven `Brand/*` paint styles and the *Blur/Soft* effect style are not applied to any layer; they are the brand palette as styles and are kept for publishing.
