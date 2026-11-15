@@ -3,16 +3,24 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { type Server, createServer } from "node:http";
+import { platform } from "node:os";
 import { join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { emptyDataDir } from "../../test/helpers.js";
 import { VENDOR, VENDOR_PLATFORMS } from "./manifest.js";
-import { VendorChecksumError, ensureArchive } from "./vendor.js";
+import { VendorChecksumError, ensureArchive, vendoredPath } from "./vendor.js";
 
 let server: Server;
 let base = "";
+let zip: Buffer | undefined;
+let zipSha256 = "";
+/**
+ * Windows packages are built on Windows (docs/superpowers/plans/2026-11-14-desktop-platforms-and-
+ * e2e-vms.md), whose `tar.exe` is bsdtar like macOS's; GNU tar on Linux reads gzip, not zip.
+ */
+const BSDTAR = platform() !== "linux";
 let archive: Buffer;
 let sha256 = "";
 const PROGRAM = "#!/bin/sh\necho tool 1.0\n";
@@ -30,10 +38,21 @@ beforeAll(async () => {
       else reject(new Error("tar", { cause: error }));
     });
   });
+  // The same program as a zip, as Node.js ships for Windows (bsdtar writes zip; GNU tar does not).
+  if (BSDTAR) {
+    await new Promise<void>((resolve, reject) => {
+      execFile("tar", ["-a", "-cf", join(source, "tool.zip"), "-C", source, "pkg"], (error) => {
+        if (error === null) resolve();
+        else reject(new Error("tar zip", { cause: error }));
+      });
+    });
+    zip = await readFile(join(source, "tool.zip"));
+    zipSha256 = createHash("sha256").update(zip).digest("hex");
+  }
   archive = await readFile(file);
   sha256 = createHash("sha256").update(archive).digest("hex");
-  server = createServer((_request, response) => {
-    response.end(archive);
+  server = createServer((request, response) => {
+    response.end(request.url === "/tool.zip" && zip !== undefined ? zip : archive);
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -59,6 +78,18 @@ describe("ensureArchive", () => {
       });
     });
     expect(output).toBe("tool 1.0\n");
+    expect(await readdir(join(binary, ".."))).toEqual(["tool"]);
+  });
+
+  it.skipIf(!BSDTAR)("extracts a zip too, as Node.js ships for Windows", async () => {
+    const binary = join(await emptyDataDir(), "tool", "1.0", "win32-x64", "tool");
+    await ensureArchive(binary, {
+      url: `${base}/tool.zip`,
+      sha256: zipSha256,
+      member: "pkg/bin/tool",
+      programSha256,
+    });
+    expect(await readFile(binary, "utf8")).toBe(PROGRAM);
     expect(await readdir(join(binary, ".."))).toEqual(["tool"]);
   });
 
@@ -108,6 +139,19 @@ describe("manifest", () => {
         expect(entry.url).toMatch(/^https:\/\//);
         expect(entry.url).toContain(tool.version);
       }
+    }
+  });
+
+  it("names Windows programs with .exe, wherever they are vendored from", () => {
+    expect(vendoredPath("/v", "node", "win32-arm64")).toBe(
+      join("/v", "node", VENDOR.node.version, "win32-arm64", "node.exe"),
+    );
+    expect(vendoredPath("/v", "temporal", "win32-x64")).toMatch(/temporal\.exe$/);
+    expect(vendoredPath("/v", "temporal", "linux-x64")).toMatch(/temporal$/);
+    for (const tool of Object.values(VENDOR)) {
+      expect(tool.archives["win32-x64"].member).toMatch(/\.exe$/);
+      expect(tool.archives["win32-arm64"].member).toMatch(/\.exe$/);
+      expect(tool.archives["linux-arm64"].member).not.toMatch(/\.exe$/);
     }
   });
 

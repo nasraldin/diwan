@@ -7,7 +7,14 @@
  * refused. To upgrade, change the version, URLs and both checksums together.
  */
 
-export const VENDOR_PLATFORMS = ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64"] as const;
+export const VENDOR_PLATFORMS = [
+  "darwin-arm64",
+  "darwin-x64",
+  "linux-x64",
+  "linux-arm64",
+  "win32-x64",
+  "win32-arm64",
+] as const;
 export type VendorPlatform = (typeof VENDOR_PLATFORMS)[number];
 
 export interface VendorArchive {
@@ -25,7 +32,7 @@ export interface VendorArchive {
 
 export interface VendorTool {
   version: string;
-  /** File name of the program once extracted. */
+  /** File name of the program once extracted (`.exe` is added on Windows). */
   binary: string;
   archives: Readonly<Record<VendorPlatform, VendorArchive>>;
 }
@@ -34,7 +41,7 @@ const TEMPORAL_VERSION = "1.10.0";
 const temporal = (platform: string, sha256: string, programSha256: string): VendorArchive => ({
   url: `https://github.com/temporalio/cli/releases/download/v${TEMPORAL_VERSION}/temporal_cli_${TEMPORAL_VERSION}_${platform}.tar.gz`,
   sha256,
-  member: "temporal",
+  member: platform.startsWith("windows_") ? "temporal.exe" : "temporal",
   programSha256,
 });
 
@@ -44,6 +51,13 @@ const node = (platform: string, sha256: string, programSha256: string): VendorAr
   url: `https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-${platform}.tar.gz`,
   sha256,
   member: `node-v${NODE_VERSION}-${platform}/bin/node`,
+  programSha256,
+});
+/** Windows builds of Node.js come as a zip only, with `node.exe` at the top of the folder. */
+const nodeWindows = (platform: string, sha256: string, programSha256: string): VendorArchive => ({
+  url: `https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-${platform}.zip`,
+  sha256,
+  member: `node-v${NODE_VERSION}-${platform}/node.exe`,
   programSha256,
 });
 
@@ -72,6 +86,16 @@ export const VENDOR = {
         "linux_arm64",
         "6e526d2f089bf5acead2129f1f63e303b848410d5d9d86b9255359dcea6eaaa8",
         "1d08e4e0ec7ce5397681aefe14a4ee9b738a56ca974974bfaf5a18ea922c0bc5",
+      ),
+      "win32-x64": temporal(
+        "windows_amd64",
+        "08dc600ed4e6ed3ecd9ffc135ac8834c679a96275a5709acfa4034e1b42ad8db",
+        "4cfd15f9753eb6aa47ca2af00467c087f4afc389c650b0b50a40982656057075",
+      ),
+      "win32-arm64": temporal(
+        "windows_arm64",
+        "a37f82cdc77d8eddddd1ce94cf1d200918b2b34fc4bbe9fdda2c37572cacf431",
+        "a8752e3a1624de3db16aa2fb135bc045d7aa6549492b08ad5d4fc844395bd97f",
       ),
     },
   },
@@ -102,6 +126,16 @@ export const VENDOR = {
         "linux-arm64",
         "439e9c438acdf6a6ffe47418da709153d66c4bed812e30a473faacb107dd2791",
         "66f4a883c880ef336276e7730c01cbae2b92fb8e6a51f7371f920599cac824b7",
+      ),
+      "win32-x64": nodeWindows(
+        "win-x64",
+        "dcc60d59a0746999f99064a01c020445d54d84228c691cdbf25b49ac3b59150a",
+        "14319838b3f355e0398c13569a90270bce4fc68f25189f58c59b03dadae0e6d5",
+      ),
+      "win32-arm64": nodeWindows(
+        "win-arm64",
+        "a9427139595156ef484e1fb08957676e09d4232368dd1743a2a9f93f3d241b14",
+        "4c9baa047c4ae555050179f25a63153f1c962af32e2aad97735fb550750c5e7a",
       ),
     },
   },

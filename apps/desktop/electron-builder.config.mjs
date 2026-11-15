@@ -1,60 +1,132 @@
-// electron-builder (docs/13 §1 Packaging): the macOS app with the embedded control plane.
-// `pnpm turbo run package --filter @diwan/desktop` builds, vendors and runs this. docs/03 §2.7b has the layout.
+// electron-builder (docs/13 §1 Packaging): the desktop app with the embedded control plane, for
+// macOS (`--mac`), Linux (`--linux`: AppImage and .deb) and Windows (`--win`: NSIS installer), each
+// for x64 and arm64. `pnpm turbo run package --filter @diwan/desktop` builds, vendors and runs this
+// for macOS; `package:linux` and `package:win` for the others. A Windows package is built on
+// Windows (DIW-888). docs/03 §2.7b has the layout.
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { postgresBinaries } from "./dist/control-plane/postgres.js";
+import { postgresBinaries, postgresPackage } from "./dist/control-plane/postgres.js";
 import { withEntitlementsPerFile } from "./dist/packaging/entitlements.js";
 import { appEntitlementsPlist, packagedPasskeys, passkeyBuild } from "./dist/packaging/passkeys.js";
 import { minimumMacOS } from "./dist/packaging/macho.js";
 import { VENDOR } from "./dist/vendor/manifest.js";
 import { ensureVendored } from "./dist/vendor/vendor.js";
 
-/** electron-builder's own signer (@electron/osx-sign with retries), wrapped below. */
-const { sign } = createRequire(createRequire(import.meta.url).resolve("electron-builder"))(
-  "app-builder-lib/out/codeSign/macCodeSign.js",
-);
+/** The OS this run packages for, from electron-builder's own flag (`--mac` when none is given). */
+const TARGET = process.argv.includes("--linux")
+  ? "linux"
+  : process.argv.includes("--win")
+    ? "win"
+    : "mac";
+/** Node's name for that OS, as the vendor folders and the Postgres packages use it. */
+const NODE_OS = { mac: "darwin", linux: "linux", win: "win32" }[TARGET];
+const ARCHS = ["x64", "arm64"];
+// The product's name and bundle ID are values, kept only here: file and executable names derive
+// from them, so a rename changes these two lines.
+const PRODUCT_NAME = "Diwan";
+const APP_ID = "io.github.nasraldin.diwan";
+const FILE_NAME = PRODUCT_NAME.toLowerCase();
 
-// A certificate without its name would silently give an ad-hoc build: refuse instead.
-if (process.env["CSC_LINK"] && !process.env["CSC_NAME"]) {
-  throw new Error("CSC_LINK is set without CSC_NAME: name the Developer ID identity to sign with");
-}
-const identity = process.env["CSC_NAME"] ?? "-";
-
-// The vendored programs (checked against their pinned SHA-256; a stale or altered copy fails
-// here, before anything is signed) and Postgres set the lowest macOS the app runs on.
+// The vendored programs for both architectures (checked against their pinned SHA-256; a stale or
+// altered copy fails here, before anything is packaged).
 const vendorRoot = fileURLToPath(new URL("vendor/", import.meta.url));
 const programs = await Promise.all(
-  Object.keys(VENDOR).map((tool) => ensureVendored(vendorRoot, tool)),
+  Object.keys(VENDOR).flatMap((tool) =>
+    ARCHS.map((arch) => ensureVendored(vendorRoot, tool, `${NODE_OS}-${arch}`)),
+  ),
 );
-const minimumSystemVersion = await minimumMacOS([...programs, postgresBinaries().postgres]);
 
-// Passkeys (Touch ID, optional iCloud Keychain passkeys) only in a build the owner signs with
-// a provisioning profile; otherwise the app has password and recovery codes only
-// (src/packaging/passkeys.ts, docs/14 §3).
-const APP_ID = "io.github.nasraldin.diwan";
-const passkeys = passkeyBuild(process.env, APP_ID);
-let appEntitlements;
-if (passkeys !== null) {
-  appEntitlements = join(mkdtempSync(join(tmpdir(), "diwan-entitlements-")), "app.plist");
-  writeFileSync(appEntitlements, appEntitlementsPlist(passkeys));
+// Postgres comes from node_modules (`@embedded-postgres/<os>-<arch>`, Windows: windows-x64 for
+// both, emulated on Arm). A package without it would only fail when the owner starts it.
+const embedded = createRequire(createRequire(import.meta.url).resolve("embedded-postgres"));
+const postgresPackages = [...new Set(ARCHS.map((arch) => postgresPackage(NODE_OS, arch).name))];
+for (const name of postgresPackages) {
+  try {
+    embedded.resolve(name);
+  } catch {
+    throw new Error(
+      `${name} is not installed: run pnpm install --cpu=x64 --cpu=arm64 before packaging for ${TARGET}`,
+    );
+  }
 }
 
-/** `vendor/<tool>/<version>/darwin-<arch>/` → `Contents/Resources/vendor/…`, where vendorRoot() looks. */
+/** `vendor/<tool>/<version>/<os>-<arch>/` → `resources/vendor/…`, where vendorRoot() looks. */
 const vendored = Object.entries(VENDOR).map(([tool, spec]) => ({
-  from: `vendor/${tool}/${spec.version}/darwin-\${arch}`,
-  to: `vendor/${tool}/${spec.version}/darwin-\${arch}`,
+  from: `vendor/${tool}/${spec.version}/${NODE_OS}-\${arch}`,
+  to: `vendor/${tool}/${spec.version}/${NODE_OS}-\${arch}`,
 }));
+
+/** Only this package's own Postgres build goes in; the others are the wrong OS or CPU. */
+const postgresFiles =
+  TARGET === "win"
+    ? ["!node_modules/@embedded-postgres/!(windows-x64)/**"]
+    : [`!node_modules/@embedded-postgres/!(${NODE_OS}-\${arch})/**`];
+
+/** macOS only: signing with per-program entitlements, passkeys and the lowest macOS. */
+async function macOptions() {
+  /** electron-builder's own signer (@electron/osx-sign with retries), wrapped below. */
+  const { sign } = createRequire(createRequire(import.meta.url).resolve("electron-builder"))(
+    "app-builder-lib/out/codeSign/macCodeSign.js",
+  );
+  // A certificate without its name would silently give an ad-hoc build: refuse instead.
+  if (process.env["CSC_LINK"] && !process.env["CSC_NAME"]) {
+    throw new Error(
+      "CSC_LINK is set without CSC_NAME: name the Developer ID identity to sign with",
+    );
+  }
+  const identity = process.env["CSC_NAME"] ?? "-";
+  // Passkeys (Touch ID, optional iCloud Keychain passkeys) only in a build the owner signs with
+  // a provisioning profile; otherwise the app has password and recovery codes only
+  // (src/packaging/passkeys.ts, docs/14 §3).
+  const passkeys = passkeyBuild(process.env, APP_ID);
+  let appEntitlements;
+  if (passkeys !== null) {
+    appEntitlements = join(mkdtempSync(join(tmpdir(), "app-entitlements-")), "app.plist");
+    writeFileSync(appEntitlements, appEntitlementsPlist(passkeys));
+  }
+  return {
+    passkeys,
+    mac: {
+      target: [{ target: "dir" }],
+      category: "public.app-category.developer-tools",
+      // Highest `minos` of the vendored programs and Postgres (Node.js 26: 13.5), so an older
+      // macOS gets Apple's "not supported" message instead of a control plane that cannot start.
+      minimumSystemVersion: await minimumMacOS([...programs, postgresBinaries().postgres]),
+      // Every Mach-O in the bundle (Electron, the vendored Node.js and Temporal CLI, Postgres and
+      // its libraries) is signed with the hardened runtime and its own entitlements. Without
+      // CSC_NAME the signature is ad-hoc (no Team ID); the owner's Developer ID build sets
+      // CSC_NAME and notarises (docs/14 §5).
+      identity,
+      hardenedRuntime: true,
+      // Each program signed with only its own entitlements (src/packaging/entitlements.ts).
+      sign: withEntitlementsPerFile(sign, {
+        adHoc: identity === "-",
+        plistDir: fileURLToPath(new URL("build/entitlements/", import.meta.url)),
+        ...(appEntitlements === undefined ? {} : { appEntitlements }),
+      }),
+      ...(passkeys === null ? {} : { provisioningProfile: passkeys.provisioningProfile }),
+      notarize: false,
+    },
+  };
+}
+
+const mac = TARGET === "mac" ? await macOptions() : { passkeys: null };
 
 /** @type {import("electron-builder").Configuration} */
 export default {
   appId: APP_ID,
   // Read by the app at start (src/main/relying-party.ts): the RP ID and the Touch ID keychain group.
-  extraMetadata: { diwan: packagedPasskeys(passkeys) },
-  productName: "Diwan",
+  extraMetadata: {
+    diwan: packagedPasskeys(mac.passkeys),
+    // Linux: the window's app id (Wayland) and WM_CLASS name the .desktop entry, so the dock
+    // shows the app's own icon and groups its windows.
+    desktopName: `${FILE_NAME}.desktop`,
+  },
+  productName: PRODUCT_NAME,
   directories: { output: "release", buildResources: "build" },
   // Compiled main, preload, guard and renderer page; sources, tests and vendor/ stay out.
   // The workspace packages are copied whole; keep only what their `files` publish.
@@ -67,6 +139,7 @@ export default {
     // Build logs and caches.
     "!node_modules/@diwan/*/{.turbo,coverage}/**",
     "!**/*.{log,tsbuildinfo}",
+    ...postgresFiles,
   ],
   extraResources: vendored,
   asar: true,
@@ -89,25 +162,28 @@ export default {
     // privileges Chromium gives file:// (docs/03 §2.7b).
     grantFileProtocolExtraPrivileges: false,
   },
-  mac: {
-    target: [{ target: "dir" }],
-    category: "public.app-category.developer-tools",
-    // Highest `minos` of the programs above (Node.js 26: 13.5), so an older macOS gets Apple's
-    // "not supported" message instead of a control plane that cannot start.
-    minimumSystemVersion,
-    // Every Mach-O in the bundle (Electron, the vendored Node.js and Temporal CLI, Postgres and
-    // its libraries) is signed with the hardened runtime and its own entitlements. Without
-    // CSC_NAME the signature is ad-hoc (no Team ID); the owner's Developer ID build sets CSC_NAME
-    // and notarises (docs/14 §5).
-    identity,
-    hardenedRuntime: true,
-    // Each program signed with only its own entitlements (src/packaging/entitlements.ts).
-    sign: withEntitlementsPerFile(sign, {
-      adHoc: identity === "-",
-      plistDir: fileURLToPath(new URL("build/entitlements/", import.meta.url)),
-      ...(appEntitlements === undefined ? {} : { appEntitlements }),
-    }),
-    ...(passkeys === null ? {} : { provisioningProfile: passkeys.provisioningProfile }),
-    notarize: false,
+  ...(TARGET === "mac" ? { mac: mac.mac } : {}),
+  linux: {
+    target: [
+      { target: "AppImage", arch: ARCHS },
+      { target: "deb", arch: ARCHS },
+    ],
+    category: "Development",
+    executableName: FILE_NAME,
+    // One name pattern for every Linux artefact: <name>-<version>-linux-<arch>.<AppImage|deb>.
+    artifactName: `${FILE_NAME}-\${version}-linux-\${arch}.\${ext}`,
+    maintainer: "Nasr Aldin <ns@nasraldin.com>",
+  },
+  win: {
+    target: [{ target: "nsis", arch: ARCHS }],
+    artifactName: `${FILE_NAME}-\${version}-windows-\${arch}-setup.\${ext}`,
+  },
+  nsis: {
+    // One installer per CPU (no combined installer carrying both).
+    buildUniversalInstaller: false,
+    // Per-user install, no administrator prompt; the owner chooses the folder.
+    oneClick: false,
+    perMachine: false,
+    allowToChangeInstallationDirectory: true,
   },
 };

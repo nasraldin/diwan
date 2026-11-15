@@ -260,8 +260,8 @@ Plain Node (no Electron import); the Electron main process (`src/main`) only pas
 |---|---|---|
 | `app.asar` | Electron main process, preload, renderer page | Read by Electron only |
 | `app.asar.unpacked/dist/control-plane/` | The control plane, the guard | The vendored Node.js runs the guard; it cannot read an asar |
-| `app.asar.unpacked/node_modules/` | `@diwan/server` and its dependencies, `@embedded-postgres/darwin-<arch>` | The vendored Node.js runs the API; spawn(2) runs Postgres |
-| `vendor/<tool>/<version>/darwin-<arch>/` | Node.js, Temporal CLI (§2.7a) | `vendorRoot()` when packaged |
+| `app.asar.unpacked/node_modules/` | `@diwan/server` and its dependencies, the package's own `@embedded-postgres/<os>-<arch>` (Windows: `windows-x64` on both CPUs) | The vendored Node.js runs the API; spawn(2) runs Postgres |
+| `vendor/<tool>/<version>/<os>-<arch>/` (`darwin`, `linux`, `win32`; `.exe` on Windows) | Node.js, Temporal CLI (§2.7a) | `vendorRoot()` when packaged |
 
 - The main process maps each path it hands to another program from `app.asar/…` to `app.asar.unpacked/…` (`unpackedPath`); runs from source are unchanged.
 - Workspace packages are copied without sources, tests, build logs or caches (`.turbo`), only what their `files` publish.
