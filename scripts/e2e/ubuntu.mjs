@@ -34,7 +34,7 @@ export const UBUNTU = {
   },
 };
 /** Bump when the recipe changes, so an image built by the old one is rebuilt. */
-const RECIPE = "2";
+const RECIPE = "3";
 export const USER = "tester";
 
 /** The image's name: it changes with the release, the CPU and the recipe. */
@@ -74,6 +74,9 @@ packages:
   # Node.js on arm64 links libatomic.
   - libatomic1
   - git
+  # Packaging the .deb needs ar; AppImages need FUSE 2.
+  - binutils
+  - libfuse2t64
 write_files:
   - path: /etc/gdm3/custom.conf
     content: |
@@ -91,8 +94,18 @@ write_files:
       idle-delay=uint32 0
       [org/gnome/desktop/screensaver]
       lock-enabled=false
+  # Nothing may open over the app at login, and apt must not be busy in the background.
+  - path: /etc/update-manager/release-upgrades
+    content: |
+      [DEFAULT]
+      Prompt=never
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "0";
+      APT::Periodic::Unattended-Upgrade "0";
 runcmd:
   - systemctl set-default graphical.target
+  - apt-get remove -y gnome-initial-setup update-notifier
   - dconf update
 power_state:
   mode: poweroff

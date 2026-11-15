@@ -83,6 +83,13 @@ describe("Ubuntu image", () => {
     assert.match(data, / {6}-----BEGIN OPENSSH PRIVATE KEY-----\n {6}abc\n/);
     assert.match(data, /ed25519_public: ssh-ed25519 AAAAhost e2e-guest-host\n/);
     assert.match(data, /AutomaticLogin=tester/);
+    // Nothing opens over the app at login, and apt is never busy in the background.
+    assert.match(data, /apt-get remove -y gnome-initial-setup update-notifier/);
+    assert.match(data, /Prompt=never/);
+    assert.match(data, /APT::Periodic::Unattended-Upgrade "0";/);
+    // Packaging the .deb needs ar (binutils); AppImages need FUSE 2.
+    assert.match(data, /- binutils\n/);
+    assert.match(data, /- libfuse2t64\n/);
     assert.match(data, /lock-enabled=false/);
     assert.match(data, /power_state:\n {2}mode: poweroff/);
   });
