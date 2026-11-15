@@ -2,6 +2,8 @@
 
 **Purpose:** one inbox for everything, grouped per task. FR-35–FR-37, [08](../08-notifications.md).
 
+> **Proposed changes (16 November 2026, not approved):** the panel opens from a bell in the toolbar instead of collapsing to a rail, is resizable from 400 to 560, gains an *All* filter, *Today* and *Earlier* headings, and *Archive all* and *Clear all* in its ⋯ menu. A request that is waiting is never archived or cleared. [Shell panels](../platform/shell-panels.md#notifications-panel) (FR-110), DIW-903, DIW-904. This page is unchanged until that is approved.
+
 ## Desktop panel (right, 380 px; left in Arabic)
 - Header: "Notifications" · Tabs **Needs you (2) · Updates · Info** · filter by workspace · ⋯ (mark all read, settings).
 - List of Notification Item (Severity × Read); threads collapsed with count ("3 updates on AJR-147").

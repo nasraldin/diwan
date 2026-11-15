@@ -792,3 +792,65 @@ The desktop app supports only macOS today, and its end-to-end tests run on the d
 | DIW-889 | Approved | Run the desktop app on Linux: process supervision without macOS-only calls, `safeStorage` with libsecret failing closed, XDG paths, sign-in without Touch ID; the e2e passes in an Ubuntu desktop VM; CI `desktop e2e (linux)` | DIW-888 builds it; this makes it work and proves it | L |
 | DIW-890 | Approved | Run the desktop app on Windows: process supervision with Job Objects, `safeStorage` (DPAPI), `%LOCALAPPDATA%` paths; the e2e passes in a Windows 11 VM under QEMU; CI `desktop e2e (windows)` | The control plane relies on POSIX process groups, signals and `/bin/ps` | L |
 | DIW-891 | Approved | Scripts for reproducible QEMU base images (Ubuntu LTS desktop, Windows 11) from pinned sources, and the QEMU provider (HVF, KVM or WHPX) that `pnpm e2e` and CI's VM runner use with them; recipes shared with DIW-711 and DIW-712 | DIW-887, 889 and 890 need Linux and Windows VMs that every developer and CI build the same way | M |
+
+### Desktop window and backdrop (16 November 2026)
+
+On 15–16 November 2026 the owner stated that the desktop window is one design on every operating system (no system title bar, one set of window controls in the sidebar), that toolbar controls have an *Icon and text* and an *Icon only* display at one height, and that the window backdrop is a choice: Glow, the wave wallpaper, Plain, or an image from the owner's machine. The design is drawn in the design system and unpublished ([design handoff](design/HANDOFF.md#desktop-window-backdrop-and-appearance-controls-2026-11-16)). Requirement FR-109, [specification](platform/desktop-window.md), [ADR-0020](adr/0020-one-desktop-window-on-every-os.md) (proposed), [plan](superpowers/plans/2026-11-16-desktop-window-and-backdrop.md). **Every row is Proposed until the owner approves the plan**; DIW-899 is a decision and goes first.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-892 | Proposed | Export the glow, wallpaper and scrim colour tokens (twenty, with alpha, light and dark) to `packages/tokens` | 899; 779 for the high-contrast values | S |
+| DIW-893 | Proposed | `WindowBackdrop` in `packages/ui` and the desktop shell: Glow (default), Waves and Plain, mirrored in Arabic, light and dark, with the contrast check | 892 | M |
+| DIW-894 | Proposed | Window chrome on Linux: frameless window, drawn window controls in the sidebar, drag and resize areas, system shortcuts; the same window e2e as macOS | 889, 893, ADR-0020 accepted | M |
+| DIW-895 | Proposed | Window chrome on Windows: as DIW-894, plus snap layouts and the system menu | 890, 893, ADR-0020 accepted | M |
+| DIW-896 | Proposed | Toolbar labels: the *Icon and text* / *Icon only* preference, and every toolbar control 36 high | 780 for its place in Settings | S |
+| DIW-897 | Proposed | Background setting: the backdrop cards, browsing for an image, validation, the local copy and its failure states | 893, 781, 898 (steps 1–3) | M |
+| DIW-898 | Proposed (design) | Design follow-ups: picked-image states, a picture icon, a decision on dim and blur, Dark boards for three Foundations pages, primitives for the accessibility-mode colours, overlapping parts, publish the library, align the Flows and Desktop App windows | — | M |
+| DIW-899 | Decided by the owner, 16 November 2026 | Names the code uses: **neither name**. Code and configuration use neutral names and the product name lives in one brand configuration ([ADR-0022](adr/0022-product-name-in-one-place.md), proposed for its details). The design system file already uses `--ds-*` code syntax and neutral part names. The work is DIW-918–925 | — | S |
+
+### Shell panels: notifications and the side workspace (16 November 2026)
+
+On 16 November 2026 the owner asked for two toolbar buttons: one opens every notification in a panel on the end side, where an item opens its details and the list can be marked read, archived and cleared; the other opens a side workspace with the built-in browser, the terminal, changes, the other tools and the workspace's own views in tabs, resizable, which can dock at the side or along the bottom, fill the page area or open as its own window. The sidebar's show and hide control becomes the same button. The design is drawn in the design system and unpublished ([design handoff](design/HANDOFF.md#shell-panels-notifications-and-the-side-workspace-2026-11-16)). Requirement FR-110, [specification](platform/shell-panels.md), [ADR-0021](adr/0021-side-workspace-and-built-in-browser.md) (proposed), [plan](superpowers/plans/2026-11-16-shell-panels.md). **Every row is Proposed until the owner approves the plan**; DIW-900 is a decision and goes first.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-900 | Proposed (decision) | Settle the open decisions: where the terminal lives (S25's bottom dock and the side workspace), which tools ship first, Settings as a tab or the modal, what archive and clear mean, the bottom heights, shortcuts; accept or change ADR-0021 | — | S |
+| DIW-901 | Proposed | `ToolbarIconButton` in `packages/ui`: the sidebar toggle, the notifications button with its count and the side workspace button | 900; 896 | S |
+| DIW-902 | Proposed | Panel area and resizing in the desktop shell: one panel at a time, at the side or along the bottom, the resize handle by pointer and keyboard, limits, the per-device preference, the icon-only toolbar under 880 | 901 | M |
+| DIW-903 | Proposed | Archived and cleared state for notifications: contracts, migration, API operations and events; a waiting approval or question is never archived or cleared, enforced on the server | 900; 301 | S |
+| DIW-904 | Proposed | Notifications panel changes to S06: opened by the bell, *All* filter, day headings, an item opens its subject, the ⋯ menu actions with confirmation, the empty state, 400 to 560 | 902, 903; 302 | M |
+| DIW-905 | Proposed | Side workspace: the tool registry, tabs, the tab strip, the New tab view, per-project tabs kept on the device, moving between side and bottom | 902 | M |
+| DIW-906 | Proposed | Terminal and Changes tabs, mounting the existing components with their own policy checks | 905; 866, 869 | M |
+| DIW-907 | Proposed (tracking) | The remaining tools as their features land: the five workspace views, Files, Editor, Database, Review, Runs | 905 and each tool's own task | M |
+| DIW-908 | Proposed | Built-in browser: a sandboxed view owned by the main process, its own session per project, navigation and request guards, the address and security state, refusals, clear browsing data, a threat-model row | 905; ADR-0021 accepted; 910 (steps 1–2) | L |
+| DIW-909 | Proposed | Full view and the side workspace's own window: the second window, moving tabs, sessions and views, lock, sign-out and close for a set of windows | 905; 908 | M |
+| DIW-910 | Proposed (design) | Design follow-ups: the browser's states, the clear-all confirmation, the too-narrow behaviour, control states, the tools drawn as tiles only, the other views docked along the bottom, the Assistant tab resized, S06 and S25 in the Desktop App file, publish | — | M |
+
+### Project navigation (16 November 2026)
+
+On 16 November 2026 the owner noted that opening a project shows no navigation of its own, and asked where DevOps, Security, SEO and later areas belong. The owner approved the recommended direction: they belong to each project, the sidebar becomes the project's navigation when a project is opened, the workspace keeps its five views and gains roll-ups, and there is no *Other* item. This would replace the project tabs decided on 11 November ([10 §2](10-ux-and-information-architecture.md#project-and-agents-tabs)). Drawn in the design system and unpublished ([design handoff](design/HANDOFF.md#project-navigation-2026-11-16)). Requirements FR-111 and FR-112, [specification](platform/project-navigation.md), [plan](superpowers/plans/2026-11-16-project-navigation.md). **Every row is Proposed until the owner approves the plan**; DIW-911 is a decision and goes first.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-911 | Proposed (decision) | Settle the open decisions: replace the project tabs in 10 §2, the section list, groups and defaults, DevOps and Operations, the Arabic for DevOps, sections from extensions | — | S |
+| DIW-912 | Proposed | Project level in the sidebar: routes, back row, project switcher, groups, the collapsed rail, last section per project, accessibility | 911 | M |
+| DIW-913 | Proposed | Sections setting per project: contract, server, *Project settings › Sections*; hiding is not access control and stops nothing | 911; 917 (step 1) | S |
+| DIW-914 | Proposed (tracking) | Register a section for each screen that exists: Board, Specifications, Runs, Changes, Files, Database, DevOps, Security, Quality | 912, 913 and each screen's own task | M |
+| DIW-915 | Proposed | Workspace roll-ups on Home and the workspace overview that open a project's section | 914 | S |
+| DIW-916 | Proposed (documents) | Write the SEO specification for FR-112, or record the decision to drop it | 911 | S |
+| DIW-917 | Proposed (design) | Design follow-ups: the Sections setting, the project Overview, the switcher menu and flyout, counts, New tab at the project level, the App Shell boards, roll-up cards | — | M |
+
+### Neutral names (16 November 2026)
+
+On 16 November 2026 the owner stated that the product name is not final and must not appear in code or configuration: neutral names everywhere, and the name in one place, so that choosing the final name changes only the brand. This answers DIW-899. Today the name appears about 2,360 times in 374 code and configuration files. [ADR-0022](adr/0022-product-name-in-one-place.md) (proposed), [plan](superpowers/plans/2026-11-16-neutral-names.md). The design system file is done; **every code row is Proposed until the owner approves the plan**.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-918 | Proposed | `config/brand.json` and its schema: display name per language, CLI name, app id, URL scheme, data folder, database and Temporal names, Keychain service, domains | ADR-0022 accepted | S |
+| DIW-919 | Proposed | Tokens: `--dw-*` to `--ds-*` (about 2,020 uses), generator and Swift output regenerated | library published | M |
+| DIW-920 | Proposed | Packages: `@diwan/*` to `@repo/*` in eleven workspaces | — | M |
+| DIW-921 | Proposed | Environment variables: `DIWAN_*` to `APP_*` (about thirty), including `deploy/`, `infra/` and `.github/`; the server refuses old names | — | M |
+| DIW-922 | Proposed | System identifiers (product name, app id, URL scheme, data folder, database, Temporal, Keychain) read from the brand configuration | 918 | M |
+| DIW-923 | Proposed | Strings interpolate `{brand}`; feature terms in the glossary lose the name | 918 | M |
+| DIW-924 | Proposed | Governance check that fails on the name outside the brand configuration and documents; document file names; the rule in AGENTS.md and 16 §6 | 919–923 | S |
+| DIW-925 | Proposed (design) | When the name is chosen: the brand-name variables, the text layers that contain the name in a sentence, the brand pages and the other Figma files | — | S |

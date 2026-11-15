@@ -46,8 +46,11 @@
 - Sidebar lists workspaces → projects with running-count dots; selecting a **workspace** opens its Overview (S14), selecting a **project** scopes Board/Agents/Usage.
 - Top bar carries **✦ Ask Diwan** (⌘J) which opens the Assistant panel (S16); it shares the right panel with Notifications as tabs.
 - In Arabic the whole frame mirrors: sidebar on the right, panel on the left.
+- *Proposed 16 November 2026, not approved:* the top bar gains a notifications button and a side workspace button; the end-side panel is resizable; and a side workspace shows tools and the workspace's own views in tabs beside or under the page ([shell panels](platform/shell-panels.md), FR-110).
 
 #### Project and Agents tabs
+
+> **Proposed change (16 November 2026, direction approved by the owner, not yet applied here):** a project's sections move from tabs into the sidebar, which becomes the project's navigation when a project is opened ([project navigation](platform/project-navigation.md), FR-111). DIW-911 rewrites this section; until then it stands as written.
 
 Decided on 11 November 2026 under the owner's standing approval to choose the direction, so that the lifecycle screens have a place without adding sidebar items:
 
