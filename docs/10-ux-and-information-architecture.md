@@ -50,6 +50,8 @@
 
 #### Project and Agents tabs
 
+> **Proposed change (16 November 2026, direction approved by the owner, not yet applied here):** a project's sections move from tabs into the sidebar, which becomes the project's navigation when a project is opened ([project navigation](platform/project-navigation.md), FR-111). DIW-911 rewrites this section; until then it stands as written.
+
 Decided on 11 November 2026 under the owner's standing approval to choose the direction, so that the lifecycle screens have a place without adding sidebar items:
 
 | Where | Tabs | Screens |

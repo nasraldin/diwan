@@ -264,12 +264,14 @@ Changed parts:
 
 | Part | Node | Change |
 |---|---|---|
-| Sidebar | `200:3667` | Its show and hide control is a Toolbar Icon Button (Kind=Sidebar) in all four variants. The eight guided-flow windows on Flows use the same |
+| Sidebar | `200:3667` | Its show and hide control is a Toolbar Icon Button (Kind=Sidebar). The eight guided-flow windows on Flows use the same. New `Level` (Workspace, Project): eight variants, Level × Mode × Direction; the project level has a back row, the project as switcher, and sections in groups ([project navigation](platform/project-navigation.md)) |
 | Diff Line | `86:1006` | Code never wraps: one line, clipped. The Context variant is a fixed 22 high like Add and Del |
 | Skeleton (Shape=Row) | — | Its bars shrink in a narrow container; their earlier widths are the maximum |
 | Notifications Panel, Empty | `614:7711` | The Inbox count is hidden |
 
-Example frames (section `563:2919`, 60 more windows, 80 in all), each in EN·Light, AR·Light, EN·Dark, AR·Dark: notifications open, all caught up, wide (560); side workspace on New tab, Browser, Terminal, Changes; with the sidebar collapsed; narrow (400) and wide (640) with the handle; along the bottom; full view; own window (960 × 720); full screen with each panel. Boards: *Shell panels · Light* `614:7129` and *Shell panels · Dark* `620:11852`.
+Project navigation adds eight windows to the same section (*Project sidebar*, expanded and collapsed), 88 in all.
+
+Example frames (section `563:2919`, 60 more windows, 80 before the project windows), each in EN·Light, AR·Light, EN·Dark, AR·Dark: notifications open, all caught up, wide (560); side workspace on New tab, Browser, Terminal, Changes; with the sidebar collapsed; narrow (400) and wide (640) with the handle; along the bottom; full view; own window (960 × 720); full screen with each panel. Boards: *Shell panels · Light* `614:7129` and *Shell panels · Dark* `620:11852`.
 
 Known gaps, recorded as DIW-910:
 

@@ -756,3 +756,25 @@ Work in *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`) on 16 November 2026
 ### Next
 
 DIW-900 (decisions), then DIW-910 (design follow-ups) and publishing the library. *Diwan — Desktop App* and *Diwan — Mockups* were not opened: they still show the earlier sidebar toggle and the S06 rail.
+
+## Project navigation (2026-11-16)
+
+Same file, session and method as the section above; **nothing published**. Specification: [project navigation](../platform/project-navigation.md); tasks DIW-911–917.
+
+### Done
+
+- **Sidebar** `200:3667` gained `Level` (Workspace, Project): eight variants. The project level has a back row with the workspace's name, the project as the switcher, then Overview, Board, Specifications; *Build*: Runs, Changes, Files, Database; *Ship*: DevOps, Security, Quality, SEO; then Project settings. Expanded and collapsed, LTR and RTL. Existing instances keep the workspace level.
+- **Eight example windows** in section `563:2919` (88 in all): *Project sidebar* and *Project sidebar · Collapsed*, each EN·Light, AR·Light, EN·Dark, AR·Dark.
+
+### Checked, and not checked
+
+- Checked by screenshot: the four project-level variants side by side; three of the eight windows. No overlapping sections or windows after the set grew.
+- Not drawn: everything in DIW-917 (the Sections setting, the project Overview, the switcher menu, counts, New tab at the project level, the App Shell boards with the project level, roll-up cards).
+
+### Decisions (owner, 16 November 2026)
+
+- DevOps, Security, SEO and later areas belong to each project; the workspace keeps its five views; no *Other* item; the sidebar becomes the project's navigation.
+
+### Open questions
+
+- In [project navigation › Open](../platform/project-navigation.md#open): the section list and groups, DevOps and Operations, SEO's specification, the Arabic for DevOps.

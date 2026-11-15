@@ -825,3 +825,17 @@ On 16 November 2026 the owner asked for two toolbar buttons: one opens every not
 | DIW-908 | Proposed | Built-in browser: a sandboxed view owned by the main process, its own session per project, navigation and request guards, the address and security state, refusals, clear browsing data, a threat-model row | 905; ADR-0021 accepted; 910 (steps 1–2) | L |
 | DIW-909 | Proposed | Full view and the side workspace's own window: the second window, moving tabs, sessions and views, lock, sign-out and close for a set of windows | 905; 908 | M |
 | DIW-910 | Proposed (design) | Design follow-ups: the browser's states, the clear-all confirmation, the too-narrow behaviour, control states, the tools drawn as tiles only, the other views docked along the bottom, the Assistant tab resized, S06 and S25 in the Desktop App file, publish | — | M |
+
+### Project navigation (16 November 2026)
+
+On 16 November 2026 the owner noted that opening a project shows no navigation of its own, and asked where DevOps, Security, SEO and later areas belong. The owner approved the recommended direction: they belong to each project, the sidebar becomes the project's navigation when a project is opened, the workspace keeps its five views and gains roll-ups, and there is no *Other* item. This would replace the project tabs decided on 11 November ([10 §2](10-ux-and-information-architecture.md#project-and-agents-tabs)). Drawn in the design system and unpublished ([design handoff](design/HANDOFF.md#project-navigation-2026-11-16)). Requirements FR-111 and FR-112, [specification](platform/project-navigation.md), [plan](superpowers/plans/2026-11-16-project-navigation.md). **Every row is Proposed until the owner approves the plan**; DIW-911 is a decision and goes first.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-911 | Proposed (decision) | Settle the open decisions: replace the project tabs in 10 §2, the section list, groups and defaults, DevOps and Operations, the Arabic for DevOps, sections from extensions | — | S |
+| DIW-912 | Proposed | Project level in the sidebar: routes, back row, project switcher, groups, the collapsed rail, last section per project, accessibility | 911 | M |
+| DIW-913 | Proposed | Sections setting per project: contract, server, *Project settings › Sections*; hiding is not access control and stops nothing | 911; 917 (step 1) | S |
+| DIW-914 | Proposed (tracking) | Register a section for each screen that exists: Board, Specifications, Runs, Changes, Files, Database, DevOps, Security, Quality | 912, 913 and each screen's own task | M |
+| DIW-915 | Proposed | Workspace roll-ups on Home and the workspace overview that open a project's section | 914 | S |
+| DIW-916 | Proposed (documents) | Write the SEO specification for FR-112, or record the decision to drop it | 911 | S |
+| DIW-917 | Proposed (design) | Design follow-ups: the Sections setting, the project Overview, the switcher menu and flyout, counts, New tab at the project level, the App Shell boards, roll-up cards | — | M |

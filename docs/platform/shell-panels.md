@@ -110,7 +110,7 @@ A panel with tabs. Each tab shows one tool; the owner can open several and switc
 What a new tab shows:
 
 - A field: **Search files or enter a URL**. A file name opens the file; an address opens the browser.
-- **Workspace**: the workspace's own views as tiles: Home, Board, Agents, Usage, Settings.
+- **Workspace**: the workspace's own views as tiles: Home, Board, Agents, Usage, Settings. Inside a project these would be the project's sections ([project navigation](project-navigation.md#behaviour), proposed).
 - **Tools**, as tiles in rows of four.
 - **Recent**: the last things opened in a side workspace tab in this project, each with the tool that opens it.
 
