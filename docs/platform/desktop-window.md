@@ -85,7 +85,7 @@ On the 1440 × 900 reference, scaled with the window. Each is an ellipse with a 
 ### Your image
 
 - **Picking.** *Browse…* opens the system file picker. PNG, JPEG and WebP are accepted. The app copies the file into its own data folder for this device and shows that copy; it never keeps a path into the owner's folders and never loads a remote address.
-- **Limits (proposed values; the owner confirms them with this page).** A file over 20 MB, a picture over 8192 px on either side, or a file whose content is not one of the three formats is refused with a message that names the reason. The type is read from the file's content, not its name.
+- **Limits (confirmed by the owner, 16 November 2026).** A file over 20 MB, a picture over 8192 px on either side, or a file whose content is not one of the three formats is refused with a message that names the reason. The type is read from the file's content, not its name.
 - **Privacy.** The image stays on this device. It is not sent to the server, not synchronised to other devices, not included in a shared run, and not in a support bundle.
 - **Replacing and removing.** Picking again replaces the copy. *Remove* deletes the copy and returns to *Glow*.
 - **Failure.** If the copy is missing or cannot be decoded at start, the window shows *Glow* and Settings says the image could not be loaded; the app still starts.

@@ -14,5 +14,7 @@ Branch `design/desktop-window-and-backdrop`. Documents only; no code, no depende
 - Repository documents keep the Diwan names (owner, 16 November 2026).
 
 ## Open questions
-- The image limits in the specification (20 MB, 8192 px) are proposed values.
-- Whether macOS should also draw its own window controls (ADR-0020 keeps the system's).
+- None. The owner confirmed the image limits (20 MB, 8192 px) and keeping the system's window buttons on macOS on 16 November 2026.
+
+## Not in this branch
+- The notifications panel and the side workspace drawn on 16 November (App Shell, section `614:7129`) are a separate feature and need their own requirement, specification and pull request.

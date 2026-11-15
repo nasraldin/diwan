@@ -15,7 +15,7 @@ On 15 November 2026 the design system briefly held a draft that gave each system
 1. **One window design.** The app draws its own window: a frameless window with no system title bar on macOS, Linux and Windows. Layout, spacing, materials and the backdrop are the same on all three. The specification is [desktop window](../platform/desktop-window.md).
 2. **One set of window controls, in the sidebar.** Close, minimise and zoom sit at the top of the sidebar on the start side, as they do on macOS today. No second set appears anywhere.
 3. **How they are drawn.**
-   - macOS keeps the system's own buttons, placed by the app at the designed position. They already match the design, and they keep the system's hover symbols, accessibility names and full-screen behaviour.
+   - macOS keeps the system's own buttons, placed by the app at the designed position (confirmed by the owner, 16 November 2026). They already match the design, and they keep the system's hover symbols, accessibility names and full-screen behaviour.
    - Linux and Windows have no such buttons in a frameless window, so the renderer draws the same three controls (library part *Window Controls*) and the main process performs the action.
 4. **What still differs per system** is limited to what the system owns: the text of shortcut labels (⌘ or Ctrl, ⌥ or Alt), the tray or menu-bar icon the system shows, and system dialogs.
 
