@@ -51,6 +51,7 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 **Before you stop:**
 - Review your own diff ([engineering standards §7](docs/engineering/engineering-standards.md#7-self-review)) and fix what you find.
 - Every acceptance criterion needs evidence: a test name, a CI log line or a screenshot. Never report a check as passing unless you ran it and it passed; say what you did not run. Never change a task's status without its evidence.
+- If your change alters what people using the app get, add its line to `CHANGELOG.md` under `## Unreleased`, with the PR's link ([docs/16 §2](docs/16-conventions.md#2-git)); `pnpm check:governance` refuses a `feat`, `fix` or `perf` PR without one unless its description says `Changelog: not needed — <reason>`.
 - Keep `HANDOFF.md` at the repo root of your branch up to date before you stop for any reason (done, next, decisions, open questions). Commit it.
 - When the PR is otherwise ready to merge (CI green, review done, Sonar clean when configured), remove the root `HANDOFF.md` in a final commit (`chore(<KEY>): remove HANDOFF.md before merge`) and push it, without being asked. Its notes stay in the branch history and the PR, and must not reach `main` (docs/16 §2).
 - Design work (Figma) records its status in `docs/design/HANDOFF.md` instead, which stays on `main` permanently. Read it before design work; don't remove it.
