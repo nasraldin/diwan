@@ -283,3 +283,28 @@ Known gaps, recorded as DIW-910:
 - The notifications header still has the earlier open-externally button; the Assistant tab is not drawn at the resized widths.
 - *Mark all read* (heading) and *Mark all as read* (menu) are two wordings of one action.
 - The Mockups and Desktop App files still show the earlier sidebar toggle and the S06 rail.
+
+## Final audit before publishing (16 November 2026)
+
+A last pass over every page of the design system file ([design handoff](design/HANDOFF.md#final-audit-before-publishing-2026-11-16)). Nothing here is in code.
+
+| Change | Where | Detail |
+|---|---|---|
+| Third-party marks follow the colour mode | Variable `brand/appearance` in the Color collection (Light or Dark per mode); all 544 `Brand/*` instances bind their `Appearance` to it | Before, 358 of 380 marks used the light version wherever they were, so a dark mark such as GitHub's disappeared on dark surfaces |
+| Registry Item | `116:208` | The kind chip has an icon: Skill, Rule, Command from the icon set; MCP uses the MCP mark |
+| Assistant Header | `87:1003` | The provider line shows the provider's mark (Quick and Deep) |
+| Setup Wizard, step 4 | `467:1760` | Summary rows: the GitHub mark, a folder icon and an agent icon before each label; the Claude Code and Codex marks beside the agents |
+| iOS/Live Activity | `93:1209` | The activity line shows the provider's mark |
+| Notifications ⋯ menu | App Shell, both boards | *Archive all* and *Clear all* have icons, like the other two items |
+| Icons | Foundations · Icons | New: Archive, Trash (with Expand, Collapse, New Window, Panel Bottom: 110 icons) |
+| App Shell · Light | section `463:6191` | Resized to contain its board |
+
+Audit results: no stray layer at page level, no overlapping section or board, no item outside its section, no broken instance, no part without a description, no duplicate part name, on any page.
+
+Left as they are, on purpose:
+
+- **Chart legends** (Legend Item, used by Bar Chart, Line Chart, Chart Frame, Chart Tooltip) name Claude and Codex with a colour key only. The key is what ties a label to its series; a mark there needs three swap properties on Legend Item (DIW-898).
+- **Sentences** that mention a provider (notification titles and bodies, push notifications, the task card's handoff line) keep their severity or status icon; a mark inside prose is not added.
+- **iOS/Dynamic Island** is too small for a second mark.
+- 488 of the 498 third-party marks are not used by any part. They are the catalogue the product draws from, not dead layers.
+- Eleven `Brand/*` paint styles and the *Blur/Soft* effect style are not applied to any layer; they are the brand palette as styles and are kept for publishing.

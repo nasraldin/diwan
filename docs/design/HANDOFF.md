@@ -778,3 +778,24 @@ Same file, session and method as the section above; **nothing published**. Speci
 ### Open questions
 
 - In [project navigation › Open](../platform/project-navigation.md#open): the section list and groups, DevOps and Operations, SEO's specification, the Arabic for DevOps.
+
+## Final audit before publishing (2026-11-16)
+
+Same file, session and method; **nothing published** — publishing is the owner's step in Figma.
+
+### Done
+
+- **Audit of every page** by script: strays at page level, overlaps between sections and inside them, items outside their section, broken instances, parts without a description, duplicate part names. One overlap (the icon grid had grown) and one undersized section were fixed; nothing else was found.
+- **Third-party marks.** Every `Brand/*` instance (544) now binds `Appearance` to a new variable, `brand/appearance`, so the dark version shows on dark surfaces. Checked on a dark setup screen: the GitHub mark is now white.
+- **Marks and icons added** where a label named a provider or had no icon: Registry Item kind chips, Assistant Header, Setup Wizard summary, iOS Live Activity, the notifications ⋯ menu. New icons Archive and Trash.
+
+### Checked, and not checked
+
+- Checked by screenshot: Registry Item, Assistant Header, the Setup Wizard summary in light and dark, the Live Activity, the dark ⋯ menus, the Icons section.
+- Not looked at: the other 500-odd mark instances after binding (same operation; the script reported no failure), and the other colour modes (colour-vision and high contrast) for marks.
+- "Icon with text" was applied where the audit found a label with no icon in the parts listed. It was not a review of every text label in the file.
+
+### Before publishing (owner)
+
+- Decide DIW-899 (names and palette) first if the library should publish under one name.
+- Publish from Figma's Assets panel. The 80-odd example windows and the guided-flow windows are frames, not parts, and do not publish.
