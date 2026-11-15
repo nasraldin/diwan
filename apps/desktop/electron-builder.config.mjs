@@ -120,7 +120,12 @@ const mac = TARGET === "mac" ? await macOptions() : { passkeys: null };
 export default {
   appId: APP_ID,
   // Read by the app at start (src/main/relying-party.ts): the RP ID and the Touch ID keychain group.
-  extraMetadata: { diwan: packagedPasskeys(mac.passkeys) },
+  extraMetadata: {
+    diwan: packagedPasskeys(mac.passkeys),
+    // Linux: the window's app id (Wayland) and WM_CLASS name the .desktop entry, so the dock
+    // shows the app's own icon and groups its windows.
+    desktopName: `${FILE_NAME}.desktop`,
+  },
   productName: PRODUCT_NAME,
   directories: { output: "release", buildResources: "build" },
   // Compiled main, preload, guard and renderer page; sources, tests and vendor/ stay out.

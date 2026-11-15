@@ -31,7 +31,7 @@ This table includes both implemented and planned technology choices. Installed d
 | Logs/tracing | **pino + OpenTelemetry** | |
 | Lint & format | **ESLint** (flat config) + **typescript-eslint** (strict, type-aware), **Prettier** | One shared config in `packages/eslint-config` |
 | Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots; the desktop launch test drives Electron with `playwright-core` 1.65.0), Swift Testing | Server tests run against a real Postgres: `embedded-postgres` (the same engine the desktop embeds), or `DIWAN_TEST_DATABASE_URL` for another one such as the Compose container |
-| Packaging | Docker Compose (server), **electron-builder 26.18.0** (desktop: macOS `.app`; Linux AppImage and `.deb`; Windows NSIS installer; each x64 and arm64, [03 §2.7b](03-architecture.md), DIW-888), Xcode Cloud / TestFlight (iOS) | |
+| Packaging | Docker Compose (server), **electron-builder 26.18.0** (desktop: macOS `.app`; Linux AppImage and `.deb` (building the `.deb` needs `ar`, from binutils); Windows NSIS installer; each x64 and arm64, [03 §2.7b](03-architecture.md), DIW-888), Xcode Cloud / TestFlight (iOS) | |
 | Network | Current private deployment: **Tailscale** and the transport rules in ADR-0015 | Target Community must also support local/on-premises and air-gapped networks; new transport support needs a security design |
 
 ### Temporal: production use and licensing
