@@ -25,7 +25,11 @@ const TARGET = process.argv.includes("--linux")
 /** Node's name for that OS, as the vendor folders and the Postgres packages use it. */
 const NODE_OS = { mac: "darwin", linux: "linux", win: "win32" }[TARGET];
 const ARCHS = ["x64", "arm64"];
+// The product's name and bundle ID are values, kept only here: file and executable names derive
+// from them, so a rename changes these two lines.
+const PRODUCT_NAME = "Diwan";
 const APP_ID = "io.github.nasraldin.diwan";
+const FILE_NAME = PRODUCT_NAME.toLowerCase();
 
 // The vendored programs for both architectures (checked against their pinned SHA-256; a stale or
 // altered copy fails here, before anything is packaged).
@@ -81,7 +85,7 @@ async function macOptions() {
   const passkeys = passkeyBuild(process.env, APP_ID);
   let appEntitlements;
   if (passkeys !== null) {
-    appEntitlements = join(mkdtempSync(join(tmpdir(), "diwan-entitlements-")), "app.plist");
+    appEntitlements = join(mkdtempSync(join(tmpdir(), "app-entitlements-")), "app.plist");
     writeFileSync(appEntitlements, appEntitlementsPlist(passkeys));
   }
   return {
@@ -117,7 +121,7 @@ export default {
   appId: APP_ID,
   // Read by the app at start (src/main/relying-party.ts): the RP ID and the Touch ID keychain group.
   extraMetadata: { diwan: packagedPasskeys(mac.passkeys) },
-  productName: "Diwan",
+  productName: PRODUCT_NAME,
   directories: { output: "release", buildResources: "build" },
   // Compiled main, preload, guard and renderer page; sources, tests and vendor/ stay out.
   // The workspace packages are copied whole; keep only what their `files` publish.
@@ -160,14 +164,14 @@ export default {
       { target: "deb", arch: ARCHS },
     ],
     category: "Development",
-    executableName: "diwan",
-    // One name pattern for every Linux artefact: diwan-<version>-linux-<arch>.<AppImage|deb>.
-    artifactName: "diwan-${version}-linux-${arch}.${ext}",
+    executableName: FILE_NAME,
+    // One name pattern for every Linux artefact: <name>-<version>-linux-<arch>.<AppImage|deb>.
+    artifactName: `${FILE_NAME}-\${version}-linux-\${arch}.\${ext}`,
     maintainer: "Nasr Aldin <ns@nasraldin.com>",
   },
   win: {
     target: [{ target: "nsis", arch: ARCHS }],
-    artifactName: "diwan-${version}-windows-${arch}-setup.${ext}",
+    artifactName: `${FILE_NAME}-\${version}-windows-\${arch}-setup.\${ext}`,
   },
   nsis: {
     // One installer per CPU (no combined installer carrying both).
