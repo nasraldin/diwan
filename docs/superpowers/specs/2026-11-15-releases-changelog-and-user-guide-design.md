@@ -43,7 +43,7 @@ Diwan gets installed by people other than its owner. Testers the owner invites c
 
    The pages are step by step, each step with its screenshot.
    - **App screenshots** come from the e2e runs (current UI, English and Arabic).
-   - **OS screenshots** come from VM runs, captured once per OS version and replaced when the OS changes. The macOS set covers Gatekeeper's "Open Anyway" in case a user still meets it; Windows covers SmartScreen's "More info → Run anyway"; Linux covers making the AppImage executable and installing the .deb.
+   - **OS screenshots** come from VM runs, captured once per OS version and replaced when the OS changes. The macOS set covers Gatekeeper's "Open Anyway" in case a user still meets it; Windows covers SmartScreen's "More info → Run anyway"; Linux covers making the AppImage executable (Ubuntu 22.04 and later also need `libfuse2t64` or `libfuse2` for AppImages) and installing the .deb.
 5. **The guide stays current.**
    - A map (`docs/user-guide/sources.json`) names, for each guide page, the code, strings and screens it describes.
    - `pnpm check:governance` fails a pull request that changes mapped files without touching the matching page or its screenshots. Its message names the pages and screenshots to update.
