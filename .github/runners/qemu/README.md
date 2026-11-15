@@ -21,36 +21,37 @@ The same rules as the [macOS runner](../macos/README.md#who-can-run-code-here): 
 
 ## Requirements
 
-- The `pnpm e2e` tools: QEMU (`brew install qemu`); for Windows also `wimlib` and `mtools`, and your Windows 11 ISO in `DIWAN_WINDOWS_ISO` (the README's [e2e section](../../../README.md#more-commands) has the details).
+- The `pnpm e2e` tools: QEMU (`brew install qemu`); for Windows also `wimlib` and `mtools`, and your Windows 11 ISO in `E2E_WINDOWS_ISO` (the README's [e2e section](../../../README.md#more-commands) has the details).
 - Node.js from `.nvmrc`, `gh` (`gh auth login` as a repository admin: registering a runner needs admin rights).
-- Disk: about 30 GB for the Windows images, 10 GB for Ubuntu's, under `~/.diwan-e2e`.
+- Disk: about 30 GB for the Windows images, 10 GB for Ubuntu's, under `~/.desktop-e2e`.
 
 ## Set up (Windows)
 
 ```bash
 # 1. The runner base image: the e2e Windows image (built first if missing: about 10 minutes) with
 #    Git for Windows and the GitHub Actions runner, both pinned by SHA-256.
-DIWAN_WINDOWS_ISO=~/Downloads/ISO/Windows11_Client_arm64_en-us_26300_9457.iso \
+E2E_WINDOWS_ISO=~/Downloads/ISO/Windows11_Client_arm64_en-us_26300_9457.iso \
   node scripts/e2e/ci-runner.mjs prepare windows
 
 # 2. The service, in your login session. It runs its own copy of scripts/e2e, so no checkout has
 #    to stay in place.
-rm -rf ~/.diwan-qemu-runner && mkdir -p ~/.diwan-qemu-runner
-git archive HEAD scripts/e2e | tar -x -C ~/.diwan-qemu-runner
+rm -rf ~/.qemu-ci-runner && mkdir -p ~/.qemu-ci-runner
+git archive HEAD scripts/e2e | tar -x -C ~/.qemu-ci-runner
 sed -e "s|__GUEST__|windows|g" \
     -e "s|__NODE__|$(readlink -f "$(command -v node)")|" \
-    -e "s|__SCRIPT__|$HOME/.diwan-qemu-runner/scripts/e2e/ci-runner.mjs|" \
-    -e "s|__LOG__|$HOME/Library/Logs/diwan-qemu-runner-windows.log|" \
-    .github/runners/qemu/com.diwan.qemu-runner.plist > ~/Library/LaunchAgents/com.diwan.qemu-runner.windows.plist
-launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.diwan.qemu-runner.windows.plist
+    -e "s|__SCRIPT__|$HOME/.qemu-ci-runner/scripts/e2e/ci-runner.mjs|" \
+    -e "s|__LOG__|$HOME/Library/Logs/qemu-ci-runner-windows.log|" \
+    -e "s|__REPO__|$(gh repo view --json nameWithOwner --jq .nameWithOwner)|" \
+    .github/runners/qemu/qemu-runner.plist > ~/Library/LaunchAgents/local.ci-runner.qemu.windows.plist
+launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.ci-runner.qemu.windows.plist
 ```
 
-The runner shows in GitHub under Settings → Actions → Runners as `diwan-windows-job-<time>`, idle until a job arrives. For the Linux guest, use `linux` in place of `windows` in both steps (no ISO needed); install it once a job asks for `linux-desktop`.
+The runner shows in GitHub under Settings → Actions → Runners as `ci-windows-job-<time>`, idle until a job arrives. For the Linux guest, use `linux` in place of `windows` in both steps (no ISO needed); install it once a job asks for `linux-desktop`.
 
 ## Operate
 
-- Log: `~/Library/Logs/diwan-qemu-runner-<guest>.log`.
-- Stop: `launchctl bootout "gui/$(id -u)/com.diwan.qemu-runner.<guest>"`. The service deletes its VM and the idle runner's registration.
+- Log: `~/Library/Logs/qemu-ci-runner-<guest>.log`.
+- Stop: `launchctl bootout "gui/$(id -u)/local.ci-runner.qemu.<guest>"`. The service deletes its VM and the idle runner's registration.
 - New script version: repeat the `git archive` line and restart the service (bootout, then bootstrap).
 - New runner or Git version: change the pins in `CI_GUESTS` (`scripts/e2e/ci-runner.mjs`), stop the service, run `prepare` again, start the service.
 - The service runs only while the owner is logged in; a job waits in the queue otherwise.

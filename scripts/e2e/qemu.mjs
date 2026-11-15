@@ -23,7 +23,7 @@ import { delimiter, dirname, join } from "node:path";
 import { runCommand } from "./tart.mjs";
 
 /** Where images, runs and their keys live, outside any checkout. */
-export const STATE = process.env.DIWAN_E2E_HOME ?? join(homedir(), ".diwan-e2e");
+export const STATE = process.env.E2E_HOME ?? join(homedir(), ".desktop-e2e");
 
 /** The accelerator for this host, or an error saying what is missing. */
 export function accelerator({ platform, arch }) {
@@ -105,7 +105,7 @@ export function qemuArgs({
         "-drive",
         `if=none,id=disk0,format=qcow2,file=${disk}`,
         "-device",
-        "nvme,drive=disk0,serial=diwan",
+        "nvme,drive=disk0,serial=disk0",
       ]
     : ["-drive", `if=virtio,format=qcow2,file=${disk}`];
   const display = windows ? ["-device", "ramfb"] : ["-device", "virtio-gpu-pci"];
@@ -192,7 +192,7 @@ export function qemuProvider({
       `UserKnownHostsFile=${join(keys, "known_hosts")}`,
       // One host key per image, recorded when it was built, whatever port this run got.
       "-o",
-      "HostKeyAlias=diwan-e2e",
+      "HostKeyAlias=e2e-guest",
       "-o",
       "StrictHostKeyChecking=yes",
       "-o",

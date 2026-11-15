@@ -81,7 +81,7 @@ function sizeOf(dir) {
 
 /**
  * The install media for `iso` (already checked against its pinned SHA-256): a raw FAT32 disk
- * image, built once and cached in ~/.diwan-e2e/downloads. Returns its path.
+ * image, built once and cached in ~/.desktop-e2e/downloads. Returns its path.
  */
 export function windowsMedia(iso, isoSha256) {
   const dir = join(STATE, "downloads");

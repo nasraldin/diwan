@@ -1,8 +1,8 @@
 // Builds the Ubuntu desktop image `pnpm e2e --os linux` starts from: Ubuntu 24.04 LTS's cloud
 // image (pinned by SHA-256), configured at first boot by cloud-init from a one-off HTTP server on
 // 127.0.0.1 (no ISO tools needed on any host), with GNOME on Wayland and automatic login for the
-// `diwan` user, so the desktop app gets a real session. Only the recipe is in the repository;
-// the image lives under ~/.diwan-e2e. DIW-891.
+// `tester` user, so the desktop app gets a real session. Only the recipe is in the repository;
+// the image lives under ~/.desktop-e2e. DIW-891.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
@@ -35,11 +35,11 @@ export const UBUNTU = {
 };
 /** Bump when the recipe changes, so an image built by the old one is rebuilt. */
 const RECIPE = "2";
-export const USER = "diwan";
+export const USER = "tester";
 
 /** The image's name: it changes with the release, the CPU and the recipe. */
 export function ubuntuImage(system) {
-  return `diwan-ubuntu-24.04-${system}-${RELEASE.slice("release-".length)}-r${RECIPE}`;
+  return `ubuntu-24.04-${system}-${RELEASE.slice("release-".length)}-r${RECIPE}`;
 }
 
 /** cloud-init user-data: the user, the keys, the desktop, automatic login, then power off. */
@@ -51,7 +51,7 @@ export function userData({ userKey, hostPrivate, hostPublic }) {
       .map((line) => `      ${line}`)
       .join("\n");
   return `#cloud-config
-hostname: diwan-e2e
+hostname: e2e-guest
 users:
   - name: ${USER}
     groups: [sudo]
@@ -85,7 +85,7 @@ write_files:
     content: |
       user-db:user
       system-db:local
-  - path: /etc/dconf/db/local.d/00-diwan-e2e
+  - path: /etc/dconf/db/local.d/00-e2e
     content: |
       [org/gnome/desktop/session]
       idle-delay=uint32 0
@@ -106,7 +106,7 @@ async function sha256Of(file) {
   return hash.digest("hex");
 }
 
-/** The cloud image, downloaded once into ~/.diwan-e2e/downloads and checked every time. */
+/** The cloud image, downloaded once into ~/.desktop-e2e/downloads and checked every time. */
 async function cloudImage(system) {
   const { file, sha256 } = UBUNTU[system];
   const dir = join(STATE, "downloads");
@@ -189,16 +189,16 @@ export async function ensureUbuntu(provider) {
     if (done.status !== 0) throw new Error(`qemu-img ${args[0]} failed: ${String(done.stderr)}`);
   }
   copyFileSync(provider.firmware.vars, join(building, "vars.fd"));
-  keygen(join(building, "id_ed25519"), "diwan-e2e");
-  keygen(join(building, "host_ed25519"), "diwan-e2e-host");
+  keygen(join(building, "id_ed25519"), "e2e-guest");
+  keygen(join(building, "host_ed25519"), "e2e-guest-host");
   const hostPublic = readFileSync(join(building, "host_ed25519.pub"), "utf8");
   writeFileSync(
     join(building, "known_hosts"),
-    `diwan-e2e ${hostPublic.split(" ").slice(0, 2).join(" ")}\n`,
+    `e2e-guest ${hostPublic.split(" ").slice(0, 2).join(" ")}\n`,
   );
 
   const { server, port } = await seedServer({
-    "meta-data": `instance-id: ${name}\nlocal-hostname: diwan-e2e\n`,
+    "meta-data": `instance-id: ${name}\nlocal-hostname: e2e-guest\n`,
     "user-data": userData({
       userKey: readFileSync(join(building, "id_ed25519.pub"), "utf8"),
       hostPrivate: readFileSync(join(building, "host_ed25519"), "utf8"),

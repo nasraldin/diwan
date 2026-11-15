@@ -98,7 +98,7 @@ describe("choose", () => {
 
 describe("imageKey", () => {
   const parts = {
-    base: "diwan-macos-runner-base",
+    base: "macos-runner-base",
     nvmrc: "26.13.0\n",
     packageManager: "pnpm@12.18.0",
     lockfile: "lock",

@@ -66,23 +66,23 @@ describe("Ubuntu image", () => {
       assert.match(file, /^ubuntu-24\.04-server-cloudimg-(arm64|amd64)\.img$/);
       assert.match(sha256, /^[0-9a-f]{64}$/);
     }
-    assert.match(ubuntuImage("aarch64"), /^diwan-ubuntu-24\.04-aarch64-\d{8}-r\d+$/);
+    assert.match(ubuntuImage("aarch64"), /^ubuntu-24\.04-aarch64-\d{8}-r\d+$/);
   });
 
   it("makes a key-only sudo user, the recorded host key, an unlocked GNOME session, then powers off", () => {
     const data = userData({
-      userKey: "ssh-ed25519 AAAAuser diwan-e2e\n",
+      userKey: "ssh-ed25519 AAAAuser e2e-guest\n",
       hostPrivate: "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----\n",
-      hostPublic: "ssh-ed25519 AAAAhost diwan-e2e-host\n",
+      hostPublic: "ssh-ed25519 AAAAhost e2e-guest-host\n",
     });
     assert.match(data, /^#cloud-config\n/);
     assert.match(data, new RegExp(`- name: ${USER}\\n`));
     assert.match(data, /lock_passwd: true/);
     assert.match(data, /ssh_pwauth: false/);
-    assert.match(data, /- ssh-ed25519 AAAAuser diwan-e2e\n/);
+    assert.match(data, /- ssh-ed25519 AAAAuser e2e-guest\n/);
     assert.match(data, / {6}-----BEGIN OPENSSH PRIVATE KEY-----\n {6}abc\n/);
-    assert.match(data, /ed25519_public: ssh-ed25519 AAAAhost diwan-e2e-host\n/);
-    assert.match(data, /AutomaticLogin=diwan/);
+    assert.match(data, /ed25519_public: ssh-ed25519 AAAAhost e2e-guest-host\n/);
+    assert.match(data, /AutomaticLogin=tester/);
     assert.match(data, /lock-enabled=false/);
     assert.match(data, /power_state:\n {2}mode: poweroff/);
   });

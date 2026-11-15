@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Keeps one guest's CI runner (scripts/e2e/ci-runner.mjs serve __GUEST__) running in the owner's
-     login session. Install: see README.md. __GUEST__, __NODE__, __SCRIPT__ and __LOG__ are
-     replaced when it is installed. -->
+     login session. Install: see README.md. __GUEST__, __NODE__, __SCRIPT__, __LOG__ and
+     __REPO__ (owner/name) are replaced when it is installed. -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.diwan.qemu-runner.__GUEST__</string>
+  <string>local.ci-runner.qemu.__GUEST__</string>
   <key>ProgramArguments</key>
   <array>
     <string>__NODE__</string>
@@ -18,6 +18,8 @@
   <dict>
     <key>PATH</key>
     <string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>RUNNER_REPO</key>
+    <string>__REPO__</string>
   </dict>
   <key>RunAtLoad</key>
   <true/>

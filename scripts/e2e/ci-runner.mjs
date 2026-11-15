@@ -18,7 +18,6 @@ import { STATE, qemuProvider } from "./qemu.mjs";
 import { USER as UBUNTU_USER, ensureUbuntu } from "./ubuntu.mjs";
 import { ensureWindows } from "./windows.mjs";
 
-const REPO = process.env.DIWAN_RUNNER_REPO ?? "nasraldin/diwan";
 const RUNNER_VERSION = "2.338.2";
 
 /**
@@ -27,8 +26,8 @@ const RUNNER_VERSION = "2.338.2";
  */
 export const CI_GUESTS = {
   windows: {
-    base: "diwan-windows-runner-base",
-    prefix: "diwan-windows-job-",
+    base: "windows-runner-base",
+    prefix: "ci-windows-job-",
     labels: {
       aarch64: ["self-hosted", "Windows", "ARM64"],
       x86_64: ["self-hosted", "Windows", "X64"],
@@ -56,8 +55,8 @@ export const CI_GUESTS = {
     },
   },
   linux: {
-    base: "diwan-linux-runner-base",
-    prefix: "diwan-linux-job-",
+    base: "linux-runner-base",
+    prefix: "ci-linux-job-",
     // Not `Linux`: the repository's container runners answer [self-hosted, linux]; only jobs
     // that need a desktop session ask for this one.
     labels: {
@@ -166,14 +165,14 @@ async function prepare(guest) {
 }
 
 /** Asks GitHub for a one-job runner; resolves its config, or null if GitHub refused. */
-function register(name, labels) {
+function register(repo, name, labels) {
   const done = spawnSync(
     "gh",
     [
       "api",
       "-X",
       "POST",
-      `repos/${REPO}/actions/runners/generate-jitconfig`,
+      `repos/${repo}/actions/runners/generate-jitconfig`,
       "-f",
       `name=${name}`,
       "-F",
@@ -189,12 +188,15 @@ function register(name, labels) {
   return { id: runner.id, jit };
 }
 
-const unregister = (id) =>
-  spawnSync("gh", ["api", "-X", "DELETE", `repos/${REPO}/actions/runners/${String(id)}`], {
+const unregister = (repo, id) =>
+  spawnSync("gh", ["api", "-X", "DELETE", `repos/${repo}/actions/runners/${String(id)}`], {
     stdio: "ignore",
   });
 
 async function serve(guest) {
+  const repo = process.env.RUNNER_REPO ?? "";
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo))
+    throw new Error("set RUNNER_REPO to the repository, owner/name");
   const provider = providerFor(guest);
   const { system } = provider.acceleration;
   const { base, prefix, labels } = CI_GUESTS[guest];
@@ -217,7 +219,7 @@ async function serve(guest) {
     if (job === null) return;
     job.child?.kill("SIGKILL");
     await provider.delete(job.vm);
-    if (job.runnerId !== null) unregister(job.runnerId);
+    if (job.runnerId !== null) unregister(repo, job.runnerId);
   };
   for (const signal of ["SIGINT", "SIGTERM"]) {
     process.on(signal, () => {
@@ -227,7 +229,7 @@ async function serve(guest) {
 
   for (;;) {
     const vm = `${prefix}${String(Math.floor(Date.now() / 1000))}-${randomBytes(2).toString("hex")}`;
-    const registered = register(vm, labels[system]);
+    const registered = register(repo, vm, labels[system]);
     if (registered === null) {
       log("could not register a runner; retrying in 60 s");
       await new Promise((resolve) => setTimeout(resolve, 60_000));

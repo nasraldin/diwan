@@ -27,14 +27,14 @@ describe("Windows image pins", () => {
     assert.match(VIRTIO_WIN.url, /^https:\/\/fedorapeople\.org\/.*virtio-win-0\.1\.302\.iso$/);
     assert.match(
       windowsImage("aarch64"),
-      new RegExp(`^diwan-windows-11-aarch64-${WINDOWS_ISO.aarch64.sha256.slice(0, 8)}-r\\d+$`),
+      new RegExp(`^windows-11-aarch64-${WINDOWS_ISO.aarch64.sha256.slice(0, 8)}-r\\d+$`),
     );
   });
 });
 
 describe("autounattend", () => {
   const answers = autounattend({
-    publicKey: "ssh-ed25519 AAAAkey diwan-e2e\n",
+    publicKey: "ssh-ed25519 AAAAkey e2e-guest\n",
     password: "p<w>&d",
   });
 
@@ -68,7 +68,7 @@ describe("autounattend", () => {
       answers.includes("msiexec.exe -Wait -ArgumentList &apos;/i&apos;") ||
         answers.includes("msiexec.exe -Wait -ArgumentList '/i'"),
     );
-    assert.ok(answers.includes("ssh-ed25519 AAAAkey diwan-e2e"));
+    assert.ok(answers.includes("ssh-ed25519 AAAAkey e2e-guest"));
     assert.ok(answers.includes("administrators_authorized_keys"));
     assert.ok(answers.includes("/inheritance:r"));
     assert.match(
@@ -99,12 +99,12 @@ describe("Windows guest", () => {
   it("copies through cmd.exe's tar, and installs Node.js checked against SHASUMS256", () => {
     const windows = recipe("windows", "aarch64");
     assert.equal(windows.raw, true);
-    assert.match(windows.unpack, /^cmd \/c ".*tar -x -f - -C %USERPROFILE%\\diwan"$/);
+    assert.match(windows.unpack, /^cmd \/c ".*tar -x -f - -C %USERPROFILE%\\workspace"$/);
     const install = windows.installTools({ node: "26.13.0", pnpm: "12.18.0" });
     assert.ok(install.includes("node-v26.13.0-win-arm64.zip"));
     assert.ok(install.includes("Get-FileHash"));
     assert.ok(
-      install.includes('Run npm install --global --prefix "$HOME\\.diwan-node" "pnpm@12.18.0"'),
+      install.includes('Run npm install --global --prefix "$HOME\\.e2e-node" "pnpm@12.18.0"'),
     );
     assert.match(
       recipe("windows", "x86_64").installTools({ node: "1.2.3", pnpm: "4.5.6" }),

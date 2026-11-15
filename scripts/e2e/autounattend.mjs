@@ -1,15 +1,15 @@
 // The Windows Setup answer file for the e2e image (autounattend.xml): a hands-off install of
-// Windows 11 Pro for Arm in a QEMU VM, with a local `diwan` account that logs on by itself and
+// Windows 11 Pro for Arm in a QEMU VM, with a local `tester` account that logs on by itself and
 // OpenSSH Server holding the image's key, then a shutdown that tells the builder it is done.
 // DIW-891. Reference: learn.microsoft.com/windows-hardware/customize/desktop/unattend/.
 
 /**
  * Microsoft's published generic install key for Windows 11 Pro: it selects the edition and
  * installs, but does not activate (an unactivated Windows works for testing). The owner's own
- * key can be given at build time instead (DIWAN_WINDOWS_PRODUCT_KEY); it is never stored.
+ * key can be given at build time instead (E2E_WINDOWS_PRODUCT_KEY); it is never stored.
  */
 export const GENERIC_PRO_KEY = "VK7JG-NPHTM-C97JM-9MPGT-3V66T";
-export const WINDOWS_USER = "diwan";
+export const WINDOWS_USER = "tester";
 
 const xml = (text) =>
   text
@@ -57,7 +57,7 @@ export function autounattend({
     // The account is an administrator: its key goes in the administrators' file, readable only
     // by Administrators and SYSTEM (sshd refuses it otherwise).
     `powershell -NoProfile -Command "Set-Content -Path '${keyFile}' -Value '${publicKey.trim()}' -Encoding ascii; icacls '${keyFile}' /inheritance:r /grant 'Administrators:F' /grant 'SYSTEM:F'"`,
-    `powershell -NoProfile -Command "New-NetFirewallRule -Name sshd-diwan -DisplayName 'OpenSSH Server' -Protocol TCP -LocalPort 22 -Action Allow -ErrorAction SilentlyContinue"`,
+    `powershell -NoProfile -Command "New-NetFirewallRule -Name sshd-e2e -DisplayName 'OpenSSH Server' -Protocol TCP -LocalPort 22 -Action Allow -ErrorAction SilentlyContinue"`,
     // Tests must not be interrupted by sleep, a locked screen or a restart for updates.
     `powercfg /change standby-timeout-ac 0`,
     `powercfg /change monitor-timeout-ac 0`,
@@ -103,7 +103,7 @@ ${component(
   "Microsoft-Windows-Deployment",
   `<RunSynchronous>${peCommand(1, "reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE /v BypassNRO /t REG_DWORD /d 1 /f")}</RunSynchronous>`,
 )}
-${component("Microsoft-Windows-Shell-Setup", "<ComputerName>diwan-e2e</ComputerName><TimeZone>UTC</TimeZone>")}
+${component("Microsoft-Windows-Shell-Setup", "<ComputerName>e2e-guest</ComputerName><TimeZone>UTC</TimeZone>")}
 </settings>
 <settings pass="oobeSystem">
 ${component(

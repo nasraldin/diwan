@@ -1,7 +1,7 @@
 // Builds the Windows 11 image `pnpm e2e --os windows` starts from: an unattended install from the
 // owner's own Windows ISO (never in the repository: Microsoft's licence, ~8 GB), checked against
 // the SHA-256 recorded here, with the virtio-win network driver and OpenSSH Server. The image
-// lives under ~/.diwan-e2e. DIW-891.
+// lives under ~/.desktop-e2e. DIW-891.
 import { createHash, randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
@@ -23,7 +23,7 @@ import { windowsMedia } from "./windows-media.mjs";
 
 /**
  * The Windows ISOs the image is built from, by guest CPU: the file name Microsoft gives it and
- * its SHA-256 (recorded from the owner's download, 14 November 2026). Point DIWAN_WINDOWS_ISO at
+ * its SHA-256 (recorded from the owner's download, 14 November 2026). Point E2E_WINDOWS_ISO at
  * the file; a different file is refused.
  */
 export const WINDOWS_ISO = {
@@ -54,7 +54,7 @@ export const VIRTIO_WIN = {
 const RECIPE = "3";
 
 export function windowsImage(system) {
-  return `diwan-windows-11-${system}-${WINDOWS_ISO[system].sha256.slice(0, 8)}-r${RECIPE}`;
+  return `windows-11-${system}-${WINDOWS_ISO[system].sha256.slice(0, 8)}-r${RECIPE}`;
 }
 
 async function sha256Of(file) {
@@ -97,7 +97,7 @@ export const VC_REDIST = {
   },
 };
 
-/** `file` from `url` into ~/.diwan-e2e/downloads, once, checked against `sha256` every time. */
+/** `file` from `url` into ~/.desktop-e2e/downloads, once, checked against `sha256` every time. */
 async function download({ url, file, sha256 }) {
   const dir = join(STATE, "downloads");
   mkdirSync(dir, { recursive: true });
@@ -124,14 +124,14 @@ const virtioWin = () => download(VIRTIO_WIN);
  * Builds the image with `provider` (a Windows QEMU provider) from `iso`, unless it exists;
  * returns its name. Takes 30–90 minutes; the machine powers itself off when Setup is done.
  */
-export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_ISO) {
+export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO) {
   const { system } = provider.acceleration;
   const name = windowsImage(system);
   if ((await provider.list()).includes(name)) return name;
   const expected = WINDOWS_ISO[system];
   if (iso === undefined || !existsSync(iso)) {
     throw new Error(
-      `the Windows image needs ${expected.version}: download ${expected.name} from Microsoft and set DIWAN_WINDOWS_ISO to its path`,
+      `the Windows image needs ${expected.version}: download ${expected.name} from Microsoft and set E2E_WINDOWS_ISO to its path`,
     );
   }
   console.log(`e2e: checking ${iso}`);
@@ -154,7 +154,7 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
     "-N",
     "",
     "-C",
-    "diwan-e2e",
+    "e2e-guest",
     "-f",
     join(dir, "id_ed25519"),
   ]);
@@ -175,8 +175,8 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
       publicKey: readFileSync(join(dir, "id_ed25519.pub"), "utf8"),
       password,
       arch: system === "aarch64" ? "arm64" : "amd64",
-      ...(process.env.DIWAN_WINDOWS_PRODUCT_KEY
-        ? { productKey: process.env.DIWAN_WINDOWS_PRODUCT_KEY }
+      ...(process.env.E2E_WINDOWS_PRODUCT_KEY
+        ? { productKey: process.env.E2E_WINDOWS_PRODUCT_KEY }
         : {}),
     }),
   );
@@ -239,7 +239,7 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
       if (scanned === "") await new Promise((resolve) => setTimeout(resolve, 3_000));
     }
     if (scanned === "") throw new Error(`${name}: OpenSSH did not answer after Setup`);
-    writeFileSync(join(dir, "known_hosts"), `diwan-e2e ${scanned.split(" ").slice(1).join(" ")}\n`);
+    writeFileSync(join(dir, "known_hosts"), `e2e-guest ${scanned.split(" ").slice(1).join(" ")}\n`);
     try {
       await provider.waitReady(name, 120_000);
     } catch (error) {
@@ -254,7 +254,7 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
           "-o",
           `UserKnownHostsFile=${join(dir, "known_hosts")}`,
           "-o",
-          "HostKeyAlias=diwan-e2e",
+          "HostKeyAlias=e2e-guest",
           "-o",
           "BatchMode=yes",
           "-p",
@@ -277,9 +277,8 @@ export async function ensureWindows(provider, iso = process.env.DIWAN_WINDOWS_IS
     console.log(`e2e: ${name} is ready (${elapsed()} in all)`);
   } catch (error) {
     await provider.stop(name).catch(() => undefined);
-    // DIWAN_E2E_KEEP_FAILED=1 keeps it for a look (boot it with the provider, or qemu-img info).
-    if (process.env.DIWAN_E2E_KEEP_FAILED === "1")
-      console.error(`e2e: kept the failed image in ${dir}`);
+    // E2E_KEEP_FAILED=1 keeps it for a look (boot it with the provider, or qemu-img info).
+    if (process.env.E2E_KEEP_FAILED === "1") console.error(`e2e: kept the failed image in ${dir}`);
     else rmSync(dir, { recursive: true, force: true });
     throw error;
   }

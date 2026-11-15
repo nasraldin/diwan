@@ -17,7 +17,7 @@ import { WINDOWS_USER } from "./autounattend.mjs";
 import { ensureWindows } from "./windows.mjs";
 
 /** The CI runner's base VM: macOS + Xcode (.github/runners/macos/prepare-base.sh). */
-const MACOS_BASE = process.env.DIWAN_E2E_BASE ?? "diwan-macos-runner-base";
+const MACOS_BASE = process.env.E2E_MACOS_BASE ?? "macos-runner-base";
 /** Bump when the prepare recipe (guests.mjs) changes, so images built by the old one are replaced. */
 const RECIPE = "1";
 
@@ -148,7 +148,7 @@ async function inVm(root, choice, options) {
   const tools = versions(root);
   const image = await preparedImage(provider, guest, base, root, tools);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const vm = `diwan-e2e-run-${stamp}`.toLowerCase();
+  const vm = `e2e-run-${stamp}`.toLowerCase();
   const results = join(root, ".e2e-results", `${stamp}-${guest.guest}`);
   mkdirSync(results, { recursive: true });
   const log = createWriteStream(join(results, "e2e.log"));
