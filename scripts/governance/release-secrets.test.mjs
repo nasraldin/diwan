@@ -17,6 +17,29 @@ describe("secretsOutsideRelease", () => {
     ]);
   });
 
+  it("also catches lower case, every secret at once, dynamic lookups and inherited secrets", () => {
+    const texts = [
+      "a: ${{ secrets.csc_link }}",
+      "b: ${{ toJSON(secrets) }}",
+      "c: ${{ secrets[matrix.name] }}",
+      "    secrets: inherit",
+      "d: ${{ secrets [ 'Apple_Api_Key' ] }}",
+    ];
+    for (const text of texts) {
+      assert.equal(
+        secretsOutsideRelease([{ path: ".github/workflows/x.yml", text }]).length,
+        1,
+        text,
+      );
+    }
+    assert.deepEqual(
+      secretsOutsideRelease([
+        { path: ".github/workflows/x.yml", text: "e: ${{ secrets.GITHUB_TOKEN }}" },
+      ]),
+      [],
+    );
+  });
+
   it("covers every signing secret the design lists", () => {
     assert.deepEqual([...RELEASE_SECRETS].sort(), [
       "APPLE_API_ISSUER",
