@@ -83,7 +83,7 @@ Scope: [DIW-890 in the platforms plan](2026-11-14-desktop-platforms-and-e2e-vms.
 **Interfaces — Consumes:** `releaseType` (Task 3). **Produces:**
 - `nextVersion(current: string, titles: string[]): string | null` — highest bump over all titles; null if none releases.
 - `cutChangelog(text: string, version: string, date: string): string` — `## Unreleased` → empty `## Unreleased` + `## [version] — date` with its content; empty headings dropped; throws `"nothing under Unreleased"` when empty.
-- `releaseNotes(text: string, version: string, assets: {name: string, platform: string, arch: string}[]): string` — that version's section, then a download table (Platform, CPU, File) linking `https://github.com/<repo>/releases/download/v<version>/<name>`, then the x64 note when an x64 asset is present, then "Checksums: SHA256SUMS.txt".
+- `releaseNotes(text: string, version: string, repo: string, assets: {name: string, platform: string, arch: string}[]): string` — that version's section, then a download table (Platform, CPU, File) linking `https://github.com/<repo>/releases/download/v<version>/<name>`, then the x64 note when an x64 asset is present, then "Checksums: SHA256SUMS.txt".
 
 - [ ] **Step 1: Failing tests:** `nextVersion("0.1.0", ["docs: a", "fix: b"]) === "0.1.1"`; `(["fix: a", "feat: b"]) === "0.2.0"`; `(["refactor!: a"]) === "0.2.0"`; `(["ci: a"]) === null`; `nextVersion("1.2.3", ["feat!: a"]) === "2.0.0"` (from 1.0, `!` is major and `feat` minor). `cutChangelog` on a fixture gives the exact expected text and throws on an empty Unreleased. `releaseNotes` contains the section, one table row per asset, and the x64 line only with x64 assets.
 - [ ] **Step 2–4:** fail, implement, pass. Commit `feat(DIW-927): version, changelog cut and release notes`.
