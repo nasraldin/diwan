@@ -123,7 +123,10 @@ describe("assetFor", () => {
     });
     assert.equal(assetFor("app-0.1.0-windows-x64-setup.exe")?.platform, "Windows");
     assert.equal(assetFor("app-0.1.0-linux-arm64.AppImage")?.platform, "Linux (AppImage)");
-    assert.equal(assetFor("app-0.1.0-linux-x64.deb")?.arch, "x64");
+    // electron-builder names x64 by each format's convention: x86_64 (AppImage), amd64 (.deb).
+    assert.equal(assetFor("app-0.1.0-linux-x86_64.AppImage")?.arch, "x64");
+    assert.equal(assetFor("app-0.1.0-linux-amd64.deb")?.arch, "x64");
+    assert.equal(assetFor("app-0.1.0-linux-arm64.deb")?.arch, "arm64");
     assert.equal(assetFor("app-0.1.0-windows-x64-setup.exe.blockmap"), null);
     assert.equal(assetFor("latest-linux.yml"), null);
   });

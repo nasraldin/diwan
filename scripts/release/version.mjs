@@ -91,12 +91,15 @@ export function assetFor(name) {
   const patterns = [
     [/-macos-(arm64|x64)\.dmg$/, "macOS"],
     [/-windows-(arm64|x64)-setup\.exe$/, "Windows"],
-    [/-linux-(arm64|x64)\.AppImage$/, "Linux (AppImage)"],
-    [/-linux-(arm64|x64)\.deb$/, "Linux (.deb)"],
+    [/-linux-(arm64|x86_64)\.AppImage$/, "Linux (AppImage)"],
+    [/-linux-(arm64|amd64)\.deb$/, "Linux (.deb)"],
   ];
   for (const [pattern, platform] of patterns) {
     const match = pattern.exec(name);
-    if (match !== null) return { name, platform, arch: match[1] };
+    // x86_64 (AppImage) and amd64 (.deb) are electron-builder's names for x64 in those formats.
+    if (match !== null) {
+      return { name, platform, arch: ["x86_64", "amd64"].includes(match[1]) ? "x64" : match[1] };
+    }
   }
   return null;
 }
