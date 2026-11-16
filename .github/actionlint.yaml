@@ -7,3 +7,6 @@ self-hosted-runner:
   labels:
     - ubuntu-26.04
     - ubuntu-26.04-arm
+    # The Linux desktop runner (a GNOME session in a QEMU VM on the owner's Mac,
+    # .github/runners/qemu): only jobs that need a desktop ask for it (DIW-889).
+    - linux-desktop

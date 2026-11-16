@@ -5,7 +5,7 @@ Jobs that need a Windows machine, or a Linux desktop session, run on the owner's
 | Guest | Labels (Apple silicon) | Jobs |
 |---|---|---|
 | Windows 11 Pro | `self-hosted`, `Windows`, `ARM64` | `desktop build (windows)` (DIW-888) |
-| Ubuntu 24.04 with GNOME | `self-hosted`, `ARM64`, `linux-desktop` | the Linux desktop e2e, when DIW-889 adds it |
+| Ubuntu 24.04 with GNOME | `self-hosted`, `ARM64`, `linux-desktop` | `desktop e2e (linux)` (DIW-889) |
 
 The Linux guest has no `linux` label, so the jobs meant for the repository's Linux container runners never land on it.
 
@@ -46,7 +46,7 @@ sed -e "s|__GUEST__|windows|g" \
 launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.ci-runner.qemu.windows.plist
 ```
 
-The runner shows in GitHub under Settings → Actions → Runners as `ci-windows-job-<time>`, idle until a job arrives. For the Linux guest, use `linux` in place of `windows` in both steps (no ISO needed); install it once a job asks for `linux-desktop`.
+The runner shows in GitHub under Settings → Actions → Runners as `ci-windows-job-<time>`, idle until a job arrives. For the Linux guest (`desktop e2e (linux)`), use `linux` in place of `windows` in both steps; it needs no ISO.
 
 ## Operate
 
