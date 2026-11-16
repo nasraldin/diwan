@@ -233,8 +233,12 @@ async function setTheme(theme: "light" | "dark"): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
 }
 
-/** The macOS window controls are `inset` px from the window's start edge (52 px wide). */
+/**
+ * The macOS window controls are `inset` px from the window's start edge (52 px wide). Only macOS
+ * has them; Linux and Windows keep the system title bar until their window chrome tasks.
+ */
 async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<void> {
+  if (process.platform !== "darwin") return;
   await expect
     .poll(() =>
       app?.evaluate(
