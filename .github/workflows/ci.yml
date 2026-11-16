@@ -232,6 +232,7 @@ jobs:
         if: steps.reach.outputs.run == 'true'
         env:
           E2E_TMP: ${{ runner.temp }}/e2e
+          E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
           TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
@@ -293,6 +294,7 @@ jobs:
         if: steps.reach.outputs.run == 'true'
         env:
           E2E_TMP: ${{ runner.temp }}/e2e
+          E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
           TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e

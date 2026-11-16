@@ -98,6 +98,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
           .join(", ")}`,
       );
     }
-    await rm(testRoot, { recursive: true, force: true });
+    // CI keeps the folder (E2E_KEEP_DATA=1) so a failed run can upload its control-plane logs;
+    // the job's temporary folder goes with the job.
+    if (process.env["E2E_KEEP_DATA"] !== "1") await rm(testRoot, { recursive: true, force: true });
   };
 }
