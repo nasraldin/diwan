@@ -1,7 +1,11 @@
 <!--
-Title: `<KEY> <title>` for a roadmap task (for example `DIW-111 Desktop first run`),
-or `<type>: <title>` otherwise (for example `fix: reconnect the runner after a dropped socket`).
+Title: a Conventional Commit, `<type>(<KEY>): <title>` for a roadmap task (for example
+`feat(DIW-111): desktop first run`), or `<type>: <title>` otherwise (for example
+`fix: reconnect the runner after a dropped socket`). feat, fix and perf release a version.
 See docs/16 §2 and CONTRIBUTING.md.
+
+A feat, fix or perf pull request (or one with !) with no CHANGELOG.md line says why, on a line of its own:
+Changelog: not needed — <reason>
 -->
 
 ## What and why
@@ -30,6 +34,7 @@ See docs/16 §2 and CONTRIBUTING.md.
 - [ ] `pnpm verify` passes locally (it includes `pnpm check:governance`).
 - [ ] Tests added or updated for the change, including failure paths; timeouts and failures fixed at the root cause (not dismissed as flakes).
 - [ ] SonarQube (when configured): Quality Gate green on this branch; no new open issues; no `NOSONAR`/suppressions (docs/engineering/sonarqube.md §5). Cleared **before** this PR was opened.
+- [ ] `CHANGELOG.md`: a line under Unreleased for what people using the app will notice, with this PR's link (docs/16 §2).
 - [ ] Docs, diagrams and the glossary updated where behaviour or names changed (docs/16 §1).
 - [ ] Self-reviewed the diff: simple, follows the architecture, secure, reliable, nothing left behind (docs/engineering/engineering-standards.md §7).
 - [ ] The task's status in docs/15 matches the evidence above.

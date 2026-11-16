@@ -6,6 +6,7 @@
   "timezone": "Asia/Dubai",
   "minimumReleaseAge": "1 day",
   "labels": ["dependencies"],
+  "commitBody": "Signed-off-by: {{{gitAuthor}}}",
   "vulnerabilityAlerts": {
     "description": "Renovate alone opens security fix PRs (Dependabot alerts stay on as its input; Dependabot security updates are off). Fixes skip the release-age wait.",
     "enabled": true,

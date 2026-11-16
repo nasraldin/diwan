@@ -5,11 +5,12 @@
  *
  *   node scripts/governance/check.mjs
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GIT } from "./git-path.mjs";
+import { checkChangelog } from "./pull-request.mjs";
 import { validatePolicy } from "./policy.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -497,6 +498,43 @@ for (const path of files) {
       const line = text.slice(0, text.indexOf(match)).split("\n").length;
       report(`${path}:${line}`, `looks like ${kind}; remove it, and revoke it if it was real`);
     }
+  }
+}
+
+// 12. On a pull request (CI sets PR_TITLE, PR_BODY and PR_BASE, the base commit): a user-facing
+// change adds its CHANGELOG.md line, or says why none is needed (DIW-926).
+const pullRequest = process.env["PR_TITLE"];
+if (pullRequest !== undefined) {
+  const base = process.env["PR_BASE"] ?? "";
+  // Fail closed: without a base commit to compare with, every line would look new.
+  const baseKnown =
+    base !== "" &&
+    spawnSync(GIT, ["rev-parse", "--verify", "--quiet", `${base}^{commit}`], { cwd: root })
+      .status === 0;
+  if (!baseKnown) {
+    problems.push(
+      `CHANGELOG.md: PR_BASE ("${base}") is not a commit here, so the pull request's changelog lines cannot be checked`,
+    );
+  }
+  let baseChangelog = "";
+  try {
+    baseChangelog = execFileSync(GIT, ["show", `${base}:CHANGELOG.md`], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    // No CHANGELOG.md at the base: every line in this one is new.
+  }
+  const headChangelog = existsSync(join(root, "CHANGELOG.md")) ? read("CHANGELOG.md") : "";
+  const body = process.env["PR_BODY"] ?? "";
+  for (const message of checkChangelog({
+    title: pullRequest,
+    body,
+    baseChangelog,
+    headChangelog,
+  })) {
+    problems.push(message);
   }
 }
 
