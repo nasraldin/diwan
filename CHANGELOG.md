@@ -44,6 +44,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Documentation
 
+- A user guide: installing on macOS, Windows and Linux, first run and everyday use, step by step with screenshots ([#87](https://github.com/nasraldin/diwan/pull/87)).
 - This changelog, kept current by a check on every pull request ([#79](https://github.com/nasraldin/diwan/pull/79)).
 - The product's documents: first run, projects, the Assistant, iPad and Android plans, and the platform architecture and delivery plan ([#1](https://github.com/nasraldin/diwan/pull/1), [#2](https://github.com/nasraldin/diwan/pull/2), [#49](https://github.com/nasraldin/diwan/pull/49), [#56](https://github.com/nasraldin/diwan/pull/56)).
 - Languages the owner adds, and custom interface text ([#17](https://github.com/nasraldin/diwan/pull/17)).
