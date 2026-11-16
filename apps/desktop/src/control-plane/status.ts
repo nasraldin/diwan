@@ -101,7 +101,8 @@ export interface SetupCodeInfo {
 export function controlPlaneError(
   code: ControlPlaneErrorCode,
   component: ComponentName | null = null,
-  platform: NodeJS.Platform = process.platform,
+  // The renderer compiles this file too, without Node's types: read the platform defensively.
+  platform: string = (globalThis as { process?: { platform?: string } }).process?.platform ?? "",
 ): ControlPlaneError {
   const keyring = (KEYRING_ERROR_CODES as readonly string[]).includes(code);
   const messageKey: ControlPlaneMessageKey =
