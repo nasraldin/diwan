@@ -14,6 +14,7 @@ Every change people using the app would notice, newest first. The format follows
 - First run: create the owner account, then sign in with a password, recovery codes or a passkey ([#46](https://github.com/nasraldin/diwan/pull/46)).
 - A usage view: today's usage, by account ([#48](https://github.com/nasraldin/diwan/pull/48)).
 - Packages for Linux (AppImage and .deb) and Windows (installer), each for x64 and arm64 ([#70](https://github.com/nasraldin/diwan/pull/70)).
+- Releases: each version comes with installers for macOS (signed and notarised), Windows and Linux, a list of what changed and checksums to verify the downloads ([#86](https://github.com/nasraldin/diwan/pull/86)).
 
 #### Server
 
