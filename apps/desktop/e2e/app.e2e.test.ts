@@ -22,14 +22,12 @@ interface AppWindow {
 
 /**
  * The real app: Electron, its preload bridge, the Keychain (safeStorage) and the vendored
- * Node.js, on an empty data folder (DIWAN_DATA_DIR). macOS only: the embedded control plane is
- * the Mac mode (docs/13), and safeStorage needs the Keychain. Elsewhere it is skipped, saying so.
+ * Node.js, on an empty data folder (DIWAN_DATA_DIR). macOS and Linux (DIW-889); Windows is
+ * skipped, saying so, until DIW-890. safeStorage needs the Keychain or a Secret Service keyring.
  */
-const onMac = process.platform === "darwin";
-// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
 const supported = process.platform !== "win32";
-if (!onMac) {
-  console.warn(`app.e2e: skipped on ${process.platform}; the embedded control plane is macOS-only`);
+if (!supported) {
+  console.warn(`app.e2e: skipped on ${process.platform} until DIW-890`);
 }
 
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
