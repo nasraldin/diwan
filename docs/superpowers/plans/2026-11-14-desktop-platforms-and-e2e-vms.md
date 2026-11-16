@@ -77,6 +77,11 @@ Owner decisions (14 November 2026):
 - [ ] **1.** Process supervision with Job Objects instead of POSIX process groups and signals; teardown proven by test (nothing left running).
 - [ ] **2.** Secrets through `safeStorage` (DPAPI); paths under `%LOCALAPPDATA%`; Windows Hello is a later task.
 - [ ] **3.** The e2e suite passes in the Windows 11 VM; CI job `desktop e2e (windows)`.
+- **Found so far (16 November 2026).** Tests over SSH run in session 0, which has no desktop: `pnpm e2e` now runs them in the logged-on session (a scheduled task with `/it`), and the e2e passes the app folder without a trailing backslash (which escaped the closing quote). With both, the app starts. What fails is the control plane:
+  - `src/control-plane/lock.ts` has no win32 lock (a named pipe held by the process is Windows' equivalent of Linux's abstract socket);
+  - `src/control-plane/processes.ts`, `guard.ts` and `test/helpers.ts` identify processes with `/bin/ps` (command line and start time): `Get-CimInstance Win32_Process` (CommandLine, CreationDate) or a native call;
+  - teardown uses POSIX process groups and signals: Job Objects (native code), or a process-tree kill (`taskkill /T`), proven by the app e2e's "leaves nothing running";
+  - the CI runner on Windows must start its runner in the desktop session too, so `desktop e2e (windows)` gets a desktop.
 
 ## DIW-891: Linux and Windows QEMU base images
 
