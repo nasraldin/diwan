@@ -4,7 +4,7 @@ Title: a Conventional Commit, `<type>(<KEY>): <title>` for a roadmap task (for e
 `fix: reconnect the runner after a dropped socket`). feat, fix and perf release a version.
 See docs/16 §2 and CONTRIBUTING.md.
 
-A feat, fix or perf pull request with no CHANGELOG.md line says why, on a line of its own:
+A feat, fix or perf pull request (or one with !) with no CHANGELOG.md line says why, on a line of its own:
 Changelog: not needed — <reason>
 -->
 

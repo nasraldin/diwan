@@ -5,7 +5,7 @@
  *
  *   node scripts/governance/check.mjs
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -506,6 +506,16 @@ for (const path of files) {
 const pullRequest = process.env["PR_TITLE"];
 if (pullRequest !== undefined) {
   const base = process.env["PR_BASE"] ?? "";
+  // Fail closed: without a base commit to compare with, every line would look new.
+  const baseKnown =
+    base !== "" &&
+    spawnSync(GIT, ["rev-parse", "--verify", "--quiet", `${base}^{commit}`], { cwd: root })
+      .status === 0;
+  if (!baseKnown) {
+    problems.push(
+      `CHANGELOG.md: PR_BASE ("${base}") is not a commit here, so the pull request's changelog lines cannot be checked`,
+    );
+  }
   let baseChangelog = "";
   try {
     baseChangelog = execFileSync(GIT, ["show", `${base}:CHANGELOG.md`], {

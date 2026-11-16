@@ -25,11 +25,10 @@ export function unreleasedLines(changelog) {
   return found;
 }
 
-/** The text outside fenced code blocks and HTML comments. */
+/** The text outside fenced code blocks, then outside HTML comments. */
 function prose(text) {
   let fenced = false;
   return text
-    .replace(/<!--[\s\S]*?-->/g, "")
     .split("\n")
     .filter((line) => {
       if (/^\s*(```|~~~)/.test(line)) {
@@ -38,7 +37,8 @@ function prose(text) {
       }
       return !fenced;
     })
-    .join("\n");
+    .join("\n")
+    .replace(/<!--[\s\S]*?-->/g, "");
 }
 
 const WAIVERS = { Changelog: "not needed", "User guide": "not affected" };
@@ -50,7 +50,8 @@ export function waiver(body, label) {
   return reason === "" || reason === "<reason>" ? null : reason;
 }
 
-const PR_LINK = /\[#\d+\]\(https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+\)/;
+/** A line ends with its pull request link(s): `… ([#12](…/pull/12)).` */
+const PR_LINK = /\[#\d+\]\(https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+\)\)\.?$/;
 
 /** The lines under Unreleased in `head` that are not in `base` (each counted once). */
 function added(base, head) {

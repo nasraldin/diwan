@@ -41,6 +41,11 @@ describe("waiver", () => {
     // The pull request template shows the line inside a comment, with a placeholder reason.
     assert.equal(waiver("<!--\nChangelog: not needed — <reason>\n-->", "Changelog"), null);
     assert.equal(waiver("Changelog: not needed — <reason>", "Changelog"), null);
+    // A stray <!-- inside a code block does not hide the real waiver after it.
+    assert.equal(
+      waiver("```\n<!-- example\n```\nChangelog: not needed — tests only", "Changelog"),
+      "tests only",
+    );
   });
 });
 
@@ -91,6 +96,16 @@ describe("checkChangelog", () => {
     });
     assert.equal(errors.length, 1);
     assert.match(errors[0], /- After\./);
+    // The link ends the line.
+    const linkFirst = changelog([
+      `- Before ${LINK}.`,
+      "- [#5](https://github.com/o/r/pull/5) is the fix",
+    ]);
+    assert.equal(
+      checkChangelog({ title: "docs: x", body: "", baseChangelog: base, headChangelog: linkFirst })
+        .length,
+      1,
+    );
   });
 
   it("lets other types through without a line", () => {
