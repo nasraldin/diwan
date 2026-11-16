@@ -28,7 +28,7 @@ catalog:
   globals: 17.14.0
   i18next: 27.1.1
   i18next-icu: 2.7.0
-  intl-messageformat: 12.1.4
+  intl-messageformat: 12.1.5
   mermaid: 12.3.0
   pg: 8.23.1
   pino: 10.4.0
