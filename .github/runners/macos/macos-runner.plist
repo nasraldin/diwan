@@ -1,16 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Keeps job-runner.sh running in the owner's login session. Install: see README.md.
-     __SCRIPT__ and __LOG__ are replaced with absolute paths when it is installed. -->
+     __SCRIPT__ and __LOG__ are replaced with absolute paths, and __REPO__ with the repository
+     (owner/name), when it is installed. -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.diwan.macos-runner</string>
+  <string>local.ci-runner.macos</string>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
     <string>__SCRIPT__</string>
   </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>RUNNER_REPO</key>
+    <string>__REPO__</string>
+  </dict>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>

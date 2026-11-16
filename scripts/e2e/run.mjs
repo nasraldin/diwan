@@ -8,15 +8,18 @@ import { createWriteStream, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 
+import { recipe } from "./guests.mjs";
 import { choose, imageKey, parseArgs, snapshotFiles } from "./plan.mjs";
+import { qemuProvider } from "./qemu.mjs";
 import { runCommand, tartProvider } from "./tart.mjs";
+import { USER as UBUNTU_USER, ensureUbuntu } from "./ubuntu.mjs";
+import { WINDOWS_USER } from "./autounattend.mjs";
+import { ensureWindows } from "./windows.mjs";
 
 /** The CI runner's base VM: macOS + Xcode (.github/runners/macos/prepare-base.sh). */
-const BASE = process.env.DIWAN_E2E_BASE ?? "diwan-macos-runner-base";
-const IMAGE_PREFIX = "diwan-e2e-macos-";
-/** Bump when the prepare recipe below changes, so images built by the old one are replaced. */
+const MACOS_BASE = process.env.E2E_MACOS_BASE ?? "macos-runner-base";
+/** Bump when the prepare recipe (guests.mjs) changes, so images built by the old one are replaced. */
 const RECIPE = "1";
-const GUEST_REPO = "~/diwan";
 
 function git(root, args) {
   const result = spawnSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 64 << 20 });
@@ -30,9 +33,12 @@ function snapshotTar(root) {
     git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]),
     git(root, ["ls-files", "-z", "--deleted"]),
   );
+  // macOS's tar adds AppleDouble `._*` files for extended attributes, which Linux and Windows
+  // guests would see as files: COPYFILE_DISABLE leaves them out.
   const tar = spawn("tar", ["-c", "-f", "-", "--null", "-T", "-"], {
     cwd: root,
     stdio: ["pipe", "pipe", "inherit"],
+    env: { ...process.env, COPYFILE_DISABLE: "1" },
   });
   Readable.from([files.join("\0")]).pipe(tar.stdin);
   return { stream: tar.stdout, count: files.length };
@@ -48,57 +54,27 @@ function versions(root) {
   return { node: nvmrc, pnpm, packageManager: manifest.packageManager };
 }
 
-/** Node.js (checked against nodejs.org's SHASUMS256) and pnpm, under ~/.diwan-node. */
-const installTools = ({ node, pnpm }) => `set -euo pipefail
-cd /tmp
-file=node-v${node}-darwin-arm64.tar.xz
-curl -fsSLO "https://nodejs.org/dist/v${node}/$file"
-curl -fsSL "https://nodejs.org/dist/v${node}/SHASUMS256.txt" | grep " $file\\$" | shasum -a 256 -c -
-rm -rf ~/.diwan-node && mkdir -p ~/.diwan-node
-tar -xJf "$file" -C ~/.diwan-node --strip-components 1 && rm "$file"
-export PATH="$HOME/.diwan-node/bin:$PATH"
-npm install --global --prefix ~/.diwan-node "pnpm@${pnpm}"
-node --version && pnpm --version`;
-
-/** Fills the caches every run reuses: the pnpm store, the vendored programs, Electron. */
-const warmCaches = `set -euo pipefail
-export PATH="$HOME/.diwan-node/bin:$PATH"
-cd ${GUEST_REPO}
-pnpm install --frozen-lockfile
-pnpm turbo run build --filter=@diwan/desktop...
-pnpm --filter @diwan/desktop run vendor
-(cd apps/desktop && node -e 'require("electron")' >/dev/null)
-rm -rf ~/vendor-cache && mv apps/desktop/vendor ~/vendor-cache
-cd ~ && rm -rf ${GUEST_REPO}`;
-
-const runTests = `set -euo pipefail
-export PATH="$HOME/.diwan-node/bin:$PATH"
-cd ${GUEST_REPO}
-pnpm install --frozen-lockfile --prefer-offline
-cp -Rc ~/vendor-cache apps/desktop/vendor
-pnpm turbo run build --filter=@diwan/desktop...
-pnpm --filter @diwan/desktop run test:e2e`;
-
-/** Copies the working tree into the guest's ~/diwan. */
-async function copyIn(provider, vm, root) {
+/** Copies the working tree into the guest's checkout folder (the recipe's `unpack`). */
+async function copyIn(provider, vm, root, guest) {
   const { stream, count } = snapshotTar(root);
   console.log(`e2e: copying ${String(count)} files into ${vm}`);
-  const { code } = await provider.exec(
-    vm,
-    `rm -rf ${GUEST_REPO} && mkdir -p ${GUEST_REPO} && tar -x -f - -C ${GUEST_REPO}`,
-    {
-      input: stream,
-    },
-  );
+  const { code } = await provider.exec(vm, guest.unpack, { input: stream, raw: guest.raw });
   if (code !== 0) throw new Error("copying the working tree into the VM failed");
 }
 
-/** Boots `vm`, waits for it, and returns a stop-and-delete function. */
-async function start(provider, vm) {
-  const { child, isolated } = provider.boot(vm);
+/**
+ * Boots `vm`, waits for it, and returns a stop-and-delete function. While it waits, `onBoot`
+ * holds one that kills the VM at once, so an interrupted boot leaves no VM running.
+ */
+async function start(provider, vm, onBoot = () => undefined) {
+  const { child, isolated } = await provider.boot(vm);
+  onBoot(async () => {
+    child.kill("SIGKILL");
+    await provider.delete(vm);
+  });
   if (!isolated) {
     console.log(
-      "e2e: Softnet is not set up, so the VM uses shared NAT and can reach this Mac's network (.github/runners/macos/README.md)",
+      "e2e: the VM uses shared NAT and can reach this machine's network (Tart: set up Softnet, .github/runners/macos/README.md)",
     );
   }
   await provider.waitReady(vm);
@@ -109,57 +85,78 @@ async function start(provider, vm) {
   };
 }
 
-/** The prepared image for this lockfile and toolchain, built (from BASE) when missing. */
-async function preparedImage(provider, root, tools) {
+/** The prepared image for this lockfile and toolchain, built from `base` when missing. */
+async function preparedImage(provider, guest, base, root, tools) {
   const read = (path) => readFileSync(join(root, path), "utf8");
   const key = imageKey({
-    base: BASE,
+    base,
     nvmrc: read(".nvmrc"),
     packageManager: tools.packageManager,
     lockfile: read("pnpm-lock.yaml"),
     vendorManifest: read("apps/desktop/src/vendor/manifest.ts"),
     recipe: RECIPE,
   });
-  const image = `${IMAGE_PREFIX}${key}`;
+  const image = `${guest.prefix}${key}`;
   const names = await provider.list();
   if (names.includes(image)) return image;
-  if (!names.includes(BASE)) {
-    throw new Error(`no ${BASE} VM: build it once with .github/runners/macos/prepare-base.sh`);
-  }
   console.log(
     `e2e: preparing ${image} (Node.js ${tools.node}, pnpm ${tools.pnpm}, caches); later runs reuse it`,
   );
   const building = `${image}-building`;
   if (names.includes(building)) await provider.delete(building);
-  await provider.clone(BASE, building);
+  await provider.clone(base, building);
   const stop = await start(provider, building).catch(async (error) => {
     await provider.delete(building);
     throw error;
   });
   try {
-    if ((await provider.exec(building, installTools(tools))).code !== 0)
+    // Shown as they run: a failure here must say why.
+    const show = { output: (chunk) => process.stdout.write(chunk) };
+    if ((await provider.exec(building, guest.installTools(tools), show)).code !== 0)
       throw new Error("installing Node.js and pnpm failed");
-    await copyIn(provider, building, root);
-    if ((await provider.exec(building, warmCaches)).code !== 0)
+    await copyIn(provider, building, root, guest);
+    if ((await provider.exec(building, guest.warmCaches, show)).code !== 0)
       throw new Error("filling the caches failed");
     await provider.stop(building);
-    await provider.clone(building, image);
+    await provider.save(building, image);
   } finally {
     await stop();
   }
-  for (const old of names.filter((name) => name.startsWith(IMAGE_PREFIX) && name !== image)) {
+  for (const old of names.filter((name) => name.startsWith(guest.prefix) && name !== image)) {
     await provider.delete(old);
   }
   return image;
 }
 
-async function inVm(root, options) {
-  const provider = tartProvider();
+/** The provider, the guest recipe and its base image for `choice` (from plan.mjs). */
+async function machineFor(choice) {
+  const host = { platform: process.platform, arch: process.arch };
+  if (choice.provider === "tart") {
+    const provider = tartProvider();
+    if (!(await provider.list()).includes(MACOS_BASE)) {
+      throw new Error(
+        `no ${MACOS_BASE} VM: build it once with .github/runners/macos/prepare-base.sh`,
+      );
+    }
+    return { provider, guest: recipe("macos"), base: MACOS_BASE };
+  }
+  if (choice.guest === "windows") {
+    const provider = qemuProvider({ host, user: WINDOWS_USER, windows: true });
+    const base = await ensureWindows(provider);
+    return { provider, guest: recipe("windows", provider.acceleration.system), base };
+  }
+  const provider = qemuProvider({ host, user: UBUNTU_USER });
+  const base = await ensureUbuntu(provider);
+  return { provider, guest: recipe("linux", provider.acceleration.system), base };
+}
+
+async function inVm(root, choice, options) {
+  const { provider, guest, base } = await machineFor(choice);
   const tools = versions(root);
-  const image = await preparedImage(provider, root, tools);
+  const image = await preparedImage(provider, guest, base, root, tools);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const vm = `diwan-e2e-run-${stamp}`.toLowerCase();
-  const results = join(root, ".e2e-results", `${stamp}-macos`);
+  const vm = `e2e-run-${stamp}`.toLowerCase();
+  const results = join(root, ".e2e-results", `${stamp}-${guest.guest}`);
   mkdirSync(results, { recursive: true });
   const log = createWriteStream(join(results, "e2e.log"));
 
@@ -176,17 +173,20 @@ async function inVm(root, options) {
   process.once("SIGINT", onSignal);
   process.once("SIGTERM", onSignal);
   try {
-    stop = await start(provider, vm);
-    await copyIn(provider, vm, root);
+    stop = await start(provider, vm, (early) => {
+      stop = early;
+    });
+    await copyIn(provider, vm, root, guest);
     console.log(`e2e: running the desktop e2e in ${vm} (log: ${results}/e2e.log)`);
-    const { code } = await provider.exec(vm, runTests, {
+    const { code } = await provider.exec(vm, guest.runTests, {
       output: (chunk) => {
         process.stdout.write(chunk);
         log.write(chunk);
       },
     });
     const shots = createWriteStream(join(results, "screenshots.tar"));
-    await provider.exec(vm, `tar -c -f - -C ${GUEST_REPO}/apps/desktop/e2e screenshots`, {
+    await provider.exec(vm, guest.packScreenshots, {
+      raw: guest.raw,
       output: (chunk) => shots.write(chunk),
     });
     shots.end();
@@ -199,10 +199,7 @@ async function inVm(root, options) {
     process.off("SIGINT", onSignal);
     process.off("SIGTERM", onSignal);
     if (!interrupted) {
-      if (options.keep)
-        console.log(
-          `e2e: kept ${vm} running (tart exec ${vm} bash; tart stop ${vm} && tart delete ${vm})`,
-        );
+      if (options.keep) console.log(`e2e: kept ${vm} running; stop and delete it when done`);
       else await stop();
     }
   }
@@ -228,7 +225,7 @@ async function main() {
       })
     ).code;
   }
-  return inVm(root, parsed.options);
+  return inVm(root, choice, parsed.options);
 }
 
 process.exitCode = await main().catch((error) => {

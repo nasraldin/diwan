@@ -32,20 +32,21 @@ The repository is private, and its Actions setting refuses workflows from fork p
 
 # 2. The service, in your login session (it starts now and at every login). It runs its own copy
 #    of the script, so no checkout of the repository has to stay in place.
-mkdir -p ~/.diwan-macos-runner
-cp .github/runners/macos/job-runner.sh ~/.diwan-macos-runner/
-sed -e "s|__SCRIPT__|$HOME/.diwan-macos-runner/job-runner.sh|" \
-    -e "s|__LOG__|$HOME/Library/Logs/diwan-macos-runner.log|" \
-    .github/runners/macos/com.diwan.macos-runner.plist > ~/Library/LaunchAgents/com.diwan.macos-runner.plist
-launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.diwan.macos-runner.plist
+mkdir -p ~/.macos-ci-runner
+cp .github/runners/macos/job-runner.sh ~/.macos-ci-runner/
+sed -e "s|__SCRIPT__|$HOME/.macos-ci-runner/job-runner.sh|" \
+    -e "s|__LOG__|$HOME/Library/Logs/macos-ci-runner.log|" \
+    -e "s|__REPO__|$(gh repo view --json nameWithOwner --jq .nameWithOwner)|" \
+    .github/runners/macos/macos-runner.plist > ~/Library/LaunchAgents/local.ci-runner.macos.plist
+launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.ci-runner.macos.plist
 ```
 
-The runner shows in GitHub under Settings → Actions → Runners as `diwan-macos-job-<time>`, idle until a job arrives.
+The runner shows in GitHub under Settings → Actions → Runners as `ci-macos-job-<time>`, idle until a job arrives.
 
 ## Operate
 
-- Log: `~/Library/Logs/diwan-macos-runner.log`.
-- Stop: `launchctl bootout "gui/$(id -u)/com.diwan.macos-runner"`. The script deletes its VM and the idle runner's registration.
-- New script version: copy it to `~/.diwan-macos-runner/` again and restart the service (bootout, then bootstrap).
-- New Xcode image or runner version: change `IMAGE` (by digest), `RUNNER_VERSION` and `RUNNER_SHA256` in `prepare-base.sh` (the checksum is in the runner's release notes), stop the service, `tart delete diwan-macos-runner-base`, run `prepare-base.sh`, start the service.
+- Log: `~/Library/Logs/macos-ci-runner.log`.
+- Stop: `launchctl bootout "gui/$(id -u)/local.ci-runner.macos"`. The script deletes its VM and the idle runner's registration.
+- New script version: copy it to `~/.macos-ci-runner/` again and restart the service (bootout, then bootstrap).
+- New Xcode image or runner version: change `IMAGE` (by digest), `RUNNER_VERSION` and `RUNNER_SHA256` in `prepare-base.sh` (the checksum is in the runner's release notes), stop the service, `tart delete macos-runner-base`, run `prepare-base.sh`, start the service.
 - The service runs only while the owner is logged in; a job waits in the queue otherwise.

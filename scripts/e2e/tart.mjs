@@ -64,6 +64,8 @@ export function tartProvider({ run = runCommand, startVm = spawn, softnet = soft
       return stdout.split("\n").filter(Boolean);
     },
     clone: (from, to) => must(["clone", from, to]),
+    /** Saves a stopped machine as a new image (for Tart, a clone). */
+    save: (from, to) => must(["clone", from, to]),
     delete: (name) => tart(["delete", name]),
     stop: (name) => tart(["stop", name, "--timeout", "30"], { timeoutMs: 60_000 }),
     /** Starts the VM headless; on Softnet when it is usable (no access to this Mac or its LAN). */

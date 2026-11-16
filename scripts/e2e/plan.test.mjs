@@ -52,12 +52,32 @@ describe("choose", () => {
     }
   });
 
-  it("names the tasks that bring Linux and Windows VMs, from any host", () => {
-    assert.match(choose(mac, { ...defaults, os: "linux" }).error, /DIW-891.*DIW-889/);
-    assert.match(
-      choose({ platform: "win32", arch: "x64" }, defaults).error,
-      /windows VMs come with DIW-891.*DIW-890/,
-    );
+  it("runs Linux in a QEMU VM from any host", () => {
+    for (const host of [
+      mac,
+      { platform: "linux", arch: "x64" },
+      { platform: "win32", arch: "x64" },
+    ]) {
+      assert.deepEqual(choose(host, { ...defaults, os: "linux" }), {
+        mode: "vm",
+        guest: "linux",
+        provider: "qemu",
+      });
+    }
+  });
+
+  it("runs Windows in a QEMU VM from any host", () => {
+    for (const host of [
+      mac,
+      { platform: "linux", arch: "x64" },
+      { platform: "win32", arch: "arm64" },
+    ]) {
+      assert.deepEqual(choose(host, { ...defaults, os: "windows" }), {
+        mode: "vm",
+        guest: "windows",
+        provider: "qemu",
+      });
+    }
   });
 
   it("runs on the host only when asked, and only for the host's own OS", () => {
@@ -78,7 +98,7 @@ describe("choose", () => {
 
 describe("imageKey", () => {
   const parts = {
-    base: "diwan-macos-runner-base",
+    base: "macos-runner-base",
     nvmrc: "26.13.0\n",
     packageManager: "pnpm@12.18.0",
     lockfile: "lock",

@@ -58,9 +58,9 @@ export function choose({ platform, arch }, options) {
     }
     return { mode: "vm", guest, provider: "tart" };
   }
-  return {
-    error: `${guest} VMs come with DIW-891 (QEMU and its images), and the desktop app runs on ${guest} with DIW-${guest === "linux" ? "889" : "890"}`,
-  };
+  // Linux and Windows: QEMU, accelerated by this host (qemu.mjs refuses a host without HVF, KVM
+  // or WHPX). Windows needs the owner's Windows ISO (windows.mjs).
+  return { mode: "vm", guest, provider: "qemu" };
 }
 
 /**
