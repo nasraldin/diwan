@@ -23,7 +23,7 @@
     "check:mermaid": "node scripts/governance/check-mermaid.mjs",
     "check:semgrep": "bash .github/scripts/run-semgrep.sh",
     "e2e": "node scripts/e2e/run.mjs",
-    "test:tools": "node --test scripts/e2e/"
+    "test:tools": "node --test scripts/e2e/ scripts/release/"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",

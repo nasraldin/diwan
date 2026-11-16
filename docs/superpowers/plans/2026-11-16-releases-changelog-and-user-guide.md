@@ -17,7 +17,7 @@
 - Repository variables: `RELEASE_REPOSITORY`, `CSC_NAME`, `APPLE_TEAM_ID`; later `PASSKEY_RP_ID`, `APP_BUNDLE_ID`. With no `PASSKEY_RP_ID`, a release has no passkeys (password and recovery codes).
 - SemVer from `0.1.0`. Below 1.0: `feat` or `!` → minor, `fix` or `perf` → patch; `docs`, `ci`, `chore`, `test`, `refactor`, `build`, `style` → no release.
 - Changelog: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); `## Unreleased`; headings Added, Changed, Deprecated, Removed, Fixed, Security; each line written for users (docs/19) and ending with its PR link.
-- Release asset names come from the product name value: `<name>-<version>-macos-arm64.dmg`, `-windows-<arch>-setup.exe`, `-linux-<arch>.AppImage`, `-linux-<arch>.deb`; plus `SHA256SUMS.txt` and one SBOM per package.
+- Release asset names come from the product name value: `<name>-<version>-macos-arm64.dmg`, `-windows-<arch>-setup.exe`, `-linux-<arch>.AppImage`, `-linux-<arch>.deb` (x64 is `x86_64` for the AppImage and `amd64` for the .deb, each format's own convention); plus `SHA256SUMS.txt` and one SBOM per package.
 - x64 Windows and Linux packages are marked "not yet tested on x64 hardware" in the notes until DIW-929.
 - Release only from `main`; never from a fork or a pull request. Actions pinned by SHA. DCO sign-off on every commit.
 - Waiver lines in a PR body: `Changelog: not needed — <reason>` and `User guide: not affected — <reason>`; the reason is required.
@@ -83,7 +83,7 @@ Scope: [DIW-890 in the platforms plan](2026-11-14-desktop-platforms-and-e2e-vms.
 **Interfaces — Consumes:** `releaseType` (Task 3). **Produces:**
 - `nextVersion(current: string, titles: string[]): string | null` — highest bump over all titles; null if none releases.
 - `cutChangelog(text: string, version: string, date: string): string` — `## Unreleased` → empty `## Unreleased` + `## [version] — date` with its content; empty headings dropped; throws `"nothing under Unreleased"` when empty.
-- `releaseNotes(text: string, version: string, assets: {name: string, platform: string, arch: string}[]): string` — that version's section, then a download table (Platform, CPU, File) linking `https://github.com/<repo>/releases/download/v<version>/<name>`, then the x64 note when an x64 asset is present, then "Checksums: SHA256SUMS.txt".
+- `releaseNotes(text: string, version: string, repo: string, assets: {name: string, platform: string, arch: string}[]): string` — that version's section, then a download table (Platform, CPU, File) linking `https://github.com/<repo>/releases/download/v<version>/<name>`, then the x64 note when an x64 asset is present, then "Checksums: SHA256SUMS.txt".
 
 - [ ] **Step 1: Failing tests:** `nextVersion("0.1.0", ["docs: a", "fix: b"]) === "0.1.1"`; `(["fix: a", "feat: b"]) === "0.2.0"`; `(["refactor!: a"]) === "0.2.0"`; `(["ci: a"]) === null`; `nextVersion("1.2.3", ["feat!: a"]) === "2.0.0"` (from 1.0, `!` is major and `feat` minor). `cutChangelog` on a fixture gives the exact expected text and throws on an empty Unreleased. `releaseNotes` contains the section, one table row per asset, and the x64 line only with x64 assets.
 - [ ] **Step 2–4:** fail, implement, pass. Commit `feat(DIW-927): version, changelog cut and release notes`.

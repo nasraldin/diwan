@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+// The release workflow's first step (DIW-927): from the squash titles merged since the last tag,
+// the next version; if there is one, CHANGELOG.md cut for it and the versions set. Prints
+// `version=<x.y.z>` for $GITHUB_OUTPUT, or nothing when this merge releases nothing.
+//
+//   node scripts/release/prepare.mjs [--date YYYY-MM-DD]
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+
+import { cutChangelog, nextVersion } from "./version.mjs";
+
+const git = (...args) =>
+  execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+
+let lastTag = "";
+try {
+  lastTag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*.[0-9]*.[0-9]*");
+} catch {
+  // No release yet: every commit counts, from the version in package.json.
+}
+const rootManifest = JSON.parse(readFileSync("package.json", "utf8"));
+const current = lastTag === "" ? rootManifest.version : lastTag.slice(1);
+const range = lastTag === "" ? "HEAD" : `${lastTag}..HEAD`;
+const titles = git("log", "--format=%s", range)
+  .split("\n")
+  .filter((title) => title !== "" && !title.startsWith("chore(release):"));
+const version = nextVersion(current, titles);
+if (version === null) {
+  console.error(`release: nothing to release since ${lastTag || "the start"}`);
+  process.exit(0);
+}
+if (git("tag", "--list", `v${version}`) !== "") throw new Error(`tag v${version} already exists`);
+
+const dateFlag = process.argv.indexOf("--date");
+const date = dateFlag === -1 ? new Date().toISOString().slice(0, 10) : process.argv[dateFlag + 1];
+writeFileSync("CHANGELOG.md", cutChangelog(readFileSync("CHANGELOG.md", "utf8"), version, date));
+for (const path of ["package.json", "apps/desktop/package.json"]) {
+  const text = readFileSync(path, "utf8");
+  const updated = text.replace(/^(  "version": )"[^"]*"/m, `$1"${version}"`);
+  if (updated === text && !text.includes(`"version": "${version}"`)) {
+    throw new Error(`${path} has no top-level "version" to set`);
+  }
+  writeFileSync(path, updated);
+}
+console.error(
+  `release: ${current} → ${version} (${String(titles.length)} titles since ${lastTag || "the start"})`,
+);
+console.log(`version=${version}`);

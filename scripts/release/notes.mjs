@@ -1,0 +1,22 @@
+#!/usr/bin/env node
+// The release notes (DIW-927): the version's CHANGELOG.md section, a download table of the
+// packages in <dir>, and the checksum file.
+//
+//   node scripts/release/notes.mjs <version> <owner/repo> <dir> > notes.md
+import { readdirSync, readFileSync } from "node:fs";
+
+import { assetFor, releaseNotes } from "./version.mjs";
+
+const [version, repo, dir] = process.argv.slice(2);
+if (!version || !repo || !dir) {
+  console.error("usage: node scripts/release/notes.mjs <version> <owner/repo> <dir>");
+  process.exit(2);
+}
+const order = ["macOS", "Windows", "Linux (AppImage)", "Linux (.deb)"];
+const assets = readdirSync(dir)
+  .map(assetFor)
+  .filter((asset) => asset !== null)
+  .sort(
+    (a, b) => order.indexOf(a.platform) - order.indexOf(b.platform) || a.arch.localeCompare(b.arch),
+  );
+process.stdout.write(releaseNotes(readFileSync("CHANGELOG.md", "utf8"), version, repo, assets));
