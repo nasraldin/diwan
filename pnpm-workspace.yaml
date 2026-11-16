@@ -19,7 +19,7 @@ catalog:
   "@xterm/xterm": 6.0.0
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
-  electron: 45.2.3
+  electron: 45.3.2
   electron-builder: 26.18.0
   embedded-postgres: 18.6.0-beta.19
   eslint: 10.14.0
@@ -32,7 +32,7 @@ catalog:
   mermaid: 12.3.0
   pg: 8.23.1
   pino: 10.4.0
-  playwright-core: 1.65.0
+  playwright-core: 1.65.1
   prettier: 3.9.10
   react: 19.3.1
   react-dom: 19.3.1
