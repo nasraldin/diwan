@@ -15,7 +15,6 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * `NotAllowedError`). The refusal of a custom-scheme origin (`diwan://`) and of the RP ID
  * `localhost` from `https://app.localhost` was a manual spike (HANDOFF), not this test.
  */
-const onMac = process.platform === "darwin";
 // Linux runs the suites too (DIW-889); Windows waits for DIW-890.
 const supported = process.platform !== "win32";
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));

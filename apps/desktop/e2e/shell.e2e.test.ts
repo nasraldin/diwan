@@ -22,7 +22,6 @@ import { emptyAppDataDir, eventually, processesMentioning } from "../test/helper
  * failed run, the EN/AR switch, light and dark. Each state is saved as a screenshot under
  * e2e/screenshots/ (the PR compares them with the Figma frames). macOS only, like app.e2e.
  */
-const onMac = process.platform === "darwin";
 // Linux runs the suites too (DIW-889); Windows waits for DIW-890.
 const supported = process.platform !== "win32";
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));

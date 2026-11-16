@@ -23,7 +23,6 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * passkey, clientDataJSON with the page's own origin), and the embedded server verifies them
  * for real (SimpleWebAuthn, RP ID `diwan.localhost`, origin `https://app.diwan.localhost`).
  */
-const onMac = process.platform === "darwin";
 // Linux runs the suites too (DIW-889); Windows waits for DIW-890.
 const supported = process.platform !== "win32";
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
