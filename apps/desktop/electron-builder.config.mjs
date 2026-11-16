@@ -24,7 +24,8 @@ const TARGET = process.argv.includes("--linux")
     : "mac";
 /** Node's name for that OS, as the vendor folders and the Postgres packages use it. */
 const NODE_OS = { mac: "darwin", linux: "linux", win: "win32" }[TARGET];
-const ARCHS = ["x64", "arm64"];
+// macOS is arm64 only (Intel Macs are a separate decision); Linux and Windows ship both CPUs.
+const ARCHS = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];
 // The product's name and bundle ID are values, kept only here: file and executable names derive
 // from them, so a rename changes these two lines.
 const PRODUCT_NAME = "Diwan";
@@ -91,7 +92,7 @@ async function macOptions() {
   return {
     passkeys,
     mac: {
-      target: [{ target: "dir" }],
+      target: [{ target: "dir", arch: ARCHS }],
       category: "public.app-category.developer-tools",
       // Highest `minos` of the vendored programs and Postgres (Node.js 26: 13.5), so an older
       // macOS gets Apple's "not supported" message instead of a control plane that cannot start.
