@@ -35,6 +35,13 @@ describe("releaseEnv", () => {
     });
   });
 
+  it("hands on no passkey value until all three are set (the team ID alone is always there)", () => {
+    expect(releaseEnv({ APPLE_TEAM_ID: "ABCDE12345" }).passkeys).toEqual({});
+    expect(
+      releaseEnv({ APPLE_TEAM_ID: "ABCDE12345", PASSKEY_RP_ID: "example.com" }).passkeys,
+    ).toEqual({});
+  });
+
   it("refuses a release that would not be signed or notarised", () => {
     expect(() => releaseEnv({ RELEASE: "1" })).toThrow("a release must be signed");
     expect(() => releaseEnv({ ...SIGNING, RELEASE: "1", APPLE_API_ISSUER: "" })).toThrow(

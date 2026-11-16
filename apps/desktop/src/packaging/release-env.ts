@@ -34,10 +34,10 @@ export function releaseEnv(env: NodeJS.ProcessEnv): ReleaseEnv {
       );
     }
   }
+  // All three or none: the team ID is set for signing anyway, and passkeyBuild refuses a part.
   const passkeys: Record<string, string> = {};
-  for (const [from, to] of Object.entries(PASSKEY_NAMES)) {
-    const value = env[from] ?? "";
-    if (value !== "") passkeys[to] = value;
+  if (Object.keys(PASSKEY_NAMES).every(set)) {
+    for (const [from, to] of Object.entries(PASSKEY_NAMES)) passkeys[to] = env[from] ?? "";
   }
   return { appId: set("APP_BUNDLE_ID") ? env["APP_BUNDLE_ID"] : undefined, notarize, passkeys };
 }
