@@ -5,6 +5,7 @@ import {
   COMPONENT_NAMES,
   CONTROL_PLANE_ERROR_CODES,
   CONTROL_PLANE_PHASES,
+  KEYRING_ERROR_CODES,
   ControlPlaneFailure,
   controlPlaneError,
 } from "./status.js";
@@ -14,6 +15,7 @@ const text = (locale: (typeof locales)[number], key: string): string | undefined
 
 const expected = [
   ...CONTROL_PLANE_ERROR_CODES.map((code) => `controlPlane.error.${code}`),
+  ...KEYRING_ERROR_CODES.map((code) => `controlPlane.error.${code}.linux`),
   ...CONTROL_PLANE_PHASES.map((phase) => `controlPlane.phase.${phase}`),
   ...COMPONENT_NAMES.map((name) => `controlPlane.component.${name}`),
   "controlPlane.action.retry",
@@ -32,12 +34,22 @@ describe("control-plane text (docs/19)", () => {
 
   it("every error points at its key", () => {
     for (const code of CONTROL_PLANE_ERROR_CODES) {
-      expect(new ControlPlaneFailure(code, "temporal", "detail").toError()).toEqual({
-        code,
-        component: "temporal",
-        messageKey: `controlPlane.error.${code}`,
-      });
-      expect(controlPlaneError(code).messageKey).toBe(`controlPlane.error.${code}`);
+      expect(new ControlPlaneFailure(code, "temporal", "detail").toError()).toEqual(
+        controlPlaneError(code, "temporal"),
+      );
+      expect(controlPlaneError(code, null, "darwin").messageKey).toBe(`controlPlane.error.${code}`);
     }
+  });
+
+  it("tells a Linux owner about their keyring, not the macOS Keychain (DIW-889)", () => {
+    for (const code of KEYRING_ERROR_CODES) {
+      expect(controlPlaneError(code, null, "linux").messageKey).toBe(
+        `controlPlane.error.${code}.linux`,
+      );
+      expect(text("en", `controlPlane.error.${code}.linux`)).not.toMatch(/Keychain/);
+    }
+    expect(controlPlaneError("start_timeout", null, "linux").messageKey).toBe(
+      "controlPlane.error.start_timeout",
+    );
   });
 });

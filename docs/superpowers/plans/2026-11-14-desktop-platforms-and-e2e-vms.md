@@ -67,10 +67,10 @@ Owner decisions (14 November 2026):
 
 ## DIW-889: desktop runtime on Linux
 
-- [ ] **1.** Process supervision and teardown without macOS-only calls: `/bin/ps` lookups and process groups checked on Linux (`/proc` where it is simpler), with the guard's tests on Linux.
-- [ ] **2.** Secrets through Electron `safeStorage` with libsecret; a refused or missing keyring fails closed with an owner-facing message (no plaintext fallback).
-- [ ] **3.** Paths by XDG; sign-in without Touch ID (password and recovery codes; passkeys where the platform offers them).
-- [ ] **4.** The e2e suite passes in the Ubuntu desktop VM; CI job `desktop e2e (linux)`.
+- [x] **1.** Process supervision and teardown without macOS-only calls: `/bin/ps` lookups and process groups checked on Linux (`/proc` where it is simpler), with the guard's tests on Linux.
+- [x] **2.** Secrets through Electron `safeStorage` with libsecret; a refused or missing keyring fails closed with an owner-facing message (no plaintext fallback).
+- [x] **3.** Paths by XDG; sign-in without Touch ID (password and recovery codes; passkeys where the platform offers them).
+- [x] **4.** The e2e suite passes in the Ubuntu desktop VM; CI job `desktop e2e (linux)`. Linux's `ps` gives the same fields as macOS's, so supervision needed no change; the app e2e proves teardown (nothing left running).
 
 ## DIW-890: desktop runtime on Windows
 

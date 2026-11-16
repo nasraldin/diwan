@@ -3641,11 +3641,25 @@
       "expected": "Diwan can’t use the Keychain to protect its secret key. Unlock your login keychain, then try again."
     },
     {
+      "id": "en controlPlane.error.secret_key_unavailable.linux",
+      "locale": "en-GB",
+      "message": "Diwan can’t use your desktop’s keyring to protect its secret key. Unlock your login keyring in Passwords and Keys, or create one there, then try again.",
+      "args": {},
+      "expected": "Diwan can’t use your desktop’s keyring to protect its secret key. Unlock your login keyring in Passwords and Keys, or create one there, then try again."
+    },
+    {
       "id": "en controlPlane.error.secret_key_unreadable",
       "locale": "en-GB",
       "message": "Diwan can’t read its secret key from the Keychain. It won’t make a new one, because your saved secrets would be lost. Allow Diwan in Keychain Access, then try again.",
       "args": {},
       "expected": "Diwan can’t read its secret key from the Keychain. It won’t make a new one, because your saved secrets would be lost. Allow Diwan in Keychain Access, then try again."
+    },
+    {
+      "id": "en controlPlane.error.secret_key_unreadable.linux",
+      "locale": "en-GB",
+      "message": "Diwan can’t read its secret key from your keyring. It won’t make a new one, because your saved secrets would be lost. Unlock your login keyring in Passwords and Keys, then try again.",
+      "args": {},
+      "expected": "Diwan can’t read its secret key from your keyring. It won’t make a new one, because your saved secrets would be lost. Unlock your login keyring in Passwords and Keys, then try again."
     },
     {
       "id": "en controlPlane.error.start_timeout",
@@ -14004,11 +14018,25 @@
       "expected": "يتعذّر على ديوان استخدام سلسلة المفاتيح لحماية مفتاحه السري. افتح قفل سلسلة مفاتيح تسجيل الدخول، ثم أعد المحاولة."
     },
     {
+      "id": "ar controlPlane.error.secret_key_unavailable.linux",
+      "locale": "ar-u-nu-latn",
+      "message": "يتعذّر على ديوان استخدام حلقة المفاتيح في سطح المكتب لحماية مفتاحه السري. افتح قفل حلقة مفاتيح تسجيل الدخول في تطبيق «كلمات السر والمفاتيح» أو أنشئ واحدة فيه، ثم أعد المحاولة.",
+      "args": {},
+      "expected": "يتعذّر على ديوان استخدام حلقة المفاتيح في سطح المكتب لحماية مفتاحه السري. افتح قفل حلقة مفاتيح تسجيل الدخول في تطبيق «كلمات السر والمفاتيح» أو أنشئ واحدة فيه، ثم أعد المحاولة."
+    },
+    {
       "id": "ar controlPlane.error.secret_key_unreadable",
       "locale": "ar-u-nu-latn",
       "message": "يتعذّر على ديوان قراءة مفتاحه السري من سلسلة المفاتيح. لن ينشئ مفتاحًا جديدًا، لأن ذلك يُفقدك الأسرار المحفوظة. اسمح لديوان في تطبيق «الوصول إلى سلسلة المفاتيح»، ثم أعد المحاولة.",
       "args": {},
       "expected": "يتعذّر على ديوان قراءة مفتاحه السري من سلسلة المفاتيح. لن ينشئ مفتاحًا جديدًا، لأن ذلك يُفقدك الأسرار المحفوظة. اسمح لديوان في تطبيق «الوصول إلى سلسلة المفاتيح»، ثم أعد المحاولة."
+    },
+    {
+      "id": "ar controlPlane.error.secret_key_unreadable.linux",
+      "locale": "ar-u-nu-latn",
+      "message": "يتعذّر على ديوان قراءة مفتاحه السري من حلقة المفاتيح. لن ينشئ مفتاحًا جديدًا، لأن ذلك يُفقدك الأسرار المحفوظة. افتح قفل حلقة مفاتيح تسجيل الدخول في تطبيق «كلمات السر والمفاتيح»، ثم أعد المحاولة.",
+      "args": {},
+      "expected": "يتعذّر على ديوان قراءة مفتاحه السري من حلقة المفاتيح. لن ينشئ مفتاحًا جديدًا، لأن ذلك يُفقدك الأسرار المحفوظة. افتح قفل حلقة مفاتيح تسجيل الدخول في تطبيق «كلمات السر والمفاتيح»، ثم أعد المحاولة."
     },
     {
       "id": "ar controlPlane.error.start_timeout",

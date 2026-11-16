@@ -22,7 +22,8 @@ import { emptyAppDataDir, eventually, processesMentioning } from "../test/helper
  * failed run, the EN/AR switch, light and dark. Each state is saved as a screenshot under
  * e2e/screenshots/ (the PR compares them with the Figma frames). macOS only, like app.e2e.
  */
-const onMac = process.platform === "darwin";
+// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
+const supported = process.platform !== "win32";
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
@@ -232,8 +233,12 @@ async function setTheme(theme: "light" | "dark"): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
 }
 
-/** The macOS window controls are `inset` px from the window's start edge (52 px wide). */
+/**
+ * The macOS window controls are `inset` px from the window's start edge (52 px wide). Only macOS
+ * has them; Linux and Windows keep the system title bar until their window chrome tasks.
+ */
 async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<void> {
+  if (process.platform !== "darwin") return;
   await expect
     .poll(() =>
       app?.evaluate(
@@ -287,7 +292,7 @@ async function shots(name: string): Promise<void> {
   await setTheme("light");
 }
 
-describe.skipIf(!onMac)("desktop shell (DIW-113)", () => {
+describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyAppDataDir();

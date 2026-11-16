@@ -34,7 +34,7 @@ export const UBUNTU = {
   },
 };
 /** Bump when the recipe changes, so an image built by the old one is rebuilt. */
-const RECIPE = "3";
+const RECIPE = "4";
 export const USER = "tester";
 
 /** The image's name: it changes with the release, the CPU and the recipe. */
@@ -95,6 +95,26 @@ write_files:
       [org/gnome/desktop/screensaver]
       lock-enabled=false
   # Nothing may open over the app at login, and apt must not be busy in the background.
+  # A default keyring that is open without a password: auto-login cannot unlock a protected one,
+  # and libsecret (Electron's safeStorage) would ask on screen to create one, which a test cannot
+  # answer. Only in this test image; a real desktop asks its user.
+  - path: /home/${USER}/.local/share/keyrings/default
+    owner: ${USER}:${USER}
+    permissions: "0600"
+    defer: true
+    content: |
+      Default_keyring
+  - path: /home/${USER}/.local/share/keyrings/Default_keyring.keyring
+    owner: ${USER}:${USER}
+    permissions: "0600"
+    defer: true
+    content: |
+      [keyring]
+      display-name=Default keyring
+      ctime=0
+      mtime=0
+      lock-on-idle=false
+      lock-after=false
   - path: /etc/update-manager/release-upgrades
     content: |
       [DEFAULT]
@@ -106,6 +126,8 @@ write_files:
 runcmd:
   - systemctl set-default graphical.target
   - apt-get remove -y gnome-initial-setup update-notifier
+  # write_files made the keyring's parent folders as root: give them back to the user.
+  - chown -R ${USER}:${USER} /home/${USER}/.local
   - dconf update
 power_state:
   mode: poweroff
