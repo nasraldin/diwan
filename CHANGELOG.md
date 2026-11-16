@@ -1,0 +1,81 @@
+# Changelog
+
+Every change people using the app would notice, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). A pull request adds its lines under Unreleased; a release turns them into its version's section ([docs/16 §2](docs/16-conventions.md#2-git)).
+
+## Unreleased
+
+### Added
+
+#### Desktop app
+
+- The app runs its own server, database and workflow engine on your Mac, so it works with no separate server ([#26](https://github.com/nasraldin/diwan/pull/26)).
+- A packaged macOS app with all of that inside ([#31](https://github.com/nasraldin/diwan/pull/31)).
+- The app's window: sidebar, navigation and the run terminal ([#35](https://github.com/nasraldin/diwan/pull/35)).
+- First run: create the owner account, then sign in with a password, recovery codes or a passkey ([#46](https://github.com/nasraldin/diwan/pull/46)).
+- A usage view: today's usage, by account ([#48](https://github.com/nasraldin/diwan/pull/48)).
+- Packages for Linux (AppImage and .deb) and Windows (installer), each for x64 and arm64 ([#70](https://github.com/nasraldin/diwan/pull/70)).
+
+#### Server
+
+- The server: its API, its PostgreSQL database, the event history and live updates ([#18](https://github.com/nasraldin/diwan/pull/18), [#58](https://github.com/nasraldin/diwan/pull/58)).
+- The owner account, sign-in and device sessions ([#24](https://github.com/nasraldin/diwan/pull/24)).
+- Running the server yourself with Docker Compose, reachable over Tailscale, with backups ([#30](https://github.com/nasraldin/diwan/pull/30), [#61](https://github.com/nasraldin/diwan/pull/61)).
+
+#### Runner and agents
+
+- The runner, which registers a machine, finds its coding tools, runs agents in a home folder and streams their logs ([#29](https://github.com/nasraldin/diwan/pull/29)).
+- Claude Code as an agent: headless runs, events, usage and rate-limit detection ([#32](https://github.com/nasraldin/diwan/pull/32)).
+- Codex as an agent, with the same ([#34](https://github.com/nasraldin/diwan/pull/34)).
+- The policy engine, which decides what an agent may do, with scopes, locks and an explanation for each decision ([#36](https://github.com/nasraldin/diwan/pull/36)).
+
+#### Contracts and shared packages
+
+- The shared data shapes and the API description (OpenAPI), with a Swift client ([#12](https://github.com/nasraldin/diwan/pull/12), [#60](https://github.com/nasraldin/diwan/pull/60)).
+- Design tokens for the web and Swift, from the design library ([#14](https://github.com/nasraldin/diwan/pull/14)).
+- English and Arabic text for the whole interface, and a check that every translation keeps its placeholders ([#15](https://github.com/nasraldin/diwan/pull/15), [#59](https://github.com/nasraldin/diwan/pull/59), [#25](https://github.com/nasraldin/diwan/pull/25)).
+
+#### Design
+
+- The design system and its component library ([#4](https://github.com/nasraldin/diwan/pull/4), [#6](https://github.com/nasraldin/diwan/pull/6)).
+- First run designs ([#3](https://github.com/nasraldin/diwan/pull/3), [#5](https://github.com/nasraldin/diwan/pull/5)).
+- The Notch companion: characters, styles, icons and the glass system ([#19](https://github.com/nasraldin/diwan/pull/19), [#47](https://github.com/nasraldin/diwan/pull/47), [#54](https://github.com/nasraldin/diwan/pull/54), [#57](https://github.com/nasraldin/diwan/pull/57)).
+- iPhone and iPad layouts, the language settings screen, and end-to-end prototypes ([#63](https://github.com/nasraldin/diwan/pull/63), [#65](https://github.com/nasraldin/diwan/pull/65)).
+- Web sign-in and pairing, and responsive Home, Board, Approvals and Assistant ([#66](https://github.com/nasraldin/diwan/pull/66)).
+
+#### Documentation
+
+- This changelog, kept current by a check on every pull request ([#79](https://github.com/nasraldin/diwan/pull/79)).
+- The product's documents: first run, projects, the Assistant, iPad and Android plans, and the platform architecture and delivery plan ([#1](https://github.com/nasraldin/diwan/pull/1), [#2](https://github.com/nasraldin/diwan/pull/2), [#49](https://github.com/nasraldin/diwan/pull/49), [#56](https://github.com/nasraldin/diwan/pull/56)).
+- Languages the owner adds, and custom interface text ([#17](https://github.com/nasraldin/diwan/pull/17)).
+- Open source under Apache-2.0, with contributing and security policies ([#37](https://github.com/nasraldin/diwan/pull/37)).
+- Designs and plans for one desktop window on every operating system, shell panels (notifications and a side workspace) and project navigation, and the rule that the product's name lives in one place ([#72](https://github.com/nasraldin/diwan/pull/72)).
+- Plans for Linux and Windows builds and for running the end-to-end tests in VMs ([#68](https://github.com/nasraldin/diwan/pull/68)).
+
+#### CI and tooling
+
+- Instructions for the coding agents that build the app ([#7](https://github.com/nasraldin/diwan/pull/7)).
+- The monorepo ([#8](https://github.com/nasraldin/diwan/pull/8), [#21](https://github.com/nasraldin/diwan/pull/21)).
+- Continuous integration that runs only the checks a change needs, on the repository's own runners ([#38](https://github.com/nasraldin/diwan/pull/38), [#53](https://github.com/nasraldin/diwan/pull/53)).
+- Security scanners, CodeQL, Mermaid checks and SonarQube ([#62](https://github.com/nasraldin/diwan/pull/62)).
+- Code owners for the files that govern agents ([#50](https://github.com/nasraldin/diwan/pull/50)).
+- A macOS runner that runs each job in a fresh VM ([#67](https://github.com/nasraldin/diwan/pull/67)).
+- `pnpm e2e`, which runs the desktop end-to-end tests in a fresh VM instead of on your machine ([#69](https://github.com/nasraldin/diwan/pull/69)).
+- Linux and Windows VMs for `pnpm e2e`, and Windows and Linux CI runners that use them ([#71](https://github.com/nasraldin/diwan/pull/71)).
+
+### Changed
+
+- The terminal follows the app's theme ([#52](https://github.com/nasraldin/diwan/pull/52)).
+- Copy and token fixes in the designs ([#16](https://github.com/nasraldin/diwan/pull/16), [#20](https://github.com/nasraldin/diwan/pull/20)).
+
+### Fixed
+
+- The macOS app can be packaged again after a plain install ([#78](https://github.com/nasraldin/diwan/pull/78)).
+- The window controls sit centred over the collapsed sidebar ([#51](https://github.com/nasraldin/diwan/pull/51)).
+- Tests that failed under load ([#44](https://github.com/nasraldin/diwan/pull/44)).
+- Bugs and code smells SonarQube found ([#64](https://github.com/nasraldin/diwan/pull/64)).
+
+### Security
+
+- Agent output in the run terminal is shown as text only, never interpreted ([#45](https://github.com/nasraldin/diwan/pull/45)).
+- The runner treats a worktree as untrusted input to Git, and needs Git 2.41 or later for a hardened checkout ([#33](https://github.com/nasraldin/diwan/pull/33), [#42](https://github.com/nasraldin/diwan/pull/42)).
+- Dependency updates for known vulnerabilities (minimatch, esbuild) and newer i18next ([#11](https://github.com/nasraldin/diwan/pull/11), [#23](https://github.com/nasraldin/diwan/pull/23), [#27](https://github.com/nasraldin/diwan/pull/27), [#28](https://github.com/nasraldin/diwan/pull/28)).
