@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { checkChangelog, releaseType, unreleasedLines, waiver } from "./pull-request.mjs";
+import {
+  checkChangelog,
+  checkGuide,
+  releaseType,
+  unreleasedLines,
+  waiver,
+} from "./pull-request.mjs";
 
 const LINK = "([#9](https://github.com/o/r/pull/9))";
 const changelog = (lines) =>
@@ -125,5 +131,40 @@ describe("checkChangelog", () => {
       }),
       [],
     );
+  });
+});
+
+describe("checkGuide", () => {
+  const sources = {
+    "first-run.md": {
+      paths: ["apps/desktop/src/renderer/first-run/**"],
+      images: ["images/first-run-en.png"],
+    },
+  };
+  const ui = "apps/desktop/src/renderer/first-run/steps/owner.tsx";
+
+  it("names the page and its screenshots when the code it describes changes without them", () => {
+    const errors = checkGuide({ body: "", changedFiles: [ui], sources });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /docs\/user-guide\/first-run\.md/);
+    assert.match(errors[0], /docs\/user-guide\/images\/first-run-en\.png/);
+    assert.match(errors[0], /User guide: not affected — <reason>/);
+  });
+
+  it("is satisfied by the page, one of its screenshots, or a waiver with a reason", () => {
+    for (const also of [
+      "docs/user-guide/first-run.md",
+      "docs/user-guide/images/first-run-en.png",
+    ]) {
+      assert.deepEqual(checkGuide({ body: "", changedFiles: [ui, also], sources }), []);
+    }
+    assert.deepEqual(
+      checkGuide({ body: "User guide: not affected — tests only", changedFiles: [ui], sources }),
+      [],
+    );
+  });
+
+  it("ignores files no page describes", () => {
+    assert.deepEqual(checkGuide({ body: "", changedFiles: ["apps/server/x.ts"], sources }), []);
   });
 });

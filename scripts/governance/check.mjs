@@ -10,7 +10,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GIT } from "./git-path.mjs";
-import { checkChangelog } from "./pull-request.mjs";
+import { checkChangelog, checkGuide } from "./pull-request.mjs";
 import { secretsOutsideRelease } from "./release-secrets.mjs";
 import { validatePolicy } from "./policy.mjs";
 
@@ -545,6 +545,18 @@ if (pullRequest !== undefined) {
     headChangelog,
   })) {
     problems.push(message);
+  }
+  // The user guide's pages follow the code they describe (DIW-928).
+  const SOURCES = "docs/user-guide/sources.json";
+  if (existsSync(join(root, SOURCES))) {
+    const changedFiles = execFileSync(GIT, ["diff", "--name-only", base, "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+    })
+      .split("\n")
+      .filter((path) => path !== "");
+    const sources = JSON.parse(read(SOURCES));
+    for (const message of checkGuide({ body, changedFiles, sources })) problems.push(message);
   }
 }
 

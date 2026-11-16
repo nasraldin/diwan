@@ -119,6 +119,8 @@ To run server tests against another Postgres, such as the Compose one, set `DIWA
 
 ## Documentation map
 
+**Installing and using the app?** Read the [user guide](docs/user-guide/README.md): install on macOS, Windows or Linux, first run and everyday use, step by step with screenshots.
+
 Start with the vision, then read in order. Every screen and every line of code should be traceable to one of these documents.
 
 | # | Document | What it answers |
