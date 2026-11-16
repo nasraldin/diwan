@@ -103,7 +103,7 @@ To change a token: edit the variable in Figma (set its code syntax if it is new)
 
 ## 5. Versions policy
 
-Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan itself once phase 2 lands). Agent CLIs/SDKs are upgraded only after adapter contract tests pass.
+Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan itself once phase 2 lands). Renovate signs off its commits (`commitBody` in `renovate.json`), so its PRs pass the DCO check; the maintainer reviews and merges them like any other. Agent CLIs/SDKs are upgraded only after adapter contract tests pass.
 
 - Every dependency version is exact and lives once, in the pnpm catalog in `pnpm-workspace.yaml`. Workspaces refer to it with `catalog:`.
 - `engines` in the root `package.json` are minimums (`>=`, `^`), enforced by `engineStrict`; Renovate widens them instead of pinning. The exact versions live in `.nvmrc` and `packageManager`.
