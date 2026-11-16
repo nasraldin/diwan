@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { type ElectronApplication, _electron } from "playwright-core";
@@ -17,7 +18,8 @@ import { emptyAppDataDir } from "../test/helpers.js";
  */
 // Linux runs the suites too (DIW-889); Windows waits for DIW-890.
 const supported = process.platform !== "win32";
-const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
+// No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
+const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
 
 let app: ElectronApplication | undefined;

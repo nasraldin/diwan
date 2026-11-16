@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { GENERIC_PRO_KEY, WINDOWS_USER, autounattend } from "./autounattend.mjs";
-import { recipe } from "./guests.mjs";
+import { inDesktopSession, recipe } from "./guests.mjs";
 import { powershellEncoded } from "./qemu.mjs";
 import { OPENSSH, VC_REDIST, VIRTIO_WIN, WINDOWS_ISO, windowsImage } from "./windows.mjs";
 
@@ -118,5 +118,22 @@ describe("Windows guest", () => {
       decoded,
       "$ErrorActionPreference = 'Stop'\n$ProgressPreference = 'SilentlyContinue'\nwhoami",
     );
+  });
+});
+
+describe("Windows desktop session", () => {
+  it("runs the tests in the logged-on session, not SSH's session 0, and returns their exit code", () => {
+    const wrapped = inDesktopSession("Write-Output 'it ran'");
+    // The script itself, kept literal (single-quoted here-string), runs from a scheduled task
+    // in the interactive session of the account that logged on.
+    assert.match(wrapped, /@'\r?\nWrite-Output 'it ran'/);
+    assert.match(wrapped, /schtasks \/create \/tn [\w-]+ \/tr .* \/sc once \/st 00:00 \/it \/f/);
+    assert.match(wrapped, /schtasks \/run \/tn/);
+    assert.match(wrapped, /exit \[int\]/);
+    // The task's own variables are escaped (`$) so the outer script does not expand them.
+    assert.ok(wrapped.includes("`$code = 1"));
+    assert.ok(wrapped.includes("-Value `$code"));
+    // The tests' run uses the wrapper.
+    assert.ok(recipe("windows", "aarch64").runTests.includes("schtasks /run"));
   });
 });

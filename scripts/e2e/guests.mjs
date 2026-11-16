@@ -90,12 +90,54 @@ Move-Item apps\\desktop\\vendor "$HOME\\vendor-cache"
 Set-Location $HOME
 Remove-Item -Recurse -Force "$HOME\\workspace"`;
 
-const windowsRunTests = `${PS_PRELUDE}
+/**
+ * Runs a PowerShell script in the logged-on desktop session instead of SSH's session 0, which
+ * has no interactive desktop: Electron cannot open a window there. A scheduled task with /it
+ * runs it as the account that logged on; its output is streamed back and its exit code returned.
+ */
+export function inDesktopSession(script, name = "e2e-desktop") {
+  return `$dir = Join-Path $env:TEMP '${name}'
+Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+New-Item -ItemType Directory $dir | Out-Null
+$log = Join-Path $dir 'output.log'
+$done = Join-Path $dir 'exit-code'
+$inner = @'
+${script}
+'@
+$wrapper = @"
+\`$code = 1
+try {
+  & { $inner } *>&1 | Out-File -Append -Encoding utf8 -Width 4096 '$log'
+  \`$code = 0
+} catch {
+  \`$_ | Out-File -Append -Encoding utf8 -Width 4096 '$log'
+}
+Set-Content -Path '$done' -Value \`$code
+"@
+Set-Content -Path (Join-Path $dir 'run.ps1') -Value $wrapper -Encoding utf8
+$command = "powershell -NoProfile -ExecutionPolicy Bypass -File $dir\\run.ps1"
+schtasks /create /tn ${name} /tr $command /sc once /st 00:00 /it /f | Out-Null
+schtasks /run /tn ${name} | Out-Null
+$shown = 0
+while ($true) {
+  $finished = Test-Path $done
+  if (Test-Path $log) {
+    $text = Get-Content $log -Raw
+    if ($text -and $text.Length -gt $shown) { [Console]::Out.Write($text.Substring($shown)); $shown = $text.Length }
+  }
+  if ($finished) { break }
+  Start-Sleep -Seconds 2
+}
+schtasks /delete /tn ${name} /f | Out-Null
+exit [int](Get-Content $done)`;
+}
+
+const windowsRunTests = inDesktopSession(`${PS_PRELUDE}
 Set-Location "$HOME\\workspace"
 Run pnpm install --frozen-lockfile --prefer-offline
 Copy-Item -Recurse "$HOME\\vendor-cache" apps\\desktop\\vendor
 Run pnpm turbo run build --filter=@diwan/desktop...
-Run pnpm --filter @diwan/desktop run test:e2e`;
+Run pnpm --filter @diwan/desktop run test:e2e`);
 
 /** The recipe for `guest`; `system` is the QEMU guest CPU (Linux and Windows). */
 export function recipe(guest, system) {
