@@ -69,6 +69,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- The macOS app can be packaged again after a plain install ([#78](https://github.com/nasraldin/diwan/pull/78)).
 - The window controls sit centred over the collapsed sidebar ([#51](https://github.com/nasraldin/diwan/pull/51)).
 - Tests that failed under load ([#44](https://github.com/nasraldin/diwan/pull/44)).
 - Bugs and code smells SonarQube found ([#64](https://github.com/nasraldin/diwan/pull/64)).
