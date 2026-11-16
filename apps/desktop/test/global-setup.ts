@@ -66,7 +66,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
   const testRoot = realpathSync(await mkdtemp(join(tmpdir(), "diwan-desktop-test-")));
   const [temporalPath, vendoredNodePath] = await Promise.all([
     ensureVendored(VENDOR_ROOT, "temporal"),
-    process.platform === "darwin" ? ensureVendored(VENDOR_ROOT, "node") : Promise.resolve(""),
+    // The control plane runs its guard (and through it Postgres and the server) with the
+    // vendored Node.js on every OS it supports, not only macOS (DIW-889).
+    ensureVendored(VENDOR_ROOT, "node"),
   ]);
   project.provide("temporalPath", temporalPath);
   project.provide("vendoredNodePath", vendoredNodePath);
