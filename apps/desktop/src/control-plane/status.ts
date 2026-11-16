@@ -41,7 +41,7 @@ export const CONTROL_PLANE_ERROR_CODES = [
   "data_dir_unwritable",
   /** A bundled program (Node.js, Temporal, Postgres) is missing from the app. */
   "binary_missing",
-  /** The macOS Keychain cannot protect the secret key. */
+  /** The OS key store (macOS Keychain, a Secret Service keyring on Linux) cannot protect the secret key. */
   "secret_key_unavailable",
   /** The secret key file exists but cannot be decrypted; it is never replaced silently. */
   "secret_key_unreadable",
@@ -56,7 +56,12 @@ export const CONTROL_PLANE_ERROR_CODES = [
 ] as const;
 export type ControlPlaneErrorCode = (typeof CONTROL_PLANE_ERROR_CODES)[number];
 
-export type ControlPlaneMessageKey = `controlPlane.error.${ControlPlaneErrorCode}`;
+/** The errors whose remedy is in the OS key store: Linux owners get their own text (DIW-889). */
+export const KEYRING_ERROR_CODES = ["secret_key_unavailable", "secret_key_unreadable"] as const;
+type KeyringErrorCode = (typeof KEYRING_ERROR_CODES)[number];
+
+export type ControlPlaneMessageKey =
+  `controlPlane.error.${ControlPlaneErrorCode}` | `controlPlane.error.${KeyringErrorCode}.linux`;
 
 export interface ControlPlaneError {
   code: ControlPlaneErrorCode;
@@ -96,8 +101,14 @@ export interface SetupCodeInfo {
 export function controlPlaneError(
   code: ControlPlaneErrorCode,
   component: ComponentName | null = null,
+  platform: NodeJS.Platform = process.platform,
 ): ControlPlaneError {
-  return { code, component, messageKey: `controlPlane.error.${code}` };
+  const keyring = (KEYRING_ERROR_CODES as readonly string[]).includes(code);
+  const messageKey: ControlPlaneMessageKey =
+    keyring && platform === "linux"
+      ? `controlPlane.error.${code as KeyringErrorCode}.linux`
+      : `controlPlane.error.${code}`;
+  return { code, component, messageKey };
 }
 
 /** A typed failure: the supervisor turns it into a {@link ControlPlaneError}. */
