@@ -63,10 +63,12 @@ allowBuilds:
   "@embedded-postgres/darwin-x64": true
   "@embedded-postgres/linux-arm64": true
   "@embedded-postgres/linux-x64": true
+  # Windows on Arm uses this x64 build too, under emulation (no arm64 build exists; DIW-888).
+  "@embedded-postgres/windows-x64": true
   # drizzle-kit and vite bring esbuild; its script only re-checks the platform binary.
   esbuild: false
   # electron-builder brings it for Windows (Squirrel) installers; its script only picks a 7-Zip
-  # binary for Windows. Diwan packages the desktop app for macOS only.
+  # binary. Diwan's Windows package is an NSIS installer, not Squirrel.
   electron-winstaller: false
 
 overrides:

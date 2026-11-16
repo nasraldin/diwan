@@ -60,10 +60,10 @@ Owner decisions (14 November 2026):
 - **Windows x64 and arm64.** No official PostgreSQL build exists for Windows on Arm (PostgreSQL.org and EDB ship x64 only; `@embedded-postgres` has no `windows-arm64`). The arm64 app runs the x64 Postgres from `@embedded-postgres/windows-x64` under Windows 11's x64 emulation; everything else (Electron, Node.js, Temporal) is native arm64. Revisit when an official arm64 build appears.
 - **The Windows port is written now; the Windows package is built on Windows.** A cross-build from Linux needs Wine for the `.exe` resources, so the Windows package is built and started in CI in the Windows VM from DIW-891, which follows DIW-888 directly.
 
-- [ ] **1.** Build targets: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`, `win32-arm64`. The vendor manifest gains the Windows programs (Temporal CLI, Node.js), each pinned by SHA-256; embedded Postgres for each target.
-- [ ] **2.** electron-builder configuration per OS, unsigned in CI: Linux AppImage and `.deb`, Windows NSIS installer (formats confirmed against [P43](2026-11-10-platform-expansion/10-distributions-and-release.md)). macOS stays as it is.
-- [ ] **3.** CI jobs `desktop build (linux)` and `desktop build (windows)` on every change that reaches `@diwan/desktop`, in a fresh VM; artefacts kept for 7 days.
-- **Evidence:** each target builds in CI; each package starts to its first window in its VM (the full e2e is DIW-889 and DIW-890).
+- [x] **1.** Build targets: `darwin-arm64`, `linux-x64`, `linux-arm64`, `win32-x64`, `win32-arm64`. The vendor manifest gains the Windows programs (Temporal CLI, Node.js), each pinned by SHA-256; embedded Postgres for each target. `darwin-x64` (Intel Macs) is left out: macOS stays as it is, arm64 only, and adding Intel is a separate decision (a non-goal of the releases design, DIW-927).
+- [x] **2.** electron-builder configuration per OS, unsigned in CI: Linux AppImage and `.deb`, Windows NSIS installer (formats confirmed against [P43](2026-11-10-platform-expansion/10-distributions-and-release.md)). macOS stays as it is.
+- [x] **3.** CI jobs `desktop build (linux)` and `desktop build (windows)` on every change that reaches `@diwan/desktop`: Linux on the repository's Linux runners, Windows in a fresh Windows 11 VM per job (DIW-891's QEMU runner). The packages are built and listed, not kept: one run's (about 850 MB) exceeds a private repository's artefact storage on GitHub Free; Releases (DIW-927) are where packages are kept.
+- **Evidence:** each target builds in CI; each package starts to its first window in its VM (the full e2e is DIW-889 and DIW-890). Done 16 November 2026: CI run 43771625879; the arm64 .deb (Ubuntu 24.04) and the arm64 installer (Windows 11) opened their first window in VMs. x64 packages are built, not run (no x64 machine yet, DIW-929).
 
 ## DIW-889: desktop runtime on Linux
 
@@ -80,10 +80,10 @@ Owner decisions (14 November 2026):
 
 ## DIW-891: Linux and Windows QEMU base images
 
-- [ ] **1.** Scripts that build an Ubuntu LTS desktop image (GNOME, Wayland) and a Windows 11 image for QEMU, from pinned sources, with Node.js from `.nvmrc`, pnpm, Git and a guest agent for run/copy.
-- [ ] **1a.** The QEMU provider for `pnpm e2e` (Linux and Windows guests; HVF, KVM or WHPX, and a clear error when acceleration is missing, never a silent software emulation), tested against these images.
-- [ ] **2.** The same images for local runs and for CI (the job runner gains Linux and Windows guests, each with its own runner labels).
-- [ ] **3.** Coordinate with DIW-711 and DIW-712, which build QEMU and libvirt providers for execution environments: share the image recipes, keep the test tool separate from the runner's providers.
+- [x] **1.** Scripts that build an Ubuntu LTS desktop image (GNOME, Wayland) and a Windows 11 image for QEMU, from pinned sources, with Node.js from `.nvmrc`, pnpm, Git and a guest agent for run/copy.
+- [x] **1a.** The QEMU provider for `pnpm e2e` (Linux and Windows guests; HVF, KVM or WHPX, and a clear error when acceleration is missing, never a silent software emulation), tested against these images.
+- [x] **2.** The same images for local runs and for CI (the job runner gains Linux and Windows guests, each with its own runner labels): `scripts/e2e/ci-runner.mjs`, [`.github/runners/qemu`](../../../.github/runners/qemu/README.md).
+- [x] **3.** Coordinate with DIW-711 and DIW-712, which build QEMU and libvirt providers for execution environments: share the image recipes, keep the test tool separate from the runner's providers. The recipes are exported modules (`scripts/e2e/ubuntu.mjs`, `windows.mjs`, `autounattend.mjs`) those tasks can import; the test tool stays in `scripts/e2e`.
 
 ## Risks
 
