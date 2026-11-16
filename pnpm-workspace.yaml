@@ -19,7 +19,7 @@ catalog:
   "@xterm/xterm": 6.0.0
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
-  electron: 45.2.3
+  electron: 45.3.2
   electron-builder: 26.18.0
   embedded-postgres: 18.6.0-beta.19
   eslint: 10.14.0
@@ -28,7 +28,7 @@ catalog:
   globals: 17.14.0
   i18next: 27.1.1
   i18next-icu: 2.7.0
-  intl-messageformat: 12.1.4
+  intl-messageformat: 12.1.5
   mermaid: 12.3.0
   pg: 8.23.1
   pino: 10.4.0
@@ -41,7 +41,7 @@ catalog:
   typescript-eslint: 8.72.1
   vite: 8.3.6
   vitest: 5.1.0
-  ws: 8.22.1
+  ws: 8.23.0
   zod: 4.6.7
 
 catalogs:
@@ -76,7 +76,7 @@ overrides:
   # ESLint's @eslint/config-array still asks for ^10; it only uses Minimatch#match and the
   # dot/flipNegate options, which 11 keeps. Remove once ESLint depends on minimatch 11:
   # https://github.com/nasraldin/diwan/issues/13
-  minimatch: 11.0.5
+  minimatch: 11.0.8
   # GHSA-67mh-4wv8-2f99 (any website can read esbuild's dev server responses) is fixed in
   # esbuild 0.25.0+. drizzle-kit's legacy @esbuild-kit loader still asks for 0.18; it only
   # uses transform, which 0.25 keeps, and never starts esbuild's dev server. Remove once
