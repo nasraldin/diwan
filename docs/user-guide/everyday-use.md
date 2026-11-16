@@ -1,0 +1,35 @@
+# Everyday use
+
+## Home
+
+Home greets you and shows **Running now**: every run on your machines, live. The sidebar holds **Home**, **Board**, **Agents**, **Usage** and **Settings**; its button at the top folds it to icons.
+
+![Home with a run](images/home-running.jpg)
+
+## Runs
+
+**Start a run** on a folder on one of your machines. Its page follows it as it happens:
+
+- the **timeline** of what the agent did, with tokens and cost;
+- the **terminal**, the agent's own output, shown as text only;
+- **files** it changed.
+
+![A run's timeline](images/run-timeline.jpg)
+
+![A run's terminal](images/run-terminal.jpg)
+
+You can pause a run and resume it from its last checkpoint, or stop it. When an agent's account reaches its limit, the run pauses and shows when the limit resets; it resumes from there.
+
+![A run paused at its account's limit](images/run-paused-limit.jpg)
+
+## Usage
+
+**Usage** shows today's tokens and cost, by account.
+
+![Usage](images/usage.jpg)
+
+## Signing in
+
+When your session ends, sign in with your password (or Touch ID on a Mac where you set it up). After too many wrong passwords the account locks for a while; your recovery codes still let you in.
+
+![Sign in](images/sign-in.jpg)

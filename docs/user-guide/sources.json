@@ -1,0 +1,58 @@
+{
+  "install-macos.md": {
+    "paths": ["apps/desktop/electron-builder.config.mjs", ".github/workflows/release.yml"],
+    "images": []
+  },
+  "install-windows.md": {
+    "paths": ["apps/desktop/electron-builder.config.mjs", ".github/workflows/release.yml"],
+    "images": ["images/windows-first-window.png"]
+  },
+  "install-linux.md": {
+    "paths": [
+      "apps/desktop/electron-builder.config.mjs",
+      ".github/workflows/release.yml",
+      "apps/desktop/src/main/safe-storage.ts"
+    ],
+    "images": ["images/linux-first-window.png"]
+  },
+  "first-run.md": {
+    "paths": [
+      "apps/desktop/src/renderer/first-run/**",
+      "packages/ui/src/recovery-codes.tsx",
+      "packages/ui/src/password-strength.tsx",
+      "packages/ui/src/choice-card.tsx"
+    ],
+    "images": [
+      "images/welcome.jpg",
+      "images/welcome-arabic.jpg",
+      "images/where-it-runs.jpg",
+      "images/owner-account.jpg",
+      "images/passkey-offer.jpg",
+      "images/recovery-codes.jpg",
+      "images/about-you.jpg",
+      "images/first-workspace.jpg",
+      "images/home.jpg"
+    ]
+  },
+  "everyday-use.md": {
+    "paths": [
+      "apps/desktop/src/renderer/shell/**",
+      "packages/ui/src/run-row.tsx",
+      "packages/ui/src/sidebar.tsx",
+      "packages/ui/src/terminal.tsx",
+      "packages/ui/src/timeline-event.tsx"
+    ],
+    "images": [
+      "images/home-running.jpg",
+      "images/run-timeline.jpg",
+      "images/run-terminal.jpg",
+      "images/run-paused-limit.jpg",
+      "images/usage.jpg",
+      "images/sign-in.jpg"
+    ]
+  },
+  "update-and-uninstall.md": {
+    "paths": ["apps/desktop/src/main/paths.ts", "apps/desktop/electron-builder.config.mjs"],
+    "images": []
+  }
+}
