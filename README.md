@@ -96,7 +96,13 @@ pnpm --filter @diwan/server db:generate  # write a migration after changing the 
 pnpm e2e                                 # desktop end-to-end tests in a fresh VM (see below)
 ```
 
-`pnpm e2e` runs the desktop end-to-end tests in a VM of this machine's OS, never on the machine itself: a snapshot of the working tree goes in, and the log and screenshots come back to `.e2e-results/`. Today it supports macOS VMs on an Apple silicon Mac (Tart; build the base VM once with [`.github/runners/macos/prepare-base.sh`](.github/runners/macos/README.md)); Linux and Windows VMs come with DIW-889–891. `--keep` leaves the VM running, `--host` runs on this machine instead.
+`pnpm e2e` runs the desktop end-to-end tests in a VM, never on the machine itself: a snapshot of the working tree goes in, and the log and screenshots come back to `.e2e-results/`. `--os macos|linux|windows` picks the guest (default: this machine's OS); `--keep` leaves the VM running, `--host` runs on this machine instead. The first run builds the guest's image once, then every run starts from a copy-on-write clone of it:
+
+- **macOS** (Apple silicon Mac): Tart. Build the base VM once with [`.github/runners/macos/prepare-base.sh`](.github/runners/macos/README.md).
+- **Linux** (Ubuntu 24.04 with GNOME): QEMU (`brew install qemu` on macOS; `qemu-system` and `qemu-utils` on Linux) with HVF, KVM or WHPX, never software emulation. The image is built from Ubuntu's cloud image in about 8 minutes.
+- **Windows** (Windows 11 Pro): QEMU, plus `wimlib` and `mtools` (and 7-Zip off macOS) to make fast install media. Download Windows 11 from Microsoft yourself and set `E2E_WINDOWS_ISO` to the ISO's path (the accepted files are listed in `scripts/e2e/windows.mjs`; the ISO and images never go in the repository). The image installs in about 10 minutes, unactivated with Microsoft's generic key, or with yours from `E2E_WINDOWS_PRODUCT_KEY` (never stored).
+
+The same images run CI's Windows jobs on the owner's Mac ([`.github/runners/qemu`](.github/runners/qemu/README.md)).
 
 ### Run the server yourself
 

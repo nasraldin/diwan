@@ -2,15 +2,15 @@
 # Serves macOS CI jobs one at a time, each in a fresh Tart VM cloned from the base
 # (prepare-base.sh): it registers a one-job (JIT) runner, runs it in the clone, then deletes the
 # clone. No job sees another's files, and no runner credential outlives its job. Run by launchd
-# (com.diwan.macos-runner.plist); uses the host's `gh` login, which must be a repository admin.
+# (macos-runner.plist); uses the host's `gh` login, which must be a repository admin.
 # Softnet runs from a root-owned setuid copy in /usr/local/bin (README.md).
 set -euo pipefail
 
 # /usr/local/bin first: Tart must find the root-owned Softnet there, not Homebrew's (README.md).
 export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-REPO="${DIWAN_RUNNER_REPO:-nasraldin/diwan}"
-BASE="${DIWAN_RUNNER_BASE:-diwan-macos-runner-base}"
-PREFIX="diwan-macos-job-"
+REPO="${RUNNER_REPO:?set RUNNER_REPO to the repository, owner/name}"
+BASE="${RUNNER_BASE:-macos-runner-base}"
+PREFIX="ci-macos-job-"
 
 vm=""
 runner_id=""

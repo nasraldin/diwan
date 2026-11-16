@@ -5,8 +5,8 @@
 set -euo pipefail
 
 # macos-tahoe-xcode:27.1, pinned by digest: a new image is a deliberate change here.
-IMAGE="${DIWAN_RUNNER_IMAGE:-ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7}"
-BASE="${DIWAN_RUNNER_BASE:-diwan-macos-runner-base}"
+IMAGE="${RUNNER_IMAGE:-ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7}"
+BASE="${RUNNER_BASE:-macos-runner-base}"
 RUNNER_VERSION="2.338.2"
 RUNNER_SHA256="25a065af409ffa317ab4d5a3b614dd15fc9c40f2172bc1b35a1b1258e919a388"
 
