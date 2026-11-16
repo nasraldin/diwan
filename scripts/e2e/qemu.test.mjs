@@ -90,6 +90,9 @@ describe("Ubuntu image", () => {
     // Packaging the .deb needs ar (binutils); AppImages need FUSE 2.
     assert.match(data, /- binutils\n/);
     assert.match(data, /- libfuse2t64\n/);
+    // An open default keyring, so safeStorage never waits for a password dialog.
+    assert.match(data, /keyrings\/Default_keyring\.keyring/);
+    assert.match(data, /lock-after=false/);
     assert.match(data, /lock-enabled=false/);
     assert.match(data, /power_state:\n {2}mode: poweroff/);
   });

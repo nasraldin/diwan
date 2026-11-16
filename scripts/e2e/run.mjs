@@ -35,7 +35,8 @@ function snapshotTar(root) {
   );
   // macOS's tar adds AppleDouble `._*` files for extended attributes, which Linux and Windows
   // guests would see as files: COPYFILE_DISABLE leaves them out.
-  const tar = spawn("tar", ["-c", "-f", "-", "--null", "-T", "-"], {
+  // --no-xattrs: macOS extended attributes would only make Linux tar warn on every file.
+  const tar = spawn("tar", ["-c", "-f", "-", "--no-xattrs", "--null", "-T", "-"], {
     cwd: root,
     stdio: ["pipe", "pipe", "inherit"],
     env: { ...process.env, COPYFILE_DISABLE: "1" },

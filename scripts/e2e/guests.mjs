@@ -47,8 +47,11 @@ pnpm --filter @diwan/desktop run test:e2e`;
 
 /** The logged-in GNOME session (Wayland, with XWayland), for a test started over SSH. */
 const GNOME_SESSION = `export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-export WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
-export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"`;
+export WAYLAND_DISPLAY=wayland-0 DISPLAY=:0 XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=ubuntu:GNOME
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+# XWayland's key, so X11 clients (Electron's default) may open windows as in the real session.
+XAUTHORITY="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -name '.mutter-Xwaylandauth.*' -print -quit)"
+export XAUTHORITY`;
 
 /**
  * PowerShell (Windows PowerShell 5.1, the one Windows ships): a native command's exit code does

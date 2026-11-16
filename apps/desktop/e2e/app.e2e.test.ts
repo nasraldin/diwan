@@ -26,6 +26,8 @@ interface AppWindow {
  * the Mac mode (docs/13), and safeStorage needs the Keychain. Elsewhere it is skipped, saying so.
  */
 const onMac = process.platform === "darwin";
+// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
+const supported = process.platform !== "win32";
 if (!onMac) {
   console.warn(`app.e2e: skipped on ${process.platform}; the embedded control plane is macOS-only`);
 }
@@ -114,7 +116,7 @@ const OWNER = {
   credential: null,
 };
 
-describe.skipIf(!onMac)("Diwan app on a fresh data folder", () => {
+describe.skipIf(!supported)("Diwan app on a fresh data folder", () => {
   it(
     "starts everything with no Docker, survives a restart, and leaves nothing running",
     async () => {

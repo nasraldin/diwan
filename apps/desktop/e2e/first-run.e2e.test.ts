@@ -24,6 +24,8 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * for real (SimpleWebAuthn, RP ID `diwan.localhost`, origin `https://app.diwan.localhost`).
  */
 const onMac = process.platform === "darwin";
+// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
+const supported = process.platform !== "win32";
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
@@ -262,7 +264,7 @@ const isFocused = (element: unknown): boolean =>
 /** Seconds since `from`, one decimal. */
 const since = (from: number): number => Math.round((performance.now() - from) / 100) / 10;
 
-describe.skipIf(!onMac)("first run S12 (DIW-111)", () => {
+describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
   });

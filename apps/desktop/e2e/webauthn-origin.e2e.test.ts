@@ -16,6 +16,8 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * `localhost` from `https://app.localhost` was a manual spike (HANDOFF), not this test.
  */
 const onMac = process.platform === "darwin";
+// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
+const supported = process.platform !== "win32";
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
 
@@ -25,7 +27,7 @@ afterAll(async () => {
   await app?.close();
 });
 
-describe.skipIf(!onMac)("WebAuthn on the page origin (S3)", () => {
+describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
   it("accepts the RP ID the page is served under and refuses any other", async () => {
     app = await _electron.launch({
       executablePath: ELECTRON,
