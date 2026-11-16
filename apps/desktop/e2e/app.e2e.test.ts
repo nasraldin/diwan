@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
@@ -30,7 +30,8 @@ if (!supported) {
   console.warn(`app.e2e: skipped on ${process.platform} until DIW-890`);
 }
 
-const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
+// No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
+const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
 
 const apps: ElectronApplication[] = [];

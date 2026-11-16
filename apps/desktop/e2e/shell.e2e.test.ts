@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { chmod, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { RunnerEnrollment, type RunSpec } from "@diwan/contracts";
@@ -24,7 +24,8 @@ import { emptyAppDataDir, eventually, processesMentioning } from "../test/helper
  */
 // Linux runs the suites too (DIW-889); Windows waits for DIW-890.
 const supported = process.platform !== "win32";
-const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
+// No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
+const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
 
