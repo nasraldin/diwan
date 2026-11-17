@@ -155,6 +155,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [Integrations, sync and migration](docs/platform/integrations-sync-and-migration.md) | Connectors, two-way sync, conflict handling and full migration |
 | — | [Documents, files and artifacts](docs/platform/documents-and-artifacts.md) | Editors, viewers, office tools and portable artifacts |
 | — | [Desktop window](docs/platform/desktop-window.md) | Proposed: one window design on every desktop OS, toolbar labels and the window backdrop |
+| — | [App shells](docs/platform/app-shells.md) | Proposed: every screen is one shell plus its content; the product name and the assistant's name each live in one place |
 | — | [Shell panels](docs/platform/shell-panels.md) | Proposed: the notifications panel and the side workspace (browser, terminal, changes and more beside the page) |
 | — | [Project navigation](docs/platform/project-navigation.md) | Proposed: the sidebar becomes a project's navigation, with DevOps, Security, Quality and SEO as project sections |
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |

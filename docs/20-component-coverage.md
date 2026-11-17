@@ -308,3 +308,30 @@ Left as they are, on purpose:
 - **iOS/Dynamic Island** is too small for a second mark.
 - 488 of the 498 third-party marks are not used by any part. They are the catalogue the product draws from, not dead layers.
 - Eleven `Brand/*` paint styles and the *Blur/Soft* effect style are not applied to any layer; they are the brand palette as styles and are kept for publishing.
+
+## App shells and shared names (17 November 2026)
+
+Added to the design system file and **published** on 17 November 2026 ([specification](platform/app-shells.md), [design handoff](design/HANDOFF.md#app-shells-shared-names-and-the-file-conversion-2026-11-17), tasks DIW-932–941). Nothing here is in code. The specification describes each part; this table is where to find it.
+
+| Part | Page | Node | Component key | Variants or properties |
+|---|---|---|---|---|
+| App Shell | App Shell | `690:28216` | `a0613c4e28675f742d8d6fae69b30bd945ea128b` | Sidebar (Expanded, Collapsed, None) × Direction (LTR, RTL) |
+| Web Shell | App Shell | `696:31481` | `f84118148df6dab873dd8aa4e64d03594022d23a` | Breakpoint (1440, 1024, 768, 390) × Direction; text *Page title*, *Page title AR* |
+| Setup Panel | Assistant & Setup | `696:30178` | `adfa0c9691408f0168b539c0a96f4af3f3e1e89e` | Direction; text *Progress*, *Privacy title*, *Privacy body* and their Arabic; six exposed So-far Item steps |
+| Logo/Wordmark | Brand · Logo | `659:1010` | — | Language × Tone (Auto, Ink, Off-white, White) |
+| Logo/Lockup | Brand · Logo | `28:38` | `0a7ffa2fbf0a8b38494041fcfb386956a5ed882e` | Language; rebuilt in place with the live wordmark |
+| Logo/Platform | Brand · Logo | `660:1493` | `28a4e76d316c8c86c6f2575a07376cda6a550424` | Platform (Desktop, Web, iOS, iPadOS, Android) × Layout (Inline, Stacked) × Language |
+| Assistant Character | Flows | `667:4574` | — | The default character (Robot v2 · Graphite, an instance from the character library) |
+| Scan Viewfinder | iOS & iPadOS | `704:4746` | `06177724da54ffc5dc70a5bb887a8e12d24e1815` | One component, resizable; corners pinned |
+
+Changed parts:
+
+- **Sidebar** `200:3667`: boolean `Window controls` (default on), linked in all eight variants; off inside Web Shell.
+- **Checklist Item** `87:1319`: `Show brand` now defaults to off. The ten *Connect GitHub* examples keep it on.
+- **Assistant Avatar** `48:73` shows Assistant Character.
+- **Assistant Header**: the title is bound to the assistant's name (was the product name), six variants.
+
+Variables: collection **Brand** (`name/latin`, `name/arabic`, `assistant/latin`, `assistant/arabic`), read through the Language variables `brand/name`, `brand/name-latin`, `brand/name-arabic`, `assistant/name`, `assistant/name-latin`, `assistant/name-arabic`. These are text, not tokens: `packages/tokens` does not export them; code reads the name from the brand configuration (DIW-918) and the assistant's name from the character (DIW-933).
+
+Gaps, each in DIW-940: the Web Shell's toolbar at 768 and 390 uses Glass Icon Button; there are no App Shell variants for the project level of the sidebar; the character art lives in another library.
+

@@ -14,6 +14,8 @@
 
 Product files **only** use library components and variables. A new pattern is added to the library first.
 
+Since 17 November 2026 a screen in a product file is one shell instance from the library (App Shell, Web Shell or Setup Panel) with only its own content on top, and the product name and the assistant's name are each one variable in the library: [app shells](platform/app-shells.md).
+
 Mockups and device chrome never go into the Design System. Put a screen into a device by making the screen a component of the device's display size and swapping the device's `Screen` property; do not stretch devices. The MacBook matches the Notch file geometry (display 1336×836 at 52, 36; camera housing 184×20); hide the camera housing when a Notch surface is drawn on top.
 
 ## 2. Tokens

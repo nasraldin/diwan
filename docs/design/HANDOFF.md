@@ -816,3 +816,71 @@ Same file, session and method; **nothing published**. Rule: [ADR-0022](../adr/00
 - Twenty text properties default to the name; a property's default cannot be bound to a variable.
 - Two style descriptions and some part descriptions mention the name in prose.
 - The Figma file's own name, and the Desktop App, iOS & iPadOS and Mockups files.
+
+## App shells, shared names and the file conversion (2026-11-17)
+
+Work in all eight files of the team folder on 17 November 2026, through the official MCP (Plugin API); no Figma Agent, no AI generation. Session `2b561aca-53f4-402c-b9a3-c471c655fb04`. **The design system library was published by the owner several times during the day; the last publish carries everything below.** Specification: [app shells](../platform/app-shells.md) (the one description of the design); parts and keys: [20](../20-component-coverage.md#app-shells-and-shared-names-17-november-2026); tasks DIW-932–941 ([plan](../superpowers/plans/2026-11-17-app-shells-and-names.md)).
+
+Files: Design System `JxR18l6GTSHFpcfXbFd2I2`, Desktop App `hSP2B27tqrvRslqODuVMeU`, iOS & iPadOS `QdwuJKU1XuAwM1mKcXFUMS`, Web `ZFszKuWVvrpmZtWZzb3Pf7`, Android `djJVhNVMkKRFw7wMwjyLU6`, Notch `95jc4vO80BbLmGU7KTux93`, Mockups `dlphG7gLp1ALTUU8nTCTpu`, Editor file icons `fPmi1ZFlrV6MHkCAeTRs0O`.
+
+### Done in the design system
+
+- **Brand variables.** A new collection, *Brand*, holds the product name (`name/latin`, `name/arabic`) and the default assistant's name (`assistant/latin`, `assistant/arabic`: Robot, الروبوت). The Language variables `brand/name*` and the new `assistant/name*` alias them.
+- **Logos.** `Logo/Wordmark` (live text bound to the name), `Logo/Lockup` rebuilt in place on it, and `Logo/Platform` for Desktop, Web, iOS, iPadOS and Android, inline and stacked, in both languages.
+- **Assistant.** *Assistant Character* (the default character) and *Assistant Avatar* showing it; the *Assistant Header* title bound to the assistant's name.
+- **Shells.** *App Shell* (Sidebar Expanded, Collapsed, None × LTR, RTL), *Web Shell* (1440, 1024, 768, 390 × LTR, RTL) and *Setup Panel* (LTR, RTL).
+- **Sidebar** gained `Window controls`; **Checklist Item** `Show brand` defaults to off; **Scan Viewfinder** added.
+- **No name typed.** Part text, defaults and descriptions no longer contain the product name. This finishes most of what the section above left "not done": the 393 text layers that held the name in a longer string were reworded or split, in every file.
+
+### Done in the product files
+
+- **Names** (all eight files): a label that is exactly the name is bound; short labels are split (*Ask* + the assistant's name; *Sign in to*, *Unlock*, *Open*, *Quit* + the product name); sentences say "the app", "the assistant", "your server" and their Arabic; sample data is neutral. Layer names lost the name too.
+- **Desktop App**: 1,385 screens are *App Shell* instances with only their content on top; sidebar selection, breadcrumb and toolbar state were carried over from the hand-built parts. 192 first-run and setup screens use *Setup Panel* over *Window Backdrop*. Welcome and Sign-in use the stacked Desktop logo. The four Explorations screens use the library window controls.
+- **Web**: 448 screens on *Web Shell*; 176 sign-in and pairing screens on *Window Backdrop* with the Web logo.
+- **iOS & iPadOS**: 1,360 screens on the library *Window Backdrop*; Welcome and iPad first run use the stacked platform logo; the 12 scanning screens use *Scan Viewfinder*.
+- **Covers** of Desktop, Web, iOS and Android use the library lockup.
+
+### Found and fixed along the way
+
+- **A wrong conversion, undone.** The first App Shell pass treated every frame named *Sidebar* as the app sidebar and replaced the first-run progress panels on about 170 screens. The owner restored the Desktop file from version history (1:06 PM) and the pass was redone with the rule "a sidebar contains navigation items". Lesson below.
+- **Collapsed screens** got a second rail (the old rail was a library instance, not a frame); the 44 leftovers were removed.
+- **Rule-based rewording** produced bad copy ("Hi, I'm the app."); about 620 strings were corrected by a second pass over distinct strings.
+- **Checklist rows** in Desktop (552) and iOS (72) showed a GitHub mark over their title after the library update, because the new `Show brand` defaulted to on. Turned off on those rows, then the default changed in the library.
+- **Web, Assistant at 1440** (24 screens): the assistant panel had dropped to the leading edge and the content ran under it. The panel is docked on the trailing edge and the content is 752 wide again.
+- **Web, Home · Navigation at 1440** (4 screens): the collapsed sidebar showed desktop window controls. Hidden on the layer, because the Web file had not yet taken the library update with the property (DIW-940).
+- **Stale bound text**: 11 texts bound to the name still showed the old value inside instances; unbound, set, rebound.
+
+### Checked, and not checked
+
+- **By script, every screen** on the working pages of Desktop (1,577) and Web (624): a shell present and at the bottom, direction matching the language, breakpoint matching the width (Web), no hand-built sidebar, toolbar, glow or window button left, no duplicate sidebar or backdrop beside a shell, no content under the sidebar. The only flags were menus and dialogs, which are meant to cover it.
+- **By script, every text** in Desktop, iOS, Web, Notch, Mockups and the Design System: no typed product name outside the bound variables. Android and Editor file icons were checked in the first pass only.
+- **By screenshot, samples only:** the Desktop setup checklist, first run in both languages and themes, an assistant screen, the Approval dialogs, a Trial settings screen in Arabic; Web at 1440, 1024, 768 and 390 in both languages, Light and Dark; iOS scanning on iPhone and iPad; each new part in the design system.
+- **Not looked at one by one:** the rest of the converted screens. The Arabic of the reworded strings was not reviewed by a reader (the owner will). No contrast measurement was run.
+
+### Decisions (owner, 17 November 2026)
+
+- One design system for every file; the desktop shell in the library is the truth; every shared part is used in every file.
+- No product name typed anywhere; the assistant takes the character's name, default Robot, through a shared part.
+- Web gets its own responsive shell.
+- Setup counts four stages and lists six answers; Language is changed from the top bar and is not a step.
+- `Show brand` defaults to off.
+
+### Pitfalls for the next session
+
+- `findAll` and `findAllWithCriteria` returned partial results after many pages were loaded, and one loop over every Desktop page ran out of memory. Walk each page's `children`, a few pages per call.
+- A frame named *Sidebar* is not always the app sidebar: check for navigation items before replacing anything.
+- A new on-by-default property in a library part switches on in every existing instance when the file takes the update. Add properties off by default, or check the files after publishing.
+- Changing a nested instance's variant in a product file drops the overrides its parent set on it (the window controls came back in Web).
+- Bound text inside an instance can keep its old characters: unbind, set, rebind.
+- After any bulk rewording, list the distinct resulting strings and read them.
+- Publishing is the owner's step in Figma; a product file can only use what is published, and each file must accept the update.
+
+### Open
+
+- The Web file has not taken the last library update: its assistant header still shows the product name until it does.
+- Desktop *Archive* (36 superseded v1 first-run screens, no window) was left as a record.
+- The rest is in [app shells › Open](../platform/app-shells.md#open).
+
+### Next
+
+DIW-932 (decisions), then DIW-940 (design follow-ups). The code tasks DIW-933–939 and DIW-941 wait for approval.

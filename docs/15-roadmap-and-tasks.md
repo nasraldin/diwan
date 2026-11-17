@@ -859,4 +859,21 @@ On 16 November 2026 the owner stated that the product name is not final and must
 | DIW-922 | Proposed | System identifiers (product name, app id, URL scheme, data folder, database, Temporal, Keychain) read from the brand configuration | 918 | M |
 | DIW-923 | Proposed | Strings interpolate `{brand}`; feature terms in the glossary lose the name | 918 | M |
 | DIW-924 | Proposed | Governance check that fails on the name outside the brand configuration and documents; document file names; the rule in AGENTS.md and 16 §6 | 919–923 | S |
-| DIW-925 | Proposed (design) | When the name is chosen: the brand-name variables, the text layers that contain the name in a sentence, the brand pages and the other Figma files | — | S |
+| DIW-925 | Proposed (design); mostly done in Figma on 17 November 2026 ([handoff](design/HANDOFF.md#app-shells-shared-names-and-the-file-conversion-2026-11-17)): the name is one Brand variable, no label or sentence types it in any of the eight files. Left for when the name is chosen: the brand-story prose (20 text blocks), the files' own names, and setting the variable | When the name is chosen: the brand-name variables, the text layers that contain the name in a sentence, the brand pages and the other Figma files | — | S |
+
+### App shells and shared names (17 November 2026)
+
+On 17 November 2026 the owner asked for one design system that every Figma file points to: the desktop shell in the library is the truth for every desktop screen, every shared part is used in every file so a library change reaches all of them, the product name is typed nowhere, and the assistant takes the name of the character the owner picks (default Robot). The design is done and published: three shells (App Shell, Web Shell, Setup Panel), one Brand variable collection, platform logos, and every working screen of the Desktop App, Web and iOS & iPadOS files converted. [Specification](platform/app-shells.md), [plan](superpowers/plans/2026-11-17-app-shells-and-names.md), [design handoff](design/HANDOFF.md#app-shells-shared-names-and-the-file-conversion-2026-11-17). **Every code row is Proposed; nothing is built.**
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-932 | Proposed (decision) | Settle: each character's name in English and Arabic, whether the owner can type a name, `glossary.assistant` as "Assistant", the Web Shell's toolbar buttons at 768 and 390, where the character art lives | — | S |
+| DIW-933 | Proposed | The assistant's name comes from the character: character ids in `packages/contracts`, `character.*.name` and an `{assistant}` placeholder in the catalogs, `glossary.askDiwan` removed | 932; 923 | M |
+| DIW-934 | Proposed | `AppShell` owns the window (sidebar expanded, collapsed or none; backdrop; toolbar); every desktop page renders content only | 893, 901, 935 | M |
+| DIW-935 | Proposed | `Sidebar` in `packages/ui`: window controls on or off | — | S |
+| DIW-936 | Proposed | `SetupPanel` in `packages/ui` for first run and setup: four counted stages, six rows, Language listed and not counted; both layouts use it | 934 | M |
+| DIW-937 | Proposed | Logos that read the brand configuration: `Wordmark`, `Lockup`, `PlatformLogo` (desktop, web, iOS, iPadOS, Android; inline, stacked) | 918 | S |
+| DIW-938 | Proposed | `WebShell` in the web client: 1440, 1024, 768, 390; no window controls; the assistant panel docked on the trailing edge | 503, 882, 935 | M |
+| DIW-939 | Proposed | Small parts that changed in the library: the checklist row's optional third-party mark (off by default), `AssistantAvatar` in place of `DiwanAvatar`, the scan viewfinder on iOS | 112, 204, 303 | S |
+| DIW-940 | Proposed (design) | Design follow-ups: the Web file takes the library update, Web Shell buttons at 768 and 390, App Shell boards with the project level, the iOS kit audit, the Desktop Archive, the Arabic read-through | 932 | M |
+| DIW-941 | Proposed | A lint or governance check that a page never imports the sidebar, toolbar, backdrop or window controls | 934; 938 | S |
