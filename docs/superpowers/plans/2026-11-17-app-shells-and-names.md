@@ -274,16 +274,17 @@ The design work continued for a day after this plan was written: [what changed](
 
 ### DIW-942: Typography decision
 
-**Depends on:** nothing. A decision task.
+**Depends on:** nothing. A decision task. **Done on 18 November 2026.**
 
-- [ ] The library was redesigned onto Readex Pro (both languages) and IBM Plex Mono. Confirm that is intended for the product, or that Geist and Geist Mono stay in code and the library is wrong.
-- [ ] Record the answer in [12 §4](../../12-design-system-and-brand.md) and `AGENTS.md` §7; an ADR if code changes fonts (licences, font loading, bundle size).
+- [x] The owner chose Readex Pro for both languages and IBM Plex Mono for code, replacing Geist and Geist Mono.
+- [x] Recorded in [12 §3](../../12-design-system-and-brand.md#3-typography) and `AGENTS.md` §7. The code keeps Geist until DIW-943.
 
 ### DIW-943: Typography in code
 
 **Depends on:** DIW-942, DIW-919.
 
-- [ ] Tokens and font loading match the decision; no font is fetched at run time.
+- [ ] `packages/tokens` (source, generated CSS, TypeScript and Swift) names Readex Pro and IBM Plex Mono; the font files are bundled with their licences (both are SIL Open Font License; check the bundled versions) and listed where third-party notices are kept; Geist and Geist Mono are removed. No font is fetched at run time.
+- [ ] Line heights follow the library's text styles (Readex Pro runs taller than Geist; Arabic taller still); a button keeps its height in both languages (DIW-945).
 - [ ] Arabic running text never renders in the mono face. Latin identifiers, paths, keys and numerals inside Arabic text are isolated (`<bdi>` or equivalent) and may be mono.
 - [ ] Snapshots: an Arabic string with a task key, a path and an amount, in Light and Dark.
 

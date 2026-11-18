@@ -90,5 +90,5 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 - Package manager: pnpm; build: Turborepo.
 - Workspace: `apps/server` (API), `apps/runner` (machine daemon), `apps/desktop` (Electron app and embedded control plane), `apps/workflows` and `apps/cli` (scaffolds); `packages/contracts` (Zod schemas, OpenAPI, Swift client), `policy`, `adapters`, `ui`, `tokens`, `i18n`, `codehosts` (scaffold), `eslint-config` ([containers](docs/architecture/containers.md)).
 - Database: PostgreSQL via Drizzle. Orchestration: Temporal. The desktop app starts a Temporal dev server, but no workflow runs on it yet (`apps/workflows` is a scaffold; [docs/15](docs/15-roadmap-and-tasks.md#current-implementation-snapshot)).
-- Fonts: Geist (EN), Readex Pro (AR), Geist Mono (code).
+- Fonts: Readex Pro (English and Arabic), IBM Plex Mono (code; Latin and numerals only, never Arabic text). Decided 18 November 2026 ([docs/12 §3](docs/12-design-system-and-brand.md#3-typography)); the code still ships Geist and Geist Mono until DIW-943.
 - Design source: Figma library *Diwan — Design System*.

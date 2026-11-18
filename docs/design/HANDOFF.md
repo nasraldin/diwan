@@ -925,12 +925,12 @@ The owner reviewed the files and sent about forty screenshots of defects. Each w
 
 ### Open with the owner
 
-- Typography: library on Readex Pro and IBM Plex Mono, code and docs on Geist (DIW-942).
+- Typography: **decided on 18 November 2026** — Readex Pro for both languages and IBM Plex Mono for code (DIW-942 done). The code changes in DIW-943.
 - Character display names in Arabic, and "Smiling Robot" (DIW-932).
 - The Arabic state lines for Listening, Thinking and Speaking («أستمع», «أفكّر», «أجيب»).
 - The notch housing colour (#06070A, the mockup bezel's, not pure black).
 
 ### Next
 
-Finish the verification that the call limit cut short (DIW-940), then DIW-932 and DIW-942.
+Finish the verification that the call limit cut short (DIW-940), then DIW-932.
 
