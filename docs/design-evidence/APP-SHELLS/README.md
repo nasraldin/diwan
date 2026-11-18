@@ -1,0 +1,12 @@
+# App shells and shared parts: part catalogues
+
+Evidence for [app shells](../../platform/app-shells.md) and tasks DIW-932–947. These six notes were written by the sessions that built the parts in the Figma *Design System* file (`JxR18l6GTSHFpcfXbFd2I2`) on 17–18 November 2026. Each lists, per part: node id, component key, variants, exact property keys, defaults, content-area positions and which hand-built layers it replaced. They are a record of that work, not a specification: where a note and the library disagree, the library is right.
+
+| Note | Covers |
+|---|---|
+| [built.md](built.md) | Colour tokens for scrims and always-dark surfaces, Scroll Edge, iPhone Shell, iPad Shell, iOS navigation bar and small iOS parts |
+| [built-desktop-web.md](built-desktop-web.md) | Modal Shell, Side Sheet Shell, Side Panel Shell, Menu with 1–9 items, cards, table and diff parts, Command Palette, Cover |
+| [charts.md](charts.md) | Charts that take real data: points, axis labels, bars, donut segments, legends |
+| [built-round2.md](built-round2.md) | Button heights, Auth Card, Modal sizes, Approval Card narrow layout, Settings Modal slot, rows, iPad Shell without a sidebar |
+| [built-round3.md](built-round3.md) | Arabic text out of the mono font, tag contrast, wrapping and truncation fixes, wordmark text styles |
+| [built-round4.md](built-round4.md) | Select and search value width, Code Block in Arabic, Error State button, Locale Row options, Table Header Row |

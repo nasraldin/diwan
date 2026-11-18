@@ -335,3 +335,27 @@ Variables: collection **Brand** (`name/latin`, `name/arabic`, `assistant/latin`,
 
 Gaps, each in DIW-940: the Web Shell's toolbar at 768 and 390 uses Glass Icon Button; there are no App Shell variants for the project level of the sidebar; the character art lives in another library.
 
+### Added on 18 November 2026
+
+Published with the fourth library update of 18 November 2026. Keys and exact property keys for every row: [part catalogues](design-evidence/APP-SHELLS/README.md).
+
+| Part | Page | Node | What it is |
+|---|---|---|---|
+| iPhone Shell | iOS & iPadOS | `731:6398` | Device (402, 375) × Nav × Bottom × Direction; content slot |
+| iPad Shell | iOS & iPadOS | `732:10771` | Size × Sidebar (Expanded, Collapsed, None) × Direction; content slot |
+| Scroll Edge | iOS & iPadOS | `727:4751` | The fade at a scroll edge, on every platform |
+| Modal Shell | Feedback & Overlays | `733:1935` | Nine sizes × Direction; eyebrow, footer actions, scrim; content slot |
+| Side Sheet Shell | Feedback & Overlays | `734:1809` | 600, 640 × Direction; content slot |
+| Side Panel Shell | Feedback & Overlays | `734:2231` | Assistant, Inbox × Docked, Full page × Direction; content slot |
+| Auth Card | Cards | `737:10425` | Sign-in card; optional icon tile; title with the bound product name |
+| Icon Tile | Cards | `737:10414` | 48, 32 × Accent, Warning, Neutral, Success |
+| Command Palette | App Shell | `742:29346` | Results, Empty, No results, Task key × Direction; rows and groups can be hidden |
+| Cover | Cover | `744:207` | One cover for every file; optional status chip |
+| Charts | Analytics & Appearance | — | Chart Frame, Bar, Line, Donut, Heatmap rebuilt to take real data; Chart Bar, Chart Point, Chart Axis Label parts |
+
+Also new: Group Card, Divider, Digest Card, Diff Container, Table Cell, Table Row Generic, Table Header Row, Colour Picker, Colour Row, Inline Field, Filter Row, Wizard Steps Rail, Day Popover, Keyboard Hint Row, Menu Separator, and the small iOS parts (section title, page title, menu, compact row, lock-screen clock, system prompt, app icon, push-to-talk, iPad step card, task detail and assistant panel).
+
+Extended, keys kept: Menu (1–9 items), Section Header (title style), Settings Modal (content slot, Terminal section, Back), Approval Card (narrow layout), Approval Card Compact (stacked), Task Card (per-tag switches), Column Header (`Show count`), Column Rail (status dot), Locale Row (info line, progress, actions, delete, radio), Progress (5% steps), Code Block (Arabic), Error State (library button), Setup Panel (four rows), every button set (height locked).
+
+Tokens: `overlay/scrim`, `overlay/scrim-subtle`, `bg/system-dark`, `text/on-dark`, `text/on-dark-secondary`, `material/on-dark-fill-subtle`, `border/on-dark`, `material/glass-dark`, `bg/neutral-subtle`, `text/running`, `material/hardware`, fixed tokens for the window buttons and the logo petals. Styles: `Wordmark/Latin`, `Wordmark/Arabic`, `iOS/Clock`, `Cover/*`, effects `Glass/Notch` and `Glow/Push To Talk`.
+

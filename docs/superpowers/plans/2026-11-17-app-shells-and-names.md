@@ -8,7 +8,7 @@
 
 **Decisions it rests on:** [ADR-0020](../../adr/0020-one-desktop-window-on-every-os.md) (one desktop window), [ADR-0022](../../adr/0022-product-name-in-one-place.md) (the product name in one place), and the owner's decisions of 17 November 2026 listed in [app shells › Decisions](../../platform/app-shells.md#decisions).
 
-**Plan status:** proposed on 17 November 2026. The design is done and published in the Figma library. No code task is approved and nothing in code is changed.
+**Plan status:** proposed on 17 November 2026; six tasks added on 18 November 2026. The design is done and published in the Figma library. No code task is approved and nothing in code is changed.
 
 **Architecture:** no new container, store or service. New and changed React components in `packages/ui`, the desktop renderer, and later the web client; two catalog placeholders in `packages/i18n`.
 
@@ -19,7 +19,7 @@ Checked on 17 November 2026 against `main` (d238031).
 In design (done, published):
 
 - The library has *App Shell*, *Web Shell*, *Setup Panel*, the `Window controls` property on *Sidebar*, `Logo/Wordmark`, `Logo/Lockup`, `Logo/Platform`, *Assistant Character*, *Assistant Avatar*, *Checklist Item* with `Show brand` off by default, and *Scan Viewfinder*.
-- The Desktop App, Web and iOS & iPadOS files use them on every working screen ([state of the files](../../platform/app-shells.md#state-of-the-figma-files-17-november-2026)).
+- The Desktop App, Web and iOS & iPadOS files use them on every working screen ([state of the files](../../platform/app-shells.md#state-of-the-figma-files-18-november-2026)).
 
 In code:
 
@@ -227,7 +227,7 @@ The panel reads its strings from the catalog (`firstRun.chrome.*`); the product 
 
 ### Acceptance cases
 
-- [ ] One responsive shell: expanded sidebar from 1440, collapsed rail at 1024 and 768, top bar and no sidebar at 390, with the content areas in [app shells](../../platform/app-shells.md#the-three-shells).
+- [ ] One responsive shell: expanded sidebar from 1440, collapsed rail at 1024 and 768, top bar and no sidebar at 390, with the content areas in [app shells](../../platform/app-shells.md#the-shells).
 - [ ] No window controls and no drag region at any width; the page title is a prop.
 - [ ] Sign-in and pairing do not use the shell: backdrop and `PlatformLogo` (web, inline).
 - [ ] The assistant panel docks on the trailing edge at 1440 and the content area narrows to make room; at smaller widths it covers the content.
@@ -265,6 +265,64 @@ Design task in Figma; status goes in [docs/design/HANDOFF.md](../../design/HANDO
 
 - [ ] An ESLint rule in `packages/eslint-config` (or a governance check, whichever is simpler) fails when a file under a page folder imports the sidebar, the toolbar, the backdrop or the window controls.
 - [ ] The rule has tests for a passing and a failing file, and runs in `pnpm verify`.
+
+## Added on 18 November 2026: DIW-942–947
+
+The design work continued for a day after this plan was written: [what changed](../../platform/app-shells.md#rules-the-conversion-settled). Six tasks follow from it. They use the same global constraints; their rows are in [15](../../15-roadmap-and-tasks.md#app-shells-and-shared-names-17-november-2026).
+
+**Corrections to the tasks above.** DIW-936: the panel has **four** rows, one per stage (Runs on, Your account, About you, First workspace); Language is not a row; "Your account" stays current through Touch ID and recovery codes. `SetupPanelProps.items` is four items. DIW-933: each character has a display name in both languages (proposed in [app shells › Names](../../platform/app-shells.md#names-one-source-each)); a character's own surfaces say "Ask" + that character's name.
+
+### DIW-942: Typography decision
+
+**Depends on:** nothing. A decision task.
+
+- [ ] The library was redesigned onto Readex Pro (both languages) and IBM Plex Mono. Confirm that is intended for the product, or that Geist and Geist Mono stay in code and the library is wrong.
+- [ ] Record the answer in [12 §4](../../12-design-system-and-brand.md) and `AGENTS.md` §7; an ADR if code changes fonts (licences, font loading, bundle size).
+
+### DIW-943: Typography in code
+
+**Depends on:** DIW-942, DIW-919.
+
+- [ ] Tokens and font loading match the decision; no font is fetched at run time.
+- [ ] Arabic running text never renders in the mono face. Latin identifiers, paths, keys and numerals inside Arabic text are isolated (`<bdi>` or equivalent) and may be mono.
+- [ ] Snapshots: an Arabic string with a task key, a path and an amount, in Light and Dark.
+
+### DIW-944: Surface shells
+
+**Depends on:** DIW-934.
+
+**Files:** `packages/ui` (`modal-shell.tsx`, `side-sheet-shell.tsx`, `side-panel-shell.tsx`, tests), the settings window, every dialog, sheet and panel under `apps/desktop/src/renderer`.
+
+- [ ] `ModalShell`: `size` (358, 520, 568, 640, 880, 900, 1040, 1120, full page), title, subtitle, eyebrow, close, footer actions with leading icons, scrim; content hugs (no fixed or minimum height).
+- [ ] `SidePanelShell` (assistant, inbox; docked or full page) and `SideSheetShell` (600, 640); the header's actions sit at the trailing edge at any width.
+- [ ] The settings window has a content slot, 18 sections including Terminal, and a Back control on sub-pages.
+- [ ] No dialog, sheet or panel builds its own surface, header or scrim; focus is trapped and returned; Escape closes; EN-LTR and AR-RTL snapshots in Light and Dark.
+
+### DIW-945: Button heights, close control, focus ring, scrim tokens
+
+**Depends on:** DIW-919.
+
+- [ ] A button is 36, 44 or 24 high in both languages; a test renders the same button with an Arabic label and asserts the height.
+- [ ] Every close or dismiss control is the icon button; every primary and secondary action has a leading icon.
+- [ ] One focus ring per control, the size of the control; nothing draws a second outline.
+- [ ] `overlay/scrim`, `overlay/scrim-subtle` and the always-dark tokens are exported and used; no component dims with opacity or a raw black.
+
+### DIW-946: Charts with real data
+
+**Depends on:** DIW-919.
+
+- [ ] Bar, line, donut and heatmap cards render from data: 5 to 30 points, computed ticks, labels under their points, up to six series, a legend that never leaves the card.
+- [ ] States: ready, zero, empty, loading, error, unavailable, focus. Loading skeletons fill the card at any width.
+- [ ] Arabic: the card mirrors, numerals stay Western, the time axis runs left to right.
+
+### DIW-947: iPhone and iPad shells
+
+**Depends on:** DIW-303.
+
+- [ ] `IPhoneShell`: navigation bar large, inline or none; bottom tab bar, composer or none; content inside the shell so it scrolls under the bar and the scroll edge; SE has no home indicator.
+- [ ] `IPadShell`: landscape, portrait and Split View; sidebar expanded, collapsed or none (first run).
+- [ ] Sheets, dialogs and menus sit above the shell; a sheet grows with its content and keeps 16 above its buttons.
+- [ ] Snapshot tests in English and Arabic, Light and Dark, on iPhone, iPhone SE and iPad.
 
 ## Self-review
 

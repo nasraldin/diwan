@@ -884,3 +884,53 @@ Files: Design System `JxR18l6GTSHFpcfXbFd2I2`, Desktop App `hSP2B27tqrvRslqODuVM
 ### Next
 
 DIW-932 (decisions), then DIW-940 (design follow-ups). The code tasks DIW-933–939 and DIW-941 wait for approval.
+
+## Every screen on library parts, and the Notch audit (2026-11-18)
+
+Continuation of the section above, 17–18 November 2026, through the official MCP (Plugin API). Most of the work was done by delegated sessions, each with a written brief and a ledger; the main session checked samples by screenshot. **The owner published the design system four more times on 18 November and the Notch and Mockups libraries once, and accepted each update in every file.** Specification: [app shells](../platform/app-shells.md). Parts and keys: [20](../20-component-coverage.md#added-on-18-november-2026) and the [part catalogues](../design-evidence/APP-SHELLS/README.md). Tasks DIW-942–947.
+
+### What was reported, and what it turned out to be
+
+The owner reviewed the files and sent about forty screenshots of defects. Each was treated as one example of a class and fixed everywhere:
+
+- **Arabic not starting from the right** (file tiles, progress bars, stage segments, list chevrons, button content): Arabic panels re-mirrored from their English twins; shared notch parts built with a direction.
+- **Buttons without icons, boxes behind buttons, bare close icons, square coloured blocks:** now library buttons with leading icons, the icon button for close, rounded surfaces.
+- **Overlapping and clipped text:** largely caused by this session's own pass on 17 November that applied library text styles to about 3,500 Notch text layers and changed their line heights. Fixed, then checked by script on every scene.
+- **A second outline through chart cards:** three or four focus rectangles were stacked at a fixed height. One ring per card now, and it stretches.
+- **A band under the web toolbar and an off-colour sidebar:** four frames in Web Shell clipped the glass shadows. They no longer clip.
+- **"1 of 4" beside six rows:** the setup panel now has four rows.
+- **Colour on the characters' faces, rectangular eyelids:** hard pink cheek ovals (on Omar's beard, in poses where nobody blushes) and lids drawn as rectangles. Blush is kept only in the shy and love poses, soft and on skin; lids follow the eye.
+
+### Done
+
+- **Design system:** the parts in [20](../20-component-coverage.md#added-on-18-november-2026); the rules in [app shells › Rules the conversion settled](../platform/app-shells.md#rules-the-conversion-settled).
+- **Desktop App:** setup screens on the four-row panel with the right state per stage; 68 menus, 68 dialogs, 221 settings windows, 184 side panels, 56 side sheets, 26 command palettes, 132 table rows, 158 scroll edges, 156 group cards, about 470 progress bars showing real values, both hand-drawn charts; the theme editor's data made consistent (one pair of the custom theme really is below 4.5 : 1); stale variable-mode pins repointed (about 3,200), which is why an accent differed between English and Arabic.
+- **Web:** 1,680 section headers, 304 digest cards, 192 diff containers, 164 scrims, 108 dialogs, 96 assistant panels, 176 sign-in cards, the narrow approval card at 390.
+- **iOS & iPadOS:** 508 iPhone and 784 iPad screens on the shells with content in the slot; 636 compact rows, 668 section titles, 660 page titles and the system parts.
+- **Notch:** all 17 pages audited; one notch shell (the 126 hand-drawn enclosures on page 02 replaced); three shared notch parts; 631 buttons with icons; every character component and pose inspected; page 07 built in Light and page 06's colour scenes in all four variants; each character's panel names its own character from a *Characters* variable collection; Mariam's and Talin's eyes changed from glowing orange and mint to natural brown and green-hazel (owner: "realistic characters").
+
+### Mistakes in this stretch, so they are not repeated
+
+- **Binding a colour variable resets the paint's opacity.** A Notch pass turned translucent cards and text solid; repaired by rule, with page 07 and four frames on page 00 not exactly restorable. Read the opacity, bind, set it back, read it again.
+- **A new on-by-default library property, and a library update in general, leaves stale state in consumer files:** instances on older copies of a part (8,220 in Web, about 9,900 in iOS over two passes), stored heights (about 1,300 buttons at 38 instead of 36), layouts not recomputed (the ⌘ glyph missing from 2,042 shortcut labels). After every update: swap outdated instances, re-lay out, re-check.
+- **Scene copies do not follow their sources.** Character figures on scene pages are plain frames; a sync script compares each copy with its source pose.
+- **Three delegated sessions stopped on usage limits and one on a server restart;** each was resumed from its ledger. Keep a ledger.
+- **The Figma connection has a call limit** (Education plan). The last verification pass stopped on it.
+
+### Checked, and not checked
+
+- **By script, every screen,** after each publish: shell in place, direction and breakpoint, no hand-built piece of a converted kind, no raw colour, unstyled text or raw effect, twins structurally equal, no typed product name. Clipping and overlap: Desktop 1,577, Web 624 and iOS 1,364 screens after the third publish.
+- **By screenshot:** each converted kind in at least one variant, most in two to four, by the session that converted it; a handful of screens per file by the main session.
+- **Not done:** after the fourth publish, the clipping check and screenshots for Web (not run), iOS (88 of 1,364 screens) and parts of Desktop; the Arabic copy written or reworded this week has not been read by a reader (the owner will); the Notch Archive page still shows the old character styles.
+
+### Open with the owner
+
+- Typography: library on Readex Pro and IBM Plex Mono, code and docs on Geist (DIW-942).
+- Character display names in Arabic, and "Smiling Robot" (DIW-932).
+- The Arabic state lines for Listening, Thinking and Speaking («أستمع», «أفكّر», «أجيب»).
+- The notch housing colour (#06070A, the mockup bezel's, not pure black).
+
+### Next
+
+Finish the verification that the call limit cut short (DIW-940), then DIW-932 and DIW-942.
+

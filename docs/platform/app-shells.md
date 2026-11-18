@@ -1,6 +1,6 @@
 # App shells, the screen pattern, and the names every file shares
 
-**Status:** Proposed. The design is drawn and published in the Figma library on 17 November 2026; nothing here is in code. Tasks DIW-932–941 ([plan](../superpowers/plans/2026-11-17-app-shells-and-names.md)).
+**Status:** Proposed. The design is drawn and published in the Figma library (17–18 November 2026); nothing here is in code. Tasks DIW-932–947 ([plan](../superpowers/plans/2026-11-17-app-shells-and-names.md)).
 
 **Scope diagram:** none of its own. The shells are presentation in the Electron renderer and, later, the web client ([containers](../architecture/containers.md)); they add no component, store or interface.
 
@@ -21,13 +21,15 @@ A screen is **one shell instance plus its own content**, in Figma and in code:
 
 A screen that needs something the shell does not offer gets it added to the shell in the library first ([12 §1](../12-design-system-and-brand.md#1-figma-files): "a new pattern is added to the library first").
 
-## The three shells
+## The shells
+
+Three shells carry whole screens on desktop and web; the [phone and tablet shells](#phone-and-tablet-shells) and the [surface shells](#surface-shells) follow the same pattern.
 
 | Shell | For | Properties | Content area |
 |---|---|---|---|
 | **App Shell** | Every desktop screen (1440 × 900) | `Sidebar` = Expanded, Collapsed, None · `Direction` = LTR, RTL | Right of the sidebar, below the 56 toolbar. With `Sidebar=None` the whole window below the window controls |
 | **Web Shell** | Every web screen with navigation | `Breakpoint` = 1440, 1024, 768, 390 · `Direction` = LTR, RTL · text `Page title`, `Page title AR` | 1440: 1160 × 844 at 280, 56 (LTR) or 0, 56 (RTL). 1024: 944 × 712 at 80, 56. 768: 688 × 968 at 80, 56. 390: 390 × 792 at 0, 52 |
-| **Setup Panel** | First run and setup (S12, the setup wizard) | `Direction` = LTR, RTL · text `Progress`, `Privacy title`, `Privacy body` and their Arabic · six exposed *So-far Item* steps | The window beside the panel. The panel sits at 8, 8 (LTR) or the mirrored position (RTL) over the library *Window Backdrop* |
+| **Setup Panel** | First run and setup (S12, the setup wizard) | `Direction` = LTR, RTL · text `Progress`, `Privacy title`, `Privacy body` and their Arabic · four exposed *So-far Item* steps | The window beside the panel. The panel sits at 8, 8 (LTR) or the mirrored position (RTL) over the library *Window Backdrop* |
 
 ### App Shell
 
@@ -45,9 +47,29 @@ Sign-in and pairing screens have no navigation and no toolbar: they use *Window 
 
 The panel on the leading side of first run and setup: the product mark and name, the progress line, the answers so far, and the privacy note.
 
-- **Four counted stages.** The progress line counts stages: 1 where the app runs, 2 the owner's account and sign-in, 3 about you, 4 the first workspace (`firstRun.chrome.settingUp`, "Setting up · {step} of 4").
-- **Six rows.** The panel lists the answers the stages produce: Language, Runs on, Owner, Sign-in, Quiet hours, First workspace. Stage 2 fills two rows.
-- **Language is a record, not a step.** It is chosen on Welcome and can be changed from the top bar on every setup screen, so it is listed and never counted (owner, 17 November 2026).
+- **Four stages, four rows.** The progress line counts stages (`firstRun.chrome.settingUp`, "Setting up · {step} of 4") and the panel has one row per stage: *Runs on*, *Your account* (owner and sign-in together; it stays current through Touch ID and recovery codes), *About you*, *First workspace* (agent freedom is part of it).
+- **Language is not a row.** It is chosen on Welcome and changed from the top bar on every setup screen (owner, 17 November 2026; the first drawing listed six rows beside "of 4", which read as a mistake and was corrected the same day).
+
+### Phone and tablet shells
+
+| Shell | Properties | Notes |
+|---|---|---|
+| **iPhone Shell** | `Device` = 402, 375 · `Nav` = Large title, Inline, None · `Bottom` = Tab bar, Composer, None · `Direction` | Backdrop, status bar, navigation bar, scroll edge, tab bar or composer, home indicator. The 375 device (iPhone SE) has the SE status bar and no home indicator. The 36-high top bar and the assistant header are `Nav=Inline` with the nested navigation bar's `Title` set |
+| **iPad Shell** | `Size` = Landscape (1376 × 1032), Portrait (1032 × 1376), Split View (688 × 1032) · `Sidebar` = Expanded, Collapsed, None · `Direction` · `Show search`, `Show action` | Uses the desktop *Sidebar* with window controls off (the iPad-only sidebar part lacks the workspace switcher, projects, machines and account rows). `Sidebar=None` is for first run |
+
+These two have a **native content slot**: a screen's content goes inside the shell's `Content area`, so it sits under the tab bar and scroll edge. Sheets, dialogs, menus and toasts stay above the shell. Lock screen, camera and home-screen surfaces are not app screens and use no shell.
+
+### Surface shells
+
+Containers whose content differs per screen. Each has a `Content area` slot; the screen supplies only the content.
+
+| Part | Variants | Use |
+|---|---|---|
+| **Modal Shell** | Size 358, 520, 568, 640, 880, 900, 1040, 1120, Full page × Direction; title, subtitle, eyebrow, close, footer actions, scrim | Every dialog. Content hugs; the scrim is `overlay/scrim` |
+| **Settings Modal** | `Content=Slot` beside the older swap-in variants; 18 sections; `Show back`, `Show scrim` | The settings window and its sub-pages |
+| **Side Sheet Shell** | Width 600, 640 × Direction | Task detail and other sheets, around *Side Sheet Header* |
+| **Side Panel Shell** | Panel Assistant, Inbox × Layout Docked, Full page × Direction | The assistant and inbox panels: tabs, header, content, composer |
+| **Auth Card** | Direction; optional *Icon Tile*; title as "Sign in to" + the bound product name | Sign-in and pairing cards |
 
 ## Names: one source each
 
@@ -55,6 +77,7 @@ The panel on the leading side of first run and setup: the product mark and name,
 |---|---|---|---|
 | Product name | Variable collection **Brand**: `name/latin`, `name/arabic`, read through the Language variables `brand/name`, `brand/name-latin`, `brand/name-arabic` | the working name | [ADR-0022](../adr/0022-product-name-in-one-place.md). No layer, part, property, variable, description or sample text types it |
 | Assistant's name | **Brand**: `assistant/latin`, `assistant/arabic`, read through `assistant/name`, `assistant/name-latin`, `assistant/name-arabic` | Robot / الروبوت | The assistant is named after the **character the owner picks** (`notch.character`, [22](../22-diwan-notch.md)). Designs show the default character |
+| Each character's name | Variable collection **Characters** in the Notch file: `<character id>/latin`, `<character id>/arabic` | Robot / الروبوت, Smiling Robot / الروبوت المبتسم, Monkey / القرد, Donkey / الحمار, Omar / عمر, Mariam / مريم, Talin / تالين | A character's own panel says "Ask" + that character's name. Proposed names (owner: "go with your recommendation", 18 November 2026); DIW-932 confirms them |
 
 Rules for copy, because a variable cannot be placed inside a sentence in Figma and should not be repeated in a catalog either:
 
@@ -82,17 +105,33 @@ Changing the name is one edit to the Brand variables and a library publish; ever
 - **Scan Viewfinder**: the four corner marks that frame the camera area when scanning a pairing code. 250 × 250 by default, resizable, always white because it sits on a live camera view.
 - **Sidebar**: `Window controls` on or off (above).
 
-## State of the Figma files (17 November 2026)
+## Rules the conversion settled
+
+Found while converting about 4,000 screens; each is now how the library works and what the code must match.
+
+- **Buttons have one height per size** (36, 44, 24) in both languages. Arabic line height never makes a button taller.
+- **Close and dismiss are the icon button**, never a bare icon. Action buttons carry a leading icon.
+- **Arabic never falls into the mono font.** IBM Plex Mono has no Arabic glyphs: Arabic running text is Readex Pro; only Latin identifiers, code, paths and numerals are mono, isolated so they keep their order.
+- **A focus ring is one outline that follows its card.**
+- **Surfaces are rounded**, including swipe actions; a list row on a phone is a rounded card inset 16.
+- **Dimming is a token**: `overlay/scrim` (32%) for dialogs and drawers, `overlay/scrim-subtle` (24%) for side panels. Always-dark system surfaces (lock screen, camera, notch glass) use `bg/system-dark`, `text/on-dark`, `text/on-dark-secondary`, `material/on-dark-fill*`, `border/on-dark`, `material/glass-dark`.
+- **Tags pass 4.5 : 1 in all eight colour modes**, and a neutral tag is visible on a dark card.
+- **Charts take real data** (5, 7, 10, 12, 14 or 30 points; editable ticks and labels; bars set by value; up to six series). The card mirrors in Arabic; the plot's time axis stays left to right.
+- **A user's own theme colours are not tokens.** In the theme editor the swatches are fixed colours, each hex label is its swatch, and each contrast note is the computed ratio.
+- **Typography in the library is Readex Pro for both languages and IBM Plex Mono for code.** [12 §4](../12-design-system-and-brand.md) and the code still say Geist and Geist Mono; DIW-942 decides and aligns them.
+
+## State of the Figma files (18 November 2026)
 
 | File | State |
 |---|---|
-| Design System | Holds every shared part and nothing else. Published |
-| Desktop App | 1,385 screens are App Shell instances; 192 first-run and setup screens use Setup Panel over Window Backdrop. Explorations (4) use the library window controls. Archive (36 superseded v1 screens) is kept as a record |
-| Web | 448 screens on Web Shell (Home 128, Board 112, Approvals 112, Assistant 96); 176 sign-in and pairing screens on Window Backdrop + the Web logo |
-| iOS & iPadOS | 1,360 screens on the library Window Backdrop; Welcome and iPad first run use the stacked platform logo; 12 scanning screens use Scan Viewfinder |
-| Notch, Mockups, Android, Editor file icons | Name-free. No shell applies |
+| Design System | Holds every shared part and nothing else. Published 18 November 2026 (four rounds of fixes after the first publish) |
+| Desktop App | 1,385 screens on App Shell; 192 first-run and setup screens on Setup Panel with the four rows. Menus, dialogs, the settings window, side sheets, side panels, the command palette, tables, charts and rows are library parts. Still hand-built before the last pass: 28 language-picker rows, 4 rows with Delete, 4 table header rows, 68 settings sub-pages with a hand-placed Back button (the library now covers them; conversion was running when the Figma call limit was reached) |
+| Web | 448 screens on Web Shell; 176 sign-in screens on Auth Card. No hand-built piece of a converted kind is left |
+| iOS & iPadOS | 508 screens on iPhone Shell, 784 on iPad Shell (96 first-run without a sidebar). 72 lock-screen and camera screens and 8 iPad scanning cards have no shell, by design |
+| Notch | Every page audited. One notch shell and material; characters corrected (eyelids, cheeks, eyes, trims, shadows); every scene in English and Arabic, Light and Dark; each character's panel names its own character |
+| Mockups, Android, Editor file icons | Covers and text on the library. Editor file icons stays a separate library (third-party artwork) |
 
-A script walked every screen on the working pages of Desktop (1,577) and Web (624) and checked: a shell present and at the bottom, direction matching the language, breakpoint matching the width, no hand-built sidebar, toolbar, glow or window button left, no content under the sidebar except menus and dialogs. Evidence and the limits of what was looked at are in the [design handoff](../design/HANDOFF.md#app-shells-shared-names-and-the-file-conversion-2026-11-17).
+A script walked every screen on the working pages of Desktop (1,577), Web (624) and iOS (1,364) and checked, after each library publish: a shell present and at the bottom, direction matching the language, breakpoint matching the width, no hand-built sidebar, toolbar, glow or window button left, no content under the sidebar except menus and dialogs. Evidence and the limits of what was looked at are in the [design handoff](../design/HANDOFF.md#app-shells-shared-names-and-the-file-conversion-2026-11-17).
 
 ## Design source
 
@@ -102,7 +141,9 @@ Figma *Design System* (`JxR18l6GTSHFpcfXbFd2I2`), published on 17 November 2026.
 - Page **Assistant & Setup**: *Setup Panel* set `696:30178` (section `696:30179`), *Checklist Item* set `87:1319`.
 - Page **Brand · Logo** `440:155`: `Logo/Wordmark` `659:1010`, `Logo/Lockup` `28:38`, `Logo/Platform` `660:1493`.
 - Page **Flows**: *Assistant Character* `667:4574`, *Assistant Avatar* `48:73`.
-- Page **iOS & iPadOS**, section *Components* `463:6204`: *Scan Viewfinder* `704:4746`.
+- Page **iOS & iPadOS**, section *Components* `463:6204`: *Scan Viewfinder* `704:4746`, *Scroll Edge* `727:4751`, *iPhone Shell* `731:6398`, *iPad Shell* `732:10771`.
+- Page **Feedback & Overlays**, section `732:1064`: *Modal Shell* `733:1935`, *Side Sheet Shell* `734:1809`, *Side Panel Shell* `734:2231`. Page **Cards**: *Auth Card* `737:10425`. Page **Parts**: *Settings Modal* `338:42660`.
+- Every other new or changed part, with keys and property keys: [part catalogues](../design-evidence/APP-SHELLS/README.md).
 - Variables: collection **Brand** `659:983`; Language collection `13:18`.
 
 ## Acceptance evidence (for the code tasks)
@@ -125,6 +166,8 @@ Owner, 17 November 2026:
 - `Show brand` on Checklist Item is off by default.
 
 ## Open
+
+- The last verification pass stopped when the Figma connection's call limit was reached (18 November 2026): the clipping check and the screenshots after the final publish are done for Desktop only in part, for Web not at all, and for iOS on 88 of 1,364 screens (DIW-940).
 
 - Whether the character art moves from the character library into the design system.
 - At 768 and 390 the Web Shell's toolbar uses *Glass Icon Button*; whether it should use the toolbar's own button ([shell panels](shell-panels.md)).
