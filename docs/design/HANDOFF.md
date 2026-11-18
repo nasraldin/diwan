@@ -934,3 +934,36 @@ The owner reviewed the files and sent about forty screenshots of defects. Each w
 
 Finish the verification that the call limit cut short (DIW-940), then DIW-932.
 
+## Fifth library round and the verification pass (2026-11-18, evening)
+
+Continuation of the section above. Delegated sessions did the work from written briefs and ledgers; the main session measured and viewed samples.
+
+### Library (round five, published; catalogue in [built-round5.md](../design-evidence/APP-SHELLS/built-round5.md))
+
+- **Root cause of two reported bugs:** a variant made by copying another loses every link to the component's properties. Code Block (Arabic) and Locale Row (radio) were fixed, and a sweep found and fixed the same fault in Person Avatar, So-far Item, Step Item and Layout Switch.
+- Table Cell has a sort arrow; board list columns are wider (Priority 72, Size 60, Updated 104); Agent Chip never squeezes the name; Android dialog buttons grow with their text.
+- After that publish: Web Shell toolbar search 220 to 232 at 1024 (published); compact Dynamic Island 186 to 162, centred, 12 px clear of the time and the indicators (**not published yet**).
+- **Not published yet (five parts):** iOS/Nav Bar, iOS/Dynamic Island, Inline Alert, Theme Card, Branded Loading Surface.
+
+### Files after the publish
+
+- **Desktop (1,577 screens):** 28 language-picker rows and 16 sorted table headers are library parts; board list headers follow the new column widths; Arabic code blocks follow the library. Defects found and fixed: 138 right-to-left numeric table cells showed the placeholder «القيمة»; 12 language switches, 34 loading placeholders and 4 attachment chips were left-to-right on Arabic screens; on 16 setup chat screens the last message sat over the message box. The English Light language picker had lost its 7 rows in an earlier round and was rebuilt from recorded data.
+- **Web (624 screens):** 1,568 outdated nested copies swapped; every temporary workaround removed; 88 toolbar searches, 26 column headers and 42 assistant headers re-laid out (stale layout held by the file). No search placeholder is cut (224 measured).
+- **iOS (1,364 screens):** 1,004 direct and 18,764 nested outdated copies swapped. The swap dropped the scale of the character in 1,056 assistant avatars (empty ring); restored, none left. 236 iPad toolbar searches re-laid out. iPad board columns 228 to 248 on 108 screens (532 columns): 184 Arabic and 40 English column titles were shortened, none is now.
+- **Audits:** structural audit at zero on all three files. Clipping check shows only intended cases (sideways-scrolling boards and tab strips, content under bars, one-line ellipses, overlays).
+
+### Viewed by screenshot (everything else by script only)
+
+- Desktop: board list and language picker in four variants; sorted tables in five of eight; code block in English and Arabic; each defect fix on one screen.
+- Web: Home, Board, Approvals, assistant panel, Sign-in and Cover; not all in four variants at 1024 and 768.
+- iOS: iPad Home, iPad Board landscape and portrait, iPhone Live Activity in four variants; Move menu, Drag, Ask header, Dynamic Island close-ups.
+
+### Decisions
+
+- The Arabic limit chip stays «قيد العمل n/m» (owner, 18 November 2026). Titles are kept whole by column width, not by shorter wording.
+
+### Open
+
+- Publish the five parts above; then replace the status bar and island pair on the 8 Live Activity screens with the one library part, and swap the 488 navigation bars inside iOS shells.
+- Library faults reported by the Desktop pass, being fixed in a sixth round: right-to-left numeric Table Cell text, board header padding and end alignment, Language Switch wording, Locale Row code position and status tag, Button Arabic label, Recovery Codes right-to-left, Assistant Avatar holding an older character.
+- Lesson for scripts: hiding a child inside a Group Card slot deletes it; remove and re-append instead.

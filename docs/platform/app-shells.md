@@ -124,10 +124,10 @@ Found while converting about 4,000 screens; each is now how the library works an
 
 | File | State |
 |---|---|
-| Design System | Holds every shared part and nothing else. Published 18 November 2026 (four rounds of fixes after the first publish) |
-| Desktop App | 1,385 screens on App Shell; 192 first-run and setup screens on Setup Panel with the four rows. Menus, dialogs, the settings window, side sheets, side panels, the command palette, tables, charts and rows are library parts. Still hand-built before the last pass: 28 language-picker rows, 4 rows with Delete, 4 table header rows, 68 settings sub-pages with a hand-placed Back button (the library now covers them; conversion was running when the Figma call limit was reached) |
-| Web | 448 screens on Web Shell; 176 sign-in screens on Auth Card. No hand-built piece of a converted kind is left |
-| iOS & iPadOS | 508 screens on iPhone Shell, 784 on iPad Shell (96 first-run without a sidebar). 72 lock-screen and camera screens and 8 iPad scanning cards have no shell, by design |
+| Design System | Holds every shared part and nothing else. Published 18 November 2026 (five rounds of fixes after the first publish). Five parts changed after that publish and are not published yet: iOS/Nav Bar, iOS/Dynamic Island, Inline Alert, Theme Card, Branded Loading Surface |
+| Desktop App | 1,385 screens on App Shell; 192 first-run and setup screens on Setup Panel with the four rows. Menus, dialogs, the settings window, side sheets, side panels, the command palette, tables, table headers, language-picker rows, charts and rows are library parts; no hand-built piece of a converted kind is left. Board list headers use the widened columns (Priority 72, Size 60, Updated 104). Recovery Codes is left-to-right on 12 Arabic screens until the library has a right-to-left version |
+| Web | 448 screens on Web Shell; 176 sign-in screens on Auth Card. No hand-built piece of a converted kind is left. The toolbar search is 232 wide at 1024 so its placeholder fits |
+| iOS & iPadOS | 508 screens on iPhone Shell, 784 on iPad Shell (96 first-run without a sidebar). 72 lock-screen and camera screens and 8 iPad scanning cards have no shell, by design. iPad board columns are 248 wide so Arabic column titles fit beside the limit chip («قيد العمل n/m»). The 8 Live Activity screens still show the older Dynamic Island, which covers status icons, until the library part is published |
 | Notch | Every page audited. One notch shell and material; characters corrected (eyelids, cheeks, eyes, trims, shadows); every scene in English and Arabic, Light and Dark; each character's panel names its own character |
 | Mockups, Android, Editor file icons | Covers and text on the library. Editor file icons stays a separate library (third-party artwork) |
 
@@ -167,7 +167,8 @@ Owner, 17 November 2026:
 
 ## Open
 
-- The last verification pass stopped when the Figma connection's call limit was reached (18 November 2026): the clipping check and the screenshots after the final publish are done for Desktop only in part, for Web not at all, and for iOS on 88 of 1,364 screens (DIW-940).
+- The verification pass after the fifth library round is complete (18 November 2026): structural audit at zero and clipping check with only intended cases on Desktop (1,577 screens), Web (624) and iOS (1,364). Most screens were checked by script; the screens viewed by screenshot are listed in the [design handoff](../design/HANDOFF.md) (DIW-940).
+- Library faults reported by that pass and not fixed yet: right-to-left numeric table cells default to a placeholder text; board header labels sit 12 px off their values; Language Switch says «عربي» in one direction and «العربية» in the other; Locale Row has no place for a status tag; Button has no separate Arabic label; Recovery Codes has no right-to-left version.
 
 - Whether the character art moves from the character library into the design system.
 - At 768 and 390 the Web Shell's toolbar uses *Glass Icon Button*; whether it should use the toolbar's own button ([shell panels](shell-panels.md)).

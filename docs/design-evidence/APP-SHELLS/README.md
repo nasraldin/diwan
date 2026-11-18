@@ -10,3 +10,4 @@ Evidence for [app shells](../../platform/app-shells.md) and tasks DIW-932–947.
 | [built-round2.md](built-round2.md) | Button heights, Auth Card, Modal sizes, Approval Card narrow layout, Settings Modal slot, rows, iPad Shell without a sidebar |
 | [built-round3.md](built-round3.md) | Arabic text out of the mono font, tag contrast, wrapping and truncation fixes, wordmark text styles |
 | [built-round4.md](built-round4.md) | Select and search value width, Code Block in Arabic, Error State button, Locale Row options, Table Header Row |
+| [built-round5.md](built-round5.md) | Property links lost by copied variants (Code Block, Locale Row and four more parts), Table Cell sort arrow, wider board list columns, Agent Chip, Android dialog buttons |
