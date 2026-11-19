@@ -13,3 +13,6 @@ Evidence for [app shells](../../platform/app-shells.md) and tasks DIW-932–947.
 | [built-round5.md](built-round5.md) | Property links lost by copied variants (Code Block, Locale Row and four more parts), Table Cell sort arrow, wider board list columns, Agent Chip, Android dialog buttons |
 | [built-round6.md](built-round6.md) | Table Cell right-to-left numbers, Table Row Header, Locale Row code position and status tag, Arabic label on Button, right-to-left Glass Button, Android Button and FAB, Recovery Codes right-to-left |
 | [built-round7.md](built-round7.md) | Sort arrow side in table headers, Icon/Arrow Down, Key Value Row inline 40/60, provider avatar finding |
+| [built-round8.md](built-round8.md) | Assistant Character size variants, status bar without a background, Live Activity and Notification Item text properties |
+| [built-round9.md](built-round9.md) | Push Notification text properties, Key Value Row one-line label option, example task data |
+| [notch-character-sizes.md](notch-character-sizes.md) | Native small sizes of every Notch character, and how the Design System adopts them |

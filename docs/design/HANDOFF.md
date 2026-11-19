@@ -1020,3 +1020,39 @@ Figma's publish dialog listed them under **Invalid assets** and skipped them sil
 - At 310 wide two Key Value Row labels still wrap in Desktop Run Details ("Tools and instructions", "apps/server/AGENTS.md").
 - Desktop: the board card and Run Details name different providers for AJR-147.
 - The owner asked that routine library publishing be done by the agent through the Figma app. Blocked on 19 November: macOS returned no screen capture of the Figma window in either control mode.
+
+## Rounds eight to ten: character sizes, text properties, one example story (2026-11-19, evening)
+
+### Publishing
+
+The owner asked that routine Design System publishes be done by the agent through the Figma app, with a description in the form `Update [parts] — [summary]`. Four publishes were done that way on 19 November (rounds eight and nine, and two for round ten), each reviewed in the dialog for an "Invalid assets" section and confirmed afterwards (885 parts current). The Notch library was published once, with the owner's approval. Each publish needs the owner to approve Figma access on the Mac; access lapses after 30 minutes without use.
+
+### Library
+
+- **Assistant character (root cause of the empty ring).** The character art existed only at 240×220 and every smaller use shrank an instance; a swap reset the shrink. Notch Character now has a `Size` axis with 168 native small variants (strokes and effects rescaled); Assistant Character nests the matching size at scale 1; Assistant Avatar has sizes down to XS 24 and 2XS 22. Measured identical to the scaled art (222 characters to 0.01 px; 11 of 3.57 M pixels differ by one level). 100 swap tests pass. Remaining gap: swapping the innermost layer to a character of another size still breaks until its size is set back ([notch-character-sizes.md](../design-evidence/APP-SHELLS/notch-character-sizes.md)).
+- **Text properties** on Notification Item, iOS/Push Notification and iOS/Live Activity (with a provider choice). A set has one default per property, so consumers restore each instance's text after the update.
+- **iOS/Status Bar:** On dark has no background; the Arabic clock uses the same 22 px box as the English one. **iOS/Dynamic Island:** no background, no outline, status bar exposed.
+- **Key Value Row:** `Truncate label` keeps a label on one line. **Task Card:** flag text may run to two lines; role chip cap 128. **Criteria Progress:** the bar is a Progress instance with a settable value.
+- **Auth Card:** the content area no longer clips the last button's shadow.
+
+### Files
+
+- **Desktop (through pass ten):** every instance current; 1,791 avatars verified; hand-off story on AJR-149 (126 digest texts, four run screens); AJR-142 on Claude without a hand-off; Run Details panel 386 with only file-path labels shortened; Arabic role names corrected on 168 cards and «ضمان الجودة» on 64; inbox and activity lines no longer contradict the board (#45, #44, AJR-139 with #46). Audits clean on 1,577 screens.
+- **iOS:** every instance current (3,272 swaps in pass ten, no loss); the 8 Live Activity screens use the library Dynamic Island; hand-off story on AJR-149; 248 Inline Alerts match the record. Pass ten stopped at the Figma call limit before criteria bars, the AJR-149 board card, the audits and the screenshots.
+- **Web:** every instance current; 512 characters verified; hand-off story on AJR-149 (304 digest cards, 72 board cards at 1/4, $0.31). Pass ten stopped at the limit before the board measurement, the audits and the screenshots.
+- **Notch, Mockups:** no library part needed a change; the Notch file's own scenes were measured unchanged after the size work.
+
+### Rules learned
+
+- "Update all" does not reach instances nested inside outdated copies; bring files current by script and compare before and after.
+- Never reset an instance's overrides without saving and re-applying its properties.
+- A layer hidden by a boolean property is absent from the instance until the property is on.
+- After an update, grid rows and table header cells keep their old layout until re-laid out.
+- When the Figma call limit is reached: retry once after five minutes, then stop and report; resume when the owner says it has reset.
+
+### Open
+
+- iOS and Web pass ten, from their ledgers, when the limit resets.
+- Library: Run Row's progress bar is a fixed rectangle at 60% (Home shows AJR-139 at 5/5 with a 60% bar).
+- Owner's choice in Desktop: summaries say "Email receipt template · tests failed" while AJR-151 is queued; the assistant says Builder stopped on AJR-142 while the board shows it waiting for merge approval.
+- Notch: 337 scene instances still scale the character directly (they look right; they break only if swapped).
