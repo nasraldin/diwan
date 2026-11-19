@@ -12,3 +12,4 @@ Evidence for [app shells](../../platform/app-shells.md) and tasks DIW-932–947.
 | [built-round4.md](built-round4.md) | Select and search value width, Code Block in Arabic, Error State button, Locale Row options, Table Header Row |
 | [built-round5.md](built-round5.md) | Property links lost by copied variants (Code Block, Locale Row and four more parts), Table Cell sort arrow, wider board list columns, Agent Chip, Android dialog buttons |
 | [built-round6.md](built-round6.md) | Table Cell right-to-left numbers, Table Row Header, Locale Row code position and status tag, Arabic label on Button, right-to-left Glass Button, Android Button and FAB, Recovery Codes right-to-left |
+| [built-round7.md](built-round7.md) | Sort arrow side in table headers, Icon/Arrow Down, Key Value Row inline 40/60, provider avatar finding |

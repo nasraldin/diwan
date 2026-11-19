@@ -994,3 +994,29 @@ Continuation of the section above. Delegated sessions did the work from written 
 
 - **Five library parts do not publish** (iOS/Nav Bar, iOS/Dynamic Island, Inline Alert, Theme Card, Branded Loading Surface): status stays "changed" after three publishes; importing them by key returns old versions (Nav Bar with 2 variants, Dynamic Island 230 wide). No cause found in the file. Blocks the Dynamic Island on 8 iOS Live Activity screens and 488 navigation bars.
 - Round seven (running): sort arrow side in Table Cell and Table Header Cell; Key Value Row inline label width; provider avatar tile by theme.
+
+## Seventh library round and the parts Figma refused to publish (2026-11-19, afternoon)
+
+### Why five parts never published
+
+Figma's publish dialog listed them under **Invalid assets** and skipped them silently on every publish: Branded Loading Surface, Inline Alert, Theme Card and iOS/Dynamic Island had properties that no layer used; iOS/Nav Bar had a text property and a variant property both named `Title`. Repaired: the properties are linked to their text layers; Inline Alert's `Show secondary` drives its secondary Button, which is exposed, and `Secondary label` / `Secondary label AR` are removed; the Nav Bar variant property is `Style`. A scan of all 886 components for unused or clashing properties is clean. A component whose name segment starts with a dot is also hidden from publishing (Brand/.NET, now Brand/DotNET). **Rule for library work:** after changing a component, check for properties with no reference and for clashing names before asking for a publish.
+
+### Library (round seven, published; catalogue in [built-round7.md](../design-evidence/APP-SHELLS/built-round7.md))
+
+- Sort arrow on the side away from the aligned edge in Table Cell and Table Header Cell (84 header variants measured); Descending uses the new Icon/Arrow Down.
+- Key Value Row, Inline: label 40%, value 60%.
+- Avatar: no change. The dark Codex tile in Light came from hand-set overrides in Desktop.
+
+### Files
+
+- **Desktop:** 454 avatar overrides reset; 128 Inline Alerts verified against the labels recorded before the update, 12 custom secondary labels restored; 176 Theme Cards current, the 40 product-name cards take the name from the brand variables through the property; Usage panel 396 to 426 so two labels stay on one line; 1,012 Key Value Rows and 136 table header cells re-laid out (they keep the old layout after an update until nudged). Audit of 1,577 screens: no new real defect.
+- **iOS:** the 8 Live Activity screens use one library iOS/Dynamic Island at the top; 248 Inline Alerts current, 40 custom secondary labels restored; 14 hidden-language texts corrected; 1,844 nested copies swapped. Audit of 1,364 screens: no new real defect.
+- **Web:** 304 nested copies current; the second button on the 16 sign-in lockout alerts is off; an Arabic cost row displayed out of order because of an invisible direction mark (16 rows fixed); clipping off on 48 sign-in cards. Audit of 624 screens: no new real defect.
+- **Notch, Mockups, Android:** nothing to change.
+
+### Open
+
+- Publish the three library fixes made after round seven (Auth Card, Dynamic Island, Inline Alert labels), then accept the update in Web and iOS.
+- At 310 wide two Key Value Row labels still wrap in Desktop Run Details ("Tools and instructions", "apps/server/AGENTS.md").
+- Desktop: the board card and Run Details name different providers for AJR-147.
+- The owner asked that routine library publishing be done by the agent through the Figma app. Blocked on 19 November: macOS returned no screen capture of the Figma window in either control mode.
