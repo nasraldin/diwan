@@ -967,3 +967,30 @@ Continuation of the section above. Delegated sessions did the work from written 
 - Publish the five parts above; then replace the status bar and island pair on the 8 Live Activity screens with the one library part, and swap the 488 navigation bars inside iOS shells.
 - Library faults reported by the Desktop pass, being fixed in a sixth round: right-to-left numeric Table Cell text, board header padding and end alignment, Language Switch wording, Locale Row code position and status tag, Button Arabic label, Recovery Codes right-to-left, Assistant Avatar holding an older character.
 - Lesson for scripts: hiding a child inside a Group Card slot deletes it; remove and re-append instead.
+
+## Sixth library round and its follow-ups (2026-11-19)
+
+### Library (round six, published; catalogue in [built-round6.md](../design-evidence/APP-SHELLS/built-round6.md))
+
+- Table Cell: right-to-left numeric and code cells use the main `Text` property; `Text AR mono` is removed.
+- New **Table Row Header**: shares Table Row's widths and edges; Table Header Cell has `Align` (Start/End).
+- Locale Row (radio): the code sits at the row's end; `Show status` adds a tag such as "Pack disabled".
+- Button has `Label AR`; iOS/Glass Button, Android/Button and Android/FAB have a Direction axis.
+- Recovery Codes has a right-to-left variant; the codes stay left-to-right.
+- Column Header: a minimum title width was tried and removed before the publish (narrow columns overflowed); narrow columns shorten the title and never overflow.
+- Brand/.NET was renamed Brand/DotNET: a name segment that starts with a dot is hidden from publishing.
+
+### Files
+
+- **"Update all" is not enough.** In Desktop, Web and iOS the instances nested inside outdated copies stayed old (the old Button had no `Label AR`). Each file was brought current by script: Desktop 5,482 swaps, Web 2,032, iOS 3,242, Notch 180, with no text, slot or property loss.
+- **Arabic button labels** checked on every button: Desktop 548 visible Arabic buttons, Web 472, iOS 802; none reads the default «زر» and none differs from what it showed before.
+- **Desktop:** board list headers are Table Row Header (320 label-to-value checks, 0 mismatches); 12 Recovery Codes right-to-left; 4 language rows use the status tag; 138 numeric cells keep their values.
+- **Web:** agent chip name spilled 7 px on 20 Arabic board screens after the swap; fixed.
+- **iOS:** 312 Glass Buttons right-to-left on Arabic screens; 532 iPad column headers measured at 248, none shortened.
+- **Android:** only the cover exists; pages 01–10 are empty.
+- **Audits** re-run on Desktop (1,577), Web (624), iOS (1,364), Notch and Mockups: no new real defect.
+
+### Open
+
+- **Five library parts do not publish** (iOS/Nav Bar, iOS/Dynamic Island, Inline Alert, Theme Card, Branded Loading Surface): status stays "changed" after three publishes; importing them by key returns old versions (Nav Bar with 2 variants, Dynamic Island 230 wide). No cause found in the file. Blocks the Dynamic Island on 8 iOS Live Activity screens and 488 navigation bars.
+- Round seven (running): sort arrow side in Table Cell and Table Header Cell; Key Value Row inline label width; provider avatar tile by theme.
