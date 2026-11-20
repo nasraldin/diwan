@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+> **Proposed change, 21 November 2026:** [ADR-0023](adr/0023-headless-node.md) to [ADR-0031](adr/0031-release-1-scope.md) propose a headless node written in Go, one schema-first API and a thin desktop shell ([node architecture](architecture/node-architecture.md)). Until they are accepted and built, this document stays the description of the system.
+
 > **Implementation status:** this document includes the target architecture. The [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) separates existing source from planned features. In particular, Temporal workflows, code-host connectors, the Assistant and general notification delivery are not implemented; the policy engine is standalone.
 
 ## 1. Three planes

@@ -1,5 +1,7 @@
 # 22 · Diwan Notch · شريط ديوان
 
+> **Proposed change, 21 November 2026:** [ADR-0030](adr/0030-standalone-notch-process.md) proposes that the Notch runs as its own process, started by the node, with the same interface on macOS, Windows and Linux. The views specified here do not change.
+
 ## Purpose
 
 Diwan Notch is an optional, living Mac desktop surface for supervising AI work. It stays compact at the top edge, opens into focused activity pages and returns to rest. It answers what needs you, what is running and what changed without requiring the full app to stay open.

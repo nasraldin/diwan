@@ -162,5 +162,11 @@ These planned concepts become catalog/API identifiers only with their implementa
 - **Automation preset / إعداد مسبق للأتمتة:** Assisted/Supervised/Autonomous mapped to action rules; distinct from Off/Ask/Notify/Auto.
 - **Graph snapshot / لقطة الرسم البياني:** source-revision/extraction-bound knowledge with coverage and provenance.
 - **Sync authority / الجهة المعتمدة للمزامنة:** explicit record/field ownership across connected systems.
+- **Component / مكوّن:** anything the node manages: a core service, a module, a runner, the Notch.
+- **Module / وحدة:** a component someone installs to extend the platform. A plugin (a bundle of agent content) is one kind of module.
+- **System / النظام:** the area of the interface that holds Processes, Resources, Licences and Modules.
+- **Processes / العمليات:** every program the platform started, with its state and what it belongs to. Not Activity, which is the event feed.
+- **Resources / الموارد:** the memory, processor, disk and concurrency each component may use.
+- **Licences / التراخيص:** licences the user owns for components the platform runs.
 
 Review final UI labels in both languages with the relevant screen; code identifiers are assigned by contract tasks, not inferred from translated prose.

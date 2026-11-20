@@ -1,0 +1,35 @@
+# Handoff: headless node, Go core, modules and thin shell (DIW-948)
+
+Branch `docs/DIW-948-headless-node-and-go-core`. Documents only; no code, configuration or dependency is changed.
+
+## Done
+
+- Nine proposed decision records, ADR-0023 to ADR-0031, from the owner's decisions of 20–21 November 2026.
+- Six specification pages in `docs/platform/`: node service, modules, System › Processes, Resources and Licences, desktop shell.
+- One diagram page, `docs/architecture/node-architecture.md`, listed in the diagram index.
+- Three implementation plans in `docs/superpowers/plans/` dated 2026-11-21, with sixty-one tasks, DIW-948 to DIW-1008: the Go node migration (what happens to each built part), modules and System tools, and the desktop shell, Notch and web client.
+- Roadmap sections and task rows in `docs/15`, requirements FR-113 to FR-119, glossary terms, the ADR index, the README map, the traceability map, and a "proposed change" note on the five documents the proposal would change.
+
+## Checks
+
+- `node scripts/governance/check.mjs`: passed (238 Markdown files).
+- `scripts/governance/check-mermaid.mjs` with `mermaid` 12.3.0: 88 diagrams parsed.
+- Not run: `pnpm verify`, because Node 26.13 is not available in this session (Node 22 is), so `pnpm install` refuses. `node --test scripts/governance/` fails on Node 22 on `main` as well, for the same reason. CI runs both.
+- SonarQube: not applicable to a documents-only change.
+
+## Next
+
+1. DIW-948: the owner reads and accepts or changes the nine records.
+2. DIW-949, DIW-950 and DIW-951: the three spikes, which can run in parallel.
+3. DIW-995: the release 1 designs, which need nothing built.
+
+## Decisions taken while writing
+
+- One pull request for all nine records, because they link to each other and the link check needs them together.
+- Task keys start at DIW-948 and records at ADR-0023, after the numbers pull request 89 uses.
+- Users and memberships need no new record: ADR-0018 already decides them; ADR-0023 says the Go schema follows it from the start.
+- Existing tasks that continue inside the node keep their keys (the migration plan lists them).
+
+## Open questions for the owner
+
+- None blocks this pull request. The three choices left to measurement are in the spikes.

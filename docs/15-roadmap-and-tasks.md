@@ -860,3 +860,91 @@ On 16 November 2026 the owner stated that the product name is not final and must
 | DIW-923 | Proposed | Strings interpolate `{brand}`; feature terms in the glossary lose the name | 918 | M |
 | DIW-924 | Proposed | Governance check that fails on the name outside the brand configuration and documents; document file names; the rule in AGENTS.md and 16 §6 | 919–923 | S |
 | DIW-925 | Proposed (design) | When the name is chosen: the brand-name variables, the text layers that contain the name in a sentence, the brand pages and the other Figma files | — | S |
+
+### Headless node, Go core and one API (21 November 2026)
+
+On 20–21 November 2026 the owner decided that the system must run fully without any interface, with every client a way to reach it and the command line able to do whatever the interface can; that the server, runner and command line are rewritten in Go as one program; and that one schema-first API serves every client. Nothing is released, so the rework is done now. [ADR-0023](adr/0023-headless-node.md)–[ADR-0026](adr/0026-replaceable-engines.md) and [ADR-0031](adr/0031-release-1-scope.md) (proposed), [node service](platform/node-service.md), [plan](superpowers/plans/2026-11-21-go-node-migration.md). The plan lists what happens to each built part and which existing tasks continue inside the node. **Every row is Proposed until the owner approves the records (DIW-948).** Until DIW-975 lands, the built system keeps working as it does today.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-948 | Proposed (decision) | The owner accepts or changes ADR-0023 to ADR-0031; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
+| DIW-949 | Proposed | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
+| DIW-950 | Proposed | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
+| DIW-951 | Proposed | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
+| DIW-952 | Proposed | Go toolchain, repository layout, lint, tests, vulnerability check and Sonar in `pnpm verify` and CI | 948 | M |
+| DIW-953 | Proposed | `proto/` as the one contract: lint, breaking-change check, generated Go, TypeScript and Swift, OpenAPI as an output | 950, 952 | M |
+| DIW-954 | Proposed | Entities, events and validation keys in the schema, with parity tests against `packages/contracts`; users, memberships and roles | 953 | M |
+| DIW-955 | Proposed | Database layer and migrations in Go: tables of `0000`–`0006` plus users and memberships; forward-only, locked | 952, 954 | M |
+| DIW-956 | Proposed | Identity, sessions and devices; invitations and roles | 955 | M |
+| DIW-957 | Proposed | Passkeys, two-step codes and recovery codes | 956 | M |
+| DIW-958 | Proposed | API core: Connect handlers, stable errors, rate limits, host and origin checks; every method has an authorisation rule | 954, 956 | M |
+| DIW-959 | Proposed | Event log and stream: append, replay, resume, across several API copies | 955, 958 | M |
+| DIW-960 | Proposed | Runner channel and hub, safe for several API copies: connection registry and forwarding | 959 | M |
+| DIW-961 | Proposed | Runner role: identity, keystore, outbox, reconnect, enrolment | 960 | M |
+| DIW-962 | Proposed | Runner: worktrees, hardened Git, scan and redaction, with Go Semgrep rules | 961 | M |
+| DIW-963 | Proposed | Adapter contract with its harness, and the Claude Code adapter | 962 | M |
+| DIW-964 | Proposed | Codex adapter | 963 | S |
+| DIW-965 | Proposed | Runs: store, projection, reconcile, pause and resume | 960, 963 | M |
+| DIW-966 | Proposed | Workspaces and usage | 958 | S |
+| DIW-967 | Proposed | Policy engine ported with its vectors and called on every gated method (carries P03) | 958 | M |
+| DIW-968 | Proposed | Workflow interface, Temporal implementation and the conformance suite | 949, 955 | M |
+| DIW-969 | Proposed | Supervisor: managed services, records, locks and logs, with services outliving every client | 949, 955 | M |
+| DIW-970 | Proposed | Service installation, start at login, upgrade with rollback and removal on macOS, Linux and Windows | 969 | M |
+| DIW-971 | Proposed | Command line generated from the schema, the parity check, offline commands (widens DIW-856) | 958 | M |
+| DIW-972 | Proposed | MCP server generated from the schema | 971 | M |
+| DIW-973 | Proposed | Local socket and named pipe for clients on the same machine | 969 | S |
+| DIW-974 | Proposed | Compose deployment, backup and restore on the Go image | 970 | M |
+| DIW-975 | Proposed | The desktop app uses the node on its own machine; the embedded control plane is removed | 957, 965, 970, 973 | M |
+| DIW-976 | Proposed | The desktop main process uses the generated client; session and stream code removed | 975 | M |
+| DIW-977 | Proposed | Retire the TypeScript server, runner, contracts, policy and adapters; documents and diagrams describe what exists | 964, 966, 967, 974, 976 | S |
+| DIW-978 | Proposed | Kubernetes installation with several API copies | 960, 974 | M |
+
+### Modules and the System area (21 November 2026)
+
+The owner asked for a platform that others can extend without rebuilding it, and for full control of everything it runs: a process manager, sizes the user can change, and a licence manager for any licensed component. One manifest describes every managed component and all four read it. [ADR-0027](adr/0027-modules-and-component-manifest.md), [ADR-0028](adr/0028-system-tools.md) (proposed), [modules](platform/modules.md), [Processes](platform/system-processes.md), [Resources](platform/system-resources.md), [Licences](platform/system-licences.md), [plan](superpowers/plans/2026-11-21-modules-and-system-tools.md). Every row is Proposed and waits for the Go node.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-979 | Proposed | Component manifest and registry | 969 | M |
+| DIW-980 | Proposed | Module host: stage, review, pin, run as a separate program with a scoped token | 979 | M |
+| DIW-981 | Proposed | Module permissions in the policy catalogue; `module.install`; Lockdown | 967, 980 | S |
+| DIW-982 | Proposed | Module views in isolated frames, on desktop and web | 981 | M |
+| DIW-983 | Proposed | Module commands, API namespace and tools for agents | 981 | M |
+| DIW-984 | Proposed | Extension points the project tools will need: project section, findings to work items, graph links, schedules, per-project switch | 983 | M |
+| DIW-985 | Proposed | Managed services as components: PostgreSQL, the workflow engine, Neo4j, the artifact store; terms shown, checksums, offline bundle | 979 | M |
+| DIW-986 | Proposed | Processes: registry, measurements, actions, offline command line, leftover clean-up | 979 | M |
+| DIW-987 | Proposed | Processes views | 982, 986, 995 | S |
+| DIW-988 | Proposed | Resources: profiles, proposal from hardware, validation, enforcement per system | 985 | M |
+| DIW-989 | Proposed | Resources views | 982, 988, 995 | S |
+| DIW-990 | Proposed | Licences: slots, sealed store, apply, expiry; Neo4j edition change; the platform's own slot | 985 | M |
+| DIW-991 | Proposed | Licences views | 982, 990, 995 | S |
+| DIW-992 | Proposed | Knowledge graph interface and Neo4j implementation, rebuilt from the event log (the store for P28–P30) | 951, 985 | M |
+| DIW-993 | Proposed | Module SDKs for Go and TypeScript, a template and a guide | 983 | M |
+| DIW-994 | Proposed | Modules view with the review step | 982, 995 | S |
+
+### Desktop shell, the Notch and the web client (21 November 2026)
+
+Electron stays, as a thin shell held to written rules and measured budgets; the Notch becomes its own process with one interface on every desktop system; the web client is in release 1 and the iOS app follows it. [ADR-0029](adr/0029-thin-desktop-shell.md), [ADR-0030](adr/0030-standalone-notch-process.md), [ADR-0031](adr/0031-release-1-scope.md) (proposed), [desktop shell](platform/desktop-shell.md), [plan](superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md). DIW-995 is design work and can start at once.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-995 | Proposed (design) | Designs for release 1: the System area, module review, node status, several users, the window-closed state, first run with the service; desktop and web, both languages, both modes | — | M |
+| DIW-996 | Proposed | Shell boundary: allowed imports of the main process; the page is destroyed when the window closes | 976 | S |
+| DIW-997 | Proposed | Start-up: one-file main bundle, screens and heavy tools on demand | 996 | M |
+| DIW-998 | Proposed | Page performance: virtualised lists, bounded events, one update per frame, workers, the blur rule | 996 | M |
+| DIW-999 | Proposed | Long sessions: memory reload, crash recovery, suspended browser tabs | 996 | S |
+| DIW-1000 | Proposed | Security additions: navigation and new windows blocked, update verification, supported Electron versions, refusal tests on three systems | 976 | M |
+| DIW-1001 | Proposed | Budgets measured and enforced in CI; first values written into the specification | 997, 998, 999 | M |
+| DIW-1002 | Proposed | The Notch as its own process, started by the node (macOS) | 976 | M |
+| DIW-1003 | Proposed | The Notch on Windows | 1002 | M |
+| DIW-1004 | Proposed | The Notch on Linux | 1002 | M |
+| DIW-1005 | Proposed | The Notch gate: idle and memory on three systems | 1003, 1004 | S |
+| DIW-1006 | Proposed | Web client for release 1, served by the node (delivers DIW-503, settles DIW-882) | 958, 995 | M |
+| DIW-1007 | Proposed | Node status, start and stop in the tray and Settings | 975, 995 | S |
+| DIW-1008 | Proposed | First run with the node as a service | 970, 995 | M |
+
+### Release 1 and what waits (21 November 2026)
+
+[ADR-0031](adr/0031-release-1-scope.md) (proposed) sets release 1 as the core: the node, the API and its clients, users and policy, workspaces to approvals, workflows and the knowledge graph, modules and the System area, the desktop shell, the Notch and the web client. The iOS app follows release 1. Database, Design, DevOps, Security and SEO become first-party tool modules after it, and their specifications are revisited then; the implementation tasks of their existing specifications (Database Studio, project security DIW-817–820, operations DIW-832–836, design handoff DIW-848–850, the SEO specification DIW-916 and the delivery tasks of the platform plan) wait for release 1; design tasks already in progress (DIW-816, DIW-831) are unaffected. No task status is changed by this section.
+
+If DIW-948 is accepted, the order in [What to build next](#what-to-build-next) is revised in that task: work that changes the server, the runner or the contract continues in the Go node after its port, and interface-only work continues as it is.

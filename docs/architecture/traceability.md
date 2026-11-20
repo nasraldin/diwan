@@ -66,6 +66,16 @@ The original phases. Each row is specified and not built unless the [snapshot](.
 
 A dash means the feature has no diagram beyond its screen specification: its behaviour is a single surface with no cross-component flow to draw yet. Add one with the task that first gives it such a flow.
 
+## Proposed: headless node, modules and thin shell
+
+Proposed on 21 November 2026 with [ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md). Nothing is built; the plan sections give each task's files, interfaces and acceptance cases.
+
+| Tasks | Plan | Specification | Components they own | Scope diagram |
+|---|---|---|---|---|
+| DIW-948–978 | [Go node migration](../superpowers/plans/2026-11-21-go-node-migration.md) | [node service](../platform/node-service.md) | `proto/`, `node/`, `packages/api-client`, `deploy/`; removes `apps/server`, `apps/runner`, `apps/cli`, `apps/workflows`, `packages/contracts` (except generated clients), `packages/policy`, `packages/adapters`, `apps/desktop/src/control-plane` | [clients, node and runners](node-architecture.md#clients-node-and-runners), [three sizes](node-architecture.md#the-same-binary-at-three-sizes) |
+| DIW-979–994 | [Modules and System tools](../superpowers/plans/2026-11-21-modules-and-system-tools.md) | [modules](../platform/modules.md), [Processes](../platform/system-processes.md), [Resources](../platform/system-resources.md), [Licences](../platform/system-licences.md) | `node/internal/components`, `modules`, `graph`; bundled modules `modules/processes`, `resources`, `licences`; the frame host in `packages/ui` | [one manifest, four readers](node-architecture.md#one-manifest-four-readers) |
+| DIW-995–1008 | [Desktop shell, Notch and web](../superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md) | [desktop shell](../platform/desktop-shell.md) | `apps/desktop/src/main`, `renderer`, `notch`; `apps/web`; the design files | [clients, node and runners](node-architecture.md#clients-node-and-runners) |
+
 ## Platform plan tasks
 
 Every task of the [approved platform backlog](../15-roadmap-and-tasks.md#approved-platform-implementation-backlog). The plan section gives its files, interfaces and acceptance cases, which name the tests to write; the diagram shows where it sits. All are planned: none has tests yet.
