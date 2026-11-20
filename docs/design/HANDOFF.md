@@ -821,15 +821,23 @@ Same file, session and method; **nothing published**. Rule: [ADR-0022](../adr/00
 
 Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md), proposed). Specifications: [S26](../screens/S26-system.md) and [S27](../screens/S27-system-status-and-members.md).
 
-**Status: not drawn.** Nothing exists in any design file yet.
+**Status: desktop drawn; web not drawn.** 92 desktop frames on two new pages of *Desktop App*: `11 · System (S26)` (10 rows) and `12 · System status & members (S27)` (13 rows), each row in EN·Light · EN·Dark · AR·Light · AR·Dark. Frame maps are in [S26](../screens/S26-system.md#design) and [S27](../screens/S27-system-status-and-members.md#design).
 
-To draw, each on desktop and on web (1440, 1024, 768, 390), in EN·Light · EN·Dark · AR·Light · AR·Dark, as shell instances built from library components:
+**Library (*Design System*), published 2026-11-21** with the description *Update Status Badge, Tray Menu, Sidebar — system statuses (Starting, Unhealthy, Stopping, Stopped), tray Running/Stopped states with Processes and Stop/Start the system, System nav item*:
 
-- System › Processes: the list with every row state, the detail panel, the three confirmations, leftovers found, the system stopped, read-only.
-- System › Resources: the machine, totals, presets, the component list, each validation state, enforcement note.
-- System › Licences: cards in each licence state, the add dialog in its three forms, the online-check question.
-- System › Modules: installed, a module's detail, the four-step install review, an update review, Lockdown.
-- The tray menu; Settings › System; the notice when the window closes; the system stopped or unreachable; first run with the service.
-- Settings › Members, the invite dialog, a member's detail, and sign-in with several users.
+- Status Badge: four statuses added, in LTR and RTL (38 variants).
+- Tray Menu: a *State* property (Running, Stopped); the system status line, *Processes*, and *Stop the system* or *Start the system*.
+- Sidebar: the *System* item before *Settings* in the four workspace variants.
+- Accepted in *Desktop App* (Status Badge) and in *Web* (Sidebar).
 
-New library parts expected, to be confirmed against what the library already has before any is added: a process row, a resource limit control, a licence card, a module row, a permission list, and a status line for the tray. None is created until the existing components have been checked.
+**Not published, and why.** The publish dialog listed fifteen changes. Twelve were not made by this task: one colour variable (`chat/bubble-agent`) and App Shell, Web Shell, Machine Details, Task Card, Chat Bubble, iOS/Compact Row, iPad Shell, iPad/Sidebar, Nav Item, Settings Modal and Table Row. They were left unpublished. One consequence: the App Shell that is published still nests the older Sidebar, so the new frames swap the nested Sidebar for the published one. When the owner of those changes publishes the App Shell, the swap is no longer needed.
+
+**No new library component was needed.** The detail panels, licence cards and permission lists are frames of library parts and tokens. If they survive review they become components.
+
+**Still to do for DIW-995**
+
+- The owner confirms where *System* sits (S26 records the proposal).
+- The states listed as not drawn in S26 and S27.
+- Web, at 1440, 1024, 768 and 390. The Web file has no Settings or Usage page yet.
+- The Settings navigation on the other Settings frames gains *System* and *Members* once the placement is confirmed.
+- Remove the page `zz · build kit (temporary)` from *Desktop App* when the drawing is finished. It holds the helper code that built these frames, in one text layer, and nothing else.

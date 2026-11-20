@@ -35,7 +35,7 @@
 - The machine: memory, processor cores, free disk, GPU if present.
 - A total bar per kind: what the platform may use against what the machine has, with the headroom marked.
 - Presets: Lighter · Balanced · More capable.
-- The list of components: name, current use, its limit as a slider with a number field, its minimum, and whether a change needs a restart.
+- The list of components: name, current use with a bar that shows the share of its limit, the limit as a number field, its minimum, and whether a change needs a restart. The library has no slider part, and a typed number is exact, so the limit is a field.
 - Concurrency: how many agents, environments and builds run at once.
 - A note that states how limits are enforced on this machine.
 
@@ -72,7 +72,7 @@
 - A module's detail: what it runs, its permissions, what it adds (project section, commands, tools for agents), its resource limits and licence, and *Update*, *Disable*, *Remove*.
 - Sources: built in, a folder or archive, a Git repository.
 
-**Install review (a full page, four steps):** Fetch · Review · Approve · Installed.
+**Install review (a full page in the shell, four steps):** Fetch · Review · Approve · Installed.
 
 - Review shows every program the module would run and every permission it asks for, grouped: API methods, project scopes, secrets, network, files.
 - Approve chooses the scope (workspace or project) and confirms the permissions.
@@ -115,7 +115,7 @@ Final strings are checked against [19 §6](../19-voice-and-copy.md) when the scr
 
 - Figures, sizes and dates follow [19 §4](../19-voice-and-copy.md): Western digits in both languages.
 - Process names, commands, paths, versions and digests are identifiers: never translated, never reordered, shown left to right inside Arabic text.
-- In Arabic the page mirrors: tabs start from the right, the detail panel is on the left, sliders fill from the right.
+- In Arabic the page mirrors: tabs start from the right, the detail panel is on the left, use bars fill from the right.
 - Third-party components show their own brand icon beside their name.
 - Every screen is a shell instance with its own content; buttons carry an icon with their label.
 
@@ -129,4 +129,32 @@ Not designed. It follows with the iOS app after release 1 ([ADR-0031](../adr/003
 
 ## Design
 
-Not drawn yet (DIW-995). When drawn, this section lists the page, the sections and their rows in **EN·Light · EN·Dark · AR·Light · AR·Dark**, for desktop and for web at 1440, 1024, 768 and 390.
+**Desktop: drawn (2026-11-21, DIW-995).** File *Desktop App*, page `11 · System (S26)` (`829:71`), section `829:72`. Every row has four frames, 1440 × 900, in this order: **EN·Light · EN·Dark · AR·Light · AR·Dark**. Each frame is an App Shell instance with page content built from library components.
+
+| Row | What it shows | Frames |
+|---|---|---|
+| Processes · list | Summary tiles, grouped list with the states running, unhealthy and stopping | `835:8201` `835:9079` `835:9765` `835:10643` |
+| Processes · detail | A selected row with its detail panel: last hour, limit, command, start at login, Restart · Stop · Force stop | `835:11330` `835:12032` `835:12712` `835:13414` |
+| Processes · stop an agent | The confirmation: the run pauses at a checkpoint | `835:14095` `835:14795` `835:15494` `835:16194` |
+| Resources | The machine, presets, component limits, how many run at once, the enforcement note | `835:16894` `835:17539` `835:18184` `835:18829` |
+| Resources · states | A value below the minimum refused, a change that needs a restart, a component over its limit | `835:19475` `835:20096` `835:20716` `835:21337` |
+| Licences | Six cards: no licence needed, no licence, valid, ending soon, expired, invalid | `836:8183` `836:8770` `836:9176` `836:9761` |
+| Licences · add | The dialog: key, file or code; what it covers; when it ends; the data warning | `836:10168` `836:10677` `836:11165` `836:11673` |
+| Modules | Installed modules with kind, version, source, state and switch | `837:10118` `837:10919` `837:11526` `837:12327` |
+| Modules · detail | A module that failed its health check: what it runs, permissions, what it adds, limits and licence | `837:12935` `837:13551` `837:14147` `837:14763` |
+| Modules · install review | Step 2 of 4: programs and permissions, grouped | `837:15360` `837:15766` `837:16168` `837:16574` |
+
+**How the frames are built**
+
+- Tabs are the library's Tab; lists are Group Card with Table Header Row and Table Row Generic; states are Status Badge; limits are Inline Field beside Progress; dialogs are Dialog and Modal Shell over the library's scrim.
+- The detail panels and the licence cards are frames made of library parts and tokens. They are not library components yet; if they are kept after review they move into the library.
+- Figures with units inside Arabic text are wrapped in directional isolates so that `12 GB` keeps its order.
+
+**Library changes published for these screens** (*Design System*, 2026-11-21): Status Badge gained Starting, Unhealthy, Stopping and Stopped; the Sidebar gained the *System* item in its four workspace variants.
+
+**Open, still part of DIW-995**
+
+- **The App Shell is not republished.** The library holds twelve unpublished changes that are not part of this task (among them App Shell, Web Shell, Nav Item and one colour variable), so only Status Badge, Tray Menu and Sidebar were published. Until the App Shell is published, each frame here replaces the shell's nested Sidebar with the published one to show *System*. Existing desktop screens do not show the item yet; existing web screens do, because the Web file uses the Sidebar directly.
+- **Placement is still the owner's to confirm.** If *System* moves into Settings, the Sidebar item is removed again and these frames move under the Settings navigation.
+- **States not drawn yet:** disabling a core service and force stop (confirmations), leftovers found, a read-only member, an empty group; a total above the hardware and the hardware-changed banner; the online-check question and the page with nothing to license; install steps Fetch, Approve and Installed, an update review, Lockdown, a view that lacks a language or mode, and a changed file refused.
+- **Web: not drawn.** The Web file has no Settings or Usage page yet either; the System pages need their own layouts at 1440, 1024, 768 and 390.

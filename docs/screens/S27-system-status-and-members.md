@@ -87,4 +87,31 @@ Not designed; follows with the iOS app.
 
 ## Design
 
-Not drawn yet (DIW-995).
+**Desktop: drawn (2026-11-21, DIW-995).** File *Desktop App*, page `12 · System status & members (S27)` (`839:71`), section `839:72`. Four frames a row: **EN·Light · EN·Dark · AR·Light · AR·Dark**.
+
+| Row | What it shows | Frames |
+|---|---|---|
+| Tray menu | Running and stopped, side by side (the library's Tray Menu) | `839:244` `839:406` `839:524` `839:686` |
+| Settings › System | Where it runs, start at login, version and updates, the Notch, stop and remove | `840:5975` `840:6607` `840:7058` `840:7552` |
+| Window closed | The notice, shown the first time only | `839:3323` `839:4072` `839:4792` `839:5540` |
+| System stopped | A page with *Start the system* and *Open Processes* | `839:6261` `839:6516` `839:6769` `839:7024` |
+| System unreachable | Another machine's system: the address, *Try again*, *Use this machine* | `839:7278` `839:7532` `839:7786` `839:8040` |
+| System starting | Each service with its state | `839:8295` `839:8582` `839:8866` `839:9153` |
+| First run · where it runs | *This machine* or *A system I already have* | `840:8004` `840:8220` `840:8370` `840:8586` |
+| First run · register the service | The question before the service is registered, with the proposed sizes | `841:6413` `841:6628` `841:6839` `841:7054` |
+| First run · services starting | Each service starting | `841:7266` `841:7506` `841:7746` `841:7986` |
+| Settings › Members | The list, with an invitation sent and one expired | `842:8175` `842:8947` `842:9531` `842:10165` |
+| Members · invite | Address, role, access, or a link | `842:10750` `842:11414` `842:12067` `842:12730` |
+| Members · a member | Role and access, sign-in methods, devices, sign out and remove | `842:13384` `842:13823` `842:14253` `842:14692` |
+| Sign in with several users | Asks who is signing in, and names the system and its address | `841:8227` `841:8338` `841:8418` `841:8529` |
+
+- The first-run and sign-in frames are copies of the S12 frames with their content changed, so they keep that screen's layout.
+- The Settings navigation in these frames has two new entries, *System* and *Members*. The other Settings frames do not have them yet.
+- Role names (Owner, Admin, Member, Viewer) are placeholders until the record that [collaboration and authority](../platform/collaboration-and-authority.md) asks for names them.
+
+**Library change published:** the Tray Menu gained a *State* property (Running, Stopped), the system status line, *Processes* and *Stop the system* or *Start the system*.
+
+**Open, still part of DIW-995**
+
+- **Not drawn yet:** the confirmation for *Stop the system* while work is in progress; what an update does to running work, in detail; removing the service with the choice to keep or delete data; a removed member, the last Owner, an accepted invitation, and a member with no sign-in method left.
+- **Web: not drawn.** See [S26](S26-system.md#design).
