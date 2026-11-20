@@ -1,0 +1,418 @@
+# Go node migration Implementation Plan
+
+> **For whoever implements this:** follow [`AGENTS.md`](../../../AGENTS.md) and the [engineering standards](../../engineering/engineering-standards.md). One task is one pull request, made by the session that owns it. No skill is required: none is adopted ([AI skills](../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax.
+
+**Goal:** the system runs as one headless program written in Go (server, runner and command line), every client reaches it through one generated API, and what is built today in TypeScript is carried over component by component with the same behaviour and the same tests, until the TypeScript back end is removed.
+
+**Spec:** [node service](../../platform/node-service.md) (FR-113). Decisions: [ADR-0023](../../adr/0023-headless-node.md), [ADR-0024](../../adr/0024-go-for-the-node.md), [ADR-0025](../../adr/0025-schema-first-api.md), [ADR-0026](../../adr/0026-replaceable-engines.md), [ADR-0031](../../adr/0031-release-1-scope.md). Diagram: [node architecture](../../architecture/node-architecture.md).
+
+**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November. No task is approved and nothing is built. DIW-948 is a decision and goes first; DIW-949–951 are spikes whose results fix three open choices before the port starts.
+
+**Architecture:** one Go module produces one binary with three roles. The contract lives in `proto/` and generates every client. PostgreSQL stays the only operational database; Temporal and Neo4j sit behind interfaces. The desktop app becomes a client of the node on its own machine.
+
+## What exists today
+
+Counted on `main` (d238031), source lines without tests.
+
+| Workspace | Lines | Test files | What it is |
+|---|---|---|---|
+| `apps/server` | 9,042 | 35 | API, owner auth, event log and stream, runner hub, runs, workspaces, usage |
+| `apps/runner` | 4,689 | 12 | Machine daemon: identity, keystore, outbox, channel, worktrees, hardened Git, scan, redaction |
+| `packages/adapters` | 4,545 | 15 | Adapter contract, Claude Code, Codex |
+| `packages/policy` | 1,271 | 5 | `decide()`, not yet called by any app |
+| `packages/contracts` | 5,187 | 8 | Zod entities, events, routes; OpenAPI; Swift client |
+| `apps/desktop` | 15,808 | 51 | Electron main, interface, and the embedded control plane |
+| `apps/cli`, `apps/workflows`, `packages/codehosts` | 6 each | 1 each | Scaffolds |
+| `packages/ui`, `tokens`, `i18n` | 5,821 | 19 | Interface, tokens, strings |
+| `deploy/` | — | — | Compose stack with backup and restore |
+| Database | — | — | Migrations `0000`–`0006` |
+
+## What happens to each part
+
+| Part | Action | Task |
+|---|---|---|
+| `packages/contracts` entities, events, validation keys | Rewritten as the schema; the same cases prove parity | DIW-953, DIW-954 |
+| `packages/contracts` OpenAPI and Swift client | Generated from the schema | DIW-953 |
+| `apps/server` database schema and migrations | Recreated in Go with users and memberships from the start; nothing is released, so no data migration | DIW-955 |
+| `apps/server/src/auth` | Ported: sessions, devices, passwords, breached-password check, setup code, passkeys, two-step codes, recovery codes | DIW-956, DIW-957 |
+| `apps/server/src/http`, `routes` | Ported as Connect handlers with the same checks | DIW-958 |
+| `apps/server/src/events` | Ported: append with the same ordering lock, replay, resume | DIW-959 |
+| `apps/server/src/runners` | Ported, and the hub made safe for several copies | DIW-960 |
+| `apps/server/src/runs`, `workspaces`, `usage` | Ported | DIW-965, DIW-966 |
+| `apps/runner` | Ported as the runner role | DIW-961, DIW-962 |
+| `packages/adapters` | Ported with the contract harness and fixtures | DIW-963, DIW-964 |
+| `packages/policy` | Ported with its test vectors, then wired in (this carries P03) | DIW-967 |
+| `apps/workflows` scaffold | Replaced by the workflow interface and its Temporal implementation | DIW-968 |
+| `apps/desktop/src/control-plane` | Moved into the node's supervisor; the lifetime rule is inverted | DIW-969, DIW-970 |
+| `apps/cli` scaffold | Replaced by the generated command line | DIW-971 |
+| `apps/desktop/src/server-connection`, `main/session`, `main/event-stream`, `main/api` | Replaced by the generated client against the local node | DIW-975, DIW-976 |
+| `deploy/` | Kept; the server image becomes the Go binary | DIW-974 |
+| `packages/ui`, `tokens`, `i18n`, the interface in `apps/desktop/src/renderer` | Kept unchanged | — |
+| `scripts/e2e` (desktop tests in virtual machines) | Kept; the guests install the node as well | DIW-970, DIW-975 |
+| Release workflow (DIW-927) | Kept; it also builds and signs the node | DIW-970 |
+| TypeScript server, runner, contracts, policy, adapters | Deleted when their ports have evidence | DIW-977 |
+
+## Existing tasks that continue inside the node
+
+These keep their keys and their specifications; they are built in Go against the schema, after the task named.
+
+| Existing task | Continues after |
+|---|---|
+| P03 / DIW-703, DIW-402, DIW-403: policy in the run path | DIW-967 |
+| DIW-216: the question loop | DIW-965 |
+| DIW-855: access tokens; DIW-856: the command line | DIW-956; DIW-971 widens DIW-856 from a subset to every method |
+| DIW-857: webhooks | DIW-959 |
+| Phase 2 onwards (board, Assistant, notifications) and the platform plan | The port, in the order of [What to build next](../../15-roadmap-and-tasks.md#what-to-build-next) |
+| DIW-112: workspace overview | DIW-966 |
+
+## Global constraints
+
+- **Behaviour is preserved.** A port changes the language, not what the component does. Every existing test case is carried over by name; a case that cannot be carried is listed in the pull request with the reason.
+- **No second implementation.** A TypeScript component is deleted in the task that proves its port, or in DIW-977 at the latest. Both never ship.
+- **No stand-ins.** PostgreSQL, Temporal and isolated execution are not replaced by lighter substitutes ([AGENTS.md §3](../../../AGENTS.md)).
+- **Neutral names.** No identifier, package, environment variable or file name contains the product name ([ADR-0022](../../adr/0022-product-name-in-one-place.md)). Environment variables are `APP_*` from the start.
+- **Fail closed.** Validation, authorisation and origin checks behave as [secure development](../../engineering/secure-development.md) requires, and each refusal has a test.
+- **Three systems.** Anything that touches processes, files, sockets or services has a tested branch for macOS, Linux and Windows.
+- **The interface does not change** in this plan. Screens, strings and tokens stay as they are.
+
+## Order
+
+```mermaid
+flowchart LR
+  T948["DIW-948<br/>accept the records"]
+  T949["DIW-949<br/>spike: node, Temporal,<br/>PostgreSQL"]
+  T950["DIW-950<br/>spike: clients and stream"]
+  T951["DIW-951<br/>spike: Neo4j on a laptop"]
+  T952["DIW-952<br/>Go toolchain and checks"]
+  T953["DIW-953<br/>schema tooling"]
+  T954["DIW-954<br/>entities and events"]
+  T955["DIW-955<br/>database layer"]
+  T956["DIW-956<br/>identity and sessions"]
+  T957["DIW-957<br/>passkeys, codes, recovery"]
+  T958["DIW-958<br/>API core"]
+  T959["DIW-959<br/>event log and stream"]
+  T960["DIW-960<br/>runner channel and hub"]
+  T961["DIW-961<br/>runner role"]
+  T962["DIW-962<br/>worktrees and Git"]
+  T963["DIW-963<br/>adapter contract,<br/>Claude Code"]
+  T964["DIW-964<br/>Codex"]
+  T965["DIW-965<br/>runs"]
+  T966["DIW-966<br/>workspaces and usage"]
+  T967["DIW-967<br/>policy"]
+  T968["DIW-968<br/>workflow interface"]
+  T969["DIW-969<br/>supervisor"]
+  T970["DIW-970<br/>service installation"]
+  T971["DIW-971<br/>command line"]
+  T972["DIW-972<br/>MCP server"]
+  T973["DIW-973<br/>local socket"]
+  T974["DIW-974<br/>Compose on the Go image"]
+  T975["DIW-975<br/>desktop on the local node"]
+  T976["DIW-976<br/>desktop uses the<br/>generated client"]
+  T977["DIW-977<br/>retire TypeScript back end"]
+  T978["DIW-978<br/>Kubernetes"]
+
+  T948 --> T949
+  T948 --> T950
+  T948 --> T951
+  T948 --> T952
+  T950 --> T953
+  T952 --> T953
+  T953 --> T954
+  T952 --> T955
+  T954 --> T955
+  T955 --> T956
+  T956 --> T957
+  T954 --> T958
+  T956 --> T958
+  T955 --> T959
+  T958 --> T959
+  T959 --> T960
+  T960 --> T961
+  T961 --> T962
+  T962 --> T963
+  T963 --> T964
+  T960 --> T965
+  T963 --> T965
+  T958 --> T966
+  T958 --> T967
+  T949 --> T968
+  T955 --> T968
+  T949 --> T969
+  T955 --> T969
+  T969 --> T970
+  T958 --> T971
+  T971 --> T972
+  T969 --> T973
+  T970 --> T974
+  T970 --> T975
+  T973 --> T975
+  T965 --> T975
+  T957 --> T975
+  T975 --> T976
+  T976 --> T977
+  T974 --> T977
+  T964 --> T977
+  T966 --> T977
+  T967 --> T977
+  T960 --> T978
+  T974 --> T978
+```
+
+After DIW-955, four lines of work own different folders and may run in parallel: identity and API (DIW-956–959), runner (DIW-960–964), workflows and supervisor (DIW-968–970), and command line (DIW-971–972). DIW-954 defines the shared contract and goes before all of them.
+
+## Repository layout
+
+Fixed by DIW-952; proposed here so later tasks can name paths.
+
+| Path | Holds |
+|---|---|
+| `proto/` | The schema, its lint and breaking-change configuration |
+| `node/cmd/node` | The binary's entry point and role selection |
+| `node/internal/api` | Connect handlers, errors, origin and host checks |
+| `node/internal/auth`, `events`, `runs`, `workspaces`, `usage`, `policy` | One package per ported area |
+| `node/internal/runner` | The runner role, Git, scan, redaction |
+| `node/internal/adapters` | The adapter contract and each adapter |
+| `node/internal/flows` | The workflow interface and the Temporal implementation |
+| `node/internal/supervisor` | Managed services, records, locks, logs, service installation |
+| `node/internal/store` | Database access and migrations |
+| `packages/api-client` | The generated TypeScript client |
+| `packages/contracts/swift` | The generated Swift client, at its present path |
+
+## DIW-948: The owner accepts the decision records
+
+**Outcome:** ADR-0023 to ADR-0031 are *Accepted target*, or changed. **Depends on:** nothing. **Size:** S.
+
+- [ ] **1.** The owner reads the nine records and the six specification pages.
+- [ ] **2.** On acceptance: the statuses change in the records and in the [ADR index](../../adr/README.md); ADR-0001 and ADR-0013 are marked superseded in part in the index (the files are not edited); `AGENTS.md` §7, [03](../../03-architecture.md) and [13](../../13-tech-stack.md) gain the note that the node is moving to Go; FR-113–FR-119 move to Approved.
+
+**Acceptance:** each record carries a status with the owner's decision and its date.
+
+## DIW-949: Spike: the node with Temporal and PostgreSQL on three systems
+
+**Outcome:** a measured answer to whether Temporal runs inside the node's process on a personal installation. **Depends on:** DIW-948. **Size:** M. **Files:** `spikes/node-temporal/` only; nothing in product folders.
+
+**Acceptance cases**
+
+- A Go program starts the Temporal server as a library against a PostgreSQL it manages, runs one workflow with a timer, is killed mid-workflow, restarts, and the workflow completes; on macOS, Ubuntu and Windows 11, in the existing e2e virtual machines.
+- Reported: binary size, memory idle and under the test, start time, and the number of processes.
+- The same test with Temporal as a separate program, for comparison.
+- A written recommendation in the pull request; [ADR-0026](../../adr/0026-replaceable-engines.md) point 6 is settled by it.
+
+**If it fails on a system:** Temporal runs as a second local program everywhere; DIW-969 supervises it as the control plane does today.
+
+## DIW-950: Spike: generated clients and the event stream
+
+**Outcome:** proof that one schema serves Go, TypeScript and Swift, including the live event stream. **Depends on:** DIW-948. **Size:** M. **Files:** `spikes/schema-clients/` only.
+
+**Acceptance cases**
+
+- One service with a request–response method and a server-streaming method that replays from a sequence number, says it has caught up, then streams live.
+- A TypeScript client in a sandboxed Electron page (through the main process) and in a browser, and a Swift client on iOS, each resume after a dropped connection with no gap and no repeat.
+- Plain `curl` with JSON calls the request–response method.
+- A breaking change to the schema is caught by the check.
+
+**If the stream is not reliable on a client:** the stream stays on WebSocket with today's frames, declared in the schema as messages; everything else uses Connect ([ADR-0025](../../adr/0025-schema-first-api.md) point 4).
+
+## DIW-951: Spike: Neo4j on a laptop
+
+**Outcome:** the default size, the behaviour at the limit and the edition change for the knowledge graph. **Depends on:** DIW-948. **Size:** M. **Files:** `spikes/graph-footprint/` only.
+
+**Acceptance cases**
+
+- Neo4j Community Edition runs as a managed program with a fixed memory limit on a 16 GB machine; reported: memory idle and under a rebuild of a sample project graph, start time, disk.
+- Stopped and started on demand: time until the first query answers.
+- At its limit: what it does, and how the node should react.
+- Whether a store written under the commercial edition opens under the Community edition; if not, the time to rebuild from an event log of stated size.
+- The licence terms that apply to downloading and running it are recorded for the P01 review; no legal conclusion is drawn in the pull request.
+
+## DIW-952: Go toolchain, layout and checks
+
+**Outcome:** Go code builds, lints, tests and is scanned in `pnpm verify` and in CI. **Depends on:** DIW-948. **Size:** M. **Files:** `node/`, `go.work` or the module file, `turbo.json`, `package.json` scripts, `.github/` (this task asks for it), [13](../../13-tech-stack.md), [16](../../16-conventions.md).
+
+**Interfaces:** `pnpm verify` runs Go build, lint, test with the race detector, and a vulnerability check; Sonar analyses Go when configured.
+
+**Acceptance cases**
+
+- A pinned Go version, as `.nvmrc` pins Node; a mismatch fails with a clear message.
+- An empty `node` binary builds for macOS, Linux and Windows on both architectures.
+- A deliberate lint error, a failing test and a known-vulnerable dependency each fail `pnpm verify`.
+- The layout above exists with one `AGENTS.md` per top-level folder that links the root rules.
+
+## DIW-953: Schema tooling and generated clients
+
+**Outcome:** `proto/` is the one source, with lint, a breaking-change check and generated Go, TypeScript and Swift. **Depends on:** DIW-950, DIW-952. **Size:** M. **Files:** `proto/`, `packages/api-client`, `packages/contracts/swift`, verify scripts.
+
+**Acceptance cases**
+
+- A stale generated file fails `pnpm verify`, as a stale `openapi.json` does today.
+- A removed field or renumbered tag fails the breaking-change check against `main`.
+- Field validation rules declared in the schema are enforced before a handler runs; a missing rule on a string field fails lint.
+- An OpenAPI document is produced as an output.
+
+## DIW-954: Entities, events and validation keys in the schema
+
+**Outcome:** everything `packages/contracts` defines exists in the schema with proven parity. **Depends on:** DIW-953. **Size:** M. **Files:** `proto/`, parity tests beside it.
+
+**Acceptance cases**
+
+- Each entity of [04](../../04-domain-model.md), the twelve normalised event types, the nineteen event ids and the ten domain event variants named in the DIW-102 evidence have a schema message; a test lists them and fails if one is missing.
+- Fixtures from `packages/contracts` round-trip through the generated Go and TypeScript types to the same JSON.
+- Every `ValidationMessage` key exists as an error detail with the same key, so `packages/i18n` is unchanged.
+- Users, memberships and roles follow [ADR-0018](../../adr/0018-node-authority-and-isolated-execution.md) and [collaboration and authority](../../platform/collaboration-and-authority.md).
+
+## DIW-955: Database layer and migrations
+
+**Outcome:** the node creates and migrates its PostgreSQL schema. **Depends on:** DIW-952, DIW-954. **Size:** M. **Files:** `node/internal/store`, [data diagram](../../architecture/data.md).
+
+**Acceptance cases**
+
+- The tables of migrations `0000`–`0006` exist with the same constraints, plus users, memberships and roles. The events table stays append-only, enforced in the database.
+- Migrations run forward only, are refused by a second node (the lock), and are tested from an empty database and from each earlier version.
+- The data diagram names the new migrations (the governance check requires it).
+
+**Failure and recovery:** a migration that fails leaves the database at the previous version and the node refuses to start, saying which migration failed.
+
+## DIW-956: Identity, sessions and devices
+
+**Outcome:** sign-up of the first user, sign-in, device sessions, memberships. **Depends on:** DIW-955. **Size:** M. **Files:** `node/internal/auth`.
+
+**Acceptance cases**
+
+- Every case of `apps/server/src/auth` for sessions, devices, passwords, the breached-password check and the setup code passes, carried by name.
+- A second user can be invited and given a role; a removed member's sessions end.
+- Tokens are bound as today; a token from one device is refused on another.
+
+## DIW-957: Passkeys, two-step codes and recovery codes
+
+**Outcome:** the remaining sign-in methods. **Depends on:** DIW-956. **Size:** M. **Files:** `node/internal/auth`.
+
+**Acceptance cases:** the WebAuthn, TOTP and recovery-code cases of `apps/server/src/auth` pass, carried by name, including the relying-party and origin rules of [ADR-0014](../../adr/0014-owner-account-and-device-sessions.md).
+
+## DIW-958: API core
+
+**Outcome:** the Connect server with the same refusals as today. **Depends on:** DIW-954, DIW-956. **Size:** M. **Files:** `node/internal/api`.
+
+**Acceptance cases**
+
+- Problem-shaped errors with the stable keys; rate limits per address; the host and origin checks of `apps/server/src/http/origin.ts`, each with its refusal test.
+- An unauthenticated call to any method except the published public ones is refused; a test enumerates the schema and fails for a method with no authorisation rule.
+- The system routes (health, readiness, version) answer as today.
+
+## DIW-959: Event log and stream
+
+**Outcome:** append, replay and live stream. **Depends on:** DIW-955, DIW-958. **Size:** M. **Files:** `node/internal/events`.
+
+**Acceptance cases:** the DIW-105 evidence cases pass, carried by name: replay then `caught_up` then live; resume from the last sequence with no repeats or gaps; ordering under concurrent appends; a stream from one API copy sees an event appended by another.
+
+## DIW-960: Runner channel and hub, safe for several copies
+
+**Outcome:** runners connect, authenticate and receive commands whichever API copy they reach. **Depends on:** DIW-959. **Size:** M. **Files:** `node/internal/api`, `node/internal/runner/channel`.
+
+**Acceptance cases**
+
+- The challenge and signature of [ADR-0015](../../adr/0015-runner-identity-and-channel.md) and the cases of `apps/server/src/runners` pass.
+- With two API copies, a command sent through one reaches a runner connected to the other, exactly once; when a copy stops, its runners reconnect and no command is lost or duplicated.
+- A lost runner is detected and its runs are marked as today.
+
+## DIW-961: Runner role: identity, keystore, outbox, reconnect
+
+**Outcome:** the machine daemon as a role of the node. **Depends on:** DIW-960. **Size:** M. **Files:** `node/internal/runner`.
+
+**Acceptance cases:** the cases of `apps/runner` for identity, keystore, outbox and transport pass, including the reconnect end-to-end test; the outbox survives a kill during a write; enrolment works from the command line.
+
+## DIW-962: Runner: worktrees, hardened Git, scan and redaction
+
+**Outcome:** safe work on a repository. **Depends on:** DIW-961. **Size:** M. **Files:** `node/internal/runner/git`, `scan`, `redact`.
+
+**Acceptance cases:** every case of `git.test.ts`, `scan.test.ts` and `redact.test.ts` passes; the Semgrep rules for the hardened Git path and secret logging have Go equivalents in `pnpm check:semgrep`.
+
+## DIW-963: Adapter contract and the Claude Code adapter
+
+**Outcome:** the adapter interface, the contract harness with its fake program, and Claude Code. **Depends on:** DIW-962. **Size:** M. **Files:** `node/internal/adapters`.
+
+**Acceptance cases:** the contract suite passes against the fake program and against the recorded Claude Code fixtures, carried over unchanged; version detection and session handling behave as `packages/adapters/src/claude-code`.
+
+## DIW-964: Codex adapter
+
+**Outcome:** Codex on the same contract. **Depends on:** DIW-963. **Size:** S. **Acceptance cases:** the contract suite and the Codex fixtures pass, including limits.
+
+## DIW-965: Runs
+
+**Outcome:** start, observe, pause, resume and reconcile a run. **Depends on:** DIW-960, DIW-963. **Size:** M. **Files:** `node/internal/runs`.
+
+**Acceptance cases:** the DIW-113 cases pass, carried by name; scenarios 3 to 5 of [scenarios](../../architecture/scenarios.md) work end to end against the Go node with the fake agent.
+
+## DIW-966: Workspaces and usage
+
+**Outcome:** the remaining built routes. **Depends on:** DIW-958. **Size:** S. **Acceptance cases:** the cases of `apps/server/src/workspaces` and `usage` pass.
+
+## DIW-967: Policy engine, ported and called
+
+**Outcome:** `decide()` in Go, called on every gated method. **Depends on:** DIW-958. **Size:** M. **Files:** `node/internal/policy`, `node/internal/api`.
+
+**Acceptance cases:** the test vectors of `packages/policy` produce the same decisions; the acceptance cases of P03 in the [platform plan](2026-11-10-platform-expansion/README.md) pass against the Go node; a gated method called without a decision fails closed.
+
+## DIW-968: Workflow interface, Temporal implementation, conformance suite
+
+**Outcome:** workflows behind one interface. **Depends on:** DIW-949, DIW-955. **Size:** M. **Files:** `node/internal/flows`.
+
+**Acceptance cases:** the conformance suite of [ADR-0026](../../adr/0026-replaceable-engines.md) point 4 passes against Temporal, embedded or separate as DIW-949 decided; no package outside `flows` imports the Temporal SDK (a test checks imports); the state of record after each case is correct in PostgreSQL with the engine's history deleted.
+
+## DIW-969: Supervisor
+
+**Outcome:** the node starts, watches and stops its managed services, and they outlive every client. **Depends on:** DIW-949, DIW-955. **Size:** M. **Files:** `node/internal/supervisor`.
+
+**Acceptance cases**
+
+- The cases of `apps/desktop/src/control-plane` for processes, records, locks, logs, state and status pass in Go, with the lifetime rule inverted: a client exiting stops nothing.
+- Killing the node leaves services that the restarted node adopts or cleans, never duplicates.
+- Identity is checked before every signal; the regression case for process-id reuse passes.
+- The process record format is documented, because Processes reads it offline ([system processes](../../platform/system-processes.md)).
+
+## DIW-970: Service installation on macOS, Linux and Windows
+
+**Outcome:** install, start at login, stop, upgrade and remove as a system service. **Depends on:** DIW-969. **Size:** M. **Files:** `node/internal/supervisor/service`, `scripts/e2e`, the release workflow (this task asks for it).
+
+**Acceptance cases:** in the e2e virtual machines for each system: install registers the service; after a restart of the machine the API answers with no client open; upgrade to a second build keeps data and returns to the first build when the second fails to start; remove leaves data unless asked. Signed binaries come from the release workflow.
+
+## DIW-971: Command line generated from the schema
+
+**Outcome:** every method is a command. **Depends on:** DIW-958. **Size:** M. **Files:** `node/cmd/node`, `node/internal/cli`. Widens DIW-856.
+
+**Acceptance cases:** a check fails when a method has no command or a command has no method; `--json` output validates against the schema; offline commands (status, start, stop, logs, doctor) work with the node stopped; sign-in on a device with no browser works with a code.
+
+## DIW-972: MCP server from the schema
+
+**Outcome:** agents can drive the platform through the same contract. **Depends on:** DIW-971. **Size:** M. **Acceptance cases:** each exposed tool maps to one method and passes policy as that method does; a tool for a method the caller may not use is not listed; the automation tools of [ADR-0019](../../adr/0019-evidence-and-platform-automation.md) are present.
+
+## DIW-973: Local socket and named pipe
+
+**Outcome:** local clients reach the node without a network port. **Depends on:** DIW-969. **Size:** S. **Acceptance cases:** on each system another user on the machine cannot connect; a browser page cannot reach the node; the command line and the desktop use the socket by default.
+
+## DIW-974: Compose deployment on the Go image
+
+**Outcome:** the server stack runs the Go node. **Depends on:** DIW-970. **Size:** M. **Files:** `deploy/` (this task asks for it). **Acceptance cases:** the DIW-115 static and integration cases pass with the new image, including backup, restore and the refusal to publish the API beyond loopback and the tailnet unless asked.
+
+## DIW-975: The desktop app uses the node on its own machine
+
+**Outcome:** the desktop no longer contains a control plane. **Depends on:** DIW-957, DIW-965, DIW-970, DIW-973. **Size:** M. **Files:** `apps/desktop/src/control-plane` (removed), `apps/desktop/src/server-connection`, packaging.
+
+**Acceptance cases:** first run on one machine installs or finds the node and completes as today; quitting the app leaves a run in progress and the API answering; the package no longer contains PostgreSQL, Temporal or Node.js; the desktop e2e passes on the three systems.
+
+## DIW-976: The desktop main process uses the generated client
+
+**Outcome:** session, refresh and stream code leave the main process. **Depends on:** DIW-975. **Size:** M. **Files:** `apps/desktop/src/main`, `packages/api-client`. **Acceptance cases:** the page still cannot reach the network and never holds a token; the route allow-list is generated from the schema; the stream resumes after sleep and wake.
+
+## DIW-977: Retire the TypeScript back end
+
+**Outcome:** one implementation remains. **Depends on:** DIW-964, DIW-966, DIW-967, DIW-974, DIW-976. **Size:** S. **Acceptance cases:** `apps/server`, `apps/runner`, `apps/cli`, `apps/workflows`, `packages/contracts` (except generated clients), `packages/policy` and `packages/adapters` are removed; `pnpm verify` and the e2e pass; `AGENTS.md` §7, [03](../../03-architecture.md), [13](../../13-tech-stack.md), the [containers](../../architecture/containers.md), [components](../../architecture/components.md) and [deployment](../../architecture/deployment.md) diagrams, the [traceability map](../../architecture/traceability.md) and the [implementation snapshot](../../15-roadmap-and-tasks.md#current-implementation-snapshot) describe what now exists.
+
+## DIW-978: Kubernetes installation
+
+**Outcome:** the organisation size. **Depends on:** DIW-960, DIW-974. **Size:** M. **Files:** `deploy/` (this task asks for it). **Acceptance cases:** two API copies behind one address pass the DIW-960 cases in a test cluster; a rolling upgrade loses no command; readiness and liveness reflect PostgreSQL and the workflow engine; resource values map to requests and limits ([system resources](../../platform/system-resources.md)).
+
+## Failure and recovery boundary
+
+- A port that cannot reach parity stops and reports the failing cases; the TypeScript component stays until it does.
+- If DIW-949 or DIW-950 fails, the fallbacks written in those tasks apply and the plan continues; neither blocks the direction.
+- Until DIW-975 lands, the built desktop app keeps working as it does today. There is no period in which `main` has no working system.
