@@ -40,3 +40,14 @@ ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. 
 | [0020](0020-one-desktop-window-on-every-os.md) | One desktop window design on every operating system | Proposed |
 | [0021](0021-side-workspace-and-built-in-browser.md) | The side workspace hosts existing tools, and its browser is an isolated view | Proposed |
 | [0022](0022-product-name-in-one-place.md) | The product name lives in one place; code and configuration use neutral names | Proposed |
+| [0023](0023-headless-node.md) | The node is a headless service; no client owns the system | Proposed |
+| [0024](0024-go-for-the-node.md) | Go for the node; TypeScript for the interface only | Proposed |
+| [0025](0025-schema-first-api.md) | One schema-first API in Protocol Buffers, served with Connect | Proposed |
+| [0026](0026-replaceable-engines.md) | The workflow engine and the knowledge graph sit behind interfaces; Neo4j Community by default | Proposed |
+| [0027](0027-modules-and-component-manifest.md) | Modules extend the platform, and one manifest describes everything the node manages | Proposed |
+| [0028](0028-system-tools.md) | The System area: Processes, Resources and Licences | Proposed |
+| [0029](0029-thin-desktop-shell.md) | Electron stays as a thin desktop shell, under written rules and measured budgets | Proposed |
+| [0030](0030-standalone-notch-process.md) | The Notch is its own process, with one interface on every desktop system | Proposed |
+| [0031](0031-release-1-scope.md) | Release 1 is the core; the project tools are later modules | Proposed |
+
+ADR-0023 to ADR-0031 record the owner's architecture decisions of 20–21 November 2026. When accepted, ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The accepted files are not edited; DIW-948 records the change of status here.
