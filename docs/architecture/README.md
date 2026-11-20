@@ -22,6 +22,7 @@ The [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-
 | [Lifecycles](lifecycles.md) | Built: run, runner connection, session. Planned: work item, approval, provider account. Process: task status | State machines |
 | [Scenarios](scenarios.md) | An index of every primary journey; built: first run, enrolling a machine, starting a run, pause and resume, a lost machine, an agent question; planned: creating a project, approval, provider handoff, offline use | Sequence, flowchart |
 | [Target architecture](target-architecture.md) | The approved target: containers, the supervision components, the Assistant and notifications. Planned | C4 levels 2 and 3 |
+| [Node architecture](node-architecture.md) | Proposed: every client on one API, the node and its roles, the same binary at three sizes, and the one manifest that Processes, Resources, Licences and Modules read. Planned | C4 level 2, deployment |
 | [Platform feature scope](platform-features.md) | One diagram per platform domain: policy and grants, execution environments, collaboration, quality, files and databases, intelligence, delivery, connectors, editions. Planned | Mixed |
 | [Traceability](traceability.md) | Component → specification → plan → task → tests, and the scope diagram of every platform task | Tables |
 

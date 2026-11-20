@@ -1,0 +1,129 @@
+# Node architecture (proposed)
+
+> **Status:** proposed, 21 November 2026. Every element here is **planned** and depends on decisions that are not yet accepted: [ADR-0023](../adr/0023-headless-node.md) to [ADR-0031](../adr/0031-release-1-scope.md). Until they are accepted, [containers](containers.md), [deployment](deployment.md) and [target architecture](target-architecture.md) remain the reference; when they are, this page replaces the parts of those pages it contradicts.
+>
+> **Level:** C4 level 2 and deployment. **Sources:** the nine records above; [node service](../platform/node-service.md), [modules](../platform/modules.md), [Processes](../platform/system-processes.md), [Resources](../platform/system-resources.md), [Licences](../platform/system-licences.md), [desktop shell](../platform/desktop-shell.md). **Tasks:** DIW-948–1008 ([migration](../superpowers/plans/2026-11-21-go-node-migration.md), [modules and System](../superpowers/plans/2026-11-21-modules-and-system-tools.md), [desktop shell, Notch and web](../superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md)). **Requirements:** FR-113–FR-119.
+
+## Clients, node and runners
+
+Every client reaches the node through one API. No client starts or owns a service. Dashed elements are planned; here that is all of them.
+
+```mermaid
+flowchart TB
+  subgraph clients["Clients: no business logic"]
+    cli["Command line"]
+    desktop["Desktop shell<br/>Electron"]
+    notch["Notch process"]
+    web["Web client"]
+    mobile["iOS and iPadOS<br/>after release 1"]
+    mcp["Agents through MCP"]
+  end
+
+  subgraph node["Node: one Go binary, runs with no window"]
+    api["API<br/>Connect, one schema"]
+    policy["Policy engine"]
+    flows["Workflow interface"]
+    sup["Supervisor and<br/>component registry"]
+    hub["Runner hub"]
+  end
+
+  pg[("PostgreSQL<br/>record and event log")]
+  temporal["Temporal<br/>embedded or service"]
+  graphdb[("Neo4j<br/>linked memory")]
+  modules["Modules<br/>out of process"]
+  runner["Runner role<br/>agents, terminals, environments"]
+
+  cli --> api
+  desktop --> api
+  notch --> api
+  web --> api
+  mobile --> api
+  mcp --> api
+  api --> policy
+  api --> flows
+  api --> pg
+  flows --> temporal
+  api --> graphdb
+  sup --> pg
+  sup --> temporal
+  sup --> graphdb
+  sup --> modules
+  modules --> api
+  runner --> hub
+  hub --> api
+
+  classDef planned stroke-dasharray: 5 5
+  class cli,desktop,notch,web,mobile,mcp,api,policy,flows,sup,hub,pg,temporal,graphdb,modules,runner planned
+```
+
+- The runner connects outwards to the hub ([ADR-0015](../adr/0015-runner-identity-and-channel.md)); nothing connects in to a machine.
+- A module talks to the node only through the API, with its own scoped token ([ADR-0027](../adr/0027-modules-and-component-manifest.md)).
+- The supervisor starts, sizes and stops every managed program, and is what Processes and Resources read ([ADR-0028](../adr/0028-system-tools.md)).
+
+## The same binary at three sizes
+
+```mermaid
+flowchart LR
+  subgraph personal["Personal: one machine"]
+    p_node["Node<br/>server and runner roles"]
+    p_pg[("PostgreSQL")]
+    p_graph[("Neo4j<br/>may start on demand")]
+    p_node --> p_pg
+    p_node --> p_graph
+  end
+
+  subgraph team["Team: a server and machines"]
+    t_node["Node<br/>server role, Compose"]
+    t_pg[("PostgreSQL")]
+    t_temporal["Temporal service"]
+    t_runner["Node<br/>runner role, one per machine"]
+    t_node --> t_pg
+    t_node --> t_temporal
+    t_runner --> t_node
+  end
+
+  subgraph organisation["Organisation: Kubernetes"]
+    o_lb["One address"]
+    o_api["Node<br/>server role, several copies"]
+    o_pg[("Managed PostgreSQL")]
+    o_temporal["Temporal cluster"]
+    o_store[("Object storage")]
+    o_pool["Runner pools"]
+    o_lb --> o_api
+    o_api --> o_pg
+    o_api --> o_temporal
+    o_api --> o_store
+    o_pool --> o_lb
+  end
+
+  classDef planned stroke-dasharray: 5 5
+  class p_node,p_pg,p_graph,t_node,t_pg,t_temporal,t_runner,o_lb,o_api,o_pg,o_temporal,o_store,o_pool planned
+```
+
+- **Personal.** Temporal runs inside the node if the first migration spike proves it on macOS, Linux and Windows; otherwise it is a third program ([ADR-0026](../adr/0026-replaceable-engines.md)).
+- **Organisation.** Several API copies need the runner hub to record connections in PostgreSQL and forward commands between copies ([ADR-0023](../adr/0023-headless-node.md)). This is Community scope.
+
+## One manifest, four readers
+
+```mermaid
+flowchart LR
+  manifest["Component manifest<br/>identity, programs, resource profile,<br/>licence slot, permissions, contributions"]
+  registry["Component registry<br/>in the node"]
+  processes["Processes"]
+  resources["Resources"]
+  licences["Licences"]
+  mods["Modules"]
+
+  manifest --> registry
+  registry --> processes
+  registry --> resources
+  registry --> licences
+  registry --> mods
+
+  classDef planned stroke-dasharray: 5 5
+  class manifest,registry,processes,resources,licences,mods planned
+```
+
+## What this page does not show
+
+Inside the server and the runner, the built components are in [components](components.md) and keep their boundaries when they are ported. Trust boundaries are in [security](security.md); the new boundary this proposal adds is between the node and each module, and it is described in [modules](../platform/modules.md#security).
