@@ -160,6 +160,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [Node service](docs/platform/node-service.md) | Proposed: the system as one headless program with server, runner and command-line roles |
 | — | [Modules](docs/platform/modules.md) | Proposed: extending the platform with tools, providers and services through one manifest |
 | — | [System: Processes](docs/platform/system-processes.md), [Resources](docs/platform/system-resources.md), [Licences](docs/platform/system-licences.md) | Proposed: see, size and license everything the platform runs |
+| — | [Project tools](docs/platform/project-tools.md) | Proposed: Database, Design, DevOps, Security and SEO as tool modules after release 1 |
 | — | [Desktop shell](docs/platform/desktop-shell.md) | Proposed: what the desktop app may contain, its budgets, and the Notch as its own process |
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |

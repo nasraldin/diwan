@@ -8,11 +8,12 @@ Branch `docs/DIW-948-headless-node-and-go-core`. Documents only; no code, config
 - Six specification pages in `docs/platform/`: node service, modules, System › Processes, Resources and Licences, desktop shell.
 - One diagram page, `docs/architecture/node-architecture.md`, listed in the diagram index.
 - Three implementation plans in `docs/superpowers/plans/` dated 2026-11-21, with sixty-one tasks, DIW-948 to DIW-1008: the Go node migration (what happens to each built part), modules and System tools, and the desktop shell, Notch and web client.
+- A page that keeps what was agreed about the five project tools (`docs/platform/project-tools.md`), two screen specifications for the release 1 surfaces (`docs/screens/S26`, `S27`), the design request in `docs/design/HANDOFF.md`, and an index of every open and deferred item in `docs/15`.
 - Roadmap sections and task rows in `docs/15`, requirements FR-113 to FR-119, glossary terms, the ADR index, the README map, the traceability map, and a "proposed change" note on the five documents the proposal would change.
 
 ## Checks
 
-- `node scripts/governance/check.mjs`: passed (238 Markdown files).
+- `node scripts/governance/check.mjs`: passed.
 - `scripts/governance/check-mermaid.mjs` with `mermaid` 12.3.0: 88 diagrams parsed.
 - Not run: `pnpm verify`, because Node 26.13 is not available in this session (Node 22 is), so `pnpm install` refuses. `node --test scripts/governance/` fails on Node 22 on `main` as well, for the same reason. CI runs both.
 - SonarQube: not applicable to a documents-only change.

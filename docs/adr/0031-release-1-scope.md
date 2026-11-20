@@ -32,6 +32,7 @@ The repository specifies far more than can ship first: the lifecycle gaps, the p
 
 - The existing specifications for those tools stay as written and keep their status: [Database Studio](../platform/database-studio.md), [design handoff](../platform/design-handoff.md), [deployment and releases](../platform/deployment-and-releases.md) and [operations](../platform/operations.md), [project security](../platform/project-security.md). Their tasks are not started before release 1.
 - [Project navigation](../platform/project-navigation.md) still shows those sections; in release 1 a section whose tool is not installed is absent, not empty.
+- How the five fit the module architecture, and what is left to decide, is kept in [project tools](../platform/project-tools.md).
 - Each tool is two layers: one tool module and small provider modules underneath (a driver per database engine, a scanner per kind of finding), which is what lets other people extend a tool without rebuilding it.
 - Tools supply checks and views; the core enforces. Gates, deploy approvals and database write permissions stay in the policy engine and the quality engine, so a module cannot weaken a gate.
 - The phase plan in [15](../15-roadmap-and-tasks.md) is not rewritten by this record. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) says which existing tasks continue, which are re-homed in the Go node and which wait.

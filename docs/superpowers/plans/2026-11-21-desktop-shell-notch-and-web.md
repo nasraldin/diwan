@@ -82,7 +82,7 @@ Dashed tasks belong to the migration plan. DIW-997, DIW-998 and DIW-999 own diff
 
 ## DIW-995: Designs for release 1
 
-**Outcome:** every new release 1 surface is drawn in the design files, from design system components. **Depends on:** nothing. **Size:** M (design). **Files:** the design system, Desktop and Web design files; [design handoff](../../design/HANDOFF.md); [20](../../20-component-coverage.md).
+**Outcome:** every new release 1 surface is drawn in the design files, from design system components, to the screen specifications [S26](../../screens/S26-system.md) and [S27](../../screens/S27-system-status-and-members.md). **Depends on:** nothing. **Size:** M (design). **Files:** the design system, Desktop and Web design files; [design handoff](../../design/HANDOFF.md); [20](../../20-component-coverage.md).
 
 **Acceptance cases**
 

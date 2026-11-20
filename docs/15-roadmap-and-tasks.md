@@ -948,3 +948,28 @@ Electron stays, as a thin shell held to written rules and measured budgets; the 
 [ADR-0031](adr/0031-release-1-scope.md) (proposed) sets release 1 as the core: the node, the API and its clients, users and policy, workspaces to approvals, workflows and the knowledge graph, modules and the System area, the desktop shell, the Notch and the web client. The iOS app follows release 1. Database, Design, DevOps, Security and SEO become first-party tool modules after it, and their specifications are revisited then; the implementation tasks of their existing specifications (Database Studio, project security DIW-817–820, operations DIW-832–836, design handoff DIW-848–850, the SEO specification DIW-916 and the delivery tasks of the platform plan) wait for release 1; design tasks already in progress (DIW-816, DIW-831) are unaffected. No task status is changed by this section.
 
 If DIW-948 is accepted, the order in [What to build next](#what-to-build-next) is revised in that task: work that changes the server, the runner or the contract continues in the Go node after its port, and interface-only work continues as it is.
+
+### Open and deferred items from the 21 November direction
+
+An index, so none is forgotten. Each item's home is the linked page; this table restates nothing.
+
+| Item | Settled by | Home |
+|---|---|---|
+| Temporal inside the node on one machine, or a separate program | DIW-949 | [ADR-0026](adr/0026-replaceable-engines.md) |
+| The event stream on the schema's streaming method, or on WebSocket | DIW-950 | [ADR-0025](adr/0025-schema-first-api.md) |
+| Neo4j default size, start on demand, and reading a store after a licence ends | DIW-951 | [ADR-0026](adr/0026-replaceable-engines.md) |
+| Licence review of how Neo4j is distributed | P01 | [ADR-0026](adr/0026-replaceable-engines.md) |
+| The embeddings store | Already open | [target architecture](architecture/target-architecture.md) |
+| The service's default scope on Windows and Linux | DIW-970 | [node service](platform/node-service.md#open-decisions) |
+| The permission vocabulary for modules; whether views may load remote content | DIW-981 | [modules](platform/modules.md#open-decisions) |
+| A registry of modules hosted by the project | Later, optional | [modules](platform/modules.md#open-decisions) |
+| How much history a process row keeps; stopping a process on another machine | DIW-986 | [Processes](platform/system-processes.md#open-decisions) |
+| Default size rules per component; a per-project share of concurrency | DIW-988 | [Resources](platform/system-resources.md#open-decisions) |
+| Several licences for one component; central distribution in Enterprise | DIW-990 | [Licences](platform/system-licences.md#open-decisions) |
+| The budget values; the cap on live browser tabs | DIW-1001 | [desktop shell](platform/desktop-shell.md#open-decisions) |
+| The Notch gate on each system | DIW-1005 | [ADR-0030](adr/0030-standalone-notch-process.md) |
+| Where System sits in the navigation | DIW-995, at design review | [S26](screens/S26-system.md) |
+| The specification of each project tool; Design scope; the SEO specification; the order the tools are built in | After release 1 | [project tools](platform/project-tools.md#decided-to-revisit-after-release-1) |
+| The iOS app | After release 1 | [ADR-0031](adr/0031-release-1-scope.md) |
+| Android | On hold | [ADR-0010](adr/0010-ipad-and-android.md) |
+| A lighter desktop shell | When one offers per-view sessions and reliable transparency and blur on Linux | [ADR-0029](adr/0029-thin-desktop-shell.md#when-to-look-again) |

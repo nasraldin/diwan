@@ -816,3 +816,20 @@ Same file, session and method; **nothing published**. Rule: [ADR-0022](../adr/00
 - Twenty text properties default to the name; a property's default cannot be bound to a variable.
 - Two style descriptions and some part descriptions mention the name in prose.
 - The Figma file's own name, and the Desktop App, iOS & iPadOS and Mockups files.
+
+## Release 1 system surfaces (DIW-995, 2026-11-21)
+
+Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md), proposed). Specifications: [S26](../screens/S26-system.md) and [S27](../screens/S27-system-status-and-members.md).
+
+**Status: not drawn.** Nothing exists in any design file yet.
+
+To draw, each on desktop and on web (1440, 1024, 768, 390), in EN·Light · EN·Dark · AR·Light · AR·Dark, as shell instances built from library components:
+
+- System › Processes: the list with every row state, the detail panel, the three confirmations, leftovers found, the system stopped, read-only.
+- System › Resources: the machine, totals, presets, the component list, each validation state, enforcement note.
+- System › Licences: cards in each licence state, the add dialog in its three forms, the online-check question.
+- System › Modules: installed, a module's detail, the four-step install review, an update review, Lockdown.
+- The tray menu; Settings › System; the notice when the window closes; the system stopped or unreachable; first run with the service.
+- Settings › Members, the invite dialog, a member's detail, and sign-in with several users.
+
+New library parts expected, to be confirmed against what the library already has before any is added: a process row, a resource limit control, a licence card, a module row, a permission list, and a status line for the tray. None is created until the existing components have been checked.
