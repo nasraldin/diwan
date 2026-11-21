@@ -86,7 +86,7 @@ The order below follows from the dependencies that are written down. The owner a
 
 **Revised on 22 November 2026 (DIW-948).** The owner accepted [ADR-0023](adr/0023-headless-node.md)–[ADR-0032](adr/0032-member-roles.md), so the node is rebuilt in Go before more is added to the TypeScript server, runner or contract:
 
-- **First:** the three spikes DIW-949, DIW-950 and DIW-951, which can run in parallel, and DIW-952 (the Go toolchain). All four depend only on DIW-948. Each still needs the owner's approval as a task before it starts.
+- **First:** the three spikes DIW-949, DIW-950 and DIW-951, which can run in parallel, and DIW-952 (the Go toolchain). All four depend only on DIW-948; the owner approved all four on 22 November 2026. The later tasks of the migration plan are approved as the spikes settle the choices they depend on.
 - **Then** the port in the order of the [migration plan](superpowers/plans/2026-11-21-go-node-migration.md#order).
 - **Steps 3 to 5 below change server, runner or contract code.** They are not started in TypeScript; each continues in the Go node in the task the migration plan [names for it](superpowers/plans/2026-11-21-go-node-migration.md) (DIW-216 in DIW-965, P03 with DIW-402 and DIW-403 in DIW-967, DIW-112 in DIW-966).
 - **Interface-only work continues as it is:** screens, strings, tokens and the design tasks.
@@ -900,10 +900,10 @@ On 20–21 November 2026 the owner decided that the system must run fully withou
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
 | DIW-948 | Done (decision, 22 November 2026): the owner accepted all ten records as recommended. Each record and the [ADR index](adr/README.md) carry the status and date | The owner accepts or changes ADR-0023 to ADR-0032; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
-| DIW-949 | Proposed | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
-| DIW-950 | Proposed | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
-| DIW-951 | Proposed | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
-| DIW-952 | Proposed | Go toolchain, repository layout, lint, tests, vulnerability check and Sonar in `pnpm verify` and CI | 948 | M |
+| DIW-949 | Approved (owner, 22 November 2026) | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
+| DIW-950 | Approved (owner, 22 November 2026) | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
+| DIW-951 | Approved (owner, 22 November 2026) | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
+| DIW-952 | In progress (approved by the owner, 22 November 2026; branch `node/DIW-952-go-toolchain`) | Go toolchain, repository layout, lint, tests, vulnerability check and Sonar in `pnpm verify` and CI | 948 | M |
 | DIW-953 | Proposed | `proto/` as the one contract: lint, breaking-change check, generated Go, TypeScript and Swift, OpenAPI as an output | 950, 952 | M |
 | DIW-954 | Proposed | Entities, events and validation keys in the schema, with parity tests against `packages/contracts`; users, memberships and roles | 953 | M |
 | DIW-955 | Proposed | Database layer and migrations in Go: tables of `0000`–`0006` plus users and memberships; forward-only, locked | 952, 954 | M |

@@ -125,9 +125,24 @@ jobs:
       - name: Mermaid parse
         run: pnpm check:mermaid
 
-      # The `pnpm e2e` VM tool's own tests (scripts/e2e/, node:test; no VM needed).
+      # Go from .go-version (DIW-952). Before the tool tests: scripts/go/check.test.mjs runs the Go
+      # checks on fixtures. No cache: the runners keep the module and build caches between jobs.
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      # The tools' own tests (scripts/e2e/, scripts/release/, scripts/user-guide/, scripts/go/;
+      # node:test; no VM needed).
       - name: Tool tests
         run: pnpm test:tools
+
+      # The Go node: the pinned Go, a build for every system, lint, tests with the race detector
+      # and known vulnerabilities (scripts/go/check.mjs). Every change: it is quick, and a Go
+      # dependency can gain a vulnerability without any change here.
+      - name: Go
+        run: pnpm check:go
 
       # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
       # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.

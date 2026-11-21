@@ -70,7 +70,7 @@ Not built yet: workspace setup/overview (DIW-112), the rest of the Usage view (p
 
 ## Quick start (for contributors)
 
-You need Node (version in `.nvmrc`) and pnpm (any pnpm 12 switches itself to the version in `packageManager`; Node 26 no longer ships corepack). The Swift packages also need a Swift 6 toolchain (Xcode on macOS).
+You need Node (version in `.nvmrc`) and pnpm (any pnpm 12 switches itself to the version in `packageManager`; Node 26 no longer ships corepack). The Go node (`node/`) needs Go, the exact version in `.go-version`, first on `PATH`; the first `pnpm verify` also fetches the pinned Go linters from the Go module proxy. The Swift packages also need a Swift 6 toolchain (Xcode on macOS).
 
 ```sh
 git clone https://github.com/nasraldin/diwan.git
@@ -78,7 +78,7 @@ cd diwan
 nvm use                 # or any Node manager that reads .nvmrc
 npm install -g pnpm@12  # pnpm then uses the pinned version
 pnpm install
-pnpm verify             # format check, then build, lint, typecheck and test in every workspace
+pnpm verify             # format check, governance, tool tests, the Go checks, then build, lint, typecheck and test in every workspace
 ```
 
 Server tests start an embedded Postgres by themselves, so `pnpm verify` needs no database or Docker.
@@ -93,6 +93,7 @@ pnpm --filter @diwan/contracts swift     # build and test the Swift client
 pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
 pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
 pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
+pnpm check:go                            # the Go node: pinned Go, build for every system, lint, race tests, vulnerabilities
 pnpm e2e                                 # desktop end-to-end tests in a fresh VM (see below)
 ```
 
