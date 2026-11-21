@@ -20,6 +20,8 @@ Branch `docs/DIW-948-headless-node-and-go-core`. Documents only; no code, config
 - Not run: `pnpm verify`, because Node 26.13 is not available in this session (Node 22 is), so `pnpm install` refuses. `node --test scripts/governance/` fails on Node 22 on `main` as well, for the same reason. CI runs both.
 - CI on `1044071`: `verify` failed in `packages/i18n/src/glossary.test.ts`, because the glossary's Structure table had gained Admin, Member and Viewer without catalog keys. Fixed by listing the three as planning terms instead; they join the table with their keys in the task that builds membership (ADR-0032).
 - SonarQube: the CI job could not reach the server (`sonar.ajrly.com`, "Failed to query server version"), so no analysis ran. That is the server, not this change; the owner needs to bring it back and re-run the job.
+- Desktop e2e (macOS): queued, never started; it waits for the self-hosted macOS runner.
+- Owner's decision, 21 November 2026: SonarQube and the macOS e2e are not required for this pull request, because it changes documents only and the code they cover is to be rebuilt. Neither ran; neither is reported as passing.
 
 ## Next
 
