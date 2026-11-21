@@ -1,6 +1,6 @@
 # ADR-0029 · Electron stays as a thin desktop shell, under written rules and measured budgets
 
-**Status:** Proposed — the owner approved keeping Electron and the rules below on 21 November 2026, after asking to replace it and reviewing the alternatives. It becomes *Accepted target* when the owner approves this record. It keeps the choice of [ADR-0004](0004-electron-desktop.md) and replaces its reasons. Nothing new here is built; the security controls marked *built* are in the source today.
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: The owner approved keeping Electron and the rules below on 21 November 2026, after asking to replace it and reviewing the alternatives. It keeps the choice of [ADR-0004](0004-electron-desktop.md) and replaces its reasons. Nothing new here is built; the security controls marked *built* are in the source today.
 
 ## Context
 

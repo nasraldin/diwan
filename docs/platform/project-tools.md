@@ -1,6 +1,6 @@
 # Project tools: Database, Design, DevOps, Security and SEO as modules
 
-**Status:** Proposed — the owner decided on 21 November 2026 that these five tools are added to the architecture as tools and that their detailed specifications are revisited after release 1. Community scope; not built. Decision [ADR-0031](../adr/0031-release-1-scope.md) (proposed), built on [ADR-0027](../adr/0027-modules-and-component-manifest.md). No new task: each tool's existing tasks keep their keys and wait for release 1. This page does not replace any tool's specification; it says how the five fit the module architecture and what is still to decide.
+**Status:** Proposed — the owner decided on 21 November 2026 that these five tools are added to the architecture as tools and that their detailed specifications are revisited after release 1. Community scope; not built. Decision [ADR-0031](../adr/0031-release-1-scope.md) (accepted target, 22 November 2026), built on [ADR-0027](../adr/0027-modules-and-component-manifest.md). No new task: each tool's existing tasks keep their keys and wait for release 1. This page does not replace any tool's specification; it says how the five fit the module architecture and what is still to decide.
 
 **Scope diagram:** [one manifest, four readers](../architecture/node-architecture.md#one-manifest-four-readers); the tools are components of the *tool* kind.
 

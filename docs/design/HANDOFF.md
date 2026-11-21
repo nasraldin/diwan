@@ -1059,7 +1059,7 @@ The owner asked that routine Design System publishes be done by the agent throug
 
 ## Release 1 system surfaces (DIW-995, 2026-11-21)
 
-Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md), proposed). Specifications: [S26](../screens/S26-system.md) and [S27](../screens/S27-system-status-and-members.md).
+Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md), accepted 22 November 2026). Specifications: [S26](../screens/S26-system.md) and [S27](../screens/S27-system-status-and-members.md).
 
 **Status: desktop drawn with every listed state; web drawn except the items listed below.** 656 web frames on three new pages of *Web*: `08 · System (S26)` (416), `09 · App level (S28)` (112) and `10 · Members (S27)` (128), each row at 1440, 1024, 768 and 390 in the four variants. 204 desktop frames on three new pages of *Desktop App*: `11 · System (S26)` (26 rows), `12 · System status & members (S27)` (18 rows) and `13 · App level (S28)` (7 rows), each row in EN·Light · EN·Dark · AR·Light · AR·Dark. Frame maps are in [S26](../screens/S26-system.md#design), [S27](../screens/S27-system-status-and-members.md#design) and [S28](../screens/S28-app-level.md#design).
 

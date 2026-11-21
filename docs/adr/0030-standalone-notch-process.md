@@ -1,6 +1,6 @@
 # ADR-0030 · The Notch is its own process, with one interface on every desktop system
 
-**Status:** Proposed — stated by the owner on 21 November 2026 ("the notch should keep running all the time until the user decides to quit"; "we should build one experience on all platforms and it should work without the desktop version; native for each system, one popular framework or Electron, I do not mind, but the same experience and the same interface") and the recommended form accepted the same day. It becomes *Accepted target* when the owner approves this record, and then supersedes [ADR-0013](0013-notch-host.md) on where the Notch runs; ADR-0013's window and native-addon design is kept. Nothing here is built.
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: Stated by the owner on 21 November 2026 ("the notch should keep running all the time until the user decides to quit"; "we should build one experience on all platforms and it should work without the desktop version; native for each system, one popular framework or Electron, I do not mind, but the same experience and the same interface") and the recommended form accepted the same day. It supersedes [ADR-0013](0013-notch-host.md) on where the Notch runs; ADR-0013's window and native-addon design is kept. Nothing here is built.
 
 ## Context
 

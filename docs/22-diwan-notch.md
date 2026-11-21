@@ -1,6 +1,6 @@
 # 22 · Diwan Notch · شريط ديوان
 
-> **Proposed change, 21 November 2026:** [ADR-0030](adr/0030-standalone-notch-process.md) proposes that the Notch runs as its own process, started by the node, with the same interface on macOS, Windows and Linux. The views specified here do not change.
+> **Accepted target, 22 November 2026:** [ADR-0030](adr/0030-standalone-notch-process.md) decides that the Notch runs as its own process, started by the node, with the same interface on macOS, Windows and Linux. The views specified here do not change.
 
 ## Purpose
 

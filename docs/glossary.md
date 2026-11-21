@@ -168,6 +168,6 @@ These planned concepts become catalog/API identifiers only with their implementa
 - **Processes / العمليات:** every program the platform started, with its state and what it belongs to. Not Activity, which is the event feed.
 - **Resources / الموارد:** the memory, processor, disk and concurrency each component may use.
 - **Licences / التراخيص:** licences the user owns for components the platform runs.
-- **Member roles / أدوار الأعضاء:** proposed in [ADR-0032](adr/0032-member-roles.md), not accepted yet: Owner / المالك, Admin / مشرف, Member / عضو, Viewer / مشاهد. Owner is the existing `Owner` term above; the other three get catalog keys with the task that builds membership.
+- **Member roles / أدوار الأعضاء:** accepted in [ADR-0032](adr/0032-member-roles.md) on 22 November 2026: Owner / المالك, Admin / مشرف, Member / عضو, Viewer / مشاهد. Owner is the existing `Owner` term above; the other three get catalog keys with the task that builds membership.
 
 Review final UI labels in both languages with the relevant screen; code identifiers are assigned by contract tasks, not inferred from translated prose.

@@ -1,6 +1,6 @@
 # ADR-0032 · Four member roles for an installation
 
-**Status:** Proposed — written on 21 November 2026 from the owner's instruction to settle what the designs left open ("take the recommendation you see is correct"). It becomes *Accepted* with DIW-948.
+**Status:** Accepted · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: Written on 21 November 2026 from the owner's instruction to settle what the designs left open ("take the recommendation you see is correct").
 
 ## Context
 

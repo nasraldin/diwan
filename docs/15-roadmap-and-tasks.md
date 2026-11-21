@@ -84,6 +84,13 @@ None of these is **Done**. DIW-102, DIW-104, DIW-105 and DIW-115 are **Verified*
 
 The order below follows from the dependencies that are written down. The owner approved it on 11 November 2026.
 
+**Revised on 22 November 2026 (DIW-948).** The owner accepted [ADR-0023](adr/0023-headless-node.md)–[ADR-0032](adr/0032-member-roles.md), so the node is rebuilt in Go before more is added to the TypeScript server, runner or contract:
+
+- **First:** the three spikes DIW-949, DIW-950 and DIW-951, which can run in parallel, and DIW-952 (the Go toolchain). All four depend only on DIW-948. Each still needs the owner's approval as a task before it starts.
+- **Then** the port in the order of the [migration plan](superpowers/plans/2026-11-21-go-node-migration.md#order).
+- **Steps 3 to 5 below change server, runner or contract code.** They are not started in TypeScript; each continues in the Go node in the task the migration plan [names for it](superpowers/plans/2026-11-21-go-node-migration.md) (DIW-216 in DIW-965, P03 with DIW-402 and DIW-403 in DIW-967, DIW-112 in DIW-966).
+- **Interface-only work continues as it is:** screens, strings, tokens and the design tasks.
+
 1. **PR #49 is merged** (`9349fef`, 11 November 2026): DIW-701 and DIW-702 are Done, so they no longer block a platform task.
 2. **Finish Phase 1**, which nothing else blocks: DIW-112 (workspace overview); DIW-114 (Usage view) is implemented. Beside it, on the same Run view: [run details and context usage](#run-details-and-context-usage) (DIW-758–764), then [sharing a run](#sharing-a-run) as an export file (DIW-765–767). Neither depends on later steps. The [composer](#composer) starts here too with DIW-769–773, which need only what is built; DIW-774 follows the Assistant (DIW-217). Phase 1's exit criterion is a week of daily use.
 3. **Close the question loop**: DIW-216, as the first slice of P06. The runner channel already supports `run.send`; only the route and UI are missing ([scenario 6](architecture/scenarios.md#6-an-agent-asks-a-question-partial)). It does not wait for P03; when P03 lands, the answer route is gated like every other run route.
@@ -771,7 +778,7 @@ PR #49 merged on 11 November 2026. A follow-up audit of `main` the next day chec
 
 ### Found by the Phase 1 realignment (12 November 2026)
 
-Each Phase 1 task is being checked against the current documents, one pull request per task. These findings fall outside the task that found them. Like the rows above, they are **Proposed**: none is approved, and none is scheduled.
+Each Phase 1 task is being checked against the current documents, one pull request per task. These findings fall outside the task that found them. The checks of DIW-107, DIW-108 and DIW-109 confirmed findings inside those tasks that were never applied; they are kept in [the realignment findings](superpowers/plans/2026-11-12-phase-1-realignment-findings.md) for the Go port of the supervisor, the runner and the claude-code adapter. Like the rows above, they are **Proposed**: none is approved, and none is scheduled.
 
 | Key | Status | Task | Why | Size |
 |---|---|---|---|---|
@@ -888,11 +895,11 @@ On 17 November 2026 the owner asked for one design system that every Figma file 
 
 ### Headless node, Go core and one API (21 November 2026)
 
-On 20–21 November 2026 the owner decided that the system must run fully without any interface, with every client a way to reach it and the command line able to do whatever the interface can; that the server, runner and command line are rewritten in Go as one program; and that one schema-first API serves every client. Nothing is released, so the rework is done now. [ADR-0023](adr/0023-headless-node.md)–[ADR-0026](adr/0026-replaceable-engines.md) and [ADR-0031](adr/0031-release-1-scope.md) (proposed), [node service](platform/node-service.md), [plan](superpowers/plans/2026-11-21-go-node-migration.md). The plan lists what happens to each built part and which existing tasks continue inside the node. **Every row is Proposed until the owner approves the records (DIW-948).** Until DIW-975 lands, the built system keeps working as it does today.
+On 20–21 November 2026 the owner decided that the system must run fully without any interface, with every client a way to reach it and the command line able to do whatever the interface can; that the server, runner and command line are rewritten in Go as one program; and that one schema-first API serves every client. Nothing is released, so the rework is done now. [ADR-0023](adr/0023-headless-node.md)–[ADR-0026](adr/0026-replaceable-engines.md) and [ADR-0031](adr/0031-release-1-scope.md) (accepted target, 22 November 2026), [node service](platform/node-service.md), [plan](superpowers/plans/2026-11-21-go-node-migration.md). The plan lists what happens to each built part and which existing tasks continue inside the node. **The records are accepted (DIW-948); each task row below stays Proposed until the owner approves that task.** Until DIW-975 lands, the built system keeps working as it does today.
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-948 | Proposed (decision) | The owner accepts or changes ADR-0023 to ADR-0032; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
+| DIW-948 | Done (decision, 22 November 2026): the owner accepted all ten records as recommended. Each record and the [ADR index](adr/README.md) carry the status and date | The owner accepts or changes ADR-0023 to ADR-0032; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
 | DIW-949 | Proposed | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
 | DIW-950 | Proposed | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
 | DIW-951 | Proposed | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
@@ -926,7 +933,7 @@ On 20–21 November 2026 the owner decided that the system must run fully withou
 
 ### Modules and the System area (21 November 2026)
 
-The owner asked for a platform that others can extend without rebuilding it, and for full control of everything it runs: a process manager, sizes the user can change, and a licence manager for any licensed component. One manifest describes every managed component and all four read it. [ADR-0027](adr/0027-modules-and-component-manifest.md), [ADR-0028](adr/0028-system-tools.md) (proposed), [modules](platform/modules.md), [Processes](platform/system-processes.md), [Resources](platform/system-resources.md), [Licences](platform/system-licences.md), [plan](superpowers/plans/2026-11-21-modules-and-system-tools.md). Every row is Proposed and waits for the Go node.
+The owner asked for a platform that others can extend without rebuilding it, and for full control of everything it runs: a process manager, sizes the user can change, and a licence manager for any licensed component. One manifest describes every managed component and all four read it. [ADR-0027](adr/0027-modules-and-component-manifest.md), [ADR-0028](adr/0028-system-tools.md) (accepted target, 22 November 2026), [modules](platform/modules.md), [Processes](platform/system-processes.md), [Resources](platform/system-resources.md), [Licences](platform/system-licences.md), [plan](superpowers/plans/2026-11-21-modules-and-system-tools.md). Every row is Proposed and waits for the Go node.
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
@@ -949,7 +956,7 @@ The owner asked for a platform that others can extend without rebuilding it, and
 
 ### Desktop shell, the Notch and the web client (21 November 2026)
 
-Electron stays, as a thin shell held to written rules and measured budgets; the Notch becomes its own process with one interface on every desktop system; the web client is in release 1 and the iOS app follows it. [ADR-0029](adr/0029-thin-desktop-shell.md), [ADR-0030](adr/0030-standalone-notch-process.md), [ADR-0031](adr/0031-release-1-scope.md) (proposed), [desktop shell](platform/desktop-shell.md), [plan](superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md). DIW-995 is design work and can start at once.
+Electron stays, as a thin shell held to written rules and measured budgets; the Notch becomes its own process with one interface on every desktop system; the web client is in release 1 and the iOS app follows it. [ADR-0029](adr/0029-thin-desktop-shell.md), [ADR-0030](adr/0030-standalone-notch-process.md), [ADR-0031](adr/0031-release-1-scope.md) (accepted target, 22 November 2026), [desktop shell](platform/desktop-shell.md), [plan](superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md). DIW-995 is design work and can start at once.
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
@@ -971,9 +978,9 @@ Electron stays, as a thin shell held to written rules and measured budgets; the 
 
 ### Release 1 and what waits (21 November 2026)
 
-[ADR-0031](adr/0031-release-1-scope.md) (proposed) sets release 1 as the core: the node, the API and its clients, users and policy, workspaces to approvals, workflows and the knowledge graph, modules and the System area, the desktop shell, the Notch and the web client. The iOS app follows release 1. Database, Design, DevOps, Security and SEO become first-party tool modules after it, and their specifications are revisited then; the implementation tasks of their existing specifications (Database Studio, project security DIW-817–820, operations DIW-832–836, design handoff DIW-848–850, the SEO specification DIW-916 and the delivery tasks of the platform plan) wait for release 1; design tasks already in progress (DIW-816, DIW-831) are unaffected. No task status is changed by this section.
+[ADR-0031](adr/0031-release-1-scope.md) (accepted target, 22 November 2026) sets release 1 as the core: the node, the API and its clients, users and policy, workspaces to approvals, workflows and the knowledge graph, modules and the System area, the desktop shell, the Notch and the web client. The iOS app follows release 1. Database, Design, DevOps, Security and SEO become first-party tool modules after it, and their specifications are revisited then; the implementation tasks of their existing specifications (Database Studio, project security DIW-817–820, operations DIW-832–836, design handoff DIW-848–850, the SEO specification DIW-916 and the delivery tasks of the platform plan) wait for release 1; design tasks already in progress (DIW-816, DIW-831) are unaffected. No task status is changed by this section.
 
-If DIW-948 is accepted, the order in [What to build next](#what-to-build-next) is revised in that task: work that changes the server, the runner or the contract continues in the Go node after its port, and interface-only work continues as it is.
+DIW-948 is accepted, and [What to build next](#what-to-build-next) is revised with it: work that changes the server, the runner or the contract continues in the Go node after its port, and interface-only work continues as it is.
 
 ### Open and deferred items from the 21 November direction
 

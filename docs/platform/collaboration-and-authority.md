@@ -18,7 +18,7 @@ A developer can start on one machine, connect remote runners and later work with
 | Runner | A machine-side service executing authorised runs; connecting a runner does not make it a project authority |
 | Membership | A person's access to a workspace/project, including the actions their role permits |
 
-These are design terms. Contract fields and API identifiers require a domain/auth ADR before implementation; the four member roles are proposed in [ADR-0032](../adr/0032-member-roles.md). The existing `Owner`, `Device` and `Runner` contracts retain their current meanings until then.
+These are design terms. Contract fields and API identifiers require a domain/auth ADR before implementation; the four member roles are accepted in [ADR-0032](../adr/0032-member-roles.md). The existing `Owner`, `Device` and `Runner` contracts retain their current meanings until then.
 
 ## Community requirements
 

@@ -6,7 +6,7 @@
 
 **Spec:** [desktop shell](../../platform/desktop-shell.md) (FR-118, FR-119). Decisions: [ADR-0029](../../adr/0029-thin-desktop-shell.md), [ADR-0030](../../adr/0030-standalone-notch-process.md), [ADR-0031](../../adr/0031-release-1-scope.md). Diagram: [clients, node and runners](../../architecture/node-architecture.md#clients-node-and-runners).
 
-**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November. No task is approved and nothing is built. DIW-995 is design work and can start at once; the rest wait for the tasks of the [migration plan](2026-11-21-go-node-migration.md) named in their dependencies.
+**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November; the records it rests on were accepted on 22 November 2026 (DIW-948). No implementation task is approved yet and nothing is built. DIW-995 is design work and can start at once; the rest wait for the tasks of the [migration plan](2026-11-21-go-node-migration.md) named in their dependencies.
 
 **Architecture:** no new store or service. The shell is the existing Electron main process and page with less in it; the Notch is a second process of the same runtime; the web client is the same interface served by the node.
 

@@ -1,6 +1,6 @@
 # ADR-0023 · The node is a headless service; no client owns the system
 
-**Status:** Proposed — the owner agreed the direction in discussion on 20–21 November 2026 ("the UI is just a wrapper; the system runs fully without the UI; whatever the user can do in the UI he can do in the CLI"). It becomes *Accepted target* when the owner approves this record. Nothing here is built. It replaces the embedded control plane of [03 §2.7a](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107) and the lifetime rule of [03 §2.7b](../03-architecture.md) when it is accepted; those sections stay the description of what is built until the code changes.
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: The owner agreed the direction in discussion on 20–21 November 2026 ("the UI is just a wrapper; the system runs fully without the UI; whatever the user can do in the UI he can do in the CLI"). Nothing here is built. It replaces the embedded control plane of [03 §2.7a](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107) and the lifetime rule of [03 §2.7b](../03-architecture.md); those sections stay the description of what is built until the code changes.
 
 ## Context
 

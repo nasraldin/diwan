@@ -1,6 +1,6 @@
 # 13 · Tech stack
 
-> **Proposed change, 21 November 2026:** [ADR-0024](adr/0024-go-for-the-node.md) and [ADR-0025](adr/0025-schema-first-api.md) propose Go for the server, runner and command line, and Protocol Buffers with Connect for the contract. Nothing in the table below changes until they are accepted.
+> **Accepted target, 22 November 2026:** [ADR-0024](adr/0024-go-for-the-node.md) and [ADR-0025](adr/0025-schema-first-api.md) decide Go for the server, runner and command line, and Protocol Buffers with Connect for the contract. The table below is what the code uses today; the Go tools are chosen and added here by DIW-952, and each row changes in the task that ports it.
 
 This table includes both implemented and planned technology choices. Installed dependencies are defined by the workspace manifests and `pnpm-workspace.yaml`; a choice listed here is not evidence that its integration exists. Current implementation boundaries are in the [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot). Rationale lives in the [ADRs](adr/README.md).
 

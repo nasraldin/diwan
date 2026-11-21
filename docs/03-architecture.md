@@ -1,6 +1,6 @@
 # 03 · Architecture
 
-> **Proposed change, 21 November 2026:** [ADR-0023](adr/0023-headless-node.md) to [ADR-0031](adr/0031-release-1-scope.md) propose a headless node written in Go, one schema-first API and a thin desktop shell ([node architecture](architecture/node-architecture.md)). Until they are accepted and built, this document stays the description of the system.
+> **Accepted target, 22 November 2026:** [ADR-0023](adr/0023-headless-node.md) to [ADR-0031](adr/0031-release-1-scope.md) decide a headless node written in Go, one schema-first API and a thin desktop shell ([node architecture](architecture/node-architecture.md)). The node is moving to Go; none of it is built. This document stays the description of what is built, and each section is rewritten in the task that ports it ([migration plan](superpowers/plans/2026-11-21-go-node-migration.md)).
 
 > **Implementation status:** this document includes the target architecture. The [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) separates existing source from planned features. In particular, Temporal workflows, code-host connectors, the Assistant and general notification delivery are not implemented; the policy engine is standalone.
 

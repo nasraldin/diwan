@@ -1,6 +1,6 @@
 # System › Processes
 
-**Status:** Proposed — requested by the owner on 20 November 2026; the name accepted on 21 November 2026; not approved as a specification and not built. Community scope. Requirement FR-115. Decision [ADR-0028](../adr/0028-system-tools.md) (proposed). Tasks DIW-986–987, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md).
+**Status:** Proposed — requested by the owner on 20 November 2026; the name accepted on 21 November 2026; not approved as a specification and not built. Community scope. Requirement FR-115. Decision [ADR-0028](../adr/0028-system-tools.md) (accepted target, 22 November 2026). Tasks DIW-986–987, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md).
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md#one-manifest-four-readers).
 

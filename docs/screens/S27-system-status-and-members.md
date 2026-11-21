@@ -112,7 +112,7 @@ Not designed; follows with the iOS app.
 
 - The first-run and sign-in frames are copies of the S12 frames with their content changed, so they keep that screen's layout.
 - Settings › System and Members are drawn at the app level, with the App-level Sidebar ([S28](S28-app-level.md)). The Settings navigation in the Settings › System frames has one new entry, *System*; the Settings sections at Global scope still need their own navigation.
-- The roles are Owner, Admin, Member and Viewer ([ADR-0032](../adr/0032-member-roles.md), proposed).
+- The roles are Owner, Admin, Member and Viewer ([ADR-0032](../adr/0032-member-roles.md), accepted 22 November 2026).
 
 **Library change published:** the Tray Menu gained a *State* property (Running, Stopped), the system status line, *Processes* and *Stop the system* or *Start the system*.
 

@@ -87,6 +87,7 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 
 ## 7. Project facts
 - Language: TypeScript (Node, version in `.nvmrc`) except Swift: the generated packages in `packages/contracts/swift` and `packages/tokens/swift`, and `apps/ios` when it lands.
+- **The node is moving to Go** (accepted 22 November 2026, [ADR-0023](docs/adr/0023-headless-node.md)–[ADR-0025](docs/adr/0025-schema-first-api.md)): the server, the runner and the command line become one Go program with a Protocol Buffers contract, and TypeScript stays for the interface. None of it is built. The lines here describe the code as it is. The order of work, and which tasks now continue in the Go node, is in [docs/15](docs/15-roadmap-and-tasks.md#what-to-build-next) and the [migration plan](docs/superpowers/plans/2026-11-21-go-node-migration.md).
 - Package manager: pnpm; build: Turborepo.
 - Workspace: `apps/server` (API), `apps/runner` (machine daemon), `apps/desktop` (Electron app and embedded control plane), `apps/workflows` and `apps/cli` (scaffolds); `packages/contracts` (Zod schemas, OpenAPI, Swift client), `policy`, `adapters`, `ui`, `tokens`, `i18n`, `codehosts` (scaffold), `eslint-config` ([containers](docs/architecture/containers.md)).
 - Database: PostgreSQL via Drizzle. Orchestration: Temporal. The desktop app starts a Temporal dev server, but no workflow runs on it yet (`apps/workflows` is a scaffold; [docs/15](docs/15-roadmap-and-tasks.md#current-implementation-snapshot)).

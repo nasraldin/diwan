@@ -1,6 +1,6 @@
 # ADR-0025 · One schema-first API in Protocol Buffers, served with Connect
 
-**Status:** Proposed — agreed by the owner in discussion on 20–21 November 2026. It becomes *Accepted target* when the owner approves this record. Nothing here is built. The contract that exists today (`packages/contracts`: Zod schemas, an OpenAPI document and a generated Swift client) stays the truth for the built code until each part is ported.
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: Agreed by the owner in discussion on 20–21 November 2026. Nothing here is built. The contract that exists today (`packages/contracts`: Zod schemas, an OpenAPI document and a generated Swift client) stays the truth for the built code until each part is ported.
 
 ## Context
 

@@ -2,10 +2,10 @@
 
 | ADR | Title | Status |
 |---|---|---|
-| [0001](0001-typescript-monorepo.md) | TypeScript monorepo for everything except iOS | Accepted |
+| [0001](0001-typescript-monorepo.md) | TypeScript monorepo for everything except iOS | Accepted; superseded in part by [0024](0024-go-for-the-node.md) for the server, the runner and the command line (2026-11-22) |
 | [0002](0002-temporal-for-orchestration.md) | Temporal for durable orchestration | Accepted |
 | [0003](0003-deterministic-dispatcher.md) | Deterministic dispatcher, LLM planner on demand | Accepted |
-| [0004](0004-electron-desktop.md) | Electron for the desktop app | Accepted |
+| [0004](0004-electron-desktop.md) | Electron for the desktop app | Accepted; choice kept, reasons replaced by [0029](0029-thin-desktop-shell.md) (2026-11-22) |
 | [0005](0005-policy-engine.md) | Own policy engine, two-layer enforcement | Accepted |
 | [0006](0006-single-user-tailscale.md) | Single user, self-hosted, Tailscale-only | Superseded by 0014; product scope broadened by 0016 |
 | [0007](0007-bilingual-rtl.md) | Arabic + English with variable-driven typography and direction variants | Accepted |
@@ -14,7 +14,7 @@
 | [0010](0010-ipad-and-android.md) | iPadOS in the iOS app; native Android on hold (Phase 6) | Accepted |
 | [0011](0011-layout-variants-and-rich-panels.md) | Guided flows: layout variants (Conversation, Step by step) and rich panels | Accepted |
 | [0012](0012-owner-languages-and-custom-text.md) | Owner-added languages and custom text, layered over the built-in catalogs | Accepted |
-| [0013](0013-notch-host.md) | Notch host: an Electron panel window with a thin native addon | Accepted |
+| [0013](0013-notch-host.md) | Notch host: an Electron panel window with a thin native addon | Accepted; superseded in part by [0030](0030-standalone-notch-process.md) on where the Notch runs (2026-11-22) |
 | [0014](0014-owner-account-and-device-sessions.md) | Owner account and per-device sessions | Accepted auth baseline; single-user target scope superseded by 0016 |
 | [0015](0015-runner-identity-and-channel.md) | Runner identity (Ed25519 key) and the runner channel | Accepted |
 | [0016](0016-community-and-enterprise.md) | Community and Enterprise editions (ADR-PRODUCT-001) | Accepted |
@@ -40,15 +40,15 @@ ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. 
 | [0020](0020-one-desktop-window-on-every-os.md) | One desktop window design on every operating system | Proposed |
 | [0021](0021-side-workspace-and-built-in-browser.md) | The side workspace hosts existing tools, and its browser is an isolated view | Proposed |
 | [0022](0022-product-name-in-one-place.md) | The product name lives in one place; code and configuration use neutral names | Proposed |
-| [0023](0023-headless-node.md) | The node is a headless service; no client owns the system | Proposed |
-| [0024](0024-go-for-the-node.md) | Go for the node; TypeScript for the interface only | Proposed |
-| [0025](0025-schema-first-api.md) | One schema-first API in Protocol Buffers, served with Connect | Proposed |
-| [0026](0026-replaceable-engines.md) | The workflow engine and the knowledge graph sit behind interfaces; Neo4j Community by default | Proposed |
-| [0027](0027-modules-and-component-manifest.md) | Modules extend the platform, and one manifest describes everything the node manages | Proposed |
-| [0028](0028-system-tools.md) | The System area: Processes, Resources and Licences | Proposed |
-| [0029](0029-thin-desktop-shell.md) | Electron stays as a thin desktop shell, under written rules and measured budgets | Proposed |
-| [0030](0030-standalone-notch-process.md) | The Notch is its own process, with one interface on every desktop system | Proposed |
-| [0031](0031-release-1-scope.md) | Release 1 is the core; the project tools are later modules | Proposed |
-| [0032](0032-member-roles.md) | Four member roles for an installation | Proposed |
+| [0023](0023-headless-node.md) | The node is a headless service; no client owns the system | Accepted target · 2026-11-22 |
+| [0024](0024-go-for-the-node.md) | Go for the node; TypeScript for the interface only | Accepted target · 2026-11-22 |
+| [0025](0025-schema-first-api.md) | One schema-first API in Protocol Buffers, served with Connect | Accepted target · 2026-11-22 |
+| [0026](0026-replaceable-engines.md) | The workflow engine and the knowledge graph sit behind interfaces; Neo4j Community by default | Accepted target · 2026-11-22 |
+| [0027](0027-modules-and-component-manifest.md) | Modules extend the platform, and one manifest describes everything the node manages | Accepted target · 2026-11-22 |
+| [0028](0028-system-tools.md) | The System area: Processes, Resources and Licences | Accepted target · 2026-11-22 |
+| [0029](0029-thin-desktop-shell.md) | Electron stays as a thin desktop shell, under written rules and measured budgets | Accepted target · 2026-11-22 |
+| [0030](0030-standalone-notch-process.md) | The Notch is its own process, with one interface on every desktop system | Accepted target · 2026-11-22 |
+| [0031](0031-release-1-scope.md) | Release 1 is the core; the project tools are later modules | Accepted target · 2026-11-22 |
+| [0032](0032-member-roles.md) | Four member roles for an installation | Accepted · 2026-11-22 |
 
-ADR-0023 to ADR-0032 record the owner's architecture decisions of 20–21 November 2026. When accepted, ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The accepted files are not edited; DIW-948 records the change of status here.
+ADR-0023 to ADR-0032 record the owner's architecture decisions of 20–21 November 2026. The owner accepted all ten on 22 November 2026 (DIW-948). ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The earlier files are not edited; the table above records the change. *Accepted target* means the decision is made and nothing of it is built yet.
