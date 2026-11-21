@@ -24,7 +24,7 @@ Two risks follow from tying the product to a specific engine:
 
 **Knowledge graph**
 
-7. The graph is the product's linked memory: how tasks, runs, code, decisions, documents and people connect. It feeds agent context, impact analysis and routing. It is reached through one internal interface, built from the event log by durable jobs, and can always be rebuilt ([architecture intelligence](../platform/architecture-intelligence.md)).
+7. The graph is the product's linked memory: how tasks, runs, code, decisions, documents and people connect. It feeds agent context, impact analysis and routing. Because it is built from the record and not from an agent's session, an agent that is stopped or killed loses no context: the next run reads the same links. It is reached through one internal interface, built from the event log by durable jobs, and can always be rebuilt ([architecture intelligence](../platform/architecture-intelligence.md)).
 8. The graph informs; deterministic code decides ([ADR-0003](0003-deterministic-dispatcher.md)). If the graph is stale or stopped, work continues on the record alone. Nothing that must not be lost is stored only in the graph.
 9. Access rules are enforced by the API, not by the graph database.
 10. **Neo4j Community Edition is the default**, run as a separate managed service ([ADR-0027](0027-modules-and-component-manifest.md)). The node downloads it during setup with its terms shown, or imports it from an offline bundle; it is not linked into the node or shipped inside its binary.

@@ -10,7 +10,7 @@ The repository bounds resources in one sentence each for execution environments 
 
 ## Decision
 
-A **System** area in every client, and in the command line, holds four parts. Each reads the component manifest of [ADR-0027](0027-modules-and-component-manifest.md).
+A **System** area in every client, and in the command line, holds four parts. It belongs to the installation, not to a workspace: in the interface it sits at the app level of the sidebar ([S28](../screens/S28-app-level.md)), and its commands take no workspace argument. Each reads the component manifest of [ADR-0027](0027-modules-and-component-manifest.md).
 
 **Processes** ([specification](../platform/system-processes.md))
 
