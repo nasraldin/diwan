@@ -1,6 +1,6 @@
 # ADR-0031 · Release 1 is the core; the project tools are later modules
 
-**Status:** Proposed — the owner approved this scope on 21 November 2026 ("for the detailed specification, after we finish the core and release 1 we can revisit; the core is what we should have"; scope list approved; web client in release 1 and the iOS app after it accepted). It becomes *Accepted target* when the owner approves this record. It orders work; it cancels nothing that is specified.
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: The owner approved this scope on 21 November 2026 ("for the detailed specification, after we finish the core and release 1 we can revisit; the core is what we should have"; scope list approved; web client in release 1 and the iOS app after it accepted). It orders work; it cancels nothing that is specified.
 
 ## Context
 

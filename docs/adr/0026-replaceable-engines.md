@@ -1,6 +1,6 @@
 # ADR-0026 · The workflow engine and the knowledge graph sit behind interfaces; Neo4j Community by default
 
-**Status:** Proposed — stated by the owner on 21 November 2026 ("Temporal is pluggable, so in future we can replace it"; "for Neo4j we use the open-source version, and a user who has a licence adds it through our licence manager"). It becomes *Accepted target* when the owner approves this record. It extends [ADR-0002](0002-temporal-for-orchestration.md) and [ADR-0017](0017-platform-data-and-orchestration.md); it does not change which products are chosen. Nothing here is built.
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: Stated by the owner on 21 November 2026 ("Temporal is pluggable, so in future we can replace it"; "for Neo4j we use the open-source version, and a user who has a licence adds it through our licence manager"). It extends [ADR-0002](0002-temporal-for-orchestration.md) and [ADR-0017](0017-platform-data-and-orchestration.md); it does not change which products are chosen. Nothing here is built.
 
 ## Context
 

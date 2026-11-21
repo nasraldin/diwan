@@ -6,7 +6,7 @@
 
 **Spec:** [node service](../../platform/node-service.md) (FR-113). Decisions: [ADR-0023](../../adr/0023-headless-node.md), [ADR-0024](../../adr/0024-go-for-the-node.md), [ADR-0025](../../adr/0025-schema-first-api.md), [ADR-0026](../../adr/0026-replaceable-engines.md), [ADR-0031](../../adr/0031-release-1-scope.md). Diagram: [node architecture](../../architecture/node-architecture.md).
 
-**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November. No task is approved and nothing is built. DIW-948 is a decision and goes first; DIW-949–951 are spikes whose results fix three open choices before the port starts.
+**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November; the records it rests on were accepted on 22 November 2026 (DIW-948, done). No implementation task is approved yet and nothing is built. DIW-948 was the decision and went first; DIW-949–951 are spikes whose results fix three open choices before the port starts.
 
 **Architecture:** one Go module produces one binary with three roles. The contract lives in `proto/` and generates every client. PostgreSQL stays the only operational database; Temporal and Neo4j sit behind interfaces. The desktop app becomes a client of the node on its own machine.
 
@@ -180,10 +180,10 @@ Fixed by DIW-952; proposed here so later tasks can name paths.
 
 ## DIW-948: The owner accepts the decision records
 
-**Outcome:** ADR-0023 to ADR-0031 are *Accepted target*, or changed. **Depends on:** nothing. **Size:** S.
+**Outcome:** ADR-0023 to ADR-0031 are *Accepted target*, or changed. **Depends on:** nothing. **Size:** S. **Done on 22 November 2026:** the owner accepted ADR-0023 to ADR-0032 as recommended.
 
-- [ ] **1.** The owner reads the nine records and the six specification pages.
-- [ ] **2.** On acceptance: the statuses change in the records and in the [ADR index](../../adr/README.md); ADR-0001 and ADR-0013 are marked superseded in part in the index (the files are not edited); `AGENTS.md` §7, [03](../../03-architecture.md) and [13](../../13-tech-stack.md) gain the note that the node is moving to Go; FR-113–FR-119 move to Approved.
+- [x] **1.** The owner reads the nine records and the six specification pages.
+- [x] **2.** On acceptance: the statuses change in the records and in the [ADR index](../../adr/README.md); ADR-0001 and ADR-0013 are marked superseded in part in the index (the files are not edited); `AGENTS.md` §7, [03](../../03-architecture.md) and [13](../../13-tech-stack.md) gain the note that the node is moving to Go; FR-113–FR-119 move to Approved.
 
 **Acceptance:** each record carries a status with the owner's decision and its date.
 

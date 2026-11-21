@@ -1,6 +1,6 @@
 # System › Resources
 
-**Status:** Proposed — required by the owner on 21 November 2026 ("the user has full control over everything he runs, so he can size it to the hardware he has, from the first day"); not approved as a specification and not built. Community scope. Requirement FR-116. Decision [ADR-0028](../adr/0028-system-tools.md) (proposed). Tasks DIW-988–989, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md).
+**Status:** Proposed — required by the owner on 21 November 2026 ("the user has full control over everything he runs, so he can size it to the hardware he has, from the first day"); not approved as a specification and not built. Community scope. Requirement FR-116. Decision [ADR-0028](../adr/0028-system-tools.md) (accepted target, 22 November 2026). Tasks DIW-988–989, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md).
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md#one-manifest-four-readers).
 

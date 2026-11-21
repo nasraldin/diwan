@@ -6,7 +6,7 @@
 
 **Spec:** [modules](../../platform/modules.md) (FR-114), [Processes](../../platform/system-processes.md) (FR-115), [Resources](../../platform/system-resources.md) (FR-116), [Licences](../../platform/system-licences.md) (FR-117). Decisions: [ADR-0026](../../adr/0026-replaceable-engines.md), [ADR-0027](../../adr/0027-modules-and-component-manifest.md), [ADR-0028](../../adr/0028-system-tools.md). Diagram: [one manifest, four readers](../../architecture/node-architecture.md#one-manifest-four-readers).
 
-**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November. No task is approved and nothing is built. Every task here needs the Go node of the [migration plan](2026-11-21-go-node-migration.md); the first dependency of each names the task it waits for.
+**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November; the records it rests on were accepted on 22 November 2026 (DIW-948). No implementation task is approved yet and nothing is built. Every task here needs the Go node of the [migration plan](2026-11-21-go-node-migration.md); the first dependency of each names the task it waits for.
 
 **Architecture:** a component registry in the node, fed by manifests; a module host that installs, runs and scopes modules as separate programs; three bundled tool modules built only on the public API; the knowledge graph as a managed service behind an interface.
 

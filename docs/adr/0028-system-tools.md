@@ -1,6 +1,6 @@
 # ADR-0028 · The System area: Processes, Resources and Licences give the user control of everything the node runs
 
-**Status:** Proposed — stated by the owner on 20–21 November 2026 ("a small utility to manage all running processes for our platform, so the user can control them"; "the user has full control over everything he runs, so he can size it to the hardware he has, and this is how it should be from the first day"; "a licence manager, designed for any app we use that has a licence"). The names *System*, *Processes*, *Resources*, *Licences* and *Modules* were accepted on 21 November 2026. It becomes *Accepted target* when the owner approves this record. Nothing here is built.
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: Stated by the owner on 20–21 November 2026 ("a small utility to manage all running processes for our platform, so the user can control them"; "the user has full control over everything he runs, so he can size it to the hardware he has, and this is how it should be from the first day"; "a licence manager, designed for any app we use that has a licence"). The names *System*, *Processes*, *Resources*, *Licences* and *Modules* were accepted on 21 November 2026. Nothing here is built.
 
 ## Context
 

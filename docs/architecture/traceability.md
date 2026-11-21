@@ -66,9 +66,9 @@ The original phases. Each row is specified and not built unless the [snapshot](.
 
 A dash means the feature has no diagram beyond its screen specification: its behaviour is a single surface with no cross-component flow to draw yet. Add one with the task that first gives it such a flow.
 
-## Proposed: headless node, modules and thin shell
+## Accepted target: headless node, modules and thin shell
 
-Proposed on 21 November 2026 with [ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md). Nothing is built; the plan sections give each task's files, interfaces and acceptance cases.
+Proposed on 21 November 2026 and accepted by the owner on 22 November 2026 with [ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md). Nothing is built; the plan sections give each task's files, interfaces and acceptance cases.
 
 | Tasks | Plan | Specification | Components they own | Scope diagram |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Desktop shell: rules and budgets
 
-**Status:** Proposed — the rules were approved by the owner on 21 November 2026; not approved as a specification, and nothing new is built. Community scope. Requirements FR-118 (shell) and FR-119 (the Notch on every system). Decisions [ADR-0029](../adr/0029-thin-desktop-shell.md) and [ADR-0030](../adr/0030-standalone-notch-process.md) (proposed). Tasks DIW-995–1008, in the [desktop shell, Notch and web plan](../superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md). What the window looks like is in [desktop window](desktop-window.md); this page says what the shell may do and how fast it must be.
+**Status:** Proposed — the rules were approved by the owner on 21 November 2026; not approved as a specification, and nothing new is built. Community scope. Requirements FR-118 (shell) and FR-119 (the Notch on every system). Decisions [ADR-0029](../adr/0029-thin-desktop-shell.md) and [ADR-0030](../adr/0030-standalone-notch-process.md) (accepted target, 22 November 2026). Tasks DIW-995–1008, in the [desktop shell, Notch and web plan](../superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md). What the window looks like is in [desktop window](desktop-window.md); this page says what the shell may do and how fast it must be.
 
 **Scope diagram:** [clients, node and runners](../architecture/node-architecture.md#clients-node-and-runners).
 

@@ -1,6 +1,6 @@
 # ADR-0027 · Modules extend the platform, and one manifest describes everything the node manages
 
-**Status:** Proposed — direction stated by the owner on 21 November 2026 ("we build the core features and the most important utilities from the first day; anyone who wants to extend the platform builds his tool or plugin and installs it, he does not rebuild the app") and the names accepted the same day. It becomes *Accepted target* when the owner approves this record. Nothing here is built. It gives the mechanism that [24](../24-extensions-and-distributions.md) left open and builds on [extensions](../platform/extensions.md) (FR-96).
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: Direction stated by the owner on 21 November 2026 ("we build the core features and the most important utilities from the first day; anyone who wants to extend the platform builds his tool or plugin and installs it, he does not rebuild the app") and the names accepted the same day. Nothing here is built. It gives the mechanism that [24](../24-extensions-and-distributions.md) left open and builds on [extensions](../platform/extensions.md) (FR-96).
 
 ## Context
 

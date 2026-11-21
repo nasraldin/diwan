@@ -1,6 +1,6 @@
 # Node architecture (proposed)
 
-> **Status:** proposed, 21 November 2026. Every element here is **planned** and depends on decisions that are not yet accepted: [ADR-0023](../adr/0023-headless-node.md) to [ADR-0031](../adr/0031-release-1-scope.md). Until they are accepted, [containers](containers.md), [deployment](deployment.md) and [target architecture](target-architecture.md) remain the reference; when they are, this page replaces the parts of those pages it contradicts.
+> **Status:** accepted target, 22 November 2026. Every element here is **planned**: the decisions are made ([ADR-0023](../adr/0023-headless-node.md) to [ADR-0031](../adr/0031-release-1-scope.md)) and nothing is built. This page is the target and replaces the parts of [target architecture](target-architecture.md) it contradicts; [containers](containers.md) and [deployment](deployment.md) remain the description of what is built until the ports land.
 >
 > **Level:** C4 level 2 and deployment. **Sources:** the nine records above; [node service](../platform/node-service.md), [modules](../platform/modules.md), [Processes](../platform/system-processes.md), [Resources](../platform/system-resources.md), [Licences](../platform/system-licences.md), [desktop shell](../platform/desktop-shell.md). **Tasks:** DIW-948–1008 ([migration](../superpowers/plans/2026-11-21-go-node-migration.md), [modules and System](../superpowers/plans/2026-11-21-modules-and-system-tools.md), [desktop shell, Notch and web](../superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md)). **Requirements:** FR-113–FR-119.
 

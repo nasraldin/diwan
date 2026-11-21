@@ -1,6 +1,6 @@
 # ADR-0024 · Go for the node; TypeScript for the interface only
 
-**Status:** Proposed — the owner chose Go over Rust and over keeping TypeScript in discussion on 20–21 November 2026. It becomes *Accepted target* when the owner approves this record, and then supersedes [ADR-0001](0001-typescript-monorepo.md) for the server, the runner and the command line. [ADR-0016](0016-community-and-enterprise.md) said it did not authorise another language stack; this record is that authorisation, by the owner. Nothing here is built.
+**Status:** Accepted target · 2026-11-22 (owner, DIW-948: all ten records ADR-0023 to ADR-0032 accepted as recommended). Background: The owner chose Go over Rust and over keeping TypeScript in discussion on 20–21 November 2026. It supersedes [ADR-0001](0001-typescript-monorepo.md) for the server, the runner and the command line. [ADR-0016](0016-community-and-enterprise.md) said it did not authorise another language stack; this record is that authorisation, by the owner. Nothing here is built.
 
 ## Context
 
@@ -36,7 +36,7 @@ The memory difference is small beside what agents, builds and virtual machines u
 
 - Two toolchains in one repository (Go and Node), each with its own lint and test step. The contract between them is generated ([ADR-0025](0025-schema-first-api.md)), so neither side hand-writes the other's types.
 - A personal installation runs the node and PostgreSQL, plus Temporal as a separate program if it cannot be embedded, plus the knowledge graph when it is on ([ADR-0026](0026-replaceable-engines.md)).
-- `packages/contracts`, `packages/policy`, `packages/adapters`, `apps/server`, `apps/runner`, `apps/cli` and `apps/workflows` are retired as their ports land. `AGENTS.md` §7 and [13](../13-tech-stack.md) change when this record is accepted.
+- `packages/contracts`, `packages/policy`, `packages/adapters`, `apps/server`, `apps/runner`, `apps/cli` and `apps/workflows` are retired as their ports land. `AGENTS.md` §7 and [13](../13-tech-stack.md) carry the note since acceptance (22 November 2026) and are rewritten as each port lands.
 - The desktop app no longer needs `node-pty` or an in-process runner, which were ADR-0004's main reasons for Electron; see [ADR-0029](0029-thin-desktop-shell.md).
 - Cross-compiling for Windows on ARM no longer depends on vendored x64 programs for the node itself; PostgreSQL remains a separate program with its own packaging.
 
