@@ -147,14 +147,13 @@ Not designed. It follows with the iOS app after release 1 ([ADR-0031](../adr/003
 **How the frames are built**
 
 - Tabs are the library's Tab; lists are Group Card with Table Header Row and Table Row Generic; states are Status Badge; limits are Inline Field beside Progress; dialogs are Dialog and Modal Shell over the library's scrim.
-- The detail panels and the licence cards are frames made of library parts and tokens. They are not library components yet; if they are kept after review they move into the library.
+- The detail panel, the licence card, the labelled use bar and the permission line are library components: *Detail Panel* and *Permission Line* on the page *Product Patterns*, *Licence Card* and *Labelled Meter* on *Usage & Settings*. Each has LTR and RTL variants and a text property for each language.
 - Figures with units inside Arabic text are wrapped in directional isolates so that `12 GB` keeps its order.
 
 **Library changes published for these screens** (*Design System*, 2026-11-21): Status Badge gained Starting, Unhealthy, Stopping and Stopped; the Sidebar gained the App level, where *System* sits ([S28](S28-app-level.md)).
 
 **Open, still part of DIW-995**
 
-- **The App Shell is not republished.** The library holds twelve unpublished changes that are not part of this task (among them App Shell, Web Shell, Nav Item and one colour variable). Until the App Shell is published, each frame here replaces the shell's nested Sidebar with the published App-level one.
-- **Shared parts are not library components yet.** The detail panel, the licence card, the labelled use bar and the permission line are used on several screens and must move into the library, on the pages they belong to, before these frames are final.
+- The App Shell is published and current; each frame sets its nested Sidebar to `Level=App`.
 - **States not drawn yet:** disabling a core service and force stop (confirmations), leftovers found, a read-only member, an empty group; a total above the hardware and the hardware-changed banner; the online-check question and the page with nothing to license; install steps Fetch, Approve and Installed, an update review, Lockdown, a view that lacks a language or mode, and a changed file refused.
 - **Web: not drawn.** The Web file has no Settings or Usage page yet either; the System pages need their own layouts at 1440, 1024, 768 and 390.

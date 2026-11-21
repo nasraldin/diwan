@@ -1070,16 +1070,16 @@ Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0
 - Sidebar: the *System* item before *Settings* in the four workspace variants.
 - Accepted in *Desktop App* (Status Badge) and in *Web* (Sidebar).
 
-**Not published, and why.** The publish dialog listed fifteen changes. Twelve were not made by this task: one colour variable (`chat/bubble-agent`) and App Shell, Web Shell, Machine Details, Task Card, Chat Bubble, iOS/Compact Row, iPad Shell, iPad/Sidebar, Nav Item, Settings Modal and Table Row. They were left unpublished. One consequence: the App Shell that is published still nests the older Sidebar, so the new frames swap the nested Sidebar for the published one. When the owner of those changes publishes the App Shell, the swap is no longer needed.
+**Second and third publishes, 2026-11-21.** With the owner's go-ahead the pending changes went out together with the new shared parts: *Update Sidebar, App Shell, shared parts — Arabic brand name at the App level; new Detail Panel, Permission Line, Labelled Meter, Licence Card; pending shell, chat and settings changes* (17 changes, no "Invalid assets" section), then *Update Detail Panel — content area is a slot*. Accepted in *Desktop App* (Color, Nav Item) and *Web* (Sidebar, Web Shell, Task Card, Nav Item). The twelve pending changes that were not made by this task are therefore published; nobody has compared the screens that use them before and after.
 
-**No new library component was needed.** The detail panels, licence cards and permission lists are frames of library parts and tokens. If they survive review they become components.
+**Shared parts are in the library.** Detail Panel and Permission Line (page *Product Patterns*), Licence Card and Labelled Meter (page *Usage & Settings*). On page `11 · System (S26)` 8 detail panels, 48 licence cards, 8 meters and the permission lines are instances of them. A slot is made through the API by adding a property of type `SLOT` and setting `slotContentId` on the layer; a cloned slot layer becomes a plain frame.
 
 **Still to do for DIW-995**
 
 - **Decided 2026-11-21:** *System* is at the app level, with Workspaces, Members, Machines, Usage and Settings ([S28](../screens/S28-app-level.md)). The Sidebar's `Level=App` is published (*Update Sidebar — App level (Workspaces, System, Members, Machines, Usage, Settings); System removed from the workspace level*) and accepted in *Web*; the 72 shell frames of S26 and S27 use it.
-- Move the shared parts into the library, each on its page: the detail panel, the licence card, the labelled use bar and the permission line. The owner asked for this on 21 November; it is not done.
 - Draw the app-level pages that do not exist: Workspaces, Machines, Usage for the installation, and Settings at Global scope.
-- Library, not yet published: the Arabic brand name in the right-to-left App-level Sidebar (bound to `brand/name-arabic`). The frames carry the same binding as an override until it is.
+- Check the screens that use the twelve changes published on 21 November that this task did not make (App Shell, Web Shell, Nav Item, Chat Bubble, Settings Modal and others).
+- Detail Panel: give the content area a 12 gap in the library (the frames set it themselves).
 - The states listed as not drawn in S26 and S27.
 - Web, at 1440, 1024, 768 and 390. The Web file has no Settings or Usage page yet.
 - Remove the page `zz · build kit (temporary)` from *Desktop App* when the drawing is finished. It holds the helper code that built these frames, in one text layer, and nothing else.
