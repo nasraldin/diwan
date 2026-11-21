@@ -778,7 +778,7 @@ PR #49 merged on 11 November 2026. A follow-up audit of `main` the next day chec
 
 ### Found by the Phase 1 realignment (12 November 2026)
 
-Each Phase 1 task is being checked against the current documents, one pull request per task. These findings fall outside the task that found them. Like the rows above, they are **Proposed**: none is approved, and none is scheduled.
+Each Phase 1 task is being checked against the current documents, one pull request per task. These findings fall outside the task that found them. The checks of DIW-107, DIW-108 and DIW-109 confirmed findings inside those tasks that were never applied; they are kept in [the realignment findings](superpowers/plans/2026-11-12-phase-1-realignment-findings.md) for the Go port of the supervisor, the runner and the claude-code adapter. Like the rows above, they are **Proposed**: none is approved, and none is scheduled.
 
 | Key | Status | Task | Why | Size |
 |---|---|---|---|---|
