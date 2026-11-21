@@ -116,7 +116,7 @@ The colour names above (iris, teal, rose, plum) are the palette the Figma librar
 
 ## Design source
 
-Figma *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), unpublished. Node ids and variant counts are in [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026).
+Figma *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), published on 17 November 2026. The assembled window is the *App Shell* part, and every desktop screen is an instance of it: [app shells](app-shells.md). Node ids and variant counts are in [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026).
 
 - Page **App Shell**: section *Desktop window* `563:2919` (Window Controls, Tray Menu, the shortcut map, the window rule and 20 example windows: icon and text, icon only, wallpaper backdrop, sidebar collapsed, full screen, each in English and Arabic, light and dark; the same section holds 60 more for [shell panels](shell-panels.md#design-source)) and section *Window Backdrop* `606:7092`.
 - Page **Foundations · Themes & accents**: section *Appearance controls* `610:2036` (Theme Card, Accent Swatch, Backdrop Card and four assembled Appearance panels).

@@ -155,8 +155,14 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [Integrations, sync and migration](docs/platform/integrations-sync-and-migration.md) | Connectors, two-way sync, conflict handling and full migration |
 | — | [Documents, files and artifacts](docs/platform/documents-and-artifacts.md) | Editors, viewers, office tools and portable artifacts |
 | — | [Desktop window](docs/platform/desktop-window.md) | Proposed: one window design on every desktop OS, toolbar labels and the window backdrop |
+| — | [App shells](docs/platform/app-shells.md) | Proposed: every screen is one shell plus its content; the product name and the assistant's name each live in one place |
 | — | [Shell panels](docs/platform/shell-panels.md) | Proposed: the notifications panel and the side workspace (browser, terminal, changes and more beside the page) |
 | — | [Project navigation](docs/platform/project-navigation.md) | Proposed: the sidebar becomes a project's navigation, with DevOps, Security, Quality and SEO as project sections |
+| — | [Node service](docs/platform/node-service.md) | Proposed: the system as one headless program with server, runner and command-line roles |
+| — | [Modules](docs/platform/modules.md) | Proposed: extending the platform with tools, providers and services through one manifest |
+| — | [System: Processes](docs/platform/system-processes.md), [Resources](docs/platform/system-resources.md), [Licences](docs/platform/system-licences.md) | Proposed: see, size and license everything the platform runs |
+| — | [Project tools](docs/platform/project-tools.md) | Proposed: Database, Design, DevOps, Security and SEO as tool modules after release 1 |
+| — | [Desktop shell](docs/platform/desktop-shell.md) | Proposed: what the desktop app may contain, its budgets, and the Notch as its own process |
 | — | [Glossary (EN / AR)](docs/glossary.md) | One name for every concept, in both languages |
 | — | [Architecture decisions](docs/adr/README.md) | ADRs: why we chose what we chose |
 | — | [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repository |

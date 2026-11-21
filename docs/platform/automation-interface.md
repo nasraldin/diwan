@@ -2,6 +2,8 @@
 
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G10); not implemented. Community scope. Requirement FR-106. Tasks DIW-854–857, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
 
+> **Proposed change, 21 November 2026:** [ADR-0023](../adr/0023-headless-node.md) proposes that the command line covers every API method, checked by the build, instead of the subset described here ([node service](node-service.md#command-line)).
+
 **Scope diagram:** [how a script reaches diwan](#how-a-script-reaches-diwan) below; access tokens are a new credential on boundary B2 of the [trust boundaries](../architecture/security.md).
 
 ## Purpose

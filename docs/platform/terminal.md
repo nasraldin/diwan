@@ -2,6 +2,8 @@
 
 **Status:** approved in direction by the owner on 11 November 2026; not implemented beyond the read-only run transcript. Community scope. Requirement FR-107. Tasks DIW-860–872, in the [implementation plan](../superpowers/plans/2026-11-11-terminal.md). The open decisions at the end are settled in each task before code.
 
+> **Proposed change, 21 November 2026:** [ADR-0023](../adr/0023-headless-node.md) proposes that terminals belong to the runner and keep running when a client closes, which would replace the open decision here that closing the app ends its terminals.
+
 **Scope diagram:** [where a terminal runs](#where-a-terminal-runs) below; the shell runs on the [runner](../architecture/components.md#runner-appsrunner) and travels on the [runner connection](../architecture/lifecycles.md#runner-connection-built).
 
 ## Purpose

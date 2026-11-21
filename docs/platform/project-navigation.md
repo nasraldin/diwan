@@ -38,6 +38,10 @@ Five tabs across the top was the 11 November answer. The owner now wants more se
 
 A second column beside the sidebar was considered and not chosen: it takes width from every page and from the side workspace ([shell panels](shell-panels.md)).
 
+## The app level above the workspace
+
+Decided by the owner on 21 November 2026: the sidebar has **three** levels, not two. Above the workspace level sits the **app level**, for the pages that belong to the whole installation: Workspaces, System, Members, Machines, Usage and Settings. It is reached from the workspace switcher at the top of the sidebar, and it replaces the workspace level in the same panel, as the project level does below. [S28](../screens/S28-app-level.md) specifies it; where this page says "both levels" it means the workspace and the project levels, and the same rules (one navigation landmark, the level announced on change, deep links opening the right level) apply to all three.
+
 ## The project sidebar
 
 Opening a project (from the sidebar's project list, a breadcrumb, a notification or a link) changes the sidebar from the workspace level to the project level. Same panel, same width (272 expanded, 72 collapsed), same window controls, toggle, Machines and account rows.
@@ -49,7 +53,7 @@ From the top:
 | **Back row** | An arrow and the workspace's name. Returns to the workspace level, on the view that was open before |
 | **Project** | The project's initial, name and one line of status (runs in progress, workspace). It is also the project switcher: its menu lists the workspace's other projects |
 | **Sections** | The list below, in groups |
-| Machines, account | Unchanged |
+| Machines, account | Unchanged. The Machines row is a menu of the machines; the Machines page itself is at the app level ([S28](../screens/S28-app-level.md)) |
 
 ### Sections
 
@@ -145,6 +149,10 @@ Stated by the owner on 16 November 2026:
 1. The project needs its own navigation in the sidebar.
 2. DevOps, Security and SEO are wanted as sections; the recommendation that they belong to each project, with roll-ups at the workspace, was approved ("go ahead").
 3. No *Other* item.
+
+Stated by the owner on 21 November 2026:
+
+4. Pages that do not belong to one workspace are not drawn inside a workspace. System is in the app's own sidebar, at a third level above the workspace ([S28](../screens/S28-app-level.md)).
 
 ## Open
 

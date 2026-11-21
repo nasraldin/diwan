@@ -859,4 +859,143 @@ On 16 November 2026 the owner stated that the product name is not final and must
 | DIW-922 | Proposed | System identifiers (product name, app id, URL scheme, data folder, database, Temporal, Keychain) read from the brand configuration | 918 | M |
 | DIW-923 | Proposed | Strings interpolate `{brand}`; feature terms in the glossary lose the name | 918 | M |
 | DIW-924 | Proposed | Governance check that fails on the name outside the brand configuration and documents; document file names; the rule in AGENTS.md and 16 §6 | 919–923 | S |
+| DIW-925 | Proposed (design); mostly done in Figma on 17 November 2026 ([handoff](design/HANDOFF.md#app-shells-shared-names-and-the-file-conversion-2026-11-17)): the name is one Brand variable, no label or sentence types it in any of the eight files. Left for when the name is chosen: the brand-story prose (20 text blocks), the files' own names, and setting the variable | When the name is chosen: the brand-name variables, the text layers that contain the name in a sentence, the brand pages and the other Figma files | — | S |
+
+### App shells and shared names (17 November 2026)
+
+On 17 November 2026 the owner asked for one design system that every Figma file points to: the desktop shell in the library is the truth for every desktop screen, every shared part is used in every file so a library change reaches all of them, the product name is typed nowhere, and the assistant takes the name of the character the owner picks (default Robot). The design is done and published: three shells (App Shell, Web Shell, Setup Panel), one Brand variable collection, platform logos, and every working screen of the Desktop App, Web and iOS & iPadOS files converted. [Specification](platform/app-shells.md), [plan](superpowers/plans/2026-11-17-app-shells-and-names.md), [design handoff](design/HANDOFF.md#app-shells-shared-names-and-the-file-conversion-2026-11-17). On 18 November 2026 the rest followed: phone and tablet shells, shells for dialogs, sheets and panels, charts that take real data, and every screen of the three product files rebuilt from library parts (DIW-942–947). **Every code row is Proposed; nothing is built.**
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-932 | Proposed (decision) | Settle: each character's name in English and Arabic, whether the owner can type a name, `glossary.assistant` as "Assistant", the Web Shell's toolbar buttons at 768 and 390, where the character art lives | — | S |
+| DIW-933 | Proposed | The assistant's name comes from the character: character ids in `packages/contracts`, `character.*.name` and an `{assistant}` placeholder in the catalogs, `glossary.askDiwan` removed | 932; 923 | M |
+| DIW-934 | Proposed | `AppShell` owns the window (sidebar expanded, collapsed or none; backdrop; toolbar); every desktop page renders content only | 893, 901, 935 | M |
+| DIW-935 | Proposed | `Sidebar` in `packages/ui`: window controls on or off | — | S |
+| DIW-936 | Proposed | `SetupPanel` in `packages/ui` for first run and setup: four counted stages, six rows, Language listed and not counted; both layouts use it | 934 | M |
+| DIW-937 | Proposed | Logos that read the brand configuration: `Wordmark`, `Lockup`, `PlatformLogo` (desktop, web, iOS, iPadOS, Android; inline, stacked) | 918 | S |
+| DIW-938 | Proposed | `WebShell` in the web client: 1440, 1024, 768, 390; no window controls; the assistant panel docked on the trailing edge | 503, 882, 935 | M |
+| DIW-939 | Proposed | Small parts that changed in the library: the checklist row's optional third-party mark (off by default), `AssistantAvatar` in place of `DiwanAvatar`, the scan viewfinder on iOS | 112, 204, 303 | S |
+| DIW-940 | Proposed (design) | Design follow-ups: the Web file takes the library update, Web Shell buttons at 768 and 390, App Shell boards with the project level, the iOS kit audit, the Desktop Archive, the Arabic read-through | 932 | M |
+| DIW-941 | Proposed | A lint or governance check that a page never imports the sidebar, toolbar, backdrop or window controls | 934; 938 | S |
+| DIW-942 | Done (decision, 18 November 2026): the owner chose Readex Pro for both languages and IBM Plex Mono for code. Recorded in [docs/12 §3](12-design-system-and-brand.md#3-typography) and `AGENTS.md` §7 | Typography: the published library uses Readex Pro for both languages and IBM Plex Mono for code; the code says Geist and Geist Mono. Decide which is right and record it | — | S |
+| DIW-943 | Proposed | Typography in code follows DIW-942 (Readex Pro, IBM Plex Mono replace Geist, Geist Mono): tokens, font files and their licences, font loading, the Arabic-never-in-mono rule (Arabic running text in the sans face; Latin identifiers and numerals isolated in mono), snapshots | 942, 919 | M |
+| DIW-944 | Proposed | Surface shells in `packages/ui`: `ModalShell` (sizes, eyebrow, hugging content, scrim), `SideSheetShell`, `SidePanelShell`, `SettingsModal` with a content slot and Back; every dialog, sheet and panel in the desktop renderer uses them | 934 | M |
+| DIW-945 | Proposed | One height per button size in both languages, close as the icon button, a single focus ring that follows its card, scrim and always-dark tokens exported and used; a test that an Arabic label does not change a button's height | 919 | S |
+| DIW-946 | Proposed | Charts take real data: points, ticks, labels, bar values, donut segments, up to six series; the card mirrors in Arabic and the time axis does not | 919 | M |
+| DIW-947 | Proposed | `IPhoneShell` and `IPadShell` in the iOS app (large, inline or no navigation bar; tab bar, composer or none; sidebar expanded, collapsed or none; SE without the home indicator), with content in the shell's slot | 303 | M |
+
 | DIW-925 | Proposed (design) | When the name is chosen: the brand-name variables, the text layers that contain the name in a sentence, the brand pages and the other Figma files | — | S |
+
+### Headless node, Go core and one API (21 November 2026)
+
+On 20–21 November 2026 the owner decided that the system must run fully without any interface, with every client a way to reach it and the command line able to do whatever the interface can; that the server, runner and command line are rewritten in Go as one program; and that one schema-first API serves every client. Nothing is released, so the rework is done now. [ADR-0023](adr/0023-headless-node.md)–[ADR-0026](adr/0026-replaceable-engines.md) and [ADR-0031](adr/0031-release-1-scope.md) (proposed), [node service](platform/node-service.md), [plan](superpowers/plans/2026-11-21-go-node-migration.md). The plan lists what happens to each built part and which existing tasks continue inside the node. **Every row is Proposed until the owner approves the records (DIW-948).** Until DIW-975 lands, the built system keeps working as it does today.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-948 | Proposed (decision) | The owner accepts or changes ADR-0023 to ADR-0032; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
+| DIW-949 | Proposed | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
+| DIW-950 | Proposed | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
+| DIW-951 | Proposed | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
+| DIW-952 | Proposed | Go toolchain, repository layout, lint, tests, vulnerability check and Sonar in `pnpm verify` and CI | 948 | M |
+| DIW-953 | Proposed | `proto/` as the one contract: lint, breaking-change check, generated Go, TypeScript and Swift, OpenAPI as an output | 950, 952 | M |
+| DIW-954 | Proposed | Entities, events and validation keys in the schema, with parity tests against `packages/contracts`; users, memberships and roles | 953 | M |
+| DIW-955 | Proposed | Database layer and migrations in Go: tables of `0000`–`0006` plus users and memberships; forward-only, locked | 952, 954 | M |
+| DIW-956 | Proposed | Identity, sessions and devices; invitations and roles | 955 | M |
+| DIW-957 | Proposed | Passkeys, two-step codes and recovery codes | 956 | M |
+| DIW-958 | Proposed | API core: Connect handlers, stable errors, rate limits, host and origin checks; every method has an authorisation rule | 954, 956 | M |
+| DIW-959 | Proposed | Event log and stream: append, replay, resume, across several API copies | 955, 958 | M |
+| DIW-960 | Proposed | Runner channel and hub, safe for several API copies: connection registry and forwarding | 959 | M |
+| DIW-961 | Proposed | Runner role: identity, keystore, outbox, reconnect, enrolment | 960 | M |
+| DIW-962 | Proposed | Runner: worktrees, hardened Git, scan and redaction, with Go Semgrep rules | 961 | M |
+| DIW-963 | Proposed | Adapter contract with its harness, and the Claude Code adapter | 962 | M |
+| DIW-964 | Proposed | Codex adapter | 963 | S |
+| DIW-965 | Proposed | Runs: store, projection, reconcile, pause and resume | 960, 963 | M |
+| DIW-966 | Proposed | Workspaces and usage | 958 | S |
+| DIW-967 | Proposed | Policy engine ported with its vectors and called on every gated method (carries P03) | 958 | M |
+| DIW-968 | Proposed | Workflow interface, Temporal implementation and the conformance suite | 949, 955 | M |
+| DIW-969 | Proposed | Supervisor: managed services, records, locks and logs, with services outliving every client | 949, 955 | M |
+| DIW-970 | Proposed | Service installation, start at login, upgrade with rollback and removal on macOS, Linux and Windows | 969 | M |
+| DIW-971 | Proposed | Command line generated from the schema, the parity check, offline commands (widens DIW-856) | 958 | M |
+| DIW-972 | Proposed | MCP server generated from the schema | 971 | M |
+| DIW-973 | Proposed | Local socket and named pipe for clients on the same machine | 969 | S |
+| DIW-974 | Proposed | Compose deployment, backup and restore on the Go image | 970 | M |
+| DIW-975 | Proposed | The desktop app uses the node on its own machine; the embedded control plane is removed | 957, 965, 970, 973 | M |
+| DIW-976 | Proposed | The desktop main process uses the generated client; session and stream code removed | 975 | M |
+| DIW-977 | Proposed | Retire the TypeScript server, runner, contracts, policy and adapters; documents and diagrams describe what exists | 964, 966, 967, 974, 976 | S |
+| DIW-978 | Proposed | Kubernetes installation with several API copies | 960, 974 | M |
+
+### Modules and the System area (21 November 2026)
+
+The owner asked for a platform that others can extend without rebuilding it, and for full control of everything it runs: a process manager, sizes the user can change, and a licence manager for any licensed component. One manifest describes every managed component and all four read it. [ADR-0027](adr/0027-modules-and-component-manifest.md), [ADR-0028](adr/0028-system-tools.md) (proposed), [modules](platform/modules.md), [Processes](platform/system-processes.md), [Resources](platform/system-resources.md), [Licences](platform/system-licences.md), [plan](superpowers/plans/2026-11-21-modules-and-system-tools.md). Every row is Proposed and waits for the Go node.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-979 | Proposed | Component manifest and registry | 969 | M |
+| DIW-980 | Proposed | Module host: stage, review, pin, run as a separate program with a scoped token | 979 | M |
+| DIW-981 | Proposed | Module permissions in the policy catalogue; `module.install`; Lockdown | 967, 980 | S |
+| DIW-982 | Proposed | Module views in isolated frames, on desktop and web | 981 | M |
+| DIW-983 | Proposed | Module commands, API namespace and tools for agents | 981 | M |
+| DIW-984 | Proposed | Extension points the project tools will need: project section, findings to work items, graph links, schedules, per-project switch | 983 | M |
+| DIW-985 | Proposed | Managed services as components: PostgreSQL, the workflow engine, Neo4j, the artifact store; terms shown, checksums, offline bundle | 979 | M |
+| DIW-986 | Proposed | Processes: registry, measurements, actions, offline command line, leftover clean-up | 979 | M |
+| DIW-987 | Proposed | Processes views | 982, 986, 995 | S |
+| DIW-988 | Proposed | Resources: profiles, proposal from hardware, validation, enforcement per system | 985 | M |
+| DIW-989 | Proposed | Resources views | 982, 988, 995 | S |
+| DIW-990 | Proposed | Licences: slots, sealed store, apply, expiry; Neo4j edition change; the platform's own slot | 985 | M |
+| DIW-991 | Proposed | Licences views | 982, 990, 995 | S |
+| DIW-992 | Proposed | Knowledge graph interface and Neo4j implementation, rebuilt from the event log (the store for P28–P30) | 951, 985 | M |
+| DIW-993 | Proposed | Module SDKs for Go and TypeScript, a template and a guide | 983 | M |
+| DIW-994 | Proposed | Modules view with the review step | 982, 995 | S |
+
+### Desktop shell, the Notch and the web client (21 November 2026)
+
+Electron stays, as a thin shell held to written rules and measured budgets; the Notch becomes its own process with one interface on every desktop system; the web client is in release 1 and the iOS app follows it. [ADR-0029](adr/0029-thin-desktop-shell.md), [ADR-0030](adr/0030-standalone-notch-process.md), [ADR-0031](adr/0031-release-1-scope.md) (proposed), [desktop shell](platform/desktop-shell.md), [plan](superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md). DIW-995 is design work and can start at once.
+
+| Key | Status | Task | Depends on | Size |
+|---|---|---|---|---|
+| DIW-995 | Proposed (design) | Designs for release 1: the System area, module review, node status, several users, the window-closed state, first run with the service; desktop and web, both languages, both modes | — | M |
+| DIW-996 | Proposed | Shell boundary: allowed imports of the main process; the page is destroyed when the window closes | 976 | S |
+| DIW-997 | Proposed | Start-up: one-file main bundle, screens and heavy tools on demand | 996 | M |
+| DIW-998 | Proposed | Page performance: virtualised lists, bounded events, one update per frame, workers, the blur rule | 996 | M |
+| DIW-999 | Proposed | Long sessions: memory reload, crash recovery, suspended browser tabs | 996 | S |
+| DIW-1000 | Proposed | Security additions: navigation and new windows blocked, update verification, supported Electron versions, refusal tests on three systems | 976 | M |
+| DIW-1001 | Proposed | Budgets measured and enforced in CI; first values written into the specification | 997, 998, 999 | M |
+| DIW-1002 | Proposed | The Notch as its own process, started by the node (macOS) | 976 | M |
+| DIW-1003 | Proposed | The Notch on Windows | 1002 | M |
+| DIW-1004 | Proposed | The Notch on Linux | 1002 | M |
+| DIW-1005 | Proposed | The Notch gate: idle and memory on three systems | 1003, 1004 | S |
+| DIW-1006 | Proposed | Web client for release 1, served by the node (delivers DIW-503, settles DIW-882) | 958, 995 | M |
+| DIW-1007 | Proposed | Node status, start and stop in the tray and Settings | 975, 995 | S |
+| DIW-1008 | Proposed | First run with the node as a service | 970, 995 | M |
+| DIW-1009 | Proposed (design) | The Settings page in the Web file: every section of [S09](screens/S09-settings.md) at 1440, 1024, 768 and 390, at workspace scope and at Global scope for the app level ([S28](screens/S28-app-level.md)); *System* is already drawn | 995 | M |
+
+### Release 1 and what waits (21 November 2026)
+
+[ADR-0031](adr/0031-release-1-scope.md) (proposed) sets release 1 as the core: the node, the API and its clients, users and policy, workspaces to approvals, workflows and the knowledge graph, modules and the System area, the desktop shell, the Notch and the web client. The iOS app follows release 1. Database, Design, DevOps, Security and SEO become first-party tool modules after it, and their specifications are revisited then; the implementation tasks of their existing specifications (Database Studio, project security DIW-817–820, operations DIW-832–836, design handoff DIW-848–850, the SEO specification DIW-916 and the delivery tasks of the platform plan) wait for release 1; design tasks already in progress (DIW-816, DIW-831) are unaffected. No task status is changed by this section.
+
+If DIW-948 is accepted, the order in [What to build next](#what-to-build-next) is revised in that task: work that changes the server, the runner or the contract continues in the Go node after its port, and interface-only work continues as it is.
+
+### Open and deferred items from the 21 November direction
+
+An index, so none is forgotten. Each item's home is the linked page; this table restates nothing.
+
+| Item | Settled by | Home |
+|---|---|---|
+| Temporal inside the node on one machine, or a separate program | DIW-949 | [ADR-0026](adr/0026-replaceable-engines.md) |
+| The event stream on the schema's streaming method, or on WebSocket | DIW-950 | [ADR-0025](adr/0025-schema-first-api.md) |
+| Neo4j default size, start on demand, and reading a store after a licence ends | DIW-951 | [ADR-0026](adr/0026-replaceable-engines.md) |
+| Licence review of how Neo4j is distributed | P01 | [ADR-0026](adr/0026-replaceable-engines.md) |
+| The embeddings store | Already open | [target architecture](architecture/target-architecture.md) |
+| The service's default scope on Windows and Linux | DIW-970 | [node service](platform/node-service.md#open-decisions) |
+| The permission vocabulary for modules; whether views may load remote content | DIW-981 | [modules](platform/modules.md#open-decisions) |
+| A registry of modules hosted by the project | Later, optional | [modules](platform/modules.md#open-decisions) |
+| How much history a process row keeps; stopping a process on another machine | DIW-986 | [Processes](platform/system-processes.md#open-decisions) |
+| Default size rules per component; a per-project share of concurrency | DIW-988 | [Resources](platform/system-resources.md#open-decisions) |
+| Several licences for one component; central distribution in Enterprise | DIW-990 | [Licences](platform/system-licences.md#open-decisions) |
+| The budget values; the cap on live browser tabs | DIW-1001 | [desktop shell](platform/desktop-shell.md#open-decisions) |
+| The Notch gate on each system | DIW-1005 | [ADR-0030](adr/0030-standalone-notch-process.md) |
+| Where System sits in the navigation | Decided 21 November 2026: the app level | [S28](screens/S28-app-level.md) |
+| The specification of each project tool; Design scope; the SEO specification; the order the tools are built in | After release 1 | [project tools](platform/project-tools.md#decided-to-revisit-after-release-1) |
+| The iOS app | After release 1 | [ADR-0031](adr/0031-release-1-scope.md) |
+| Android | On hold | [ADR-0010](adr/0010-ipad-and-android.md) |
+| A lighter desktop shell | When one offers per-view sessions and reliable transparency and blur on Linux | [ADR-0029](adr/0029-thin-desktop-shell.md#when-to-look-again) |

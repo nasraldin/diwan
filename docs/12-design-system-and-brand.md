@@ -14,6 +14,8 @@
 
 Product files **only** use library components and variables. A new pattern is added to the library first.
 
+Since 17 November 2026 a screen in a product file is one shell instance from the library (App Shell, Web Shell or Setup Panel) with only its own content on top, and the product name and the assistant's name are each one variable in the library: [app shells](platform/app-shells.md).
+
 Mockups and device chrome never go into the Design System. Put a screen into a device by making the screen a component of the device's display size and swapping the device's `Screen` property; do not stretch devices. The MacBook matches the Notch file geometry (display 1336×836 at 52, 36; camera housing 184×20); hide the camera housing when a Notch surface is drawn on top.
 
 ## 2. Tokens
@@ -51,9 +53,11 @@ A new variable needs both names before the export; the generator fails without t
 
 | Use | Font | Notes |
 |---|---|---|
-| English UI | **Geist** | Regular, Medium, SemiBold, Bold |
+| English UI | **Readex Pro** | Regular, Medium, SemiBold, Bold |
 | Arabic UI | **Readex Pro** | Same weight names; taller line heights; letter-spacing 0 |
-| Code, IDs, costs, logs | **Geist Mono** | Always LTR |
+| Code, IDs, costs, logs | **IBM Plex Mono** | Always LTR. Latin and numerals only: it has no Arabic glyphs, so Arabic running text is never set in it; identifiers and amounts inside Arabic text are isolated and may be mono |
+
+**Decided by the owner on 18 November 2026** (DIW-942): one sans family for both languages, Readex Pro, and IBM Plex Mono for code. This replaces Geist and Geist Mono, which the library used until the redesign. The published Figma library already uses the new fonts. **The code does not yet:** `packages/tokens` and the apps still ship Geist and Geist Mono until DIW-943 changes them. Older sections of this document and earlier design evidence name Geist because that was true when they were written.
 
 Text styles: Display, Title/L/M/S, Body/M(+Strong), Body/S(+Strong), Caption(+Strong), Overline, Mono/M, Mono/S, and iOS sizes (Large Title … Caption). Switching the Language mode re-types every style.
 
