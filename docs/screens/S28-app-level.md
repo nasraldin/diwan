@@ -61,4 +61,4 @@ File *Desktop App*, page `13 · App level (S28)` (`853:10781`), section `853:107
 **Open**
 
 - States of these three pages (empty, a paused workspace's actions, a machine being added, a limit reached) are not drawn.
-- Web is not drawn.
+- **Web: drawn.** File *Web*, page `09 · App level (S28)` (`394:71`), sections 1440 `394:72`, 1024 `394:79`, 768 `394:86`, 390 `394:93`; three rows each (Workspaces, Machines, Usage), 48 frames.

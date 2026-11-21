@@ -24,7 +24,7 @@ Branch `docs/DIW-948-headless-node-and-go-core`. Documents only; no code, config
 
 1. DIW-948: the owner reads and accepts or changes the nine records.
 2. DIW-949, DIW-950 and DIW-951: the three spikes, which can run in parallel.
-3. DIW-995: the web screens (desktop is drawn with its states).
+3. DIW-995: what is left on the web (listed in `docs/design/HANDOFF.md`); desktop is drawn with its states and 448 web frames are drawn.
 
 ## Decisions taken while writing
 
