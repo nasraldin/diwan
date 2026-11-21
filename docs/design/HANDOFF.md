@@ -1061,7 +1061,7 @@ The owner asked that routine Design System publishes be done by the agent throug
 
 Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md), proposed). Specifications: [S26](../screens/S26-system.md) and [S27](../screens/S27-system-status-and-members.md).
 
-**Status: desktop drawn; web not drawn.** 92 desktop frames on two new pages of *Desktop App*: `11 · System (S26)` (10 rows) and `12 · System status & members (S27)` (13 rows), each row in EN·Light · EN·Dark · AR·Light · AR·Dark. Frame maps are in [S26](../screens/S26-system.md#design) and [S27](../screens/S27-system-status-and-members.md#design).
+**Status: desktop drawn; web not drawn.** 188 desktop frames on three new pages of *Desktop App*: `11 · System (S26)` (26 rows), `12 · System status & members (S27)` (18 rows) and `13 · App level (S28)` (3 rows), each row in EN·Light · EN·Dark · AR·Light · AR·Dark. Frame maps are in [S26](../screens/S26-system.md#design), [S27](../screens/S27-system-status-and-members.md#design) and [S28](../screens/S28-app-level.md#design).
 
 **Library (*Design System*), published 2026-11-21** with the description *Update Status Badge, Tray Menu, Sidebar — system statuses (Starting, Unhealthy, Stopping, Stopped), tray Running/Stopped states with Processes and Stop/Start the system, System nav item*:
 
@@ -1076,10 +1076,17 @@ Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0
 
 **Still to do for DIW-995**
 
-- **Decided 2026-11-21:** *System* is at the app level, with Workspaces, Members, Machines, Usage and Settings ([S28](../screens/S28-app-level.md)). The Sidebar's `Level=App` is published (*Update Sidebar — App level (Workspaces, System, Members, Machines, Usage, Settings); System removed from the workspace level*) and accepted in *Web*; the 72 shell frames of S26 and S27 use it.
-- Draw the app-level pages that do not exist: Workspaces, Machines, Usage for the installation, and Settings at Global scope.
-- Check the screens that use the twelve changes published on 21 November that this task did not make (App Shell, Web Shell, Nav Item, Chat Bubble, Settings Modal and others).
-- Detail Panel: give the content area a 12 gap in the library (the frames set it themselves).
-- The states listed as not drawn in S26 and S27.
-- Web, at 1440, 1024, 768 and 390. The Web file has no Settings or Usage page yet.
-- Remove the page `zz · build kit (temporary)` from *Desktop App* when the drawing is finished. It holds the helper code that built these frames, in one text layer, and nothing else.
+- **Web**, at 1440, 1024, 768 and 390, for S26, S27 and S28. The Web file has no Settings or Usage page yet.
+- States of Workspaces, Machines and Usage ([S28](../screens/S28-app-level.md#design)).
+- Compare the screens that use the twelve changes published on 21 November that this task did not make (App Shell, Web Shell, Nav Item, Chat Bubble, Settings Modal and others) with how they looked before.
+- Detail Panel: give the content area a 12 gap in the library and publish; the eight instances set it themselves until then.
+
+**Found and fixed on 21 November**
+
+- Breadcrumbs at the app level showed a leading separator in left-to-right frames; a separator now shows only between two visible levels (168 frames).
+- Sidebar items kept old labels after the level was swapped; labels and icons were reset from the component.
+- Table name columns collapsed when the last column hugged; the menu column is 80 wide on the app-level tables.
+- Figures with units reversed inside Arabic text; they are wrapped in directional isolates.
+- Content that ran past the frame on Settings › System, the leftovers and read-only states, and the Arabic member detail.
+- The temporary helper page in *Desktop App* is removed.
+- Layers inside a slot are not found by a search right after a frame is copied; read them through the slot's own children.

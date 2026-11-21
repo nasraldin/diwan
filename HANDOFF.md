@@ -11,7 +11,7 @@ Branch `docs/DIW-948-headless-node-and-go-core`. Documents only; no code, config
 - A page that keeps what was agreed about the five project tools (`docs/platform/project-tools.md`), two screen specifications for the release 1 surfaces (`docs/screens/S26`, `S27`), the design request in `docs/design/HANDOFF.md`, and an index of every open and deferred item in `docs/15`.
 - Roadmap sections and task rows in `docs/15`, requirements FR-113 to FR-119, glossary terms, the ADR index, the README map, the traceability map, and a "proposed change" note on the five documents the proposal would change.
 
-- Design (DIW-995): the desktop screens for S26 and S27 are drawn, 92 frames, and three library components are published. Frame maps are in the two screen pages; what is left is in `docs/design/HANDOFF.md`.
+- Design (DIW-995): the desktop screens for S26, S27 and S28 are drawn, 188 frames, with every listed state; the library has the App-level Sidebar and four new shared parts, all published. Frame maps are in the two screen pages; what is left is in `docs/design/HANDOFF.md`.
 
 ## Checks
 
@@ -24,7 +24,7 @@ Branch `docs/DIW-948-headless-node-and-go-core`. Documents only; no code, config
 
 1. DIW-948: the owner reads and accepts or changes the nine records.
 2. DIW-949, DIW-950 and DIW-951: the three spikes, which can run in parallel.
-3. DIW-995: the remaining states and the web screens (desktop is drawn).
+3. DIW-995: the web screens (desktop is drawn with its states).
 
 ## Decisions taken while writing
 
@@ -36,4 +36,4 @@ Branch `docs/DIW-948-headless-node-and-go-core`. Documents only; no code, config
 ## Open questions for the owner
 
 - None blocks this pull request. The three choices left to measurement are in the spikes.
-- Design: where *System* sits (sidebar or Settings), and who publishes the twelve pending library changes that are not part of this task.
+- Design: none open. *System* is at the app level and the pending library changes are published.

@@ -104,6 +104,11 @@ Not designed; follows with the iOS app.
 | Members · invite | Address, role, access, or a link | `842:10750` `842:11414` `842:12067` `842:12730` |
 | Members · a member | Role and access, sign-in methods, devices, sign out and remove | `842:13384` `842:13823` `842:14253` `842:14692` |
 | Sign in with several users | Asks who is signing in, and names the system and its address | `841:8227` `841:8338` `841:8418` `841:8529` |
+| Stop the system · confirm | Asked while work is in progress: runs pause at checkpoints | `857:50833` `857:51016` `857:51198` `857:51380` |
+| Remove the service | Keep or delete the data | `857:51562` `857:51774` `857:51986` `857:52197` |
+| Install an update | What it does to running work | `857:52409` `857:52614` `857:52819` `857:53023` |
+| Members · states | An accepted invitation, a removed member, no sign-in method left | `857:53228` `857:53566` `857:53904` `857:54241` |
+| Members · last Owner | Cannot be removed | `857:54579` `857:54786` `857:54993` `857:55199` |
 
 - The first-run and sign-in frames are copies of the S12 frames with their content changed, so they keep that screen's layout.
 - Settings › System and Members are drawn at the app level, with the App-level Sidebar ([S28](S28-app-level.md)). The Settings navigation in the Settings › System frames has one new entry, *System*; the Settings sections at Global scope still need their own navigation.
@@ -113,5 +118,5 @@ Not designed; follows with the iOS app.
 
 **Open, still part of DIW-995**
 
-- **Not drawn yet:** the confirmation for *Stop the system* while work is in progress; what an update does to running work, in detail; removing the service with the choice to keep or delete data; a removed member, the last Owner, an accepted invitation, and a member with no sign-in method left.
+- Every state this page lists is drawn (18 rows, 72 frames).
 - **Web: not drawn.** See [S26](S26-system.md#design).

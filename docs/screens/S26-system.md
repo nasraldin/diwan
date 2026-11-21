@@ -143,6 +143,22 @@ Not designed. It follows with the iOS app after release 1 ([ADR-0031](../adr/003
 | Modules | Installed modules with kind, version, source, state and switch | `837:10118` `837:10919` `837:11526` `837:12327` |
 | Modules · detail | A module that failed its health check: what it runs, permissions, what it adds, limits and licence | `837:12935` `837:13551` `837:14147` `837:14763` |
 | Modules · install review | Step 2 of 4: programs and permissions, grouped | `837:15360` `837:15766` `837:16168` `837:16574` |
+| Processes · force stop | The confirmation says what may be lost | `856:23094` `856:23308` `856:23521` `856:23734` |
+| Processes · disable a core service | The confirmation lists what stops working | `856:23947` `856:24160` `856:24373` `856:24585` |
+| Processes · leftovers | The banner after a crash, with *Clean up* | `856:24798` `856:25006` `856:25213` `856:25420` |
+| Processes · read-only | A member without the grant | `856:25627` `856:26055` `856:26481` `856:26908` |
+| Processes · empty group | One line, no illustration | `855:15442` `855:15853` `855:16264` `855:16674` |
+| Resources · above the hardware | The warning the user can confirm | `855:17085` `855:17352` `855:17618` `855:17884` |
+| Resources · hardware changed | The banner that offers a new proposal | `855:18150` `855:18416` `855:18680` `855:18945` |
+| Licences · online check | Asks first and names the address | `855:19209` `855:19373` `855:19537` `855:19700` |
+| Licences · nothing to license | The empty page | `855:19864` `855:20028` `855:20191` `855:20354` |
+| Modules · Lockdown | Every module that is not built in is stopped | `855:20517` `855:20951` `855:21383` `855:21816` |
+| Modules · marked view | A view that lacks a language or a mode | `855:22248` `855:22668` `855:23087` `855:23506` |
+| Modules · install refused | A file changed since the pin | `857:34000` `857:34327` `857:34646` `857:34972` |
+| Modules · install: fetch | Step 1 of 4 | `857:35291` `857:35599` `857:35907` `857:36214` |
+| Modules · install: approve | Step 3 of 4: where it is installed and what is approved | `857:36522` `857:36861` `857:37199` `857:37537` |
+| Modules · install: installed | Step 4 of 4 | `857:37875` `857:38190` `857:38505` `857:38819` |
+| Modules · update review | What changed since the installed version | `857:39134` `857:39457` `857:39780` `857:40102` |
 
 **How the frames are built**
 
@@ -155,5 +171,5 @@ Not designed. It follows with the iOS app after release 1 ([ADR-0031](../adr/003
 **Open, still part of DIW-995**
 
 - The App Shell is published and current; each frame sets its nested Sidebar to `Level=App`.
-- **States not drawn yet:** disabling a core service and force stop (confirmations), leftovers found, a read-only member, an empty group; a total above the hardware and the hardware-changed banner; the online-check question and the page with nothing to license; install steps Fetch, Approve and Installed, an update review, Lockdown, a view that lacks a language or mode, and a changed file refused.
+- Every state this page lists is drawn (26 rows, 104 frames). The state rows are copies of the base rows with the state added.
 - **Web: not drawn.** The Web file has no Settings or Usage page yet either; the System pages need their own layouts at 1440, 1024, 768 and 390.

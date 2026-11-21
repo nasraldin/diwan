@@ -20,11 +20,11 @@ At the app level the top of the sidebar shows the brand mark and name, from thei
 
 | Page | What it holds | Specified in |
 |---|---|---|
-| Workspaces | Every workspace as a card: open, create, pause, archive | to be written |
+| Workspaces | A summary and the list of workspaces: projects, agents running, what needs the user, spend, state; *New workspace* | this page |
 | System | Processes · Resources · Licences · Modules | [S26](S26-system.md) |
 | Members | The people of the installation; workspace and project access is granted here | [S27](S27-system-status-and-members.md#members) |
-| Machines | Runners and devices across all workspaces | to be written; today it is a row at the bottom of the workspace sidebar |
-| Usage | Spend and limits for the whole installation; each workspace keeps its own Usage page | to be written |
+| Machines | A summary and the list of machines: runner version, the workspaces each serves, agents, last seen, state; *Add a machine* | this page |
+| Usage | Spend, runs, tokens and accounts for the installation, and spend against the limit for each workspace; *Set limits* | this page |
 | Settings | The settings at Global scope, and *System* (where it runs, updates, the Notch, stop and remove) | [S09](S09-settings.md), [S27](S27-system-status-and-members.md#settings--system) |
 
 ## Rules
@@ -46,6 +46,19 @@ At the app level the top of the sidebar shows the brand mark and name, from thei
 
 ## Design
 
+File *Desktop App*, page `13 · App level (S28)` (`853:10781`), section `853:10782`. Four frames a row: **EN·Light · EN·Dark · AR·Light · AR·Dark**.
+
+| Row | Frames |
+|---|---|
+| Workspaces | `853:10790` `853:11868` `853:12296` `853:13016` |
+| Machines | `853:13446` `853:13885` `853:14320` `853:14760` |
+| Usage | `853:15197` `853:15599` `853:15989` `853:16392` |
+
 - **Library:** the Sidebar has `Level=App` in expanded and collapsed, LTR and RTL, published 2026-11-21. *System* is no longer in the workspace level.
-- **Drawn at this level:** all of S26, and from S27 Settings › System, Members, and the system stopped, unreachable and starting pages.
-- **Not drawn yet:** Workspaces, Machines, Usage for the installation, and the Settings sections at Global scope with their own navigation.
+- **Also at this level:** all of S26 (page 11), and from S27 (page 12) Settings › System, Members, and the system stopped, unreachable and starting pages.
+- **Settings at the app level** is the Settings sections at Global scope plus *System*; the frames reuse the Settings navigation with *System* added.
+
+**Open**
+
+- States of these three pages (empty, a paused workspace's actions, a machine being added, a limit reached) are not drawn.
+- Web is not drawn.
