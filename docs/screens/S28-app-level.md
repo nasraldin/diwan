@@ -53,6 +53,10 @@ File *Desktop App*, page `13 · App level (S28)` (`853:10781`), section `853:107
 | Workspaces | `853:10790` `853:11868` `853:12296` `853:13016` |
 | Machines | `853:13446` `853:13885` `853:14320` `853:14760` |
 | Usage | `853:15197` `853:15599` `853:15989` `853:16392` |
+| Workspaces · none yet | `860:4050` `860:4323` `860:4595` `860:4868` |
+| Workspaces · pause asks first | `860:5141` `860:5325` `860:5508` `860:5692` |
+| Machines · add a machine | `860:5876` `860:6092` `860:6296` `860:6511` |
+| Usage · a workspace reached its limit | `860:6716` `860:6886` `860:7054` `860:7224` |
 
 - **Library:** the Sidebar has `Level=App` in expanded and collapsed, LTR and RTL, published 2026-11-21. *System* is no longer in the workspace level.
 - **Also at this level:** all of S26 (page 11), and from S27 (page 12) Settings › System, Members, and the system stopped, unreachable and starting pages.
@@ -60,5 +64,4 @@ File *Desktop App*, page `13 · App level (S28)` (`853:10781`), section `853:107
 
 **Open**
 
-- States of these three pages (empty, a paused workspace's actions, a machine being added, a limit reached) are not drawn.
-- **Web: drawn.** File *Web*, page `09 · App level (S28)` (`394:71`), sections 1440 `394:72`, 1024 `394:79`, 768 `394:86`, 390 `394:93`; three rows each (Workspaces, Machines, Usage), 48 frames.
+- The Settings sections at Global scope still use the workspace Settings navigation with *System* added; a navigation of their own is not designed.

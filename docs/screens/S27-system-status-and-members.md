@@ -119,5 +119,6 @@ Not designed; follows with the iOS app.
 **Open, still part of DIW-995**
 
 - Every state this page lists is drawn (18 rows, 72 frames).
-- **Web: Members drawn (2026-11-21).** File *Web*, page `10 · Members (S27)` (`394:18511`), sections 1440 `394:18512`, 1024 `394:18519`, 768 `394:18526`, 390 `394:18533`; five rows each (list, invite, a member, member states, the last Owner), 80 frames.
-  - **Not drawn on the web yet:** Settings › System (the Web file has no Settings page to put it in), sign-in with several users, and the unreachable system.
+- **Web: Members drawn (2026-11-21).** File *Web*, page `10 · Members (S27)` (`394:18511`), sections 1440 `394:18512`, 1024 `394:18519`, 768 `394:18526`, 390 `394:18533`; eight rows each (list, invite, a member, member states, the last Owner, Settings › System, the unreachable system, sign-in with several users), 128 frames.
+  - On the web, Settings › System shows where the page is served from, the address, the version and the update channel, and says that starting, stopping and removing are done on the machine that runs the system. It stands alone until the Web file has a Settings page with its navigation.
+  - The sign-in frames are copies of the S12 web sign-in with the password step removed.
