@@ -1,0 +1,30 @@
+# golangci-lint for the Go node (DIW-952). `pnpm check:go` runs the version pinned in
+# scripts/go/check.mjs with this file, for every Go module in the repository.
+version: "2"
+
+linters:
+  # errcheck, govet, ineffassign, staticcheck and unused.
+  default: standard
+  enable:
+    # Security (docs/engineering/secure-development.md).
+    - gosec
+    # Errors are wrapped and compared with errors.Is / errors.As.
+    - errorlint
+    # HTTP response bodies are closed; requests carry a context.
+    - bodyclose
+    - noctx
+    # The same complexity bar as SonarQube's cognitive complexity rule.
+    - gocognit
+    - misspell
+    - unconvert
+  settings:
+    gocognit:
+      min-complexity: 15
+    misspell:
+      # The documents are in British English (docs/19-voice-and-copy.md).
+      locale: UK
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

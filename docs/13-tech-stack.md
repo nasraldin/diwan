@@ -9,6 +9,7 @@ This table includes both implemented and planned technology choices. Installed d
 | Layer | Choice | Why |
 |---|---|---|
 | Language | **TypeScript** everywhere except iOS | The agent ecosystem (Claude Agent SDK, Codex SDK, opencode, MCP SDK, node-pty, xterm.js) is TypeScript-first — ADR-0001 |
+| Node (target, being built) | **Go 1.27.4** (`.go-version`), one module in `node/`; lint **golangci-lint 2.15.0**, vulnerabilities **govulncheck 1.10.0**, both run with `go run` at the version pinned in `scripts/go/check.mjs`; tests with the race detector. Server, runner and command line move here as each is ported | ADR-0023, ADR-0024; DIW-952 |
 | Runtime | **Node.js LTS** | Best compatibility with node-pty and agent SDKs |
 | Monorepo | **pnpm + Turborepo** | Shared contracts across server, runner, desktop, web |
 | API | **Fastify + Zod**, OpenAPI generated | Fast, mature; one schema source |
@@ -69,6 +70,8 @@ diwan/
 │  ├─ tokens/          # Design tokens generated from the Figma variables (CSS vars, TS constants, + swift/ DiwanTokens)
 │  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
 │  └─ skills/          # Built-in Diwan skills (DIW-501)
+├─ node/               # The Go node: cmd/appnode and internal/<area> (DIW-952; migration plan layout)
+├─ proto/              # The Protocol Buffers contract (DIW-953)
 ├─ brand/              # Logo SVG/PNG
 ├─ deploy/             # docker-compose.yaml, server Dockerfile, Temporal config, backups (deploy/README.md)
 └─ docs/
@@ -113,6 +116,7 @@ Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan its
 - Security fix PRs come from Renovate (`vulnerabilityAlerts`), without the release-age wait. Dependabot alerts stay on as Renovate's input; Dependabot's own security-update PRs are off.
 - Swift packages (`packages/contracts/swift`) are pinned with `exact:` in `Package.swift`, and `Package.resolved` is committed. CI tests them in the `swift:` image pinned by digest, when `packages/contracts/**` or `ci.yml` changes ([16 §8](16-conventions.md)).
 - Node.js version: `.nvmrc` (current LTS). pnpm version: `packageManager` in the root `package.json`.
+- Go version: `.go-version`, exact; `node/go.mod` states only its minor as the language version. The Go tools are pinned by module version in `scripts/go/check.mjs` and checked against the Go checksum database when `go run` fetches them. Go module dependencies, when the port adds them, are pinned in `node/go.mod` and `node/go.sum`.
 - pnpm refuses releases younger than 24 hours (`minimumReleaseAge`); Renovate uses the same delay.
 - Install scripts run only for packages set to `true` under `allowBuilds` in `pnpm-workspace.yaml` (`strictDepBuilds` fails the install on any other). Today: `@embedded-postgres/*` (restores the symlinks in its Postgres binaries). esbuild is set to `false`: its script only re-checks a binary that is already in place. electron-winstaller (brought by electron-builder for Squirrel.Windows installers) is set to `false`: its script only picks a 7-Zip binary, and the Windows package is an NSIS installer, not Squirrel. Electron 45 has no install script: it downloads its binary on first use and checks it against the `checksums.json` inside its npm tarball, whose integrity the lockfile pins.
 - **Vendored programs** (`apps/desktop/src/vendor/manifest.ts`): the desktop app ships the Temporal CLI (1.10.0) and Node.js (the `.nvmrc` version, for the API), for macOS, Linux and Windows on x64 and arm64. Nothing is downloaded at run time. Postgres comes from `@embedded-postgres/<os>-<arch>`; Windows on Arm uses the x64 build under emulation, since no Windows arm64 build exists (owner decision, DIW-888). Packaging for another CPU needs its platform packages: `pnpm install --cpu=x64 --cpu=arm64`. Each archive is pinned by the SHA-256 from the project's own checksum file (Temporal's `checksums.txt` on the GitHub release; Node.js's `SHASUMS256.txt`) and verified before it is extracted; only the one program is kept, and it is pinned by its own SHA-256 too, so a copy already in `vendor/` that differs (stale or altered) is refused, by the tests and by packaging. `pnpm --filter @diwan/desktop vendor` fetches them into `apps/desktop/vendor/` (git-ignored); the desktop tests do the same. To upgrade, change version, URLs and checksums together from the upstream checksum files.

@@ -162,12 +162,12 @@ After DIW-955, four lines of work own different folders and may run in parallel:
 
 ## Repository layout
 
-Fixed by DIW-952; proposed here so later tasks can name paths.
+Fixed by DIW-952 (22 November 2026). The program folder is `node/cmd/appnode`, not `node/cmd/node`: a program named `node` would shadow Node.js's command when installed with `go install`. The Go module is `node`, at `node/go.mod`. `packages/api-client` is created by DIW-953 with the first generated client.
 
 | Path | Holds |
 |---|---|
 | `proto/` | The schema, its lint and breaking-change configuration |
-| `node/cmd/node` | The binary's entry point and role selection |
+| `node/cmd/appnode` | The binary's entry point and role selection |
 | `node/internal/api` | Connect handlers, errors, origin and host checks |
 | `node/internal/auth`, `events`, `runs`, `workspaces`, `usage`, `policy` | One package per ported area |
 | `node/internal/runner` | The runner role, Git, scan, redaction |
@@ -227,7 +227,7 @@ Fixed by DIW-952; proposed here so later tasks can name paths.
 
 ## DIW-952: Go toolchain, layout and checks
 
-**Outcome:** Go code builds, lints, tests and is scanned in `pnpm verify` and in CI. **Depends on:** DIW-948. **Size:** M. **Files:** `node/`, `go.work` or the module file, `turbo.json`, `package.json` scripts, `.github/` (this task asks for it), [13](../../13-tech-stack.md), [16](../../16-conventions.md).
+**Outcome:** Go code builds, lints, tests and is scanned in `pnpm verify` and in CI. **Depends on:** DIW-948. **Size:** M. **Done on 22 November 2026** (PR #92). **Files:** `node/`, `go.work` or the module file, `turbo.json`, `package.json` scripts, `.github/` (this task asks for it), [13](../../13-tech-stack.md), [16](../../16-conventions.md).
 
 **Interfaces:** `pnpm verify` runs Go build, lint, test with the race detector, and a vulnerability check; Sonar analyses Go when configured.
 
@@ -377,7 +377,7 @@ Fixed by DIW-952; proposed here so later tasks can name paths.
 
 ## DIW-971: Command line generated from the schema
 
-**Outcome:** every method is a command. **Depends on:** DIW-958. **Size:** M. **Files:** `node/cmd/node`, `node/internal/cli`. Widens DIW-856.
+**Outcome:** every method is a command. **Depends on:** DIW-958. **Size:** M. **Files:** `node/cmd/appnode`, `node/internal/cli`. Widens DIW-856.
 
 **Acceptance cases:** a check fails when a method has no command or a command has no method; `--json` output validates against the schema; offline commands (status, start, stop, logs, doctor) work with the node stopped; sign-in on a device with no browser works with a code.
 

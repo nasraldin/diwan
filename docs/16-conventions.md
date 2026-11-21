@@ -24,6 +24,7 @@
 - Pure functions for policy and dispatcher decisions. Workflow side effects run in Temporal activities only; no workflow runs on Temporal yet (DIW-210), so today's run handling is server code with its own tests.
 - Every adapter implements the `AgentAdapter` interface and passes the contract test suite.
 - Logs via pino with `runId`, `taskKey`, `workflowId` fields; never log secret values.
+- **Go (the node, `node/`; DIW-952).** One module, `node`, at `node/go.mod`; the language version there is the minor of `.go-version`. Code lives in `node/cmd/<program>` and `node/internal/<area>` as the [migration plan's layout](superpowers/plans/2026-11-21-go-node-migration.md#repository-layout) names them; nothing outside the module imports it. Formatting is `gofmt` and `goimports`, enforced by the linter. Errors are returned, wrapped with `%w` and compared with `errors.Is` / `errors.As`; no `panic` for an expected failure. `pnpm check:go` runs the commands with `GOTOOLCHAIN=local`, so a missing or wrong Go fails instead of being downloaded.
 
 ## 4. UI & i18n
 - Use only components and tokens from `packages/ui` / `packages/tokens` (mirrors the Figma library).
@@ -35,7 +36,7 @@
 - Every screen has Playwright snapshots for EN-LTR and AR-RTL, light and dark.
 
 ## 5. Testing
-- Unit: Vitest next to the code.
+- Unit: Vitest next to the code; Go: `_test.go` files next to the code, run with the race detector.
 - Contract: adapters (fake CLI transcripts), API (OpenAPI conformance).
 - Workflow: Temporal test environment with time skipping for cooldowns/timeouts.
 - E2E: Playwright on desktop/web; XCUITest smoke on iOS.
@@ -44,6 +45,7 @@
 - Entity and field names exactly as in [04](04-domain-model.md).
 - Action ids exactly as in [07 §4](07-settings-and-policies.md).
 - Event ids exactly as in [08 §3](08-notifications.md).
+- Go programs are named by role, never after the product or `node` (which is Node.js's command): the node's program is `node/cmd/appnode`. The command people type comes from the brand configuration when it is packaged ([ADR-0022](adr/0022-product-name-in-one-place.md)).
 
 *Proposed 16 November 2026 ([ADR-0022](adr/0022-product-name-in-one-place.md)):* no identifier, token, package, environment variable or file name contains the product name; it lives in one brand configuration. Not yet true of the code (DIW-918–924).
 
@@ -57,7 +59,7 @@
 - The five Linux CI jobs use the repository's pool of three self-hosted runners with GitHub's built-in `self-hosted` and `linux` labels. Each runner provides Bash, Git 2.41 or later for the worktree tests, and Swift 6.4.2. The pool can run up to three jobs concurrently. The SwiftUI tokens check and the desktop Electron e2e run on a self-hosted macOS runner (`self-hosted`, `macOS`, `ARM64`): one fresh Tart VM per job on the owner's Mac ([setup](../.github/runners/macos/README.md)). Semgrep in the `security` job brings its own pinned uv + managed CPython; it does not need a system Python on the runner.
 - `.github/workflows/ci.yml` runs on every pull request and on every push to `main`. A pull request runs only the checks its change can break; `main` runs all of them.
 - The `changes` job compares the pull request's merge commit with its first parent (the base it merges into), using `.github/scripts/ci-changes.sh` (NUL-separated paths, so no file name is misread; tested by `ci-changes.test.sh` in the same job). It decides two things:
-  - **verify** always runs `pnpm format:check`, `pnpm check:governance`, `pnpm check:mermaid` (parse every fenced Mermaid diagram with pinned `mermaid@12.3.0`, DIW-754), `pnpm test:tools` (the `pnpm e2e` tool's own tests) and `pnpm audit --prod` (a known vulnerability in a production dependency fails the job) (agent instructions, model policy, Markdown links, Mermaid diagrams, the plan graph, task traceability and a credential scan: [agent governance §8](engineering/agent-governance.md#8-automated-checks)), then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects no Turborepo task, but the governance and Mermaid checks still read it.
+  - **verify** always runs `pnpm format:check`, `pnpm check:governance`, `pnpm check:mermaid` (parse every fenced Mermaid diagram with pinned `mermaid@12.3.0`, DIW-754), `pnpm test:tools` (the tools' own tests, including the Go check's fixtures), `pnpm check:go` (Go from `.go-version` by `actions/setup-go`; the Go node built for macOS, Linux and Windows on x64 and arm64, golangci-lint, tests with the race detector and govulncheck; DIW-952) and `pnpm audit --prod` (a known vulnerability in a production dependency fails the job) (agent instructions, model policy, Markdown links, Mermaid diagrams, the plan graph, task traceability and a credential scan: [agent governance §8](engineering/agent-governance.md#8-automated-checks)), then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects no Turborepo task, but the governance and Mermaid checks still read it.
   - **swift client** runs only when `packages/contracts/**` changes.
   - **desktop build (linux)** packages the desktop app for Linux (AppImage and `.deb`, x64 and arm64) on the Linux runners when the change reaches `@diwan/desktop`, and always on `main`.
   - **desktop build (windows)** packages it for Windows (NSIS installers, x64 and arm64) in a fresh Windows 11 VM on the owner's Mac (the QEMU runner, DIW-891), on the same rule.
