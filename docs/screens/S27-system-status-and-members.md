@@ -41,7 +41,7 @@ The four counted stages stay four ([S12](S12-onboarding.md)): where it runs; own
 
 ## Members
 
-**Where:** Settings › Members.
+**Where:** *Members* is a page of the app level ([S28](S28-app-level.md)), beside System and Settings.
 
 - The list: person, role, sign-in methods, devices, last seen, and a menu.
 - *Invite*: an address or a link, a role, and which workspaces or projects.
@@ -100,13 +100,13 @@ Not designed; follows with the iOS app.
 | First run · where it runs | *This machine* or *A system I already have* | `840:8004` `840:8220` `840:8370` `840:8586` |
 | First run · register the service | The question before the service is registered, with the proposed sizes | `841:6413` `841:6628` `841:6839` `841:7054` |
 | First run · services starting | Each service starting | `841:7266` `841:7506` `841:7746` `841:7986` |
-| Settings › Members | The list, with an invitation sent and one expired | `842:8175` `842:8947` `842:9531` `842:10165` |
+| Members | The list, with an invitation sent and one expired | `842:8175` `842:8947` `842:9531` `842:10165` |
 | Members · invite | Address, role, access, or a link | `842:10750` `842:11414` `842:12067` `842:12730` |
 | Members · a member | Role and access, sign-in methods, devices, sign out and remove | `842:13384` `842:13823` `842:14253` `842:14692` |
 | Sign in with several users | Asks who is signing in, and names the system and its address | `841:8227` `841:8338` `841:8418` `841:8529` |
 
 - The first-run and sign-in frames are copies of the S12 frames with their content changed, so they keep that screen's layout.
-- The Settings navigation in these frames has two new entries, *System* and *Members*. The other Settings frames do not have them yet.
+- Settings › System and Members are drawn at the app level, with the App-level Sidebar ([S28](S28-app-level.md)). The Settings navigation in the Settings › System frames has one new entry, *System*; the Settings sections at Global scope still need their own navigation.
 - Role names (Owner, Admin, Member, Viewer) are placeholders until the record that [collaboration and authority](../platform/collaboration-and-authority.md) asks for names them.
 
 **Library change published:** the Tray Menu gained a *State* property (Running, Stopped), the system status line, *Processes* and *Stop the system* or *Start the system*.

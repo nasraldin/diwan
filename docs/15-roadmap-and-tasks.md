@@ -968,7 +968,7 @@ An index, so none is forgotten. Each item's home is the linked page; this table 
 | Several licences for one component; central distribution in Enterprise | DIW-990 | [Licences](platform/system-licences.md#open-decisions) |
 | The budget values; the cap on live browser tabs | DIW-1001 | [desktop shell](platform/desktop-shell.md#open-decisions) |
 | The Notch gate on each system | DIW-1005 | [ADR-0030](adr/0030-standalone-notch-process.md) |
-| Where System sits in the navigation | DIW-995, at design review | [S26](screens/S26-system.md) |
+| Where System sits in the navigation | Decided 21 November 2026: the app level | [S28](screens/S28-app-level.md) |
 | The specification of each project tool; Design scope; the SEO specification; the order the tools are built in | After release 1 | [project tools](platform/project-tools.md#decided-to-revisit-after-release-1) |
 | The iOS app | After release 1 | [ADR-0031](adr/0031-release-1-scope.md) |
 | Android | On hold | [ADR-0010](adr/0010-ipad-and-android.md) |

@@ -35,6 +35,7 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 | [S25](S25-terminal.md) | Terminal (planned; a panel, not a page) |
 | [S26](S26-system.md) | System: Processes, Resources, Licences, Modules (proposed) |
 | [S27](S27-system-status-and-members.md) | System status, first run with the service, and members (proposed) |
+| [S28](S28-app-level.md) | App level: Workspaces, System, Members, Machines, Usage, Settings (proposed) |
 
 ## Frame sizes
 

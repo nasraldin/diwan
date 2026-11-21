@@ -836,8 +836,10 @@ Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0
 
 **Still to do for DIW-995**
 
-- The owner confirms where *System* sits (S26 records the proposal).
+- **Decided 2026-11-21:** *System* is at the app level, with Workspaces, Members, Machines, Usage and Settings ([S28](../screens/S28-app-level.md)). The Sidebar's `Level=App` is published (*Update Sidebar — App level (Workspaces, System, Members, Machines, Usage, Settings); System removed from the workspace level*) and accepted in *Web*; the 72 shell frames of S26 and S27 use it.
+- Move the shared parts into the library, each on its page: the detail panel, the licence card, the labelled use bar and the permission line. The owner asked for this on 21 November; it is not done.
+- Draw the app-level pages that do not exist: Workspaces, Machines, Usage for the installation, and Settings at Global scope.
+- Library, not yet published: the Arabic brand name in the right-to-left App-level Sidebar (bound to `brand/name-arabic`). The frames carry the same binding as an override until it is.
 - The states listed as not drawn in S26 and S27.
 - Web, at 1440, 1024, 768 and 390. The Web file has no Settings or Usage page yet.
-- The Settings navigation on the other Settings frames gains *System* and *Members* once the placement is confirmed.
 - Remove the page `zz · build kit (temporary)` from *Desktop App* when the drawing is finished. It holds the helper code that built these frames, in one text layer, and nothing else.
