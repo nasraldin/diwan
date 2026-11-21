@@ -903,7 +903,7 @@ On 20–21 November 2026 the owner decided that the system must run fully withou
 | DIW-949 | Approved (owner, 22 November 2026) | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
 | DIW-950 | Approved (owner, 22 November 2026) | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
 | DIW-951 | Approved (owner, 22 November 2026) | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
-| DIW-952 | In progress (approved by the owner, 22 November 2026; branch `node/DIW-952-go-toolchain`) | Go toolchain, repository layout, lint, tests, vulnerability check and Sonar in `pnpm verify` and CI | 948 | M |
+| DIW-952 | Done (PR #92, 22 November 2026): CI verify runs `pnpm check:go` on Go 1.27.4 (build, six cross-builds, golangci-lint, race tests, govulncheck); `scripts/go/check.test.mjs` proves a wrong Go, a lint error, a failing test and a vulnerable dependency each fail it | Go toolchain, repository layout, lint, tests, vulnerability check and Sonar in `pnpm verify` and CI | 948 | M |
 | DIW-953 | Proposed | `proto/` as the one contract: lint, breaking-change check, generated Go, TypeScript and Swift, OpenAPI as an output | 950, 952 | M |
 | DIW-954 | Proposed | Entities, events and validation keys in the schema, with parity tests against `packages/contracts`; users, memberships and roles | 953 | M |
 | DIW-955 | Proposed | Database layer and migrations in Go: tables of `0000`–`0006` plus users and memberships; forward-only, locked | 952, 954 | M |

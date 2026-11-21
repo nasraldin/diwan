@@ -227,7 +227,7 @@ Fixed by DIW-952 (22 November 2026). The program folder is `node/cmd/appnode`, n
 
 ## DIW-952: Go toolchain, layout and checks
 
-**Outcome:** Go code builds, lints, tests and is scanned in `pnpm verify` and in CI. **Depends on:** DIW-948. **Size:** M. **Files:** `node/`, `go.work` or the module file, `turbo.json`, `package.json` scripts, `.github/` (this task asks for it), [13](../../13-tech-stack.md), [16](../../16-conventions.md).
+**Outcome:** Go code builds, lints, tests and is scanned in `pnpm verify` and in CI. **Depends on:** DIW-948. **Size:** M. **Done on 22 November 2026** (PR #92). **Files:** `node/`, `go.work` or the module file, `turbo.json`, `package.json` scripts, `.github/` (this task asks for it), [13](../../13-tech-stack.md), [16](../../16-conventions.md).
 
 **Interfaces:** `pnpm verify` runs Go build, lint, test with the race detector, and a vulnerability check; Sonar analyses Go when configured.
 
