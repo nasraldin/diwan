@@ -53,7 +53,7 @@ From the top:
 | **Back row** | An arrow and the workspace's name. Returns to the workspace level, on the view that was open before |
 | **Project** | The project's initial, name and one line of status (runs in progress, workspace). It is also the project switcher: its menu lists the workspace's other projects |
 | **Sections** | The list below, in groups |
-| Machines, account | Unchanged |
+| Machines, account | Unchanged. The Machines row is a menu of the machines; the Machines page itself is at the app level ([S28](../screens/S28-app-level.md)) |
 
 ### Sections
 

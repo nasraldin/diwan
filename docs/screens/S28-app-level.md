@@ -29,7 +29,7 @@ At the app level the top of the sidebar shows the brand mark and name, from thei
 
 ## Rules
 
-- A page is at the app level when its content does not change with the workspace. System, Members and Machines never appear inside a workspace.
+- A page is at the app level when its content does not change with the workspace. The System, Members and Machines pages never appear inside a workspace. The Machines row at the bottom of the sidebar stays at every level: it is a menu that lists the machines and opens the app-level Machines page, not a page of its own ([project navigation](../platform/project-navigation.md#the-project-sidebar)).
 - The breadcrumb at the app level starts at the page, with no workspace before it.
 - The command line and the API have no workspace argument for these pages.
 
