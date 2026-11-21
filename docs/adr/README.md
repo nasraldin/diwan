@@ -49,5 +49,6 @@ ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. 
 | [0029](0029-thin-desktop-shell.md) | Electron stays as a thin desktop shell, under written rules and measured budgets | Proposed |
 | [0030](0030-standalone-notch-process.md) | The Notch is its own process, with one interface on every desktop system | Proposed |
 | [0031](0031-release-1-scope.md) | Release 1 is the core; the project tools are later modules | Proposed |
+| [0032](0032-member-roles.md) | Four member roles for an installation | Proposed |
 
-ADR-0023 to ADR-0031 record the owner's architecture decisions of 20–21 November 2026. When accepted, ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The accepted files are not edited; DIW-948 records the change of status here.
+ADR-0023 to ADR-0032 record the owner's architecture decisions of 20–21 November 2026. When accepted, ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The accepted files are not edited; DIW-948 records the change of status here.

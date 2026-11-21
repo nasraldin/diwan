@@ -62,6 +62,4 @@ File *Desktop App*, page `13 · App level (S28)` (`853:10781`), section `853:107
 - **Also at this level:** all of S26 (page 11), and from S27 (page 12) Settings › System, Members, and the system stopped, unreachable and starting pages.
 - **Settings at the app level** is the Settings sections at Global scope plus *System*; the frames reuse the Settings navigation with *System* added.
 
-**Open**
-
-- The Settings sections at Global scope still use the workspace Settings navigation with *System* added; a navigation of their own is not designed.
+**Settings at the app level** lists the sections that have a Global scope (Autonomy, Policy rules, Approvals, Notifications, Agents, Skills, Devices, Appearance & language, Activity) and *System*. *Projects* is a workspace section and is not listed. A workspace's Settings keeps its own list and scope.

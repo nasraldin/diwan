@@ -53,6 +53,8 @@ flowchart LR
   T1006["DIW-1006<br/>web client"]
   T1007["DIW-1007<br/>node status in tray<br/>and Settings"]
   T1008["DIW-1008<br/>first run with the service"]
+  T1009["DIW-1009<br/>Web Settings page"]
+  T995 --> T1009
 
   T976 --> T996
   T996 --> T997
@@ -164,3 +166,13 @@ Dashed tasks belong to the migration plan. DIW-997, DIW-998 and DIW-999 own diff
 - If the Notch fails its gate on a system, that system gets a native Notch in a later task; the other systems keep the shared one.
 - If a budget cannot be met, the task reports the measurement and the cause; the budget is not loosened to pass.
 - Until DIW-975 lands, the desktop app keeps its embedded control plane and none of these tasks removes it.
+
+## DIW-1009: The Settings page in the Web file
+
+**Kind:** design. **Depends on:** DIW-995.
+
+**Why:** the Web file has no Settings page. DIW-995 drew *System* there with the Settings navigation; the other sections of [S09](../../screens/S09-settings.md) are missing, so the web client cannot be built from the designs.
+
+**Do:** draw every Settings section in the Web Shell at 1440, 1024, 768 and 390, in EN·Light, EN·Dark, AR·Light and AR·Dark: at workspace scope, and at Global scope for the app level ([S28](../../screens/S28-app-level.md)). At 1440 and 1024 the section list sits beside the content; at 768 and 390 it is a select at the top, as *System* already shows.
+
+**Accept when:** each section of S09 has its web rows recorded in S09 with node ids; every frame is a Web Shell instance built from library parts; no product name is typed.

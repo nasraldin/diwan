@@ -892,7 +892,7 @@ On 20–21 November 2026 the owner decided that the system must run fully withou
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
-| DIW-948 | Proposed (decision) | The owner accepts or changes ADR-0023 to ADR-0031; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
+| DIW-948 | Proposed (decision) | The owner accepts or changes ADR-0023 to ADR-0032; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
 | DIW-949 | Proposed | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
 | DIW-950 | Proposed | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
 | DIW-951 | Proposed | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
@@ -967,6 +967,7 @@ Electron stays, as a thin shell held to written rules and measured budgets; the 
 | DIW-1006 | Proposed | Web client for release 1, served by the node (delivers DIW-503, settles DIW-882) | 958, 995 | M |
 | DIW-1007 | Proposed | Node status, start and stop in the tray and Settings | 975, 995 | S |
 | DIW-1008 | Proposed | First run with the node as a service | 970, 995 | M |
+| DIW-1009 | Proposed (design) | The Settings page in the Web file: every section of [S09](screens/S09-settings.md) at 1440, 1024, 768 and 390, at workspace scope and at Global scope for the app level ([S28](screens/S28-app-level.md)); *System* is already drawn | 995 | M |
 
 ### Release 1 and what waits (21 November 2026)
 

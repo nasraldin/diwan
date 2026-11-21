@@ -18,6 +18,9 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Acceptance criteria | Acceptance criteria | معايير القبول | `acceptanceCriteria` | Checklist that defines done for an item |
 | Dependency | Depends on / Blocks | يعتمد على / يحجب | `dependency` | Ordering between items |
 | Owner | Owner | المالك | `owner` | The initial installation account; currently the only account supported by the server. Planned team membership does not make every user an Owner |
+| Admin | Admin | مشرف | `admin` | Proposed member role ([ADR-0032](adr/0032-member-roles.md)): manages workspaces, machines, policies and members below Owner |
+| Member | Member | عضو | `member` | Proposed member role: works in the workspaces and projects granted |
+| Viewer | Viewer | مشاهد | `viewer` | Proposed member role: reads the workspaces and projects granted |
 | Device | Device | جهاز متصل | `device` | A phone, Mac or browser the owner signs in on; can be revoked. Plural: الأجهزة المتصلة. Not a Machine |
 | Session | Session | جلسة | `session` | One signed-in period on one device |
 | Passkey | Passkey | مفتاح المرور | `passkey` | Touch ID / Face ID credential |

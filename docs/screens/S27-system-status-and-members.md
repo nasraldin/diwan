@@ -112,7 +112,7 @@ Not designed; follows with the iOS app.
 
 - The first-run and sign-in frames are copies of the S12 frames with their content changed, so they keep that screen's layout.
 - Settings › System and Members are drawn at the app level, with the App-level Sidebar ([S28](S28-app-level.md)). The Settings navigation in the Settings › System frames has one new entry, *System*; the Settings sections at Global scope still need their own navigation.
-- Role names (Owner, Admin, Member, Viewer) are placeholders until the record that [collaboration and authority](../platform/collaboration-and-authority.md) asks for names them.
+- The roles are Owner, Admin, Member and Viewer ([ADR-0032](../adr/0032-member-roles.md), proposed).
 
 **Library change published:** the Tray Menu gained a *State* property (Running, Stopped), the system status line, *Processes* and *Stop the system* or *Start the system*.
 
@@ -120,5 +120,5 @@ Not designed; follows with the iOS app.
 
 - Every state this page lists is drawn (18 rows, 72 frames).
 - **Web: Members drawn (2026-11-21).** File *Web*, page `10 · Members (S27)` (`394:18511`), sections 1440 `394:18512`, 1024 `394:18519`, 768 `394:18526`, 390 `394:18533`; eight rows each (list, invite, a member, member states, the last Owner, Settings › System, the unreachable system, sign-in with several users), 128 frames.
-  - On the web, Settings › System shows where the page is served from, the address, the version and the update channel, and says that starting, stopping and removing are done on the machine that runs the system. It stands alone until the Web file has a Settings page with its navigation.
+  - On the web, Settings › System shows where the page is served from, the address, the version and the update channel, and says that starting, stopping and removing are done on the machine that runs the system. It has the Settings navigation: a list beside the content at 1440 and 1024, and a section select at 768 and 390. The other Settings sections are not drawn on the web; that is the Web Settings page, a task of its own.
   - The sign-in frames are copies of the S12 web sign-in with the password step removed.

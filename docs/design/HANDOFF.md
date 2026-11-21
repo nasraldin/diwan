@@ -1076,7 +1076,7 @@ Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0
 
 **Still to do for DIW-995**
 
-- A Settings page for the Web file with its navigation, and a navigation of its own for Settings at Global scope; both are wider than this task.
+- The Web Settings page: only *System* is drawn there, with the Settings navigation. The other sections are a task of their own.
 - The owner's review of the designs and of the Arabic.
 
 **Library, last publish (21 November, evening):** *Update Detail Panel — 12 gap in the content area*. The update was accepted in *Desktop App* (Nav Item, App Shell, Sidebar on every page); *Web* had nothing pending. After it, all 184 shell frames on the three new desktop pages were checked by script (App-level sidebar, labels, one active item, breadcrumb), and Settings, Board and Home were looked at and are unchanged apart from *System* leaving the workspace sidebar.
