@@ -817,6 +817,246 @@ Same file, session and method; **nothing published**. Rule: [ADR-0022](../adr/00
 - Two style descriptions and some part descriptions mention the name in prose.
 - The Figma file's own name, and the Desktop App, iOS & iPadOS and Mockups files.
 
+## App shells, shared names and the file conversion (2026-11-17)
+
+Work in all eight files of the team folder on 17 November 2026, through the official MCP (Plugin API); no Figma Agent, no AI generation. Session `2b561aca-53f4-402c-b9a3-c471c655fb04`. **The design system library was published by the owner several times during the day; the last publish carries everything below.** Specification: [app shells](../platform/app-shells.md) (the one description of the design); parts and keys: [20](../20-component-coverage.md#app-shells-and-shared-names-17-november-2026); tasks DIW-932–941 ([plan](../superpowers/plans/2026-11-17-app-shells-and-names.md)).
+
+Files: Design System `JxR18l6GTSHFpcfXbFd2I2`, Desktop App `hSP2B27tqrvRslqODuVMeU`, iOS & iPadOS `QdwuJKU1XuAwM1mKcXFUMS`, Web `ZFszKuWVvrpmZtWZzb3Pf7`, Android `djJVhNVMkKRFw7wMwjyLU6`, Notch `95jc4vO80BbLmGU7KTux93`, Mockups `dlphG7gLp1ALTUU8nTCTpu`, Editor file icons `fPmi1ZFlrV6MHkCAeTRs0O`.
+
+### Done in the design system
+
+- **Brand variables.** A new collection, *Brand*, holds the product name (`name/latin`, `name/arabic`) and the default assistant's name (`assistant/latin`, `assistant/arabic`: Robot, الروبوت). The Language variables `brand/name*` and the new `assistant/name*` alias them.
+- **Logos.** `Logo/Wordmark` (live text bound to the name), `Logo/Lockup` rebuilt in place on it, and `Logo/Platform` for Desktop, Web, iOS, iPadOS and Android, inline and stacked, in both languages.
+- **Assistant.** *Assistant Character* (the default character) and *Assistant Avatar* showing it; the *Assistant Header* title bound to the assistant's name.
+- **Shells.** *App Shell* (Sidebar Expanded, Collapsed, None × LTR, RTL), *Web Shell* (1440, 1024, 768, 390 × LTR, RTL) and *Setup Panel* (LTR, RTL).
+- **Sidebar** gained `Window controls`; **Checklist Item** `Show brand` defaults to off; **Scan Viewfinder** added.
+- **No name typed.** Part text, defaults and descriptions no longer contain the product name. This finishes most of what the section above left "not done": the 393 text layers that held the name in a longer string were reworded or split, in every file.
+
+### Done in the product files
+
+- **Names** (all eight files): a label that is exactly the name is bound; short labels are split (*Ask* + the assistant's name; *Sign in to*, *Unlock*, *Open*, *Quit* + the product name); sentences say "the app", "the assistant", "your server" and their Arabic; sample data is neutral. Layer names lost the name too.
+- **Desktop App**: 1,385 screens are *App Shell* instances with only their content on top; sidebar selection, breadcrumb and toolbar state were carried over from the hand-built parts. 192 first-run and setup screens use *Setup Panel* over *Window Backdrop*. Welcome and Sign-in use the stacked Desktop logo. The four Explorations screens use the library window controls.
+- **Web**: 448 screens on *Web Shell*; 176 sign-in and pairing screens on *Window Backdrop* with the Web logo.
+- **iOS & iPadOS**: 1,360 screens on the library *Window Backdrop*; Welcome and iPad first run use the stacked platform logo; the 12 scanning screens use *Scan Viewfinder*.
+- **Covers** of Desktop, Web, iOS and Android use the library lockup.
+
+### Found and fixed along the way
+
+- **A wrong conversion, undone.** The first App Shell pass treated every frame named *Sidebar* as the app sidebar and replaced the first-run progress panels on about 170 screens. The owner restored the Desktop file from version history (1:06 PM) and the pass was redone with the rule "a sidebar contains navigation items". Lesson below.
+- **Collapsed screens** got a second rail (the old rail was a library instance, not a frame); the 44 leftovers were removed.
+- **Rule-based rewording** produced bad copy ("Hi, I'm the app."); about 620 strings were corrected by a second pass over distinct strings.
+- **Checklist rows** in Desktop (552) and iOS (72) showed a GitHub mark over their title after the library update, because the new `Show brand` defaulted to on. Turned off on those rows, then the default changed in the library.
+- **Web, Assistant at 1440** (24 screens): the assistant panel had dropped to the leading edge and the content ran under it. The panel is docked on the trailing edge and the content is 752 wide again.
+- **Web, Home · Navigation at 1440** (4 screens): the collapsed sidebar showed desktop window controls. Hidden on the layer, because the Web file had not yet taken the library update with the property (DIW-940).
+- **Stale bound text**: 11 texts bound to the name still showed the old value inside instances; unbound, set, rebound.
+
+### Checked, and not checked
+
+- **By script, every screen** on the working pages of Desktop (1,577) and Web (624): a shell present and at the bottom, direction matching the language, breakpoint matching the width (Web), no hand-built sidebar, toolbar, glow or window button left, no duplicate sidebar or backdrop beside a shell, no content under the sidebar. The only flags were menus and dialogs, which are meant to cover it.
+- **By script, every text** in Desktop, iOS, Web, Notch, Mockups and the Design System: no typed product name outside the bound variables. Android and Editor file icons were checked in the first pass only.
+- **By screenshot, samples only:** the Desktop setup checklist, first run in both languages and themes, an assistant screen, the Approval dialogs, a Trial settings screen in Arabic; Web at 1440, 1024, 768 and 390 in both languages, Light and Dark; iOS scanning on iPhone and iPad; each new part in the design system.
+- **Not looked at one by one:** the rest of the converted screens. The Arabic of the reworded strings was not reviewed by a reader (the owner will). No contrast measurement was run.
+
+### Decisions (owner, 17 November 2026)
+
+- One design system for every file; the desktop shell in the library is the truth; every shared part is used in every file.
+- No product name typed anywhere; the assistant takes the character's name, default Robot, through a shared part.
+- Web gets its own responsive shell.
+- Setup counts four stages and lists six answers; Language is changed from the top bar and is not a step.
+- `Show brand` defaults to off.
+
+### Pitfalls for the next session
+
+- `findAll` and `findAllWithCriteria` returned partial results after many pages were loaded, and one loop over every Desktop page ran out of memory. Walk each page's `children`, a few pages per call.
+- A frame named *Sidebar* is not always the app sidebar: check for navigation items before replacing anything.
+- A new on-by-default property in a library part switches on in every existing instance when the file takes the update. Add properties off by default, or check the files after publishing.
+- Changing a nested instance's variant in a product file drops the overrides its parent set on it (the window controls came back in Web).
+- Bound text inside an instance can keep its old characters: unbind, set, rebind.
+- After any bulk rewording, list the distinct resulting strings and read them.
+- Publishing is the owner's step in Figma; a product file can only use what is published, and each file must accept the update.
+
+### Open
+
+- The Web file has not taken the last library update: its assistant header still shows the product name until it does.
+- Desktop *Archive* (36 superseded v1 first-run screens, no window) was left as a record.
+- The rest is in [app shells › Open](../platform/app-shells.md#open).
+
+### Next
+
+DIW-932 (decisions), then DIW-940 (design follow-ups). The code tasks DIW-933–939 and DIW-941 wait for approval.
+
+## Every screen on library parts, and the Notch audit (2026-11-18)
+
+Continuation of the section above, 17–18 November 2026, through the official MCP (Plugin API). Most of the work was done by delegated sessions, each with a written brief and a ledger; the main session checked samples by screenshot. **The owner published the design system four more times on 18 November and the Notch and Mockups libraries once, and accepted each update in every file.** Specification: [app shells](../platform/app-shells.md). Parts and keys: [20](../20-component-coverage.md#added-on-18-november-2026) and the [part catalogues](../design-evidence/APP-SHELLS/README.md). Tasks DIW-942–947.
+
+### What was reported, and what it turned out to be
+
+The owner reviewed the files and sent about forty screenshots of defects. Each was treated as one example of a class and fixed everywhere:
+
+- **Arabic not starting from the right** (file tiles, progress bars, stage segments, list chevrons, button content): Arabic panels re-mirrored from their English twins; shared notch parts built with a direction.
+- **Buttons without icons, boxes behind buttons, bare close icons, square coloured blocks:** now library buttons with leading icons, the icon button for close, rounded surfaces.
+- **Overlapping and clipped text:** largely caused by this session's own pass on 17 November that applied library text styles to about 3,500 Notch text layers and changed their line heights. Fixed, then checked by script on every scene.
+- **A second outline through chart cards:** three or four focus rectangles were stacked at a fixed height. One ring per card now, and it stretches.
+- **A band under the web toolbar and an off-colour sidebar:** four frames in Web Shell clipped the glass shadows. They no longer clip.
+- **"1 of 4" beside six rows:** the setup panel now has four rows.
+- **Colour on the characters' faces, rectangular eyelids:** hard pink cheek ovals (on Omar's beard, in poses where nobody blushes) and lids drawn as rectangles. Blush is kept only in the shy and love poses, soft and on skin; lids follow the eye.
+
+### Done
+
+- **Design system:** the parts in [20](../20-component-coverage.md#added-on-18-november-2026); the rules in [app shells › Rules the conversion settled](../platform/app-shells.md#rules-the-conversion-settled).
+- **Desktop App:** setup screens on the four-row panel with the right state per stage; 68 menus, 68 dialogs, 221 settings windows, 184 side panels, 56 side sheets, 26 command palettes, 132 table rows, 158 scroll edges, 156 group cards, about 470 progress bars showing real values, both hand-drawn charts; the theme editor's data made consistent (one pair of the custom theme really is below 4.5 : 1); stale variable-mode pins repointed (about 3,200), which is why an accent differed between English and Arabic.
+- **Web:** 1,680 section headers, 304 digest cards, 192 diff containers, 164 scrims, 108 dialogs, 96 assistant panels, 176 sign-in cards, the narrow approval card at 390.
+- **iOS & iPadOS:** 508 iPhone and 784 iPad screens on the shells with content in the slot; 636 compact rows, 668 section titles, 660 page titles and the system parts.
+- **Notch:** all 17 pages audited; one notch shell (the 126 hand-drawn enclosures on page 02 replaced); three shared notch parts; 631 buttons with icons; every character component and pose inspected; page 07 built in Light and page 06's colour scenes in all four variants; each character's panel names its own character from a *Characters* variable collection; Mariam's and Talin's eyes changed from glowing orange and mint to natural brown and green-hazel (owner: "realistic characters").
+
+### Mistakes in this stretch, so they are not repeated
+
+- **Binding a colour variable resets the paint's opacity.** A Notch pass turned translucent cards and text solid; repaired by rule, with page 07 and four frames on page 00 not exactly restorable. Read the opacity, bind, set it back, read it again.
+- **A new on-by-default library property, and a library update in general, leaves stale state in consumer files:** instances on older copies of a part (8,220 in Web, about 9,900 in iOS over two passes), stored heights (about 1,300 buttons at 38 instead of 36), layouts not recomputed (the ⌘ glyph missing from 2,042 shortcut labels). After every update: swap outdated instances, re-lay out, re-check.
+- **Scene copies do not follow their sources.** Character figures on scene pages are plain frames; a sync script compares each copy with its source pose.
+- **Three delegated sessions stopped on usage limits and one on a server restart;** each was resumed from its ledger. Keep a ledger.
+- **The Figma connection has a call limit** (Education plan). The last verification pass stopped on it.
+
+### Checked, and not checked
+
+- **By script, every screen,** after each publish: shell in place, direction and breakpoint, no hand-built piece of a converted kind, no raw colour, unstyled text or raw effect, twins structurally equal, no typed product name. Clipping and overlap: Desktop 1,577, Web 624 and iOS 1,364 screens after the third publish.
+- **By screenshot:** each converted kind in at least one variant, most in two to four, by the session that converted it; a handful of screens per file by the main session.
+- **Not done:** after the fourth publish, the clipping check and screenshots for Web (not run), iOS (88 of 1,364 screens) and parts of Desktop; the Arabic copy written or reworded this week has not been read by a reader (the owner will); the Notch Archive page still shows the old character styles.
+
+### Open with the owner
+
+- Typography: **decided on 18 November 2026** — Readex Pro for both languages and IBM Plex Mono for code (DIW-942 done). The code changes in DIW-943.
+- Character display names in Arabic, and "Smiling Robot" (DIW-932).
+- The Arabic state lines for Listening, Thinking and Speaking («أستمع», «أفكّر», «أجيب»).
+- The notch housing colour (#06070A, the mockup bezel's, not pure black).
+
+### Next
+
+Finish the verification that the call limit cut short (DIW-940), then DIW-932.
+
+## Fifth library round and the verification pass (2026-11-18, evening)
+
+Continuation of the section above. Delegated sessions did the work from written briefs and ledgers; the main session measured and viewed samples.
+
+### Library (round five, published; catalogue in [built-round5.md](../design-evidence/APP-SHELLS/built-round5.md))
+
+- **Root cause of two reported bugs:** a variant made by copying another loses every link to the component's properties. Code Block (Arabic) and Locale Row (radio) were fixed, and a sweep found and fixed the same fault in Person Avatar, So-far Item, Step Item and Layout Switch.
+- Table Cell has a sort arrow; board list columns are wider (Priority 72, Size 60, Updated 104); Agent Chip never squeezes the name; Android dialog buttons grow with their text.
+- After that publish: Web Shell toolbar search 220 to 232 at 1024 (published); compact Dynamic Island 186 to 162, centred, 12 px clear of the time and the indicators (**not published yet**).
+- **Not published yet (five parts):** iOS/Nav Bar, iOS/Dynamic Island, Inline Alert, Theme Card, Branded Loading Surface.
+
+### Files after the publish
+
+- **Desktop (1,577 screens):** 28 language-picker rows and 16 sorted table headers are library parts; board list headers follow the new column widths; Arabic code blocks follow the library. Defects found and fixed: 138 right-to-left numeric table cells showed the placeholder «القيمة»; 12 language switches, 34 loading placeholders and 4 attachment chips were left-to-right on Arabic screens; on 16 setup chat screens the last message sat over the message box. The English Light language picker had lost its 7 rows in an earlier round and was rebuilt from recorded data.
+- **Web (624 screens):** 1,568 outdated nested copies swapped; every temporary workaround removed; 88 toolbar searches, 26 column headers and 42 assistant headers re-laid out (stale layout held by the file). No search placeholder is cut (224 measured).
+- **iOS (1,364 screens):** 1,004 direct and 18,764 nested outdated copies swapped. The swap dropped the scale of the character in 1,056 assistant avatars (empty ring); restored, none left. 236 iPad toolbar searches re-laid out. iPad board columns 228 to 248 on 108 screens (532 columns): 184 Arabic and 40 English column titles were shortened, none is now.
+- **Audits:** structural audit at zero on all three files. Clipping check shows only intended cases (sideways-scrolling boards and tab strips, content under bars, one-line ellipses, overlays).
+
+### Viewed by screenshot (everything else by script only)
+
+- Desktop: board list and language picker in four variants; sorted tables in five of eight; code block in English and Arabic; each defect fix on one screen.
+- Web: Home, Board, Approvals, assistant panel, Sign-in and Cover; not all in four variants at 1024 and 768.
+- iOS: iPad Home, iPad Board landscape and portrait, iPhone Live Activity in four variants; Move menu, Drag, Ask header, Dynamic Island close-ups.
+
+### Decisions
+
+- The Arabic limit chip stays «قيد العمل n/m» (owner, 18 November 2026). Titles are kept whole by column width, not by shorter wording.
+
+### Open
+
+- Publish the five parts above; then replace the status bar and island pair on the 8 Live Activity screens with the one library part, and swap the 488 navigation bars inside iOS shells.
+- Library faults reported by the Desktop pass, being fixed in a sixth round: right-to-left numeric Table Cell text, board header padding and end alignment, Language Switch wording, Locale Row code position and status tag, Button Arabic label, Recovery Codes right-to-left, Assistant Avatar holding an older character.
+- Lesson for scripts: hiding a child inside a Group Card slot deletes it; remove and re-append instead.
+
+## Sixth library round and its follow-ups (2026-11-19)
+
+### Library (round six, published; catalogue in [built-round6.md](../design-evidence/APP-SHELLS/built-round6.md))
+
+- Table Cell: right-to-left numeric and code cells use the main `Text` property; `Text AR mono` is removed.
+- New **Table Row Header**: shares Table Row's widths and edges; Table Header Cell has `Align` (Start/End).
+- Locale Row (radio): the code sits at the row's end; `Show status` adds a tag such as "Pack disabled".
+- Button has `Label AR`; iOS/Glass Button, Android/Button and Android/FAB have a Direction axis.
+- Recovery Codes has a right-to-left variant; the codes stay left-to-right.
+- Column Header: a minimum title width was tried and removed before the publish (narrow columns overflowed); narrow columns shorten the title and never overflow.
+- Brand/.NET was renamed Brand/DotNET: a name segment that starts with a dot is hidden from publishing.
+
+### Files
+
+- **"Update all" is not enough.** In Desktop, Web and iOS the instances nested inside outdated copies stayed old (the old Button had no `Label AR`). Each file was brought current by script: Desktop 5,482 swaps, Web 2,032, iOS 3,242, Notch 180, with no text, slot or property loss.
+- **Arabic button labels** checked on every button: Desktop 548 visible Arabic buttons, Web 472, iOS 802; none reads the default «زر» and none differs from what it showed before.
+- **Desktop:** board list headers are Table Row Header (320 label-to-value checks, 0 mismatches); 12 Recovery Codes right-to-left; 4 language rows use the status tag; 138 numeric cells keep their values.
+- **Web:** agent chip name spilled 7 px on 20 Arabic board screens after the swap; fixed.
+- **iOS:** 312 Glass Buttons right-to-left on Arabic screens; 532 iPad column headers measured at 248, none shortened.
+- **Android:** only the cover exists; pages 01–10 are empty.
+- **Audits** re-run on Desktop (1,577), Web (624), iOS (1,364), Notch and Mockups: no new real defect.
+
+### Open
+
+- **Five library parts do not publish** (iOS/Nav Bar, iOS/Dynamic Island, Inline Alert, Theme Card, Branded Loading Surface): status stays "changed" after three publishes; importing them by key returns old versions (Nav Bar with 2 variants, Dynamic Island 230 wide). No cause found in the file. Blocks the Dynamic Island on 8 iOS Live Activity screens and 488 navigation bars.
+- Round seven (running): sort arrow side in Table Cell and Table Header Cell; Key Value Row inline label width; provider avatar tile by theme.
+
+## Seventh library round and the parts Figma refused to publish (2026-11-19, afternoon)
+
+### Why five parts never published
+
+Figma's publish dialog listed them under **Invalid assets** and skipped them silently on every publish: Branded Loading Surface, Inline Alert, Theme Card and iOS/Dynamic Island had properties that no layer used; iOS/Nav Bar had a text property and a variant property both named `Title`. Repaired: the properties are linked to their text layers; Inline Alert's `Show secondary` drives its secondary Button, which is exposed, and `Secondary label` / `Secondary label AR` are removed; the Nav Bar variant property is `Style`. A scan of all 886 components for unused or clashing properties is clean. A component whose name segment starts with a dot is also hidden from publishing (Brand/.NET, now Brand/DotNET). **Rule for library work:** after changing a component, check for properties with no reference and for clashing names before asking for a publish.
+
+### Library (round seven, published; catalogue in [built-round7.md](../design-evidence/APP-SHELLS/built-round7.md))
+
+- Sort arrow on the side away from the aligned edge in Table Cell and Table Header Cell (84 header variants measured); Descending uses the new Icon/Arrow Down.
+- Key Value Row, Inline: label 40%, value 60%.
+- Avatar: no change. The dark Codex tile in Light came from hand-set overrides in Desktop.
+
+### Files
+
+- **Desktop:** 454 avatar overrides reset; 128 Inline Alerts verified against the labels recorded before the update, 12 custom secondary labels restored; 176 Theme Cards current, the 40 product-name cards take the name from the brand variables through the property; Usage panel 396 to 426 so two labels stay on one line; 1,012 Key Value Rows and 136 table header cells re-laid out (they keep the old layout after an update until nudged). Audit of 1,577 screens: no new real defect.
+- **iOS:** the 8 Live Activity screens use one library iOS/Dynamic Island at the top; 248 Inline Alerts current, 40 custom secondary labels restored; 14 hidden-language texts corrected; 1,844 nested copies swapped. Audit of 1,364 screens: no new real defect.
+- **Web:** 304 nested copies current; the second button on the 16 sign-in lockout alerts is off; an Arabic cost row displayed out of order because of an invisible direction mark (16 rows fixed); clipping off on 48 sign-in cards. Audit of 624 screens: no new real defect.
+- **Notch, Mockups, Android:** nothing to change.
+
+### Open
+
+- Publish the three library fixes made after round seven (Auth Card, Dynamic Island, Inline Alert labels), then accept the update in Web and iOS.
+- At 310 wide two Key Value Row labels still wrap in Desktop Run Details ("Tools and instructions", "apps/server/AGENTS.md").
+- Desktop: the board card and Run Details name different providers for AJR-147.
+- The owner asked that routine library publishing be done by the agent through the Figma app. Blocked on 19 November: macOS returned no screen capture of the Figma window in either control mode.
+
+## Rounds eight to ten: character sizes, text properties, one example story (2026-11-19, evening)
+
+### Publishing
+
+The owner asked that routine Design System publishes be done by the agent through the Figma app, with a description in the form `Update [parts] — [summary]`. Four publishes were done that way on 19 November (rounds eight and nine, and two for round ten), each reviewed in the dialog for an "Invalid assets" section and confirmed afterwards (885 parts current). The Notch library was published once, with the owner's approval. Each publish needs the owner to approve Figma access on the Mac; access lapses after 30 minutes without use.
+
+### Library
+
+- **Assistant character (root cause of the empty ring).** The character art existed only at 240×220 and every smaller use shrank an instance; a swap reset the shrink. Notch Character now has a `Size` axis with 168 native small variants (strokes and effects rescaled); Assistant Character nests the matching size at scale 1; Assistant Avatar has sizes down to XS 24 and 2XS 22. Measured identical to the scaled art (222 characters to 0.01 px; 11 of 3.57 M pixels differ by one level). 100 swap tests pass. Remaining gap: swapping the innermost layer to a character of another size still breaks until its size is set back ([notch-character-sizes.md](../design-evidence/APP-SHELLS/notch-character-sizes.md)).
+- **Text properties** on Notification Item, iOS/Push Notification and iOS/Live Activity (with a provider choice). A set has one default per property, so consumers restore each instance's text after the update.
+- **iOS/Status Bar:** On dark has no background; the Arabic clock uses the same 22 px box as the English one. **iOS/Dynamic Island:** no background, no outline, status bar exposed.
+- **Key Value Row:** `Truncate label` keeps a label on one line. **Task Card:** flag text may run to two lines; role chip cap 128. **Criteria Progress:** the bar is a Progress instance with a settable value.
+- **Auth Card:** the content area no longer clips the last button's shadow.
+
+### Files
+
+- **Desktop (through pass ten):** every instance current; 1,791 avatars verified; hand-off story on AJR-149 (126 digest texts, four run screens); AJR-142 on Claude without a hand-off; Run Details panel 386 with only file-path labels shortened; Arabic role names corrected on 168 cards and «ضمان الجودة» on 64; inbox and activity lines no longer contradict the board (#45, #44, AJR-139 with #46). Audits clean on 1,577 screens.
+- **iOS:** every instance current (3,272 swaps in pass ten, no loss); the 8 Live Activity screens use the library Dynamic Island; hand-off story on AJR-149; 248 Inline Alerts match the record. Pass ten stopped at the Figma call limit before criteria bars, the AJR-149 board card, the audits and the screenshots.
+- **Web:** every instance current; 512 characters verified; hand-off story on AJR-149 (304 digest cards, 72 board cards at 1/4, $0.31). Pass ten stopped at the limit before the board measurement, the audits and the screenshots.
+- **Notch, Mockups:** no library part needed a change; the Notch file's own scenes were measured unchanged after the size work.
+
+### Rules learned
+
+- "Update all" does not reach instances nested inside outdated copies; bring files current by script and compare before and after.
+- Never reset an instance's overrides without saving and re-applying its properties.
+- A layer hidden by a boolean property is absent from the instance until the property is on.
+- After an update, grid rows and table header cells keep their old layout until re-laid out.
+- When the Figma call limit is reached: retry once after five minutes, then stop and report; resume when the owner says it has reset.
+
+### Open
+
+- iOS and Web pass ten, from their ledgers, when the limit resets.
+- Library: Run Row's progress bar is a fixed rectangle at 60% (Home shows AJR-139 at 5/5 with a 60% bar).
+- Owner's choice in Desktop: summaries say "Email receipt template · tests failed" while AJR-151 is queued; the assistant says Builder stopped on AJR-142 while the board shows it waiting for merge approval.
+- Notch: 337 scene instances still scale the character directly (they look right; they break only if swapped).
+
 ## Release 1 system surfaces (DIW-995, 2026-11-21)
 
 Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0023](../adr/0023-headless-node.md)–[ADR-0031](../adr/0031-release-1-scope.md), proposed). Specifications: [S26](../screens/S26-system.md) and [S27](../screens/S27-system-status-and-members.md).
