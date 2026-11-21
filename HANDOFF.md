@@ -18,11 +18,12 @@ Branch `docs/DIW-948-headless-node-and-go-core`. Documents only; no code, config
 - `node scripts/governance/check.mjs`: passed.
 - `scripts/governance/check-mermaid.mjs` with `mermaid` 12.3.0: 88 diagrams parsed.
 - Not run: `pnpm verify`, because Node 26.13 is not available in this session (Node 22 is), so `pnpm install` refuses. `node --test scripts/governance/` fails on Node 22 on `main` as well, for the same reason. CI runs both.
-- SonarQube: not applicable to a documents-only change.
+- CI on `1044071`: `verify` failed in `packages/i18n/src/glossary.test.ts`, because the glossary's Structure table had gained Admin, Member and Viewer without catalog keys. Fixed by listing the three as planning terms instead; they join the table with their keys in the task that builds membership (ADR-0032).
+- SonarQube: the CI job could not reach the server (`sonar.ajrly.com`, "Failed to query server version"), so no analysis ran. That is the server, not this change; the owner needs to bring it back and re-run the job.
 
 ## Next
 
-1. DIW-948: the owner reads and accepts or changes the nine records.
+1. DIW-948: the owner reads and accepts or changes the ten records (ADR-0023 to ADR-0032).
 2. DIW-949, DIW-950 and DIW-951: the three spikes, which can run in parallel.
 3. DIW-995: the owner's review. Desktop (204 frames) and web (656 frames) are drawn with every listed state.
 

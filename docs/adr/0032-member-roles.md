@@ -27,7 +27,7 @@ An installation has **four roles for people**. A person has one role in the inst
 - The contracts gain a `role` on membership with these four identifiers; the current `Owner` contract keeps its meaning.
 - The policy engine checks the role before the action policy, and fails closed on an unknown role.
 - The command line and the API refuse the same actions the interface hides.
-- The glossary gains Admin, Member and Viewer.
+- The [glossary](../glossary.md#approved-platform-planning-terms) lists Admin, Member and Viewer as planning terms. They join its Structure table, with their catalog keys, in the task that builds membership: every row of that table must have a key with exactly its English and Arabic text (`packages/i18n/src/glossary.test.ts`).
 
 ## Alternatives
 

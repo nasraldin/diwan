@@ -18,9 +18,6 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Acceptance criteria | Acceptance criteria | معايير القبول | `acceptanceCriteria` | Checklist that defines done for an item |
 | Dependency | Depends on / Blocks | يعتمد على / يحجب | `dependency` | Ordering between items |
 | Owner | Owner | المالك | `owner` | The initial installation account; currently the only account supported by the server. Planned team membership does not make every user an Owner |
-| Admin | Admin | مشرف | `admin` | Proposed member role ([ADR-0032](adr/0032-member-roles.md)): manages workspaces, machines, policies and members below Owner |
-| Member | Member | عضو | `member` | Proposed member role: works in the workspaces and projects granted |
-| Viewer | Viewer | مشاهد | `viewer` | Proposed member role: reads the workspaces and projects granted |
 | Device | Device | جهاز متصل | `device` | A phone, Mac or browser the owner signs in on; can be revoked. Plural: الأجهزة المتصلة. Not a Machine |
 | Session | Session | جلسة | `session` | One signed-in period on one device |
 | Passkey | Passkey | مفتاح المرور | `passkey` | Touch ID / Face ID credential |
@@ -171,5 +168,6 @@ These planned concepts become catalog/API identifiers only with their implementa
 - **Processes / العمليات:** every program the platform started, with its state and what it belongs to. Not Activity, which is the event feed.
 - **Resources / الموارد:** the memory, processor, disk and concurrency each component may use.
 - **Licences / التراخيص:** licences the user owns for components the platform runs.
+- **Member roles / أدوار الأعضاء:** proposed in [ADR-0032](adr/0032-member-roles.md), not accepted yet: Owner / المالك, Admin / مشرف, Member / عضو, Viewer / مشاهد. Owner is the existing `Owner` term above; the other three get catalog keys with the task that builds membership.
 
 Review final UI labels in both languages with the relevant screen; code identifiers are assigned by contract tasks, not inferred from translated prose.
