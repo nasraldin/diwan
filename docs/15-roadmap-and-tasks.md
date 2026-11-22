@@ -920,7 +920,7 @@ On 20–21 November 2026 the owner decided that the system must run fully withou
 | DIW-965 | Proposed | Runs: store, projection, reconcile, pause and resume | 960, 963 | M |
 | DIW-966 | Proposed | Workspaces and usage | 958 | S |
 | DIW-967 | Proposed | Policy engine ported with its vectors and called on every gated method (carries P03) | 958 | M |
-| DIW-968 | Proposed | Workflow interface, Temporal implementation and the conformance suite | 949, 955 | M |
+| DIW-968 | Done (22 November 2026; approved by the owner's hand-off of the migration plan that day): `node/internal/flows/temporal` `TestConformance` passes the suite of `node/internal/flows/flowstest` against Temporal 1.32.2 in the node's process (restart in the middle, timer after a restart, late approval, cancellation, at-least-once steps with stable idempotency keys, and the state of record with the engine's history deleted); `TestOnlyTheTemporalPackageImportsTemporal`; every Temporal port requires mutual TLS (`TestOnlyTheEnginesCertificateReachesIt`, `TestEveryPortRequiresTheEnginesCertificate`, `TestNoServiceServesHTTP`); migration `0009_step_results` | Workflow interface, Temporal implementation and the conformance suite | 949, 955 | M |
 | DIW-969 | Proposed | Supervisor: managed services, records, locks and logs, with services outliving every client | 949, 955 | M |
 | DIW-970 | Proposed | Service installation, start at login, upgrade with rollback and removal on macOS, Linux and Windows | 969 | M |
 | DIW-971 | Proposed | Command line generated from the schema, the parity check, offline commands (widens DIW-856) | 958 | M |

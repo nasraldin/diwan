@@ -1,6 +1,6 @@
 # Data
 
-> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`, and in the Go node from migrations `0000`–`0008` in `node/internal/store/migrations` (DIW-955: the same `0000`–`0006`, plus `roles`, `users` and `memberships` in `0007`, and its own `schema_migrations`; DIW-956: `devices.user_id`, `user_credentials`, `sign_in_attempts` and `invitations` in `0008`; the TypeScript server does not have them). The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
+> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`, and in the Go node from migrations `0000`–`0009` in `node/internal/store/migrations` (DIW-955: the same `0000`–`0006`, plus `roles`, `users` and `memberships` in `0007`, and its own `schema_migrations`; DIW-956: `devices.user_id`, `user_credentials`, `sign_in_attempts` and `invitations` in `0008`; the TypeScript server does not have them). The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
 
 ```mermaid
 erDiagram
@@ -105,6 +105,12 @@ erDiagram
     text role FK
     timestamptz removed_at
   }
+  step_results {
+    text key PK "a step invocation's idempotency key"
+    text step
+    bytea result
+    timestamptz created_at
+  }
   memberships {
     uuid id PK
     uuid user_id FK
@@ -179,6 +185,7 @@ erDiagram
 - `owner` and `event_log_head` hold exactly one row, enforced by a check. Team accounts (FR-64) need a reviewed auth migration ([04](../04-domain-model.md)).
 - **People and access (Go node, `0007`).** `users` holds one role each from `roles` (the four of [ADR-0032](../adr/0032-member-roles.md); a table, so Enterprise can add rows). Triggers keep an Owner: the first account is an Owner, and the last Owner who has not been removed can be neither removed, deleted nor given another role, even when no one else is left. Every change to `users` takes a transaction lock first and the check locks the Owner rows, so two transactions that each take away a different Owner cannot both succeed: under READ COMMITTED the second is refused by the rule, under REPEATABLE READ and SERIALIZABLE with a serialisation failure. Two first accounts made at once as Owners are both kept (ADR-0032 allows several Owners; one first account is the single-use setup code's rule, DIW-956). `memberships` grants one workspace or one project, never both (a check); at most one is in force per person and scope (partial unique indexes). `project_id` has no foreign key until projects have a table. The single-owner tables keep their meaning until sign-in is ported (DIW-956).
 - **People who are not the first account (Go node, `0008`; DIW-956).** Every device belongs to one person (`devices.user_id`, required). `0008` makes an installation's one owner a row of `users` too and gives it every device made before; a device with no owner to give it to stops the migration. Removing a person revokes their devices and ends their sessions; a device signs in only for its own person. An invited person's password and failed-attempt lock are in `user_credentials`, as the first account's are in `owner`. An address with no active account (unknown, or its person removed) has the same lock in `sign_in_attempts`, keyed by the SHA-256 of the lower-cased, trimmed address (the address is never stored), so sign-in answers do not say whether an address has an account. Every lock forgets after a quiet day: a failure more than 24 hours after the one before starts the count and the escalation again (24 times the longest, 60-minute, lock, so waiting never helps a guesser). A `sign_in_attempts` row past that window and not locked holds nothing, so each sign-in that writes a row deletes up to 100 such rows in the same statement; a locked row, or one inside its window, is never deleted; the first account is also a row of `users` with the same id and the role `owner`. An Owner or Admin invites an address with a role ([ADR-0032](../adr/0032-member-roles.md)); only the SHA-256 of the invitation's token is stored, it is used once, and it lapses after seven days; one invitation is open per address.
+- **Workflow steps (Go node, `0009`; DIW-968).** `step_results` records each step invocation that has done its work, keyed by the invocation's idempotency key (`flows.Call.Key`, the same on every attempt). A step writes its business rows and this row in one transaction (`flows.Once`), so the at-least-once runs of the workflow engine change the record exactly once. It references nothing: the engine's history may be deleted and the record still stands ([ADR-0026](../adr/0026-replaceable-engines.md) point 3).
 - **The Go node's migrations** run forward only, each in its own transaction, recorded in `schema_migrations` with their SHA-256; one node migrates at a time (an advisory lock: a second is refused), and a database migrated by a newer node, or with an edited migration, is refused ([store](../../node/internal/store/migrate.go)).
 
 ## Who owns which data
