@@ -15,6 +15,7 @@ import (
 
 	systemv1 "node/internal/gen/app/system/v1"
 	"node/internal/gen/app/system/v1/systemv1connect"
+	"node/internal/local"
 	"node/internal/supervisor"
 )
 
@@ -51,8 +52,8 @@ type InstallOptions struct {
 	// Bundle is a folder of archives (the PostgreSQL build) copied into the data folder's cache,
 	// for a machine with no network (ADR-0026's offline bundle).
 	Bundle string
-	// Port is the API's port on 127.0.0.1; 0 keeps the one of an earlier installation or picks a
-	// free one.
+	// Port is an optional API port on 127.0.0.1; 0 means no TCP listen (local socket only). A
+	// positive value keeps or sets that loopback port for callers that asked for one.
 	Port int
 }
 
@@ -107,26 +108,38 @@ func (in *Installation) place(ctx context.Context, opts InstallOptions) error {
 	if err := copyFile(program, in.Paths.Executable()); err != nil {
 		return fmt.Errorf("service: copying the program: %w", err)
 	}
-	cfg, err := in.config(ctx, opts.Port)
+	cfg, err := in.config(opts.Port)
 	if err != nil {
 		return err
 	}
 	return writeConfig(in.Paths.ConfigFile(), cfg)
 }
 
-// config keeps the address of an earlier installation, so clients find the node where they did.
-func (in *Installation) config(ctx context.Context, port int) (Config, error) {
-	if port == 0 {
-		if old, err := ReadConfig(in.Paths.ConfigFile()); err == nil {
-			return Config{Data: in.Paths.Data, Listen: old.Listen}, nil
-		}
-		p, err := freePort(ctx)
-		if err != nil {
-			return Config{}, err
-		}
-		port = p
+// config keeps the addresses of an earlier installation, so clients find the node where they did.
+func (in *Installation) config(port int) (Config, error) {
+	cfg := Config{
+		Data:  in.Paths.Data,
+		Local: local.Default(in.Paths.Data).String(),
 	}
-	return Config{Data: in.Paths.Data, Listen: listenAddress(port)}, nil
+	if sid, err := local.CurrentUserSID(); err == nil {
+		cfg.AccessSID = sid
+	}
+	if old, err := ReadConfig(in.Paths.ConfigFile()); err == nil {
+		if old.Local != "" {
+			cfg.Local = old.Local
+		}
+		if old.AccessSID != "" {
+			cfg.AccessSID = old.AccessSID
+		}
+		if port == 0 {
+			cfg.Listen = old.Listen
+			return cfg, nil
+		}
+	}
+	if port > 0 {
+		cfg.Listen = listenAddress(port)
+	}
+	return cfg, nil
 }
 
 func (in *Installation) prepare(bundle string) error {
@@ -301,7 +314,8 @@ func settle(ctx context.Context, fn func() error) error {
 // Health is what `status` reports.
 type Health struct {
 	Service State  `json:"service"`
-	Listen  string `json:"listen"`
+	Local   string `json:"local"`
+	Listen  string `json:"listen,omitempty"`
 	Answers bool   `json:"answers"`
 	Status  string `json:"status,omitempty"`
 	Version string `json:"version,omitempty"`
@@ -325,9 +339,10 @@ func (in *Installation) Status(ctx context.Context) Health {
 		}
 		return h
 	}
+	h.Local = cfg.Local
 	h.Listen = cfg.Listen
 	h.NodeID, _ = ReadNodeID(cfg.Data)
-	res, err := health(ctx, cfg.Listen)
+	res, err := health(ctx, cfg)
 	if err != nil {
 		if h.Problem == "" {
 			h.Problem = err.Error()
@@ -357,10 +372,19 @@ func (in *Installation) waitHealthy(ctx context.Context, want string) (Health, e
 	}
 }
 
-// health calls SystemService.GetHealth on the node at listen.
-func health(ctx context.Context, listen string) (*systemv1.GetHealthResponse, error) {
-	client := &http.Client{Timeout: 5 * time.Second}
-	sys := systemv1connect.NewSystemServiceClient(connect.NewClient(connecthttp.NewTransport(client, "http://"+listen)))
+// health calls SystemService.GetHealth on the node through the local socket or named pipe by
+// default (DIW-973); a TCP listen is only tried when the local endpoint does not answer and one
+// is configured (an installation from before the local socket).
+func health(ctx context.Context, cfg Config) (*systemv1.GetHealthResponse, error) {
+	e := cfg.LocalEndpoint()
+	client := local.Client(e, 5*time.Second)
+	sys := systemv1connect.NewSystemServiceClient(connect.NewClient(connecthttp.NewTransport(client, local.BaseURL())))
+	res, err := sys.GetHealth(ctx, &systemv1.GetHealthRequest{})
+	if err == nil || cfg.Listen == "" {
+		return res, err
+	}
+	tcp := &http.Client{Timeout: 5 * time.Second}
+	sys = systemv1connect.NewSystemServiceClient(connect.NewClient(connecthttp.NewTransport(tcp, "http://"+cfg.Listen)))
 	return sys.GetHealth(ctx, &systemv1.GetHealthRequest{})
 }
 

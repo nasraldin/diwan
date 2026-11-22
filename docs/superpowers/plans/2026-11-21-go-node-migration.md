@@ -449,6 +449,8 @@ Evidence, in fresh VMs from the e2e images (`node/internal/supervisor/service/e2
 
 **Outcome:** local clients reach the node without a network port. **Depends on:** DIW-969. **Size:** S. **Acceptance cases:** on each system another user on the machine cannot connect; a browser page cannot reach the node; the command line and the desktop use the socket by default.
 
+**Outcome (22 November 2026):** `node/internal/local` listens and dials a Unix domain socket (macOS, Linux; short path under `$XDG_RUNTIME_DIR` or a temp folder, fingerprint of the data folder) or a Windows named pipe (`\\.\pipe\appnode`), with owner-only permissions. `appnode serve` serves the API on that endpoint by default; `node.json` stores `local` (and optional `listen` / `accessSid`). `status` and install health use the local endpoint (`TestStatusUsesTheLocalSocketByDefault`). Evidence: `TestAnotherUserOnTheMachineCannotConnect`, `TestABrowserPageCannotReachTheNode`, `TestTheAPIAnswersOverTheLocalEndpoint`, `TestDefaultIsALocalEndpointNotTCP` (`go test -race ./internal/local/ ./internal/supervisor/service/`). Desktop embedding of the client stays DIW-975; this task exposes the endpoint and the dial helper the desktop will use.
+
 ## DIW-974: Compose deployment on the Go image
 
 **Outcome:** the server stack runs the Go node. **Depends on:** DIW-970. **Size:** M. **Files:** `deploy/` (this task asks for it). **Acceptance cases:** the DIW-115 static and integration cases pass with the new image, including backup, restore and the refusal to publish the API beyond loopback and the tailnet unless asked.

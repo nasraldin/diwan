@@ -6,6 +6,10 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Added
 
+#### Node
+
+- On the same machine, the node answers through a local socket (or a named pipe on Windows) by default, so other users and browser pages cannot reach it over a network port (DIW-973).
+
 #### Desktop app
 
 - The app runs its own server, database and workflow engine on your Mac, so it works with no separate server ([#26](https://github.com/nasraldin/diwan/pull/26)).

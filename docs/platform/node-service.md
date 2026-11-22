@@ -52,11 +52,11 @@ On a personal installation the server and runner roles run in one process.
 
 `appnode upgrade <program>` runs the new program's `version`, stops the service, keeps the installed program as `appnode.previous`, puts the new one in place and starts it; the upgrade is done when the node answers with the new version. When it does not, the previous program is put back and started, and the command fails saying so. The data is never touched; the database is migrated forward by the new program as it starts. `appnode uninstall` stops and unregisters the service and removes the program; `--purge` also removes the data. `status`, `start` and `stop` ask the service manager and the node's API.
 
-**Not built yet:** the node verifies the signature of an upgrade's program (today it runs it); the release signs the macOS programs, and the node will check the signature before replacing itself. The API listens on 127.0.0.1 over TCP until the local socket of DIW-973.
+**Not built yet:** the node verifies the signature of an upgrade's program (today it runs it); the release signs the macOS programs, and the node will check the signature before replacing itself.
 
 ## Reaching the node
 
-- **On the same machine:** a Unix domain socket or a Windows named pipe, protected by the operating system's permissions. The desktop shell, the Notch and the command line use it.
+- **On the same machine (DIW-973):** a Unix domain socket (macOS, Linux) or a Windows named pipe, in `node.json` as `local`, protected by the operating system's permissions (socket file mode 0600; named-pipe ACL without Everyone, with an optional `accessSid` for the installer when the service runs as `NT SERVICE\appnode`). `node/internal/local` listens and dials it; `appnode status` and install health checks use it by default. An optional `listen` of `127.0.0.1:<port>` is only written when install is given `--port`. The desktop shell switches to this endpoint in DIW-975.
 - **From other devices:** one HTTPS address. The user chooses how it is exposed; Tailscale is supported and not required ([14](../14-security-and-privacy.md)).
 - **Runners:** connect outwards to the server role and authenticate with their key ([ADR-0015](../adr/0015-runner-identity-and-channel.md)).
 - Every caller is authenticated and every method is checked by policy; being on the same machine grants nothing by itself.

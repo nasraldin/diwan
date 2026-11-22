@@ -57,7 +57,7 @@ A test fails the build when the main process imports a package outside its allow
 | Hardened build flags, package integrity, no `file://` page | Built |
 | Every browser permission refused | Built |
 | Navigation and new windows blocked in the app page | To add (DIW-1000) |
-| The local socket to the node, no network port | To add (DIW-973) |
+| The local socket to the node, no network port | Node endpoint built (DIW-973); desktop uses it in DIW-975 |
 | Signed automatic updates, verified before install | To add (DIW-1000; signing itself is DIW-927) |
 | Electron within its supported versions, updated automatically | To add (DIW-1000) |
 | Tests that prove each refusal on macOS, Linux and Windows | To add (DIW-1000) |
