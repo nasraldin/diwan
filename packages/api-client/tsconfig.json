@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    // protoc-gen-es writes schema enums as TypeScript `enum`s, which are not erasable syntax.
+    // The generated code is never edited by hand (src/gen, pnpm proto).
+    "erasableSyntaxOnly": false
+  },
+  "include": ["src"]
+}

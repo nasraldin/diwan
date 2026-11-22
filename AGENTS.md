@@ -66,11 +66,12 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 
 ## 5. Commands
 - `pnpm install` — install; Node from `.nvmrc`, pnpm 12.
-- `pnpm verify` — format check, governance, Mermaid parse, the tool tests, the Go checks, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
+- `pnpm verify` — format check, governance, Mermaid parse, the tool tests, the Go checks, the schema checks, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
 - `pnpm e2e` — the desktop end-to-end tests in a fresh VM (never on the host unless `--host`); results in `.e2e-results/`. Run it for desktop changes; CI runs it on macOS.
 - `pnpm check:governance` — agent instructions, model policy, Markdown links, Mermaid diagram types, the plan graph, task traceability, package author/licence and a credential scan.
 - `pnpm check:mermaid` — parse every fenced Mermaid diagram with pinned `mermaid` (needs install; DIW-754).
 - `pnpm check:go` — the Go node (`node/`): Go exactly as pinned in `.go-version`, a build for macOS, Linux and Windows on x64 and arm64, golangci-lint, the tests with the race detector, and govulncheck.
+- `pnpm check:proto` — the schema (`proto/`): buf lint, buf breaking against `main`, and every generated file (Go, TypeScript, Swift, OpenAPI) current. `pnpm proto` regenerates them.
 - `pnpm check:semgrep` — Diwan-specific Semgrep rules (HardenedGit, secret logging); also in the CI `security` job.
 - `pnpm format` — apply Prettier. Markdown is not formatted ([.prettierignore](.prettierignore)).
 
@@ -90,7 +91,7 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 - Language: TypeScript (Node, version in `.nvmrc`) and Go for the node in `node/` (version in `.go-version`), except Swift: the generated packages in `packages/contracts/swift` and `packages/tokens/swift`, and `apps/ios` when it lands.
 - **The node is moving to Go** (accepted 22 November 2026, [ADR-0023](docs/adr/0023-headless-node.md)–[ADR-0025](docs/adr/0025-schema-first-api.md)): the server, the runner and the command line become one Go program with a Protocol Buffers contract, and TypeScript stays for the interface. None of it is built. The lines here describe the code as it is. The order of work, and which tasks now continue in the Go node, is in [docs/15](docs/15-roadmap-and-tasks.md#what-to-build-next) and the [migration plan](docs/superpowers/plans/2026-11-21-go-node-migration.md).
 - Package manager: pnpm; build: Turborepo.
-- Workspace: `apps/server` (API), `apps/runner` (machine daemon), `apps/desktop` (Electron app and embedded control plane), `apps/workflows` and `apps/cli` (scaffolds); `packages/contracts` (Zod schemas, OpenAPI, Swift client), `policy`, `adapters`, `ui`, `tokens`, `i18n`, `codehosts` (scaffold), `eslint-config` ([containers](docs/architecture/containers.md)).
+- Workspace: `apps/server` (API), `apps/runner` (machine daemon), `apps/desktop` (Electron app and embedded control plane), `apps/workflows` and `apps/cli` (scaffolds); `packages/contracts` (Zod schemas, OpenAPI, Swift client), `api-client` (TypeScript client generated from `proto/`), `policy`, `adapters`, `ui`, `tokens`, `i18n`, `codehosts` (scaffold), `eslint-config` ([containers](docs/architecture/containers.md)).
 - Database: PostgreSQL via Drizzle. Orchestration: Temporal. The desktop app starts a Temporal dev server, but no workflow runs on it yet (`apps/workflows` is a scaffold; [docs/15](docs/15-roadmap-and-tasks.md#current-implementation-snapshot)).
 - Fonts: Readex Pro (English and Arabic), IBM Plex Mono (code; Latin and numerals only, never Arabic text). Decided 18 November 2026 ([docs/12 §3](docs/12-design-system-and-brand.md#3-typography)); the code still ships Geist and Geist Mono until DIW-943.
 - Design source: Figma library *Diwan — Design System*.

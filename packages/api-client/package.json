@@ -1,0 +1,38 @@
+{
+  "name": "@diwan/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The TypeScript client of the node's API, generated from proto/ (ADR-0025), and its OpenAPI document.",
+  "license": "Apache-2.0",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./openapi.yaml": "./openapi/api.openapi.yaml"
+  },
+  "files": [
+    "dist",
+    "openapi"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "catalog:",
+    "@connectrpc/connect": "catalog:"
+  },
+  "devDependencies": {
+    "@bufbuild/protoc-gen-es": "catalog:",
+    "@diwan/eslint-config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

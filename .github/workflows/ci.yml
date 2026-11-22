@@ -133,8 +133,8 @@ jobs:
           go-version-file: .go-version
           cache: false
 
-      # The tools' own tests (scripts/e2e/, scripts/release/, scripts/user-guide/, scripts/go/;
-      # node:test; no VM needed).
+      # The tools' own tests (scripts/e2e/, scripts/release/, scripts/user-guide/, scripts/go/,
+      # scripts/proto/; node:test; no VM needed).
       - name: Tool tests
         run: pnpm test:tools
 
@@ -143,6 +143,12 @@ jobs:
       # dependency can gain a vulnerability without any change here.
       - name: Go
         run: pnpm check:go
+
+      # The schema (DIW-953): buf lint, buf breaking against main, and every generated file (Go,
+      # TypeScript, Swift, OpenAPI) what proto/ generates now (scripts/proto/check.mjs). The Swift
+      # plugins are built with the runner's Swift toolchain, as the swift client job uses.
+      - name: Schema
+        run: pnpm check:proto
 
       # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
       # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.

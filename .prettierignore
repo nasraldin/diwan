@@ -29,3 +29,7 @@ spikes/**/.build/
 spikes/**/results/
 spikes/schema-clients/ts/src/gen/
 spikes/schema-clients/swift/
+
+# Generated from proto/ (pnpm proto); `pnpm check:proto` keeps it exactly what the schema generates.
+packages/api-client/src/gen/
+packages/api-client/openapi/

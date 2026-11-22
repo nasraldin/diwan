@@ -24,3 +24,6 @@ apps/desktop/release/
 
 # `pnpm e2e` results (log, screenshots) copied back from the VM.
 .e2e-results/
+
+# Tools built by scripts (scripts/proto: the Swift protobuf plugins).
+.cache/

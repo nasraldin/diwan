@@ -16,15 +16,17 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "verify": "pnpm format:check && pnpm check:governance && pnpm check:mermaid && pnpm test:tools && pnpm check:go && turbo run build lint typecheck test",
+    "verify": "pnpm format:check && pnpm check:governance && pnpm check:mermaid && pnpm test:tools && pnpm check:go && pnpm check:proto && turbo run build lint typecheck test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:governance": "node scripts/governance/check.mjs && node --test scripts/governance/",
     "check:mermaid": "node scripts/governance/check-mermaid.mjs",
     "check:semgrep": "bash .github/scripts/run-semgrep.sh",
     "check:go": "node scripts/go/check.mjs",
+    "check:proto": "node scripts/proto/check.mjs",
+    "proto": "node scripts/proto/check.mjs --write",
     "e2e": "node scripts/e2e/run.mjs",
-    "test:tools": "node --test scripts/e2e/ scripts/release/ scripts/user-guide/ scripts/go/"
+    "test:tools": "node --test scripts/e2e/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",

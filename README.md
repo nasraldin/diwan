@@ -94,6 +94,8 @@ pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting
 pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
 pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
 pnpm check:go                            # the Go node: pinned Go, build for every system, lint, race tests, vulnerabilities
+pnpm proto                               # regenerate the Go, TypeScript, Swift and OpenAPI code from proto/
+pnpm check:proto                         # the schema: lint, breaking changes against main, generated code current
 pnpm e2e                                 # desktop end-to-end tests in a fresh VM (see below)
 ```
 

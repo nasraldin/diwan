@@ -1,0 +1,11 @@
+# Output paths are relative to the repository root, where scripts/proto/check.mjs runs buf.
+# TypeScript: every file, including the vendored buf/validate (the generated code imports its
+# descriptor). The plugins are pinned and put on PATH by scripts/proto/check.mjs.
+version: v2
+plugins:
+  - local: protoc-gen-es
+    out: packages/api-client/src/gen
+    opt:
+      - target=ts
+      # The workspaces resolve modules as Node does (nodenext): relative imports name the .js file.
+      - import_extension=js
