@@ -1,0 +1,108 @@
+{
+  "chrome": {
+    "error": "",
+    "seconds": 89.664262375,
+    "stats": {
+      "connections": 20,
+      "caughtUps": 4,
+      "heartbeats": 8,
+      "silences": 18,
+      "maxGapMs": 25550
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "electron": {
+    "error": "",
+    "seconds": 80.573797,
+    "stats": {
+      "connections": 18,
+      "caughtUps": 18,
+      "heartbeats": 28,
+      "silences": 4,
+      "maxGapMs": 8035
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.100 Electron/45.3.2 Safari/537.36; sandboxed page: true",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "go-connect": {
+    "error": "",
+    "seconds": 139.066318792,
+    "stats": {
+      "connections": 31,
+      "caughtUps": 5,
+      "heartbeats": 6,
+      "silences": 26,
+      "maxGapMs": 122034
+    },
+    "userAgent": "connect-go, Connect protocol, net/http defaults",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "go-grpc": {
+    "error": "",
+    "seconds": 80.559674292,
+    "stats": {
+      "connections": 24,
+      "caughtUps": 24,
+      "heartbeats": 34,
+      "silences": 4,
+      "maxGapMs": 5127
+    },
+    "userAgent": "connect-go, gRPC on HTTP/2 with pings",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "ios": {
+    "error": "",
+    "seconds": 96.115492458,
+    "stats": {
+      "connections": 15,
+      "caughtUps": 4,
+      "heartbeats": 3,
+      "silences": 11,
+      "maxGapMs": 50957
+    },
+    "userAgent": "iOS simulator Version 27.2 (Build 24B8117)",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "proxy": {
+    "Connections": 58,
+    "Resets": 38,
+    "Stalls": 16
+  },
+  "target": 2500
+}

@@ -1,0 +1,48 @@
+{
+  "chrome": {
+    "error": "",
+    "seconds": 142.738873,
+    "stats": {
+      "connections": 35,
+      "caughtUps": 9,
+      "heartbeats": 9,
+      "silences": 30,
+      "maxGapMs": 25531
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "verdict": {
+      "Received": 3500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "ios-fresh": {
+    "error": "",
+    "seconds": 124.994210459,
+    "stats": {
+      "connections": 23,
+      "caughtUps": 23,
+      "heartbeats": 25,
+      "silences": 8,
+      "maxGapMs": 5920
+    },
+    "userAgent": "iOS simulator Version 27.2 (Build 24B8117), new URLSession after a silence",
+    "verdict": {
+      "Received": 3500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "proxy": {
+    "Connections": 33,
+    "Resets": 18,
+    "Stalls": 13
+  },
+  "target": 3500
+}

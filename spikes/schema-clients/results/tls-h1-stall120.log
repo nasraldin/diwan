@@ -1,0 +1,10 @@
+time=2026-11-22T04:52:04.454+04:00 level=INFO msg="http: TLS handshake error from 127.0.0.1:58359: EOF"
+chrome      PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 24 caught-up 24 heartbeats 27 silences 7 longest gap 5.2 s 
+              Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+go-connect  PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 24 caught-up 24 heartbeats 30 silences 7 longest gap 5.8 s 
+              connect-go, Connect protocol, net/http defaults
+electron    PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 23 caught-up 23 heartbeats 30 silences 5 longest gap 5.2 s 
+              Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.100 Electron/45.3.2 Safari/537.36; sandboxed page: true
+ios         PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 13 caught-up 13 heartbeats 15 silences 5 longest gap 5.9 s 
+              iOS simulator Version 27.2 (Build 24B8117)
+proxy: 84 connections, 56 resets, 24 stalls; 81 s

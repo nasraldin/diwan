@@ -1,0 +1,17 @@
+curl        PASS exercised false received 0/2000 gaps 0 repeats 0 out-of-order 0 | connections 0 caught-up 0 heartbeats 0 silences 0 longest gap 0.0 s 
+              curl, Connect JSON on HTTP/1.1: {"latestSequence":"504"}
+chrome      PASS exercised true received 2000/2000 gaps 0 repeats 0 out-of-order 0 | connections 19 caught-up 19 heartbeats 25 silences 3 longest gap 4.5 s 
+              Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+go-grpc     PASS exercised true received 2000/2000 gaps 0 repeats 0 out-of-order 0 | connections 22 caught-up 22 heartbeats 25 silences 3 longest gap 4.1 s 
+              connect-go, gRPC on HTTP/2 with pings
+go-connect  PASS exercised true received 2000/2000 gaps 0 repeats 0 out-of-order 0 | connections 20 caught-up 20 heartbeats 23 silences 4 longest gap 4.8 s 
+              connect-go, Connect protocol, net/http defaults
+firefox     PASS exercised true received 2000/2000 gaps 0 repeats 0 out-of-order 0 | connections 18 caught-up 18 heartbeats 18 silences 8 longest gap 5.1 s 
+              Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:160.0) Gecko/20100101 Firefox/160.0
+electron    PASS exercised true received 2000/2000 gaps 0 repeats 0 out-of-order 0 | connections 20 caught-up 19 heartbeats 25 silences 3 longest gap 5.1 s 
+              Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.100 Electron/45.3.2 Safari/537.36; sandboxed page: true
+ios         PASS exercised true received 2000/2000 gaps 0 repeats 0 out-of-order 0 | connections 16 caught-up 15 heartbeats 20 silences 6 longest gap 6.1 s 
+              iOS simulator Version 27.2 (Build 24B8117)
+safari      FAIL timed out
+proxy: 120 connections, 86 resets, 29 stalls; 600 s
+time=2026-11-22T05:07:18.220+04:00 level=ERROR msg="spike failed" error="client safari did not pass"

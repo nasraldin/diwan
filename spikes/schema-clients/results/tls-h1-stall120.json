@@ -1,0 +1,88 @@
+{
+  "chrome": {
+    "error": "",
+    "seconds": 81.039095541,
+    "stats": {
+      "connections": 24,
+      "caughtUps": 24,
+      "heartbeats": 27,
+      "silences": 7,
+      "maxGapMs": 5168
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "electron": {
+    "error": "",
+    "seconds": 81.051157125,
+    "stats": {
+      "connections": 23,
+      "caughtUps": 23,
+      "heartbeats": 30,
+      "silences": 5,
+      "maxGapMs": 5161
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.100 Electron/45.3.2 Safari/537.36; sandboxed page: true",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "go-connect": {
+    "error": "",
+    "seconds": 81.042187541,
+    "stats": {
+      "connections": 24,
+      "caughtUps": 24,
+      "heartbeats": 30,
+      "silences": 7,
+      "maxGapMs": 5778
+    },
+    "userAgent": "connect-go, Connect protocol, net/http defaults",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "ios": {
+    "error": "",
+    "seconds": 81.129852625,
+    "stats": {
+      "connections": 13,
+      "caughtUps": 13,
+      "heartbeats": 15,
+      "silences": 5,
+      "maxGapMs": 5888
+    },
+    "userAgent": "iOS simulator Version 27.2 (Build 24B8117)",
+    "verdict": {
+      "Received": 2500,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "proxy": {
+    "Connections": 84,
+    "Resets": 56,
+    "Stalls": 24
+  },
+  "target": 2500
+}

@@ -5,6 +5,8 @@ dist/
 !.env.example
 .DS_Store
 *.log
+# The spikes keep their run logs as evidence (DIW-949–951).
+!spikes/**/results/*.log
 .diwan/worktrees/
 coverage/
 *.tsbuildinfo

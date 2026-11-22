@@ -1,0 +1,152 @@
+{
+  "chrome": {
+    "error": "",
+    "seconds": 60.263063292,
+    "stats": {
+      "connections": 19,
+      "caughtUps": 19,
+      "heartbeats": 25,
+      "silences": 3,
+      "maxGapMs": 4494
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "verdict": {
+      "Received": 2000,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "curl": {
+    "error": "",
+    "seconds": 0.051587167,
+    "stats": {
+      "connections": 0,
+      "caughtUps": 0,
+      "heartbeats": 0,
+      "silences": 0,
+      "maxGapMs": 0
+    },
+    "userAgent": "curl, Connect JSON on HTTP/1.1: {\"latestSequence\":\"504\"}",
+    "verdict": {
+      "Received": 0,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": false,
+      "Pass": true
+    }
+  },
+  "electron": {
+    "error": "",
+    "seconds": 62.198118375,
+    "stats": {
+      "connections": 20,
+      "caughtUps": 19,
+      "heartbeats": 25,
+      "silences": 3,
+      "maxGapMs": 5113
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.100 Electron/45.3.2 Safari/537.36; sandboxed page: true",
+    "verdict": {
+      "Received": 2000,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "firefox": {
+    "error": "",
+    "seconds": 60.300336209,
+    "stats": {
+      "connections": 18,
+      "caughtUps": 18,
+      "heartbeats": 18,
+      "silences": 8,
+      "maxGapMs": 5141
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:160.0) Gecko/20100101 Firefox/160.0",
+    "verdict": {
+      "Received": 2000,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "go-connect": {
+    "error": "",
+    "seconds": 60.265762625,
+    "stats": {
+      "connections": 20,
+      "caughtUps": 20,
+      "heartbeats": 23,
+      "silences": 4,
+      "maxGapMs": 4752
+    },
+    "userAgent": "connect-go, Connect protocol, net/http defaults",
+    "verdict": {
+      "Received": 2000,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "go-grpc": {
+    "error": "",
+    "seconds": 60.265710834,
+    "stats": {
+      "connections": 22,
+      "caughtUps": 22,
+      "heartbeats": 25,
+      "silences": 3,
+      "maxGapMs": 4110
+    },
+    "userAgent": "connect-go, gRPC on HTTP/2 with pings",
+    "verdict": {
+      "Received": 2000,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "ios": {
+    "error": "",
+    "seconds": 63.126390167,
+    "stats": {
+      "connections": 16,
+      "caughtUps": 15,
+      "heartbeats": 20,
+      "silences": 6,
+      "maxGapMs": 6051
+    },
+    "userAgent": "iOS simulator Version 27.2 (Build 24B8117)",
+    "verdict": {
+      "Received": 2000,
+      "Gaps": 0,
+      "Repeats": 0,
+      "OutOfOrder": 0,
+      "Exercised": true,
+      "Pass": true
+    }
+  },
+  "proxy": {
+    "Connections": 120,
+    "Resets": 86,
+    "Stalls": 29
+  },
+  "safari": {
+    "error": "timed out",
+    "pass": false
+  },
+  "target": 2000
+}

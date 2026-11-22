@@ -1,0 +1,25 @@
+# Generates the Go, TypeScript and Swift code from proto/ with local plugins only (no remote
+# plugin service). Run through ./generate.sh, which puts each plugin on PATH at its pinned version.
+version: v2
+clean: true
+inputs:
+  - directory: proto
+plugins:
+  - local: protoc-gen-go
+    out: gen/go
+    opt: paths=source_relative
+  - local: protoc-gen-connect-go
+    out: gen/go
+    opt: paths=source_relative
+  - local: protoc-gen-es
+    out: ts/src/gen
+    opt: target=ts
+  - local: protoc-gen-swift
+    out: swift/Sources/EventClient/Generated
+    opt: Visibility=Public
+  - local: protoc-gen-connect-swift
+    out: swift/Sources/EventClient/Generated
+    opt:
+      - Visibility=Public
+      - GenerateAsyncMethods=true
+      - GenerateCallbackMethods=false
