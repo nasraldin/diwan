@@ -1,11 +1,13 @@
-// Signing in, out and refreshing (DIW-958): apps/server/src/routes/auth.ts and owner.ts, served
-// by node/internal/auth. Passkeys, two-step codes and recovery codes are DIW-957's.
+// Signing in, out and refreshing, passkeys, two-step codes and recovery codes (DIW-958):
+// apps/server/src/routes/auth.ts and owner.ts, served by node/internal/auth (DIW-956, DIW-957).
 syntax = "proto3";
 
 package app.auth.v1;
 
+import "app/domain/v1/owner.proto";
 import "app/options/v1/access.proto";
 import "buf/validate/validate.proto";
+import "google/protobuf/struct.proto";
 
 option go_package = "node/internal/gen/app/auth/v1;authv1";
 
@@ -39,6 +41,80 @@ service AuthService {
   // Ends the caller's session.
   rpc SignOut(SignOutRequest) returns (SignOutResponse) {
     option (app.options.v1.access) = {kind: ACCESS_KIND_SESSION};
+  }
+  // Signs a device in with a recovery code, which it uses up; counted toward the failed-attempt
+  // lock as a password is.
+  rpc SignInWithRecoveryCode(SignInWithRecoveryCodeRequest) returns (SignInWithRecoveryCodeResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_PUBLIC
+      rate_limited: true
+    };
+  }
+  // Starts a passkey sign-in: a challenge for 5 minutes, from an anonymous budget of 60 a minute
+  // across every copy of the node (challenge_rate_limited, with a retry time, when spent).
+  rpc GetPasskeySignInOptions(GetPasskeySignInOptionsRequest) returns (GetPasskeySignInOptionsResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_PUBLIC
+      rate_limited: true
+    };
+  }
+  // Signs a device in with a passkey; works while password sign-in is locked.
+  rpc SignInWithPasskey(SignInWithPasskeyRequest) returns (SignInWithPasskeyResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_PUBLIC
+      rate_limited: true
+    };
+  }
+  // Starts unlocking the caller's idle-locked session with one of their passkeys.
+  rpc GetUnlockOptions(GetUnlockOptionsRequest) returns (GetUnlockOptionsResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_SESSION};
+  }
+  // Unlocks the caller's idle-locked session with a passkey (never a password).
+  rpc Unlock(UnlockRequest) returns (UnlockResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_SESSION};
+  }
+  // Starts adding a passkey for the caller.
+  rpc GetPasskeyRegistrationOptions(GetPasskeyRegistrationOptionsRequest) returns (GetPasskeyRegistrationOptionsResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_OWNER
+      step_up: true
+    };
+  }
+  // Adds the passkey a registration response proves.
+  rpc AddPasskey(AddPasskeyRequest) returns (AddPasskeyResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_OWNER
+      step_up: true
+    };
+  }
+  // Starts setting up two-step sign-in: a new secret, shown once. Refused (two_step_enabled)
+  // while two-step sign-in is on.
+  rpc StartTotpEnrolment(StartTotpEnrolmentRequest) returns (StartTotpEnrolmentResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_OWNER
+      step_up: true
+    };
+  }
+  // Turns two-step sign-in on with a current code from the newest secret.
+  rpc ConfirmTotp(ConfirmTotpRequest) returns (ConfirmTotpResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_OWNER
+      step_up: true
+    };
+  }
+  // Turns two-step sign-in off with a current code.
+  rpc DisableTotp(DisableTotpRequest) returns (DisableTotpResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_OWNER
+      step_up: true
+    };
+  }
+  // Replaces every recovery code of the caller; the old ones stop working.
+  rpc RegenerateRecoveryCodes(RegenerateRecoveryCodesRequest) returns (RegenerateRecoveryCodesResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_OWNER
+      step_up: true
+    };
   }
 }
 
@@ -122,6 +198,16 @@ message SignInWithPasswordRequest {
   }];
   DeviceInfo device = 3 [(buf.validate.field).required = true];
   DeviceCredential credential = 4;
+  // The current two-step code, needed on a new device when two-step sign-in is on; empty when
+  // not given.
+  string two_step_code = 5 [
+    (buf.validate.field).string = {max_len: 64},
+    (buf.validate.field).cel = {
+      id: "two_step_code"
+      message: "validation.twoStepCode"
+      expression: "this == '' || this.matches('^[0-9]{6}$')"
+    }
+  ];
 }
 
 // A device signed in.
@@ -131,6 +217,13 @@ message SignIn {
   string device_key = 2 [(buf.validate.field).string = {max_len: 200}];
   bool new_device = 3;
   Tokens tokens = 4;
+  // The person's ten recovery codes, set only when this sign-in made the account: shown once.
+  repeated string recovery_codes = 5 [(buf.validate.field).repeated = {
+    max_items: 10
+    items: {
+      string: {pattern: "^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$"}
+    }
+  }];
 }
 
 message CreateFirstAccountResponse {
@@ -156,3 +249,148 @@ message RefreshResponse {
 message SignOutRequest {}
 
 message SignOutResponse {}
+
+message SignInWithRecoveryCodeRequest {
+  // Empty for the first account, as for a password.
+  string email = 1 [(buf.validate.field).string = {max_len: 320}];
+  // As typed: 10 letters or digits, in any case, with spaces or hyphens.
+  string recovery_code = 2 [
+    (buf.validate.field).string = {max_len: 64},
+    (buf.validate.field).cel = {
+      id: "recovery_code"
+      message: "validation.recoveryCode"
+      expression: "this.matches('^[[:space:]-]*([0-9A-Za-z][[:space:]-]*){10}$')"
+    }
+  ];
+  DeviceInfo device = 3 [(buf.validate.field).required = true];
+  DeviceCredential credential = 4;
+}
+
+message SignInWithRecoveryCodeResponse {
+  SignIn sign_in = 1;
+  // How many unused recovery codes the person has left.
+  int32 recovery_codes_left = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 10
+  }];
+}
+
+// A WebAuthn ceremony's challenge, and the options for the browser (WebAuthn Level 3 JSON,
+// packages/contracts webauthn.ts).
+message PasskeyChallenge {
+  // Send back with the response; the challenge lasts 5 minutes.
+  string challenge_id = 1 [(buf.validate.field).string = {uuid: true}];
+  google.protobuf.Struct options = 2 [(buf.validate.field).required = true];
+}
+
+message GetPasskeySignInOptionsRequest {}
+
+message GetPasskeySignInOptionsResponse {
+  PasskeyChallenge challenge = 1;
+}
+
+message SignInWithPasskeyRequest {
+  string challenge_id = 1 [(buf.validate.field).string = {uuid: true}];
+  // The assertion as the browser's toJSON() writes it (AuthenticationResponseJSON).
+  google.protobuf.Struct response = 2 [(buf.validate.field).required = true];
+  DeviceInfo device = 3 [(buf.validate.field).required = true];
+  DeviceCredential credential = 4;
+}
+
+message SignInWithPasskeyResponse {
+  SignIn sign_in = 1;
+}
+
+message GetUnlockOptionsRequest {}
+
+message GetUnlockOptionsResponse {
+  PasskeyChallenge challenge = 1;
+}
+
+message UnlockRequest {
+  string challenge_id = 1 [(buf.validate.field).string = {uuid: true}];
+  // The assertion as the browser's toJSON() writes it (AuthenticationResponseJSON).
+  google.protobuf.Struct response = 2 [(buf.validate.field).required = true];
+}
+
+message UnlockResponse {
+  // The same session, active again and re-authenticated.
+  app.domain.v1.Session session = 1;
+}
+
+message GetPasskeyRegistrationOptionsRequest {}
+
+message GetPasskeyRegistrationOptionsResponse {
+  PasskeyChallenge challenge = 1;
+}
+
+message AddPasskeyRequest {
+  string challenge_id = 1 [(buf.validate.field).string = {uuid: true}];
+  // The name the person gives it, e.g. “MacBook”.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  // The new passkey as the browser's toJSON() writes it (RegistrationResponseJSON).
+  google.protobuf.Struct response = 3 [(buf.validate.field).required = true];
+}
+
+message AddPasskeyResponse {
+  app.domain.v1.Passkey passkey = 1;
+}
+
+message StartTotpEnrolmentRequest {}
+
+// A two-step secret to add to an authenticator app; it is not active until confirmed.
+message StartTotpEnrolmentResponse {
+  // For a QR code.
+  string otpauth_uri = 1 [(buf.validate.field).string = {
+    prefix: "otpauth://totp/"
+    max_len: 2048
+  }];
+  // Base32, for typing in by hand.
+  string secret = 2 [(buf.validate.field).string = {pattern: "^[A-Z2-7]+$"}];
+}
+
+message ConfirmTotpRequest {
+  string code = 1 [
+    (buf.validate.field).string = {max_len: 64},
+    (buf.validate.field).cel = {
+      id: "two_step_code"
+      message: "validation.twoStepCode"
+      expression: "this.matches('^[0-9]{6}$')"
+    }
+  ];
+}
+
+message ConfirmTotpResponse {
+  bool two_step_enabled = 1;
+}
+
+message DisableTotpRequest {
+  string code = 1 [
+    (buf.validate.field).string = {max_len: 64},
+    (buf.validate.field).cel = {
+      id: "two_step_code"
+      message: "validation.twoStepCode"
+      expression: "this.matches('^[0-9]{6}$')"
+    }
+  ];
+}
+
+message DisableTotpResponse {
+  bool two_step_enabled = 1;
+}
+
+message RegenerateRecoveryCodesRequest {}
+
+// Ten new codes, shown once.
+message RegenerateRecoveryCodesResponse {
+  repeated string codes = 1 [(buf.validate.field).repeated = {
+    min_items: 10
+    max_items: 10
+    items: {
+      string: {pattern: "^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$"}
+    }
+  }];
+}

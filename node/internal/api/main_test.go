@@ -70,6 +70,7 @@ func (noNotes) FailedAttempts(int, int) any { return nil }
 
 // node is the API on a fresh database, served on 127.0.0.1 by httptest.
 type node struct {
+	pool    *pgxpool.Pool
 	url     string
 	clock   *testClock
 	svc     *auth.Service
@@ -119,13 +120,35 @@ func database(t *testing.T) *pgxpool.Pool {
 	return pool
 }
 
-// newNode starts the API with the services of DIW-956 over a new database.
+// The relying party the tests use (apps/server/test/server.ts).
+const (
+	testRPID   = "diwan.example.test"
+	testOrigin = "https://" + testRPID
+)
+
+// testFactors are passkeys, two-step codes and recovery codes under a random secret key.
+func testFactors(t *testing.T) *auth.SecondFactors {
+	t.Helper()
+	key := make([]byte, auth.SecretKeyBytes)
+	_, _ = rand.Read(key)
+	f, err := auth.NewSecondFactors(key, auth.WebAuthnConfig{RPID: testRPID, RPName: "Diwan", Origins: []string{testOrigin}}, "Diwan")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+// newNode starts the API with the services of DIW-956 and DIW-957 over a new database.
 func newNode(t *testing.T, configure ...func(*Options)) *node {
 	t.Helper()
-	pool := database(t)
-	clock := &testClock{at: time.Date(2026, 11, 22, 9, 0, 0, 0, time.UTC)}
+	return newNodeOn(t, database(t), &testClock{at: time.Date(2026, 11, 22, 9, 0, 0, 0, time.UTC)}, testFactors(t), configure...)
+}
+
+// newNodeOn starts the API over this database: a second copy of the node when it is another's.
+func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth.SecondFactors, configure ...func(*Options)) *node {
+	t.Helper()
 	sessions := &auth.Sessions{DB: pool, Streams: noStreams{}, Now: clock.Now}
-	svc := &auth.Service{DB: pool, Sessions: sessions, Events: noEvents{}, Notify: noNotes{}}
+	svc := &auth.Service{DB: pool, Sessions: sessions, Events: noEvents{}, Notify: noNotes{}, SecondFactors: factors}
 	opts := Options{
 		Services: Services{
 			System:  &System{Version: "1.2.3", Migrated: func(context.Context) bool { return true }},
@@ -144,7 +167,7 @@ func newNode(t *testing.T, configure ...func(*Options)) *node {
 	t.Cleanup(ts.Close)
 	client := connect.NewClient(connecthttp.NewTransport(ts.Client(), ts.URL))
 	return &node{
-		url: ts.URL, clock: clock, svc: svc, http: ts.Client(),
+		pool: pool, url: ts.URL, clock: clock, svc: svc, http: ts.Client(),
 		auth: authv1connect.NewAuthServiceClient(client), devices: devicesv1connect.NewDeviceServiceClient(client),
 		people: peoplev1connect.NewPeopleServiceClient(client),
 	}
