@@ -1,0 +1,167 @@
+// Generated once from packages/contracts/src/entities/assistant.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+import "app/domain/v1/primitives.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message AssistantContext {
+  optional string workspace_id = 1 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  optional string project_id = 2 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  optional string work_item_id = 3 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+message AssistantConversation {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string title = 2 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+  AssistantContext context = 3;
+  bool pinned = 4;
+  string created_at = 5 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+}
+
+message AnsweredBy {
+  optional string provider_account_id = 1 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  optional string model = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576},
+    (app.options.v1.json).nullable = true
+  ];
+  string tier = 3 [
+    (buf.validate.field).string = {in: ["quick", "deep", "basic"]}
+  ];
+}
+
+message AssistantCard {
+  string kind = 1 [
+    (buf.validate.field).string = {in: ["task", "approval", "confirmation", "usage"]}
+  ];
+  optional string ref_id = 2 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+message AssistantSourceWorkItem {
+  string kind = 1 [
+    (buf.validate.field).string = {const: "workItem"}
+  ];
+  string title = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string ref_id = 3 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+}
+
+message AssistantSourceRun {
+  string kind = 1 [
+    (buf.validate.field).string = {const: "run"}
+  ];
+  string title = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string ref_id = 3 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+}
+
+message AssistantSourceFile {
+  string kind = 1 [
+    (buf.validate.field).string = {const: "file"}
+  ];
+  string title = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string project_id = 3 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Path inside the project's repository
+  string path = 4 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+}
+
+message AssistantSourceWeb {
+  string kind = 1 [
+    (buf.validate.field).string = {const: "web"}
+  ];
+  string title = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string url = 3 [
+    (buf.validate.field).string = {uri: true, max_len: 1048576}
+  ];
+}
+
+// The envelope of every AssistantSource variant, in their shared JSON shape; the typed variants are AssistantSourceWorkItem, AssistantSourceRun, AssistantSourceFile, AssistantSourceWeb.
+message AssistantSource {
+  string kind = 1 [
+    (buf.validate.field).string = {in: ["workItem", "run", "file", "web"]}
+  ];
+  string title = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  optional string ref_id = 3 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  optional string project_id = 4 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Path inside the project's repository
+  optional string path = 5 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  optional string url = 6 [
+    (buf.validate.field).string = {uri: true, max_len: 1048576}
+  ];
+}
+
+message AssistantMessage {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string conversation_id = 2 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string role = 3 [
+    (buf.validate.field).string = {in: ["user", "assistant", "tool"]}
+  ];
+  string content = 4 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+  repeated AssistantCard cards = 5;
+  repeated AssistantSource sources = 6;
+  // Null for user and tool messages
+  AnsweredBy answered_by = 7 [
+    (app.options.v1.json).nullable = true
+  ];
+  RunUsage usage = 8 [
+    (app.options.v1.json).nullable = true
+  ];
+  string created_at = 9 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+}

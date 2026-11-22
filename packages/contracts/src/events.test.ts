@@ -7,7 +7,7 @@ import {
   RunEventType,
   notificationEventCatalog,
 } from "./index.js";
-import { sampleIds, samples } from "./fixtures.test-helper.js";
+import { runEventPayloads, sampleIds, samples } from "./fixtures.test-helper.js";
 
 const { id, at } = sampleIds;
 
@@ -29,23 +29,14 @@ describe("run events (docs/03 §2.5)", () => {
     ]);
   });
 
-  const payloads: Record<RunEventType, Record<string, unknown>> = {
-    started: { adapter: "claude-code", adapterVersion: "0.1.0" },
-    activity: { summary: "Writing tests for refund rules" },
-    tool_call: { tool: "Edit", summary: "Editing src/refunds.ts" },
-    file_changed: { path: "src/refunds.ts", change: "modified", previousPath: null },
-    command: { command: "pnpm test", exitCode: 0 },
-    question: { questionId: id(70), text: "Should refunds include shipping?" },
-    usage: { inputTokens: 10, outputTokens: 2, cacheTokens: 0, costUsd: 0.01, exact: true },
-    rate_limited: { resetAt: at },
-    checkpoint: { sha: "da8930a" },
-    paused: { reason: "runner_stopping" },
-    finished: { outcome: "succeeded" },
-    error: { message: "Adapter crashed", retryable: true, code: "ADAPTER_FAILED" },
-  };
-
   it.each(RunEventType.options)("parses a %s event", (type) => {
-    const parsed = RunEvent.safeParse({ runId: id(20), seq: 1, at, type, payload: payloads[type] });
+    const parsed = RunEvent.safeParse({
+      runId: id(20),
+      seq: 1,
+      at,
+      type,
+      payload: runEventPayloads[type],
+    });
     expect(parsed.error).toBeUndefined();
   });
 
@@ -112,7 +103,7 @@ describe("run events (docs/03 §2.5)", () => {
         seq: 1,
         at,
         type: "finished",
-        payload: payloads.activity,
+        payload: runEventPayloads.activity,
       }).success,
     ).toBe(false);
   });

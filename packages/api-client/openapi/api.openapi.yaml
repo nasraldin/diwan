@@ -45,6 +45,3469 @@ paths:
                 $ref: '#/components/schemas/app.system.v1.GetHealthResponse'
 components:
   schemas:
+    app.domain.v1.AcceptanceCriterion:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        text:
+          type: string
+          title: text
+          maxLength: 1048576
+          minLength: 1
+        evidence:
+          type:
+            - string
+            - "null"
+          title: evidence
+          maxLength: 1048576
+          minLength: 1
+          description: Link to a test, log or screenshot
+      title: AcceptanceCriterion
+      additionalProperties: false
+    app.domain.v1.AgentProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        name:
+          type: string
+          title: name
+          maxLength: 1048576
+          minLength: 1
+        role:
+          type: string
+          title: role
+          enum:
+            - planner
+            - builder
+            - reviewer
+            - security
+            - architect
+            - qa
+            - docs
+            - manager
+            - assistant
+        instructions:
+          type: string
+          title: instructions
+          maxLength: 1048576
+          description: Markdown system prompt fragment
+        skills:
+          type: array
+          items:
+            type: string
+            format: uuid
+          title: skills
+        providerChain:
+          type: array
+          items:
+            type: string
+            format: uuid
+          title: provider_chain
+          description: Provider account ids in fallback order
+        allowedTools:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: allowed_tools
+        deniedCommands:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: denied_commands
+        maxConcurrentRuns:
+          exclusiveMinimum: 0
+          type: number
+          title: max_concurrent_runs
+          format: double
+          description: |
+            integer // must be a whole number
+        budget:
+          type:
+            - number
+            - "null"
+          title: budget
+          minimum: 0
+          format: double
+          description: USD per day
+        scope:
+          type: string
+          title: scope
+          enum:
+            - global
+            - workspace
+            - project
+      title: AgentProfile
+      additionalProperties: false
+    app.domain.v1.AnsweredBy:
+      type: object
+      properties:
+        providerAccountId:
+          type:
+            - string
+            - "null"
+          title: provider_account_id
+          format: uuid
+        model:
+          type:
+            - string
+            - "null"
+          title: model
+          maxLength: 1048576
+          minLength: 1
+        tier:
+          type: string
+          title: tier
+          enum:
+            - quick
+            - deep
+            - basic
+      title: AnsweredBy
+      additionalProperties: false
+    app.domain.v1.ApiError:
+      type: object
+      properties:
+        code:
+          type: string
+          title: code
+          enum:
+            - bad_request
+            - forbidden
+            - not_found
+            - cursor_ahead
+            - unavailable
+            - internal
+            - unauthorized
+            - session_locked
+            - owner_exists
+            - too_many_attempts
+            - challenge_rate_limited
+            - totp_required
+            - setup_code_required
+            - no_passkey
+            - reauth_required
+            - two_step_enabled
+            - enrollment_invalid
+            - runner_unavailable
+            - run_refused
+            - run_not_active
+            - run_already_paused
+            - run_not_paused
+            - run_still_stopping
+            - run_machine_removed
+            - workspace_exists
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.ApiIssue'
+          title: issues
+          description: Set when code is bad_request
+        retryAfterSeconds:
+          exclusiveMinimum: 0
+          type:
+            - number
+            - "null"
+          title: retry_after_seconds
+          format: double
+          description: |
+            Set for too_many_attempts or challenge_rate_limited: seconds until retry is allowed
+            integer // must be a whole number
+      title: ApiError
+      additionalProperties: false
+    app.domain.v1.ApiIssue:
+      type: object
+      properties:
+        path:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+          title: path
+          description: Where the problem is, e.g. ["query", "limit"]
+        message:
+          type: string
+          title: message
+          pattern: ^validation\.[A-Za-z0-9_.]+$
+          description: i18n key in packages/i18n (validation.*), never English text
+      title: ApiIssue
+      additionalProperties: false
+    app.domain.v1.Approval:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        workItemId:
+          type:
+            - string
+            - "null"
+          title: work_item_id
+          format: uuid
+        runId:
+          type:
+            - string
+            - "null"
+          title: run_id
+          format: uuid
+        action:
+          type: string
+          title: action
+          enum:
+            - agent.run.start
+            - agent.run.resume_after_limit
+            - provider.fallback
+            - provider.use_paid_api
+            - budget.exceed
+            - plan.apply
+            - shell.exec
+            - shell.network
+            - deps.add
+            - files.write.sensitive
+            - files.delete
+            - git.push
+            - git.force_push
+            - git.pr.open
+            - git.merge
+            - deploy.staging
+            - deploy.production
+            - secrets.read
+            - policy.change
+            - task.create
+            - project.create
+            - repo.create
+            - repo.protect
+            - repo.settings.change
+            - repo.delete
+            - assistant.act
+            - assistant.run_command
+            - language.change
+        context:
+          title: context
+          $ref: '#/components/schemas/app.domain.v1.ApprovalContext'
+        risk:
+          type: string
+          title: risk
+          enum:
+            - low
+            - medium
+            - high
+        policyRuleId:
+          type:
+            - string
+            - "null"
+          title: policy_rule_id
+          format: uuid
+          description: Null when the catalog default applied
+        lockedAt:
+          type:
+            - string
+            - "null"
+          title: locked_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        state:
+          type: string
+          title: state
+          enum:
+            - pending
+            - approved
+            - denied
+            - expired
+            - auto_approved
+            - escalated
+        decidedBy:
+          title: decided_by
+          $ref: '#/components/schemas/app.domain.v1.ApprovalDecider'
+        decidedAt:
+          type:
+            - string
+            - "null"
+          title: decided_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        note:
+          type:
+            - string
+            - "null"
+          title: note
+          maxLength: 1048576
+          minLength: 1
+        expiresAt:
+          type:
+            - string
+            - "null"
+          title: expires_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: Approval
+      additionalProperties: false
+    app.domain.v1.ApprovalContext:
+      type: object
+      properties:
+        branch:
+          type:
+            - string
+            - "null"
+          title: branch
+          maxLength: 1048576
+          minLength: 1
+        paths:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: paths
+          description: Repository paths the action touches
+        diffStats:
+          title: diff_stats
+          $ref: '#/components/schemas/app.domain.v1.DiffStats'
+        costUsd:
+          type:
+            - number
+            - "null"
+          title: cost_usd
+          minimum: 0
+          format: double
+          description: Cost so far
+      title: ApprovalContext
+      additionalProperties: false
+    app.domain.v1.ApprovalDecider:
+      type: object
+      properties:
+        deviceId:
+          type:
+            - string
+            - "null"
+          title: device_id
+          format: uuid
+        channel:
+          type: string
+          title: channel
+          enum:
+            - inapp
+            - push
+            - telegram
+            - whatsapp
+            - email
+            - webhook
+      title: ApprovalDecider
+      additionalProperties: false
+    app.domain.v1.AssistantCard:
+      type: object
+      properties:
+        kind:
+          type: string
+          title: kind
+          enum:
+            - task
+            - approval
+            - confirmation
+            - usage
+        refId:
+          type:
+            - string
+            - "null"
+          title: ref_id
+          format: uuid
+      title: AssistantCard
+      additionalProperties: false
+    app.domain.v1.AssistantContext:
+      type: object
+      properties:
+        workspaceId:
+          type:
+            - string
+            - "null"
+          title: workspace_id
+          format: uuid
+        projectId:
+          type:
+            - string
+            - "null"
+          title: project_id
+          format: uuid
+        workItemId:
+          type:
+            - string
+            - "null"
+          title: work_item_id
+          format: uuid
+      title: AssistantContext
+      additionalProperties: false
+    app.domain.v1.AssistantConversation:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        title:
+          type: string
+          title: title
+          maxLength: 1048576
+        context:
+          title: context
+          $ref: '#/components/schemas/app.domain.v1.AssistantContext'
+        pinned:
+          type: boolean
+          title: pinned
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: AssistantConversation
+      additionalProperties: false
+    app.domain.v1.AssistantMessage:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        conversationId:
+          type: string
+          title: conversation_id
+          format: uuid
+        role:
+          type: string
+          title: role
+          enum:
+            - user
+            - assistant
+            - tool
+        content:
+          type: string
+          title: content
+          maxLength: 1048576
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.AssistantCard'
+          title: cards
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.AssistantSource'
+          title: sources
+        answeredBy:
+          title: answered_by
+          description: Null for user and tool messages
+          $ref: '#/components/schemas/app.domain.v1.AnsweredBy'
+        usage:
+          title: usage
+          $ref: '#/components/schemas/app.domain.v1.RunUsage'
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: AssistantMessage
+      additionalProperties: false
+    app.domain.v1.AssistantSource:
+      type: object
+      properties:
+        kind:
+          type: string
+          title: kind
+          enum:
+            - workItem
+            - run
+            - file
+            - web
+        title:
+          type: string
+          title: title
+          maxLength: 1048576
+          minLength: 1
+        refId:
+          type:
+            - string
+            - "null"
+          title: ref_id
+          format: uuid
+        projectId:
+          type:
+            - string
+            - "null"
+          title: project_id
+          format: uuid
+        path:
+          type:
+            - string
+            - "null"
+          title: path
+          maxLength: 1048576
+          minLength: 1
+          description: Path inside the project's repository
+        url:
+          type:
+            - string
+            - "null"
+          title: url
+          maxLength: 1048576
+          format: uri
+      title: AssistantSource
+      additionalProperties: false
+      description: The envelope of every AssistantSource variant, in their shared JSON shape; the typed variants are AssistantSourceWorkItem, AssistantSourceRun, AssistantSourceFile, AssistantSourceWeb.
+    app.domain.v1.AssistantSourceFile:
+      type: object
+      properties:
+        kind:
+          type: string
+          title: kind
+          const: file
+        title:
+          type: string
+          title: title
+          maxLength: 1048576
+          minLength: 1
+        projectId:
+          type: string
+          title: project_id
+          format: uuid
+        path:
+          type: string
+          title: path
+          maxLength: 1048576
+          minLength: 1
+          description: Path inside the project's repository
+      title: AssistantSourceFile
+      additionalProperties: false
+    app.domain.v1.AssistantSourceRun:
+      type: object
+      properties:
+        kind:
+          type: string
+          title: kind
+          const: run
+        title:
+          type: string
+          title: title
+          maxLength: 1048576
+          minLength: 1
+        refId:
+          type: string
+          title: ref_id
+          format: uuid
+      title: AssistantSourceRun
+      additionalProperties: false
+    app.domain.v1.AssistantSourceWeb:
+      type: object
+      properties:
+        kind:
+          type: string
+          title: kind
+          const: web
+        title:
+          type: string
+          title: title
+          maxLength: 1048576
+          minLength: 1
+        url:
+          type: string
+          title: url
+          maxLength: 1048576
+          format: uri
+      title: AssistantSourceWeb
+      additionalProperties: false
+    app.domain.v1.AssistantSourceWorkItem:
+      type: object
+      properties:
+        kind:
+          type: string
+          title: kind
+          const: workItem
+        title:
+          type: string
+          title: title
+          maxLength: 1048576
+          minLength: 1
+        refId:
+          type: string
+          title: ref_id
+          format: uuid
+      title: AssistantSourceWorkItem
+      additionalProperties: false
+    app.domain.v1.Budget:
+      type: object
+      properties:
+        daily:
+          type:
+            - number
+            - "null"
+          title: daily
+          minimum: 0
+          format: double
+        monthly:
+          type:
+            - number
+            - "null"
+          title: monthly
+          minimum: 0
+          format: double
+      title: Budget
+      additionalProperties: false
+      description: USD; null = no limit
+    app.domain.v1.CodeHostConnection:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        kind:
+          type: string
+          title: kind
+          enum:
+            - github
+            - gitlab
+            - local
+        baseUrl:
+          type:
+            - string
+            - "null"
+          title: base_url
+          maxLength: 1048576
+          format: uri
+          description: api.github.com, gitlab.com or a self-hosted URL; null for local
+        account:
+          type: string
+          title: account
+          maxLength: 1048576
+          minLength: 1
+          description: Installation, user or group the connection acts for
+        scopes:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: scopes
+        state:
+          type: string
+          title: state
+          enum:
+            - connected
+            - error
+            - revoked
+      title: CodeHostConnection
+      additionalProperties: false
+    app.domain.v1.Delivery:
+      type: object
+      properties:
+        channel:
+          type: string
+          title: channel
+          enum:
+            - inapp
+            - push
+            - telegram
+            - whatsapp
+            - email
+            - webhook
+        state:
+          type: string
+          title: state
+          enum:
+            - pending
+            - sent
+            - delivered
+            - failed
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        error:
+          type:
+            - string
+            - "null"
+          title: error
+          maxLength: 1048576
+          minLength: 1
+      title: Delivery
+      additionalProperties: false
+    app.domain.v1.Device:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        name:
+          type: string
+          title: name
+          maxLength: 1048576
+          minLength: 1
+        platform:
+          type: string
+          title: platform
+          enum:
+            - macos
+            - ios
+            - web
+            - cli
+        locale:
+          type: string
+          title: locale
+          enum:
+            - en
+            - ar
+        lastSeenAt:
+          type: string
+          title: last_seen_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        revokedAt:
+          type:
+            - string
+            - "null"
+          title: revoked_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        confirmedAt:
+          type:
+            - string
+            - "null"
+          title: confirmed_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: When the first sign-in on this device completed; null until then
+      title: Device
+      additionalProperties: false
+    app.domain.v1.DiffStats:
+      type: object
+      properties:
+        files:
+          type: number
+          title: files
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        additions:
+          type: number
+          title: additions
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        deletions:
+          type: number
+          title: deletions
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+      title: DiffStats
+      additionalProperties: false
+    app.domain.v1.DomainEvent:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          enum:
+            - task.updated
+            - run.event
+            - run.updated
+            - approval.created
+            - notification.created
+            - device.updated
+            - owner.updated
+            - runner.updated
+            - provider_account.updated
+            - workspace.updated
+        payload:
+          title: payload
+          $ref: '#/components/schemas/google.protobuf.Struct'
+      title: DomainEvent
+      additionalProperties: false
+      description: The envelope of every DomainEvent variant, in their shared JSON shape; the typed variants are DomainEventTaskUpdated, DomainEventRunEvent, DomainEventRunUpdated, DomainEventApprovalCreated, DomainEventNotificationCreated, DomainEventDeviceUpdated, DomainEventOwnerUpdated, DomainEventRunnerUpdated, DomainEventProviderAccountUpdated, DomainEventWorkspaceUpdated.
+    app.domain.v1.DomainEventApprovalCreated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: approval.created
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.Approval'
+      title: DomainEventApprovalCreated
+      additionalProperties: false
+    app.domain.v1.DomainEventDeviceUpdated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: device.updated
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.Device'
+      title: DomainEventDeviceUpdated
+      additionalProperties: false
+    app.domain.v1.DomainEventNotificationCreated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: notification.created
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.Notification'
+      title: DomainEventNotificationCreated
+      additionalProperties: false
+    app.domain.v1.DomainEventOwnerUpdated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: owner.updated
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.Owner'
+      title: DomainEventOwnerUpdated
+      additionalProperties: false
+    app.domain.v1.DomainEventProviderAccountUpdated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: provider_account.updated
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.ProviderAccount'
+      title: DomainEventProviderAccountUpdated
+      additionalProperties: false
+    app.domain.v1.DomainEventRunEvent:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: run.event
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEvent'
+      title: DomainEventRunEvent
+      additionalProperties: false
+    app.domain.v1.DomainEventRunUpdated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: run.updated
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.Run'
+      title: DomainEventRunUpdated
+      additionalProperties: false
+    app.domain.v1.DomainEventRunnerUpdated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: runner.updated
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.Runner'
+      title: DomainEventRunnerUpdated
+      additionalProperties: false
+    app.domain.v1.DomainEventTaskUpdated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: task.updated
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.WorkItem'
+      title: DomainEventTaskUpdated
+      additionalProperties: false
+    app.domain.v1.DomainEventWorkspaceUpdated:
+      type: object
+      properties:
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the server's append-only event log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: workspace.updated
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.Workspace'
+      title: DomainEventWorkspaceUpdated
+      additionalProperties: false
+    app.domain.v1.LimitEstimate:
+      type: object
+      properties:
+        window:
+          type: string
+          title: window
+          pattern: ^[1-9]\d*[mhd]$
+        limit:
+          type: number
+          title: limit
+          minimum: 0
+          format: double
+        unit:
+          type: string
+          title: unit
+          enum:
+            - tokens
+            - requests
+            - usd
+        confidence:
+          type: number
+          title: confidence
+          maximum: 1
+          minimum: 0
+          format: double
+      title: LimitEstimate
+      additionalProperties: false
+    app.domain.v1.LocalizedText:
+      type: object
+      properties:
+        en:
+          type: string
+          title: en
+          maxLength: 1048576
+        ar:
+          type: string
+          title: ar
+          maxLength: 1048576
+      title: LocalizedText
+      additionalProperties: false
+    app.domain.v1.Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        event:
+          type: string
+          title: event
+          enum:
+            - approval.requested
+            - run.question
+            - task.failed
+            - budget.exceeded
+            - provider.unavailable
+            - provider.auth_failed
+            - security.finding
+            - pr.ready
+            - task.done
+            - provider.switched
+            - plan.proposed
+            - catchup.daily
+            - auth.new_device
+            - auth.failed_attempts
+            - project.provisioned
+            - project.provision_failed
+            - repo.drift_detected
+            - machine.offline
+            - assistant.basic_mode
+        severity:
+          type: string
+          title: severity
+          enum:
+            - critical
+            - needs_you
+            - update
+            - info
+        title:
+          title: title
+          $ref: '#/components/schemas/app.domain.v1.LocalizedText'
+        body:
+          title: body
+          $ref: '#/components/schemas/app.domain.v1.LocalizedText'
+        workItemId:
+          type:
+            - string
+            - "null"
+          title: work_item_id
+          format: uuid
+        deviceId:
+          type:
+            - string
+            - "null"
+          title: device_id
+          format: uuid
+          description: The device this is about (new sign-in, revoked device), if any
+        threadKey:
+          type: string
+          title: thread_key
+          maxLength: 1048576
+          minLength: 1
+          description: Groups notifications per task
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.NotificationAction'
+          title: actions
+        readAt:
+          type:
+            - string
+            - "null"
+          title: read_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        deliveries:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.Delivery'
+          title: deliveries
+      title: Notification
+      additionalProperties: false
+    app.domain.v1.NotificationAction:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          maxLength: 1048576
+          minLength: 1
+        labelKey:
+          type: string
+          title: label_key
+          maxLength: 1048576
+          minLength: 1
+          description: i18n message key
+      title: NotificationAction
+      additionalProperties: false
+    app.domain.v1.Owner:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        fullName:
+          type: string
+          title: full_name
+          maxLength: 1048576
+          minLength: 1
+        preferredName:
+          type: string
+          title: preferred_name
+          maxLength: 1048576
+          minLength: 1
+        email:
+          type: string
+          title: email
+          format: email
+        passkeys:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.Passkey'
+          title: passkeys
+        timezone:
+          type: string
+          title: timezone
+          maxLength: 1048576
+        workingHours:
+          title: working_hours
+          $ref: '#/components/schemas/app.domain.v1.WeeklyWindow'
+        updatePreference:
+          type: string
+          title: update_preference
+          enum:
+            - needs_me_only
+            - balanced
+            - everything
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        twoStepEnabled:
+          type: boolean
+          title: two_step_enabled
+          description: Sign-in on a new device asks for a two-step code
+      title: Owner
+      additionalProperties: false
+    app.domain.v1.Passkey:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          pattern: ^[A-Za-z0-9_-]+$
+          description: Credential id
+        name:
+          type: string
+          title: name
+          maxLength: 64
+          minLength: 1
+          description: Name the owner gave it, e.g. “MacBook”
+        publicKey:
+          type: string
+          title: public_key
+          pattern: ^[A-Za-z0-9_-]+$
+        counter:
+          type: number
+          title: counter
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        transports:
+          type: array
+          items:
+            type: string
+            enum:
+              - ble
+              - cable
+              - hybrid
+              - internal
+              - nfc
+              - smart-card
+              - usb
+          title: transports
+        deviceId:
+          type:
+            - string
+            - "null"
+          title: device_id
+          format: uuid
+        deviceType:
+          type: string
+          title: device_type
+          enum:
+            - singleDevice
+            - multiDevice
+          description: multiDevice = a synced passkey (iCloud Keychain); singleDevice = bound to one
+        backedUp:
+          type: boolean
+          title: backed_up
+          description: The passkey is backed up (synced) right now
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        lastUsedAt:
+          type:
+            - string
+            - "null"
+          title: last_used_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: Passkey
+      additionalProperties: false
+    app.domain.v1.PolicyConditions:
+      type: object
+      properties:
+        branch:
+          type:
+            - string
+            - "null"
+          title: branch
+          maxLength: 1048576
+          minLength: 1
+          description: Branch name or glob
+        paths:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: paths
+          minItems: 1
+          description: Globs
+        labels:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: labels
+          minItems: 1
+        diffLines:
+          type:
+            - string
+            - "null"
+          title: diff_lines
+          pattern: ^(<|<=|>|>=|=)?\d+(\.\d+)?$
+        filesChanged:
+          type:
+            - string
+            - "null"
+          title: files_changed
+          pattern: ^(<|<=|>|>=|=)?\d+(\.\d+)?$
+        costUsd:
+          type:
+            - string
+            - "null"
+          title: cost_usd
+          pattern: ^(<|<=|>|>=|=)?\d+(\.\d+)?$
+        provider:
+          type:
+            - string
+            - "null"
+          title: provider
+          enum:
+            - claude
+            - codex
+            - gemini
+            - opencode
+        profile:
+          type:
+            - string
+            - "null"
+          title: profile
+          maxLength: 1048576
+          minLength: 1
+        timeWindow:
+          title: time_window
+          $ref: '#/components/schemas/app.domain.v1.WeeklyWindow'
+        risk:
+          type:
+            - string
+            - "null"
+          title: risk
+          enum:
+            - low
+            - medium
+            - high
+      title: PolicyConditions
+      additionalProperties: false
+    app.domain.v1.PolicyRule:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        scope:
+          title: scope
+          $ref: '#/components/schemas/app.domain.v1.Scope'
+        action:
+          type: string
+          title: action
+          enum:
+            - agent.run.start
+            - agent.run.resume_after_limit
+            - provider.fallback
+            - provider.use_paid_api
+            - budget.exceed
+            - plan.apply
+            - shell.exec
+            - shell.network
+            - deps.add
+            - files.write.sensitive
+            - files.delete
+            - git.push
+            - git.force_push
+            - git.pr.open
+            - git.merge
+            - deploy.staging
+            - deploy.production
+            - secrets.read
+            - policy.change
+            - task.create
+            - project.create
+            - repo.create
+            - repo.protect
+            - repo.settings.change
+            - repo.delete
+            - assistant.act
+            - assistant.run_command
+            - language.change
+        conditions:
+          title: conditions
+          $ref: '#/components/schemas/app.domain.v1.PolicyConditions'
+        mode:
+          type: string
+          title: mode
+          enum:
+            - off
+            - ask
+            - notify
+            - auto
+        requireReview:
+          type: array
+          items:
+            type: string
+            enum:
+              - planner
+              - builder
+              - reviewer
+              - security
+              - architect
+              - qa
+              - docs
+              - manager
+              - assistant
+          title: require_review
+          description: Roles that must pass review before the action runs (docs/07 §5)
+        perTaskUsd:
+          type:
+            - number
+            - "null"
+          title: per_task_usd
+          minimum: 0
+          format: double
+          description: Per-task spending limit for budget.exceed (docs/07 §5)
+        locked:
+          type: boolean
+          title: locked
+        version:
+          exclusiveMinimum: 0
+          type: number
+          title: version
+          format: double
+          description: |
+            integer // must be a whole number
+        createdBy:
+          type: string
+          title: created_by
+          enum:
+            - user
+            - approval:allowAlways
+            - approval:proposal
+          description: You; an approval's “Always allow here”; or an approved proposal from an agent or the Assistant
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: PolicyRule
+      additionalProperties: false
+    app.domain.v1.Project:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        workspaceId:
+          type: string
+          title: workspace_id
+          format: uuid
+        key:
+          type: string
+          title: key
+          pattern: ^[A-Z][A-Z0-9]{1,4}$
+        name:
+          type: string
+          title: name
+          maxLength: 1048576
+          minLength: 1
+        color:
+          type: string
+          title: color
+          maxLength: 1048576
+          minLength: 1
+          description: Design token name
+        source:
+          type: string
+          title: source
+          enum:
+            - created
+            - imported
+            - local
+        repo:
+          title: repo
+          $ref: '#/components/schemas/app.domain.v1.ProjectRepo'
+        context:
+          title: context
+          $ref: '#/components/schemas/app.domain.v1.ProjectContext'
+        machines:
+          type: array
+          items:
+            type: string
+            format: uuid
+          title: machines
+          description: Allowed runner ids
+        provisioning:
+          title: provisioning
+          $ref: '#/components/schemas/app.domain.v1.Project.Provisioning'
+        defaultAgents:
+          type: object
+          title: default_agents
+          additionalProperties:
+            type: string
+            title: value
+            format: uuid
+          description: Role → agent profile id
+        wipLimits:
+          type: object
+          title: wip_limits
+          additionalProperties:
+            oneOf:
+              - type: number
+                format: double
+              - type: string
+                enum:
+                  - NaN
+                  - Infinity
+                  - -Infinity
+            title: value
+        budget:
+          title: budget
+          $ref: '#/components/schemas/app.domain.v1.Budget'
+        state:
+          type: string
+          title: state
+          enum:
+            - active
+            - paused
+            - archived
+      title: Project
+      additionalProperties: false
+    app.domain.v1.Project.Provisioning:
+      type: object
+      properties:
+        state:
+          type: string
+          title: state
+          enum:
+            - pending
+            - running
+            - ready
+            - failed
+        lastRunId:
+          type:
+            - string
+            - "null"
+          title: last_run_id
+          format: uuid
+      title: Provisioning
+      additionalProperties: false
+    app.domain.v1.ProjectClone:
+      type: object
+      properties:
+        projectId:
+          type: string
+          title: project_id
+          format: uuid
+        runnerId:
+          type: string
+          title: runner_id
+          format: uuid
+        path:
+          type: string
+          title: path
+          maxLength: 1048576
+          minLength: 1
+          description: <home>/<Workspace>/<project>
+        headSha:
+          type:
+            - string
+            - "null"
+          title: head_sha
+          pattern: ^[0-9a-f]{7,64}$
+        state:
+          type: string
+          title: state
+          enum:
+            - cloning
+            - ready
+            - dirty
+            - error
+        lastSyncedAt:
+          type:
+            - string
+            - "null"
+          title: last_synced_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: ProjectClone
+      additionalProperties: false
+    app.domain.v1.ProjectContext:
+      type: object
+      properties:
+        summary:
+          type: string
+          title: summary
+          maxLength: 1048576
+        stack:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: stack
+        commands:
+          title: commands
+          $ref: '#/components/schemas/app.domain.v1.ProjectContext.Commands'
+        environments:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: environments
+        sensitivePaths:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: sensitive_paths
+          description: Globs
+        rules:
+          type: string
+          title: rules
+          maxLength: 1048576
+          description: Markdown
+      title: ProjectContext
+      additionalProperties: false
+    app.domain.v1.ProjectContext.Commands:
+      type: object
+      properties:
+        install:
+          type:
+            - string
+            - "null"
+          title: install
+          maxLength: 1048576
+          minLength: 1
+        build:
+          type:
+            - string
+            - "null"
+          title: build
+          maxLength: 1048576
+          minLength: 1
+        test:
+          type:
+            - string
+            - "null"
+          title: test
+          maxLength: 1048576
+          minLength: 1
+        lint:
+          type:
+            - string
+            - "null"
+          title: lint
+          maxLength: 1048576
+          minLength: 1
+        run:
+          type:
+            - string
+            - "null"
+          title: run
+          maxLength: 1048576
+          minLength: 1
+      title: Commands
+      additionalProperties: false
+    app.domain.v1.ProjectRepo:
+      type: object
+      properties:
+        hostId:
+          type: string
+          title: host_id
+          format: uuid
+        fullName:
+          type: string
+          title: full_name
+          maxLength: 1048576
+          minLength: 1
+          description: owner/name on the host
+        url:
+          type:
+            - string
+            - "null"
+          title: url
+          maxLength: 1048576
+          format: uri
+          description: Null for local-only repositories
+        defaultBranch:
+          type: string
+          title: default_branch
+          maxLength: 1048576
+          minLength: 1
+        visibility:
+          type: string
+          title: visibility
+          enum:
+            - private
+            - internal
+            - public
+      title: ProjectRepo
+      additionalProperties: false
+    app.domain.v1.ProviderAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        provider:
+          type: string
+          title: provider
+          enum:
+            - claude
+            - codex
+            - gemini
+            - opencode
+        kind:
+          type: string
+          title: kind
+          enum:
+            - subscription
+            - apiKey
+            - localCli
+        label:
+          type: string
+          title: label
+          maxLength: 1048576
+          minLength: 1
+        state:
+          type: string
+          title: state
+          enum:
+            - active
+            - cooling
+            - exhausted
+            - disabled
+            - error
+        resetAt:
+          type:
+            - string
+            - "null"
+          title: reset_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: When Cooling ends
+        limits:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.LimitEstimate'
+          title: limits
+        runnerId:
+          type:
+            - string
+            - "null"
+          title: runner_id
+          format: uuid
+          description: The machine whose signed-in CLI this is; set only for localCli
+      title: ProviderAccount
+      additionalProperties: false
+    app.domain.v1.ProvisioningRun:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        projectId:
+          type: string
+          title: project_id
+          format: uuid
+        plan:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.ProvisioningRun.PlanItem'
+          title: plan
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.ProvisioningStep'
+          title: steps
+        createdRepo:
+          title: created_repo
+          $ref: '#/components/schemas/app.domain.v1.ProjectRepo'
+      title: ProvisioningRun
+      additionalProperties: false
+    app.domain.v1.ProvisioningRun.PlanItem:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          enum:
+            - P1
+            - P2
+            - P3
+            - P4
+            - P5
+            - P6
+            - P7
+            - P8
+            - P9
+            - P10
+            - P11
+        text:
+          type: string
+          title: text
+          maxLength: 1048576
+          minLength: 1
+      title: PlanItem
+      additionalProperties: false
+    app.domain.v1.ProvisioningStep:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          enum:
+            - P1
+            - P2
+            - P3
+            - P4
+            - P5
+            - P6
+            - P7
+            - P8
+            - P9
+            - P10
+            - P11
+        state:
+          type: string
+          title: state
+          enum:
+            - pending
+            - running
+            - done
+            - failed
+            - skipped
+        error:
+          type:
+            - string
+            - "null"
+          title: error
+          maxLength: 1048576
+          minLength: 1
+        startedAt:
+          type:
+            - string
+            - "null"
+          title: started_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        endedAt:
+          type:
+            - string
+            - "null"
+          title: ended_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: ProvisioningStep
+      additionalProperties: false
+    app.domain.v1.Run:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        workItemId:
+          type:
+            - string
+            - "null"
+          title: work_item_id
+          format: uuid
+          description: Null for a run started on a local folder
+        profileId:
+          type:
+            - string
+            - "null"
+          title: profile_id
+          format: uuid
+          description: Null for a run started on a local folder
+        providerAccountId:
+          type: string
+          title: provider_account_id
+          format: uuid
+        runnerId:
+          type: string
+          title: runner_id
+          format: uuid
+        adapter:
+          type: string
+          title: adapter
+          maxLength: 1048576
+          minLength: 1
+          description: AgentAdapter id, e.g. claude-code
+        taskKey:
+          type: string
+          title: task_key
+          pattern: ^[A-Z][A-Z0-9]{1,4}-[1-9]\d*$
+          description: e.g. AJR-147, or RUN-12 for a run on a folder
+        title:
+          type: string
+          title: title
+          maxLength: 200
+          minLength: 1
+          description: The task's title
+        branch:
+          type: string
+          title: branch
+          maxLength: 1048576
+          minLength: 1
+          description: diwan/<taskKey>-<slug>
+        folder:
+          type:
+            - string
+            - "null"
+          title: folder
+          maxLength: 1048576
+          minLength: 1
+          description: The local folder of a run on a folder
+        stage:
+          type: string
+          title: stage
+          enum:
+            - plan
+            - implement
+            - review
+            - qa
+            - fix
+        state:
+          type: string
+          title: state
+          enum:
+            - queued
+            - starting
+            - running
+            - waiting
+            - paused
+            - rate_limited
+            - handed_off
+            - succeeded
+            - failed
+            - cancelled
+        activity:
+          type: string
+          title: activity
+          maxLength: 1048576
+          description: Latest plain-language summary
+        criteriaProgress:
+          title: criteria_progress
+          $ref: '#/components/schemas/app.domain.v1.Run.CriteriaProgress'
+        startedAt:
+          type:
+            - string
+            - "null"
+          title: started_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        endedAt:
+          type:
+            - string
+            - "null"
+          title: ended_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        durationMs:
+          type:
+            - number
+            - "null"
+          title: duration_ms
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        usage:
+          title: usage
+          $ref: '#/components/schemas/app.domain.v1.RunUsage'
+        handoffFrom:
+          type:
+            - string
+            - "null"
+          title: handoff_from
+          format: uuid
+          description: Previous run this continues
+        checkpointSha:
+          type:
+            - string
+            - "null"
+          title: checkpoint_sha
+          pattern: ^[0-9a-f]{7,64}$
+        pauseReason:
+          type:
+            - string
+            - "null"
+          title: pause_reason
+          enum:
+            - requested
+            - runner_stopping
+            - outbox_full
+            - rate_limited
+            - machine_lost
+            - machine_revoked
+          description: Why the run is paused; null unless state is paused
+      title: Run
+      additionalProperties: false
+    app.domain.v1.Run.CriteriaProgress:
+      type: object
+      properties:
+        met:
+          type: number
+          title: met
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        total:
+          type: number
+          title: total
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+      title: CriteriaProgress
+      additionalProperties: false
+    app.domain.v1.RunEvent:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          enum:
+            - started
+            - activity
+            - tool_call
+            - file_changed
+            - command
+            - question
+            - usage
+            - rate_limited
+            - checkpoint
+            - paused
+            - finished
+            - error
+        payload:
+          title: payload
+          $ref: '#/components/schemas/google.protobuf.Struct'
+      title: RunEvent
+      additionalProperties: false
+      description: The envelope of every RunEvent variant, in their shared JSON shape; the typed variants are RunEventStarted, RunEventActivity, RunEventToolCall, RunEventFileChanged, RunEventCommand, RunEventQuestion, RunEventUsage, RunEventRateLimited, RunEventCheckpoint, RunEventPaused, RunEventFinished, RunEventError.
+    app.domain.v1.RunEventActivity:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: activity
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventActivity.Payload'
+      title: RunEventActivity
+      additionalProperties: false
+    app.domain.v1.RunEventActivity.Payload:
+      type: object
+      properties:
+        summary:
+          type: string
+          title: summary
+          maxLength: 16384
+          minLength: 1
+          description: Plain-language summary
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventCheckpoint:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: checkpoint
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventCheckpoint.Payload'
+      title: RunEventCheckpoint
+      additionalProperties: false
+    app.domain.v1.RunEventCheckpoint.Payload:
+      type: object
+      properties:
+        sha:
+          type: string
+          title: sha
+          pattern: ^[0-9a-f]{7,64}$
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventCommand:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: command
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventCommand.Payload'
+      title: RunEventCommand
+      additionalProperties: false
+    app.domain.v1.RunEventCommand.Payload:
+      type: object
+      properties:
+        command:
+          type: string
+          title: command
+          maxLength: 16384
+          minLength: 1
+        exitCode:
+          type:
+            - number
+            - "null"
+          title: exit_code
+          minimum: -9007199254740991
+          format: double
+          description: |
+            integer // must be a whole number
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventError:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: error
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventError.Payload'
+      title: RunEventError
+      additionalProperties: false
+    app.domain.v1.RunEventError.Payload:
+      type: object
+      properties:
+        message:
+          type: string
+          title: message
+          maxLength: 16384
+          minLength: 1
+          description: The reason in English, for the run log and as a fallback
+        retryable:
+          type: boolean
+          title: retryable
+        code:
+          type:
+            - string
+            - "null"
+          title: code
+          pattern: ^[A-Z][A-Z0-9_]{1,63}$
+          description: The runner's or adapter's failure code (e.g. HANDOFF_MISSING); clients show their own text for codes they know
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventFileChanged:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: file_changed
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventFileChanged.Payload'
+      title: RunEventFileChanged
+      additionalProperties: false
+    app.domain.v1.RunEventFileChanged.Payload:
+      type: object
+      properties:
+        path:
+          type: string
+          title: path
+          maxLength: 16384
+          minLength: 1
+        change:
+          type: string
+          title: change
+          enum:
+            - added
+            - modified
+            - deleted
+            - renamed
+        previousPath:
+          type:
+            - string
+            - "null"
+          title: previous_path
+          maxLength: 16384
+          minLength: 1
+          description: Set when renamed, and only then
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventFinished:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: finished
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventFinished.Payload'
+      title: RunEventFinished
+      additionalProperties: false
+    app.domain.v1.RunEventFinished.Payload:
+      type: object
+      properties:
+        outcome:
+          type: string
+          title: outcome
+          enum:
+            - succeeded
+            - failed
+            - cancelled
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventPaused:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: paused
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventPaused.Payload'
+      title: RunEventPaused
+      additionalProperties: false
+    app.domain.v1.RunEventPaused.Payload:
+      type: object
+      properties:
+        reason:
+          type: string
+          title: reason
+          enum:
+            - requested
+            - runner_stopping
+            - outbox_full
+            - rate_limited
+          description: Why the machine paused it
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventQuestion:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: question
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventQuestion.Payload'
+      title: RunEventQuestion
+      additionalProperties: false
+    app.domain.v1.RunEventQuestion.Payload:
+      type: object
+      properties:
+        questionId:
+          type: string
+          title: question_id
+          format: uuid
+        text:
+          type: string
+          title: text
+          maxLength: 16384
+          minLength: 1
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventRateLimited:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: rate_limited
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventRateLimited.Payload'
+      title: RunEventRateLimited
+      additionalProperties: false
+    app.domain.v1.RunEventRateLimited.Payload:
+      type: object
+      properties:
+        resetAt:
+          type:
+            - string
+            - "null"
+          title: reset_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: Null when the provider gave no time
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventStarted:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: started
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventStarted.Payload'
+      title: RunEventStarted
+      additionalProperties: false
+    app.domain.v1.RunEventStarted.Payload:
+      type: object
+      properties:
+        adapter:
+          type: string
+          title: adapter
+          maxLength: 200
+          minLength: 1
+        adapterVersion:
+          type: string
+          title: adapter_version
+          maxLength: 200
+          minLength: 1
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventToolCall:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: tool_call
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunEventToolCall.Payload'
+      title: RunEventToolCall
+      additionalProperties: false
+    app.domain.v1.RunEventToolCall.Payload:
+      type: object
+      properties:
+        tool:
+          type: string
+          title: tool
+          maxLength: 16384
+          minLength: 1
+        summary:
+          type: string
+          title: summary
+          maxLength: 16384
+          minLength: 1
+          description: Plain-language summary
+      title: Payload
+      additionalProperties: false
+    app.domain.v1.RunEventUsage:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        seq:
+          type: number
+          title: seq
+          minimum: 0
+          format: double
+          description: |
+            Position in the run's append-only log
+            integer // must be a whole number
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        type:
+          type: string
+          title: type
+          const: usage
+        payload:
+          title: payload
+          $ref: '#/components/schemas/app.domain.v1.RunUsageDelta'
+      title: RunEventUsage
+      additionalProperties: false
+    app.domain.v1.RunUsage:
+      type: object
+      properties:
+        inputTokens:
+          type: number
+          title: input_tokens
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        outputTokens:
+          type: number
+          title: output_tokens
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        cacheTokens:
+          type: number
+          title: cache_tokens
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        costUsd:
+          type:
+            - number
+            - "null"
+          title: cost_usd
+          minimum: 0
+          format: double
+          description: Null when the tokens have no known price; for a run, when any of its usage has none
+        exact:
+          type: boolean
+          title: exact
+        capped:
+          type: boolean
+          title: capped
+          description: A sum reached 2^53 − 1 and stopped there; the figures are a lower bound
+      title: RunUsage
+      additionalProperties: false
+    app.domain.v1.RunUsageDelta:
+      type: object
+      properties:
+        inputTokens:
+          type: integer
+          title: input_tokens
+          maximum: 1000000000
+          minimum: 0
+          format: int32
+        outputTokens:
+          type: integer
+          title: output_tokens
+          maximum: 1000000000
+          minimum: 0
+          format: int32
+        cacheTokens:
+          type: integer
+          title: cache_tokens
+          maximum: 1000000000
+          minimum: 0
+          format: int32
+        costUsd:
+          type:
+            - number
+            - "null"
+          title: cost_usd
+          maximum: 100000
+          minimum: 0
+          format: double
+          description: Null when the tokens have no known price
+        exact:
+          type: boolean
+          title: exact
+      title: RunUsageDelta
+      additionalProperties: false
+    app.domain.v1.Runner:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        name:
+          type: string
+          title: name
+          maxLength: 1048576
+          minLength: 1
+        os:
+          type: string
+          title: os
+          enum:
+            - macos
+            - linux
+            - windows
+        homeFolder:
+          type: string
+          title: home_folder
+          maxLength: 1048576
+          minLength: 1
+          description: Default ~/Diwan
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.RunnerTool'
+          title: tools
+        adapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.RunnerAdapter'
+          title: adapters
+        maxConcurrency:
+          exclusiveMinimum: 0
+          type: number
+          title: max_concurrency
+          format: double
+          description: |
+            integer // must be a whole number
+        workspaces:
+          type: array
+          items:
+            type: string
+            format: uuid
+          title: workspaces
+        state:
+          type: string
+          title: state
+          enum:
+            - online
+            - offline
+            - draining
+        lastHeartbeatAt:
+          type:
+            - string
+            - "null"
+          title: last_heartbeat_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: Runner
+      additionalProperties: false
+    app.domain.v1.RunnerAdapter:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          maxLength: 1048576
+          minLength: 1
+        version:
+          type: string
+          title: version
+          maxLength: 1048576
+          minLength: 1
+      title: RunnerAdapter
+      additionalProperties: false
+    app.domain.v1.RunnerTool:
+      type: object
+      properties:
+        name:
+          type: string
+          title: name
+          enum:
+            - claude-code
+            - codex
+            - opencode
+            - gemini-cli
+            - git
+            - gh
+            - glab
+            - node
+            - pnpm
+            - python
+            - dotnet
+            - swift
+        kind:
+          type: string
+          title: kind
+          enum:
+            - agent
+            - git
+            - helper
+            - runtime
+        version:
+          type:
+            - string
+            - "null"
+          title: version
+          maxLength: 1048576
+          minLength: 1
+          description: Null when missing
+        signedIn:
+          type: boolean
+          title: signed_in
+          description: True only when status is signed_in
+        status:
+          type: string
+          title: status
+          enum:
+            - signed_in
+            - signed_out
+            - ready
+            - outdated
+            - missing
+      title: RunnerTool
+      additionalProperties: false
+    app.domain.v1.Scope:
+      type: object
+      properties:
+        level:
+          type: string
+          title: level
+          enum:
+            - global
+            - workspace
+            - project
+            - agentProfile
+            - workItem
+            - run
+        refId:
+          type:
+            - string
+            - "null"
+          title: ref_id
+          format: uuid
+      title: Scope
+      additionalProperties: false
+    app.domain.v1.Session:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        deviceId:
+          type: string
+          title: device_id
+          format: uuid
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        lastActiveAt:
+          type: string
+          title: last_active_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: Last request on this session; idle lock counts from here
+        authenticatedAt:
+          type: string
+          title: authenticated_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: 'When the owner last proved who they are on this session: sign-in or passkey unlock'
+        expiresAt:
+          type: string
+          title: expires_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        idleLockMinutes:
+          exclusiveMinimum: 0
+          type: number
+          title: idle_lock_minutes
+          format: double
+          description: |
+            integer // must be a whole number
+      title: Session
+      additionalProperties: false
+    app.domain.v1.Setting:
+      type: object
+      properties:
+        key:
+          type: string
+          title: key
+          pattern: ^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$
+        scope:
+          title: scope
+          $ref: '#/components/schemas/app.domain.v1.Scope'
+        value:
+          title: value
+          description: Checked against the setting's own type
+          $ref: '#/components/schemas/google.protobuf.Value'
+        locked:
+          type: boolean
+          title: locked
+        version:
+          exclusiveMinimum: 0
+          type: number
+          title: version
+          format: double
+          description: |
+            integer // must be a whole number
+      title: Setting
+      additionalProperties: false
+    app.domain.v1.SetupChecklist:
+      type: object
+      properties:
+        workspaceId:
+          type: string
+          title: workspace_id
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.SetupItem'
+          title: items
+          maxItems: 6
+          minItems: 6
+      title: SetupChecklist
+      additionalProperties: false
+    app.domain.v1.SetupItem:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          enum:
+            - C1
+            - C2
+            - C3
+            - C4
+            - C5
+            - C6
+        state:
+          type: string
+          title: state
+          enum:
+            - pending
+            - active
+            - done
+            - skipped
+            - locked
+        completedAt:
+          type:
+            - string
+            - "null"
+          title: completed_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: SetupItem
+      additionalProperties: false
+    app.domain.v1.Skill:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        name:
+          type: string
+          title: name
+          maxLength: 1048576
+          minLength: 1
+        description:
+          type: string
+          title: description
+          maxLength: 1048576
+        content:
+          title: content
+          $ref: '#/components/schemas/app.domain.v1.Skill.Content'
+        scope:
+          title: scope
+          $ref: '#/components/schemas/app.domain.v1.Scope'
+        targets:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: targets
+          description: Adapter ids the skill compiles to
+        version:
+          exclusiveMinimum: 0
+          type: number
+          title: version
+          format: double
+          description: |
+            integer // must be a whole number
+      title: Skill
+      additionalProperties: false
+    app.domain.v1.Skill.Content:
+      type: object
+      properties:
+        markdown:
+          type: string
+          title: markdown
+          maxLength: 1048576
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.SkillFile'
+          title: files
+      title: Content
+      additionalProperties: false
+    app.domain.v1.SkillFile:
+      type: object
+      properties:
+        path:
+          type: string
+          title: path
+          maxLength: 1048576
+          minLength: 1
+        content:
+          type: string
+          title: content
+          maxLength: 1048576
+      title: SkillFile
+      additionalProperties: false
+    app.domain.v1.TokenUsage:
+      type: object
+      properties:
+        inputTokens:
+          type: number
+          title: input_tokens
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        outputTokens:
+          type: number
+          title: output_tokens
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+        cacheTokens:
+          type: number
+          title: cache_tokens
+          minimum: 0
+          format: double
+          description: |
+            integer // must be a whole number
+      title: TokenUsage
+      additionalProperties: false
+    app.domain.v1.UsageRecord:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        providerAccountId:
+          type: string
+          title: provider_account_id
+          format: uuid
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        tokens:
+          title: tokens
+          $ref: '#/components/schemas/app.domain.v1.TokenUsage'
+        costUsd:
+          type:
+            - number
+            - "null"
+          title: cost_usd
+          minimum: 0
+          format: double
+          description: Null when the tokens have no known price
+        exact:
+          type: boolean
+          title: exact
+      title: UsageRecord
+      additionalProperties: false
+    app.domain.v1.ValidationMessage:
+      type: object
+      properties:
+        key:
+          type: string
+          title: key
+          enum:
+            - validation.absolutePath
+            - validation.accessToken
+            - validation.base64url
+            - validation.basicModeAnswer
+            - validation.clockTime
+            - validation.codeHostBaseUrl
+            - validation.criteriaProgress
+            - validation.deviceKey
+            - validation.duration
+            - validation.enrollmentToken
+            - validation.gitSha
+            - validation.httpUrl
+            - validation.httpsUrl
+            - validation.localCliAccount
+            - validation.nothingToUpdate
+            - validation.numericComparison
+            - validation.pauseReason
+            - validation.passwordBreached
+            - validation.passwordHash
+            - validation.passwordTooLong
+            - validation.passwordTooShort
+            - validation.previousPath
+            - validation.projectKey
+            - validation.recoveryCode
+            - validation.refreshToken
+            - validation.repoPath
+            - validation.runnerPublicKey
+            - validation.runnerToolStatus
+            - validation.runRefusedAtCapacity
+            - validation.runRefusedUnknownAdapter
+            - validation.runRefusedUnknownRun
+            - validation.runRefusedInvalidRun
+            - validation.runRefusedWorktreeFailed
+            - validation.runRefusedSecretMissing
+            - validation.runRefusedAdapterFailed
+            - validation.runRefusedRunnerFailed
+            - validation.runRefusedRunNotReady
+            - validation.runRefusedBranchExists
+            - validation.runRefusedGitUnsupported
+            - validation.ruleIdsUnique
+            - validation.scopeChain
+            - validation.scopeRefId
+            - validation.setupCode
+            - validation.setupItemsUnique
+            - validation.settingKey
+            - validation.settingScope
+            - validation.settingUnknown
+            - validation.settingValue
+            - validation.severityForEvent
+            - validation.timeZone
+            - validation.twoStepCode
+            - validation.twoStepCodeWrong
+            - validation.workItemKey
+            - validation.workspaceName
+      title: ValidationMessage
+      additionalProperties: false
+      description: 'One validation message key, as an error detail: ApiIssue.message holds one of these.'
+    app.domain.v1.WeeklyWindow:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+            format: int32
+          title: days
+          maxItems: 7
+          minItems: 1
+        start:
+          type: string
+          title: start
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        end:
+          type: string
+          title: end
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+      title: WeeklyWindow
+      additionalProperties: false
+    app.domain.v1.WorkItem:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        projectId:
+          type: string
+          title: project_id
+          format: uuid
+        key:
+          type: string
+          title: key
+          pattern: ^[A-Z][A-Z0-9]{1,4}-[1-9]\d*$
+        type:
+          type: string
+          title: type
+          enum:
+            - epic
+            - story
+            - task
+            - bug
+        title:
+          type: string
+          title: title
+          maxLength: 1048576
+          minLength: 1
+        description:
+          type: string
+          title: description
+          maxLength: 1048576
+          description: Markdown
+        acceptanceCriteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.AcceptanceCriterion'
+          title: acceptance_criteria
+        labels:
+          type: array
+          items:
+            type: string
+            maxLength: 1048576
+            minLength: 1
+          title: labels
+        priority:
+          type: string
+          title: priority
+          enum:
+            - P0
+            - P1
+            - P2
+            - P3
+        size:
+          type: string
+          title: size
+          enum:
+            - S
+            - M
+            - L
+        parentId:
+          type:
+            - string
+            - "null"
+          title: parent_id
+          format: uuid
+        dependsOn:
+          type: array
+          items:
+            type: string
+            format: uuid
+          title: depends_on
+        column:
+          type: string
+          title: column
+          enum:
+            - backlog
+            - ready
+            - in_progress
+            - review
+            - qa
+            - awaiting_you
+            - done
+        assignedProfileId:
+          type:
+            - string
+            - "null"
+          title: assigned_profile_id
+          format: uuid
+        branch:
+          type:
+            - string
+            - "null"
+          title: branch
+          maxLength: 1048576
+          minLength: 1
+        prNumber:
+          exclusiveMinimum: 0
+          type:
+            - number
+            - "null"
+          title: pr_number
+          format: double
+          description: |
+            integer // must be a whole number
+        flags:
+          title: flags
+          $ref: '#/components/schemas/app.domain.v1.WorkItemFlags'
+        cost:
+          type: number
+          title: cost
+          minimum: 0
+          format: double
+          description: Sum of runs, USD
+      title: WorkItem
+      additionalProperties: false
+    app.domain.v1.WorkItemFlags:
+      type: object
+      properties:
+        blocked:
+          type: boolean
+          title: blocked
+        needsYou:
+          type: boolean
+          title: needs_you
+        failed:
+          type: boolean
+          title: failed
+      title: WorkItemFlags
+      additionalProperties: false
+    app.domain.v1.Workspace:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        name:
+          type: string
+          title: name
+          maxLength: 40
+          minLength: 1
+          pattern: ^[^./\\:\x00-\x1f\x7f][^/\\:\x00-\x1f\x7f]*$
+        color:
+          type: string
+          title: color
+          enum:
+            - tile/indigo
+            - tile/green
+            - tile/orange
+            - tile/red
+            - tile/teal
+            - tile/blue
+            - tile/gray
+        icon:
+          type: string
+          title: icon
+          enum:
+            - Home
+            - Board
+            - Folder
+            - Rocket
+            - Sparkle
+            - Terminal
+        defaultPresetId:
+          type: string
+          title: default_preset_id
+          enum:
+            - supervised
+            - balanced
+            - autopilot
+        archivedAt:
+          type:
+            - string
+            - "null"
+          title: archived_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: Workspace
+      additionalProperties: false
+    app.domain.v1.WorkspaceCodeHostDefaults:
+      type: object
+      properties:
+        workspaceId:
+          type: string
+          title: workspace_id
+          format: uuid
+        defaultHostId:
+          type: string
+          title: default_host_id
+          format: uuid
+        defaultOwner:
+          type: string
+          title: default_owner
+          maxLength: 1048576
+          minLength: 1
+          description: User, organisation or group
+        defaultVisibility:
+          type: string
+          title: default_visibility
+          enum:
+            - private
+            - internal
+            - public
+        defaultBranch:
+          type: string
+          title: default_branch
+          maxLength: 1048576
+          minLength: 1
+      title: WorkspaceCodeHostDefaults
+      additionalProperties: false
+    app.identity.v1.Membership:
+      type: object
+      not:
+        anyOf:
+          - required:
+              - workspaceId
+              - projectId
+          - not:
+              anyOf:
+                - required:
+                    - workspaceId
+                - required:
+                    - projectId
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        userId:
+          type: string
+          title: user_id
+          format: uuid
+        workspaceId:
+          type:
+            - string
+            - "null"
+          title: workspace_id
+          format: uuid
+          description: The workspace granted; exactly one of workspace_id and project_id is set.
+        projectId:
+          type:
+            - string
+            - "null"
+          title: project_id
+          format: uuid
+          description: The project granted; exactly one of workspace_id and project_id is set.
+        grantedBy:
+          type: string
+          title: granted_by
+          format: uuid
+          description: Who granted it.
+        grantedAt:
+          type: string
+          title: granted_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        revokedAt:
+          type:
+            - string
+            - "null"
+          title: revoked_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: When it was revoked; null while it holds.
+      title: Membership
+      additionalProperties: false
+      description: |-
+        A person's access to one workspace or one project. What they may do there is their role's.
+
+        Exactly one of `workspaceId`, `projectId` must be set.
+    app.identity.v1.User:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        fullName:
+          type: string
+          title: full_name
+          maxLength: 200
+          minLength: 1
+        preferredName:
+          type: string
+          title: preferred_name
+          maxLength: 200
+          minLength: 1
+        email:
+          type: string
+          title: email
+          maxLength: 320
+          format: email
+        role:
+          type: string
+          title: role
+          enum:
+            - owner
+            - admin
+            - member
+            - viewer
+          description: The person's one role in the installation (ADR-0032).
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        removedAt:
+          type:
+            - string
+            - "null"
+          title: removed_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: When the person was removed from the installation; their sessions end then. Null while a member.
+      title: User
+      additionalProperties: false
+      description: A person with an authenticated identity, separate from their devices and agent profiles.
+    app.options.v1.JsonField:
+      type: object
+      properties:
+        nullable:
+          type: boolean
+          title: nullable
+          description: |-
+            Written as `null` when unset, never left out: Zod's `.nullable()` fields, which clients
+             expect to be present.
+        omitEmpty:
+          type: boolean
+          title: omit_empty
+          description: 'Left out when empty, never written as `[]` or `{}`: Zod''s optional lists and maps.'
+      title: JsonField
+      additionalProperties: false
+      description: JSON options of one field.
     app.system.v1.DatabaseState:
       type: string
       title: DatabaseState
@@ -153,6 +3616,30 @@ components:
           description: Deserialized error detail payload. The 'type' field indicates the schema. This field is for easier debugging and should not be relied upon for application logic.
       additionalProperties: true
       description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message, with an additional debug field for ConnectRPC error details.
+    google.protobuf.ListValue:
+      type: array
+      items:
+        $ref: '#/components/schemas/google.protobuf.Value'
+      description: A JSON array whose elements may be any JSON value.
+    google.protobuf.NullValue:
+      type: "null"
+      title: NullValue
+      description: The JSON `null` value.
+    google.protobuf.Struct:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/google.protobuf.Value'
+      description: A JSON object whose property values may be any JSON value.
+    google.protobuf.Value:
+      oneOf:
+        - type: "null"
+        - type: number
+        - type: string
+        - type: boolean
+        - type: array
+        - type: object
+          additionalProperties: true
+      description: 'Any JSON value: `null`, number, string, boolean, array, or object.'
 security: []
 tags:
   - name: app.system.v1.SystemService

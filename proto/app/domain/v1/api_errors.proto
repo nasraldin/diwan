@@ -1,0 +1,36 @@
+// Generated once from packages/contracts/src/api/errors.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message ApiIssue {
+  // Where the problem is, e.g. ["query", "limit"]
+  repeated string path = 1 [
+    (buf.validate.field).repeated = {items: {string: {max_len: 1048576}}}
+  ];
+  // i18n key in packages/i18n (validation.*), never English text
+  string message = 2 [
+    (buf.validate.field).string = {pattern: "^validation\\.[A-Za-z0-9_.]+$"}
+  ];
+}
+
+message ApiError {
+  string code = 1 [
+    (buf.validate.field).string = {in: ["bad_request", "forbidden", "not_found", "cursor_ahead", "unavailable", "internal", "unauthorized", "session_locked", "owner_exists", "too_many_attempts", "challenge_rate_limited", "totp_required", "setup_code_required", "no_passkey", "reauth_required", "two_step_enabled", "enrollment_invalid", "runner_unavailable", "run_refused", "run_not_active", "run_already_paused", "run_not_paused", "run_still_stopping", "run_machine_removed", "workspace_exists"]}
+  ];
+  // Set when code is bad_request
+  repeated ApiIssue issues = 2;
+  // Set for too_many_attempts or challenge_rate_limited: seconds until retry is allowed
+  optional double retry_after_seconds = 3 [
+    (buf.validate.field).double = {gt: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"},
+    (app.options.v1.json).nullable = true
+  ];
+}

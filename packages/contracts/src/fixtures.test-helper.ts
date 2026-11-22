@@ -1,3 +1,5 @@
+import type { RunEventType } from "./index.js";
+
 /**
  * Valid sample of every docs/04 entity, used by the tests. Not exported from the package.
  */
@@ -327,3 +329,47 @@ export const samples = {
 } as const;
 
 export const sampleIds = { id, at };
+
+/** Every entity in docs/04 §2 (with Workspace code-host defaults from the CodeHostConnection section). */
+export const DOC_04_ENTITIES = [
+  "Owner",
+  "Device",
+  "Session",
+  "SetupChecklist",
+  "CodeHostConnection",
+  "WorkspaceCodeHostDefaults",
+  "Workspace",
+  "Project",
+  "WorkItem",
+  "AgentProfile",
+  "ProviderAccount",
+  "Runner",
+  "ProjectClone",
+  "ProvisioningRun",
+  "AssistantConversation",
+  "AssistantMessage",
+  "Run",
+  "RunEvent",
+  "Approval",
+  "PolicyRule",
+  "Setting",
+  "Notification",
+  "Skill",
+  "UsageRecord",
+] as const;
+
+/** A valid payload of every normalised run event type (docs/03 §2.5). */
+export const runEventPayloads: Record<RunEventType, Record<string, unknown>> = {
+  started: { adapter: "claude-code", adapterVersion: "0.1.0" },
+  activity: { summary: "Writing tests for refund rules" },
+  tool_call: { tool: "Edit", summary: "Editing src/refunds.ts" },
+  file_changed: { path: "src/refunds.ts", change: "modified", previousPath: null },
+  command: { command: "pnpm test", exitCode: 0 },
+  question: { questionId: id(70), text: "Should refunds include shipping?" },
+  usage: { inputTokens: 10, outputTokens: 2, cacheTokens: 0, costUsd: 0.01, exact: true },
+  rate_limited: { resetAt: at },
+  checkpoint: { sha: "da8930a" },
+  paused: { reason: "runner_stopping" },
+  finished: { outcome: "succeeded" },
+  error: { message: "Adapter crashed", retryable: true, code: "ADAPTER_FAILED" },
+};

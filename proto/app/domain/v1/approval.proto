@@ -1,0 +1,103 @@
+// Generated once from packages/contracts/src/entities/approval.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message DiffStats {
+  double files = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  double additions = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  double deletions = 3 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+}
+
+message ApprovalContext {
+  optional string branch = 1 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576},
+    (app.options.v1.json).nullable = true
+  ];
+  // Repository paths the action touches
+  repeated string paths = 2 [
+    (buf.validate.field).repeated = {items: {string: {min_len: 1, max_len: 1048576}}}
+  ];
+  DiffStats diff_stats = 3 [
+    (app.options.v1.json).nullable = true
+  ];
+  // Cost so far
+  optional double cost_usd = 4 [
+    (buf.validate.field).double = {gte: 0.0},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+message ApprovalDecider {
+  optional string device_id = 1 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  string channel = 2 [
+    (buf.validate.field).string = {in: ["inapp", "push", "telegram", "whatsapp", "email", "webhook"]}
+  ];
+}
+
+message Approval {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  optional string work_item_id = 2 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  optional string run_id = 3 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  string action = 4 [
+    (buf.validate.field).string = {in: ["agent.run.start", "agent.run.resume_after_limit", "provider.fallback", "provider.use_paid_api", "budget.exceed", "plan.apply", "shell.exec", "shell.network", "deps.add", "files.write.sensitive", "files.delete", "git.push", "git.force_push", "git.pr.open", "git.merge", "deploy.staging", "deploy.production", "secrets.read", "policy.change", "task.create", "project.create", "repo.create", "repo.protect", "repo.settings.change", "repo.delete", "assistant.act", "assistant.run_command", "language.change"]}
+  ];
+  ApprovalContext context = 5;
+  string risk = 6 [
+    (buf.validate.field).string = {in: ["low", "medium", "high"]}
+  ];
+  // Null when the catalog default applied
+  optional string policy_rule_id = 7 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  optional string locked_at = 8 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+  string state = 9 [
+    (buf.validate.field).string = {in: ["pending", "approved", "denied", "expired", "auto_approved", "escalated"]}
+  ];
+  ApprovalDecider decided_by = 10 [
+    (app.options.v1.json).nullable = true
+  ];
+  optional string decided_at = 11 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+  optional string note = 12 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576},
+    (app.options.v1.json).nullable = true
+  ];
+  optional string expires_at = 13 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+}

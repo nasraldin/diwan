@@ -11,11 +11,13 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./openapi.json": "./openapi/openapi.json"
+    "./openapi.json": "./openapi/openapi.json",
+    "./proto-parity.json": "./fixtures/proto-parity.json"
   },
   "files": [
     "dist",
-    "openapi"
+    "openapi",
+    "fixtures"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -23,6 +25,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "openapi": "tsc -p tsconfig.build.json && node dist/openapi/emit.js",
+    "proto-fixture": "vitest run src/proto-parity.test.ts --update",
     "swift": "scripts/generate-swift-client.sh"
   },
   "devDependencies": {

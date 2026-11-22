@@ -1,0 +1,54 @@
+// Generated once from packages/contracts/src/entities/code-host.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message CodeHostConnection {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string kind = 2 [
+    (buf.validate.field).string = {in: ["github", "gitlab", "local"]}
+  ];
+  // api.github.com, gitlab.com or a self-hosted URL; null for local
+  optional string base_url = 3 [
+    (buf.validate.field).string = {uri: true, max_len: 1048576},
+    (app.options.v1.json).nullable = true
+  ];
+  // Installation, user or group the connection acts for
+  string account = 4 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  repeated string scopes = 5 [
+    (buf.validate.field).repeated = {items: {string: {min_len: 1, max_len: 1048576}}}
+  ];
+  string state = 6 [
+    (buf.validate.field).string = {in: ["connected", "error", "revoked"]}
+  ];
+}
+
+message WorkspaceCodeHostDefaults {
+  string workspace_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string default_host_id = 2 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // User, organisation or group
+  string default_owner = 3 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string default_visibility = 4 [
+    (buf.validate.field).string = {in: ["private", "internal", "public"]}
+  ];
+  string default_branch = 5 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+}

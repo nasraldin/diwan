@@ -1,0 +1,55 @@
+// Generated once from packages/contracts/src/entities/provider-account.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message LimitEstimate {
+  string window = 1 [
+    (buf.validate.field).string = {pattern: "^[1-9]\\d*[mhd]$"}
+  ];
+  double limit = 2 [
+    (buf.validate.field).double = {gte: 0.0}
+  ];
+  string unit = 3 [
+    (buf.validate.field).string = {in: ["tokens", "requests", "usd"]}
+  ];
+  double confidence = 4 [
+    (buf.validate.field).double = {gte: 0.0, lte: 1.0}
+  ];
+}
+
+message ProviderAccount {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string provider = 2 [
+    (buf.validate.field).string = {in: ["claude", "codex", "gemini", "opencode"]}
+  ];
+  string kind = 3 [
+    (buf.validate.field).string = {in: ["subscription", "apiKey", "localCli"]}
+  ];
+  string label = 4 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string state = 5 [
+    (buf.validate.field).string = {in: ["active", "cooling", "exhausted", "disabled", "error"]}
+  ];
+  // When Cooling ends
+  optional string reset_at = 6 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+  repeated LimitEstimate limits = 7;
+  // The machine whose signed-in CLI this is; set only for localCli
+  optional string runner_id = 8 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+}

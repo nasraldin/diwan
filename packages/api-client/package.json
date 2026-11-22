@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "catalog:",
+    "@diwan/contracts": "workspace:*",
     "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",

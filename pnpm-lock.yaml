@@ -593,6 +593,9 @@ importers:
       '@bufbuild/protoc-gen-es':
         specifier: 'catalog:'
         version: 2.17.0(@bufbuild/protobuf@2.17.0)(supports-color@7.2.0)
+      '@diwan/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@diwan/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config

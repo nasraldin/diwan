@@ -33,3 +33,6 @@ spikes/schema-clients/swift/
 # Generated from proto/ (pnpm proto); `pnpm check:proto` keeps it exactly what the schema generates.
 packages/api-client/src/gen/
 packages/api-client/openapi/
+
+# Written by packages/contracts' proto-parity test (pnpm --filter @diwan/contracts proto-fixture).
+packages/contracts/fixtures/

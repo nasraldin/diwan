@@ -1,0 +1,1196 @@
+{
+  "entities": [
+    "Owner",
+    "Device",
+    "Session",
+    "SetupChecklist",
+    "CodeHostConnection",
+    "WorkspaceCodeHostDefaults",
+    "Workspace",
+    "Project",
+    "WorkItem",
+    "AgentProfile",
+    "ProviderAccount",
+    "Runner",
+    "ProjectClone",
+    "ProvisioningRun",
+    "AssistantConversation",
+    "AssistantMessage",
+    "Run",
+    "RunEvent",
+    "Approval",
+    "PolicyRule",
+    "Setting",
+    "Notification",
+    "Skill",
+    "UsageRecord"
+  ],
+  "runEventTypes": [
+    "started",
+    "activity",
+    "tool_call",
+    "file_changed",
+    "command",
+    "question",
+    "usage",
+    "rate_limited",
+    "checkpoint",
+    "paused",
+    "finished",
+    "error"
+  ],
+  "notificationEventIds": [
+    "approval.requested",
+    "run.question",
+    "task.failed",
+    "budget.exceeded",
+    "provider.unavailable",
+    "provider.auth_failed",
+    "security.finding",
+    "pr.ready",
+    "task.done",
+    "provider.switched",
+    "plan.proposed",
+    "catchup.daily",
+    "auth.new_device",
+    "auth.failed_attempts",
+    "project.provisioned",
+    "project.provision_failed",
+    "repo.drift_detected",
+    "machine.offline",
+    "assistant.basic_mode"
+  ],
+  "domainEventTypes": [
+    "task.updated",
+    "run.event",
+    "run.updated",
+    "approval.created",
+    "notification.created",
+    "device.updated",
+    "owner.updated",
+    "runner.updated",
+    "provider_account.updated",
+    "workspace.updated"
+  ],
+  "validationMessageKeys": [
+    "validation.absolutePath",
+    "validation.accessToken",
+    "validation.base64url",
+    "validation.basicModeAnswer",
+    "validation.clockTime",
+    "validation.codeHostBaseUrl",
+    "validation.criteriaProgress",
+    "validation.deviceKey",
+    "validation.duration",
+    "validation.enrollmentToken",
+    "validation.gitSha",
+    "validation.httpUrl",
+    "validation.httpsUrl",
+    "validation.localCliAccount",
+    "validation.nothingToUpdate",
+    "validation.numericComparison",
+    "validation.pauseReason",
+    "validation.passwordBreached",
+    "validation.passwordHash",
+    "validation.passwordTooLong",
+    "validation.passwordTooShort",
+    "validation.previousPath",
+    "validation.projectKey",
+    "validation.recoveryCode",
+    "validation.refreshToken",
+    "validation.repoPath",
+    "validation.runnerPublicKey",
+    "validation.runnerToolStatus",
+    "validation.runRefusedAtCapacity",
+    "validation.runRefusedUnknownAdapter",
+    "validation.runRefusedUnknownRun",
+    "validation.runRefusedInvalidRun",
+    "validation.runRefusedWorktreeFailed",
+    "validation.runRefusedSecretMissing",
+    "validation.runRefusedAdapterFailed",
+    "validation.runRefusedRunnerFailed",
+    "validation.runRefusedRunNotReady",
+    "validation.runRefusedBranchExists",
+    "validation.runRefusedGitUnsupported",
+    "validation.ruleIdsUnique",
+    "validation.scopeChain",
+    "validation.scopeRefId",
+    "validation.setupCode",
+    "validation.setupItemsUnique",
+    "validation.settingKey",
+    "validation.settingScope",
+    "validation.settingUnknown",
+    "validation.settingValue",
+    "validation.severityForEvent",
+    "validation.timeZone",
+    "validation.twoStepCode",
+    "validation.twoStepCodeWrong",
+    "validation.workItemKey",
+    "validation.workspaceName"
+  ],
+  "fixtures": [
+    {
+      "schema": "Owner",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "fullName": "Layla Haddad",
+        "preferredName": "Layla",
+        "email": "owner@example.com",
+        "passkeys": [
+          {
+            "id": "Y3JlZGVudGlhbA",
+            "name": "MacBook Touch ID",
+            "publicKey": "cHVibGljLWtleQ",
+            "counter": 3,
+            "transports": [
+              "internal",
+              "hybrid"
+            ],
+            "deviceId": "00000000-0000-4000-8000-000000000002",
+            "deviceType": "multiDevice",
+            "backedUp": true,
+            "createdAt": "2026-11-07T11:13:00+04:00",
+            "lastUsedAt": null
+          }
+        ],
+        "timezone": "Asia/Dubai",
+        "workingHours": {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "09:00",
+          "end": "18:00"
+        },
+        "updatePreference": "balanced",
+        "createdAt": "2026-11-07T11:13:00+04:00",
+        "twoStepEnabled": true
+      }
+    },
+    {
+      "schema": "Device",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "MacBook",
+        "platform": "macos",
+        "locale": "ar",
+        "lastSeenAt": "2026-11-07T11:13:00+04:00",
+        "revokedAt": null,
+        "createdAt": "2026-11-07T11:13:00+04:00",
+        "confirmedAt": "2026-11-07T11:13:00+04:00"
+      }
+    },
+    {
+      "schema": "Session",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "deviceId": "00000000-0000-4000-8000-000000000002",
+        "createdAt": "2026-11-07T11:13:00+04:00",
+        "lastActiveAt": "2026-11-07T11:13:00+04:00",
+        "authenticatedAt": "2026-11-07T11:13:00+04:00",
+        "expiresAt": "2026-11-07T11:13:00+04:00",
+        "idleLockMinutes": 30
+      }
+    },
+    {
+      "schema": "SetupChecklist",
+      "json": {
+        "workspaceId": "00000000-0000-4000-8000-000000000005",
+        "items": [
+          {
+            "id": "C1",
+            "state": "done",
+            "completedAt": "2026-11-07T11:13:00+04:00"
+          },
+          {
+            "id": "C2",
+            "state": "pending",
+            "completedAt": null
+          },
+          {
+            "id": "C3",
+            "state": "pending",
+            "completedAt": null
+          },
+          {
+            "id": "C4",
+            "state": "pending",
+            "completedAt": null
+          },
+          {
+            "id": "C5",
+            "state": "pending",
+            "completedAt": null
+          },
+          {
+            "id": "C6",
+            "state": "pending",
+            "completedAt": null
+          }
+        ]
+      }
+    },
+    {
+      "schema": "CodeHostConnection",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "kind": "github",
+        "baseUrl": "https://api.github.com",
+        "account": "nasraldin",
+        "scopes": [
+          "contents:write",
+          "pull_requests:write"
+        ],
+        "state": "connected"
+      }
+    },
+    {
+      "schema": "WorkspaceCodeHostDefaults",
+      "json": {
+        "workspaceId": "00000000-0000-4000-8000-000000000005",
+        "defaultHostId": "00000000-0000-4000-8000-000000000004",
+        "defaultOwner": "nasraldin",
+        "defaultVisibility": "private",
+        "defaultBranch": "main"
+      }
+    },
+    {
+      "schema": "Workspace",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "name": "Work",
+        "color": "tile/teal",
+        "icon": "Folder",
+        "defaultPresetId": "balanced",
+        "archivedAt": null
+      }
+    },
+    {
+      "schema": "Project",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "workspaceId": "00000000-0000-4000-8000-000000000005",
+        "key": "AJR",
+        "name": "Ajrly",
+        "color": "project/amber",
+        "source": "created",
+        "repo": {
+          "hostId": "00000000-0000-4000-8000-000000000004",
+          "fullName": "nasraldin/ajrly",
+          "url": "https://github.com/nasraldin/ajrly",
+          "defaultBranch": "main",
+          "visibility": "private"
+        },
+        "context": {
+          "summary": "Rental marketplace",
+          "stack": [
+            "TypeScript",
+            "Next.js"
+          ],
+          "commands": {
+            "install": "pnpm install",
+            "build": "pnpm build",
+            "test": "pnpm test",
+            "lint": "pnpm lint",
+            "run": null
+          },
+          "environments": [
+            "staging",
+            "production"
+          ],
+          "sensitivePaths": [
+            "infra/**"
+          ],
+          "rules": ""
+        },
+        "machines": [
+          "00000000-0000-4000-8000-000000000006"
+        ],
+        "provisioning": {
+          "state": "ready",
+          "lastRunId": "00000000-0000-4000-8000-000000000013"
+        },
+        "defaultAgents": {
+          "builder": "00000000-0000-4000-8000-000000000007",
+          "reviewer": "00000000-0000-4000-8000-000000000008"
+        },
+        "wipLimits": {
+          "in_progress": 3,
+          "review": 2
+        },
+        "budget": {
+          "daily": 20,
+          "monthly": null
+        },
+        "state": "active"
+      }
+    },
+    {
+      "schema": "WorkItem",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "projectId": "00000000-0000-4000-8000-000000000010",
+        "key": "AJR-142",
+        "type": "task",
+        "title": "Refund rules",
+        "description": "Apply the refund rules from the policy doc.",
+        "acceptanceCriteria": [
+          {
+            "id": "00000000-0000-4000-8000-000000000012",
+            "text": "Refunds over 30 days are refused",
+            "evidence": null
+          }
+        ],
+        "labels": [
+          "payments"
+        ],
+        "priority": "P1",
+        "size": "M",
+        "parentId": null,
+        "dependsOn": [],
+        "column": "in_progress",
+        "assignedProfileId": null,
+        "branch": "diwan/AJR-142-refund-rules",
+        "prNumber": null,
+        "flags": {
+          "blocked": false,
+          "needsYou": false,
+          "failed": false
+        },
+        "cost": 1.25
+      }
+    },
+    {
+      "schema": "AgentProfile",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "name": "Builder",
+        "role": "builder",
+        "instructions": "Write the smallest change that meets the criteria.",
+        "skills": [],
+        "providerChain": [
+          "00000000-0000-4000-8000-000000000009"
+        ],
+        "allowedTools": [
+          "Read",
+          "Edit"
+        ],
+        "deniedCommands": [
+          "rm -rf /"
+        ],
+        "maxConcurrentRuns": 2,
+        "budget": 10,
+        "scope": "global"
+      }
+    },
+    {
+      "schema": "ProviderAccount",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "provider": "claude",
+        "kind": "localCli",
+        "label": "Claude Max (personal)",
+        "state": "cooling",
+        "resetAt": "2026-11-07T11:13:00+04:00",
+        "limits": [
+          {
+            "window": "5h",
+            "limit": 900000,
+            "unit": "tokens",
+            "confidence": 0.6
+          }
+        ],
+        "runnerId": "00000000-0000-4000-8000-000000000006"
+      }
+    },
+    {
+      "schema": "Runner",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "name": "MacBook",
+        "os": "macos",
+        "homeFolder": "~/Diwan",
+        "tools": [
+          {
+            "name": "claude-code",
+            "kind": "agent",
+            "version": "2.3.1",
+            "signedIn": true,
+            "status": "signed_in"
+          },
+          {
+            "name": "gemini-cli",
+            "kind": "agent",
+            "version": null,
+            "signedIn": false,
+            "status": "missing"
+          }
+        ],
+        "adapters": [
+          {
+            "id": "claude-code",
+            "version": "0.1.0"
+          }
+        ],
+        "maxConcurrency": 3,
+        "workspaces": [
+          "00000000-0000-4000-8000-000000000005"
+        ],
+        "state": "online",
+        "lastHeartbeatAt": "2026-11-07T11:13:00+04:00"
+      }
+    },
+    {
+      "schema": "ProjectClone",
+      "json": {
+        "projectId": "00000000-0000-4000-8000-000000000010",
+        "runnerId": "00000000-0000-4000-8000-000000000006",
+        "path": "~/Diwan/Work/ajrly",
+        "headSha": "da8930a",
+        "state": "ready",
+        "lastSyncedAt": "2026-11-07T11:13:00+04:00"
+      }
+    },
+    {
+      "schema": "ProvisioningRun",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000013",
+        "projectId": "00000000-0000-4000-8000-000000000010",
+        "plan": [
+          {
+            "id": "P1",
+            "text": "Check the name, key and folder"
+          },
+          {
+            "id": "P2",
+            "text": "Create the repository on GitHub"
+          }
+        ],
+        "steps": [
+          {
+            "id": "P1",
+            "state": "done",
+            "error": null,
+            "startedAt": "2026-11-07T11:13:00+04:00",
+            "endedAt": "2026-11-07T11:13:00+04:00"
+          },
+          {
+            "id": "P2",
+            "state": "failed",
+            "error": "Name already taken",
+            "startedAt": "2026-11-07T11:13:00+04:00",
+            "endedAt": "2026-11-07T11:13:00+04:00"
+          }
+        ],
+        "createdRepo": null
+      }
+    },
+    {
+      "schema": "AssistantConversation",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000060",
+        "title": "Why is AJR-142 paused?",
+        "context": {
+          "workspaceId": "00000000-0000-4000-8000-000000000005",
+          "projectId": "00000000-0000-4000-8000-000000000010",
+          "workItemId": "00000000-0000-4000-8000-000000000011"
+        },
+        "pinned": false,
+        "createdAt": "2026-11-07T11:13:00+04:00"
+      }
+    },
+    {
+      "schema": "AssistantMessage",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000061",
+        "conversationId": "00000000-0000-4000-8000-000000000060",
+        "role": "assistant",
+        "content": "Claude reached its limit; it resets at 14:00.",
+        "cards": [
+          {
+            "kind": "task",
+            "refId": "00000000-0000-4000-8000-000000000011"
+          }
+        ],
+        "sources": [],
+        "answeredBy": {
+          "providerAccountId": "00000000-0000-4000-8000-000000000009",
+          "model": "claude-haiku-5-5",
+          "tier": "quick"
+        },
+        "usage": {
+          "inputTokens": 1200,
+          "outputTokens": 340,
+          "cacheTokens": 0,
+          "costUsd": 0.42,
+          "exact": true,
+          "capped": false
+        },
+        "createdAt": "2026-11-07T11:13:00+04:00"
+      }
+    },
+    {
+      "schema": "Run",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000020",
+        "workItemId": "00000000-0000-4000-8000-000000000011",
+        "profileId": "00000000-0000-4000-8000-000000000007",
+        "providerAccountId": "00000000-0000-4000-8000-000000000009",
+        "runnerId": "00000000-0000-4000-8000-000000000006",
+        "adapter": "codex",
+        "taskKey": "AJR-147",
+        "title": "Refund rules for partial cancellations",
+        "branch": "diwan/AJR-147-refund-rules",
+        "folder": null,
+        "stage": "implement",
+        "state": "running",
+        "activity": "Writing tests for refund rules",
+        "criteriaProgress": {
+          "met": 0,
+          "total": 1
+        },
+        "startedAt": "2026-11-07T11:13:00+04:00",
+        "endedAt": null,
+        "durationMs": null,
+        "usage": {
+          "inputTokens": 1200,
+          "outputTokens": 340,
+          "cacheTokens": 0,
+          "costUsd": 0.42,
+          "exact": true,
+          "capped": false
+        },
+        "handoffFrom": null,
+        "checkpointSha": null,
+        "pauseReason": null
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 7,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "activity",
+        "payload": {
+          "summary": "Writing tests for refund rules"
+        }
+      }
+    },
+    {
+      "schema": "Approval",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000030",
+        "workItemId": "00000000-0000-4000-8000-000000000011",
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "action": "git.merge",
+        "context": {
+          "branch": "main",
+          "paths": [
+            "src/refunds.ts"
+          ],
+          "diffStats": {
+            "files": 2,
+            "additions": 40,
+            "deletions": 3
+          },
+          "costUsd": 1.25
+        },
+        "risk": "medium",
+        "policyRuleId": null,
+        "lockedAt": null,
+        "state": "pending",
+        "decidedBy": null,
+        "decidedAt": null,
+        "note": null,
+        "expiresAt": "2026-11-07T23:13:00+04:00"
+      }
+    },
+    {
+      "schema": "PolicyRule",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000031",
+        "scope": {
+          "level": "project",
+          "refId": "00000000-0000-4000-8000-000000000010"
+        },
+        "action": "git.merge",
+        "conditions": {
+          "labels": [
+            "docs"
+          ],
+          "diffLines": "<50"
+        },
+        "mode": "auto",
+        "requireReview": [],
+        "perTaskUsd": null,
+        "locked": false,
+        "version": 1,
+        "createdBy": "approval:allowAlways",
+        "createdAt": "2026-11-07T11:13:00+04:00"
+      }
+    },
+    {
+      "schema": "Setting",
+      "json": {
+        "key": "notifications.quietHours",
+        "scope": {
+          "level": "global",
+          "refId": null
+        },
+        "value": {
+          "start": "23:00",
+          "end": "07:00"
+        },
+        "locked": false,
+        "version": 1
+      }
+    },
+    {
+      "schema": "Notification",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000040",
+        "event": "approval.requested",
+        "severity": "needs_you",
+        "title": {
+          "en": "Approve: Merge PR #48 into main",
+          "ar": "وافق على دمج طلب التغيير #48 في main"
+        },
+        "body": {
+          "en": "",
+          "ar": ""
+        },
+        "workItemId": "00000000-0000-4000-8000-000000000011",
+        "deviceId": null,
+        "threadKey": "AJR-142",
+        "actions": [
+          {
+            "id": "approve",
+            "labelKey": "notifications.actions.approve"
+          }
+        ],
+        "readAt": null,
+        "deliveries": [
+          {
+            "channel": "push",
+            "state": "delivered",
+            "at": "2026-11-07T11:13:00+04:00",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "schema": "Skill",
+      "json": {
+        "id": "00000000-0000-4000-8000-000000000050",
+        "name": "Refund rules",
+        "description": "How refunds work in Ajrly",
+        "content": {
+          "markdown": "# Refunds",
+          "files": []
+        },
+        "scope": {
+          "level": "workspace",
+          "refId": "00000000-0000-4000-8000-000000000005"
+        },
+        "targets": [
+          "claude-code"
+        ],
+        "version": 1
+      }
+    },
+    {
+      "schema": "UsageRecord",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "providerAccountId": "00000000-0000-4000-8000-000000000009",
+        "at": "2026-11-07T11:13:00+04:00",
+        "tokens": {
+          "inputTokens": 1200,
+          "outputTokens": 340,
+          "cacheTokens": 0
+        },
+        "costUsd": 0.42,
+        "exact": false
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "started",
+        "payload": {
+          "adapter": "claude-code",
+          "adapterVersion": "0.1.0"
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "activity",
+        "payload": {
+          "summary": "Writing tests for refund rules"
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "tool_call",
+        "payload": {
+          "tool": "Edit",
+          "summary": "Editing src/refunds.ts"
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "file_changed",
+        "payload": {
+          "path": "src/refunds.ts",
+          "change": "modified",
+          "previousPath": null
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "command",
+        "payload": {
+          "command": "pnpm test",
+          "exitCode": 0
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "question",
+        "payload": {
+          "questionId": "00000000-0000-4000-8000-000000000070",
+          "text": "Should refunds include shipping?"
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "usage",
+        "payload": {
+          "inputTokens": 10,
+          "outputTokens": 2,
+          "cacheTokens": 0,
+          "costUsd": 0.01,
+          "exact": true
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "rate_limited",
+        "payload": {
+          "resetAt": "2026-11-07T11:13:00+04:00"
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "checkpoint",
+        "payload": {
+          "sha": "da8930a"
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "paused",
+        "payload": {
+          "reason": "runner_stopping"
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "finished",
+        "payload": {
+          "outcome": "succeeded"
+        }
+      }
+    },
+    {
+      "schema": "RunEvent",
+      "json": {
+        "runId": "00000000-0000-4000-8000-000000000020",
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "error",
+        "payload": {
+          "message": "Adapter crashed",
+          "retryable": true,
+          "code": "ADAPTER_FAILED"
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "task.updated",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000011",
+          "projectId": "00000000-0000-4000-8000-000000000010",
+          "key": "AJR-142",
+          "type": "task",
+          "title": "Refund rules",
+          "description": "Apply the refund rules from the policy doc.",
+          "acceptanceCriteria": [
+            {
+              "id": "00000000-0000-4000-8000-000000000012",
+              "text": "Refunds over 30 days are refused",
+              "evidence": null
+            }
+          ],
+          "labels": [
+            "payments"
+          ],
+          "priority": "P1",
+          "size": "M",
+          "parentId": null,
+          "dependsOn": [],
+          "column": "in_progress",
+          "assignedProfileId": null,
+          "branch": "diwan/AJR-142-refund-rules",
+          "prNumber": null,
+          "flags": {
+            "blocked": false,
+            "needsYou": false,
+            "failed": false
+          },
+          "cost": 1.25
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "run.event",
+        "payload": {
+          "runId": "00000000-0000-4000-8000-000000000020",
+          "seq": 7,
+          "at": "2026-11-07T11:13:00+04:00",
+          "type": "activity",
+          "payload": {
+            "summary": "Writing tests for refund rules"
+          }
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "run.updated",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000020",
+          "workItemId": "00000000-0000-4000-8000-000000000011",
+          "profileId": "00000000-0000-4000-8000-000000000007",
+          "providerAccountId": "00000000-0000-4000-8000-000000000009",
+          "runnerId": "00000000-0000-4000-8000-000000000006",
+          "adapter": "codex",
+          "taskKey": "AJR-147",
+          "title": "Refund rules for partial cancellations",
+          "branch": "diwan/AJR-147-refund-rules",
+          "folder": null,
+          "stage": "implement",
+          "state": "running",
+          "activity": "Writing tests for refund rules",
+          "criteriaProgress": {
+            "met": 0,
+            "total": 1
+          },
+          "startedAt": "2026-11-07T11:13:00+04:00",
+          "endedAt": null,
+          "durationMs": null,
+          "usage": {
+            "inputTokens": 1200,
+            "outputTokens": 340,
+            "cacheTokens": 0,
+            "costUsd": 0.42,
+            "exact": true,
+            "capped": false
+          },
+          "handoffFrom": null,
+          "checkpointSha": null,
+          "pauseReason": null
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "approval.created",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000030",
+          "workItemId": "00000000-0000-4000-8000-000000000011",
+          "runId": "00000000-0000-4000-8000-000000000020",
+          "action": "git.merge",
+          "context": {
+            "branch": "main",
+            "paths": [
+              "src/refunds.ts"
+            ],
+            "diffStats": {
+              "files": 2,
+              "additions": 40,
+              "deletions": 3
+            },
+            "costUsd": 1.25
+          },
+          "risk": "medium",
+          "policyRuleId": null,
+          "lockedAt": null,
+          "state": "pending",
+          "decidedBy": null,
+          "decidedAt": null,
+          "note": null,
+          "expiresAt": "2026-11-07T23:13:00+04:00"
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "notification.created",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000040",
+          "event": "approval.requested",
+          "severity": "needs_you",
+          "title": {
+            "en": "Approve: Merge PR #48 into main",
+            "ar": "وافق على دمج طلب التغيير #48 في main"
+          },
+          "body": {
+            "en": "",
+            "ar": ""
+          },
+          "workItemId": "00000000-0000-4000-8000-000000000011",
+          "deviceId": null,
+          "threadKey": "AJR-142",
+          "actions": [
+            {
+              "id": "approve",
+              "labelKey": "notifications.actions.approve"
+            }
+          ],
+          "readAt": null,
+          "deliveries": [
+            {
+              "channel": "push",
+              "state": "delivered",
+              "at": "2026-11-07T11:13:00+04:00",
+              "error": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "device.updated",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "name": "MacBook",
+          "platform": "macos",
+          "locale": "ar",
+          "lastSeenAt": "2026-11-07T11:13:00+04:00",
+          "revokedAt": null,
+          "createdAt": "2026-11-07T11:13:00+04:00",
+          "confirmedAt": "2026-11-07T11:13:00+04:00"
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "owner.updated",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "fullName": "Layla Haddad",
+          "preferredName": "Layla",
+          "email": "owner@example.com",
+          "passkeys": [
+            {
+              "id": "Y3JlZGVudGlhbA",
+              "name": "MacBook Touch ID",
+              "publicKey": "cHVibGljLWtleQ",
+              "counter": 3,
+              "transports": [
+                "internal",
+                "hybrid"
+              ],
+              "deviceId": "00000000-0000-4000-8000-000000000002",
+              "deviceType": "multiDevice",
+              "backedUp": true,
+              "createdAt": "2026-11-07T11:13:00+04:00",
+              "lastUsedAt": null
+            }
+          ],
+          "timezone": "Asia/Dubai",
+          "workingHours": {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start": "09:00",
+            "end": "18:00"
+          },
+          "updatePreference": "balanced",
+          "createdAt": "2026-11-07T11:13:00+04:00",
+          "twoStepEnabled": true
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "runner.updated",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "name": "MacBook",
+          "os": "macos",
+          "homeFolder": "~/Diwan",
+          "tools": [
+            {
+              "name": "claude-code",
+              "kind": "agent",
+              "version": "2.3.1",
+              "signedIn": true,
+              "status": "signed_in"
+            },
+            {
+              "name": "gemini-cli",
+              "kind": "agent",
+              "version": null,
+              "signedIn": false,
+              "status": "missing"
+            }
+          ],
+          "adapters": [
+            {
+              "id": "claude-code",
+              "version": "0.1.0"
+            }
+          ],
+          "maxConcurrency": 3,
+          "workspaces": [
+            "00000000-0000-4000-8000-000000000005"
+          ],
+          "state": "online",
+          "lastHeartbeatAt": "2026-11-07T11:13:00+04:00"
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "provider_account.updated",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000009",
+          "provider": "claude",
+          "kind": "localCli",
+          "label": "Claude Max (personal)",
+          "state": "cooling",
+          "resetAt": "2026-11-07T11:13:00+04:00",
+          "limits": [
+            {
+              "window": "5h",
+              "limit": 900000,
+              "unit": "tokens",
+              "confidence": 0.6
+            }
+          ],
+          "runnerId": "00000000-0000-4000-8000-000000000006"
+        }
+      }
+    },
+    {
+      "schema": "DomainEvent",
+      "json": {
+        "seq": 1,
+        "at": "2026-11-07T11:13:00+04:00",
+        "type": "workspace.updated",
+        "payload": {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "name": "Work",
+          "color": "tile/teal",
+          "icon": "Folder",
+          "defaultPresetId": "balanced",
+          "archivedAt": null
+        }
+      }
+    }
+  ]
+}
