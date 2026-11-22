@@ -1,6 +1,6 @@
 # Data
 
-> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`. The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
+> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`, and in the Go node from migrations `0000`–`0007` in `node/internal/store/migrations` (DIW-955: the same `0000`–`0006`, plus `roles`, `users` and `memberships` in `0007`, and its own `schema_migrations`; the TypeScript server does not have them). The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
 
 ```mermaid
 erDiagram
@@ -95,6 +95,28 @@ erDiagram
     smallint id PK "always 1"
     bigint seq
   }
+  roles {
+    text id PK "owner, admin, member, viewer"
+  }
+  users {
+    uuid id PK
+    text email "unique ignoring case"
+    text role FK
+    timestamptz removed_at
+  }
+  memberships {
+    uuid id PK
+    uuid user_id FK
+    uuid workspace_id FK "or project_id"
+    uuid project_id "or workspace_id"
+    uuid granted_by FK
+    timestamptz revoked_at
+  }
+  schema_migrations {
+    integer version PK "the Go node's migrations"
+    text name
+    text checksum "SHA-256 of the file"
+  }
 
   secrets ||--o| owner : "TOTP secret"
   devices ||--o{ sessions : "signs in with"
@@ -113,6 +135,10 @@ erDiagram
   runs ||--o{ limit_events : "one per rate_limited event"
   provider_accounts ||..o{ usage_records : "used by"
   provider_accounts ||..o{ limit_events : "limit reached on"
+  roles ||--o{ users : "held by"
+  users ||--o{ memberships : "has access through"
+  workspaces ||--o{ memberships : "granted to"
+  users ||--o{ memberships : "granted"
 ```
 
 ## Notes
@@ -123,6 +149,8 @@ erDiagram
 - **`usage_records` and `limit_events` are projections too** (DIW-114): one row per `usage` and per `rate_limited` run event, written in the transaction that stores the event and deleted with their run. The Usage view sums them by day and account ([S08](../screens/S08-usage.md#implementation-diw-114--today-by-account)).
 - `runs.work_item_id` and `runs.profile_id` exist for planned work items and agent profiles; no table backs them yet.
 - `owner` and `event_log_head` hold exactly one row, enforced by a check. Team accounts (FR-64) need a reviewed auth migration ([04](../04-domain-model.md)).
+- **People and access (Go node, `0007`).** `users` holds one role each from `roles` (the four of [ADR-0032](../adr/0032-member-roles.md); a table, so Enterprise can add rows). Triggers keep an Owner: the first account is an Owner, and the last Owner who has not been removed can be neither removed, deleted nor given another role, even when no one else is left. Every change to `users` takes a transaction lock first and the check locks the Owner rows, so two transactions that each take away a different Owner cannot both succeed: under READ COMMITTED the second is refused by the rule, under REPEATABLE READ and SERIALIZABLE with a serialisation failure. Two first accounts made at once as Owners are both kept (ADR-0032 allows several Owners; one first account is the single-use setup code's rule, DIW-956). `memberships` grants one workspace or one project, never both (a check); at most one is in force per person and scope (partial unique indexes). `project_id` has no foreign key until projects have a table. The single-owner tables keep their meaning until sign-in is ported (DIW-956).
+- **The Go node's migrations** run forward only, each in its own transaction, recorded in `schema_migrations` with their SHA-256; one node migrates at a time (an advisory lock: a second is refused), and a database migrated by a newer node, or with an edited migration, is refused ([store](../../node/internal/store/migrate.go)).
 
 ## Who owns which data
 

@@ -15,6 +15,7 @@ This table includes both implemented and planned technology choices. Installed d
 | Monorepo | **pnpm + Turborepo** | Shared contracts across server, runner, desktop, web |
 | API | **Fastify + Zod**, OpenAPI generated | Fast, mature; one schema source |
 | Realtime | **WebSocket** (`@fastify/websocket`) | Live runs, board, notifications |
+| Database (Go node, being built) | **PostgreSQL 18** through **pgx 5.13.0** (`github.com/jackc/pgx/v5`); migrations are SQL files embedded in the node and applied by its own migrator, forward only (`node/internal/store`). Tests start a throwaway PostgreSQL 18.7.0 from zonky's pinned builds, unpacked with `github.com/ulikunitz/xz` 0.5.17 (`node/internal/store/pgtest`) | DIW-955 |
 | Database | **PostgreSQL + Drizzle ORM** (driver `pg`; `drizzle-kit` generates migrations) | Relational state + append-only events; `LISTEN/NOTIFY` wakes the event stream ([03 §2.1](03-architecture.md)) |
 | Orchestration | **Temporal** (TypeScript SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
