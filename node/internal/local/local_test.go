@@ -58,7 +58,11 @@ func TestTheAPIAnswersOverTheLocalEndpoint(t *testing.T) {
 	go func() { _ = srv.Serve(ln) }()
 
 	client := local.Client(e, 5*time.Second)
-	res, err := client.Get(local.BaseURL() + "/v1/health")
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, local.BaseURL()+"/v1/health", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := client.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
