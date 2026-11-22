@@ -1,0 +1,15 @@
+vm: linux: cloning ubuntu-24.04-aarch64-20261017-r4 as spike-node-temporal-linux-mwrappfv
+vm: linux: probe --mode embedded
+vm: linux: embedded passed (results/linux-embedded.json)
+vm: linux: probe --mode external
+vm: linux: external passed (results/linux-external.json)
+vm: macos: cloning macos-runner-base as spike-node-temporal-macos-mwraw4y5
+vm: macos: probe --mode embedded
+vm: macos: embedded passed (results/macos-embedded.json)
+vm: macos: probe --mode external
+vm: macos: external passed (results/macos-external.json)
+vm: windows: cloning windows-11-aarch64-8992f2d2-r3 as spike-node-temporal-windows-mwrb16zd
+vm: windows: probe --mode embedded
+vm: windows: embedded passed (results/windows-embedded.json)
+vm: windows: probe --mode external
+vm: windows: external passed (results/windows-external.json)

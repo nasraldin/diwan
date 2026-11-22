@@ -1,0 +1,79 @@
+{
+  "mode": "external",
+  "machine": {
+    "cpus": 6,
+    "goarch": "arm64",
+    "goos": "linux",
+    "kernel": "6.8.0-147-generic",
+    "kernelArch": "aarch64",
+    "memoryBytes": 12510253056,
+    "platform": "ubuntu",
+    "platformVersion": "24.04",
+    "virtualization": "/guest"
+  },
+  "binaryBytes": {
+    "nodeworker": 21364896,
+    "temporald": 105513120
+  },
+  "coldStartMs": 1347,
+  "coldPhasesMs": {
+    "postgresInitialised": 440,
+    "postgresInstalled": 0,
+    "postgresReady": 549,
+    "temporalReady": 1262,
+    "workerStarted": 1302
+  },
+  "idleRssBytesMedian": 455499776,
+  "idleRssBytesPeak": 456110080,
+  "idleProcesses": 22,
+  "idlePssBytesPeak": 219150336,
+  "loadPssBytesPeak": 345947136,
+  "idleBreakdown": {
+    "node": {
+      "rssBytes": 152395776,
+      "pssBytes": 152387584,
+      "processes": 2
+    },
+    "postgres": {
+      "rssBytes": 303788032,
+      "pssBytes": 66776064,
+      "processes": 20
+    },
+    "temporald": {
+      "rssBytes": 124989440,
+      "pssBytes": 124985344,
+      "processes": 1
+    }
+  },
+  "idleSystemUsedDeltaBytes": 108494848,
+  "loadSystemUsedDeltaBytesPeak": 281210880,
+  "crash": {
+    "timerSeconds": 30,
+    "killedAfterTimerStartedMs": 2096,
+    "restartMs": 104,
+    "restartPhasesMs": {
+      "postgresInitialised": 0,
+      "postgresInstalled": 0,
+      "postgresReady": 2,
+      "temporalReady": 10,
+      "workerStarted": 57
+    },
+    "adoptedPostgres": true,
+    "adoptedTemporal": true,
+    "completed": true,
+    "afterActivityRanAfterRestart": true,
+    "timerHonoured": true,
+    "workflowSeconds": 30.072220061,
+    "completedAfterRestartMs": 26951
+  },
+  "loadWorkflows": 200,
+  "loadSeconds": 8.911150463,
+  "loadRssBytesPeak": 587436032,
+  "loadRssBytesMedian": 557871104,
+  "loadProcessesPeak": 22,
+  "loadCompleted": 200,
+  "cleanStopMs": 1615,
+  "leftoverProcesses": null,
+  "pass": true,
+  "failures": null
+}

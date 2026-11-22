@@ -1,0 +1,69 @@
+{
+  "mode": "embedded",
+  "machine": {
+    "cpus": 6,
+    "goarch": "arm64",
+    "goos": "darwin",
+    "kernel": "25.6.0",
+    "kernelArch": "arm64",
+    "memoryBytes": 12884901888,
+    "platform": "darwin",
+    "platformVersion": "26.6.2",
+    "virtualization": "/"
+  },
+  "binaryBytes": {
+    "node": 109724450
+  },
+  "coldStartMs": 2582,
+  "coldPhasesMs": {
+    "postgresInitialised": 894,
+    "postgresInstalled": 0,
+    "postgresReady": 1038,
+    "temporalReady": 2506,
+    "workerStarted": 2509
+  },
+  "idleRssBytesMedian": 325926912,
+  "idleRssBytesPeak": 326369280,
+  "idleProcesses": 20,
+  "idleBreakdown": {
+    "node": {
+      "rssBytes": 130285568,
+      "processes": 1
+    },
+    "postgres": {
+      "rssBytes": 196100096,
+      "processes": 19
+    }
+  },
+  "idleSystemUsedDeltaBytes": 423919616,
+  "loadSystemUsedDeltaBytesPeak": 535363584,
+  "crash": {
+    "timerSeconds": 30,
+    "killedAfterTimerStartedMs": 2098,
+    "restartMs": 368,
+    "restartPhasesMs": {
+      "postgresInitialised": 0,
+      "postgresInstalled": 0,
+      "postgresReady": 3,
+      "temporalReady": 281,
+      "workerStarted": 283
+    },
+    "adoptedPostgres": true,
+    "adoptedTemporal": false,
+    "completed": true,
+    "afterActivityRanAfterRestart": true,
+    "timerHonoured": true,
+    "workflowSeconds": 30.06762175,
+    "completedAfterRestartMs": 26931
+  },
+  "loadWorkflows": 200,
+  "loadSeconds": 8.526178958,
+  "loadRssBytesPeak": 474890240,
+  "loadRssBytesMedian": 447578112,
+  "loadProcessesPeak": 24,
+  "loadCompleted": 200,
+  "cleanStopMs": 2213,
+  "leftoverProcesses": null,
+  "pass": true,
+  "failures": null
+}

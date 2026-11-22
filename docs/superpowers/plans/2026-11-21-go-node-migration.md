@@ -200,6 +200,8 @@ Fixed by DIW-952 (22 November 2026). The program folder is `node/cmd/appnode`, n
 
 **If it fails on a system:** Temporal runs as a second local program everywhere; DIW-969 supervises it as the control plane does today.
 
+**Outcome (22 November 2026, [spike README](../../../spikes/node-temporal/README.md)):** it did not fail on any system. On macOS 26.6, Ubuntu 24.04 and Windows 11 (arm64 VMs from the e2e images), the node with Temporal as a library against its own PostgreSQL 18 was killed during a 30-second timer, restarted, and the workflow completed with the timer fired after the restart; the same passed with Temporal as a separate program (one of five Windows runs of that mode failed to start, not reproduced since); a clean stop left no process. Measured with Temporal inside, over two runs: one 101–105 MB binary (against 20–21 MB + 100–104 MB), cold start 1.2–3.2 s (18–34 s on Windows, where PostgreSQL runs its x64 build under emulation), restart after the kill 0.30–0.37 s (1.8–5.0 s on Windows), 20–22 processes, idle memory 311–689 MB resident (183–188 MB proportional on Linux). **ADR-0026 point 6 is settled on its first branch: Temporal runs inside the node on a personal installation.** For DIW-968 and DIW-969: PostgreSQL is started with `pg_ctl` so it survives a crash of the node and is adopted on restart; the node applies Temporal's embedded schema itself on every start; pools are sized for one machine. x64 is not measured yet (DIW-1010).
+
 ## DIW-950: Spike: generated clients and the event stream
 
 **Outcome:** proof that one schema serves Go, TypeScript and Swift, including the live event stream. **Depends on:** DIW-948. **Size:** M. **Files:** `spikes/schema-clients/` only.

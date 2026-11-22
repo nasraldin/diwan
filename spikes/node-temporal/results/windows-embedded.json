@@ -1,0 +1,69 @@
+{
+  "mode": "embedded",
+  "machine": {
+    "cpus": 6,
+    "goarch": "arm64",
+    "goos": "windows",
+    "kernel": "10.0.26300.9457 Build 26300.9457",
+    "kernelArch": "aarch64",
+    "memoryBytes": 12875976704,
+    "platform": "Microsoft Windows 11 Pro",
+    "platformVersion": "26H2",
+    "virtualization": "/"
+  },
+  "binaryBytes": {
+    "node": 106906112
+  },
+  "coldStartMs": 18822,
+  "coldPhasesMs": {
+    "postgresInitialised": 10015,
+    "postgresInstalled": 0,
+    "postgresReady": 11046,
+    "temporalReady": 14742,
+    "workerStarted": 15065
+  },
+  "idleRssBytesMedian": 722194432,
+  "idleRssBytesPeak": 722264064,
+  "idleProcesses": 22,
+  "idleBreakdown": {
+    "node": {
+      "rssBytes": 132894720,
+      "processes": 1
+    },
+    "postgres": {
+      "rssBytes": 589365248,
+      "processes": 21
+    }
+  },
+  "idleSystemUsedDeltaBytes": 387878912,
+  "loadSystemUsedDeltaBytesPeak": 1161216000,
+  "crash": {
+    "timerSeconds": 30,
+    "killedAfterTimerStartedMs": 2076,
+    "restartMs": 1826,
+    "restartPhasesMs": {
+      "postgresInitialised": 0,
+      "postgresInstalled": 0,
+      "postgresReady": 55,
+      "temporalReady": 1719,
+      "workerStarted": 1724
+    },
+    "adoptedPostgres": true,
+    "adoptedTemporal": false,
+    "completed": true,
+    "afterActivityRanAfterRestart": true,
+    "timerHonoured": true,
+    "workflowSeconds": 30.1437266,
+    "completedAfterRestartMs": 26998
+  },
+  "loadWorkflows": 200,
+  "loadSeconds": 45.167156,
+  "loadRssBytesPeak": 907812864,
+  "loadRssBytesMedian": 798851072,
+  "loadProcessesPeak": 25,
+  "loadCompleted": 200,
+  "cleanStopMs": 2659,
+  "leftoverProcesses": null,
+  "pass": true,
+  "failures": null
+}
