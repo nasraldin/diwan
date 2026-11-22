@@ -18,9 +18,11 @@ import (
 )
 
 // Interceptors are what every method of the node's API runs behind, in order: errors leave as
-// Problems; the method's access rule and the per-address limit; then the request is checked
-// against the validation rules declared in the schema (protovalidate), refused with
-// InvalidArgument and its issues before the handler runs (ADR-0025 point 7).
+// Problems; the method's access rule and the per-address limit; the policy gate for procedures
+// registered with SetGatedProcedure (DIW-967: a gated method without a decision fails closed);
+// then the request is checked against the validation rules declared in the schema
+// (protovalidate), refused with InvalidArgument and its issues before the handler runs
+// (ADR-0025 point 7).
 func Interceptors(log *slog.Logger, authn Authenticator, limits *RateLimiter) []connect.ServerInterceptor {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
@@ -29,7 +31,12 @@ func Interceptors(log *slog.Logger, authn Authenticator, limits *RateLimiter) []
 	if authn != nil {
 		now = authn.Now
 	}
-	return []connect.ServerInterceptor{errorsInterceptor(log, now), accessInterceptor(authn, limits), validate.NewServerInterceptor()}
+	return []connect.ServerInterceptor{
+		errorsInterceptor(log, now),
+		accessInterceptor(authn, limits),
+		policyInterceptor(),
+		validate.NewServerInterceptor(),
+	}
 }
 
 // Services are the implementations the node serves.
