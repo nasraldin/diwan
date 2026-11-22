@@ -1,6 +1,6 @@
 # Data
 
-> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`, and in the Go node from migrations `0000`–`0007` in `node/internal/store/migrations` (DIW-955: the same `0000`–`0006`, plus `roles`, `users` and `memberships` in `0007`, and its own `schema_migrations`; the TypeScript server does not have them). The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
+> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`, and in the Go node from migrations `0000`–`0008` in `node/internal/store/migrations` (DIW-955: the same `0000`–`0006`, plus `roles`, `users` and `memberships` in `0007`, and its own `schema_migrations`; DIW-956: `devices.user_id`, `user_credentials`, `sign_in_attempts` and `invitations` in `0008`; the TypeScript server does not have them). The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
 
 ```mermaid
 erDiagram
@@ -25,6 +25,7 @@ erDiagram
     uuid id PK
     text platform
     text key_hash
+    uuid user_id FK "Go node, 0008; required"
   }
   sessions {
     uuid id PK
@@ -112,6 +113,28 @@ erDiagram
     uuid granted_by FK
     timestamptz revoked_at
   }
+  user_credentials {
+    uuid user_id PK "and FK"
+    text password_hash "argon2id"
+    integer failed_attempts
+    timestamptz locked_until
+  }
+  sign_in_attempts {
+    text address_hash PK "SHA-256 of the address"
+    integer failed_attempts
+    integer lock_count
+    timestamptz locked_until
+    timestamptz last_failed_at "indexed"
+  }
+  invitations {
+    uuid id PK
+    text email "one open per address"
+    text role FK
+    uuid invited_by FK
+    text token_hash "SHA-256, used once"
+    timestamptz expires_at
+    uuid accepted_by FK
+  }
   schema_migrations {
     integer version PK "the Go node's migrations"
     text name
@@ -139,6 +162,11 @@ erDiagram
   users ||--o{ memberships : "has access through"
   workspaces ||--o{ memberships : "granted to"
   users ||--o{ memberships : "granted"
+  users |o--o{ devices : "owns"
+  users ||--o| user_credentials : "signs in with"
+  roles ||--o{ invitations : "offered"
+  users ||--o{ invitations : "invited"
+  users |o--o| invitations : "accepted"
 ```
 
 ## Notes
@@ -150,6 +178,7 @@ erDiagram
 - `runs.work_item_id` and `runs.profile_id` exist for planned work items and agent profiles; no table backs them yet.
 - `owner` and `event_log_head` hold exactly one row, enforced by a check. Team accounts (FR-64) need a reviewed auth migration ([04](../04-domain-model.md)).
 - **People and access (Go node, `0007`).** `users` holds one role each from `roles` (the four of [ADR-0032](../adr/0032-member-roles.md); a table, so Enterprise can add rows). Triggers keep an Owner: the first account is an Owner, and the last Owner who has not been removed can be neither removed, deleted nor given another role, even when no one else is left. Every change to `users` takes a transaction lock first and the check locks the Owner rows, so two transactions that each take away a different Owner cannot both succeed: under READ COMMITTED the second is refused by the rule, under REPEATABLE READ and SERIALIZABLE with a serialisation failure. Two first accounts made at once as Owners are both kept (ADR-0032 allows several Owners; one first account is the single-use setup code's rule, DIW-956). `memberships` grants one workspace or one project, never both (a check); at most one is in force per person and scope (partial unique indexes). `project_id` has no foreign key until projects have a table. The single-owner tables keep their meaning until sign-in is ported (DIW-956).
+- **People who are not the first account (Go node, `0008`; DIW-956).** Every device belongs to one person (`devices.user_id`, required). `0008` makes an installation's one owner a row of `users` too and gives it every device made before; a device with no owner to give it to stops the migration. Removing a person revokes their devices and ends their sessions; a device signs in only for its own person. An invited person's password and failed-attempt lock are in `user_credentials`, as the first account's are in `owner`. An address with no active account (unknown, or its person removed) has the same lock in `sign_in_attempts`, keyed by the SHA-256 of the lower-cased, trimmed address (the address is never stored), so sign-in answers do not say whether an address has an account. Every lock forgets after a quiet day: a failure more than 24 hours after the one before starts the count and the escalation again (24 times the longest, 60-minute, lock, so waiting never helps a guesser). A `sign_in_attempts` row past that window and not locked holds nothing, so each sign-in that writes a row deletes up to 100 such rows in the same statement; a locked row, or one inside its window, is never deleted; the first account is also a row of `users` with the same id and the role `owner`. An Owner or Admin invites an address with a role ([ADR-0032](../adr/0032-member-roles.md)); only the SHA-256 of the invitation's token is stored, it is used once, and it lapses after seven days; one invitation is open per address.
 - **The Go node's migrations** run forward only, each in its own transaction, recorded in `schema_migrations` with their SHA-256; one node migrates at a time (an advisory lock: a second is refused), and a database migrated by a newer node, or with an edited migration, is refused ([store](../../node/internal/store/migrate.go)).
 
 ## Who owns which data
