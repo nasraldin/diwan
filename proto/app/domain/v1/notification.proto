@@ -1,0 +1,79 @@
+// Generated once from packages/contracts/src/entities/notification.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message Delivery {
+  string channel = 1 [
+    (buf.validate.field).string = {in: ["inapp", "push", "telegram", "whatsapp", "email", "webhook"]}
+  ];
+  string state = 2 [
+    (buf.validate.field).string = {in: ["pending", "sent", "delivered", "failed"]}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  optional string error = 4 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+message NotificationAction {
+  string id = 1 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  // i18n message key
+  string label_key = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+}
+
+message LocalizedText {
+  string en = 1 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+  string ar = 2 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+}
+
+message Notification {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string event = 2 [
+    (buf.validate.field).string = {in: ["approval.requested", "run.question", "task.failed", "budget.exceeded", "provider.unavailable", "provider.auth_failed", "security.finding", "pr.ready", "task.done", "provider.switched", "plan.proposed", "catchup.daily", "auth.new_device", "auth.failed_attempts", "project.provisioned", "project.provision_failed", "repo.drift_detected", "machine.offline", "assistant.basic_mode"]}
+  ];
+  string severity = 3 [
+    (buf.validate.field).string = {in: ["critical", "needs_you", "update", "info"]}
+  ];
+  LocalizedText title = 4;
+  LocalizedText body = 5;
+  optional string work_item_id = 6 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  // The device this is about (new sign-in, revoked device), if any
+  optional string device_id = 7 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  // Groups notifications per task
+  string thread_key = 8 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  repeated NotificationAction actions = 9;
+  optional string read_at = 10 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+  repeated Delivery deliveries = 11;
+}

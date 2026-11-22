@@ -1,0 +1,71 @@
+// Generated once from packages/contracts/src/entities/runner.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message RunnerTool {
+  string name = 1 [
+    (buf.validate.field).string = {in: ["claude-code", "codex", "opencode", "gemini-cli", "git", "gh", "glab", "node", "pnpm", "python", "dotnet", "swift"]}
+  ];
+  string kind = 2 [
+    (buf.validate.field).string = {in: ["agent", "git", "helper", "runtime"]}
+  ];
+  // Null when missing
+  optional string version = 3 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576},
+    (app.options.v1.json).nullable = true
+  ];
+  // True only when status is signed_in
+  bool signed_in = 4;
+  string status = 5 [
+    (buf.validate.field).string = {in: ["signed_in", "signed_out", "ready", "outdated", "missing"]}
+  ];
+}
+
+message RunnerAdapter {
+  string id = 1 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string version = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+}
+
+message Runner {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string name = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string os = 3 [
+    (buf.validate.field).string = {in: ["macos", "linux", "windows"]}
+  ];
+  // Default ~/Diwan
+  string home_folder = 4 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  repeated RunnerTool tools = 5;
+  repeated RunnerAdapter adapters = 6;
+  double max_concurrency = 7 [
+    (buf.validate.field).double = {gt: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  repeated string workspaces = 8 [
+    (buf.validate.field).repeated = {items: {string: {uuid: true}}}
+  ];
+  string state = 9 [
+    (buf.validate.field).string = {in: ["online", "offline", "draining"]}
+  ];
+  optional string last_heartbeat_at = 10 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+}

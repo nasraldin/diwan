@@ -1,0 +1,73 @@
+// The validation message keys (DIW-954): what an ApiIssue's `message` carries when a value breaks
+// a rule, so clients show the text in the viewer's language (packages/i18n holds the English and
+// Arabic for every key, and stays unchanged). The same keys as ValidationMessage in
+// packages/contracts/src/messages.ts; the parity tests fail if the two differ.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+// One validation message key, as an error detail: ApiIssue.message holds one of these.
+message ValidationMessage {
+  string key = 1 [(buf.validate.field).string = {
+    in: [
+      "validation.absolutePath",
+      "validation.accessToken",
+      "validation.base64url",
+      "validation.basicModeAnswer",
+      "validation.clockTime",
+      "validation.codeHostBaseUrl",
+      "validation.criteriaProgress",
+      "validation.deviceKey",
+      "validation.duration",
+      "validation.enrollmentToken",
+      "validation.gitSha",
+      "validation.httpUrl",
+      "validation.httpsUrl",
+      "validation.localCliAccount",
+      "validation.nothingToUpdate",
+      "validation.numericComparison",
+      "validation.pauseReason",
+      "validation.passwordBreached",
+      "validation.passwordHash",
+      "validation.passwordTooLong",
+      "validation.passwordTooShort",
+      "validation.previousPath",
+      "validation.projectKey",
+      "validation.recoveryCode",
+      "validation.refreshToken",
+      "validation.repoPath",
+      "validation.runnerPublicKey",
+      "validation.runnerToolStatus",
+      "validation.runRefusedAtCapacity",
+      "validation.runRefusedUnknownAdapter",
+      "validation.runRefusedUnknownRun",
+      "validation.runRefusedInvalidRun",
+      "validation.runRefusedWorktreeFailed",
+      "validation.runRefusedSecretMissing",
+      "validation.runRefusedAdapterFailed",
+      "validation.runRefusedRunnerFailed",
+      "validation.runRefusedRunNotReady",
+      "validation.runRefusedBranchExists",
+      "validation.runRefusedGitUnsupported",
+      "validation.ruleIdsUnique",
+      "validation.scopeChain",
+      "validation.scopeRefId",
+      "validation.setupCode",
+      "validation.setupItemsUnique",
+      "validation.settingKey",
+      "validation.settingScope",
+      "validation.settingUnknown",
+      "validation.settingValue",
+      "validation.severityForEvent",
+      "validation.timeZone",
+      "validation.twoStepCode",
+      "validation.twoStepCodeWrong",
+      "validation.workItemKey",
+      "validation.workspaceName"
+    ]
+  }];
+}

@@ -1,0 +1,91 @@
+// Generated once from packages/contracts/src/entities/work-item.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message AcceptanceCriterion {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string text = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  // Link to a test, log or screenshot
+  optional string evidence = 3 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+message WorkItemFlags {
+  bool blocked = 1;
+  bool needs_you = 2;
+  bool failed = 3;
+}
+
+message WorkItem {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string project_id = 2 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string key = 3 [
+    (buf.validate.field).string = {pattern: "^[A-Z][A-Z0-9]{1,4}-[1-9]\\d*$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {in: ["epic", "story", "task", "bug"]}
+  ];
+  string title = 5 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  // Markdown
+  string description = 6 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+  repeated AcceptanceCriterion acceptance_criteria = 7;
+  repeated string labels = 8 [
+    (buf.validate.field).repeated = {items: {string: {min_len: 1, max_len: 1048576}}}
+  ];
+  string priority = 9 [
+    (buf.validate.field).string = {in: ["P0", "P1", "P2", "P3"]}
+  ];
+  string size = 10 [
+    (buf.validate.field).string = {in: ["S", "M", "L"]}
+  ];
+  optional string parent_id = 11 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  repeated string depends_on = 12 [
+    (buf.validate.field).repeated = {items: {string: {uuid: true}}}
+  ];
+  string column = 13 [
+    (buf.validate.field).string = {in: ["backlog", "ready", "in_progress", "review", "qa", "awaiting_you", "done"]}
+  ];
+  optional string assigned_profile_id = 14 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  optional string branch = 15 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576},
+    (app.options.v1.json).nullable = true
+  ];
+  optional double pr_number = 16 [
+    (buf.validate.field).double = {gt: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"},
+    (app.options.v1.json).nullable = true
+  ];
+  WorkItemFlags flags = 17;
+  // Sum of runs, USD
+  double cost = 18 [
+    (buf.validate.field).double = {gte: 0.0}
+  ];
+}

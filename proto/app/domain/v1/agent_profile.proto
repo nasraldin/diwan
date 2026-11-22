@@ -1,0 +1,52 @@
+// Generated once from packages/contracts/src/entities/agent-profile.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message AgentProfile {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string name = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string role = 3 [
+    (buf.validate.field).string = {in: ["planner", "builder", "reviewer", "security", "architect", "qa", "docs", "manager", "assistant"]}
+  ];
+  // Markdown system prompt fragment
+  string instructions = 4 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+  repeated string skills = 5 [
+    (buf.validate.field).repeated = {items: {string: {uuid: true}}}
+  ];
+  // Provider account ids in fallback order
+  repeated string provider_chain = 6 [
+    (buf.validate.field).repeated = {items: {string: {uuid: true}}}
+  ];
+  repeated string allowed_tools = 7 [
+    (buf.validate.field).repeated = {items: {string: {min_len: 1, max_len: 1048576}}}
+  ];
+  repeated string denied_commands = 8 [
+    (buf.validate.field).repeated = {items: {string: {min_len: 1, max_len: 1048576}}}
+  ];
+  double max_concurrent_runs = 9 [
+    (buf.validate.field).double = {gt: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  // USD per day
+  optional double budget = 10 [
+    (buf.validate.field).double = {gte: 0.0},
+    (app.options.v1.json).nullable = true
+  ];
+  string scope = 11 [
+    (buf.validate.field).string = {in: ["global", "workspace", "project"]}
+  ];
+}

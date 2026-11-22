@@ -1,0 +1,186 @@
+// Generated once from packages/contracts/src/events/domain-events.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/struct.proto";
+import "app/domain/v1/approval.proto";
+import "app/domain/v1/notification.proto";
+import "app/domain/v1/owner.proto";
+import "app/domain/v1/provider_account.proto";
+import "app/domain/v1/run.proto";
+import "app/domain/v1/run_events.proto";
+import "app/domain/v1/runner.proto";
+import "app/domain/v1/work_item.proto";
+import "app/domain/v1/workspace.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message DomainEventTaskUpdated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "task.updated"}
+  ];
+  WorkItem payload = 4;
+}
+
+message DomainEventRunEvent {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "run.event"}
+  ];
+  RunEvent payload = 4;
+}
+
+message DomainEventRunUpdated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "run.updated"}
+  ];
+  Run payload = 4;
+}
+
+message DomainEventApprovalCreated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "approval.created"}
+  ];
+  Approval payload = 4;
+}
+
+message DomainEventNotificationCreated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "notification.created"}
+  ];
+  Notification payload = 4;
+}
+
+message DomainEventDeviceUpdated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "device.updated"}
+  ];
+  Device payload = 4;
+}
+
+message DomainEventOwnerUpdated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "owner.updated"}
+  ];
+  Owner payload = 4;
+}
+
+message DomainEventRunnerUpdated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "runner.updated"}
+  ];
+  Runner payload = 4;
+}
+
+message DomainEventProviderAccountUpdated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "provider_account.updated"}
+  ];
+  ProviderAccount payload = 4;
+}
+
+message DomainEventWorkspaceUpdated {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {const: "workspace.updated"}
+  ];
+  Workspace payload = 4;
+}
+
+// The envelope of every DomainEvent variant, in their shared JSON shape; the typed variants are DomainEventTaskUpdated, DomainEventRunEvent, DomainEventRunUpdated, DomainEventApprovalCreated, DomainEventNotificationCreated, DomainEventDeviceUpdated, DomainEventOwnerUpdated, DomainEventRunnerUpdated, DomainEventProviderAccountUpdated, DomainEventWorkspaceUpdated.
+message DomainEvent {
+  // Position in the server's append-only event log
+  double seq = 1 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 2 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 3 [
+    (buf.validate.field).string = {in: ["task.updated", "run.event", "run.updated", "approval.created", "notification.created", "device.updated", "owner.updated", "runner.updated", "provider_account.updated", "workspace.updated"]}
+  ];
+  google.protobuf.Struct payload = 4;
+}

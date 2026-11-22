@@ -1,0 +1,48 @@
+// Generated once from packages/contracts/src/entities/skill.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/domain/v1/policy.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message SkillFile {
+  string path = 1 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string content = 2 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+}
+
+message Skill {
+  message Content {
+    string markdown = 1 [
+      (buf.validate.field).string = {max_len: 1048576}
+    ];
+    repeated SkillFile files = 2;
+  }
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string name = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string description = 3 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+  Content content = 4;
+  Scope scope = 5;
+  // Adapter ids the skill compiles to
+  repeated string targets = 6 [
+    (buf.validate.field).repeated = {items: {string: {min_len: 1, max_len: 1048576}}}
+  ];
+  double version = 7 [
+    (buf.validate.field).double = {gt: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+}

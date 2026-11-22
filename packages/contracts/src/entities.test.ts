@@ -2,37 +2,9 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import * as contracts from "./index.js";
-import { sampleIds, samples } from "./fixtures.test-helper.js";
+import { DOC_04_ENTITIES, sampleIds, samples } from "./fixtures.test-helper.js";
 
 const { id, at } = sampleIds;
-
-/** Every entity in docs/04 §2 (with Workspace code-host defaults from the CodeHostConnection section). */
-const DOC_04_ENTITIES = [
-  "Owner",
-  "Device",
-  "Session",
-  "SetupChecklist",
-  "CodeHostConnection",
-  "WorkspaceCodeHostDefaults",
-  "Workspace",
-  "Project",
-  "WorkItem",
-  "AgentProfile",
-  "ProviderAccount",
-  "Runner",
-  "ProjectClone",
-  "ProvisioningRun",
-  "AssistantConversation",
-  "AssistantMessage",
-  "Run",
-  "RunEvent",
-  "Approval",
-  "PolicyRule",
-  "Setting",
-  "Notification",
-  "Skill",
-  "UsageRecord",
-] as const;
 
 type EntityName = (typeof DOC_04_ENTITIES)[number];
 

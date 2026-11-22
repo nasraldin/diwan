@@ -1,0 +1,94 @@
+// Generated once from packages/contracts/src/entities/policy.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+import "app/domain/v1/primitives.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message Scope {
+  string level = 1 [
+    (buf.validate.field).string = {in: ["global", "workspace", "project", "agentProfile", "workItem", "run"]}
+  ];
+  optional string ref_id = 2 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+message PolicyConditions {
+  // Branch name or glob
+  optional string branch = 1 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  // Globs
+  repeated string paths = 2 [
+    (buf.validate.field).repeated = {min_items: 1, items: {string: {min_len: 1, max_len: 1048576}}},
+    (app.options.v1.json).omit_empty = true,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+  repeated string labels = 3 [
+    (buf.validate.field).repeated = {min_items: 1, items: {string: {min_len: 1, max_len: 1048576}}},
+    (app.options.v1.json).omit_empty = true,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+  optional string diff_lines = 4 [
+    (buf.validate.field).string = {pattern: "^(<|<=|>|>=|=)?\\d+(\\.\\d+)?$"}
+  ];
+  optional string files_changed = 5 [
+    (buf.validate.field).string = {pattern: "^(<|<=|>|>=|=)?\\d+(\\.\\d+)?$"}
+  ];
+  optional string cost_usd = 6 [
+    (buf.validate.field).string = {pattern: "^(<|<=|>|>=|=)?\\d+(\\.\\d+)?$"}
+  ];
+  optional string provider = 7 [
+    (buf.validate.field).string = {in: ["claude", "codex", "gemini", "opencode"]}
+  ];
+  optional string profile = 8 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  WeeklyWindow time_window = 9;
+  optional string risk = 10 [
+    (buf.validate.field).string = {in: ["low", "medium", "high"]}
+  ];
+}
+
+message PolicyRule {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  Scope scope = 2;
+  string action = 3 [
+    (buf.validate.field).string = {in: ["agent.run.start", "agent.run.resume_after_limit", "provider.fallback", "provider.use_paid_api", "budget.exceed", "plan.apply", "shell.exec", "shell.network", "deps.add", "files.write.sensitive", "files.delete", "git.push", "git.force_push", "git.pr.open", "git.merge", "deploy.staging", "deploy.production", "secrets.read", "policy.change", "task.create", "project.create", "repo.create", "repo.protect", "repo.settings.change", "repo.delete", "assistant.act", "assistant.run_command", "language.change"]}
+  ];
+  PolicyConditions conditions = 4;
+  string mode = 5 [
+    (buf.validate.field).string = {in: ["off", "ask", "notify", "auto"]}
+  ];
+  // Roles that must pass review before the action runs (docs/07 §5)
+  repeated string require_review = 6 [
+    (buf.validate.field).repeated = {items: {string: {in: ["planner", "builder", "reviewer", "security", "architect", "qa", "docs", "manager", "assistant"]}}}
+  ];
+  // Per-task spending limit for budget.exceed (docs/07 §5)
+  optional double per_task_usd = 7 [
+    (buf.validate.field).double = {gte: 0.0},
+    (app.options.v1.json).nullable = true
+  ];
+  bool locked = 8;
+  double version = 9 [
+    (buf.validate.field).double = {gt: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  // You; an approval's “Always allow here”; or an approved proposal from an agent or the Assistant
+  string created_by = 10 [
+    (buf.validate.field).string = {in: ["user", "approval:allowAlways", "approval:proposal"]}
+  ];
+  string created_at = 11 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+}

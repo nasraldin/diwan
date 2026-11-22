@@ -1,0 +1,135 @@
+// Generated once from packages/contracts/src/entities/owner.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+import "app/domain/v1/primitives.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message Passkey {
+  // Credential id
+  string id = 1 [
+    (buf.validate.field).string = {pattern: "^[A-Za-z0-9_-]+$"}
+  ];
+  // Name the owner gave it, e.g. “MacBook”
+  string name = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 64}
+  ];
+  string public_key = 3 [
+    (buf.validate.field).string = {pattern: "^[A-Za-z0-9_-]+$"}
+  ];
+  double counter = 4 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  repeated string transports = 5 [
+    (buf.validate.field).repeated = {items: {string: {in: ["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"]}}}
+  ];
+  optional string device_id = 6 [
+    (buf.validate.field).string = {uuid: true},
+    (app.options.v1.json).nullable = true
+  ];
+  // multiDevice = a synced passkey (iCloud Keychain); singleDevice = bound to one
+  string device_type = 7 [
+    (buf.validate.field).string = {in: ["singleDevice", "multiDevice"]}
+  ];
+  // The passkey is backed up (synced) right now
+  bool backed_up = 8;
+  string created_at = 9 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  optional string last_used_at = 10 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+message Owner {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string full_name = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string preferred_name = 3 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string email = 4 [
+    (buf.validate.field).string = {email: true}
+  ];
+  repeated Passkey passkeys = 5;
+  string timezone = 6 [
+    (buf.validate.field).string = {max_len: 1048576}
+  ];
+  WeeklyWindow working_hours = 7;
+  string update_preference = 8 [
+    (buf.validate.field).string = {in: ["needs_me_only", "balanced", "everything"]}
+  ];
+  string created_at = 9 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  // Sign-in on a new device asks for a two-step code
+  bool two_step_enabled = 10;
+}
+
+message Device {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string name = 2 [
+    (buf.validate.field).string = {min_len: 1, max_len: 1048576}
+  ];
+  string platform = 3 [
+    (buf.validate.field).string = {in: ["macos", "ios", "web", "cli"]}
+  ];
+  string locale = 4 [
+    (buf.validate.field).string = {in: ["en", "ar"]}
+  ];
+  string last_seen_at = 5 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  optional string revoked_at = 6 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+  string created_at = 7 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  // When the first sign-in on this device completed; null until then
+  optional string confirmed_at = 8 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+message Session {
+  string id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string device_id = 2 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  string created_at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  // Last request on this session; idle lock counts from here
+  string last_active_at = 4 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  // When the owner last proved who they are on this session: sign-in or passkey unlock
+  string authenticated_at = 5 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string expires_at = 6 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  double idle_lock_minutes = 7 [
+    (buf.validate.field).double = {gt: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+}

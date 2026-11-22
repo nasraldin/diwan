@@ -1,0 +1,71 @@
+// People, their role in the installation and what they may reach (DIW-954). ADR-0018 decides that
+// an installation has users and memberships without naming roles; ADR-0032 fixes the four roles and
+// that a person has one role in the installation, with access to workspaces and projects granted
+// separately; docs/platform/collaboration-and-authority.md defines User and Membership. The
+// single-owner contract (app.domain.v1.Owner) keeps its meaning until DIW-956 ports sign-in.
+syntax = "proto3";
+
+package app.identity.v1;
+
+import "app/options/v1/json.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/identity/v1;identityv1";
+
+// A person with an authenticated identity, separate from their devices and agent profiles.
+message User {
+  string id = 1 [(buf.validate.field).string = {uuid: true}];
+  string full_name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string preferred_name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string email = 4 [(buf.validate.field).string = {
+    email: true
+    max_len: 320
+  }];
+  // The person's one role in the installation (ADR-0032).
+  string role = 5 [(buf.validate.field).string = {
+    in: [
+      "owner",
+      "admin",
+      "member",
+      "viewer"
+    ]
+  }];
+  string created_at = 6 [(buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}];
+  // When the person was removed from the installation; their sessions end then. Null while a member.
+  optional string removed_at = 7 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+}
+
+// A person's access to one workspace or one project. What they may do there is their role's.
+message Membership {
+  option (buf.validate.message).oneof = {
+    fields: [
+      "workspace_id",
+      "project_id"
+    ]
+    required: true
+  };
+
+  string id = 1 [(buf.validate.field).string = {uuid: true}];
+  string user_id = 2 [(buf.validate.field).string = {uuid: true}];
+  // The workspace granted; exactly one of workspace_id and project_id is set.
+  optional string workspace_id = 3 [(buf.validate.field).string = {uuid: true}];
+  // The project granted; exactly one of workspace_id and project_id is set.
+  optional string project_id = 4 [(buf.validate.field).string = {uuid: true}];
+  // Who granted it.
+  string granted_by = 5 [(buf.validate.field).string = {uuid: true}];
+  string granted_at = 6 [(buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}];
+  // When it was revoked; null while it holds.
+  optional string revoked_at = 7 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    (app.options.v1.json).nullable = true
+  ];
+}

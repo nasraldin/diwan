@@ -1,0 +1,26 @@
+// Generated once from packages/contracts/src/settings/stored.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/struct.proto";
+import "app/domain/v1/policy.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message Setting {
+  string key = 1 [
+    (buf.validate.field).string = {pattern: "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)+$"}
+  ];
+  Scope scope = 2;
+  // Checked against the setting's own type
+  google.protobuf.Value value = 3;
+  bool locked = 4;
+  double version = 5 [
+    (buf.validate.field).double = {gt: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+}

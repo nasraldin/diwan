@@ -1,0 +1,337 @@
+// Generated once from packages/contracts/src/events/run-events.ts (DIW-954) and maintained here from now on;
+// packages/contracts stays the contract of the built code until it is ported, and the
+// parity tests (packages/contracts/src/proto-parity.test.ts, node/internal/schema) keep both equal.
+syntax = "proto3";
+
+package app.domain.v1;
+
+import "buf/validate/validate.proto";
+import "app/options/v1/json.proto";
+import "google/protobuf/struct.proto";
+import "app/domain/v1/primitives.proto";
+
+option go_package = "node/internal/gen/app/domain/v1;domainv1";
+
+message RunEventStarted {
+  message Payload {
+    string adapter = 1 [
+      (buf.validate.field).string = {min_len: 1, max_len: 200}
+    ];
+    string adapter_version = 2 [
+      (buf.validate.field).string = {min_len: 1, max_len: 200}
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "started"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventActivity {
+  message Payload {
+    // Plain-language summary
+    string summary = 1 [
+      (buf.validate.field).string = {min_len: 1, max_len: 16384}
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "activity"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventToolCall {
+  message Payload {
+    string tool = 1 [
+      (buf.validate.field).string = {min_len: 1, max_len: 16384}
+    ];
+    // Plain-language summary
+    string summary = 2 [
+      (buf.validate.field).string = {min_len: 1, max_len: 16384}
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "tool_call"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventFileChanged {
+  message Payload {
+    string path = 1 [
+      (buf.validate.field).string = {min_len: 1, max_len: 16384}
+    ];
+    string change = 2 [
+      (buf.validate.field).string = {in: ["added", "modified", "deleted", "renamed"]}
+    ];
+    // Set when renamed, and only then
+    optional string previous_path = 3 [
+      (buf.validate.field).string = {min_len: 1, max_len: 16384},
+      (app.options.v1.json).nullable = true
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "file_changed"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventCommand {
+  message Payload {
+    string command = 1 [
+      (buf.validate.field).string = {min_len: 1, max_len: 16384}
+    ];
+    optional double exit_code = 2 [
+      (buf.validate.field).double = {gte: -9007199254740991},
+      (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"},
+      (app.options.v1.json).nullable = true
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "command"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventQuestion {
+  message Payload {
+    string question_id = 1 [
+      (buf.validate.field).string = {uuid: true}
+    ];
+    string text = 2 [
+      (buf.validate.field).string = {min_len: 1, max_len: 16384}
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "question"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventUsage {
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "usage"}
+  ];
+  RunUsageDelta payload = 5;
+}
+
+message RunEventRateLimited {
+  message Payload {
+    // Null when the provider gave no time
+    optional string reset_at = 1 [
+      (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+      (app.options.v1.json).nullable = true
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "rate_limited"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventCheckpoint {
+  message Payload {
+    string sha = 1 [
+      (buf.validate.field).string = {pattern: "^[0-9a-f]{7,64}$"}
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "checkpoint"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventPaused {
+  message Payload {
+    // Why the machine paused it
+    string reason = 1 [
+      (buf.validate.field).string = {in: ["requested", "runner_stopping", "outbox_full", "rate_limited"]}
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "paused"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventFinished {
+  message Payload {
+    string outcome = 1 [
+      (buf.validate.field).string = {in: ["succeeded", "failed", "cancelled"]}
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "finished"}
+  ];
+  Payload payload = 5;
+}
+
+message RunEventError {
+  message Payload {
+    // The reason in English, for the run log and as a fallback
+    string message = 1 [
+      (buf.validate.field).string = {min_len: 1, max_len: 16384}
+    ];
+    bool retryable = 2;
+    // The runner's or adapter's failure code (e.g. HANDOFF_MISSING); clients show their own text for codes they know
+    optional string code = 3 [
+      (buf.validate.field).string = {pattern: "^[A-Z][A-Z0-9_]{1,63}$"},
+      (app.options.v1.json).nullable = true
+    ];
+  }
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {const: "error"}
+  ];
+  Payload payload = 5;
+}
+
+// The envelope of every RunEvent variant, in their shared JSON shape; the typed variants are RunEventStarted, RunEventActivity, RunEventToolCall, RunEventFileChanged, RunEventCommand, RunEventQuestion, RunEventUsage, RunEventRateLimited, RunEventCheckpoint, RunEventPaused, RunEventFinished, RunEventError.
+message RunEvent {
+  string run_id = 1 [
+    (buf.validate.field).string = {uuid: true}
+  ];
+  // Position in the run's append-only log
+  double seq = 2 [
+    (buf.validate.field).double = {gte: 0},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  string at = 3 [
+    (buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+  ];
+  string type = 4 [
+    (buf.validate.field).string = {in: ["started", "activity", "tool_call", "file_changed", "command", "question", "usage", "rate_limited", "checkpoint", "paused", "finished", "error"]}
+  ];
+  google.protobuf.Struct payload = 5;
+}
