@@ -1,0 +1,60 @@
+// The DIW-950 spike's schema: one service with a request-response method and a server-streaming
+// method that replays the event log from a sequence number, says it has caught up, then streams
+// live events. It mirrors the behaviour of today's `WS /v1/events` (apps/server/src/events).
+syntax = "proto3";
+
+package spike.events.v1;
+
+option go_package = "spikes/schema-clients/gen/go/spike/events/v1;eventsv1";
+
+// The event log, read by clients.
+service EventService {
+  // The log's state: the highest sequence number written so far.
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // Every event after `after_sequence` in order, then one `caught_up`, then each new event as it
+  // is written, with a `heartbeat` when the log is quiet. A client that loses the stream calls
+  // again with the last sequence number it received and misses nothing.
+  rpc StreamEvents(StreamEventsRequest) returns (stream StreamEventsResponse);
+}
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  // The highest sequence number in the log; 0 when the log is empty.
+  uint64 latest_sequence = 1;
+}
+
+message StreamEventsRequest {
+  // The last sequence number the client has; 0 to start from the beginning.
+  uint64 after_sequence = 1;
+}
+
+message StreamEventsResponse {
+  oneof item {
+    Event event = 1;
+    CaughtUp caught_up = 2;
+    Heartbeat heartbeat = 3;
+  }
+}
+
+message Event {
+  // Starts at 1 and increases by exactly 1 per event.
+  uint64 sequence = 1;
+  string type = 2;
+  // When the event was written, in milliseconds since the Unix epoch.
+  int64 occurred_at_unix_ms = 3;
+  bytes payload = 4;
+}
+
+// Every event up to `sequence` has been sent; what follows is live.
+message CaughtUp {
+  uint64 sequence = 1;
+}
+
+// Sent while the log is quiet, so a client can tell a silent connection from a dead one.
+message Heartbeat {
+  uint64 latest_sequence = 1;
+}

@@ -1,0 +1,11 @@
+go-grpc     PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 24 caught-up 24 heartbeats 34 silences 4 longest gap 5.1 s 
+              connect-go, gRPC on HTTP/2 with pings
+electron    PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 18 caught-up 18 heartbeats 28 silences 4 longest gap 8.0 s 
+              Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.100 Electron/45.3.2 Safari/537.36; sandboxed page: true
+chrome      PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 20 caught-up 4 heartbeats 8 silences 18 longest gap 25.6 s 
+              Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+ios         PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 15 caught-up 4 heartbeats 3 silences 11 longest gap 51.0 s 
+              iOS simulator Version 27.2 (Build 24B8117)
+go-connect  PASS exercised true received 2500/2500 gaps 0 repeats 0 out-of-order 0 | connections 31 caught-up 5 heartbeats 6 silences 26 longest gap 122.0 s 
+              connect-go, Connect protocol, net/http defaults
+proxy: 58 connections, 38 resets, 16 stalls; 139 s

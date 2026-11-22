@@ -901,8 +901,9 @@ On 20–21 November 2026 the owner decided that the system must run fully withou
 |---|---|---|---|---|
 | DIW-948 | Done (decision, 22 November 2026): the owner accepted all ten records as recommended. Each record and the [ADR index](adr/README.md) carry the status and date | The owner accepts or changes ADR-0023 to ADR-0032; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
 | DIW-949 | Approved (owner, 22 November 2026) | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
-| DIW-950 | Approved (owner, 22 November 2026) | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
+| DIW-950 | Done (22 November 2026): every client (Go, Chrome, Firefox, Safari, a sandboxed Electron page, iOS simulator) receives every event once and in order through reset and stalled connections; `curl` and the breaking-change check pass; logs in `spikes/schema-clients/results/`, result and recommendation in its [README](../spikes/schema-clients/README.md) | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
 | DIW-951 | Approved (owner, 22 November 2026) | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
+| DIW-1010 | Proposed | The three spikes on x64 (the owner's Proxmox machines): DIW-949 on macOS, Linux and Windows x64; DIW-950 with Firefox and Safari over HTTPS against a test certificate authority trusted inside a VM; DIW-951 on an x64 laptop-sized machine | 949, 950, 951 | S |
 | DIW-952 | Done (PR #92, 22 November 2026): CI verify runs `pnpm check:go` on Go 1.27.4 (build, six cross-builds, golangci-lint, race tests, govulncheck); `scripts/go/check.test.mjs` proves a wrong Go, a lint error, a failing test and a vulnerable dependency each fail it | Go toolchain, repository layout, lint, tests, vulnerability check and Sonar in `pnpm verify` and CI | 948 | M |
 | DIW-953 | Proposed | `proto/` as the one contract: lint, breaking-change check, generated Go, TypeScript and Swift, OpenAPI as an output | 950, 952 | M |
 | DIW-954 | Proposed | Entities, events and validation keys in the schema, with parity tests against `packages/contracts`; users, memberships and roles | 953 | M |
@@ -989,7 +990,7 @@ An index, so none is forgotten. Each item's home is the linked page; this table 
 | Item | Settled by | Home |
 |---|---|---|
 | Temporal inside the node on one machine, or a separate program | DIW-949 | [ADR-0026](adr/0026-replaceable-engines.md) |
-| The event stream on the schema's streaming method, or on WebSocket | DIW-950 | [ADR-0025](adr/0025-schema-first-api.md) |
+| The event stream on the schema's streaming method, or on WebSocket | DIW-950: the streaming method (22 November 2026) | [ADR-0025](adr/0025-schema-first-api.md) |
 | Neo4j default size, start on demand, and reading a store after a licence ends | DIW-951 | [ADR-0026](adr/0026-replaceable-engines.md) |
 | Licence review of how Neo4j is distributed | P01 | [ADR-0026](adr/0026-replaceable-engines.md) |
 | The embeddings store | Already open | [target architecture](architecture/target-architecture.md) |

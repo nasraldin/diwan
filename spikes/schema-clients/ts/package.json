@@ -1,0 +1,28 @@
+{
+  "name": "schema-clients-spike",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DIW-950 spike: the TypeScript client of the event stream in a browser and in a sandboxed Electron page.",
+  "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test --experimental-strip-types src/*.test.ts"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@connectrpc/connect": "2.3.0",
+    "@connectrpc/connect-node": "2.3.0",
+    "@connectrpc/connect-web": "2.3.0"
+  },
+  "devDependencies": {
+    "@bufbuild/protoc-gen-es": "2.17.0",
+    "@types/node": "26.6.6",
+    "electron": "45.3.2",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,5 @@
+ios-fresh   PASS exercised true received 3500/3500 gaps 0 repeats 0 out-of-order 0 | connections 23 caught-up 23 heartbeats 25 silences 8 longest gap 5.9 s 
+              iOS simulator Version 27.2 (Build 24B8117), new URLSession after a silence
+chrome      PASS exercised true received 3500/3500 gaps 0 repeats 0 out-of-order 0 | connections 35 caught-up 9 heartbeats 9 silences 30 longest gap 25.5 s 
+              Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+proxy: 33 connections, 18 resets, 13 stalls; 143 s

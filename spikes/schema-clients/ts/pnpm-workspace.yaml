@@ -1,0 +1,11 @@
+# Its own root: the spike is not a workspace of the repository and does not touch its lockfile.
+# The same supply-chain rules as the repository's pnpm-workspace.yaml.
+packages: []
+saveExact: true
+engineStrict: true
+strictDepBuilds: true
+minimumReleaseAge: 1440
+allowBuilds:
+  # Electron's binary is fetched by `node -e "require('electron')"` in build.mjs, not by a script.
+  electron: false
+  esbuild: false

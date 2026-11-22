@@ -1,0 +1,11 @@
+# The spike's schema module: lint with buf's standard rules, and refuse wire- and
+# source-breaking changes (FILE) against the recorded baseline (baseline/events.binpb).
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - FILE
