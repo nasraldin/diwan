@@ -793,6 +793,85 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.events.v1.ListEventsResponse'
+  /app.owner.v1.OwnerService/GetOwner:
+    post:
+      tags:
+        - app.owner.v1.OwnerService
+      summary: GetOwner
+      operationId: app.owner.v1.OwnerService.GetOwner
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.owner.v1.GetOwnerRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.owner.v1.GetOwnerResponse'
+  /app.owner.v1.OwnerService/UpdateOwner:
+    post:
+      tags:
+        - app.owner.v1.OwnerService
+      summary: UpdateOwner
+      description: |-
+        First run B2 and later Settings: only the fields sent change, at least one is needed.
+         Publishes owner.updated.
+      operationId: app.owner.v1.OwnerService.UpdateOwner
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.owner.v1.UpdateOwnerRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.owner.v1.UpdateOwnerResponse'
   /app.people.v1.PeopleService/AcceptInvitation:
     post:
       tags:
@@ -988,6 +1067,127 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.system.v1.GetHealthResponse'
+  /app.usage.v1.UsageService/GetUsage:
+    post:
+      tags:
+        - app.usage.v1.UsageService
+      summary: GetUsage
+      description: |-
+        Fetched by the desktop on its own (Home's rail), so like the TypeScript route it does not
+         count as the owner's activity for the idle lock.
+      operationId: app.usage.v1.UsageService.GetUsage
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.usage.v1.GetUsageRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.usage.v1.GetUsageResponse'
+  /app.workspaces.v1.WorkspaceService/CreateWorkspace:
+    post:
+      tags:
+        - app.workspaces.v1.WorkspaceService
+      summary: CreateWorkspace
+      description: |-
+        Makes a workspace (first run B3) and publishes workspace.updated. Names are unique, ignoring
+         case and after trimming and NFC, because each workspace has its own folder.
+      operationId: app.workspaces.v1.WorkspaceService.CreateWorkspace
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.workspaces.v1.CreateWorkspaceRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.workspaces.v1.CreateWorkspaceResponse'
+  /app.workspaces.v1.WorkspaceService/ListWorkspaces:
+    post:
+      tags:
+        - app.workspaces.v1.WorkspaceService
+      summary: ListWorkspaces
+      description: The workspaces the caller may see, oldest first; archived ones included (archived_at set).
+      operationId: app.workspaces.v1.WorkspaceService.ListWorkspaces
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.workspaces.v1.ListWorkspacesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.workspaces.v1.ListWorkspacesResponse'
 components:
   schemas:
     app.auth.v1.AddPasskeyRequest:

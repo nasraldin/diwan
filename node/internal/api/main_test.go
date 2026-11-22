@@ -26,6 +26,8 @@ import (
 	"node/internal/runner/channel"
 	"node/internal/store"
 	"node/internal/store/pgtest"
+	"node/internal/usage"
+	"node/internal/workspaces"
 )
 
 // cluster is the throwaway PostgreSQL 18 the API tests run against; each test gets its own
@@ -143,7 +145,7 @@ func testFactors(t *testing.T) *auth.SecondFactors {
 	return f
 }
 
-// newNode starts the API with the services of DIW-956 and DIW-957 over a new database.
+// newNode starts the API with the services of DIW-956, DIW-957 and DIW-966 over a new database.
 func newNode(t *testing.T, configure ...func(*Options)) *node {
 	t.Helper()
 	return newNodeOn(t, database(t), &testClock{at: time.Date(2026, 11, 22, 9, 0, 0, 0, time.UTC)}, testFactors(t), configure...)
@@ -179,8 +181,11 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 			People:  &PeopleServer{Auth: svc},
 			// The event log with a notifier that never listens: enough for every method to be
 			// served; newEventNode serves the real one.
-			Events: &EventServer{Log: eventLog, Notifier: &events.Notifier{}, Sessions: sessions, Streams: &StreamRegistry{}},
-			Runner: runnerServer,
+			Events:     &EventServer{Log: eventLog, Notifier: &events.Notifier{}, Sessions: sessions, Streams: &StreamRegistry{}},
+			Workspaces: &WorkspaceServer{Store: &workspaces.Store{DB: pool, Auth: svc, Events: noEvents{}, Now: clock.Now}},
+			Owner:      &OwnerServer{Auth: svc},
+			Usage:      &UsageServer{Auth: svc, Store: &usage.Store{DB: pool}, Now: clock.Now},
+			Runner:     runnerServer,
 		},
 		Authn:  NewAuthenticator(svc),
 		Guard:  GuardOptions{Listen: "127.0.0.1"},
