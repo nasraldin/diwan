@@ -23,7 +23,7 @@ func TestTheShippedMigrationsAreNumberedWithoutGaps(t *testing.T) {
 		names[i] = m.Name
 	}
 	want := []string{"0000_events", "0001_events_append_only", "0002_owner_auth", "0003_runners",
-		"0004_runs", "0005_workspaces", "0006_usage", "0007_identity", "0008_people"}
+		"0004_runs", "0005_workspaces", "0006_usage", "0007_identity", "0008_people", "0009_step_results"}
 	if !slices.Equal(names, want) {
 		t.Fatalf("migrations %v, want %v", names, want)
 	}
