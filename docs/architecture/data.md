@@ -184,7 +184,7 @@ erDiagram
 
 ## Notes
 
-- **The event log is the source of change.** Every state change the server publishes is one `events` row, with a gap-free `seq` handed out under the `event_log_head` lock, so clients replay in order. A run event also carries its own `(run_id, run_seq)`, unique, so a runner's replay after a reconnect is stored once ([03 §4](../03-architecture.md#4-data--storage)).
+- **The event log is the source of change.** Every state change the server publishes is one `events` row, with a gap-free `seq` handed out under the `event_log_head` lock, so clients replay in order. A run event also carries its own `(run_id, run_seq)`, unique, so a runner's replay after a reconnect is stored once ([03 §4](../03-architecture.md#4-data--storage)). The Go node appends the same way (`node/internal/events`, DIW-959) and notifies the channel `events_appended` when an append commits (the TypeScript server's channel carries the product's name); every copy of the node listens on it, so a stream on any copy sees an event whichever copy wrote it.
 - **`runs` is a projection** of its run events, updated by `applyRunEvent` in the same transaction ([lifecycles](lifecycles.md#run)).
 - **Secrets are encrypted at rest** with AES-256-GCM under the server secret key, which never enters the database ([14 §3](../14-security-and-privacy.md)). Runner and provider keys never reach the server: they stay in each machine's keychain.
 - **`usage_records` and `limit_events` are projections too** (DIW-114): one row per `usage` and per `rate_limited` run event, written in the transaction that stores the event and deleted with their run. The Usage view sums them by day and account ([S08](../screens/S08-usage.md#implementation-diw-114--today-by-account)).

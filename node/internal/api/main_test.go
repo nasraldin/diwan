@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"node/internal/auth"
+	"node/internal/events"
 	authv1 "node/internal/gen/app/auth/v1"
 	"node/internal/gen/app/auth/v1/authv1connect"
 	"node/internal/gen/app/devices/v1/devicesv1connect"
@@ -155,6 +156,9 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 			Auth:    &AuthServer{Auth: svc, LoopbackOnly: true},
 			Devices: &DeviceServer{Auth: svc},
 			People:  &PeopleServer{Auth: svc},
+			// The event log with a notifier that never listens: enough for every method to be
+			// served; newEventNode serves the real one.
+			Events: &EventServer{Log: &events.Log{DB: pool}, Notifier: &events.Notifier{}, Sessions: sessions, Streams: &StreamRegistry{}},
 		},
 		Authn:  NewAuthenticator(svc),
 		Guard:  GuardOptions{Listen: "127.0.0.1"},
