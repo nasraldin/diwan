@@ -4,6 +4,84 @@ info:
   description: API documentation for API
   version: 1.0.0
 paths:
+  /app.auth.v1.AuthService/AddPasskey:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: AddPasskey
+      description: Adds the passkey a registration response proves.
+      operationId: app.auth.v1.AuthService.AddPasskey
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.AddPasskeyRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.AddPasskeyResponse'
+  /app.auth.v1.AuthService/ConfirmTotp:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: ConfirmTotp
+      description: Turns two-step sign-in on with a current code from the newest secret.
+      operationId: app.auth.v1.AuthService.ConfirmTotp
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.ConfirmTotpRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.ConfirmTotpResponse'
   /app.auth.v1.AuthService/CreateFirstAccount:
     post:
       tags:
@@ -43,6 +121,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.auth.v1.CreateFirstAccountResponse'
+  /app.auth.v1.AuthService/DisableTotp:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: DisableTotp
+      description: Turns two-step sign-in off with a current code.
+      operationId: app.auth.v1.AuthService.DisableTotp
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.DisableTotpRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.DisableTotpResponse'
   /app.auth.v1.AuthService/GetAuthStatus:
     post:
       tags:
@@ -82,6 +199,125 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.auth.v1.GetAuthStatusResponse'
+  /app.auth.v1.AuthService/GetPasskeyRegistrationOptions:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: GetPasskeyRegistrationOptions
+      description: Starts adding a passkey for the caller.
+      operationId: app.auth.v1.AuthService.GetPasskeyRegistrationOptions
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.GetPasskeyRegistrationOptionsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.GetPasskeyRegistrationOptionsResponse'
+  /app.auth.v1.AuthService/GetPasskeySignInOptions:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: GetPasskeySignInOptions
+      description: |-
+        Starts a passkey sign-in: a challenge for 5 minutes, from an anonymous budget of 60 a minute
+         across every copy of the node (challenge_rate_limited, with a retry time, when spent).
+      operationId: app.auth.v1.AuthService.GetPasskeySignInOptions
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.GetPasskeySignInOptionsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.GetPasskeySignInOptionsResponse'
+  /app.auth.v1.AuthService/GetUnlockOptions:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: GetUnlockOptions
+      description: Starts unlocking the caller's idle-locked session with one of their passkeys.
+      operationId: app.auth.v1.AuthService.GetUnlockOptions
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.GetUnlockOptionsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.GetUnlockOptionsResponse'
   /app.auth.v1.AuthService/Refresh:
     post:
       tags:
@@ -121,6 +357,84 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.auth.v1.RefreshResponse'
+  /app.auth.v1.AuthService/RegenerateRecoveryCodes:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: RegenerateRecoveryCodes
+      description: Replaces every recovery code of the caller; the old ones stop working.
+      operationId: app.auth.v1.AuthService.RegenerateRecoveryCodes
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.RegenerateRecoveryCodesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.RegenerateRecoveryCodesResponse'
+  /app.auth.v1.AuthService/SignInWithPasskey:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: SignInWithPasskey
+      description: Signs a device in with a passkey; works while password sign-in is locked.
+      operationId: app.auth.v1.AuthService.SignInWithPasskey
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.SignInWithPasskeyRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.SignInWithPasskeyResponse'
   /app.auth.v1.AuthService/SignInWithPassword:
     post:
       tags:
@@ -160,6 +474,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.auth.v1.SignInWithPasswordResponse'
+  /app.auth.v1.AuthService/SignInWithRecoveryCode:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: SignInWithRecoveryCode
+      description: |-
+        Signs a device in with a recovery code, which it uses up; counted toward the failed-attempt
+         lock as a password is.
+      operationId: app.auth.v1.AuthService.SignInWithRecoveryCode
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.SignInWithRecoveryCodeRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.SignInWithRecoveryCodeResponse'
   /app.auth.v1.AuthService/SignOut:
     post:
       tags:
@@ -199,6 +554,86 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.auth.v1.SignOutResponse'
+  /app.auth.v1.AuthService/StartTotpEnrolment:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: StartTotpEnrolment
+      description: |-
+        Starts setting up two-step sign-in: a new secret, shown once. Refused (two_step_enabled)
+         while two-step sign-in is on.
+      operationId: app.auth.v1.AuthService.StartTotpEnrolment
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.StartTotpEnrolmentRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.StartTotpEnrolmentResponse'
+  /app.auth.v1.AuthService/Unlock:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: Unlock
+      description: Unlocks the caller's idle-locked session with a passkey (never a password).
+      operationId: app.auth.v1.AuthService.Unlock
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.UnlockRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.UnlockResponse'
   /app.devices.v1.DeviceService/ConfirmDevice:
     post:
       tags:
@@ -513,6 +948,54 @@ paths:
                 $ref: '#/components/schemas/app.system.v1.GetHealthResponse'
 components:
   schemas:
+    app.auth.v1.AddPasskeyRequest:
+      type: object
+      properties:
+        challengeId:
+          type: string
+          title: challenge_id
+          format: uuid
+        name:
+          type: string
+          title: name
+          maxLength: 64
+          minLength: 1
+          description: The name the person gives it, e.g. “MacBook”.
+        response:
+          title: response
+          description: The new passkey as the browser's toJSON() writes it (RegistrationResponseJSON).
+          $ref: '#/components/schemas/google.protobuf.Struct'
+      title: AddPasskeyRequest
+      required:
+        - response
+      additionalProperties: false
+    app.auth.v1.AddPasskeyResponse:
+      type: object
+      properties:
+        passkey:
+          title: passkey
+          $ref: '#/components/schemas/app.domain.v1.Passkey'
+      title: AddPasskeyResponse
+      additionalProperties: false
+    app.auth.v1.ConfirmTotpRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          title: code
+          maxLength: 64
+          description: |
+            two_step_code // validation.twoStepCode
+      title: ConfirmTotpRequest
+      additionalProperties: false
+    app.auth.v1.ConfirmTotpResponse:
+      type: object
+      properties:
+        twoStepEnabled:
+          type: boolean
+          title: two_step_enabled
+      title: ConfirmTotpResponse
+      additionalProperties: false
     app.auth.v1.CreateFirstAccountRequest:
       type: object
       properties:
@@ -602,6 +1085,25 @@ components:
       title: DeviceInfo
       additionalProperties: false
       description: What a client says about the device it signs in from.
+    app.auth.v1.DisableTotpRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          title: code
+          maxLength: 64
+          description: |
+            two_step_code // validation.twoStepCode
+      title: DisableTotpRequest
+      additionalProperties: false
+    app.auth.v1.DisableTotpResponse:
+      type: object
+      properties:
+        twoStepEnabled:
+          type: boolean
+          title: two_step_enabled
+      title: DisableTotpResponse
+      additionalProperties: false
     app.auth.v1.GetAuthStatusRequest:
       type: object
       title: GetAuthStatusRequest
@@ -617,6 +1119,60 @@ components:
           title: setup_code_required
       title: GetAuthStatusResponse
       additionalProperties: false
+    app.auth.v1.GetPasskeyRegistrationOptionsRequest:
+      type: object
+      title: GetPasskeyRegistrationOptionsRequest
+      additionalProperties: false
+    app.auth.v1.GetPasskeyRegistrationOptionsResponse:
+      type: object
+      properties:
+        challenge:
+          title: challenge
+          $ref: '#/components/schemas/app.auth.v1.PasskeyChallenge'
+      title: GetPasskeyRegistrationOptionsResponse
+      additionalProperties: false
+    app.auth.v1.GetPasskeySignInOptionsRequest:
+      type: object
+      title: GetPasskeySignInOptionsRequest
+      additionalProperties: false
+    app.auth.v1.GetPasskeySignInOptionsResponse:
+      type: object
+      properties:
+        challenge:
+          title: challenge
+          $ref: '#/components/schemas/app.auth.v1.PasskeyChallenge'
+      title: GetPasskeySignInOptionsResponse
+      additionalProperties: false
+    app.auth.v1.GetUnlockOptionsRequest:
+      type: object
+      title: GetUnlockOptionsRequest
+      additionalProperties: false
+    app.auth.v1.GetUnlockOptionsResponse:
+      type: object
+      properties:
+        challenge:
+          title: challenge
+          $ref: '#/components/schemas/app.auth.v1.PasskeyChallenge'
+      title: GetUnlockOptionsResponse
+      additionalProperties: false
+    app.auth.v1.PasskeyChallenge:
+      type: object
+      properties:
+        challengeId:
+          type: string
+          title: challenge_id
+          format: uuid
+          description: Send back with the response; the challenge lasts 5 minutes.
+        options:
+          title: options
+          $ref: '#/components/schemas/google.protobuf.Struct'
+      title: PasskeyChallenge
+      required:
+        - options
+      additionalProperties: false
+      description: |-
+        A WebAuthn ceremony's challenge, and the options for the browser (WebAuthn Level 3 JSON,
+         packages/contracts webauthn.ts).
     app.auth.v1.RefreshRequest:
       type: object
       properties:
@@ -640,6 +1196,24 @@ components:
           $ref: '#/components/schemas/app.auth.v1.Tokens'
       title: RefreshResponse
       additionalProperties: false
+    app.auth.v1.RegenerateRecoveryCodesRequest:
+      type: object
+      title: RegenerateRecoveryCodesRequest
+      additionalProperties: false
+    app.auth.v1.RegenerateRecoveryCodesResponse:
+      type: object
+      properties:
+        codes:
+          type: array
+          items:
+            type: string
+            pattern: ^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$
+          title: codes
+          maxItems: 10
+          minItems: 10
+      title: RegenerateRecoveryCodesResponse
+      additionalProperties: false
+      description: Ten new codes, shown once.
     app.auth.v1.SignIn:
       type: object
       properties:
@@ -658,9 +1232,47 @@ components:
         tokens:
           title: tokens
           $ref: '#/components/schemas/app.auth.v1.Tokens'
+        recoveryCodes:
+          type: array
+          items:
+            type: string
+            pattern: ^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$
+          title: recovery_codes
+          maxItems: 10
+          description: 'The person''s ten recovery codes, set only when this sign-in made the account: shown once.'
       title: SignIn
       additionalProperties: false
       description: A device signed in.
+    app.auth.v1.SignInWithPasskeyRequest:
+      type: object
+      properties:
+        challengeId:
+          type: string
+          title: challenge_id
+          format: uuid
+        response:
+          title: response
+          description: The assertion as the browser's toJSON() writes it (AuthenticationResponseJSON).
+          $ref: '#/components/schemas/google.protobuf.Struct'
+        device:
+          title: device
+          $ref: '#/components/schemas/app.auth.v1.DeviceInfo'
+        credential:
+          title: credential
+          $ref: '#/components/schemas/app.auth.v1.DeviceCredential'
+      title: SignInWithPasskeyRequest
+      required:
+        - response
+        - device
+      additionalProperties: false
+    app.auth.v1.SignInWithPasskeyResponse:
+      type: object
+      properties:
+        signIn:
+          title: sign_in
+          $ref: '#/components/schemas/app.auth.v1.SignIn'
+      title: SignInWithPasskeyResponse
+      additionalProperties: false
     app.auth.v1.SignInWithPasswordRequest:
       type: object
       properties:
@@ -680,6 +1292,14 @@ components:
         credential:
           title: credential
           $ref: '#/components/schemas/app.auth.v1.DeviceCredential'
+        twoStepCode:
+          type: string
+          title: two_step_code
+          maxLength: 64
+          description: |
+            The current two-step code, needed on a new device when two-step sign-in is on; empty when
+             not given.
+            two_step_code // validation.twoStepCode
       title: SignInWithPasswordRequest
       required:
         - device
@@ -692,6 +1312,46 @@ components:
           $ref: '#/components/schemas/app.auth.v1.SignIn'
       title: SignInWithPasswordResponse
       additionalProperties: false
+    app.auth.v1.SignInWithRecoveryCodeRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          title: email
+          maxLength: 320
+          description: Empty for the first account, as for a password.
+        recoveryCode:
+          type: string
+          title: recovery_code
+          maxLength: 64
+          description: |
+            As typed: 10 letters or digits, in any case, with spaces or hyphens.
+            recovery_code // validation.recoveryCode
+        device:
+          title: device
+          $ref: '#/components/schemas/app.auth.v1.DeviceInfo'
+        credential:
+          title: credential
+          $ref: '#/components/schemas/app.auth.v1.DeviceCredential'
+      title: SignInWithRecoveryCodeRequest
+      required:
+        - device
+      additionalProperties: false
+    app.auth.v1.SignInWithRecoveryCodeResponse:
+      type: object
+      properties:
+        signIn:
+          title: sign_in
+          $ref: '#/components/schemas/app.auth.v1.SignIn'
+        recoveryCodesLeft:
+          type: integer
+          title: recovery_codes_left
+          maximum: 10
+          minimum: 0
+          format: int32
+          description: How many unused recovery codes the person has left.
+      title: SignInWithRecoveryCodeResponse
+      additionalProperties: false
     app.auth.v1.SignOutRequest:
       type: object
       title: SignOutRequest
@@ -700,6 +1360,28 @@ components:
       type: object
       title: SignOutResponse
       additionalProperties: false
+    app.auth.v1.StartTotpEnrolmentRequest:
+      type: object
+      title: StartTotpEnrolmentRequest
+      additionalProperties: false
+    app.auth.v1.StartTotpEnrolmentResponse:
+      type: object
+      properties:
+        otpauthUri:
+          type: string
+          title: otpauth_uri
+          maxLength: 2048
+          description: |
+            For a QR code.
+            string.prefix = "otpauth://totp/"
+        secret:
+          type: string
+          title: secret
+          pattern: ^[A-Z2-7]+$
+          description: Base32, for typing in by hand.
+      title: StartTotpEnrolmentResponse
+      additionalProperties: false
+      description: A two-step secret to add to an authenticator app; it is not active until confirmed.
     app.auth.v1.Tokens:
       type: object
       properties:
@@ -722,6 +1404,30 @@ components:
           title: refresh_expires_at
           pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
       title: Tokens
+      additionalProperties: false
+    app.auth.v1.UnlockRequest:
+      type: object
+      properties:
+        challengeId:
+          type: string
+          title: challenge_id
+          format: uuid
+        response:
+          title: response
+          description: The assertion as the browser's toJSON() writes it (AuthenticationResponseJSON).
+          $ref: '#/components/schemas/google.protobuf.Struct'
+      title: UnlockRequest
+      required:
+        - response
+      additionalProperties: false
+    app.auth.v1.UnlockResponse:
+      type: object
+      properties:
+        session:
+          title: session
+          description: The same session, active again and re-authenticated.
+          $ref: '#/components/schemas/app.domain.v1.Session'
+      title: UnlockResponse
       additionalProperties: false
     app.devices.v1.ConfirmDeviceRequest:
       type: object

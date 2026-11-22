@@ -46,7 +46,7 @@ func signIn(s *auth.SignedIn) *authv1.SignIn {
 	if s.AfterCommit != nil {
 		s.AfterCommit()
 	}
-	return &authv1.SignIn{DeviceId: s.Device.ID, DeviceKey: s.DeviceKey, NewDevice: s.IsNew, Tokens: tokens(s.Tokens)}
+	return &authv1.SignIn{DeviceId: s.Device.ID, DeviceKey: s.DeviceKey, NewDevice: s.IsNew, Tokens: tokens(s.Tokens), RecoveryCodes: s.RecoveryCodes}
 }
 
 func caller(ctx context.Context) (Caller, error) {
@@ -97,7 +97,8 @@ func (a *AuthServer) CreateFirstAccount(ctx context.Context, req *authv1.CreateF
 // SignInWithPassword signs a device in with a password.
 func (a *AuthServer) SignInWithPassword(ctx context.Context, req *authv1.SignInWithPasswordRequest) (*authv1.SignInWithPasswordResponse, error) {
 	s, err := a.Auth.SignInWithPassword(ctx, auth.PasswordSignIn{
-		Email: req.GetEmail(), Password: req.GetPassword(), Device: deviceInfo(req.GetDevice()), Credential: credential(req.GetCredential()),
+		Email: req.GetEmail(), Password: req.GetPassword(), TwoStepCode: req.GetTwoStepCode(),
+		Device: deviceInfo(req.GetDevice()), Credential: credential(req.GetCredential()),
 	})
 	if err != nil {
 		return nil, err

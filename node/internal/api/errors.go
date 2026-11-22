@@ -78,6 +78,9 @@ func toProblem(ctx context.Context, log *slog.Logger, now func() time.Time, proc
 	if v := violations(err); v != nil {
 		return Problem(connect.CodeInvalidArgument, CodeBadRequest, issuesOf(v)...)
 	}
+	if p := secondFactorProblem(ctx, err); p != nil {
+		return p
+	}
 	var locked *auth.Locked
 	var refused *auth.PasswordRefused
 	switch {
@@ -119,6 +122,50 @@ func toProblem(ctx context.Context, log *slog.Logger, now func() time.Time, proc
 	}
 	log.ErrorContext(ctx, "request failed", "procedure", procedure, "error", err)
 	return Problem(connect.CodeInternal, CodeInternal)
+}
+
+// secondFactorProblem maps the errors of DIW-957's methods (apps/server/src/routes/auth.ts), or
+// is nil for any other error.
+func secondFactorProblem(ctx context.Context, err error) error {
+	var denied *auth.AccessDenied
+	var limited *auth.ChallengeLimited
+	switch {
+	case errors.As(err, &denied):
+		// The session changed while the request waited for its locks.
+		info, _ := connect.CallInfoForServerContext(ctx)
+		return unauthorised(info, decisionCode(denied.Decision))
+	case errors.As(err, &limited):
+		return retryAfter(CodeChallengeRateLimited, time.Duration(limited.RetryAfterSeconds)*time.Second)
+	case errors.Is(err, auth.ErrWrongCode):
+		return Problem(connect.CodeInvalidArgument, CodeBadRequest, &domainv1.ApiIssue{
+			Path: []string{"body", "code"}, Message: "validation.twoStepCodeWrong",
+		})
+	case errors.Is(err, auth.ErrTwoStepEnabled):
+		return Problem(connect.CodeAlreadyExists, CodeTwoStepEnabled)
+	case errors.Is(err, auth.ErrNoPasskey):
+		// 409, as today: Aborted is the code the Connect protocol answers with 409 besides
+		// AlreadyExists (connectrpc.com/connect/v2 connecthttp/protocol_connect.go,
+		// connectCodeToHTTP); FailedPrecondition would be 400.
+		return Problem(connect.CodeAborted, CodeNoPasskey)
+	case errors.Is(err, auth.ErrBadPasskey):
+		return Problem(connect.CodeInvalidArgument, CodeBadRequest)
+	case errors.Is(err, auth.ErrSecondFactorsOff):
+		// A node built without them does not serve their methods.
+		return Problem(connect.CodeUnimplemented, CodeNotFound)
+	}
+	return nil
+}
+
+// decisionCode is the ApiError code of an access decision that refuses.
+func decisionCode(d auth.Decision) string {
+	switch d {
+	case auth.DecisionSessionLocked:
+		return CodeSessionLocked
+	case auth.DecisionReauthRequired:
+		return CodeReauthRequired
+	default:
+		return CodeUnauthorized
+	}
 }
 
 // passwordKey is the validation key for a refused new password (packages/contracts messages).

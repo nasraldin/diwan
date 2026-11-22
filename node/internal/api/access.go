@@ -125,16 +125,10 @@ func authorise(ctx context.Context, info *connect.CallInfo, authn Authenticator,
 	if access.GetKind() == optionsv1.AccessKind_ACCESS_KIND_SESSION {
 		kind = "session"
 	}
-	switch auth.Decide(c.Session, authn.Now(), auth.Access{Kind: kind, StepUp: access.GetStepUp()}) {
-	case auth.DecisionOK:
-		return c, nil
-	case auth.DecisionSessionLocked:
-		return Caller{}, unauthorised(info, CodeSessionLocked)
-	case auth.DecisionReauthRequired:
-		return Caller{}, unauthorised(info, CodeReauthRequired)
-	default:
-		return Caller{}, unauthorised(info, CodeUnauthorized)
+	if d := auth.Decide(c.Session, authn.Now(), auth.Access{Kind: kind, StepUp: access.GetStepUp()}); d != auth.DecisionOK {
+		return Caller{}, unauthorised(info, decisionCode(d))
 	}
+	return c, nil
 }
 
 func tokenOf(info *connect.CallInfo) string {
@@ -145,7 +139,7 @@ func tokenOf(info *connect.CallInfo) string {
 }
 
 // unauthorised is a 401 with the challenge RFC 6750 asks for.
-func unauthorised(info *connect.CallInfo, code string) error {
+func unauthorised(info *connect.CallInfo, code string) *connect.Error {
 	if info != nil {
 		info.ResponseHeader().Set("WWW-Authenticate", "Bearer")
 	}

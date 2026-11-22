@@ -31,6 +31,53 @@ public protocol App_Auth_V1_AuthServiceClientInterface: Sendable {
     /// Ends the caller's session.
     @available(iOS 13, *)
     func `signOut`(request: App_Auth_V1_SignOutRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_SignOutResponse>
+
+    /// Signs a device in with a recovery code, which it uses up; counted toward the failed-attempt
+    /// lock as a password is.
+    @available(iOS 13, *)
+    func `signInWithRecoveryCode`(request: App_Auth_V1_SignInWithRecoveryCodeRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_SignInWithRecoveryCodeResponse>
+
+    /// Starts a passkey sign-in: a challenge for 5 minutes, from an anonymous budget of 60 a minute
+    /// across every copy of the node (challenge_rate_limited, with a retry time, when spent).
+    @available(iOS 13, *)
+    func `getPasskeySignInOptions`(request: App_Auth_V1_GetPasskeySignInOptionsRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_GetPasskeySignInOptionsResponse>
+
+    /// Signs a device in with a passkey; works while password sign-in is locked.
+    @available(iOS 13, *)
+    func `signInWithPasskey`(request: App_Auth_V1_SignInWithPasskeyRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_SignInWithPasskeyResponse>
+
+    /// Starts unlocking the caller's idle-locked session with one of their passkeys.
+    @available(iOS 13, *)
+    func `getUnlockOptions`(request: App_Auth_V1_GetUnlockOptionsRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_GetUnlockOptionsResponse>
+
+    /// Unlocks the caller's idle-locked session with a passkey (never a password).
+    @available(iOS 13, *)
+    func `unlock`(request: App_Auth_V1_UnlockRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_UnlockResponse>
+
+    /// Starts adding a passkey for the caller.
+    @available(iOS 13, *)
+    func `getPasskeyRegistrationOptions`(request: App_Auth_V1_GetPasskeyRegistrationOptionsRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_GetPasskeyRegistrationOptionsResponse>
+
+    /// Adds the passkey a registration response proves.
+    @available(iOS 13, *)
+    func `addPasskey`(request: App_Auth_V1_AddPasskeyRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_AddPasskeyResponse>
+
+    /// Starts setting up two-step sign-in: a new secret, shown once. Refused (two_step_enabled)
+    /// while two-step sign-in is on.
+    @available(iOS 13, *)
+    func `startTotpEnrolment`(request: App_Auth_V1_StartTotpEnrolmentRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_StartTotpEnrolmentResponse>
+
+    /// Turns two-step sign-in on with a current code from the newest secret.
+    @available(iOS 13, *)
+    func `confirmTotp`(request: App_Auth_V1_ConfirmTotpRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_ConfirmTotpResponse>
+
+    /// Turns two-step sign-in off with a current code.
+    @available(iOS 13, *)
+    func `disableTotp`(request: App_Auth_V1_DisableTotpRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_DisableTotpResponse>
+
+    /// Replaces every recovery code of the caller; the old ones stop working.
+    @available(iOS 13, *)
+    func `regenerateRecoveryCodes`(request: App_Auth_V1_RegenerateRecoveryCodesRequest, headers: Connect.Headers) async -> ResponseMessage<App_Auth_V1_RegenerateRecoveryCodesResponse>
 }
 
 /// Concrete implementation of `App_Auth_V1_AuthServiceClientInterface`.
@@ -66,6 +113,61 @@ public final class App_Auth_V1_AuthServiceClient: App_Auth_V1_AuthServiceClientI
         return await self.client.unary(path: "/app.auth.v1.AuthService/SignOut", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
+    @available(iOS 13, *)
+    public func `signInWithRecoveryCode`(request: App_Auth_V1_SignInWithRecoveryCodeRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_SignInWithRecoveryCodeResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/SignInWithRecoveryCode", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `getPasskeySignInOptions`(request: App_Auth_V1_GetPasskeySignInOptionsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_GetPasskeySignInOptionsResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/GetPasskeySignInOptions", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `signInWithPasskey`(request: App_Auth_V1_SignInWithPasskeyRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_SignInWithPasskeyResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/SignInWithPasskey", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `getUnlockOptions`(request: App_Auth_V1_GetUnlockOptionsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_GetUnlockOptionsResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/GetUnlockOptions", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `unlock`(request: App_Auth_V1_UnlockRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_UnlockResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/Unlock", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `getPasskeyRegistrationOptions`(request: App_Auth_V1_GetPasskeyRegistrationOptionsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_GetPasskeyRegistrationOptionsResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/GetPasskeyRegistrationOptions", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `addPasskey`(request: App_Auth_V1_AddPasskeyRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_AddPasskeyResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/AddPasskey", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `startTotpEnrolment`(request: App_Auth_V1_StartTotpEnrolmentRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_StartTotpEnrolmentResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/StartTotpEnrolment", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `confirmTotp`(request: App_Auth_V1_ConfirmTotpRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_ConfirmTotpResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/ConfirmTotp", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `disableTotp`(request: App_Auth_V1_DisableTotpRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_DisableTotpResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/DisableTotp", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `regenerateRecoveryCodes`(request: App_Auth_V1_RegenerateRecoveryCodesRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<App_Auth_V1_RegenerateRecoveryCodesResponse> {
+        return await self.client.unary(path: "/app.auth.v1.AuthService/RegenerateRecoveryCodes", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
     public enum Metadata {
         public enum Methods {
             public static let getAuthStatus = Connect.MethodSpec(name: "GetAuthStatus", service: "app.auth.v1.AuthService", type: .unary)
@@ -73,6 +175,17 @@ public final class App_Auth_V1_AuthServiceClient: App_Auth_V1_AuthServiceClientI
             public static let signInWithPassword = Connect.MethodSpec(name: "SignInWithPassword", service: "app.auth.v1.AuthService", type: .unary)
             public static let refresh = Connect.MethodSpec(name: "Refresh", service: "app.auth.v1.AuthService", type: .unary)
             public static let signOut = Connect.MethodSpec(name: "SignOut", service: "app.auth.v1.AuthService", type: .unary)
+            public static let signInWithRecoveryCode = Connect.MethodSpec(name: "SignInWithRecoveryCode", service: "app.auth.v1.AuthService", type: .unary)
+            public static let getPasskeySignInOptions = Connect.MethodSpec(name: "GetPasskeySignInOptions", service: "app.auth.v1.AuthService", type: .unary)
+            public static let signInWithPasskey = Connect.MethodSpec(name: "SignInWithPasskey", service: "app.auth.v1.AuthService", type: .unary)
+            public static let getUnlockOptions = Connect.MethodSpec(name: "GetUnlockOptions", service: "app.auth.v1.AuthService", type: .unary)
+            public static let unlock = Connect.MethodSpec(name: "Unlock", service: "app.auth.v1.AuthService", type: .unary)
+            public static let getPasskeyRegistrationOptions = Connect.MethodSpec(name: "GetPasskeyRegistrationOptions", service: "app.auth.v1.AuthService", type: .unary)
+            public static let addPasskey = Connect.MethodSpec(name: "AddPasskey", service: "app.auth.v1.AuthService", type: .unary)
+            public static let startTotpEnrolment = Connect.MethodSpec(name: "StartTotpEnrolment", service: "app.auth.v1.AuthService", type: .unary)
+            public static let confirmTotp = Connect.MethodSpec(name: "ConfirmTotp", service: "app.auth.v1.AuthService", type: .unary)
+            public static let disableTotp = Connect.MethodSpec(name: "DisableTotp", service: "app.auth.v1.AuthService", type: .unary)
+            public static let regenerateRecoveryCodes = Connect.MethodSpec(name: "RegenerateRecoveryCodes", service: "app.auth.v1.AuthService", type: .unary)
         }
     }
 }
