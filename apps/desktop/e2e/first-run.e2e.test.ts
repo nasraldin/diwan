@@ -175,6 +175,17 @@ const panel = (page: Page): Locator => page.locator("section.dw-chat-panel");
 /** The conversation's messages. */
 const log = (page: Page): Locator => page.getByRole("log");
 
+/**
+ * The owner step's Continue, once it is one: until the local control plane has started, the
+ * button reads "Starting…" (`firstRun.owner.starting`), and on a loaded machine that takes longer
+ * than a click's default 30 s (DIW-1011). The budget is the startup's, as for the later waits.
+ */
+async function continueOwner(scope: Locator): Promise<void> {
+  const button = scope.getByRole("button", { name: "Continue" });
+  await button.waitFor({ timeout: 150_000 });
+  await button.click();
+}
+
 /** The ten recovery codes B1c shows, once they are there. */
 async function recoveryCodes(page: Page): Promise<string[]> {
   const list = panel(page).locator("ol li");
@@ -189,7 +200,7 @@ async function createOwner(page: Page): Promise<void> {
   await panel(page).getByLabel("Email").fill(OWNER.email);
   await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
   await panel(page).getByLabel("Confirm password").fill(OWNER.password);
-  await panel(page).getByRole("button", { name: "Continue" }).click();
+  await continueOwner(panel(page));
 }
 
 /** What the owner record on the server says now. */
@@ -294,7 +305,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await panel(page).getByLabel("Email").fill(OWNER.email);
     await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
     await panel(page).getByLabel("Confirm password").fill(OWNER.password);
-    await panel(page).getByRole("button", { name: "Continue" }).click();
+    await continueOwner(panel(page));
     await panel(page)
       .getByRole("button", { name: "Set up Touch ID" })
       .waitFor({ timeout: 150_000 });
@@ -617,7 +628,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await form.getByLabel("Password", { exact: true }).fill(OWNER.password);
       await form.getByLabel("Confirm password").fill(OWNER.password);
       await shots(page, "s12-b1-conv-filling");
-      await form.getByRole("button", { name: "Continue" }).click();
+      await continueOwner(form);
     });
 
     it("B1b Touch ID: offer, waiting, cancelled, then added", async () => {
