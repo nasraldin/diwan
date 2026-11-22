@@ -109,6 +109,31 @@ func (p *Postgres) initdbArgv(into string) []string {
 		"--pwfile=" + p.passwordFile(), "--encoding=UTF8", "--no-locale", "--no-instructions"}
 }
 
+// pinnedDir is where the pinned PostgreSQL build named name is unpacked; pgdist.Install puts its
+// programs in its bin folder.
+func (p *Postgres) pinnedDir(name string) string {
+	return filepath.Join(p.Layout.Postgres, "bin-"+pgdist.Version+"-"+name)
+}
+
+// StopLeftover stops, by signals only, a PostgreSQL that outlived the node on root (it outlives a
+// crash by design), and returns the ids it stopped. bin is the folder of its programs, as for
+// NewServices; empty is the pinned build under root. Only a process its record names, that still
+// is that process and runs exactly the postmaster the node starts, is signalled. Nothing under
+// root is run: a caller with more rights than whoever can write root (an installer or a service
+// run as an administrator) cannot be made to run a program planted there. On Windows only a kill
+// reaches another process; PostgreSQL recovers from it at its next start, as from a crash.
+func StopLeftover(ctx context.Context, root, bin string) []int32 {
+	p := &Postgres{Layout: NewLayout(root), bin: bin}
+	if p.bin == "" {
+		name, ok := pgdist.Archive()
+		if !ok {
+			return nil
+		}
+		p.bin = filepath.Join(p.pinnedDir(name), "bin")
+	}
+	return Reap(ctx, p.Layout.RunDir, "postgres", p.postmasterArgv(), postmasterSteps)
+}
+
 var postmasterSteps = []Step{{Signal: syscall.SIGINT, Wait: 15 * time.Second}, {Signal: syscall.SIGQUIT, Wait: 5 * time.Second}}
 
 // Start adopts a PostgreSQL still running from before (a restart or a crash of the node), or
@@ -196,7 +221,7 @@ func (p *Postgres) install(ctx context.Context) error {
 			return &Failure{Code: CodeBinaryMissing, Service: "postgres", Detail: "no PostgreSQL build for this system"}
 		}
 		var err error
-		if bin, err = pgdist.Install(ctx, filepath.Join(p.Layout.Postgres, "bin-"+pgdist.Version+"-"+name), p.Layout.Cache); err != nil {
+		if bin, err = pgdist.Install(ctx, p.pinnedDir(name), p.Layout.Cache); err != nil {
 			return &Failure{Code: CodeBinaryMissing, Service: "postgres", Detail: "cannot install PostgreSQL", Err: err}
 		}
 	}

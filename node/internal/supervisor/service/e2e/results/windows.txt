@@ -1,0 +1,113 @@
+machine:
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+BuildNumber    : 26300
+OSArchitecture : ARM 64-bit Processor
+
+install: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:50836",
+  "answers": true,
+  "status": "OK",
+  "version": "1.0.0",
+  "nodeId": "11a12f46c7b397e70b13709914bf7358",
+  "data": "C:\\ProgramData\\appnode\\data"
+}
+EXIT=0
+
+PASS install registers the service and the node answers
+
+after the restart:
+{
+  "service": "running",
+  "listen": "127.0.0.1:50836",
+  "answers": true,
+  "status": "OK",
+  "version": "1.0.0",
+  "nodeId": "11a12f46c7b397e70b13709914bf7358",
+  "data": "C:\\ProgramData\\appnode\\data"
+}
+EXIT=0
+
+PASS after a restart of the machine the API answers with no client open
+
+upgrade 2.0.0: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:50836",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "11a12f46c7b397e70b13709914bf7358",
+  "data": "C:\\ProgramData\\appnode\\data"
+}
+EXIT=0
+
+PASS upgrade to a second build keeps the data
+
+upgrade 3.0.0 (broken): exit 1
+{
+  "service": "running",
+  "listen": "127.0.0.1:50836",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "11a12f46c7b397e70b13709914bf7358",
+  "data": "C:\\ProgramData\\appnode\\data"
+}
+appnode.exe : appnode upgrade: service: 3.0.0-broken did not start (The service did not respond to the start or 
+control request in a timely fashion.): returned to the previous program
+At line:3 char:109
++ ... tderr.txt"; & "$env:ProgramFiles\appnode\appnode.exe" upgrade ./appno ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (appnode upgrade...revious program:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+EXIT=1
+status after:
+{
+  "service": "running",
+  "listen": "127.0.0.1:50836",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "11a12f46c7b397e70b13709914bf7358",
+  "data": "C:\\ProgramData\\appnode\\data"
+}
+EXIT=0
+
+PASS an upgrade that fails to start returns to the previous build
+
+uninstall: exit 0; status: {
+  "service": "not_installed",
+  "listen": "",
+  "answers": false,
+  "data": "C:\\ProgramData\\appnode\\data"
+}
+EXIT=0; data kept: yes
+
+PASS remove leaves the data
+
+install again: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:50652",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "11a12f46c7b397e70b13709914bf7358",
+  "data": "C:\\ProgramData\\appnode\\data"
+}
+EXIT=0
+
+PASS installing again finds the same data
+
+node killed: postgres=yes
+uninstall --purge: exit 0
+EXIT=0
+data left: no; postgres left: no
+
+PASS remove stops the PostgreSQL a killed node left
+
+PASS remove with purge removes the data

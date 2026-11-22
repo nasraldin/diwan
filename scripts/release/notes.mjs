@@ -12,7 +12,15 @@ if (!version || !repo || !dir) {
   console.error("usage: node scripts/release/notes.mjs <version> <owner/repo> <dir>");
   process.exit(2);
 }
-const order = ["macOS", "Windows", "Linux (AppImage)", "Linux (.deb)"];
+const order = [
+  "macOS",
+  "Windows",
+  "Linux (AppImage)",
+  "Linux (.deb)",
+  "Node (macOS)",
+  "Node (Windows)",
+  "Node (Linux)",
+];
 const assets = readdirSync(dir)
   .map(assetFor)
   .filter((asset) => asset !== null)

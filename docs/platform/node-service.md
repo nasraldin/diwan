@@ -32,6 +32,28 @@ On a personal installation the server and runner roles run in one process.
 | Upgrade | A new binary is verified, the node drains (pauses runs at checkpoints), migrates the database forward, and starts. A failed start returns to the previous binary; a forward migration is never reversed automatically, so a migration that cannot be undone needs a backup first and says so |
 | Remove | Stops and unregisters the service. Data is kept unless the user asks for it to be deleted |
 
+### How it is installed (DIW-970)
+
+`appnode install` copies the program into its own folder, apart from the data, writes the installation's configuration (`node.json`: the data folder and the API's address on 127.0.0.1), registers the service, starts it and waits until the node answers. `--bundle <folder>` copies archives (the pinned PostgreSQL build) into the data folder's cache, for a machine with no network.
+
+| | macOS | Linux | Windows |
+|---|---|---|---|
+| Service | A launchd agent of the user's session (`~/Library/LaunchAgents/local.appnode.plist`): started at login, started again only after a failure (`KeepAlive` `SuccessfulExit` false, so a stop holds), its process group left alone when it exits (`AbandonProcessGroup`) | A systemd user unit (`~/.config/systemd/user/appnode.service`), `Restart=on-failure`; lingering is turned on so it starts at boot with no one logged in; `KillMode=process`, so the unit's stop signals the node alone | A service of the service control manager, automatic start, restarted after a failure, running as its own virtual account `NT SERVICE\appnode` |
+| Program | `~/Library/Application Support/appnode/program` | `~/.local/share/appnode/program` | `%ProgramFiles%\appnode` |
+| Data | `~/Library/Application Support/appnode/data`, owner-only | `~/.local/share/appnode/data`, owner-only | `%ProgramData%\appnode\data`, an access list of its own: SYSTEM, the administrators and the service's account |
+
+**Folders it trusts:** the service runs programs from its program folder and from its data folder (PostgreSQL's programs are unpacked there), so whoever can write either could make the service run theirs. On Windows, `%ProgramData%\appnode` and its `data` folder are created already owned by the administrators with their protected access list, so no one can open them first; a folder that exists must be a plain folder (not a link or a junction) owned by SYSTEM, the administrators or the installing administrator, or `install` refuses it, because whoever owns a folder can change its access list. The program folder must pass the same check. On macOS and Linux both folders must be plain folders owned by the user and not writable by others. Commands that may have more rights than the service (`uninstall`, `upgrade`, `stop`, run by an administrator) never run a program found in the data folder: a PostgreSQL that outlived a crashed node is stopped by signalling the process the node recorded, once it is shown to still be the pinned postmaster on that data folder (on Windows a kill, which PostgreSQL recovers from at its next start).
+
+**Stopping what a crashed node left:** PostgreSQL outlives a crash of the node by design, so `upgrade` and `uninstall` stop one that is still running. They never run a program from the data folder (a command run as an administrator must not run what the service's account could have planted there): they signal only the process the node recorded, after checking it is still that process and runs the pinned postmaster on this data folder. On Windows, where only a kill reaches another process, the signal goes through PostgreSQL's own signal pipe (`\\.\pipe\pgsignal_<pid>`, what `pg_ctl` uses), opened for identification only (its server, run by the service's account, cannot act with the administrator's rights) and only when that pipe's server is the process identified, so it does a fast shutdown and its children exit with it; the command turns on the administrator's `SeDebugPrivilege` for itself, without which it cannot identify a process the service's account runs. The offline bundle is copied into the data folder's cache through the data folder itself, so a link or junction placed at the cache cannot send the copy elsewhere. A stop waits until the service manager reports the service stopped, not stop-pending, before the program is replaced or the service started again.
+
+**Scope (open decision 3, decided here):** the signed-in user on macOS and Linux, as proposed; on Windows the machine, because a Windows service cannot run as the signed-in user without keeping their password, and the service's own virtual account is the least it needs: never an administrator or SYSTEM (PostgreSQL refuses to run as an administrator anyway). An installation for the whole machine on macOS and Linux is not built yet.
+
+`KillMode=process` (Linux) and `AbandonProcessGroup` (macOS) keep a PostgreSQL started by the node running when the node crashes, so the restarted node adopts it ([supervisor](../../node/internal/supervisor/doc.go)); a stop asked for by the user or the service manager stops the node, which stops its services itself.
+
+`appnode upgrade <program>` runs the new program's `version`, stops the service, keeps the installed program as `appnode.previous`, puts the new one in place and starts it; the upgrade is done when the node answers with the new version. When it does not, the previous program is put back and started, and the command fails saying so. The data is never touched; the database is migrated forward by the new program as it starts. `appnode uninstall` stops and unregisters the service and removes the program; `--purge` also removes the data. `status`, `start` and `stop` ask the service manager and the node's API.
+
+**Not built yet:** the node verifies the signature of an upgrade's program (today it runs it); the release signs the macOS programs, and the node will check the signature before replacing itself. The API listens on 127.0.0.1 over TCP until the local socket of DIW-973.
+
 ## Reaching the node
 
 - **On the same machine:** a Unix domain socket or a Windows named pipe, protected by the operating system's permissions. The desktop shell, the Notch and the command line use it.
@@ -74,4 +96,4 @@ On a personal installation the server and runner roles run in one process.
 
 1. Whether Temporal runs inside the node on a personal installation: decided by DIW-949.
 2. Whether the event stream uses the schema's streaming method or stays on WebSocket: decided by DIW-950.
-3. The service's default scope on Windows and Linux (user or machine): proposed user; decided in DIW-970.
+3. The service's default scope on Windows and Linux (user or machine): decided in DIW-970 (22 November 2026): the user on Linux (and macOS), the machine on Windows, as its own virtual account; see *How it is installed*.
