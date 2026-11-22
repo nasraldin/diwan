@@ -23,7 +23,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Server
 
-- The Go node serves workspaces, the owner profile and today's usage (same behaviour as the TypeScript server's routes) ([#PR](https://github.com/nasraldin/diwan/pull/PR)).
+- The Go node serves workspaces, the owner profile and today's usage (same behaviour as the TypeScript server's routes) ([#107](https://github.com/nasraldin/diwan/pull/107)).
 - The server: its API, its PostgreSQL database, the event history and live updates ([#18](https://github.com/nasraldin/diwan/pull/18), [#58](https://github.com/nasraldin/diwan/pull/58)).
 - The owner account, sign-in and device sessions ([#24](https://github.com/nasraldin/diwan/pull/24)).
 - Running the server yourself with Docker Compose, reachable over Tailscale, with backups ([#30](https://github.com/nasraldin/diwan/pull/30), [#61](https://github.com/nasraldin/diwan/pull/61)).
