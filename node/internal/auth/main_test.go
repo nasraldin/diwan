@@ -181,8 +181,28 @@ func newEnvBefore(t *testing.T, before string, setup func(*pgx.Conn)) *env {
 	})
 	e := &env{pool: pool, clock: &clock{at: time.Date(2026, 11, 22, 9, 0, 0, 0, time.UTC)}, events: &events{}, streams: &streams{}}
 	sessions := &Sessions{DB: pool, Streams: e.streams, Now: e.clock.Now}
-	e.svc = &Service{DB: pool, Sessions: sessions, Events: e.events, Notify: notify{}}
+	e.svc = &Service{DB: pool, Sessions: sessions, Events: e.events, Notify: notify{}, SecondFactors: newTestFactors(t, testWebAuthn)}
 	return e
+}
+
+// The relying party the tests use (apps/server/test/server.ts).
+const (
+	testRPID   = "diwan.example.test"
+	testOrigin = "https://" + testRPID
+)
+
+var testWebAuthn = WebAuthnConfig{RPID: testRPID, RPName: "Diwan", Origins: []string{testOrigin}}
+
+// newTestFactors makes second factors under a random secret key.
+func newTestFactors(t *testing.T, cfg WebAuthnConfig) *SecondFactors {
+	t.Helper()
+	key := make([]byte, SecretKeyBytes)
+	_, _ = rand.Read(key)
+	f, err := NewSecondFactors(key, cfg, "Diwan")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f
 }
 
 const ownerPassword = "correct horse battery staple"
