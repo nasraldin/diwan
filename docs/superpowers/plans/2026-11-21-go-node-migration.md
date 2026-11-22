@@ -255,6 +255,8 @@ Fixed by DIW-952 (22 November 2026). The program folder is `node/cmd/appnode`, n
 - Field validation rules declared in the schema are enforced before a handler runs; a missing rule on a string field fails lint.
 - An OpenAPI document is produced as an output.
 
+**Outcome (22 November 2026):** `proto/` holds the schema (`app.system.v1.SystemService.GetHealth`, what `GET /v1/health` answers today), buf's configuration and protovalidate's `validate.proto` (vendored, pinned). `pnpm check:proto` (`scripts/proto/check.mjs`, in `pnpm verify` and CI's verify job) runs buf lint, buf breaking against `main`, and regenerates everything into a temporary folder to compare: Go into `node/internal/gen` (Connect v2), TypeScript into `packages/api-client` (`@diwan/api-client`), Swift into `packages/contracts/swift` (the messages in the `NodeAPI` target, which builds on every platform; the Connect client in `NodeAPIClient`, declared only on Apple platforms because connect-swift imports `os.log`), and `packages/api-client/openapi/api.openapi.yaml`. A test in `node/internal/api` fails for any string field without a rule, and the API's interceptor chain (protovalidate) refuses a request that breaks a rule before its handler runs. Every tool is pinned: buf and the Go plugins in `scripts/proto/go.mod`, protoc-gen-es in the package, the Swift plugins built from tags checked against their commits. Decision: Connect v2 for the node (the current major; same wire protocol as the DIW-950 evidence).
+
 ## DIW-954: Entities, events and validation keys in the schema
 
 **Outcome:** everything `packages/contracts` defines exists in the schema with proven parity. **Depends on:** DIW-953. **Size:** M. **Files:** `proto/`, parity tests beside it.

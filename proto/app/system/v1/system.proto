@@ -1,0 +1,47 @@
+// The node's system methods: what `GET /v1/health` answers today (apps/server/src/routes/system.ts).
+syntax = "proto3";
+
+package app.system.v1;
+
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/system/v1;systemv1";
+
+// Health and identity of the node. Public: no session is needed.
+service SystemService {
+  // Whether the node is up and its database migrated to what this build ships.
+  rpc GetHealth(GetHealthRequest) returns (GetHealthResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetHealthRequest {}
+
+message GetHealthResponse {
+  // OK when the database is up and migrated; UNAVAILABLE otherwise.
+  HealthStatus status = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  DatabaseState database = 2 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // The node's release, as `node --version` prints it.
+  string version = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+enum HealthStatus {
+  HEALTH_STATUS_UNSPECIFIED = 0;
+  HEALTH_STATUS_OK = 1;
+  HEALTH_STATUS_UNAVAILABLE = 2;
+}
+
+enum DatabaseState {
+  DATABASE_STATE_UNSPECIFIED = 0;
+  DATABASE_STATE_UP = 1;
+  DATABASE_STATE_DOWN = 2;
+}

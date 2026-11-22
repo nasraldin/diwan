@@ -1,0 +1,16 @@
+# The schema of ADR-0025: lint with buf's STANDARD rules, and refuse wire- or source-breaking
+# changes (FILE) against main. buf/validate is protovalidate's, vendored (buf/validate/README.md):
+# neither linted nor checked as ours. scripts/proto/check.mjs runs both checks in `pnpm verify`.
+version: v2
+modules:
+  - path: .
+lint:
+  use:
+    - STANDARD
+  ignore:
+    - buf/validate
+breaking:
+  use:
+    - FILE
+  ignore:
+    - buf/validate

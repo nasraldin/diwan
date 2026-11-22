@@ -1,0 +1,223 @@
+#!/usr/bin/env node
+// `pnpm check:proto` (DIW-953): the schema checks of `pnpm verify`, in order.
+//   1. buf lint (proto/buf.yaml).
+//   2. buf breaking against main, once main has a schema (a removed field or renumbered tag fails).
+//   3. Every generated file is what the schema generates now: Go (node/internal/gen), TypeScript
+//      (packages/api-client/src/gen), Swift (packages/contracts/swift/Sources/NodeAPI/Generated, and
+//      the Connect client in Sources/NodeAPIClient/Generated)
+//      and the OpenAPI document (packages/api-client/openapi). A stale one fails.
+// `pnpm proto` (`--write`) regenerates them instead of comparing.
+//
+// Every tool is pinned: buf and the Go plugins in scripts/proto/go.mod (built with the pinned
+// Go), protoc-gen-es in packages/api-client, and the Swift plugins built from the tags below,
+// checked against the tags' commits. The rules of the schema itself (every string field has a
+// validation rule) are a Go test: node/internal/api/schema_test.go.
+import { spawnSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const tools = join(root, "scripts", "proto");
+
+/** Generated folders, relative to the repository; nothing else may be written into them. */
+export const GENERATED = [
+  "node/internal/gen",
+  "packages/api-client/src/gen",
+  "packages/api-client/openapi",
+  "packages/contracts/swift/Sources/NodeAPI/Generated",
+  "packages/contracts/swift/Sources/NodeAPIClient/Generated",
+];
+
+/** The Swift plugins: a tag and the commit it must be. */
+export const SWIFT_PLUGINS = [
+  {
+    repo: "https://github.com/apple/swift-protobuf.git",
+    tag: "1.41.0",
+    commit: "fed2f76413026cb0ae90999a8c9116949dfe6aa6",
+    product: "protoc-gen-swift",
+  },
+  {
+    repo: "https://github.com/connectrpc/connect-swift.git",
+    tag: "1.2.3",
+    commit: "ed56816fe90ab872566f09ed73e28ae078057e3d",
+    product: "protoc-gen-connect-swift",
+  },
+];
+
+const GO_TOOLS = [
+  "github.com/bufbuild/buf/cmd/buf",
+  "google.golang.org/protobuf/cmd/protoc-gen-go",
+  "connectrpc.com/connect/v2/cmd/protoc-gen-connect-go",
+  "connectrpc.com/protoc-gen-connect-openapi",
+];
+
+// The pinned Go only, and no go.work.
+const goEnv = { ...process.env, GOTOOLCHAIN: "local", GOWORK: "off" };
+
+function run(command, args, options = {}) {
+  const result = spawnSync(command, args, {
+    cwd: options.cwd ?? root,
+    env: options.env ?? goEnv,
+    encoding: "utf8",
+    stdio: options.capture ? ["ignore", "pipe", "pipe"] : "inherit",
+  });
+  if (result.error) throw new Error(`${command}: ${result.error.message}`);
+  return result;
+}
+
+function fail(step, detail) {
+  if (detail) console.error(detail);
+  console.error(`proto check failed: ${step}`);
+  process.exit(1);
+}
+
+/** Builds the pinned plugins into bin (Swift ones once per tag, kept in cache). */
+function buildTools(bin, cache) {
+  mkdirSync(bin, { recursive: true });
+  if (run("go", ["build", "-o", bin + "/", ...GO_TOOLS], { cwd: tools }).status !== 0) {
+    fail("building buf and the Go plugins");
+  }
+  for (const plugin of SWIFT_PLUGINS) {
+    const built = join(cache, `${plugin.product}-${plugin.tag}`);
+    if (!existsSync(built)) {
+      const src = join(cache, "src", `${plugin.product}-${plugin.tag}`);
+      rmSync(src, { recursive: true, force: true });
+      const clone = run("git", [
+        "-c",
+        "advice.detachedHead=false",
+        "clone",
+        "--quiet",
+        "--depth",
+        "1",
+        "--branch",
+        plugin.tag,
+        plugin.repo,
+        src,
+      ]);
+      if (clone.status !== 0) fail(`fetching ${plugin.repo} ${plugin.tag}`);
+      const head = run("git", ["-C", src, "rev-parse", "HEAD"], { capture: true }).stdout.trim();
+      if (head !== plugin.commit)
+        fail(`${plugin.repo} tag ${plugin.tag} is ${head}, not ${plugin.commit}`);
+      if (
+        run("swift", ["build", "-c", "release", "--package-path", src, "--product", plugin.product])
+          .status !== 0
+      ) {
+        fail(`building ${plugin.product} (needs a Swift toolchain)`);
+      }
+      const binPath = run(
+        "swift",
+        ["build", "-c", "release", "--package-path", src, "--show-bin-path"],
+        {
+          capture: true,
+        },
+      ).stdout.trim();
+      mkdirSync(cache, { recursive: true });
+      cpSync(join(binPath, plugin.product), built);
+    }
+    cpSync(built, join(bin, plugin.product));
+  }
+  const es = join(root, "packages", "api-client", "node_modules", ".bin", "protoc-gen-es");
+  if (!existsSync(es)) fail("protoc-gen-es is missing: run pnpm install");
+  return `${bin}:${dirname(es)}:${process.env.PATH ?? ""}`;
+}
+
+/** Whether main (fetched if this checkout lacks it) already has a schema to compare with. */
+function mainRef() {
+  const has = (ref) =>
+    run("git", ["cat-file", "-e", `${ref}:proto/buf.yaml`], { capture: true }).status === 0;
+  if (has("origin/main")) return "origin/main";
+  // CI checks out two commits only; fetch main's tip for the comparison.
+  run("git", ["fetch", "--quiet", "--depth=1", "origin", "main"], { capture: true });
+  return has("FETCH_HEAD") ? "FETCH_HEAD" : null;
+}
+
+/** Every file under dir, relative to it. */
+function files(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(dir, join(entry.parentPath, entry.name)))
+    .sort();
+}
+
+/** The differences between the committed generated folders and freshly generated ones. */
+export function staleFiles(committedRoot, freshRoot) {
+  const stale = [];
+  for (const folder of GENERATED) {
+    const committed = files(join(committedRoot, folder));
+    const fresh = files(join(freshRoot, folder));
+    for (const name of new Set([...committed, ...fresh])) {
+      const a = join(committedRoot, folder, name);
+      const b = join(freshRoot, folder, name);
+      if (!existsSync(a) || !existsSync(b) || !readFileSync(a).equals(readFileSync(b))) {
+        stale.push(join(folder, name));
+      }
+    }
+  }
+  return stale;
+}
+
+function generate(path, out) {
+  const env = { ...goEnv, PATH: path };
+  const steps = [
+    ["generate", "proto", "--template", "proto/buf.gen.yaml"],
+    ["generate", "proto", "--template", "proto/buf.gen.node.yaml", "--exclude-path", "proto/buf"],
+  ];
+  for (const args of steps) {
+    const withOut = out ? [...args, "--output", out] : args;
+    if (run("buf", withOut, { env }).status !== 0) fail(`buf ${args.join(" ")}`);
+  }
+}
+
+function main() {
+  const write = process.argv.includes("--write");
+  const work = mkdtempSync(join(tmpdir(), "proto-check-"));
+  try {
+    const cache = join(root, ".cache", "proto-tools");
+    const path = buildTools(join(work, "bin"), cache);
+    const env = { ...goEnv, PATH: path };
+
+    console.log("proto check: lint");
+    if (run("buf", ["lint", "proto"], { env }).status !== 0) fail("lint");
+
+    console.log("proto check: breaking changes against main");
+    const ref = mainRef();
+    if (ref === null) {
+      console.log("proto check: main has no schema yet; nothing to compare");
+    } else if (
+      run("buf", ["breaking", "proto", "--against", `.git#ref=${ref},subdir=proto`], { env })
+        .status !== 0
+    ) {
+      fail("breaking change against main");
+    }
+
+    if (write) {
+      for (const folder of GENERATED) rmSync(join(root, folder), { recursive: true, force: true });
+      generate(path, null);
+      console.log("proto: generated");
+      return;
+    }
+    console.log("proto check: generated code is current");
+    const fresh = join(work, "fresh");
+    generate(path, fresh);
+    const stale = staleFiles(root, fresh);
+    if (stale.length > 0) {
+      fail("generated code is stale", `${stale.join("\n")}\nRun pnpm proto and commit the result.`);
+    }
+    console.log("proto check passed");
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

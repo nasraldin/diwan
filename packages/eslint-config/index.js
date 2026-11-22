@@ -20,8 +20,13 @@ export default defineConfig(
     "**/dist/",
     "**/coverage/",
     "**/.turbo/",
+    // SwiftPM build folders (dependency checkouts with their own JavaScript).
+    "**/.build/",
     // Runs inside Figma's plugin sandbox (top-level await and return), not in Node.
     "packages/tokens/figma/",
+    // Generated from proto/ by protoc-gen-es (pnpm proto); `pnpm check:proto` keeps it exactly
+    // what the schema generates, so it is not linted as hand-written code.
+    "packages/api-client/src/gen/",
   ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,

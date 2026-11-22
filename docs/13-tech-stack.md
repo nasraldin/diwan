@@ -10,6 +10,7 @@ This table includes both implemented and planned technology choices. Installed d
 |---|---|---|
 | Language | **TypeScript** everywhere except iOS | The agent ecosystem (Claude Agent SDK, Codex SDK, opencode, MCP SDK, node-pty, xterm.js) is TypeScript-first — ADR-0001 |
 | Node (target, being built) | **Go 1.27.4** (`.go-version`), one module in `node/`; lint **golangci-lint 2.15.0**, vulnerabilities **govulncheck 1.10.0**, both run with `go run` at the version pinned in `scripts/go/check.mjs`; tests with the race detector. Server, runner and command line move here as each is ported | ADR-0023, ADR-0024; DIW-952 |
+| Contract (target, being built) | **Protocol Buffers** in `proto/`, checked by **buf 1.74.0** (lint `STANDARD`, breaking changes `FILE` against main) and validated by **protovalidate** (rules declared in the schema; `buf.build/go/protovalidate` 1.4.1 behind `connectrpc.com/validate` 0.9.0 on the server). Served with **Connect v2.0.2** (Go). Generated and committed: Go (`node/internal/gen`), TypeScript (`@diwan/api-client`: protobuf-es 2.17.0, connect-es 2.3.0), Swift (in `packages/contracts/swift`: the messages in `NodeAPI`, swift-protobuf 1.41.0, built on every platform; the Connect client in `NodeAPIClient`, connect-swift 1.2.3, Apple platforms only) and an OpenAPI 3.1 document (protoc-gen-connect-openapi 0.30.0). `pnpm proto` regenerates; `pnpm check:proto` fails on a stale file. Tools pinned in `scripts/proto/go.mod` | ADR-0025; DIW-950 (Connect on every client), DIW-953. Connect v2 rather than v1: the current major since 7 October 2026, the same wire protocol the DIW-950 spike measured, and the one the validation interceptor is built on |
 | Runtime | **Node.js LTS** | Best compatibility with node-pty and agent SDKs |
 | Monorepo | **pnpm + Turborepo** | Shared contracts across server, runner, desktop, web |
 | API | **Fastify + Zod**, OpenAPI generated | Fast, mature; one schema source |
@@ -59,7 +60,8 @@ diwan/
 │  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project; DIW-303)
 │  └─ android/         # Kotlin + Compose app (Phase 6, on hold)
 ├─ packages/
-│  ├─ contracts/       # Zod schemas: entities, events, settings, actions → OpenAPI (+ swift/ DiwanAPI client)
+│  ├─ contracts/       # Zod schemas: entities, events, settings, actions → OpenAPI (+ swift/ DiwanAPI client, and NodeAPI/NodeAPIClient generated from proto/)
+│  ├─ api-client/      # The TypeScript client generated from proto/, and its OpenAPI document (DIW-953)
 │  ├─ policy/          # Policy engine (pure TS)
 │  ├─ adapters/        # claude-code, codex, opencode, gemini-cli, pty-generic
 │  ├─ codehosts/       # github, gitlab, local (CodeHost interface)
@@ -71,7 +73,7 @@ diwan/
 │  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
 │  └─ skills/          # Built-in Diwan skills (DIW-501)
 ├─ node/               # The Go node: cmd/appnode and internal/<area> (DIW-952; migration plan layout)
-├─ proto/              # The Protocol Buffers contract (DIW-953)
+├─ proto/              # The Protocol Buffers contract: buf.yaml, generation templates, app/<area>/v1 (DIW-953)
 ├─ brand/              # Logo SVG/PNG
 ├─ deploy/             # docker-compose.yaml, server Dockerfile, Temporal config, backups (deploy/README.md)
 └─ docs/

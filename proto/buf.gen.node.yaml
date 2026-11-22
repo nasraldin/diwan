@@ -1,0 +1,29 @@
+# Output paths are relative to the repository root, where scripts/proto/check.mjs runs buf.
+# Go, Swift and the OpenAPI document: our files only (`--exclude-path buf`). Go takes
+# buf/validate from protovalidate's own Go module, which registers it; a second copy would
+# panic at start-up. The plugins are pinned and put on PATH by scripts/proto/check.mjs.
+version: v2
+plugins:
+  - local: protoc-gen-go
+    out: node/internal/gen
+    opt: paths=source_relative
+  - local: protoc-gen-connect-go
+    out: node/internal/gen
+    opt: paths=source_relative
+  - local: protoc-gen-swift
+    out: packages/contracts/swift/Sources/NodeAPI/Generated
+    opt: Visibility=Public
+  # The Connect client goes in its own target: connect-swift builds on Apple platforms only,
+  # and the messages (NodeAPI) must build everywhere, including the Linux CI job.
+  - local: protoc-gen-connect-swift
+    out: packages/contracts/swift/Sources/NodeAPIClient/Generated
+    opt:
+      - Visibility=Public
+      - ExtraModuleImports=NodeAPI
+      - GenerateAsyncMethods=true
+      - GenerateCallbackMethods=false
+  - local: protoc-gen-connect-openapi
+    out: packages/api-client/openapi
+    strategy: all
+    opt:
+      - path=api.openapi.yaml
