@@ -24,5 +24,5 @@ Branch `feat/DIW-959-event-log`. Worktree `/Users/nasr/Sources/diwan-959-events`
 
 ## Next
 
-- Open / watch the PR; green CI; Sonar when configured.
+- Watch [PR #108](https://github.com/nasraldin/diwan/pull/108); green CI; Sonar when configured.
 - Before merge: remove this `HANDOFF.md` (`chore(DIW-959): remove HANDOFF.md before merge`).
