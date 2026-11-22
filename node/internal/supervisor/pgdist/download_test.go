@@ -1,4 +1,4 @@
-package pgtest
+package pgdist
 
 import (
 	"net/http"
