@@ -751,6 +751,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.devices.v1.RevokeDeviceResponse'
+  /app.events.v1.EventService/ListEvents:
+    post:
+      tags:
+        - app.events.v1.EventService
+      summary: ListEvents
+      description: |-
+        Events after `after`, oldest first: for clients that cannot keep a stream open (iOS in the
+         background). `after` past the end of the log (the database was restored or reset) is refused
+         with cursor_ahead: read again from 0.
+      operationId: app.events.v1.EventService.ListEvents
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.events.v1.ListEventsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.events.v1.ListEventsResponse'
   /app.people.v1.PeopleService/AcceptInvitation:
     post:
       tags:
@@ -4874,6 +4916,122 @@ components:
           minLength: 1
       title: WorkspaceCodeHostDefaults
       additionalProperties: false
+    app.events.v1.CaughtUp:
+      type: object
+      properties:
+        lastSeq:
+          type: string
+          title: last_seq
+          format: int64
+          description: |
+            int64.gte = 0
+      title: CaughtUp
+      additionalProperties: false
+      description: Every event up to `last_seq` has been sent; what follows is live.
+    app.events.v1.Heartbeat:
+      type: object
+      properties:
+        lastSeq:
+          type: string
+          title: last_seq
+          format: int64
+          description: |
+            int64.gte = 0
+      title: Heartbeat
+      additionalProperties: false
+      description: Sent while the log is quiet. `last_seq` is the last seq this stream has sent.
+    app.events.v1.ListEventsRequest:
+      type: object
+      properties:
+        after:
+          type: string
+          title: after
+          format: int64
+          description: |
+            The last seq the client has seen; 0 for the start of the log.
+            int64.gte = 0
+        limit:
+          type:
+            - integer
+            - "null"
+          title: limit
+          maximum: 500
+          minimum: 1
+          format: int32
+          description: At most this many events; 100 when unset.
+      title: ListEventsRequest
+      additionalProperties: false
+    app.events.v1.ListEventsResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.DomainEvent'
+          title: events
+        lastSeq:
+          type: string
+          title: last_seq
+          format: int64
+          description: |
+            The seq of the last event in this page, or `after` when it is empty: pass it as `after` next.
+            int64.gte = 0
+        hasMore:
+          type: boolean
+          title: has_more
+          description: 'More events follow: read again straight away.'
+      title: ListEventsResponse
+      additionalProperties: false
+      description: A page of the event log, oldest first (packages/contracts EventPage).
+    app.events.v1.StreamEventsRequest:
+      type: object
+      properties:
+        after:
+          type: string
+          title: after
+          format: int64
+          description: |
+            The last seq the client has received; 0 for the start of the log.
+            int64.gte = 0
+      title: StreamEventsRequest
+      additionalProperties: false
+    app.events.v1.StreamEventsResponse:
+      type: object
+      not:
+        anyOf:
+          - required:
+              - event
+              - caughtUp
+          - required:
+              - event
+              - heartbeat
+          - required:
+              - caughtUp
+              - heartbeat
+          - not:
+              anyOf:
+                - required:
+                    - event
+                - required:
+                    - caughtUp
+                - required:
+                    - heartbeat
+      properties:
+        event:
+          title: event
+          $ref: '#/components/schemas/app.domain.v1.DomainEvent'
+        caughtUp:
+          title: caught_up
+          $ref: '#/components/schemas/app.events.v1.CaughtUp'
+        heartbeat:
+          title: heartbeat
+          $ref: '#/components/schemas/app.events.v1.Heartbeat'
+      title: StreamEventsResponse
+      additionalProperties: false
+      description: |-
+        One message of the stream (packages/contracts EventStreamFrame, plus the heartbeat).
+
+        Exactly one of `event`, `caughtUp`, `heartbeat` must be set.
     app.identity.v1.Membership:
       type: object
       not:
@@ -5305,6 +5463,7 @@ security: []
 tags:
   - name: app.auth.v1.AuthService
   - name: app.devices.v1.DeviceService
+  - name: app.events.v1.EventService
   - name: app.people.v1.PeopleService
   - name: app.system.v1.SystemService
     description: 'Health and identity of the node. Public: no session is needed.'

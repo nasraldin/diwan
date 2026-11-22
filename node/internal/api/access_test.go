@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"net/http"
@@ -85,7 +86,11 @@ func TestAnUnauthenticatedCallToAnyMethodButThePublicOnesIsRefused(t *testing.T)
 		}
 		path := "/" + string(m.Parent().FullName()) + "/" + string(m.Name())
 		for _, token := range []string{"", "Bearer not-a-token", "Bearer da_" + strings.Repeat("x", 43)} {
-			refusedWithout(t, n, path, token)
+			if m.IsStreamingServer() {
+				streamRefusedWithout(t, n, path, token)
+			} else {
+				refusedWithout(t, n, path, token)
+			}
 		}
 		refused++
 	}
@@ -135,6 +140,29 @@ func TestWithNoAuthenticatorOnlyPublicMethodsAnswer(t *testing.T) {
 
 // refusedWithout checks one call to path with only the given Authorization header is a 401
 // CodeUnauthorized with the Bearer challenge.
+// streamRefusedWithout is refusedWithout for a server-streaming method: the Connect protocol
+// answers a stream with 200 and ends it with the error (an end-of-stream message, flag 2), which
+// carries the code, with the Bearer challenge in the response headers.
+func streamRefusedWithout(t *testing.T, n *node, path, authorization string) {
+	t.Helper()
+	envelope := append([]byte{0, 0, 0, 0, 2}, "{}"...)
+	req, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, n.url+path, bytes.NewReader(envelope))
+	req.Header.Set("Content-Type", "application/connect+json")
+	if authorization != "" {
+		req.Header.Set("Authorization", authorization)
+	}
+	resp, err := n.http.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || resp.Header.Get("WWW-Authenticate") != "Bearer" || len(body) < 5 || body[0]&2 == 0 ||
+		!strings.Contains(string(body), `"unauthenticated"`) || !strings.Contains(string(body), `"`+CodeUnauthorized+`"`) {
+		t.Errorf("%s with %q: %d %q", path, authorization, resp.StatusCode, body)
+	}
+}
+
 func refusedWithout(t *testing.T, n *node, path, authorization string) {
 	t.Helper()
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, n.url+path, strings.NewReader("{}"))

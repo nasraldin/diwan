@@ -12,6 +12,7 @@ import (
 	"node/internal/auth"
 	"node/internal/gen/app/auth/v1/authv1connect"
 	"node/internal/gen/app/devices/v1/devicesv1connect"
+	"node/internal/gen/app/events/v1/eventsv1connect"
 	"node/internal/gen/app/people/v1/peoplev1connect"
 	"node/internal/gen/app/system/v1/systemv1connect"
 )
@@ -38,6 +39,8 @@ type Services struct {
 	// Devices and People are served when set.
 	Devices *DeviceServer
 	People  *PeopleServer
+	// Events is the event log and its stream (DIW-959), served when set.
+	Events *EventServer
 }
 
 // Options build the whole API.
@@ -78,6 +81,9 @@ func New(o Options) http.Handler {
 	}
 	if o.Services.People != nil {
 		peoplev1connect.RegisterPeopleServiceHandler(server, o.Services.People)
+	}
+	if o.Services.Events != nil {
+		eventsv1connect.RegisterEventServiceHandler(server, o.Services.Events)
 	}
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, server, connecthttp.WithGRPC(), connecthttp.WithGRPCWeb())
