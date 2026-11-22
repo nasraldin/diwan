@@ -3,6 +3,7 @@ syntax = "proto3";
 
 package app.system.v1;
 
+import "app/options/v1/access.proto";
 import "buf/validate/validate.proto";
 
 option go_package = "node/internal/gen/app/system/v1;systemv1";
@@ -12,6 +13,7 @@ service SystemService {
   // Whether the node is up and its database migrated to what this build ships.
   rpc GetHealth(GetHealthRequest) returns (GetHealthResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (app.options.v1.access) = {kind: ACCESS_KIND_PUBLIC};
   }
 }
 

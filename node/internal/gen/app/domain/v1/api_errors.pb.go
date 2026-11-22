@@ -86,7 +86,7 @@ type ApiError struct {
 	Code  string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
 	// Set when code is bad_request
 	Issues []*ApiIssue `protobuf:"bytes,2,rep,name=issues,proto3" json:"issues,omitempty"`
-	// Set for too_many_attempts or challenge_rate_limited: seconds until retry is allowed
+	// Set for too_many_attempts, challenge_rate_limited or rate_limited: seconds until retry is allowed
 	RetryAfterSeconds *float64 `protobuf:"fixed64,3,opt,name=retry_after_seconds,json=retryAfterSeconds,proto3,oneof" json:"retry_after_seconds,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
@@ -150,10 +150,11 @@ const file_app_domain_v1_api_errors_proto_rawDesc = "" +
 	"\x1eapp/domain/v1/api_errors.proto\x12\rapp.domain.v1\x1a\x1bbuf/validate/validate.proto\x1a\x19app/options/v1/json.proto\"m\n" +
 	"\bApiIssue\x12\"\n" +
 	"\x04path\x18\x01 \x03(\tB\x0e\xbaH\v\x92\x01\b\"\x06r\x04\x18\x80\x80@R\x04path\x12=\n" +
-	"\amessage\x18\x02 \x01(\tB#\xbaH r\x1e2\x1c^validation\\.[A-Za-z0-9_.]+$R\amessage\"\x93\x05\n" +
-	"\bApiError\x12\xb2\x03\n" +
-	"\x04code\x18\x01 \x01(\tB\x9d\x03\xbaH\x99\x03r\x96\x03R\vbad_requestR\tforbiddenR\tnot_foundR\fcursor_aheadR\vunavailableR\binternalR\funauthorizedR\x0esession_lockedR\fowner_existsR\x11too_many_attemptsR\x16challenge_rate_limitedR\rtotp_requiredR\x13setup_code_requiredR\n" +
-	"no_passkeyR\x0freauth_requiredR\x10two_step_enabledR\x12enrollment_invalidR\x12runner_unavailableR\vrun_refusedR\x0erun_not_activeR\x12run_already_pausedR\x0erun_not_pausedR\x12run_still_stoppingR\x13run_machine_removedR\x10workspace_existsR\x04code\x12/\n" +
+	"\amessage\x18\x02 \x01(\tB#\xbaH r\x1e2\x1c^validation\\.[A-Za-z0-9_.]+$R\amessage\"\xd1\x05\n" +
+	"\bApiError\x12\xf0\x03\n" +
+	"\x04code\x18\x01 \x01(\tB\xdb\x03\xbaH\xd7\x03r\xd4\x03R\vbad_requestR\tforbiddenR\tnot_foundR\fcursor_aheadR\vunavailableR\binternalR\funauthorizedR\x0esession_lockedR\fowner_existsR\x11too_many_attemptsR\x16challenge_rate_limitedR\rtotp_requiredR\x13setup_code_requiredR\n" +
+	"no_passkeyR\x0freauth_requiredR\x10two_step_enabledR\x12enrollment_invalidR\x12runner_unavailableR\vrun_refusedR\x0erun_not_activeR\x12run_already_pausedR\x0erun_not_pausedR\x12run_still_stoppingR\x13run_machine_removedR\x10workspace_existsR\n" +
+	"last_ownerR\raddress_takenR\x13invitation_unusableR\frate_limitedR\x04code\x12/\n" +
 	"\x06issues\x18\x02 \x03(\v2\x17.app.domain.v1.ApiIssueR\x06issues\x12\x88\x01\n" +
 	"\x13retry_after_seconds\x18\x03 \x01(\x01BS\xbaHJ\xba\x01<\n" +
 	"\ainteger\x12\x16must be a whole number\x1a\x19this == double(int(this))\x12\t!\x00\x00\x00\x00\x00\x00\x00\x00\xc2\xf3\x18\x02\b\x01H\x00R\x11retryAfterSeconds\x88\x01\x01B\x16\n" +

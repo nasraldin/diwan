@@ -23,3 +23,6 @@ export * from "./gen/app/domain/v1/workspace_pb.js";
 export * from "./gen/app/identity/v1/identity_pb.js";
 export * from "./gen/app/system/v1/system_pb.js";
 export { fromContractJson, toContractJson } from "./contract-json.js";
+export * as auth from "./gen/app/auth/v1/auth_pb.js";
+export * as devices from "./gen/app/devices/v1/devices_pb.js";
+export * as people from "./gen/app/people/v1/people_pb.js";

@@ -1,0 +1,34 @@
+// Who may call a method (DIW-958). Every method of the schema declares it; a test in
+// node/internal/api fails for a method that does not, and the API refuses such a method to everyone.
+syntax = "proto3";
+
+package app.options.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "node/internal/gen/app/options/v1;optionsv1";
+
+// What a method needs from its caller's session (apps/server/src/auth/hook.ts, `RouteAuth`).
+enum AccessKind {
+  ACCESS_KIND_UNSPECIFIED = 0;
+  // Anyone: no session needed.
+  ACCESS_KIND_PUBLIC = 1;
+  // A live session, locked or not.
+  ACCESS_KIND_SESSION = 2;
+  // A live, unlocked session.
+  ACCESS_KIND_OWNER = 3;
+}
+
+// The access rule of one method.
+message Access {
+  AccessKind kind = 1;
+  // The method changes sign-in credentials: it also needs a sign-in or unlock in the last ten
+  // minutes (`STEP_UP_OPERATIONS`).
+  bool step_up = 2;
+  // Calls to this method count against the per-address limit for unauthenticated sign-in work.
+  bool rate_limited = 3;
+}
+
+extend google.protobuf.MethodOptions {
+  Access access = 51001;
+}

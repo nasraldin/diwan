@@ -1,33 +1,93 @@
 package api
 
 import (
+	"log/slog"
 	"net/http"
+	"time"
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
 	"connectrpc.com/validate"
 
+	"node/internal/auth"
+	"node/internal/gen/app/auth/v1/authv1connect"
+	"node/internal/gen/app/devices/v1/devicesv1connect"
+	"node/internal/gen/app/people/v1/peoplev1connect"
 	"node/internal/gen/app/system/v1/systemv1connect"
 )
 
-// Interceptors are what every method of the node's API runs behind, in order. The first checks
-// the request against the validation rules declared in the schema (protovalidate) and refuses it
-// with InvalidArgument, and the rule's details, before the handler runs (ADR-0025 point 7).
-func Interceptors() []connect.ServerInterceptor {
-	return []connect.ServerInterceptor{validate.NewServerInterceptor()}
+// Interceptors are what every method of the node's API runs behind, in order: errors leave as
+// Problems; the method's access rule and the per-address limit; then the request is checked
+// against the validation rules declared in the schema (protovalidate), refused with
+// InvalidArgument and its issues before the handler runs (ADR-0025 point 7).
+func Interceptors(log *slog.Logger, authn Authenticator, limits *RateLimiter) []connect.ServerInterceptor {
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	now := time.Now
+	if authn != nil {
+		now = authn.Now
+	}
+	return []connect.ServerInterceptor{errorsInterceptor(log, now), accessInterceptor(authn, limits), validate.NewServerInterceptor()}
 }
 
 // Services are the implementations the node serves.
 type Services struct {
-	System systemv1connect.SystemServiceHandler
+	System *System
+	Auth   *AuthServer
+	// Devices and People are served when set.
+	Devices *DeviceServer
+	People  *PeopleServer
 }
 
-// NewHandler is the node's API: every service on one Connect server, behind Interceptors, served
-// for the Connect protocol, gRPC and gRPC-Web.
-func NewHandler(s Services) http.Handler {
-	server := connect.NewServer(Interceptors()...)
-	systemv1connect.RegisterSystemServiceHandler(server, s.System)
+// Options build the whole API.
+type Options struct {
+	Services Services
+	// Authn finds sessions; nil serves public methods only.
+	Authn  Authenticator
+	Guard  GuardOptions
+	Limits *RateLimiter
+	Log    *slog.Logger
+}
+
+// DefaultLimits are the per-address limits for unauthenticated sign-in work: ten at once, then
+// one every six seconds (ten a minute).
+func DefaultLimits(now func() time.Time) *RateLimiter {
+	return &RateLimiter{Burst: 10, Every: 6 * time.Second, Now: now}
+}
+
+// NewAuthenticator is the Authenticator over the node's sessions.
+func NewAuthenticator(a *auth.Service) Authenticator { return sessionAuthenticator{auth: a} }
+
+// New is the node's API as one http.Handler: the guard (origin and host), the health route, and
+// every service on one Connect server for the Connect protocol, gRPC and gRPC-Web.
+func New(o Options) http.Handler {
+	log := o.Log
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	server := connect.NewServer(Interceptors(log, o.Authn, o.Limits)...)
+	if o.Services.System != nil {
+		systemv1connect.RegisterSystemServiceHandler(server, o.Services.System)
+	}
+	if o.Services.Auth != nil {
+		authv1connect.RegisterAuthServiceHandler(server, o.Services.Auth)
+	}
+	if o.Services.Devices != nil {
+		devicesv1connect.RegisterDeviceServiceHandler(server, o.Services.Devices)
+	}
+	if o.Services.People != nil {
+		peoplev1connect.RegisterPeopleServiceHandler(server, o.Services.People)
+	}
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, server, connecthttp.WithGRPC(), connecthttp.WithGRPCWeb())
-	return mux
+	if o.Services.System != nil {
+		mux.Handle(HealthPath, healthHandler(o.Services.System))
+	}
+	return Guard(mux, o.Guard, log)
+}
+
+// NewHandler is New with SystemService only, open to loopback callers (kept for DIW-953's tests).
+func NewHandler(s Services) http.Handler {
+	return New(Options{Services: s, Guard: GuardOptions{Listen: "127.0.0.1"}})
 }
