@@ -5614,19 +5614,6 @@ components:
         - HEALTH_STATUS_UNSPECIFIED
         - HEALTH_STATUS_OK
         - HEALTH_STATUS_UNAVAILABLE
-    connect-protocol-version:
-      type: number
-      examples:
-        - 1
-      title: Connect-Protocol-Version
-      description: Define the version of the Connect protocol
-      const: 1
-    connect-timeout-header:
-      type: number
-      examples:
-        - 1000
-      title: Connect-Timeout-Ms
-      description: Define the timeout, in ms
     app.usage.v1.GetUsageRequest:
       type: object
       properties:
