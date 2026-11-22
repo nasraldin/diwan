@@ -4,6 +4,474 @@ info:
   description: API documentation for API
   version: 1.0.0
 paths:
+  /app.auth.v1.AuthService/CreateFirstAccount:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: CreateFirstAccount
+      description: Makes the first account, the Owner, and signs in its first device.
+      operationId: app.auth.v1.AuthService.CreateFirstAccount
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.CreateFirstAccountRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.CreateFirstAccountResponse'
+  /app.auth.v1.AuthService/GetAuthStatus:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: GetAuthStatus
+      description: Whether the first account exists, and whether creating it needs the setup code.
+      operationId: app.auth.v1.AuthService.GetAuthStatus
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.GetAuthStatusRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.GetAuthStatusResponse'
+  /app.auth.v1.AuthService/Refresh:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: Refresh
+      description: Exchanges a refresh token for a new token pair.
+      operationId: app.auth.v1.AuthService.Refresh
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.RefreshRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.RefreshResponse'
+  /app.auth.v1.AuthService/SignInWithPassword:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: SignInWithPassword
+      description: Signs a device in with a password.
+      operationId: app.auth.v1.AuthService.SignInWithPassword
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.SignInWithPasswordRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.SignInWithPasswordResponse'
+  /app.auth.v1.AuthService/SignOut:
+    post:
+      tags:
+        - app.auth.v1.AuthService
+      summary: SignOut
+      description: Ends the caller's session.
+      operationId: app.auth.v1.AuthService.SignOut
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.auth.v1.SignOutRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.auth.v1.SignOutResponse'
+  /app.devices.v1.DeviceService/ConfirmDevice:
+    post:
+      tags:
+        - app.devices.v1.DeviceService
+      summary: ConfirmDevice
+      description: '"It was me": the device''s own person confirms a new device.'
+      operationId: app.devices.v1.DeviceService.ConfirmDevice
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.devices.v1.ConfirmDeviceRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.devices.v1.ConfirmDeviceResponse'
+  /app.devices.v1.DeviceService/ListDevices:
+    post:
+      tags:
+        - app.devices.v1.DeviceService
+      summary: ListDevices
+      description: The caller's devices; an Owner or Admin sees everyone's.
+      operationId: app.devices.v1.DeviceService.ListDevices
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.devices.v1.ListDevicesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.devices.v1.ListDevicesResponse'
+  /app.devices.v1.DeviceService/RevokeDevice:
+    post:
+      tags:
+        - app.devices.v1.DeviceService
+      summary: RevokeDevice
+      description: Revokes a device and ends its sessions; needs a sign-in in the last ten minutes.
+      operationId: app.devices.v1.DeviceService.RevokeDevice
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.devices.v1.RevokeDeviceRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.devices.v1.RevokeDeviceResponse'
+  /app.people.v1.PeopleService/AcceptInvitation:
+    post:
+      tags:
+        - app.people.v1.PeopleService
+      summary: AcceptInvitation
+      description: The invited person joins with the invitation's token and signs their device in.
+      operationId: app.people.v1.PeopleService.AcceptInvitation
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.people.v1.AcceptInvitationRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.people.v1.AcceptInvitationResponse'
+  /app.people.v1.PeopleService/ChangeRole:
+    post:
+      tags:
+        - app.people.v1.PeopleService
+      summary: ChangeRole
+      description: Gives a person another role.
+      operationId: app.people.v1.PeopleService.ChangeRole
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.people.v1.ChangeRoleRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.people.v1.ChangeRoleResponse'
+  /app.people.v1.PeopleService/Invite:
+    post:
+      tags:
+        - app.people.v1.PeopleService
+      summary: Invite
+      description: Invites an address with a role; an Owner or Admin only.
+      operationId: app.people.v1.PeopleService.Invite
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.people.v1.InviteRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.people.v1.InviteResponse'
+  /app.people.v1.PeopleService/RemovePerson:
+    post:
+      tags:
+        - app.people.v1.PeopleService
+      summary: RemovePerson
+      description: 'Removes a person: their devices are revoked and their sessions end.'
+      operationId: app.people.v1.PeopleService.RemovePerson
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.people.v1.RemovePersonRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.people.v1.RemovePersonResponse'
   /app.system.v1.SystemService/GetHealth:
     post:
       tags:
@@ -45,6 +513,313 @@ paths:
                 $ref: '#/components/schemas/app.system.v1.GetHealthResponse'
 components:
   schemas:
+    app.auth.v1.CreateFirstAccountRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          title: full_name
+          maxLength: 200
+          minLength: 1
+        preferredName:
+          type: string
+          title: preferred_name
+          maxLength: 200
+          minLength: 1
+        email:
+          type: string
+          title: email
+          maxLength: 320
+          format: email
+        timezone:
+          type: string
+          title: timezone
+          maxLength: 64
+          minLength: 1
+        password:
+          type: string
+          title: password
+          maxLength: 1024
+          minLength: 1
+        setupCode:
+          type: string
+          title: setup_code
+          maxLength: 32
+          description: |-
+            The code the node printed at start; not needed from this machine while the node listens
+             only on loopback.
+        device:
+          title: device
+          $ref: '#/components/schemas/app.auth.v1.DeviceInfo'
+      title: CreateFirstAccountRequest
+      required:
+        - device
+      additionalProperties: false
+    app.auth.v1.CreateFirstAccountResponse:
+      type: object
+      properties:
+        signIn:
+          title: sign_in
+          $ref: '#/components/schemas/app.auth.v1.SignIn'
+      title: CreateFirstAccountResponse
+      additionalProperties: false
+    app.auth.v1.DeviceCredential:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          title: device_id
+          format: uuid
+        deviceKey:
+          type: string
+          title: device_key
+          maxLength: 200
+          minLength: 16
+      title: DeviceCredential
+      additionalProperties: false
+      description: What a device that signed in before proves itself with.
+    app.auth.v1.DeviceInfo:
+      type: object
+      properties:
+        name:
+          type: string
+          title: name
+          maxLength: 200
+          minLength: 1
+        platform:
+          type: string
+          title: platform
+          enum:
+            - macos
+            - web
+            - ios
+            - cli
+        locale:
+          type: string
+          title: locale
+          maxLength: 35
+          minLength: 2
+      title: DeviceInfo
+      additionalProperties: false
+      description: What a client says about the device it signs in from.
+    app.auth.v1.GetAuthStatusRequest:
+      type: object
+      title: GetAuthStatusRequest
+      additionalProperties: false
+    app.auth.v1.GetAuthStatusResponse:
+      type: object
+      properties:
+        hasOwner:
+          type: boolean
+          title: has_owner
+        setupCodeRequired:
+          type: boolean
+          title: setup_code_required
+      title: GetAuthStatusResponse
+      additionalProperties: false
+    app.auth.v1.RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          title: refresh_token
+          maxLength: 200
+          minLength: 16
+        credential:
+          title: credential
+          $ref: '#/components/schemas/app.auth.v1.DeviceCredential'
+      title: RefreshRequest
+      required:
+        - credential
+      additionalProperties: false
+    app.auth.v1.RefreshResponse:
+      type: object
+      properties:
+        tokens:
+          title: tokens
+          $ref: '#/components/schemas/app.auth.v1.Tokens'
+      title: RefreshResponse
+      additionalProperties: false
+    app.auth.v1.SignIn:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          title: device_id
+          format: uuid
+        deviceKey:
+          type: string
+          title: device_key
+          maxLength: 200
+          description: 'Set only when this sign-in made the device: the client keeps it.'
+        newDevice:
+          type: boolean
+          title: new_device
+        tokens:
+          title: tokens
+          $ref: '#/components/schemas/app.auth.v1.Tokens'
+      title: SignIn
+      additionalProperties: false
+      description: A device signed in.
+    app.auth.v1.SignInWithPasswordRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          title: email
+          maxLength: 320
+          description: Empty for the first account (today's sign-in has no address); otherwise an invited person's.
+        password:
+          type: string
+          title: password
+          maxLength: 1024
+          minLength: 1
+        device:
+          title: device
+          $ref: '#/components/schemas/app.auth.v1.DeviceInfo'
+        credential:
+          title: credential
+          $ref: '#/components/schemas/app.auth.v1.DeviceCredential'
+      title: SignInWithPasswordRequest
+      required:
+        - device
+      additionalProperties: false
+    app.auth.v1.SignInWithPasswordResponse:
+      type: object
+      properties:
+        signIn:
+          title: sign_in
+          $ref: '#/components/schemas/app.auth.v1.SignIn'
+      title: SignInWithPasswordResponse
+      additionalProperties: false
+    app.auth.v1.SignOutRequest:
+      type: object
+      title: SignOutRequest
+      additionalProperties: false
+    app.auth.v1.SignOutResponse:
+      type: object
+      title: SignOutResponse
+      additionalProperties: false
+    app.auth.v1.Tokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          title: access_token
+          maxLength: 200
+          minLength: 16
+        accessExpiresAt:
+          type: string
+          title: access_expires_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        refreshToken:
+          type: string
+          title: refresh_token
+          maxLength: 200
+          minLength: 16
+        refreshExpiresAt:
+          type: string
+          title: refresh_expires_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: Tokens
+      additionalProperties: false
+    app.devices.v1.ConfirmDeviceRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          title: device_id
+          format: uuid
+      title: ConfirmDeviceRequest
+      additionalProperties: false
+    app.devices.v1.ConfirmDeviceResponse:
+      type: object
+      properties:
+        device:
+          title: device
+          $ref: '#/components/schemas/app.devices.v1.Device'
+      title: ConfirmDeviceResponse
+      additionalProperties: false
+    app.devices.v1.Device:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        userId:
+          type: string
+          title: user_id
+          format: uuid
+        name:
+          type: string
+          title: name
+          maxLength: 200
+          minLength: 1
+        platform:
+          type: string
+          title: platform
+          enum:
+            - macos
+            - web
+            - ios
+            - cli
+        locale:
+          type: string
+          title: locale
+          maxLength: 35
+          minLength: 2
+        createdAt:
+          type: string
+          title: created_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        lastSeenAt:
+          type: string
+          title: last_seen_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        confirmedAt:
+          type: string
+          title: confirmed_at
+          pattern: ^$|^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: Empty until confirmed.
+        revokedAt:
+          type: string
+          title: revoked_at
+          pattern: ^$|^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: Empty while it may sign in.
+      title: Device
+      additionalProperties: false
+    app.devices.v1.ListDevicesRequest:
+      type: object
+      title: ListDevicesRequest
+      additionalProperties: false
+    app.devices.v1.ListDevicesResponse:
+      type: object
+      properties:
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.devices.v1.Device'
+          title: devices
+      title: ListDevicesResponse
+      additionalProperties: false
+    app.devices.v1.RevokeDeviceRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          title: device_id
+          format: uuid
+      title: RevokeDeviceRequest
+      additionalProperties: false
+    app.devices.v1.RevokeDeviceResponse:
+      type: object
+      properties:
+        device:
+          title: device
+          $ref: '#/components/schemas/app.devices.v1.Device'
+      title: RevokeDeviceResponse
+      additionalProperties: false
     app.domain.v1.AcceptanceCriterion:
       type: object
       properties:
@@ -205,6 +980,10 @@ components:
             - run_still_stopping
             - run_machine_removed
             - workspace_exists
+            - last_owner
+            - address_taken
+            - invitation_unusable
+            - rate_limited
         issues:
           type: array
           items:
@@ -219,7 +998,7 @@ components:
           title: retry_after_seconds
           format: double
           description: |
-            Set for too_many_attempts or challenge_rate_limited: seconds until retry is allowed
+            Set for too_many_attempts, challenge_rate_limited or rate_limited: seconds until retry is allowed
             integer // must be a whole number
       title: ApiError
       additionalProperties: false
@@ -3492,6 +4271,34 @@ components:
       title: User
       additionalProperties: false
       description: A person with an authenticated identity, separate from their devices and agent profiles.
+    app.options.v1.Access:
+      type: object
+      properties:
+        kind:
+          title: kind
+          $ref: '#/components/schemas/app.options.v1.AccessKind'
+        stepUp:
+          type: boolean
+          title: step_up
+          description: |-
+            The method changes sign-in credentials: it also needs a sign-in or unlock in the last ten
+             minutes (`STEP_UP_OPERATIONS`).
+        rateLimited:
+          type: boolean
+          title: rate_limited
+          description: Calls to this method count against the per-address limit for unauthenticated sign-in work.
+      title: Access
+      additionalProperties: false
+      description: The access rule of one method.
+    app.options.v1.AccessKind:
+      type: string
+      title: AccessKind
+      enum:
+        - ACCESS_KIND_UNSPECIFIED
+        - ACCESS_KIND_PUBLIC
+        - ACCESS_KIND_SESSION
+        - ACCESS_KIND_OWNER
+      description: What a method needs from its caller's session (apps/server/src/auth/hook.ts, `RouteAuth`).
     app.options.v1.JsonField:
       type: object
       properties:
@@ -3508,6 +4315,154 @@ components:
       title: JsonField
       additionalProperties: false
       description: JSON options of one field.
+    app.people.v1.AcceptInvitationRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          title: token
+          maxLength: 200
+          minLength: 16
+        fullName:
+          type: string
+          title: full_name
+          maxLength: 200
+          minLength: 1
+        preferredName:
+          type: string
+          title: preferred_name
+          maxLength: 200
+          minLength: 1
+        password:
+          type: string
+          title: password
+          maxLength: 1024
+          minLength: 1
+        device:
+          title: device
+          $ref: '#/components/schemas/app.auth.v1.DeviceInfo'
+      title: AcceptInvitationRequest
+      required:
+        - device
+      additionalProperties: false
+    app.people.v1.AcceptInvitationResponse:
+      type: object
+      properties:
+        person:
+          title: person
+          $ref: '#/components/schemas/app.people.v1.Person'
+        signIn:
+          title: sign_in
+          $ref: '#/components/schemas/app.auth.v1.SignIn'
+      title: AcceptInvitationResponse
+      additionalProperties: false
+    app.people.v1.ChangeRoleRequest:
+      type: object
+      properties:
+        personId:
+          type: string
+          title: person_id
+          format: uuid
+        role:
+          type: string
+          title: role
+          enum:
+            - owner
+            - admin
+            - member
+            - viewer
+      title: ChangeRoleRequest
+      additionalProperties: false
+    app.people.v1.ChangeRoleResponse:
+      type: object
+      properties:
+        person:
+          title: person
+          $ref: '#/components/schemas/app.people.v1.Person'
+      title: ChangeRoleResponse
+      additionalProperties: false
+    app.people.v1.InviteRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          title: email
+          maxLength: 320
+          format: email
+        role:
+          type: string
+          title: role
+          enum:
+            - owner
+            - admin
+            - member
+            - viewer
+      title: InviteRequest
+      additionalProperties: false
+    app.people.v1.InviteResponse:
+      type: object
+      properties:
+        invitationId:
+          type: string
+          title: invitation_id
+          format: uuid
+        token:
+          type: string
+          title: token
+          maxLength: 200
+          minLength: 16
+          description: 'Shown once: the link the invited person opens carries it.'
+        expiresAt:
+          type: string
+          title: expires_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+      title: InviteResponse
+      additionalProperties: false
+    app.people.v1.Person:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+        fullName:
+          type: string
+          title: full_name
+          maxLength: 200
+          minLength: 1
+        preferredName:
+          type: string
+          title: preferred_name
+          maxLength: 200
+          minLength: 1
+        email:
+          type: string
+          title: email
+          maxLength: 320
+          format: email
+        role:
+          type: string
+          title: role
+          enum:
+            - owner
+            - admin
+            - member
+            - viewer
+      title: Person
+      additionalProperties: false
+    app.people.v1.RemovePersonRequest:
+      type: object
+      properties:
+        personId:
+          type: string
+          title: person_id
+          format: uuid
+      title: RemovePersonRequest
+      additionalProperties: false
+    app.people.v1.RemovePersonResponse:
+      type: object
+      title: RemovePersonResponse
+      additionalProperties: false
     app.system.v1.DatabaseState:
       type: string
       title: DatabaseState
@@ -3642,5 +4597,8 @@ components:
       description: 'Any JSON value: `null`, number, string, boolean, array, or object.'
 security: []
 tags:
+  - name: app.auth.v1.AuthService
+  - name: app.devices.v1.DeviceService
+  - name: app.people.v1.PeopleService
   - name: app.system.v1.SystemService
     description: 'Health and identity of the node. Public: no session is needed.'

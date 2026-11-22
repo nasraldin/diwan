@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -21,8 +22,12 @@ import (
 // refuse a bad request before the handler runs, and let a good one through.
 func TestSchemaRulesAreEnforcedBeforeTheHandlerRuns(t *testing.T) {
 	ran := false
-	server := connect.NewServer(Interceptors()...)
-	spec := connect.Spec{Procedure: "/test.v1.Check/Check", StreamType: connect.StreamTypeUnary}
+	server := connect.NewServer(Interceptors(discard, nil, nil)...)
+	// A public method's descriptor, so the access rule lets the call through to validation.
+	spec := connect.Spec{
+		Procedure: "/test.v1.Check/Check", StreamType: connect.StreamTypeUnary,
+		Schema: systemv1.File_app_system_v1_system_proto.Services().Get(0).Methods().Get(0),
+	}
 	server.Register(connect.Method{Spec: spec, Handler: func(_ context.Context, _ connect.Spec, stream connect.ServerStream) error {
 		var req systemv1.GetHealthResponse
 		if err := stream.Receive(&req); err != nil {
@@ -93,3 +98,5 @@ func TestGetHealthOverConnectAndPlainJSON(t *testing.T) {
 		})
 	}
 }
+
+var discard = slog.New(slog.DiscardHandler)

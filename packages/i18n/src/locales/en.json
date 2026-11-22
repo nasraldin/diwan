@@ -239,6 +239,10 @@
   "error.run_still_stopping": "The machine is still saving this run’s checkpoint. Try again in a moment.",
   "error.run_machine_removed": "This run’s machine was removed from Diwan, so it can’t continue there. You can stop it.",
   "error.workspace_exists": "You already have a workspace with this name. Choose another one.",
+  "error.last_owner": "This installation needs at least one Owner. Make someone else an Owner first.",
+  "error.address_taken": "This email address already has an account or an open invitation.",
+  "error.invitation_unusable": "This invitation can no longer be used. Ask for a new one.",
+  "error.rate_limited": "Too many sign-in attempts from this network. Wait a moment, then try again.",
 
   "notification.auth.new_device.title": "New sign-in on {device}",
   "notification.auth.new_device.body": "If this wasn’t you, revoke it now.",

@@ -3272,6 +3272,34 @@
       "expected": "You already have a workspace with this name. Choose another one."
     },
     {
+      "id": "en error.last_owner",
+      "locale": "en-GB",
+      "message": "This installation needs at least one Owner. Make someone else an Owner first.",
+      "args": {},
+      "expected": "This installation needs at least one Owner. Make someone else an Owner first."
+    },
+    {
+      "id": "en error.address_taken",
+      "locale": "en-GB",
+      "message": "This email address already has an account or an open invitation.",
+      "args": {},
+      "expected": "This email address already has an account or an open invitation."
+    },
+    {
+      "id": "en error.invitation_unusable",
+      "locale": "en-GB",
+      "message": "This invitation can no longer be used. Ask for a new one.",
+      "args": {},
+      "expected": "This invitation can no longer be used. Ask for a new one."
+    },
+    {
+      "id": "en error.rate_limited",
+      "locale": "en-GB",
+      "message": "Too many sign-in attempts from this network. Wait a moment, then try again.",
+      "args": {},
+      "expected": "Too many sign-in attempts from this network. Wait a moment, then try again."
+    },
+    {
       "id": "en notification.auth.new_device.title",
       "locale": "en-GB",
       "message": "New sign-in on {device}",
@@ -13647,6 +13675,34 @@
       "message": "لديك مساحة عمل بهذا الاسم بالفعل. اختر اسمًا آخر.",
       "args": {},
       "expected": "لديك مساحة عمل بهذا الاسم بالفعل. اختر اسمًا آخر."
+    },
+    {
+      "id": "ar error.last_owner",
+      "locale": "ar-u-nu-latn",
+      "message": "يحتاج هذا التثبيت إلى مالك واحد على الأقل. اجعل شخصًا آخر مالكًا أولًا.",
+      "args": {},
+      "expected": "يحتاج هذا التثبيت إلى مالك واحد على الأقل. اجعل شخصًا آخر مالكًا أولًا."
+    },
+    {
+      "id": "ar error.address_taken",
+      "locale": "ar-u-nu-latn",
+      "message": "لهذا البريد الإلكتروني حساب أو دعوة لم تُقبل بعد.",
+      "args": {},
+      "expected": "لهذا البريد الإلكتروني حساب أو دعوة لم تُقبل بعد."
+    },
+    {
+      "id": "ar error.invitation_unusable",
+      "locale": "ar-u-nu-latn",
+      "message": "لم تعد هذه الدعوة صالحة. اطلب دعوة جديدة.",
+      "args": {},
+      "expected": "لم تعد هذه الدعوة صالحة. اطلب دعوة جديدة."
+    },
+    {
+      "id": "ar error.rate_limited",
+      "locale": "ar-u-nu-latn",
+      "message": "محاولات تسجيل دخول كثيرة من هذه الشبكة. انتظر قليلًا ثم حاول مرة أخرى.",
+      "args": {},
+      "expected": "محاولات تسجيل دخول كثيرة من هذه الشبكة. انتظر قليلًا ثم حاول مرة أخرى."
     },
     {
       "id": "ar notification.auth.new_device.title",
