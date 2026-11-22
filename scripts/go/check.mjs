@@ -122,8 +122,11 @@ function main() {
     fail("lint", module);
   }
 
+  // 30m budget: under -race, argon2-heavy auth packages can exceed Go's default 10m
+  // package timeout on a loaded CI runner (DIW-1011; seen on PR #106 as
+  // "Test killed with quit: ran too long (11m0s)" in node/internal/auth).
   console.log("go check: tests (race detector)");
-  if (go(["test", "-race", "-count=1", "./..."], { cwd: module }).status !== 0) {
+  if (go(["test", "-race", "-count=1", "-timeout", "30m", "./..."], { cwd: module }).status !== 0) {
     fail("tests", module);
   }
 
