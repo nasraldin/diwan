@@ -23,6 +23,7 @@ import (
 	"node/internal/gen/app/auth/v1/authv1connect"
 	"node/internal/gen/app/devices/v1/devicesv1connect"
 	"node/internal/gen/app/people/v1/peoplev1connect"
+	"node/internal/runner/channel"
 	"node/internal/store"
 	"node/internal/store/pgtest"
 )
@@ -79,6 +80,9 @@ type node struct {
 	auth    authv1connect.AuthServiceClient
 	devices devicesv1connect.DeviceServiceClient
 	people  peoplev1connect.PeopleServiceClient
+	runner  *RunnerServer
+	hub     *channel.Hub
+	store   *channel.Store
 }
 
 func database(t *testing.T) *pgxpool.Pool {
@@ -150,6 +154,23 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 	t.Helper()
 	sessions := &auth.Sessions{DB: pool, Streams: noStreams{}, Now: clock.Now}
 	svc := &auth.Service{DB: pool, Sessions: sessions, Events: noEvents{}, Notify: noNotes{}, SecondFactors: factors}
+	eventLog := &events.Log{DB: pool}
+	runnerStore := &channel.Store{DB: pool}
+	runnerHub := channel.NewHub(channel.HubOptions{
+		Store:        runnerStore,
+		EventLog:     eventLog,
+		Now:          clock.Now,
+		AuthTimeout:  time.Second,
+		HelloTimeout: time.Second,
+	})
+	_ = runnerHub.Start(t.Context())
+	runnerServer := &RunnerServer{
+		Store:    runnerStore,
+		Hub:      runnerHub,
+		Auth:     svc,
+		EventLog: eventLog,
+		Now:      clock.Now,
+	}
 	opts := Options{
 		Services: Services{
 			System:  &System{Version: "1.2.3", Migrated: func(context.Context) bool { return true }},
@@ -158,7 +179,8 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 			People:  &PeopleServer{Auth: svc},
 			// The event log with a notifier that never listens: enough for every method to be
 			// served; newEventNode serves the real one.
-			Events: &EventServer{Log: &events.Log{DB: pool}, Notifier: &events.Notifier{}, Sessions: sessions, Streams: &StreamRegistry{}},
+			Events: &EventServer{Log: eventLog, Notifier: &events.Notifier{}, Sessions: sessions, Streams: &StreamRegistry{}},
+			Runner: runnerServer,
 		},
 		Authn:  NewAuthenticator(svc),
 		Guard:  GuardOptions{Listen: "127.0.0.1"},
@@ -168,12 +190,16 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 		f(&opts)
 	}
 	ts := httptest.NewServer(New(opts))
-	t.Cleanup(ts.Close)
+	t.Cleanup(func() {
+		runnerHub.Stop()
+		ts.Close()
+	})
 	client := connect.NewClient(connecthttp.NewTransport(ts.Client(), ts.URL))
 	return &node{
 		pool: pool, url: ts.URL, clock: clock, svc: svc, http: ts.Client(),
 		auth: authv1connect.NewAuthServiceClient(client), devices: devicesv1connect.NewDeviceServiceClient(client),
 		people: peoplev1connect.NewPeopleServiceClient(client),
+		runner: runnerServer, hub: runnerHub, store: runnerStore,
 	}
 }
 

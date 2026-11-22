@@ -41,6 +41,8 @@ type Services struct {
 	People  *PeopleServer
 	// Events is the event log and its stream (DIW-959), served when set.
 	Events *EventServer
+	// Runner serves runner enrollment, list, revocation, provider accounts, and the runner channel (DIW-960).
+	Runner *RunnerServer
 }
 
 // Options build the whole API.
@@ -89,6 +91,9 @@ func New(o Options) http.Handler {
 	connecthttp.Mount(mux, server, connecthttp.WithGRPC(), connecthttp.WithGRPCWeb())
 	if o.Services.System != nil {
 		mux.Handle(HealthPath, healthHandler(o.Services.System))
+	}
+	if o.Services.Runner != nil {
+		o.Services.Runner.Mount(mux, o.Authn, log)
 	}
 	return Guard(mux, o.Guard, log)
 }
