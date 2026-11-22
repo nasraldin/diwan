@@ -16,9 +16,6 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// identityTables are the Go node's additions over migrations 0000–0006 (DIW-955).
-var identityTables = []string{"schema_migrations", "roles", "users", "memberships", "users_keep_an_owner", "users_serialise_changes"}
-
 func TestTheShippedMigrationsAreNumberedWithoutGaps(t *testing.T) {
 	ms := shipped(t)
 	names := make([]string, len(ms))
@@ -26,7 +23,7 @@ func TestTheShippedMigrationsAreNumberedWithoutGaps(t *testing.T) {
 		names[i] = m.Name
 	}
 	want := []string{"0000_events", "0001_events_append_only", "0002_owner_auth", "0003_runners",
-		"0004_runs", "0005_workspaces", "0006_usage", "0007_identity"}
+		"0004_runs", "0005_workspaces", "0006_usage", "0007_identity", "0008_people"}
 	if !slices.Equal(names, want) {
 		t.Fatalf("migrations %v, want %v", names, want)
 	}
@@ -117,7 +114,9 @@ func TestTheSchemaIsTheTypeScriptServers(t *testing.T) {
 	for i, line := range tsCatalog {
 		tsCatalog[i] = strings.ReplaceAll(line, "diwan_events_append_only", "events_append_only")
 	}
-	goCatalog := without(catalog(t, migrated(t, shipped(t))), identityTables...)
+	// The Go node at version 0006 (its later migrations add to the schema and are not the
+	// TypeScript server's).
+	goCatalog := without(catalog(t, migrated(t, shipped(t)[:7])), "schema_migrations")
 	if onlyTS, onlyGo := difference(tsCatalog, goCatalog); len(onlyTS) > 0 || len(onlyGo) > 0 {
 		t.Fatalf("schemas differ:\nonly TypeScript: %v\nonly Go: %v", onlyTS, onlyGo)
 	}
