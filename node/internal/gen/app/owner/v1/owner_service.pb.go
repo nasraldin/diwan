@@ -6,7 +6,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: app/owner/v1/owner.proto
+// source: app/owner/v1/owner_service.proto
 
 package ownerv1
 
@@ -36,7 +36,7 @@ type GetOwnerRequest struct {
 
 func (x *GetOwnerRequest) Reset() {
 	*x = GetOwnerRequest{}
-	mi := &file_app_owner_v1_owner_proto_msgTypes[0]
+	mi := &file_app_owner_v1_owner_service_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -48,7 +48,7 @@ func (x *GetOwnerRequest) String() string {
 func (*GetOwnerRequest) ProtoMessage() {}
 
 func (x *GetOwnerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_app_owner_v1_owner_proto_msgTypes[0]
+	mi := &file_app_owner_v1_owner_service_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61,7 +61,7 @@ func (x *GetOwnerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOwnerRequest.ProtoReflect.Descriptor instead.
 func (*GetOwnerRequest) Descriptor() ([]byte, []int) {
-	return file_app_owner_v1_owner_proto_rawDescGZIP(), []int{0}
+	return file_app_owner_v1_owner_service_proto_rawDescGZIP(), []int{0}
 }
 
 type GetOwnerResponse struct {
@@ -73,7 +73,7 @@ type GetOwnerResponse struct {
 
 func (x *GetOwnerResponse) Reset() {
 	*x = GetOwnerResponse{}
-	mi := &file_app_owner_v1_owner_proto_msgTypes[1]
+	mi := &file_app_owner_v1_owner_service_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -85,7 +85,7 @@ func (x *GetOwnerResponse) String() string {
 func (*GetOwnerResponse) ProtoMessage() {}
 
 func (x *GetOwnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_app_owner_v1_owner_proto_msgTypes[1]
+	mi := &file_app_owner_v1_owner_service_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -98,7 +98,7 @@ func (x *GetOwnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOwnerResponse.ProtoReflect.Descriptor instead.
 func (*GetOwnerResponse) Descriptor() ([]byte, []int) {
-	return file_app_owner_v1_owner_proto_rawDescGZIP(), []int{1}
+	return file_app_owner_v1_owner_service_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetOwnerResponse) GetOwner() *v1.Owner {
@@ -120,7 +120,7 @@ type UpdateOwnerRequest struct {
 
 func (x *UpdateOwnerRequest) Reset() {
 	*x = UpdateOwnerRequest{}
-	mi := &file_app_owner_v1_owner_proto_msgTypes[2]
+	mi := &file_app_owner_v1_owner_service_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -132,7 +132,7 @@ func (x *UpdateOwnerRequest) String() string {
 func (*UpdateOwnerRequest) ProtoMessage() {}
 
 func (x *UpdateOwnerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_app_owner_v1_owner_proto_msgTypes[2]
+	mi := &file_app_owner_v1_owner_service_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -145,7 +145,7 @@ func (x *UpdateOwnerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateOwnerRequest.ProtoReflect.Descriptor instead.
 func (*UpdateOwnerRequest) Descriptor() ([]byte, []int) {
-	return file_app_owner_v1_owner_proto_rawDescGZIP(), []int{2}
+	return file_app_owner_v1_owner_service_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *UpdateOwnerRequest) GetTimezone() string {
@@ -178,7 +178,7 @@ type UpdateOwnerResponse struct {
 
 func (x *UpdateOwnerResponse) Reset() {
 	*x = UpdateOwnerResponse{}
-	mi := &file_app_owner_v1_owner_proto_msgTypes[3]
+	mi := &file_app_owner_v1_owner_service_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -190,7 +190,7 @@ func (x *UpdateOwnerResponse) String() string {
 func (*UpdateOwnerResponse) ProtoMessage() {}
 
 func (x *UpdateOwnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_app_owner_v1_owner_proto_msgTypes[3]
+	mi := &file_app_owner_v1_owner_service_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -203,7 +203,7 @@ func (x *UpdateOwnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateOwnerResponse.ProtoReflect.Descriptor instead.
 func (*UpdateOwnerResponse) Descriptor() ([]byte, []int) {
-	return file_app_owner_v1_owner_proto_rawDescGZIP(), []int{3}
+	return file_app_owner_v1_owner_service_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *UpdateOwnerResponse) GetOwner() *v1.Owner {
@@ -213,11 +213,11 @@ func (x *UpdateOwnerResponse) GetOwner() *v1.Owner {
 	return nil
 }
 
-var File_app_owner_v1_owner_proto protoreflect.FileDescriptor
+var File_app_owner_v1_owner_service_proto protoreflect.FileDescriptor
 
-const file_app_owner_v1_owner_proto_rawDesc = "" +
+const file_app_owner_v1_owner_service_proto_rawDesc = "" +
 	"\n" +
-	"\x18app/owner/v1/owner.proto\x12\fapp.owner.v1\x1a\x19app/domain/v1/owner.proto\x1a\x1eapp/domain/v1/primitives.proto\x1a\x1bapp/options/v1/access.proto\x1a\x1bbuf/validate/validate.proto\"\x11\n" +
+	" app/owner/v1/owner_service.proto\x12\fapp.owner.v1\x1a\x19app/domain/v1/owner.proto\x1a\x1eapp/domain/v1/primitives.proto\x1a\x1bapp/options/v1/access.proto\x1a\x1bbuf/validate/validate.proto\"\x11\n" +
 	"\x0fGetOwnerRequest\">\n" +
 	"\x10GetOwnerResponse\x12*\n" +
 	"\x05owner\x18\x01 \x01(\v2\x14.app.domain.v1.OwnerR\x05owner\"\x83\x02\n" +
@@ -235,19 +235,19 @@ const file_app_owner_v1_owner_proto_rawDesc = "" +
 	"\vUpdateOwner\x12 .app.owner.v1.UpdateOwnerRequest\x1a!.app.owner.v1.UpdateOwnerResponse\"\x06\xca\xf3\x18\x02\b\x03B(Z&node/internal/gen/app/owner/v1;ownerv1b\x06proto3"
 
 var (
-	file_app_owner_v1_owner_proto_rawDescOnce sync.Once
-	file_app_owner_v1_owner_proto_rawDescData []byte
+	file_app_owner_v1_owner_service_proto_rawDescOnce sync.Once
+	file_app_owner_v1_owner_service_proto_rawDescData []byte
 )
 
-func file_app_owner_v1_owner_proto_rawDescGZIP() []byte {
-	file_app_owner_v1_owner_proto_rawDescOnce.Do(func() {
-		file_app_owner_v1_owner_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_app_owner_v1_owner_proto_rawDesc), len(file_app_owner_v1_owner_proto_rawDesc)))
+func file_app_owner_v1_owner_service_proto_rawDescGZIP() []byte {
+	file_app_owner_v1_owner_service_proto_rawDescOnce.Do(func() {
+		file_app_owner_v1_owner_service_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_app_owner_v1_owner_service_proto_rawDesc), len(file_app_owner_v1_owner_service_proto_rawDesc)))
 	})
-	return file_app_owner_v1_owner_proto_rawDescData
+	return file_app_owner_v1_owner_service_proto_rawDescData
 }
 
-var file_app_owner_v1_owner_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
-var file_app_owner_v1_owner_proto_goTypes = []any{
+var file_app_owner_v1_owner_service_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_app_owner_v1_owner_service_proto_goTypes = []any{
 	(*GetOwnerRequest)(nil),     // 0: app.owner.v1.GetOwnerRequest
 	(*GetOwnerResponse)(nil),    // 1: app.owner.v1.GetOwnerResponse
 	(*UpdateOwnerRequest)(nil),  // 2: app.owner.v1.UpdateOwnerRequest
@@ -255,7 +255,7 @@ var file_app_owner_v1_owner_proto_goTypes = []any{
 	(*v1.Owner)(nil),            // 4: app.domain.v1.Owner
 	(*v1.WeeklyWindow)(nil),     // 5: app.domain.v1.WeeklyWindow
 }
-var file_app_owner_v1_owner_proto_depIdxs = []int32{
+var file_app_owner_v1_owner_service_proto_depIdxs = []int32{
 	4, // 0: app.owner.v1.GetOwnerResponse.owner:type_name -> app.domain.v1.Owner
 	5, // 1: app.owner.v1.UpdateOwnerRequest.working_hours:type_name -> app.domain.v1.WeeklyWindow
 	4, // 2: app.owner.v1.UpdateOwnerResponse.owner:type_name -> app.domain.v1.Owner
@@ -270,27 +270,27 @@ var file_app_owner_v1_owner_proto_depIdxs = []int32{
 	0, // [0:3] is the sub-list for field type_name
 }
 
-func init() { file_app_owner_v1_owner_proto_init() }
-func file_app_owner_v1_owner_proto_init() {
-	if File_app_owner_v1_owner_proto != nil {
+func init() { file_app_owner_v1_owner_service_proto_init() }
+func file_app_owner_v1_owner_service_proto_init() {
+	if File_app_owner_v1_owner_service_proto != nil {
 		return
 	}
-	file_app_owner_v1_owner_proto_msgTypes[2].OneofWrappers = []any{}
+	file_app_owner_v1_owner_service_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_app_owner_v1_owner_proto_rawDesc), len(file_app_owner_v1_owner_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_app_owner_v1_owner_service_proto_rawDesc), len(file_app_owner_v1_owner_service_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_app_owner_v1_owner_proto_goTypes,
-		DependencyIndexes: file_app_owner_v1_owner_proto_depIdxs,
-		MessageInfos:      file_app_owner_v1_owner_proto_msgTypes,
+		GoTypes:           file_app_owner_v1_owner_service_proto_goTypes,
+		DependencyIndexes: file_app_owner_v1_owner_service_proto_depIdxs,
+		MessageInfos:      file_app_owner_v1_owner_service_proto_msgTypes,
 	}.Build()
-	File_app_owner_v1_owner_proto = out.File
-	file_app_owner_v1_owner_proto_goTypes = nil
-	file_app_owner_v1_owner_proto_depIdxs = nil
+	File_app_owner_v1_owner_service_proto = out.File
+	file_app_owner_v1_owner_service_proto_goTypes = nil
+	file_app_owner_v1_owner_service_proto_depIdxs = nil
 }

@@ -2,7 +2,7 @@
 // swift-format-ignore-file
 // swiftlint:disable all
 //
-// Source: app/owner/v1/owner.proto
+// Source: app/owner/v1/owner_service.proto
 //
 
 import Connect
