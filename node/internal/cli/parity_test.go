@@ -29,7 +29,7 @@ func TestParityFailsWhenAMethodHasNoCommand(t *testing.T) {
 	if len(methods) == 0 {
 		t.Fatal("no methods")
 	}
-	incomplete := slices.Clone(methods[: len(methods)-1])
+	incomplete := slices.Clone(methods[:len(methods)-1])
 	err := checkParityNames(incomplete, methods)
 	if err == nil || !strings.Contains(err.Error(), "methods with no command") {
 		t.Fatalf("want a missing-method failure, got %v", err)
@@ -46,11 +46,11 @@ func TestParityFailsWhenACommandHasNoMethod(t *testing.T) {
 
 func TestCommandNamesAreStableForKnownMethods(t *testing.T) {
 	want := map[string]bool{
-		"system.get-health":                 true,
-		"auth.sign-in-with-recovery-code":   true,
-		"auth.sign-in-with-password":        true,
-		"device.list-devices":               true,
-		"people.invite":                     true,
+		"system.get-health":               true,
+		"auth.sign-in-with-recovery-code": true,
+		"auth.sign-in-with-password":      true,
+		"device.list-devices":             true,
+		"people.invite":                   true,
 	}
 	for _, name := range MethodCommands() {
 		delete(want, name)

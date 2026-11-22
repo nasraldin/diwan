@@ -53,10 +53,16 @@ func Logs(in *Installation, w io.Writer, name string) error {
 	if name == "" {
 		name = "node.log"
 	}
-	if strings.Contains(name, "..") || strings.ContainsAny(name, `/\`) {
-		return fmt.Errorf("cli: log name must be a plain file under the logs folder")
+	base, err := safeLogName(name)
+	if err != nil {
+		return err
 	}
-	raw, err := os.ReadFile(filepath.Join(layout.LogsDir, name))
+	root, err := os.OpenRoot(layout.LogsDir)
+	if err != nil {
+		return err
+	}
+	raw, err := root.ReadFile(base)
+	_ = root.Close()
 	if err != nil {
 		return err
 	}
@@ -67,15 +73,15 @@ func Logs(in *Installation, w io.Writer, name string) error {
 // DoctorReport is what `doctor` prints: installation, service, records and log presence, with
 // no need for the node to answer.
 type DoctorReport struct {
-	Data            string          `json:"data"`
-	Config          string          `json:"config,omitempty"`
-	Service         service.State   `json:"service"`
-	Listen          string          `json:"listen,omitempty"`
-	NodeID          string          `json:"nodeId,omitempty"`
-	Answers         bool            `json:"answers"`
-	Logs            []string        `json:"logs"`
-	ProcessRecords  []DoctorRecord  `json:"processRecords"`
-	Problems        []string        `json:"problems,omitempty"`
+	Data           string         `json:"data"`
+	Config         string         `json:"config,omitempty"`
+	Service        service.State  `json:"service"`
+	Listen         string         `json:"listen,omitempty"`
+	NodeID         string         `json:"nodeId,omitempty"`
+	Answers        bool           `json:"answers"`
+	Logs           []string       `json:"logs"`
+	ProcessRecords []DoctorRecord `json:"processRecords"`
+	Problems       []string       `json:"problems,omitempty"`
 }
 
 // DoctorRecord is one process record on disk.
@@ -108,41 +114,71 @@ func Doctor(ctx context.Context, in *Installation) (DoctorReport, error) {
 // doctorFromDisk reads config, logs and process records; no service manager and no API.
 func doctorFromDisk(ctx context.Context, paths service.Paths) DoctorReport {
 	rep := DoctorReport{Data: paths.Data, Logs: []string{}, ProcessRecords: []DoctorRecord{}}
+	appendConfig(&rep, paths)
+	layout := supervisor.NewLayout(paths.Data)
+	appendLogs(&rep, layout.LogsDir)
+	appendProcessRecords(ctx, &rep, layout.RunDir)
+	return rep
+}
+
+func appendConfig(rep *DoctorReport, paths service.Paths) {
 	if _, err := os.Stat(paths.ConfigFile()); err == nil {
 		rep.Config = paths.ConfigFile()
 	} else if !os.IsNotExist(err) {
 		rep.Problems = append(rep.Problems, err.Error())
 	}
-	layout := supervisor.NewLayout(paths.Data)
-	if entries, err := os.ReadDir(layout.LogsDir); err == nil {
-		for _, e := range entries {
-			if e.Type().IsRegular() {
-				rep.Logs = append(rep.Logs, e.Name())
-			}
+}
+
+func appendLogs(rep *DoctorReport, logsDir string) {
+	entries, err := os.ReadDir(logsDir)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			rep.Problems = append(rep.Problems, "logs: "+err.Error())
 		}
-	} else if !os.IsNotExist(err) {
-		rep.Problems = append(rep.Problems, "logs: "+err.Error())
+		return
 	}
-	if entries, err := os.ReadDir(layout.RunDir); err == nil {
-		for _, e := range entries {
-			if !e.Type().IsRegular() || !strings.HasSuffix(e.Name(), ".json") {
-				continue
-			}
-			path := filepath.Join(layout.RunDir, e.Name())
-			r, ok := supervisor.ReadRecord(path)
-			if !ok {
-				rep.Problems = append(rep.Problems, "unreadable record: "+e.Name())
-				continue
-			}
-			rep.ProcessRecords = append(rep.ProcessRecords, DoctorRecord{
-				Service: r.Service, PID: r.PID, Command: r.Command,
-				Alive: supervisor.SameProcess(ctx, r.Identity), Path: path,
-			})
+	for _, e := range entries {
+		if e.Type().IsRegular() {
+			rep.Logs = append(rep.Logs, e.Name())
 		}
-	} else if !os.IsNotExist(err) {
-		rep.Problems = append(rep.Problems, "run: "+err.Error())
 	}
-	return rep
+}
+
+func appendProcessRecords(ctx context.Context, rep *DoctorReport, runDir string) {
+	entries, err := os.ReadDir(runDir)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			rep.Problems = append(rep.Problems, "run: "+err.Error())
+		}
+		return
+	}
+	for _, e := range entries {
+		if !e.Type().IsRegular() || !strings.HasSuffix(e.Name(), ".json") {
+			continue
+		}
+		path := filepath.Join(runDir, e.Name())
+		r, ok := supervisor.ReadRecord(path)
+		if !ok {
+			rep.Problems = append(rep.Problems, "unreadable record: "+e.Name())
+			continue
+		}
+		rep.ProcessRecords = append(rep.ProcessRecords, DoctorRecord{
+			Service: r.Service, PID: r.PID, Command: r.Command,
+			Alive: supervisor.SameProcess(ctx, r.Identity), Path: path,
+		})
+	}
+}
+
+// safeLogName accepts only a single path segment (no separators or "..").
+func safeLogName(name string) (string, error) {
+	if name == "" {
+		name = "node.log"
+	}
+	base := filepath.Base(name)
+	if base != name || base == "." || base == ".." || strings.ContainsAny(base, `/\`) {
+		return "", fmt.Errorf("cli: log name must be a plain file under the logs folder")
+	}
+	return base, nil
 }
 
 func installation(in *Installation) (*Installation, error) {
