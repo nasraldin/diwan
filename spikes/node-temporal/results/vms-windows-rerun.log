@@ -1,0 +1,5 @@
+vm: windows: cloning windows-11-aarch64-8992f2d2-r3 as spike-node-temporal-windows-mwr768me
+vm: windows: probe --mode embedded
+vm: windows: embedded passed (results/windows-embedded.json)
+vm: windows: probe --mode external
+vm: windows: external passed (results/windows-external.json)

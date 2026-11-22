@@ -900,7 +900,7 @@ On 20–21 November 2026 the owner decided that the system must run fully withou
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
 | DIW-948 | Done (decision, 22 November 2026): the owner accepted all ten records as recommended. Each record and the [ADR index](adr/README.md) carry the status and date | The owner accepts or changes ADR-0023 to ADR-0032; statuses, the ADR index, AGENTS.md §7, 03 and 13 follow | — | S |
-| DIW-949 | Approved (owner, 22 November 2026) | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
+| DIW-949 | Done (22 November 2026): the kill-during-timer test passes with Temporal inside the node and as a separate program on macOS 26.6, Ubuntu 24.04 and Windows 11 (arm64 VMs); reports in `spikes/node-temporal/results/`, result and recommendation in its [README](../spikes/node-temporal/README.md) | Spike: a Go node with Temporal embedded on a managed PostgreSQL, on macOS, Linux and Windows; sizes, memory and the fallback | 948 | M |
 | DIW-950 | Done (22 November 2026): every client (Go, Chrome, Firefox, Safari, a sandboxed Electron page, iOS simulator) receives every event once and in order through reset and stalled connections; `curl` and the breaking-change check pass; logs in `spikes/schema-clients/results/`, result and recommendation in its [README](../spikes/schema-clients/README.md) | Spike: one schema generating Go, TypeScript and Swift clients, with the resumable event stream | 948 | M |
 | DIW-951 | Approved (owner, 22 November 2026) | Spike: Neo4j Community on a laptop under a fixed limit; start on demand; edition change; terms recorded for P01 | 948 | M |
 | DIW-1010 | Proposed | The three spikes on x64 (the owner's Proxmox machines): DIW-949 on macOS, Linux and Windows x64; DIW-950 with Firefox and Safari over HTTPS against a test certificate authority trusted inside a VM; DIW-951 on an x64 laptop-sized machine | 949, 950, 951 | S |
@@ -989,7 +989,7 @@ An index, so none is forgotten. Each item's home is the linked page; this table 
 
 | Item | Settled by | Home |
 |---|---|---|
-| Temporal inside the node on one machine, or a separate program | DIW-949 | [ADR-0026](adr/0026-replaceable-engines.md) |
+| Temporal inside the node on one machine, or a separate program | DIW-949: inside (22 November 2026) | [ADR-0026](adr/0026-replaceable-engines.md) |
 | The event stream on the schema's streaming method, or on WebSocket | DIW-950: the streaming method (22 November 2026) | [ADR-0025](adr/0025-schema-first-api.md) |
 | Neo4j default size, start on demand, and reading a store after a licence ends | DIW-951 | [ADR-0026](adr/0026-replaceable-engines.md) |
 | Licence review of how Neo4j is distributed | P01 | [ADR-0026](adr/0026-replaceable-engines.md) |

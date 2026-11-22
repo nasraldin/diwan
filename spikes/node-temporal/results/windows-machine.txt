@@ -1,0 +1,11 @@
+
+
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+BuildNumber    : 26300
+OSArchitecture : ARM 64-bit Processor
+
+
+
+12875976704
+6
