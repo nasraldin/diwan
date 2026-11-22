@@ -9,19 +9,21 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"node/internal/api"
+	"node/internal/local"
 	"node/internal/store"
 	"node/internal/supervisor"
 	"node/internal/supervisor/service"
 )
 
 // serveCommand runs the node until it is stopped: the configuration's data folder, its services
-// (PostgreSQL), the database migrated, and the API on 127.0.0.1. Under Windows' service control
-// manager it runs as the service.
+// (PostgreSQL), the database migrated, and the API on the local socket or named pipe (and an
+// optional 127.0.0.1 TCP listen). Under Windows' service control manager it runs as the service.
 func serveCommand(ctx context.Context, args []string, _ io.Writer) error {
 	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
 	config := fs.String("config", "", "the installation's configuration (node.json)")
@@ -74,33 +76,69 @@ func serve(ctx context.Context, cfg service.Config) error {
 		logger.Error("the database could not be migrated", "error", err)
 		return err
 	}
-	var lc net.ListenConfig
-	ln, err := lc.Listen(ctx, "tcp", cfg.Listen)
+	listeners, err := openListeners(ctx, cfg)
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{
-		Handler: api.NewHandler(api.Services{System: &api.System{
+	defer closeListeners(listeners)
+	handler := api.New(api.Options{
+		Services: api.Services{System: &api.System{
 			Version:  version,
 			Migrated: func(ctx context.Context) bool { return services.Postgres.Check(ctx) && migrated(ctx, dsn) },
-		}}),
-		ReadHeaderTimeout: 10 * time.Second,
+		}},
+		Guard: api.GuardOptions{Listen: local.Host},
+	})
+	srv := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
+	served := make(chan error, len(listeners))
+	var wg sync.WaitGroup
+	for _, ln := range listeners {
+		wg.Add(1)
+		go func(ln net.Listener) {
+			defer wg.Done()
+			served <- srv.Serve(ln)
+		}(ln)
 	}
-	served := make(chan error, 1)
-	go func() { served <- srv.Serve(ln) }()
-	logger.Info("node serving", "listen", cfg.Listen)
+	logger.Info("node serving", "local", cfg.Local, "listen", cfg.Listen)
+	var serveErr error
 	select {
 	case <-ctx.Done():
-	case err := <-served:
-		return err
+	case serveErr = <-served:
 	}
 	shutdown, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdown); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		logger.Warn("the API did not stop cleanly", "error", err)
 	}
+	wg.Wait()
 	logger.Info("node stopping")
+	if serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
+		return serveErr
+	}
 	return nil
+}
+
+func openListeners(ctx context.Context, cfg service.Config) ([]net.Listener, error) {
+	ln, err := local.ListenWithAccess(ctx, cfg.LocalEndpoint(), cfg.AccessSID)
+	if err != nil {
+		return nil, err
+	}
+	out := []net.Listener{ln}
+	if cfg.Listen == "" {
+		return out, nil
+	}
+	var lc net.ListenConfig
+	tcp, err := lc.Listen(ctx, "tcp", cfg.Listen)
+	if err != nil {
+		_ = ln.Close()
+		return nil, err
+	}
+	return append(out, tcp), nil
+}
+
+func closeListeners(lns []net.Listener) {
+	for _, ln := range lns {
+		_ = ln.Close()
+	}
 }
 
 // migrated reports whether the database has every migration of this build.

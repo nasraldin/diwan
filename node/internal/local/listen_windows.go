@@ -1,0 +1,209 @@
+//go:build windows
+
+package local
+
+import (
+	"context"
+	"fmt"
+	"net"
+	"os"
+	"sync"
+	"time"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
+
+// Default pipe buffer sizes (bytes).
+const pipeBuffer = 64 << 10
+
+// Listen opens the named pipe for the node's API. The access list names SYSTEM, the
+// administrators, the process's user (the service account when installed) and, when set, the
+// SID of the user who may connect (the installer). Another user on the machine cannot connect.
+func Listen(ctx context.Context, e Endpoint) (net.Listener, error) {
+	return ListenWithAccess(ctx, e, "")
+}
+
+// ListenWithAccess is Listen with an optional SID (SDDL form) granted connect rights, so a
+// Windows service running as NT SERVICE\appnode can accept the installing user's clients.
+func ListenWithAccess(ctx context.Context, e Endpoint, accessSID string) (net.Listener, error) {
+	if e.Network != "npipe" {
+		return nil, fmt.Errorf("local: listen on %s is not supported on this system", e.Network)
+	}
+	sd, err := pipeSecurity(accessSID)
+	if err != nil {
+		return nil, err
+	}
+	sa := &windows.SecurityAttributes{
+		Length:             uint32(unsafe.Sizeof(windows.SecurityAttributes{})),
+		SecurityDescriptor: sd,
+	}
+	first, err := createPipe(e.Path, sa, true)
+	if err != nil {
+		return nil, err
+	}
+	l := &pipeListener{
+		path: e.Path, sa: sa, next: first,
+		accept: make(chan accepted), done: make(chan struct{}),
+	}
+	go l.loop()
+	go func() {
+		select {
+		case <-ctx.Done():
+			_ = l.Close()
+		case <-l.done:
+		}
+	}()
+	return l, nil
+}
+
+func pipeSecurity(accessSID string) (*windows.SECURITY_DESCRIPTOR, error) {
+	user, err := windows.GetCurrentProcessToken().GetTokenUser()
+	if err != nil {
+		return nil, err
+	}
+	// Protected DACL: SYSTEM, administrators, this process's user; optional extra SID (the
+	// installer when the node runs as the service account).
+	sddl := "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GA;;;" + user.User.Sid.String() + ")"
+	if accessSID != "" && accessSID != user.User.Sid.String() {
+		sddl += "(A;;GA;;;" + accessSID + ")"
+	}
+	return windows.SecurityDescriptorFromString(sddl)
+}
+
+func createPipe(path string, sa *windows.SecurityAttributes, first bool) (windows.Handle, error) {
+	name, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return 0, err
+	}
+	flags := uint32(windows.PIPE_ACCESS_DUPLEX)
+	if first {
+		flags |= windows.FILE_FLAG_FIRST_PIPE_INSTANCE
+	}
+	// Synchronous: os.File Read/Write work; Close unblocks Accept by dialling itself.
+	return windows.CreateNamedPipe(name, flags,
+		windows.PIPE_TYPE_BYTE|windows.PIPE_READMODE_BYTE|windows.PIPE_WAIT,
+		windows.PIPE_UNLIMITED_INSTANCES, pipeBuffer, pipeBuffer, 0, sa)
+}
+
+type accepted struct {
+	c   net.Conn
+	err error
+}
+
+type pipeListener struct {
+	path string
+	sa   *windows.SecurityAttributes
+
+	mu     sync.Mutex
+	closed bool
+	next   windows.Handle
+	accept chan accepted
+	done   chan struct{}
+}
+
+func (l *pipeListener) loop() {
+	for {
+		l.mu.Lock()
+		h := l.next
+		l.next = 0
+		closed := l.closed
+		l.mu.Unlock()
+		if closed || h == 0 {
+			return
+		}
+		err := windows.ConnectNamedPipe(h, nil)
+		if err != nil && err != windows.ERROR_PIPE_CONNECTED {
+			_ = windows.CloseHandle(h)
+			select {
+			case <-l.done:
+			case l.accept <- accepted{err: err}:
+			}
+			return
+		}
+		c := newPipeConn(h, l.path)
+		select {
+		case <-l.done:
+			_ = c.Close()
+			return
+		case l.accept <- accepted{c: c}:
+		}
+		next, err := createPipe(l.path, l.sa, false)
+		if err != nil {
+			select {
+			case <-l.done:
+			case l.accept <- accepted{err: err}:
+			}
+			return
+		}
+		l.mu.Lock()
+		if l.closed {
+			l.mu.Unlock()
+			_ = windows.CloseHandle(next)
+			return
+		}
+		l.next = next
+		l.mu.Unlock()
+	}
+}
+
+func (l *pipeListener) Accept() (net.Conn, error) {
+	select {
+	case <-l.done:
+		return nil, net.ErrClosed
+	case a := <-l.accept:
+		return a.c, a.err
+	}
+}
+
+func (l *pipeListener) Close() error {
+	l.mu.Lock()
+	if l.closed {
+		l.mu.Unlock()
+		return nil
+	}
+	l.closed = true
+	close(l.done)
+	path := l.path
+	l.mu.Unlock()
+	// Unblock a waiting ConnectNamedPipe by connecting as a client, then drop it.
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		if c, err := Dial(ctx, Endpoint{Network: "npipe", Path: path}); err == nil {
+			_ = c.Close()
+		}
+	}()
+	return nil
+}
+
+func (l *pipeListener) Addr() net.Addr { return pipeAddr(l.path) }
+
+type pipeAddr string
+
+func (a pipeAddr) Network() string { return "npipe" }
+func (a pipeAddr) String() string  { return string(a) }
+
+type pipeConn struct {
+	file *os.File
+	path string
+}
+
+func newPipeConn(h windows.Handle, path string) net.Conn {
+	return &pipeConn{file: os.NewFile(uintptr(h), path), path: path}
+}
+
+func (c *pipeConn) Read(b []byte) (int, error)  { return c.file.Read(b) }
+func (c *pipeConn) Write(b []byte) (int, error) { return c.file.Write(b) }
+func (c *pipeConn) Close() error                { return c.file.Close() }
+func (c *pipeConn) LocalAddr() net.Addr         { return pipeAddr(c.path) }
+func (c *pipeConn) RemoteAddr() net.Addr        { return pipeAddr(c.path) }
+func (c *pipeConn) SetDeadline(t time.Time) error {
+	return c.file.SetDeadline(t)
+}
+func (c *pipeConn) SetReadDeadline(t time.Time) error {
+	return c.file.SetReadDeadline(t)
+}
+func (c *pipeConn) SetWriteDeadline(t time.Time) error {
+	return c.file.SetWriteDeadline(t)
+}

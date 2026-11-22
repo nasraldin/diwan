@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -14,6 +13,7 @@ import (
 	"time"
 
 	"node/internal/api"
+	"node/internal/local"
 )
 
 // fakeManager stands in for the system's service manager: start runs the installed program's
@@ -47,14 +47,16 @@ func (f *fakeManager) start(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	var lc net.ListenConfig
-	ln, err := lc.Listen(ctx, "tcp", cfg.Listen)
+	ln, err := local.ListenWithAccess(ctx, cfg.LocalEndpoint(), cfg.AccessSID)
 	if err != nil {
 		return err
 	}
-	f.srv = &http.Server{Handler: api.NewHandler(api.Services{System: &api.System{
-		Version: v, Migrated: func(context.Context) bool { return true },
-	}}), ReadHeaderTimeout: time.Second}
+	f.srv = &http.Server{Handler: api.New(api.Options{
+		Services: api.Services{System: &api.System{
+			Version: v, Migrated: func(context.Context) bool { return true },
+		}},
+		Guard: api.GuardOptions{Listen: local.Host},
+	}), ReadHeaderTimeout: time.Second}
 	go func() { _ = f.srv.Serve(ln) }()
 	if _, err := EnsureNodeID(cfg.Data); err != nil {
 		return err
@@ -168,7 +170,7 @@ func TestTheAPIListensOnLoopbackOnly(t *testing.T) {
 	dir := t.TempDir()
 	for _, listen := range []string{"0.0.0.0:4000", "[::]:4000", "192.168.1.2:4000", "localhost:4000", ":4000"} {
 		path := filepath.Join(dir, "node.json")
-		if err := os.WriteFile(path, []byte(`{"data":"/d","listen":"`+listen+`"}`), 0o600); err != nil {
+		if err := os.WriteFile(path, []byte(`{"data":"/d","local":"/d/appnode.sock","listen":"`+listen+`"}`), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := ReadConfig(path); err == nil {
@@ -176,11 +178,46 @@ func TestTheAPIListensOnLoopbackOnly(t *testing.T) {
 		}
 	}
 	path := filepath.Join(dir, "node.json")
-	if err := os.WriteFile(path, []byte(`{"data":"/d","listen":"127.0.0.1:4000"}`), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte(`{"data":"/d","local":"/d/appnode.sock","listen":"127.0.0.1:4000"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := ReadConfig(path); err != nil {
 		t.Fatal(err)
+	}
+	// Local only (no TCP) is the default after DIW-973.
+	if err := os.WriteFile(path, []byte(`{"data":"/d","local":"/d/appnode.sock"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := ReadConfig(path)
+	if err != nil || cfg.Listen != "" {
+		t.Fatalf("local-only config: %+v, %v", cfg, err)
+	}
+	// An installation from before DIW-973 (listen, no local) still loads.
+	if err := os.WriteFile(path, []byte(`{"data":"/d","listen":"127.0.0.1:4000"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err = ReadConfig(path)
+	if err != nil || cfg.Local == "" || cfg.Listen != "127.0.0.1:4000" {
+		t.Fatalf("legacy config: %+v, %v", cfg, err)
+	}
+}
+
+func TestStatusUsesTheLocalSocketByDefault(t *testing.T) {
+	in, progs := fixture(t)
+	ctx := t.Context()
+	h, err := in.Install(ctx, InstallOptions{Program: program(t, progs, "1.0.0")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h.Local == "" {
+		t.Fatal("status did not report the local endpoint")
+	}
+	e, err := local.Parse(h.Local)
+	if err != nil || !e.IsLocal() {
+		t.Fatalf("local %q: %+v, %v", h.Local, e, err)
+	}
+	if h.Listen != "" {
+		t.Fatalf("install without --port opened a TCP listen: %q", h.Listen)
 	}
 }
 

@@ -101,7 +101,7 @@ func printJSON(w io.Writer, v any) error {
 func installCommand(ctx context.Context, args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	bundle := fs.String("bundle", "", "folder of archives for a machine with no network")
-	port := fs.Int("port", 0, "the API's port on 127.0.0.1")
+	port := fs.Int("port", 0, "optional API port on 127.0.0.1; 0 means local socket only")
 	if _, err := parse(fs, args, 0); err != nil {
 		return err
 	}

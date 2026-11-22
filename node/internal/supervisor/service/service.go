@@ -9,19 +9,20 @@
 //
 // The program is copied into its own folder, apart from the data, so an upgrade replaces the
 // program and keeps the data, and can return to the previous program when the new one does not
-// start. Everything listens on 127.0.0.1.
+// start. Local clients reach the node through a Unix socket or a Windows named pipe (DIW-973);
+// an optional 127.0.0.1 TCP listen is only for when the user asks for a network port.
 package service
 
 import (
-	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
+
+	"node/internal/local"
 )
 
 // Name is the service's name with the system, and the folder names under the system's
@@ -57,10 +58,16 @@ func exeName(name string) string {
 	return name
 }
 
-// Config is what `serve` reads: where the data is and where the API listens.
+// Config is what `serve` reads: where the data is, the local socket or named pipe, and an
+// optional TCP listen on 127.0.0.1.
 type Config struct {
-	Data   string `json:"data"`
-	Listen string `json:"listen"`
+	Data  string `json:"data"`
+	Local string `json:"local"`
+	// Listen is an optional 127.0.0.1:<port> for a network port the user chose; empty means none.
+	Listen string `json:"listen,omitempty"`
+	// AccessSID is the Windows SID granted connect rights on the named pipe (the installer), so
+	// the service account's pipe accepts that user's clients. Empty on macOS and Linux.
+	AccessSID string `json:"accessSid,omitempty"`
 }
 
 // ReadConfig reads the configuration file.
@@ -79,14 +86,33 @@ func ReadConfig(path string) (Config, error) {
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return Config{}, fmt.Errorf("service: %s: %w", path, err)
 	}
-	if c.Data == "" || c.Listen == "" {
-		return Config{}, fmt.Errorf("service: %s lacks data or listen", path)
+	if c.Data == "" {
+		return Config{}, fmt.Errorf("service: %s lacks data", path)
 	}
-	host, _, err := net.SplitHostPort(c.Listen)
-	if err != nil || host != "127.0.0.1" {
-		return Config{}, fmt.Errorf("service: %s: listen must be 127.0.0.1:<port>, not %q", path, c.Listen)
+	// An installation from before DIW-973 has listen and no local: keep the TCP address and
+	// derive the local endpoint from the data folder so status and serve still work.
+	if c.Local == "" {
+		c.Local = local.Default(c.Data).String()
+	}
+	if _, err := local.Parse(c.Local); err != nil {
+		return Config{}, fmt.Errorf("service: %s: local: %w", path, err)
+	}
+	if c.Listen != "" {
+		host, _, err := net.SplitHostPort(c.Listen)
+		if err != nil || host != "127.0.0.1" {
+			return Config{}, fmt.Errorf("service: %s: listen must be 127.0.0.1:<port>, not %q", path, c.Listen)
+		}
 	}
 	return c, nil
+}
+
+// LocalEndpoint is the parsed local socket or named pipe.
+func (c Config) LocalEndpoint() local.Endpoint {
+	e, err := local.Parse(c.Local)
+	if err != nil {
+		return local.Default(c.Data)
+	}
+	return e
 }
 
 func writeConfig(path string, c Config) error {
@@ -95,21 +121,6 @@ func writeConfig(path string, c Config) error {
 		return err
 	}
 	return writeFile(path, append(raw, '\n'), 0o644)
-}
-
-// freePort is a port nothing on 127.0.0.1 uses now.
-func freePort(ctx context.Context) (int, error) {
-	var lc net.ListenConfig
-	ln, err := lc.Listen(ctx, "tcp", "127.0.0.1:0")
-	if err != nil {
-		return 0, err
-	}
-	defer func() { _ = ln.Close() }()
-	addr, ok := ln.Addr().(*net.TCPAddr)
-	if !ok {
-		return 0, errors.New("service: not a TCP address")
-	}
-	return addr.Port, nil
 }
 
 func listenAddress(port int) string { return net.JoinHostPort("127.0.0.1", strconv.Itoa(port)) }
