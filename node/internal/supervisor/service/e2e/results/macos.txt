@@ -1,0 +1,106 @@
+machine:
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+arm64
+
+install: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:49152",
+  "answers": true,
+  "status": "OK",
+  "version": "1.0.0",
+  "nodeId": "d3dce419823fef5f3b6efdbf05170c1c",
+  "data": "/Users/admin/Library/Application Support/appnode/data"
+}
+EXIT=0
+
+PASS install registers the service and the node answers
+
+after the restart:
+{
+  "service": "running",
+  "listen": "127.0.0.1:49152",
+  "answers": true,
+  "status": "OK",
+  "version": "1.0.0",
+  "nodeId": "d3dce419823fef5f3b6efdbf05170c1c",
+  "data": "/Users/admin/Library/Application Support/appnode/data"
+}
+EXIT=0
+
+PASS after a restart of the machine the API answers with no client open
+
+upgrade 2.0.0: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:49152",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "d3dce419823fef5f3b6efdbf05170c1c",
+  "data": "/Users/admin/Library/Application Support/appnode/data"
+}
+EXIT=0
+
+PASS upgrade to a second build keeps the data
+
+upgrade 3.0.0 (broken): exit 1
+{
+  "service": "running",
+  "listen": "127.0.0.1:49152",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "d3dce419823fef5f3b6efdbf05170c1c",
+  "data": "/Users/admin/Library/Application Support/appnode/data"
+}
+appnode upgrade: service: 3.0.0-broken did not start (service: the node did not answer within 5m0s: unavailable: dial tcp 127.0.0.1:49152: connect: connection refused): returned to the previous program
+EXIT=1
+status after:
+{
+  "service": "running",
+  "listen": "127.0.0.1:49152",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "d3dce419823fef5f3b6efdbf05170c1c",
+  "data": "/Users/admin/Library/Application Support/appnode/data"
+}
+EXIT=0
+
+PASS an upgrade that fails to start returns to the previous build
+
+uninstall: exit 0; status: {
+  "service": "not_installed",
+  "listen": "",
+  "answers": false,
+  "data": "/Users/admin/Library/Application Support/appnode/data"
+}
+EXIT=0; data kept: yes
+
+PASS remove leaves the data
+
+install again: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:49471",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "d3dce419823fef5f3b6efdbf05170c1c",
+  "data": "/Users/admin/Library/Application Support/appnode/data"
+}
+EXIT=0
+
+PASS installing again finds the same data
+
+node killed: postgres=yes
+uninstall --purge: exit 0
+EXIT=0
+data left: no; postgres left: no
+
+PASS remove stops the PostgreSQL a killed node left
+
+PASS remove with purge removes the data

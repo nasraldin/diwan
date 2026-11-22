@@ -252,6 +252,32 @@ func TestKillingTheNodeLeavesPostgresRunningAndTheRestartedNodeAdoptsIt(t *testi
 	}
 }
 
+// A PostgreSQL left by a killed node is stopped by StopLeftover, by signals to the process its
+// record names, with no program run from the data folder (service removal uses it).
+func TestStopLeftoverStopsThePostgresAKilledNodeLeft(t *testing.T) {
+	root := t.TempDir()
+	kill, line := node(t, root, "node")
+	if !strings.HasPrefix(line, "ready ") {
+		t.Fatalf("node said %q", line)
+	}
+	kill()
+	records := RecordFiles(NewLayout(root).RunDir, "postgres")
+	if len(records) != 1 {
+		t.Fatalf("records %v", records)
+	}
+	left, _ := ReadRecord(records[0])
+	stopped := StopLeftover(t.Context(), root, testBin(t))
+	if len(stopped) != 1 || stopped[0] != left.PID {
+		t.Fatalf("stopped %v, want [%d]", stopped, left.PID)
+	}
+	if SameProcess(t.Context(), left.Identity) {
+		t.Fatal("the leftover postgres still runs")
+	}
+	if len(RecordFiles(NewLayout(root).RunDir, "postgres")) != 0 {
+		t.Fatal("its record is still there")
+	}
+}
+
 // A client going away stops nothing: the services run until the node itself stops them.
 func TestAClientExitingStopsNothing(t *testing.T) {
 	s := startServices(t, t.TempDir())

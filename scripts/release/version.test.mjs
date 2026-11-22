@@ -130,4 +130,16 @@ describe("assetFor", () => {
     assert.equal(assetFor("app-0.1.0-windows-x64-setup.exe.blockmap"), null);
     assert.equal(assetFor("latest-linux.yml"), null);
   });
+
+  it("names the node's archives (DIW-970), x64 as amd64 in Go's names", () => {
+    assert.deepEqual(assetFor("appnode-0.2.0-darwin-arm64.tar.gz"), {
+      name: "appnode-0.2.0-darwin-arm64.tar.gz",
+      platform: "Node (macOS)",
+      arch: "arm64",
+    });
+    assert.equal(assetFor("appnode-0.2.0-linux-amd64.tar.gz")?.arch, "x64");
+    assert.equal(assetFor("appnode-0.2.0-windows-arm64.zip")?.platform, "Node (Windows)");
+    assert.equal(assetFor("appnode-0.2.0-windows-arm64.zip.cdx.json"), null);
+    assert.equal(assetFor("appnode-0.2.0-darwin-arm64.zip"), null);
+  });
 });

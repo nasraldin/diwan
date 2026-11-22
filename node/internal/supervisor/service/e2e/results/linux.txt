@@ -1,0 +1,108 @@
+machine:
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+6.8.0-147-generic aarch64
+systemd 255 (255.4-1ubuntu8.18)
+
+install: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:33647",
+  "answers": true,
+  "status": "OK",
+  "version": "1.0.0",
+  "nodeId": "f234a050b130685155f2372e8f8dec31",
+  "data": "/home/tester/.local/share/appnode/data"
+}
+EXIT=0
+
+PASS install registers the service and the node answers
+
+after the restart:
+{
+  "service": "running",
+  "listen": "127.0.0.1:33647",
+  "answers": true,
+  "status": "OK",
+  "version": "1.0.0",
+  "nodeId": "f234a050b130685155f2372e8f8dec31",
+  "data": "/home/tester/.local/share/appnode/data"
+}
+EXIT=0
+
+PASS after a restart of the machine the API answers with no client open
+
+upgrade 2.0.0: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:33647",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "f234a050b130685155f2372e8f8dec31",
+  "data": "/home/tester/.local/share/appnode/data"
+}
+EXIT=0
+
+PASS upgrade to a second build keeps the data
+
+upgrade 3.0.0 (broken): exit 1
+{
+  "service": "running",
+  "listen": "127.0.0.1:33647",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "f234a050b130685155f2372e8f8dec31",
+  "data": "/home/tester/.local/share/appnode/data"
+}
+appnode upgrade: service: 3.0.0-broken did not start (service: the node did not answer within 5m0s: unavailable: dial tcp 127.0.0.1:33647: connect: connection refused): returned to the previous program
+EXIT=1
+status after:
+{
+  "service": "running",
+  "listen": "127.0.0.1:33647",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "f234a050b130685155f2372e8f8dec31",
+  "data": "/home/tester/.local/share/appnode/data"
+}
+EXIT=0
+
+PASS an upgrade that fails to start returns to the previous build
+
+uninstall: exit 0; status: {
+  "service": "not_installed",
+  "listen": "",
+  "answers": false,
+  "data": "/home/tester/.local/share/appnode/data"
+}
+EXIT=0; data kept: yes
+
+PASS remove leaves the data
+
+install again: exit 0
+{
+  "service": "running",
+  "listen": "127.0.0.1:38251",
+  "answers": true,
+  "status": "OK",
+  "version": "2.0.0",
+  "nodeId": "f234a050b130685155f2372e8f8dec31",
+  "data": "/home/tester/.local/share/appnode/data"
+}
+EXIT=0
+
+PASS installing again finds the same data
+
+node killed: postgres=yes
+uninstall --purge: exit 0
+EXIT=0
+data left: no; postgres left: no
+
+PASS remove stops the PostgreSQL a killed node left
+
+PASS remove with purge removes the data

@@ -1,0 +1,89 @@
+{
+  "guest": "linux",
+  "pass": true,
+  "steps": [
+    {
+      "step": "install registers the service and the node answers",
+      "pass": true,
+      "output": {
+        "service": "running",
+        "listen": "127.0.0.1:33647",
+        "answers": true,
+        "status": "OK",
+        "version": "1.0.0",
+        "nodeId": "f234a050b130685155f2372e8f8dec31",
+        "data": "/home/tester/.local/share/appnode/data"
+      }
+    },
+    {
+      "step": "after a restart of the machine the API answers with no client open",
+      "pass": true,
+      "output": {
+        "service": "running",
+        "listen": "127.0.0.1:33647",
+        "answers": true,
+        "status": "OK",
+        "version": "1.0.0",
+        "nodeId": "f234a050b130685155f2372e8f8dec31",
+        "data": "/home/tester/.local/share/appnode/data"
+      }
+    },
+    {
+      "step": "upgrade to a second build keeps the data",
+      "pass": true,
+      "output": {
+        "service": "running",
+        "listen": "127.0.0.1:33647",
+        "answers": true,
+        "status": "OK",
+        "version": "2.0.0",
+        "nodeId": "f234a050b130685155f2372e8f8dec31",
+        "data": "/home/tester/.local/share/appnode/data"
+      }
+    },
+    {
+      "step": "an upgrade that fails to start returns to the previous build",
+      "pass": true,
+      "output": {
+        "service": "running",
+        "listen": "127.0.0.1:33647",
+        "answers": true,
+        "status": "OK",
+        "version": "2.0.0",
+        "nodeId": "f234a050b130685155f2372e8f8dec31",
+        "data": "/home/tester/.local/share/appnode/data"
+      }
+    },
+    {
+      "step": "remove leaves the data",
+      "pass": true,
+      "output": {
+        "service": "not_installed",
+        "listen": "",
+        "answers": false,
+        "data": "/home/tester/.local/share/appnode/data"
+      }
+    },
+    {
+      "step": "installing again finds the same data",
+      "pass": true,
+      "output": {
+        "service": "running",
+        "listen": "127.0.0.1:38251",
+        "answers": true,
+        "status": "OK",
+        "version": "2.0.0",
+        "nodeId": "f234a050b130685155f2372e8f8dec31",
+        "data": "/home/tester/.local/share/appnode/data"
+      }
+    },
+    {
+      "step": "remove stops the PostgreSQL a killed node left",
+      "pass": true
+    },
+    {
+      "step": "remove with purge removes the data",
+      "pass": true
+    }
+  ]
+}
