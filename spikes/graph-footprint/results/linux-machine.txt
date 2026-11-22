@@ -1,0 +1,9 @@
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+6.8.0-147-generic aarch64
+8
+               total        used        free      shared  buff/cache   available
+Mem:     16729264128   543686656 15003049984     5562368  1411248128 16185577472
+/dev/vda1        61G  5.9G   56G  10% /
