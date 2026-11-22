@@ -1,0 +1,59 @@
+{
+  "machine": {
+    "cpus": 8,
+    "goarch": "arm64",
+    "goos": "linux",
+    "kernel": "6.8.0-147-generic",
+    "memoryBytes": 16729264128,
+    "platform": "ubuntu",
+    "platformVersion": "24.04",
+    "virtualization": "/guest"
+  },
+  "neo4jVersion": "2026.10.2",
+  "javaVersion": "21.0.11+10",
+  "installBytes": {
+    "java": 165131855,
+    "neo4j": 270609958
+  },
+  "profiles": null,
+  "limits": [
+    {
+      "case": "one transaction larger than dbms.memory.transaction.total.max (128m)",
+      "outcome": "refused",
+      "errorCode": "Neo.TransientError.General.MemoryPoolOutOfMemoryError",
+      "message": "TransactionExecutionLimit: timeout (exceeded max retry time: 30s) after 5 attempts, last error: Neo4jError: Neo.TransientError.General.MemoryPoolOutOfMemoryError (The allocation of an extra 2.0 MiB would use more than the limit 128.0 MiB. Currently using 127.0 MiB. dbms.memory.transaction.total.max …",
+      "serverAliveAfter": true,
+      "seconds": 40.74065995,
+      "rebuildResumedToCompletion": false
+    },
+    {
+      "case": "one read that collects more than the transaction memory",
+      "outcome": "refused",
+      "errorCode": "Neo.TransientError.General.MemoryPoolOutOfMemoryError",
+      "message": "TransactionExecutionLimit: timeout (exceeded max retry time: 30s) after 6 attempts, last error: Neo4jError: Neo.TransientError.General.MemoryPoolOutOfMemoryError (The allocation of an extra 2.0 MiB would use more than the limit 128.0 MiB. Currently using 128.0 MiB. dbms.memory.transaction.total.max …",
+      "serverAliveAfter": true,
+      "seconds": 60.750085065,
+      "rebuildResumedToCompletion": false
+    },
+    {
+      "case": "the system's memory limit (systemd MemoryMax=900M) with heap 512m and page cache 512m",
+      "outcome": "did not start under the limit",
+      "message": "kernel:  | neo4j.log: 2026-11-22 03:08:43.998+0000 INFO  Logging config in use: File '/home/tester/work/db-oslimit-a/conf/user-logs.xml'\n2026-11-22 03:08:44.002+0000 ERROR Invalid memory configuration - exceeds physical memory. Check the configured values for server.memory.pagecache.size and server.memory.heap.max_size\n2026-11-22 03:08:44.004+0000 INFO  Neo4j Server shutdown initiated by request\n2026-11-22 03:08:44.004+0000 INFO  Stopped.\n | console: a/conf/user-logs.xml'\n2026-11-22 03:08:44.002+0000 ERROR Invalid memory configuration - exceeds physical memory. Check the configured values for server.memory.pagecache.size and server.memory.heap.max_size\n2026-11-22 03:08:44.004+0000 INFO  Neo4j Server shutdown initiated by request\n2026-11-22 03:08:44.004+0000 INFO  Stopped.\n-----------------------------------------------------\nCommand Failed\nConfiguration is invalid. See log for more info.\n-----------------------------------------------------\n",
+      "serverAliveAfter": false,
+      "exitStatus": "exit status 3",
+      "seconds": 30.346697152,
+      "rebuildResumedToCompletion": false
+    },
+    {
+      "case": "the system's memory limit (systemd MemoryMax=900M) with heap 512m and page cache 256m",
+      "outcome": "stopped by the system during the rebuild",
+      "message": "[  330.310648] neo4j.BoltWorke invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0\n[  330.310824] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/system.slice/run-r0393b710c15a4175a2f8fd906b7be944.scope,task_memcg=/system.slice/run-r0393b710c15a4175a2f8fd906b7be944.scope,task=java,pid=2963,uid=1000\n[  330.310905] Memory cgroup out of memory: Killed process 2963 (java) total-vm:6705404kB, anon-rss:798228kB, file-rss:21692kB, shmem-rss:0kB, UID:1000 pgtables:2292kB oom_score_adj:0",
+      "serverAliveAfter": false,
+      "exitStatus": "exit status 137",
+      "seconds": 77.399095999,
+      "restartedAndAnsweringMs": 6815,
+      "rebuildResumedToCompletion": true
+    }
+  ],
+  "editionChange": "not run: by the owner's decision of 22 November 2026 only Community Edition is used, so no store written by the commercial edition exists to open; the fallback, the time to rebuild the graph from the event log, is measured in each profile's sizes"
+}

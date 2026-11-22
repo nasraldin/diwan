@@ -1,0 +1,407 @@
+{
+  "machine": {
+    "cpus": 8,
+    "goarch": "arm64",
+    "goos": "linux",
+    "kernel": "6.8.0-147-generic",
+    "memoryBytes": 16729264128,
+    "platform": "ubuntu",
+    "platformVersion": "24.04",
+    "virtualization": "/guest"
+  },
+  "neo4jVersion": "2026.10.2",
+  "javaVersion": "21.0.11+10",
+  "installBytes": {
+    "java": 165131855,
+    "neo4j": 270609958
+  },
+  "profiles": [
+    {
+      "profile": {
+        "name": "xs",
+        "limits": {
+          "Heap": "512m",
+          "PageCache": "256m",
+          "TxTotal": "256m",
+          "NoPreTouch": false
+        }
+      },
+      "coldStartEmptyMs": 6524,
+      "idleRssBytes": 1032175616,
+      "idleSystemUsedDeltaBytes": 1296015360,
+      "idleProcesses": 2,
+      "idleParts": [
+        {
+          "name": "java org.neo4j.server.startup.NeoBoot",
+          "rssBytes": 182218752
+        },
+        {
+          "name": "java org.neo4j.server.Neo4jCommunity",
+          "rssBytes": 849956864
+        }
+      ],
+      "sizes": [
+        {
+          "events": 100000,
+          "logBytes": 11550861,
+          "nodes": 41452,
+          "relationships": 154142,
+          "rebuildSeconds": 3.867820113,
+          "eventsPerSecond": 25854.356479478807,
+          "rebuildRssBytesPeak": 1129984000,
+          "rebuildSystemUsedDeltaBytesPeak": 1395539968,
+          "diskBytes": 552231079,
+          "impactQueryP50Ms": 3.498,
+          "impactQueryP95Ms": 7.401,
+          "stopMs": 10428,
+          "onDemandFirstQueryMs": [
+            6890,
+            7932,
+            15552
+          ],
+          "onDemandFirstImpactQueryMs": [
+            7415,
+            8974,
+            16243
+          ],
+          "idleRssBytesWithData": 1159671808
+        },
+        {
+          "events": 1000000,
+          "logBytes": 116658105,
+          "nodes": 414989,
+          "relationships": 1546663,
+          "rebuildSeconds": 19.368443253,
+          "eventsPerSecond": 51630.37560311456,
+          "rebuildRssBytesPeak": 1263742976,
+          "rebuildSystemUsedDeltaBytesPeak": 1234489344,
+          "diskBytes": 666812583,
+          "impactQueryP50Ms": 2.443,
+          "impactQueryP95Ms": 3.859,
+          "stopMs": 10260,
+          "onDemandFirstQueryMs": [
+            6978,
+            6506,
+            6330
+          ],
+          "onDemandFirstImpactQueryMs": [
+            7516,
+            7156,
+            6867
+          ],
+          "idleRssBytesWithData": 1302597632
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "s",
+        "limits": {
+          "Heap": "1g",
+          "PageCache": "512m",
+          "TxTotal": "512m",
+          "NoPreTouch": false
+        }
+      },
+      "coldStartEmptyMs": 6657,
+      "idleRssBytes": 1587048448,
+      "idleSystemUsedDeltaBytes": 1351991296,
+      "idleProcesses": 2,
+      "idleParts": [
+        {
+          "name": "java org.neo4j.server.startup.NeoBoot",
+          "rssBytes": 182628352
+        },
+        {
+          "name": "java org.neo4j.server.Neo4jCommunity",
+          "rssBytes": 1404420096
+        }
+      ],
+      "sizes": [
+        {
+          "events": 100000,
+          "logBytes": 11550861,
+          "nodes": 41452,
+          "relationships": 154142,
+          "rebuildSeconds": 5.087412702,
+          "eventsPerSecond": 19656.35694558204,
+          "rebuildRssBytesPeak": 1703464960,
+          "rebuildSystemUsedDeltaBytesPeak": 1459507200,
+          "diskBytes": 552231079,
+          "impactQueryP50Ms": 17.835,
+          "impactQueryP95Ms": 37.963,
+          "stopMs": 10540,
+          "onDemandFirstQueryMs": [
+            7549,
+            6627,
+            14353
+          ],
+          "onDemandFirstImpactQueryMs": [
+            8335,
+            7479,
+            15478
+          ],
+          "idleRssBytesWithData": 1746505728
+        },
+        {
+          "events": 1000000,
+          "logBytes": 116658105,
+          "nodes": 414989,
+          "relationships": 1546663,
+          "rebuildSeconds": 20.499127221,
+          "eventsPerSecond": 48782.56470234334,
+          "rebuildRssBytesPeak": 1844092928,
+          "rebuildSystemUsedDeltaBytesPeak": 1820323840,
+          "diskBytes": 666812583,
+          "impactQueryP50Ms": 2.291,
+          "impactQueryP95Ms": 4.865,
+          "stopMs": 10314,
+          "onDemandFirstQueryMs": [
+            6936,
+            6878,
+            7186
+          ],
+          "onDemandFirstImpactQueryMs": [
+            7484,
+            7471,
+            7905
+          ],
+          "idleRssBytesWithData": 1872539648
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "m",
+        "limits": {
+          "Heap": "2g",
+          "PageCache": "1g",
+          "TxTotal": "1g",
+          "NoPreTouch": false
+        }
+      },
+      "coldStartEmptyMs": 7080,
+      "idleRssBytes": 2676072448,
+      "idleSystemUsedDeltaBytes": 2612719616,
+      "idleProcesses": 2,
+      "idleParts": [
+        {
+          "name": "java org.neo4j.server.startup.NeoBoot",
+          "rssBytes": 179089408
+        },
+        {
+          "name": "java org.neo4j.server.Neo4jCommunity",
+          "rssBytes": 2496983040
+        }
+      ],
+      "sizes": [
+        {
+          "events": 100000,
+          "logBytes": 11550861,
+          "nodes": 41452,
+          "relationships": 154142,
+          "rebuildSeconds": 3.7476123550000002,
+          "eventsPerSecond": 26683.656292941214,
+          "rebuildRssBytesPeak": 2792054784,
+          "rebuildSystemUsedDeltaBytesPeak": 2733125632,
+          "diskBytes": 552231079,
+          "impactQueryP50Ms": 3.372,
+          "impactQueryP95Ms": 7.916,
+          "stopMs": 10338,
+          "onDemandFirstQueryMs": [
+            6103,
+            7276,
+            6889
+          ],
+          "onDemandFirstImpactQueryMs": [
+            6660,
+            7852,
+            7424
+          ],
+          "idleRssBytesWithData": 2815438848
+        },
+        {
+          "events": 1000000,
+          "logBytes": 116658105,
+          "nodes": 414989,
+          "relationships": 1546663,
+          "rebuildSeconds": 18.911035781,
+          "eventsPerSecond": 52879.17656021276,
+          "rebuildRssBytesPeak": 2927558656,
+          "rebuildSystemUsedDeltaBytesPeak": 2831491072,
+          "diskBytes": 666812583,
+          "impactQueryP50Ms": 2.185,
+          "impactQueryP95Ms": 3.958,
+          "stopMs": 10425,
+          "onDemandFirstQueryMs": [
+            7429,
+            14534,
+            7242
+          ],
+          "onDemandFirstImpactQueryMs": [
+            8283,
+            15318,
+            7807
+          ],
+          "idleRssBytesWithData": 2967900160
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "l",
+        "limits": {
+          "Heap": "4g",
+          "PageCache": "2g",
+          "TxTotal": "2g",
+          "NoPreTouch": false
+        }
+      },
+      "coldStartEmptyMs": 7475,
+      "idleRssBytes": 4883496960,
+      "idleSystemUsedDeltaBytes": 4795076608,
+      "idleProcesses": 2,
+      "idleParts": [
+        {
+          "name": "java org.neo4j.server.startup.NeoBoot",
+          "rssBytes": 183533568
+        },
+        {
+          "name": "java org.neo4j.server.Neo4jCommunity",
+          "rssBytes": 4699963392
+        }
+      ],
+      "sizes": [
+        {
+          "events": 100000,
+          "logBytes": 11550861,
+          "nodes": 41452,
+          "relationships": 154142,
+          "rebuildSeconds": 5.796701886,
+          "eventsPerSecond": 17251.18903242491,
+          "rebuildRssBytesPeak": 5009969152,
+          "rebuildSystemUsedDeltaBytesPeak": 4921348096,
+          "diskBytes": 552231079,
+          "impactQueryP50Ms": 3.34,
+          "impactQueryP95Ms": 6.309,
+          "stopMs": 10396,
+          "onDemandFirstQueryMs": [
+            7249,
+            6828,
+            6525
+          ],
+          "onDemandFirstImpactQueryMs": [
+            8447,
+            7527,
+            7063
+          ],
+          "idleRssBytesWithData": 5026377728
+        },
+        {
+          "events": 1000000,
+          "logBytes": 116658105,
+          "nodes": 414989,
+          "relationships": 1546663,
+          "rebuildSeconds": 19.57067504,
+          "eventsPerSecond": 51096.857822028396,
+          "rebuildRssBytesPeak": 5136953344,
+          "rebuildSystemUsedDeltaBytesPeak": 5046915072,
+          "diskBytes": 666812583,
+          "impactQueryP50Ms": 2.116,
+          "impactQueryP95Ms": 4.021,
+          "stopMs": 10391,
+          "onDemandFirstQueryMs": [
+            7453,
+            6574,
+            8605
+          ],
+          "onDemandFirstImpactQueryMs": [
+            7993,
+            7191,
+            9771
+          ],
+          "idleRssBytesWithData": 5178314752
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "s-nopretouch",
+        "limits": {
+          "Heap": "1g",
+          "PageCache": "512m",
+          "TxTotal": "512m",
+          "NoPreTouch": true
+        }
+      },
+      "coldStartEmptyMs": 7799,
+      "idleRssBytes": 973234176,
+      "idleSystemUsedDeltaBytes": 877957120,
+      "idleProcesses": 2,
+      "idleParts": [
+        {
+          "name": "java org.neo4j.server.startup.NeoBoot",
+          "rssBytes": 182063104
+        },
+        {
+          "name": "java org.neo4j.server.Neo4jCommunity",
+          "rssBytes": 791171072
+        }
+      ],
+      "sizes": [
+        {
+          "events": 100000,
+          "logBytes": 11550861,
+          "nodes": 41452,
+          "relationships": 154142,
+          "rebuildSeconds": 4.18600615,
+          "eventsPerSecond": 23889.119226449297,
+          "rebuildRssBytesPeak": 1357934592,
+          "rebuildSystemUsedDeltaBytesPeak": 1276354560,
+          "diskBytes": 552231079,
+          "impactQueryP50Ms": 3.471,
+          "impactQueryP95Ms": 7.613,
+          "stopMs": 10305,
+          "onDemandFirstQueryMs": [
+            6955,
+            7192,
+            6949
+          ],
+          "onDemandFirstImpactQueryMs": [
+            7526,
+            7723,
+            7515
+          ],
+          "idleRssBytesWithData": 1382424576
+        },
+        {
+          "events": 1000000,
+          "logBytes": 116658105,
+          "nodes": 414989,
+          "relationships": 1546663,
+          "rebuildSeconds": 18.973578057,
+          "eventsPerSecond": 52704.87184841058,
+          "rebuildRssBytesPeak": 1539891200,
+          "rebuildSystemUsedDeltaBytesPeak": 1459998720,
+          "diskBytes": 666812583,
+          "impactQueryP50Ms": 2.099,
+          "impactQueryP95Ms": 4.086,
+          "stopMs": 10294,
+          "onDemandFirstQueryMs": [
+            7162,
+            6744,
+            6951
+          ],
+          "onDemandFirstImpactQueryMs": [
+            7692,
+            7307,
+            7499
+          ],
+          "idleRssBytesWithData": 1586544640
+        }
+      ]
+    }
+  ],
+  "limits": null,
+  "editionChange": "not run: by the owner's decision of 22 November 2026 only Community Edition is used, so no store written by the commercial edition exists to open; the fallback, the time to rebuild the graph from the event log, is measured in each profile's sizes"
+}
