@@ -1,0 +1,253 @@
+package cli
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"strconv"
+
+	"google.golang.org/protobuf/reflect/protoreflect"
+
+	"node/internal/supervisor/service"
+)
+
+const usageText = `Usage: appnode <command>
+
+  version                    print the version
+  serve [--config <file>]    run the node (what the service runs)
+  install [--bundle <dir>] [--port <n>]
+                             install the node as this system's service and start it
+  upgrade <program>          replace the installed program, keeping the data
+  uninstall [--purge]        remove the service and the program; --purge removes the data too
+
+Offline (work with the node stopped):
+  start | stop | status      control and inspect the installed service
+  logs [--file <name>]       print a log from the data folder (default node.log)
+  doctor                     report installation, records and logs from disk
+
+API (one command per schema method; --json required for script output):
+  <service.method> [--addr <url>] [--token <access>] [--input <json|->] --json
+                             call the method; input defaults to {}; token from
+                             APP_ACCESS_TOKEN when omitted
+`
+
+// Usage is the full command help.
+func Usage() string { return usageText }
+
+// Env is what Run needs from the surrounding program (serve and packaging stay in cmd).
+type Env struct {
+	Stdout, Stderr io.Writer
+	// Installation overrides service.Here for tests; nil uses the real one.
+	Installation *Installation
+	// BaseURL overrides the node's address for method commands (tests).
+	BaseURL string
+	// LookupAddr finds the node's HTTP origin when BaseURL is empty.
+	LookupAddr func(ctx context.Context) (string, error)
+}
+
+// Run executes one CLI invocation of an offline or method command. Packaging commands
+// (version, serve, install, upgrade, uninstall) stay in cmd/appnode. Exit codes: 0 ok,
+// 1 failure, 2 usage.
+func Run(ctx context.Context, args []string, env Env) int {
+	if env.Stdout == nil {
+		env.Stdout = io.Discard
+	}
+	if env.Stderr == nil {
+		env.Stderr = io.Discard
+	}
+	if len(args) == 0 {
+		_, _ = io.WriteString(env.Stderr, usageText)
+		return 2
+	}
+	cmd, rest := args[0], args[1:]
+	switch cmd {
+	case "status":
+		return runStatus(ctx, rest, env)
+	case "start":
+		return runStart(ctx, rest, env)
+	case "stop":
+		return runStop(ctx, rest, env)
+	case "logs":
+		return runLogs(rest, env)
+	case "doctor":
+		return runDoctor(ctx, rest, env)
+	}
+	if m := MethodByCommand(cmd); m != nil {
+		return runMethod(ctx, cmd, m, rest, env)
+	}
+	_, _ = io.WriteString(env.Stderr, usageText)
+	return 2
+}
+
+// Handles is true when Run owns this command (offline or a schema method).
+func Handles(cmd string) bool {
+	switch cmd {
+	case "status", "start", "stop", "logs", "doctor":
+		return true
+	}
+	return MethodByCommand(cmd) != nil
+}
+
+type usageError struct{ err error }
+
+func (u usageError) Error() string { return u.err.Error() }
+
+func parse(fs *flag.FlagSet, args []string, want int) ([]string, error) {
+	fs.SetOutput(io.Discard)
+	if err := fs.Parse(args); err != nil {
+		return nil, usageError{err}
+	}
+	if want >= 0 && fs.NArg() != want {
+		return nil, usageError{fmt.Errorf("want %s argument(s), got %d", strconv.Itoa(want), fs.NArg())}
+	}
+	return fs.Args(), nil
+}
+
+func runStatus(ctx context.Context, args []string, env Env) int {
+	if _, err := parse(flag.NewFlagSet("status", flag.ContinueOnError), args, 0); err != nil {
+		return usageFail(env, "status", err)
+	}
+	h, err := Status(ctx, env.Installation)
+	if err != nil {
+		return fail(env, "status", err)
+	}
+	if err := writeJSON(env.Stdout, h); err != nil {
+		return fail(env, "status", err)
+	}
+	return 0
+}
+
+func runStart(ctx context.Context, args []string, env Env) int {
+	if _, err := parse(flag.NewFlagSet("start", flag.ContinueOnError), args, 0); err != nil {
+		return usageFail(env, "start", err)
+	}
+	h, err := Start(ctx, env.Installation)
+	if err != nil {
+		return fail(env, "start", err)
+	}
+	if err := writeJSON(env.Stdout, h); err != nil {
+		return fail(env, "start", err)
+	}
+	return 0
+}
+
+func runStop(ctx context.Context, args []string, env Env) int {
+	if _, err := parse(flag.NewFlagSet("stop", flag.ContinueOnError), args, 0); err != nil {
+		return usageFail(env, "stop", err)
+	}
+	if err := Stop(ctx, env.Installation); err != nil {
+		return fail(env, "stop", err)
+	}
+	return 0
+}
+
+func runLogs(args []string, env Env) int {
+	fs := flag.NewFlagSet("logs", flag.ContinueOnError)
+	file := fs.String("file", "node.log", "log file under the data folder's logs/")
+	if _, err := parse(fs, args, 0); err != nil {
+		return usageFail(env, "logs", err)
+	}
+	if err := Logs(env.Installation, env.Stdout, *file); err != nil {
+		return fail(env, "logs", err)
+	}
+	return 0
+}
+
+func runDoctor(ctx context.Context, args []string, env Env) int {
+	if _, err := parse(flag.NewFlagSet("doctor", flag.ContinueOnError), args, 0); err != nil {
+		return usageFail(env, "doctor", err)
+	}
+	rep, err := Doctor(ctx, env.Installation)
+	if err != nil {
+		return fail(env, "doctor", err)
+	}
+	if err := writeJSON(env.Stdout, rep); err != nil {
+		return fail(env, "doctor", err)
+	}
+	return 0
+}
+
+func runMethod(ctx context.Context, name string, m protoreflect.MethodDescriptor, rest []string, env Env) int {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	addr := fs.String("addr", "", "node HTTP origin (http://127.0.0.1:port)")
+	token := fs.String("token", "", "access token (or APP_ACCESS_TOKEN)")
+	input := fs.String("input", "", "request JSON, or - for stdin (default {})")
+	asJSON := fs.Bool("json", false, "print the response as JSON (validated against the schema)")
+	if _, err := parse(fs, rest, 0); err != nil {
+		return usageFail(env, name, err)
+	}
+	if !*asJSON {
+		return usageFail(env, name, usageError{fmt.Errorf("--json is required (script output must validate against the schema)")})
+	}
+	base := firstNonEmpty(env.BaseURL, *addr)
+	if base == "" {
+		var err error
+		base, err = lookupAddr(ctx, env)
+		if err != nil {
+			return fail(env, name, err)
+		}
+	}
+	body, err := readInput(*input)
+	if err != nil {
+		return fail(env, name, err)
+	}
+	raw, err := Call(ctx, m, CallOptions{BaseURL: base, Token: *token, Input: body})
+	if err != nil {
+		return fail(env, name, err)
+	}
+	if _, err := env.Stdout.Write(append(raw, '\n')); err != nil {
+		return fail(env, name, err)
+	}
+	return 0
+}
+
+func lookupAddr(ctx context.Context, env Env) (string, error) {
+	if env.LookupAddr != nil {
+		return env.LookupAddr(ctx)
+	}
+	inst, err := installation(env.Installation)
+	if err != nil {
+		return "", err
+	}
+	cfg, err := service.ReadConfig(inst.Paths.ConfigFile())
+	if err != nil {
+		return "", err
+	}
+	return "http://" + cfg.Listen, nil
+}
+
+func readInput(flag string) ([]byte, error) {
+	switch flag {
+	case "":
+		return nil, nil
+	case "-":
+		return io.ReadAll(os.Stdin)
+	default:
+		return []byte(flag), nil
+	}
+}
+
+func firstNonEmpty(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+func usageFail(env Env, cmd string, err error) int {
+	var u usageError
+	if errors.As(err, &u) {
+		_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n\n%s", cmd, u.err, usageText)
+	} else {
+		_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n\n%s", cmd, err, usageText)
+	}
+	return 2
+}
+
+func fail(env Env, cmd string, err error) int {
+	_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n", cmd, err)
+	return 1
+}

@@ -2,7 +2,8 @@
 // (ADR-0023). The name people type comes from the brand configuration when the node is packaged
 // (ADR-0022), so this folder keeps a neutral name.
 //
-// The server role is `serve`; the commands below install it as the system's service (DIW-970).
+// The server role is `serve`; packaging commands install it as the system's service (DIW-970).
+// Offline and API commands live in node/internal/cli (DIW-971).
 package main
 
 import (
@@ -17,13 +18,14 @@ import (
 	"strconv"
 	"syscall"
 
+	"node/internal/cli"
 	"node/internal/supervisor/service"
 )
 
 // version is set at build time with -ldflags "-X main.version=…"; "dev" otherwise.
 var version = "dev"
 
-const usage = `Usage: appnode <command>
+const packagingUsage = `Usage: appnode <command>
 
   version                    print the version
   serve [--config <file>]    run the node (what the service runs)
@@ -31,9 +33,9 @@ const usage = `Usage: appnode <command>
                              install the node as this system's service and start it
   upgrade <program>          replace the installed program, keeping the data; the previous one
                              comes back when the new one does not start
-  start | stop               start or stop the installed service
-  status                     what the service manager and the node say
   uninstall [--purge]        remove the service and the program; --purge removes the data too
+
+Offline and API commands: appnode status|start|stop|logs|doctor|<service.method> …
 `
 
 func main() {
@@ -44,22 +46,26 @@ func main() {
 // failed, 2 for a command or flag it does not know.
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		_, _ = io.WriteString(stderr, usage)
+		_, _ = io.WriteString(stderr, cli.Usage())
 		return 2
 	}
 	cmd, rest := args[0], args[1:]
 	if cmd == "version" && len(rest) == 0 {
-		// A failed write to standard output has nowhere better to be reported.
 		_, _ = fmt.Fprintln(stdout, version)
 		return 0
 	}
+	if cli.Handles(cmd) {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		return cli.Run(ctx, args, cli.Env{Stdout: stdout, Stderr: stderr})
+	}
 	commands := map[string]func(ctx context.Context, args []string, stdout io.Writer) error{
 		"serve": serveCommand, "install": installCommand, "upgrade": upgradeCommand,
-		"start": startCommand, "stop": stopCommand, "status": statusCommand, "uninstall": uninstallCommand,
+		"uninstall": uninstallCommand,
 	}
 	fn, ok := commands[cmd]
 	if !ok {
-		_, _ = io.WriteString(stderr, usage)
+		_, _ = io.WriteString(stderr, cli.Usage())
 		return 2
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -67,7 +73,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if err := fn(ctx, rest, stdout); err != nil {
 		var u usageError
 		if errors.As(err, &u) {
-			_, _ = fmt.Fprintf(stderr, "appnode %s: %v\n\n%s", cmd, u.err, usage)
+			_, _ = fmt.Fprintf(stderr, "appnode %s: %v\n\n%s", cmd, u.err, packagingUsage)
 			return 2
 		}
 		_, _ = fmt.Fprintf(stderr, "appnode %s: %v\n", cmd, err)
@@ -131,43 +137,6 @@ func upgradeCommand(ctx context.Context, args []string, stdout io.Writer) error 
 		return err
 	}
 	return printJSON(stdout, h)
-}
-
-func startCommand(ctx context.Context, args []string, stdout io.Writer) error {
-	if _, err := parse(flag.NewFlagSet("start", flag.ContinueOnError), args, 0); err != nil {
-		return err
-	}
-	in, err := service.Here()
-	if err != nil {
-		return err
-	}
-	h, err := in.Start(ctx)
-	if err != nil {
-		return err
-	}
-	return printJSON(stdout, h)
-}
-
-func stopCommand(ctx context.Context, args []string, _ io.Writer) error {
-	if _, err := parse(flag.NewFlagSet("stop", flag.ContinueOnError), args, 0); err != nil {
-		return err
-	}
-	in, err := service.Here()
-	if err != nil {
-		return err
-	}
-	return in.Stop(ctx)
-}
-
-func statusCommand(ctx context.Context, args []string, stdout io.Writer) error {
-	if _, err := parse(flag.NewFlagSet("status", flag.ContinueOnError), args, 0); err != nil {
-		return err
-	}
-	in, err := service.Here()
-	if err != nil {
-		return err
-	}
-	return printJSON(stdout, in.Status(ctx))
 }
 
 func uninstallCommand(ctx context.Context, args []string, _ io.Writer) error {

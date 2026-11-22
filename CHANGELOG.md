@@ -10,6 +10,10 @@ Every change people using the app would notice, newest first. The format follows
 
 - On the same machine, the node answers through a local socket (or a named pipe on Windows) by default, so other users and browser pages cannot reach it over a network port ([#109](https://github.com/nasraldin/diwan/pull/109)).
 
+#### Command line
+
+- The node binary exposes every API method as a command, with `--json` for scripts, plus offline `status`, `start`, `stop`, `logs` and `doctor` when the node is stopped; sign-in without a browser works with a recovery code ([#111](https://github.com/nasraldin/diwan/pull/111)).
+
 #### Desktop app
 
 - The app runs its own server, database and workflow engine on your Mac, so it works with no separate server ([#26](https://github.com/nasraldin/diwan/pull/26)).
