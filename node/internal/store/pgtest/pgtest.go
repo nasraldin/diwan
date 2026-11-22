@@ -260,16 +260,14 @@ func download(ctx context.Context, source, to string) error {
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("pgtest: GET %s: %s", source, resp.Status)
 	}
-	root, err := os.OpenRoot(filepath.Dir(to))
+	// A file of its own: test packages run at once, and two downloading into one name would
+	// rename each other's file away.
+	f, err := os.CreateTemp(filepath.Dir(to), filepath.Base(to)+".download-*")
 	if err != nil {
 		return err
 	}
-	defer func() { _ = root.Close() }()
-	tmp := filepath.Base(to) + ".download"
-	f, err := root.Create(tmp)
-	if err != nil {
-		return err
-	}
+	tmp := f.Name()
+	defer func() { _ = os.Remove(tmp) }() // gone already once renamed
 	if _, err := io.Copy(f, resp.Body); err != nil {
 		_ = f.Close()
 		return err
@@ -277,7 +275,7 @@ func download(ctx context.Context, source, to string) error {
 	if err := f.Close(); err != nil {
 		return err
 	}
-	return root.Rename(tmp, filepath.Base(to))
+	return os.Rename(tmp, to)
 }
 
 // unpack extracts the .txz inside the jar into dir, refusing any entry or link that leaves it.
