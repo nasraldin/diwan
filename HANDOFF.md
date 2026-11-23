@@ -1,6 +1,6 @@
 # HANDOFF — DIW-961 Runner role on the Go node
 
-Branch `feat/DIW-961-runner-role`, PR #122.
+Branch `feat/DIW-961-runner-role`, PR #124.
 
 ## Done
 - `node/internal/runner/{program,keystore,identity,transport,home,outbox,wsclient,redact,connection}`, `runner.Enroll`, `runner.Start`.
