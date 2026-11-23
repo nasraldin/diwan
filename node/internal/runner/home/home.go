@@ -8,7 +8,7 @@
 //	<home>/<internal>/outbox/                           run events not yet stored by the server
 //	<home>/<internal>/machine.json                      runner identity (no secrets)
 //
-// Worktrees and Git are DIW-962's.
+// The worktrees are made in worktree.go, and every Git call in them goes through the git package.
 package home
 
 import (
@@ -72,11 +72,30 @@ func Open(path string) (*Folder, error) {
 			return nil, err
 		}
 	}
+	if err := os.MkdirAll(f.GitHome(), 0o700); err != nil {
+		return nil, err
+	}
 	return f, nil
 }
 
 // Internal is the folder for what is not the owner's work.
 func (f *Folder) Internal() string { return filepath.Join(f.Root, InternalFolder) }
+
+// Worktrees is the folder that holds one sandbox per task.
+func (f *Folder) Worktrees() string { return filepath.Join(f.Internal(), "worktrees") }
+
+// GitHome is HOME for every Git the runner runs: empty, the runner's own, never the owner's.
+func (f *Folder) GitHome() string { return filepath.Join(f.Internal(), "cache", "git-home") }
+
+// MainClone is where a project's main clone is: agents never write there.
+func (f *Folder) MainClone(workspace, project string) string {
+	return filepath.Join(f.Root, workspace, project)
+}
+
+// WorktreePath is the sandbox of one task.
+func (f *Folder) WorktreePath(project, taskKey, slug string) string {
+	return filepath.Join(f.Worktrees(), project, taskKey+"-"+slug)
+}
 
 // Outbox is where run events wait for the server.
 func (f *Folder) Outbox() string { return filepath.Join(f.Internal(), "outbox") }
