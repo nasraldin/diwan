@@ -64,8 +64,8 @@ describe.skipIf(!onUnix)("localWebSocket", () => {
         "diwan.bearer.secret",
       ]);
       const message = await new Promise<string>((resolve, reject) => {
-        socket.addEventListener("message", (event) => resolve(String(event.data)));
-        socket.addEventListener("close", () => reject(new Error("closed before a frame")));
+        socket.addEventListener("message", (event) => { resolve(String(event.data)); });
+        socket.addEventListener("close", () => { reject(new Error("closed before a frame")); });
       });
       expect(message).toBe('{"kind":"caught_up","lastSeq":1}');
       await new Promise((resolve) => setTimeout(resolve, 50));
