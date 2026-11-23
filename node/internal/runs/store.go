@@ -254,35 +254,41 @@ func (s *Store) recordUsage(ctx context.Context, tx events.Executor, current *Re
 	account := current.Run.GetProviderAccountId()
 	exec := execOf(s.DB, tx)
 	for _, event := range fresh {
-		switch event.Type {
-		case "usage":
-			var cost any
-			if event.CostUSDSet {
-				cost = ToMicroUSD(event.CostUSD)
-			}
-			if _, err := exec.Exec(ctx, `
-				INSERT INTO usage_records (
-					run_id, seq, provider_account_id, at, input_tokens, output_tokens, cache_tokens, cost_micro_usd, exact)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-				ON CONFLICT DO NOTHING`,
-				event.RunID, event.Seq, account, event.At, event.InputTokens, event.OutputTokens, event.CacheTokens, cost, event.Exact); err != nil {
-				return err
-			}
-		case "rate_limited":
-			var reset any
-			if value := resetAt(event); value != nil {
-				reset = *value
-			}
-			if _, err := exec.Exec(ctx, `
-				INSERT INTO limit_events (run_id, seq, provider_account_id, at, reset_at)
-				VALUES ($1, $2, $3, $4, $5)
-				ON CONFLICT DO NOTHING`,
-				event.RunID, event.Seq, account, event.At, reset); err != nil {
-				return err
-			}
+		if err := insertUsageSideEffect(ctx, exec, account, event); err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+func insertUsageSideEffect(ctx context.Context, exec events.Executor, account string, event *Event) error {
+	switch event.Type {
+	case "usage":
+		var cost any
+		if event.CostUSDSet {
+			cost = ToMicroUSD(event.CostUSD)
+		}
+		_, err := exec.Exec(ctx, `
+			INSERT INTO usage_records (
+				run_id, seq, provider_account_id, at, input_tokens, output_tokens, cache_tokens, cost_micro_usd, exact)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+			ON CONFLICT DO NOTHING`,
+			event.RunID, event.Seq, account, event.At, event.InputTokens, event.OutputTokens, event.CacheTokens, cost, event.Exact)
+		return err
+	case "rate_limited":
+		var reset any
+		if value := resetAt(event); value != nil {
+			reset = *value
+		}
+		_, err := exec.Exec(ctx, `
+			INSERT INTO limit_events (run_id, seq, provider_account_id, at, reset_at)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT DO NOTHING`,
+			event.RunID, event.Seq, account, event.At, reset)
+		return err
+	default:
+		return nil
+	}
 }
 
 func resetAt(event *Event) *time.Time { return event.ResetAt }

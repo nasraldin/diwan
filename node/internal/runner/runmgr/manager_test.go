@@ -158,7 +158,10 @@ func TestFillsSecretsFromTheKeychainAndRedactsThem(t *testing.T) {
 	m, folder, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
 		return func(yield func(adapters.Event, error) bool) {
 			yield(adapters.Activity{Summary: "key " + rc.Env["PROVIDER_KEY"]}, nil)
-			rc.Output(process.Stdout, "logged "+rc.Env["PROVIDER_KEY"])
+			if err := rc.Output(process.Stdout, "logged "+rc.Env["PROVIDER_KEY"]); err != nil {
+				yield(nil, err)
+				return
+			}
 			_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\n"+secret+"\n"), 0o600)
 			yield(adapters.Finished{Outcome: "succeeded"}, nil)
 		}
@@ -440,9 +443,7 @@ func TestR19AnAdapterWhoseStreamCannotEvenOpenStillHasItsAgentEnded(t *testing.T
 	var ended int
 	proc := &fakeProc{on: func() { ended++ }}
 	m, _, _ := setup(t, &fakeAdapter{startFn: func(context.Context, adapters.RunSpec, adapters.RunContext) adapters.Stream {
-		return func(yield func(adapters.Event, error) bool) {
-			return
-		}
+		return func(func(adapters.Event, error) bool) {}
 	}})
 	// Register during the stream, then fail it: the runner still ends the process.
 	m.adapters["fake"] = &fakeAdapter{startFn: func(_ context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {

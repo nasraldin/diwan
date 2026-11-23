@@ -1,6 +1,7 @@
 package runs
 
 import (
+	"fmt"
 	"testing"
 	"time"
 )
@@ -188,7 +189,7 @@ func baseProgress() *Progress {
 }
 
 func at(seq int) time.Time {
-	parsed, _ := time.Parse(time.RFC3339, "2026-11-09T10:00:0"+string(rune('0'+seq))+"Z")
+	parsed, _ := time.Parse(time.RFC3339, fmt.Sprintf("2026-11-09T10:00:0%dZ", seq))
 	return parsed
 }
 

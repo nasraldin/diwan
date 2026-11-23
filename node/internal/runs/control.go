@@ -111,16 +111,24 @@ func (s *Service) Pause(ctx context.Context, runID string) (*Record, error) {
 		return s.publish(ctx, record.Run.GetId(), "paused", nil, StateChange{PauseReason: strPtr("machine_revoked"), MachineDone: boolPtr(true)})
 	}
 	if err := s.Hub.PauseRun(ctx, record.Run.GetId()); err != nil {
-		if machineLacks(err) {
-			return s.publish(ctx, record.Run.GetId(), "paused", nil, StateChange{PauseReason: strPtr("machine_lost"), MachineDone: boolPtr(true)})
-		}
-		if refusal := runnerFailure(err); refusal != nil {
-			return nil, refusal
-		}
-		return nil, err
+		return s.pauseWhenHubFails(ctx, record, err)
 	}
+	return s.markPausedRequested(ctx, record)
+}
+
+func (s *Service) pauseWhenHubFails(ctx context.Context, record *Record, err error) (*Record, error) {
+	if machineLacks(err) {
+		return s.publish(ctx, record.Run.GetId(), "paused", nil, StateChange{PauseReason: strPtr("machine_lost"), MachineDone: boolPtr(true)})
+	}
+	if refusal := runnerFailure(err); refusal != nil {
+		return nil, refusal
+	}
+	return nil, err
+}
+
+func (s *Service) markPausedRequested(ctx context.Context, record *Record) (*Record, error) {
 	var body *Record
-	err = s.Store.InTx(ctx, func(tx events.Executor) error {
+	err := s.Store.InTx(ctx, func(tx events.Executor) error {
 		current, err := s.Store.Get(ctx, tx, record.Run.GetId(), true)
 		if err != nil {
 			return err
@@ -199,8 +207,19 @@ func (s *Service) Resume(ctx context.Context, runID string) (*Record, error) {
 	if source.Run.GetState() == "failed" {
 		continues = "failed"
 	}
+	continued, err := s.handOffForResume(ctx, source)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.dispatch(ctx, continued, continues); err != nil {
+		return nil, s.restoreAfterResumeFailure(ctx, source, err)
+	}
+	return s.reread(ctx, continued)
+}
+
+func (s *Service) handOffForResume(ctx context.Context, source *Record) (*Record, error) {
 	var continued *Record
-	err = s.Store.InTx(ctx, func(tx events.Executor) error {
+	err := s.Store.InTx(ctx, func(tx events.Executor) error {
 		locked, err := s.Store.Get(ctx, tx, source.Run.GetId(), true)
 		if err != nil {
 			return err
@@ -227,25 +246,23 @@ func (s *Service) Resume(ctx context.Context, runID string) (*Record, error) {
 		continued = created
 		return Publish(ctx, s.Events, tx, handed, created)
 	})
-	if err != nil {
-		return nil, err
+	return continued, err
+}
+
+func (s *Service) restoreAfterResumeFailure(ctx context.Context, source *Record, err error) error {
+	reason := source.Progress.PauseReason
+	extra := StateChange{MachineDone: boolPtr(true)}
+	if source.Run.GetState() == "paused" && reason != "" {
+		extra.PauseReason = &reason
 	}
-	if err := s.dispatch(ctx, continued, continues); err != nil {
-		reason := source.Progress.PauseReason
-		extra := StateChange{MachineDone: boolPtr(true)}
-		if source.Run.GetState() == "paused" && reason != "" {
-			extra.PauseReason = &reason
-		}
-		var ended *time.Time
-		if source.Run.GetState() == "failed" {
-			ended = ptrTime(s.now())
-		}
-		if _, restoreErr := s.publish(ctx, source.Run.GetId(), source.Run.GetState(), ended, extra); restoreErr != nil {
-			return nil, errors.Join(err, restoreErr)
-		}
-		return nil, err
+	var ended *time.Time
+	if source.Run.GetState() == "failed" {
+		ended = ptrTime(s.now())
 	}
-	return s.reread(ctx, continued)
+	if _, restoreErr := s.publish(ctx, source.Run.GetId(), source.Run.GetState(), ended, extra); restoreErr != nil {
+		return errors.Join(err, restoreErr)
+	}
+	return err
 }
 
 func (s *Service) dispatch(ctx context.Context, record *Record, continues string) error {

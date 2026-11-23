@@ -120,10 +120,17 @@ type runLog struct {
 }
 
 func openLog(path string, max int64, onFail func(error)) (*runLog, error) {
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+	dir := filepath.Clean(filepath.Dir(path))
+	name := filepath.Base(path)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	file, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	file, err := root.OpenFile(name, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 	if err != nil {
 		// A folder where the file should be (the run's id used as a directory) cannot be
 		// written. The run still starts: the first line fails it, not the runner.
@@ -149,7 +156,7 @@ func (l *runLog) write(line string) {
 	}
 	if l.n+int64(len(line)) > l.max {
 		l.full = true
-		_, _ = l.file.WriteString(fmt.Sprintf("[Diwan: this run's log reached its limit of %d bytes; later output is not kept here]\n", l.max))
+		_, _ = fmt.Fprintf(l.file, "[Diwan: this run's log reached its limit of %d bytes; later output is not kept here]\n", l.max)
 		l.mu.Unlock()
 		return
 	}

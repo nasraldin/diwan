@@ -36,7 +36,7 @@ func (m *Manager) execute(run *active, stream adapters.Stream) {
 	}()
 	var failures []failure
 	read := m.consume(run, stream, &failures)
-	m.finalize(run, read, &failures)
+	m.finalise(run, read, &failures)
 }
 
 func (m *Manager) consume(run *active, stream adapters.Stream, failures *[]failure) consumed {
@@ -52,35 +52,42 @@ func (m *Manager) consume(run *active, stream adapters.Stream, failures *[]failu
 				break
 			}
 		}
-		out.nextPending = true
-		item, expired, end := pulled.next(guard.expired)
-		if expired {
-			*failures = append(*failures, failure{code: "OUTBOX_FULL", message: outboxStopped, retryable: true})
+		if !m.takeEvent(run, guard, pulled, &out, failures) {
 			break
 		}
-		out.nextPending = false
-		if end {
-			break
-		}
-		if item.err != nil {
-			*failures = append(*failures, failure{code: "ADAPTER_FAILED", message: run.redactor.Text(item.err.Error()), retryable: true})
-			break
-		}
-		if finished, ok := item.event.(adapters.Finished); ok {
-			out.finished = finished.Outcome
-			out.hasFinished = true
-			break
-		}
-		if _, ok := item.event.(adapters.RateLimited); ok {
-			out.limited = true
-		}
-		m.record(run, item.event)
-		guard.check()
 	}
 	return out
 }
 
-func (m *Manager) finalize(run *active, read consumed, failures *[]failure) {
+func (m *Manager) takeEvent(run *active, guard *caps, pulled *pump, out *consumed, failures *[]failure) bool {
+	out.nextPending = true
+	item, expired, end := pulled.next(guard.expired)
+	if expired {
+		*failures = append(*failures, failure{code: "OUTBOX_FULL", message: outboxStopped, retryable: true})
+		return false
+	}
+	out.nextPending = false
+	if end {
+		return false
+	}
+	if item.err != nil {
+		*failures = append(*failures, failure{code: "ADAPTER_FAILED", message: run.redactor.Text(item.err.Error()), retryable: true})
+		return false
+	}
+	if finished, ok := item.event.(adapters.Finished); ok {
+		out.finished = finished.Outcome
+		out.hasFinished = true
+		return false
+	}
+	if _, ok := item.event.(adapters.RateLimited); ok {
+		out.limited = true
+	}
+	m.record(run, item.event)
+	guard.check()
+	return true
+}
+
+func (m *Manager) finalise(run *active, read consumed, failures *[]failure) {
 	full := hasCode(*failures, "OUTBOX_FULL")
 	if full {
 		run.cancel()
@@ -96,18 +103,27 @@ func (m *Manager) finalize(run *active, read consumed, failures *[]failure) {
 	if !read.hasFinished && len(*failures) == 0 && !paused {
 		*failures = append(*failures, failure{code: "NO_FINISH", message: noFinish, retryable: true})
 	}
-	if read.finished != "cancelled" || len(*failures) > 0 {
-		if paused {
-			var notes []failure
-			m.checkpointAndHandoff(run, read, &notes, true)
-			m.recordList(run, notes, true)
-		} else {
-			m.checkpointAndHandoff(run, read, failures, false)
-		}
-	}
+	m.checkpointBeforeFinish(run, read, failures, paused)
 	m.recordList(run, *failures, false)
+	m.emitTerminal(run, read, *failures, paused, reason)
+}
+
+func (m *Manager) checkpointBeforeFinish(run *active, read consumed, failures *[]failure, paused bool) {
+	if read.finished == "cancelled" && len(*failures) == 0 {
+		return
+	}
+	if paused {
+		var notes []failure
+		m.checkpointAndHandoff(run, read, &notes, true)
+		m.recordList(run, notes, true)
+		return
+	}
+	m.checkpointAndHandoff(run, read, failures, false)
+}
+
+func (m *Manager) emitTerminal(run *active, read consumed, failures []failure, paused bool, reason string) {
 	switch {
-	case len(*failures) > 0:
+	case len(failures) > 0:
 		m.record(run, adapters.Finished{Outcome: "failed"})
 	case paused:
 		if read.limited {

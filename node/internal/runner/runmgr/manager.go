@@ -174,25 +174,27 @@ func (m *Manager) Recover(ctx context.Context) error {
 		if run.Closed() || m.has(run.ID()) {
 			continue
 		}
-		if last, ok := run.Last(); ok && (last.Type == "finished" || last.Type == "paused") {
-			if err := run.Close(); err != nil {
-				return err
-			}
-			continue
-		}
-		m.log.Warn("closing a run the previous runner left open", "runId", run.ID())
-		empty := redact.NewRedactor(nil)
-		if err := m.emit(run, empty, &active{box: run}, adapters.AgentError{Message: restarted, Retryable: true, Code: strPtr("RUNNER_RESTARTED")}); err != nil {
-			return err
-		}
-		if err := m.emit(run, empty, &active{box: run}, adapters.Finished{Outcome: "failed"}); err != nil {
-			return err
-		}
-		if err := run.Close(); err != nil {
+		if err := m.recoverOne(run); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func (m *Manager) recoverOne(run *outbox.Run) error {
+	if last, ok := run.Last(); ok && (last.Type == "finished" || last.Type == "paused") {
+		return run.Close()
+	}
+	m.log.Warn("closing a run the previous runner left open", "runId", run.ID())
+	empty := redact.NewRedactor(nil)
+	holder := &active{box: run}
+	if err := m.emit(run, empty, holder, adapters.AgentError{Message: restarted, Retryable: true, Code: strPtr("RUNNER_RESTARTED")}); err != nil {
+		return err
+	}
+	if err := m.emit(run, empty, holder, adapters.Finished{Outcome: "failed"}); err != nil {
+		return err
+	}
+	return run.Close()
 }
 
 // Adapters are the agent adapters this runner has, in registration order.
@@ -326,31 +328,11 @@ func (m *Manager) Discard(_ context.Context, runID string) error {
 
 // Shutdown pauses running runs so they checkpoint, and stops any still going after the grace period.
 func (m *Manager) Shutdown(ctx context.Context) error {
-	m.mu.Lock()
-	var pending []*reservation
-	for _, id := range m.ids {
-		if res := m.runs[id]; res != nil {
-			pending = append(pending, res)
-			if res.run == nil {
-				res.cancel()
-			}
-		}
-	}
-	m.mu.Unlock()
+	pending := m.reservations()
 	for _, res := range pending {
 		<-res.started
 	}
-	var going []*active
-	for _, res := range pending {
-		if run := m.runOf(res); run != nil {
-			going = append(going, run)
-			markPausing(run, "runner_stopping")
-			if err := run.adapter.Pause(run.spec.RunID); err != nil {
-				m.log.Warn("pause failed; stopping", "runId", run.spec.RunID, "err", err)
-				run.cancel()
-			}
-		}
-	}
+	going := m.pauseForShutdown(pending)
 	grace, stop := context.WithTimeout(ctx, m.grace)
 	defer stop()
 	if !waitRuns(grace, going) {
@@ -360,6 +342,38 @@ func (m *Manager) Shutdown(ctx context.Context) error {
 		waitRuns(ctx, going)
 	}
 	return nil
+}
+
+func (m *Manager) reservations() []*reservation {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var pending []*reservation
+	for _, id := range m.ids {
+		if res := m.runs[id]; res != nil {
+			pending = append(pending, res)
+			if res.run == nil {
+				res.cancel()
+			}
+		}
+	}
+	return pending
+}
+
+func (m *Manager) pauseForShutdown(pending []*reservation) []*active {
+	var going []*active
+	for _, res := range pending {
+		run := m.runOf(res)
+		if run == nil {
+			continue
+		}
+		going = append(going, run)
+		markPausing(run, "runner_stopping")
+		if err := run.adapter.Pause(run.spec.RunID); err != nil {
+			m.log.Warn("pause failed; stopping", "runId", run.spec.RunID, "err", err)
+			run.cancel()
+		}
+	}
+	return going
 }
 
 // Wait blocks until the run has ended, or ctx does.

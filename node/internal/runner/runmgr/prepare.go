@@ -19,6 +19,22 @@ func (m *Manager) prepare(res *reservation, adapter adapters.Adapter) (*channel.
 	if m.outbox.Ended(spec.RunID) {
 		return refusal("invalid_run", fmt.Sprintf("Run %s already ended on this machine", spec.RunID)), nil
 	}
+	if refusal, err := m.requireGit(res); refusal != nil || err != nil {
+		return refusal, err
+	}
+	injected, values, refusal, err := m.loadSecrets(res)
+	if refusal != nil || err != nil {
+		return refusal, err
+	}
+	env := adapters.AgentEnvironment(m.environ(), adapter.EnvAllowlist(), injected)
+	tree, baseline, refusal, err := m.prepareTree(res)
+	if refusal != nil || err != nil {
+		return refusal, err
+	}
+	return m.startAgent(res, adapter, env, values, tree, baseline)
+}
+
+func (m *Manager) requireGit(res *reservation) (*channel.RunnerCommandError, error) {
 	if _, err := git.RequireVersion(res.ctx); err != nil {
 		if stopped(res) {
 			return refusal("invalid_run", stoppedEarly), nil
@@ -28,51 +44,64 @@ func (m *Manager) prepare(res *reservation, adapter adapters.Adapter) (*channel.
 	if stopped(res) {
 		return refusal("invalid_run", stoppedEarly), nil
 	}
+	return nil, nil
+}
+
+func (m *Manager) loadSecrets(res *reservation) (map[string]string, []string, *channel.RunnerCommandError, error) {
 	injected := map[string]string{}
 	var values []string
-	for _, secret := range spec.Secrets {
+	for _, secret := range res.spec.Secrets {
 		value, ok, err := m.secrets.Get(res.ctx, secret.Ref)
 		if stopped(res) {
-			return refusal("invalid_run", stoppedEarly), nil
+			return nil, nil, refusal("invalid_run", stoppedEarly), nil
 		}
 		if err != nil {
-			return nil, err
+			return nil, nil, nil, err
 		}
 		if !ok {
-			return refusal("secret_missing", fmt.Sprintf("%s is not in this machine’s keychain", secret.Ref)), nil
+			return nil, nil, refusal("secret_missing", fmt.Sprintf("%s is not in this machine’s keychain", secret.Ref)), nil
 		}
 		m.registry.Add(value)
 		injected[secret.Env] = value
 		values = append(values, value)
 	}
-	env := adapters.AgentEnvironment(m.environ(), adapter.EnvAllowlist(), injected)
+	return injected, values, nil, nil
+}
+
+func (m *Manager) prepareTree(res *reservation) (*home.Worktree, string, *channel.RunnerCommandError, error) {
+	spec := res.spec
 	tree, err := m.home.PrepareWorktree(res.ctx, home.WorktreeSpec{
 		Workspace: spec.Workspace, Project: spec.Project, TaskKey: spec.TaskKey, Slug: spec.Slug,
 		BaseBranch: spec.BaseBranch, Folder: folderOf(spec), NewBranch: spec.NewBranch != nil && *spec.NewBranch,
 	})
 	if stopped(res) {
-		return refusal("invalid_run", stoppedEarly), nil
+		return nil, "", refusal("invalid_run", stoppedEarly), nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, "", nil, err
 	}
 	baseline, err := tree.Git.Run(res.ctx, []string{"rev-parse", "HEAD"}, git.Call{})
 	if stopped(res) {
-		return refusal("invalid_run", stoppedEarly), nil
+		return nil, "", refusal("invalid_run", stoppedEarly), nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, "", nil, err
 	}
 	if stopped(res) {
-		return refusal("invalid_run", stoppedEarly), nil
+		return nil, "", refusal("invalid_run", stoppedEarly), nil
 	}
+	return tree, strings.TrimSpace(baseline), nil, nil
+}
+
+func (m *Manager) startAgent(res *reservation, adapter adapters.Adapter, env map[string]string, values []string, tree *home.Worktree, baseline string) (*channel.RunnerCommandError, error) {
+	spec := res.spec
 	box, err := m.outbox.Create(spec.RunID, spec.Project)
 	if err != nil {
 		return nil, err
 	}
 	run := &active{
 		spec: spec, adapter: adapter, box: box, workdir: tree.Path, git: tree.Git,
-		baseline: strings.TrimSpace(baseline), cancel: res.cancel, ctx: res.ctx, done: make(chan struct{}),
+		baseline: baseline, cancel: res.cancel, ctx: res.ctx, done: make(chan struct{}),
 	}
 	run.redactor = redactFor(values)
 	opened, err := openLog(m.home.LogFile(spec.Project, spec.RunID), m.logMax, func(error) {

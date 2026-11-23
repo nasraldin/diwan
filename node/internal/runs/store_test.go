@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"testing"
@@ -274,8 +275,8 @@ func TestMachineRefusalFailsTheRun(t *testing.T) {
 	hub := &fakeHub{startErr: &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "at_capacity", Message: "full"}}}
 	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
 	_, err := svc.Start(t.Context(), StartInput{RunnerID: w.runner, ProviderAccountID: w.account, Title: "Refund rules", Folder: "/tmp/rules", Prompt: "go"})
-	refusal, ok := err.(*Refusal)
-	if !ok || refusal.Code != "run_refused" || refusal.Status != 409 {
+	var refusal *Refusal
+	if !errors.As(err, &refusal) || refusal.Code != "run_refused" || refusal.Status != 409 {
 		t.Fatalf("err = %#v", err)
 	}
 }
@@ -289,8 +290,8 @@ func TestResumeOfARemovedMachineIsRefused(t *testing.T) {
 	}
 	svc := &Service{Store: w.store, Runners: w.runners, Hub: &fakeHub{}, Events: w.log}
 	_, err := svc.Resume(t.Context(), record.Run.GetId())
-	refusal, ok := err.(*Refusal)
-	if !ok || refusal.Code != "run_machine_removed" {
+	var refusal *Refusal
+	if !errors.As(err, &refusal) || refusal.Code != "run_machine_removed" {
 		t.Fatalf("err = %#v", err)
 	}
 }
