@@ -72,3 +72,48 @@ rules:
       - pattern: "$LOGGER.error({..., secret: $X, ...}, ...)"
       - pattern: "$LOGGER.error({..., token: $X, ...}, ...)"
       - pattern: "$LOGGER.error({..., secretKey: $X, ...}, ...)"
+
+  # The Go node's twins of the two rules above (DIW-962).
+  - id: diwan.node-runner-no-raw-git
+    languages: [go]
+    severity: ERROR
+    message: >
+      Git must go through git.HardenedGit (node/internal/runner/git). A raw git
+      process bypasses the sandbox check and the driver turn-off (docs/14 §2).
+    metadata:
+      category: security
+      technology: [git]
+    paths:
+      include:
+        - /node/**/*.go
+      exclude:
+        - /node/internal/runner/git/**
+        - /node/**/*_test.go
+    pattern-either:
+      - pattern: exec.Command("git", ...)
+      - pattern: exec.CommandContext($CTX, "git", ...)
+      - pattern: program.Run($CTX, "git", ...)
+
+  - id: diwan.node-no-log-secret-field
+    languages: [go]
+    severity: ERROR
+    message: >
+      Do not log secret-like fields. Secret values reach the runner's log only
+      through redact.Logger, which hides the ones in the registry, and no
+      call site should name one (docs/14).
+    metadata:
+      category: security
+    paths:
+      include:
+        - /node/**/*.go
+      exclude:
+        - /node/**/*_test.go
+        - /node/**/gen/**
+    patterns:
+      - pattern: $LOGGER.$METHOD(..., $KEY, $VALUE, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(Debug|Info|Warn|Error)(Context)?$
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i)^"(password|secret|token|accessToken|refreshToken|secretKey|setupCode|databaseUrl)"$
