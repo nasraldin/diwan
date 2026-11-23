@@ -100,6 +100,11 @@ func (f *Folder) WorktreePath(project, taskKey, slug string) string {
 // Outbox is where run events wait for the server.
 func (f *Folder) Outbox() string { return filepath.Join(f.Internal(), "outbox") }
 
+// LogFile is one run's log on this machine: `<home>/.diwan/logs/<project>/<run-id>.log`.
+func (f *Folder) LogFile(project, runID string) string {
+	return filepath.Join(f.Internal(), "logs", project, runID+".log")
+}
+
 // KeyFolder is where the file key store keeps its keys.
 func (f *Folder) KeyFolder() string { return filepath.Join(f.Internal(), "keys") }
 
