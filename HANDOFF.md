@@ -44,6 +44,10 @@ Prettier 3.10 reformats two files (`apps/desktop/e2e/first-run.e2e.test.ts`, `pa
 - `pnpm check:go` — see the PR description for the run it cites (six cross builds, golangci-lint, race tests, govulncheck).
 - Not run: `pnpm e2e` (needs the VM harness; CI runs it on macOS for this PR). `pnpm check:proto` — no schema or generation change in this PR, but it is part of `pnpm verify` in CI.
 
+## CI note: the reconnect-test flake is not this PR
+
+The first `verify` run failed in `TestSurvivesTheRunnerRestartingWhileTheServerIsDownEventsReplayFromDisk` (409 "Runner is not connected" at `reconnect_test.go:64`). Investigated: 5/5 local macOS runs and 2/2 clean Linux container runs of the full package pass with this PR's dependencies (`-race`), and the test passed in #124's own `verify` when it merged. It is a client-side-online vs server-side-registered race under runner load, filed as #133 with the diagnosis and the suggested fix; it belongs to the runner-role work (DIW-961), not to this dependency sweep.
+
 ## Next
 
 - Merge with squash; remove this file first per docs/16 §2.
