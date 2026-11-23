@@ -40,6 +40,7 @@ Every change people using the app would notice, newest first. The format follows
 - The Go node's runner prepares a sandbox for each task, runs Git only through a hardened path that turns off every driver a repository can name, reports the tools installed on the machine and removes secrets it has been told about from its log ([#125](https://github.com/nasraldin/diwan/pull/125)).
 - The Go node can run Claude Code as an agent: it checks the installed version, starts it with settings of the runner's own, passes on its questions, refuses actions it has not been allowed, and stops or pauses it on request ([#126](https://github.com/nasraldin/diwan/pull/126)).
 - The Go node can run Codex as an agent: it checks that the installed Codex CLI is the supported version, carries a run across turns with the same thread, passes on its questions, stops or pauses it on request, and tells a usage limit (with the time it resets) from a sign-in problem ([#127](https://github.com/nasraldin/diwan/pull/127)).
+- The Go node's runner can run a task to a checkpoint: it starts the agent in a sandbox, keeps the run's events until the server has stored them, pauses or stops the run on request, and continues a paused run from the note it left.
 
 - The runner, which registers a machine, finds its coding tools, runs agents in a home folder and streams their logs ([#29](https://github.com/nasraldin/diwan/pull/29)).
 - Claude Code as an agent: headless runs, events, usage and rate-limit detection ([#32](https://github.com/nasraldin/diwan/pull/32)).
