@@ -222,17 +222,6 @@ func marshalParts(messages ...proto.Message) ([]json.RawMessage, error) {
 	return out, nil
 }
 
-func writeJSON(w http.ResponseWriter, status int, body any) {
-	raw, err := json.Marshal(body)
-	if err != nil {
-		writeProblem(w, http.StatusInternalServerError, CodeInternal)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(status)
-	_, _ = w.Write(raw)
-}
-
 func writeRefusal(w http.ResponseWriter, log *slog.Logger, err error) {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
