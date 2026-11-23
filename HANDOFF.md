@@ -27,5 +27,5 @@ Acceptance tests: `TestEachExposedToolMapsToOneMethod`, `TestAToolPassesPolicyAs
 
 - Pull request: https://github.com/nasraldin/diwan/pull/129. Do not merge.
 - `pnpm verify` was not run: this worktree has no installed JavaScript dependencies.
-- SonarQube: say in the pull request whether `SONAR_PROJECT_KEY` is set. It was not checked from this session.
+- `SONAR_PROJECT_KEY` is not set, so SonarQube is not configured. The pull request says so.
 - Leave this file until the final commit before merge.
