@@ -37,6 +37,7 @@ Every change people using the app would notice, newest first. The format follows
 
 - The Go node authenticates runners over the channel, enrolls them and sends them runs ([#115](https://github.com/nasraldin/diwan/pull/115)).
 - The Go node can act as a runner: it enrolls a machine from the command line, keeps its key, reconnects after an outage and replays the events it stored on disk ([#124](https://github.com/nasraldin/diwan/pull/124)).
+- The Go node's runner prepares a sandbox for each task, runs Git only through a hardened path that turns off every driver a repository can name, reports the tools installed on the machine and removes secrets it has been told about from its log ([#PR](https://github.com/nasraldin/diwan/pull/PR)).
 
 - The runner, which registers a machine, finds its coding tools, runs agents in a home folder and streams their logs ([#29](https://github.com/nasraldin/diwan/pull/29)).
 - Claude Code as an agent: headless runs, events, usage and rate-limit detection ([#32](https://github.com/nasraldin/diwan/pull/32)).
