@@ -240,8 +240,8 @@ catalogs:
       specifier: 17.14.0
       version: 17.14.0
     i18next:
-      specifier: 27.1.1
-      version: 27.1.1
+      specifier: 27.2.3
+      version: 27.2.3
     i18next-icu:
       specifier: 2.7.0
       version: 2.7.0
@@ -678,7 +678,7 @@ importers:
     dependencies:
       i18next:
         specifier: 'catalog:'
-        version: 27.1.1(typescript@7.0.2)
+        version: 27.2.3(typescript@7.0.2)
       i18next-icu:
         specifier: 'catalog:'
         version: 2.7.0(intl-messageformat@12.1.5)
@@ -3101,8 +3101,8 @@ packages:
     peerDependencies:
       intl-messageformat: '>=10.3.3 <13.0.0'
 
-  i18next@27.1.1:
-    resolution: {integrity: sha512-Qq3aJizS3RXQ30crhx9BKQLrHoa6GKpgrOJjVZ9vgj3EBxAddrmVfDNUrAMxSUimw5Jc+ld4SSZUAzf1q4nGyQ==}
+  i18next@27.2.3:
+    resolution: {integrity: sha512-14wcQLAu5Aykwk4scBGl8tosKYth4S2PQDcusbES/bUsQ7X7DbcPygMzCe298U/NcAvDpqr+CX6oygbQoyLBRA==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -6529,7 +6529,7 @@ snapshots:
     dependencies:
       intl-messageformat: 12.1.5
 
-  i18next@27.1.1(typescript@7.0.2):
+  i18next@27.2.3(typescript@7.0.2):
     optionalDependencies:
       typescript: 7.0.2
 
