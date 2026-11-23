@@ -1,6 +1,6 @@
 # HANDOFF: DIW-962 Runner: worktrees, hardened Git, scan and redaction
 
-Branch `feat/DIW-962-git-scan`, stacked on `feat/DIW-961-runner-role` (PR #124, open when this was written). Remove this file in the final pre-merge commit.
+Branch `feat/DIW-962-git-scan` (PR #125), stacked on `feat/DIW-961-runner-role` (PR #124, open when this was written). Remove this file in the final pre-merge commit.
 
 ## Done
 
