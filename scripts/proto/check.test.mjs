@@ -8,7 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { GENERATED, staleFiles } from "./check.mjs";
+import { ERROR_CODES_GO, GENERATED, errorCodesGo, staleFiles } from "./check.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -84,5 +84,29 @@ describe("the breaking-change check (buf breaking, proto/buf.yaml)", () => {
   it("refuses a renumbered tag", () => {
     const result = breaking((s) => s.replace("string version = 3", "string version = 4"));
     assert.notEqual(result.status, 0);
+  });
+});
+
+describe("the ApiErrorCode constants (node/internal/api/errcodes_gen.go)", () => {
+  const proto = readFileSync(
+    join(root, "proto", "app", "domain", "v1", "api_errors.proto"),
+    "utf8",
+  );
+  it("has one constant per code the schema allows, named from it, in the schema's order", () => {
+    const go = errorCodesGo(proto);
+    assert.match(go, /^\/\/ Code generated .* DO NOT EDIT\.$/m);
+    assert.match(go, /\tCodeBadRequest +=  ?"bad_request"/);
+    assert.match(go, /\tCodeRateLimited +=  ?"rate_limited"/);
+    const allowed = /string code = 1 \[[\s\S]*?in: \[([^\]]*)\]/.exec(proto)[1].match(/"[a-z_]+"/g);
+    const written = go.match(/= "[a-z_]+"/g).map((m) => m.slice(2));
+    assert.deepEqual(written, allowed);
+  });
+  it("is checked like the other generated code: an edited copy is stale", () => {
+    assert.ok(GENERATED.includes(ERROR_CODES_GO));
+    const committed = tree({ [ERROR_CODES_GO]: errorCodesGo(proto) });
+    const fresh = tree({
+      [ERROR_CODES_GO]: errorCodesGo(proto).replace("bad_request", "bad_request2"),
+    });
+    assert.deepEqual(staleFiles(committed, fresh), [ERROR_CODES_GO]);
   });
 });

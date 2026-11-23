@@ -1,0 +1,52 @@
+// Workspaces (DIW-966; apps/server/src/routes/workspaces.ts), served by node/internal/workspaces.
+// Who may do what is ADR-0032: an Owner or Admin sees and makes every workspace; a Member or
+// Viewer sees the workspaces granted to them.
+syntax = "proto3";
+
+package app.workspaces.v1;
+
+import "app/domain/v1/workspace.proto";
+import "app/options/v1/access.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/workspaces/v1;workspacesv1";
+
+service WorkspaceService {
+  // The workspaces the caller may see, oldest first; archived ones included (archived_at set).
+  rpc ListWorkspaces(ListWorkspacesRequest) returns (ListWorkspacesResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  // Makes a workspace (first run B3) and publishes workspace.updated. Names are unique, ignoring
+  // case and after trimming and NFC, because each workspace has its own folder.
+  rpc CreateWorkspace(CreateWorkspaceRequest) returns (CreateWorkspaceResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+}
+
+message ListWorkspacesRequest {}
+
+message ListWorkspacesResponse {
+  repeated app.domain.v1.Workspace workspaces = 1;
+}
+
+message CreateWorkspaceRequest {
+  // Trimmed and put in NFC before the length and the characters are checked
+  // (packages/contracts WorkspaceName).
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string color = 2 [(buf.validate.field).string = {
+    in: ["tile/indigo", "tile/green", "tile/orange", "tile/red", "tile/teal", "tile/blue", "tile/gray"]
+  }];
+  string icon = 3 [(buf.validate.field).string = {
+    in: ["Home", "Board", "Folder", "Rocket", "Sparkle", "Terminal"]
+  }];
+  string default_preset_id = 4 [(buf.validate.field).string = {
+    in: ["supervised", "balanced", "autopilot"]
+  }];
+}
+
+message CreateWorkspaceResponse {
+  app.domain.v1.Workspace workspace = 1;
+}

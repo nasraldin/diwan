@@ -51,6 +51,38 @@ type Service struct {
 	Sessions *Sessions
 	Events   Events
 	Notify   Notifier
+	// SecondFactors are passkeys, two-step codes and recovery codes (DIW-957); without them
+	// there are no recovery codes, two-step setup or passkeys.
+	SecondFactors *SecondFactors
+}
+
+// SecondFactors is what passkeys, two-step codes and recovery codes need.
+type SecondFactors struct {
+	// Secrets keeps TOTP secrets encrypted under the node's secret key.
+	Secrets *Secrets
+	// RecoveryKey is RecoveryCodeKey of the node's secret key.
+	RecoveryKey []byte
+	// WebAuthn is the relying party's ceremonies.
+	WebAuthn *WebAuthn
+	// Issuer is the name authenticator apps show for a two-step code: the product's (ADR-0022).
+	Issuer string
+}
+
+// NewSecondFactors derives everything from the node's secret key.
+func NewSecondFactors(secretKey []byte, webauthn WebAuthnConfig, issuer string) (*SecondFactors, error) {
+	secrets, err := NewSecrets(secretKey)
+	if err != nil {
+		return nil, err
+	}
+	key, err := RecoveryCodeKey(secretKey)
+	if err != nil {
+		return nil, err
+	}
+	w, err := NewWebAuthn(webauthn)
+	if err != nil {
+		return nil, err
+	}
+	return &SecondFactors{Secrets: secrets, RecoveryKey: key, WebAuthn: w, Issuer: issuer}, nil
 }
 
 func (s *Service) now() time.Time { return s.Sessions.now() }
@@ -81,6 +113,9 @@ type SignedIn struct {
 	Tokens    TokenPair
 	// AfterCommit closes the streams of the session this sign-in replaced.
 	AfterCommit AfterCommit
+	// RecoveryCodes are the person's new recovery codes, set only when this sign-in made the
+	// account (the first account, or an invitation accepted): shown once, never again.
+	RecoveryCodes []string
 }
 
 // KnownDevice is the device this credential proves, or nil for a new device (no credential,
@@ -301,10 +336,13 @@ func (s *Service) countFailure(ctx context.Context, tx Executor, table attemptTa
 // owner, as the TypeScript server's sign-in has no address); otherwise it names an invited
 // person.
 type PasswordSignIn struct {
-	Email      string
-	Password   string
-	Device     DeviceInfo
-	Credential *DeviceCredential
+	Email    string
+	Password string
+	// TwoStepCode is the person's current TOTP code, asked for on a new device when two-step
+	// sign-in is on; empty when not given.
+	TwoStepCode string
+	Device      DeviceInfo
+	Credential  *DeviceCredential
 }
 
 // SignInWithPassword runs the password attempt under the person's failed-attempt lock and, on
@@ -357,7 +395,7 @@ func (s *Service) signInWithoutAccount(ctx context.Context, in PasswordSignIn) e
 // passwordSignIn verifies exactly one password, a dummy one when the person was removed
 // meanwhile, and signs in.
 func (s *Service) passwordSignIn(ctx context.Context, tx Executor, table attemptTable, userID string, in PasswordSignIn) (*SignedIn, error) {
-	hash, totpOn, err := passwordOf(ctx, tx, table, userID)
+	hash, err := passwordOf(ctx, tx, table, userID)
 	if errors.Is(err, ErrSignInFailed) {
 		verifyPassword(in.Password, dummyPasswordHash())
 		return nil, err
@@ -368,14 +406,9 @@ func (s *Service) passwordSignIn(ctx context.Context, tx Executor, table attempt
 	if !verifyPassword(in.Password, hash) {
 		return nil, ErrSignInFailed
 	}
-	if totpOn {
-		known, err := KnownDevice(ctx, tx, userID, in.Credential)
-		if err != nil {
-			return nil, err
-		}
-		if known == nil {
-			return nil, ErrTOTPRequired
-		}
+	// Two-step sign-in is asked for only on a device that has not signed in before.
+	if err := s.checkTwoStep(ctx, tx, table, userID, in); err != nil {
+		return nil, err
 	}
 	return s.CompleteSignIn(ctx, tx, SignInInput{UserID: userID, Device: in.Device, Credential: in.Credential})
 }
@@ -414,25 +447,50 @@ func (s *Service) whoSignsIn(ctx context.Context, email string) (string, attempt
 	return id, userAttempts(id), nil
 }
 
-// passwordOf reads the stored hash, under the lock withAttemptLimit holds; the owner's also says
-// whether two-step sign-in is on.
-func passwordOf(ctx context.Context, tx Executor, table attemptTable, userID string) (string, bool, error) {
+// passwordOf reads the stored hash, under the lock withAttemptLimit holds.
+func passwordOf(ctx context.Context, tx Executor, table attemptTable, userID string) (string, error) {
 	var hash string
+	var err error
 	if table.table == ownerAttempts.table {
-		var totp bool
-		err := tx.QueryRow(ctx, `SELECT o.password_hash, o.totp_secret_ref IS NOT NULL FROM owner o JOIN users u ON u.id = o.owner_id
-			WHERE o.id = 1 AND u.removed_at IS NULL`).Scan(&hash, &totp)
-		if err != nil {
-			return "", false, ErrSignInFailed
-		}
-		return hash, totp, nil
+		err = tx.QueryRow(ctx, `SELECT o.password_hash FROM owner o JOIN users u ON u.id = o.owner_id
+			WHERE o.id = 1 AND u.removed_at IS NULL`).Scan(&hash)
+	} else {
+		err = tx.QueryRow(ctx, `SELECT c.password_hash FROM user_credentials c JOIN users u ON u.id = c.user_id
+			WHERE c.user_id = $1 AND u.removed_at IS NULL`, userID).Scan(&hash)
 	}
-	err := tx.QueryRow(ctx, `SELECT c.password_hash FROM user_credentials c JOIN users u ON u.id = c.user_id
-		WHERE c.user_id = $1 AND u.removed_at IS NULL`, userID).Scan(&hash)
 	if err != nil {
-		return "", false, ErrSignInFailed
+		return "", ErrSignInFailed
 	}
-	return hash, false, nil
+	return hash, nil
+}
+
+// checkTwoStep asks a new device for the person's two-step code when two-step sign-in is on:
+// none given is ErrTOTPRequired (not counted); a wrong or used one is ErrSignInFailed (counted
+// toward the lock); the right one is used up.
+func (s *Service) checkTwoStep(ctx context.Context, tx Executor, table attemptTable, userID string, in PasswordSignIn) error {
+	state, err := getTwoStep(ctx, tx, table)
+	if err != nil || state.SecretRef == nil {
+		return err
+	}
+	known, err := KnownDevice(ctx, tx, userID, in.Credential)
+	if err != nil || known != nil {
+		return err
+	}
+	if in.TwoStepCode == "" {
+		return ErrTOTPRequired
+	}
+	if s.SecondFactors == nil {
+		return ErrSignInFailed
+	}
+	secret, err := s.SecondFactors.Secrets.Get(ctx, tx, *state.SecretRef)
+	if err != nil {
+		return err
+	}
+	step, ok := VerifyTOTP(secret, in.TwoStepCode, s.now(), state.LastUsedStep)
+	if !ok {
+		return ErrSignInFailed
+	}
+	return setLastUsedStep(ctx, tx, table, step)
 }
 
 // SignOut ends the caller's session; its streams close once it has.

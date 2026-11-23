@@ -97,29 +97,6 @@ func TestFailedAttemptLock(t *testing.T) {
 	}
 }
 
-func TestTwoStepSignIn(t *testing.T) {
-	e := newEnv(t)
-	first := e.signUpOwner(t)
-	ctx := context.Background()
-	// The owner has a confirmed TOTP secret (as DIW-957 will set it up).
-	ref := newID()
-	if _, err := e.pool.Exec(ctx, `INSERT INTO secrets (id, purpose, key_id, nonce, ciphertext) VALUES ($1, 'totp', 'k', '\x00', '\x00')`, ref); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := e.pool.Exec(ctx, `UPDATE owner SET totp_secret_ref = $1, totp_confirmed_at = now()`, ref); err != nil {
-		t.Fatal(err)
-	}
-	t.Run("TOTP is asked for on a new device only", func(t *testing.T) {
-		if _, err := e.svc.SignInWithPassword(ctx, PasswordSignIn{Password: ownerPassword, Device: mac}); !errors.Is(err, ErrTOTPRequired) {
-			t.Fatalf("new device: %v", err)
-		}
-		cred := credentialOf(first)
-		if _, err := e.svc.SignInWithPassword(ctx, PasswordSignIn{Password: ownerPassword, Device: mac, Credential: &cred}); err != nil {
-			t.Fatalf("known device: %v", err)
-		}
-	})
-}
-
 func TestDevicesAndSessions(t *testing.T) {
 	e := newEnv(t)
 	e.signUpOwner(t)

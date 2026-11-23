@@ -8,5 +8,6 @@
     // Shipped code runs in the browser and Electron renderer too: no Node globals.
     "types": []
   },
+  "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test-helper.ts"]
 }

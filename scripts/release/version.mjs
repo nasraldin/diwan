@@ -93,6 +93,10 @@ export function assetFor(name) {
     [/-windows-(arm64|x64)-setup\.exe$/, "Windows"],
     [/-linux-(arm64|x86_64)\.AppImage$/, "Linux (AppImage)"],
     [/-linux-(arm64|amd64)\.deb$/, "Linux (.deb)"],
+    // The node, the headless service (DIW-970): one archive per system and CPU.
+    [/^appnode-[^/]+-darwin-(arm64|amd64)\.tar\.gz$/, "Node (macOS)"],
+    [/^appnode-[^/]+-linux-(arm64|amd64)\.tar\.gz$/, "Node (Linux)"],
+    [/^appnode-[^/]+-windows-(arm64|amd64)\.zip$/, "Node (Windows)"],
   ];
   for (const [pattern, platform] of patterns) {
     const match = pattern.exec(name);

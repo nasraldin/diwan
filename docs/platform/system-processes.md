@@ -42,6 +42,30 @@ Every action is policy-checked (`system.process.stop` and its siblings) and reco
 
 The command line still lists and stops the platform's programs. It reads the process records on disk and asks the system's service manager; it does not need the API. This is the path for a platform that will not start or will not answer.
 
+### Process records
+
+Built in DIW-969 (`node/internal/supervisor`, `records.go`). The supervisor writes one file per program it starts, in `<data folder>/supervisor/run/` as `<service>.<pid>.json`, readable by the node's user only, written to a temporary file and renamed so a reader never sees half of one. Format 1:
+
+```json
+{
+  "format": 1,
+  "service": "postgres",
+  "pid": 41837,
+  "command": ["/…/postgres/bin-18.7.0-darwin-arm64v8/bin/postgres", "-D", "/…/postgres/data"],
+  "startedAtUnixMs": 1795301234567
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `format` | The record format; a reader refuses any other value |
+| `service` | The managed service it belongs to (`postgres`, `initdb` while the first run creates the cluster) |
+| `pid` | The process id when it was started |
+| `command` | Its exact argument vector, element by element |
+| `startedAtUnixMs` | When it started, in milliseconds since the Unix epoch (a point in time, so a time-zone change does not alter it) |
+
+A program is the recorded one only if its id is alive, its argument vector equals `command` exactly, and its start time equals `startedAtUnixMs`. A reader also checks `command` against the one the node would start, rebuilt from the data folder, never trusted from the file. A record that is incomplete, of another format, or whose process is gone or is now something else is removed without a signal; a record of a running program that is not what the node would start is kept and never signalled. When the node starts it adopts the one running copy that matches and stops any duplicate (`Adopt`). The data folder itself is locked by the kernel while a node runs (`supervisor/`: an exclusive `flock` on macOS and Linux, a lock file opened with no sharing on Windows), so two nodes never manage the same records.
+
 ## Safety rules
 
 - Only a program the platform started can be touched. The record holds its identity (start time and command, not only a process id), and identity is checked before every signal, as the control plane does today.

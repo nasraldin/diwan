@@ -20,7 +20,11 @@ func TestVersionPrintsTheBuildVersion(t *testing.T) {
 }
 
 func TestAnythingElsePrintsUsageAndFails(t *testing.T) {
-	for _, args := range [][]string{nil, {"serve"}, {"version", "extra"}} {
+	for _, args := range [][]string{nil, {"run"}, {"version", "extra"}, {"install", "--bogus"}, {"upgrade"}, {"status", "x"},
+		{"runner"}, {"runner", "bogus"}, {"runner", "enroll"}, {"runner", "enroll", "--server", "http://127.0.0.1:1"},
+		{"runner", "enroll", "--server", "http://127.0.0.1:1", "--token", "x", "--key-store", "vault"},
+		{"runner", "start", "--log-level", "loud"}, {"runner", "start", "--max-concurrency", "-1"}, {"runner", "start", "extra"},
+	} {
 		var stdout, stderr bytes.Buffer
 		if code := run(args, &stdout, &stderr); code != 2 {
 			t.Errorf("%q: exit code %d, want 2", args, code)
@@ -28,8 +32,19 @@ func TestAnythingElsePrintsUsageAndFails(t *testing.T) {
 		if stdout.Len() != 0 {
 			t.Errorf("%q: stdout %q, want nothing", args, stdout.String())
 		}
-		if !strings.HasPrefix(stderr.String(), "Usage: appnode") {
+		if !strings.Contains(stderr.String(), "Usage: appnode") {
 			t.Errorf("%q: stderr %q, want the usage", args, stderr.String())
 		}
+	}
+}
+
+// serve with no installation and no configuration says what is missing and fails (exit 1).
+func TestServeWithoutAConfigurationFails(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"serve", "--config", t.TempDir() + "/none.json"}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit code %d, want 1 (stderr %q)", code, stderr.String())
+	}
+	if !strings.Contains(stderr.String(), "none.json") {
+		t.Errorf("stderr %q does not name the missing file", stderr.String())
 	}
 }

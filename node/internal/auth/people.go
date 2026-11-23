@@ -74,8 +74,8 @@ type FirstAccount struct {
 
 // CreateFirstAccount makes the Owner and signs in their first device. In order: the account
 // exists already (ErrAccountExists), then the setup code (ErrSetupCodeRequired), then the
-// password (*PasswordRefused). Two at once: one wins, the other gets ErrAccountExists. The
-// recovery codes the TypeScript server also makes here are DIW-957's.
+// password (*PasswordRefused). Two at once: one wins, the other gets ErrAccountExists. With
+// SecondFactors it also makes the account's ten recovery codes (SignedIn.RecoveryCodes).
 func (s *Service) CreateFirstAccount(ctx context.Context, setup *SetupCode, in FirstAccount) (*SignedIn, error) {
 	var exists bool
 	if err := s.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM owner)`).Scan(&exists); err != nil {
@@ -104,7 +104,7 @@ func (s *Service) CreateFirstAccount(ctx context.Context, setup *SetupCode, in F
 			VALUES ($1, $2, $3, $4, 'owner', $5)`, id, in.FullName, in.PreferredName, in.Email, at); err != nil {
 			return nil, err
 		}
-		return s.CompleteSignIn(ctx, tx, SignInInput{UserID: id, Device: in.Device, Credential: in.Credential, FirstAccount: true})
+		return s.signInNewAccount(ctx, tx, SignInInput{UserID: id, Device: in.Device, Credential: in.Credential, FirstAccount: true})
 	})
 	if isSingleton(err) {
 		return nil, ErrAccountExists
@@ -224,7 +224,7 @@ func (s *Service) AcceptInvitation(ctx context.Context, in Acceptance) (*SignedI
 		if err := s.join(ctx, tx, u, hash, invitationID); err != nil {
 			return joined{}, err
 		}
-		signedIn, err := s.CompleteSignIn(ctx, tx, SignInInput{UserID: u.ID, Device: in.Device})
+		signedIn, err := s.signInNewAccount(ctx, tx, SignInInput{UserID: u.ID, Device: in.Device})
 		return joined{signedIn, u}, err
 	})
 	if err != nil {
@@ -324,6 +324,10 @@ func (s *Service) ChangeRole(ctx context.Context, actorID, userID, role string) 
 // Owner cannot be removed.
 func (s *Service) RemoveUser(ctx context.Context, actorID, userID string) error {
 	deviceIDs, err := inTx(ctx, s.DB, nil, func(tx Executor) ([]string, error) {
+		// The credentials row before the person, as a sign-in locks them: removal changes both.
+		if _, err := lockCredentials(ctx, tx, userID); err != nil {
+			return nil, err
+		}
 		actor, target, err := actorAndTarget(ctx, tx, actorID, userID)
 		if err != nil {
 			return nil, err
@@ -387,7 +391,59 @@ func (s *Service) removeAndRevoke(ctx context.Context, tx Executor, userID strin
 		return nil, err
 	}
 	_, err = tx.Exec(ctx, `UPDATE sessions SET revoked_at = $2 WHERE device_id IN (SELECT id FROM devices WHERE user_id = $1) AND revoked_at IS NULL`, userID, now)
-	return deviceIDs, err
+	if err != nil {
+		return nil, err
+	}
+	return deviceIDs, s.removeSecondFactors(ctx, tx, userID)
+}
+
+// signInNewAccount signs a new account's first device in and makes its recovery codes (none on
+// a node without SecondFactors).
+func (s *Service) signInNewAccount(ctx context.Context, tx Executor, in SignInInput) (*SignedIn, error) {
+	var codes []string
+	if s.SecondFactors != nil {
+		var err error
+		if codes, err = s.makeRecoveryCodes(ctx, tx, in.UserID); err != nil {
+			return nil, err
+		}
+	}
+	signedIn, err := s.CompleteSignIn(ctx, tx, in)
+	if err != nil {
+		return nil, err
+	}
+	signedIn.RecoveryCodes = codes
+	return signedIn, nil
+}
+
+// removeSecondFactors takes away everything a removed person could sign in with besides their
+// password (whose account is removed): their passkeys, recovery codes and two-step secrets.
+func (s *Service) removeSecondFactors(ctx context.Context, tx Executor, userID string) error {
+	if _, err := tx.Exec(ctx, `DELETE FROM passkeys WHERE user_id = $1`, userID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM recovery_codes WHERE user_id = $1`, userID); err != nil {
+		return err
+	}
+	creds, err := credentialsOf(ctx, tx, userID)
+	if err != nil {
+		return err
+	}
+	state, err := getTwoStep(ctx, tx, creds)
+	if err != nil || (state.SecretRef == nil && state.PendingRef == nil) {
+		return err
+	}
+	if err := setTwoStep(ctx, tx, creds, nil, nil, nil); err != nil {
+		return err
+	}
+	for _, ref := range []*string{state.SecretRef, state.PendingRef} {
+		if ref == nil {
+			continue
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM secrets WHERE id = $1`, *ref); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func actorAndTarget(ctx context.Context, tx Executor, actorID, userID string) (*User, *User, error) {
@@ -506,31 +562,55 @@ func (s *Service) ConfirmDevice(ctx context.Context, actorID, deviceID string) (
 
 // RevokeDevice revokes a device, by its person or someone who manages them: its sessions end,
 // its streams close with 4401 once committed, and device.updated is published. A revoked device
-// is answered as it is. (Its single-device passkeys go too: DIW-957.)
+// is answered as it is. Its single-device passkeys are deleted with it.
 func (s *Service) RevokeDevice(ctx context.Context, actorID, deviceID string) (*Device, error) {
 	var after AfterCommit
 	device, err := inTx(ctx, s.DB, nil, func(tx Executor) (*Device, error) {
-		current, err := deviceForActor(ctx, tx, actorID, deviceID, false)
+		// The person's credentials row before the device and its passkeys, as a passkey sign-in
+		// locks them (a device never changes hands, so its person can be read unlocked).
+		peek, err := findDevice(ctx, tx, deviceID, false)
+		if err != nil || peek == nil {
+			return nil, firstErr(err, ErrNotFound)
+		}
+		creds, err := lockCredentials(ctx, tx, peek.UserID)
 		if err != nil {
 			return nil, err
 		}
-		if current.RevokedAt != nil {
-			return current, nil
+		current, err := deviceForActor(ctx, tx, actorID, deviceID, false)
+		if err != nil || current.RevokedAt != nil {
+			return current, err
 		}
 		if after, err = s.Sessions.RevokeDevice(ctx, deviceID, tx); err != nil {
 			return nil, err
 		}
-		revoked, err := findDevice(ctx, tx, deviceID, false)
-		if err != nil {
-			return nil, err
-		}
-		if s.Events != nil {
-			err = s.Events.Append(ctx, tx, Event{Type: "device.updated", Payload: revoked})
-		}
-		return revoked, err
+		return s.revoked(ctx, tx, current.UserID, deviceID, creds)
 	})
 	if err == nil && after != nil {
 		after()
 	}
 	return device, err
+}
+
+// revoked finishes a revoke: the device's single-device passkeys go, and device.updated (and,
+// when passkeys went, the person's security change) is published.
+func (s *Service) revoked(ctx context.Context, tx Executor, userID, deviceID string, creds attemptTable) (*Device, error) {
+	// A synced (multiDevice) passkey lives on the person's other devices too, so it stays;
+	// every singleDevice one bound here goes (apps/server/src/routes/devices.ts).
+	deleted, err := deleteSingleDevicePasskeys(ctx, tx, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	revoked, err := findDevice(ctx, tx, deviceID, false)
+	if err != nil {
+		return nil, err
+	}
+	if s.Events != nil {
+		if err := s.Events.Append(ctx, tx, Event{Type: "device.updated", Payload: revoked}); err != nil {
+			return nil, err
+		}
+	}
+	if deleted > 0 {
+		err = s.securityChanged(ctx, tx, userID, creds)
+	}
+	return revoked, err
 }

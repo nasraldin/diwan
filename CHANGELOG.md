@@ -6,6 +6,14 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Added
 
+#### Node
+
+- On the same machine, the node answers through a local socket (or a named pipe on Windows) by default, so other users and browser pages cannot reach it over a network port ([#109](https://github.com/nasraldin/diwan/pull/109)).
+
+#### Command line
+
+- The node binary exposes every API method as a command, with `--json` for scripts, plus offline `status`, `start`, `stop`, `logs` and `doctor` when the node is stopped; sign-in without a browser works with a recovery code ([#111](https://github.com/nasraldin/diwan/pull/111)).
+
 #### Desktop app
 
 - The app runs its own server, database and workflow engine on your Mac, so it works with no separate server ([#26](https://github.com/nasraldin/diwan/pull/26)).
@@ -19,11 +27,20 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Server
 
+- The Go node serves workspaces, the owner profile and today's usage (same behaviour as the TypeScript server's routes) ([#107](https://github.com/nasraldin/diwan/pull/107)).
 - The server: its API, its PostgreSQL database, the event history and live updates ([#18](https://github.com/nasraldin/diwan/pull/18), [#58](https://github.com/nasraldin/diwan/pull/58)).
 - The owner account, sign-in and device sessions ([#24](https://github.com/nasraldin/diwan/pull/24)).
 - Running the server yourself with Docker Compose, reachable over Tailscale, with backups ([#30](https://github.com/nasraldin/diwan/pull/30), [#61](https://github.com/nasraldin/diwan/pull/61)).
+- The Go node keeps the same event history and live updates: append, replay, resume and a stream that several API copies can share ([#108](https://github.com/nasraldin/diwan/pull/108)).
 
 #### Runner and agents
+
+- The Go node authenticates runners over the channel, enrolls them and sends them runs ([#115](https://github.com/nasraldin/diwan/pull/115)).
+- The Go node can act as a runner: it enrolls a machine from the command line, keeps its key, reconnects after an outage and replays the events it stored on disk ([#124](https://github.com/nasraldin/diwan/pull/124)).
+- The Go node's runner prepares a sandbox for each task, runs Git only through a hardened path that turns off every driver a repository can name, reports the tools installed on the machine and removes secrets it has been told about from its log ([#125](https://github.com/nasraldin/diwan/pull/125)).
+- The Go node can run Claude Code as an agent: it checks the installed version, starts it with settings of the runner's own, passes on its questions, refuses actions it has not been allowed, and stops or pauses it on request ([#126](https://github.com/nasraldin/diwan/pull/126)).
+- The Go node can run Codex as an agent: it checks that the installed Codex CLI is the supported version, carries a run across turns with the same thread, passes on its questions, stops or pauses it on request, and tells a usage limit (with the time it resets) from a sign-in problem ([#127](https://github.com/nasraldin/diwan/pull/127)).
+- The Go node's runner can run a task to a checkpoint: it starts the agent in a sandbox, keeps the run's events until the server has stored them, pauses or stops the run on request, and continues a paused run from the note it left ([#128](https://github.com/nasraldin/diwan/pull/128)).
 
 - The runner, which registers a machine, finds its coding tools, runs agents in a home folder and streams their logs ([#29](https://github.com/nasraldin/diwan/pull/29)).
 - Claude Code as an agent: headless runs, events, usage and rate-limit detection ([#32](https://github.com/nasraldin/diwan/pull/32)).
@@ -72,6 +89,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- `pnpm test:tools` no longer leaves an untracked Go `fixture` binary in the tree ([#106](https://github.com/nasraldin/diwan/pull/106)).
+- Catalog and policy smoke checks get a 30-second Vitest budget so they do not time out under CI load ([#112](https://github.com/nasraldin/diwan/pull/112)).
 - The macOS app can be packaged again after a plain install ([#78](https://github.com/nasraldin/diwan/pull/78)).
 - The window controls sit centred over the collapsed sidebar ([#51](https://github.com/nasraldin/diwan/pull/51)).
 - Tests that failed under load ([#44](https://github.com/nasraldin/diwan/pull/44)).

@@ -1,0 +1,175 @@
+//go:build windows
+
+package service
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/svc"
+	"golang.org/x/sys/windows/svc/mgr"
+)
+
+// Account is the service's own virtual account: no password, not an administrator, a security
+// identifier of its own that the data folder's access list names (PostgreSQL refuses to run as
+// an administrator, and SYSTEM is far more than the node needs).
+const Account = `NT SERVICE\` + Name
+
+// systemPaths: the program in %ProgramFiles%\<Name>, the data in %ProgramData%\<Name>\data.
+func systemPaths() (Paths, error) {
+	program := os.Getenv("ProgramFiles")
+	data := os.Getenv("ProgramData")
+	if !filepath.IsAbs(program) || !filepath.IsAbs(data) {
+		return Paths{}, errors.New("service: ProgramFiles or ProgramData is not set")
+	}
+	return Paths{Program: filepath.Join(program, Name), Data: filepath.Join(data, Name, "data")}, nil
+}
+
+func newManager(Paths) manager { return &scm{} }
+
+// scm is the Windows service control manager: an automatic service, restarted after a failure.
+type scm struct{}
+
+func (scm) open() (*mgr.Mgr, *mgr.Service, error) {
+	m, err := mgr.Connect()
+	if err != nil {
+		return nil, nil, err
+	}
+	s, err := m.OpenService(Name)
+	if err != nil {
+		_ = m.Disconnect()
+		if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
+			return nil, nil, errNotInstalled
+		}
+		return nil, nil, err
+	}
+	return m, s, nil
+}
+
+func (scm) install(_ context.Context, def Definition) error {
+	m, err := mgr.Connect()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = m.Disconnect() }()
+	s, err := m.CreateService(Name, def.Executable, mgr.Config{
+		DisplayName:      Name,
+		Description:      "The node: its API, workflows and services, running with no window open.",
+		StartType:        mgr.StartAutomatic,
+		ServiceStartName: Account,
+	}, def.Args...)
+	if err != nil {
+		return fmt.Errorf("service: create: %w", err)
+	}
+	defer func() { _ = s.Close() }()
+	return s.SetRecoveryActions(recoveryActions(), recoveryResetPeriod)
+}
+
+func (c scm) uninstall(ctx context.Context) error {
+	_ = c.stop(ctx)
+	m, s, err := c.open()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = m.Disconnect() }()
+	defer func() { _ = s.Close() }()
+	return s.Delete()
+}
+
+func (c scm) start(ctx context.Context) error {
+	m, s, err := c.open()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = m.Disconnect() }()
+	defer func() { _ = s.Close() }()
+	// Already running: the manager's own recovery started it first; the caller then waits for it
+	// to answer, as for any start.
+	if err := s.Start(); err != nil && !errors.Is(err, windows.ERROR_SERVICE_ALREADY_RUNNING) {
+		return err
+	}
+	return waitState(ctx, c, StateRunning)
+}
+
+// recoveryActions restart the service after a failure: three times within a day, five seconds
+// apart.
+func recoveryActions() []mgr.RecoveryAction {
+	return []mgr.RecoveryAction{
+		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
+		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
+		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
+	}
+}
+
+const recoveryResetPeriod = uint32(24 * 60 * 60)
+
+// pauseRecovery turns the restart-after-failure off for an upgrade, so the manager does not
+// start a failing new program again while the previous one is being put back, and returns the
+// function that turns it on again.
+func (c scm) pauseRecovery(context.Context) (func(), error) {
+	m, s, err := c.open()
+	if err != nil {
+		return func() {}, err
+	}
+	if err := s.ResetRecoveryActions(); err != nil {
+		_ = s.Close()
+		_ = m.Disconnect()
+		return func() {}, err
+	}
+	return func() {
+		_ = s.SetRecoveryActions(recoveryActions(), recoveryResetPeriod)
+		_ = s.Close()
+		_ = m.Disconnect()
+	}, nil
+}
+
+func (c scm) stop(ctx context.Context) error {
+	m, s, err := c.open()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = m.Disconnect() }()
+	defer func() { _ = s.Close() }()
+	st, err := s.Query()
+	if err != nil {
+		return err
+	}
+	if st.State == svc.Stopped {
+		return nil
+	}
+	if _, err := s.Control(svc.Stop); err != nil {
+		return err
+	}
+	return waitState(ctx, c, StateStopped)
+}
+
+func (c scm) state(context.Context) (State, error) {
+	m, s, err := c.open()
+	if errors.Is(err, errNotInstalled) {
+		return StateNotInstalled, nil
+	}
+	if err != nil {
+		return StateStopped, err
+	}
+	defer func() { _ = m.Disconnect() }()
+	defer func() { _ = s.Close() }()
+	st, err := s.Query()
+	if err != nil {
+		return StateStopped, err
+	}
+	switch st.State {
+	case svc.Running:
+		return StateRunning, nil
+	case svc.Stopped:
+		return StateStopped, nil
+	default:
+		// Start, stop, pause or continue pending, or paused: not yet stopped, so a stop waits
+		// for the process to be gone before the program is replaced or the service started.
+		return StateChanging, nil
+	}
+}

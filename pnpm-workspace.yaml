@@ -29,8 +29,8 @@ catalog:
   eslint-config-prettier: 10.1.8
   fastify: 5.12.8
   globals: 17.14.0
-  i18next: 27.1.1
-  i18next-icu: 2.7.0
+  i18next: 27.2.3
+  i18next-icu: 2.7.1
   intl-messageformat: 12.1.5
   mermaid: 12.3.0
   pg: 8.23.1
@@ -39,11 +39,11 @@ catalog:
   prettier: 3.9.10
   react: 19.3.1
   react-dom: 19.3.1
-  turbo: 2.11.11
+  turbo: 2.11.13
   typescript: 7.0.2
   typescript-eslint: 8.72.1
   vite: 8.3.8
-  vitest: 5.1.0
+  vitest: 5.1.1
   ws: 8.23.0
   zod: 4.6.7
 
@@ -79,7 +79,7 @@ overrides:
   # ESLint's @eslint/config-array still asks for ^10; it only uses Minimatch#match and the
   # dot/flipNegate options, which 11 keeps. Remove once ESLint depends on minimatch 11:
   # https://github.com/nasraldin/diwan/issues/13
-  minimatch: 11.0.8
+  minimatch: 11.0.9
   # GHSA-67mh-4wv8-2f99 (any website can read esbuild's dev server responses) is fixed in
   # esbuild 0.25.0+. drizzle-kit's legacy @esbuild-kit loader still asks for 0.18; it only
   # uses transform, which 0.25 keeps, and never starts esbuild's dev server. Remove once

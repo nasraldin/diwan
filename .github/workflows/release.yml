@@ -4,7 +4,9 @@
 #   prepare  the version from the titles since the last tag, CHANGELOG.md cut for it, the versions
 #            set, `chore(release): x.y.z` committed to main and tagged vx.y.z
 #   build    macOS arm64 (signed with the owner's Developer ID, notarised, stapled), Windows x64
-#            and arm64, Linux AppImage and .deb x64 and arm64 — all from the tag
+#            and arm64, Linux AppImage and .deb x64 and arm64 — all from the tag; and the node
+#            (appnode, DIW-970) for macOS, Linux and Windows on arm64 and x64, its macOS programs
+#            signed with the same Developer ID and notarised
 #   publish  a GitHub Release: the changelog section, a download table, SHA256SUMS.txt, SBOMs
 #
 # Nothing runs until the repository variable RELEASE_REPOSITORY names this repository (owner/name):
@@ -260,9 +262,108 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # The node (DIW-970): one program per system and CPU, built from the tag with the pinned Go.
+  # The macOS programs are signed with the owner's Developer ID (hardened runtime, timestamp) and
+  # notarised; a bare program cannot carry a stapled ticket, so Gatekeeper checks it online on
+  # first run. Windows and Linux programs are not signed, as the desktop's Windows package is not.
+  build-node:
+    name: release · node
+    needs: prepare
+    if: needs.prepare.outputs.version != ''
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 45
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ needs.prepare.outputs.version }}
+          persist-credentials: false
+
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Build for every system
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          GOTOOLCHAIN: local
+        run: |
+          mkdir -p dist-node
+          for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64 windows/arm64 windows/amd64; do
+            goos=${target%/*}; goarch=${target#*/}
+            exe=appnode; [ "$goos" = windows ] && exe=appnode.exe
+            out="dist-node/appnode-$VERSION-$goos-$goarch"
+            mkdir -p "$out"
+            (cd node && CGO_ENABLED=0 GOOS=$goos GOARCH=$goarch go build -trimpath \
+              -ldflags "-s -w -X main.version=$VERSION" -o "../$out/$exe" ./cmd/appnode)
+          done
+
+      # The certificate goes into a keychain made for this job and deleted at the end; the key
+      # file is readable by the job's user only. Their contents are never printed.
+      - name: Sign and notarise the macOS programs
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          API_KEY_TEXT: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          umask 077
+          keychain="$RUNNER_TEMP/node-signing.keychain-db"
+          password=$(openssl rand -hex 24)
+          printf '%s' "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/node-signing.p12"
+          printf '%s' "$API_KEY_TEXT" > "$RUNNER_TEMP/node-api-key.p8"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/node-signing.p12" -k "$keychain" -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          # The Developer ID certificate in that keychain, by its hash (the only identity there).
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
+          [ -n "$identity" ] || { echo "no Developer ID Application identity in CSC_LINK" >&2; exit 1; }
+          for arch in arm64 amd64; do
+            bin="dist-node/appnode-$VERSION-darwin-$arch/appnode"
+            codesign --force --options runtime --timestamp --keychain "$keychain" --sign "$identity" "$bin"
+            codesign --verify --strict --verbose=2 "$bin"
+            ditto -c -k --keepParent "$bin" "$RUNNER_TEMP/appnode-$arch.zip"
+            xcrun notarytool submit "$RUNNER_TEMP/appnode-$arch.zip" --key "$RUNNER_TEMP/node-api-key.p8" \
+              --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" --wait
+          done
+
+      - name: Remove the signing files
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/node-signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/node-signing.p12" "$RUNNER_TEMP/node-api-key.p8" "$RUNNER_TEMP"/appnode-*.zip
+
+      - name: Archive
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          cd dist-node
+          for dir in appnode-"$VERSION"-*; do
+            case "$dir" in
+              *-windows-*) (cd "$dir" && zip -q "../$dir.zip" appnode.exe) ;;
+              *) tar -czf "$dir.tar.gz" -C "$dir" appnode ;;
+            esac
+          done
+
+      - name: Keep the programs for publishing
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-node
+          path: |
+            dist-node/*.tar.gz
+            dist-node/*.zip
+          retention-days: 1
+          if-no-files-found: error
+
   publish:
     name: release · publish
-    needs: [prepare, build-macos, build-windows, build-linux]
+    needs: [prepare, build-macos, build-windows, build-linux, build-node]
     if: needs.prepare.outputs.version != ''
     runs-on: [self-hosted, linux]
     timeout-minutes: 30
