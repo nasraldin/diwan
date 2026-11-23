@@ -1,4 +1,4 @@
-# Diwan control plane on a server (docs/03 §5): Postgres, Temporal and the Diwan API server,
+# Diwan control plane on a server (docs/03 §5): Postgres, Temporal and the Go node,
 # with nightly backups. One command from this folder:
 #
 #   docker compose up -d --wait
@@ -157,6 +157,7 @@ services:
       - ./temporal/namespace.sh:/usr/local/bin/diwan-temporal-namespace:ro
     networks: [backend]
 
+  # The API: the Go node. It uses the Postgres service and does not start its own.
   server:
     <<: *hardened
     build:

@@ -31,6 +31,8 @@ const packagingUsage = `Usage: appnode <command>
 
   version                    print the version
   serve [--config <file>]    run the node (what the service runs)
+  serve --external           run the Compose API (DATABASE_URL, the published port)
+  healthcheck                exit 0 when GET /v1/health on this machine is 200
   runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
                              register this machine as a runner of a server
   runner start [--home <folder>] [--max-concurrency <n>] [--log-level <level>]
@@ -62,19 +64,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintln(stdout, version)
 		return 0
 	}
-	if cmd == "mcp" {
-		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-		defer stop()
-		if err := mcpCommand(ctx, rest, stdout); err != nil {
-			var u usageError
-			if errors.As(err, &u) {
-				_, _ = fmt.Fprintf(stderr, "appnode mcp: %v\n\n%s", u.err, packagingUsage)
-				return 2
-			}
-			_, _ = fmt.Fprintf(stderr, "appnode mcp: %v\n", err)
-			return 1
-		}
-		return 0
+	if code, handled := packagingCommand(cmd, rest, stdout, stderr); handled {
+		return code
 	}
 	if cli.Handles(cmd) {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -102,6 +93,33 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// packagingCommand runs mcp and healthcheck, which sit outside the packaging command map.
+func packagingCommand(cmd string, rest []string, stdout, stderr io.Writer) (code int, handled bool) {
+	switch cmd {
+	case "mcp":
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := mcpCommand(ctx, rest, stdout); err != nil {
+			var u usageError
+			if errors.As(err, &u) {
+				_, _ = fmt.Fprintf(stderr, "appnode mcp: %v\n\n%s", u.err, packagingUsage)
+				return 2, true
+			}
+			_, _ = fmt.Fprintf(stderr, "appnode mcp: %v\n", err)
+			return 1, true
+		}
+		return 0, true
+	case "healthcheck":
+		if len(rest) != 0 {
+			_, _ = io.WriteString(stderr, packagingUsage)
+			return 2, true
+		}
+		return healthcheck(), true
+	default:
+		return 0, false
+	}
 }
 
 type usageError struct{ err error }

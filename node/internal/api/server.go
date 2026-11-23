@@ -61,10 +61,15 @@ type Services struct {
 type Options struct {
 	Services Services
 	// Authn finds sessions; nil serves public methods only.
-	Authn  Authenticator
-	Guard  GuardOptions
-	Limits *RateLimiter
-	Log    *slog.Logger
+	Authn Authenticator
+	Guard GuardOptions
+	// ContractRoutes serves the plain JSON routes the desktop still calls
+	// (GET /v1/auth/status, POST /v1/owner, POST /v1/auth/sign-in/recovery-code)
+	// beside Connect. Compose turns this on. The installed service does not.
+	// DIW-976 removes them when the desktop uses the generated client.
+	ContractRoutes bool
+	Limits         *RateLimiter
+	Log            *slog.Logger
 }
 
 // DefaultLimits are the per-address limits for unauthenticated sign-in work: ten at once, then
@@ -115,6 +120,9 @@ func New(o Options) http.Handler {
 	}
 	if o.Services.Runner != nil {
 		o.Services.Runner.Mount(mux, o.Authn, log)
+	}
+	if o.ContractRoutes && o.Services.Auth != nil {
+		mountContractRoutes(mux, o.Services.Auth, log)
 	}
 	return Guard(mux, o.Guard, log)
 }

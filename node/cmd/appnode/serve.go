@@ -27,8 +27,15 @@ import (
 func serveCommand(ctx context.Context, args []string, _ io.Writer) error {
 	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
 	config := fs.String("config", "", "the installation's configuration (node.json)")
+	external := fs.Bool("external", false, "serve the Compose API using DATABASE_URL, with no embedded PostgreSQL")
 	if _, err := parse(fs, args, 0); err != nil {
 		return err
+	}
+	if *external {
+		if *config != "" {
+			return usageError{errors.New("--external does not take --config")}
+		}
+		return serveExternal(ctx)
 	}
 	path := *config
 	if path == "" {

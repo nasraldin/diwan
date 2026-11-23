@@ -137,7 +137,7 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
       if (image.startsWith("diwan-server:")) continue;
       expect(image).toMatch(/^[a-z0-9./-]+:\d+\.\d+(\.\d+)?[a-z0-9.-]*@sha256:[0-9a-f]{64}$/);
     }
-    // The built image is the only unpinned one, and it is built from this repository.
+    // The built image is the Go node, the only unpinned one, built from this repository.
     expect(block("server")).toContain("dockerfile: deploy/server/Dockerfile");
   });
 

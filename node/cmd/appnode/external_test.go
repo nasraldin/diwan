@@ -1,0 +1,95 @@
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"node/internal/auth"
+)
+
+func TestExternalServeRefusesAMissingDatabase(t *testing.T) {
+	t.Setenv("DATABASE_URL", "")
+	t.Setenv("DIWAN_SECRET_KEY_FILE", "")
+	err := serveExternal(context.Background())
+	if err == nil || strings.Contains(err.Error(), "password=") {
+		t.Fatal(err)
+	}
+}
+
+func TestExternalServeDoesNotReturnTheDatabasePassword(t *testing.T) {
+	const password = "supersecretpassword"
+	dir := t.TempDir()
+	keyPath := filepath.Join(dir, "diwan-secret-key")
+	raw := make([]byte, auth.SecretKeyBytes)
+	if _, err := rand.Read(raw); err != nil {
+		t.Fatal(err)
+	}
+	text := base64.StdEncoding.EncodeToString(raw)
+	if err := os.WriteFile(keyPath, []byte(text+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("DATABASE_URL", "postgres://diwan:"+password+"@127.0.0.1:1/diwan?sslmode=disable")
+	t.Setenv("DIWAN_SECRET_KEY_FILE", keyPath)
+	t.Setenv("DIWAN_HOST", "127.0.0.1")
+	t.Setenv("DIWAN_PORT", "4310")
+	err := serveExternal(context.Background())
+	if err == nil || strings.Contains(err.Error(), password) || strings.Contains(err.Error(), text) {
+		t.Fatal(err)
+	}
+}
+
+func listenLoopback(t *testing.T) net.Listener {
+	t.Helper()
+	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ln
+}
+
+func TestHealthcheckReadsTheHealthRoute(t *testing.T) {
+	ln := listenLoopback(t)
+	_, port, err := net.SplitHostPort(ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /v1/health", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"status":"ok","database":"up"}`))
+	})
+	srv := &http.Server{Handler: mux, ReadHeaderTimeout: time.Second}
+	go func() { _ = srv.Serve(ln) }()
+	t.Cleanup(func() { _ = srv.Close() })
+	t.Setenv("DIWAN_PORT", port)
+	if healthcheck() != 0 {
+		t.Fatal("a 200 health route was not healthy")
+	}
+	if _, err := strconv.Atoi(port); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestHealthcheckFailsWhenNothingListens(t *testing.T) {
+	ln := listenLoopback(t)
+	_, port, err := net.SplitHostPort(ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ln.Close(); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("DIWAN_PORT", port)
+	if healthcheck() == 0 {
+		t.Fatal("nothing was listening and the check passed")
+	}
+}

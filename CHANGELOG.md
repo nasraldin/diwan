@@ -28,6 +28,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Server
 
+- Running the server with Docker Compose uses the Go node for the API, with the same backups and restore, and the API stays on this machine or the tailnet unless asked to publish it further ([#130](https://github.com/nasraldin/diwan/pull/130)).
 - The Go node serves workspaces, the owner profile and today's usage (same behaviour as the TypeScript server's routes) ([#107](https://github.com/nasraldin/diwan/pull/107)).
 - The server: its API, its PostgreSQL database, the event history and live updates ([#18](https://github.com/nasraldin/diwan/pull/18), [#58](https://github.com/nasraldin/diwan/pull/58)).
 - The owner account, sign-in and device sessions ([#24](https://github.com/nasraldin/diwan/pull/24)).

@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -236,17 +236,14 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     const health = await fetch(`${first.url}/v1/health`);
     expect(health.status).toBe(200);
     expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
-    // Every migration in apps/server/drizzle's journal is applied.
-    const journal = JSON.parse(
-      await readFile(
-        new URL("../../../server/drizzle/meta/_journal.json", import.meta.url),
-        "utf8",
-      ),
-    ) as { entries: unknown[] };
-    expect(journal.entries.length).toBeGreaterThanOrEqual(4);
-    expect(
-      (await first.psql("diwan", "SELECT count(*) FROM drizzle.__drizzle_migrations")).trim(),
-    ).toBe(String(journal.entries.length));
+    // Every migration the Go node ships is recorded in schema_migrations.
+    const migrations = (
+      await readdir(new URL("../../../../node/internal/store/migrations/", import.meta.url))
+    ).filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/.test(name));
+    expect(migrations.length).toBeGreaterThanOrEqual(4);
+    expect((await first.psql("diwan", "SELECT count(*) FROM schema_migrations")).trim()).toBe(
+      String(migrations.length),
+    );
 
     // The setup code goes to the server's stderr only (docs/14 §3).
     const container = (await first.ok(["ps", "-q", "server"])).trim();
