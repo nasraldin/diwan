@@ -24,6 +24,7 @@ import (
 	"node/internal/gen/app/devices/v1/devicesv1connect"
 	"node/internal/gen/app/people/v1/peoplev1connect"
 	"node/internal/runner/channel"
+	"node/internal/runs"
 	"node/internal/store"
 	"node/internal/store/pgtest"
 	"node/internal/usage"
@@ -158,20 +159,24 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 	svc := &auth.Service{DB: pool, Sessions: sessions, Events: noEvents{}, Notify: noNotes{}, SecondFactors: factors}
 	eventLog := &events.Log{DB: pool}
 	runnerStore := &channel.Store{DB: pool}
-	runnerHub := channel.NewHub(channel.HubOptions{
+	runStore := &runs.Store{DB: pool}
+	hubOpts := channel.HubOptions{
 		Store:        runnerStore,
 		EventLog:     eventLog,
 		Now:          clock.Now,
 		AuthTimeout:  time.Second,
 		HelloTimeout: time.Second,
-	})
+	}
+	runs.Wire(&hubOpts, runStore, eventLog)
+	runnerHub := channel.NewHub(hubOpts)
 	_ = runnerHub.Start(t.Context())
 	runnerServer := &RunnerServer{
-		Store:    runnerStore,
-		Hub:      runnerHub,
-		Auth:     svc,
-		EventLog: eventLog,
-		Now:      clock.Now,
+		Store:     runnerStore,
+		Hub:       runnerHub,
+		Auth:      svc,
+		EventLog:  eventLog,
+		Now:       clock.Now,
+		OnRevoked: runs.OnRevoked(runStore, eventLog),
 	}
 	opts := Options{
 		Services: Services{

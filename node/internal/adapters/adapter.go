@@ -5,6 +5,7 @@ import (
 	"iter"
 	"runtime"
 	"strings"
+	"time"
 
 	"node/internal/adapters/process"
 )
@@ -94,8 +95,14 @@ type RunContext struct {
 	// Register takes every agent process the adapter starts for this run, as soon as it is
 	// started. When the run ends, the runner terminates each registered process group itself,
 	// so the run only counts as cleanly ended when they are confirmed gone, even if the
-	// adapter's own cleanup fails or hangs.
-	Register func(agent *process.Agent)
+	// adapter's own cleanup fails or hangs. *process.Agent implements Stoppable; a test can
+	// register its own.
+	Register func(agent Stoppable)
+}
+
+// Stoppable is a process group the runner can end. *process.Agent implements it.
+type Stoppable interface {
+	Terminate(grace time.Duration) (process.ExitStatus, error)
 }
 
 // Stream is the events of a run, in order. The run does its work as the stream is read, and

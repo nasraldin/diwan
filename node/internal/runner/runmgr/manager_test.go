@@ -1,0 +1,802 @@
+package runmgr
+
+import (
+	"context"
+	"encoding/json"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+
+	"node/internal/adapters"
+	"node/internal/adapters/process"
+	"node/internal/runner"
+	"node/internal/runner/channel"
+	"node/internal/runner/git/gittest"
+	"node/internal/runner/home"
+	"node/internal/runner/keystore"
+	"node/internal/runner/outbox"
+)
+
+// The cases are the ones in apps/runner/src/runs.test.ts, carried by name. Git and shell
+// tests need a Unix machine, as the home-folder tests do.
+
+func TestRunsAnAgentInItsSandboxStampsSeqCheckpointsAndFinishes(t *testing.T) {
+	m, folder, main := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			if !yield(adapters.Started{Adapter: "fake", AdapterVersion: "1.0.0"}, nil) {
+				return
+			}
+			if !yield(adapters.Activity{Summary: "Writing refund rules"}, nil) {
+				return
+			}
+			_ = os.WriteFile(filepath.Join(rc.Workdir, "refund.ts"), []byte("export {};\n"), 0o600)
+			_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nDone\n"), 0o600)
+			yield(adapters.Finished{Outcome: "succeeded"}, nil)
+		}
+	}))
+	before := gittest.Git(t, main, "rev-parse", "HEAD")
+	spec := spec()
+	if err, fail := m.Start(t.Context(), spec); err != nil || fail != nil {
+		t.Fatalf("start %v %v", err, fail)
+	}
+	waitRun(t, m, spec.RunID)
+	events := readEvents(t, m, spec.RunID)
+	if events[0].Seq != 0 || events[len(events)-1].Type != "finished" {
+		t.Fatalf("events = %+v", events)
+	}
+	for i, event := range events {
+		if int(event.Seq) != i {
+			t.Fatalf("seqs = %+v", events)
+		}
+	}
+	sandbox := folder.WorktreePath("ajrly", "AJR-142", "refund-rules")
+	if gittest.Git(t, sandbox, "log", "-1", "--format=%s") != "chore(AJR-142): checkpoint" {
+		t.Fatal("checkpoint subject")
+	}
+	if gittest.Git(t, main, "rev-parse", "HEAD") != before {
+		t.Fatal("the main clone moved")
+	}
+}
+
+func TestFailsARunThatDidNotUpdateHandoffMd(t *testing.T) {
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil)
+			_ = os.WriteFile(filepath.Join(rc.Workdir, "refund.ts"), []byte("x"), 0o600)
+			yield(adapters.Finished{Outcome: "succeeded"}, nil)
+		}
+	}))
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	last := readEvents(t, m, spec.RunID)
+	if last[len(last)-1].payload("outcome") != "failed" {
+		t.Fatalf("events = %+v", last)
+	}
+	if !eventHasCode(last, "HANDOFF_MISSING") {
+		t.Fatal("missing handoff was not reported")
+	}
+}
+
+func TestStopCancelsTheAgentProcessEndsAndTheRunFinishesCancelled(t *testing.T) {
+	release := make(chan struct{})
+	m, _, _ := setup(t, &fakeAdapter{startFn: func(ctx context.Context, _ adapters.RunSpec, _ adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			if !yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil) {
+				return
+			}
+			select {
+			case <-ctx.Done():
+				yield(adapters.Finished{Outcome: "cancelled"}, nil)
+			case <-release:
+			}
+		}
+	}})
+	spec := spec()
+	mustStart(t, m, spec)
+	if err, fail := m.Stop(t.Context(), spec.RunID); err != nil || fail != nil {
+		t.Fatal(err, fail)
+	}
+	waitRun(t, m, spec.RunID)
+	events := readEvents(t, m, spec.RunID)
+	if events[len(events)-1].payload("outcome") != "cancelled" {
+		t.Fatalf("events = %+v", events)
+	}
+}
+
+func TestPauseStopsAtASafePointCheckpointThenPausedRequestedAndNoFinished(t *testing.T) {
+	paused := make(chan struct{})
+	var once sync.Once
+	m, folder, _ := setup(t, &fakeAdapter{
+		startFn: func(ctx context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {
+			return func(yield func(adapters.Event, error) bool) {
+				if !yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil) {
+					return
+				}
+				select {
+				case <-paused:
+					_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nLater\n"), 0o600)
+				case <-ctx.Done():
+					yield(adapters.Finished{Outcome: "cancelled"}, nil)
+				}
+			}
+		},
+		pauseFn: func(string) error {
+			once.Do(func() { close(paused) })
+			return nil
+		},
+	})
+	spec := spec()
+	mustStart(t, m, spec)
+	if err, fail := m.Pause(t.Context(), spec.RunID); err != nil || fail != nil {
+		t.Fatal(err, fail)
+	}
+	waitRun(t, m, spec.RunID)
+	events := readEvents(t, m, spec.RunID)
+	if events[len(events)-1].Type != "paused" || events[len(events)-1].payload("reason") != "requested" {
+		t.Fatalf("events = %+v", events)
+	}
+	for _, event := range events {
+		if event.Type == "finished" {
+			t.Fatal("a pause finished the run")
+		}
+	}
+	if gittest.Git(t, folder.WorktreePath("ajrly", "AJR-142", "refund-rules"), "log", "-1", "--format=%s") != "chore(AJR-142): checkpoint" {
+		t.Fatal("no checkpoint")
+	}
+}
+
+func TestFillsSecretsFromTheKeychainAndRedactsThem(t *testing.T) {
+	const secret = "sk-test-0123456789abcdef"
+	m, folder, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			yield(adapters.Activity{Summary: "key " + rc.Env["PROVIDER_KEY"]}, nil)
+			rc.Output(process.Stdout, "logged "+rc.Env["PROVIDER_KEY"])
+			_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\n"+secret+"\n"), 0o600)
+			yield(adapters.Finished{Outcome: "succeeded"}, nil)
+		}
+	}))
+	if err := m.secrets.Set(t.Context(), "claude-api", secret); err != nil {
+		t.Fatal(err)
+	}
+	spec := spec()
+	spec.Secrets = []channel.RunSecret{{Env: "PROVIDER_KEY", Ref: "claude-api"}}
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	events := readEvents(t, m, spec.RunID)
+	raw, _ := json.Marshal(events)
+	if strings.Contains(string(raw), secret) {
+		t.Fatal("an event held the secret")
+	}
+	log, err := os.ReadFile(folder.LogFile("ajrly", spec.RunID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(log), secret) || !strings.Contains(string(log), "[redacted]") {
+		t.Fatalf("log = %s", log)
+	}
+}
+
+func TestGivesTheAgentOnlyAllowListedVariables(t *testing.T) {
+	t.Setenv("DIWAN_RUNNER_ONLY", "secret")
+	t.Setenv("DIWAN_FAKE_ALLOWED", "visible")
+	seen := map[string]string{}
+	m, _, _ := setup(t, &fakeAdapter{
+		allow: []string{"DIWAN_FAKE_ALLOWED"},
+		startFn: func(_ context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {
+			seen = rc.Env
+			return func(yield func(adapters.Event, error) bool) {
+				yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil)
+				yield(adapters.Finished{Outcome: "cancelled"}, nil)
+			}
+		},
+	})
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	if _, ok := seen["DIWAN_RUNNER_ONLY"]; ok {
+		t.Fatal("the runner's own variable was passed to the agent")
+	}
+	if seen["DIWAN_FAKE_ALLOWED"] != "visible" || seen["PATH"] == "" {
+		t.Fatalf("env = %v", seen)
+	}
+}
+
+func TestShortensTextPastTheEventLimit(t *testing.T) {
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			yield(adapters.Activity{Summary: strings.Repeat("a", textMax+20)}, nil)
+			_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nDone\n"), 0o600)
+			yield(adapters.Finished{Outcome: "succeeded"}, nil)
+		}
+	}))
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	events := readEvents(t, m, spec.RunID)
+	summary, _ := events[0].Payload["summary"].(string)
+	if !strings.HasSuffix(summary, "…") || len([]rune(summary)) != textMax {
+		t.Fatalf("summary length %d", len([]rune(summary)))
+	}
+}
+
+func TestCountsUsageAtTheBoundsAndReportsUsagePastThemAsUsageOutOfRange(t *testing.T) {
+	var logs strings.Builder
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			yield(adapters.Usage{InputTokens: 1_000_000_000, OutputTokens: 7, CacheTokens: 0, CostUSD: floatPtr(1), Exact: true}, nil)
+			yield(adapters.Usage{InputTokens: -1, OutputTokens: 0, CacheTokens: 0, CostUSD: floatPtr(1), Exact: true}, nil)
+			_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nDone\n"), 0o600)
+			yield(adapters.Finished{Outcome: "succeeded"}, nil)
+		}
+	}))
+	m.log = slog.New(slog.NewTextHandler(&logs, nil))
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	events := readEvents(t, m, spec.RunID)
+	if !eventHasCode(events, "USAGE_OUT_OF_RANGE") {
+		t.Fatalf("events = %+v", events)
+	}
+	if !strings.Contains(logs.String(), "-1") {
+		t.Fatalf("log did not keep the raw figure: %s", logs.String())
+	}
+	for _, event := range events {
+		if event.Type == "error" && strings.Contains(event.payload("message"), "-1") {
+			t.Fatal("the timeline held the raw figure")
+		}
+	}
+}
+
+func TestAnswersAKeychainFailureAsATypedRefusal(t *testing.T) {
+	m, _, _ := setup(t, script(nil))
+	spec := spec()
+	spec.Secrets = []channel.RunSecret{{Env: "PROVIDER_KEY", Ref: "missing-key"}}
+	refusal, err := m.Start(t.Context(), spec)
+	if err != nil || refusal == nil || refusal.Code != "secret_missing" {
+		t.Fatalf("start %v %v", refusal, err)
+	}
+	if len(m.ActiveRuns()) != 0 {
+		t.Fatal("the slot was kept")
+	}
+}
+
+func TestRefusesToStartAgainARunThisMachineAlreadyFinished(t *testing.T) {
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return success(rc)
+	}))
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	run := m.outbox.Get(spec.RunID)
+	if err := run.Ack(run.NextSeq() - 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.outbox.Remove(spec.RunID); err != nil {
+		t.Fatal(err)
+	}
+	refusal, err := m.Start(t.Context(), spec)
+	if err != nil || refusal == nil || refusal.Code != "invalid_run" {
+		t.Fatalf("restart %v %v", refusal, err)
+	}
+}
+
+func TestRefusesUnknownAdaptersRunsOverCapacityAndAMissingMainCopyRepeatsAreNoOps(t *testing.T) {
+	m, _, _ := setup(t, &fakeAdapter{startFn: func(ctx context.Context, _ adapters.RunSpec, _ adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil)
+			<-ctx.Done()
+		}
+	}})
+	m.max = 1
+	other := spec()
+	other.Adapter = "codex"
+	if refusal, _ := m.Start(t.Context(), other); refusal == nil || refusal.Code != "unknown_adapter" {
+		t.Fatalf("adapter %v", refusal)
+	}
+	missing := spec()
+	missing.Project = "auvra"
+	missing.RunID = uuid.NewString()
+	if refusal, _ := m.Start(t.Context(), missing); refusal == nil || refusal.Code != "worktree_failed" {
+		t.Fatalf("missing %v", refusal)
+	}
+	running := spec()
+	mustStart(t, m, running)
+	if refusal, err := m.Start(t.Context(), running); refusal != nil || err != nil {
+		t.Fatalf("repeat %v %v", refusal, err)
+	}
+	if got := m.ActiveRuns(); len(got) != 1 || got[0] != running.RunID {
+		t.Fatalf("active %v", got)
+	}
+	extra := *running
+	extra.RunID = uuid.NewString()
+	extra.TaskKey = "AJR-143"
+	extra.Slug = "other"
+	if refusal, _ := m.Start(t.Context(), &extra); refusal == nil || refusal.Code != "at_capacity" {
+		t.Fatalf("capacity %v", refusal)
+	}
+	if refusal, _ := m.Stop(t.Context(), uuid.NewString()); refusal == nil || refusal.Code != "unknown_run" {
+		t.Fatalf("unknown %v", refusal)
+	}
+	_, _ = m.Stop(t.Context(), running.RunID)
+	waitRun(t, m, running.RunID)
+}
+
+func TestRefusesWithGitUnsupportedBeforeAnythingIsCreatedWhenGitIs2409(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake git is a shell script")
+	}
+	fake := gittest.NewFake(t, "2.40.9")
+	gittest.PathFirst(t, fake.Dir)
+	m, folder, main := setup(t, script(nil))
+	before := gittest.Git(t, main, "worktree", "list", "--porcelain")
+	spec := spec()
+	refusal, err := m.Start(t.Context(), spec)
+	if err != nil || refusal == nil || refusal.Code != "git_unsupported" {
+		t.Fatalf("start %v %v", refusal, err)
+	}
+	if gittest.Git(t, main, "worktree", "list", "--porcelain") != before {
+		t.Fatal("a worktree was created")
+	}
+	if _, err := os.Stat(folder.LogFile("ajrly", spec.RunID)); !os.IsNotExist(err) {
+		t.Fatal("a log was created")
+	}
+}
+
+func TestClosesRunsAPreviousRunnerProcessLeftOpenAsFailedAndRetryable(t *testing.T) {
+	m, _, _ := setup(t, script(nil))
+	run, err := m.outbox.Create(uuid.NewString(), "ajrly")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.emit(run, redactFor(nil), &active{box: run}, adapters.Started{Adapter: "fake", AdapterVersion: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Recover(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	events := pending(t, run)
+	if events[len(events)-1].payload("outcome") != "failed" || !eventHasCode(events, "RUNNER_RESTARTED") {
+		t.Fatalf("events = %+v", events)
+	}
+}
+
+func TestR6AStopWhileTheRunIsStillStartingLandsAndTheAgentNeverStarts(t *testing.T) {
+	release := make(chan struct{})
+	starts := 0
+	m, _, _ := setup(t, &fakeAdapter{startFn: func(context.Context, adapters.RunSpec, adapters.RunContext) adapters.Stream {
+		starts++
+		return nil
+	}})
+	m.secrets = blockingStore{release: release, value: "sk-test-0123456789abcdef"}
+	spec := spec()
+	spec.Secrets = []channel.RunSecret{{Env: "PROVIDER_KEY", Ref: "claude-api"}}
+	done := make(chan *channel.RunnerCommandError, 1)
+	go func() {
+		refusal, err := m.Start(context.Background(), spec)
+		if err != nil {
+			t.Errorf("start %v", err)
+		}
+		done <- refusal
+	}()
+	waitUntil(t, func() bool { return len(m.ActiveRuns()) == 1 })
+	if refusal, err := m.Stop(t.Context(), spec.RunID); refusal != nil || err != nil {
+		t.Fatal(refusal, err)
+	}
+	close(release)
+	if got := <-done; got == nil || got.Code != "invalid_run" {
+		t.Fatalf("start result %v", got)
+	}
+	if starts != 0 {
+		t.Fatalf("adapter starts = %d", starts)
+	}
+}
+
+func TestR1ShutdownPausesARunningRunAndSaysSoWithPausedRunnerStopping(t *testing.T) {
+	paused := make(chan struct{})
+	var once sync.Once
+	m, _, _ := setup(t, &fakeAdapter{
+		startFn: func(ctx context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {
+			return func(yield func(adapters.Event, error) bool) {
+				if !yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil) {
+					return
+				}
+				select {
+				case <-paused:
+					_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nLater\n"), 0o600)
+				case <-ctx.Done():
+					yield(adapters.Finished{Outcome: "cancelled"}, nil)
+				}
+			}
+		},
+		pauseFn: func(string) error {
+			once.Do(func() { close(paused) })
+			return nil
+		},
+	})
+	spec := spec()
+	mustStart(t, m, spec)
+	waitUntil(t, func() bool {
+		events := readEvents(t, m, spec.RunID)
+		return len(events) > 0 && events[0].Type == "started"
+	})
+	if err := m.Shutdown(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	events := readEvents(t, m, spec.RunID)
+	if events[len(events)-1].Type != "paused" || events[len(events)-1].payload("reason") != "runner_stopping" {
+		t.Fatalf("events = %+v", events)
+	}
+}
+
+func TestR19AnAdapterWhoseStreamCannotEvenOpenStillHasItsAgentEnded(t *testing.T) {
+	var ended int
+	proc := &fakeProc{on: func() { ended++ }}
+	m, _, _ := setup(t, &fakeAdapter{startFn: func(context.Context, adapters.RunSpec, adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			return
+		}
+	}})
+	// Register during the stream, then fail it: the runner still ends the process.
+	m.adapters["fake"] = &fakeAdapter{startFn: func(_ context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			rc.Register(proc)
+			yield(nil, errStream("stream refused to open"))
+		}
+	}}
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	if ended != 1 {
+		t.Fatalf("terminations = %d", ended)
+	}
+	events := readEvents(t, m, spec.RunID)
+	if events[len(events)-1].payload("outcome") != "failed" || !eventHasCode(events, "ADAPTER_FAILED") {
+		t.Fatalf("events = %+v", events)
+	}
+}
+
+func TestR8ARunWhoseEventsPileUpUnackedIsPausedWithAReasonWithinTheCap(t *testing.T) {
+	m, _, _ := setup(t, &fakeAdapter{startFn: func(context.Context, adapters.RunSpec, adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			if !yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil) {
+				return
+			}
+			for step := 0; ; step++ {
+				if !yield(adapters.Activity{Summary: "step " + strings.Repeat("x", 1000)}, nil) {
+					return
+				}
+			}
+		}
+	}})
+	m.runMax = 200_000
+	m.totalMax = 10_000_000
+	m.pauseGrace = 200 * time.Millisecond
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	events := readEvents(t, m, spec.RunID)
+	if !eventHasCode(events, "OUTBOX_FULL_PAUSED") || events[len(events)-1].payload("outcome") != "failed" {
+		t.Fatalf("events = %+v", events)
+	}
+	if m.outbox.Get(spec.RunID).UnackedBytes() >= 200_000+5_000 {
+		t.Fatalf("unacked = %d", m.outbox.Get(spec.RunID).UnackedBytes())
+	}
+}
+
+func TestR8TheRunLogStopsGrowingAtItsCap(t *testing.T) {
+	m, folder, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil)
+			for i := range 20000 {
+				if err := rc.Output(process.Stdout, "line "+strings.Repeat("y", 200)); err != nil {
+					t.Errorf("output %d: %v", i, err)
+					return
+				}
+			}
+			_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nDone\n"), 0o600)
+			yield(adapters.Finished{Outcome: "succeeded"}, nil)
+		}
+	}))
+	m.logMax = 100_000
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	info, err := os.Stat(folder.LogFile("ajrly", spec.RunID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Size() >= 110_000 {
+		t.Fatalf("log size %d", info.Size())
+	}
+	body, err := os.ReadFile(folder.LogFile("ajrly", spec.RunID))
+	if err != nil || !strings.Contains(string(body), "log reached its limit") {
+		t.Fatalf("log = %s %v", body, err)
+	}
+}
+
+func TestR20APausedRunWithoutItsHandoffStaysPaused(t *testing.T) {
+	paused := make(chan struct{})
+	var once sync.Once
+	m, _, _ := setup(t, &fakeAdapter{
+		startFn: func(ctx context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {
+			return func(yield func(adapters.Event, error) bool) {
+				if !yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil) {
+					return
+				}
+				select {
+				case <-paused:
+					_ = os.WriteFile(filepath.Join(rc.Workdir, "work.ts"), []byte(""), 0o600)
+				case <-ctx.Done():
+				}
+			}
+		},
+		pauseFn: func(string) error {
+			once.Do(func() { close(paused) })
+			return nil
+		},
+	})
+	spec := spec()
+	mustStart(t, m, spec)
+	if _, err := m.Pause(t.Context(), spec.RunID); err != nil {
+		t.Fatal(err)
+	}
+	waitRun(t, m, spec.RunID)
+	events := readEvents(t, m, spec.RunID)
+	if events[len(events)-1].Type != "paused" || !eventHasCode(events, "HANDOFF_MISSING") {
+		t.Fatalf("events = %+v", events)
+	}
+	for _, event := range events {
+		if event.Type == "error" && event.payload("code") == "HANDOFF_MISSING" && event.Payload["retryable"] != true {
+			t.Fatal("the missing handoff was not retryable")
+		}
+	}
+}
+
+func TestR18AGroupRegisteredWhileAnotherIsStoppedIsEndedToo(t *testing.T) {
+	var mu sync.Mutex
+	var ended []int
+	second := &fakeProc{on: func() {
+		mu.Lock()
+		ended = append(ended, 2)
+		mu.Unlock()
+	}}
+	var register func(adapters.Stoppable)
+	first := &fakeProc{on: func() {
+		mu.Lock()
+		ended = append(ended, 1)
+		mu.Unlock()
+		register(second)
+	}}
+	m, _, _ := setup(t, &fakeAdapter{startFn: func(_ context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {
+		register = rc.Register
+		return func(yield func(adapters.Event, error) bool) {
+			rc.Register(first)
+			yield(nil, errStream("cleanup"))
+		}
+	}})
+	spec := spec()
+	mustStart(t, m, spec)
+	waitRun(t, m, spec.RunID)
+	if len(ended) != 2 {
+		t.Fatalf("ended = %v", ended)
+	}
+}
+
+type eventView struct {
+	Type    string
+	Seq     float64
+	Payload map[string]any
+}
+
+func (e eventView) payload(key string) string {
+	value, _ := e.Payload[key].(string)
+	return value
+}
+
+type fakeAdapter struct {
+	allow   []string
+	startFn func(context.Context, adapters.RunSpec, adapters.RunContext) adapters.Stream
+	sendFn  func(string, string) error
+	pauseFn func(string) error
+	stopFn  func(string) error
+}
+
+func (a *fakeAdapter) ID() string             { return "fake" }
+func (a *fakeAdapter) Version() string        { return "1.0.0" }
+func (a *fakeAdapter) EnvAllowlist() []string { return a.allow }
+func (a *fakeAdapter) Detect(context.Context) adapters.Info {
+	return adapters.Info{ID: "fake", Installed: true, Version: "1", SignedIn: true}
+}
+func (a *fakeAdapter) Start(ctx context.Context, spec adapters.RunSpec, rc adapters.RunContext) (adapters.Stream, error) {
+	if a.startFn == nil {
+		return nil, nil
+	}
+	return a.startFn(ctx, spec, rc), nil
+}
+func (a *fakeAdapter) Send(id, message string) error {
+	if a.sendFn != nil {
+		return a.sendFn(id, message)
+	}
+	return nil
+}
+func (a *fakeAdapter) Pause(id string) error {
+	if a.pauseFn != nil {
+		return a.pauseFn(id)
+	}
+	return nil
+}
+func (a *fakeAdapter) Stop(id string) error {
+	if a.stopFn != nil {
+		return a.stopFn(id)
+	}
+	return nil
+}
+
+type fakeProc struct{ on func() }
+
+func (p *fakeProc) Terminate(time.Duration) (process.ExitStatus, error) {
+	if p.on != nil {
+		p.on()
+	}
+	return process.ExitStatus{}, nil
+}
+
+type streamError struct{ message string }
+
+func (e streamError) Error() string { return e.message }
+
+func errStream(message string) error { return streamError{message: message} }
+
+type blockingStore struct {
+	release <-chan struct{}
+	value   string
+}
+
+func (blockingStore) Kind() keystore.Kind { return keystore.File }
+func (b blockingStore) Get(context.Context, string) (string, bool, error) {
+	<-b.release
+	return b.value, true, nil
+}
+func (blockingStore) Set(context.Context, string, string) error { return nil }
+func (blockingStore) Delete(context.Context, string) error      { return nil }
+
+func script(fn func(adapters.RunContext) adapters.Stream) *fakeAdapter {
+	return &fakeAdapter{startFn: func(_ context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {
+		if fn == nil {
+			return success(rc)
+		}
+		return fn(rc)
+	}}
+}
+
+func success(rc adapters.RunContext) adapters.Stream {
+	return func(yield func(adapters.Event, error) bool) {
+		yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil)
+		_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nDone\n"), 0o600)
+		yield(adapters.Finished{Outcome: "succeeded"}, nil)
+	}
+}
+
+func setup(t *testing.T, adapter *fakeAdapter) (*Manager, *home.Folder, string) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("sandbox tests use a Unix shell and links")
+	}
+	root := t.TempDir()
+	folder, err := home.Open(filepath.Join(root, "Diwan"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	main := folder.MainClone("home", "ajrly")
+	if err := os.MkdirAll(main, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	gittest.Git(t, main, "init", "--quiet")
+	if err := os.WriteFile(filepath.Join(main, "README.md"), []byte("# Ajrly\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(main, "HANDOFF.md"), []byte("# Handoff\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gittest.Git(t, main, "add", "--all")
+	gittest.Git(t, main, "commit", "--quiet", "-m", "Initial commit")
+	box, err := outbox.Open(folder.Outbox())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = box.Release() })
+	mgr, err := New(Config{
+		Env: runner.RunsEnv{
+			Home: folder, Outbox: box, Secrets: keystore.NewFileStore(folder.KeyFolder()),
+			Logger: slog.New(slog.DiscardHandler), MachineName: "Test Machine", MaxConcurrency: 2,
+		},
+		Adapters: []adapters.Adapter{adapter},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return mgr, folder, main
+}
+
+func spec() *channel.RunSpec {
+	yes := true
+	return &channel.RunSpec{
+		RunID: uuid.NewString(), Adapter: "fake", ProviderAccountID: uuid.NewString(),
+		Workspace: "home", Project: "ajrly", TaskKey: "AJR-142", Slug: "refund-rules",
+		BaseBranch: "main", Prompt: "Add the refund rules.", Secrets: []channel.RunSecret{}, NewBranch: &yes,
+	}
+}
+
+func mustStart(t *testing.T, m *Manager, spec *channel.RunSpec) {
+	t.Helper()
+	refusal, err := m.Start(t.Context(), spec)
+	if err != nil || refusal != nil {
+		t.Fatalf("start %v %v", refusal, err)
+	}
+}
+
+func waitRun(t *testing.T, m *Manager, id string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	if err := m.Wait(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func waitUntil(t *testing.T, ready func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		if ready() {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("timed out waiting")
+}
+
+func readEvents(t *testing.T, m *Manager, id string) []eventView {
+	t.Helper()
+	run := m.outbox.Get(id)
+	if run == nil {
+		t.Fatal("no outbox")
+	}
+	return pending(t, run)
+}
+
+func pending(t *testing.T, run *outbox.Run) []eventView {
+	t.Helper()
+	var out []eventView
+	for _, entry := range run.Pending(1000) {
+		var body struct {
+			Type    string         `json:"type"`
+			Seq     float64        `json:"seq"`
+			Payload map[string]any `json:"payload"`
+		}
+		if err := json.Unmarshal(entry.JSON, &body); err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, eventView{Type: body.Type, Seq: body.Seq, Payload: body.Payload})
+	}
+	return out
+}
+
+func eventHasCode(events []eventView, code string) bool {
+	for _, event := range events {
+		if event.Type == "error" && event.payload("code") == code {
+			return true
+		}
+	}
+	return false
+}
+
+func floatPtr(v float64) *float64 { return &v }

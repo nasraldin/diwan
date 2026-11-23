@@ -95,10 +95,14 @@ func play(t *testing.T, adapter *codex.Adapter, react func(adapters.Event)) ([]a
 		Env:     adapters.AgentEnvironment(os.Environ(), adapter.EnvAllowlist(), nil),
 		Output:  func(process.Stream, string) error { return nil },
 		Redact:  func(text string) string { return text },
-		Register: func(agent *process.Agent) {
+		Register: func(agent adapters.Stoppable) {
+			proc, ok := agent.(*process.Agent)
+			if !ok {
+				return
+			}
 			mu.Lock()
 			defer mu.Unlock()
-			registered = append(registered, agent)
+			registered = append(registered, proc)
 		},
 	}
 	spec := adapters.RunSpec{RunID: playedRun, Prompt: prompt}

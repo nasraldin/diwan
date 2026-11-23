@@ -10,8 +10,12 @@ import (
 	"os"
 	"time"
 
+	"node/internal/adapters"
+	"node/internal/adapters/claudecode"
+	"node/internal/adapters/codex"
 	"node/internal/runner"
 	"node/internal/runner/keystore"
+	"node/internal/runner/runmgr"
 	"node/internal/runner/scan"
 )
 
@@ -80,6 +84,12 @@ func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 		Version: version, Home: *homeFolder, MaxConcurrency: *concurrency,
 		Scan:   scan.Scanner(scan.Options{}),
 		Logger: slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: logLevel})),
+		Runs: func(env runner.RunsEnv) (runner.Runs, error) {
+			return runmgr.New(runmgr.Config{Env: env, Adapters: []adapters.Adapter{
+				claudecode.New(claudecode.Options{}),
+				codex.New(codex.Options{}),
+			}})
+		},
 	})
 	if err != nil {
 		return err

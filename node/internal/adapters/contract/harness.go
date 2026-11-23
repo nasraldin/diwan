@@ -247,13 +247,17 @@ func StartRun(t testing.TB, adapter adapters.Adapter, opts StartOptions) *Run {
 			return nil
 		},
 		Redact: redactor.Text,
-		Register: func(agent *process.Agent) {
+		Register: func(agent adapters.Stoppable) {
+			proc, ok := agent.(*process.Agent)
+			if !ok {
+				return
+			}
 			r.mu.Lock()
-			r.registered = append(r.registered, agent)
+			r.registered = append(r.registered, proc)
 			index := len(r.registered) - 1
 			r.mu.Unlock()
 			if opts.OnRegister != nil {
-				opts.OnRegister(agent, index)
+				opts.OnRegister(proc, index)
 			}
 		},
 	}

@@ -23,6 +23,7 @@ import (
 	"node/internal/api"
 	"node/internal/events"
 	"node/internal/runner/channel"
+	"node/internal/runs"
 )
 
 // The environment that makes the test binary run as the server.
@@ -44,7 +45,10 @@ func runServer(dsn, port string) int {
 	defer pool.Close()
 	runners := &channel.Store{DB: pool}
 	log := &events.Log{DB: pool}
-	hub := channel.NewHub(channel.HubOptions{Store: runners, EventLog: log})
+	runStore := &runs.Store{DB: pool}
+	hubOpts := channel.HubOptions{Store: runners, EventLog: log}
+	runs.Wire(&hubOpts, runStore, log)
+	hub := channel.NewHub(hubOpts)
 	if err := hub.Start(ctx); err != nil {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		return 1
@@ -52,7 +56,7 @@ func runServer(dsn, port string) int {
 	defer hub.Stop()
 
 	node := api.New(api.Options{
-		Services: api.Services{Runner: &api.RunnerServer{Store: runners, Hub: hub, EventLog: log}},
+		Services: api.Services{Runner: &api.RunnerServer{Store: runners, Hub: hub, EventLog: log, OnRevoked: runs.OnRevoked(runStore, log)}},
 		Guard:    api.GuardOptions{Listen: "127.0.0.1"},
 	})
 	mux := http.NewServeMux()

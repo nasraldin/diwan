@@ -75,6 +75,16 @@ type RateLimited struct {
 	ResetAt *string `json:"resetAt"`
 }
 
+// Checkpoint is a commit the runner made of the agent's work.
+type Checkpoint struct {
+	SHA string `json:"sha"`
+}
+
+// Paused is the runner stopping a run at a safe point, with why.
+type Paused struct {
+	Reason string `json:"reason"` // requested, runner_stopping, outbox_full or rate_limited
+}
+
 // Finished is the end of a run.
 type Finished struct {
 	Outcome string `json:"outcome"` // succeeded, failed or cancelled
@@ -113,6 +123,12 @@ func (Usage) EventType() string { return "usage" }
 
 // EventType implements Event.
 func (RateLimited) EventType() string { return "rate_limited" }
+
+// EventType implements Event.
+func (Checkpoint) EventType() string { return "checkpoint" }
+
+// EventType implements Event.
+func (Paused) EventType() string { return "paused" }
 
 // EventType implements Event.
 func (Finished) EventType() string { return "finished" }
