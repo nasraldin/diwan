@@ -4,6 +4,7 @@
 //
 // The server role is `serve`; packaging commands install it as the system's service (DIW-970).
 // Offline and API commands live in node/internal/cli (DIW-971).
+// The runner role is `runner`: it enrols this machine with a server and keeps it connected.
 package main
 
 import (
@@ -29,6 +30,10 @@ const packagingUsage = `Usage: appnode <command>
 
   version                    print the version
   serve [--config <file>]    run the node (what the service runs)
+  runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
+                             register this machine as a runner of a server
+  runner start [--home <folder>] [--max-concurrency <n>] [--log-level <level>]
+                             keep this machine connected and run what the server sends
   install [--bundle <dir>] [--port <n>]
                              install the node as this system's service and start it
   upgrade <program>          replace the installed program, keeping the data; the previous one
@@ -60,7 +65,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.Run(ctx, args, cli.Env{Stdout: stdout, Stderr: stderr})
 	}
 	commands := map[string]func(ctx context.Context, args []string, stdout io.Writer) error{
-		"serve": serveCommand, "install": installCommand, "upgrade": upgradeCommand,
+		"serve": serveCommand, "runner": runnerCommand, "install": installCommand, "upgrade": upgradeCommand,
 		"uninstall": uninstallCommand,
 	}
 	fn, ok := commands[cmd]
