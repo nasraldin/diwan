@@ -1,0 +1,185 @@
+package e2e
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"strconv"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"node/internal/api"
+	"node/internal/events"
+	"node/internal/runner/channel"
+)
+
+// The environment that makes the test binary run as the server.
+const (
+	serverDSN  = "RUNNER_E2E_SERVER_DSN"
+	serverPort = "RUNNER_E2E_SERVER_PORT"
+)
+
+// runServer is the node's runner channel on a database: the API with the runner service, and a
+// test-only route that dispatches a run to a runner. It runs until it is killed.
+func runServer(dsn, port string) int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	pool, err := pgxpool.New(ctx, dsn)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "server:", err)
+		return 1
+	}
+	defer pool.Close()
+	runners := &channel.Store{DB: pool}
+	log := &events.Log{DB: pool}
+	hub := channel.NewHub(channel.HubOptions{Store: runners, EventLog: log})
+	if err := hub.Start(ctx); err != nil {
+		fmt.Fprintln(os.Stderr, "server:", err)
+		return 1
+	}
+	defer hub.Stop()
+
+	node := api.New(api.Options{
+		Services: api.Services{Runner: &api.RunnerServer{Store: runners, Hub: hub, EventLog: log}},
+		Guard:    api.GuardOptions{Listen: "127.0.0.1"},
+	})
+	mux := http.NewServeMux()
+	mux.Handle("/", node)
+	mux.HandleFunc("POST /test/start-run", func(w http.ResponseWriter, r *http.Request) {
+		var request struct {
+			RunnerID string          `json:"runnerId"`
+			Spec     channel.RunSpec `json:"spec"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if err := hub.StartRun(r.Context(), request.RunnerID, &request.Spec); err != nil {
+			http.Error(w, err.Error(), http.StatusConflict)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:"+port)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "server:", err)
+		return 1
+	}
+	httpServer := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	go func() { <-ctx.Done(); _ = httpServer.Close() }()
+	fmt.Println("ready")
+	if err := httpServer.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		fmt.Fprintln(os.Stderr, "server:", err)
+		return 1
+	}
+	return 0
+}
+
+// serverProcess is the server as a separate process, killable with SIGKILL.
+type serverProcess struct {
+	URL  string
+	cmd  *exec.Cmd
+	done chan struct{}
+}
+
+// command is the program at path with args; the caller names the program.
+func command(ctx context.Context, path string, args ...string) *exec.Cmd {
+	cmd := exec.CommandContext(ctx, path)
+	cmd.Args = append(cmd.Args, args...)
+	return cmd
+}
+
+// freePort is a port nothing listens on now.
+func freePort(t *testing.T) int {
+	t.Helper()
+	listener, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = listener.Close() }()
+	return listener.Addr().(*net.TCPAddr).Port
+}
+
+// startServer starts the server on port over the database and waits until it listens.
+func startServer(t *testing.T, dsn string, port int) *serverProcess {
+	t.Helper()
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := command(context.Background(), exe)
+	cmd.Env = append(os.Environ(), serverDSN+"="+dsn, serverPort+"="+strconv.Itoa(port))
+	cmd.Stderr = os.Stderr
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	s := &serverProcess{URL: "http://127.0.0.1:" + strconv.Itoa(port), cmd: cmd, done: make(chan struct{})}
+	go func() { _ = cmd.Wait(); close(s.done) }()
+	t.Cleanup(s.kill)
+
+	ready := make(chan error, 1)
+	go func() {
+		line, err := bufio.NewReader(stdout).ReadString('\n')
+		if err == nil && line != "ready\n" {
+			err = fmt.Errorf("the server said %q", line)
+		}
+		ready <- err
+		_, _ = io.Copy(io.Discard, stdout)
+	}()
+	select {
+	case err := <-ready:
+		if err != nil {
+			t.Fatalf("the server did not start: %v", err)
+		}
+	case <-time.After(60 * time.Second):
+		t.Fatal("the server did not start in time")
+	}
+	return s
+}
+
+// kill is a crash: no shutdown, no close frames, no last acks.
+func (s *serverProcess) kill() {
+	_ = s.cmd.Process.Signal(syscall.SIGKILL)
+	<-s.done
+}
+
+// startRun dispatches a run to the runner, as the server does for an agent run.
+func (s *serverProcess) startRun(runnerID string, spec channel.RunSpec) error {
+	body, err := json.Marshal(map[string]any{"runnerId": runnerID, "spec": spec})
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.URL+"/test/start-run", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	response, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = response.Body.Close() }()
+	if response.StatusCode != http.StatusNoContent {
+		text, _ := io.ReadAll(response.Body)
+		return fmt.Errorf("the server answered %d: %s", response.StatusCode, text)
+	}
+	return nil
+}

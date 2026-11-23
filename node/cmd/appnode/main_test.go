@@ -20,7 +20,11 @@ func TestVersionPrintsTheBuildVersion(t *testing.T) {
 }
 
 func TestAnythingElsePrintsUsageAndFails(t *testing.T) {
-	for _, args := range [][]string{nil, {"run"}, {"version", "extra"}, {"install", "--bogus"}, {"upgrade"}, {"status", "x"}} {
+	for _, args := range [][]string{nil, {"run"}, {"version", "extra"}, {"install", "--bogus"}, {"upgrade"}, {"status", "x"},
+		{"runner"}, {"runner", "bogus"}, {"runner", "enroll"}, {"runner", "enroll", "--server", "http://127.0.0.1:1"},
+		{"runner", "enroll", "--server", "http://127.0.0.1:1", "--token", "x", "--key-store", "vault"},
+		{"runner", "start", "--log-level", "loud"}, {"runner", "start", "--max-concurrency", "-1"}, {"runner", "start", "extra"},
+	} {
 		var stdout, stderr bytes.Buffer
 		if code := run(args, &stdout, &stderr); code != 2 {
 			t.Errorf("%q: exit code %d, want 2", args, code)
