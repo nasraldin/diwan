@@ -23,4 +23,4 @@ Branch `feat/DIW-961-runner-role`, PR #122.
 - Remove this file in a final commit before merge: `chore(DIW-961): remove HANDOFF.md before merge`.
 
 ## Open questions
-- None blocking. `docs/15` DIW-960 row still says "In progress" though #115 is merged (not touched here).
+- None blocking.
