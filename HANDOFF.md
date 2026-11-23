@@ -2,6 +2,8 @@
 
 ## Done
 
+Pull request: https://github.com/nasraldin/diwan/pull/128 (stacked on #127, `feat/DIW-964-codex`).
+
 - `node/internal/runs`: projection, store, reconcile, the start/pause/stop/resume state machine, and the hub callbacks (`Wire`, `OnRevoked`).
 - `node/internal/runner/runmgr`: `runner.Runs` (sandbox, secrets, redaction, outbox caps, checkpoint, handoff). `appnode runner start` wires it with the Claude Code and Codex adapters.
 - `RunContext.Register` accepts any process the runner can end. `*process.Agent` still implements it.
