@@ -1,6 +1,6 @@
 # HANDOFF — DIW-975
 
-Branch `feat/DIW-975-desktop-node`. Keep this file until the final pre-merge commit (`chore(DIW-975): remove HANDOFF.md before merge`).
+Branch `feat/DIW-975-desktop-node`. Pull request: https://github.com/nasraldin/diwan/pull/131. Keep this file until the final pre-merge commit (`chore(DIW-975): remove HANDOFF.md before merge`).
 
 ## Done
 
