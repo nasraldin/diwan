@@ -38,6 +38,13 @@ func isGated(procedure string) bool {
 	return gatedProcedures[procedure]
 }
 
+// ProcedureGated reports whether procedure must record an Allowed authorisation before it
+// can succeed. A caller that offers the procedure (the MCP server) hides it until it has a
+// result policy.Allowed accepts. The API still enforces the gate on the call.
+func ProcedureGated(procedure string) bool {
+	return isGated(procedure)
+}
+
 type authorisationKey struct{}
 type gateCheckedKey struct{}
 

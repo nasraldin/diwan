@@ -22,6 +22,8 @@ const usageText = `Usage: appnode <command>
                              install the node as this system's service and start it
   upgrade <program>          replace the installed program, keeping the data
   uninstall [--purge]        remove the service and the program; --purge removes the data too
+  mcp [--addr <url>] [--token <access>]
+                             serve each API method as an MCP tool on standard input and output
 
 Offline (work with the node stopped):
   start | stop | status      control and inspect the installed service
