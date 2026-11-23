@@ -59,7 +59,10 @@ describe.skipIf(!onUnix)("localWebSocket", () => {
     await listen(path, server);
     try {
       const Socket = localWebSocket(path);
-      const socket = new Socket("ws://127.0.0.1/v1/events/stream", ["diwan", "diwan.bearer.secret"]);
+      const socket = new Socket("ws://127.0.0.1/v1/events/stream", [
+        "diwan",
+        "diwan.bearer.secret",
+      ]);
       const message = await new Promise<string>((resolve, reject) => {
         socket.addEventListener("message", (event) => resolve(String(event.data)));
         socket.addEventListener("close", () => reject(new Error("closed before a frame")));

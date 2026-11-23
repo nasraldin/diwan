@@ -113,7 +113,9 @@ export class Connections {
     try {
       const overSocket = this.options.embedded.socketFetch();
       const server =
-        overSocket === undefined ? this.options.server : { ...this.options.server, fetch: overSocket };
+        overSocket === undefined
+          ? this.options.server
+          : { ...this.options.server, fetch: overSocket };
       const answer = await callRoute(url, getAuthStatus, undefined, server);
       return answer.status === 200 ? AuthStatus.parse(answer.body) : null;
     } catch (error) {

@@ -17,8 +17,7 @@ async function dial(
   input: Parameters<typeof fetch>[0],
   init: Parameters<typeof fetch>[1],
 ): Promise<Response> {
-  const href =
-    typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const href = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   const url = new URL(href);
   const headers = new Headers(init?.headers);
   headers.set("host", "localhost");
@@ -48,7 +47,11 @@ async function dial(
     const onAbort = () => {
       req.destroy();
       const reason = init?.signal?.reason;
-      reject(reason instanceof Error ? reason : new DOMException("The operation was aborted", "AbortError"));
+      reject(
+        reason instanceof Error
+          ? reason
+          : new DOMException("The operation was aborted", "AbortError"),
+      );
     };
     if (init?.signal?.aborted) {
       onAbort();
@@ -102,7 +105,8 @@ export function localWebSocket(socketPath: string): typeof WebSocket {
 
     constructor(url: string | URL, protocols?: string | string[]) {
       super();
-      const offered = protocols === undefined ? [] : typeof protocols === "string" ? [protocols] : protocols;
+      const offered =
+        protocols === undefined ? [] : typeof protocols === "string" ? [protocols] : protocols;
       const client = new SocketClient(socketPath, String(url), offered, this);
       this.close = (code?: number) => client.close(code ?? 1000);
     }
