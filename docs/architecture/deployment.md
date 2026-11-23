@@ -43,7 +43,7 @@ flowchart LR
       pg[("postgres<br/>diwan, temporal, temporal_visibility")]
       temporal["temporal"]
     end
-    server["server<br/>non-root, read-only root filesystem<br/>published on 127.0.0.1:4310"]
+    server["Go node<br/>non-root, read-only root filesystem<br/>published on 127.0.0.1:4310"]
     backup["backup<br/>nightly pg_dump sets"]
     secrets[("secrets volume")]
   end

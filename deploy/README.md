@@ -206,9 +206,18 @@ docker compose down -v     # deletes them: only after copying the backups and th
 
 ## The server image
 
-`deploy/server/Dockerfile` builds `diwan-server`. Its entrypoint puts `DATABASE_URL` together
-from a password file, so the password is never in the Compose file, `docker inspect` or the
-logs. Compose sets these; they matter only if you run the image some other way:
+`deploy/server/Dockerfile` builds `diwan-server`, the Go node. Its entrypoint puts `DATABASE_URL`
+together from a password file, so the password is never in the Compose file, `docker inspect` or
+the logs, then runs `appnode serve --external`. The node uses the Postgres service on the
+internal network (no TLS there) and does not start a database of its own. It applies its
+migrations before it listens, and `GET /v1/health` is 200 only when that has succeeded. While
+there is no owner, it prints the setup code on stderr:
+
+```text
+diwan-server: setup code XXXX-XXXX-XXXX (valid until …)
+```
+
+Compose sets these; they matter only if you run the image some other way:
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -218,8 +227,8 @@ logs. Compose sets these; they matter only if you run the image some other way:
 | `DIWAN_DATABASE_USER` | `diwan` | Role the server connects as |
 | `DIWAN_DATABASE_NAME` | `diwan` | Database |
 
-Set `DATABASE_URL` instead to give the whole URL yourself. The runtime image has Node.js and the
-server only: npm, npx, corepack and yarn are removed.
+Set `DATABASE_URL` instead to give the whole URL yourself. The runtime image is the Go node
+(`appnode`) and its entrypoint: no toolchain, and no shell as the server process.
 
 ## Test
 

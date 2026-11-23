@@ -31,6 +31,8 @@ const packagingUsage = `Usage: appnode <command>
 
   version                    print the version
   serve [--config <file>]    run the node (what the service runs)
+  serve --external           run the Compose API (DATABASE_URL, the published port)
+  healthcheck                exit 0 when GET /v1/health on this machine is 200
   runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
                              register this machine as a runner of a server
   runner start [--home <folder>] [--max-concurrency <n>] [--log-level <level>]
@@ -75,6 +77,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return 1
 		}
 		return 0
+	}
+	if cmd == "healthcheck" {
+		if len(rest) != 0 {
+			_, _ = io.WriteString(stderr, packagingUsage)
+			return 2
+		}
+		return healthcheck()
 	}
 	if cli.Handles(cmd) {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
