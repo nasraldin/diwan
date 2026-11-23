@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const leaked = "sk-ant-api03-logged-key-value"
+const leaked = "provider-token-logged-0002"
 
 func scrubbed(text string) string { return strings.ReplaceAll(text, leaked, "[redacted]") }
 

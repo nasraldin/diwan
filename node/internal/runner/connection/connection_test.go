@@ -219,7 +219,7 @@ func activity(runID string, seq int64, summary string) *domainv1.RunEvent {
 }
 
 func TestR2RedactsSecretValuesFromEverythingItSendsCommandResultsIncluded(t *testing.T) {
-	leaked := "sk-ant-api03-leaky-key-value"
+	leaked := "provider-token-leaky-0001"
 	server := newFakeServer(t)
 	runID := uuid.NewString()
 	server.onMessage = func(ws *websocket.Conn, m map[string]any) {
@@ -248,7 +248,7 @@ func TestR2RedactsSecretValuesFromEverythingItSendsCommandResultsIncluded(t *tes
 }
 
 func TestR11ItsLogNeverHoldsASecretFromAFailedCommand(t *testing.T) {
-	leaked := "sk-ant-api03-logged-key-value"
+	leaked := "provider-token-logged-0002"
 	server := newFakeServer(t)
 	server.onMessage = func(ws *websocket.Conn, m map[string]any) {
 		if m["kind"] == "hello" {

@@ -282,7 +282,7 @@ func (r *runs) Shutdown(context.Context) error             { r.note("shutdown");
 func TestARunManagerIsRecoveredFirstGetsTheCommandsAndIsShutDownOnStop(t *testing.T) {
 	s := newServer(t)
 	runID := uuid.NewString()
-	manager := &runs{leak: "sk-ant-api03-leaky-key-value", active: []string{runID}}
+	manager := &runs{leak: "provider-token-leaky-0001", active: []string{runID}}
 	s.onMessage = func(ws *websocket.Conn, m map[string]any) {
 		if m["kind"] != "hello" {
 			return
@@ -334,7 +334,7 @@ func TestARunManagerIsRecoveredFirstGetsTheCommandsAndIsShutDownOnStop(t *testin
 func TestTheServerRefusingARunHandsItBackToTheRunManager(t *testing.T) {
 	s := newServer(t)
 	runID := uuid.NewString()
-	manager := &runs{leak: "sk-ant-api03-another-value"}
+	manager := &runs{leak: "provider-token-other-0003"}
 	s.onMessage = func(ws *websocket.Conn, m map[string]any) {
 		if m["kind"] == "hello" {
 			_ = websocket.JSON.Send(ws, map[string]any{"kind": "run.refused", "runId": runID})
