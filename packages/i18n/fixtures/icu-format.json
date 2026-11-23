@@ -554,6 +554,13 @@
       "expected": "Adapter"
     },
     {
+      "id": "en glossary.mcpServer",
+      "locale": "en-GB",
+      "message": "MCP server",
+      "args": {},
+      "expected": "MCP server"
+    },
+    {
       "id": "en glossary.handoff",
       "locale": "en-GB",
       "message": "Handoff",
@@ -10957,6 +10964,13 @@
       "message": "المحوّل",
       "args": {},
       "expected": "المحوّل"
+    },
+    {
+      "id": "ar glossary.mcpServer",
+      "locale": "ar-u-nu-latn",
+      "message": "خادم أدوات الوكيل",
+      "args": {},
+      "expected": "خادم أدوات الوكيل"
     },
     {
       "id": "ar glossary.handoff",

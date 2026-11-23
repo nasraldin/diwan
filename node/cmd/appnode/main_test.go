@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"os"
 	"strings"
 	"testing"
 )
@@ -24,6 +25,7 @@ func TestAnythingElsePrintsUsageAndFails(t *testing.T) {
 		{"runner"}, {"runner", "bogus"}, {"runner", "enroll"}, {"runner", "enroll", "--server", "http://127.0.0.1:1"},
 		{"runner", "enroll", "--server", "http://127.0.0.1:1", "--token", "x", "--key-store", "vault"},
 		{"runner", "start", "--log-level", "loud"}, {"runner", "start", "--max-concurrency", "-1"}, {"runner", "start", "extra"},
+		{"mcp", "--bogus"}, {"mcp", "extra"},
 	} {
 		var stdout, stderr bytes.Buffer
 		if code := run(args, &stdout, &stderr); code != 2 {
@@ -46,5 +48,28 @@ func TestServeWithoutAConfigurationFails(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "none.json") {
 		t.Errorf("stderr %q does not name the missing file", stderr.String())
+	}
+}
+
+func TestMCPWithNoInputExitsQuietly(t *testing.T) {
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	old := os.Stdin
+	os.Stdin = r
+	t.Cleanup(func() {
+		os.Stdin = old
+		_ = r.Close()
+	})
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"mcp", "--addr", "http://127.0.0.1:1"}, &stdout, &stderr); code != 0 {
+		t.Fatalf("exit code %d, want 0 (stderr %q)", code, stderr.String())
+	}
+	if stdout.Len() != 0 || stderr.Len() != 0 {
+		t.Fatalf("stdout %q stderr %q", stdout.String(), stderr.String())
 	}
 }

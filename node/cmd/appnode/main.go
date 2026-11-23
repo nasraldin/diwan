@@ -4,6 +4,7 @@
 //
 // The server role is `serve`; packaging commands install it as the system's service (DIW-970).
 // Offline and API commands live in node/internal/cli (DIW-971).
+// `mcp` serves those methods as tools on standard input and output (DIW-972).
 // The runner role is `runner`: it enrols this machine with a server and keeps it connected.
 package main
 
@@ -39,6 +40,8 @@ const packagingUsage = `Usage: appnode <command>
   upgrade <program>          replace the installed program, keeping the data; the previous one
                              comes back when the new one does not start
   uninstall [--purge]        remove the service and the program; --purge removes the data too
+  mcp [--addr <url>] [--token <access>]
+                             serve each API method as an MCP tool on standard input and output
 
 Offline and API commands: appnode status|start|stop|logs|doctor|<service.method> …
 `
@@ -57,6 +60,20 @@ func run(args []string, stdout, stderr io.Writer) int {
 	cmd, rest := args[0], args[1:]
 	if cmd == "version" && len(rest) == 0 {
 		_, _ = fmt.Fprintln(stdout, version)
+		return 0
+	}
+	if cmd == "mcp" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := mcpCommand(ctx, rest, stdout); err != nil {
+			var u usageError
+			if errors.As(err, &u) {
+				_, _ = fmt.Fprintf(stderr, "appnode mcp: %v\n\n%s", u.err, packagingUsage)
+				return 2
+			}
+			_, _ = fmt.Fprintf(stderr, "appnode mcp: %v\n", err)
+			return 1
+		}
 		return 0
 	}
 	if cli.Handles(cmd) {

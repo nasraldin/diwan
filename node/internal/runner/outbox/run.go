@@ -329,10 +329,12 @@ func (r *Run) flushLoop() {
 			err = r.write(b)
 		}
 		b.err = err
-		close(b.done)
+		// Announce before closing the waiters' channel so Append returns only after
+		// OnDurable has run (events are on disk and the hub may send them).
 		if err == nil {
 			r.notify()
 		}
+		close(b.done)
 	}
 }
 

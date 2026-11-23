@@ -65,6 +65,8 @@ On a personal installation the server and runner roles run in one process.
 
 - Generated from the API schema: one command per method, with `--json` for scripts.
 - A build check fails when a method has no command, or a command has no method.
+- `appnode mcp` serves those methods as MCP tools on standard input and output (DIW-972). Each unary method is one tool, named as the command is. A method the caller may not use is left out. A call is the API call, so the method's access rule and policy gate apply. Streams are not tools.
+- Browser, office and connector tools from [ADR-0019](../adr/0019-evidence-and-platform-automation.md) are included when the schema defines a method for each. It does not yet, so they are not offered.
 - Offline commands read the process records and the service manager: status, start, stop, logs, a doctor report, and the process list of [Processes](system-processes.md).
 - Its name comes from the brand configuration ([ADR-0022](../adr/0022-product-name-in-one-place.md)).
 

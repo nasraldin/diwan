@@ -39,6 +39,7 @@
   "glossary.run": "Run",
   "glossary.runner": "Runner",
   "glossary.adapter": "Adapter",
+  "glossary.mcpServer": "MCP server",
   "glossary.handoff": "Handoff",
   "glossary.checkpoint": "Checkpoint",
   "glossary.fallbackChain": "Fallback",
