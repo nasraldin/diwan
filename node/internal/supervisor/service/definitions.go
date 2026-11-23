@@ -21,7 +21,7 @@ func plist(def Definition) string {
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>` + esc(LaunchdLabel) + `</string>
+	<string>` + esc(serviceLabel()) + `</string>
 	<key>ProgramArguments</key>
 	<array>
 ` + args.String() + `	</array>

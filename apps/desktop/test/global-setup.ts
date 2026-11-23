@@ -3,8 +3,6 @@ import { realpathSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
 import type { TestProject } from "vitest/node";
 
 import { parsePsLine } from "./helpers.js";
@@ -14,24 +12,12 @@ import {
   stopRegistered,
   unregisteredMentions,
 } from "./teardown.js";
-import { ensureVendored } from "../src/vendor/vendor.js";
-
 declare module "vitest" {
   export interface ProvidedContext {
-    /** The pinned, checksum-verified Temporal CLI for this platform. */
-    temporalPath: string;
-    /**
-     * The pinned, checksum-verified Node.js the app ships for the API; empty off macOS, where
-     * the Electron e2e does not run.
-     */
-    vendoredNodePath: string;
     /** Every test data folder lives under this one folder for the run (see teardown). */
     testRoot: string;
   }
 }
-
-/** `apps/desktop/vendor`, where `pnpm --filter @diwan/desktop vendor` puts the binaries. */
-export const VENDOR_ROOT = fileURLToPath(new URL("../vendor", import.meta.url));
 
 function allProcesses(): Promise<ProcessLine[]> {
   return new Promise((resolve) => {
@@ -53,25 +39,12 @@ function allProcesses(): Promise<ProcessLine[]> {
 }
 
 /**
- * The integration tests run the real Temporal dev server and the e2e runs the app with its own
- * Node.js, so both are fetched first (once; later runs reuse them). Each download is checked
- * against the SHA-256 pinned in src/vendor/manifest.ts before it is extracted.
- *
- * Teardown is kill-safe and scoped: it stops only processes this run registered (fixtures in
- * the registry, programs with a guard record under the run root), checking each identity (exact
- * command line and start time) before every signal. Anything else that mentions the run folder
- * is only reported, never signalled.
+ * Teardown is kill-safe and scoped: it stops only processes this run registered, checking each
+ * identity (exact command line and start time) before every signal. Anything else that mentions
+ * the run folder is only reported, never signalled.
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   const testRoot = realpathSync(await mkdtemp(join(tmpdir(), "diwan-desktop-test-")));
-  const [temporalPath, vendoredNodePath] = await Promise.all([
-    ensureVendored(VENDOR_ROOT, "temporal"),
-    // The control plane runs its guard (and through it Postgres and the server) with the
-    // vendored Node.js on every OS it supports, not only macOS (DIW-889).
-    ensureVendored(VENDOR_ROOT, "node"),
-  ]);
-  project.provide("temporalPath", temporalPath);
-  project.provide("vendoredNodePath", vendoredNodePath);
   project.provide("testRoot", testRoot);
 
   return async () => {
@@ -98,7 +71,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
           .join(", ")}`,
       );
     }
-    // CI keeps the folder (E2E_KEEP_DATA=1) so a failed run can upload its control-plane logs;
+    // CI keeps the folder (E2E_KEEP_DATA=1) so a failed run can upload its node logs;
     // the job's temporary folder goes with the job.
     if (process.env["E2E_KEEP_DATA"] !== "1") await rm(testRoot, { recursive: true, force: true });
   };

@@ -22,6 +22,9 @@ const Account = `NT SERVICE\` + Name
 
 // systemPaths: the program in %ProgramFiles%\<Name>, the data in %ProgramData%\<Name>\data.
 func systemPaths() (Paths, error) {
+	if paths, ok := isolatedPaths(); ok {
+		return paths, nil
+	}
 	program := os.Getenv("ProgramFiles")
 	data := os.Getenv("ProgramData")
 	if !filepath.IsAbs(program) || !filepath.IsAbs(data) {
@@ -40,7 +43,7 @@ func (scm) open() (*mgr.Mgr, *mgr.Service, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	s, err := m.OpenService(Name)
+	s, err := m.OpenService(unitName())
 	if err != nil {
 		_ = m.Disconnect()
 		if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
@@ -57,11 +60,11 @@ func (scm) install(_ context.Context, def Definition) error {
 		return err
 	}
 	defer func() { _ = m.Disconnect() }()
-	s, err := m.CreateService(Name, def.Executable, mgr.Config{
-		DisplayName:      Name,
+	s, err := m.CreateService(unitName(), def.Executable, mgr.Config{
+		DisplayName:      unitName(),
 		Description:      "The node: its API, workflows and services, running with no window open.",
 		StartType:        mgr.StartAutomatic,
-		ServiceStartName: Account,
+		ServiceStartName: serviceAccount(),
 	}, def.Args...)
 	if err != nil {
 		return fmt.Errorf("service: create: %w", err)

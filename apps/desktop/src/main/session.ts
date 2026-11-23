@@ -30,9 +30,10 @@ import {
 } from "@diwan/contracts";
 import { z } from "zod";
 
+import { socketFetch } from "../node/socket.js";
 import { serverUrl as checkTransport } from "../server-connection/server-connection.js";
 
-import type { KeyProtector } from "../control-plane/secret-key.js";
+import type { KeyProtector } from "./key-protector.js";
 import type {
   ApiAnswer,
   CreateOwnerInput,
@@ -118,6 +119,8 @@ export class OwnerSession {
   readonly file: string;
   private readonly options: OwnerSessionOptions;
   private serverUrl: string | null = null;
+  /** Set for the node on this Mac: requests go over its socket, not the published URL. */
+  private localFetch: typeof fetch | null = null;
   /** The URL that last passed the transport rule, and when. */
   private transportVerified: { url: string; at: number } | null = null;
   private stored: Stored | null = null;
@@ -168,9 +171,17 @@ export class OwnerSession {
   }
 
   /**
-   * The API the session talks to (the embedded control plane's once it is ready, or a server)
-   * and its place: "this_mac" or the server's URL. Moving to another place while signed out
-   * forgets the old place's device credential and owner name (never sent elsewhere).
+   * The node on this Mac is reached over its socket. A server the owner runs clears it, and
+   * requests use the published URL.
+   */
+  setLocalSocket(path: string | null): void {
+    this.localFetch = path === null ? null : socketFetch(path);
+  }
+
+  /**
+   * The API the session talks to (the node on this Mac once it is ready, or a server) and its
+   * place: "this_mac" or the server's URL. Moving to another place while signed out forgets the
+   * old place's device credential and owner name (never sent elsewhere).
    */
   setServer(url: string | null, place: string | null): Promise<void> {
     const run = async () => {
@@ -688,7 +699,7 @@ export class OwnerSession {
     }
     let response: Response;
     try {
-      response = await (this.options.fetch ?? fetch)(url, {
+      response = await (this.localFetch ?? this.options.fetch ?? fetch)(url, {
         method: route.method,
         headers: {
           accept: "application/json",

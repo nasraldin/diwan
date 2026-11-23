@@ -67,9 +67,15 @@ type AuthServer struct {
 }
 
 func (a *AuthServer) codeNeeded(ctx context.Context) bool {
-	info, _ := connect.CallInfoForServerContext(ctx)
-	local := IsLoopback(HostName(clientAddress(info)))
-	return a.RequireSetupCode || !a.LoopbackOnly || !local
+	if peer, ok := ctx.Value(peerKey{}).(string); ok {
+		return a.setupCodeRequired(peer)
+	}
+	info, ok := connect.CallInfoForServerContext(ctx)
+	if !ok || info == nil {
+		// No transport peer: this is not a request from this machine.
+		return a.RequireSetupCode || !a.LoopbackOnly || !IsLoopback(HostName(""))
+	}
+	return a.setupCodeRequired(clientAddress(info))
 }
 
 // GetAuthStatus: whether the first account exists, and whether making it needs the code.

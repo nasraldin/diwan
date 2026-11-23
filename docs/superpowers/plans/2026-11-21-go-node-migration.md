@@ -509,9 +509,11 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 ## DIW-975: The desktop app uses the node on its own machine
 
-**Outcome:** the desktop no longer contains a control plane. **Depends on:** DIW-957, DIW-965, DIW-970, DIW-973. **Size:** M. **Files:** `apps/desktop/src/control-plane` (removed), `apps/desktop/src/server-connection`, packaging.
+**Outcome (23 November 2026):** the desktop no longer contains a control plane. `LocalNode` installs or finds `appnode` and the main process dials the local socket. Quitting the app does not stop the node. `appnode serve` wires the HTTP routes the current desktop client speaks (auth, owner, workspaces, usage, events, devices, runs) beside Connect. The package config puts `appnode` in extra resources and does not vendor PostgreSQL, Temporal or Node.js. **Depends on:** DIW-957, DIW-965, DIW-970, DIW-973. **Size:** M. **Files:** `apps/desktop/src/control-plane` (removed), `apps/desktop/src/node`, `apps/desktop/src/server-connection`, packaging.
 
 **Acceptance cases:** first run on one machine installs or finds the node and completes as today; quitting the app leaves a run in progress and the API answering; the package no longer contains PostgreSQL, Temporal or Node.js; the desktop e2e passes on the three systems.
+
+**Evidence run on this branch:** `go test -run 'TestLocalSocket|TestCodeNeeded|TestCreateOwnerOverHTTP|TestFirstRun' ./internal/api/` (pass), `go test ./internal/supervisor/service/ ./internal/auth/nodekey/` (pass), `go test -c ./cmd/appnode` (pass), `apps/desktop` vitest (418 passed, 12 skipped, 1 file skipped), `node --test scripts/e2e/*.test.mjs` (41 passed). **Not run:** `pnpm verify`, `pnpm install` (`jf` is not installed), the full API suite, the desktop e2e on the three systems, and a packaged build. The e2e waits and the guest recipes are updated so CI can build `appnode` (Go on the four desktop jobs; guests install Go instead of vendoring Node and Temporal). The Go tarball in the guest is not checked against a pinned checksum; CI's `setup-go` verifies the same version. `@diwan/server`, `embedded-postgres` and `pg` stay in the desktop `package.json` so the lockfile still matches; electron-builder excludes them from the package.
 
 ## DIW-976: The desktop main process uses the generated client
 
@@ -529,4 +531,4 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 - A port that cannot reach parity stops and reports the failing cases; the TypeScript component stays until it does.
 - If DIW-949 or DIW-950 fails, the fallbacks written in those tasks apply and the plan continues; neither blocks the direction.
-- Until DIW-975 lands, the built desktop app keeps working as it does today. There is no period in which `main` has no working system.
+- DIW-975 replaces the desktop path in one change: `main` keeps a working desktop, now the node on this Mac. The TypeScript server stays for Compose and "On my server".

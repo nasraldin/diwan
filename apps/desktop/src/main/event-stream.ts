@@ -8,6 +8,7 @@ import {
   listEvents,
 } from "@diwan/contracts";
 
+import { localWebSocket, socketFetch } from "../node/socket.js";
 import { FORWARDED_EVENTS } from "./api-shapes.js";
 
 /** What the stream needs from the session. */
@@ -59,6 +60,9 @@ const FORWARDED: ReadonlySet<string> = new Set(FORWARDED_EVENTS);
 export class EventStream {
   private readonly options: EventStreamOptions;
   private serverUrl: string | null = null;
+  /** The node on this Mac: the stream and its cursor probe use the socket. */
+  private localSocket: string | null = null;
+  private localFetch: typeof fetch | null = null;
   private socket: WebSocket | null = null;
   private lastSeq: number | null = null;
   private caughtUp = false;
@@ -72,6 +76,14 @@ export class EventStream {
 
   constructor(options: EventStreamOptions) {
     this.options = options;
+  }
+
+  /** The node on this Mac is reached over its socket. A remote server clears it. */
+  setLocalSocket(path: string | null): void {
+    if (path === this.localSocket) return;
+    this.localSocket = path;
+    this.localFetch = path === null ? null : socketFetch(path);
+    this.restart();
   }
 
   /** Connects to `url` (or disconnects for null). */
@@ -136,7 +148,7 @@ export class EventStream {
       const probe = new URL(listEvents.path, base);
       probe.searchParams.set("after", String(start));
       probe.searchParams.set("limit", "1");
-      const response = await (this.options.fetch ?? fetch)(probe, {
+      const response = await (this.localFetch ?? this.options.fetch ?? fetch)(probe, {
         headers: { authorization: `Bearer ${token}` },
       });
       if (response.status === 409) start = 0;
@@ -190,7 +202,10 @@ export class EventStream {
     // A reconnect forwards what it missed; a first connection (from 0 or the saved cursor) only
     // reads up to now: the page loads current state through the API.
     const resuming = this.lastSeq !== null;
-    const Socket = this.options.webSocket ?? WebSocket;
+    const Socket =
+      this.localSocket === null
+        ? (this.options.webSocket ?? WebSocket)
+        : localWebSocket(this.localSocket);
     const socket = new Socket(url, ["diwan", `diwan.bearer.${token}`]);
     this.socket = socket;
     socket.addEventListener("message", (message) => {

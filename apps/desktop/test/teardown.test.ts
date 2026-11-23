@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, inject, it } from "vitest";
 
-import { commandLine, commandOf, isAlive, startTimeOf } from "../src/control-plane/processes.js";
+import { commandLine, commandOf, isAlive, startTimeOf } from "./processes.js";
 import { buildWaiter, emptyDataDir } from "./helpers.js";
 import {
   registerProcess,

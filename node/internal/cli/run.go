@@ -18,7 +18,7 @@ const usageText = `Usage: appnode <command>
 
   version                    print the version
   serve [--config <file>]    run the node (what the service runs)
-  install [--bundle <dir>] [--port <n>]
+  install [--bundle <dir>] [--port <n>] [--rp-id <host>] [--origin <url>]
                              install the node as this system's service and start it
   upgrade <program>          replace the installed program, keeping the data
   uninstall [--purge]        remove the service and the program; --purge removes the data too

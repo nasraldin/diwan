@@ -68,6 +68,10 @@ type Config struct {
 	// AccessSID is the Windows SID granted connect rights on the named pipe (the installer), so
 	// the service account's pipe accepts that user's clients. Empty on macOS and Linux.
 	AccessSID string `json:"accessSid,omitempty"`
+	// RPID and Origins are the WebAuthn relying party the desktop passes at install, so passkeys
+	// made in the app verify. Empty when the node was installed without them.
+	RPID    string   `json:"rpId,omitempty"`
+	Origins []string `json:"origins,omitempty"`
 }
 
 // ReadConfig reads the configuration file.

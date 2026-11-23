@@ -222,6 +222,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -247,7 +253,7 @@ jobs:
         if: steps.reach.outputs.run == 'true'
         run: pnpm turbo run build --filter=@diwan/desktop...
 
-      # The tests' data folders (and the control plane's logs in them) go under the job's
+      # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
       - name: Electron e2e
         if: steps.reach.outputs.run == 'true'
@@ -258,7 +264,7 @@ jobs:
           mkdir -p "$E2E_TMP"
           TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
 
-      - name: Keep the screenshots and control-plane logs of a failed run
+      - name: Keep the screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -284,6 +290,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -309,7 +321,7 @@ jobs:
         if: steps.reach.outputs.run == 'true'
         run: pnpm turbo run build --filter=@diwan/desktop...
 
-      # The tests' data folders (and the control plane's logs in them) go under the job's
+      # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
       - name: Electron e2e
         if: steps.reach.outputs.run == 'true'
@@ -320,7 +332,7 @@ jobs:
           mkdir -p "$E2E_TMP"
           TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
 
-      - name: Keep the screenshots and control-plane logs of a failed run
+      - name: Keep the screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -345,6 +357,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
 
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -400,6 +418,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -409,7 +433,7 @@ jobs:
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      # Both CPUs' platform packages: the x64 Postgres serves both installers (docs/13).
+      # Both CPUs: the package builds appnode for x64 and arm64.
       - name: Install
         run: pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
 

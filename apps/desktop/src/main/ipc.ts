@@ -11,7 +11,7 @@ import {
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from "electron";
 import { z } from "zod";
 
-import type { EmbeddedControlPlane } from "../control-plane/control-plane.js";
+import type { LocalNode } from "../node/local-node.js";
 import {
   PAGE_ROUTES,
   type PageOperation,
@@ -69,7 +69,7 @@ function unregister(ipcMain: IpcMain, channels: Record<string, string>, except: 
  */
 export function registerControlPlaneIpc(
   ipcMain: IpcMain,
-  controlPlane: EmbeddedControlPlane,
+  controlPlane: LocalNode,
   options: { targets: () => readonly WebContents[]; guard: Guard },
 ): () => void {
   const { guard } = options;
@@ -293,7 +293,7 @@ export function registerSessionIpc(
       const parsed = CreateOwnerShape.safeParse(input);
       if (!parsed.success) return refused(parsed.error);
       const { setupCode, ...owner } = parsed.data;
-      // On this Mac the app hands over the embedded server's code itself (docs/17 A2).
+      // On this Mac the node does not need a typed code; a server still uses the one the owner typed.
       return session.createOwner(owner, options.embeddedSetupCode() ?? setupCode);
     }),
   );

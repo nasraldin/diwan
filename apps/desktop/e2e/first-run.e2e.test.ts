@@ -212,7 +212,7 @@ const owner = (page: Page) =>
 /** B1's question: the flow is at B1 and the composer takes the name (not an A2 answer). */
 async function atB1(page: Page): Promise<void> {
   await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
-    timeout: 120_000,
+    timeout: 300_000,
   });
 }
 
@@ -364,7 +364,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     // A2 was answered, no owner yet: back at B1 on this Mac.
     ({ app, page } = await launch(dataDir));
     await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
-      timeout: 120_000,
+      timeout: 300_000,
     });
     await say(page, OWNER.fullName);
     await createOwner(page);
@@ -388,7 +388,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     // says what this window knows.
     ({ app, page } = await launch(dataDir));
     const setUp = panel(page).getByRole("button", { name: "Set up Touch ID" });
-    await setUp.waitFor({ timeout: 120_000 });
+    await setUp.waitFor({ timeout: 300_000 });
     await log(page).getByText("Welcome back. Your owner account already exists").waitFor();
     expect(await log(page).innerText()).not.toMatch(/Touch ID is on|Nasr Aldin/u);
     await setUp.click();
@@ -414,7 +414,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
 
     // Codes confirmed, no workspace yet: back at B2.
     ({ app, page } = await launch(dataDir));
-    await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 120_000 });
+    await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 300_000 });
     await close(app);
 
     // This Mac forgets its sign-in (and with it the passkey bound to it): Sign in leads with the
@@ -422,7 +422,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await rm(join(dataDir, "session.bin"));
     ({ app, page } = await launch(dataDir));
     const password = page.getByLabel("Password", { exact: true });
-    await password.waitFor({ timeout: 120_000 });
+    await password.waitFor({ timeout: 300_000 });
     expect(await page.getByRole("button", { name: "Sign in with Touch ID" }).count()).toBe(0);
     await password.fill(OWNER.password);
     await password.press("Enter");
@@ -517,7 +517,8 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await page.getByRole("button", { name: "لنبدأ" }).click();
     await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
     // B1 has asked: the composer takes the name (not an A2 answer).
-    await page.getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟").waitFor({ timeout: 120_000 });
+    // First serve may download PostgreSQL into the app's data folder.
+    await page.getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟").waitFor({ timeout: 300_000 });
     const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
     await composer.fill("نصر الدين");
     await composer.press("Enter");
@@ -567,7 +568,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     beforeAll(async () => {
       dataDir = await emptyAppDataDir();
       ({ app, page } = await launch(dataDir));
-    }, 120_000);
+    }, 300_000);
 
     // Each describe ends its own app (and its control plane), so the next one does not start
     // beside it.
@@ -707,7 +708,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       for (const credential of saved) {
         await app.context().credentials.create(credential.rpId, credential);
       }
-      await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor({ timeout: 120_000 });
+      await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor({ timeout: 300_000 });
       await page.getByRole("button", { name: "Sign in with Touch ID" }).click();
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
       await bridge(page, (diwan) => diwan.session.signOut());
@@ -756,7 +757,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
         JSON.stringify({ version: 1, locale: "en", connection: null, layout: "step-by-step" }),
       );
       ({ app, page } = await launch(dataDir));
-    }, 120_000);
+    }, 300_000);
 
     afterAll(async () => {
       await close(app);
@@ -855,7 +856,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
         }
       }).listen(0, "127.0.0.1");
       ({ page } = await launch(await emptyAppDataDir()));
-    }, 120_000);
+    }, 300_000);
 
     afterAll(() => {
       silent.close();

@@ -24,6 +24,7 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
       return Promise.resolve();
     },
     serverUrl: () => embeddedUrl,
+    socketFetch: () => undefined,
     setupCode: () => ({ code: "ABCD-EFGH-JKMN" }),
   };
   const connections = new Connections({
@@ -105,7 +106,7 @@ describe("Connections (first run A2)", () => {
     expect(server.connections.embeddedSetupCode()).toBeNull();
   });
 
-  it("On my server: checks first, uses only a server that answers, and stops the embedded one", async () => {
+  it("On my server: checks first and uses only a server that answers, leaving this Mac's node running", async () => {
     const { connections, log, urls, saved } = setup({ saved: { kind: "this_mac" } });
     await connections.start();
     expect(await connections.useServer("https://down.example")).toEqual({
@@ -119,7 +120,7 @@ describe("Connections (first run A2)", () => {
       next: "create_owner",
       setupCodeRequired: true,
     });
-    expect(log).toEqual(["start", "stop"]);
+    expect(log).toEqual(["start"]);
     expect(urls.at(-1)).toBe("https://fresh.example");
     expect(await connections.check("https://owned.example")).toMatchObject({ next: "sign_in" });
   });

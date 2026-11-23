@@ -1,7 +1,7 @@
 /**
- * What the embedded control plane reports to the app (docs/03 §2.7). Plain data, so it crosses
+ * What the desktop reports about the node on this Mac (docs/03 §2.7). Plain data, so it crosses
  * the IPC bridge as is. Text for the owner comes from `@diwan/i18n` by the keys here; this module
- * holds no user-facing strings.
+ * holds no user-facing strings. The phase and error codes stay the ones the page already shows.
  */
 
 /** The managed parts, in start order. Each needs the ones before it. */

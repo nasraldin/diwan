@@ -1,8 +1,15 @@
 import { appendFile, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { ProcessIdentity } from "../src/control-plane/processes.js";
-import { Recorded, readRecord } from "../src/control-plane/records.js";
+import { z } from "zod";
+
+import type { ProcessIdentity } from "./processes.js";
+
+const Recorded = z.object({
+  pid: z.number().int().positive(),
+  startedAt: z.string().min(1),
+  command: z.string().min(1),
+});
 
 /** The run's registry of processes the test helpers start themselves (fixtures). */
 export const registryFile = (root: string): string => join(root, "registry.jsonl");
@@ -33,13 +40,18 @@ export async function registeredIdentities(root: string): Promise<ProcessIdentit
       const loaded = await Promise.all(
         records
           .filter((each) => each.endsWith(".json"))
-          .map((name) => readRecord(join(runDir, name))),
+          .map((name) => readIdentity(join(runDir, name))),
       );
       return loaded.filter((identity) => identity !== null);
     }),
   );
   identities.push(...fromRecords.flat());
   return identities;
+}
+
+async function readIdentity(file: string): Promise<ProcessIdentity | null> {
+  const parsed = Recorded.safeParse(JSON.parse(await readFile(file, "utf8")) as unknown);
+  return parsed.success ? parsed.data : null;
 }
 
 export interface ProcessLine {
@@ -61,7 +73,7 @@ export function unregisteredMentions(
  * returns them; never signals anything it did not find in the registry or a guard record.
  */
 export async function stopRegistered(root: string): Promise<ProcessIdentity[]> {
-  const { isSameProcess, terminateIdentified } = await import("../src/control-plane/processes.js");
+  const { isSameProcess, terminateIdentified } = await import("./processes.js");
   const identities = await registeredIdentities(root);
   const same = await Promise.all(identities.map((identity) => isSameProcess(identity)));
   const running = identities.filter((_, index) => same[index]);

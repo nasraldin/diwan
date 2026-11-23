@@ -1,7 +1,15 @@
 // What differs between the guest OSes `pnpm e2e` runs in: where its base image comes from, how
 // Node.js and pnpm are installed, and the environment the desktop app needs there. The flow that
 // uses these is run.mjs. DIW-887 (macOS), DIW-891 (Linux and Windows).
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 const GUEST_REPO = "~/workspace";
+const GO_VERSION = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".go-version"),
+  "utf8",
+).trim();
 /** POSIX guests: the snapshot is unpacked by tar in the shell. */
 const posixCopy = {
   raw: false,
@@ -23,24 +31,40 @@ npm install --global --prefix ~/.e2e-node "pnpm@${pnpm}"
 node --version && pnpm --version`;
 }
 
-/** Fills the caches every run reuses: the pnpm store, the vendored programs, Electron. */
-const warmCaches = `set -euo pipefail
-export PATH="$HOME/.e2e-node/bin:$PATH"
+/**
+ * Go from go.dev for the guest, under ~/.e2e-go. The tarball is not checked against a pinned
+ * checksum here (CI's setup-go verifies the same version). `archive` is go.dev's name
+ * (`darwin-arm64`, `linux-amd64`, …).
+ */
+function installGo(archive) {
+  const file = `go${GO_VERSION}.${archive}.tar.gz`;
+  return `file="${file}"
+curl -fsSLO "https://go.dev/dl/$file"
+rm -rf ~/.e2e-go && mkdir -p ~/.e2e-go
+tar -xzf "$file" -C ~/.e2e-go --strip-components 1 && rm "$file"
+go version`;
+}
+
+/** Fills the caches every run reuses: the pnpm store, the Go module cache, Electron. */
+function warmCaches(archive) {
+  return `set -euo pipefail
+export PATH="$HOME/.e2e-node/bin:$HOME/.e2e-go/bin:$PATH"
+cd /tmp
+${installGo(archive)}
 cd ${GUEST_REPO}
 pnpm install --frozen-lockfile
 pnpm turbo run build --filter=@diwan/desktop...
-pnpm --filter @diwan/desktop run vendor
+(cd node && go mod download)
 (cd apps/desktop && node -e 'require("electron")' >/dev/null)
-rm -rf ~/vendor-cache && mv apps/desktop/vendor ~/vendor-cache
 cd ~ && rm -rf ${GUEST_REPO}`;
+}
 
-function runTests({ copy, session }) {
+function runTests({ session }) {
   return `set -euo pipefail
-export PATH="$HOME/.e2e-node/bin:$PATH"
+export PATH="$HOME/.e2e-node/bin:$HOME/.e2e-go/bin:$PATH"
 ${session}
 cd ${GUEST_REPO}
 pnpm install --frozen-lockfile --prefer-offline
-${copy} ~/vendor-cache apps/desktop/vendor
 pnpm turbo run build --filter=@diwan/desktop...
 pnpm --filter @diwan/desktop run test:e2e`;
 }
@@ -59,7 +83,7 @@ export XAUTHORITY`;
  */
 const PS_PRELUDE = `function Run { $command = $args[0]; [object[]]$rest = @($args | Select-Object -Skip 1); & $command @rest; if ($LASTEXITCODE -ne 0) { throw "$command failed ($LASTEXITCODE)" } }
 $ProgressPreference = 'SilentlyContinue'
-$env:PATH = "$HOME\\.e2e-node;$env:PATH"`;
+$env:PATH = "$HOME\\.e2e-go\\bin;$HOME\\.e2e-node;$env:PATH"`;
 
 function windowsInstallTools({ node, pnpm }, archive) {
   return `${PS_PRELUDE}
@@ -78,17 +102,26 @@ Run node --version
 Run pnpm --version`;
 }
 
-const windowsWarmCaches = `${PS_PRELUDE}
+function windowsWarmCaches(goArchive) {
+  const file = `go${GO_VERSION}.${goArchive}.zip`;
+  return `${PS_PRELUDE}
+$file = "${file}"
+$zip = Join-Path $env:TEMP $file
+Invoke-WebRequest "https://go.dev/dl/$file" -OutFile $zip
+Remove-Item -Recurse -Force "$HOME\\.e2e-go", "$env:TEMP\\go-x" -ErrorAction SilentlyContinue
+Expand-Archive $zip "$env:TEMP\\go-x"
+Move-Item "$env:TEMP\\go-x\\go" "$HOME\\.e2e-go"
+Remove-Item $zip
+Run go version
 Set-Location "$HOME\\workspace"
 Run pnpm install --frozen-lockfile
 Run pnpm turbo run build --filter=@diwan/desktop...
-Run pnpm --filter @diwan/desktop run vendor
+Push-Location node; Run go mod download; Pop-Location
 # Double quotes outside: Windows PowerShell drops embedded double quotes from native arguments.
 Push-Location apps\\desktop; Run node -e "require('electron')"; Pop-Location
-Remove-Item -Recurse -Force "$HOME\\vendor-cache" -ErrorAction SilentlyContinue
-Move-Item apps\\desktop\\vendor "$HOME\\vendor-cache"
 Set-Location $HOME
 Remove-Item -Recurse -Force "$HOME\\workspace"`;
+}
 
 /**
  * Runs a PowerShell script in the logged-on desktop session instead of SSH's session 0, which
@@ -135,7 +168,6 @@ exit [int](Get-Content $done)`;
 const windowsRunTests = inDesktopSession(`${PS_PRELUDE}
 Set-Location "$HOME\\workspace"
 Run pnpm install --frozen-lockfile --prefer-offline
-Copy-Item -Recurse "$HOME\\vendor-cache" apps\\desktop\\vendor
 Run pnpm turbo run build --filter=@diwan/desktop...
 Run pnpm --filter @diwan/desktop run test:e2e`);
 
@@ -147,19 +179,20 @@ export function recipe(guest, system) {
       prefix: "e2e-macos-",
       ...posixCopy,
       installTools: (tools) => installTools(tools, "darwin-arm64", "shasum -a 256 -c -"),
-      warmCaches,
-      runTests: runTests({ copy: "cp -Rc", session: "" }),
+      warmCaches: warmCaches("darwin-arm64"),
+      runTests: runTests({ session: "" }),
     };
   }
   if (guest === "linux") {
     const archive = system === "aarch64" ? "linux-arm64" : "linux-x64";
+    const goArchive = system === "aarch64" ? "linux-arm64" : "linux-amd64";
     return {
       guest,
       prefix: `e2e-linux-${system}-`,
       ...posixCopy,
       installTools: (tools) => installTools(tools, archive, "sha256sum -c -"),
-      warmCaches,
-      runTests: runTests({ copy: "cp -R", session: GNOME_SESSION }),
+      warmCaches: warmCaches(goArchive),
+      runTests: runTests({ session: GNOME_SESSION }),
     };
   }
   if (guest === "windows") {
@@ -172,7 +205,7 @@ export function recipe(guest, system) {
       unpack: `cmd /c "rmdir /s /q %USERPROFILE%\\workspace 2>nul & mkdir %USERPROFILE%\\workspace && tar -x -f - -C %USERPROFILE%\\workspace"`,
       packScreenshots: `cmd /c "tar -c -f - -C %USERPROFILE%\\workspace\\apps\\desktop\\e2e screenshots"`,
       installTools: (tools) => windowsInstallTools(tools, archive),
-      warmCaches: windowsWarmCaches,
+      warmCaches: windowsWarmCaches(system === "aarch64" ? "windows-arm64" : "windows-amd64"),
       runTests: windowsRunTests,
     };
   }

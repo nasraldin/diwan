@@ -1,0 +1,76 @@
+import { createHash } from "node:crypto";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { rm } from "node:fs/promises";
+
+import { describe, expect, it } from "vitest";
+
+import { localWebSocket, socketFetch } from "./socket.js";
+
+const onUnix = process.platform !== "win32";
+
+async function listen(path: string, server: Server): Promise<void> {
+  await new Promise<void>((resolve) => {
+    server.listen(path, resolve);
+  });
+}
+
+describe.skipIf(!onUnix)("socketFetch", () => {
+  it("dials a unix socket and sends Host localhost", async () => {
+    const path = join(tmpdir(), `diwan-socket-${String(process.pid)}.sock`);
+    await rm(path, { force: true });
+    const server = createServer((req, res) => {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ path: req.url, host: req.headers.host }));
+    });
+    await listen(path, server);
+    try {
+      const response = await socketFetch(path)("http://127.0.0.1/v1/health");
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ path: "/v1/health", host: "localhost" });
+    } finally {
+      server.close();
+      await rm(path, { force: true });
+    }
+  });
+});
+
+describe.skipIf(!onUnix)("localWebSocket", () => {
+  it("receives a text frame and answers a ping", async () => {
+    const path = join(tmpdir(), `diwan-ws-${String(process.pid)}.sock`);
+    await rm(path, { force: true });
+    const server = createServer();
+    const pongs: Buffer[] = [];
+    server.on("upgrade", (req, socket) => {
+      const key = req.headers["sec-websocket-key"];
+      const accept = createHash("sha1")
+        .update(`${String(key)}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
+        .digest("base64");
+      socket.write(
+        `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\nSec-WebSocket-Protocol: diwan\r\n\r\n`,
+      );
+      const text = Buffer.from('{"kind":"caught_up","lastSeq":1}');
+      socket.write(Buffer.concat([Buffer.from([0x81, text.length]), text]));
+      socket.write(Buffer.from([0x89, 2, 0x01, 0x02]));
+      socket.on("data", (chunk: Buffer) => pongs.push(chunk));
+    });
+    await listen(path, server);
+    try {
+      const Socket = localWebSocket(path);
+      const socket = new Socket("ws://127.0.0.1/v1/events/stream", ["diwan", "diwan.bearer.secret"]);
+      const message = await new Promise<string>((resolve, reject) => {
+        socket.addEventListener("message", (event) => resolve(String(event.data)));
+        socket.addEventListener("close", () => reject(new Error("closed before a frame")));
+      });
+      expect(message).toBe('{"kind":"caught_up","lastSeq":1}');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(Buffer.concat(pongs).readUInt8(0) & 0x0f).toBe(0xa);
+      socket.close(1000);
+    } finally {
+      server.close();
+      await rm(path, { force: true });
+    }
+  });
+});

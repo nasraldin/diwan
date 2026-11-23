@@ -34,7 +34,7 @@ func prepareData(dir string) error {
 // dataSecurity is the data folder's security: owned by the administrators, with a protected
 // access list.
 func dataSecurity() (*windows.SECURITY_DESCRIPTOR, error) {
-	account, _, _, err := windows.LookupSID("", Account)
+	account, _, _, err := windows.LookupSID("", serviceAccount())
 	if err != nil {
 		return nil, err
 	}

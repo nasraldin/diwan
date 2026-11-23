@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"node/internal/api"
 	"node/internal/local"
@@ -88,13 +89,21 @@ func serve(ctx context.Context, cfg service.Config) error {
 		return err
 	}
 	defer closeListeners(listeners)
-	handler := api.New(api.Options{
-		Services: api.Services{System: &api.System{
-			Version:  version,
-			Migrated: func(ctx context.Context) bool { return services.Postgres.Check(ctx) && migrated(ctx, dsn) },
-		}},
-		Guard: api.GuardOptions{Listen: local.Host},
+	pool, err := pgxpool.New(ctx, dsn)
+	if err != nil {
+		return fmt.Errorf("opening the database: %w", err)
+	}
+	defer pool.Close()
+	built, err := api.Assemble(ctx, pool, api.AssembleConfig{
+		Version: version, DataDir: cfg.Data, RPID: cfg.RPID, Origins: cfg.Origins,
+		Migrated: func(ctx context.Context) bool { return services.Postgres.Check(ctx) && migrated(ctx, dsn) },
+		Log:      logger,
 	})
+	if err != nil {
+		return err
+	}
+	defer built.Close()
+	handler := built.Handler
 	srv := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	served := make(chan error, len(listeners))
 	var wg sync.WaitGroup

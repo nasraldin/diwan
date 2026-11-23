@@ -6,9 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { BrowserWindow, app, clipboard, dialog, ipcMain, safeStorage, session } from "electron";
 
-import { EmbeddedControlPlane } from "../control-plane/control-plane.js";
-import { postgresBinaries } from "../control-plane/postgres.js";
-import { vendoredPath } from "../vendor/vendor.js";
+import { LocalNode } from "../node/local-node.js";
 import { CONNECTION_CHANNELS, SESSION_CHANNELS } from "./channels.js";
 import { copyWithExpiry } from "./clipboard.js";
 import { Connections } from "./connection.js";
@@ -22,7 +20,7 @@ import {
   registerWindowIpc,
 } from "./ipc.js";
 import { FileStreamCursor } from "./stream-cursor.js";
-import { DATA_DIR_NAME, resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
+import { DATA_DIR_NAME, resolveDataDir } from "./paths.js";
 import { type Preferences, PreferencesStore } from "./preferences.js";
 import { APP_PARTITION, pageRequestAllowed, pageUrl, serveAppRequest } from "./protocol.js";
 import { relyingParty } from "./relying-party.js";
@@ -31,11 +29,11 @@ import { safeStorageProtector } from "./safe-storage.js";
 import { type SidebarMode, windowButtonPosition } from "./window-buttons.js";
 
 /**
- * Electron main process: the thin layer around the embedded control plane. It picks the data
- * folder, keeps one app per folder, wires the Keychain and the IPC bridge, and stops everything
- * in order before the app quits. The page is served at `https://app.<rpId>/` from its own
- * session partition (src/main/protocol.ts, src/main/relying-party.ts). The embedded control
- * plane starts once the owner picks "On this Mac" (first run A2), or at launch after that.
+ * Electron main process: the thin layer around the node on this Mac. It picks the data folder,
+ * keeps one app per folder, wires the Keychain and the IPC bridge, and leaves the node running
+ * when the app quits. The page is served at `https://app.<rpId>/` from its own session partition
+ * (src/main/protocol.ts, src/main/relying-party.ts). The node starts once the owner picks
+ * "On this Mac" (first run A2), or at launch after that.
  */
 
 app.setName(app.isPackaged ? DATA_DIR_NAME.packaged : DATA_DIR_NAME.development);
@@ -48,6 +46,15 @@ app.setPath("userData", dataDir);
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const rendererRoot = join(here, "..", "renderer");
+
+/** The node program: `APPNODE` in tests, beside the packaged app, or the build output in development. */
+function appnodeBinary(): string {
+  const fromEnv = process.env["APPNODE"];
+  if (fromEnv !== undefined && fromEnv !== "") return fromEnv;
+  const name = process.platform === "win32" ? "appnode.exe" : "appnode";
+  if (app.isPackaged) return join(process.resourcesPath, name);
+  return fileURLToPath(new URL(`../${name}`, import.meta.url));
+}
 
 /** The WebAuthn relying party: packaging writes it under `diwan` in package.json. */
 const packagedMetadata = (
@@ -114,14 +121,6 @@ if (!app.requestSingleInstanceLock()) {
   // Another Diwan already runs on this data folder: it gets focus, this one leaves.
   app.quit();
 } else {
-  const vendor = vendorRoot({
-    packaged: app.isPackaged,
-    resourcesPath: process.resourcesPath,
-    appPath: app.getAppPath(),
-  });
-  let controlPlane: EmbeddedControlPlane | null = null;
-  let stopped = false;
-
   app.on("second-instance", () => {
     if (window === null) {
       window = createWindow();
@@ -135,28 +134,11 @@ if (!app.requestSingleInstanceLock()) {
     if (window === null && app.isReady()) window = createWindow();
   });
 
-  // macOS apps stay open without windows; the control plane keeps running (docs/03 §2.7).
+  // macOS apps stay open without windows. The node keeps running either way (docs/03 §2.7).
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();
   });
 
-  // Ordered stop (API → Temporal → Postgres) before the process exits.
-  app.on("before-quit", (event) => {
-    if (stopped || controlPlane === null) return;
-    event.preventDefault();
-    const running = controlPlane;
-    void running
-      .stop()
-      .catch((error: unknown) => {
-        running.logger.error({ err: error }, "control plane stop failed");
-      })
-      .finally(() => {
-        running.logger.info("app quitting");
-        running.closeLogs();
-        stopped = true;
-        app.quit();
-      });
-  });
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {
     process.on(signal, () => {
       app.quit();
@@ -219,27 +201,14 @@ if (!app.requestSingleInstanceLock()) {
       },
       guard,
     );
-    const running = new EmbeddedControlPlane({
-      dataDir,
-      // The guard, the API and Postgres run outside Electron, so packaged they are the
-      // unpacked copies (an asar is readable only by Electron itself).
-      runtime: {
-        nodePath: vendoredPath(vendor, "node"),
-        guardPath: unpackedPath(
-          fileURLToPath(new URL("../control-plane/guard.js", import.meta.url)),
-        ),
-      },
-      temporalPath: vendoredPath(vendor, "temporal"),
-      embeddedEntry: unpackedPath(fileURLToPath(import.meta.resolve("@diwan/server/embedded"))),
-      postgresBinaries: () => {
-        const found = postgresBinaries();
-        return { initdb: unpackedPath(found.initdb), postgres: unpackedPath(found.postgres) };
-      },
-      keyProtector: safeStorageProtector(safeStorage),
-      logLevel: app.isPackaged ? "info" : "debug",
-      webauthn: { rpId: rp.rpId, origins: rp.serverOrigins },
+    const nodeRoot =
+      process.env["DIWAN_DATA_DIR"] === undefined ? undefined : join(dataDir, "node");
+    const running = new LocalNode({
+      binary: appnodeBinary(),
+      ...(nodeRoot === undefined ? {} : { root: nodeRoot }),
+      rpId: rp.rpId,
+      origins: rp.serverOrigins,
     });
-    controlPlane = running;
 
     const send = (channel: string, value: unknown) => {
       if (window !== null && !window.webContents.isDestroyed())
@@ -298,6 +267,9 @@ if (!app.requestSingleInstanceLock()) {
       },
     });
     const pointAt = (url: string | null, place: string | null) => {
+      const socket = place === "this_mac" ? running.socketPath() : null;
+      ownerSession.setLocalSocket(socket);
+      stream.setLocalSocket(socket);
       void ownerSession.setServer(url, place).catch((error: unknown) => {
         running.logger.error({ err: error }, "session restore failed");
       });
@@ -313,6 +285,7 @@ if (!app.requestSingleInstanceLock()) {
         start: () => running.start(),
         stop: () => running.stop(),
         serverUrl: embeddedUrl,
+        socketFetch: () => running.socketFetch(),
         setupCode: () => running.setupCode(),
       },
       onServerUrl: pointAt,

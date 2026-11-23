@@ -1,6 +1,6 @@
 import type { SafeStorage } from "electron";
 
-import type { KeyProtector } from "../control-plane/secret-key.js";
+import type { KeyProtector } from "./key-protector.js";
 
 /**
  * The server secret key's protection: Electron's `safeStorage`, whose encryption key macOS keeps

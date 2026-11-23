@@ -10,7 +10,7 @@ import { type ElectronApplication, type Page, _electron } from "playwright-core"
 import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { ControlPlaneStatus } from "../src/control-plane/status.js";
+import type { ControlPlaneStatus } from "../src/node/status.js";
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
@@ -319,7 +319,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       );
       if (current.phase === "failed") throw new Error(JSON.stringify(current.error));
       return current.phase === "ready" ? current : undefined;
-    }, 120_000);
+    }, 300_000);
     serverUrl = status.serverUrl ?? "";
 
     // The owner (first run is DIW-111; here the harness creates it with the setup code).

@@ -69,5 +69,5 @@ describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
     const own = await attempt("diwan.localhost");
     expect(own).not.toBe("SecurityError");
     expect(["NotAllowedError", "AbortError", "TimeoutError"]).toContain(own);
-  }, 120_000);
+  }, 300_000);
 });

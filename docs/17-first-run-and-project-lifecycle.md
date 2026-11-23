@@ -47,22 +47,10 @@ flowchart LR
 ### A2 · Where should Diwan run?
 | Option | What happens |
 |---|---|
-| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never runs one), the desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
+| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never starts one), the desktop app installs or finds the node on this machine (`appnode`; [03 §2.7a](03-architecture.md)). The package does not contain PostgreSQL, Temporal or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**. This machine does not ask for a setup code. Quitting the app leaves the node running. |
 | **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). A1 *I already have a Diwan* starts here. The choice is remembered on this Mac (`preferences.json`) and is not changed from first run once an owner is signed in (moving is §10). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
 
-Data folder on the Mac, and on Linux `$XDG_CONFIG_HOME/Diwan` (by default `~/.config/Diwan`) with the same layout (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`). On Linux the secret key is protected by the desktop's Secret Service keyring (GNOME Keyring, KWallet) through Electron's `safeStorage`; with no keyring, or a refused one, the control plane fails closed (`secret_key_unavailable`) and never falls back to a plain-text key:
-
-```
-~/Library/Application Support/Diwan/      # 0700
-├─ control-plane/
-│  ├─ postgres/            # PGDATA
-│  ├─ temporal/temporal.db # workflow state
-│  ├─ secret-key.bin       # server secret key, encrypted (Keychain)
-│  ├─ postgres.password    # 0600
-│  ├─ state.json           # ports chosen on the first run
-│  └─ run/                 # pids for crash cleanup (the folder itself is flock-ed: one app)
-└─ logs/                   # control-plane, postgres, temporal, server (10 MB × 4 each)
-```
+The desktop's own folder is `~/Library/Application Support/Diwan` on a Mac and `$XDG_CONFIG_HOME/Diwan` (by default `~/.config/Diwan`) on Linux (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`). It holds preferences and the owner's session (`session.bin`, encrypted with Electron `safeStorage`). The node keeps its program, data and `node.log` in the install paths from DIW-970 (on a Mac, `~/Library/Application Support/appnode`). A test that sets `DIWAN_DATA_DIR` installs the node under `<data>/node` instead. The node's API secret is in the operating system's keychain, not in the desktop folder. With no keychain the node does not start; it does not write a plain-text key.
 
 Moving later from Mac to server: **Settings → Diwan server → Move to server** exports the database and re-points runners (see §10).
 

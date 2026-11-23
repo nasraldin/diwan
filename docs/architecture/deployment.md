@@ -2,7 +2,7 @@
 
 > Where each container runs. Sources: [03 §2.7a–b](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107), [03 §5](../03-architecture.md#5-deployment-personal), [`deploy/README.md`](../../deploy/README.md), [ADR-0015](../adr/0015-runner-identity-and-channel.md), [ADR-0018](../adr/0018-node-authority-and-isolated-execution.md).
 
-## One Mac (embedded, built)
+## One Mac (the node, built)
 
 ```mermaid
 flowchart TB
@@ -10,29 +10,23 @@ flowchart TB
     subgraph app["Diwan.app (Electron)"]
       renderer["Renderer<br/>React UI"]
       main["Main process<br/>IPC, session, event stream"]
-      cp["Control plane supervisor"]
     end
-    srv["API server<br/>child Node process, loopback only"]
-    pg[("Embedded PostgreSQL")]
-    tmp["Temporal dev server"]
+    node["appnode service<br/>API, PostgreSQL, local socket"]
     runner["diwan-runner<br/>its own process"]
     agents["Agent CLIs"]
     kc[("macOS Keychain")]
   end
 
   renderer -- "preload IPC" --> main
-  main -- "HTTP + WebSocket on 127.0.0.1" --> srv
-  cp -- "starts and supervises" --> srv
-  cp -- "starts and supervises" --> pg
-  cp -- "starts and supervises" --> tmp
-  srv --> pg
-  runner -- "WebSocket on loopback" --> srv
+  main -- "HTTP and WebSocket on the local socket" --> node
+  main -- "installs or finds; quit does not stop" --> node
+  node --> kc
+  runner -- "WebSocket on 127.0.0.1" --> node
   runner --> agents
   runner --> kc
-  cp -- "server secret key via safeStorage" --> kc
 ```
 
-No Docker, Homebrew or system Node is needed: Node, PostgreSQL and Temporal are vendored in the app bundle (DIW-107b). The server secret key reaches the server over its IPC channel, never through arguments, the environment or a file.
+The desktop package ships `appnode` and does not contain PostgreSQL, Temporal or Node.js (DIW-975). The node downloads and starts PostgreSQL on the machine, and keeps running after the app quits. Its API secret is in the keychain. The desktop encrypts the owner's session with `safeStorage`.
 
 ## Server with Compose (built)
 

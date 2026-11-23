@@ -55,6 +55,9 @@ type InstallOptions struct {
 	// Port is an optional API port on 127.0.0.1; 0 means no TCP listen (local socket only). A
 	// positive value keeps or sets that loopback port for callers that asked for one.
 	Port int
+	// RPID and Origins are the WebAuthn relying party. Empty keeps an earlier installation's.
+	RPID    string
+	Origins []string
 }
 
 // Install copies the program into its folder, writes the configuration, prepares the data folder
@@ -108,7 +111,7 @@ func (in *Installation) place(ctx context.Context, opts InstallOptions) error {
 	if err := copyFile(program, in.Paths.Executable()); err != nil {
 		return fmt.Errorf("service: copying the program: %w", err)
 	}
-	cfg, err := in.config(opts.Port)
+	cfg, err := in.config(opts)
 	if err != nil {
 		return err
 	}
@@ -116,7 +119,7 @@ func (in *Installation) place(ctx context.Context, opts InstallOptions) error {
 }
 
 // config keeps the addresses of an earlier installation, so clients find the node where they did.
-func (in *Installation) config(port int) (Config, error) {
+func (in *Installation) config(opts InstallOptions) (Config, error) {
 	cfg := Config{
 		Data:  in.Paths.Data,
 		Local: local.Default(in.Paths.Data).String(),
@@ -124,22 +127,39 @@ func (in *Installation) config(port int) (Config, error) {
 	if sid, err := local.CurrentUserSID(); err == nil {
 		cfg.AccessSID = sid
 	}
-	if old, err := ReadConfig(in.Paths.ConfigFile()); err == nil {
+	var old Config
+	haveOld := false
+	if read, err := ReadConfig(in.Paths.ConfigFile()); err == nil {
+		old, haveOld = read, true
 		if old.Local != "" {
 			cfg.Local = old.Local
 		}
 		if old.AccessSID != "" {
 			cfg.AccessSID = old.AccessSID
 		}
-		if port == 0 {
+		if opts.Port == 0 {
 			cfg.Listen = old.Listen
-			return cfg, nil
 		}
 	}
-	if port > 0 {
-		cfg.Listen = listenAddress(port)
+	if opts.Port > 0 {
+		cfg.Listen = listenAddress(opts.Port)
 	}
-	return cfg, nil
+	return relyingParty(cfg, opts, old, haveOld), nil
+}
+
+// relyingParty keeps the WebAuthn settings: the ones this install was given, or the earlier
+// installation's when this one names none.
+func relyingParty(cfg Config, opts InstallOptions, old Config, haveOld bool) Config {
+	if opts.RPID != "" {
+		cfg.RPID = opts.RPID
+		cfg.Origins = opts.Origins
+		return cfg
+	}
+	if haveOld {
+		cfg.RPID = old.RPID
+		cfg.Origins = old.Origins
+	}
+	return cfg
 }
 
 func (in *Installation) prepare(bundle string) error {

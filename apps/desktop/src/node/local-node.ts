@@ -1,0 +1,246 @@
+import { spawn } from "node:child_process";
+import { access } from "node:fs/promises";
+import { createServer } from "node:net";
+
+import {
+  type ControlPlaneStatus,
+  controlPlaneError,
+  type ControlPlaneError,
+  type ControlPlaneErrorCode,
+  type ControlPlanePhase,
+} from "./status.js";
+import { socketFetch } from "./socket.js";
+
+/** How long `install` and `start` may take. The first start downloads PostgreSQL. */
+const BRING_UP_MS = 6 * 60_000;
+const STATUS_MS = 30_000;
+
+/** What `appnode status` prints. */
+interface Health {
+  service?: string;
+  local?: string;
+  listen?: string;
+  answers?: boolean;
+}
+
+export interface NodeLog {
+  info(fields: object, message: string): void;
+  warn(fields: object, message: string): void;
+  error(fields: object, message: string): void;
+}
+
+export interface LocalNodeOptions {
+  /** The `appnode` program. */
+  binary: string;
+  /**
+   * When set, the child gets `APPNODE_ROOT` so the install does not replace the service the
+   * person already has. Unset in the packaged app: the desktop and `appnode status` share one node.
+   */
+  root?: string;
+  rpId: string;
+  origins: readonly string[];
+  log?: NodeLog;
+  env?: NodeJS.ProcessEnv;
+}
+
+/**
+ * The node on this Mac (DIW-975). The desktop finds it or installs it, then talks to its local
+ * socket. Quitting the app does not stop the node: a run in progress and the API keep going.
+ */
+export class LocalNode {
+  readonly logger: NodeLog;
+  private readonly options: LocalNodeOptions;
+  private phase: ControlPlanePhase = "stopped";
+  private error: ControlPlaneError | null = null;
+  private url: string | null = null;
+  private socket: string | null = null;
+  private readonly listeners = new Set<(status: ControlPlaneStatus) => void>();
+  private bringing: Promise<void> | null = null;
+
+  constructor(options: LocalNodeOptions) {
+    this.options = options;
+    this.logger = options.log ?? stderrLog();
+  }
+
+  status(): ControlPlaneStatus {
+    const state =
+      this.phase === "ready"
+        ? "ready"
+        : this.phase === "failed"
+          ? "failed"
+          : this.phase === "starting"
+            ? "starting"
+            : "stopped";
+    return {
+      phase: this.phase,
+      components: [{ name: "server", state, restarts: 0, lastError: this.error }],
+      serverUrl: this.url,
+      error: this.error,
+      setupCodeAvailable: false,
+    };
+  }
+
+  /** The loopback URL callers that cannot use the socket dial (`http://127.0.0.1:<port>`). */
+  serverUrl(): string | null {
+    return this.url;
+  }
+
+  /** The Unix socket or named pipe the main process dials. */
+  socketPath(): string | null {
+    return this.socket;
+  }
+
+  /** `fetch` for this Mac's node, or undefined until it is ready. */
+  socketFetch(): typeof fetch | undefined {
+    return this.socket === null ? undefined : socketFetch(this.socket);
+  }
+
+  /** This machine does not type a setup code (the node listens on loopback and the local socket). */
+  setupCode(): null {
+    return null;
+  }
+
+  subscribe(each: (status: ControlPlaneStatus) => void): () => void {
+    this.listeners.add(each);
+    return () => this.listeners.delete(each);
+  }
+
+  /** Finds the node, or installs and starts it. A node that is already answering is left as it is. */
+  start(): Promise<void> {
+    this.bringing ??= this.bringUp().finally(() => {
+      this.bringing = null;
+    });
+    return this.bringing;
+  }
+
+  retry(): Promise<ControlPlaneStatus> {
+    return this.start().then(() => this.status());
+  }
+
+  /**
+   * The app is leaving this Mac's node, or quitting. The service keeps running: a client does
+   * not own it.
+   */
+  stop(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  private async bringUp(): Promise<void> {
+    this.failWith(null);
+    this.setPhase("starting");
+    try {
+      await access(this.options.binary);
+    } catch {
+      this.fail("binary_missing", "the node program is not in the app");
+      return;
+    }
+    let health = await this.run(["status"], STATUS_MS);
+    if (health === null) {
+      this.fail("start_failed", "appnode status did not answer");
+      return;
+    }
+    if (health.service === "not_installed") {
+      const port = await freePort();
+      if (port === null) {
+        this.fail("port_unavailable", "no free port on 127.0.0.1");
+        return;
+      }
+      const args = ["install", "--port", String(port), "--rp-id", this.options.rpId];
+      for (const origin of this.options.origins) args.push("--origin", origin);
+      health = await this.run(args, BRING_UP_MS);
+    } else if (health.answers !== true) {
+      health = await this.run(["start"], BRING_UP_MS);
+    }
+    if (health?.answers !== true || health.local === undefined || health.local === "") {
+      this.fail("start_timeout", "the node did not answer");
+      return;
+    }
+    this.socket = health.local;
+    this.url = health.listen ? `http://${health.listen}` : "http://127.0.0.1";
+    this.error = null;
+    this.setPhase("ready");
+  }
+
+  private fail(code: ControlPlaneErrorCode, detail: string): void {
+    this.logger.error({ code, detail }, "the node did not start");
+    this.failWith(controlPlaneError(code, "server"));
+    this.setPhase("failed");
+  }
+
+  private failWith(error: ControlPlaneError | null): void {
+    this.error = error;
+    if (error !== null) {
+      this.url = null;
+      this.socket = null;
+    }
+  }
+
+  private setPhase(phase: ControlPlanePhase): void {
+    this.phase = phase;
+    const status = this.status();
+    for (const listener of this.listeners) listener(status);
+  }
+
+  private run(args: string[], timeoutMs: number): Promise<Health | null> {
+    return new Promise((resolve) => {
+      const child = spawn(this.options.binary, args, {
+        env: {
+          ...(this.options.env ?? process.env),
+          ...(this.options.root === undefined ? {} : { APPNODE_ROOT: this.options.root }),
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stdout = "";
+      const timer = setTimeout(() => {
+        child.kill();
+        resolve(null);
+      }, timeoutMs);
+      child.stdout?.setEncoding("utf8");
+      child.stdout?.on("data", (chunk: string) => {
+        stdout += chunk;
+      });
+      // Drain stderr so a long install cannot block on a full pipe. The node writes its own log.
+      child.stderr?.resume();
+      child.on("error", () => {
+        clearTimeout(timer);
+        resolve(null);
+      });
+      child.on("close", (code) => {
+        clearTimeout(timer);
+        const health = parseHealth(stdout);
+        resolve(code === 0 ? health : health?.answers === true ? health : null);
+      });
+    });
+  }
+}
+
+function parseHealth(stdout: string): Health | null {
+  try {
+    return JSON.parse(stdout) as Health;
+  } catch {
+    return null;
+  }
+}
+
+function freePort(): Promise<number | null> {
+  return new Promise((resolve) => {
+    const server = createServer();
+    server.once("error", () => resolve(null));
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const port = typeof address === "object" && address !== null ? address.port : null;
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+function stderrLog(): NodeLog {
+  const write = (level: string, fields: object, message: string) => {
+    process.stderr.write(`${JSON.stringify({ level, message, ...fields })}\n`);
+  };
+  return {
+    info: (fields, message) => write("info", fields, message),
+    warn: (fields, message) => write("warn", fields, message),
+    error: (fields, message) => write("error", fields, message),
+  };
+}

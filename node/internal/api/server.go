@@ -18,6 +18,7 @@ import (
 	"node/internal/gen/app/system/v1/systemv1connect"
 	"node/internal/gen/app/usage/v1/usagev1connect"
 	"node/internal/gen/app/workspaces/v1/workspacesv1connect"
+	"node/internal/runs"
 )
 
 // Interceptors are what every method of the node's API runs behind, in order: errors leave as
@@ -55,6 +56,8 @@ type Services struct {
 	Usage      *UsageServer
 	// Runner serves runner enrollment, list, revocation, provider accounts, and the runner channel (DIW-960).
 	Runner *RunnerServer
+	// Runs serves the run routes the desktop page calls (DIW-975).
+	Runs *runs.Service
 }
 
 // Options build the whole API.
@@ -121,9 +124,9 @@ func New(o Options) http.Handler {
 	if o.Services.Runner != nil {
 		o.Services.Runner.Mount(mux, o.Authn, log)
 	}
-	if o.ContractRoutes && o.Services.Auth != nil {
-		mountContractRoutes(mux, o.Services.Auth, log)
-	}
+	// Full desktop JSON contract (DIW-975). Covers Compose's auth subset (DIW-974
+	// ContractRoutes) without registering the same patterns twice.
+	mountContract(mux, o)
 	return Guard(mux, o.Guard, log)
 }
 

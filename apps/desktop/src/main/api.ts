@@ -1,4 +1,4 @@
-import type { ControlPlaneStatus, SetupCodeInfo } from "../control-plane/status.js";
+import type { ControlPlaneStatus, SetupCodeInfo } from "../node/status.js";
 import type {
   AuthStatus,
   AuthenticationResponseJSON,
@@ -55,7 +55,7 @@ export type {
   ControlPlanePhase,
   ControlPlaneStatus,
   SetupCodeInfo,
-} from "../control-plane/status.js";
+} from "../node/status.js";
 
 /**
  * What the preload exposes to the renderer as `window.diwan` (DIW-111 and DIW-113 render it).
