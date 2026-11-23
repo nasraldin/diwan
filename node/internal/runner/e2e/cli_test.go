@@ -3,6 +3,7 @@ package e2e
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -146,6 +147,7 @@ func startAndStop(t *testing.T, pool *pgxpool.Pool, folder, runnerID, token stri
 	exited := make(chan error, 1)
 	go func() { exited <- cmd.Wait() }()
 	until(t, "the runner online", patience, func() bool { return runnerState(t, pool, runnerID) == "online" })
+	checkScanned(t, pool, runnerID)
 	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
 		t.Fatal(err)
 	}
@@ -160,6 +162,27 @@ func startAndStop(t *testing.T, pool *pgxpool.Pool, folder, runnerID, token stri
 	until(t, "the server to see it offline", patience, func() bool { return runnerState(t, pool, runnerID) == "offline" })
 	if strings.Contains(logs.String(), token) {
 		t.Error("the token is in the runner's log")
+	}
+}
+
+// checkScanned expects the server to hold the tools the runner's own scan found on this machine:
+// every tool in the table, installed or not, and Git among them, since the tests need it.
+func checkScanned(t *testing.T, pool *pgxpool.Pool, runnerID string) {
+	t.Helper()
+	var text string
+	if err := pool.QueryRow(t.Context(), `SELECT tools::text FROM runners WHERE id = $1`, runnerID).Scan(&text); err != nil {
+		t.Fatal(err)
+	}
+	var tools []struct{ Name, Status string }
+	if err := json.Unmarshal([]byte(text), &tools); err != nil {
+		t.Fatalf("the runner's tools are %q: %v", text, err)
+	}
+	names := map[string]string{}
+	for _, tool := range tools {
+		names[tool.Name] = tool.Status
+	}
+	if len(tools) != 12 || names["git"] == "" || names["git"] == "missing" {
+		t.Errorf("the runner's tools are %v", tools)
 	}
 }
 
