@@ -154,24 +154,29 @@ func (f *Folder) reuseWorktree(ctx context.Context, registered, path, branch, ma
 		return nil, err
 	}
 	// No index yet: an earlier start stopped between creating the sandbox and writing its files.
-	// Only an untouched folder is filled in; anything else in it is kept and the start refused.
 	if _, err := os.Lstat(filepath.Join(sandbox.GitDir, "index")); errors.Is(err, fs.ErrNotExist) {
-		entries, err := os.ReadDir(path)
-		if err != nil {
-			return nil, err
-		}
-		for _, entry := range entries {
-			if entry.Name() != ".git" {
-				return nil, git.NewUnfinishedSandboxError(path)
-			}
-		}
-		if err := checkOut(ctx, main, sandbox, path); err != nil {
+		if err := fillUnfinished(ctx, main, sandbox, path); err != nil {
 			return nil, err
 		}
 	} else if err != nil {
 		return nil, err
 	}
 	return &Worktree{Path: path, Branch: branch, MainClone: mainClone, Git: sandbox}, nil
+}
+
+// fillUnfinished writes the files of a sandbox an earlier start left without them. Only an
+// untouched folder is filled in; anything else in it is kept and the start refused.
+func fillUnfinished(ctx context.Context, main, sandbox *git.HardenedGit, path string) error {
+	entries, err := os.ReadDir(path)
+	if err != nil {
+		return err
+	}
+	for _, entry := range entries {
+		if entry.Name() != ".git" {
+			return git.NewUnfinishedSandboxError(path)
+		}
+	}
+	return checkOut(ctx, main, sandbox, path)
 }
 
 func (f *Folder) createWorktree(ctx context.Context, spec WorktreeSpec, path, branch, mainClone string, main *git.HardenedGit) (*Worktree, error) {
