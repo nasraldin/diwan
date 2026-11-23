@@ -43,6 +43,7 @@ description = "Synthetic credentials used only as test fixtures"
 regexes = [
   '''(?i)sk-test-[0-9a-z_-]+''',
   '''(?i)sk-diwan-secret-[0-9a-z_-]+''',
+  '''(?i)test-secret-[0-9a-z-]+''',
   '''q1w2e3r4t5y6''',
   '''b2aa3032a1cecd1273bc686ed9fb5eead3acca459a0202ec7b7a458e2e075d3c''',
 ]
