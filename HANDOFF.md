@@ -1,6 +1,6 @@
 # DIW-972 — MCP server generated from the schema
 
-Branch: `feat/DIW-972-mcp`. Do not merge while this file is present.
+Branch: `feat/DIW-972-mcp`. Pull request: https://github.com/nasraldin/diwan/pull/129. Do not merge while this file is present.
 
 ## Done
 
@@ -25,7 +25,7 @@ Acceptance tests: `TestEachExposedToolMapsToOneMethod`, `TestAToolPassesPolicyAs
 
 ## Next
 
-- Open the pull request, then put its link on the changelog line and in the docs/15 status.
+- Pull request: https://github.com/nasraldin/diwan/pull/129. Do not merge.
 - `pnpm verify` was not run: this worktree has no installed JavaScript dependencies.
 - SonarQube: say in the pull request whether `SONAR_PROJECT_KEY` is set. It was not checked from this session.
 - Leave this file until the final commit before merge.

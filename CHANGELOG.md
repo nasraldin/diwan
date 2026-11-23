@@ -13,6 +13,7 @@ Every change people using the app would notice, newest first. The format follows
 #### Command line
 
 - The node binary exposes every API method as a command, with `--json` for scripts, plus offline `status`, `start`, `stop`, `logs` and `doctor` when the node is stopped; sign-in without a browser works with a recovery code ([#111](https://github.com/nasraldin/diwan/pull/111)).
+- An agent can call the node with the same methods as the command line. A method that agent may not use is not offered ([#129](https://github.com/nasraldin/diwan/pull/129)).
 
 #### Desktop app
 
