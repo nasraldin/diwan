@@ -225,11 +225,15 @@ function parseHealth(stdout: string): Health | null {
 function freePort(): Promise<number | null> {
   return new Promise((resolve) => {
     const server = createServer();
-    server.once("error", () => { resolve(null); });
+    server.once("error", () => {
+      resolve(null);
+    });
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
       const port = typeof address === "object" && address !== null ? address.port : null;
-      server.close(() => { resolve(port); });
+      server.close(() => {
+        resolve(port);
+      });
     });
   });
 }
@@ -239,8 +243,14 @@ function stderrLog(): NodeLog {
     process.stderr.write(`${JSON.stringify({ level, message, ...fields })}\n`);
   };
   return {
-    info: (fields, message) => { write("info", fields, message); },
-    warn: (fields, message) => { write("warn", fields, message); },
-    error: (fields, message) => { write("error", fields, message); },
+    info: (fields, message) => {
+      write("info", fields, message);
+    },
+    warn: (fields, message) => {
+      write("warn", fields, message);
+    },
+    error: (fields, message) => {
+      write("error", fields, message);
+    },
   };
 }

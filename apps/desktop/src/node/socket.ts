@@ -79,7 +79,9 @@ function collect(res: IncomingMessage): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     res.on("data", (chunk: Buffer) => chunks.push(chunk));
-    res.on("end", () => { resolve(Buffer.concat(chunks)); });
+    res.on("end", () => {
+      resolve(Buffer.concat(chunks));
+    });
     res.on("error", reject);
   });
 }
@@ -108,7 +110,9 @@ export function localWebSocket(socketPath: string): typeof WebSocket {
       const offered =
         protocols === undefined ? [] : typeof protocols === "string" ? [protocols] : protocols;
       const client = new SocketClient(socketPath, String(url), offered, this);
-      this.close = (code?: number) => { client.close(code ?? 1000); };
+      this.close = (code?: number) => {
+        client.close(code ?? 1000);
+      };
     }
   } as unknown as typeof WebSocket;
 }
@@ -137,9 +141,15 @@ class SocketClient {
     const socket = connect(socketPath);
     this.socket = socket;
     socket.on("connect", () => socket.write(lines.join("\r\n")));
-    socket.on("data", (chunk: Buffer) => { this.onData(chunk); });
-    socket.on("error", () => { this.finish(1006); });
-    socket.on("end", () => { this.finish(1006); });
+    socket.on("data", (chunk: Buffer) => {
+      this.onData(chunk);
+    });
+    socket.on("error", () => {
+      this.finish(1006);
+    });
+    socket.on("end", () => {
+      this.finish(1006);
+    });
   }
 
   close(code: number): void {

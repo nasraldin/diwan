@@ -105,7 +105,9 @@ function uninstallNode(dataDir: string): Promise<void> {
       binary,
       ["uninstall"],
       { env: { ...process.env, APPNODE_ROOT: join(dataDir, "node") } },
-      () => { resolve(); },
+      () => {
+        resolve();
+      },
     );
   });
 }
