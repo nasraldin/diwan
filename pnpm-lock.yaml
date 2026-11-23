@@ -243,8 +243,8 @@ catalogs:
       specifier: 27.2.3
       version: 27.2.3
     i18next-icu:
-      specifier: 2.7.0
-      version: 2.7.0
+      specifier: 2.7.1
+      version: 2.7.1
     intl-messageformat:
       specifier: 12.1.5
       version: 12.1.5
@@ -681,7 +681,7 @@ importers:
         version: 27.2.3(typescript@7.0.2)
       i18next-icu:
         specifier: 'catalog:'
-        version: 2.7.0(intl-messageformat@12.1.5)
+        version: 2.7.1(intl-messageformat@12.1.5)
       intl-messageformat:
         specifier: 'catalog:'
         version: 12.1.5
@@ -3096,8 +3096,8 @@ packages:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
     engines: {node: '>= 14'}
 
-  i18next-icu@2.7.0:
-    resolution: {integrity: sha512-ArIdgwcqHFO+YrFHwLKyINa1yvFnVwaV+1SVI8Mf85TVDRDLR+4FSGPz2WswQUuWqZLge9MqnxM4YWvmYhb+hg==}
+  i18next-icu@2.7.1:
+    resolution: {integrity: sha512-ZzHkpD8bpINOX45GmwG8S+SU08/Tm2Hr7Fa6o55BINgGKNecpj8e99eQn7EHzMw6EwTZD2uoPyI6+gsF7h3g5A==}
     peerDependencies:
       intl-messageformat: '>=10.3.3 <13.0.0'
 
@@ -6525,7 +6525,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  i18next-icu@2.7.0(intl-messageformat@12.1.5):
+  i18next-icu@2.7.1(intl-messageformat@12.1.5):
     dependencies:
       intl-messageformat: 12.1.5
 
