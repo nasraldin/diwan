@@ -35,6 +35,5 @@ Branch: `feat/DIW-974-compose` in `/Users/nasr/Sources/diwan-974-compose`. Base:
 ## Open
 
 - SonarQube: `SONAR_TOKEN` and `SONAR_HOST_URL` are set in the environment, and `sonar-scanner` is installed, but `SONAR_PROJECT_KEY` is unset (the properties file does not store it; CI skips the job until the variable is set). No local scan was run. Say that in the pull request.
-- `golangci-lint` and `govulncheck` run inside `pnpm check:go` via `go run` of pinned modules. If that fetch is blocked, record it; do not skip the failure.
 - The desktop embedded control plane is still the TypeScript server until DIW-975. Temporal in Compose stays a separate service.
 - JFrog package routing was not ready (`jf` not installed). The Go image build already downloaded modules and base images so the image can run. `pnpm install` in this worktree was `--offline --frozen-lockfile`.
