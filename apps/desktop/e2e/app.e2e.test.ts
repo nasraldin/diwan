@@ -139,8 +139,9 @@ describe.skipIf(!supported)("Diwan app on a fresh data folder", () => {
         });
 
         // Nothing starts until the owner picks "On this Mac" (first run A2, docs/17 §3).
+        // Match the node's data folder only: Electron helpers also mention DIWAN_DATA_DIR.
         expect((await getStatus(first.page)).phase).toBe("stopped");
-        expect(await processesMentioning(dataDir)).toEqual([]);
+        expect(await processesMentioning(join(dataDir, "node"))).toEqual([]);
         await first.page.evaluate(() =>
           (globalThis as unknown as AppWindow).diwan.connection.useThisMac(),
         );

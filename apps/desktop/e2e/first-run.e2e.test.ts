@@ -176,13 +176,13 @@ const panel = (page: Page): Locator => page.locator("section.dw-chat-panel");
 const log = (page: Page): Locator => page.getByRole("log");
 
 /**
- * The owner step's Continue, once it is one: until the local control plane has started, the
- * button reads "Starting…" (`firstRun.owner.starting`), and on a loaded machine that takes longer
- * than a click's default 30 s (DIW-1011). The budget is the startup's, as for the later waits.
+ * The owner step's Continue, once it is one: until the node on this Mac has started, the button
+ * reads "Starting…" (`firstRun.owner.starting`) or stays disabled, and on a loaded machine that
+ * takes longer than a click's default 30 s (DIW-1011). The budget is the startup's.
  */
-async function continueOwner(scope: Locator): Promise<void> {
-  const button = scope.getByRole("button", { name: "Continue" });
-  await button.waitFor({ timeout: 150_000 });
+async function continueOwner(scope: Locator, name: string | RegExp = "Continue"): Promise<void> {
+  const button = scope.getByRole("button", { name });
+  await expect(button).toBeEnabled({ timeout: 150_000 });
   await button.click();
 }
 
@@ -525,7 +525,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await panel(page).getByLabel("البريد الإلكتروني").fill(OWNER.email);
     await panel(page).getByLabel("كلمة المرور", { exact: true }).fill(OWNER.password);
     await panel(page).getByLabel("تأكيد كلمة المرور").fill(OWNER.password);
-    await panel(page).getByRole("button", { name: "متابعة" }).click();
+    await continueOwner(panel(page), "متابعة");
     const skip = panel(page).getByRole("button", { name: "ليس الآن" });
     await skip.waitFor({ timeout: 150_000 });
     await skip.click();

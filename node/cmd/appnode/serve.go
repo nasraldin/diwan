@@ -86,6 +86,7 @@ func serve(ctx context.Context, cfg service.Config) error {
 	}
 	listeners, err := openListeners(ctx, cfg)
 	if err != nil {
+		logger.Error("the local endpoint could not be opened", "error", err, "local", cfg.Local)
 		return err
 	}
 	defer closeListeners(listeners)
@@ -100,6 +101,7 @@ func serve(ctx context.Context, cfg service.Config) error {
 		Log:      logger,
 	})
 	if err != nil {
+		logger.Error("the API could not be assembled", "error", err)
 		return err
 	}
 	defer built.Close()

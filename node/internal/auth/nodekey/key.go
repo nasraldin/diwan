@@ -20,8 +20,9 @@ const (
 )
 
 // Open returns the node's secret key, creating it the first time. The OS keychain holds it
-// where there is one; Windows, and a machine whose keychain cannot be opened, use the file
-// store inside dataDir (the data folder is owner-only).
+// where there is one; Windows, and a machine whose keychain cannot be opened or written (a
+// Linux systemd user unit with no unlocked Secret Service session), use the file store inside
+// dataDir (the data folder is owner-only).
 func Open(dataDir string) ([]byte, error) {
 	store, err := openStore(dataDir)
 	if err != nil {
@@ -29,6 +30,13 @@ func Open(dataDir string) ([]byte, error) {
 	}
 	ctx := context.Background()
 	stored, ok, err := store.Get(ctx, account)
+	if err != nil && store.Kind() == keystore.Keychain {
+		store, err = keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
+		if err != nil {
+			return nil, err
+		}
+		stored, ok, err = store.Get(ctx, account)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("nodekey: reading the secret key: %w", err)
 	}
@@ -39,8 +47,19 @@ func Open(dataDir string) ([]byte, error) {
 	if _, err := rand.Read(buf); err != nil {
 		return nil, err
 	}
-	if err := store.Set(ctx, account, base64.StdEncoding.EncodeToString(buf)); err != nil {
-		return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
+	encoded := base64.StdEncoding.EncodeToString(buf)
+	if err := store.Set(ctx, account, encoded); err != nil {
+		if store.Kind() != keystore.Keychain {
+			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
+		}
+		// systemd --user often has no unlocked Secret Service; the data folder is owner-only.
+		fileStore, fileErr := keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
+		if fileErr != nil {
+			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
+		}
+		if err := fileStore.Set(ctx, account, encoded); err != nil {
+			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
+		}
 	}
 	return buf, nil
 }

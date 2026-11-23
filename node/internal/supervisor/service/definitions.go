@@ -64,6 +64,8 @@ Restart=on-failure
 RestartSec=2
 KillMode=process
 TimeoutStopSec=90
+StandardOutput=append:` + def.OutputLog + `
+StandardError=append:` + def.OutputLog + `
 
 [Install]
 WantedBy=default.target
