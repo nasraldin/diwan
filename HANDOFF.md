@@ -4,6 +4,8 @@ Branch: `feat/DIW-974-compose` in `/Users/nasr/Sources/diwan-974-compose`. Base:
 
 ## Done
 
+Pull request: https://github.com/nasraldin/diwan/pull/130.
+
 - Compose still has the DIW-115 topology (Postgres, Temporal, backup, restore, secrets). The `server` service builds `diwan-server` from `deploy/server/Dockerfile`, which compiles `node/cmd/appnode` (Go 1.27.4, `CGO_ENABLED=0`) onto `debian:trixie-slim` and runs as uid 10001.
 - The entrypoint still builds `DATABASE_URL` from the password file (`sslmode=disable` on the internal network) and execs `appnode serve --external`. That mode does not start embedded Postgres and does not set `TEMPORAL_ADDRESS`.
 - While there is no owner, stderr gets `diwan-server: setup code XXXX-XXXX-XXXX (valid until …)` after the port is open. A database error that repeats the URL, the password or the secret key is replaced before it reaches stderr.
@@ -22,8 +24,9 @@ Branch: `feat/DIW-974-compose` in `/Users/nasr/Sources/diwan-974-compose`. Base:
 
 ## Next
 
-- Open the pull request against `main`. Do not merge. A second commit adds the pull request link to the Unreleased changelog line and the PR number to the DIW-974 row in `docs/15-roadmap-and-tasks.md`.
+- Pull request: https://github.com/nasraldin/diwan/pull/130 (open, not merged). The follow-up commit adds the changelog link. `docs/15` already names PR #130.
 - Leave this file on the branch. The last commit before merge removes it (`chore(DIW-974): remove HANDOFF.md before merge`).
+- Sonar was not scanned locally because `SONAR_PROJECT_KEY` is unset. Watch the CI Sonar job if it runs.
 
 ## Decisions
 
