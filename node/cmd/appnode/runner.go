@@ -12,6 +12,7 @@ import (
 
 	"node/internal/runner"
 	"node/internal/runner/keystore"
+	"node/internal/runner/scan"
 )
 
 // stopTimeout is how long a stopping runner waits for its runs to checkpoint.
@@ -77,6 +78,7 @@ func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 	}
 	daemon, err := runner.Start(ctx, runner.Options{
 		Version: version, Home: *homeFolder, MaxConcurrency: *concurrency,
+		Scan:   scan.Scanner(scan.Options{}),
 		Logger: slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: logLevel})),
 	})
 	if err != nil {

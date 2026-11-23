@@ -1,5 +1,6 @@
 // Package program runs an external program without a shell and collects its output. The runner
-// uses it for the operating system's key store tool and for Tailscale's command-line tool.
+// uses it for the operating system's key store tool, Tailscale's command-line tool, the tool scan
+// and Git (through the git package).
 package program
 
 import (
@@ -27,6 +28,11 @@ type Options struct {
 	// MaxOutput is the most each output stream may hold before the program counts as failed;
 	// DefaultMaxOutput when zero.
 	MaxOutput int
+	// Dir is the folder the program runs in; this process's own when empty.
+	Dir string
+	// Env is the program's whole environment ("KEY=value"). When nil the program gets this
+	// process's own; an empty, non-nil list gives it none.
+	Env []string
 }
 
 // Result is what a program did. Run never returns an error for a non-zero exit, a program that
@@ -58,6 +64,8 @@ func Run(ctx context.Context, command string, args []string, opts Options) Resul
 	cmd := exec.CommandContext(ctx, command)
 	cmd.Args = append(cmd.Args, args...)
 	cmd.Stdin = strings.NewReader(opts.Input)
+	cmd.Dir = opts.Dir
+	cmd.Env = opts.Env
 	stdout, stderr := &capped{limit: limit}, &capped{limit: limit}
 	cmd.Stdout, cmd.Stderr = stdout, stderr
 	// A program that ignores the end of its input or output must not outlive the wait.

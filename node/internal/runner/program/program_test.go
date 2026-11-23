@@ -1,6 +1,7 @@
 package program
 
 import (
+	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
@@ -42,5 +43,26 @@ func TestRunFailsAProgramThatPrintsPastItsLimit(t *testing.T) {
 	r := Run(t.Context(), "sh", []string{"-c", "yes"}, Options{MaxOutput: 1024, Timeout: 5 * time.Second})
 	if r.Code == 0 || len(r.Stdout) > 1024 {
 		t.Fatalf("unexpected result: code %d, %d bytes", r.Code, len(r.Stdout))
+	}
+}
+
+func TestRunGivesTheProgramTheFolderAndEnvironmentItIsTold(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses sh")
+	}
+	t.Setenv("RUNNER_PROGRAM_TEST_OWN", "own")
+	dir := t.TempDir()
+	r := Run(t.Context(), "sh", []string{"-c", `pwd -P; echo "${RUNNER_PROGRAM_TEST_OWN:-none} $ONLY"`}, Options{Dir: dir, Env: []string{"ONLY=given"}})
+	real, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := real + "\nnone given\n"; r.Stdout != want {
+		t.Fatalf("got %q, want %q", r.Stdout, want)
+	}
+	// Without Env the program gets this process's own.
+	r = Run(t.Context(), "sh", []string{"-c", `echo "$RUNNER_PROGRAM_TEST_OWN"`}, Options{})
+	if r.Stdout != "own\n" {
+		t.Fatalf("got %q", r.Stdout)
 	}
 }
