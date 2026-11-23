@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/shirou/gopsutil/v4 v4.26.10
-	github.com/ulikunitz/xz v0.5.15
+	github.com/ulikunitz/xz v0.5.17
 	go.temporal.io/api v1.63.5
 	go.temporal.io/sdk v1.50.0
 	go.temporal.io/server v1.32.2
