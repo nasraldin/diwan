@@ -124,9 +124,15 @@ func New(o Options) http.Handler {
 	if o.Services.Runner != nil {
 		o.Services.Runner.Mount(mux, o.Authn, log)
 	}
-	// Full desktop JSON contract (DIW-975). Covers Compose's auth subset (DIW-974
-	// ContractRoutes) without registering the same patterns twice.
-	mountContract(mux, o)
+	// Compose (DIW-974) opts into the auth subset. The desktop on this Mac (DIW-975)
+	// mounts the full JSON contract the client already speaks.
+	if o.ContractRoutes {
+		if o.Services.Auth != nil {
+			mountContractRoutes(mux, o.Services.Auth, log)
+		}
+	} else {
+		mountContract(mux, o)
+	}
 	return Guard(mux, o.Guard, log)
 }
 

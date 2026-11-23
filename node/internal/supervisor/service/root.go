@@ -44,10 +44,6 @@ func unitName() string {
 	return Name
 }
 
-// serviceAccount is the Windows virtual account of unitName. It matches Account when the
-// install is the real one.
-func serviceAccount() string { return `NT SERVICE\` + unitName() }
-
 // isolatedPaths is the installation under APPNODE_ROOT. ok is false when that variable is unset.
 func isolatedPaths() (Paths, bool) {
 	root := isolateRoot()

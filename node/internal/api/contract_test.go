@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -24,11 +25,16 @@ func TestCreateOwnerOverHTTPNeedsNoSetupCode(t *testing.T) {
 		"credential": null,
 		"setupCode": null
 	}`
-	response, err := n.http.Post(n.url+"/v1/owner", "application/json", strings.NewReader(body))
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, n.url+"/v1/owner", strings.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer response.Body.Close()
+	req.Header.Set("Content-Type", "application/json")
+	response, err := n.http.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
 	raw, _ := io.ReadAll(response.Body)
 	if response.StatusCode != http.StatusCreated {
 		t.Fatalf("create status %d: %s", response.StatusCode, raw)
@@ -63,11 +69,15 @@ func TestCreateOwnerOverHTTPNeedsNoSetupCode(t *testing.T) {
 
 func getJSON(t *testing.T, client *http.Client, url string) map[string]any {
 	t.Helper()
-	response, err := client.Get(url)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer response.Body.Close()
+	response, err := client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
 	var body map[string]any
 	if err := json.NewDecoder(response.Body).Decode(&body); err != nil {
 		t.Fatal(err)

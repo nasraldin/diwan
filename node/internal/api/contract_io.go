@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"net/http"
 	"strconv"
 	"time"
@@ -182,7 +183,9 @@ func (h *contract) writeMessage(w http.ResponseWriter, r *http.Request, status i
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
-	_, _ = w.Write(raw)
+	if err := json.NewEncoder(w).Encode(json.RawMessage(raw)); err != nil {
+		h.log.Debug("contract write failed", "error", err)
+	}
 }
 
 func (h *contract) fail(w http.ResponseWriter, r *http.Request, err error) {
@@ -267,7 +270,7 @@ func eventQuery(r *http.Request) *eventsv1.ListEventsRequest {
 	if after > 0 {
 		req.After = after
 	}
-	if limit > 0 {
+	if limit > 0 && limit <= math.MaxInt32 {
 		n := int32(limit)
 		req.Limit = &n
 	}

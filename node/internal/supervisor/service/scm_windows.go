@@ -20,6 +20,10 @@ import (
 // an administrator, and SYSTEM is far more than the node needs).
 const Account = `NT SERVICE\` + Name
 
+// serviceAccount is the Windows virtual account of unitName. It matches Account when the
+// install is the real one.
+func serviceAccount() string { return `NT SERVICE\` + unitName() }
+
 // systemPaths: the program in %ProgramFiles%\<Name>, the data in %ProgramData%\<Name>\data.
 func systemPaths() (Paths, error) {
 	if paths, ok := isolatedPaths(); ok {
