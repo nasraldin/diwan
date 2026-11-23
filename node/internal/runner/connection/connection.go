@@ -478,27 +478,10 @@ func (c *Connection) encode(message any) ([]byte, error) {
 	var out bytes.Buffer
 	encoder := json.NewEncoder(&out)
 	encoder.SetEscapeHTML(false)
-	if err := encoder.Encode(redactAll(value, c.opts.Redact)); err != nil {
+	if err := encoder.Encode(redact.Value(value, c.opts.Redact)); err != nil {
 		return nil, err
 	}
 	return bytes.TrimSuffix(out.Bytes(), []byte("\n")), nil
-}
-
-// redactAll is value with every string inside it passed through redact.
-func redactAll(value any, redact func(string) string) any {
-	switch v := value.(type) {
-	case string:
-		return redact(v)
-	case []any:
-		for i, item := range v {
-			v[i] = redactAll(item, redact)
-		}
-	case map[string]any:
-		for key, item := range v {
-			v[key] = redactAll(item, redact)
-		}
-	}
-	return value
 }
 
 // flush sends the next batch of every run that has durable, unacked events and none in flight.

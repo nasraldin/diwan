@@ -2,10 +2,13 @@ package redact
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
+	"reflect"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -64,5 +67,98 @@ func TestWithoutARedactFunctionTheHandlerIsUnchanged(t *testing.T) {
 	inner := slog.NewJSONHandler(&bytes.Buffer{}, nil)
 	if NewHandler(inner, nil) != slog.Handler(inner) {
 		t.Error("a nil redact function wrapped the handler")
+	}
+}
+
+// redact.test.ts "Redactor".
+func TestRedactor(t *testing.T) {
+	const key = "sk-ant-api03-very-secret-value"
+
+	t.Run("removes secret values from text and from every string in a payload", func(t *testing.T) {
+		redactor := NewRedactor([]string{key})
+		if got, want := redactor.Text("using "+key+" now"), "using "+Redacted+" now"; got != want {
+			t.Errorf("text: got %q, want %q", got, want)
+		}
+		payload := map[string]any{
+			"type":    "command",
+			"payload": map[string]any{"command": `curl -H "x-api-key: ` + key + `"`, "exitCode": json.Number("0"), "args": []any{key, 1.5, nil, true}},
+		}
+		got := redactor.Value(payload)
+		want := map[string]any{
+			"type":    "command",
+			"payload": map[string]any{"command": `curl -H "x-api-key: ` + Redacted + `"`, "exitCode": json.Number("0"), "args": []any{Redacted, 1.5, nil, true}},
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("value: got %v, want %v", got, want)
+		}
+	})
+
+	t.Run("replaces a longer secret before one it contains, and ignores short values", func(t *testing.T) {
+		redactor := NewRedactor([]string{"abcdefgh", "abcdefgh-ijkl", "abc"})
+		if got, want := redactor.Text("abcdefgh-ijkl abcdefgh abc"), Redacted+" "+Redacted+" abc"; got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	})
+
+	t.Run("counts characters, not bytes, and never searches its own replacement", func(t *testing.T) {
+		// Seven letters of two bytes each is not a secret; "redacted" is one, and the marker
+		// it is replaced with must not be altered by it.
+		if got := NewRedactor([]string{"ملفاتهم"}).Text("ملفاتهم"); got != "ملفاتهم" {
+			t.Errorf("a short Arabic value was redacted: %q", got)
+		}
+		if got, want := NewRedactor([]string{"redacted", "other-secret"}).Text("other-secret and redacted"), Redacted+" and "+Redacted; got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	})
+
+	t.Run("hides nothing when it holds no secret", func(t *testing.T) {
+		if got := NewRedactor(nil).Text("plain text"); got != "plain text" {
+			t.Errorf("got %q", got)
+		}
+	})
+}
+
+func TestSecretRegistry(t *testing.T) {
+	var registry SecretRegistry
+	if got := registry.Text("nothing added: provider-token-0001"); got != "nothing added: provider-token-0001" {
+		t.Fatalf("an empty registry changed the text: %q", got)
+	}
+	registry.Add("provider-token-0001")
+	registry.Add("provider-token-0001")
+	registry.Add("short")
+	registry.Add("provider-token-0001-and-more")
+	if got, want := registry.Text("a provider-token-0001 b provider-token-0001-and-more short"), "a "+Redacted+" b "+Redacted+" short"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+	// A secret added while others read: every read sees a whole redactor, and the race detector
+	// sees no unsynchronised access.
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			registry.Add(fmt.Sprintf("concurrent-secret-%d", i))
+		}()
+		go func() {
+			defer wg.Done()
+			_ = registry.Text("concurrent-secret-0 provider-token-0001")
+		}()
+	}
+	wg.Wait()
+	for i := range 8 {
+		if got := registry.Text(fmt.Sprintf("concurrent-secret-%d", i)); got != Redacted {
+			t.Errorf("secret %d was not added: %q", i, got)
+		}
+	}
+}
+
+func TestTheRegistryRedactsTheLog(t *testing.T) {
+	var registry SecretRegistry
+	registry.Add(leaked)
+	var buffer bytes.Buffer
+	log := Logger(slog.New(slog.NewJSONHandler(&buffer, nil)), registry.Text)
+	log.Info("started with "+leaked, "err", errors.New("failed "+leaked))
+	if strings.Contains(buffer.String(), leaked) {
+		t.Fatalf("the log holds the secret: %s", buffer.String())
 	}
 }
