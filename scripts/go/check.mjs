@@ -75,15 +75,29 @@ function main() {
   if (problem) fail("Go version", module, problem);
 
   console.log("go check: build");
-  if (go(["build", "./..."], { cwd: module }).status !== 0) fail("build", module);
-
-  console.log("go check: build for every system");
   const list = go(["list", "-f", '{{if eq .Name "main"}}{{.ImportPath}}{{end}}', "./..."], {
     capture: true,
     cwd: module,
   });
-  if (list.status !== 0) fail("build for every system", module);
+  if (list.status !== 0) fail("build", module);
   const programs = list.stdout.split("\n").filter(Boolean);
+  // DIW-1013: never write into the module folder. A lone main package would otherwise
+  // leave its executable next to the source (`fixture` under scripts/go/fixtures/).
+  // Library-only modules still need `go build ./...` (no -o); that path writes nothing.
+  if (programs.length > 0) {
+    const hostOut = mkdtempSync(join(tmpdir(), "go-check-host-"));
+    try {
+      if (go(["build", "-o", hostOut + "/", "./..."], { cwd: module }).status !== 0) {
+        fail("build", module);
+      }
+    } finally {
+      rmSync(hostOut, { recursive: true, force: true });
+    }
+  } else if (go(["build", "./..."], { cwd: module }).status !== 0) {
+    fail("build", module);
+  }
+
+  console.log("go check: build for every system");
   if (programs.length > 0) {
     const out = mkdtempSync(join(tmpdir(), "go-check-"));
     try {
@@ -108,8 +122,11 @@ function main() {
     fail("lint", module);
   }
 
+  // 30m budget: under -race, argon2-heavy auth packages can exceed Go's default 10m
+  // package timeout on a loaded CI runner (DIW-1011; seen on PR #106 as
+  // "Test killed with quit: ran too long (11m0s)" in node/internal/auth).
   console.log("go check: tests (race detector)");
-  if (go(["test", "-race", "-count=1", "./..."], { cwd: module }).status !== 0) {
+  if (go(["test", "-race", "-count=1", "-timeout", "30m", "./..."], { cwd: module }).status !== 0) {
     fail("tests", module);
   }
 

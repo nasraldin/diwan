@@ -12,6 +12,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	_ "node/internal/gen/app/options/v1"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -224,7 +225,7 @@ var File_app_system_v1_system_proto protoreflect.FileDescriptor
 
 const file_app_system_v1_system_proto_rawDesc = "" +
 	"\n" +
-	"\x1aapp/system/v1/system.proto\x12\rapp.system.v1\x1a\x1bbuf/validate/validate.proto\"\x12\n" +
+	"\x1aapp/system/v1/system.proto\x12\rapp.system.v1\x1a\x1bapp/options/v1/access.proto\x1a\x1bbuf/validate/validate.proto\"\x12\n" +
 	"\x10GetHealthRequest\"\xbf\x01\n" +
 	"\x11GetHealthResponse\x12?\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1b.app.system.v1.HealthStatusB\n" +
@@ -239,9 +240,9 @@ const file_app_system_v1_system_proto_rawDesc = "" +
 	"\rDatabaseState\x12\x1e\n" +
 	"\x1aDATABASE_STATE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11DATABASE_STATE_UP\x10\x01\x12\x17\n" +
-	"\x13DATABASE_STATE_DOWN\x10\x022d\n" +
-	"\rSystemService\x12S\n" +
-	"\tGetHealth\x12\x1f.app.system.v1.GetHealthRequest\x1a .app.system.v1.GetHealthResponse\"\x03\x90\x02\x01B*Z(node/internal/gen/app/system/v1;systemv1b\x06proto3"
+	"\x13DATABASE_STATE_DOWN\x10\x022j\n" +
+	"\rSystemService\x12Y\n" +
+	"\tGetHealth\x12\x1f.app.system.v1.GetHealthRequest\x1a .app.system.v1.GetHealthResponse\"\t\xca\xf3\x18\x02\b\x01\x90\x02\x01B*Z(node/internal/gen/app/system/v1;systemv1b\x06proto3"
 
 var (
 	file_app_system_v1_system_proto_rawDescOnce sync.Once

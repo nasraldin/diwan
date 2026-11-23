@@ -1,0 +1,76 @@
+// The event log (DIW-959): apps/server/src/routes/events.ts, `GET /v1/events` and the stream that
+// `GET /v1/events/stream` serves over a WebSocket today, here a Connect server stream (ADR-0025
+// point 4; DIW-950 kept the stream on Connect for every client).
+syntax = "proto3";
+
+package app.events.v1;
+
+import "app/domain/v1/domain_events.proto";
+import "app/options/v1/access.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/events/v1;eventsv1";
+
+service EventService {
+  // Events after `after`, oldest first: for clients that cannot keep a stream open (iOS in the
+  // background). `after` past the end of the log (the database was restored or reset) is refused
+  // with cursor_ahead: read again from 0.
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  // Every event after `after` in order, then one `caught_up`, then each new event as it is
+  // written, with a `heartbeat` while the log is quiet, so a client can tell a silent stream from
+  // a dead one and reconnect (DIW-950). A client that loses the stream calls again with the last
+  // seq it received and misses nothing, and receives nothing twice. `after` past the end of the
+  // log is refused with cursor_ahead before anything is sent. The stream ends with unauthorized
+  // when its session ends (signed out, revoked, expired, its device revoked) and with
+  // session_locked when the session idles past its lock; it rechecks at every heartbeat.
+  rpc StreamEvents(StreamEventsRequest) returns (stream StreamEventsResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+}
+
+message ListEventsRequest {
+  // The last seq the client has seen; 0 for the start of the log.
+  int64 after = 1 [(buf.validate.field).int64 = {gte: 0}];
+  // At most this many events; 100 when unset.
+  optional int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 500
+  }];
+}
+
+// A page of the event log, oldest first (packages/contracts EventPage).
+message ListEventsResponse {
+  repeated app.domain.v1.DomainEvent events = 1;
+  // The seq of the last event in this page, or `after` when it is empty: pass it as `after` next.
+  int64 last_seq = 2 [(buf.validate.field).int64 = {gte: 0}];
+  // More events follow: read again straight away.
+  bool has_more = 3;
+}
+
+message StreamEventsRequest {
+  // The last seq the client has received; 0 for the start of the log.
+  int64 after = 1 [(buf.validate.field).int64 = {gte: 0}];
+}
+
+// One message of the stream (packages/contracts EventStreamFrame, plus the heartbeat).
+message StreamEventsResponse {
+  oneof frame {
+    option (buf.validate.oneof).required = true;
+    app.domain.v1.DomainEvent event = 1;
+    CaughtUp caught_up = 2;
+    Heartbeat heartbeat = 3;
+  }
+}
+
+// Every event up to `last_seq` has been sent; what follows is live.
+message CaughtUp {
+  int64 last_seq = 1 [(buf.validate.field).int64 = {gte: 0}];
+}
+
+// Sent while the log is quiet. `last_seq` is the last seq this stream has sent.
+message Heartbeat {
+  int64 last_seq = 1 [(buf.validate.field).int64 = {gte: 0}];
+}

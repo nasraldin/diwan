@@ -1,0 +1,113 @@
+// People in the installation and their roles (DIW-958; ADR-0032), served by node/internal/auth.
+syntax = "proto3";
+
+package app.people.v1;
+
+import "app/auth/v1/auth.proto";
+import "app/options/v1/access.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/people/v1;peoplev1";
+
+service PeopleService {
+  // Invites an address with a role; an Owner or Admin only.
+  rpc Invite(InviteRequest) returns (InviteResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  // The invited person joins with the invitation's token and signs their device in.
+  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse) {
+    option (app.options.v1.access) = {
+      kind: ACCESS_KIND_PUBLIC
+      rate_limited: true
+    };
+  }
+  // Gives a person another role.
+  rpc ChangeRole(ChangeRoleRequest) returns (ChangeRoleResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  // Removes a person: their devices are revoked and their sessions end.
+  rpc RemovePerson(RemovePersonRequest) returns (RemovePersonResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+}
+
+message Person {
+  string id = 1 [(buf.validate.field).string = {uuid: true}];
+  string full_name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string preferred_name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string email = 4 [(buf.validate.field).string = {
+    email: true
+    max_len: 320
+  }];
+  string role = 5 [(buf.validate.field).string = {
+    in: ["owner", "admin", "member", "viewer"]
+  }];
+}
+
+message InviteRequest {
+  string email = 1 [(buf.validate.field).string = {
+    email: true
+    max_len: 320
+  }];
+  string role = 2 [(buf.validate.field).string = {
+    in: ["owner", "admin", "member", "viewer"]
+  }];
+}
+
+message InviteResponse {
+  string invitation_id = 1 [(buf.validate.field).string = {uuid: true}];
+  // Shown once: the link the invited person opens carries it.
+  string token = 2 [(buf.validate.field).string = {
+    min_len: 16
+    max_len: 200
+  }];
+  string expires_at = 3 [(buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}];
+}
+
+message AcceptInvitationRequest {
+  string token = 1 [(buf.validate.field).string = {
+    min_len: 16
+    max_len: 200
+  }];
+  string full_name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string preferred_name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string password = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 1024
+  }];
+  app.auth.v1.DeviceInfo device = 5 [(buf.validate.field).required = true];
+}
+
+message AcceptInvitationResponse {
+  Person person = 1;
+  app.auth.v1.SignIn sign_in = 2;
+}
+
+message ChangeRoleRequest {
+  string person_id = 1 [(buf.validate.field).string = {uuid: true}];
+  string role = 2 [(buf.validate.field).string = {
+    in: ["owner", "admin", "member", "viewer"]
+  }];
+}
+
+message ChangeRoleResponse {
+  Person person = 1;
+}
+
+message RemovePersonRequest {
+  string person_id = 1 [(buf.validate.field).string = {uuid: true}];
+}
+
+message RemovePersonResponse {}

@@ -1,4 +1,3 @@
-// Package runs holds tasks' runs: their states, transitions and checkpoints.
-//
-// It is empty until the task that ports it, in docs/superpowers/plans/2026-11-21-go-node-migration.md.
+// Package runs keeps a run's row in step with its events, and asks its machine to start, pause,
+// stop and continue it (docs/04 §3.2, docs/03 §2.4).
 package runs

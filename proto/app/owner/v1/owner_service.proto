@@ -1,0 +1,46 @@
+// The owner profile (DIW-966; apps/server/src/routes/owner.ts getOwner and updateOwner): the first
+// account's name, address, passkeys, time zone, working hours and update preference. Only the
+// first account reads or changes it: the Owner contract keeps its meaning (ADR-0032).
+syntax = "proto3";
+
+package app.owner.v1;
+
+import "app/domain/v1/owner.proto";
+import "app/domain/v1/primitives.proto";
+import "app/options/v1/access.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/owner/v1;ownerv1";
+
+service OwnerService {
+  rpc GetOwner(GetOwnerRequest) returns (GetOwnerResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  // First run B2 and later Settings: only the fields sent change, at least one is needed.
+  // Publishes owner.updated.
+  rpc UpdateOwner(UpdateOwnerRequest) returns (UpdateOwnerResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+}
+
+message GetOwnerRequest {}
+
+message GetOwnerResponse {
+  app.domain.v1.Owner owner = 1;
+}
+
+message UpdateOwnerRequest {
+  // An IANA time zone (checked against the time zone database).
+  optional string timezone = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  app.domain.v1.WeeklyWindow working_hours = 2;
+  optional string update_preference = 3 [(buf.validate.field).string = {
+    in: ["needs_me_only", "balanced", "everything"]
+  }];
+}
+
+message UpdateOwnerResponse {
+  app.domain.v1.Owner owner = 1;
+}

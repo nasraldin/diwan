@@ -3,7 +3,15 @@
 // The fixtures need Go and the network (the pinned tools and the vulnerability database).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  cpSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -21,6 +29,17 @@ function check(module, env = {}) {
     env: { ...process.env, ...env },
   });
   return { status: result.status, output: `${result.stdout}\n${result.stderr}` };
+}
+
+/** Sorted relative paths under `dir` (files only), for before/after tree compares. */
+function filesUnder(dir, prefix = "") {
+  const names = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) names.push(...filesUnder(join(dir, entry.name), rel));
+    else if (entry.isFile()) names.push(rel);
+  }
+  return names.sort();
 }
 
 describe("goVersionProblem", () => {
@@ -83,6 +102,22 @@ describe("pnpm check:go", () => {
     assert.equal(status, 1, output);
     assert.match(output, /errcheck/);
     assert.match(output, /go check failed: lint/);
+  });
+
+  it("does not leave a binary in a single-main module after the build step (DIW-1013)", () => {
+    // The lint-error fixture is one main package: without -o, `go build ./...` would write
+    // `fixture` next to main.go and leave it untracked when pnpm test:tools runs the check.
+    const module = mkdtempSync(join(tmpdir(), "go-check-tree-"));
+    try {
+      cpSync(join(here, "fixtures", "lint-error"), module, { recursive: true });
+      const before = filesUnder(module);
+      const { status, output } = check(module);
+      assert.equal(status, 1, output);
+      assert.match(output, /go check failed: lint/);
+      assert.deepEqual(filesUnder(module), before);
+    } finally {
+      rmSync(module, { recursive: true, force: true });
+    }
   });
 
   it("fails at the test step on a failing test", () => {

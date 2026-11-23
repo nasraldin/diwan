@@ -1,0 +1,130 @@
+// Usage (DIW-966; apps/server/src/routes/usage.ts, S08): tokens and cost in the owner's day, by
+// provider account, with the runs that cost the most. An Owner or Admin reads it (ADR-0032:
+// costs are the installation's). Figures come from usage_records; sums are kept exact on the
+// node and a sum past 2^53 − 1 is sent at that cap with `capped`.
+syntax = "proto3";
+
+package app.usage.v1;
+
+import "app/domain/v1/provider_account.proto";
+import "app/options/v1/access.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/usage/v1;usagev1";
+
+service UsageService {
+  // Fetched by the desktop on its own (Home's rail), so like the TypeScript route it does not
+  // count as the owner's activity for the idle lock.
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+}
+
+message GetUsageRequest {
+  // The period; only "today" so far (more come with DIW-507).
+  optional string period = 1 [(buf.validate.field).string = {
+    in: ["today"]
+  }];
+}
+
+// Usage summed over some usage records. exact_cost_usd was billed by price (an API key),
+// estimated_cost_usd is a subscription's cost-equivalent, unpriced_tokens have no known price.
+message UsageTotals {
+  double input_tokens = 1 [(buf.validate.field).double = {gte: 0}];
+  double output_tokens = 2 [(buf.validate.field).double = {gte: 0}];
+  double cache_tokens = 3 [(buf.validate.field).double = {gte: 0}];
+  double exact_cost_usd = 4 [(buf.validate.field).double = {gte: 0}];
+  double estimated_cost_usd = 5 [(buf.validate.field).double = {gte: 0}];
+  double unpriced_tokens = 6 [(buf.validate.field).double = {gte: 0}];
+  // A sum passed 2^53 − 1 and is shown at that cap: a lower bound.
+  bool capped = 7;
+}
+
+// What is left of a subscription's learned limit: the share of `limit` not used in `window`.
+message UsageRemaining {
+  string window = 1 [(buf.validate.field).string = {pattern: "^[1-9]\\d*[mhd]$"}];
+  double limit = 2 [(buf.validate.field).double = {gte: 0}];
+  string unit = 3 [(buf.validate.field).string = {
+    in: ["tokens", "requests", "usd"]
+  }];
+  double confidence = 4 [(buf.validate.field).double = {
+    gte: 0
+    lte: 1
+  }];
+  double fraction_left = 5 [(buf.validate.field).double = {
+    gte: 0
+    lte: 1
+  }];
+}
+
+// The account's latest limit in the period.
+message LastLimit {
+  string at = 1 [(buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}];
+  // Unset when the provider gave no time.
+  optional string reset_at = 2 [(buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}];
+}
+
+message UsageAccount {
+  app.domain.v1.ProviderAccount account = 1;
+  // api, subscription, or unknown (a signed-in CLI with no usage yet).
+  string billing = 2 [(buf.validate.field).string = {
+    in: ["api", "subscription", "unknown"]
+  }];
+  UsageTotals usage = 3;
+  // Runs with usage on this account in the period.
+  int32 run_count = 4 [(buf.validate.field).int32 = {gte: 0}];
+  // Limits this account has reached, ever.
+  int32 limit_events = 5 [(buf.validate.field).int32 = {gte: 0}];
+  // Unset when none in the period.
+  LastLimit last_limit = 6;
+  // Subscriptions only, from a learned limit; unset when none is learned yet.
+  UsageRemaining remaining = 7;
+}
+
+message UsageRun {
+  string run_id = 1 [(buf.validate.field).string = {uuid: true}];
+  string task_key = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 1048576
+  }];
+  string title = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 1048576
+  }];
+  string adapter = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 1048576
+  }];
+  string provider_account_id = 5 [(buf.validate.field).string = {uuid: true}];
+  string state = 6 [(buf.validate.field).string = {
+    in: ["queued", "starting", "running", "waiting", "paused", "rate_limited", "handed_off", "succeeded", "failed", "cancelled"]
+  }];
+  UsageTotals usage = 7;
+}
+
+message GetUsageResponse {
+  UsageSummary summary = 1;
+}
+
+// The Usage view for one period: a day is the owner's calendar day in their time zone.
+message UsageSummary {
+  string period = 1 [(buf.validate.field).string = {
+    in: ["today"]
+  }];
+  // Start of the period (inclusive).
+  string from = 2 [(buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}];
+  // End of the period (exclusive); the next period starts here.
+  string to = 3 [(buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}];
+  string time_zone = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  // When the node made this summary.
+  string as_of = 5 [(buf.validate.field).string = {pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}];
+  UsageTotals totals = 6;
+  repeated UsageAccount accounts = 7;
+  // The 20 runs that cost the most, then by tokens.
+  repeated UsageRun runs = 8 [(buf.validate.field).repeated = {max_items: 20}];
+  // Runs with usage in the period.
+  int32 run_count = 9 [(buf.validate.field).int32 = {gte: 0}];
+}

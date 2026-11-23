@@ -50,7 +50,7 @@ public nonisolated struct App_Domain_V1_ApiError: Sendable {
   /// Set when code is bad_request
   public var issues: [App_Domain_V1_ApiIssue] = []
 
-  /// Set for too_many_attempts or challenge_rate_limited: seconds until retry is allowed
+  /// Set for too_many_attempts, challenge_rate_limited or rate_limited: seconds until retry is allowed
   public var retryAfterSeconds: Double {
     get {_retryAfterSeconds ?? 0}
     set {_retryAfterSeconds = newValue}
