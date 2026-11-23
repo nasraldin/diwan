@@ -13,8 +13,11 @@ import (
 	"node/internal/gen/app/auth/v1/authv1connect"
 	"node/internal/gen/app/devices/v1/devicesv1connect"
 	"node/internal/gen/app/events/v1/eventsv1connect"
+	"node/internal/gen/app/owner/v1/ownerv1connect"
 	"node/internal/gen/app/people/v1/peoplev1connect"
 	"node/internal/gen/app/system/v1/systemv1connect"
+	"node/internal/gen/app/usage/v1/usagev1connect"
+	"node/internal/gen/app/workspaces/v1/workspacesv1connect"
 )
 
 // Interceptors are what every method of the node's API runs behind, in order: errors leave as
@@ -43,11 +46,13 @@ func Interceptors(log *slog.Logger, authn Authenticator, limits *RateLimiter) []
 type Services struct {
 	System *System
 	Auth   *AuthServer
-	// Devices and People are served when set.
-	Devices *DeviceServer
-	People  *PeopleServer
-	// Events is the event log and its stream (DIW-959), served when set.
-	Events *EventServer
+	// Devices, People, Events, Workspaces, Owner and Usage are served when set.
+	Devices    *DeviceServer
+	People     *PeopleServer
+	Events     *EventServer
+	Workspaces *WorkspaceServer
+	Owner      *OwnerServer
+	Usage      *UsageServer
 	// Runner serves runner enrollment, list, revocation, provider accounts, and the runner channel (DIW-960).
 	Runner *RunnerServer
 }
@@ -93,6 +98,15 @@ func New(o Options) http.Handler {
 	}
 	if o.Services.Events != nil {
 		eventsv1connect.RegisterEventServiceHandler(server, o.Services.Events)
+	}
+	if o.Services.Workspaces != nil {
+		workspacesv1connect.RegisterWorkspaceServiceHandler(server, o.Services.Workspaces)
+	}
+	if o.Services.Owner != nil {
+		ownerv1connect.RegisterOwnerServiceHandler(server, o.Services.Owner)
+	}
+	if o.Services.Usage != nil {
+		usagev1connect.RegisterUsageServiceHandler(server, o.Services.Usage)
 	}
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, server, connecthttp.WithGRPC(), connecthttp.WithGRPCWeb())

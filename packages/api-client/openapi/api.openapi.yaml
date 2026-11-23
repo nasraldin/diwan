@@ -793,6 +793,85 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.events.v1.ListEventsResponse'
+  /app.owner.v1.OwnerService/GetOwner:
+    post:
+      tags:
+        - app.owner.v1.OwnerService
+      summary: GetOwner
+      operationId: app.owner.v1.OwnerService.GetOwner
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.owner.v1.GetOwnerRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.owner.v1.GetOwnerResponse'
+  /app.owner.v1.OwnerService/UpdateOwner:
+    post:
+      tags:
+        - app.owner.v1.OwnerService
+      summary: UpdateOwner
+      description: |-
+        First run B2 and later Settings: only the fields sent change, at least one is needed.
+         Publishes owner.updated.
+      operationId: app.owner.v1.OwnerService.UpdateOwner
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.owner.v1.UpdateOwnerRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.owner.v1.UpdateOwnerResponse'
   /app.people.v1.PeopleService/AcceptInvitation:
     post:
       tags:
@@ -988,6 +1067,127 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.system.v1.GetHealthResponse'
+  /app.usage.v1.UsageService/GetUsage:
+    post:
+      tags:
+        - app.usage.v1.UsageService
+      summary: GetUsage
+      description: |-
+        Fetched by the desktop on its own (Home's rail), so like the TypeScript route it does not
+         count as the owner's activity for the idle lock.
+      operationId: app.usage.v1.UsageService.GetUsage
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.usage.v1.GetUsageRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.usage.v1.GetUsageResponse'
+  /app.workspaces.v1.WorkspaceService/CreateWorkspace:
+    post:
+      tags:
+        - app.workspaces.v1.WorkspaceService
+      summary: CreateWorkspace
+      description: |-
+        Makes a workspace (first run B3) and publishes workspace.updated. Names are unique, ignoring
+         case and after trimming and NFC, because each workspace has its own folder.
+      operationId: app.workspaces.v1.WorkspaceService.CreateWorkspace
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.workspaces.v1.CreateWorkspaceRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.workspaces.v1.CreateWorkspaceResponse'
+  /app.workspaces.v1.WorkspaceService/ListWorkspaces:
+    post:
+      tags:
+        - app.workspaces.v1.WorkspaceService
+      summary: ListWorkspaces
+      description: The workspaces the caller may see, oldest first; archived ones included (archived_at set).
+      operationId: app.workspaces.v1.WorkspaceService.ListWorkspaces
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.workspaces.v1.ListWorkspacesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.workspaces.v1.ListWorkspacesResponse'
 components:
   schemas:
     app.auth.v1.AddPasskeyRequest:
@@ -5179,6 +5379,51 @@ components:
       title: JsonField
       additionalProperties: false
       description: JSON options of one field.
+    app.owner.v1.GetOwnerRequest:
+      type: object
+      title: GetOwnerRequest
+      additionalProperties: false
+    app.owner.v1.GetOwnerResponse:
+      type: object
+      properties:
+        owner:
+          title: owner
+          $ref: '#/components/schemas/app.domain.v1.Owner'
+      title: GetOwnerResponse
+      additionalProperties: false
+    app.owner.v1.UpdateOwnerRequest:
+      type: object
+      properties:
+        timezone:
+          type:
+            - string
+            - "null"
+          title: timezone
+          maxLength: 64
+          minLength: 1
+          description: An IANA time zone (checked against the time zone database).
+        workingHours:
+          title: working_hours
+          $ref: '#/components/schemas/app.domain.v1.WeeklyWindow'
+        updatePreference:
+          type:
+            - string
+            - "null"
+          title: update_preference
+          enum:
+            - needs_me_only
+            - balanced
+            - everything
+      title: UpdateOwnerRequest
+      additionalProperties: false
+    app.owner.v1.UpdateOwnerResponse:
+      type: object
+      properties:
+        owner:
+          title: owner
+          $ref: '#/components/schemas/app.domain.v1.Owner'
+      title: UpdateOwnerResponse
+      additionalProperties: false
     app.people.v1.AcceptInvitationRequest:
       type: object
       properties:
@@ -5369,6 +5614,319 @@ components:
         - HEALTH_STATUS_UNSPECIFIED
         - HEALTH_STATUS_OK
         - HEALTH_STATUS_UNAVAILABLE
+    app.usage.v1.GetUsageRequest:
+      type: object
+      properties:
+        period:
+          type:
+            - string
+            - "null"
+          title: period
+          enum:
+            - today
+          description: The period; only "today" so far (more come with DIW-507).
+      title: GetUsageRequest
+      additionalProperties: false
+    app.usage.v1.GetUsageResponse:
+      type: object
+      properties:
+        summary:
+          title: summary
+          $ref: '#/components/schemas/app.usage.v1.UsageSummary'
+      title: GetUsageResponse
+      additionalProperties: false
+    app.usage.v1.LastLimit:
+      type: object
+      properties:
+        at:
+          type: string
+          title: at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+        resetAt:
+          type:
+            - string
+            - "null"
+          title: reset_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: Unset when the provider gave no time.
+      title: LastLimit
+      additionalProperties: false
+      description: The account's latest limit in the period.
+    app.usage.v1.UsageAccount:
+      type: object
+      properties:
+        account:
+          title: account
+          $ref: '#/components/schemas/app.domain.v1.ProviderAccount'
+        billing:
+          type: string
+          title: billing
+          enum:
+            - api
+            - subscription
+            - unknown
+          description: api, subscription, or unknown (a signed-in CLI with no usage yet).
+        usage:
+          title: usage
+          $ref: '#/components/schemas/app.usage.v1.UsageTotals'
+        runCount:
+          type: integer
+          title: run_count
+          minimum: 0
+          format: int32
+          description: Runs with usage on this account in the period.
+        limitEvents:
+          type: integer
+          title: limit_events
+          minimum: 0
+          format: int32
+          description: Limits this account has reached, ever.
+        lastLimit:
+          title: last_limit
+          description: Unset when none in the period.
+          $ref: '#/components/schemas/app.usage.v1.LastLimit'
+        remaining:
+          title: remaining
+          description: Subscriptions only, from a learned limit; unset when none is learned yet.
+          $ref: '#/components/schemas/app.usage.v1.UsageRemaining'
+      title: UsageAccount
+      additionalProperties: false
+    app.usage.v1.UsageRemaining:
+      type: object
+      properties:
+        window:
+          type: string
+          title: window
+          pattern: ^[1-9]\d*[mhd]$
+        limit:
+          type: number
+          title: limit
+          minimum: 0
+          format: double
+        unit:
+          type: string
+          title: unit
+          enum:
+            - tokens
+            - requests
+            - usd
+        confidence:
+          type: number
+          title: confidence
+          maximum: 1
+          minimum: 0
+          format: double
+        fractionLeft:
+          type: number
+          title: fraction_left
+          maximum: 1
+          minimum: 0
+          format: double
+      title: UsageRemaining
+      additionalProperties: false
+      description: 'What is left of a subscription''s learned limit: the share of `limit` not used in `window`.'
+    app.usage.v1.UsageRun:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        taskKey:
+          type: string
+          title: task_key
+          maxLength: 1048576
+          minLength: 1
+        title:
+          type: string
+          title: title
+          maxLength: 1048576
+          minLength: 1
+        adapter:
+          type: string
+          title: adapter
+          maxLength: 1048576
+          minLength: 1
+        providerAccountId:
+          type: string
+          title: provider_account_id
+          format: uuid
+        state:
+          type: string
+          title: state
+          enum:
+            - queued
+            - starting
+            - running
+            - waiting
+            - paused
+            - rate_limited
+            - handed_off
+            - succeeded
+            - failed
+            - cancelled
+        usage:
+          title: usage
+          $ref: '#/components/schemas/app.usage.v1.UsageTotals'
+      title: UsageRun
+      additionalProperties: false
+    app.usage.v1.UsageSummary:
+      type: object
+      properties:
+        period:
+          type: string
+          title: period
+          enum:
+            - today
+        from:
+          type: string
+          title: from
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: Start of the period (inclusive).
+        to:
+          type: string
+          title: to
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: End of the period (exclusive); the next period starts here.
+        timeZone:
+          type: string
+          title: time_zone
+          maxLength: 64
+          minLength: 1
+        asOf:
+          type: string
+          title: as_of
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
+          description: When the node made this summary.
+        totals:
+          title: totals
+          $ref: '#/components/schemas/app.usage.v1.UsageTotals'
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.usage.v1.UsageAccount'
+          title: accounts
+        runs:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.usage.v1.UsageRun'
+          title: runs
+          maxItems: 20
+          description: The 20 runs that cost the most, then by tokens.
+        runCount:
+          type: integer
+          title: run_count
+          minimum: 0
+          format: int32
+          description: Runs with usage in the period.
+      title: UsageSummary
+      additionalProperties: false
+      description: 'The Usage view for one period: a day is the owner''s calendar day in their time zone.'
+    app.usage.v1.UsageTotals:
+      type: object
+      properties:
+        inputTokens:
+          type: number
+          title: input_tokens
+          minimum: 0
+          format: double
+        outputTokens:
+          type: number
+          title: output_tokens
+          minimum: 0
+          format: double
+        cacheTokens:
+          type: number
+          title: cache_tokens
+          minimum: 0
+          format: double
+        exactCostUsd:
+          type: number
+          title: exact_cost_usd
+          minimum: 0
+          format: double
+        estimatedCostUsd:
+          type: number
+          title: estimated_cost_usd
+          minimum: 0
+          format: double
+        unpricedTokens:
+          type: number
+          title: unpriced_tokens
+          minimum: 0
+          format: double
+        capped:
+          type: boolean
+          title: capped
+          description: 'A sum passed 2^53 − 1 and is shown at that cap: a lower bound.'
+      title: UsageTotals
+      additionalProperties: false
+      description: |-
+        Usage summed over some usage records. exact_cost_usd was billed by price (an API key),
+         estimated_cost_usd is a subscription's cost-equivalent, unpriced_tokens have no known price.
+    app.workspaces.v1.CreateWorkspaceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          title: name
+          maxLength: 200
+          minLength: 1
+          description: |-
+            Trimmed and put in NFC before the length and the characters are checked
+             (packages/contracts WorkspaceName).
+        color:
+          type: string
+          title: color
+          enum:
+            - tile/indigo
+            - tile/green
+            - tile/orange
+            - tile/red
+            - tile/teal
+            - tile/blue
+            - tile/gray
+        icon:
+          type: string
+          title: icon
+          enum:
+            - Home
+            - Board
+            - Folder
+            - Rocket
+            - Sparkle
+            - Terminal
+        defaultPresetId:
+          type: string
+          title: default_preset_id
+          enum:
+            - supervised
+            - balanced
+            - autopilot
+      title: CreateWorkspaceRequest
+      additionalProperties: false
+    app.workspaces.v1.CreateWorkspaceResponse:
+      type: object
+      properties:
+        workspace:
+          title: workspace
+          $ref: '#/components/schemas/app.domain.v1.Workspace'
+      title: CreateWorkspaceResponse
+      additionalProperties: false
+    app.workspaces.v1.ListWorkspacesRequest:
+      type: object
+      title: ListWorkspacesRequest
+      additionalProperties: false
+    app.workspaces.v1.ListWorkspacesResponse:
+      type: object
+      properties:
+        workspaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.Workspace'
+          title: workspaces
+      title: ListWorkspacesResponse
+      additionalProperties: false
     connect-protocol-version:
       type: number
       examples:
@@ -5464,6 +6022,9 @@ tags:
   - name: app.auth.v1.AuthService
   - name: app.devices.v1.DeviceService
   - name: app.events.v1.EventService
+  - name: app.owner.v1.OwnerService
   - name: app.people.v1.PeopleService
   - name: app.system.v1.SystemService
     description: 'Health and identity of the node. Public: no session is needed.'
+  - name: app.usage.v1.UsageService
+  - name: app.workspaces.v1.WorkspaceService
