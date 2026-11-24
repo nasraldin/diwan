@@ -357,14 +357,25 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     let { app, page } = await launch(dataDir);
     await page.getByRole("button", { name: "Let’s start" }).click();
     await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-    await page.getByRole("textbox", { name: "Message Diwan" }).waitFor();
+    // Reach B1 and wait until the node is ready so a relaunch does not race install/start.
+    await atB1(page);
+    await bridge(page, async (diwan) => {
+      const deadline = Date.now() + 180_000;
+      for (;;) {
+        const status = await diwan.controlPlane.getStatus();
+        if (status.phase === "ready" || status.phase === "degraded") return;
+        if (status.phase === "failed") {
+          throw new Error(status.error?.code ?? "control plane failed");
+        }
+        if (Date.now() > deadline) throw new Error("control plane not ready before quit");
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    });
     await close(app);
 
     // A2 was answered, no owner yet: back at B1 on this Mac.
     ({ app, page } = await launch(dataDir));
-    await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
-      timeout: 300_000,
-    });
+    await atB1(page);
     await say(page, OWNER.fullName);
     await createOwner(page);
     await panel(page)

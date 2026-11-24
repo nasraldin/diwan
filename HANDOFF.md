@@ -3,16 +3,17 @@
 ## Done
 
 - Desktop uses `appnode` on the local socket; embedded control plane removed.
-- Runner hello/scan: camelCase tool JSON (`signedIn`) decoded into proto.
-- Event stream WS closes with 4401/4423 for auth/setup failures (U4 dialog).
-- govulncheck: Temporal otel advisories allowlisted; parser walks pretty-printed `-json`.
-- Usage JSON: `lastLimit` / `remaining` / `resetAt` emit `null` when unset (Zod).
+- Runner hello/scan camelCase; event stream WS 4401/4423; otel govulncheck/osv allowlist.
+- Usage JSON emits `null` for unset `lastLimit` / `remaining` / `resetAt` (Zod).
+- Shell e2e kills `appnode serve` (not the old `--diwan-data-dir embedded` process).
+- First-run resume waits for B1 + control plane ready before quit/relaunch.
 
 ## Next
 
-- Land green CI on #131 (verify + e2e mac/linux), remove this file, squash-merge.
-- Then open PRs #95/#96 (or supersede via allowlist already on this branch) and clean `main`.
+- Green CI on #131 → remove this file → squash-merge.
+- Close Renovate #95/#96 as superseded (Temporal still on otel 1.45; allowlist on main via this PR).
+- Verify `main` CI green; fix/push until clean.
 
 ## Open
 
-- Touch ID after relaunch: e2e now reloads after restoring virtual authenticator credentials.
+- Self-hosted Linux/Windows runners lost contact on the last tip (infra); macOS e2e had 3 real gaps above.

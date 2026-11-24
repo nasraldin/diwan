@@ -29,6 +29,15 @@ const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
 
+/** The appnode `serve` process for this e2e data folder (DIW-975); the service manager restarts it. */
+async function nodeServeProcess(dataDir: string) {
+  const marker = join(dataDir, "node");
+  const [server] = (await processesMentioning(marker)).filter((line) =>
+    /(?:^|\s)serve(?:\s|$)/.test(line.command),
+  );
+  return server;
+}
+
 interface AppWindow {
   diwan: DiwanDesktopApi;
 }
@@ -797,9 +806,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   it("keeps Usage's last figures and offers Try again when it can't load (DIW-114)", async () => {
     await page.getByRole("button", { name: "Home" }).click();
     await page.getByText("Running now").waitFor();
-    const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
-      line.command.includes("embedded"),
-    );
+    const server = await nodeServeProcess(dataDir);
     expect(server).toBeDefined();
     process.kill(server?.pid ?? 0, "SIGKILL");
     await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 10_000 });
@@ -824,10 +831,8 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       await setLanguage(locale);
       for (const theme of ["light", "dark"] as const) {
         await setTheme(theme);
-        // The real thing: the control plane's server dies; the supervisor restarts it.
-        const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
-          line.command.includes("embedded"),
-        );
+        // The real thing: appnode serve dies; the service manager brings it back.
+        const server = await nodeServeProcess(dataDir);
         expect(server).toBeDefined();
         process.kill(server?.pid ?? 0, "SIGKILL");
         await banner.waitFor({ timeout: 10_000 });
