@@ -159,19 +159,32 @@ function main() {
   console.log(`go check passed (${module})`);
 }
 
-/** OSV ids from govulncheck -json that are not on the allowlist. */
+/**
+ * OSV ids from govulncheck -json that are not on the allowlist.
+ * govulncheck pretty-prints each message across several lines; walk braces to find objects.
+ */
 export function govulncheckBlocked(stdout, allowed) {
   const blocked = new Set();
-  for (const line of stdout.split("\n")) {
-    if (!line.trim()) continue;
-    let msg;
-    try {
-      msg = JSON.parse(line);
-    } catch {
-      continue;
+  let depth = 0;
+  let start = -1;
+  for (let i = 0; i < stdout.length; i++) {
+    const c = stdout[i];
+    if (c === "{") {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (c === "}") {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        try {
+          const msg = JSON.parse(stdout.slice(start, i + 1));
+          const osv = msg.finding?.osv;
+          if (osv && !allowed.has(osv)) blocked.add(osv);
+        } catch {
+          // Not a complete JSON message; ignore.
+        }
+        start = -1;
+      }
     }
-    const osv = msg.finding?.osv;
-    if (osv && !allowed.has(osv)) blocked.add(osv);
   }
   return [...blocked].sort();
 }

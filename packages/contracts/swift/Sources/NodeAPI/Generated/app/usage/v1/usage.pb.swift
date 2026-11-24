@@ -103,7 +103,7 @@ public nonisolated struct App_Usage_V1_LastLimit: Sendable {
 
   public var at: String = String()
 
-  /// Unset when the provider gave no time.
+  /// Unset when the provider gave no time; Zod writes null (packages/contracts UsageAccount).
   public var resetAt: String {
     get {_resetAt ?? String()}
     set {_resetAt = newValue}
@@ -161,7 +161,7 @@ public nonisolated struct App_Usage_V1_UsageAccount: @unchecked Sendable {
     set {_uniqueStorage()._limitEvents = newValue}
   }
 
-  /// Unset when none in the period.
+  /// Unset when none in the period; Zod writes null (packages/contracts UsageAccount).
   public var lastLimit: App_Usage_V1_LastLimit {
     get {_storage._lastLimit ?? App_Usage_V1_LastLimit()}
     set {_uniqueStorage()._lastLimit = newValue}
@@ -171,7 +171,7 @@ public nonisolated struct App_Usage_V1_UsageAccount: @unchecked Sendable {
   /// Clears the value of `lastLimit`. Subsequent reads from it will return its default value.
   public mutating func clearLastLimit() {_uniqueStorage()._lastLimit = nil}
 
-  /// Subscriptions only, from a learned limit; unset when none is learned yet.
+  /// Subscriptions only, from a learned limit; unset when none is learned yet; Zod writes null.
   public var remaining: App_Usage_V1_UsageRemaining {
     get {_storage._remaining ?? App_Usage_V1_UsageRemaining()}
     set {_uniqueStorage()._remaining = newValue}

@@ -707,6 +707,9 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       for (const credential of saved) {
         await app.context().credentials.create(credential.rpId, credential);
       }
+      // The sign-in page may have painted before the virtual authenticator had the passkey;
+      // reload so "Sign in with Touch ID" is offered.
+      await page.reload();
       await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor({ timeout: 300_000 });
       await page.getByRole("button", { name: "Sign in with Touch ID" }).click();
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
