@@ -181,9 +181,8 @@ const log = (page: Page): Locator => page.getByRole("log");
  * takes longer than a click's default 30 s (DIW-1011). The budget is the startup's.
  */
 async function continueOwner(scope: Locator, name: string | RegExp = "Continue"): Promise<void> {
-  const button = scope.getByRole("button", { name });
-  await expect(button).toBeEnabled({ timeout: 150_000 });
-  await button.click();
+  // Click waits for visible+enabled; Starting… uses a different accessible name until ready.
+  await scope.getByRole("button", { name }).click({ timeout: 150_000 });
 }
 
 /** The ten recovery codes B1c shows, once they are there. */

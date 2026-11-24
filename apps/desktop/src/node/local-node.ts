@@ -21,6 +21,13 @@ interface Health {
   local?: string;
   listen?: string;
   answers?: boolean;
+  problem?: string;
+}
+
+interface CommandResult {
+  health: Health | null;
+  stderr: string;
+  code: number | null;
 }
 
 export interface NodeLog {
@@ -134,12 +141,12 @@ export class LocalNode {
       this.fail("binary_missing", "the node program is not in the app");
       return;
     }
-    let health = await this.run(["status"], STATUS_MS);
-    if (health === null) {
-      this.fail("start_failed", "appnode status did not answer");
+    let result = await this.run(["status"], STATUS_MS);
+    if (result.health === null) {
+      this.fail("start_failed", detailOf(result, "appnode status did not answer"));
       return;
     }
-    if (health.service === "not_installed") {
+    if (result.health.service === "not_installed") {
       const port = await freePort();
       if (port === null) {
         this.fail("port_unavailable", "no free port on 127.0.0.1");
@@ -147,12 +154,13 @@ export class LocalNode {
       }
       const args = ["install", "--port", String(port), "--rp-id", this.options.rpId];
       for (const origin of this.options.origins) args.push("--origin", origin);
-      health = await this.run(args, BRING_UP_MS);
-    } else if (health.answers !== true) {
-      health = await this.run(["start"], BRING_UP_MS);
+      result = await this.run(args, BRING_UP_MS);
+    } else if (result.health.answers !== true) {
+      result = await this.run(["start"], BRING_UP_MS);
     }
+    const health = result.health;
     if (health?.answers !== true || health.local === undefined || health.local === "") {
-      this.fail("start_timeout", "the node did not answer");
+      this.fail("start_timeout", detailOf(result, "the node did not answer"));
       return;
     }
     this.socket = health.local;
@@ -181,7 +189,7 @@ export class LocalNode {
     for (const listener of this.listeners) listener(status);
   }
 
-  private run(args: string[], timeoutMs: number): Promise<Health | null> {
+  private run(args: string[], timeoutMs: number): Promise<CommandResult> {
     return new Promise((resolve) => {
       const child = spawn(this.options.binary, args, {
         env: {
@@ -191,34 +199,55 @@ export class LocalNode {
         stdio: ["ignore", "pipe", "pipe"],
       });
       let stdout = "";
+      let stderr = "";
       const timer = setTimeout(() => {
         child.kill();
-        resolve(null);
+        resolve({ health: null, stderr, code: null });
       }, timeoutMs);
       child.stdout.setEncoding("utf8");
       child.stdout.on("data", (chunk: string) => {
         stdout += chunk;
       });
-      // Drain stderr so a long install cannot block on a full pipe. The node writes its own log.
-      child.stderr.resume();
+      child.stderr.setEncoding("utf8");
+      child.stderr.on("data", (chunk: string) => {
+        stderr += chunk;
+      });
       child.on("error", () => {
         clearTimeout(timer);
-        resolve(null);
+        resolve({ health: null, stderr, code: null });
       });
       child.on("close", (code) => {
         clearTimeout(timer);
-        const health = parseHealth(stdout);
-        resolve(code === 0 ? health : health?.answers === true ? health : null);
+        // Keep a parsed body even on a non-zero exit: waitHealthy prints Health with problem.
+        resolve({ health: parseHealth(stdout), stderr, code });
       });
     });
   }
 }
 
+function detailOf(result: CommandResult, fallback: string): string {
+  const problem = result.health?.problem?.trim();
+  if (problem !== undefined && problem !== "") return problem;
+  const err = result.stderr.trim().split("\n").at(-1)?.trim();
+  if (err !== undefined && err !== "") return err.slice(0, 300);
+  return fallback;
+}
+
 function parseHealth(stdout: string): Health | null {
+  const text = stdout.trim();
+  if (text === "") return null;
   try {
-    return JSON.parse(stdout) as Health;
+    return JSON.parse(text) as Health;
   } catch {
-    return null;
+    // `install` may print a warning line before the JSON object.
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start < 0 || end <= start) return null;
+    try {
+      return JSON.parse(text.slice(start, end + 1)) as Health;
+    } catch {
+      return null;
+    }
   }
 }
 

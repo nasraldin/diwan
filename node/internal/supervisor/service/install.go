@@ -71,6 +71,10 @@ func (in *Installation) Install(ctx context.Context, opts InstallOptions) (Healt
 	if err := in.place(ctx, opts); err != nil {
 		return Health{}, err
 	}
+	// The unit's StandardOutput/Error append to service.log; create logs before systemd starts.
+	if err := os.MkdirAll(filepath.Join(in.Paths.Data, "logs"), 0o700); err != nil {
+		return Health{}, err
+	}
 	// The service account must exist before the data folder's access list can name it
 	// (Windows), and the data folder before the node starts: register, prepare, then start.
 	var warning error

@@ -19,10 +19,9 @@ const (
 	keyBytes    = 32
 )
 
-// Open returns the node's secret key, creating it the first time. The OS keychain holds it
-// where there is one; Windows, and a machine whose keychain cannot be opened or written (a
-// Linux systemd user unit with no unlocked Secret Service session), use the file store inside
-// dataDir (the data folder is owner-only).
+// Open returns the node's secret key, creating it the first time. macOS keeps it in the
+// Keychain; Linux and Windows keep it in the owner-only data folder (a systemd user unit often
+// has no unlocked Secret Service session).
 func Open(dataDir string) ([]byte, error) {
 	store, err := openStore(dataDir)
 	if err != nil {
@@ -73,7 +72,10 @@ func decodeKey(stored string) ([]byte, error) {
 }
 
 func openStore(dataDir string) (keystore.Store, error) {
-	if runtime.GOOS == "windows" {
+	// The node runs as a launchd/systemd/Windows service. Its secret belongs in the owner-only
+	// data folder, not the login keyring: a Linux user unit often has no unlocked Secret Service
+	// session, and Windows has no keychain. macOS Keychain is available to the LaunchAgent.
+	if runtime.GOOS != "darwin" {
 		return keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
 	}
 	store, err := keystore.Open(keystore.Keychain, serviceName, dataDir, runtime.GOOS)
