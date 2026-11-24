@@ -9,8 +9,8 @@
 - First-run resume waits for B1 + control plane ready before quit/relaunch (6 min budget).
 - govulncheck capture uses 64 MiB maxBuffer (CI was truncating -json and failing the Go step).
 - Hub test `Until` default 15s (online-after-hello was timing out under `-race` on loaded CI).
-- Linux systemd `install` enables without `--now` so prepare runs before the first start.
 - `serve` finishes migrate on a stop that arrives during PostgreSQL bring-up, then exits so Restart=on-failure can recover.
+- Shell e2e re-focuses the language radio before ArrowLeft (rtl→ltr flake).
 
 ## Next
 
@@ -20,4 +20,4 @@
 
 ## Open
 
-- Linux e2e still settling after the migrate/SIGTERM race fixes above.
+- Linux e2e: `start_timeout` — enable-without-`--now` reverted; migrate bring-up fix kept.

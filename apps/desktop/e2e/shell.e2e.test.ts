@@ -501,6 +501,8 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
     expect(await arabic.getAttribute("tabindex")).toBe("0");
     expect(await page.getByRole("radio", { name: "EN" }).getAttribute("tabindex")).toBe("-1");
+    // Re-focus before the return key: a lost focus leaves dir at rtl and every later test fails.
+    await arabic.focus();
     await page.keyboard.press("ArrowLeft");
     await expect.poll(pageDirection).toBe("ltr");
     await shots("s12-sign-in");
