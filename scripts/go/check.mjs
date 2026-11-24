@@ -150,11 +150,7 @@ function main() {
   }
   const blocked = govulncheckBlocked(vulns.stdout ?? "", ALLOWED_VULNS);
   if (blocked.length > 0) {
-    fail(
-      "known vulnerabilities",
-      module,
-      blocked.map((id) => `  ${id}`).join("\n"),
-    );
+    fail("known vulnerabilities", module, blocked.map((id) => `  ${id}`).join("\n"));
   }
   if (vulns.status === 3) {
     console.log("go check: known vulnerabilities (Temporal-pinned otel allowlist only)");

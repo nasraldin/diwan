@@ -671,7 +671,7 @@ func (h *Hub) handleMessage(conn *Connection, data []byte) error {
 }
 
 func (h *Hub) onHello(conn *Connection, data []byte) error {
-	var hello HelloMessage
+	var hello helloWire
 	if err := json.Unmarshal(data, &hello); err != nil {
 		return errors.New("invalid message")
 	}
@@ -748,7 +748,7 @@ func (h *Hub) onHeartbeat(conn *Connection, data []byte) error {
 }
 
 func (h *Hub) onScan(conn *Connection, data []byte) error {
-	var scan ScanMessage
+	var scan scanWire
 	if err := json.Unmarshal(data, &scan); err != nil {
 		return errors.New("invalid message")
 	}
