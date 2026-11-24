@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -12,6 +13,12 @@ import (
 
 	"node/internal/events"
 	"node/internal/schema"
+)
+
+// Stream close codes clients branch on (packages/contracts StreamCloseCode).
+const (
+	streamCloseSessionEnded  = 4401
+	streamCloseSessionLocked = 4423
 )
 
 // streamToken is the access token of a request: Authorization, or the event stream's
@@ -76,9 +83,10 @@ func (h *contract) follow(ws *websocket.Conn, caller Caller, after int64) {
 	defer h.events.Streams.add(caller.Session.ID, caller.Session.DeviceID, cancel)()
 	check := func(ctx context.Context) error { return h.events.sessionLive(ctx, caller.Session.ID) }
 	if err := check(ctx); err != nil {
+		closeEventStream(ws, err)
 		return
 	}
-	_ = events.Follow(ctx, h.events.Log, h.events.Notifier, after, h.events.Heartbeat, check, func(frame events.Frame) error {
+	err := events.Follow(ctx, h.events.Log, h.events.Notifier, after, h.events.Heartbeat, check, func(frame events.Frame) error {
 		if frame.Heartbeat || frame.Event == nil && !frame.CaughtUp {
 			return nil
 		}
@@ -94,6 +102,25 @@ func (h *contract) follow(ws *websocket.Conn, caller Caller, after int64) {
 		}
 		return websocket.JSON.Send(ws, payload)
 	})
+	// A revoke/sign-out cancels with errStreamSessionEnded; Follow then returns ctx.Err()
+	// (Canceled). Prefer the cause so the client sees 4401/4423 instead of a plain close.
+	if cause := context.Cause(ctx); ApiErrorOf(cause) != nil {
+		closeEventStream(ws, cause)
+		return
+	}
+	if err != nil && !errors.Is(err, context.Canceled) {
+		closeEventStream(ws, err)
+	}
+}
+
+// closeEventStream ends the socket with StreamCloseCode so the desktop signs out (U4).
+func closeEventStream(ws *websocket.Conn, err error) {
+	code := streamCloseSessionEnded
+	if body := ApiErrorOf(err); body != nil && body.GetCode() == CodeSessionLocked {
+		code = streamCloseSessionLocked
+	}
+	_ = ws.WriteClose(code)
+	_ = ws.Close()
 }
 
 // jsonRaw keeps an already-encoded JSON value inside another object.

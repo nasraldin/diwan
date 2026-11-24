@@ -207,15 +207,16 @@ type AuthMessage struct {
 }
 
 type HelloMessage struct {
-	Kind           string                    `json:"kind"`
-	Name           string                    `json:"name"`
-	OS             string                    `json:"os"`
-	HomeFolder     string                    `json:"homeFolder"`
-	MaxConcurrency int                       `json:"maxConcurrency"`
-	Tools          []*domainv1.RunnerTool    `json:"tools"`
-	Adapters       []*domainv1.RunnerAdapter `json:"adapters"`
-	RunnerVersion  string                    `json:"runnerVersion"`
-	ActiveRuns     []string                  `json:"activeRuns"`
+	Kind           string          `json:"kind"`
+	Name           string          `json:"name"`
+	OS             string          `json:"os"`
+	HomeFolder     string          `json:"homeFolder"`
+	MaxConcurrency int             `json:"maxConcurrency"`
+	// Raw so decode uses schema.UnmarshalJSON (camelCase as packages/contracts writes).
+	Tools         []json.RawMessage `json:"tools"`
+	Adapters      []json.RawMessage `json:"adapters"`
+	RunnerVersion string            `json:"runnerVersion"`
+	ActiveRuns    []string          `json:"activeRuns"`
 }
 
 type HeartbeatMessage struct {
@@ -224,8 +225,8 @@ type HeartbeatMessage struct {
 }
 
 type ScanMessage struct {
-	Kind  string                 `json:"kind"`
-	Tools []*domainv1.RunnerTool `json:"tools"`
+	Kind  string            `json:"kind"`
+	Tools []json.RawMessage `json:"tools"`
 }
 
 type RunEventsMessage struct {

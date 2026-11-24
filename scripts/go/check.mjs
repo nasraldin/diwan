@@ -30,6 +30,18 @@ export const TARGETS = [
 export const GOLANGCI_LINT = "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0";
 export const GOVULNCHECK = "golang.org/x/vuln/cmd/govulncheck@v1.10.0";
 
+/**
+ * Vulns Temporal's embedded server still pulls in at otel 1.45 (osv-scanner.toml IgnoredVulns,
+ * PR #93). govulncheck now reports call traces through auto-instrumentation; they stay ignored
+ * until a Temporal release builds on otel 1.47+.
+ */
+export const ALLOWED_VULNS = new Set([
+  "GO-2026-6974", // GHSA-q7gw-24fr-5p69 — AttributeValueLengthLimit / U+FFFD
+  "GO-2026-6975", // GHSA-rrfc-gjm9-cgrj — W3C baggage parsing
+  "GHSA-q7gw-24fr-5p69",
+  "GHSA-rrfc-gjm9-cgrj",
+]);
+
 /** The message for a Go that is not the pinned one, or none when it is. */
 export function goVersionProblem(pinned, found) {
   if (found === `go${pinned}`) return null;
@@ -131,11 +143,41 @@ function main() {
   }
 
   console.log("go check: known vulnerabilities");
-  if (go(["run", GOVULNCHECK, "./..."], { cwd: module }).status !== 0) {
-    fail("known vulnerabilities", module);
+  const vulns = go(["run", GOVULNCHECK, "-json", "./..."], { cwd: module, capture: true });
+  // govulncheck exits 3 when it finds vulns; 0 when clean; anything else is a tool failure.
+  if (vulns.error || (vulns.status !== 0 && vulns.status !== 3)) {
+    fail("known vulnerabilities", module, vulns.stdout || vulns.error?.message);
+  }
+  const blocked = govulncheckBlocked(vulns.stdout ?? "", ALLOWED_VULNS);
+  if (blocked.length > 0) {
+    fail(
+      "known vulnerabilities",
+      module,
+      blocked.map((id) => `  ${id}`).join("\n"),
+    );
+  }
+  if (vulns.status === 3) {
+    console.log("go check: known vulnerabilities (Temporal-pinned otel allowlist only)");
   }
 
   console.log(`go check passed (${module})`);
+}
+
+/** OSV ids from govulncheck -json that are not on the allowlist. */
+export function govulncheckBlocked(stdout, allowed) {
+  const blocked = new Set();
+  for (const line of stdout.split("\n")) {
+    if (!line.trim()) continue;
+    let msg;
+    try {
+      msg = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const osv = msg.finding?.osv;
+    if (osv && !allowed.has(osv)) blocked.add(osv);
+  }
+  return [...blocked].sort();
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

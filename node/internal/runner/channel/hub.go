@@ -675,6 +675,14 @@ func (h *Hub) onHello(conn *Connection, data []byte) error {
 	if err := json.Unmarshal(data, &hello); err != nil {
 		return errors.New("invalid message")
 	}
+	tools, err := decodeRunnerTools(hello.Tools)
+	if err != nil {
+		return errors.New("invalid message")
+	}
+	adapters, err := decodeRunnerAdapters(hello.Adapters)
+	if err != nil {
+		return errors.New("invalid message")
+	}
 
 	now := h.options.Now()
 	online := "online"
@@ -684,8 +692,8 @@ func (h *Hub) onHello(conn *Connection, data []byte) error {
 		OS:              &hello.OS,
 		HomeFolder:      &hello.HomeFolder,
 		MaxConcurrency:  &hello.MaxConcurrency,
-		Tools:           hello.Tools,
-		Adapters:        hello.Adapters,
+		Tools:           tools,
+		Adapters:        adapters,
 		RunnerVersion:   &hello.RunnerVersion,
 		State:           &online,
 		LastHeartbeatAt: &now,
@@ -744,8 +752,12 @@ func (h *Hub) onScan(conn *Connection, data []byte) error {
 	if err := json.Unmarshal(data, &scan); err != nil {
 		return errors.New("invalid message")
 	}
-	_, err := h.updateRunner(conn.runnerID, RunnerUpdates{
-		Tools: scan.Tools,
+	tools, err := decodeRunnerTools(scan.Tools)
+	if err != nil {
+		return errors.New("invalid message")
+	}
+	_, err = h.updateRunner(conn.runnerID, RunnerUpdates{
+		Tools: tools,
 	}, nil)
 	return err
 }
