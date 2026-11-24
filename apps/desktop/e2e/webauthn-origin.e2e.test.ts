@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { type ElectronApplication, _electron } from "playwright-core";
 import { afterAll, describe, expect, it } from "vitest";
 
+import { uninstallNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 
 /**
@@ -23,19 +24,22 @@ const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
 
 let app: ElectronApplication | undefined;
+let dataDir: string | undefined;
 
 afterAll(async () => {
   await app?.close();
+  if (dataDir !== undefined) await uninstallNode(dataDir);
 });
 
 describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
   it("accepts the RP ID the page is served under and refuses any other", async () => {
+    dataDir = await emptyAppDataDir();
     app = await _electron.launch({
       executablePath: ELECTRON,
       args: [APP_DIR],
       env: {
         ...process.env,
-        DIWAN_DATA_DIR: await emptyAppDataDir(),
+        DIWAN_DATA_DIR: dataDir,
         DIWAN_RP_ID: "diwan.localhost",
       },
       timeout: 60_000,

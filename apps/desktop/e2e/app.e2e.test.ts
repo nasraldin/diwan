@@ -1,4 +1,3 @@
-import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -9,6 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
+import { uninstallNode } from "../test/appnode.js";
 import { emptyAppDataDir, processesMentioning } from "../test/helpers.js";
 
 /**
@@ -95,21 +95,6 @@ async function quit(app: ElectronApplication): Promise<void> {
     clearTimeout(timer);
   });
   apps.splice(apps.indexOf(app), 1);
-}
-
-/** Removes the isolated node this run installed (`APPNODE_ROOT` under the data folder). */
-function uninstallNode(dataDir: string): Promise<void> {
-  const binary = join(APP_DIR, "dist", process.platform === "win32" ? "appnode.exe" : "appnode");
-  return new Promise((resolve) => {
-    execFile(
-      binary,
-      ["uninstall"],
-      { env: { ...process.env, APPNODE_ROOT: join(dataDir, "node") } },
-      () => {
-        resolve();
-      },
-    );
-  });
 }
 
 const OWNER = {

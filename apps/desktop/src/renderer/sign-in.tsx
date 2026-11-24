@@ -231,8 +231,10 @@ function refusedApiCode(
   retryAfterSeconds: number | null,
   now: number,
 ): SignInState {
-  if (code === "too_many_attempts" && retryAfterSeconds !== null && retryAfterSeconds > 0) {
-    return lockedAfterTooMany(settled, state, attempt, retryAfterSeconds, now);
+  // Lock even when the body omitted retryAfterSeconds (a parse gap must not hide the lock).
+  if (code === "too_many_attempts") {
+    const wait = retryAfterSeconds !== null && retryAfterSeconds > 0 ? retryAfterSeconds : 60;
+    return lockedAfterTooMany(settled, state, attempt, wait, now);
   }
   if (code === "no_passkey") {
     // The account has no passkey, so Touch ID cannot sign in: stop offering it.
@@ -449,6 +451,8 @@ export function SignIn({
       return { ok: false as const, code: "internal" as const, retryAfterSeconds: null };
     });
     if (!outcome.ok) dispatch({ type: "failed", attempt, failure: outcome, now: Date.now() });
+    // Signed in: the session change unmounts this screen; clear pending if it has not yet.
+    else dispatch({ type: "cancelled" });
   };
 
   const screen = useRef<HTMLDivElement>(null);

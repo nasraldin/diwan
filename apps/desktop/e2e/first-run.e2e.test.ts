@@ -9,6 +9,7 @@ import { type ElectronApplication, type Locator, type Page, _electron } from "pl
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { DiwanDesktopApi } from "../src/main/api.js";
+import { uninstallNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 
 /**
@@ -80,6 +81,12 @@ async function close(app: ElectronApplication): Promise<void> {
   await app.close();
   const at = running.indexOf(app);
   if (at !== -1) running.splice(at, 1);
+}
+
+/** Quits the app and uninstalls its isolated node so the next suite does not share the host. */
+async function finish(app: ElectronApplication, dataDir: string): Promise<void> {
+  await close(app);
+  await uninstallNode(dataDir);
 }
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -349,7 +356,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
 
     console.info(`US-14 timings (s from launch): ${JSON.stringify(timings)}`);
     expect(timings.workspaceCreated).toBeLessThan(180);
-    await close(app);
+    await finish(app, dataDir);
   }, 300_000);
 
   it("resumes after a restart: B1 before the owner exists; then B1b, new codes at B1c until they are confirmed, B2 (U5); Sign in leads with the password without a passkey here (U9)", async () => {
@@ -438,11 +445,12 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await password.fill(OWNER.password);
     await password.press("Enter");
     await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 60_000 });
-    await close(app);
+    await finish(app, dataDir);
   }, 600_000);
 
   it("covers the flow with Sign in when the session ends mid-flow; the flow is inert and resumes at its step (U4, UI-N1)", async () => {
-    const { app, page } = await launch(await emptyAppDataDir());
+    const dataDir = await emptyAppDataDir();
+    const { app, page } = await launch(dataDir);
     await page.getByRole("button", { name: "Let’s start" }).click();
     await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
     await atB1(page);
@@ -518,11 +526,12 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await reply(page, "Sun–Thu, 9 to 6").waitFor();
     // Focus is back where it was before the cover, not on <body>.
     await expect.poll(() => composer.evaluate(isFocused)).toBe(true);
-    await close(app);
+    await finish(app, dataDir);
   }, 900_000);
 
   it("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
-    const { app, page } = await launch(await emptyAppDataDir());
+    const dataDir = await emptyAppDataDir();
+    const { app, page } = await launch(dataDir);
     await page.getByRole("button", { name: "Let’s start" }).waitFor();
     await setLanguage(page, "ar");
     await page.getByRole("button", { name: "لنبدأ" }).click();
@@ -567,7 +576,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       async (diwan) => (await diwan.api.call("listWorkspaces")).body,
     );
     expect(workspaces).toMatchObject({ workspaces: [{ name: "المنزل" }] });
-    await close(app);
+    await finish(app, dataDir);
   }, 300_000);
 
   describe("Conversation, every state", () => {
@@ -581,10 +590,10 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       ({ app, page } = await launch(dataDir));
     }, 300_000);
 
-    // Each describe ends its own app (and its control plane), so the next one does not start
-    // beside it.
+    // Quitting leaves the node running (DIW-975); uninstall so the next describe does not
+    // share the host with this suite's Postgres.
     afterAll(async () => {
-      await close(app);
+      await finish(app, dataDir);
     });
 
     it("A1 Welcome, both layouts", async () => {
@@ -744,16 +753,18 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await bridge(page, (diwan) => diwan.session.signOut());
 
       await page.getByRole("button", { name: "Use password" }).click();
-      // Each attempt waits for its answer (typing clears the last error): an Enter pressed while
-      // one is still with the server is ignored, and would not count towards the lock.
+      // Each attempt waits for its answer (typing clears the last error): a click while one is
+      // still with the server is ignored, and would not count towards the lock. Argon2 under
+      // host load can exceed 30 s; the session client allows 90 s for password work.
       const wrong = page.getByText("That password isn’t right");
       const locked = page.getByText("Too many attempts");
+      const submit = page.getByRole("button", { name: "Sign in", exact: true });
       for (let attempt = 0; attempt < 5 && !(await locked.isVisible()); attempt += 1) {
         const field = page.getByLabel("Password", { exact: true });
         await field.fill(`wrong password ${String(attempt)}`);
         expect(await wrong.isVisible()).toBe(false);
-        await field.press("Enter");
-        await wrong.or(locked).waitFor();
+        await submit.click();
+        await wrong.or(locked).waitFor({ timeout: 90_000 });
       }
       await locked.waitFor();
       await shots(page, "s12-signin-locked");
@@ -763,9 +774,10 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
   describe("Step by step, every state", () => {
     let app: ElectronApplication;
     let page: Page;
+    let dataDir: string;
 
     beforeAll(async () => {
-      const dataDir = await emptyAppDataDir();
+      dataDir = await emptyAppDataDir();
       await writeFile(
         join(dataDir, "preferences.json"),
         JSON.stringify({ version: 1, locale: "en", connection: null, layout: "step-by-step" }),
@@ -774,7 +786,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     }, 300_000);
 
     afterAll(async () => {
-      await close(app);
+      await finish(app, dataDir);
     });
 
     const next = (name: string | RegExp = "Continue") => page.getByRole("button", { name }).click();
@@ -841,7 +853,9 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
   });
 
   describe("A2 On my server (both layouts)", () => {
+    let app: ElectronApplication;
     let page: Page;
+    let dataDir: string;
     let silent: Server;
     /** A port nothing listens on (bound, then closed). */
     let closed: Server;
@@ -869,12 +883,14 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
           response.end(JSON.stringify({ code: "not_found", issues: [], retryAfterSeconds: null }));
         }
       }).listen(0, "127.0.0.1");
-      ({ page } = await launch(await emptyAppDataDir()));
+      dataDir = await emptyAppDataDir();
+      ({ app, page } = await launch(dataDir));
     }, 300_000);
 
-    afterAll(() => {
+    afterAll(async () => {
       silent.close();
       diwan.close();
+      await finish(app, dataDir);
     });
 
     const url = (server: Server) =>

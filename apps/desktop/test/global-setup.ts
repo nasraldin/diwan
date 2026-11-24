@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestProject } from "vitest/node";
 
+import { uninstallNodesUnder } from "./appnode.js";
 import { parsePsLine } from "./helpers.js";
 import {
   type ProcessLine,
@@ -48,6 +49,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
   project.provide("testRoot", testRoot);
 
   return async () => {
+    // DIW-975: quitting Electron leaves each isolated appnode running. Uninstall first so
+    // launchd/systemd do not restart what a later SIGTERM would only bounce.
+    await uninstallNodesUnder(testRoot);
     // Only what this run registered (fixtures, and programs with a guard record under the
     // root), each signal identity-checked. Nothing found by scanning is ever signalled.
     const registered = await registeredIdentities(testRoot);

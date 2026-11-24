@@ -95,7 +95,7 @@ export interface OwnerSessionOptions {
   /** Clears the intent after a definite refusal (nothing was created by this Mac). */
   onCreateRefused?: (place: string) => Promise<void>;
   fetch?: typeof fetch;
-  /** Per request; default 15 s. */
+  /** Per request; default 15 s. Password and recovery sign-in use a longer budget. */
   timeoutMs?: number;
   /**
    * The transport rule (docs/14 §3c, ADR-0015), checked before a request leaves: https
@@ -107,6 +107,12 @@ export interface OwnerSessionOptions {
 
 /** How long a plain-http tailnet URL stays verified before tailscaled is asked again. */
 const TRANSPORT_RECHECK_MS = 30_000;
+
+/**
+ * Argon2id (64 MiB, 3 passes) can take well past the ordinary 15 s request budget when the host
+ * is under memory pressure (several e2e nodes left running after quit). Sign-in must wait.
+ */
+const PASSWORD_WORK_MS = 90_000;
 
 /** The request parts a route takes. */
 export interface RouteInput {
@@ -264,17 +270,23 @@ export class OwnerSession {
     twoStepCode: string | null = null,
   ): Promise<SignInOutcome> {
     const generation = this.generation;
-    const answer = await this.send(signInWithPassword, {
-      body: { password, twoStepCode, ...this.deviceFields() },
-    });
+    const answer = await this.send(
+      signInWithPassword,
+      { body: { password, twoStepCode, ...this.deviceFields() } },
+      undefined,
+      PASSWORD_WORK_MS,
+    );
     return this.finishSignIn(answer, generation);
   }
 
   async signInWithRecoveryCode(recoveryCode: string): Promise<SignInOutcome> {
     const generation = this.generation;
-    const answer = await this.send(signInWithRecoveryCodeRoute, {
-      body: { recoveryCode, ...this.deviceFields() },
-    });
+    const answer = await this.send(
+      signInWithRecoveryCodeRoute,
+      { body: { recoveryCode, ...this.deviceFields() } },
+      undefined,
+      PASSWORD_WORK_MS,
+    );
     return this.finishSignIn(answer, generation);
   }
 
@@ -342,9 +354,12 @@ export class OwnerSession {
       // Without the intent noted, a crash after the server's commit could not be recovered.
       return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
     }
-    const answer = await this.send(createOwnerRoute, {
-      body: { ...input, setupCode, ...this.deviceFields() },
-    });
+    const answer = await this.send(
+      createOwnerRoute,
+      { body: { ...input, setupCode, ...this.deviceFields() } },
+      undefined,
+      PASSWORD_WORK_MS,
+    );
     if (generation !== this.generation) return { ...this.moved(), issues: [] };
     if (answer.status === 201) {
       return this.finishCreatedOwner(CreateOwnerResult.parse(answer.body), generation);
@@ -679,6 +694,7 @@ export class OwnerSession {
     route: RouteDefinition,
     input: RouteInput,
     token?: string,
+    timeoutMs?: number,
   ): Promise<ApiAnswer> {
     if (this.serverUrl === null) {
       return { status: 503, body: { code: "unavailable", issues: [], retryAfterSeconds: null } };
@@ -708,7 +724,7 @@ export class OwnerSession {
         },
         ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
         redirect: "manual",
-        signal: AbortSignal.timeout(this.options.timeoutMs ?? 15_000),
+        signal: AbortSignal.timeout(timeoutMs ?? this.options.timeoutMs ?? 15_000),
       });
     } catch {
       // No answer (the server is down or restarting): the page shows it as offline.

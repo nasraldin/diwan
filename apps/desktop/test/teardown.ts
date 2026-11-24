@@ -21,8 +21,12 @@ export async function registerProcess(root: string, identity: ProcessIdentity): 
 
 /**
  * Every process this test run registered: the fixtures in the registry, and every program a
- * guard published a record for under the run root (`<folder>/control-plane/run/*.json`; a record
- * still there means its program may still be running). Nothing is found by scanning.
+ * guard published a record for under the run root. Looks under both the legacy embedded path
+ * (`<folder>/control-plane/run/*.json`) and the node's path (`<folder>/node/data/run/*.json`).
+ * A record still there means its program may still be running. Nothing is found by scanning.
+ *
+ * Prefer {@link uninstallNodesUnder} for DIW-975 nodes: quitting the app leaves the service up,
+ * and launchd/systemd would restart a bare kill.
  */
 export async function registeredIdentities(root: string): Promise<ProcessIdentity[]> {
   const identities: ProcessIdentity[] = [];
@@ -35,14 +39,21 @@ export async function registeredIdentities(root: string): Promise<ProcessIdentit
   const folders = await readdir(root).catch(() => [] as string[]);
   const fromRecords = await Promise.all(
     folders.map(async (folder) => {
-      const runDir = join(root, folder, "control-plane", "run");
-      const records = await readdir(runDir).catch(() => [] as string[]);
+      const runDirs = [
+        join(root, folder, "control-plane", "run"),
+        join(root, folder, "node", "data", "run"),
+      ];
       const loaded = await Promise.all(
-        records
-          .filter((each) => each.endsWith(".json"))
-          .map((name) => readIdentity(join(runDir, name))),
+        runDirs.map(async (runDir) => {
+          const records = await readdir(runDir).catch(() => [] as string[]);
+          return Promise.all(
+            records
+              .filter((each) => each.endsWith(".json"))
+              .map((name) => readIdentity(join(runDir, name))),
+          );
+        }),
       );
-      return loaded.filter((identity) => identity !== null);
+      return loaded.flat().filter((identity) => identity !== null);
     }),
   );
   identities.push(...fromRecords.flat());
@@ -50,8 +61,28 @@ export async function registeredIdentities(root: string): Promise<ProcessIdentit
 }
 
 async function readIdentity(file: string): Promise<ProcessIdentity | null> {
-  const parsed = Recorded.safeParse(JSON.parse(await readFile(file, "utf8")) as unknown);
-  return parsed.success ? parsed.data : null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(await readFile(file, "utf8")) as unknown;
+  } catch {
+    return null;
+  }
+  const legacy = Recorded.safeParse(raw);
+  if (legacy.success) return legacy.data;
+  // node/internal/supervisor Record: command is argv[], start time is Unix ms.
+  const node = z
+    .object({
+      pid: z.number().int().positive(),
+      command: z.array(z.string()).min(1),
+      startedAtUnixMs: z.number().int().positive(),
+    })
+    .safeParse(raw);
+  if (!node.success) return null;
+  return {
+    pid: node.data.pid,
+    command: node.data.command.join(" "),
+    startedAt: String(node.data.startedAtUnixMs),
+  };
 }
 
 export interface ProcessLine {

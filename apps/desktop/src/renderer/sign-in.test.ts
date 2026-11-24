@@ -125,6 +125,17 @@ describe("S12 Sign in state", () => {
     expect(locked.mode).toBe("password");
   });
 
+  it("locks for a minute when too_many_attempts arrives without retryAfterSeconds", () => {
+    const locked = signInReducer(withTouchId(false), {
+      type: "failed",
+      attempt: "password",
+      failure: { code: "too_many_attempts", retryAfterSeconds: null },
+      now: NOW,
+    });
+    expect(locked.lock).toEqual({ until: NOW + 60_000, minutes: 1 });
+    expect(locked.notice).toBeNull();
+  });
+
   it("keeps the mode while an attempt is waiting", () => {
     const waiting = signInReducer(withTouchId(true), { type: "start", attempt: "passkey" });
     expect(signInReducer(waiting, { type: "mode", mode: "password" }).mode).toBe("touchId");
