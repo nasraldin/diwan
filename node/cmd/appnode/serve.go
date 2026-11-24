@@ -80,8 +80,16 @@ func serve(ctx context.Context, cfg service.Config) error {
 	// Stopping the node stops its services (the user, or the service manager, stopped it).
 	defer services.Supervisor.Stop()
 	dsn := services.Postgres.DSN(supervisor.Database)
-	if _, err := store.Prepare(ctx, dsn); err != nil {
+	// A stop (SIGTERM) that arrives while PostgreSQL is coming up must not cancel the migrate
+	// dial: that leaves the unit failed and the installer timed out. Finish the schema on a
+	// fresh budget, then re-check ctx so Restart=on-failure can bring a clean process up.
+	bringUp, bringUpDone := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)
+	defer bringUpDone()
+	if _, err := store.Prepare(bringUp, dsn); err != nil {
 		logger.Error("the database could not be migrated", "error", err)
+		return err
+	}
+	if err := ctx.Err(); err != nil {
 		return err
 	}
 	listeners, err := openListeners(ctx, cfg)

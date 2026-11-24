@@ -6,7 +6,11 @@
 - Runner hello/scan camelCase; event stream WS 4401/4423; otel govulncheck/osv allowlist.
 - Usage JSON emits `null` for unset `lastLimit` / `remaining` / `resetAt` (Zod).
 - Shell e2e kills `appnode serve` (not the old `--diwan-data-dir embedded` process).
-- First-run resume waits for B1 + control plane ready before quit/relaunch.
+- First-run resume waits for B1 + control plane ready before quit/relaunch (6 min budget).
+- govulncheck capture uses 64 MiB maxBuffer (CI was truncating -json and failing the Go step).
+- Hub test `Until` default 15s (online-after-hello was timing out under `-race` on loaded CI).
+- Linux systemd `install` enables without `--now` so prepare runs before the first start.
+- `serve` finishes migrate on a stop that arrives during PostgreSQL bring-up, then exits so Restart=on-failure can recover.
 
 ## Next
 
@@ -16,4 +20,4 @@
 
 ## Open
 
-- Self-hosted Linux/Windows runners lost contact on the last tip (infra); macOS e2e had 3 real gaps above.
+- Linux e2e still settling after the migrate/SIGTERM race fixes above.

@@ -358,9 +358,10 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await page.getByRole("button", { name: "Let’s start" }).click();
     await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
     // Reach B1 and wait until the node is ready so a relaunch does not race install/start.
+    // Budget matches LocalNode BRING_UP_MS (first start may download PostgreSQL).
     await atB1(page);
     await bridge(page, async (diwan) => {
-      const deadline = Date.now() + 180_000;
+      const deadline = Date.now() + 360_000;
       for (;;) {
         const status = await diwan.controlPlane.getStatus();
         if (status.phase === "ready" || status.phase === "degraded") return;
@@ -518,7 +519,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     // Focus is back where it was before the cover, not on <body>.
     await expect.poll(() => composer.evaluate(isFocused)).toBe(true);
     await close(app);
-  }, 300_000);
+  }, 900_000);
 
   it("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
     const { app, page } = await launch(await emptyAppDataDir());

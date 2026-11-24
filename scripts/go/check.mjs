@@ -68,6 +68,9 @@ function go(args, options = {}) {
     env: { ...goEnv, ...options.env },
     encoding: "utf8",
     stdio: options.capture ? ["ignore", "pipe", "inherit"] : "inherit",
+    // govulncheck -json streams every matching OSV entry; the default 1 MiB maxBuffer
+    // truncates mid-object and the check then fails as a tool error (DIW-975).
+    maxBuffer: options.maxBuffer,
   });
 }
 
@@ -143,10 +146,19 @@ function main() {
   }
 
   console.log("go check: known vulnerabilities");
-  const vulns = go(["run", GOVULNCHECK, "-json", "./..."], { cwd: module, capture: true });
+  const vulns = go(["run", GOVULNCHECK, "-json", "./..."], {
+    cwd: module,
+    capture: true,
+    maxBuffer: 64 * 1024 * 1024,
+  });
   // govulncheck exits 3 when it finds vulns; 0 when clean; anything else is a tool failure.
   if (vulns.error || (vulns.status !== 0 && vulns.status !== 3)) {
-    fail("known vulnerabilities", module, vulns.stdout || vulns.error?.message);
+    const detail =
+      vulns.error?.message ??
+      (vulns.status == null
+        ? "govulncheck produced no exit status (output likely exceeded maxBuffer)"
+        : `govulncheck exited ${vulns.status}`);
+    fail("known vulnerabilities", module, detail);
   }
   const blocked = govulncheckBlocked(vulns.stdout ?? "", ALLOWED_VULNS);
   if (blocked.length > 0) {

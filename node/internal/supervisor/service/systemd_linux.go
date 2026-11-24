@@ -68,7 +68,9 @@ func (s *systemd) install(ctx context.Context, def Definition) error {
 	if _, err := s.systemctl(ctx, "daemon-reload"); err != nil {
 		return err
 	}
-	if _, err := s.systemctl(ctx, "enable", "--now", s.name()); err != nil {
+	// Enable only: Install prepares the data folder, then Start runs the unit (install.go).
+	// `--now` would start before prepare and race the first migrate (DIW-975).
+	if _, err := s.systemctl(ctx, "enable", s.name()); err != nil {
 		return err
 	}
 	return enableLinger(ctx)
