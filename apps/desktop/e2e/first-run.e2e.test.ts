@@ -123,8 +123,13 @@ const pageDirection = (page: Page): Promise<string> =>
   );
 
 async function setLanguage(page: Page, locale: "en" | "ar"): Promise<void> {
-  await page.getByRole("radio", { name: locale === "en" ? "EN" : "عربي", exact: true }).click();
-  await expect.poll(() => pageDirection(page)).toBe(locale === "ar" ? "rtl" : "ltr");
+  // Prefer the chrome switch: a dialog (or Sign-in over a covered flow) can leave a second
+  // language radio in the tree and trip Playwright's strict mode.
+  const switcher = page.locator(".dw-language-switch").first();
+  await switcher.getByRole("radio", { name: locale === "en" ? "EN" : "عربي", exact: true }).click();
+  await expect
+    .poll(() => pageDirection(page), { timeout: 10_000 })
+    .toBe(locale === "ar" ? "rtl" : "ltr");
 }
 
 /** Saves `name` in EN·Light, EN·Dark, AR·Light and AR·Dark, and returns to EN·Light. */

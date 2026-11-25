@@ -278,7 +278,8 @@ async function resizeWindow(width: number): Promise<number> {
 }
 
 async function setLanguage(locale: "en" | "ar"): Promise<void> {
-  await page.getByRole("radio", { name: locale === "en" ? "EN" : "عربي" }).click();
+  const switcher = page.locator(".dw-language-switch").first();
+  await switcher.getByRole("radio", { name: locale === "en" ? "EN" : "عربي" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -813,9 +814,10 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     const server = await nodeServeProcess(dataDir);
     expect(server).toBeDefined();
     process.kill(server?.pid ?? 0, "SIGKILL");
-    await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 10_000 });
+    await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 20_000 });
     await page.getByRole("button", { name: "Usage", exact: true }).click();
-    await page.getByText("Couldn’t load usage").waitFor({ timeout: 10_000 });
+    // getUsage uses the session's 15 s fetch timeout when the node is dead.
+    await page.getByText("Couldn’t load usage").waitFor({ timeout: 20_000 });
     await shots("s08-usage-error");
     await page.getByRole("button", { name: "Home" }).click();
     await page
@@ -839,7 +841,8 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
         const server = await nodeServeProcess(dataDir);
         expect(server).toBeDefined();
         process.kill(server?.pid ?? 0, "SIGKILL");
-        await banner.waitFor({ timeout: 10_000 });
+        // launchd/systemd can restart quickly; wait past a slow stream drop.
+        await banner.waitFor({ timeout: 20_000 });
         await expect
           .poll(() => banner.textContent())
           .toContain(locale === "en" ? "Last synced" : "آخر مزامنة");
