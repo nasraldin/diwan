@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { type ElectronApplication, _electron } from "playwright-core";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { uninstallNode } from "../test/appnode.js";
+import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 
 /**
@@ -28,7 +28,7 @@ let dataDir: string | undefined;
 
 afterAll(async () => {
   await app?.close();
-  if (dataDir !== undefined) await uninstallNode(dataDir);
+  if (dataDir !== undefined) await stopNode(dataDir);
 });
 
 describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {

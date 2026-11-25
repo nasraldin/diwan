@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ControlPlaneStatus } from "../src/node/status.js";
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
-import { uninstallNode } from "../test/appnode.js";
+import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
 /**
@@ -422,7 +422,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   afterAll(async () => {
     await daemon?.stop();
     await app?.close();
-    if (dataDir !== undefined) await uninstallNode(dataDir);
+    if (dataDir !== undefined) await stopNode(dataDir);
   });
 
   it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {

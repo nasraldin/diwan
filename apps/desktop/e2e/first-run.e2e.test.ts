@@ -9,7 +9,7 @@ import { type ElectronApplication, type Locator, type Page, _electron } from "pl
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { DiwanDesktopApi } from "../src/main/api.js";
-import { uninstallNode } from "../test/appnode.js";
+import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 
 /**
@@ -83,10 +83,12 @@ async function close(app: ElectronApplication): Promise<void> {
   if (at !== -1) running.splice(at, 1);
 }
 
-/** Quits the app and uninstalls its isolated node so the next suite does not share the host. */
+/** Quits the app and stops its isolated node so the next suite does not share the host. */
 async function finish(app: ElectronApplication, dataDir: string): Promise<void> {
   await close(app);
-  await uninstallNode(dataDir);
+  // Stop, do not uninstall: removing the unit mid-run reloads systemd and can cancel another
+  // suite's bring-up on Linux. Global teardown uninstalls what remains.
+  await stopNode(dataDir);
 }
 
 async function shot(page: Page, name: string): Promise<void> {

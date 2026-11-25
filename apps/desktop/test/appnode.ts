@@ -9,12 +9,7 @@ export function appnodeBinary(): string {
   return join(dirname(fileURLToPath(import.meta.url)), "..", "dist", name);
 }
 
-/**
- * Stops and removes the isolated node under a desktop data folder (`APPNODE_ROOT` =
- * `<dataDir>/node`). Quitting the app leaves the node running (DIW-975); e2e must uninstall
- * or the next suite shares the host with every earlier Postgres.
- */
-export async function uninstallNode(dataDir: string): Promise<void> {
+async function runAppnode(dataDir: string, args: string[]): Promise<void> {
   const root = join(dataDir, "node");
   try {
     await access(root);
@@ -28,15 +23,28 @@ export async function uninstallNode(dataDir: string): Promise<void> {
     return;
   }
   await new Promise<void>((resolve) => {
-    execFile(
-      binary,
-      ["uninstall"],
-      { env: { ...process.env, APPNODE_ROOT: root } },
-      () => {
-        resolve();
-      },
-    );
+    execFile(binary, args, { env: { ...process.env, APPNODE_ROOT: root } }, () => {
+      resolve();
+    });
   });
+}
+
+/**
+ * Stops the isolated node under a desktop data folder without removing the unit. Quitting the
+ * app leaves the node running (DIW-975); e2e must stop it between suites so Postgres does not
+ * pile up. Prefer this mid-run: a full uninstall reloads systemd and can cancel a neighbour's
+ * bring-up on Linux.
+ */
+export async function stopNode(dataDir: string): Promise<void> {
+  await runAppnode(dataDir, ["stop"]);
+}
+
+/**
+ * Stops and removes the isolated node under a desktop data folder (`APPNODE_ROOT` =
+ * `<dataDir>/node`). Use at global teardown, not between suites.
+ */
+export async function uninstallNode(dataDir: string): Promise<void> {
+  await runAppnode(dataDir, ["uninstall"]);
 }
 
 /** Uninstalls every isolated node under a test-run root (each folder's `node` directory). */
