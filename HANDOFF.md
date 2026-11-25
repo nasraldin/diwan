@@ -21,10 +21,11 @@
 
 ## Next
 
-- Green CI on #131 (verify + Linux e2e) → remove this file → squash-merge.
+- Green CI on #131 (macOS step-by-step Continue timeout raised) → remove this file → squash-merge.
 - Close Renovate #95/#96 as superseded (Temporal still on otel 1.45; allowlist on main via this PR).
 - Verify `main` CI green; fix/push until clean.
 
 ## Open
 
-- Linux e2e `start_timeout` — fix under test (status poll after install + stop on failure).
+- macOS e2e: step-by-step `next()` Continue click timed out at 30 s while the node was still
+  starting; raised to 150 s to match Conversation `continueOwner`.
