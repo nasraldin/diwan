@@ -68,12 +68,13 @@ async function launch(dataDir: string): Promise<Running> {
     BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
   });
   // The virtual authenticator replaces navigator.credentials in this context's pages.
-  // The page must have finished its first load before the authenticator goes in: reloading
-  // after `firstWindow()` (as this did before) could land while a test already drives A1, which
-  // then detached "Let’s start" under load (S2). `install()` covers the current page too, and
-  // nothing touches navigator.credentials before B1b.
+  // Install after the first load, then reload so Sign-in's UVPA probe runs against a stable
+  // authenticator (install mid-probe on a relaunch to Sign-in left actions blank on macOS).
+  // Reload stays inside launch, before any test drives A1 (an earlier out-of-band reload
+  // detached "Let’s start" under load).
   await page.waitForLoadState("load");
   await app.context().credentials.install();
+  await page.reload({ waitUntil: "load" });
   return { app, page };
 }
 

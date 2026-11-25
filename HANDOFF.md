@@ -14,18 +14,16 @@
 - E2e stops each isolated node when a suite finishes (and on failure via `finally`); global teardown uninstalls. Mid-run uninstall reloaded systemd and canceled later Linux bring-ups; stop-only between suites avoids that.
 - Password / recovery / create-owner requests allow 90 s for argon2 under host load.
 - `too_many_attempts` without `retryAfterSeconds` still shows the locked alert (default 60 s).
-- macOS e2e green on `983c1c3` / `a52375c`.
-- LocalNode polls `appnode status` after install/start when the unit is running/stopped but not yet answering (Linux `enable --now` race left Continue disabled with `start_timeout` while node logs showed serving). Spawn timeout uses SIGTERM then SIGKILL and keeps parsed Health.
+- LocalNode polls `appnode status` after install/start when the unit is running/stopped but not yet answering (Linux `enable --now` race).
 - Install keeps waiting when `enable --now` errors but the unit is already running.
-- Verify unused `stopNode` import removed from `app.e2e.test.ts`.
+- Sign-in (U9): password actions render while UVPA is still probing when `passkeyHere` is false; UVPA probe times out after 5 s; first-run e2e reloads after installing the virtual authenticator so relaunch-to-Sign-in does not hang the probe.
 
 ## Next
 
-- Green CI on #131 (macOS step-by-step Continue timeout raised) → remove this file → squash-merge.
+- Green CI on #131 → remove this file → squash-merge.
 - Close Renovate #95/#96 as superseded (Temporal still on otel 1.45; allowlist on main via this PR).
 - Verify `main` CI green; fix/push until clean.
 
 ## Open
 
-- macOS e2e: step-by-step `next()` Continue click timed out at 30 s while the node was still
-  starting; raised to 150 s to match Conversation `continueOwner`.
+- None for the Sign-in Password resume failure; waiting on macOS e2e after the U9 fix.

@@ -387,7 +387,16 @@ export function SignIn({
 
   useEffect(() => {
     let cancelled = false;
-    void platformAuthenticatorAvailable().then((touchId) => {
+    // A hung UVPA probe must not leave Sign-in with no actions: fall back to no Touch ID.
+    const probe = Promise.race([
+      platformAuthenticatorAvailable(),
+      new Promise<boolean>((resolve) => {
+        setTimeout(() => {
+          resolve(false);
+        }, 5_000);
+      }),
+    ]);
+    void probe.then((touchId) => {
       if (!cancelled) dispatch({ type: "available", touchId });
     });
     return () => {
@@ -640,7 +649,9 @@ type SignInActionsProps = Readonly<{
 }>;
 
 function SignInActions(props: SignInActionsProps): React.JSX.Element | null {
-  if (props.state.touchId === null) return null;
+  // No passkey on this Mac: lead with the password without waiting for the UVPA check
+  // (U9). Only wait when Touch ID might lead (passkeyHere and still probing).
+  if (props.state.touchId === null && props.state.passkeyHere) return null;
   if (props.state.mode === "touchId") return <SignInTouchIdActions {...props} />;
   if (props.state.mode === "password") return <SignInPasswordForm {...props} />;
   return <SignInRecoveryForm {...props} />;
