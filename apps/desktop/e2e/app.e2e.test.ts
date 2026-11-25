@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
-import { stopNode, uninstallNode } from "../test/appnode.js";
+import { uninstallNode } from "../test/appnode.js";
 import { emptyAppDataDir, processesMentioning } from "../test/helpers.js";
 
 /**

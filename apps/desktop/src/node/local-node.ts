@@ -14,6 +14,8 @@ import { socketFetch } from "./socket.js";
 /** How long `install` and `start` may take. The first start downloads PostgreSQL. */
 const BRING_UP_MS = 6 * 60_000;
 const STATUS_MS = 30_000;
+/** After SIGTERM, wait this long for the child to exit and print Health before SIGKILL. */
+const KILL_GRACE_MS = 5_000;
 
 /** What `appnode status` prints. */
 interface Health {
@@ -141,6 +143,7 @@ export class LocalNode {
       this.fail("binary_missing", "the node program is not in the app");
       return;
     }
+    const deadline = Date.now() + BRING_UP_MS;
     let result = await this.run(["status"], STATUS_MS);
     if (result.health === null) {
       this.fail("start_failed", detailOf(result, "appnode status did not answer"));
@@ -154,12 +157,17 @@ export class LocalNode {
       }
       const args = ["install", "--port", String(port), "--rp-id", this.options.rpId];
       for (const origin of this.options.origins) args.push("--origin", origin);
-      result = await this.run(args, BRING_UP_MS);
+      result = await this.run(args, remainingMs(deadline));
     } else if (result.health.answers !== true) {
-      result = await this.run(["start"], BRING_UP_MS);
+      result = await this.run(["start"], remainingMs(deadline));
+    }
+    // Linux: `enable --now` can leave the unit coming up after the install CLI exits (or is
+    // SIGTERM'd). Keep asking status until the node answers or the bring-up budget ends.
+    if (!isReady(result.health) && shouldKeepWaiting(result.health)) {
+      result = await this.waitUntilReady(deadline, result);
     }
     const health = result.health;
-    if (health?.answers !== true || health.local === undefined || health.local === "") {
+    if (!isReady(health)) {
       this.fail("start_timeout", detailOf(result, "the node did not answer"));
       return;
     }
@@ -167,6 +175,20 @@ export class LocalNode {
     this.url = health.listen ? `http://${health.listen}` : "http://127.0.0.1";
     this.error = null;
     this.setPhase("ready");
+  }
+
+  /**
+   * Polls `appnode status` until the node answers. Stops early when nothing is installed — the
+   * install never registered a unit.
+   */
+  private async waitUntilReady(deadline: number, previous: CommandResult): Promise<CommandResult> {
+    let result = previous;
+    while (!isReady(result.health) && Date.now() < deadline) {
+      if (!shouldKeepWaiting(result.health)) return result;
+      await sleep(1_000);
+      result = await this.run(["status"], Math.min(STATUS_MS, remainingMs(deadline)));
+    }
+    return result;
   }
 
   private fail(code: ControlPlaneErrorCode, detail: string): void {
@@ -191,6 +213,10 @@ export class LocalNode {
 
   private run(args: string[], timeoutMs: number): Promise<CommandResult> {
     return new Promise((resolve) => {
+      if (timeoutMs <= 0) {
+        resolve({ health: null, stderr: "bring-up budget exhausted", code: null });
+        return;
+      }
       const child = spawn(this.options.binary, args, {
         env: {
           ...(this.options.env ?? process.env),
@@ -200,10 +226,22 @@ export class LocalNode {
       });
       let stdout = "";
       let stderr = "";
-      const timer = setTimeout(() => {
-        child.kill();
-        resolve({ health: null, stderr, code: null });
+      let settled = false;
+      const finish = (value: CommandResult) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(termTimer);
+        clearTimeout(killTimer);
+        resolve(value);
+      };
+      // SIGTERM first so `install` can print Health on its way out; SIGKILL if it ignores that.
+      const termTimer = setTimeout(() => {
+        child.kill("SIGTERM");
       }, timeoutMs);
+      const killTimer = setTimeout(() => {
+        child.kill("SIGKILL");
+        finish({ health: parseHealth(stdout), stderr, code: null });
+      }, timeoutMs + KILL_GRACE_MS);
       child.stdout.setEncoding("utf8");
       child.stdout.on("data", (chunk: string) => {
         stdout += chunk;
@@ -213,16 +251,34 @@ export class LocalNode {
         stderr += chunk;
       });
       child.on("error", () => {
-        clearTimeout(timer);
-        resolve({ health: null, stderr, code: null });
+        finish({ health: null, stderr, code: null });
       });
       child.on("close", (code) => {
-        clearTimeout(timer);
         // Keep a parsed body even on a non-zero exit: waitHealthy prints Health with problem.
-        resolve({ health: parseHealth(stdout), stderr, code });
+        finish({ health: parseHealth(stdout), stderr, code });
       });
     });
   }
+}
+
+function isReady(health: Health | null): health is Health & { local: string } {
+  return health?.answers === true && health.local !== undefined && health.local !== "";
+}
+
+/** Whether a failed install/start still left a unit that may answer if we keep polling. */
+function shouldKeepWaiting(health: Health | null): boolean {
+  if (health === null) return true;
+  return health.service === "running" || health.service === "stopped";
+}
+
+function remainingMs(deadline: number): number {
+  return Math.max(0, deadline - Date.now());
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 function detailOf(result: CommandResult, fallback: string): string {

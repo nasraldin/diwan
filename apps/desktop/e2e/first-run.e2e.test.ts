@@ -296,289 +296,306 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     const dataDir = await emptyAppDataDir();
     const t0 = performance.now();
     const { app, page } = await launch(dataDir);
-    const timings = {
-      windowShown: since(t0),
-      whereAnswered: 0,
-      ownerCreated: 0,
-      touchIdAdded: 0,
-      aboutSaved: 0,
-      workspaceCreated: 0,
-    };
+    try {
+      const timings = {
+        windowShown: since(t0),
+        whereAnswered: 0,
+        ownerCreated: 0,
+        touchIdAdded: 0,
+        aboutSaved: 0,
+        workspaceCreated: 0,
+      };
 
-    await page.getByRole("button", { name: "Let’s start" }).click();
-    await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-    timings.whereAnswered = since(t0);
-    await atB1(page);
-    await say(page, OWNER.fullName);
-    await panel(page).getByLabel("Email").fill(OWNER.email);
-    await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
-    await panel(page).getByLabel("Confirm password").fill(OWNER.password);
-    await continueOwner(panel(page));
-    await panel(page)
-      .getByRole("button", { name: "Set up Touch ID" })
-      .waitFor({ timeout: 150_000 });
-    timings.ownerCreated = since(t0);
-    await panel(page).getByRole("button", { name: "Set up Touch ID" }).click();
-    await panel(page).getByLabel("I’ve saved my recovery codes somewhere safe").waitFor();
-    timings.touchIdAdded = since(t0);
-    await panel(page)
-      .getByLabel("I’ve saved my recovery codes somewhere safe")
-      .check({ force: true });
-    await panel(page).getByRole("button", { name: "Continue" }).click();
-    await reply(page, "Sun–Thu, 9 to 6").click();
-    // U1: the picked answer is the one saved (not the default it replaced).
-    await reply(page, "Everything").click();
-    await reply(page, "Home").waitFor();
-    timings.aboutSaved = since(t0);
-    await reply(page, "Home").click();
-    await panel(page).getByRole("button", { name: "Continue" }).click();
-    await panel(page).getByRole("button", { name: "Create “Home”" }).click();
-    await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
-    timings.workspaceCreated = since(t0);
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+      timings.whereAnswered = since(t0);
+      await atB1(page);
+      await say(page, OWNER.fullName);
+      await panel(page).getByLabel("Email").fill(OWNER.email);
+      await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
+      await panel(page).getByLabel("Confirm password").fill(OWNER.password);
+      await continueOwner(panel(page));
+      await panel(page)
+        .getByRole("button", { name: "Set up Touch ID" })
+        .waitFor({ timeout: 150_000 });
+      timings.ownerCreated = since(t0);
+      await panel(page).getByRole("button", { name: "Set up Touch ID" }).click();
+      await panel(page).getByLabel("I’ve saved my recovery codes somewhere safe").waitFor();
+      timings.touchIdAdded = since(t0);
+      await panel(page)
+        .getByLabel("I’ve saved my recovery codes somewhere safe")
+        .check({ force: true });
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await reply(page, "Sun–Thu, 9 to 6").click();
+      // U1: the picked answer is the one saved (not the default it replaced).
+      await reply(page, "Everything").click();
+      await reply(page, "Home").waitFor();
+      timings.aboutSaved = since(t0);
+      await reply(page, "Home").click();
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await panel(page).getByRole("button", { name: "Create “Home”" }).click();
+      await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
+      timings.workspaceCreated = since(t0);
 
-    const saved = await owner(page);
-    expect(saved).toMatchObject({
-      fullName: "Nasr Aldin",
-      preferredName: "Nasr",
-      email: OWNER.email,
-      workingHours: { days: [7, 1, 2, 3, 4], start: "09:00", end: "18:00" },
-      updatePreference: "everything",
-    });
-    expect((saved as { passkeys: unknown[] }).passkeys).toHaveLength(1);
-    const workspaces = await bridge(
-      page,
-      async (diwan) => (await diwan.api.call("listWorkspaces")).body,
-    );
-    expect(workspaces).toMatchObject({
-      workspaces: [
-        { name: "Home", color: "tile/indigo", icon: "Home", defaultPresetId: "balanced" },
-      ],
-    });
-    expect(await app.context().credentials.get({ rpId: RP_ID })).toHaveLength(1);
+      const saved = await owner(page);
+      expect(saved).toMatchObject({
+        fullName: "Nasr Aldin",
+        preferredName: "Nasr",
+        email: OWNER.email,
+        workingHours: { days: [7, 1, 2, 3, 4], start: "09:00", end: "18:00" },
+        updatePreference: "everything",
+      });
+      expect((saved as { passkeys: unknown[] }).passkeys).toHaveLength(1);
+      const workspaces = await bridge(
+        page,
+        async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+      );
+      expect(workspaces).toMatchObject({
+        workspaces: [
+          { name: "Home", color: "tile/indigo", icon: "Home", defaultPresetId: "balanced" },
+        ],
+      });
+      expect(await app.context().credentials.get({ rpId: RP_ID })).toHaveLength(1);
 
-    console.info(`US-14 timings (s from launch): ${JSON.stringify(timings)}`);
-    expect(timings.workspaceCreated).toBeLessThan(180);
-    await finish(app, dataDir);
+      console.info(`US-14 timings (s from launch): ${JSON.stringify(timings)}`);
+      expect(timings.workspaceCreated).toBeLessThan(180);
+    } finally {
+      await finish(app, dataDir);
+    }
   }, 300_000);
 
   it("resumes after a restart: B1 before the owner exists; then B1b, new codes at B1c until they are confirmed, B2 (U5); Sign in leads with the password without a passkey here (U9)", async () => {
     const dataDir = await emptyAppDataDir();
     let { app, page } = await launch(dataDir);
-    await page.getByRole("button", { name: "Let’s start" }).click();
-    await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-    // Reach B1 and wait until the node is ready so a relaunch does not race install/start.
-    // Budget matches LocalNode BRING_UP_MS (first start may download PostgreSQL).
-    await atB1(page);
-    await bridge(page, async (diwan) => {
-      const deadline = Date.now() + 360_000;
-      for (;;) {
-        const status = await diwan.controlPlane.getStatus();
-        if (status.phase === "ready" || status.phase === "degraded") return;
-        if (status.phase === "failed") {
-          throw new Error(status.error?.code ?? "control plane failed");
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+      // Reach B1 and wait until the node is ready so a relaunch does not race install/start.
+      // Budget matches LocalNode BRING_UP_MS (first start may download PostgreSQL).
+      await atB1(page);
+      await bridge(page, async (diwan) => {
+        const deadline = Date.now() + 360_000;
+        for (;;) {
+          const status = await diwan.controlPlane.getStatus();
+          if (status.phase === "ready" || status.phase === "degraded") return;
+          if (status.phase === "failed") {
+            throw new Error(status.error?.code ?? "control plane failed");
+          }
+          if (Date.now() > deadline) throw new Error("control plane not ready before quit");
+          await new Promise((resolve) => setTimeout(resolve, 500));
         }
-        if (Date.now() > deadline) throw new Error("control plane not ready before quit");
-        await new Promise((resolve) => setTimeout(resolve, 500));
-      }
-    });
-    await close(app);
+      });
+      await close(app);
 
-    // A2 was answered, no owner yet: back at B1 on this Mac.
-    ({ app, page } = await launch(dataDir));
-    await atB1(page);
-    await say(page, OWNER.fullName);
-    await createOwner(page);
-    await panel(page)
-      .getByRole("button", { name: "Set up Touch ID" })
-      .waitFor({ timeout: 150_000 });
-    // The main process wrote "created here" before B1b could show (R3-1): quitting at once
-    // still resumes with the codes replaced, never as "set up on another device".
-    const prefs = JSON.parse(await readFile(join(dataDir, "preferences.json"), "utf8")) as {
-      firstRun: unknown;
-    };
-    expect(prefs.firstRun).toEqual({
-      place: "this_mac",
-      codesSaved: false,
-      touchIdDecided: false,
-      creating: false,
-    });
-    await close(app);
+      // A2 was answered, no owner yet: back at B1 on this Mac.
+      ({ app, page } = await launch(dataDir));
+      await atB1(page);
+      await say(page, OWNER.fullName);
+      await createOwner(page);
+      await panel(page)
+        .getByRole("button", { name: "Set up Touch ID" })
+        .waitFor({ timeout: 150_000 });
+      // The main process wrote "created here" before B1b could show (R3-1): quitting at once
+      // still resumes with the codes replaced, never as "set up on another device".
+      const prefs = JSON.parse(await readFile(join(dataDir, "preferences.json"), "utf8")) as {
+        firstRun: unknown;
+      };
+      expect(prefs.firstRun).toEqual({
+        place: "this_mac",
+        codesSaved: false,
+        touchIdDecided: false,
+        creating: false,
+      });
+      await close(app);
 
-    // The owner exists; Touch ID was neither added nor skipped: B1b again. The transcript only
-    // says what this window knows.
-    ({ app, page } = await launch(dataDir));
-    const setUp = panel(page).getByRole("button", { name: "Set up Touch ID" });
-    await setUp.waitFor({ timeout: 300_000 });
-    await log(page).getByText("Welcome back. Your owner account already exists").waitFor();
-    expect(await log(page).innerText()).not.toMatch(/Touch ID is on|Nasr Aldin/u);
-    await setUp.click();
-    // The codes shown after B1 were never confirmed: B1c has new ones.
-    const first = await recoveryCodes(page);
-    expect(first).toHaveLength(10);
-    await log(page).getByText("These are new codes.").waitFor();
-    await close(app);
+      // The owner exists; Touch ID was neither added nor skipped: B1b again. The transcript only
+      // says what this window knows.
+      ({ app, page } = await launch(dataDir));
+      const setUp = panel(page).getByRole("button", { name: "Set up Touch ID" });
+      await setUp.waitFor({ timeout: 300_000 });
+      await log(page).getByText("Welcome back. Your owner account already exists").waitFor();
+      expect(await log(page).innerText()).not.toMatch(/Touch ID is on|Nasr Aldin/u);
+      await setUp.click();
+      // The codes shown after B1 were never confirmed: B1c has new ones.
+      const first = await recoveryCodes(page);
+      expect(first).toHaveLength(10);
+      await log(page).getByText("These are new codes.").waitFor();
+      await close(app);
 
-    // Touch ID added, codes still not confirmed: B1c again, with other new codes, and nothing
-    // said about Touch ID (this window does not know whether it was added).
-    ({ app, page } = await launch(dataDir));
-    const second = await recoveryCodes(page);
-    expect(second).toHaveLength(10);
-    expect(second.filter((code) => first.includes(code))).toEqual([]);
-    expect(await log(page).innerText()).not.toMatch(/Touch ID is on|sign in with your password/u);
-    await panel(page)
-      .getByLabel("I’ve saved my recovery codes somewhere safe")
-      .check({ force: true });
-    await panel(page).getByRole("button", { name: "Continue" }).click();
-    await reply(page, "Sun–Thu, 9 to 6").waitFor();
-    await close(app);
+      // Touch ID added, codes still not confirmed: B1c again, with other new codes, and nothing
+      // said about Touch ID (this window does not know whether it was added).
+      ({ app, page } = await launch(dataDir));
+      const second = await recoveryCodes(page);
+      expect(second).toHaveLength(10);
+      expect(second.filter((code) => first.includes(code))).toEqual([]);
+      expect(await log(page).innerText()).not.toMatch(/Touch ID is on|sign in with your password/u);
+      await panel(page)
+        .getByLabel("I’ve saved my recovery codes somewhere safe")
+        .check({ force: true });
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await reply(page, "Sun–Thu, 9 to 6").waitFor();
+      await close(app);
 
-    // Codes confirmed, no workspace yet: back at B2.
-    ({ app, page } = await launch(dataDir));
-    await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 300_000 });
-    await close(app);
+      // Codes confirmed, no workspace yet: back at B2.
+      ({ app, page } = await launch(dataDir));
+      await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 300_000 });
+      await close(app);
 
-    // This Mac forgets its sign-in (and with it the passkey bound to it): Sign in leads with the
-    // password, not Touch ID, then first run goes on at B2.
-    await rm(join(dataDir, "session.bin"));
-    ({ app, page } = await launch(dataDir));
-    const password = page.getByLabel("Password", { exact: true });
-    await password.waitFor({ timeout: 300_000 });
-    expect(await page.getByRole("button", { name: "Sign in with Touch ID" }).count()).toBe(0);
-    await password.fill(OWNER.password);
-    await password.press("Enter");
-    await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 60_000 });
-    await finish(app, dataDir);
+      // This Mac forgets its sign-in (and with it the passkey bound to it): Sign in leads with the
+      // password, not Touch ID, then first run goes on at B2.
+      await rm(join(dataDir, "session.bin"));
+      ({ app, page } = await launch(dataDir));
+      const password = page.getByLabel("Password", { exact: true });
+      await password.waitFor({ timeout: 300_000 });
+      expect(await page.getByRole("button", { name: "Sign in with Touch ID" }).count()).toBe(0);
+      await password.fill(OWNER.password);
+      await password.press("Enter");
+      await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 60_000 });
+    } finally {
+      await finish(app, dataDir);
+    }
   }, 600_000);
 
   it("covers the flow with Sign in when the session ends mid-flow; the flow is inert and resumes at its step (U4, UI-N1)", async () => {
     const dataDir = await emptyAppDataDir();
     const { app, page } = await launch(dataDir);
-    await page.getByRole("button", { name: "Let’s start" }).click();
-    await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-    await atB1(page);
-    await say(page, OWNER.fullName);
-    await createOwner(page);
-    await panel(page).getByRole("button", { name: "Skip for now" }).click({ timeout: 150_000 });
-    await panel(page)
-      .getByLabel("I’ve saved my recovery codes somewhere safe")
-      .check({ force: true });
-    await panel(page).getByRole("button", { name: "Continue" }).click();
-    await reply(page, "Sun–Thu, 9 to 6").waitFor();
-    const composer = page.getByRole("textbox", { name: "Message Diwan" });
-    await composer.focus();
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+      await atB1(page);
+      await say(page, OWNER.fullName);
+      await createOwner(page);
+      await panel(page).getByRole("button", { name: "Skip for now" }).click({ timeout: 150_000 });
+      await panel(page)
+        .getByLabel("I’ve saved my recovery codes somewhere safe")
+        .check({ force: true });
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await reply(page, "Sun–Thu, 9 to 6").waitFor();
+      const composer = page.getByRole("textbox", { name: "Message Diwan" });
+      await composer.focus();
 
-    // A second device signs in and revokes this Mac: its session ends (stream closed 4401).
-    const serverUrl = await page.evaluate(
-      async () =>
-        (await (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus()).serverUrl ?? "",
-    );
-    const phone = (await (
-      await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
+      // A second device signs in and revokes this Mac: its session ends (stream closed 4401).
+      const serverUrl = await page.evaluate(
+        async () =>
+          (await (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus()).serverUrl ??
+          "",
+      );
+      const phone = (await (
+        await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            password: OWNER.password,
+            twoStepCode: null,
+            device: { name: "Phone", platform: "ios", locale: "en" },
+            credential: null,
+          }),
+        })
+      ).json()) as { tokens: { accessToken: string }; device: { id: string } };
+      const bearer = { authorization: `Bearer ${phone.tokens.accessToken}` };
+      const { devices } = (await (
+        await fetch(`${serverUrl}/v1/devices`, { headers: bearer })
+      ).json()) as {
+        devices: { id: string; name: string }[];
+      };
+      const mac = devices.find((device) => device.id !== phone.device.id);
+      expect(mac).toBeDefined();
+      const revoked = await fetch(`${serverUrl}/v1/devices/${mac?.id ?? ""}/revoke`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          password: OWNER.password,
-          twoStepCode: null,
-          device: { name: "Phone", platform: "ios", locale: "en" },
-          credential: null,
+        headers: bearer,
+      });
+      expect(revoked.status).toBe(200);
+
+      const dialog = page.getByRole("dialog", {
+        name: "Sign in again to carry on setting up Diwan",
+      });
+      await dialog.waitFor({ timeout: 30_000 });
+      // Focus is in the cover, and the flow underneath does not take keys.
+      expect(
+        await page.evaluate(() => {
+          const doc = (
+            globalThis as unknown as {
+              document: { activeElement: { closest: (s: string) => unknown } | null };
+            }
+          ).document;
+          return doc.activeElement?.closest("dialog, [role='dialog']") !== null;
         }),
-      })
-    ).json()) as { tokens: { accessToken: string }; device: { id: string } };
-    const bearer = { authorization: `Bearer ${phone.tokens.accessToken}` };
-    const { devices } = (await (
-      await fetch(`${serverUrl}/v1/devices`, { headers: bearer })
-    ).json()) as {
-      devices: { id: string; name: string }[];
-    };
-    const mac = devices.find((device) => device.id !== phone.device.id);
-    expect(mac).toBeDefined();
-    const revoked = await fetch(`${serverUrl}/v1/devices/${mac?.id ?? ""}/revoke`, {
-      method: "POST",
-      headers: bearer,
-    });
-    expect(revoked.status).toBe(200);
+      ).toBe(true);
+      await page.keyboard.press("1");
+      await page.keyboard.press("Meta+Enter");
+      await expect.poll(() => page.locator(".dw-flow-host").getAttribute("inert")).not.toBeNull();
+      await expect
+        .poll(async () => {
+          const owner = await fetch(`${serverUrl}/v1/owner`, { headers: bearer });
+          return ((await owner.json()) as { workingHours: { days: number[] } }).workingHours.days;
+        })
+        .toEqual([7, 1, 2, 3, 4]);
 
-    const dialog = page.getByRole("dialog", { name: "Sign in again to carry on setting up Diwan" });
-    await dialog.waitFor({ timeout: 30_000 });
-    // Focus is in the cover, and the flow underneath does not take keys.
-    expect(
-      await page.evaluate(() => {
-        const doc = (
-          globalThis as unknown as {
-            document: { activeElement: { closest: (s: string) => unknown } | null };
-          }
-        ).document;
-        return doc.activeElement?.closest("dialog, [role='dialog']") !== null;
-      }),
-    ).toBe(true);
-    await page.keyboard.press("1");
-    await page.keyboard.press("Meta+Enter");
-    await expect.poll(() => page.locator(".dw-flow-host").getAttribute("inert")).not.toBeNull();
-    await expect
-      .poll(async () => {
-        const owner = await fetch(`${serverUrl}/v1/owner`, { headers: bearer });
-        return ((await owner.json()) as { workingHours: { days: number[] } }).workingHours.days;
-      })
-      .toEqual([7, 1, 2, 3, 4]);
-
-    // Signing in again lifts the cover; the flow is still at B2.
-    await dialog.getByLabel("Password", { exact: true }).fill(OWNER.password);
-    await dialog.getByLabel("Password", { exact: true }).press("Enter");
-    await dialog.waitFor({ state: "detached", timeout: 30_000 });
-    await reply(page, "Sun–Thu, 9 to 6").waitFor();
-    // Focus is back where it was before the cover, not on <body>.
-    await expect.poll(() => composer.evaluate(isFocused)).toBe(true);
-    await finish(app, dataDir);
+      // Signing in again lifts the cover; the flow is still at B2.
+      await dialog.getByLabel("Password", { exact: true }).fill(OWNER.password);
+      await dialog.getByLabel("Password", { exact: true }).press("Enter");
+      await dialog.waitFor({ state: "detached", timeout: 30_000 });
+      await reply(page, "Sun–Thu, 9 to 6").waitFor();
+      // Focus is back where it was before the cover, not on <body>.
+      await expect.poll(() => composer.evaluate(isFocused)).toBe(true);
+    } finally {
+      await finish(app, dataDir);
+    }
   }, 900_000);
 
   it("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
     const dataDir = await emptyAppDataDir();
     const { app, page } = await launch(dataDir);
-    await page.getByRole("button", { name: "Let’s start" }).waitFor();
-    await setLanguage(page, "ar");
-    await page.getByRole("button", { name: "لنبدأ" }).click();
-    await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
-    // B1 has asked: the composer takes the name (not an A2 answer).
-    // First serve may download PostgreSQL into the app's data folder.
-    await page.getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟").waitFor({ timeout: 300_000 });
-    const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
-    await composer.fill("نصر الدين");
-    await composer.press("Enter");
-    await panel(page).getByLabel("البريد الإلكتروني").fill(OWNER.email);
-    await panel(page).getByLabel("كلمة المرور", { exact: true }).fill(OWNER.password);
-    await panel(page).getByLabel("تأكيد كلمة المرور").fill(OWNER.password);
-    await continueOwner(panel(page), "متابعة");
-    const skip = panel(page).getByRole("button", { name: "ليس الآن" });
-    await skip.waitFor({ timeout: 150_000 });
-    await skip.click();
-    await panel(page).getByLabel("حفظتُ رموز الاسترداد في مكان آمن").check({ force: true });
-    await panel(page).getByRole("button", { name: "متابعة" }).click();
-    const answers = (name: string | RegExp) =>
-      page.getByRole("group", { name: "الإجابات" }).getByRole("button", { name });
-    await answers(/الأحد/u).click();
-    await answers("كل شيء").click();
-    await answers("المنزل").click();
-    await panel(page).getByRole("button", { name: "متابعة" }).click();
-    // B3b: the suggested name follows the language until the owner writes their own.
-    const create = panel(page).getByRole("button", { name: /إنشاء.*المنزل/u });
-    await create.waitFor();
-    await setLanguage(page, "en");
-    await panel(page).getByRole("button", { name: "Create “Home”" }).waitFor();
-    await setLanguage(page, "ar");
-    await create.click();
-    await page.getByRole("heading", { name: /نصر/u }).waitFor({ timeout: 30_000 });
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).waitFor();
+      await setLanguage(page, "ar");
+      await page.getByRole("button", { name: "لنبدأ" }).click();
+      await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
+      // B1 has asked: the composer takes the name (not an A2 answer).
+      // First serve may download PostgreSQL into the app's data folder.
+      await page
+        .getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟")
+        .waitFor({ timeout: 300_000 });
+      const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
+      await composer.fill("نصر الدين");
+      await composer.press("Enter");
+      await panel(page).getByLabel("البريد الإلكتروني").fill(OWNER.email);
+      await panel(page).getByLabel("كلمة المرور", { exact: true }).fill(OWNER.password);
+      await panel(page).getByLabel("تأكيد كلمة المرور").fill(OWNER.password);
+      await continueOwner(panel(page), "متابعة");
+      const skip = panel(page).getByRole("button", { name: "ليس الآن" });
+      await skip.waitFor({ timeout: 150_000 });
+      await skip.click();
+      await panel(page).getByLabel("حفظتُ رموز الاسترداد في مكان آمن").check({ force: true });
+      await panel(page).getByRole("button", { name: "متابعة" }).click();
+      const answers = (name: string | RegExp) =>
+        page.getByRole("group", { name: "الإجابات" }).getByRole("button", { name });
+      await answers(/الأحد/u).click();
+      await answers("كل شيء").click();
+      await answers("المنزل").click();
+      await panel(page).getByRole("button", { name: "متابعة" }).click();
+      // B3b: the suggested name follows the language until the owner writes their own.
+      const create = panel(page).getByRole("button", { name: /إنشاء.*المنزل/u });
+      await create.waitFor();
+      await setLanguage(page, "en");
+      await panel(page).getByRole("button", { name: "Create “Home”" }).waitFor();
+      await setLanguage(page, "ar");
+      await create.click();
+      await page.getByRole("heading", { name: /نصر/u }).waitFor({ timeout: 30_000 });
 
-    expect(await owner(page)).toMatchObject({
-      fullName: "نصر الدين",
-      preferredName: "نصر",
-      updatePreference: "everything",
-    });
-    const workspaces = await bridge(
-      page,
-      async (diwan) => (await diwan.api.call("listWorkspaces")).body,
-    );
-    expect(workspaces).toMatchObject({ workspaces: [{ name: "المنزل" }] });
-    await finish(app, dataDir);
+      expect(await owner(page)).toMatchObject({
+        fullName: "نصر الدين",
+        preferredName: "نصر",
+        updatePreference: "everything",
+      });
+      const workspaces = await bridge(
+        page,
+        async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+      );
+      expect(workspaces).toMatchObject({ workspaces: [{ name: "المنزل" }] });
+    } finally {
+      await finish(app, dataDir);
+    }
   }, 300_000);
 
   describe("Conversation, every state", () => {

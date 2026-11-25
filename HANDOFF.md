@@ -11,17 +11,20 @@
 - Hub test `Until` default 15s (online-after-hello was timing out under `-race` on loaded CI).
 - `serve` finishes migrate on a stop that arrives during PostgreSQL bring-up, then exits so Restart=on-failure can recover.
 - Shell e2e re-focuses the language radio before ArrowLeft (rtl→ltr flake).
-- E2e stops each isolated node when a suite finishes; global teardown uninstalls. Quitting leaves the node running (DIW-975); the old `control-plane/run` guard path no longer saw those processes — orphans piled up, argon2 exceeded the 15 s client abort, and Sign-in lockout waited forever for wrong/locked while the UI showed unavailable. Mid-run uninstall reloaded systemd and canceled later Linux bring-ups (`start_timeout`); stop-only between suites avoids that.
+- E2e stops each isolated node when a suite finishes (and on failure via `finally`); global teardown uninstalls. Mid-run uninstall reloaded systemd and canceled later Linux bring-ups; stop-only between suites avoids that.
 - Password / recovery / create-owner requests allow 90 s for argon2 under host load.
 - `too_many_attempts` without `retryAfterSeconds` still shows the locked alert (default 60 s).
-- macOS e2e green on `983c1c3` (including Sign-in lockout).
+- macOS e2e green on `983c1c3` / `a52375c`.
+- LocalNode polls `appnode status` after install/start when the unit is running/stopped but not yet answering (Linux `enable --now` race left Continue disabled with `start_timeout` while node logs showed serving). Spawn timeout uses SIGTERM then SIGKILL and keeps parsed Health.
+- Install keeps waiting when `enable --now` errors but the unit is already running.
+- Verify unused `stopNode` import removed from `app.e2e.test.ts`.
 
 ## Next
 
-- Green CI on #131 (verify Prettier + Linux e2e after stop-vs-uninstall) → remove this file → squash-merge.
+- Green CI on #131 (verify + Linux e2e) → remove this file → squash-merge.
 - Close Renovate #95/#96 as superseded (Temporal still on otel 1.45; allowlist on main via this PR).
 - Verify `main` CI green; fix/push until clean.
 
 ## Open
 
-- Linux e2e `start_timeout` after mid-run uninstall storm — fix under test (stop between suites).
+- Linux e2e `start_timeout` — fix under test (status poll after install + stop on failure).

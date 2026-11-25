@@ -79,7 +79,12 @@ func (in *Installation) Install(ctx context.Context, opts InstallOptions) (Healt
 	// (Windows), and the data folder before the node starts: register, prepare, then start.
 	var warning error
 	if err := in.manager.install(ctx, in.definition()); err != nil && !isWarning(err) {
-		return Health{}, err
+		// Linux: `enable --now` can return an error after the unit has already started (a busy
+		// user manager, a linger warning path). If the unit is running, keep going and wait.
+		if st, stErr := in.manager.state(ctx); stErr != nil || st != StateRunning {
+			return Health{}, err
+		}
+		warning = err
 	} else if err != nil {
 		warning = err
 	}

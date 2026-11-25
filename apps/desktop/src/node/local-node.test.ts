@@ -70,4 +70,63 @@ process.exit(1);
     expect(node.status().phase).toBe("failed");
     expect(node.status().error?.code).toBe("binary_missing");
   });
+
+  it("keeps polling status when install exits before the unit answers", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "diwan-node-late-"));
+    const log = join(dir, "calls.log");
+    const count = join(dir, "status.count");
+    const binary = join(dir, "appnode");
+    // install returns without answers (Linux enable --now race); a later status answers.
+    await writeFile(
+      binary,
+      `#!/usr/bin/env node
+const { appendFileSync, readFileSync, writeFileSync } = require("node:fs");
+appendFileSync(process.env.LOG, process.argv.slice(2).join(" ") + "\\n");
+const cmd = process.argv[2];
+if (cmd === "status") {
+  let n = 0;
+  try { n = Number(readFileSync(process.env.COUNT, "utf8")) || 0; } catch { /* first */ }
+  n += 1;
+  writeFileSync(process.env.COUNT, String(n));
+  if (n === 1) {
+    process.stdout.write(JSON.stringify({ service: "not_installed", answers: false, local: "", data: "" }));
+  } else {
+    process.stdout.write(JSON.stringify({
+      service: "running",
+      local: "/tmp/diwan-late.sock",
+      listen: "127.0.0.1:4318",
+      answers: true,
+      data: process.env.APPNODE_ROOT ?? "",
+    }));
+  }
+  process.exit(0);
+}
+if (cmd === "install") {
+  process.stdout.write(JSON.stringify({
+    service: "running",
+    local: "",
+    answers: false,
+    problem: "the node did not answer within 5m0s",
+    data: process.env.APPNODE_ROOT ?? "",
+  }));
+  process.exit(1);
+}
+process.exit(1);
+`,
+    );
+    await chmod(binary, 0o755);
+    const node = new LocalNode({
+      binary,
+      root: join(dir, "root"),
+      rpId: "diwan.localhost",
+      origins: ["https://diwan.localhost"],
+      env: { ...process.env, LOG: log, COUNT: count },
+    });
+    await node.start();
+    expect(node.status().phase).toBe("ready");
+    expect(node.socketPath()).toBe("/tmp/diwan-late.sock");
+    const calls = await readFile(log, "utf8");
+    expect(calls).toContain("install");
+    expect(calls.split("\n").filter((line) => line.startsWith("status")).length).toBeGreaterThan(1);
+  });
 });
