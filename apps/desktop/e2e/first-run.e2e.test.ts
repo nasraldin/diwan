@@ -808,7 +808,10 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await finish(app, dataDir);
     });
 
-    const next = (name: string | RegExp = "Continue") => page.getByRole("button", { name }).click();
+    // Same budget as continueOwner: B1 waits for the node ("Diwan is starting…") before the
+    // label is Continue again; 30 s was too short after a long Conversation suite on macOS CI.
+    const next = (name: string | RegExp = "Continue") =>
+      page.getByRole("button", { name }).click({ timeout: 150_000 });
 
     it("A2, B1, B1b, B1c, B2, B3, B3b", async () => {
       await page.getByRole("button", { name: "Get started" }).click();
