@@ -387,16 +387,7 @@ export function SignIn({
 
   useEffect(() => {
     let cancelled = false;
-    // A hung UVPA probe must not leave Sign-in with no actions: fall back to no Touch ID.
-    const probe = Promise.race([
-      platformAuthenticatorAvailable(),
-      new Promise<boolean>((resolve) => {
-        setTimeout(() => {
-          resolve(false);
-        }, 5_000);
-      }),
-    ]);
-    void probe.then((touchId) => {
+    void platformAuthenticatorAvailable().then((touchId) => {
       if (!cancelled) dispatch({ type: "available", touchId });
     });
     return () => {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -78,7 +79,8 @@ type Run struct {
 	ioMu sync.Mutex
 	file *os.File
 
-	// cursorMu orders the acked cursor's writes against removing the run.
+	// cursorMu orders the acked cursor, the closed marker, and removing the run: Remove
+	// must not delete the folder while a marker rename is in flight.
 	cursorMu sync.Mutex
 }
 
@@ -500,12 +502,39 @@ func (r *Run) Close() error {
 	r.closed = true
 	r.mu.Unlock()
 	r.Flushed()
-	if err := r.writeFile(closedFile, []byte(time.Now().UTC().Format(time.RFC3339))); err != nil {
+	// The sender may Remove the run as soon as Done() (closed and fully acked). That can
+	// delete the folder while this write runs; the tombstone already marks it finished.
+	if err := r.writeClosedMarker(); err != nil {
 		return err
 	}
 	// Lets the sender drop a run whose events were all acked before it closed.
 	r.notify()
 	return nil
+}
+
+// writeClosedMarker records that the run writes nothing more. Held under cursorMu so Remove
+// (which takes the same lock before deleting the folder) cannot race the marker rename. A
+// Remove that already won is success: the tombstone stands in for the marker.
+func (r *Run) writeClosedMarker() error {
+	r.cursorMu.Lock()
+	defer r.cursorMu.Unlock()
+	r.mu.Lock()
+	if r.removed {
+		r.mu.Unlock()
+		return nil
+	}
+	r.mu.Unlock()
+	err := r.writeFile(closedFile, []byte(time.Now().UTC().Format(time.RFC3339)))
+	if err == nil {
+		return nil
+	}
+	r.mu.Lock()
+	removed := r.removed
+	r.mu.Unlock()
+	if removed || errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	return err
 }
 
 // remove deletes the run's outbox (done, or refused by the server), leaving a tombstone in

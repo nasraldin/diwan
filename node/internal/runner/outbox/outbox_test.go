@@ -204,6 +204,46 @@ func TestRemovesARunOnceItIsClosedAndEveryEventAckedAlsoOnTheNextOpen(t *testing
 	}
 }
 
+// Close writes the closed marker after setting closed; the connection may Remove as soon as
+// Done() is true. That delete must not make Close fail (rename of the marker into a gone folder).
+func TestCloseSucceedsWhenRemoveWinsTheRace(t *testing.T) {
+	folder := t.TempDir()
+	o := mustOpen(t, folder)
+	run, id := mustCreate(t, o)
+	appendAll(t, run, id, 0, 0)
+	if err := run.Ack(0); err != nil {
+		t.Fatal(err)
+	}
+	var closeErr, removeErr error
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		closeErr = run.Close()
+	}()
+	go func() {
+		defer wg.Done()
+		// Wait until Close has marked the run closed so Done() is true, then Remove.
+		for !run.Closed() {
+			time.Sleep(time.Millisecond)
+		}
+		removeErr = o.Remove(id)
+	}()
+	wg.Wait()
+	if closeErr != nil {
+		t.Fatalf("Close: %v", closeErr)
+	}
+	if removeErr != nil {
+		t.Fatalf("Remove: %v", removeErr)
+	}
+	if o.Get(id) != nil {
+		t.Fatal("run still in the outbox")
+	}
+	if !o.Ended(id) {
+		t.Fatal("no tombstone")
+	}
+}
+
 func TestDropsATornLastLineACrashMidWriteButNotDamageElsewhere(t *testing.T) {
 	folder := t.TempDir()
 	o := mustOpen(t, folder)
