@@ -102,13 +102,8 @@ if (cmd === "status") {
   process.exit(0);
 }
 if (cmd === "install") {
-  process.stdout.write(JSON.stringify({
-    service: "running",
-    local: "",
-    answers: false,
-    problem: "the node did not answer within 5m0s",
-    data: process.env.APPNODE_ROOT ?? "",
-  }));
+  // Zero-value Health: enable --now started the unit, then Install returned before waitHealthy.
+  process.stdout.write(JSON.stringify({ service: "", answers: false, local: "", data: "" }));
   process.exit(1);
 }
 process.exit(1);

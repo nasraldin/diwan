@@ -161,9 +161,10 @@ export class LocalNode {
     } else if (result.health.answers !== true) {
       result = await this.run(["start"], remainingMs(deadline));
     }
-    // Linux: `enable --now` can leave the unit coming up after the install CLI exits (or is
-    // SIGTERM'd). Keep asking status until the node answers or the bring-up budget ends.
-    if (!isReady(result.health) && shouldKeepWaiting(result.health)) {
+    // Linux: `enable --now` can leave the unit serving after the install CLI returns a zero-value
+    // Health on an early error (or is SIGTERM'd). Always re-check status, then poll while the
+    // unit exists.
+    if (!isReady(result.health)) {
       result = await this.waitUntilReady(deadline, result);
     }
     const health = result.health;
@@ -178,15 +179,21 @@ export class LocalNode {
   }
 
   /**
-   * Polls `appnode status` until the node answers. Stops early when nothing is installed — the
-   * install never registered a unit.
+   * Polls `appnode status` until the node answers. Stops early after repeated `not_installed`
+   * — the install never registered a unit.
    */
   private async waitUntilReady(deadline: number, previous: CommandResult): Promise<CommandResult> {
     let result = previous;
+    let notInstalled = 0;
     while (!isReady(result.health) && Date.now() < deadline) {
-      if (!shouldKeepWaiting(result.health)) return result;
       await sleep(1_000);
       result = await this.run(["status"], Math.min(STATUS_MS, remainingMs(deadline)));
+      if (result.health?.service === "not_installed") {
+        notInstalled += 1;
+        if (notInstalled >= 2) return result;
+      } else {
+        notInstalled = 0;
+      }
     }
     return result;
   }
@@ -263,12 +270,6 @@ export class LocalNode {
 
 function isReady(health: Health | null): health is Health & { local: string } {
   return health?.answers === true && health.local !== undefined && health.local !== "";
-}
-
-/** Whether a failed install/start still left a unit that may answer if we keep polling. */
-function shouldKeepWaiting(health: Health | null): boolean {
-  if (health === null) return true;
-  return health.service === "running" || health.service === "stopped";
 }
 
 function remainingMs(deadline: number): number {

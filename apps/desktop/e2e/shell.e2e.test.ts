@@ -422,7 +422,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   afterAll(async () => {
     await daemon?.stop();
     await app?.close();
-    if (dataDir !== undefined) await stopNode(dataDir);
+    await stopNode(dataDir);
   });
 
   it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {
