@@ -98,7 +98,7 @@ Each route declares who may call it (`auth` in `defineRoute`): **public** (anyon
 | `revokeRunner` | `POST /v1/runners/{runnerId}/revoke` | owner, step-up | The `Runner`, offline; closes its channel with 4401 and disables its `localCli` accounts |
 | `listProviderAccounts` | `GET /v1/provider-accounts` | owner | `ProviderAccountList`, implicit `localCli` accounts included |
 | `listRuns` | `GET /v1/runs?scope=active\|recent` | owner | `RunList`: runs still going (Home › Running now), oldest first, or the latest 50 |
-| `startRun` | `POST /v1/runs` | owner | 201 `Run`: a run on a local folder (`StartRunRequest { runnerId, providerAccountId, folder, title, prompt }`); the `localCli` account picks the agent. 404 for an unknown machine or account; 409 `run_refused` (issue `validation.runRefused*` with the machine's reason; the run is failed); 502 `runner_unavailable` |
+| `startRun` | `POST /v1/runs` | owner | 201 `Run`: a run on a local folder (`StartRunRequest { runnerId, providerAccountId, folder, title, prompt }`); the `localCli` account picks the agent. The folder is an absolute POSIX or Windows drive path, checked on the runner. 404 for an unknown machine or account; 409 `run_refused` (issue `validation.runRefused*` with the machine's reason; the run is failed); 502 `runner_unavailable` |
 | `getRun` | `GET /v1/runs/{runId}` | owner | `Run` |
 | `listRunEvents` | `GET /v1/runs/{runId}/events?after=<seq>&limit=<1–500>` | owner | `RunEventPage`: the run's timeline, oldest first |
 | `pauseRun` | `POST /v1/runs/{runId}/pause` | owner | The paused `Run`; 409 `run_not_active` when it already ended, `run_already_paused` when it is paused |

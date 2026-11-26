@@ -15,6 +15,7 @@ var (
 	taskKeyPattern = regexp.MustCompile(`^[A-Z][A-Z0-9]{1,4}-[1-9]\d*$`)
 	envPattern     = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
 	refPattern     = regexp.MustCompile(`^[A-Za-z0-9._:/@-]{1,200}$`)
+	folderPattern  = regexp.MustCompile(`^(/|[A-Za-z]:[\\/])`)
 )
 
 // reservedEnv are the names a run's secrets may not set: the agent's base environment and the
@@ -68,7 +69,7 @@ func validateSpec(spec *channel.RunSpec) error {
 	}
 	if spec.Folder != nil {
 		folder := *spec.Folder
-		if folder == "" || len(folder) > folderMax || !strings.HasPrefix(folder, "/") || strings.ContainsRune(folder, 0) {
+		if len(folder) > folderMax || !folderPattern.MatchString(folder) || strings.ContainsRune(folder, 0) {
 			return errors.New("spec: folder is not an absolute path")
 		}
 	}

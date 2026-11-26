@@ -25,6 +25,7 @@ import {
   ProviderAccountRecord,
   RunSecret,
   RunSpec,
+  StartRunRequest,
   apiRegistry,
   apiRoutes,
   buildOpenApiDocument,
@@ -451,6 +452,19 @@ describe("event log queries", () => {
 });
 
 describe("wire shapes", () => {
+  it.each([
+    ["/work/repo", true],
+    ["C:\\work\\repo", true],
+    ["d:/work/repo", true],
+    ["C:work", false],
+    ["\\work", false],
+    ["work/repo", false],
+    ["/work/\0repo", false],
+  ])("validates local folders at both ends: %s → %s", (folder, valid) => {
+    expect(StartRunRequest.shape.folder.safeParse(folder).success).toBe(valid);
+    expect(RunSpec.shape.folder.safeParse(folder).success).toBe(valid);
+  });
+
   it.each([
     ["AJR-147", true],
     ["RUN-12", true],
