@@ -41,3 +41,26 @@ The cutover needs a packaged fresh install, first run or reuse of an existing se
 ## Fresh evidence review
 
 DIW-887 copied 256 tracked screenshots into every VM before running the desktop suites. The previous Windows run returned those files despite skipping every test. The VM snapshot now excludes the screenshot output directory, and collection checks the archive and extraction results before reporting success. The regression case “leaves screenshot output for the guest to produce” failed on the original implementation. All 42 e2e tool tests passed after the fix.
+
+## Foundation acceptance review on 26 November
+
+| Task | Fresh result and outstanding evidence |
+|---|---|
+| DIW-101 | The repository checks reached Go vulnerability analysis. Formatting, governance, diagram parsing, tool tests, Go builds, lint and race tests passed. The vulnerability check stopped the top-level command. The schema checks passed separately. CI on the current revision is outstanding. |
+| DIW-102 | All 415 contracts tests passed, including entity, event, code generation and parity checks. The earlier Swift test result is recorded above. |
+| DIW-103 | All 249 token tests passed against the committed export. Comparing its 214 variables by collection and name with the live Figma library found 42 missing names and 172 surviving names with different WEB code syntax. For example, white changed from `var(--dw-white)` to `var(--ds-white)`. DIW-919 owns the coordinated prefix change across tokens and callers. |
+| DIW-104 | All 11,159 i18n tests passed with the official pinned Node runtime. |
+| DIW-105 | The 411 server tests passed, including the migration and event-stream suites. |
+| DIW-106 | The same run exercised the owner, device, recovery and session tests. Physical authentication has a separate DIW-111 criterion. |
+| DIW-107 | On Linux the fresh VM test started the control plane without Docker, restarted and shut it down. The prior Mac source result is recorded above. |
+| DIW-107b | A source VM run cannot establish installation and restart from a distributable on a fresh Mac. The inspected cutover package belongs to DIW-975. |
+| DIW-108 | All 146 TypeScript runner tests passed. Go package race tests passed in the separate full Go check. |
+| DIW-109 | The combined adapters command passed 195 tests across both adapters, with six skips. The contract and fixture results cover normalised events. |
+| DIW-110 | Codex shares that result. The opt-in real-provider suite was disabled in this run. |
+| DIW-111 | Linux US-14 completed workspace creation in 10.2 seconds with a virtual authenticator. Physical Touch ID registration and sign-in still need evidence. |
+| DIW-112 | The S14 design exists. The workspace API provides list and create. The app still needs its resumable workspace setup checklist. |
+| DIW-113 | The Linux VM passed the desktop suite and returned newly produced screenshots. Run control through the new local Go service is a separate cutover criterion. |
+| DIW-114 | The Usage view ran in the Linux desktop suite. The API and its Go port retain their separate package evidence. |
+| DIW-115 | Earlier opt-in Compose integration exercised all 12 cases. The two Tailscale routes still lack recorded operational evidence. |
+
+Phase 1's one-week daily-use criterion remains open. The [migration plan](docs/superpowers/plans/2026-11-21-go-node-migration.md) governs changes to the server, runner and API during the desktop cutover.
