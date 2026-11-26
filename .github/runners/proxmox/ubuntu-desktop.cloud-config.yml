@@ -1,0 +1,39 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - dbus-user-session
+  - gdm3
+  - git
+  - gnome-keyring
+  - gnome-session
+  - gnome-shell
+  - libasound2t64
+  - libgbm1
+  - libgtk-3-0t64
+  - libnss3
+  - libpam-gnome-keyring
+  - libsecret-1-0
+  - make
+  - openssh-server
+  - procps
+  - qemu-guest-agent
+  - unzip
+  - xdg-utils
+  - xwayland
+  - xz-utils
+  - zstd
+runcmd:
+  - [useradd, --create-home, --shell, /bin/bash, ci]
+  - [install, -d, -o, ci, -g, ci, /opt/hostedtoolcache]
+  - [
+      sh,
+      -c,
+      "printf '[daemon]\\nAutomaticLoginEnable=true\\nAutomaticLogin=ci\\n' > /etc/gdm3/custom.conf",
+    ]
+  - [systemctl, enable, --now, qemu-guest-agent.service]
+  - [systemctl, enable, --now, ssh.service]
+  - [systemctl, set-default, graphical.target]
+  - [systemctl, start, --no-block, graphical.target]

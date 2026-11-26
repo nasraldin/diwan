@@ -12,3 +12,7 @@ self-hosted-runner:
     - linux-desktop
     - ci-proxmox-linux
     - ci-proxmox-windows-x64
+    - ci-ubuntu-x64
+    - ci-fedora-x64
+    - ci-windows-arm64
+    - ci-macos-arm64

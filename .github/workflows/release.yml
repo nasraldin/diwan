@@ -1,6 +1,7 @@
 # Releases (DIW-927; design docs/superpowers/specs/2026-11-15-releases-changelog-and-user-guide-design.md).
 #
-# A merge to main whose squash title is feat, fix or perf (or has `!`) releases the next version:
+# Successful CI on a main push releases a beta from that run's exact commit.
+# A manual run on main creates or rebuilds a stable release:
 #   prepare  the version from the titles since the last tag, CHANGELOG.md cut for it, the versions
 #            set, `chore(release): x.y.z` committed to main and tagged vx.y.z
 #   build    macOS arm64 (signed with the owner's Developer ID, notarised, stapled), Windows x64
@@ -24,6 +25,10 @@ on:
         description: "Rebuild and publish an existing release tag (vX.Y.Z), e.g. after a build failed. Leave empty to release what is new."
         required: false
         default: ""
+      rehearsal:
+        description: "Run the platform build and E2E checks for this ref without signing or publishing."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,32 +38,63 @@ defaults:
   run:
     shell: bash
 
-# One release at a time, in order; a release in progress is never cancelled.
+# Serialise stable promotion and reruns for the same beta source.
 concurrency:
-  group: release
+  group: ${{ inputs.rehearsal && format('rehearsal-{0}', github.sha) || (github.event_name == 'push' && format('beta-{0}', github.sha) || 'release-stable') }}
   cancel-in-progress: false
 
 jobs:
+  checks:
+    name: Platform CI
+    if: github.event_name == 'push' || inputs.rehearsal
+    permissions:
+      contents: read
+    # actionlint 1.7.12 only recognises the relative form of this same-commit workflow reference.
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
+
   prepare:
     name: release · version
+    needs: checks
     if: >-
+      !cancelled() &&
+      !inputs.rehearsal &&
       github.ref == 'refs/heads/main' &&
       github.repository == vars.RELEASE_REPOSITORY &&
-      !startsWith(github.event.head_commit.message, 'chore(release):')
-    runs-on: [self-hosted, linux]
+      (github.event_name == 'workflow_dispatch' || needs.checks.result == 'success')
+    runs-on: ci-proxmox-linux
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
     outputs:
       version: ${{ steps.version.outputs.version }}
+      source: ${{ steps.version.outputs.source || format('v{0}', steps.version.outputs.version) }}
+      channel: ${{ steps.version.outputs.channel }}
     steps:
-      - name: Check out main with its history and tags
+      - name: Require successful main CI before stable promotion
+        if: github.event_name == 'workflow_dispatch' && inputs.tag == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          result=$(printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN" |
+            curl --fail --silent --show-error --config - --get \
+              "$GITHUB_API_URL/repos/$REPO/actions/workflows/release.yml/runs" \
+              --data-urlencode 'branch=main' --data-urlencode "head_sha=$SOURCE_SHA" --data-urlencode 'event=push' |
+            jq -r '.workflow_runs[0].conclusion')
+          if [ "$result" != success ]; then
+            echo "Stable promotion requires a successful CI run for $SOURCE_SHA." >&2
+            exit 1
+          fi
+
+      - name: Check out the source with history and tags
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           # The job pushes the release commit and tag.
-          persist-credentials: true
+          persist-credentials: ${{ github.event_name == 'workflow_dispatch' }}
 
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -71,8 +107,15 @@ jobs:
         id: version
         env:
           REBUILD_TAG: ${{ inputs.tag }}
+          BETA_BUILD: ${{ github.event_name == 'push' && github.run_number || '' }}
+          SOURCE_SHA: ${{ github.sha }}
         run: |
-          if [ -n "$REBUILD_TAG" ]; then
+          if [ -n "$BETA_BUILD" ]; then
+            test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+            node scripts/release/prepare.mjs --beta "$BETA_BUILD" | tee -a "$GITHUB_OUTPUT"
+            echo "source=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+            echo "channel=beta" >> "$GITHUB_OUTPUT"
+          elif [ -n "$REBUILD_TAG" ]; then
             [[ "$REBUILD_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tag must be vX.Y.Z: $REBUILD_TAG" >&2; exit 1; }
             git rev-parse --verify --quiet "refs/tags/$REBUILD_TAG" >/dev/null || { echo "no tag $REBUILD_TAG" >&2; exit 1; }
             echo "version=${REBUILD_TAG#v}" | tee -a "$GITHUB_OUTPUT"
@@ -84,7 +127,7 @@ jobs:
       # If main moved meanwhile, the push is refused and nothing is tagged; the run queued for the
       # newer merge releases both.
       - name: Commit and tag the release
-        if: steps.version.outputs.version != '' && steps.version.outputs.rebuild != 'true'
+        if: steps.version.outputs.version != '' && steps.version.outputs.rebuild != 'true' && steps.version.outputs.channel != 'beta'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -99,20 +142,32 @@ jobs:
     name: release · macOS
     needs: prepare
     if: needs.prepare.outputs.version != ''
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ci-macos-arm64
     timeout-minutes: 60
     steps:
-      - name: Check out the tag
+      - name: Check out the release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: v${{ needs.prepare.outputs.version }}
+          ref: ${{ needs.prepare.outputs.source }}
           persist-credentials: false
+
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
 
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+
+      - name: Set the beta package version
+        if: needs.prepare.outputs.channel == 'beta'
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: node scripts/release/prepare.mjs --materialize-beta "$VERSION"
 
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -123,23 +178,6 @@ jobs:
       - name: Build the desktop app and what it uses
         run: pnpm turbo run build --filter=@diwan/desktop...
 
-      # The App Store Connect key and the provisioning profile go to files only the job's user can
-      # read; the next steps get their paths, never their contents. Removed at the end.
-      - name: Write the signing files
-        env:
-          API_KEY_TEXT: ${{ secrets.APPLE_API_KEY }}
-          PROFILE_BASE64: ${{ secrets.MACOS_PROVISIONING_PROFILE }}
-          PASSKEY_RP_ID: ${{ vars.PASSKEY_RP_ID }}
-        run: |
-          umask 077
-          printf '%s' "$API_KEY_TEXT" > "$RUNNER_TEMP/api-key.p8"
-          echo "APPLE_API_KEY=$RUNNER_TEMP/api-key.p8" >> "$GITHUB_ENV"
-          # Passkeys only once the owner has set their values (after the rename, ADR-0022).
-          if [ -n "$PASSKEY_RP_ID" ] && [ -n "$PROFILE_BASE64" ]; then
-            printf '%s' "$PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/app.provisionprofile"
-            echo "MACOS_PROVISIONING_PROFILE=$RUNNER_TEMP/app.provisionprofile" >> "$GITHUB_ENV"
-          fi
-
       # electron-builder imports CSC_LINK into a temporary keychain of its own and deletes it, signs
       # the app, notarises it with the API key, staples the ticket, then packs the disk image.
       - name: Package, sign and notarise
@@ -148,12 +186,23 @@ jobs:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
           CSC_NAME: ${{ vars.CSC_NAME }}
+          API_KEY_TEXT: ${{ secrets.APPLE_API_KEY }}
+          PROFILE_BASE64: ${{ secrets.MACOS_PROVISIONING_PROFILE }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           PASSKEY_RP_ID: ${{ vars.PASSKEY_RP_ID }}
           APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
-        run: pnpm --filter @diwan/desktop run package
+        run: |
+          umask 077
+          export APPLE_API_KEY="$RUNNER_TEMP/api-key.p8"
+          printf '%s' "$API_KEY_TEXT" > "$APPLE_API_KEY"
+          if [ -n "$PASSKEY_RP_ID" ] && [ -n "$PROFILE_BASE64" ]; then
+            export MACOS_PROVISIONING_PROFILE="$RUNNER_TEMP/app.provisionprofile"
+            printf '%s' "$PROFILE_BASE64" | base64 --decode > "$MACOS_PROVISIONING_PROFILE"
+          fi
+          unset API_KEY_TEXT PROFILE_BASE64
+          pnpm --filter @diwan/desktop run package
 
       # What a downloader gets: the app in the disk image carries its notarisation ticket and
       # passes Gatekeeper offline.
@@ -185,23 +234,35 @@ jobs:
     name: release · Windows
     needs: prepare
     if: needs.prepare.outputs.version != ''
-    runs-on: [self-hosted, Windows, ARM64]
+    runs-on: ci-windows-arm64
     timeout-minutes: 60
     defaults:
       run:
         shell: bash
     steps:
-      - name: Check out the tag
+      - name: Check out the release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: v${{ needs.prepare.outputs.version }}
+          ref: ${{ needs.prepare.outputs.source }}
           persist-credentials: false
+
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
 
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+
+      - name: Set the beta package version
+        if: needs.prepare.outputs.channel == 'beta'
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: node scripts/release/prepare.mjs --materialize-beta "$VERSION"
 
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -229,17 +290,29 @@ jobs:
     runs-on: [self-hosted, linux]
     timeout-minutes: 60
     steps:
-      - name: Check out the tag
+      - name: Check out the release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: v${{ needs.prepare.outputs.version }}
+          ref: ${{ needs.prepare.outputs.source }}
           persist-credentials: false
+
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
 
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+
+      - name: Set the beta package version
+        if: needs.prepare.outputs.channel == 'beta'
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: node scripts/release/prepare.mjs --materialize-beta "$VERSION"
 
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -270,13 +343,13 @@ jobs:
     name: release · node
     needs: prepare
     if: needs.prepare.outputs.version != ''
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ci-macos-arm64
     timeout-minutes: 45
     steps:
-      - name: Check out the tag
+      - name: Check out the release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: v${{ needs.prepare.outputs.version }}
+          ref: ${{ needs.prepare.outputs.source }}
           persist-credentials: false
 
       - name: Set up Go (version from .go-version)
@@ -371,10 +444,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Check out the tag
+      - name: Check out the release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: v${{ needs.prepare.outputs.version }}
+          ref: ${{ needs.prepare.outputs.source }}
           persist-credentials: false
 
       - name: Set up Node.js (version from .nvmrc)
@@ -404,14 +477,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: ${{ needs.prepare.outputs.channel }}
+          SOURCE: ${{ needs.prepare.outputs.source }}
           REPO: ${{ github.repository }}
         run: |
           node scripts/release/notes.mjs "$VERSION" "$REPO" dist > "$RUNNER_TEMP/notes.md"
-          # Safe to repeat (a rebuild, or a run that stopped halfway): create the release once, then
-          # replace its notes and files.
-          if gh release view "v$VERSION" --repo "$REPO" >/dev/null 2>&1; then
-            gh release edit "v$VERSION" --repo "$REPO" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
-          else
-            gh release create "v$VERSION" --repo "$REPO" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          tag="v$VERSION"
+          flags=(--verify-tag)
+          if [ "$CHANNEL" = beta ]; then
+            flags=(--target "$SOURCE" --prerelease --latest=false)
           fi
-          gh release upload "v$VERSION" dist/* --repo "$REPO" --clobber
+          if existing=$(gh release view "$tag" --repo "$REPO" --json isDraft,targetCommitish 2>/dev/null); then
+            if [ "$CHANNEL" = beta ]; then
+              test "$(jq -r .targetCommitish <<< "$existing")" = "$SOURCE"
+              if [ "$(jq -r .isDraft <<< "$existing")" = false ]; then
+                echo "Beta $tag was already published."
+                exit 0
+              fi
+            fi
+          else
+            gh release create "$tag" --repo "$REPO" --draft "${flags[@]}" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          gh release upload "$tag" dist/* --repo "$REPO" --clobber
+          gh release edit "$tag" --repo "$REPO" --draft=false --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"

@@ -47,7 +47,7 @@ export const CI_GUESTS = {
     git: WINDOWS_GIT,
   },
   linux: {
-    base: "linux-runner-base",
+    base: "ci-linux-desktop-base",
     prefix: "ci-linux-job-",
     // Not `Linux`: the repository's container runners answer [self-hosted, linux]; only jobs
     // that need a desktop session ask for this one.

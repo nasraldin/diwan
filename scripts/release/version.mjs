@@ -3,6 +3,7 @@
 import { releaseType } from "../governance/pull-request.mjs";
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
+export const BETA_VERSION = /^\d+\.\d+\.\d+-beta\.[1-9]\d*$/;
 
 /** The version after `current` for these squash titles, or null when none releases. */
 export function nextVersion(current, titles) {
@@ -16,6 +17,14 @@ export function nextVersion(current, titles) {
   if (types.includes("minor")) return `${major}.${minor + 1}.0`;
   if (types.includes("patch")) return `${major}.${minor}.${patch + 1}`;
   return null;
+}
+
+/** A versioned prerelease for every main build, even when no stable change is pending. */
+export function betaVersion(current, titles, build) {
+  if (!/^[1-9]\d*$/.test(build)) throw new Error("beta build must be a positive decimal number");
+  const next = nextVersion(current, titles);
+  const [major, minor, patch] = current.split(".");
+  return `${next ?? `${major}.${minor}.${Number(patch) + 1}`}-beta.${build}`;
 }
 
 /** Splits CHANGELOG.md around `## Unreleased`: before it, its body, and from the next `## ` on. */
@@ -58,13 +67,20 @@ export function cutChangelog(text, version, date) {
 }
 
 /** The release notes: the version's changelog section, the download table, the checksums. */
-export function releaseNotes(text, version, repo, assets) {
+function releaseSection(text, version) {
+  if (BETA_VERSION.test(version)) {
+    return dropEmptyHeadings(split(text).body) || "This beta contains the latest changes on main.";
+  }
   const heading = `## [${version}] — `;
   const start = text.indexOf(heading);
   if (start === -1) throw new Error(`CHANGELOG.md has no section for ${version}`);
   const from = text.indexOf("\n", start) + 1;
   const next = text.indexOf("\n## ", from);
-  const section = text.slice(from, next === -1 ? text.length : next).trim();
+  return text.slice(from, next === -1 ? text.length : next).trim();
+}
+
+export function releaseNotes(text, version, repo, assets) {
+  const section = releaseSection(text, version);
   const base = `https://github.com/${repo}/releases/download/v${version}`;
   const rows = assets.map(
     ({ name, platform, arch }) => `| ${platform} | ${arch} | [${name}](${base}/${name}) |`,
@@ -84,6 +100,22 @@ export function releaseNotes(text, version, repo, assets) {
   }
   lines.push(`Checksums: [SHA256SUMS.txt](${base}/SHA256SUMS.txt)`);
   return `${lines.join("\n")}\n`;
+}
+
+export function missingReleaseAssets(assets) {
+  const names = new Set(assets.map(({ platform, arch }) => `${platform} ${arch}`));
+  const multiArch = [
+    "Windows",
+    "Linux (AppImage)",
+    "Linux (.deb)",
+    "Node (macOS)",
+    "Node (Linux)",
+    "Node (Windows)",
+  ];
+  return [
+    "macOS arm64",
+    ...multiArch.flatMap((platform) => [`${platform} x64`, `${platform} arm64`]),
+  ].filter((name) => !names.has(name));
 }
 
 /** What a release file is for, from its name; null for anything that is not a package. */

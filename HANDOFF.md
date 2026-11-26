@@ -73,3 +73,10 @@ Verify also passed in 7m 52s with a populated Turborepo cache. After seeding the
 The native Electron suite then reproduced an HTTP keep-alive issue on the pipe. Go's HTTP server treated Windows' wrapped read timeout as a connection error and canceled requests on that connection. The regression returned HTTP 500 on its second request before the fix and passed afterward. All six native transport tests passed, as did an independent Node.js probe with six batches of concurrent GET and POST requests. The full Electron suite needs a result on this revision.
 
 The next Proxmox x64 run passed the 18 tests it executed, including owner and workspace creation in 41.7 seconds. The shell fixture failed before its 14 tests because Git for Windows rejects Node.js's device path as a global config file. A native reproduction failed with the device path and passed with an empty file. The shell suite now supplies an isolated empty config file.
+
+## Warm platform CI and beta releases
+
+- Four persistent Docker workers on Debian 13.8 use versioned local Go, pnpm and Sonar caches. PR #131 Verify improved from 9m10s on Lima to 6m52s on a warm Proxmox run. Sonar improved from 4m45s to 3m29s on its fastest measured warm run.
+- Native Ubuntu 26.04.1 LTS and Fedora 45 guests on Proxmox each built an AppImage and passed all 32 Electron tests. Source suite durations were 169s and 180s. Both desktop runner registrations are online.
+- Release CI runs the platform checks against the exact main commit. Automatic beta publication follows successful checks. Stable releases are manually promoted. The warm runner runbook records provisioning and checks for each OS.
+- Local release, QEMU and Windows launcher tests passed (26), as did workflow lint and governance (30 tests). Release publishing and notarisation depend on configuring the repository's Apple signing credentials.

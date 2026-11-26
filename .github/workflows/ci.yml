@@ -2,8 +2,7 @@ name: ci
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
@@ -69,12 +68,16 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY" || true
           echo "$result" | grep -E '^(scope|swift)=' >> "$GITHUB_OUTPUT"
 
-  verify:
-    name: verify
+  verify-checks:
+    name: verify (${{ matrix.check }})
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [workspace, go, schema]
     # The Go race suite alone permits 30 minutes per package. Leave time for schema and workspace checks.
     timeout-minutes: 60
     steps:
@@ -83,7 +86,7 @@ jobs:
         with:
           persist-credentials: false
           # Turborepo's --affected compares HEAD with its first parent (see the changes job).
-          fetch-depth: 2
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && matrix.check == 'schema' && '0' || '2' }}
 
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -97,9 +100,11 @@ jobs:
           cache: false
 
       - name: Install
+        if: matrix.check == 'workspace'
         run: pnpm install --frozen-lockfile
 
       - name: Restore Turborepo cache
+        if: matrix.check == 'workspace'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
@@ -108,11 +113,13 @@ jobs:
             turbo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Format
+        if: matrix.check == 'workspace'
         run: pnpm format:check
 
       # Agent instructions, the model policy, Markdown links, Mermaid and the plan graph
       # (docs/engineering/agent-governance.md §8). Every change: it reads the whole repository.
       - name: Governance
+        if: matrix.check == 'workspace'
         # On a pull request it also checks the changelog line (DIW-926): the checkout is the merge
         # commit, so HEAD^1 is the base. Title and body reach the script only through env.
         env:
@@ -124,11 +131,13 @@ jobs:
       # Parse every fenced Mermaid diagram with a pinned mermaid (DIW-754). Needs the install
       # above; check:governance stays dependency-free and only checks diagram type / keywords.
       - name: Mermaid parse
+        if: matrix.check == 'workspace'
         run: pnpm check:mermaid
 
       # Go from .go-version (DIW-952). Before the tool tests: scripts/go/check.test.mjs runs the Go
       # checks on fixtures. No cache: the runners keep the module and build caches between jobs.
       - name: Set up Go (version from .go-version)
+        if: matrix.check != 'workspace'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
@@ -137,31 +146,38 @@ jobs:
       # The tools' own tests (scripts/e2e/, scripts/release/, scripts/user-guide/, scripts/go/,
       # scripts/proto/; node:test; no VM needed).
       - name: Tool tests
+        if: matrix.check == 'go'
         run: pnpm test:tools
 
       # The Go node: the pinned Go, a build for every system, lint, tests with the race detector
       # and known vulnerabilities (scripts/go/check.mjs). Every change: it is quick, and a Go
       # dependency can gain a vulnerability without any change here.
       - name: Go
+        if: matrix.check == 'go'
         run: pnpm check:go
 
       # The schema (DIW-953): buf lint, buf breaking against main, and every generated file (Go,
       # TypeScript, Swift, OpenAPI) what proto/ generates now (scripts/proto/check.mjs). The Swift
       # plugins are built with the runner's Swift toolchain, as the swift client job uses.
       - name: Schema
+        if: matrix.check == 'schema'
         env:
           SCHEMA_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
         run: |
-          # The depth-two checkout already contains the baseline. Keep checkout credentials out of Git.
-          git update-ref refs/remotes/origin/main "$SCHEMA_BASE_SHA"
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            # The depth-two checkout already contains the baseline. Keep checkout credentials out of Git.
+            git update-ref refs/remotes/origin/main "$SCHEMA_BASE_SHA"
+          fi
           pnpm check:proto
 
       # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
       # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.
       - name: Dependency audit
+        if: matrix.check == 'workspace'
         run: pnpm audit --prod
 
       - name: Build, lint, typecheck, test
+        if: matrix.check == 'workspace'
         env:
           CHANGES: ${{ needs.changes.result }}
           SCOPE: ${{ needs.changes.outputs.scope }}
@@ -175,6 +191,18 @@ jobs:
           else
             pnpm turbo run build lint typecheck test
           fi
+
+  verify:
+    name: verify
+    needs: verify-checks
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-linux
+    timeout-minutes: 5
+    steps:
+      - name: Require all verification jobs
+        env:
+          VERIFY_RESULT: ${{ needs.verify-checks.result }}
+        run: test "$VERIFY_RESULT" = success
 
   swift-client:
     # The iOS client (packages/contracts/swift) is generated from openapi.json. The verify job
@@ -219,7 +247,7 @@ jobs:
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ci-macos-arm64
     timeout-minutes: 45
     steps:
       - name: Check out
@@ -283,11 +311,27 @@ jobs:
   desktop-e2e-linux:
     # The same e2e on Linux (DIW-889): Ubuntu 24.04 with a GNOME session, one fresh QEMU VM per
     # job on the owner's Mac (.github/runners/qemu/README.md), on the same condition.
-    name: desktop e2e (linux)
+    name: ${{ matrix.job }}
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: [self-hosted, ARM64, linux-desktop]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - job: desktop e2e (linux)
+            labels: [self-hosted, ARM64, linux-desktop]
+            artifact: linux
+            package: false
+          - job: desktop build and e2e (ubuntu x64)
+            labels: [ci-ubuntu-x64]
+            artifact: ubuntu-x64
+            package: true
+          - job: desktop build and e2e (fedora x64)
+            labels: [ci-fedora-x64]
+            artifact: fedora-x64
+            package: true
+    runs-on: ${{ matrix.labels }}
     timeout-minutes: 45
     steps:
       - name: Check out
@@ -311,10 +355,10 @@ jobs:
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          cache: true
+          cache: ${{ !matrix.package }}
 
       - name: Install
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Does the change reach the desktop app?
         id: reach
@@ -326,6 +370,12 @@ jobs:
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
         run: pnpm turbo run build --filter=@diwan/desktop...
+
+      - name: Build the native AppImage
+        if: matrix.package && steps.reach.outputs.run == 'true'
+        run: |
+          pnpm --filter @diwan/desktop exec electron-builder --config electron-builder.config.mjs --linux AppImage --x64
+          test -s apps/desktop/release/*-linux-x86_64.AppImage
 
       # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
@@ -342,7 +392,7 @@ jobs:
         if: failure() && steps.reach.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: desktop-e2e-screenshots-linux
+          name: desktop-e2e-screenshots-${{ matrix.artifact }}
           path: |
             apps/desktop/e2e/screenshots
             ${{ runner.temp }}/e2e/**/logs/*.log
@@ -418,7 +468,7 @@ jobs:
       matrix:
         include:
           - job_name: desktop build (windows)
-            labels: [self-hosted, Windows, ARM64]
+            labels: [ci-windows-arm64]
             package: true
           - job_name: desktop e2e (windows x64)
             labels: [ci-proxmox-windows-x64]
@@ -473,14 +523,8 @@ jobs:
         if: matrix.package && steps.reach.outputs.run == 'true'
         run: ls -l apps/desktop/release/*-setup.exe
 
-      - name: Run Electron e2e in the signed-in Windows desktop
-        if: matrix.package && steps.reach.outputs.run == 'true'
-        run: node scripts/e2e/ci-windows-desktop.mjs
-
-      # The Proxmox runner already lives in the interactive session. Re-scheduling the test
-      # would give it a limited token, and the test could not install its isolated Windows service.
-      - name: Run Electron e2e directly in the runner's Windows desktop
-        if: ${{ !matrix.package && steps.reach.outputs.run == 'true' }}
+      - name: Run Electron e2e in the runner's signed-in Windows desktop
+        if: steps.reach.outputs.run == 'true'
         env:
           # PostgreSQL's service account must be able to inspect the test directory's ancestors.
           TEMP: ${{ runner.temp }}

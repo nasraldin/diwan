@@ -5,7 +5,7 @@ Jobs that need a Windows machine, or a Linux desktop session, run on the owner's
 | Guest | Labels (Apple silicon) | Jobs |
 |---|---|---|
 | Windows 11 Pro | `self-hosted`, `Windows`, `ARM64` | `desktop build (windows)` (DIW-888) |
-| Ubuntu 24.04 with GNOME | `self-hosted`, `ARM64`, `linux-desktop` | `desktop e2e (linux)` (DIW-889) |
+| Ubuntu 26.04 LTS with GNOME | `self-hosted`, `ARM64`, `linux-desktop` | `desktop e2e (linux)` (DIW-889) |
 
 The Linux guest has no `linux` label, so the jobs meant for the repository's Linux container runners never land on it.
 

@@ -23,7 +23,9 @@ const TARGET = process.argv.includes("--linux")
     : "mac";
 const GOOS = { mac: "darwin", linux: "linux", win: "windows" }[TARGET];
 // macOS is arm64 only (Intel Macs are a separate decision); Linux and Windows ship both CPUs.
-const ARCHS = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];
+const supportedArchs = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];
+const requestedArchs = supportedArchs.filter((arch) => process.argv.includes(`--${arch}`));
+const ARCHS = requestedArchs.length > 0 ? requestedArchs : supportedArchs;
 const PRODUCT_NAME = "Diwan";
 const RELEASE = releaseEnv(process.env);
 const APP_ID = RELEASE.appId ?? "io.github.nasraldin.diwan";

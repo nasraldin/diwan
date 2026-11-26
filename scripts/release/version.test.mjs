@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { assetFor, cutChangelog, nextVersion, releaseNotes } from "./version.mjs";
+import {
+  assetFor,
+  betaVersion,
+  cutChangelog,
+  missingReleaseAssets,
+  nextVersion,
+  releaseNotes,
+} from "./version.mjs";
 
 describe("nextVersion", () => {
   it("takes the largest bump over every title since the last release", () => {
@@ -21,6 +28,18 @@ describe("nextVersion", () => {
 
   it("refuses a version that is not x.y.z", () => {
     assert.throws(() => nextVersion("v1.0", ["fix: a"]), /x\.y\.z/);
+  });
+});
+
+describe("betaVersion", () => {
+  it("uses the pending stable target and the run number for distinct prereleases", () => {
+    assert.equal(betaVersion("0.1.0", ["feat: add workspace"], "42"), "0.2.0-beta.42");
+    assert.equal(betaVersion("0.1.0", ["feat: add workspace"], "43"), "0.2.0-beta.43");
+  });
+
+  it("produces a beta after a documentation-only push", () => {
+    assert.equal(betaVersion("1.2.3", ["docs: update setup"], "2"), "1.2.4-beta.2");
+    assert.throws(() => betaVersion("1.2.3", [], "01"), /positive decimal/);
   });
 });
 
@@ -112,9 +131,31 @@ describe("releaseNotes", () => {
   it("says nothing about x64 when there is no x64 package", () => {
     assert.doesNotMatch(releaseNotes(cut, "0.2.0", "o/r", assets.slice(0, 1)), /x64 hardware/);
   });
+
+  it("uses Unreleased notes and the beta download URLs for a prerelease", () => {
+    const notes = releaseNotes(CHANGELOG, "0.2.0-beta.42", "o/r", assets);
+    assert.match(notes, /New thing/);
+    assert.doesNotMatch(notes, /Old \(/);
+    assert.match(notes, /releases\/download\/v0\.2\.0-beta\.42\//);
+  });
 });
 
 describe("assetFor", () => {
+  it("requires each desktop package and standalone node architecture", () => {
+    const assets = [
+      { platform: "macOS", arch: "arm64" },
+      ...[
+        "Windows",
+        "Linux (AppImage)",
+        "Linux (.deb)",
+        "Node (macOS)",
+        "Node (Linux)",
+        "Node (Windows)",
+      ].flatMap((platform) => ["x64", "arm64"].map((arch) => ({ platform, arch }))),
+    ];
+    assert.deepEqual(missingReleaseAssets(assets), []);
+    assert.deepEqual(missingReleaseAssets(assets.slice(0, -1)), ["Node (Windows) arm64"]);
+  });
   it("names each package's platform and CPU, and nothing else", () => {
     assert.deepEqual(assetFor("app-0.1.0-macos-arm64.dmg"), {
       name: "app-0.1.0-macos-arm64.dmg",

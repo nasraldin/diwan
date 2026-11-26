@@ -1,0 +1,106 @@
+# Warm CI runners and desktop releases
+
+This guide covers private GitHub repositories with trusted contributors and dedicated runner VMs. Use a separate desktop test account in each guest. CI and signing credentials belong to the project, while the VM names and bootstrap scripts can serve other repositories.
+
+## Capacity and runner labels
+
+| Guest | Host | Initial size | GitHub label |
+| --- | --- | --- | --- |
+| Debian 13.8 | Proxmox | 8 vCPU, 10 GiB RAM, 100 GiB disk | `ci-proxmox-linux` on four containers |
+| Ubuntu 26.04.1 LTS x64 | Proxmox | 4 vCPU, 4 GiB RAM, 64 GiB disk | `ci-ubuntu-x64` |
+| Fedora 45 x64 | Proxmox | 4 vCPU, 4 GiB RAM, 64 GiB disk | `ci-fedora-x64` |
+| Windows 11 26H2 x64 | Proxmox | 6 vCPU, 6 GiB RAM, 100 GiB disk | `ci-proxmox-windows-x64` |
+| Windows 11 26H2 ARM64 | Apple silicon Mac, QEMU HVF | 6 vCPU, 12 GiB RAM | `ci-windows-arm64` |
+| macOS 27.2.1 ARM64 | Apple silicon Mac, Tart | 6 vCPU, 12 GiB RAM | `ci-macos-arm64` |
+
+Open repository **Settings → Actions → Runners** and keep fork workflows off any persistent runner. Point provisioning commands at the repository or an organisation runner group dedicated to repositories with the same trust level. Keep signing on a runner trusted for the release workflow.
+
+Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `package.json`. Advance those pins with the matching vendor checksums and run the platform checks before installing the new toolchain on all guests.
+
+## Debian workers
+
+1. Create a minimal Debian 13 Proxmox guest called `ci-linux`. Enable QEMU Guest Agent, cloud-init, a serial console, DHCP or a reserved address, and autostart. Use the user's SSH public key and update the guest from Debian stable and security repositories.
+2. Install Docker Engine and the `qemu-guest-agent` package. On the Proxmox host, confirm `qm guest cmd VMID ping` succeeds.
+3. Copy [the runner Dockerfile and scripts](../../.github/runners/proxmox) to `/opt/ci-runner`. From that directory, build the image with `sudo docker build --pull -t ci-runner:amd64 .`.
+4. Register from a workstation with GitHub administrator access. Set `CI_REPOSITORY` to `owner/repository` and `CI_LINUX_SSH` to the guest's SSH destination.
+
+   ```bash
+   gh api -X POST "repos/$CI_REPOSITORY/actions/runners/registration-token" --jq .token |
+     ssh "$CI_LINUX_SSH" /opt/ci-runner/start.sh "https://github.com/$CI_REPOSITORY" ci-proxmox-linux
+   ```
+
+5. Extract an archive of the trusted repository revision into `/opt/ci-runner/seed-source`, then run `/opt/ci-runner/warm.sh`. It fills the shared Go and pnpm stores. Each runner keeps its own registration and checkout volume. Its Sonar cache stays under the runner's home, and the scanner remains in the tool cache. Warm each runner with a real scan, or copy the versioned scanner and analyzer cache into the runner's home with the runner user as owner and verify a scan.
+6. Check the four registrations in GitHub and trigger a CI run. Rebuild the image after maintenance. Drain and replace containers one at a time with the same state and cache volumes. Check the old runner is offline before starting its replacement.
+
+## Ubuntu and Fedora desktops
+
+1. Download the [Ubuntu 26.04 cloud image](https://cloud-images.ubuntu.com/releases/26.04/release/) and the [Fedora 45 Cloud Base image](https://fedoraproject.org/cloud/download/). Verify each signed checksum list and the exact image SHA-256. Retain the versioned image filename and checksum.
+2. Upload the matching [cloud-init desktop configuration](../../.github/runners/proxmox) to a Proxmox storage that supports snippets. Upload a dedicated SSH public key. The snippet installs a minimal GNOME session, QEMU Guest Agent, and a separate `ci` desktop account. Fedora installs its maintained OpenSSL 3 compatibility package for the GitHub runner.
+3. Create a VM with the appropriate name and import the image. Substitute the VM ID and the Proxmox storage, bridge, image, and snippet names for your host.
+
+   ```bash
+   qm create "$VMID" --name "$VM_NAME" --ostype l26 --cpu host --cores 4 \
+     --memory 4096 --balloon 0 --scsihw virtio-scsi-single \
+     --net0 "virtio,bridge=$CI_BRIDGE,firewall=1" --serial0 socket --agent enabled=1 --onboot 1
+   qm set "$VMID" --scsi0 "$DISK_STORE:0,import-from=$CLOUD_IMAGE,discard=on,iothread=1"
+   qm disk resize "$VMID" scsi0 64G
+   qm set "$VMID" --ide2 "$DISK_STORE:cloudinit" --boot order=scsi0 \
+     --ciuser ci-admin --ipconfig0 ip=dhcp --sshkeys "$SSH_PUBLIC_KEY" --cicustom "vendor=$VENDOR_SNIPPET"
+   qm start "$VMID"
+   ```
+
+4. Wait for `sudo cloud-init status --wait` and `qm guest cmd "$VMID" ping`. Use `loginctl list-sessions` to verify that `ci` has a seat0 graphical login. Run [the toolchain installer](../../.github/runners/proxmox/install-linux-desktop-tools.sh) and [desktop configuration](../../.github/runners/proxmox/configure-linux-desktop.sh) as root.
+5. Put [the registration script](../../.github/runners/proxmox/register-linux-desktop.sh) in `/home/ci` and [the user service](../../.github/runners/proxmox/ci-runner.service) in `/home/ci/.config/systemd/user`, owned by `ci`. From the workstation, pipe a fresh registration token to the script.
+
+   ```bash
+   gh api -X POST "repos/$CI_REPOSITORY/actions/runners/registration-token" --jq .token |
+     ssh "$CI_DESKTOP_SSH" sudo -H -u ci /home/ci/register-linux-desktop.sh \
+       "$CI_REPOSITORY" "$VM_NAME" "$RUNNER_LABEL"
+   ```
+
+6. Enable and start the service in the signed-in user's manager. Use the same runner account for package seeding, with `pnpm fetch --frozen-lockfile` and `go mod download` on a trusted checkout. Reboot once, confirm the graphical session and runner return, then run AppImage packaging and the Electron E2E suite.
+
+   ```bash
+   ci_uid=$(id -u ci)
+   sudo -H -u ci env XDG_RUNTIME_DIR="/run/user/$ci_uid" \
+     DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$ci_uid/bus" \
+     systemctl --user enable --now ci-runner.service
+   ```
+
+## Windows guests
+
+### Proxmox x64
+
+1. Get [Microsoft's Windows 11 x64 ISO](https://www.microsoft.com/en-us/software-download/windows11) and the stable [VirtIO driver ISO](https://virtio-win.github.io/). Verify both downloads. Create `ci-windows-x64` with OVMF/EFI, TPM 2.0, a VirtIO NIC, and QEMU Guest Agent enabled. Install Windows 11 Pro and keep the firmware clock in UTC when the guest uses UTC.
+2. Install the VirtIO serial driver from `vioserial/w11/amd64` and `guest-agent/qemu-ga-x86_64.msi`. Confirm QEMU-GA is automatic and `qm guest cmd "$VMID" ping` works. Complete Windows Update before running CI. A 25H2 install needs the latest cumulative update before Microsoft offers the [26H2 enablement update](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5121794-feature-update-to-windows-11-version-26h2).
+3. Set up a dedicated console auto-login account. Install Git for Windows, the selected Node and Go versions, pnpm, and the x64 GitHub runner. Put the Node and Go binaries into the GitHub tool cache with their architecture-specific `.complete` markers. Register `ci-windows-x64` with the label `ci-proxmox-windows-x64`.
+4. Start the GitHub runner in a Task Scheduler task at login using the interactive session of that account. Give the desktop fixture its test folder under `runner.temp` so the isolated PostgreSQL Windows service can inspect the ancestors of the data directory.
+5. Drain the runner before applying updates or running [the optional consumer app cleanup](../../.github/runners/proxmox/trim-windows-desktop.ps1). Run cleanup with `-WhatIf` to review the allowlist. Keep the desktop, update service, antivirus, network drivers, and test runtimes installed.
+
+### QEMU ARM64 on the Mac
+
+1. Use the [QEMU base image instructions](../../.github/runners/qemu/README.md) and a Microsoft 26H2 ARM64 ISO. Keep the VM on the Apple silicon Mac with HVF acceleration.
+2. Run `RUNNER_REPO=owner/repository node .github/runners/qemu/warm-windows.mjs prepare`. It prepares the standalone guest, verifies tool downloads, and registers the interactive runner.
+3. Install a user LaunchAgent that runs `node .github/runners/qemu/warm-windows.mjs serve` at login and keeps it alive. Put the runner scripts and their modules in a fixed operator directory. Use `launchctl print gui/$(id -u)/local.ci-runner.windows-arm64` to check the service.
+4. Use SSH for guest management on this QEMU setup. The VirtIO stable media used here supplies the x86 and x64 Windows Guest Agent installers. Recheck the vendor's ARM64 support before enabling a Guest Agent channel.
+
+## macOS ARM64 on the Mac
+
+1. Use Apple silicon and the [Tart and Softnet setup](../../.github/runners/macos/README.md). Prepare a `ci-macos` guest from a verified macOS Golden Gate and Xcode image pinned by OCI digest. Keep the guest on Apple's current macOS security update and current Xcode release.
+2. Start the guest, then run [the macOS tool installer](../../.github/runners/macos/install-warm-tools.sh) through `tart exec -i ci-macos bash -s`. Confirm the macOS and Xcode versions. Tart provides the guest agent used by `tart exec`.
+3. In the guest, register its Actions runner with the `ci-macos-arm64` label. Install a user LaunchAgent that runs [the warm runner launcher](../../.github/runners/macos/warm-runner.sh) and keeps it alive while the Mac user is logged in. Use Softnet to isolate the guest from the Mac and LAN.
+4. Run two macOS jobs and check the tool cache on the repeat run. Drain before OS updates. Confirm signing data and temporary keychains are removed after release tests.
+
+## Beta and stable releases
+
+A push to `main` runs the shared platform CI workflow. Once the platform jobs pass, the release workflow builds the exact push revision and publishes a SemVer prerelease with every package, checksums, and SBOMs. Use the release workflow's `rehearsal` option on a branch to run the platform checks before rollout. Rehearsal produces no release.
+
+Configure the Apple release secrets and the repository variables named in [the release workflow](../../.github/workflows/release.yml). Set the `RELEASE_REPOSITORY` variable to `owner/repository` after those are ready. To promote a stable release, run **Actions → release → Run workflow** on `main` with rehearsal off. Leave the tag empty for a new version or supply an existing stable tag to rebuild it. The current main revision must have passed its push CI before it can be promoted.
+
+## Measuring and maintaining CI
+
+Measure from job assignment to completion and record queue time separately. The warm target is 4–5 minutes per job. Compare the cache hits, setup, build, E2E and upload times. The workspace, Go, and schema checks run on separate workers, and the `verify` check requires all three to pass.
+
+Schedule updates with runners idle. Refresh stable OS packages, reboot if required, and check that the proper guest agent, desktop session, and Actions runner return. Track changes to the images and tool pins in version control. When one tool or dependency version changes, keep the existing content-addressed stores and fetch the missing version.
+
+The Proxmox x64 Ubuntu and Fedora validation runs both built an AppImage and passed all 32 Electron tests. The native Linux E2E portions took 169 seconds and 180 seconds respectively. This measurement excludes the first-use downloads and packaging.
