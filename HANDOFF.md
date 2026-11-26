@@ -22,7 +22,7 @@ The cutover needs a packaged fresh install, first run or reuse of an existing se
 - The pinned workspace build, lint, typecheck and test pass (53 Turbo tasks). The opt-in Compose stack passed all 12 integration cases including backup, restore and owner setup. The full host check and guest reruns are recorded below.
 - The cutover Mac arm64 directory package built at the reviewed head. The deep strict signature check passed. The app contains a native arm64 appnode. Across 5,903 ASAR paths and the loose resources there were no standalone Node, PostgreSQL or Temporal payloads or bundled TypeScript server. The app is ad-hoc signed. Installer distribution, first run from that package, and service survival across desktop quit still need separate evidence.
 - Verify large-text layout for DIW-008. The SE width check and ordinary iPhone frame inventory cover different criteria.
-- The maintainer selected nasraldin.com as the relying party and authorized the Developer ID identity. Apple subsequently issued the profile. Physical registration and sign-in remain outstanding. Device-local Touch ID does not need the website association file. The Moca Studio rebrand is reserved for a later, separate PR.
+- The maintainer selected nasraldin.com as the relying party and authorized the Developer ID identity. Apple subsequently issued the profile. The maintainer subsequently confirmed physical registration and sign-in. Device-local Touch ID does not need the website association file. The Moca Studio rebrand is reserved for a later, separate PR.
 - No dated daily-use record exists. The Phase 1 exit requires one week of real use without opening a terminal to check an agent. DIW-112 is still an approved, unimplemented screen. Neither milestone is signed off by this file.
 
 ## Results on 26 November
@@ -51,13 +51,13 @@ DIW-887 copied 256 tracked screenshots into every VM before running the desktop 
 | DIW-103 | All 249 token tests passed against the committed export. Comparing its 214 variables by collection and name with the live Figma library found 42 missing names and 172 surviving names with different WEB code syntax. For example, white changed from `var(--dw-white)` to `var(--ds-white)`. DIW-919 owns the coordinated prefix change across tokens and callers. |
 | DIW-104 | All 11,159 i18n tests passed with the official pinned Node runtime. |
 | DIW-105 | The 411 server tests passed, including the migration and event-stream suites. |
-| DIW-106 | The same run exercised the owner, device, recovery and session tests. Physical authentication has a separate DIW-111 criterion. |
+| DIW-106 | The same run exercised the owner, device, recovery and session tests. The maintainer confirmed physical authentication under DIW-111. |
 | DIW-107 | On Linux the fresh VM test started the control plane without Docker, restarted and shut it down. The prior Mac source result is recorded above. |
 | DIW-107b | The signed Foundation app bundle ran twice from a freshly cloned macOS runner VM. Both launches reached API health and both normal quits stopped the app and API. The VM, PATH and first-run limits are recorded below. The cutover package belongs to DIW-975. |
 | DIW-108 | All 146 TypeScript runner tests passed. Go package race tests passed in the separate full Go check. |
 | DIW-109 | The combined adapters command passed 195 tests across both adapters, with six skips. The contract and fixture results cover normalised events. |
 | DIW-110 | Codex shares that result. The opt-in real-provider suite was disabled in this run. |
-| DIW-111 | Linux US-14 completed workspace creation in 10.2 seconds with a virtual authenticator. Physical Touch ID registration and sign-in still need evidence. |
+| DIW-111 | Linux US-14 completed workspace creation in 10.2 seconds with a virtual authenticator. On 26 November the maintainer confirmed that registration and sign-in both succeeded on this signed build on the physical Mac. |
 | DIW-112 | The S14 design exists. The workspace API provides list and create. The app still needs its resumable workspace setup checklist. |
 | DIW-113 | The Linux VM passed the desktop suite and returned newly produced screenshots. Run control through the new local Go service is a separate cutover criterion. |
 | DIW-114 | The Usage view ran in the Linux desktop suite. The API and its Go port retain their separate package evidence. |
@@ -69,7 +69,7 @@ The new fresh Windows ARM64 run executed the two A2 remote-server layouts and th
 
 The TypeScript server suite passed all 411 tests and the runner suite passed all 146. The full host verification reached and failed the known-vulnerability check on GO-2026-6974. The separate schema check passed.
 
-The fresh source VM on Apple silicon passed all 30 desktop tests across four suites, including US-14 in 12.1 seconds. The matching Linux run passed 30 of 30 and the Windows scope passed three of 30, with 27 skipped. The signed Diwan.app in the milestone worktree has an embedded provisioning profile and passed deep strict code-signature verification. Physical Touch ID and the one-week usage record remain outstanding.
+The fresh source VM on Apple silicon passed all 30 desktop tests across four suites, including US-14 in 12.1 seconds. The matching Linux run passed 30 of 30 and the Windows scope passed three of 30, with 27 skipped. The signed Diwan.app in the milestone worktree has an embedded provisioning profile and passed deep strict code-signature verification. The maintainer subsequently confirmed physical Touch ID registration and sign-in. The one-week daily-use record remains outstanding.
 
 
 ## DIW-107b signed bundle smoke check
