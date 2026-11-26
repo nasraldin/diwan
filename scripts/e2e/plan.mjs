@@ -67,9 +67,27 @@ export function choose({ platform, arch }, options) {
  * The prepared VM image's key: it changes when what the image caches would change (Node.js,
  * pnpm, the lockfile, the vendored programs) or the base VM does.
  */
-export function imageKey({ base, nvmrc, packageManager, lockfile, vendorManifest, recipe }) {
+export function imageKey({
+  base,
+  nvmrc,
+  packageManager,
+  lockfile,
+  vendorManifest,
+  recipe,
+  installTools,
+  warmCaches,
+}) {
   const hash = createHash("sha256");
-  for (const part of [base, nvmrc.trim(), packageManager, lockfile, vendorManifest, recipe]) {
+  for (const part of [
+    base,
+    nvmrc.trim(),
+    packageManager,
+    lockfile,
+    vendorManifest,
+    recipe,
+    installTools,
+    warmCaches,
+  ]) {
     hash.update(part).update("\0");
   }
   return hash.digest("hex").slice(0, 12);
