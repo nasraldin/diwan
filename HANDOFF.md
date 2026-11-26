@@ -83,3 +83,9 @@ The opt-in Compose suite passed all 12 integration tests in the fresh verificati
 All 53 workspace build, lint, typecheck and test tasks passed with the pinned Node runtime after the seven-day fixture landed. Both Swift suites passed again (16 contracts tests and seven token tests). The cutover now has newer commits at c52b158; its earlier VM and package observations above apply to 9ea26d4. Its own checks must establish the newer head.
 
 The repository Sonar server uses Community Build. A clean clone analyzed against the existing dated milestone project found a PATH lookup in the screenshot archiver and missing coverage on the VM and schema checks. The host now uses the system archiver. The schema tests exercise a checkout with no local main reference and a missing remote. They verify the fetched committed schema and the failure when no comparison is possible.
+
+## Dependency decision and review gate
+
+The clean clone of `5add448` passed the [milestone Sonar Quality Gate](https://sonar.nasraldin.com/dashboard?id=SWF-milestone-audit-20261126-dated) against the dated main baseline. New code has 84.5% coverage, 0.0% duplication, zero unresolved issues and zero security hotspots. All ten schema tool tests passed, including the linked-worktree and missing-remote cases.
+
+Keep GO-2026-6974 open for this branch. For development, retain the compiling dependency graph. For a release, require a compatible upstream Temporal or OpenTelemetry maintenance version, a clean build and an unfiltered vulnerability check. The separate [desktop cutover commit](https://github.com/nasraldin/diwan/commit/e06efa359e9bbfcbfd181a452bbdea3365f4d582) introduced its own temporary Temporal source patch. Its checks were queued when inspected. If the team elects to ship a backport, review and verify that change in its owning PR before relying on it here.
