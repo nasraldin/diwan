@@ -263,6 +263,13 @@ async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<
 }
 
 /** Sets the window's width; returns the width it had. */
+async function submitRun(page: Page): Promise<void> {
+  const submit = page.getByRole("button", { name: "Start run", exact: true });
+  await expect.poll(() => submit.isEnabled()).toBe(true);
+  // Activate the focused button when the screenshot viewport extends past the Windows desktop.
+  await submit.press("Space");
+}
+
 async function resizeWindow(width: number): Promise<number> {
   const before = await app?.evaluate(({ BrowserWindow }, next) => {
     const [target] = BrowserWindow.getAllWindows();
@@ -592,7 +599,7 @@ describe("desktop shell (DIW-113)", () => {
       await shot(`start-run.en.${theme}`);
     }
     await setTheme("light");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByRole("heading", { name: /Refund rules for partial cancellations/ }).waitFor();
     expect(page.url()).toMatch(
       /^https:\/\/app\.diwan\.localhost\/index\.html#\/runs\/[0-9a-f-]{36}$/,
@@ -660,7 +667,7 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Email receipt template");
     await page.getByLabel("What should the agent do?").fill("fail on purpose");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
     await page.locator(".xterm-rows").getByText("exit 1").waitFor();
     // The run's details stay reachable after a failure: the tabs remain, the folder is named.
@@ -677,7 +684,7 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Hostile output");
     await page.getByLabel("What should the agent do?").fill("print hostile output");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
     // Timeline: what the agent wrote stays visible, in order, without its bidi override. The
     // status shows from the run's summary; its events can still be arriving, so wait for them.
@@ -712,7 +719,7 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Receipt totals");
     await page.getByLabel("What should the agent do?").fill("hit the limit");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Run paused").waitFor({ timeout: 30_000 });
     await page.getByText("Paused: the account reached its limit").waitFor();
     await expect
@@ -735,7 +742,7 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Webhook retries");
     await page.getByLabel("What should the agent do?").fill("work on the webhook retries");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
     // The runner shuts down mid-run: it pauses the run at a checkpoint and goes away.
     await daemon?.stop();
@@ -761,7 +768,7 @@ describe("desktop shell (DIW-113)", () => {
       await page.getByLabel("Folder").fill(folder);
       await page.getByLabel("Title").fill(title);
       await page.getByLabel("What should the agent do?").fill("report usage today");
-      await page.getByRole("button", { name: "Start run" }).click();
+      await submitRun(page);
       await page.getByText("Reading the receipts").first().waitFor({ timeout: 30_000 });
       if (agent === "Codex") {
         // A cost nobody knows is said so, with the tokens; never $0.00.
@@ -865,7 +872,7 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Desktop quit");
     await page.getByLabel("What should the agent do?").fill("work until stopped");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
     const path = new URL(page.url()).hash.slice(1);
     expect(path).toMatch(/^\/runs\/[0-9a-f-]{36}$/);
