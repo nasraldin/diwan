@@ -137,7 +137,7 @@ On **Actions → release → Run workflow**, select the source revision and ente
 
 ## Measuring and maintaining CI
 
-Measure from job assignment to completion and record queue time separately. The warm target is 4–5 minutes per job. Compare the cache hits, setup, build, E2E and upload times. The workspace, Go, and schema checks run on separate workers, and the `verify` check requires all three to pass.
+Measure from job assignment to completion and record queue time separately. The warm target is 4–5 minutes per job. Compare the cache hits, setup, build, E2E and upload times. The desktop guests disable GNOME LocalSearch so it does not index the CI checkout and dependency store. The workspace, Go, and schema checks run on separate workers, and the `verify` check requires all three to pass.
 
 Debian and Ubuntu use their unattended security updates and Fedora uses the DNF automatic security timer. Reboot during a drained maintenance window. Refresh the Ubuntu ARM64 QEMU image off to the side before switching the launcher to it. Refresh stable OS packages, reboot if required, and check that the proper guest agent, desktop session, and Actions runner return. Track changes to the images and tool pins in version control. When one tool or dependency version changes, keep the existing content-addressed stores and fetch the missing version.
 

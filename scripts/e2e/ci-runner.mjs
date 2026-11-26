@@ -111,6 +111,7 @@ exit $LASTEXITCODE`;
 export XDG_RUNTIME_DIR="/run/user/$(id -u)" WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=ubuntu:GNOME
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+systemctl --user mask --now localsearch-3.service
 XAUTHORITY="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -name '.mutter-Xwaylandauth.*' -print -quit)"
 export XAUTHORITY
 cd ~/actions-runner && exec ./run.sh --jitconfig "$jit"`;

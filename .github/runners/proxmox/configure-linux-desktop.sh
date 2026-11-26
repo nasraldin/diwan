@@ -14,6 +14,8 @@ idle-delay=uint32 0
 lock-enabled=false
 DCONF
 dconf update
+# Avoid indexing the CI checkout and dependency store.
+systemctl --global mask localsearch-3.service
 
 sudo -H -u ci bash -e <<'SETUP_KEYRING'
 umask 077
