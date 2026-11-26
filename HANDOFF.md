@@ -37,3 +37,7 @@ The cutover needs a packaged fresh install, first run or reuse of an existing se
 - Apple issued a Developer ID profile for the existing Diwan identifier. Its certificate matches this Mac's signing identity and its entitlements permit the passkey keychain group. LocalAuthentication confirms an enrolled Touch ID sensor is available. These checks precede registration and sign-in.
 - Sonar accepted the audit analysis at 4d89f72 but reported zero new lines. Its baseline analysis was created after several audit commits. The green result alone cannot prove the gate for this diff.
 - Found and removed the checked-in 34,438,242-byte arm64 Go build output from the Git index. Source builds remain in place and the binary is ignored locally.
+
+## Fresh evidence review
+
+DIW-887 copied 256 tracked screenshots into every VM before running the desktop suites. The previous Windows run returned those files despite skipping every test. The VM snapshot now excludes the screenshot output directory, and collection checks the archive and extraction results before reporting success. The regression case “leaves screenshot output for the guest to produce” failed on the original implementation. All 42 e2e tool tests passed after the fix.

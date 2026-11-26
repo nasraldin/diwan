@@ -7,6 +7,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createWriteStream, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
+import { finished } from "node:stream/promises";
 
 import { recipe } from "./guests.mjs";
 import { choose, imageKey, parseArgs, snapshotFiles } from "./plan.mjs";
@@ -189,12 +190,16 @@ async function inVm(root, choice, options) {
       },
     });
     const shots = createWriteStream(join(results, "screenshots.tar"));
-    await provider.exec(vm, guest.packScreenshots, {
+    const archived = await provider.exec(vm, guest.packScreenshots, {
       raw: guest.raw,
       output: (chunk) => shots.write(chunk),
     });
     shots.end();
-    spawnSync("tar", ["-x", "-f", "screenshots.tar"], { cwd: results });
+    await finished(shots);
+    if (archived.code !== 0) throw new Error(`guest screenshot collection failed; see ${results}`);
+    const extracted = spawnSync("tar", ["-x", "-f", "screenshots.tar"], { cwd: results });
+    if (extracted.status !== 0)
+      throw new Error(`could not extract guest screenshots in ${results}`);
     rmSync(join(results, "screenshots.tar"), { force: true });
     console.log(`e2e: ${code === 0 ? "passed" : "FAILED"}; screenshots and log in ${results}`);
     return code;

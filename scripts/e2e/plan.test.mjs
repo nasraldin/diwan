@@ -132,6 +132,14 @@ describe("snapshotFiles", () => {
     assert.deepEqual(snapshotFiles("a\0b\0c\0b\0", "b\0"), ["a", "c"]);
   });
 
+  it("leaves screenshot output for the guest to produce", () => {
+    const outputs = "apps/desktop/e2e/screenshots/";
+    const fixture = "docs/user-guide/images/home.jpg";
+    const test = "apps/desktop/e2e/shell.e2e.test.ts";
+    const listed = [fixture, outputs + "home.jpg", outputs + "nested/run.jpg", test, ""];
+    assert.deepEqual(snapshotFiles(listed.join("\0"), ""), [fixture, test]);
+  });
+
   it("keeps names with spaces and newlines exactly", () => {
     assert.deepEqual(snapshotFiles("a b\0c\nd\0", ""), ["a b", "c\nd"]);
   });
