@@ -98,4 +98,4 @@ On Windows 11 ARM64, all six transport tests passed three times with the final i
 
 The Sonar analysis for the Windows repair at `cea9841` passed. Across 224 new lines the gate reported 85.7% coverage, 0.0% duplication, zero unresolved new issues and zero new security hotspots. The scanner imported coverage measured on the actual Windows guest. After the fix, the schema check, repository governance, all 89 Mermaid diagrams and Semgrep passed.
 
-The final `pnpm verify` rerun completed all Go race tests, cross-builds and lint, then exited 1 on GO-2026-6974. Go package concurrency was limited to two after the earlier disk exhaustion. The vulnerability check ran without exclusions. The verification PR remains unopened under the repository's pre-PR gate.
+The final `pnpm verify` rerun completed all Go race tests, cross-builds and lint, then exited 1 on GO-2026-6974. Go package concurrency was limited to two after the earlier disk exhaustion. The vulnerability check ran without exclusions. The maintainer subsequently requested opening [draft PR #134](https://github.com/nasraldin/diwan/pull/134) with this failure disclosed. A clean verification run remains outstanding.
