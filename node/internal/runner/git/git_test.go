@@ -594,3 +594,16 @@ func TestOwnerDefaultsAreReadAsValues(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 }
+
+func TestApplyArchivePatchOutsideRepository(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "note")
+	write(t, path, "first\n")
+	const patch = "--- a/note\n+++ b/note\n@@ -1 +1 @@\n-first\n+second\n"
+	if err := ApplyArchivePatch(t.Context(), dir, patch); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, path); got != "second\n" {
+		t.Fatalf("patched file = %q", got)
+	}
+}

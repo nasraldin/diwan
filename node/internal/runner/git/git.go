@@ -49,11 +49,11 @@ type Call struct {
 	AttributesFrom string
 }
 
-// lockedSettings make Git run a program unless they are set, so they are set for every call.
+// Common settings restrict external programs and configuration for every Git call.
 // Command-scope settings outrank every file Git reads (system, global, the repository,
 // `config.worktree`, and anything included), so nothing in the sandbox or the repository can
 // turn these back on (git-config(1), git 2.56).
-var lockedSettings = []Setting{
+var commonSettings = []Setting{
 	{"core.fsmonitor", "false"},
 	{"core.hooksPath", os.DevNull},
 	{"core.pager", "cat"},
@@ -69,11 +69,11 @@ var lockedSettings = []Setting{
 	{"protocol.allow", "never"},
 	{"color.ui", "false"},
 	{"worktree.useRelativePaths", "false"},
-	// No default tree for attributes (git 2.43+; an unusable value is ignored, checked with
-	// 2.56): attributes come from the work tree and index, or from the tree a call names, and
-	// the runner's own `check-attr` reads the same ones.
-	{"attr.tree", ""},
 }
+
+// Worktrees also disable the default attribute tree. Git 2.43 tries to resolve attr.tree
+// even when empty, so passing it for a repository-free archive would abort Git.
+var lockedSettings = append(slices.Clone(commonSettings), Setting{"attr.tree", ""})
 
 // driverKey matches the settings that name a program for a driver, under any name the
 // repository chooses (`filter.<driver>.clean`, `diff.<driver>.textconv`, …). Each one Git would
@@ -583,7 +583,7 @@ func (g *HardenedGit) spawn(ctx context.Context, args []string, settings []Setti
 // An archive has no repository or index. Pin Git's discovery ceiling and ignore inherited
 // configuration just as the runner does for its worktrees.
 func ApplyArchivePatch(ctx context.Context, dir, patch string) error {
-	env := append(Environment(dir, lockedSettings), "GIT_CEILING_DIRECTORIES="+filepath.Dir(dir))
+	env := append(Environment(dir, commonSettings), "GIT_CEILING_DIRECTORIES="+filepath.Dir(dir))
 	res := program.Run(ctx, "git", []string{"apply", "--no-index", "--unidiff-zero", "--whitespace=error", "-"}, program.Options{Dir: dir, Env: env, Input: patch})
 	if res.Code != 0 {
 		return fmt.Errorf("applying archive patch: %s", res.Stderr)
