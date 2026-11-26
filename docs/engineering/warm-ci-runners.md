@@ -86,6 +86,15 @@ For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.g
 
    Use the exact pnpm version in `package.json`. The CI workflow checks this version before invoking the pnpm installer. Its Windows path `_work/.ci-pnpm-store` persists across jobs. Give the desktop fixture its test folder under `runner.temp` so the isolated PostgreSQL Windows service can inspect the ancestors of the data directory.
 5. Drain the runner before applying updates or running [the optional consumer app cleanup](../../.github/runners/proxmox/trim-windows-desktop.ps1). Run cleanup with `-WhatIf` to review the allowlist. Keep the desktop, update service, antivirus, network drivers, and test runtimes installed.
+6. After a feature update, wait for the console to finish first sign-in. The guest agent can respond while Windows is still applying updates and Task Scheduler is unavailable. In the guest, confirm that the runner task and `Runner.Listener` are running in the signed-in desktop session.
+
+   ```powershell
+   Get-Service Schedule
+   Get-ScheduledTask -TaskName 'CI GitHub Actions Runner'
+   Get-Process explorer,Runner.Listener | Select-Object ProcessName,SessionId
+   ```
+
+   Restore the runner's custom label and confirm GitHub shows it online before starting a validation job.
 
 ### QEMU ARM64 on the Mac
 
