@@ -1,0 +1,25 @@
+# Milestone verification from a fresh Mac
+
+The maintainer authorized this audit on 26 November 2026. The baseline is main at `0c76053`. PR #131 was inspected separately at `9ea26d4`. Future and deferred product tasks keep their release scope.
+
+## Verified and repaired
+
+- The frozen install succeeded with pnpm 12.21.0. Use the official Node 26.13.0 binary selected by .nvmrc. The Homebrew Node on this Mac uses CLDR 49 and fails the DIW-104 fixture, which the pinned runtime generates with CLDR 48.
+- Inspected the live Phase 0 design files. DIW-011 has all 624 web frames. DIW-012 had lost links in the desktop planning and Assistant prototypes and the iPhone approval prototype. Restored the existing controls and verified reachability from all 32 named starting points. See [design evidence](docs/design-evidence/DIW-012/README.md#prototype-regression-check-26-november-2026).
+- Ran the baseline desktop e2e in a fresh Tart clone on Apple silicon. All 30 tests across four files passed. US-14 workspace creation took 8.1 seconds with the virtual authenticator. The suite is a source build in a VM.
+- DIW-960 silent-runner expiry now starts after registration is observed. The race-enabled PostgreSQL test passed eight consecutive iterations.
+- DIW-953 breaking-change verification failed from a linked worktree when buf tried to clone its .git file. The comparison now reads main's committed schema tree, and a failed fetch fails the check. Pinned buf lint, compatibility and generated-file checks passed in the linked worktree.
+- Corrected stale migration status against the seven merge commits and the open desktop cutover. DIW-887 guest cache keys now include the actual install and preparation scripts. On the unchanged cutover head the old key reused a pre-cutover Mac image and failed with `spawnSync go ENOENT`.
+
+## Cutover evidence required
+
+The [failed CI run](https://github.com/nasraldin/diwan/actions/runs/45696664539) recorded four failing jobs. The Go heartbeat subtest timed out waiting for registration. macOS recorded 27 passing tests and three failures before artifact upload lost DNS. US-14 took 205.6 seconds against a 180-second limit, Usage failed to show its reload error after the service was killed, and the unrelated WebAuthn RP returned TimeoutError when the test expected SecurityError. Linux e2e and the Windows build lost the self-hosted runner connection. Neither job proves a product assertion failed.
+
+The cutover needs a packaged fresh install, first run or reuse of an existing service, and a run kept alive across desktop exit with the API still answering. Relaunch must recover the same run. Inspect the actual distributables for appnode and excluded runtime payloads. Verify first run, usage recovery and WebAuthn on the supported systems. Keep the UI timing requirement and the origin rejection assertion. PR #131's test runner is the TypeScript runner. DIW-976 owns the generated desktop client.
+
+## Pending
+
+- Finish the host, Compose, Linux and Windows checks and record any remaining failures. Compare the baseline and the cutover in independent guest images.
+- Verify large-text layout for DIW-008. The SE width check and ordinary iPhone frame inventory cover different criteria.
+- The maintainer has a Touch ID Mac and authorized its Developer ID identity. The app-specific provisioning profile and relying-party domain are still needed for a physical registration and sign-in.
+- No dated daily-use record exists. The Phase 1 exit requires one week of real use without opening a terminal to check an agent. DIW-112 is still an approved, unimplemented screen. Neither milestone is signed off by this file.
