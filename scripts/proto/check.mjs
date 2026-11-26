@@ -140,12 +140,19 @@ function buildTools(bin, cache) {
 
 /** Whether main (fetched if this checkout lacks it) already has a schema to compare with. */
 function mainRef() {
-  const has = (ref) =>
-    run("git", ["cat-file", "-e", `${ref}:proto/buf.yaml`], { capture: true }).status === 0;
-  if (has("origin/main")) return "origin/main";
-  // CI checks out two commits only; fetch main's tip for the comparison.
-  run("git", ["fetch", "--quiet", "--depth=1", "origin", "main"], { capture: true });
-  return has("FETCH_HEAD") ? "FETCH_HEAD" : null;
+  let ref = "origin/main";
+  if (run("git", ["rev-parse", "--verify", ref], { capture: true }).status !== 0) {
+    // CI may have only the pull request commit.
+    if (run("git", ["fetch", "--quiet", "--depth=1", "origin", "main"]).status !== 0) {
+      fail("fetching main for the breaking-change check");
+    }
+    ref = "FETCH_HEAD";
+  }
+  const schema = run("git", ["ls-tree", "--name-only", ref, "--", "proto/buf.yaml"], {
+    capture: true,
+  });
+  if (schema.status !== 0) fail("reading main's schema", schema.stderr);
+  return schema.stdout.trim() ? ref : null;
 }
 
 /** Every file under dir, relative to it. */
@@ -241,11 +248,16 @@ function main() {
     const ref = mainRef();
     if (ref === null) {
       console.log("proto check: main has no schema yet; nothing to compare");
-    } else if (
-      run("buf", ["breaking", "proto", "--against", `.git#ref=${ref},subdir=proto`], { env })
-        .status !== 0
-    ) {
-      fail("breaking change against main");
+    } else {
+      // A linked worktree has a .git file. Give buf the committed tree directly so
+      // the comparison also works without cloning the repository a second time.
+      const baseline = join(work, "baseline.tar");
+      if (run("git", ["archive", "--format=tar", "-o", baseline, `${ref}:proto`]).status !== 0) {
+        fail("exporting main's schema");
+      }
+      if (run("buf", ["breaking", "proto", "--against", baseline], { env }).status !== 0) {
+        fail("breaking change against main");
+      }
     }
 
     if (write) {
