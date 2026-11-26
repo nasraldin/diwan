@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { devNull, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -219,13 +219,13 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       const { worktree, mainClone } = await sandbox();
       const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
         cwd: mainClone,
-        env: { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" },
+        env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" },
         input: "*.ts filter=fromtree\n",
         encoding: "utf8",
       }).trim();
       const attrTree = execFileSync("git", ["mktree"], {
         cwd: mainClone,
-        env: { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" },
+        env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" },
         input: `100644 blob ${blob}\t.gitattributes\n`,
         encoding: "utf8",
       }).trim();
@@ -293,7 +293,7 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
         try {
           execFileSync("git", ["--no-lazy-fetch", "cat-file", "-e", blob], {
             cwd: mainClone,
-            env: { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" },
+            env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" },
             stdio: "ignore",
           });
           return true;
