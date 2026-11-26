@@ -65,6 +65,7 @@
   - **swift client** runs only when `packages/contracts/**` changes.
   - **desktop build (linux)** packages the desktop app for Linux (AppImage and `.deb`, x64 and arm64) on the Linux runners when the change reaches `@diwan/desktop`, and always on `main`.
   - **desktop build (windows)** packages it for Windows (NSIS installers, x64 and arm64) in a fresh Windows 11 VM on the owner's Mac (the QEMU runner, DIW-891), on the same rule. It runs Electron tests in the signed-in desktop session. The launcher captures stdout and stderr and checks pnpm's exit code.
+  - **desktop e2e (windows x64)** runs the same Electron suites in the signed-in desktop session of the `ci-windows-x64` Proxmox VM.
   - **desktop e2e (macos)** runs when the change reaches `@diwan/desktop`'s tests by the same `--affected` selection, and always on `main`.
   - **desktop e2e (linux)** runs the same tests, on the same condition, in a fresh Ubuntu 24.04 VM with a GNOME session on the owner's Mac (the QEMU runner, `linux-desktop` label; DIW-889).
 - The **security** job always runs (configs and pins in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml); CLIs downloaded from GitHub releases with SHA-256 checks; token stays `contents: read`):

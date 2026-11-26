@@ -11,3 +11,4 @@ self-hosted-runner:
     # .github/runners/qemu): only jobs that need a desktop ask for it (DIW-889).
     - linux-desktop
     - ci-proxmox-linux
+    - ci-proxmox-windows-x64

@@ -403,11 +403,22 @@ jobs:
     # The Windows installers of the desktop app (NSIS, x64 and arm64; DIW-888), built on Windows:
     # the owner's Mac, one fresh Windows 11 VM per job (.github/runners/qemu/README.md), whenever
     # the change reaches @diwan/desktop (every task on main or when the changes job failed).
-    name: desktop build (windows)
+    # The Proxmox x64 runner provides an additional native Electron test.
+    name: ${{ matrix.job_name }}
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: [self-hosted, Windows, ARM64]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - job_name: desktop build (windows)
+            labels: [self-hosted, Windows, ARM64]
+            package: true
+          - job_name: desktop e2e (windows x64)
+            labels: [ci-proxmox-windows-x64]
+            package: false
+    runs-on: ${{ matrix.labels }}
     timeout-minutes: 90
     defaults:
       run:
@@ -436,7 +447,7 @@ jobs:
 
       # Both CPUs: the package builds appnode for x64 and arm64.
       - name: Install
-        run: pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
+        run: pnpm install --frozen-lockfile ${{ matrix.package && '--cpu=x64 --cpu=arm64' || '' }}
 
       - name: Does the change reach the desktop app?
         id: reach
@@ -450,11 +461,11 @@ jobs:
         run: pnpm turbo run build --filter=@diwan/desktop...
 
       - name: Package for Windows
-        if: steps.reach.outputs.run == 'true'
+        if: matrix.package && steps.reach.outputs.run == 'true'
         run: pnpm --filter @diwan/desktop run package:win
 
       - name: List the packages
-        if: steps.reach.outputs.run == 'true'
+        if: matrix.package && steps.reach.outputs.run == 'true'
         run: ls -l apps/desktop/release/*-setup.exe
 
       - name: Run Electron e2e in the signed-in Windows desktop
