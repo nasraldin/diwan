@@ -53,7 +53,7 @@ DIW-887 copied 256 tracked screenshots into every VM before running the desktop 
 | DIW-105 | The 411 server tests passed, including the migration and event-stream suites. |
 | DIW-106 | The same run exercised the owner, device, recovery and session tests. Physical authentication has a separate DIW-111 criterion. |
 | DIW-107 | On Linux the fresh VM test started the control plane without Docker, restarted and shut it down. The prior Mac source result is recorded above. |
-| DIW-107b | A source VM run cannot establish installation and restart from a distributable on a fresh Mac. The inspected cutover package belongs to DIW-975. |
+| DIW-107b | The signed Foundation app bundle ran twice from a freshly cloned macOS runner VM. Both launches reached API health and both normal quits stopped the app and API. The VM, PATH and first-run limits are recorded below. The cutover package belongs to DIW-975. |
 | DIW-108 | All 146 TypeScript runner tests passed. Go package race tests passed in the separate full Go check. |
 | DIW-109 | The combined adapters command passed 195 tests across both adapters, with six skips. The contract and fixture results cover normalised events. |
 | DIW-110 | Codex shares that result. The opt-in real-provider suite was disabled in this run. |
@@ -70,3 +70,8 @@ The new fresh Windows ARM64 run executed the two A2 remote-server layouts and th
 The TypeScript server suite passed all 411 tests and the runner suite passed all 146. The full host verification reached and failed the known-vulnerability check on GO-2026-6974. The separate schema check passed.
 
 The fresh source VM on Apple silicon passed all 30 desktop tests across four suites, including US-14 in 12.1 seconds. The matching Linux run passed 30 of 30 and the Windows scope passed three of 30, with 27 skipped. The signed Diwan.app in the milestone worktree has an embedded provisioning profile and passed deep strict code-signature verification. Physical Touch ID and the one-week usage record remain outstanding.
+
+
+## DIW-107b signed bundle smoke check
+
+Copied the signed Foundation Diwan.app bundle to a disposable clone of the macOS runner base. The guest verified the bundle with `codesign --verify --deep --strict`. The app ran with only system directories on PATH and an empty app data directory containing the saved “On this Mac” connection choice. The API became healthy, a normal quit stopped both the app and the API, and the second launch and quit repeated those results on the same data directory. The guest was removed after the check. This tested the extracted app bundle. Installer installation, the interactive choice and a stock macOS image without development tools installed are separate checks.
