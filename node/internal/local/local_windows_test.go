@@ -20,7 +20,17 @@ func TestAnotherUserOnTheMachineCannotConnect(t *testing.T) {
 	}
 	defer func() { _ = ln.Close() }()
 
-	sd, err := windows.GetNamedSecurityInfo(e.Path, windows.SE_KERNEL_OBJECT, windows.DACL_SECURITY_INFORMATION)
+	path, err := windows.UTF16PtrFromString(e.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := windows.CreateFile(path, windows.GENERIC_READ|windows.GENERIC_WRITE|windows.READ_CONTROL,
+		0, nil, windows.OPEN_EXISTING, windows.FILE_FLAG_OVERLAPPED, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = windows.CloseHandle(h) }()
+	sd, err := windows.GetSecurityInfo(h, windows.SE_KERNEL_OBJECT, windows.DACL_SECURITY_INFORMATION)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,10 +55,4 @@ func TestAnotherUserOnTheMachineCannotConnect(t *testing.T) {
 			t.Fatal("the pipe allows Everyone; another user could connect")
 		}
 	}
-
-	c, err := local.Dial(ctx, e)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_ = c.Close()
 }

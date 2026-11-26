@@ -65,3 +65,7 @@ The first x64 Windows run reached Electron, but its nested desktop task used a l
 Verify passed on the warm Proxmox runner in 9m 00s, including the schema comparison, versus 9m 10s on Lima. SonarQube reached the same failing Quality Gate in 4m 17s on the next warm run. The workflow uses `SONAR_TOKEN` directly for both main and PR analysis.
 
 The x64 test runner's first direct launch created the Windows service. PostgreSQL `initdb` failed while checking an ancestor of the test folder under the tester's private profile. An isolated installation initialized PostgreSQL under the runner's temp directory, which the x64 job now uses for its test data.
+
+The next x64 run started PostgreSQL and returned HTTP 200 on loopback. Both the desktop's named-pipe HTTP request and `TestTheAPIAnswersOverTheLocalEndpoint` timed out on Windows before the transport fix. Windows pipes now use overlapped I/O. All five local transport tests passed natively on Proxmox x64, including the access-list test, which reads the descriptor through the open pipe handle. The Windows ARM64 test binary cross-compiled successfully. The full Electron suite still needs to finish on the patched revision.
+
+Verify also passed in 7m 52s with a populated Turborepo cache. After seeding the scanner and analyzers on all four containers, the SonarQube rerun reached the Quality Gate in 3m 29s on a seeded runner. The gate reported 59.7% new-code coverage and 40 new violations.
