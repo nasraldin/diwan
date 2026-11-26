@@ -35,8 +35,8 @@ concurrency:
 jobs:
   sonarqube:
     name: sonarqube
-    if: ${{ vars.SONAR_PROJECT_KEY != '' }}
-    runs-on: [self-hosted, linux]
+    if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-linux
     timeout-minutes: 60
     steps:
       - name: Check out

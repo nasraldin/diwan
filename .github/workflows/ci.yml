@@ -73,8 +73,8 @@ jobs:
     name: verify
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
-    if: ${{ !cancelled() }}
-    runs-on: [self-hosted, linux]
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-linux
     # The Go race suite alone permits 30 minutes per package. Leave time for schema and workspace checks.
     timeout-minutes: 60
     steps:
@@ -94,7 +94,7 @@ jobs:
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          cache: true
+          cache: false
 
       - name: Install
         run: pnpm install --frozen-lockfile
