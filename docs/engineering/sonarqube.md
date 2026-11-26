@@ -34,7 +34,7 @@ Repository → **Settings** → **Secrets and variables** → **Actions**:
 ## 3. Confirm
 
 1. Push to `main` or open a pull request.
-2. The `sonarqube` job on the self-hosted Linux runners installs Node **24** (Sonar-supported LTS for the JS/TS analyzer; not the repo `.nvmrc` if that is newer), checks `gpg`/`dirmngr`, runs the scanner, and uploads the analysis.
+2. The `sonarqube` job on the self-hosted Linux runners installs Node **24** (Sonar-supported LTS for the JS/TS analyzer; not the repo `.nvmrc` if that is newer), checks `gpg`/`dirmngr`, runs the scanner, uploads the analysis and waits for the Quality Gate result.
 3. Open the project in Server or Cloud and confirm the latest analysis.
 
 Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` ([action prerequisites](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud)). The runner image provides them; the workflow only checks they are there and fails with the missing tool's name. It never installs packages on a runner at job time.
