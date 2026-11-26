@@ -25,6 +25,10 @@ on:
         description: "Rebuild and publish an existing release tag (vX.Y.Z), e.g. after a build failed. Leave empty to release what is new."
         required: false
         default: ""
+      store_version:
+        description: "Build Store MSIX packages for this ref with the given major.minor.patch (for example 1.0.0)."
+        type: string
+        default: ""
       rehearsal:
         description: "Run the platform build and E2E checks for this ref without signing or publishing."
         type: boolean
@@ -40,7 +44,7 @@ defaults:
 
 # Serialise stable promotion and reruns for the same beta source.
 concurrency:
-  group: ${{ inputs.rehearsal && format('rehearsal-{0}', github.sha) || (github.event_name == 'push' && format('beta-{0}', github.sha) || 'release-stable') }}
+  group: ${{ inputs.rehearsal && format('rehearsal-{0}', github.sha) || (inputs.store_version != '' && format('store-{0}', github.sha)) || (github.event_name == 'push' && format('beta-{0}', github.sha) || 'release-stable') }}
   cancel-in-progress: false
 
 jobs:
@@ -58,6 +62,7 @@ jobs:
     if: >-
       !cancelled() &&
       !inputs.rehearsal &&
+      inputs.store_version == '' &&
       github.ref == 'refs/heads/main' &&
       github.repository == vars.RELEASE_REPOSITORY &&
       (github.event_name == 'workflow_dispatch' || needs.checks.result == 'success')
@@ -281,6 +286,56 @@ jobs:
           name: release-windows
           path: apps/desktop/release/*-setup.exe
           retention-days: 1
+          if-no-files-found: error
+
+  build-windows-store:
+    name: release · Windows Store packages
+    if: github.event_name == 'workflow_dispatch' && inputs.store_version != '' && !inputs.rehearsal
+    runs-on: ci-proxmox-windows-x64
+    timeout-minutes: 45
+    steps:
+      - name: Check out the selected revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Build the desktop
+        run: |
+          pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
+          pnpm turbo run build --filter=@diwan/desktop...
+
+      - name: Package MSIX for Store certification
+        env:
+          WINDOWS_STORE_VERSION: ${{ inputs.store_version }}
+          WINDOWS_STORE_IDENTITY_NAME: ${{ vars.WINDOWS_STORE_IDENTITY_NAME }}
+          WINDOWS_STORE_PUBLISHER: ${{ vars.WINDOWS_STORE_PUBLISHER }}
+          WINDOWS_STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.WINDOWS_STORE_PUBLISHER_DISPLAY_NAME }}
+        run: |
+          pnpm --filter @diwan/desktop run package:win
+          test -f "apps/desktop/release/moca-studio-${WINDOWS_STORE_VERSION}-windows-x64.msix"
+          test -f "apps/desktop/release/moca-studio-${WINDOWS_STORE_VERSION}-windows-arm64.msix"
+
+      - name: Keep the Store packages for certification
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-store-packages
+          path: apps/desktop/release/*.msix
+          retention-days: 7
           if-no-files-found: error
 
   build-linux:

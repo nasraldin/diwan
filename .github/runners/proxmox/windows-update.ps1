@@ -19,15 +19,26 @@ if (!$Install -or $selected.Count -eq 0) { exit 0 }
 $download = $session.CreateUpdateDownloader()
 $download.Updates = $selected
 $downloadResult = $download.Download()
-if ($downloadResult.ResultCode -ne 2) { throw "Windows Update download result $($downloadResult.ResultCode)" }
+$downloaded = New-Object -ComObject Microsoft.Update.UpdateColl
+for ($i = 0; $i -lt $selected.Count; $i++) {
+  $update = $selected.Item($i)
+  if ($update.IsDownloaded) {
+    [void]$downloaded.Add($update)
+  } else {
+    "Download failed for $($update.Title): $($downloadResult.GetUpdateResult($i).HResult)"
+  }
+}
+if ($downloaded.Count -eq 0) { throw "Windows Update downloaded no updates (result $($downloadResult.ResultCode))" }
 $installer = $session.CreateUpdateInstaller()
-$installer.Updates = $selected
+$installer.Updates = $downloaded
 $installer.AllowSourcePrompts = $false
 $result = $installer.Install()
 "Restart required: $($result.RebootRequired)"
 if ($result.ResultCode -ne 2) {
-  for ($i = 0; $i -lt $selected.Count; $i++) {
-    "$($selected.Item($i).Title): $($result.GetUpdateResult($i).HResult)"
+  for ($i = 0; $i -lt $downloaded.Count; $i++) {
+    "$($downloaded.Item($i).Title): $($result.GetUpdateResult($i).HResult)"
   }
   throw "Windows Update install result $($result.ResultCode)"
 }
+
+if ($downloaded.Count -lt $selected.Count) { throw "Some Windows updates still need to download" }

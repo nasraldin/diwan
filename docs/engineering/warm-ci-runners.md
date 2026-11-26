@@ -91,11 +91,39 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
 3. In the guest, register its Actions runner with the `ci-macos-arm64` label. Install a user LaunchAgent that runs [the warm runner launcher](../../.github/runners/macos/warm-runner.sh) and keeps it alive while the Mac user is logged in. Use Softnet to isolate the guest from the Mac and LAN.
 4. Run two macOS jobs and check the tool cache on the repeat run. Drain before OS updates. Confirm signing data and temporary keychains are removed after release tests.
 
+## Launch the Mac guests at login
+
+Save one property list per guest under `~/Library/LaunchAgents`. Use absolute paths and keep the scripts in a checkout or operator directory that remains available. This example starts the Tart guest. For Windows, use the label `local.ci-runner.windows-arm64` and replace the program arguments with the absolute Node path, the absolute path to `warm-windows.mjs`, and `serve`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>local.ci-runner.macos-warm</string>
+  <key>ProgramArguments</key>
+  <array><string>/Users/ci/.ci-runners/warm/macos.sh</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>/Users/ci/Library/Logs/ci-macos-warm.log</string>
+  <key>StandardErrorPath</key><string>/Users/ci/Library/Logs/ci-macos-warm.log</string>
+</dict>
+</plist>
+```
+
+Check the file with `plutil -lint` and load it with `launchctl bootstrap "gui/$(id -u)" "$PLIST"`. Check both the log and GitHub’s runner list. Windows keeps the QEMU guest up and starts its runner through a scheduled task in the interactive Windows login. The macOS launcher starts the runner through the Tart guest agent. Drain a runner before using `launchctl bootout`, and keep the host logged in and awake while it serves jobs.
+
 ## Beta and stable releases
 
 A push to `main` runs the shared platform CI workflow. Once the platform jobs pass, the release workflow builds the exact push revision and publishes a SemVer prerelease with every package, checksums, and SBOMs. Use the release workflow's `rehearsal` option on a branch to run the platform checks before rollout. Rehearsal produces no release.
 
 Configure the Apple release secrets and the repository variables named in [the release workflow](../../.github/workflows/release.yml). Set the `RELEASE_REPOSITORY` variable to `owner/repository` after those are ready. To promote a stable release, run **Actions → release → Run workflow** on `main` with rehearsal off. Leave the tag empty for a new version or supply an existing stable tag to rebuild it. The current main revision must have passed its push CI before it can be promoted.
+
+### Microsoft Store packages
+
+Reserve the product in Partner Center as an MSIX app. Under **Product management → Product Identity**, copy **Package/Identity/Name**, **Package/Identity/Publisher** and **Package/Properties/PublisherDisplayName** into the Actions variables `WINDOWS_STORE_IDENTITY_NAME`, `WINDOWS_STORE_PUBLISHER` and `WINDOWS_STORE_PUBLISHER_DISPLAY_NAME`, respectively. The app identifier inside these packages is `com.nasraldin.mocastudio`. The Store supplies its own package identity.
+
+On **Actions → release → Run workflow**, select the source revision and enter a Store package version such as `1.0.0` in **store_version**. The Store reserves the fourth field. Each new Store submission needs a higher version. Download the x64 and ARM64 packages from the `windows-store-packages` artifact. Upload both to the Partner Center submission draft and run certification. Microsoft signs the packages that pass certification for Store distribution. GitHub Releases continues to distribute the separate NSIS installers.
 
 ## Measuring and maintaining CI
 
@@ -103,4 +131,4 @@ Measure from job assignment to completion and record queue time separately. The 
 
 Schedule updates with runners idle. Refresh stable OS packages, reboot if required, and check that the proper guest agent, desktop session, and Actions runner return. Track changes to the images and tool pins in version control. When one tool or dependency version changes, keep the existing content-addressed stores and fetch the missing version.
 
-The Proxmox x64 Ubuntu and Fedora validation runs both built an AppImage and passed all 32 Electron tests. The native Linux E2E portions took 169 seconds and 180 seconds respectively. This measurement excludes the first-use downloads and packaging.
+The Proxmox x64 Ubuntu and Fedora validation runs both built an AppImage and passed all 32 Electron tests. The native Linux E2E portions took 169 seconds and 180 seconds respectively. The first GitHub rehearsal measured 4m51s on Ubuntu and 5m11s on Fedora for checkout, build, packaging, tests, and artifact upload.

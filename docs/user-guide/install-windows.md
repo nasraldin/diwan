@@ -1,6 +1,6 @@
 # Install on Windows
 
-For a beta from GitHub, open the prerelease on the GitHub Releases page and choose the installer for your PC.
+Use the matching installer for your processor. For a beta from GitHub, open the prerelease on the GitHub Releases page and choose the installer for your PC. Microsoft Store builds use a separate MSIX package.
 
 For Windows 11 on an x64 PC or an Arm PC. You need administrator approval to install Diwan for this PC.
 

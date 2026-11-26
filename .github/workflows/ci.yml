@@ -497,12 +497,24 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
+      - name: Check the preinstalled pnpm
+        id: windows-pnpm
+        run: |
+          expected=$(node -p "require('./package.json').packageManager.split('@')[1].split('+')[0]")
+          installed=$(pnpm --version 2>/dev/null || true)
+          if [[ "$installed" == "$expected" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up pnpm (version from packageManager)
+        if: steps.windows-pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       # Both CPUs: the package builds appnode for x64 and arm64.
       - name: Install
-        run: pnpm install --frozen-lockfile ${{ matrix.package && '--cpu=x64 --cpu=arm64' || '' }}
+        env:
+          PNPM_STORE: ${{ runner.temp }}/../.ci-pnpm-store
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE" ${{ matrix.package && '--cpu=x64 --cpu=arm64' || '' }}
 
       - name: Does the change reach the desktop app?
         id: reach
