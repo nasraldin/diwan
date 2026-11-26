@@ -35,7 +35,7 @@ describe("Outbox", () => {
     const outbox = await Outbox.open(folder);
     const run = await outbox.create(runId, "ajrly");
     const remove = run.remove.bind(run);
-    const gate = Promise.withResolvers<void>();
+    const gate = Promise.withResolvers<undefined>();
     vi.spyOn(run, "remove").mockImplementationOnce(async () => {
       await gate.promise;
       await remove();
@@ -45,9 +45,13 @@ describe("Outbox", () => {
     const releasing = outbox.release();
     const releasedEarly = await Promise.race([
       releasing.then(() => true),
-      new Promise<boolean>((resolve) => setImmediate(() => resolve(false))),
+      new Promise<boolean>((resolve) => {
+        setImmediate(() => {
+          resolve(false);
+        });
+      }),
     ]);
-    gate.resolve();
+    gate.resolve(undefined);
     await Promise.all([removing, releasing]);
 
     expect(releasedEarly).toBe(false);
