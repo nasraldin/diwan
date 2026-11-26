@@ -106,7 +106,6 @@ export default {
     "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
     "!node_modules/@diwan/*/{.turbo,coverage}/**",
     "!**/*.{log,tsbuildinfo}",
-    // Still named in package.json until the lockfile can drop them. They are not in the package.
     "!node_modules/embedded-postgres/**",
     "!node_modules/@embedded-postgres/**",
     "!node_modules/pg/**",

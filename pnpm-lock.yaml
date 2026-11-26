@@ -363,18 +363,6 @@ importers:
       '@diwan/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@diwan/runner':
-        specifier: workspace:*
-        version: link:../runner
-      '@diwan/server':
-        specifier: workspace:*
-        version: link:../server
-      embedded-postgres:
-        specifier: 'catalog:'
-        version: 18.7.0-beta.19
-      pg:
-        specifier: 'catalog:'
-        version: 8.23.1
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -388,6 +376,9 @@ importers:
       '@diwan/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@diwan/runner':
+        specifier: workspace:*
+        version: link:../runner
       '@diwan/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -397,9 +388,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
-      '@types/pg':
-        specifier: 'catalog:'
-        version: 8.23.1
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0

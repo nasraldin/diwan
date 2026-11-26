@@ -32,10 +32,10 @@
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
     "@diwan/i18n": "workspace:*",
+    "@diwan/runner": "workspace:*",
     "@diwan/tokens": "workspace:*",
     "@diwan/ui": "workspace:*",
     "@types/node": "catalog:",
-    "@types/pg": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@xterm/xterm": "catalog:",
@@ -53,10 +53,6 @@
   "productName": "Diwan",
   "dependencies": {
     "@diwan/contracts": "workspace:*",
-    "@diwan/runner": "workspace:*",
-    "@diwan/server": "workspace:*",
-    "embedded-postgres": "catalog:",
-    "pg": "catalog:",
     "pino": "catalog:",
     "zod": "catalog:"
   }
