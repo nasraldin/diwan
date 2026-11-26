@@ -83,3 +83,5 @@ The macOS PR run passed 31 of 32 tests. The final test found the submit button s
 The Windows ARM64 warm runner built its packages, but the older SSH workflow launched E2E in a second scheduled task. The isolated control plane timed out on startup. The ARM64 job now routes to the warm interactive runner and runs Electron directly in its existing administrative desktop session.
 
 The x64 keyboard retry still timed out waiting for the run page. The Proxmox guest reports a 1280 × 800 display while the fixture previously forced a 1440 × 900 client area. The Windows shell fixture now fits the guest work area and the start dialog scrolls when its content exceeds the viewport. Submission failures now report the app's alert directly.
+
+The Windows run submit failure reproduced before the fix in both the TypeScript contracts and the Go runner wire parser. They rejected drive-rooted paths. The corrected contracts accept Windows drive-rooted and POSIX absolute paths while rejecting relative paths and NUL bytes. All 422 contract tests and the Go runner connection package tests passed. The native Windows suite still needs a result after this fix.
