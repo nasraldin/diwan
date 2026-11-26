@@ -418,7 +418,7 @@ jobs:
       matrix:
         include:
           - job_name: desktop build (windows)
-            labels: [self-hosted, Windows, ARM64]
+            labels: [ci-windows-arm64]
             package: true
           - job_name: desktop e2e (windows x64)
             labels: [ci-proxmox-windows-x64]
@@ -473,14 +473,10 @@ jobs:
         if: matrix.package && steps.reach.outputs.run == 'true'
         run: ls -l apps/desktop/release/*-setup.exe
 
-      - name: Run Electron e2e in the signed-in Windows desktop
-        if: matrix.package && steps.reach.outputs.run == 'true'
-        run: node scripts/e2e/ci-windows-desktop.mjs
-
-      # The Proxmox runner already lives in the interactive session. Re-scheduling the test
-      # would give it a limited token, and the test could not install its isolated Windows service.
+      # Both warm runners start in the signed-in desktop with an administrative token.
+      # A second scheduled task would lose the privileges required by the node service.
       - name: Run Electron e2e directly in the runner's Windows desktop
-        if: ${{ !matrix.package && steps.reach.outputs.run == 'true' }}
+        if: steps.reach.outputs.run == 'true'
         env:
           # PostgreSQL's service account must be able to inspect the test directory's ancestors.
           TEMP: ${{ runner.temp }}
