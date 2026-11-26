@@ -45,14 +45,9 @@ func newManager(p Paths) manager { return &systemd{unit: p.Definition} }
 // node to adopt, as ADR-0023 point 3 requires; systemd would otherwise kill the whole group.
 type systemd struct{ unit string }
 
-// name is the unit systemctl should act on. An isolated install passes the unit file's own
-// path, which is not in the user's systemd directory; the real install passes the unit name.
-func (s *systemd) name() string {
-	if isolated() {
-		return s.unit
-	}
-	return unitName() + ".service"
-}
+// Runtime operations take a unit name. Only enable accepts the absolute path needed to
+// register an isolated definition outside the user manager's normal search path.
+func (s *systemd) name() string { return filepath.Base(s.unit) }
 
 func (s *systemd) systemctl(ctx context.Context, args ...string) (string, error) {
 	return run(ctx, "systemctl", append([]string{"--user"}, args...)...)
@@ -70,7 +65,7 @@ func (s *systemd) install(ctx context.Context, def Definition) error {
 	}
 	// `--now` starts before Install.prepare; migrateDuringBringUp tolerates a stop during that
 	// window. enable-without-start left isolated units failing start on Linux CI (DIW-975).
-	if _, err := s.systemctl(ctx, "enable", "--now", s.name()); err != nil {
+	if _, err := s.systemctl(ctx, "enable", "--now", s.unit); err != nil {
 		return err
 	}
 	return enableLinger(ctx)

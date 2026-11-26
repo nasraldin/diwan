@@ -20,7 +20,11 @@ async function api(method, path, fields, allowMissing = false) {
     signal: AbortSignal.timeout(30_000),
   });
   if (allowMissing && [403, 404].includes(response.status)) return null;
-  if (!response.ok) throw new Error(`SonarQube ${path} returned HTTP ${response.status}`);
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    const reason = (detail.errors ?? []).map((error) => String(error.msg)).join("; ");
+    throw new Error(`SonarQube ${path} returned HTTP ${response.status}: ${reason.slice(0, 400)}`);
+  }
   if (response.status === 204) return null;
   return response.json();
 }
