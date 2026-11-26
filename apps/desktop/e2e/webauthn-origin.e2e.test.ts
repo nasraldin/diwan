@@ -32,7 +32,9 @@ describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
   it("accepts the RP ID the page is served under and refuses any other", async () => {
     app = await _electron.launch({
       executablePath: ELECTRON,
-      args: [APP_DIR],
+      // An unrelated RP can trigger Chromium's related-origin HTTPS lookup. Make
+      // that lookup fail locally so DNS availability cannot race the abort signal.
+      args: ["--host-resolver-rules=MAP unrelated.test ~NOTFOUND", APP_DIR],
       env: {
         ...process.env,
         DIWAN_DATA_DIR: await emptyAppDataDir(),
@@ -64,7 +66,7 @@ describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
         }
       }, rpId);
     expect(await attempt("localhost")).toBe("SecurityError");
-    expect(await attempt("example.com")).toBe("SecurityError");
+    expect(await attempt("unrelated.test")).toBe("SecurityError");
     expect(await attempt("other.diwan.localhost")).toBe("SecurityError");
     const own = await attempt("diwan.localhost");
     expect(own).not.toBe("SecurityError");
