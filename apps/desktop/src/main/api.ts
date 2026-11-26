@@ -139,6 +139,7 @@ export interface DiwanDesktopApi {
       },
     ): Promise<ApiAnswer>;
     onEvent(listener: (event: DomainEvent) => void): () => void;
+    streamStatus(): Promise<{ connected: boolean; lastSynced: number | null }>;
     onConnected(listener: (connected: boolean) => void): () => void;
   };
   /** Native dialogs. */

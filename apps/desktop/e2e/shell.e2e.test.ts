@@ -835,25 +835,27 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByRole("button", { name: "Home" }).click();
     await page.getByText("Running now").waitFor();
     const banner = page.locator('.dw-banner[data-tone="offline"]');
-    for (const locale of ["en", "ar"] as const) {
-      await setLanguage(locale);
-      for (const theme of ["light", "dark"] as const) {
-        await setTheme(theme);
-        await controlNode(dataDir, "stop");
-        try {
-          await banner.waitFor({ timeout: 20_000 });
-          await expect
-            .poll(() => banner.textContent())
-            .toContain(locale === "en" ? "Last synced" : "آخر مزامنة");
+    // Keep the server down across language changes and page remounts. The last known
+    // stream state must remain visible throughout, even when no new IPC event arrives.
+    await controlNode(dataDir, "stop");
+    try {
+      for (const locale of ["en", "ar"] as const) {
+        await setLanguage(locale);
+        await banner.waitFor({ timeout: 20_000 });
+        await expect
+          .poll(() => banner.textContent())
+          .toContain(locale === "en" ? "Last synced" : "آخر مزامنة");
+        for (const theme of ["light", "dark"] as const) {
+          await setTheme(theme);
           await shot(`s01-home-offline.${locale}.${theme}`);
-        } finally {
-          await controlNode(dataDir, "start");
         }
-        await banner.waitFor({ state: "detached", timeout: 60_000 });
       }
+    } finally {
+      await controlNode(dataDir, "start");
+      await setLanguage("en");
+      await setTheme("light");
     }
-    await setLanguage("en");
-    await setTheme("light");
+    await banner.waitFor({ state: "detached", timeout: 60_000 });
   });
   it("keeps the same run running and controllable after Electron quits", async () => {
     await page.getByRole("button", { name: "Home" }).click();

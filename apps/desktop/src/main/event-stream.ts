@@ -66,6 +66,7 @@ export class EventStream {
   private socket: WebSocket | null = null;
   private lastSeq: number | null = null;
   private caughtUp = false;
+  private lastSynced: number | null = null;
   private timer: NodeJS.Timeout | null = null;
   private attempt = 0;
   private running = false;
@@ -116,9 +117,14 @@ export class EventStream {
     if (this.running && this.serverUrl !== null) void this.connect();
   }
 
+  status(): { connected: boolean; lastSynced: number | null } {
+    return { connected: this.caughtUp, lastSynced: this.lastSynced };
+  }
+
   private setCaughtUp(value: boolean): void {
     if (this.caughtUp === value) return;
     this.caughtUp = value;
+    this.lastSynced = Date.now();
     this.options.onConnected(value);
   }
 

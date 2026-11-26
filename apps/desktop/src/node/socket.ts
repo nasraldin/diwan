@@ -17,8 +17,7 @@ async function dial(
   input: Parameters<typeof fetch>[0],
   init: Parameters<typeof fetch>[1],
 ): Promise<Response> {
-  const href = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-  const url = new URL(href);
+  const url = new URL(typeof input === "object" && "url" in input ? input.url : input);
   const headers = new Headers(init?.headers);
   headers.set("host", "localhost");
   headers.delete("origin");
@@ -107,8 +106,7 @@ export function localWebSocket(socketPath: string): typeof WebSocket {
 
     constructor(url: string | URL, protocols?: string | string[]) {
       super();
-      const offered =
-        protocols === undefined ? [] : typeof protocols === "string" ? [protocols] : protocols;
+      const offered = typeof protocols === "string" ? [protocols] : (protocols ?? []);
       const client = new SocketClient(socketPath, String(url), offered, this);
       this.close = (code?: number) => {
         client.close(code ?? 1000);
@@ -179,32 +177,9 @@ class SocketClient {
 
   private frames(): void {
     for (;;) {
-      if (this.buffer.length < 2) return;
-      const opcode = this.buffer.readUInt8(0) & 0x0f;
-      const second = this.buffer.readUInt8(1);
-      const masked = (second & 0x80) !== 0;
-      let length = second & 0x7f;
-      let offset = 2;
-      if (length === 126) {
-        if (this.buffer.length < 4) return;
-        length = this.buffer.readUInt16BE(2);
-        offset = 4;
-      } else if (length === 127) {
-        if (this.buffer.length < 10) return;
-        length = Number(this.buffer.readBigUInt64BE(2));
-        offset = 10;
-      }
-      const maskLength = masked ? 4 : 0;
-      if (this.buffer.length < offset + maskLength + length) return;
-      let payload = this.buffer.subarray(offset + maskLength, offset + maskLength + length);
-      if (masked) {
-        const mask = this.buffer.subarray(offset, offset + 4);
-        payload = Buffer.from(payload);
-        for (let i = 0; i < payload.length; i += 1) {
-          payload[i] = payload.readUInt8(i) ^ mask.readUInt8(i % 4);
-        }
-      }
-      this.buffer = this.buffer.subarray(offset + maskLength + length);
+      const parsed = this.nextFrame();
+      if (!parsed) return;
+      const { opcode, payload } = parsed;
       if (opcode === 0x1) {
         this.target.dispatchEvent(new MessageEvent("message", { data: payload.toString("utf8") }));
       } else if (opcode === 0x8) {
@@ -216,6 +191,36 @@ class SocketClient {
         this.socket?.write(frame(0xa, payload, true));
       }
     }
+  }
+
+  private nextFrame(): { opcode: number; payload: Buffer } | undefined {
+    if (this.buffer.length < 2) return;
+    const opcode = this.buffer.readUInt8(0) & 0x0f;
+    const second = this.buffer.readUInt8(1);
+    const masked = (second & 0x80) !== 0;
+    let length = second & 0x7f;
+    let offset = 2;
+    if (length === 126) {
+      if (this.buffer.length < 4) return;
+      length = this.buffer.readUInt16BE(2);
+      offset = 4;
+    } else if (length === 127) {
+      if (this.buffer.length < 10) return;
+      length = Number(this.buffer.readBigUInt64BE(2));
+      offset = 10;
+    }
+    const maskLength = masked ? 4 : 0;
+    if (this.buffer.length < offset + maskLength + length) return;
+    let payload = this.buffer.subarray(offset + maskLength, offset + maskLength + length);
+    if (masked) {
+      const mask = this.buffer.subarray(offset, offset + 4);
+      payload = Buffer.from(payload);
+      for (let i = 0; i < payload.length; i += 1) {
+        payload[i] = payload.readUInt8(i) ^ mask.readUInt8(i % 4);
+      }
+    }
+    this.buffer = this.buffer.subarray(offset + maskLength + length);
+    return { opcode, payload };
   }
 
   private finish(code: number): void {

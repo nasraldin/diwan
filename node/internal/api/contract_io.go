@@ -20,6 +20,12 @@ import (
 	"node/internal/schema"
 )
 
+const (
+	authenticateHeader = "WWW-Authenticate"
+	contentTypeHeader  = "Content-Type"
+	jsonContentType    = "application/json; charset=utf-8"
+)
+
 const maxBody = 1 << 20
 
 func (h *contract) public(r *http.Request) context.Context {
@@ -47,7 +53,7 @@ func (h *contract) stepUp(w http.ResponseWriter, r *http.Request) (context.Conte
 
 func (h *contract) authorise(w http.ResponseWriter, r *http.Request, access auth.Access) (context.Context, bool) {
 	if h.authn == nil {
-		w.Header().Set("WWW-Authenticate", "Bearer")
+		w.Header().Set(authenticateHeader, "Bearer")
 		writeProblem(w, http.StatusUnauthorized, CodeUnauthorized)
 		return nil, false
 	}
@@ -57,13 +63,13 @@ func (h *contract) authorise(w http.ResponseWriter, r *http.Request, access auth
 		var err error
 		c.Session, c.UserID, err = h.authn.Authenticate(r.Context(), token)
 		if err != nil || c.Session == nil {
-			w.Header().Set("WWW-Authenticate", "Bearer")
+			w.Header().Set(authenticateHeader, "Bearer")
 			writeProblem(w, http.StatusUnauthorized, CodeUnauthorized)
 			return nil, false
 		}
 	}
 	if d := auth.Decide(c.Session, h.authn.Now(), access); d != auth.DecisionOK {
-		w.Header().Set("WWW-Authenticate", "Bearer")
+		w.Header().Set(authenticateHeader, "Bearer")
 		writeProblem(w, http.StatusUnauthorized, decisionCode(d))
 		return nil, false
 	}
@@ -181,7 +187,7 @@ func (h *contract) writeMessage(w http.ResponseWriter, r *http.Request, status i
 		h.fail(w, r, err)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(json.RawMessage(raw)); err != nil {
 		h.log.Debug("contract write failed", "error", err)
@@ -208,7 +214,7 @@ func (h *contract) fail(w http.ResponseWriter, r *http.Request, err error) {
 		writeProblem(w, statusOf(cerr.Code()), body.GetCode())
 		return
 	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(statusOf(cerr.Code()))
 	_, _ = w.Write(raw)
 }
@@ -244,7 +250,7 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 		writeProblem(w, http.StatusInternalServerError, CodeInternal)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(status)
 	_, _ = w.Write(raw)
 }

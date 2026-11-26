@@ -74,15 +74,15 @@ export function prepareScript(guest, system) {
   const pin = runner[system];
   if (guest === "windows") {
     const gitPin = git[system];
-    return `${installWindowsGit(gitPin)}
+    return String.raw`${installWindowsGit(gitPin)}
 $zip = Fetch "${pin.url}" "${pin.sha256}"
-Remove-Item -Recurse -Force C:\\actions-runner -ErrorAction SilentlyContinue
-Expand-Archive $zip C:\\actions-runner
+Remove-Item -Recurse -Force C:\actions-runner -ErrorAction SilentlyContinue
+Expand-Archive $zip C:\actions-runner
 Remove-Item $zip, $git
 $env:PATH = [Environment]::GetEnvironmentVariable('PATH', 'Machine')
 git --version
 bash --version | Select-Object -First 1
-Get-Item C:\\actions-runner\\run.cmd | Select-Object -ExpandProperty Name`;
+Get-Item C:\actions-runner\run.cmd | Select-Object -ExpandProperty Name`;
   }
   return `set -euo pipefail
 cd /tmp

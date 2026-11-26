@@ -91,20 +91,25 @@ export function useServerEvents(listener: (event: DomainEvent) => void): void {
 /** Whether the event stream is connected (false: Offline), and when it last was. */
 export function useConnection(): { connected: boolean; lastSynced: Date | null } {
   const [state, setState] = useState<{ connected: boolean; lastSynced: Date | null }>({
-    connected: true,
+    connected: false,
     lastSynced: null,
   });
-  useEffect(
-    () =>
-      desktop.api.onConnected((connected) => {
-        setState((current) =>
-          connected
-            ? { connected, lastSynced: null }
-            : { connected, lastSynced: current.connected ? new Date() : current.lastSynced },
-        );
-      }),
-    [],
-  );
+  useEffect(() => {
+    let active = true;
+    let sawEvent = false;
+    const off = desktop.api.onConnected((connected) => {
+      sawEvent = true;
+      setState({ connected, lastSynced: new Date() });
+    });
+    void desktop.api.streamStatus().then(({ connected, lastSynced }) => {
+      if (active && !sawEvent)
+        setState({ connected, lastSynced: lastSynced === null ? null : new Date(lastSynced) });
+    });
+    return () => {
+      active = false;
+      off();
+    };
+  }, []);
   return state;
 }
 

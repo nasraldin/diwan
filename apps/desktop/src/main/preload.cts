@@ -49,6 +49,7 @@ const channels = {
   session: "diwan:session:state",
   call: "diwan:api:call",
   event: "diwan:api:event",
+  streamStatus: "diwan:api:stream-status",
   connected: "diwan:api:connected",
   enableRunner: "diwan:runner:enable",
   chooseFolder: "diwan:dialog:choose-folder",
@@ -145,6 +146,10 @@ const api: DiwanDesktopApi = {
     call: (operation, input) =>
       ipcRenderer.invoke(channels.call, operation, input) as Promise<ApiAnswer>,
     onEvent: (listener) => listen(channels.event, listener),
+    streamStatus: () =>
+      ipcRenderer.invoke(channels.streamStatus) as ReturnType<
+        DiwanDesktopApi["api"]["streamStatus"]
+      >,
     onConnected: (listener) => listen(channels.connected, listener),
   },
   dialog: {

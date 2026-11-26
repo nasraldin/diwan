@@ -25,6 +25,9 @@
 
 - The shared Sonar gate measured 0% new coverage and 202 issues across branches. Per maintainer direction the CI workflow now isolates each PR against its merge base with main, uses the same gate and generates Go and desktop coverage reports. Server permissions and the resulting analysis must be verified by CI.
 
+- The macOS guest reproduced an offline banner disappearing on a language change. The renderer now reads the current stream status when Home mounts and listens for subsequent changes. The native test holds a real outage across both languages and themes and verifies recovery. Coverage paths are rooted at the repository. The private Sonar project lookup returned HTTP 403 under the existing CI token.
+- The verify job reported three installation and removal guides missing updates. They now describe the first node download and service lifetime. Desktop build, typecheck and lint passed all 25 tasks, and all 420 enabled desktop unit tests passed locally.
+
 ## Outstanding
 
 - Obtain passing macOS, Linux and Windows guest results on this branch. Verify first run, WebAuthn, lockout, and a live run remaining accessible after Electron exits. Windows first install also needs a native check with the desktop user's actual service permissions. Verify the packaged fresh-Mac smoke check.

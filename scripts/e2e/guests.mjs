@@ -118,28 +118,28 @@ Run pnpm --version`;
 
 function windowsWarmCaches(goArchive) {
   const file = `go${GO_VERSION}.${goArchive}.zip`;
-  return `${PS_PRELUDE}
+  return String.raw`${PS_PRELUDE}
 $file = "${file}"
 $zip = Join-Path $env:TEMP $file
 Invoke-WebRequest "https://go.dev/dl/$file" -OutFile $zip
 if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -ne "${goChecksum(file)}") { throw "$file does not match its pinned SHA-256" }
-Remove-Item -Recurse -Force "$HOME\\.e2e-go", "$env:TEMP\\go-x" -ErrorAction SilentlyContinue
-Expand-Archive $zip "$env:TEMP\\go-x"
-Move-Item "$env:TEMP\\go-x\\go" "$HOME\\.e2e-go"
+Remove-Item -Recurse -Force "$HOME\.e2e-go", "$env:TEMP\go-x" -ErrorAction SilentlyContinue
+Expand-Archive $zip "$env:TEMP\go-x"
+Move-Item "$env:TEMP\go-x\go" "$HOME\.e2e-go"
 Remove-Item $zip
 Run go version
 ${installWindowsGit(WINDOWS_GIT[goArchive === "windows-arm64" ? "aarch64" : "x86_64"])}
 Remove-Item $git
-$env:PATH = "$env:ProgramFiles\\Git\\cmd;$env:PATH"
+$env:PATH = "$env:ProgramFiles\Git\cmd;$env:PATH"
 Run git --version
-Set-Location "$HOME\\workspace"
+Set-Location "$HOME\workspace"
 Run pnpm install --frozen-lockfile
 Run pnpm turbo run build --filter=@diwan/desktop...
 Push-Location node; Run go run ./_tools/preparetemporal; Run go mod download; Pop-Location
 # Double quotes outside: Windows PowerShell drops embedded double quotes from native arguments.
-Push-Location apps\\desktop; Run node -e "require('electron')"; Pop-Location
+Push-Location apps\desktop; Run node -e "require('electron')"; Pop-Location
 Set-Location $HOME
-Remove-Item -Recurse -Force "$HOME\\workspace"`;
+Remove-Item -Recurse -Force "$HOME\workspace"`;
 }
 
 /**

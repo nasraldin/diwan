@@ -271,6 +271,10 @@ if (!app.requestSingleInstanceLock()) {
         send(SESSION_CHANNELS.connected, connected);
       },
     });
+    ipcMain.handle(
+      SESSION_CHANNELS.streamStatus,
+      guard(() => stream.status()),
+    );
     const pointAt = (url: string | null, place: string | null) => {
       const socket = place === "this_mac" ? running.socketPath() : null;
       ownerSession.setLocalSocket(socket);

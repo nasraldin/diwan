@@ -64,7 +64,8 @@ export interface LocalNodeOptions {
 export class LocalNode {
   readonly logger: NodeLog;
   private readonly options: LocalNodeOptions;
-  private phase: ControlPlanePhase = "stopped";
+  private phase: Extract<ControlPlanePhase, "stopped" | "starting" | "ready" | "failed"> =
+    "stopped";
   private error: ControlPlaneError | null = null;
   private url: string | null = null;
   private socket: string | null = null;
@@ -77,17 +78,9 @@ export class LocalNode {
   }
 
   status(): ControlPlaneStatus {
-    const state =
-      this.phase === "ready"
-        ? "ready"
-        : this.phase === "failed"
-          ? "failed"
-          : this.phase === "starting"
-            ? "starting"
-            : "stopped";
     return {
       phase: this.phase,
-      components: [{ name: "server", state, restarts: 0, lastError: this.error }],
+      components: [{ name: "server", state: this.phase, restarts: 0, lastError: this.error }],
       serverUrl: this.url,
       error: this.error,
       setupCodeAvailable: false,
@@ -154,18 +147,43 @@ export class LocalNode {
       this.fail("start_failed", detailOf(result, "appnode status did not answer"));
       return;
     }
-    const install = result.health.service === "not_installed";
+    const prepared = await this.prepareService(result.health, result, deadline);
+    if (prepared === null) return;
+    result = prepared;
+    // Linux: `enable --now` can leave the unit serving after the install CLI returns a zero-value
+    // Health on an early error (or is SIGTERM'd). Always re-check status, then poll while the
+    // unit exists.
+    if (!isReady(result.health)) {
+      result = await this.waitUntilReady(deadline, result);
+    }
+    const health = result.health;
+    if (!isReady(health)) {
+      this.fail("start_timeout", detailOf(result, "the node did not answer"));
+      return;
+    }
+    this.socket = health.local;
+    this.url = health.listen ? `http://${health.listen}` : "http://127.0.0.1";
+    this.error = null;
+    this.setPhase("ready");
+  }
+
+  private async prepareService(
+    health: Health,
+    result: CommandResult,
+    deadline: number,
+  ): Promise<CommandResult | null> {
+    const install = health.service === "not_installed";
     const configure =
       !install &&
-      (result.health.desktopVersion !== 1 ||
-        result.health.rpId !== this.options.rpId ||
-        !this.options.origins.every((origin) => result.health?.origins?.includes(origin)) ||
-        !result.health.listen);
+      (health.desktopVersion !== 1 ||
+        health.rpId !== this.options.rpId ||
+        !this.options.origins.every((origin) => health.origins?.includes(origin)) ||
+        !health.listen);
     if (install || configure) {
       const port = await freePort();
       if (port === null) {
         this.fail("port_unavailable", "no free port on 127.0.0.1");
-        return;
+        return null;
       }
       const args = [
         install ? "install" : "configure-desktop",
@@ -184,30 +202,16 @@ export class LocalNode {
           "start_failed",
           detailOf(result, "the installed node is incompatible with this desktop"),
         );
-        return;
+        return null;
       }
-    } else if (result.health.answers !== true) {
+    } else if (health.answers !== true) {
       result = await this.manage(["start"], remainingMs(deadline));
       if (this.options.packaged && process.platform === "win32" && result.code !== 0) {
         this.fail("start_failed", detailOf(result, "the Windows service could not be started"));
-        return;
+        return null;
       }
     }
-    // Linux: `enable --now` can leave the unit serving after the install CLI returns a zero-value
-    // Health on an early error (or is SIGTERM'd). Always re-check status, then poll while the
-    // unit exists.
-    if (!isReady(result.health)) {
-      result = await this.waitUntilReady(deadline, result);
-    }
-    const health = result.health;
-    if (!isReady(health)) {
-      this.fail("start_timeout", detailOf(result, "the node did not answer"));
-      return;
-    }
-    this.socket = health.local;
-    this.url = health.listen ? `http://${health.listen}` : "http://127.0.0.1";
-    this.error = null;
-    this.setPhase("ready");
+    return result;
   }
 
   /**
@@ -244,7 +248,7 @@ export class LocalNode {
     }
   }
 
-  private setPhase(phase: ControlPlanePhase): void {
+  private setPhase(phase: LocalNode["phase"]): void {
     this.phase = phase;
     const status = this.status();
     for (const listener of this.listeners) listener(status);

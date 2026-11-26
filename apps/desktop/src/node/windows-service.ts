@@ -2,9 +2,9 @@
 // receives the UAC prompt. The Electron process and the agent runner stay in the user's session.
 import { join } from "node:path";
 
-const manageService = `
+const manageService = String.raw`
 $ErrorActionPreference = 'Stop'
-$helper = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Diwan\\resources\\appnode.exe'
+$helper = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Diwan\resources\appnode.exe'
 if (!(Test-Path -LiteralPath $helper -PathType Leaf)) { throw 'The machine-wide desktop installation is required.' }
 $arguments = ConvertFrom-Json -InputObject $env:APPNODE_DESKTOP_ARGUMENTS
 if ($arguments[0] -eq 'install') {

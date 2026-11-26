@@ -41,7 +41,7 @@ Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` ([action prerequi
 
 ### PR baseline on Community Build
 
-A push to main updates the configured project. For a PR the workflow uses a private project keyed by its number and the merge base with the target branch. It analyzes that base once, sets it as the specific-analysis baseline, then submits the PR head to the same Quality Gate as main. The CI credential needs permission to create the private project and administer its new-code definition. A permissions error fails the job before PR code is uploaded. The head scan imports coverage from Go and desktop unit tests.
+A push to main updates the configured project. For a PR the workflow uses a private project keyed by its number and the merge base with the target branch. It analyzes that base once, sets it as the specific-analysis baseline, then submits the PR head to the same Quality Gate as main. For a project-scoped main token, set a separate repository secret `SONAR_PR_TOKEN` for PR analysis. The PR credential needs Browse access to the main project and permission to create the private project and administer its new-code definition. A permissions error fails the job before PR code is uploaded. The head scan imports coverage from Go and desktop unit tests.
 
 ## 4. What this does not replace
 

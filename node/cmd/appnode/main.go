@@ -28,6 +28,8 @@ import (
 // version is set at build time with -ldflags "-X main.version=…"; "dev" otherwise.
 var version = "dev"
 
+const configureDesktop = "configure-desktop"
+
 const packagingUsage = `Usage: appnode <command>
 
   version                    print the version
@@ -88,7 +90,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	commands := map[string]func(ctx context.Context, args []string, stdout io.Writer) error{
 		"serve": serveCommand, "runner": runnerCommand, "install": installCommand, "upgrade": upgradeCommand,
-		"uninstall": uninstallCommand, "configure-desktop": configureDesktopCommand,
+		"uninstall": uninstallCommand, configureDesktop: configureDesktopCommand,
 	}
 	fn, ok := commands[cmd]
 	if !ok {
@@ -176,7 +178,7 @@ func installCommand(ctx context.Context, args []string, stdout io.Writer) error 
 }
 
 func configureDesktopCommand(ctx context.Context, args []string, stdout io.Writer) error {
-	return desktopInstall(ctx, "configure-desktop", args, stdout)
+	return desktopInstall(ctx, configureDesktop, args, stdout)
 }
 
 func desktopInstall(ctx context.Context, command string, args []string, stdout io.Writer) error {
@@ -195,7 +197,7 @@ func desktopInstall(ctx context.Context, command string, args []string, stdout i
 		return err
 	}
 	action := in.Install
-	if command == "configure-desktop" {
+	if command == configureDesktop {
 		action = in.ConfigureDesktop
 	}
 	h, err := action(ctx, service.InstallOptions{
@@ -242,7 +244,7 @@ func desktopMachineCommand(args []string) bool {
 		return false
 	}
 	switch args[0] {
-	case "install", "configure-desktop", "start":
+	case "install", configureDesktop, "start":
 		return true
 	default:
 		return false
