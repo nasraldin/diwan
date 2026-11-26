@@ -140,7 +140,14 @@ func start(t *testing.T, name string, args ...string) *Agent {
 	if err != nil {
 		t.Fatal(err)
 	}
-	agent, err := Start(exe, append([]string{helperFlag, name}, args...), Options{Dir: t.TempDir(), Env: []string{"PATH=" + os.Getenv("PATH"), "GORACE=atexit_sleep_ms=0"}})
+	agent, err := Start(exe, append([]string{helperFlag, name}, args...), Options{
+		Dir: t.TempDir(),
+		Env: []string{
+			"PATH=" + os.Getenv("PATH"),
+			"GORACE=atexit_sleep_ms=0",
+			"GOCOVERDIR=" + t.TempDir(),
+		},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
