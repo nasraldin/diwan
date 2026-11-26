@@ -474,14 +474,20 @@ jobs:
         run: ls -l apps/desktop/release/*-setup.exe
 
       - name: Run Electron e2e in the signed-in Windows desktop
-        if: steps.reach.outputs.run == 'true'
+        if: matrix.package && steps.reach.outputs.run == 'true'
         run: node scripts/e2e/ci-windows-desktop.mjs
+
+      # The Proxmox runner already lives in the interactive session. Re-scheduling the test
+      # would give it a limited token, and the test could not install its isolated Windows service.
+      - name: Run Electron e2e directly in the runner's Windows desktop
+        if: ${{ !matrix.package && steps.reach.outputs.run == 'true' }}
+        run: pnpm --filter @diwan/desktop run test:e2e
 
       - name: Keep the Windows screenshots of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: desktop-e2e-screenshots-windows
+          name: ${{ matrix.package && 'desktop-e2e-screenshots-windows' || 'desktop-e2e-screenshots-windows-x64' }}
           path: apps/desktop/e2e/screenshots
 
   security:
