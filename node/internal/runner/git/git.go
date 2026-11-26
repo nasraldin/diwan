@@ -302,7 +302,9 @@ func checkSandbox(workdir, dotGit, commonDir, admin string) error {
 		return untrusted(workdir, "its .git file is missing, or was replaced by a folder or a link")
 	}
 	relative, _ := filepath.Rel(workdir, admin)
-	if link != "gitdir: "+admin+"\n" && link != "gitdir: "+relative+"\n" {
+	// Git for Windows writes slash-separated paths even when filepath uses backslashes.
+	if link != "gitdir: "+admin+"\n" && link != "gitdir: "+relative+"\n" &&
+		link != "gitdir: "+filepath.ToSlash(admin)+"\n" && link != "gitdir: "+filepath.ToSlash(relative)+"\n" {
 		return untrusted(workdir, "its .git file points to another repository")
 	}
 	back, backOK := readPlainFile(filepath.Join(admin, "gitdir"))
