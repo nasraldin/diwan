@@ -23,6 +23,8 @@
 - The Temporal preparer applies its patch with the shared restricted Git environment. The offline desktop case now stops the isolated service for the entire offline observation and restarts it in a finally block.
 - The desktop unit run passed all 420 enabled tests (12 skipped). The Sonar workflow now reports the failed conditions for the exact analysis so the underlying quality gate can be diagnosed.
 
+- The shared Sonar gate measured 0% new coverage and 202 issues across branches. Per maintainer direction the CI workflow now isolates each PR against its merge base with main, uses the same gate and generates Go and desktop coverage reports. Server permissions and the resulting analysis must be verified by CI.
+
 ## Outstanding
 
 - Obtain passing macOS, Linux and Windows guest results on this branch. Verify first run, WebAuthn, lockout, and a live run remaining accessible after Electron exits. Windows first install also needs a native check with the desktop user's actual service permissions. Verify the packaged fresh-Mac smoke check.

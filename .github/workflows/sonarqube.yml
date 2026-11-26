@@ -37,11 +37,12 @@ jobs:
     name: sonarqube
     if: ${{ vars.SONAR_PROJECT_KEY != '' }}
     runs-on: [self-hosted, linux]
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           # Full history: Sonar blame / new-code detection needs it.
           fetch-depth: 0
@@ -68,6 +69,75 @@ jobs:
           done
           gpg --version | head -n 1
 
+      - name: Prepare private PR analysis against main
+        if: github.event_name == 'pull_request'
+        id: pr
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASELINE_DIR: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: node .github/scripts/sonar-pr.mjs prepare
+
+      - name: Analyze the merge base
+        if: github.event_name == 'pull_request' && steps.pr.outputs.analysis == ''
+        uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        with:
+          projectBaseDir: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          args: >-
+            -Dsonar.projectKey=${{ steps.pr.outputs.key }}
+            -Dsonar.projectVersion=${{ steps.pr.outputs.base }}
+            -Dsonar.scm.revision=${{ steps.pr.outputs.base }}
+            -Dsonar.projectDate=${{ steps.pr.outputs.date }}
+
+      - name: Set the PR baseline
+        if: github.event_name == 'pull_request'
+        env:
+          BASELINE_DIR: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          BASELINE_ANALYSIS: ${{ steps.pr.outputs.analysis }}
+          PR_PROJECT: ${{ steps.pr.outputs.key }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        run: node .github/scripts/sonar-pr.mjs baseline
+
+      - name: Set up the repository Go toolchain
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Collect Go coverage
+        working-directory: node
+        run: |
+          go run ./_tools/preparetemporal
+          go test -timeout 30m -coverprofile=../node-coverage.out ./...
+
+      - name: Set up the desktop test runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Collect desktop coverage
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/desktop exec vitest run --coverage --coverage.reporter=lcov
+
+      - name: Restore the scanner Node runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
         env:
@@ -76,8 +146,10 @@ jobs:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         with:
           args: >-
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
+            -Dsonar.go.coverage.reportPaths=node-coverage.out
+            -Dsonar.javascript.lcov.reportPaths=apps/desktop/coverage/lcov.info
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 

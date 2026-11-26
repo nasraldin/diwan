@@ -39,6 +39,10 @@ Repository → **Settings** → **Secrets and variables** → **Actions**:
 
 Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` ([action prerequisites](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud)). The runner image provides them; the workflow only checks they are there and fails with the missing tool's name. It never installs packages on a runner at job time.
 
+### PR baseline on Community Build
+
+A push to main updates the configured project. For a PR the workflow uses a private project keyed by its number and the merge base with the target branch. It analyzes that base once, sets it as the specific-analysis baseline, then submits the PR head to the same Quality Gate as main. The CI credential needs permission to create the private project and administer its new-code definition. A permissions error fails the job before PR code is uploaded. The head scan imports coverage from Go and desktop unit tests.
+
 ## 4. What this does not replace
 
 CodeQL (DIW-747), Diwan Semgrep rules, gitleaks, and osv-scanner stay the repository’s CI security gates. SonarQube is an additional quality and security dashboard; do not drop those controls when Sonar is green.
