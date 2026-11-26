@@ -290,6 +290,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           GOTOOLCHAIN: local
         run: |
+          (cd node && go run ./_tools/preparetemporal)
           mkdir -p dist-node
           for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64 windows/arm64 windows/amd64; do
             goos=${target%/*}; goarch=${target#*/}

@@ -9,8 +9,10 @@ const desktop = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(desktop, "dist");
 mkdirSync(out, { recursive: true });
 const name = process.platform === "win32" ? "appnode.exe" : "appnode";
+const nodeDir = join(desktop, "..", "..", "node");
+execFileSync("go", ["run", "./_tools/preparetemporal"], { cwd: nodeDir, stdio: "inherit" });
 execFileSync("go", ["build", "-o", join(out, name), "./cmd/appnode"], {
-  cwd: join(desktop, "..", "..", "node"),
+  cwd: nodeDir,
   env: { ...process.env, CGO_ENABLED: "0" },
   stdio: "inherit",
 });

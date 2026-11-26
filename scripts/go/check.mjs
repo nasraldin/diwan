@@ -74,6 +74,11 @@ function main() {
   const problem = goVersionProblem(pinned, version.error ? "" : (version.stdout ?? "").trim());
   if (problem) fail("Go version", module, problem);
 
+  if (module === join(root, "node")) {
+    const prepared = go(["run", "./_tools/preparetemporal"], { cwd: module });
+    if (prepared.status !== 0) fail("prepare Temporal", module);
+  }
+
   console.log("go check: build");
   const list = go(["list", "-f", '{{if eq .Name "main"}}{{.ImportPath}}{{end}}', "./..."], {
     capture: true,

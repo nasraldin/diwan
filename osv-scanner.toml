@@ -10,18 +10,12 @@
 # Prefer fixing advisories (upgrade, or a pnpm-workspace.yaml override with a
 # tracking issue — docs/13) over ignoring them. The lockfile scan is clean after
 # the overrides for GHSA-g3hv-75wg-m249 (minimatch) and GHSA-67mh-4wv8-2f99
-# (esbuild). One advisory is ignored, approved by the owner on 22 November 2026
-# (PR #93): GHSA-q7gw-24fr-5p69, below.
+# (esbuild). The Temporal integration uses patched OpenTelemetry modules.
 #
 # Licence allowlist for --licenses lives in config/license-allowlist.txt.
 # When an ignore is unavoidable, use effectiveUntil (not deprecated ignoreUntil):
 #
 # [[IgnoredVulns]]
-# id = "GHSA-xxxx-xxxx-xxxx"
-# effectiveUntil = 2026-12-31
-# reason = "Why the advisory still matches, remaining consumers, and the exit condition."
-
-[[IgnoredVulns]]
 id = "GHSA-q7gw-24fr-5p69"
 effectiveUntil = 2026-12-31
 reason = "Approved by the owner on 22 November 2026 (PR #93). go.opentelemetry.io/otel/sdk and /trace 1.45.0, pulled in by the Temporal server embedded in the node (spikes/node-temporal; node/ from DIW-968). The fix is 1.47.0, which requires otel/log 1.47.0; no Temporal release builds with it (1.32.2 and the pre-release v1.33.0-168.0 use otel 1.45 and otel/log 0.20, whose log.KeyValue 1.47 removed). This exception applies only to OSV dependency scanning. Reachable findings remain subject to govulncheck. Exit: a Temporal release that builds on otel 1.47+; check before the release that ships DIW-968."

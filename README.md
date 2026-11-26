@@ -99,6 +99,9 @@ pnpm check:proto                         # the schema: lint, breaking changes ag
 pnpm e2e                                 # desktop end-to-end tests in a fresh VM (see below)
 ```
 
+For standalone Go commands in a fresh checkout, first run `(cd node && go run ./_tools/preparetemporal)`. The desktop, Compose, release and verification builds prepare the same [Temporal compatibility patch](node/_tools/preparetemporal/README.md) automatically.
+
+
 `pnpm e2e` runs the desktop end-to-end tests in a VM, never on the machine itself: a snapshot of the working tree goes in, and the log and screenshots come back to `.e2e-results/`. `--os macos|linux|windows` picks the guest (default: this machine's OS); `--keep` leaves the VM running, `--host` runs on this machine instead. The first run builds the guest's image once, then every run starts from a copy-on-write clone of it:
 
 - **macOS** (Apple silicon Mac): Tart. Build the base VM once with [`.github/runners/macos/prepare-base.sh`](.github/runners/macos/README.md).

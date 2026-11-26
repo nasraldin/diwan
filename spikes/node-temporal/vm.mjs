@@ -32,6 +32,11 @@ const PROBE_ARGS = process.env.PROBE_ARGS ?? "--timer 30s --load 200";
 
 /** Release builds: no symbol table or DWARF, no local paths; as a release would ship. */
 function build(goos) {
+  const prepared = spawnSync("go", ["run", "./_tools/preparetemporal"], {
+    cwd: join(here, "../../node"),
+    stdio: "inherit",
+  });
+  if (prepared.status !== 0) throw new Error("preparing Temporal failed");
   const out = join(here, ".build", `${goos}-arm64`);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });

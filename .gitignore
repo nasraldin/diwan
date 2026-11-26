@@ -27,3 +27,6 @@ apps/desktop/release/
 
 # Tools built by scripts (scripts/proto: the Swift protobuf plugins).
 .cache/
+
+# Checksum-verified local copy of Temporal used for the OpenTelemetry compatibility patch.
+/node/.patched/

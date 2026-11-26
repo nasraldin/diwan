@@ -44,6 +44,7 @@ function buildAppnode(arch) {
   return out;
 }
 
+execFileSync("go", ["run", "./_tools/preparetemporal"], { cwd: NODE_DIR, stdio: "inherit" });
 const built = ARCHS.map((arch) => buildAppnode(arch));
 
 /** macOS only: signing with per-program entitlements, passkeys and the lowest macOS. */
