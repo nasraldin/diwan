@@ -88,3 +88,11 @@ The files held an older copy of the Compact variants whose message text was not 
 ## Cleanup (done 13 November)
 
 The owner play-tested the prototypes on 13 November. The builder libraries were then removed from both file roots (`diwan/proto-lib`, `diwan/compose-lib`); the scripts stay in [`scripts/`](scripts/) and would have to be stored again (see the header of each file) to rebuild a flow. The per-frame records stay: each prototype copy keeps its source frame id (`diwan` / `proto`) and each flow-state frame its base frame (`diwan` / `state`, `state-base`), so every frame can be traced to where it came from.
+
+## Prototype regression check, 26 November 2026
+
+The live files had lost click targets after the original play-through. On desktop, F1 stopped at the command palette and F7 stopped at the empty Assistant. On iPhone, F3 reached the merge confirmation but the Board tab did not open the Done column.
+
+Restored 28 desktop click targets and four iPhone Board tab links in the existing prototype frames. The desktop controls were search, the plan command, the planning dialog's primary action, Home, Ask and the Assistant composer. Each destination stays in the source language and appearance. Keyboard and timed reactions remain on their original layers.
+
+Checked by following the stored reactions recursively through component children and slots, starting at each named flow entry. All 12 desktop starts reached their expected states (23 for F0, nine for F1 and six for F7). All 20 mobile starts reached six states each. This checks graph reachability. The last recorded presentation-mode play-through by the owner remains 13 November.

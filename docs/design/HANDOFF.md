@@ -1092,3 +1092,9 @@ Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0
 - On the web the shell breadcrumb showed its sample path; it now shows the page name only.
 - Tile captions that ran past the tile at 768 and 390 are shortened.
 - Layers inside a slot are not found by a search right after a frame is copied; read them through the slot's own children.
+
+## Phase 0 verification, 26 November 2026
+
+The live Desktop, iOS & iPadOS and Web files were inspected from the milestone audit. The five DIW-011 web surfaces still contain 624 frames across the four documented widths. DIW-012 needed repairs to desktop planning and Assistant links and the iPhone approval flow. All 32 named starting points now reach the expected states in both languages and appearances. [Repairs and verification](../design-evidence/DIW-012/README.md#prototype-regression-check-26-november-2026).
+
+DIW-008 still needs large-text layout evidence. The iPhone SE frames check the available width, while the [iPhone evidence](../design-evidence/DIW-008/README.md#checks) records that Dynamic Type sizes were not checked.
