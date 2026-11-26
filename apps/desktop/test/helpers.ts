@@ -81,14 +81,27 @@ export function parsePsLine(line: string): ProcessLine | null {
 /** Every process whose command line mentions `text` (a data folder): ours, by construction. */
 export async function processesMentioning(text: string): Promise<ProcessLine[]> {
   const { execFile } = await import("node:child_process");
+  const windows = process.platform === "win32";
+  const command = windows ? "powershell.exe" : "/bin/ps";
+  const args = windows
+    ? [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:DIWAN_TEST_PROCESS_ROOT) } | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }',
+      ]
+    : ["-ax", "-o", "pid=,command="];
   const stdout = await new Promise<string>((resolve, reject) => {
     execFile(
-      "/bin/ps",
-      ["-ax", "-o", "pid=,command="],
-      { maxBuffer: 16 * 1024 * 1024 },
+      command,
+      args,
+      {
+        maxBuffer: 16 * 1024 * 1024,
+        env: { ...process.env, DIWAN_TEST_PROCESS_ROOT: text },
+      },
       (error, out) => {
         if (error === null) resolve(out);
-        else reject(new Error("ps failed", { cause: error }));
+        else reject(new Error("process inventory failed", { cause: error }));
       },
     );
   });

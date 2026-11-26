@@ -129,10 +129,11 @@ func (in *Installation) place(ctx context.Context, opts InstallOptions) error {
 
 // config keeps the addresses of an earlier installation, so clients find the node where they did.
 func (in *Installation) config(opts InstallOptions) (Config, error) {
-	cfg := Config{
-		Data:  in.Paths.Data,
-		Local: local.Default(in.Paths.Data).String(),
+	endpoint := local.Default(in.Paths.Data)
+	if endpoint.Network == "npipe" && isolated() {
+		endpoint.Path += "-isolated-" + isolatedID()
 	}
+	cfg := Config{Data: in.Paths.Data, Local: endpoint.String()}
 	if sid, err := local.CurrentUserSID(); err == nil {
 		cfg.AccessSID = sid
 	}

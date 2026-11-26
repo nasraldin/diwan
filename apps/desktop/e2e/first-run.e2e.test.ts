@@ -24,8 +24,6 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * passkey, clientDataJSON with the page's own origin), and the embedded server verifies them
  * for real (SimpleWebAuthn, RP ID `diwan.localhost`, origin `https://app.diwan.localhost`).
  */
-// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
-const supported = process.platform !== "win32";
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
@@ -288,7 +286,7 @@ const isFocused = (element: unknown): boolean =>
 /** Seconds since `from`, one decimal. */
 const since = (from: number): number => Math.round((performance.now() - from) / 100) / 10;
 
-describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
+describe("first run S12 (DIW-111)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
   });

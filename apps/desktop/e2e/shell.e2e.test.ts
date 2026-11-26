@@ -1,10 +1,17 @@
 import { execFileSync } from "node:child_process";
-import { chmod, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
+import { devNull } from "node:os";
 import { fileURLToPath } from "node:url";
 
-import { RunnerEnrollment, type RunSpec } from "@diwan/contracts";
+import {
+  CreateOwnerResult,
+  type RefreshSessionRequest,
+  RunnerEnrollment,
+  type RunSpec,
+  TokenPair,
+} from "@diwan/contracts";
 import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { pino } from "pino";
@@ -19,12 +26,10 @@ import { emptyAppDataDir, eventually, processesMentioning } from "../test/helper
 /**
  * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
  * owner's password, Home › Running now, starting a run on a local git folder through the
- * embedded control plane and a real runner (with a test-only fake agent), pause, resume, stop, a
+ * local node and a real runner (with a test-only fake agent), pause, resume, stop, a
  * failed run, the EN/AR switch, light and dark. Each state is saved as a screenshot under
- * e2e/screenshots/ (the PR compares them with the Figma frames). macOS only, like app.e2e.
+ * e2e/screenshots/ (the PR compares them with the Figma frames).
  */
-// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
-const supported = process.platform !== "win32";
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
@@ -158,7 +163,7 @@ let page: Page;
 let daemon: RunnerDaemon | undefined;
 let folder: string;
 let serverUrl: string;
-let ownerAccessToken: string;
+let harnessRefresh: RefreshSessionRequest;
 let dataDir: string;
 /** Starts this Mac's runner again (same home, keys and fake agent), as after a restart. */
 let startRunner: () => Promise<RunnerDaemon>;
@@ -305,7 +310,7 @@ async function shots(name: string): Promise<void> {
   await setTheme("light");
 }
 
-describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
+describe("desktop shell (DIW-113)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyAppDataDir();
@@ -344,8 +349,12 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       body: JSON.stringify({ ...OWNER, setupCode: setup?.code ?? null }),
     });
     expect(created.status).toBe(201);
-    const { tokens } = (await created.json()) as { tokens: { accessToken: string } };
-    ownerAccessToken = tokens.accessToken;
+    const { tokens, device, deviceKey } = CreateOwnerResult.parse(await created.json());
+    if (!deviceKey) throw new Error("the new harness device has no credential");
+    harnessRefresh = {
+      refreshToken: tokens.refreshToken,
+      credential: { deviceId: device.id, deviceKey },
+    };
     // First run is done (first-run.e2e covers it): the owner has a workspace.
     const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
       method: "POST",
@@ -368,16 +377,15 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     const runnerHome = await mkdtemp(join(dataDir, "..", "runner-"));
     const bin = join(runnerHome, "bin");
     await mkdir(bin);
-    await writeFile(
-      join(bin, "claude"),
-      `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "2.1.0 (Claude Code)"; else echo '{"loggedIn":true}'; fi\n`,
-    );
-    await chmod(join(bin, "claude"), 0o755);
-    await writeFile(
-      join(bin, "codex"),
-      `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.48.0"; else echo "Logged in using ChatGPT"; fi\n`,
-    );
-    await chmod(join(bin, "codex"), 0o755);
+    const windows = process.platform === "win32";
+    const suffix = windows ? ".exe" : "";
+    const claude = join(bin, `claude${suffix}`);
+    const fixture = fileURLToPath(new URL("./fixtures/tool-probe.go", import.meta.url));
+    execFileSync("go", ["build", "-o", claude, fixture]);
+    await copyFile(claude, join(bin, `codex${suffix}`));
+    const gitPaths = windows
+      ? [join(process.env["ProgramFiles"] ?? "C:\\Program Files", "Git", "cmd")]
+      : ["/usr/bin", "/bin"];
     const enrollment = RunnerEnrollment.parse(
       await (
         await fetch(`${serverUrl}/v1/runners/enrollments`, {
@@ -403,7 +411,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
         adapters: [fakeClaude(), fakeCodex()],
         keyStores,
         logger: pino({ level: "silent" }),
-        scan: { env: { PATH: `${bin}:/usr/bin:/bin` } },
+        scan: { env: { PATH: [bin, ...gitPaths].join(delimiter) } },
       });
     daemon = await startRunner();
 
@@ -413,7 +421,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     const git = (...args: string[]) =>
       execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.com", ...args], {
         cwd: folder,
-        env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null" },
+        env: { ...process.env, GIT_CONFIG_GLOBAL: devNull },
       });
     git("init", "--quiet", "--initial-branch=main");
     await writeFile(join(folder, "README.md"), "# Ajrly\n");
@@ -842,8 +850,8 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
         await setTheme(theme);
         // The real thing: appnode serve dies; the service manager brings it back.
         const server = await nodeServeProcess(dataDir);
-        expect(server).toBeDefined();
-        process.kill(server?.pid ?? 0, "SIGKILL");
+        if (!server) throw new Error("the isolated node process is missing");
+        process.kill(server.pid, "SIGKILL");
         // launchd/systemd can restart quickly; wait past a slow stream drop.
         await banner.waitFor({ timeout: 20_000 });
         await expect
@@ -868,7 +876,14 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     const path = new URL(page.url()).hash.slice(1);
     expect(path).toMatch(/^\/runs\/[0-9a-f-]{36}$/);
     const url = `${serverUrl}/v1${path}`;
-    const headers = { authorization: `Bearer ${ownerAccessToken}` };
+    const session = await fetch(`${serverUrl}/v1/auth/refresh`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(harnessRefresh),
+    });
+    expect(session.status).toBe(200);
+    const { accessToken } = TokenPair.parse(await session.json());
+    const headers = { authorization: `Bearer ${accessToken}` };
     if (!app) throw new Error("desktop is not running");
     await app.close();
     app = undefined;

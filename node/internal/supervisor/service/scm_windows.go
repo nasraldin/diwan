@@ -42,12 +42,19 @@ func newManager(Paths) manager { return &scm{} }
 // scm is the Windows service control manager: an automatic service, restarted after a failure.
 type scm struct{}
 
-func (scm) open() (*mgr.Mgr, *mgr.Service, error) {
-	m, err := mgr.Connect()
+// Connecting to an installed node, including its status query, needs no administrator rights.
+func (scm) open(access uint32) (*mgr.Mgr, *mgr.Service, error) {
+	name := unitName()
+	unit, err := windows.UTF16PtrFromString(name)
 	if err != nil {
 		return nil, nil, err
 	}
-	s, err := m.OpenService(unitName())
+	handle, err := windows.OpenSCManager(nil, nil, windows.SC_MANAGER_CONNECT)
+	if err != nil {
+		return nil, nil, err
+	}
+	m := &mgr.Mgr{Handle: handle}
+	service, err := windows.OpenService(handle, unit, access)
 	if err != nil {
 		_ = m.Disconnect()
 		if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
@@ -55,7 +62,7 @@ func (scm) open() (*mgr.Mgr, *mgr.Service, error) {
 		}
 		return nil, nil, err
 	}
-	return m, s, nil
+	return m, &mgr.Service{Name: name, Handle: service}, nil
 }
 
 func (scm) install(_ context.Context, def Definition) error {
@@ -79,7 +86,7 @@ func (scm) install(_ context.Context, def Definition) error {
 
 func (c scm) uninstall(ctx context.Context) error {
 	_ = c.stop(ctx)
-	m, s, err := c.open()
+	m, s, err := c.open(windows.DELETE)
 	if err != nil {
 		return err
 	}
@@ -89,7 +96,7 @@ func (c scm) uninstall(ctx context.Context) error {
 }
 
 func (c scm) start(ctx context.Context) error {
-	m, s, err := c.open()
+	m, s, err := c.open(windows.SERVICE_START)
 	if err != nil {
 		return err
 	}
@@ -119,7 +126,7 @@ const recoveryResetPeriod = uint32(24 * 60 * 60)
 // start a failing new program again while the previous one is being put back, and returns the
 // function that turns it on again.
 func (c scm) pauseRecovery(context.Context) (func(), error) {
-	m, s, err := c.open()
+	m, s, err := c.open(windows.SERVICE_CHANGE_CONFIG | windows.SERVICE_START)
 	if err != nil {
 		return func() {}, err
 	}
@@ -136,7 +143,7 @@ func (c scm) pauseRecovery(context.Context) (func(), error) {
 }
 
 func (c scm) stop(ctx context.Context) error {
-	m, s, err := c.open()
+	m, s, err := c.open(windows.SERVICE_STOP | windows.SERVICE_QUERY_STATUS)
 	if err != nil {
 		return err
 	}
@@ -156,7 +163,7 @@ func (c scm) stop(ctx context.Context) error {
 }
 
 func (c scm) state(context.Context) (State, error) {
-	m, s, err := c.open()
+	m, s, err := c.open(windows.SERVICE_QUERY_STATUS)
 	if errors.Is(err, errNotInstalled) {
 		return StateNotInstalled, nil
 	}

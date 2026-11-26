@@ -22,13 +22,8 @@ interface AppWindow {
 
 /**
  * The real app: Electron, its preload bridge and the node on this machine, on an empty data
- * folder (DIWAN_DATA_DIR). macOS and Linux (DIW-889); Windows is skipped, saying so, until
- * DIW-890. safeStorage needs the Keychain or a Secret Service keyring.
+ * folder (DIWAN_DATA_DIR). Each guest uses its native credential store.
  */
-const supported = process.platform !== "win32";
-if (!supported) {
-  console.warn(`app.e2e: skipped on ${process.platform} until DIW-890`);
-}
 
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
@@ -107,7 +102,7 @@ const OWNER = {
   credential: null,
 };
 
-describe.skipIf(!supported)("Diwan app on a fresh data folder", () => {
+describe("Diwan app on a fresh data folder", () => {
   it(
     "finds or installs the node, survives a restart, and leaves the node running after quit",
     async () => {

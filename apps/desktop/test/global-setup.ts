@@ -1,4 +1,3 @@
-import { execFile } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,37 +5,13 @@ import { join } from "node:path";
 import type { TestProject } from "vitest/node";
 
 import { uninstallNodesUnder } from "./appnode.js";
-import { parsePsLine } from "./helpers.js";
-import {
-  type ProcessLine,
-  registeredIdentities,
-  stopRegistered,
-  unregisteredMentions,
-} from "./teardown.js";
+import { processesMentioning } from "./helpers.js";
+import { registeredIdentities, stopRegistered, unregisteredMentions } from "./teardown.js";
 declare module "vitest" {
   export interface ProvidedContext {
     /** Every test data folder lives under this one folder for the run (see teardown). */
     testRoot: string;
   }
-}
-
-function allProcesses(): Promise<ProcessLine[]> {
-  return new Promise((resolve) => {
-    execFile(
-      "/bin/ps",
-      ["-ax", "-o", "pid=,command="],
-      { maxBuffer: 16 * 1024 * 1024 },
-      (_error, out) => {
-        resolve(
-          out
-            .split("\n")
-            .map(parsePsLine)
-            .filter((each) => each !== null)
-            .filter((each) => each.pid !== process.pid),
-        );
-      },
-    );
-  });
 }
 
 /**
@@ -64,7 +39,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
       );
     }
     const unknown = unregisteredMentions(
-      await allProcesses(),
+      await processesMentioning(testRoot),
       testRoot,
       new Set(registered.map((each) => each.pid)),
     );

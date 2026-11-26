@@ -17,8 +17,6 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * `NotAllowedError`). The refusal of a custom-scheme origin (`diwan://`) and of the RP ID
  * `localhost` from `https://app.localhost` was a manual spike (HANDOFF), not this test.
  */
-// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
-const supported = process.platform !== "win32";
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
@@ -31,7 +29,7 @@ afterAll(async () => {
   if (dataDir !== undefined) await stopNode(dataDir);
 });
 
-describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
+describe("WebAuthn on the page origin (S3)", () => {
   it("accepts the RP ID the page is served under and refuses any other", async () => {
     dataDir = await emptyAppDataDir();
     app = await _electron.launch({

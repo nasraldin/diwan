@@ -28,3 +28,23 @@ func TestRelativeRootIsIgnored(t *testing.T) {
 		t.Fatal("a relative APPNODE_ROOT was treated as an isolated install")
 	}
 }
+
+func TestIsolatedRootsHaveSeparateLocalEndpoints(t *testing.T) {
+	var endpoints []string
+	for range 2 {
+		t.Setenv("APPNODE_ROOT", t.TempDir())
+		paths, err := systemPaths()
+		if err != nil {
+			t.Fatal(err)
+		}
+		in := &Installation{Paths: paths}
+		cfg, err := in.config(InstallOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		endpoints = append(endpoints, cfg.Local)
+	}
+	if endpoints[0] == endpoints[1] {
+		t.Fatalf("both isolated installations listen on %q", endpoints[0])
+	}
+}

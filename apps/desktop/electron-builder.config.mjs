@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { checkPackagedApp } from "./dist/packaging/check-package.js";
 import { withEntitlementsPerFile } from "./dist/packaging/entitlements.js";
 import { appEntitlementsPlist, packagedPasskeys, passkeyBuild } from "./dist/packaging/passkeys.js";
 import { minimumMacOS } from "./dist/packaging/macho.js";
@@ -113,6 +114,7 @@ export default {
     "!node_modules/@diwan/server/**",
   ],
   extraResources: [{ from: `dist/appnode-\${arch}/${BINARY}`, to: BINARY }],
+  afterPack: checkPackagedApp,
   asar: true,
   npmRebuild: false,
   nodeGypRebuild: false,
