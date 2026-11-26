@@ -3,8 +3,7 @@ import { z } from "zod";
 import type { RunState } from "../entities/run.js";
 import { Run } from "../entities/run.js";
 import { RunEvent } from "../events/run-events.js";
-import { ValidationMessage as M } from "../messages.js";
-import { Id } from "../primitives.js";
+import { Id, LocalFolderPath } from "../primitives.js";
 import { publish } from "../registry.js";
 import { ApiError } from "./errors.js";
 import { commonErrors, ownerUnauthorized } from "./responses.js";
@@ -68,12 +67,9 @@ export const StartRunRequest = publish(
   z.strictObject({
     runnerId: Id,
     providerAccountId: Id,
-    folder: z
-      .string()
-      .min(1)
-      .max(1024)
-      .refine((path) => path.startsWith("/"), M.absolutePath)
-      .describe("Absolute path of a git repository's top folder on that machine"),
+    folder: LocalFolderPath.describe(
+      "Absolute path of a git repository's top folder on that machine",
+    ),
     title: z.string().trim().min(1).max(200),
     prompt: z.string().trim().min(1).max(20_000).describe("What the agent should do"),
   }),
