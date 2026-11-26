@@ -116,3 +116,7 @@ The Windows run submit failure reproduced before the fix in both the TypeScript 
 With the path fix, the ARM64 desktop reached the runner and reported that it could not start the run. A native Proxmox Git probe returned exit 128 when the hardened TypeScript runner used Node's Windows device path as `GIT_CONFIG_GLOBAL` and exit 0 with Git's `/dev/null`. The runner now uses Git's spelling for the empty global configuration, disabled hooks and disabled global attributes. All 28 hardened Git tests passed locally.
 
 Windows ARM64 is on 26H2 build 26300.9974. Windows x64 returned online at 26300.9457 after KB5132061 rolled back with `0x800F0922`. Its CBS log reports an Events Installer collision between two registrations for `Microsoft-Windows-LearningMode-NetworkDecision`. The runner label was restored and GitHub dispatched a job.
+
+One Ubuntu ARM64 retry passed 29 of 32 tests. Restarting the runner raced a background outbox deletion and failed with `ENOENT` on `events.jsonl`. A regression reproduced release returning while a removal was outstanding. The runner now drains queued acknowledgements and waits for removals during shutdown. All 16 outbox, connection and reconnect tests passed.
+
+The x64 console showed the runner's command window above Electron and the native folder chooser after keyboard submission. The test now activates the exact enabled Start run button in the renderer and continues to assert its real results and error state. Desktop type checking passed.
