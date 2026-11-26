@@ -90,6 +90,41 @@ test("prepares the merge-base committer date in the scanner's date-only format",
   assert.match(readFileSync(output, "utf8"), /^date=2026-11-23$/m);
 });
 
+test("sets the baseline when SonarQube returns HTTP 200 with an empty body", async (t) => {
+  const requests = [];
+  const server = createServer(async (request, response) => {
+    let body = "";
+    for await (const chunk of request) body += chunk.toString();
+    requests.push([request.method, request.url, Object.fromEntries(new URLSearchParams(body))]);
+    response.writeHead(200);
+    response.end();
+  });
+  await once(server.listen(0, "127.0.0.1"), "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const script = fileURLToPath(new URL("./sonar-pr.mjs", import.meta.url));
+  await promisify(execFile)(process.execPath, [script, "baseline"], {
+    env: {
+      ...process.env,
+      BASELINE_ANALYSIS: "baseline",
+      PR_PROJECT: key,
+      SONAR_HOST_URL: `http://127.0.0.1:${server.address().port}`,
+      SONAR_TOKEN: "fixture",
+    },
+  });
+  assert.deepEqual(requests, [
+    [
+      "POST",
+      "/api/new_code_periods/set",
+      {
+        project: key,
+        branch: "main",
+        type: "SPECIFIC_ANALYSIS",
+        value: "baseline",
+      },
+    ],
+  ]);
+});
+
 test("reuses a visible private project", async () => {
   const mock = requests(privateProject);
   await ensurePrivateProject(key, mock.request);

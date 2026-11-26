@@ -28,7 +28,10 @@ async function api(method, path, fields) {
     error.status = response.status;
     throw error;
   }
-  if (response.status === 204) return null;
+  if (method === "POST" || response.status === 204) {
+    await response.body?.cancel();
+    return null;
+  }
   return response.json();
 }
 
