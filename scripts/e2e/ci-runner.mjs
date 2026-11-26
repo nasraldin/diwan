@@ -145,7 +145,9 @@ async function prepare(guest) {
   } finally {
     await provider.stop(vm);
   }
-  await provider.save(vm, base);
+  // A cloud image provides the removable-media EFI path. On ARM64, QEMU's
+  // packaged firmware can hang in the named Ubuntu shim left by an upgrade.
+  await provider.save(vm, base, { resetFirmware: guest === "linux" && system === "aarch64" });
   await provider.delete(vm);
   log(`${base} is ready`);
 }
