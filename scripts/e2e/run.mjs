@@ -24,7 +24,7 @@ const RECIPE = "1";
 // Use the operating system copy for both the input snapshot and returned evidence.
 const tarPath =
   process.platform === "win32"
-    ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe")
+    ? join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "tar.exe")
     : "/usr/bin/tar";
 
 function git(root, args) {
