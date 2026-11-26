@@ -96,7 +96,7 @@ For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.g
 
 ## macOS ARM64 on the Mac
 
-1. Use Apple silicon and the [Tart and Softnet setup](../../.github/runners/macos/README.md). Prepare a `ci-macos` guest from a verified macOS Golden Gate and Xcode image pinned by OCI digest. Keep the guest on Apple's current macOS security update and current Xcode release.
+1. Use Apple silicon and the [Tart and Softnet setup](../../.github/runners/macos/README.md). Prepare a `ci-macos` guest from a verified macOS Golden Gate and Xcode image pinned by OCI digest. Keep the guest on Apple's current macOS security update and current Xcode release. If an existing OCI image cannot personalise a macOS upgrade because its recovery volume is missing, provision a new guest with `tart create --from-ipsw=latest --disk-size=100 ci-macos-current`. Complete Setup Assistant with a dedicated local account, install Xcode and the [Tart Guest Agent](https://github.com/cirruslabs/tart-guest-agent), then switch runners after the new guest passes a job.
 2. Start the guest, then run [the macOS tool installer](../../.github/runners/macos/install-warm-tools.sh) through `tart exec -i ci-macos bash -s`. Confirm the macOS and Xcode versions. Tart provides the guest agent used by `tart exec`.
 3. In the guest, register its Actions runner with the `ci-macos-arm64` label. Install a user LaunchAgent that runs [the warm runner launcher](../../.github/runners/macos/warm-runner.sh) and keeps it alive while the Mac user is logged in. Use Softnet to isolate the guest from the Mac and LAN.
 4. Run two macOS jobs and check the tool cache on the repeat run. Drain before OS updates. Confirm signing data and temporary keychains are removed after release tests.
