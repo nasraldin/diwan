@@ -21,6 +21,11 @@ import { ensureWindows } from "./windows.mjs";
 const MACOS_BASE = process.env.E2E_MACOS_BASE ?? "macos-runner-base";
 /** Bump when the prepare recipe (guests.mjs) changes, so images built by the old one are replaced. */
 const RECIPE = "1";
+// Use the operating system copy for both the input snapshot and returned evidence.
+const tarPath =
+  process.platform === "win32"
+    ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe")
+    : "/usr/bin/tar";
 
 function git(root, args) {
   const result = spawnSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 64 << 20 });
@@ -37,7 +42,7 @@ function snapshotTar(root) {
   // macOS's tar adds AppleDouble `._*` files for extended attributes, which Linux and Windows
   // guests would see as files: COPYFILE_DISABLE leaves them out.
   // --no-xattrs: macOS extended attributes would only make Linux tar warn on every file.
-  const tar = spawn("tar", ["-c", "-f", "-", "--no-xattrs", "--null", "-T", "-"], {
+  const tar = spawn(tarPath, ["-c", "-f", "-", "--no-xattrs", "--null", "-T", "-"], {
     cwd: root,
     stdio: ["pipe", "pipe", "inherit"],
     env: { ...process.env, COPYFILE_DISABLE: "1" },
@@ -197,7 +202,7 @@ async function inVm(root, choice, options) {
     shots.end();
     await finished(shots);
     if (archived.code !== 0) throw new Error(`guest screenshot collection failed; see ${results}`);
-    const extracted = spawnSync("tar", ["-x", "-f", "screenshots.tar"], { cwd: results });
+    const extracted = spawnSync(tarPath, ["-x", "-f", "screenshots.tar"], { cwd: results });
     if (extracted.status !== 0)
       throw new Error(`could not extract guest screenshots in ${results}`);
     rmSync(join(results, "screenshots.tar"), { force: true });
