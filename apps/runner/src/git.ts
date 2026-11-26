@@ -374,6 +374,11 @@ export class HardenedGit {
     const adminDir = matches[0];
     if (adminDir === undefined) throw refuse("the main copy has no record of it");
     const admin = adminDir;
+    const linkPaths = [admin, relative(workdir, admin)];
+    if (process.platform === "win32") {
+      // Git writes forward slashes even when Node's paths use backslashes.
+      linkPaths.push(...linkPaths.map((path) => path.replaceAll("\\", "/")));
+    }
 
     const check = async () => {
       const infos = await Promise.all([commonDir, admin].map((folder) => lstatOrNull(folder)));
@@ -385,7 +390,7 @@ export class HardenedGit {
       const link = await readPlainFile(dotGit);
       if (link === null)
         throw refuse("its .git file is missing, or was replaced by a folder or a link");
-      if (link !== `gitdir: ${admin}\n` && link !== `gitdir: ${relative(workdir, admin)}\n`) {
+      if (!linkPaths.some((path) => link === `gitdir: ${path}\n`)) {
         throw refuse("its .git file points to another repository");
       }
       const back = await readPlainFile(join(admin, "gitdir"));
