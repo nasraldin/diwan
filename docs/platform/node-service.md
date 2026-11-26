@@ -1,6 +1,6 @@
 # Node service
 
-**Status:** Proposed — direction agreed by the owner on 20–21 November 2026; not approved as a specification and not built. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (all proposed). Tasks DIW-948–978, in the [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md).
+**Status:** Proposed specification. The owner agreed the direction on 20–21 November 2026 and accepted the architecture records on 22 November. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (accepted targets). The [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) records the merged ports and the outstanding desktop cutover. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) gives the acceptance cases for DIW-948–978.
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md).
 
