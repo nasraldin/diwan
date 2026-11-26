@@ -79,3 +79,7 @@ The Windows x64 Electron suite reached all 32 tests. It passed 21, while the she
 The Windows desktop console showed a native folder picker open after the shell test tried to submit Start run in its 1440 × 900 screenshot window. The test now activates the enabled submit button from the keyboard. This needs a native rerun on both Windows guests.
 
 The macOS PR run passed 31 of 32 tests. The final test found the submit button still disabled when the keyboard helper's default polling budget expired. The helper now waits the same 30 seconds for the enabled button as the former click.
+
+The Windows ARM64 warm runner built its packages, but the older SSH workflow launched E2E in a second scheduled task. The isolated control plane timed out on startup. The ARM64 job now routes to the warm interactive runner and runs Electron directly in its existing administrative desktop session.
+
+The x64 keyboard retry still timed out waiting for the run page. The Proxmox guest reports a 1280 × 800 display while the fixture previously forced a 1440 × 900 client area. The Windows shell fixture now fits the guest work area and the start dialog scrolls when its content exceeds the viewport. Submission failures now report the app's alert directly.

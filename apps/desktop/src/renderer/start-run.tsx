@@ -108,6 +108,7 @@ export function StartRunDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
+      className="dw-start-dialog"
       icon="Play"
       title={t("start.title")}
       body={t("start.body")}

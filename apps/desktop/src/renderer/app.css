@@ -356,6 +356,10 @@ body {
 .dw-sign-in .dw-capsule-button {
   inline-size: 100%;
 }
+.dw-start-dialog {
+  max-block-size: calc(100dvh - 32px);
+  overflow: auto;
+}
 .dw-start-form {
   display: flex;
   flex-direction: column;

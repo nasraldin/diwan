@@ -17,7 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
-- On this Mac the app installs or finds the node and leaves it running when you quit, so a run in progress and the API keep going. You can connect this machine from Start a run and choose a home folder for its runner. Existing nodes can adopt desktop passkey settings, and Windows can request administrator approval for local node setup. The app no longer carries its own database, workflow engine or Node.js ([#131](https://github.com/nasraldin/diwan/pull/131)).
+- On this Mac the app installs or finds the node and leaves it running when you quit, so a run in progress and the API keep going. You can connect this machine from Start a run and choose a home folder for its runner. The dialog scrolls in short windows. Existing nodes can adopt desktop passkey settings, and Windows can request administrator approval for local node setup. The app no longer carries its own database, workflow engine or Node.js ([#131](https://github.com/nasraldin/diwan/pull/131)).
 - The app runs its own server, database and workflow engine on your Mac, so it works with no separate server ([#26](https://github.com/nasraldin/diwan/pull/26)).
 - A packaged macOS app with all of that inside ([#31](https://github.com/nasraldin/diwan/pull/31)).
 - The app's window: sidebar, navigation and the run terminal ([#35](https://github.com/nasraldin/diwan/pull/35)).
