@@ -40,6 +40,7 @@ stateDiagram-v2
 | `paused` sets the reason (`requested`, `runner_stopping`, `outbox_full`, `rate_limited`, `machine_lost`, `machine_revoked`) and marks the machine done; the machine's reason replaces a server-side `machine_lost` | `applyRunEvent`, `reconcile.ts` |
 | `finished` ends any run that has not ended, with its outcome; owner Stop ends any active run as `cancelled` (the diagram shows the common paths only) | `applyRunEvent`, `stopRun` |
 | A replayed event (same or lower `seq`) changes nothing | `lastEventSeq` |
+| On shutdown the runner drains queued acknowledgements and waits for outbox removals before it can reopen the same data | `RunnerConnection.stop`, `Outbox.release` |
 | Resume or retry needs the machine to be done with the run, and is refused on a removed machine (`run_machine_removed`) | `resumeRun` in `routes/runs.ts` |
 | Resume creates a new run (`handoffFrom` = the old run, same branch and checkpoint) and ends the old one as `handed_off`; if the new run cannot be sent, the old run goes back to how it was | `resumeRun` |
 | `queued` exists for the planned dispatcher; nothing creates a queued run yet | `runs.create` starts at `starting` |
