@@ -90,7 +90,7 @@ async function prepare() {
   output("key", key);
   output("analysis", previous?.key || "");
   output("base", base);
-  output("date", git("show", "-s", "--format=%cI", base));
+  output("date", git("show", "-s", "--format=%cs", base));
   if (!previous) git("worktree", "add", "--detach", process.env.BASELINE_DIR, base);
 }
 

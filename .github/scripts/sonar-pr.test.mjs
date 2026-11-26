@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
+import { execFile, execFileSync } from "node:child_process";
+import { once } from "node:events";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { ensurePrivateProject } from "./sonar-pr.mjs";
 
 const key = "example-pr-1-base";
@@ -23,6 +31,64 @@ function requests(...responses) {
 
 const lookup = ["GET", "components/show"];
 const create = ["POST", "projects/create"];
+
+test("prepares the merge-base committer date in the scanner's date-only format", async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "sonar-pr-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) =>
+    execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        GIT_AUTHOR_DATE: "2026-11-22T17:15:00+04:00",
+        GIT_COMMITTER_DATE: "2026-11-23T01:15:00+04:00",
+      },
+    }).trim();
+  git("init", "--quiet");
+  git(
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=fixture@example.test",
+    "-c",
+    "commit.gpgsign=false",
+    "commit",
+    "--allow-empty",
+    "--quiet",
+    "-m",
+    "Baseline",
+  );
+  const base = git("rev-parse", "HEAD");
+
+  const responses = {
+    "/api/components/show": privateProject,
+    "/api/qualitygates/get_by_project": { qualityGate: { name: "Fixture gate" } },
+    "/api/project_analyses/search": { analyses: [{ revision: base, key: "baseline" }] },
+  };
+  const server = createServer((request, response) => {
+    const result = responses[request.url.split("?")[0]];
+    response.writeHead(result ? 200 : 404, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(result ?? {}));
+  });
+  await once(server.listen(0, "127.0.0.1"), "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const output = join(cwd, "output");
+  const script = fileURLToPath(new URL("./sonar-pr.mjs", import.meta.url));
+  await promisify(execFile)(process.execPath, [script, "prepare"], {
+    cwd,
+    env: {
+      ...process.env,
+      BASE_SHA: base,
+      GITHUB_OUTPUT: output,
+      PR_NUMBER: "1",
+      SONAR_HOST_URL: `http://127.0.0.1:${server.address().port}`,
+      SONAR_PROJECT_KEY: "example",
+      SONAR_TOKEN: "fixture",
+    },
+  });
+  assert.match(readFileSync(output, "utf8"), /^date=2026-11-23$/m);
+});
 
 test("reuses a visible private project", async () => {
   const mock = requests(privateProject);
