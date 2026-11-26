@@ -10,6 +10,8 @@ Home greets you and shows **Running now**: every run on your machines, live. The
 
 To use this computer with its local node, open **Start a run** and select **Choose a home folder and connect this machine**. Choose a folder for the runner’s identity and working data. Sign in to a supported agent CLI on this computer. Once the machine and account appear, choose the Git folder for your run. You can close Diwan while the run continues.
 
+In a short window, scroll inside the **Start a run** dialog to reach the buttons.
+
 **Start a run** on a folder on one of your machines. Its page follows it as it happens:
 
 - the **timeline** of what the agent did, with tokens and cost;

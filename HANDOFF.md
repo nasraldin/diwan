@@ -104,3 +104,9 @@ On PR #131 commit `7a1b6d2`, SonarQube processed the report and reported the sam
 The Microsoft Store job succeeded in 8m30s and uploaded both unsigned MSIX packages. The downloaded manifests match the Partner Center package identity and publisher, the `com.nasraldin.mocastudio` application ID, and version `1.0.0.0` for x64 and ARM64. Microsoft certification is still pending.
 
 The macOS PR run passed 31 of 32 tests. The final test found the submit button still disabled when the keyboard helper's default polling budget expired. The helper now waits the same 30 seconds for the enabled button as the former click.
+
+The next rehearsal passed all 32 desktop tests on both 5 GiB Ubuntu ARM64 and the warm macOS guest. End-to-end job times were 8m09s and 5m35s. Both x64 Linux desktop jobs, all Verify lanes, Swift and security passed as well.
+
+The x64 Windows keyboard retry still timed out waiting for the run page. The 1280 × 800 guest display showed the 1440 × 900 fixture window was clipped. The Windows shell fixture now fits the guest work area and the Start a run dialog scrolls in short windows. The tests report the form alert if submission fails.
+
+The live CloudNativePG SonarQube pooler has a 300-second idle transaction timeout. Its owning database manifest on GitLab still had 60 seconds. Branch `codex/sonarqube-pooler-timeout` records the live value. The schema render, migration tests and Kubernetes server dry-run passed.

@@ -264,10 +264,15 @@ async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<
 
 /** Sets the window's width; returns the width it had. */
 async function submitRun(page: Page): Promise<void> {
-  const submit = page.getByRole("button", { name: "Start run", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Start a run" });
+  const submit = dialog.getByRole("button", { name: "Start run", exact: true });
+  const error = dialog.getByRole("alert");
   await expect.poll(() => submit.isEnabled(), { timeout: 30_000 }).toBe(true);
-  // Activate the focused button when the screenshot viewport extends past the Windows desktop.
   await submit.press("Space");
+  await expect
+    .poll(async () => !(await dialog.isVisible()) || (await error.isVisible()), { timeout: 30_000 })
+    .toBe(true);
+  if (await error.isVisible()) throw new Error(await error.innerText());
 }
 
 async function resizeWindow(width: number): Promise<number> {
@@ -324,8 +329,14 @@ describe("desktop shell (DIW-113)", () => {
       timeout: 60_000,
     });
     page = await app.firstWindow();
-    await app.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
+    await app.evaluate(({ BrowserWindow, screen }) => {
+      const window = BrowserWindow.getAllWindows()[0];
+      if (window === undefined) return;
+      if (process.platform === "win32") {
+        window.setBounds(screen.getDisplayMatching(window.getBounds()).workArea);
+        return;
+      }
+      window.setContentSize(1440, 900);
     });
     const status = await eventually(async () => {
       const current: ControlPlaneStatus = await page.evaluate(() =>
