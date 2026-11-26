@@ -11,23 +11,30 @@ The current setup and compatibility details are in
 
 ## Verification
 
-- The arm64 macOS app packaged successfully, its code signature verified, and its bundle plist
+- The arm64 macOS app packaged successfully. Its code signature verified, and its bundle plist
   reports the exact new name and identifier.
 - The live Electron smoke check confirmed the branded title and first-run UI in both reading
-  directions. The A1 welcome E2E test passed and regenerated English and Arabic screenshots.
-  The user guide welcome images were copied from those screenshots.
+  directions. A1 Welcome passed for both layouts. The original host run passed 26 of 30
+  desktop E2E cases. The four cases that timed out passed on focused reruns, including the
+  corrected Arabic selector, setup and passkeys, restart recovery, and the remote-server flow.
+  The desktop screenshots and the user guide copies were refreshed.
 - TypeScript build, lint and type-check passed. The focused desktop suite passed 123 tests,
-  the catalog suite passed 11,161, and the server configuration and TOTP suites passed 48.
-- Governance, Mermaid parsing, tool tests, Compose configuration validation and shell syntax
-  passed. Protocol Buffers generation and its breaking-change and generated-code checks passed
-  in a conventional local checkout after clearing the inherited Git config count for the
-  local Buf clone.
-- The default E2E VM did not boot within its configured timeout. The Compose integration
-  run stopped at the Docker image's `go mod download` step. The branch has not been evaluated
-  by CI or SonarQube.
+  the catalog suite passed 11,161, the server configuration and TOTP suites passed 48, and
+  the runner reconnect suite passed all three cases. Swift token and client suites passed
+  seven and sixteen tests respectively.
+- All twelve Compose integration cases passed on the retry, including backup and restore.
+  Governance, Mermaid parsing, the tooling tests, Compose configuration validation, shell
+  syntax, and the four Semgrep rules passed. Protocol Buffers generation, breaking-change
+  checks and generated-code verification passed in a conventional local checkout after
+  clearing the inherited Git config count for the local Buf clone.
+- The default E2E VM timed out during boot. The full `pnpm verify` run stopped in the Go race
+  suite when the concurrent failed-sign-in test timed out waiting for the lock event.
+  The authentication package passed in isolation, and the same failed-sign-in test passed
+  with the race detector in isolation. The Go API and runner packages also passed on focused
+  reruns.
 
 ## Before review
 
-Run the complete verification and desktop and Compose integration suites on the repository's
-runners. Any signed release profile must match the new identifier and its configured passkey
-domain. The current hosted repository and tracker URLs still identify the existing records.
+A clean aggregate verification, desktop VM run, CI and SonarQube evidence are pending.
+Any signed release profile must match the new identifier and its configured passkey domain.
+The current hosted repository and tracker URLs still identify the existing records.
