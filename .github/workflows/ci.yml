@@ -149,7 +149,12 @@ jobs:
       # TypeScript, Swift, OpenAPI) what proto/ generates now (scripts/proto/check.mjs). The Swift
       # plugins are built with the runner's Swift toolchain, as the swift client job uses.
       - name: Schema
-        run: pnpm check:proto
+        env:
+          SCHEMA_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+        run: |
+          # The depth-two checkout already contains the baseline. Keep checkout credentials out of Git.
+          git update-ref refs/remotes/origin/main "$SCHEMA_BASE_SHA"
+          pnpm check:proto
 
       # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
       # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.
