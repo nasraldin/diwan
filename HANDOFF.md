@@ -88,3 +88,7 @@ The Moca Studio Apple bundle ID is registered, the Developer ID Application cert
 A local macOS ARM64 DMG completed Developer ID signing and notarization. The app mounted from the final disk image had bundle ID `com.nasraldin.mocastudio`. Deep strict signature verification, stapler validation and Gatekeeper assessment all passed. Gatekeeper reported `source=Notarized Developer ID`. The disk image is a local rehearsal build.
 
 The latest platform rehearsal passed all three Verify lanes, security, Swift and both x64 Linux desktop jobs. The Ubuntu ARM64 runner image initially hung at the persisted firmware boot entry. Booting a clone with fresh ARM64 EFI variables reached SSH on Ubuntu 26.04.1 LTS. Runner-image preparation now uses the firmware defaults for that target.
+
+The signed DMG also launched inside the macOS CI guest and started an Electron renderer. The warm Tart runner completed the full macOS desktop E2E job in 7m39s. The replacement macOS 27.2.1 guest is installed and at Setup Assistant, which requires owner input. The older warm guest remains online.
+
+Partner Center assigned the Moca Studio package identity and publisher. All three Store manifest variables are configured in GitHub. Actions run 45893508998 requests both Windows architectures for certification. Publication from main remains gated on adopting the new release workflow and enabling the repository release variable.
