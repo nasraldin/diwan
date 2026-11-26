@@ -8,7 +8,7 @@ const { SONAR_HOST_URL: host, SONAR_TOKEN: token, SONAR_PROJECT_KEY: main } = pr
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const output = (name, value) => appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
 
-async function api(method, path, fields, allowMissing = false) {
+async function api(method, path, fields) {
   const url = new URL("/api/" + path, host);
   const params = new URLSearchParams(fields);
   if (method === "GET") url.search = params.toString();
@@ -19,31 +19,63 @@ async function api(method, path, fields, allowMissing = false) {
     redirect: "error",
     signal: AbortSignal.timeout(30_000),
   });
-  if (allowMissing && [403, 404].includes(response.status)) return null;
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
     const reason = (detail.errors ?? []).map((error) => String(error.msg)).join("; ");
-    throw new Error(`SonarQube ${path} returned HTTP ${response.status}: ${reason.slice(0, 400)}`);
+    const error = new Error(
+      `SonarQube ${path} returned HTTP ${response.status}: ${reason.slice(0, 400)}`,
+    );
+    error.status = response.status;
+    throw error;
   }
   if (response.status === 204) return null;
   return response.json();
 }
 
-async function prepare() {
-  const base = git("merge-base", process.env.BASE_SHA, "HEAD");
-  const key = `${main}-pr-${process.env.PR_NUMBER}-${base.slice(0, 12)}`;
-  let project = await api("GET", "components/show", { component: key }, true);
-  if (!project) {
-    await api("POST", "projects/create", {
-      project: key,
-      name: key,
-      visibility: "private",
-      mainBranch: "main",
-    });
-    project = await api("GET", "components/show", { component: key });
+export async function ensurePrivateProject(key, request = api) {
+  async function lookup() {
+    try {
+      return await request("GET", "components/show", { component: key });
+    } catch (error) {
+      if (error.status === 403)
+        throw new Error(
+          `SonarQube denied Browse access to ${key}. Configure SONAR_PR_TOKEN with access to the private PR project (docs/engineering/sonarqube.md).`,
+          { cause: error },
+        );
+      throw error;
+    }
+  }
+
+  let project;
+  try {
+    project = await lookup();
+  } catch (error) {
+    if (error.status !== 404) throw error;
+    try {
+      await request("POST", "projects/create", {
+        project: key,
+        name: key,
+        visibility: "private",
+        mainBranch: "main",
+      });
+    } catch (creationError) {
+      // Another run may have created the project since the lookup. Read the exact key again.
+      if (
+        creationError.status !== 409 &&
+        !(creationError.status === 400 && /already exists/i.test(creationError.message))
+      )
+        throw creationError;
+    }
+    project = await lookup();
   }
   if (project.component.visibility !== "private")
     throw new Error("The PR analysis project must be private");
+}
+
+async function prepare() {
+  const base = git("merge-base", process.env.BASE_SHA, "HEAD");
+  const key = `${main}-pr-${process.env.PR_NUMBER}-${base.slice(0, 12)}`;
+  await ensurePrivateProject(key);
   const gate = async (project) =>
     (await api("GET", "qualitygates/get_by_project", { project })).qualityGate.name;
   const mainGate = await gate(main);
@@ -88,6 +120,8 @@ async function setBaseline() {
     value: analysis,
   });
 }
-if (process.argv[2] === "prepare") await prepare();
-else if (process.argv[2] === "baseline") await setBaseline();
-else throw new Error("Expected prepare or baseline");
+if (import.meta.main) {
+  if (process.argv[2] === "prepare") await prepare();
+  else if (process.argv[2] === "baseline") await setBaseline();
+  else throw new Error("Expected prepare or baseline");
+}
