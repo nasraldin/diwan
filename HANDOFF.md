@@ -30,7 +30,7 @@
 
 ## Outstanding
 
-- Obtain passing macOS, Linux and Windows guest results on this branch. Verify first run, WebAuthn, lockout, and a live run remaining accessible after Electron exits. Windows first install also needs a native check with the desktop user's actual service permissions. Verify the packaged fresh-Mac smoke check.
+- Obtain the Windows Electron guest result and confirm the GitHub checks on this branch. Windows first install also needs a native check with the desktop user's actual service permissions. Verify the packaged fresh-Mac smoke check.
 - The first local workspace run used Homebrew Node with CLDR 49. All 11,159 i18n tests passed on pinned Node 26.13.0. One retry exhausted disk space writing Git and PostgreSQL fixtures. After restoring the frozen install, 52 of 53 workspace tasks passed together. Server tests passed all 411 cases in a separate run. The combined run timed out connecting to PostgreSQL for test migrations. Lower worker counts did not yield a green run. The Windows guest installed Go and Git and built the desktop, but QEMU exhausted disk space saving the image before it could run Electron. Confirm full verification on a host with enough space, CI security, Linux and Windows packages, the SonarQube Quality Gate and review on the PR head. Three Linux runner registrations lost contact during CI run 45778225526. Subsequent jobs queued while the home host was inaccessible.
 - DIW-975 stays in review. Remove this file in the final branch commit once CI, Sonar and review are complete.
 
@@ -38,4 +38,4 @@ The Linux Usage test exposed a systemd operand bug. Only enable receives the abs
 
 A real Ubuntu systemd user manager installed the isolated node, stopped it, restarted it to answering health and uninstalled it. A fresh Windows ARM64 guest built all eight desktop dependency tasks and read back the source map that failed with a disk CRC on the CI machine. The macOS run exposed a separate stream-close bug: backend errors were translated into 4401 (session revoked). Only explicit session expiry or revocation now produces 4401, idle lock produces 4423, and backend errors produce 1011 so the desktop can reconnect.
 
-All 14 desktop shell tests passed in a macOS VM, including Offline and reconnect, Usage recovery, and controlling a run after Electron quits. Five event-stream unit tests passed, including retry after temporarily unavailable refresh. The PR-specific Sonar project needs access for the CI analysis credential.
+At af1ccc2 all 32 Electron end-to-end tests passed in each of the macOS and Ubuntu ARM64 VMs, including Offline and reconnect, Usage recovery, WebAuthn and controlling a run after Electron quits. Five event-stream unit tests passed, including retry after temporarily unavailable refresh. The PR-specific Sonar project needs access for the CI analysis credential.
