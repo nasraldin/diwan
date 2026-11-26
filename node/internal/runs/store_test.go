@@ -130,7 +130,7 @@ func (w *world) create(t *testing.T, title, folder, prompt string) *Record {
 func TestCreateGivesARunItsTaskKeyAndPublishes(t *testing.T) {
 	w := newWorld(t)
 	record := w.create(t, "Refund rules", "/tmp/Refund Rules", "Add the refund rules.")
-	if record.Run.GetTaskKey() != "RUN-1" || record.Run.GetBranch() != "diwan/RUN-1-refund-rules" || record.Run.GetState() != "starting" {
+	if record.Run.GetTaskKey() != "RUN-1" || record.Run.GetBranch() != "moca/RUN-1-refund-rules" || record.Run.GetState() != "starting" {
 		t.Fatalf("created = %s %s %s", record.Run.GetTaskKey(), record.Run.GetBranch(), record.Run.GetState())
 	}
 	if err := Publish(t.Context(), w.log, nil, record); err != nil {

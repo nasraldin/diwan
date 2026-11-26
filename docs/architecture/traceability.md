@@ -21,7 +21,7 @@ Where the code is, what specifies it, and the tests that are its evidence. Test 
 | Embedded control plane and packaging (`apps/desktop`) | [components](components.md#desktop-control-plane-appsdesktopsrccontrol-plane), [deployment](deployment.md#one-mac-embedded-built) | [03 §2.7a](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107) | DIW-107, DIW-107b | `apps/desktop/src/control-plane/**` |
 | Desktop first run, Home and Run view | [first run](scenarios.md#1-first-run-on-one-mac-built) | [S12](../screens/S12-onboarding.md), [S01](../screens/S01-home.md), [S04](../screens/S04-run.md) | DIW-111, DIW-113 | `apps/desktop/src/renderer/**`, `apps/desktop/e2e/**` |
 | Tokens, UI and i18n (`packages/tokens`, `ui`, `i18n`) | — | [12](../12-design-system-and-brand.md), [21](../21-languages-and-text.md) | DIW-103, DIW-104, DIW-512 | each package's tests; for DIW-104, `packages/i18n/src/{glossary,catalogs,contracts,copy,create}.test.ts` |
-| Server deployment (`deploy/`) | [deployment](deployment.md#server-with-compose-built) | [`deploy/README.md`](../../deploy/README.md) | DIW-115, DIW-974 | `apps/desktop/src/server-connection/compose.static.test.ts` reads `deploy/**` on every run; `compose.integration.test.ts` starts the real stack and is opt-in (`DIWAN_COMPOSE_TEST=1`, not in CI) |
+| Server deployment (`deploy/`) | [deployment](deployment.md#server-with-compose-built) | [`deploy/README.md`](../../deploy/README.md) | DIW-115, DIW-974 | `apps/desktop/src/server-connection/compose.static.test.ts` reads `deploy/**` on every run; `compose.integration.test.ts` starts the real stack and is opt-in (`APP_COMPOSE_TEST=1`, not in CI) |
 
 ## Planned control-room features
 
@@ -36,7 +36,7 @@ The original phases. Each row is specified and not built unless the [snapshot](.
 | Provider limits and fallback | [limit and handoff](scenarios.md#9-a-provider-limit-and-handoff-planned), [provider account](lifecycles.md#provider-account-planned-transitions) | [06 §6](../06-agents-and-providers.md#6-failover) | DIW-213 |
 | Agent questions | [agent question](scenarios.md#6-an-agent-asks-a-question-partial) | [03 §3.3](../03-architecture.md#33-question-from-an-agent) | DIW-216, the first slice of P06 |
 | Policy enforcement and approvals | [where authorisation is enforced](security.md#where-authorisation-is-enforced), [approval](scenarios.md#8-approving-a-protected-action-planned), [approval lifecycle](lifecycles.md#approval-planned) | [07](../07-settings-and-policies.md) | DIW-402, DIW-403, DIW-407–409 |
-| Assistant | [Assistant and notifications](target-architecture.md#assistant-and-notifications-planned) | [18](../18-diwan-assistant.md), [ADR-0009](../adr/0009-assistant-with-basic-mode.md) | DIW-217–220 |
+| Assistant | [Assistant and notifications](target-architecture.md#assistant-and-notifications-planned) | [18](../18-assistant.md), [ADR-0009](../adr/0009-assistant-with-basic-mode.md) | DIW-217–220 |
 | Notifications and mobile | [Assistant and notifications](target-architecture.md#assistant-and-notifications-planned) | [08](../08-notifications.md), [S13](../screens/S13-ios-system.md) | DIW-301–309 |
 | Run details and context usage | [data flow](../platform/run-details-and-context.md#how-the-data-flows), [task order](../superpowers/plans/2026-11-11-run-details-and-context.md#order) | [run details and context usage](../platform/run-details-and-context.md) | DIW-758–764 |
 | Sharing a run (export file; links deferred) | [the two ways to share](../platform/run-sharing.md#the-two-ways-to-share), [task order](../superpowers/plans/2026-11-11-run-sharing.md#order) | [sharing a run](../platform/run-sharing.md) | DIW-765–768 |
@@ -53,7 +53,7 @@ The original phases. Each row is specified and not built unless the [snapshot](.
 | Discussion | [what a comment can do](../platform/discussion.md#what-a-comment-can-do), [build order](../superpowers/plans/2026-11-11-lifecycle-gaps.md#order) | [discussion](../platform/discussion.md) | DIW-843–847 |
 | Design handoff | [from a frame to evidence](../platform/design-handoff.md#from-a-frame-to-evidence), [build order](../superpowers/plans/2026-11-11-lifecycle-gaps.md#order) | [design handoff](../platform/design-handoff.md) | DIW-848–850 |
 | Estimating and forecasting | [how a forecast is made](../platform/forecasting.md#how-a-forecast-is-made), [build order](../superpowers/plans/2026-11-11-lifecycle-gaps.md#order) | [estimating and forecasting](../platform/forecasting.md) | DIW-851–853 |
-| Automation interface | [how a script reaches diwan](../platform/automation-interface.md#how-a-script-reaches-diwan), [build order](../superpowers/plans/2026-11-11-lifecycle-gaps.md#order) | [automation interface](../platform/automation-interface.md) | DIW-854–857 |
+| Automation interface | [how a script reaches Moca Studio](../platform/automation-interface.md#how-a-script-reaches-moca-studio), [build order](../superpowers/plans/2026-11-11-lifecycle-gaps.md#order) | [automation interface](../platform/automation-interface.md) | DIW-854–857 |
 | Terminal and companion tools | [where a terminal runs](../platform/terminal.md#where-a-terminal-runs), [task order](../superpowers/plans/2026-11-11-terminal.md#order) | [terminal](../platform/terminal.md), [companion tools](../platform/companion-tools.md) | DIW-860–872 |
 | Desktop window and backdrop (proposed) | [task order](../superpowers/plans/2026-11-16-desktop-window-and-backdrop.md#order); storage in [settings](../platform/settings.md#where-each-setting-is-stored-and-enforced) | [desktop window](../platform/desktop-window.md), [ADR-0020](../adr/0020-one-desktop-window-on-every-os.md) | DIW-892–899 |
 | Shell panels: notifications and the side workspace (proposed) | [task order](../superpowers/plans/2026-11-16-shell-panels.md#order); storage in [shell panels](../platform/shell-panels.md#stored-where); trust boundary of the built-in browser in [ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md#decision) | [shell panels](../platform/shell-panels.md), [ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md) | DIW-900–910 |
@@ -62,7 +62,7 @@ The original phases. Each row is specified and not built unless the [snapshot](.
 | Usage and budgets | — | [06 §7](../06-agents-and-providers.md#7-usage--credits), [S08](../screens/S08-usage.md) | DIW-114, DIW-502, DIW-507 |
 | Skills registry | — | [09](../09-skills-and-plugins.md) | DIW-501 |
 | Languages and custom text | — | [21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md) | DIW-513–516 |
-| Notch | — | [22](../22-diwan-notch.md), [ADR-0013](../adr/0013-notch-host.md) | [Notch track](../15-roadmap-and-tasks.md#diwan-notch-delivery-track) |
+| Notch | — | [22](../22-notch.md), [ADR-0013](../adr/0013-notch-host.md) | [Notch track](../15-roadmap-and-tasks.md#moca-studio-notch-delivery-track) |
 
 A dash means the feature has no diagram beyond its screen specification: its behaviour is a single surface with no cross-component flow to draw yet. Add one with the task that first gives it such a flow.
 

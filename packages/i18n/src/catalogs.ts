@@ -1,7 +1,7 @@
 import ar from "./locales/ar.json" with { type: "json" };
 import en from "./locales/en.json" with { type: "json" };
 
-/** UI languages, as `Locale` in @diwan/contracts. */
+/** UI languages, as `Locale` in @repo/contracts. */
 export const locales = ["en", "ar"] as const;
 export type Locale = (typeof locales)[number];
 

@@ -20,9 +20,9 @@ Bottom sheet (medium/large detents). High risk → Face ID before submit. Succes
 
 Design (Figma — iOS & iPadOS › 03 · Approval flow), section `22:73`, every row in the four variants: Medium sheet (high risk) · Large sheet with evidence and files · Face ID confirming · Approved (toast) · Deny with a required note · Always allow here (rule and dry run) · Low risk without Face ID · Decided elsewhere · Expired. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 iPad (Figma — iOS & iPadOS › 15 · iPad · Approval & Assistant), section `57:56522`, landscape and portrait in the four variants: the nine iPhone states as a centred 600 px sheet with Face ID. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
-Web (Figma — Diwan — Web › 04 · Approvals), at 1440, 1024, 768 and 390 in the four variants: Review · Confirm with your passkey (high risk) · Deny with a note · Always allow here · Approved (toast) · Decided elsewhere · Expired. The review opens over Home: card and change request side by side on 1440 and 1024, stacked in a scrolling modal on 768, a full-screen page on 390. High risk asks for the passkey before the merge goes ahead. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
+Web (Figma — Moca Studio — Web › 04 · Approvals), at 1440, 1024, 768 and 390 in the four variants: Review · Confirm with your passkey (high risk) · Deny with a note · Always allow here · Approved (toast) · Decided elsewhere · Expired. The review opens over Home: card and change request side by side on 1440 and 1024, stacked in a scrolling modal on 768, a full-screen page on 390. High risk asks for the passkey before the merge goes ahead. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
 ## Telegram / WhatsApp / Email
-Same title, evidence summary and buttons. High-risk → "Open in Diwan" only.
+Same title, evidence summary and buttons. High-risk → "Open in Moca Studio" only.
 
 ## States
 Expired ("This request expired at 22:00 and was denied per policy") · Already decided elsewhere ("Approved on iPhone at 14:03").

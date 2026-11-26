@@ -24,7 +24,7 @@ const transcript = (name: string): string[] =>
     .split("\n")
     .filter((line) => line.trim() !== "")
     // Paths the real run printed point into the test's worktree.
-    .map((line) => line.replaceAll("/tmp/diwan-codex-real", "{{CWD}}"));
+    .map((line) => line.replaceAll("/tmp/studio-codex-real", "{{CWD}}"));
 
 type Step = Record<string, unknown>;
 const version = (printed = `codex-cli ${SUPPORTED_CODEX_VERSION}`): Step => ({
@@ -44,7 +44,7 @@ const turn = (input: string, lines: readonly string[], exit: number): Step[] => 
   { exit },
 ];
 
-const folder = mkdtempSync(join(tmpdir(), "diwan-codex-contract-"));
+const folder = mkdtempSync(join(tmpdir(), "studio-codex-contract-"));
 afterAll(() => {
   rmSync(folder, { recursive: true, force: true });
 });

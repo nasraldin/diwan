@@ -29,7 +29,7 @@ describe("Codex CLI version pin", () => {
     expect(error).toBeInstanceOf(UnsupportedCodexVersionError);
     expect(error).toMatchObject({ found: "0.160.0", supported: SUPPORTED_CODEX_VERSION });
     expect((error as Error).message).toBe(
-      `This machine has Codex CLI 0.160.0, and Diwan supports ${SUPPORTED_CODEX_VERSION}. Install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
+      `This machine has Codex CLI 0.160.0, and Moca Studio supports ${SUPPORTED_CODEX_VERSION}. Install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
     );
     expect(() => {
       assertSupportedCodexVersion("");

@@ -1,4 +1,4 @@
-import { RunEvent } from "@diwan/contracts";
+import { RunEvent } from "@repo/contracts";
 import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";

@@ -15,9 +15,9 @@ import (
 // config/brand.json supplies them (ADR-0022).
 const (
 	// IdentityService holds the runner's own private key.
-	IdentityService = "dev.diwan.runner"
+	IdentityService = "com.nasraldin.mocastudio.runner"
 	// ProviderKeysService holds provider keys that runs need.
-	ProviderKeysService = "dev.diwan.secrets"
+	ProviderKeysService = "com.nasraldin.mocastudio.secrets"
 )
 
 // machineNameMax is the longest name a runner may have.

@@ -4,7 +4,7 @@ import { link, readFile, rm, writeFile } from "node:fs/promises";
 import { writeFileAtomic } from "./files.js";
 import { ControlPlaneFailure } from "./status.js";
 
-/** Length of the server secret key (AES-256), as in @diwan/server. */
+/** Length of the server secret key (AES-256), as in @repo/server. */
 export const SECRET_KEY_BYTES = 32;
 
 /**

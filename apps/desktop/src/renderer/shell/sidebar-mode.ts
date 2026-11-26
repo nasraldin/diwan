@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-const STORAGE_KEY = "diwan.sidebar";
+const STORAGE_KEY = "studio.sidebar";
 /** docs/12 §5.1 `layout/auto-collapse`: narrower than this, the sidebar collapses on its own. */
 const NARROW = "(max-width: 1199px)";
 

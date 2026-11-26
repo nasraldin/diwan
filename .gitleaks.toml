@@ -2,7 +2,7 @@
 # Syntax: https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#configuration
 # Default rules extended below:
 # https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml
-title = "Diwan Gitleaks"
+title = "Moca Studio Gitleaks"
 
 # minVersion indicates the minimum Gitleaks version required to use this config
 # ([[allowlists]] and targetRules need v8.25.0+).

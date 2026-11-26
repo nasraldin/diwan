@@ -6,9 +6,9 @@ Desktop: full-height modal (880 px) with left step list (D1–D7), content on th
 
 ## D1 · How do you want to start? · كيف تريد البدء؟
 Three large radio cards:
-- ✨ **New project** — "Diwan creates the repository for you."
+- ✨ **New project** — "Moca Studio creates the repository for you."
 - 📥 **Import a repository** — "From GitHub or GitLab."
-- 📁 **Use a folder on this Mac** — "Diwan detects the remote or keeps it local."
+- 📁 **Use a folder on this Mac** — "Moca Studio detects the remote or keeps it local."
 
 ## D2 · Basics · الأساسيات
 Name · Key (auto from name, editable, live uniqueness check, preview "Tasks will be AJR-1, AJR-2…") · Description · Colour · Icon.
@@ -16,7 +16,7 @@ Name · Key (auto from name, editable, live uniqueness check, preview "Tasks wil
 ## D3 · Where the code lives · أين يعيش الكود
 - **New:** host segmented (GitHub / GitLab / Local only, default from workspace) → owner/org/group dropdown → repo name (slug, live availability ✓/✕) → visibility (Private default / Internal (GitLab) / Public) → default branch (`main`).
 - **Import:** host tabs → searchable repo list (name, visibility, last push, language) → branch.
-- **Local folder:** folder picker → detection result ("Git repo · remote github.com/nasraldin/ajrly → linked" or "No remote → Local only") → toggle **Publish to GitHub/GitLab now** (reveals New-mode fields) → option *Move into ~/Diwan/Home/ajrly* (recommended) or *Keep in place (linked)*.
+- **Local folder:** folder picker → detection result ("Git repo · remote github.com/nasraldin/ajrly → linked" or "No remote → Local only") → toggle **Publish to GitHub/GitLab now** (reveals New-mode fields) → option *Move into ~/Moca Studio/Home/ajrly* (recommended) or *Keep in place (linked)*.
 
 ## D4 · Starting point · نقطة البداية (New only)
 - Radio: **Empty** · **Template** (grid: Node + TypeScript, Next.js, .NET Web API, Python FastAPI, SwiftUI app, Terraform, Helm chart, Docs site) · **Describe it — the Planner scaffolds it** (textarea).
@@ -35,7 +35,7 @@ Role → profile table (inherited from workspace; override dropdown) · autonomy
 
 ## D7 · Review & create · مراجعة وإنشاء
 - Summary card per step group (Basics, Code, Starting point, Context, Agents).
-- **"Diwan will:"** ordered list of provisioning steps with icons (exact text generated from the plan, e.g. "Create private repo nasraldin/ajrly on GitHub").
+- **"Moca Studio will:"** ordered list of provisioning steps with icons (exact text generated from the plan, e.g. "Create private repo nasraldin/ajrly on GitHub").
 - Primary **Create project**.
 
 ### Provisioning progress (same modal)
@@ -60,7 +60,7 @@ A 960 × 820 wizard over the dimmed Work workspace. The step list sits on the st
 | Section | Node | Rows |
 |---|---|---|
 | Start and code | `73:2` | D1 Start · D2 Basics (live key check) · D3 New repository · D3 Import (searchable repositories) · D3 Local folder (remote detected, move or keep). Import and local skip D4. |
-| Setup and review | `74:3240` | D4 Starting point (templates + first-commit toggles) · D5 Context (summary, stack, detected commands, sensitive paths, rules) · D6 Agents & limits · D7 Review & create (“Diwan will…” list) |
+| Setup and review | `74:3240` | D4 Starting point (templates + first-commit toggles) · D5 Context (summary, stack, detected commands, sensitive paths, rules) · D6 Agents & limits · D7 Review & create (“Moca Studio will…” list) |
 | Provisioning | `75:6163` | Running · Failed step with inline fix (Rename / Import instead) · Ready · Closing → Keep this draft? |
 
 The Assistant filling the wizard from a sentence is designed with S16.

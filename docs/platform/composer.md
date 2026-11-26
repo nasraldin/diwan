@@ -6,13 +6,13 @@
 
 ## Purpose
 
-The composer is where the owner talks to Diwan's supervisor, the [Assistant](../18-diwan-assistant.md), and where a run is started or redirected. Coding tools put a row of controls around their message box: where the work runs, which repository, which model and how hard it thinks, how much of the plan's limit is left, attachments, commands and connectors. Diwan's composer needs the same reach, with one difference that shapes all of it:
+The composer is where the owner talks to Moca Studio's supervisor, the [Assistant](../18-assistant.md), and where a run is started or redirected. Coding tools put a row of controls around their message box: where the work runs, which repository, which model and how hard it thinks, how much of the plan's limit is left, attachments, commands and connectors. Moca Studio's composer needs the same reach, with one difference that shapes all of it:
 
-**Diwan supervises many agents from several providers.** The composer does not belong to one vendor's model. Its model list is built from the provider accounts the owner has (Claude, OpenAI's Codex, Gemini, a local model), and every option it shows (effort levels, limits, tools) is whatever **that** provider and model actually offer. Nothing vendor-specific is hard-coded.
+**Moca Studio supervises many agents from several providers.** The composer does not belong to one vendor's model. Its model list is built from the provider accounts the owner has (Claude, OpenAI's Codex, Gemini, a local model), and every option it shows (effort levels, limits, tools) is whatever **that** provider and model actually offer. Nothing vendor-specific is hard-coded.
 
 ## What exists today
 
-| Control in the reference | Diwan today | State |
+| Control in the reference | Moca Studio today | State |
 |---|---|---|
 | Text box, send | `Composer` in `packages/ui` (library `70:1268`): single-line input, send, optional attach and microphone buttons that do nothing by themselves, a hint, disabled. Used only in the first-run conversation | **Built**, basic |
 | The Assistant's composer | [S16](../screens/S16-assistant.md) specifies multiline input, attach (task, file, screenshot), voice dictation on macOS, suggestion chips, a context chip and a quick/deep toggle. Designed in Figma | Specified and designed; **not built** (the Assistant is DIW-217) |
@@ -24,7 +24,7 @@ The composer is where the owner talks to Diwan's supervisor, the [Assistant](../
 | Where the work runs | The machine field in the start-run form | Built for runs; not in a composer |
 | Repository or project | The folder field in the start-run form; S16's context chip | Built for runs; chip not built |
 | Attach files or photos | S16 and the Attachment Chip (library `116:137`) | Designed; not built |
-| Slash commands | The registry has a `command` kind ([09](../09-skills-and-plugins.md)); basic mode has a grammar ([18 §4.5](../18-diwan-assistant.md#45-basic-mode-no-ai-available)); ⌘K is [S10](../screens/S10-command-palette.md). No "/" menu in a composer | **Not specified** |
+| Slash commands | The registry has a `command` kind ([09](../09-skills-and-plugins.md)); basic mode has a grammar ([18 §4.5](../18-assistant.md#45-basic-mode-no-ai-available)); ⌘K is [S10](../screens/S10-command-palette.md). No "/" menu in a composer | **Not specified** |
 | Connectors on or off | The registry has an `mcp` kind; connectors are [P35](integrations-sync-and-migration.md). No per-conversation switch | **Not specified** |
 | Permission mode | Presets (Supervised, Balanced, Autopilot) in [07 §8](../07-settings-and-policies.md#8-presets-and-global-controls). Not shown in a composer | Specified elsewhere; not in the composer |
 | Microphone | S16: dictation on macOS; iOS push-to-talk is DIW-307 | Specified; not built |
@@ -35,7 +35,7 @@ So the message box exists, the Assistant's composer is designed, and the control
 
 - **One composer.** The same component serves the Assistant, starting a run and redirecting a run. Each place turns on the controls it needs; none builds its own.
 - **Options come from the provider, by way of the adapter.** A model, an effort level or a limit window is shown only if the adapter for that provider reported it. An option one provider has and another lacks simply does not appear for the other.
-- **Automatic by default.** The default is Diwan's own routing: quick or deep, first available account in the chain ([18 §4.3](../18-diwan-assistant.md#43-per-message-routing)). Choosing a model is an override for one conversation or run, never a requirement.
+- **Automatic by default.** The default is Moca Studio's own routing: quick or deep, first available account in the chain ([18 §4.3](../18-assistant.md#43-per-message-routing)). Choosing a model is an override for one conversation or run, never a requirement.
 - **The composer never grants anything.** It can narrow what the supervisor uses (turn a connector off, choose a smaller scope). It cannot widen permissions: autonomy changes go through the policy path, and a model cannot be chosen that the account or policy does not allow ([P4](../01-vision-and-principles.md)).
 - **Say what will happen before it is sent.** Which model, which account, where it runs and which project are visible in the composer before the owner presses send.
 - **Nothing leaves the machine silently.** Dictation is on-device unless the owner chooses otherwise; an attachment goes only to the provider that answers, and the composer names it.
@@ -46,10 +46,10 @@ The layout and copy are a design task (DIW-769). This section fixes what each co
 
 ### Model
 
-- **The list.** Grouped by provider account: every account the Assistant profile's chain may use ([18 §4.1](../18-diwan-assistant.md#41-profile)), with the models that account offers. An account that is Cooling, Exhausted, Disabled or in Error is listed, not selectable, and says why and until when.
+- **The list.** Grouped by provider account: every account the Assistant profile's chain may use ([18 §4.1](../18-assistant.md#41-profile)), with the models that account offers. An account that is Cooling, Exhausted, Disabled or in Error is listed, not selectable, and says why and until when.
 - **Automatic** is first and is the default: quick or deep by routing, with the existing quick/deep toggle. It shows which model answered under each message, as S16 already specifies.
-- **Pinning a model** applies to this conversation or run. Fallback still exists: if the pinned account hits its limit, Diwan may continue on the next account only as policy `provider.fallback` allows, and when the next model is less capable it says so before continuing ([06](../06-agents-and-providers.md#supervisor-and-execution-placement)).
-- **Where the list comes from.** Each adapter reports the models its signed-in CLI or account offers. Where a provider cannot list its models, the owner adds model ids to the account by hand, and those are marked as entered by the owner. Diwan ships no built-in list of model names: it would be wrong within weeks.
+- **Pinning a model** applies to this conversation or run. Fallback still exists: if the pinned account hits its limit, Moca Studio may continue on the next account only as policy `provider.fallback` allows, and when the next model is less capable it says so before continuing ([06](../06-agents-and-providers.md#supervisor-and-execution-placement)).
+- **Where the list comes from.** Each adapter reports the models its signed-in CLI or account offers. Where a provider cannot list its models, the owner adds model ids to the account by hand, and those are marked as entered by the owner. Moca Studio ships no built-in list of model names: it would be wrong within weeks.
 - A local model appears like any other account once DIW-509 exists.
 
 ### Effort
@@ -57,9 +57,9 @@ The layout and copy are a design task (DIW-769). This section fixes what each co
 Some models accept a setting for how much they reason. Its levels and names differ by provider.
 
 - Shown only when the chosen model reports effort levels, with that provider's own level names, in that provider's order, and its default marked.
-- With **Automatic**, effort is not shown: quick or deep is Diwan's own, provider-neutral choice, and routing sets the effort.
+- With **Automatic**, effort is not shown: quick or deep is Moca Studio's own, provider-neutral choice, and routing sets the effort.
 - Higher effort costs more and uses limits faster; the control says so.
-- Other provider-specific options (a fast mode, for example) follow the same rule: shown only when the model reports them. Multi-agent orchestration is not a composer switch in Diwan: assigning work to several agents is the dispatcher's job ([05 §5](../05-agentic-scrumban.md#5-who-picks-the-next-task)).
+- Other provider-specific options (a fast mode, for example) follow the same rule: shown only when the model reports them. Multi-agent orchestration is not a composer switch in Moca Studio: assigning work to several agents is the dispatcher's job ([05 §5](../05-agentic-scrumban.md#5-who-picks-the-next-task)).
 
 ### Limits
 
@@ -89,13 +89,13 @@ Tasks, files and screenshots, as S16 specifies, shown as Attachment Chips.
 
 - A file is read through the main process and sent only with this message, to the provider that answers; the composer names that provider beside the chips. A local-only project warns before a file from it goes to a cloud provider.
 - Size and count are bounded (20 files, 10 MiB each); an image is accepted only when the chosen model reports that it reads images.
-- An attachment is never executed and never used as an instruction source: it is data ([secure development §3](../engineering/secure-development.md#3-agents-that-work-here-and-agents-diwan-runs)).
+- An attachment is never executed and never used as an instruction source: it is data ([secure development §3](../engineering/secure-development.md#3-agents-that-work-here-and-agents-moca-studio-runs)).
 
 ### Commands
 
 Typing `/` at the start of a message opens a menu.
 
-- It lists the Assistant's basic-mode intents ([18 §4.5](../18-diwan-assistant.md#45-basic-mode-no-ai-available)) and the `command` entries in the registry ([09](../09-skills-and-plugins.md)) that apply to the current scope.
+- It lists the Assistant's basic-mode intents ([18 §4.5](../18-assistant.md#45-basic-mode-no-ai-available)) and the `command` entries in the registry ([09](../09-skills-and-plugins.md)) that apply to the current scope.
 - A command is a shortcut for a typed action: it goes through the same policy check and confirmation card as the same action asked in words. It adds no power.
 - The menu filters as the owner types, works by keyboard, and shows each command's one-line description in the app's language. The command names themselves are identifiers and stay left to right.
 - ⌘K ([S10](../screens/S10-command-palette.md)) remains the place for navigation; the two share one list of commands.
@@ -187,7 +187,7 @@ Additive; no existing field changes meaning.
 
 | Failure | Behaviour |
 |---|---|
-| No account can answer | The Assistant is in basic mode ([18 §4.5](../18-diwan-assistant.md#45-basic-mode-no-ai-available)); model, effort and limits are hidden; commands still work |
+| No account can answer | The Assistant is in basic mode ([18 §4.5](../18-assistant.md#45-basic-mode-no-ai-available)); model, effort and limits are hidden; commands still work |
 | The pinned account starts cooling mid-conversation | The composer shows it with its reset time; the next message follows the fallback policy and says which model will answer |
 | An adapter reports no models | The account offers its default only, labelled as the provider's default; the owner may add model ids |
 | A limit reading is stale | It shows when it was observed; after the reset time passes it is cleared, not kept |
@@ -212,7 +212,7 @@ Decided by the owner on 11 November 2026.
 
 1. **A pinned model and quick/deep.** Automatic keeps the quick/deep toggle. Pinning a model hides it and shows effort instead.
 2. **Where the pin lives.** This conversation or this run only. There is no saved default model.
-3. **Models a provider cannot list.** The owner types the model id into the account. Diwan keeps no list of its own.
+3. **Models a provider cannot list.** The owner types the model id into the account. Moca Studio keeps no list of its own.
 4. **Dictation.** On-device only, macOS first, with no network fallback.
 5. **A file from a local-only project sent to a cloud provider.** Warn, and let the owner continue.
 6. **Enter to send.** Enter sends and Shift+Enter makes a new line, with a setting to swap them.

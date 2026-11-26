@@ -1,8 +1,8 @@
 {
-  "name": "@diwan/ui",
+  "name": "@repo/ui",
   "version": "0.0.0",
   "private": true,
-  "description": "React components that mirror the Figma library Diwan — Design System.",
+  "description": "React components that mirror the Figma library Moca Studio — Design System.",
   "license": "Apache-2.0",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
@@ -24,7 +24,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -35,7 +35,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@diwan/tokens": "workspace:*",
+    "@repo/tokens": "workspace:*",
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/geist-mono": "catalog:",
     "@fontsource-variable/readex-pro": "catalog:",

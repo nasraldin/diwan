@@ -31,7 +31,7 @@ In code:
 | First-run panel | Built inside `GuidedWindow` (progress line, privacy note) and the layouts (`SoFarItem` rows); a second glow, `BrandAurora` | `apps/desktop/src/renderer/first-run/chrome.tsx`, `conversation-layout.tsx`, `steps-layout.tsx` |
 | Assistant avatar | `DiwanAvatar` | `packages/ui/src/diwan-avatar.tsx` |
 | Assistant strings | `glossary.assistant` = "Diwan Assistant", `glossary.askDiwan` = "Ask Diwan" | `packages/i18n/src/locales/en.json`, `ar.json` |
-| Character setting | Specified (`notch.character`, default `robot-v1`), not in `packages/contracts` | [22](../../22-diwan-notch.md) |
+| Character setting | Specified (`notch.character`, default `robot-v1`), not in `packages/contracts` | [22](../../22-notch.md) |
 | Logos | `LogoSymbol` only | `packages/ui/src/logo-symbol.tsx` |
 | Web client, iOS app | Not built (`apps/web`, `apps/ios` do not exist) | [15](../../15-roadmap-and-tasks.md#current-implementation-snapshot) |
 
@@ -88,7 +88,7 @@ A decision task: no code. The owner confirms or changes, and the result is writt
 
 ### Files and ownership
 
-`packages/contracts` (the character ids and the setting, if DIW-932 keeps it where [22](../../22-diwan-notch.md) puts it), `packages/i18n` (catalogs, the validator's allowed placeholders, fixtures), every renderer file that reads `glossary.askDiwan` or `glossary.assistant`, [18](../../18-diwan-assistant.md), [19](../../19-voice-and-copy.md), the [glossary](../../glossary.md).
+`packages/contracts` (the character ids and the setting, if DIW-932 keeps it where [22](../../22-notch.md) puts it), `packages/i18n` (catalogs, the validator's allowed placeholders, fixtures), every renderer file that reads `glossary.askDiwan` or `glossary.assistant`, [18](../../18-assistant.md), [19](../../19-voice-and-copy.md), the [glossary](../../glossary.md).
 
 ### Interfaces
 

@@ -1,6 +1,6 @@
-# 19 · Voice & UI copy · صوت ديوان وكتابة النصوص
+# 19 · Voice & UI copy · صوت موكا استوديو وكتابة النصوص
 
-Rules for every user-facing string: UI labels, buttons, Diwan's chat messages, notifications, emails, errors and empty states, in **English and Arabic**. They apply to people and to agents. If a string breaks a rule here, fix the string.
+Rules for every user-facing string: UI labels, buttons, Moca Studio's chat messages, notifications, emails, errors and empty states, in **English and Arabic**. They apply to people and to agents. If a string breaks a rule here, fix the string.
 
 Terms come from the [glossary](glossary.md). This file covers how we write; the glossary covers which words we use.
 
@@ -8,7 +8,7 @@ Terms come from the [glossary](glossary.md). This file covers how we write; the 
 
 1. **Sound like a person.** Write the way a calm, capable colleague talks: short, clear and friendly. Read the string aloud. If it sounds like a manual, a machine or a translation, rewrite it.
 2. **Say the useful thing first.** Lead with the outcome or the action. Put the reason after it.
-3. **One idea per sentence.** Most sentences are under 20 words. Diwan's chat messages are 1–3 sentences.
+3. **One idea per sentence.** Most sentences are under 20 words. Moca Studio's chat messages are 1–3 sentences.
 4. **Be specific.** Use real nouns ("this Mac", "Home", "4 attempts left"). Avoid vague words like "item", "entity" or "operation".
 5. **No hype, no blame, no filler.** Don't use "seamlessly", "powerful", "simply" or "oops". Errors say what happened and what to do next, never "invalid input".
 6. **Write each language natively.** Arabic is never a word-for-word translation of English, and English is never a translation of Arabic. Write each string to say the same thing the way a native speaker would.
@@ -19,11 +19,11 @@ Terms come from the [glossary](glossary.md). This file covers how we write; the 
 
 | Who speaks | Where | Person | Example (EN) | Example (AR) |
 |---|---|---|---|---|
-| **Diwan** (the assistant) | Conversation layout, Ask Diwan, chat bubbles | First person: "I" | "I can’t reach that address." | «لم أتمكّن من الوصول إلى هذا العنوان.» |
+| **Moca Studio** (the assistant) | Conversation layout, Ask Moca Studio, chat bubbles | First person: "I" | "I can’t reach that address." | «لم أتمكّن من الوصول إلى هذا العنوان.» |
 | **The product** | Titles, labels, helpers, buttons, step pages | Neutral, addressing the owner as "you" | "Create your owner account" | «أنشئ حساب المالك» |
 | **The owner's answers** | Quick replies, "You" bubbles | The owner's own words | "On this Mac" | «على جهاز Mac هذا» |
 
-Diwan never says "we". The product never says "I".
+Moca Studio never says "we". The product never says "I".
 
 ## 3. English
 
@@ -66,7 +66,7 @@ Diwan never says "we". The product never says "I".
 
   A number that is part of an identifier (AJR-142, v1.4.0, 192.168.1.20, SHA256:9f2c…) is not a quantity: it stays exactly as it is, isolated left to right.
 
-  **In code:** never build these strings by hand. Format through `@diwan/i18n` with the locale from `intlLocale(locale)` (`ar-u-nu-latn`), which already gives «84%» with its direction marks and «4 د» for a duration. Two results of the platform formatter are deliberately **not** used: it writes money as «0.42 US$», and it is the reason money has its own helper. A test should hold one fixture for each row above in both languages (DIW-858).
+  **In code:** never build these strings by hand. Format through `@repo/i18n` with the locale from `intlLocale(locale)` (`ar-u-nu-latn`), which already gives «84%» with its direction marks and «4 د» for a duration. Two results of the platform formatter are deliberately **not** used: it writes money as «0.42 US$», and it is the reason money has its own helper. A test should hold one fixture for each row above in both languages (DIW-858).
 - **A line that starts with a Latin name or key:** an Arabic line such as «AJR-142 · مكتمل» or «Touch ID · 10 رموز» must still start from the right. Left alone, the text engine sees the Latin word first and lays the whole line out left to right. In the app, the element's direction (`dir="rtl"`) settles it; in a string that has no element of its own, and in Figma, start the line with a right-to-left mark (U+200F). Code, paths, diffs and the terminal are the exception: they are left to right on purpose.
 - **Arabic letters next to Latin:** never join an Arabic prefix to a Latin word (write «وفحوص CI», not «وCI»). Bidi rendering breaks the joined form.
 - **Project names:** sample projects have an Arabic display name used on every Arabic surface: Ajrly «أجرلي», Auvra «أوفرا». Their slugs, repo paths and task keys stay Latin (`ajrly`, `nasraldin/ajrly`, AJR-142).

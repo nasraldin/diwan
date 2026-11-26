@@ -24,4 +24,4 @@ Manifests name tool/version, OS/architecture, checksums, provenance, external SD
 
 ## Acceptance evidence
 
-Demonstrate build → install → readiness → interaction/assertion → evidence → reset on the actual supported combination. Reject concurrent device input, preserve personal resources, expose nested-virtualisation failures and distinguish xtool build success from iOS UI-test evidence. Tasks: DIW-709/719/720. Android testing support is independent of the deferred native Diwan Android client.
+Demonstrate build → install → readiness → interaction/assertion → evidence → reset on the actual supported combination. Reject concurrent device input, preserve personal resources, expose nested-virtualisation failures and distinguish xtool build success from iOS UI-test evidence. Tasks: DIW-709/719/720. Android testing support is independent of the deferred native Moca Studio Android client.

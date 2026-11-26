@@ -1,4 +1,4 @@
-import { catalogs, locales } from "@diwan/i18n";
+import { catalogs, locales } from "@repo/i18n";
 import { describe, expect, it } from "vitest";
 
 import {

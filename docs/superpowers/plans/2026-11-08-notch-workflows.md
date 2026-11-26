@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript, Electron BrowserWindow/preload IPC, React/Vite, shared UI/tokens/i18n, TanStack Query, Zod/OpenAPI, Fastify/WebSocket, Temporal, PostgreSQL/Drizzle, Vitest and Playwright/Electron. Reuse pinned pnpm packages. No new dependency or migration is implied.
 
-**Spec:** `docs/22-diwan-notch.md`, workflow extension; Figma Notch page59:14, index61:773. Bilingual design copy/state fixtures: `docs/design-evidence/NOTCH/workflows/copy-and-states.json`; resolved frames in `frames.json`.
+**Spec:** `docs/22-notch.md`, workflow extension; Figma Notch page59:14, index61:773. Bilingual design copy/state fixtures: `docs/design-evidence/NOTCH/workflows/copy-and-states.json`; resolved frames in `frames.json`.
 
 ## Global Constraints
 

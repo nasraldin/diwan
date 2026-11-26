@@ -35,7 +35,7 @@ async function run(script: string, options: ClaudeCodeAdapterOptions = {}) {
 
 /** A fake-CLI script made of `steps` (one object per line). */
 async function script(steps: Record<string, unknown>[]): Promise<string> {
-  const folder = await mkdtemp(join(tmpdir(), "diwan-claude-script-"));
+  const folder = await mkdtemp(join(tmpdir(), "studio-claude-script-"));
   cleanup.push(() => rm(folder, { recursive: true, force: true }));
   const path = join(folder, "script.jsonl");
   await writeFile(path, steps.map((step) => JSON.stringify(step)).join("\n"));
@@ -74,12 +74,12 @@ describe("ClaudeCodeAdapter", () => {
       "--setting-sources",
       "user",
       "--settings",
-      expect.stringMatching(/diwan-claude-[^/]+\/settings\.json$/) as string,
+      expect.stringMatching(/studio-claude-[^/]+\/settings\.json$/) as string,
       "--strict-mcp-config",
       "--mcp-config",
-      expect.stringMatching(/diwan-claude-[^/]+\/mcp\.json$/) as string,
+      expect.stringMatching(/studio-claude-[^/]+\/mcp\.json$/) as string,
     ]);
-    // Diwan's files live outside the worktree and go away with the run.
+    // Moca Studio's files live outside the worktree and go away with the run.
     const settings = agent?.argv[agent.argv.indexOf("--settings") + 1] ?? "";
     expect(settings.startsWith(r.context.workdir)).toBe(false);
     await expect(stat(settings)).rejects.toThrow();
@@ -366,7 +366,7 @@ describe("ClaudeCodeAdapter", () => {
       type: "error",
       payload: {
         message:
-          "Claude Code exited with code 1 before it finished its work:\nError: simulated crash (Diwan contract test)",
+          "Claude Code exited with code 1 before it finished its work:\nError: simulated crash (Moca Studio contract test)",
         retryable: true,
         code: null,
       },
@@ -432,9 +432,9 @@ describe("ClaudeCodeAdapter", () => {
 
 /**
  * Live checks against the real Claude Code (they use the owner's subscription, a few cents of
- * haiku): DIWAN_LIVE_CLAUDE=1. Not run in CI.
+ * haiku): APP_LIVE_CLAUDE=1. Not run in CI.
  */
-describe.skipIf(process.env["DIWAN_LIVE_CLAUDE"] !== "1")("ClaudeCodeAdapter · live", () => {
+describe.skipIf(process.env["APP_LIVE_CLAUDE"] !== "1")("ClaudeCodeAdapter · live", () => {
   it("runs a tiny prompt with the installed Claude Code", { timeout: 120_000 }, async () => {
     const adapter = new ClaudeCodeAdapter({ model: "haiku" });
     const r: ContractRun = await startRun(adapter);

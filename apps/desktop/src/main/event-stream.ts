@@ -6,7 +6,7 @@ import {
   StreamCloseCode,
   eventStream,
   listEvents,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 import { FORWARDED_EVENTS } from "./api-shapes.js";
 
@@ -191,7 +191,7 @@ export class EventStream {
     // reads up to now: the page loads current state through the API.
     const resuming = this.lastSeq !== null;
     const Socket = this.options.webSocket ?? WebSocket;
-    const socket = new Socket(url, ["diwan", `diwan.bearer.${token}`]);
+    const socket = new Socket(url, ["studio", `studio.bearer.${token}`]);
     this.socket = socket;
     socket.addEventListener("message", (message) => {
       if (this.socket !== socket || typeof message.data !== "string") return;

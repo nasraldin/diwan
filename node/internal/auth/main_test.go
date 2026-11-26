@@ -187,18 +187,18 @@ func newEnvBefore(t *testing.T, before string, setup func(*pgx.Conn)) *env {
 
 // The relying party the tests use (apps/server/test/server.ts).
 const (
-	testRPID   = "diwan.example.test"
+	testRPID   = "moca.example.test"
 	testOrigin = "https://" + testRPID
 )
 
-var testWebAuthn = WebAuthnConfig{RPID: testRPID, RPName: "Diwan", Origins: []string{testOrigin}}
+var testWebAuthn = WebAuthnConfig{RPID: testRPID, RPName: "Moca Studio", Origins: []string{testOrigin}}
 
 // newTestFactors makes second factors under a random secret key.
 func newTestFactors(t *testing.T, cfg WebAuthnConfig) *SecondFactors {
 	t.Helper()
 	key := make([]byte, SecretKeyBytes)
 	_, _ = rand.Read(key)
-	f, err := NewSecondFactors(key, cfg, "Diwan")
+	f, err := NewSecondFactors(key, cfg, "Moca Studio")
 	if err != nil {
 		t.Fatal(err)
 	}

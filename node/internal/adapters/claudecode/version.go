@@ -29,9 +29,9 @@ type VersionError struct {
 
 func (e *VersionError) Error() string {
 	if e.Found == "" {
-		return fmt.Sprintf("Claude Code didn’t report its version, so Diwan can’t tell whether it supports it. Reinstall Claude Code (version %s or later, before %s) and run the task again.", SupportedMin, SupportedBelow)
+		return fmt.Sprintf("Claude Code didn’t report its version, so Moca Studio can’t tell whether it supports it. Reinstall Claude Code (version %s or later, before %s) and run the task again.", SupportedMin, SupportedBelow)
 	}
-	return fmt.Sprintf("Claude Code %s isn’t supported by this runner, which works with versions from %s up to, but not including, %s. Install a supported version (`claude install %s`) or update the Diwan runner, then run the task again.", e.Found, SupportedMin, SupportedBelow, SupportedMin)
+	return fmt.Sprintf("Claude Code %s isn’t supported by this runner, which works with versions from %s up to, but not including, %s. Install a supported version (`claude install %s`) or update the Moca Studio runner, then run the task again.", e.Found, SupportedMin, SupportedBelow, SupportedMin)
 }
 
 // versionAt is an x.y.z version at the start of a text.

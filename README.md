@@ -1,17 +1,24 @@
 <p align="center">
-  <img src="brand/svg/diwan-symbol-color.svg" width="96" alt="Diwan logo" />
+  <img src="brand/svg/moca-symbol-color.svg" width="96" alt="Moca Studio logo" />
 </p>
 
-<h1 align="center">Diwan · ديوان</h1>
+<h1 align="center">Moca Studio · موكا استوديو</h1>
+
+Desktop builds use bundle ID `com.nasraldin.mocastudio`. The development renderer uses
+`https://app.moca.localhost`. Packaged passkeys use the relying party configured for the signed
+release. For developers upgrading from a Diwan build, the desktop app starts with a fresh
+Moca Studio data folder. Existing development data and passkeys stay associated with the old app.
+Docker Compose also starts a new project and uses new volumes by default. The current environment
+variable names are listed in [`.env.example`](.env.example).
 
 <p align="center"><b>Your council of agents.</b><br/>
 An AI software engineering platform — plan, build, review, test and deliver with the agents you choose.</p>
 
 ---
 
-Diwan brings coding agents, project work and verification into one place. Run it on your own machine or servers, use the agents and models you choose, and keep control of the work from planning through delivery.
+Moca Studio brings coding agents, project work and verification into one place. Run it on your own machine or servers, use the agents and models you choose, and keep control of the work from planning through delivery.
 
-**Diwan Community** is the free, Apache-2.0 platform for developers and teams. Its target scope includes autonomous agents, isolated execution, collaboration, code intelligence, Database Studio, QA, environments, integrations and migration. **Diwan Enterprise** adds optional commercial modules for organisation-wide identity, governance, fleet management, compliance, portfolio reporting and support.
+**Moca Studio Community** is the free, Apache-2.0 platform for developers and teams. Its target scope includes autonomous agents, isolated execution, collaboration, code intelligence, Database Studio, QA, environments, integrations and migration. **Moca Studio Enterprise** adds optional commercial modules for organisation-wide identity, governance, fleet management, compliance, portfolio reporting and support.
 
 Community must remain complete on its own, with no commercial limits on users, projects, environments, nodes or runners. Both editions are designed for local, on-premises and air-gapped use. Offline AI needs locally available models; cloud agents and external connectors need their own connections. These are product commitments, not claims that every feature is implemented.
 
@@ -19,7 +26,7 @@ Start with the [vision](docs/01-vision-and-principles.md), [edition boundary](do
 
 > **Status: early development.** Phase 1 (Foundation) is in progress. There is no release or installer yet. The desktop app has first-run setup, sign-in, and the Home, Run and Usage views; the rest of the interface is still in development. Read [What works today](#what-works-today) before you try it.
 
-## Why Diwan exists
+## Why Moca Studio exists
 
 Working with several coding agents today means:
 
@@ -29,7 +36,7 @@ Working with several coding agents today means:
 - skills, rules and plugins configured separately for every agent;
 - no central view of credits and tokens consumed or remaining.
 
-Diwan fixes that with three separations:
+Moca Studio fixes that with three separations:
 
 | Layer | Owns | Never owns |
 |---|---|---|
@@ -46,8 +53,8 @@ Because the three are separate, any agent can be swapped for another without cha
 3. **Autonomy is a dial you control.** Every action (start run, push, open PR, merge, deploy, add dependency…) has a mode — **Off · Ask · Notify · Auto** — set per workspace, project, agent or task, and enforced by the system, not by prompts.
 4. **Trust comes from verification.** Nothing reaches you for approval without green CI, an independent review and evidence for every acceptance criterion.
 5. **Attention first.** Every screen answers "what needs me right now?" before anything else. Arabic and English are equal citizens.
-6. **Diwan owns your projects.** It creates or imports the repository on GitHub, GitLab or locally, provisions it properly and keeps an organised clone on every machine — agents only ever work in their own sandboxes.
-7. **Ask Diwan anything.** A built-in Assistant answers and acts through conversation, switches provider when credits run out, and still works in basic mode with no AI at all.
+6. **Moca Studio owns your projects.** It creates or imports the repository on GitHub, GitLab or locally, provisions it properly and keeps an organised clone on every machine — agents only ever work in their own sandboxes.
+7. **Ask Moca Studio anything.** A built-in Assistant answers and acts through conversation, switches provider when credits run out, and still works in basic mode with no AI at all.
 
 Most of this is still design. The [implementation snapshot](docs/15-roadmap-and-tasks.md#current-implementation-snapshot) records what exists in source. The [Community and Enterprise track](docs/15-roadmap-and-tasks.md#community-and-enterprise-delivery-track) sets the broader delivery order. The current server still supports one owner; team access and distributed project authority are planned Community work.
 
@@ -66,7 +73,7 @@ Phase 1 builds the foundation. The following implementations are present in sour
 
 Temporal’s open-source server can be self-hosted in production without a paid Temporal licence. The desktop currently embeds its development server; production uses a properly configured self-hosted service or optional Temporal Cloud. See [deployment and licensing](docs/13-tech-stack.md#temporal-production-use-and-licensing).
 
-Not built yet: workspace setup/overview (DIW-112), the rest of the Usage view (period filter, charts and budgets: DIW-507), projects, the board, the Assistant, mobile/web apps, notification routing and delivery, and the Notch. Temporal workflows, code-host connectors and the main `diwan` CLI are scaffold packages; automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
+Not built yet: workspace setup/overview (DIW-112), the rest of the Usage view (period filter, charts and budgets: DIW-507), projects, the board, the Assistant, mobile/web apps, notification routing and delivery, and the Notch. Temporal workflows, code-host connectors and the main `moca` CLI are scaffold packages; automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
 
 ## Quick start (for contributors)
 
@@ -88,11 +95,11 @@ Then read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
 ### More commands
 
 ```sh
-pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
-pnpm --filter @diwan/contracts swift     # build and test the Swift client
-pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
-pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
-pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
+pnpm --filter @repo/contracts openapi   # regenerate openapi.json after changing a schema
+pnpm --filter @repo/contracts swift     # build and test the Swift client
+pnpm --filter @repo/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
+pnpm --filter @repo/tokens swift:test   # test the Swift tokens (macOS)
+pnpm --filter @repo/server db:generate  # write a migration after changing the Drizzle schema
 pnpm check:go                            # the Go node: pinned Go, build for every system, lint, race tests, vulnerabilities
 pnpm proto                               # regenerate the Go, TypeScript, Swift and OpenAPI code from proto/
 pnpm check:proto                         # the schema: lint, breaking changes against main, generated code current
@@ -109,16 +116,16 @@ The same images run CI's Windows jobs on the owner's Mac ([`.github/runners/qemu
 
 ### Run the server yourself
 
-To run the server (`node apps/server/dist/main.js` after `pnpm --filter @diwan/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
+To run the server (`node apps/server/dist/main.js` after `pnpm --filter @repo/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
 
 ```sh
-mkdir -p ~/.config/diwan && (umask 077 && openssl rand -base64 32 > ~/.config/diwan/secret.key)   # 32 random bytes, base64
-export DIWAN_SECRET_KEY_FILE=~/.config/diwan/secret.key
+mkdir -p ~/.config/moca && (umask 077 && openssl rand -base64 32 > ~/.config/moca/secret.key)   # 32 random bytes, base64
+export APP_SECRET_KEY_FILE=~/.config/moca/secret.key
 ```
 
 While no owner exists, the server prints a one-time setup code on stderr; creating the owner from another machine needs it ([14 §3](docs/14-security-and-privacy.md)). `.env.example` lists every variable.
 
-To run server tests against another Postgres, such as the Compose one, set `DIWAN_TEST_DATABASE_URL`; `DIWAN_TEST_LOG=debug` shows the server logs (see `.env.example`). To run the whole control plane on a server, follow [deploy/README.md](deploy/README.md).
+To run server tests against another Postgres, such as the Compose one, set `APP_TEST_DATABASE_URL`; `APP_TEST_LOG=debug` shows the server logs (see `.env.example`). To run the whole control plane on a server, follow [deploy/README.md](deploy/README.md).
 
 ## Documentation map
 
@@ -145,11 +152,11 @@ Start with the vision, then read in order. Every screen and every line of code s
 | 15 | [Roadmap & tasks](docs/15-roadmap-and-tasks.md) | Phases, epics, tasks with acceptance criteria |
 | 16 | [Conventions](docs/16-conventions.md) | Repo layout, code, git, i18n and doc rules |
 | 17 | [First run & project lifecycle](docs/17-first-run-and-project-lifecycle.md) | Owner account, setup checklist, machines, code hosts, creating/importing projects, folder layout |
-| 18 | [Diwan Assistant](docs/18-diwan-assistant.md) | The agent you talk to: tools, routing, fallback, basic mode |
+| 18 | [Moca Studio Assistant](docs/18-assistant.md) | The agent you talk to: tools, routing, fallback, basic mode |
 | 19 | [Voice & UI copy](docs/19-voice-and-copy.md) | How every user-facing string is written in English and Modern Standard Arabic |
 | 20 | [Component coverage](docs/20-component-coverage.md) | Shared library assets versus screen compositions; documentation-derived gaps and evidence |
-| 21 | [Languages & text](docs/21-languages-and-text.md) | Owner-added languages, custom text for any string, preview, publish and Diwan translation (planned) |
-| 22 | [Diwan Notch](docs/22-diwan-notch.md) | Desktop activity surface, timers, progress, attachments and startup |
+| 21 | [Languages & text](docs/21-languages-and-text.md) | Owner-added languages, custom text for any string, preview, publish and Moca Studio translation (planned) |
+| 22 | [Moca Studio Notch](docs/22-notch.md) | Desktop activity surface, timers, progress, attachments and startup |
 | 23 | [Community and Enterprise](docs/23-editions-and-commercial-boundary.md) | Feature allocation, commercial boundary and licence policy |
 | 24 | [Extensions and distributions](docs/24-extensions-and-distributions.md) | Independent Community builds, public APIs, Enterprise modules and offline licensing |
 | — | [Collaboration and project authority](docs/platform/collaboration-and-authority.md) | Team access, nodes, roles and authoritative project changes |
@@ -180,7 +187,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | File | Link |
 |---|---|
 | Design System (library) | [Figma](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) |
-| Diwan Notch | [Figma](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93) |
+| Moca Studio Notch | [Figma](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93) |
 | Desktop App | [Figma](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU) |
 | iOS & iPadOS | [Figma](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) |
 | Android — phone & tablet (on hold, Phase 6) | [Figma](https://www.figma.com/design/djJVhNVMkKRFw7wMwjyLU6) |
@@ -202,9 +209,9 @@ Please don't report vulnerabilities in public issues. Use GitHub's private vulne
 
 ## Licence
 
-Diwan is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Nasr Aldin \<ns@nasraldin.com\> ([nasraldin.com](https://nasraldin.com)); see [NOTICE](NOTICE).
+Moca Studio is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Nasr Aldin \<ns@nasraldin.com\> ([nasraldin.com](https://nasraldin.com)); see [NOTICE](NOTICE).
 
-Diwan follows an open-core model: a complete open-source Community Edition with optional commercial Enterprise extensions. Everything in this repository remains Apache-2.0, including Community contributions and public extension APIs. Enterprise implementation will live in a separate repository under a commercial licence. The [edition boundary](docs/23-editions-and-commercial-boundary.md) is accepted; Enterprise implementation, pricing and contract terms are still future work.
+Moca Studio follows an open-core model: a complete open-source Community Edition with optional commercial Enterprise extensions. Everything in this repository remains Apache-2.0, including Community contributions and public extension APIs. Enterprise implementation will live in a separate repository under a commercial licence. The [edition boundary](docs/23-editions-and-commercial-boundary.md) is accepted; Enterprise implementation, pricing and contract terms are still future work.
 
 ## Approved platform specifications
 

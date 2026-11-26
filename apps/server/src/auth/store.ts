@@ -6,7 +6,7 @@ import {
   type SessionRecord,
   type UpdatePreference,
   type WorkingHours,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { and, asc, count, eq, gt, isNull, lt, lte, type SQL, sql } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";

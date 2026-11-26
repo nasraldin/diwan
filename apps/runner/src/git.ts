@@ -23,7 +23,7 @@ export class UntrustedSandboxError extends WorktreeError {
 
   constructor(path: string, reason: string) {
     super(
-      `Diwan won’t run Git in the sandbox at ${path}: ${reason}. Delete that folder and start the task again. Its branch and commits are kept.`,
+      `Moca Studio won’t run Git in the sandbox at ${path}: ${reason}. Delete that folder and start the task again. Its branch and commits are kept.`,
     );
     this.name = "UntrustedSandboxError";
     this.path = path;
@@ -38,7 +38,7 @@ export class GitFilterError extends WorktreeError {
   constructor(path: string, filter: string, others: number) {
     const more = others > 0 ? ` (and ${String(others)} more)` : "";
     super(
-      `Diwan didn’t save a checkpoint: ${path}${more} uses the Git filter “${filter}”, and the runner doesn’t run Git filters. Commit these changes during the run instead.`,
+      `Moca Studio didn’t save a checkpoint: ${path}${more} uses the Git filter “${filter}”, and the runner doesn’t run Git filters. Commit these changes during the run instead.`,
     );
     this.name = "GitFilterError";
   }
@@ -53,7 +53,7 @@ export class GitSettingsChangedError extends WorktreeError {
 
   constructor(path: string) {
     super(
-      `Diwan stopped this run: the Git settings or attributes of the repository at ${path} changed while the runner was using Git there. Check the repository’s .git/config and .gitattributes files, then start the task again.`,
+      `Moca Studio stopped this run: the Git settings or attributes of the repository at ${path} changed while the runner was using Git there. Check the repository’s .git/config and .gitattributes files, then start the task again.`,
     );
     this.name = "GitSettingsChangedError";
     this.path = path;
@@ -69,7 +69,7 @@ export class UnfinishedSandboxError extends WorktreeError {
 
   constructor(path: string) {
     super(
-      `Diwan didn’t reuse the sandbox at ${path}: an earlier start stopped before Git wrote its files, and the folder now holds files Git has no record of. Move anything you need out of that folder, delete it, and start the task again.`,
+      `Moca Studio didn’t reuse the sandbox at ${path}: an earlier start stopped before Git wrote its files, and the folder now holds files Git has no record of. Move anything you need out of that folder, delete it, and start the task again.`,
     );
     this.name = "UnfinishedSandboxError";
     this.path = path;
@@ -90,8 +90,8 @@ export class GitVersionError extends Error {
   constructor(found: string | null) {
     super(
       found === null
-        ? `Diwan needs Git ${MIN_GIT} or later and couldn’t find a working Git on this machine. Install Git, then start the run again.`
-        : `Diwan needs Git ${MIN_GIT} or later; this machine has ${found}. Update Git, then start the run again.`,
+        ? `Moca Studio needs Git ${MIN_GIT} or later and couldn’t find a working Git on this machine. Install Git, then start the run again.`
+        : `Moca Studio needs Git ${MIN_GIT} or later; this machine has ${found}. Update Git, then start the run again.`,
     );
     this.name = "GitVersionError";
     this.found = found;

@@ -7,7 +7,7 @@
 ```mermaid
 flowchart TB
   subgraph mac["The owner's Mac"]
-    subgraph app["Diwan.app (Electron)"]
+    subgraph app["Moca Studio.app (Electron)"]
       renderer["Renderer<br/>React UI"]
       main["Main process<br/>IPC, session, event stream"]
       cp["Control plane supervisor"]
@@ -15,7 +15,7 @@ flowchart TB
     srv["API server<br/>child Node process, loopback only"]
     pg[("Embedded PostgreSQL")]
     tmp["Temporal dev server"]
-    runner["diwan-runner<br/>its own process"]
+    runner["moca-runner<br/>its own process"]
     agents["Agent CLIs"]
     kc[("macOS Keychain")]
   end
@@ -40,7 +40,7 @@ No Docker, Homebrew or system Node is needed: Node, PostgreSQL and Temporal are 
 flowchart LR
   subgraph host["Homelab or VPS: deploy/docker-compose.yaml"]
     subgraph internal["internal network, no published port"]
-      pg[("postgres<br/>diwan, temporal, temporal_visibility")]
+      pg[("postgres<br/>moca, temporal, temporal_visibility")]
       temporal["temporal"]
     end
     server["Go node<br/>non-root, read-only root filesystem<br/>published on 127.0.0.1:4310"]
@@ -49,7 +49,7 @@ flowchart LR
   end
   ts{{"Tailscale<br/>tailscale serve (https)"}}
   desktop["Desktop app"]
-  runner["diwan-runner on each machine"]
+  runner["moca-runner on each machine"]
 
   server --> pg
   temporal --> pg

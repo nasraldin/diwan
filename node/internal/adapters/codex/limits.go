@@ -8,14 +8,14 @@ import (
 	"time"
 )
 
-// FailureKind is what a Codex failure message means for Diwan.
+// FailureKind is what a Codex failure message means for Moca Studio.
 type FailureKind int
 
 // The kinds of failure.
 const (
 	// FailureOther is any failure that is neither of the two below.
 	FailureOther FailureKind = iota
-	// FailureRateLimited: the account is out of usage for now. The run is cooled down and Diwan
+	// FailureRateLimited: the account is out of usage for now. The run is cooled down and Moca Studio
 	// falls back (docs/06 §6).
 	FailureRateLimited
 	// FailureAuth: Codex can't use the account (not signed in, sign-in expired, a plan without

@@ -61,7 +61,7 @@ export class TemporalComponent implements Component {
       throw new ControlPlaneFailure(
         "binary_missing",
         "temporal",
-        "the Temporal CLI is not in the app (pnpm --filter @diwan/desktop vendor)",
+        "the Temporal CLI is not in the app (pnpm --filter @repo/desktop vendor)",
         { cause: error },
       );
     }

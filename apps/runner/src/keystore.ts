@@ -70,7 +70,7 @@ export class MacKeychain implements KeyStore {
   async set(account: string, value: string): Promise<void> {
     checkAccount(account);
     const target = this.keychain === undefined ? "" : ` "${this.keychain.replaceAll('"', "")}"`;
-    const command = `add-generic-password -U -a "${account}" -s "${this.service}" -l "Diwan runner" -w "${encode(value)}"${target}\n`;
+    const command = `add-generic-password -U -a "${account}" -s "${this.service}" -l "Moca Studio runner" -w "${encode(value)}"${target}\n`;
     const result = await runProgram("security", ["-i"], { input: command });
     if (result.missing) throw new KeyStoreError("The macOS security tool is missing");
     // `security -i` reports a failed command on stderr but still exits 0.
@@ -123,7 +123,7 @@ export class SecretServiceKeychain implements KeyStore {
     checkAccount(account);
     const result = await runProgram(
       "secret-tool",
-      ["store", "--label=Diwan runner", "service", this.service, "account", account],
+      ["store", "--label=Moca Studio runner", "service", this.service, "account", account],
       { input: encode(value) },
     );
     if (result.missing)
@@ -179,9 +179,9 @@ export class FileKeyStore implements KeyStore {
 /** Service names in the keychain. */
 export const KEYCHAIN_SERVICE = {
   /** The runner's own Ed25519 private key. */
-  identity: "dev.diwan.runner",
+  identity: "com.nasraldin.mocastudio.runner",
   /** Provider keys runs need (C3 stores them here; `RunSpec.secrets` names them). */
-  secrets: "dev.diwan.secrets",
+  secrets: "com.nasraldin.mocastudio.secrets",
 } as const;
 
 /** The OS keychain of this platform, or the file store when chosen explicitly. */

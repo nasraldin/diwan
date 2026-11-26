@@ -21,7 +21,7 @@ const tokens = (fill: string) => ({
 
 /** A session whose saved file belongs to place A, and every request it sends. */
 async function setup() {
-  const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
+  const dataDir = await mkdtemp(join(tmpdir(), "moca-session-"));
   const protector = new MemoryKeyProtector();
   const sent: { url: string; body: string }[] = [];
   const session = new OwnerSession({
@@ -57,7 +57,7 @@ describe("OwnerSession places", () => {
     await session.setServer(A.url, A.place);
     expect(session.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
     await session.signOut();
-    // Connections.reset (A1 "I already have a Diwan" / A2 "Use a different server"): no place.
+    // Connections.reset (A1 "I already have a server" / A2 "Use a different server"): no place.
     await session.setServer(null, null);
     sent.length = 0;
     await session.setServer(B.url, B.place);
@@ -105,7 +105,7 @@ describe("OwnerSession places", () => {
 
 describe("OwnerSession place changes during a refresh (S1)", () => {
   it("never lets A's refresh, finishing after a move to B, bring A's credential or tokens to B", async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
+    const dataDir = await mkdtemp(join(tmpdir(), "moca-session-"));
     const protector = new MemoryKeyProtector();
     const sent: { url: string; body: string; authorization: string }[] = [];
     let releaseRefresh: () => void = () => undefined;
@@ -224,7 +224,7 @@ describe("createOwner after a lost answer (S5)", () => {
       >
     > = {},
   ) {
-    const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
+    const dataDir = await mkdtemp(join(tmpdir(), "moca-session-"));
     const paths: string[] = [];
     let creates = 0;
     const session = new OwnerSession({
@@ -364,7 +364,7 @@ describe("createOwner after a lost answer (S5)", () => {
 
 describe("a refresh whose save is still running when the session moves (N1)", () => {
   it("never sends A's access token to B", async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
+    const dataDir = await mkdtemp(join(tmpdir(), "moca-session-"));
     const base = new MemoryKeyProtector();
     let holdSave: Promise<void> | null = null;
     let releaseSave: () => void = () => undefined;
@@ -420,7 +420,7 @@ describe("a refresh whose save is still running when the session moves (N1)", ()
     holdSave = new Promise<void>((resolve) => {
       releaseSave = resolve;
     });
-    const { getOwner } = await import("@diwan/contracts");
+    const { getOwner } = await import("@repo/contracts");
     const calling = session.call(getOwner, {});
     await new Promise((resolve) => setTimeout(resolve, 10));
     const moving = session.setServer(B.url, B.place);
@@ -483,7 +483,7 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
 
   async function make(record: (place: string) => Promise<void>) {
     const session = new OwnerSession({
-      dataDir: await mkdtemp(join(tmpdir(), "diwan-session-")),
+      dataDir: await mkdtemp(join(tmpdir(), "moca-session-")),
       protector: new MemoryKeyProtector(),
       device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
       onChange: () => undefined,
@@ -501,7 +501,7 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
     let allowed = false;
     const checked: string[] = [];
     const session = new OwnerSession({
-      dataDir: await mkdtemp(join(tmpdir(), "diwan-session-")),
+      dataDir: await mkdtemp(join(tmpdir(), "moca-session-")),
       protector: new MemoryKeyProtector(),
       device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
       onChange: () => undefined,
@@ -550,7 +550,7 @@ describe("a 401 whose refresh or retry ends after the session moved (N1)", () =>
    * the request at A that waits for `release()`: the refresh after that 401, or the retried call.
    */
   async function refusedAtA(options: { hold: "refresh" | "retry" | null; refresh?: number }) {
-    const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
+    const dataDir = await mkdtemp(join(tmpdir(), "moca-session-"));
     const protector = new MemoryKeyProtector();
     const states: { status: string; reason?: string | null }[] = [];
     let release: () => void = () => undefined;
@@ -612,7 +612,7 @@ describe("a 401 whose refresh or retry ends after the session moved (N1)", () =>
       ),
     );
     await session.setServer(A.url, A.place);
-    const { getOwner } = await import("@diwan/contracts");
+    const { getOwner } = await import("@repo/contracts");
     return { session, states, release, getOwner, dataDir, protector };
   }
 

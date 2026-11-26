@@ -4,7 +4,7 @@
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#quality-engine). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
 
-Diwan owns QA planning and coordination while using existing test frameworks as execution tools. A person can review an AI-suggested strategy, write manual cases or ask in natural language. Plans must follow actual project requirements; unknown expected behaviour remains a question, not an invented test oracle.
+Moca Studio owns QA planning and coordination while using existing test frameworks as execution tools. A person can review an AI-suggested strategy, write manual cases or ask in natural language. Plans must follow actual project requirements; unknown expected behaviour remains a question, not an invented test oracle.
 
 ## Work and evidence model
 
@@ -22,7 +22,7 @@ Gates bind the exact revision, environment, test selection, evidence and policy 
 
 ## Browser tools
 
-See [browser automation tools](quality-and-environments.md#browser-automation-tools). Playwright and optional ego-lite are tools below Diwan's orchestration layer. Agent browsing does not become a test pass without assertions. Preserve dedicated profiles, controlled takeover, session recovery and permission-checked evidence.
+See [browser automation tools](quality-and-environments.md#browser-automation-tools). Playwright and optional ego-lite are tools below Moca Studio's orchestration layer. Agent browsing does not become a test pass without assertions. Preserve dedicated profiles, controlled takeover, session recovery and permission-checked evidence.
 
 ## Acceptance evidence
 

@@ -1,4 +1,4 @@
-import { CapsuleButton, InlineAlert, PanelHeader } from "@diwan/ui";
+import { CapsuleButton, InlineAlert, PanelHeader } from "@repo/ui";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
@@ -57,7 +57,7 @@ interface PanelContent {
 }
 
 /**
- * The Conversation's inspector panel (“Opened by Diwan”, Figma 49:7805 … 53:18269): the form of
+ * The Conversation's inspector panel (“Opened by Moca Studio”, Figma 49:7805 … 53:18269): the form of
  * the current step, opened beside the chat, with its Prominent action on ⌘↵. The form bodies are
  * the ones the Step-by-step pages use (`forms.tsx`, `variant="panel"`). It has no close button:
  * the step needs the form, and closing it has no defined meaning (an owner question).
@@ -160,7 +160,7 @@ function panelContent(
   const name = state.workspace.name.trim();
   switch (state.step) {
     case "owner": {
-      // As on the Step-by-step page: on this Mac, Continue waits for Diwan to start.
+      // As on the Step-by-step page: on this Mac, Continue waits for Moca Studio to start.
       const { failed, starting } = embeddedWait(state, controlPlane);
       return {
         title: t("firstRun.owner.title"),

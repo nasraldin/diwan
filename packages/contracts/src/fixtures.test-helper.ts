@@ -190,7 +190,7 @@ export const samples = {
   ProjectClone: {
     projectId: id(10),
     runnerId: id(6),
-    path: "~/Diwan/Work/ajrly",
+    path: "~/Moca Studio/Work/ajrly",
     headSha: "da8930a",
     state: "ready",
     lastSyncedAt: at,
@@ -236,7 +236,7 @@ export const samples = {
     id: id(6),
     name: "MacBook",
     os: "macos",
-    homeFolder: "~/Diwan",
+    homeFolder: "~/Moca Studio",
     tools: [
       { name: "claude-code", kind: "agent", version: "2.3.1", signedIn: true, status: "signed_in" },
       { name: "gemini-cli", kind: "agent", version: null, signedIn: false, status: "missing" },

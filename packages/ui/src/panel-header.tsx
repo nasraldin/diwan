@@ -2,7 +2,7 @@ import { cx } from "./cx.js";
 import { GlassIconButton } from "./glass-icon-button.js";
 
 export interface PanelHeaderProps {
-  /** e.g. “Opened by Diwan” (shown upper case in Latin scripts). */
+  /** e.g. “Opened by Moca Studio” (shown upper case in Latin scripts). */
   overline: string;
   title: string;
   description?: string;

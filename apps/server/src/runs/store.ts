@@ -6,7 +6,7 @@ import {
   RunPauseReason,
   RunStage,
   RunState,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";
@@ -157,7 +157,7 @@ export class RunStore {
     const taskKey = values.taskKey ?? `RUN-${String(inserted.number)}`;
     const [row] = await tx
       .update(runs)
-      .set({ taskKey, branch: `diwan/${taskKey}-${values.slug}` })
+      .set({ taskKey, branch: `moca/${taskKey}-${values.slug}` })
       .where(eq(runs.id, values.id))
       .returning();
     if (row === undefined) throw new Error("run update returned nothing");

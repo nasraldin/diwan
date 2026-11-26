@@ -1,9 +1,9 @@
-// Exports every local variable of "Diwan — Design System" (Figma file JxR18l6GTSHFpcfXbFd2I2)
+// Exports every local variable of "Moca Studio — Design System" (Figma file JxR18l6GTSHFpcfXbFd2I2)
 // to the JSON shape stored in figma/variables.json.
 //
 // Run it read-only through the Figma Plugin API (Figma MCP `use_figma`, or a development plugin),
 // then save the returned JSON as packages/tokens/figma/variables.json and run
-// `pnpm --filter @diwan/tokens generate`. See docs/13 §3.
+// `pnpm --filter @repo/tokens generate`. See docs/13 §3.
 //
 // Shape: colours are #RRGGBB or #RRGGBBAA (8-bit, as Figma shows them), numbers are rounded
 // to 4 decimals, aliases are { "alias": "<variable name>" }. Order follows Figma.

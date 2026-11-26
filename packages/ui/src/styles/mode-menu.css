@@ -4,97 +4,97 @@
   display: inline-flex;
 }
 .dw-mode-menu__trigger {
-  --dw-mode-bg: var(--dw-bg-success-subtle);
-  --dw-mode-dot: var(--dw-status-done);
-  --dw-mode-text: var(--dw-text-success);
+  --ds-mode-bg: var(--ds-bg-success-subtle);
+  --ds-mode-dot: var(--ds-status-done);
+  --ds-mode-text: var(--ds-text-success);
 
   display: inline-flex;
   align-items: center;
-  gap: var(--dw-space-6);
+  gap: var(--ds-space-6);
   box-sizing: border-box;
   block-size: 24px;
-  padding: var(--dw-space-4) var(--dw-space-10);
+  padding: var(--ds-space-4) var(--ds-space-10);
   border: 0;
-  border-radius: var(--dw-radius-full);
-  background: var(--dw-mode-bg);
-  color: var(--dw-mode-text);
-  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-strong-ls);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-mode-bg);
+  color: var(--ds-mode-text);
+  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-strong-ls);
   white-space: nowrap;
   cursor: default;
 }
 .dw-mode-menu__trigger:focus-visible {
-  outline: var(--dw-ui-focus-width) solid var(--dw-border-focus);
+  outline: var(--ds-ui-focus-width) solid var(--ds-border-focus);
   outline-offset: 0;
 }
 .dw-mode-menu__trigger:disabled {
   opacity: 0.4;
 }
 .dw-mode-menu [data-mode="notify"] {
-  --dw-mode-bg: var(--dw-bg-accent-subtle);
-  --dw-mode-dot: var(--dw-status-running);
-  --dw-mode-text: var(--dw-text-accent);
+  --ds-mode-bg: var(--ds-bg-accent-subtle);
+  --ds-mode-dot: var(--ds-status-running);
+  --ds-mode-text: var(--ds-text-accent);
 }
 .dw-mode-menu [data-mode="ask"] {
-  --dw-mode-bg: var(--dw-bg-warning-subtle);
-  --dw-mode-dot: var(--dw-status-needs-you);
-  --dw-mode-text: var(--dw-text-warning);
+  --ds-mode-bg: var(--ds-bg-warning-subtle);
+  --ds-mode-dot: var(--ds-status-needs-you);
+  --ds-mode-text: var(--ds-text-warning);
 }
 .dw-mode-menu [data-mode="off"] {
-  --dw-mode-bg: var(--dw-bg-subtle);
-  --dw-mode-dot: var(--dw-status-idle);
-  --dw-mode-text: var(--dw-text-secondary);
+  --ds-mode-bg: var(--ds-bg-subtle);
+  --ds-mode-dot: var(--ds-status-idle);
+  --ds-mode-text: var(--ds-text-secondary);
 }
 .dw-mode-menu__item[data-mode="auto"] {
-  --dw-mode-dot: var(--dw-status-done);
+  --ds-mode-dot: var(--ds-status-done);
 }
 .dw-mode-menu__dot {
   flex-shrink: 0;
   inline-size: 7px;
   block-size: 7px;
-  border-radius: var(--dw-radius-full);
-  background: var(--dw-mode-dot);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-mode-dot);
 }
 .dw-mode-menu__menu {
   position: absolute;
   z-index: 10;
-  inset-block-start: calc(100% + var(--dw-space-4));
+  inset-block-start: calc(100% + var(--ds-space-4));
   inset-inline-end: 0;
   display: flex;
   flex-direction: column;
   min-inline-size: 160px;
-  padding: var(--dw-space-4);
-  border: 1px solid var(--dw-material-hairline);
-  border-radius: var(--dw-radius-lg);
-  background: var(--dw-bg-raised);
-  box-shadow: var(--dw-ui-shadow-lg);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-material-hairline);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-raised);
+  box-shadow: var(--ds-ui-shadow-lg);
 }
 .dw-mode-menu__item {
   display: flex;
   align-items: center;
-  gap: var(--dw-space-8);
-  padding: var(--dw-space-6) var(--dw-space-10);
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-6) var(--ds-space-10);
   border: 0;
-  border-radius: var(--dw-radius-md);
+  border-radius: var(--ds-radius-md);
   background: none;
-  color: var(--dw-text-primary);
-  font: 400 13px / var(--dw-body-s-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-s-ls);
+  color: var(--ds-text-primary);
+  font: 400 13px / var(--ds-body-s-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-s-ls);
   text-align: start;
   cursor: default;
 }
 .dw-mode-menu__item:hover,
 .dw-mode-menu__item:focus-visible {
   outline: none;
-  background: var(--dw-bg-subtle);
+  background: var(--ds-bg-subtle);
 }
 .dw-mode-menu__check {
   margin-inline-start: auto;
-  color: var(--dw-icon-accent);
+  color: var(--ds-icon-accent);
 }
 .dw-mode-menu__separator {
   block-size: 1px;
-  margin: var(--dw-space-4) 0;
+  margin: var(--ds-space-4) 0;
   border: none;
-  background: var(--dw-material-hairline);
+  background: var(--ds-material-hairline);
 }

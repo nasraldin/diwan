@@ -1,4 +1,4 @@
-/* So-far Item (library 50:275): the “Your Diwan so far” rail. */
+/* So-far Item (library 50:275): the “Your Moca Studio so far” rail. */
 .dw-so-far-item {
   display: flex;
   align-items: stretch;
@@ -10,7 +10,7 @@
   flex-direction: column;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--dw-space-4);
+  gap: var(--ds-space-4);
   inline-size: 22px;
 }
 .dw-so-far-item__node {
@@ -21,7 +21,7 @@
   box-sizing: border-box;
   inline-size: 22px;
   block-size: 22px;
-  border: 1.5px dashed var(--dw-border-strong);
+  border: 1.5px dashed var(--ds-border-strong);
   border-radius: 12px;
 }
 .dw-so-far-item__line {
@@ -29,48 +29,48 @@
   inline-size: 2px;
   min-block-size: 32px;
   border-radius: 1px;
-  background: var(--dw-border-default);
+  background: var(--ds-border-default);
 }
 .dw-so-far-item__text {
   display: flex;
   flex-direction: column;
-  gap: var(--dw-space-2);
+  gap: var(--ds-space-2);
   min-inline-size: 0;
-  padding-block-end: var(--dw-space-20);
+  padding-block-end: var(--ds-space-20);
 }
 .dw-so-far-item__label {
-  color: var(--dw-text-tertiary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-tertiary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
 }
 .dw-so-far-item__value {
-  color: var(--dw-text-primary);
-  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-m-strong-ls);
+  color: var(--ds-text-primary);
+  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-m-strong-ls);
 }
 .dw-so-far-item[data-state="upcoming"] .dw-so-far-item__value {
-  color: var(--dw-text-tertiary);
+  color: var(--ds-text-tertiary);
   font-weight: 400;
-  line-height: var(--dw-body-m-lh);
-  letter-spacing: var(--dw-body-m-ls);
+  line-height: var(--ds-body-m-lh);
+  letter-spacing: var(--ds-body-m-ls);
 }
 .dw-so-far-item[data-state="done"] .dw-so-far-item__node {
   border: 0;
-  background: var(--dw-status-done);
-  color: var(--dw-icon-on-accent);
+  background: var(--ds-status-done);
+  color: var(--ds-icon-on-accent);
 }
 .dw-so-far-item[data-state="done"] .dw-so-far-item__line {
-  background: var(--dw-status-done);
+  background: var(--ds-status-done);
   opacity: 0.35;
 }
 .dw-so-far-item[data-state="current"] .dw-so-far-item__node {
-  border: 1.5px solid var(--dw-border-accent);
-  background: var(--dw-bg-accent-subtle);
+  border: 1.5px solid var(--ds-border-accent);
+  background: var(--ds-bg-accent-subtle);
 }
 .dw-so-far-item[data-state="current"] .dw-so-far-item__node::after {
   content: "";
   inline-size: 8px;
   block-size: 8px;
-  border-radius: var(--dw-radius-full);
-  background: var(--dw-bg-accent);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-bg-accent);
 }

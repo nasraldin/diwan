@@ -1,4 +1,4 @@
-import type { DomainEvent, Run, Runner } from "@diwan/contracts";
+import type { DomainEvent, Run, Runner } from "@repo/contracts";
 import { useCallback, useEffect, useState } from "react";
 
 import type {
@@ -23,7 +23,7 @@ import { UsageView } from "./usage-view.js";
 const systemTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /**
- * What the window shows, decided once the place Diwan runs, the API and the session are known:
+ * What the window shows, decided once the place Moca Studio runs, the API and the session are known:
  * - first run (S12) while there is no owner, or the owner has no workspace yet (resumes at B2);
  * - Sign in when the owner exists and this Mac is signed out;
  * - the shell otherwise.

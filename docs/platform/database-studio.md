@@ -12,7 +12,7 @@ Present discovered candidates with environment-unconfirmed status. Register auth
 
 ## Workspace and providers
 
-Start with PostgreSQL and read-only/snapshot SQLite inspection. SQLite here is a user's project database, not Diwan's operational store. Stage MySQL/MariaDB, MongoDB and Redis through driver conformance; additional SQL/analytical/graph/search providers follow demand. Different engines declare different query/introspection/write capabilities.
+Start with PostgreSQL and read-only/snapshot SQLite inspection. SQLite here is a user's project database, not Moca Studio's operational store. Stage MySQL/MariaDB, MongoDB and Redis through driver conformance; additional SQL/analytical/graph/search providers follow demand. Different engines declare different query/introspection/write capabilities.
 
 Provide navigator, virtualised/paginated grids, Monaco query editor, cancellation/timeouts, schema/index inspection, query history and ER diagrams. Declare foreign keys separately from inferred document references. Apply database-level read-only roles/session restrictions plus resource limits; a SELECT prefix is not sufficient safety. Mask or omit data the task/model does not need.
 

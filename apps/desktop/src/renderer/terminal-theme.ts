@@ -1,4 +1,4 @@
-import type { ColorName } from "@diwan/tokens";
+import type { ColorName } from "@repo/tokens";
 import type { ITheme } from "@xterm/xterm";
 
 /** A colour of the xterm.js theme. */
@@ -6,7 +6,7 @@ type Part = Exclude<keyof ITheme, "extendedAnsi">;
 
 /**
  * The terminal's colours, each a theme token (library Terminal part `86:1064`): the surface, the
- * text, and the styles the transcript writes. The header, border and dot are CSS in `@diwan/ui`.
+ * text, and the styles the transcript writes. The header, border and dot are CSS in `@repo/ui`.
  */
 export const TERMINAL_COLOURS = {
   background: "bg/surface",
@@ -43,9 +43,9 @@ const UNUSED = [
 /** Parts of the terminal that text is drawn on; a missing one is left to xterm.js, never painted in the text colour. */
 const SURFACES: ReadonlySet<Part> = new Set<Part>(["background", "cursor", "selectionBackground"]);
 
-/** A colour token's CSS custom property: `bg/surface` is `--dw-bg-surface`. */
+/** A colour token's CSS custom property: `bg/surface` is `--ds-bg-surface`. */
 export function tokenProperty(name: ColorName): string {
-  return `--dw-${name.replaceAll("/", "-")}`;
+  return `--ds-${name.replaceAll("/", "-")}`;
 }
 
 /**

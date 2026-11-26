@@ -22,12 +22,12 @@ describe("A1 Welcome", () => {
     expect(otherLocale("en")).toBe("ar");
     expect(otherLocale("ar")).toBe("en");
     const en = render(Welcome, props("conversation"));
-    expect(en).toContain("Hi, I’m Diwan.");
+    expect(en).toContain("Hi, I’m Moca Studio.");
     expect(en).toContain('lang="ar"');
     expect(en).toContain("تحدث معي بالعربية");
-    expect(en).toContain("I already have a Diwan");
+    expect(en).toContain("I already have a server");
     const ar = render(Welcome, props("conversation"), "ar");
-    expect(ar).toContain("مرحبًا، أنا ديوان.");
+    expect(ar).toContain("مرحبًا، أنا موكا استوديو.");
     expect(ar).toContain("Talk to me in English");
   });
 
@@ -46,7 +46,7 @@ describe("A1 Welcome", () => {
     expect(html).toContain("English");
     expect(html).toContain("العربية");
     expect(html).toContain("Get started");
-    expect(html).toContain("Diwan · Private · Runs on your machines");
+    expect(html).toContain("Moca Studio · Private · Runs on your machines");
   });
 });
 

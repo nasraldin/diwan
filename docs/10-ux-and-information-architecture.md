@@ -36,7 +36,7 @@
 │  ■ Ajrly  •2 │                                          │                │
 │  ■ Auvra     │                                          │                │
 │ HOME         │                                          │                │
-│  ■ Diwan  •1 │                                          │                │
+│  ■ Moca Studio  •1 │                                          │                │
 │ ──────────── │                                          │                │
 │ Runners ●●○  │                                          │                │
 └──────────────┴──────────────────────────────────────────┴────────────────┘
@@ -44,7 +44,7 @@
 
 - **Five top-level views only**: Home, Board, Agents, Usage, Settings. The Library (FR-95, planned) adds a sixth after Usage; everything else added since lives in a tab or a panel (see *Project and Agents tabs* below), not in the sidebar. Inbox lives in the right panel (desktop/web) and as a tab on iOS.
 - Sidebar lists workspaces → projects with running-count dots; selecting a **workspace** opens its Overview (S14), selecting a **project** scopes Board/Agents/Usage.
-- Top bar carries **✦ Ask Diwan** (⌘J) which opens the Assistant panel (S16); it shares the right panel with Notifications as tabs.
+- Top bar carries **✦ Ask Moca Studio** (⌘J) which opens the Assistant panel (S16); it shares the right panel with Notifications as tabs.
 - In Arabic the whole frame mirrors: sidebar on the right, panel on the left.
 - *Proposed 16 November 2026, not approved:* the top bar gains a notifications button and a side workspace button; the end-side panel is resizable; and a side workspace shows tools and the workspace's own views in tabs beside or under the page ([shell panels](platform/shell-panels.md), FR-110).
 
@@ -86,7 +86,7 @@ The sidebar keeps its items: Home, Board, Agents, Usage, Library, Settings. The 
 | S13 | iOS system surfaces | — | — | Live Activity, widgets, push | [S13](screens/S13-ios-system.md) |
 | S14 | Workspace overview (checklist → dashboard) | ✅ | ✅ | ✅ (read + pair) | [S14](screens/S14-workspace-overview.md) |
 | S15 | New project wizard | ✅ | ✅ | — | [S15](screens/S15-new-project.md) |
-| S16 | Diwan Assistant | ✅ panel | ✅ | ✅ full screen | [S16](screens/S16-assistant.md) |
+| S16 | Moca Studio Assistant | ✅ panel | ✅ | ✅ full screen | [S16](screens/S16-assistant.md) |
 | S17 | Languages & text (planned) | ✅ | ✅ | subset | [S17](screens/S17-languages.md) |
 | S18 | Library (planned) | ✅ | not specified | not specified | [S18](screens/S18-library.md) |
 | S19 | Project security (planned) | ✅ | not specified | not specified | [S19](screens/S19-project-security.md) |
@@ -102,14 +102,14 @@ The sidebar keeps its items: Home, Board, Agents, Usage, Library, Settings. The 
 ### F0 · First run
 A1 language → A2 this Mac → B1 owner account + Touch ID → B2 about you → B3 workspace *Home* (Balanced) → S14 checklist → C1 scan finds Claude Code signed in → **Assistant wakes up** → C3/C4 (connect GitHub) → C5 "Create a private GitHub project called Ajrly, Next.js" said to the Assistant → S15 filled → D7 review → Create → provisioning ✓ → Board "Describe what you want to build first". Full rules: [17](17-first-run-and-project-lifecycle.md).
 
-### F7 · Ask Diwan
+### F7 · Ask Moca Studio
 ⌘J → "Why is AJR-142 blocked?" → answer with source chips → "Give it to Codex" → confirmation card → Confirm → task reassigned; later "answered by Codex · Claude back at 14:00" when Claude is cooling.
 
 ### F1 · From idea to running tasks
 ⌘K *Plan a feature…* (the palette's new-item action for features) → write the feature → **Plan this** → S11 proposal (six tasks with dependencies and criteria; five meet the Definition of Ready) → *Accept all* → five items in Ready, one in Backlog → dispatcher starts the 2 with no dependencies → Home shows them under *Running now*.
 
 ### F2 · Agent asks a question (away from desk)
-Push "Builder asks: soft-delete or hard-delete?" → long-press → reply "Soft delete" → run resumes → Inbox item marked answered on all devices (open Diwan: the item says it was answered from the notification, and the run's timeline shows the answer).
+Push "Builder asks: soft-delete or hard-delete?" → long-press → reply "Soft delete" → run resumes → Inbox item marked answered on all devices (open Moca Studio: the item says it was answered from the notification, and the run's timeline shows the answer).
 
 ### F3 · Approve a merge from the phone
 Push "Approve: merge PR #48 into main" → tap → S05 sheet (evidence: CI ✓, review ✓, 5/5 criteria, +184 −32, $1.84) → Approve → Face ID → "Merged" toast → task moves to Done.
@@ -118,7 +118,7 @@ Push "Approve: merge PR #48 into main" → tap → S05 sheet (evidence: CI ✓, 
 Info notification "Claude limit reached — Codex took over AJR-142" → task card shows agent chip change and handoff marker → Usage shows Claude *Cooling until 14:00* → at 14:00 account returns to Active.
 
 ### F5 · Tighten autonomy
-Settings → Policies → `deps.add` → change Ask→Auto for project *Diwan* only → Explain shows effective value and scope → audit entry → (optional) `policy test` preview before saving.
+Settings → Policies → `deps.add` → change Ask→Auto for project *Moca Studio* only → Explain shows effective value and scope → audit entry → (optional) `policy test` preview before saving.
 
 ### F6 · Pause everything
 Top-bar **Pause** (or iOS widget) → confirm → all runs pause within 10 s → amber banner on every client → **Resume**.

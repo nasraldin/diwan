@@ -1,8 +1,8 @@
 {
-  "name": "@diwan/eslint-config",
+  "name": "@repo/eslint-config",
   "version": "0.0.0",
   "private": true,
-  "description": "Shared ESLint flat config for every Diwan workspace.",
+  "description": "Shared ESLint flat config for every Moca Studio workspace.",
   "license": "Apache-2.0",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",

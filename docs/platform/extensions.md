@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Diwan should have a professional extension system: people install skills, connectors and plugins that others have published, the community builds and shares its own, and later Diwan can host a store. **Diwan does not invent a format or a marketplace.** Thousands of skills, tool servers and plugins already exist in the formats the main coding agents use. Diwan reads those formats, connects to the places they are already published, and adds what a supervisor of several agents needs on top: one install that reaches every agent, a review before anything is trusted, and policy over what each extension may do.
+Moca Studio should have a professional extension system: people install skills, connectors and plugins that others have published, the community builds and shares its own, and later Moca Studio can host a store. **Moca Studio does not invent a format or a marketplace.** Thousands of skills, tool servers and plugins already exist in the formats the main coding agents use. Moca Studio reads those formats, connects to the places they are already published, and adds what a supervisor of several agents needs on top: one install that reaches every agent, a review before anything is trusted, and policy over what each extension may do.
 
 ## What exists today
 
@@ -16,11 +16,11 @@ Diwan should have a professional extension system: people install skills, connec
 | Skills in the `SKILL.md` format; tool servers as Model Context Protocol (MCP) configuration | Specified: these are already the registry's formats |
 | Importing from a Git repository or folder; syncing a project's own skill files | Specified in one line; no flow |
 | Marketplaces, discovery, plugins as bundles, updates, publishing | Not specified |
-| A review before adoption | Specified for skills used to build Diwan ([AI skills](../engineering/ai-skills.md)); proposed for the product in [Settings](settings.md#skills-and-connections) |
+| A review before adoption | Specified for skills used to build Moca Studio ([AI skills](../engineering/ai-skills.md)); proposed for the product in [Settings](settings.md#skills-and-connections) |
 
-## The standards Diwan adopts
+## The standards Moca Studio adopts
 
-| Kind | What it is | Format Diwan reads | Where they are published |
+| Kind | What it is | Format Moca Studio reads | Where they are published |
 |---|---|---|---|
 | **Skill** | Instructions and files an agent loads when a task calls for them | A folder with a `SKILL.md` (name and description in its header) and optional files | Git repositories; plugin marketplaces |
 | **Connector** | A tool server that gives agents tools and data from another system | A Model Context Protocol server: a local command or a remote address, with its authorisation | MCP server registries; vendor directories; Git repositories |
@@ -28,27 +28,27 @@ Diwan should have a professional extension system: people install skills, connec
 | **Rule** | Always-on instructions | Markdown, as `AGENTS.md` and its equivalents | Repositories |
 | **Plugin** | A bundle of the above, installed and updated as one | A folder with a manifest that lists what it contains | Plugin marketplaces: a Git repository with an index file listing plugins and where each lives |
 
-These are the formats in common use by the agents Diwan runs. **Formats and index files change**, and this document was written without access to the vendors' current documentation, so DIW-806 confirms each one against its published specification, records the versions supported, and is the only place a format detail is fixed.
+These are the formats in common use by the agents Moca Studio runs. **Formats and index files change**, and this document was written without access to the vendors' current documentation, so DIW-806 confirms each one against its published specification, records the versions supported, and is the only place a format detail is fixed.
 
 Rules that follow from adopting, not inventing:
 
-- **Read what exists, unchanged.** An extension written for one agent installs in Diwan without being repackaged. Diwan's own additions (scope, targets, policy) live beside it, never inside it.
-- **Write what exists.** An extension authored in Diwan is saved in the standard format, so it can be published to any existing marketplace and used outside Diwan.
+- **Read what exists, unchanged.** An extension written for one agent installs in Moca Studio without being repackaged. Moca Studio's own additions (scope, targets, policy) live beside it, never inside it.
+- **Write what exists.** An extension authored in Moca Studio is saved in the standard format, so it can be published to any existing marketplace and used outside Moca Studio.
 - **Compile, not fork.** One installed extension reaches every agent through the compilation step [09 §3](../09-skills-and-plugins.md#3-compilation-per-adapter) already specifies. Where an agent cannot use a kind, the extension is marked unavailable for that agent; it is not silently dropped.
-- **No lock-in.** Nothing here needs a Diwan account or a Diwan-hosted service.
+- **No lock-in.** Nothing here needs a Moca Studio account or a Moca Studio-hosted service.
 
 ## Marketplaces
 
-A **source** is a place Diwan can list extensions from. The owner adds sources; Diwan ships with none that contact a network without the owner's choice.
+A **source** is a place Moca Studio can list extensions from. The owner adds sources; Moca Studio ships with none that contact a network without the owner's choice.
 
 | Source | What it is | State |
 |---|---|---|
-| Built-in | The skills and tools that ship with Diwan ([09 §4–§5](../09-skills-and-plugins.md#4-built-in-diwan-skills)) | Specified |
+| Built-in | The skills and tools that ship with Moca Studio ([09 §4–§5](../09-skills-and-plugins.md#4-built-in-moca-studio-skills)) | Specified |
 | A folder or archive | For offline and air-gapped use | First delivery |
 | A Git repository | One extension, or a marketplace index listing many | First delivery |
 | An existing marketplace | The public plugin marketplaces and tool-server registries that agents' vendors and the community run, added by address | First delivery, for the formats DIW-806 confirms |
 | A team source | A private Git repository an organisation keeps | Same mechanism as any Git source |
-| **Diwan's own store** | A public index that Diwan hosts | **Later**: an optional source like any other, never required, and a separate decision about hosting and moderation |
+| **Moca Studio's own store** | A public index that Moca Studio hosts | **Later**: an optional source like any other, never required, and a separate decision about hosting and moderation |
 
 - **Discover** lists what a source offers, with search, categories and filters. Counts such as installs or ratings are shown only when the source provides them, labelled as the source's own figures.
 - A source can be removed; what was installed from it stays, pinned, and is marked as no longer tracked.
@@ -63,10 +63,10 @@ Every installation passes the same four steps, whatever the source.
 3. **Approve.** The owner chooses the scope (global, workspace, project, agent) and the agents it targets. Installing is a policy-checked action, `extension.install`, default Ask.
 4. **Pin** to the digest of what was shown. What runs is what was reviewed.
 
-- **Updates are new reviews.** Diwan shows what changed between the pinned and the new revision and asks again. Nothing updates itself.
-- **Trust levels** are facts, not badges: *built-in*, *from a source you added*, *authored here*. Diwan does not vouch for third-party extensions and says so.
+- **Updates are new reviews.** Moca Studio shows what changed between the pinned and the new revision and asks again. Nothing updates itself.
+- **Trust levels** are facts, not badges: *built-in*, *from a source you added*, *authored here*. Moca Studio does not vouch for third-party extensions and says so.
 - **An extension that loads its instructions from the network at run time** cannot be reviewed and is refused.
-- **Removed or changed upstream.** If a pinned revision disappears or its source marks it withdrawn, Diwan warns and keeps the installed copy until the owner decides.
+- **Removed or changed upstream.** If a pinned revision disappears or its source marks it withdrawn, Moca Studio warns and keeps the installed copy until the owner decides.
 
 ## Permissions
 
@@ -76,20 +76,20 @@ An extension gets no power by being installed.
 - **Skills, rules and commands** are text for a model. They cannot grant a permission; anything they lead an agent to do still passes policy.
 - **Scripts** inside a skill run only as an agent's own command would: in the run's sandbox, under the runner's command and path rules (DIW-402).
 - **Lockdown** turns every connector off ([Settings](settings.md#autonomy-and-policy-lockdown)).
-- Extension content is untrusted input throughout: it can carry prompt injection, and it never changes an agent's rules or permissions ([secure development §3](../engineering/secure-development.md#3-agents-that-work-here-and-agents-diwan-runs)).
+- Extension content is untrusted input throughout: it can carry prompt injection, and it never changes an agent's rules or permissions ([secure development §3](../engineering/secure-development.md#3-agents-that-work-here-and-agents-moca-studio-runs)).
 
 ## Building and publishing
 
-- **Create** a skill, command or rule in Diwan from a template, with a validator for the format and a test run against a chosen agent.
+- **Create** a skill, command or rule in Moca Studio from a template, with a validator for the format and a test run against a chosen agent.
 - **Package** several into a plugin with its manifest.
-- **Export** as a folder or archive in the standard format, or **publish** by pushing to a Git repository the owner controls, with a marketplace index entry generated for it. Publishing to a third party's marketplace follows that marketplace's own process; Diwan prepares the files.
+- **Export** as a folder or archive in the standard format, or **publish** by pushing to a Git repository the owner controls, with a marketplace index entry generated for it. Publishing to a third party's marketplace follows that marketplace's own process; Moca Studio prepares the files.
 - **Version** with semantic versions; a run records the version of every extension it used, as [09 §2](../09-skills-and-plugins.md#2-registry) already requires.
 
 ## From a marketplace to a run
 
 ```mermaid
 flowchart LR
-  sources["Sources<br/>folder · Git · existing marketplaces<br/>later: Diwan's store"]
+  sources["Sources<br/>folder · Git · existing marketplaces<br/>later: Moca Studio's store"]
   discover["Discover<br/>search, categories"]
   stage["Fetch to staging<br/>nothing runs"]
   review["Review<br/>contents, scripts, tools,<br/>access, licence, revision"]
@@ -98,7 +98,7 @@ flowchart LR
   compile["Compile per agent<br/>at run start"]
   agent["Agent in its sandbox"]
   toolpolicy["Policy engine<br/>each connector tool:<br/>risk and mode"]
-  author["Authored in Diwan<br/>validate, test"]
+  author["Authored in Moca Studio<br/>validate, test"]
   publish["Export or publish<br/>standard format"]
 
   sources --> discover
@@ -125,7 +125,7 @@ Everything dashed is specified and not built.
 |---|---|
 | A source cannot be reached | Its listing shows the last copy with its time; installed extensions are unaffected |
 | The fetched content does not match the listing | The install stops and says so |
-| A format Diwan does not support, or a newer version of one | Refused, with the format and version named |
+| A format Moca Studio does not support, or a newer version of one | Refused, with the format and version named |
 | An agent cannot use a kind | Shown as unavailable for that agent; other agents still receive it |
 | A connector fails to start or needs sign-in | Its state says so; the run continues without it and the Timeline records that |
 | An update is declined | The pinned version stays in use |
@@ -137,16 +137,16 @@ Everything dashed is specified and not built.
 - Installed content that differs from what was shown is refused (a test swaps the content between review and install).
 - No script from an extension runs before approval.
 - A connector's tool is refused when its mode is Off, and asks when it is Ask; its credentials never appear in a model's input or a log.
-- An extension authored in Diwan exports to a folder that the reference agent loads without Diwan.
+- An extension authored in Moca Studio exports to a folder that the reference agent loads without Moca Studio.
 - Everything works with the network disabled, from a folder source.
 - English and Arabic, light and dark; extension names and descriptions in either script keep their direction.
 
 ## Open decisions
 
 1. **Which marketplaces are suggested** when the owner opens Discover for the first time. Proposed: none are contacted until chosen; a short list of well-known ones is offered to add.
-2. **Diwan's own store.** Proposed: later, after the install and publish flows are in use; it needs its own decision on hosting, moderation and who may publish.
+2. **Moca Studio's own store.** Proposed: later, after the install and publish flows are in use; it needs its own decision on hosting, moderation and who may publish.
 3. **Automatic checks during review** (for example flagging a script that reaches the network). Proposed: yes, as hints beside the contents; they never replace showing the contents.
 
 ## Out of scope
 
-Paid extensions and revenue sharing. Extensions that change Diwan's own interface or server (that is the public extension API, [24](../24-extensions-and-distributions.md), P40). Reviewing third-party extensions on the owner's behalf.
+Paid extensions and revenue sharing. Extensions that change Moca Studio's own interface or server (that is the public extension API, [24](../24-extensions-and-distributions.md), P40). Reviewing third-party extensions on the owner's behalf.

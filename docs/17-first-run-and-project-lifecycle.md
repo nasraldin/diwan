@@ -2,7 +2,7 @@
 
 > **Scope:** A1–B3 and the single-owner account describe the current foundation flow. The adopted product also includes Community teams and distributed project authority ([ADR-0016](adr/0016-community-and-enterprise.md)). Those onboarding paths need new designs; the existing wizard does not create team membership or Enterprise configuration.
 
-How Diwan goes from a fresh install to agents working on a real repository — and how Diwan **owns** each project's repository, clones and folders from then on.
+How Moca Studio goes from a fresh install to agents working on a real repository — and how Moca Studio **owns** each project's repository, clones and folders from then on.
 
 Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](screens/S14-workspace-overview.md) · [S15 New project wizard](screens/S15-new-project.md) · [S16 Assistant](screens/S16-assistant.md).
 
@@ -15,7 +15,7 @@ Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](
 | L1 | **Forms first, Assistant joins when it can.** Setup always works with zero AI; the Assistant appears as soon as an agent is usable and fills the same forms. |
 | L2 | **Security steps never go through AI.** Owner account, passwords, passkeys, tokens and secrets are entered in plain forms only. |
 | L3 | **Wizard ends inside the product.** Only what is needed to create the owner and first workspace is a wizard; everything else is a resumable checklist in the workspace. |
-| L4 | **Diwan owns the project lifecycle.** It creates or imports the repository, configures it, clones it to every machine that needs it and manages branches, PRs/MRs and merges. |
+| L4 | **Moca Studio owns the project lifecycle.** It creates or imports the repository, configures it, clones it to every machine that needs it and manages branches, PRs/MRs and merges. |
 | L5 | **Your main clone is yours.** Agents never write to it; they work in per-task sandboxes (worktrees). |
 | L6 | **Show what will happen before it happens.** Every provisioning step is listed on a Review screen and then executed visibly, step by step, retryable. |
 
@@ -23,7 +23,7 @@ Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](
 
 ```mermaid
 flowchart LR
-  A1[A1 Welcome<br/>language] --> A2[A2 Where Diwan runs<br/>this Mac / server]
+  A1[A1 Welcome<br/>language] --> A2[A2 Where Moca Studio runs<br/>this Mac / server]
   A2 --> B1[B1 Owner account]
   B1 --> B2[B2 About you]
   B2 --> B3[B3 First workspace]
@@ -44,16 +44,16 @@ flowchart LR
 - Logo, tagline, language choice **English / العربية** (applies instantly, stored per device).
 - Theme follows the system; changeable later.
 
-### A2 · Where should Diwan run?
+### A2 · Where should Moca Studio run?
 | Option | What happens |
 |---|---|
-| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never runs one), the desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Diwan`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
-| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). A1 *I already have a Diwan* starts here. The choice is remembered on this Mac (`preferences.json`) and is not changed from first run once an owner is signed in (moving is §10). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
+| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never runs one), the desktop app starts an **embedded control plane** (server + Postgres + Temporal in managed processes, data in `~/Library/Application Support/Moca Studio`; [03 §2.7a](03-architecture.md)). Nothing to install: no Docker, Homebrew or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**; it fills in the setup code itself, so the owner never types it here. |
+| **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Moca Studio checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Moca Studio server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). A1 *I already have a server* starts here. The choice is remembered on this Mac (`preferences.json`) and is not changed from first run once an owner is signed in (moving is §10). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
 
-Data folder on the Mac, and on Linux `$XDG_CONFIG_HOME/Diwan` (by default `~/.config/Diwan`) with the same layout (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`). On Linux the secret key is protected by the desktop's Secret Service keyring (GNOME Keyring, KWallet) through Electron's `safeStorage`; with no keyring, or a refused one, the control plane fails closed (`secret_key_unavailable`) and never falls back to a plain-text key:
+Data folder on the Mac, and on Linux `$XDG_CONFIG_HOME/Moca Studio` (by default `~/.config/Moca Studio`) with the same layout (`APP_DATA_DIR` overrides it; runs from source use `Moca Studio Dev`). On Linux the secret key is protected by the desktop's Secret Service keyring (GNOME Keyring, KWallet) through Electron's `safeStorage`; with no keyring, or a refused one, the control plane fails closed (`secret_key_unavailable`) and never falls back to a plain-text key:
 
 ```
-~/Library/Application Support/Diwan/      # 0700
+~/Library/Application Support/Moca Studio/      # 0700
 ├─ control-plane/
 │  ├─ postgres/            # PGDATA
 │  ├─ temporal/temporal.db # workflow state
@@ -64,7 +64,7 @@ Data folder on the Mac, and on Linux `$XDG_CONFIG_HOME/Diwan` (by default `~/.co
 └─ logs/                   # control-plane, postgres, temporal, server (10 MB × 4 each)
 ```
 
-Moving later from Mac to server: **Settings → Diwan server → Move to server** exports the database and re-points runners (see §10).
+Moving later from Mac to server: **Settings → Moca Studio server → Move to server** exports the database and re-points runners (see §10).
 
 ## 4. Part B · Owner
 
@@ -79,7 +79,7 @@ Moving later from Mac to server: **Settings → Diwan server → Move to server*
 | Recovery codes | 10 single-use codes, shown once, download/print |
 | 2FA (TOTP) | Optional at setup; required to sign in from a new device if enabled |
 
-Only **one owner** exists per Diwan server. There is no sign-up after that.
+Only **one owner** exists per Moca Studio server. There is no sign-up after that.
 
 ### B2 · About you
 Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or Mon–Fri selectable) → quiet hours default = outside working hours · update preference (*Only what needs me* / *Balanced* / *Everything*) → initial notification routing preset.
@@ -93,7 +93,7 @@ On **Create**, the user lands on the workspace **Overview** (S14) with the setup
 - **B1c** when the codes were never confirmed saved: they were shown once and are not shown again, so **new codes replace them** (`regenerateRecoveryCodes`) and the old ones stop working. Adding a passkey or new codes needs a recent sign-in (14 §3); after a longer pause the owner types the password again in the step.
 - **B2** otherwise.
 - **How the record is kept.** Before the owner creation is sent, this Mac writes a *creating* intent for the place; once the server answers 201 it replaces it with the record (codes shown, not yet saved) before the page hears of success (fsync + rename). A definite refusal removes the intent; no answer keeps it. A resume that finds the intent treats the owner as this Mac's: sign in, then B1b/B1c with new codes. A record that cannot be written fails the step visibly instead of going on without it.
-- **No record on this Mac for that Diwan** (the owner was created on another device, or on this Mac before it kept progress): first run goes on at **B2** after sign-in and says the recovery codes were set up on the other device. Codes are **never** replaced then: they may be saved there. Touch ID can be added later.
+- **No record on this Mac for that Moca Studio** (the owner was created on another device, or on this Mac before it kept progress): first run goes on at **B2** after sign-in and says the recovery codes were set up on the other device. Codes are **never** replaced then: they may be saved there. Touch ID can be added later.
 - **Creating the owner when one already exists.** Only when this window's own earlier create went unanswered (timeout, network: the server may have made the owner) does the same password sign in and new codes replace the ones never shown. Any other `owner_exists` (an owner made elsewhere) is left alone: the owner signs in, codes unchanged.
 
 **Session ending during first run.** If the session ends after the owner exists (the idle lock, or the device revoked from another device), Sign in covers the flow as a modal dialog: the flow underneath is inert (no focus, no screen reader, no keys), focus moves into the dialog and comes back after. Signing in lifts it and first run goes on at the same step.
@@ -104,12 +104,12 @@ The conversation says only what this window knows: it greets the owner back and 
 
 | Item | Completes when | Unlocks |
 |---|---|---|
-| **C1 · This machine** | Runner registered, tool scan done, **Diwan home folder** chosen | C2, C3, Assistant (if an agent is signed in) |
+| **C1 · This machine** | Runner registered, tool scan done, **Moca Studio home folder** chosen | C2, C3, Assistant (if an agent is signed in) |
 | **C2 · Machines** | ≥ 1 machine assigned to this workspace | — |
 | **C3 · Agent accounts** | ≥ 1 provider account Active | Assistant (if not already) |
 | **C4 · Code hosts** | ≥ 1 host connected **or** Local only chosen; workspace defaults set | C5 |
 | **C5 · First project** | Project provisioned | "Plan your first feature" |
-| **C6 · Take Diwan with you** | Optional: iPhone paired / Telegram linked | — |
+| **C6 · Take Moca Studio with you** | Optional: iPhone paired / Telegram linked | — |
 
 Rules: items can be skipped and resumed; the checklist persists per workspace; when done it collapses to "Setup complete ✓" and the Overview becomes the workspace dashboard. A second workspace reuses machines, accounts and hosts (shown pre-ticked).
 
@@ -126,15 +126,15 @@ The runner detects and reports:
 | GitHub CLI / glab | optional helpers | info |
 | Package managers | node, pnpm, python (`python3`, then `python`), dotnet, swift | info (used for templates) |
 
-Each row is a `RunnerTool` (`name`, `kind`, `version`, `signedIn`, `status`: `signed_in` · `signed_out` · `ready` · `outdated` · `missing`, [04](04-domain-model.md)). Probes run in parallel without stdin, 10 s each; a probe that fails or hangs counts as missing or signed out, never as a failed scan. Sign-in probes keep only yes or no: the account names and emails the CLIs print are dropped. The scan only reports; the runner also checks Git itself before every run starts and refuses a run on Git older than 2.41 (`git_unsupported`, «That machine needs Git 2.41 or later. Update Git there, then start the run again.») before it creates anything. On macOS, `/usr/bin/git`, `swift` and `python3` are stubs that open the developer-tools install dialog, so the scan asks `xcode-select -p` first and counts them as missing without one. `diwan-runner scan` prints the same table on the machine.
+Each row is a `RunnerTool` (`name`, `kind`, `version`, `signedIn`, `status`: `signed_in` · `signed_out` · `ready` · `outdated` · `missing`, [04](04-domain-model.md)). Probes run in parallel without stdin, 10 s each; a probe that fails or hangs counts as missing or signed out, never as a failed scan. Sign-in probes keep only yes or no: the account names and emails the CLIs print are dropped. The scan only reports; the runner also checks Git itself before every run starts and refuses a run on Git older than 2.41 (`git_unsupported`, «That machine needs Git 2.41 or later. Update Git there, then start the run again.») before it creates anything. On macOS, `/usr/bin/git`, `swift` and `python3` are stubs that open the developer-tools install dialog, so the scan asks `xcode-select -p` first and counts them as missing without one. `moca-runner scan` prints the same table on the machine.
 
-**A detected, signed-in agent CLI can be used immediately** by the Assistant through the runner, before any account is added in C3 (it appears as an implicit "local CLI session" account, see [18 §4](18-diwan-assistant.md)).
+**A detected, signed-in agent CLI can be used immediately** by the Assistant through the runner, before any account is added in C3 (it appears as an implicit "local CLI session" account, see [18 §4](18-assistant.md)).
 
-### C1 · Diwan home folder
-Default `~/Diwan` (configurable per machine). Layout:
+### C1 · Moca Studio home folder
+Default `~/Moca Studio` (configurable per machine). Layout:
 
 ```
-~/Diwan/
+~/Moca Studio/
 ├─ <Workspace>/                 # one folder per workspace (slug, e.g. Home, Work)
 │  └─ <project-slug>/           # MAIN CLONE — yours; agents never write here
 ├─ .diwan/
@@ -146,15 +146,15 @@ Default `~/Diwan` (configurable per machine). Layout:
 ```
 
 Rules:
-- The main clone always tracks the default branch and is fast-forwarded after merges; Diwan never leaves it dirty. If the user has local changes there, Diwan does not touch it and shows "Main clone has local changes — Diwan will not update it until clean".
+- The main clone always tracks the default branch and is fast-forwarded after merges; Moca Studio never leaves it dirty. If the user has local changes there, Moca Studio does not touch it and shows "Main clone has local changes — Moca Studio will not update it until clean".
 - Worktrees are created from the main clone's object store (cheap), deleted after merge/close (configurable retention: 7 days for failed tasks).
-- Workspace folder renamed → Diwan moves folders and updates git worktree metadata.
+- Workspace folder renamed → Moca Studio moves folders and updates git worktree metadata.
 
 ### C2 · Machines
 List of runners assigned to this workspace (work runs only on assigned machines). *Add machine* shows a one-line install command with a one-time enrollment token:
 
 ```bash
-curl -fsSL https://<diwan-server>/install.sh | sh -s -- --token <one-time-token>
+curl -fsSL https://<moca-server>/install.sh | sh -s -- --token <one-time-token>
 ```
 
 The new machine scans itself, chooses its home folder and appears online.
@@ -165,26 +165,26 @@ Add provider accounts (subscription / API key). Secrets go into the **chosen mac
 ### C4 · Code hosts
 | Host | Connection | Permissions requested |
 |---|---|---|
-| **GitHub** | Diwan GitHub App installed on user account and/or orgs (manifest flow creates a private app owned by the user) | Contents RW, Pull requests RW, Administration (repo create, branch protection), Webhooks, Checks/Statuses R, Issues RW (labels) |
+| **GitHub** | Moca Studio GitHub App installed on user account and/or orgs (manifest flow creates a private app owned by the user) | Contents RW, Pull requests RW, Administration (repo create, branch protection), Webhooks, Checks/Statuses R, Issues RW (labels) |
 | **GitLab** | gitlab.com or self-hosted base URL + personal/group access token | `api` scope (projects, MRs, protected branches, webhooks, pipelines) |
-| **Local only** | Nothing to connect | Repos live only on Diwan machines |
+| **Local only** | Nothing to connect | Repos live only on Moca Studio machines |
 
 Then **workspace defaults**: default host, owner/org/group, default visibility (private), default branch name (`main`).
 
 ## 6. Part D · Project lifecycle
 
 ### 6.1 Three ways to start a project
-| Mode | Source | Diwan does |
+| Mode | Source | Moca Studio does |
 |---|---|---|
 | **New** | Nothing yet | Creates repo on chosen host (or local), initial commit, settings, clone |
-| **Import** | Existing repo on GitHub/GitLab | Links, optionally applies Diwan settings via PR, clones, analyses |
+| **Import** | Existing repo on GitHub/GitLab | Links, optionally applies Moca Studio settings via PR, clones, analyses |
 | **Local folder** | Folder on this machine | Detects remote (links host) or keeps local-only; moves or links it into the home folder layout |
 
 ### 6.2 Wizard data captured (S15)
 | Step | Fields |
 |---|---|
 | D1 Start | mode |
-| D2 Basics | name, key (2–5 letters, unique per Diwan), description, colour, icon |
+| D2 Basics | name, key (2–5 letters, unique per Moca Studio), description, colour, icon |
 | D3 Code location | New: host, owner/org/group, repo name, visibility, default branch · Import: repo, branch · Local: folder path, publish-now toggle |
 | D4 Starting point (New) | empty / template / planner scaffold; toggles: README, .gitignore, license, AGENTS.md + CLAUDE.md, CI pipeline, protect default branch, labels |
 | D5 Project context | summary, stack (auto-detected for import/local), commands (install, build, test, lint, run), environments, sensitive paths, rules |
@@ -192,7 +192,7 @@ Then **workspace defaults**: default host, owner/org/group, default visibility (
 | D7 Review | ordered list of provisioning steps; Create |
 | D8 After | New → "Plan your first feature"; Import/local → "Let the Architect study this codebase" |
 
-Project context (D5) is stored in Diwan **and** written to the repo as `AGENTS.md` / `CLAUDE.md` sections (inside `<!-- diwan:begin/end -->` markers) so agents always see it.
+Project context (D5) is stored in Moca Studio **and** written to the repo as `AGENTS.md` / `CLAUDE.md` sections (inside `<!-- diwan:begin/end -->` markers) so agents always see it.
 
 ### 6.3 Provisioning (ProjectProvisionWorkflow)
 
@@ -207,18 +207,18 @@ Each step is an idempotent Temporal activity with its own status; the UI shows t
 | P5 | Branch protection on default branch (`repo.protect`) | ✓ (toggle) | optional (`repo.settings.change`) | host only |
 | P6 | Labels sync (`security`, `infra`, `migration`, `docs`, `diwan`) | ✓ | ✓ | host only |
 | P7 | Webhooks (push, PR/MR, checks/pipelines) | ✓ | ✓ | host only |
-| P8 | Clone into `~/Diwan/<Workspace>/<slug>` on primary machine | ✓ | ✓ | move/link |
+| P8 | Clone into `~/Moca Studio/<Workspace>/<slug>` on primary machine | ✓ | ✓ | move/link |
 | P9 | Detect stack & commands, verify `install` + `test` run (dry run) | template-known | ✓ | ✓ |
 | P10 | Create board, apply context, policies, budgets | ✓ | ✓ | ✓ |
 | P11 | Post-create suggestion (plan / architect study) | ✓ | ✓ | ✓ |
 
-Rollback: if P2 succeeded but later steps fail, Diwan **does not delete** the repository automatically; it offers *Retry* or *Delete repository* (Ask, with typed confirmation).
+Rollback: if P2 succeeded but later steps fail, Moca Studio **does not delete** the repository automatically; it offers *Retry* or *Delete repository* (Ask, with typed confirmation).
 
 ### 6.4 Clones on other machines
 When the dispatcher assigns a run to a machine that lacks the project, the runner clones it into the same relative path before creating the worktree. Each machine's clone status is visible in **Project → Settings → Machines**.
 
-### 6.5 What Diwan manages afterwards
-| Concern | Diwan behaviour |
+### 6.5 What Moca Studio manages afterwards
+| Concern | Moca Studio behaviour |
 |---|---|
 | Branches | One per task: `diwan/<KEY>-<slug>` (e.g. `diwan/AJR-142-cancel-booking`); deleted after merge |
 | PR / MR | Opened by the workflow; title `<KEY> <title>`; body with criteria checklist + evidence; labels |
@@ -226,13 +226,13 @@ When the dispatcher assigns a run to a machine that lacks the project, the runne
 | Merge | Via host API when policy allows or you approve; squash by default (configurable) |
 | Main clone | Fast-forwarded after each merge on every machine |
 | Drift | Daily check of branch protection, webhooks, labels; **repo.drift_detected** notification with *Fix* |
-| Local-only projects | Branches local; review in Diwan diff view; merge = fast-forward/squash on the main clone |
+| Local-only projects | Branches local; review in Moca Studio diff view; merge = fast-forward/squash on the main clone |
 | Archive | Project archived → runs stop, worktrees removed, clones kept (optional delete), host repo untouched unless you choose archive on host |
 
 ### 6.6 GitHub vs GitLab vs Local mapping
 | Concept | GitHub | GitLab | Local only |
 |---|---|---|---|
-| Change request | Pull request | Merge request | Diwan review (branch diff) |
+| Change request | Pull request | Merge request | Moca Studio review (branch diff) |
 | CI | GitHub Actions / checks | GitLab CI pipelines | Local `test` command run by QA |
 | Protection | Branch protection / rulesets | Protected branches + MR approvals | Policy only |
 | Webhooks | App webhooks | Project webhooks | Runner file watchers |
@@ -240,9 +240,9 @@ When the dispatcher assigns a run to a machine that lacks the project, the runne
 The UI uses **"Change request"** generically and shows the host-specific name in context ("PR #48", "MR !48").
 
 ## 7. Assistant during setup
-Parts A–B run in the **Conversation** layout by default (Diwan asks, the owner answers) or in **Step by step**; both render the same steps ([ADR-0011](adr/0011-layout-variants-and-rich-panels.md)). Before any agent account exists, the conversation is driven by basic mode — no AI is needed to set Diwan up.
+Parts A–B run in the **Conversation** layout by default (Moca Studio asks, the owner answers) or in **Step by step**; both render the same steps ([ADR-0011](adr/0011-layout-variants-and-rich-panels.md)). Before any agent account exists, the conversation is driven by basic mode — no AI is needed to set Moca Studio up.
 
-From C1 onwards (if an agent is usable) the Assistant panel can be opened. In setup it can: explain any option, recommend choices, and **fill checklist forms and the project wizard** from a sentence. It never submits: it opens the relevant Review step (e.g. D7) for confirmation. Details in [18](18-diwan-assistant.md).
+From C1 onwards (if an agent is usable) the Assistant panel can be opened. In setup it can: explain any option, recommend choices, and **fill checklist forms and the project wizard** from a sentence. It never submits: it opens the relevant Review step (e.g. D7) for confirmation. Details in [18](18-assistant.md).
 
 ## 8. Data model additions
 See [04 · Domain model](04-domain-model.md): `Owner`, `Device`, `Session`, `CodeHostConnection`, `Project.source`, `Project.repo`, `MachineHome`, `ProjectClone`, `ProvisioningRun`, `SetupChecklist`.
@@ -252,7 +252,7 @@ See [04 · Domain model](04-domain-model.md): `Owner`, `Device`, `Session`, `Cod
 - Enrollment tokens for new machines are single-use and expire in 15 minutes.
 - New-device sign-in → Critical notification to existing devices.
 
-## 10. Moving Diwan from Mac to server
+## 10. Moving Moca Studio from Mac to server
 1. Install server (Docker Compose) and open its URL from the desktop app.
 2. **Move to server** exports Postgres + Temporal state, imports on server, verifies counts.
 3. Runners are re-pointed automatically; the embedded control plane shuts down.
@@ -272,4 +272,4 @@ External-system import, two-way sync and full migration follow the [integration 
 
 Present database candidates/environment/network context; obtain scoped access before live introspection and register verified connections in Studio. Keep source-declared and observed schema distinct. [Architecture indexing](platform/architecture-intelligence.md) and [retrieval](platform/knowledge-and-retrieval.md) run bounded resumable jobs tied to exact revisions.
 
-Offer [managed provider/toolchain setup](platform/devices-and-toolchains.md) when needed: detect, plan downloads/terms/privileges, verify/import, configure, validate and register. User-owned tools/resources remain separate from Diwan-owned resources. Never label a missing offline SDK or emulator as ready.
+Offer [managed provider/toolchain setup](platform/devices-and-toolchains.md) when needed: detect, plan downloads/terms/privileges, verify/import, configure, validate and register. User-owned tools/resources remain separate from Moca Studio-owned resources. Never label a missing offline SDK or emulator as ready.

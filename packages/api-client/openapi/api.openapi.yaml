@@ -4460,7 +4460,7 @@ components:
           title: home_folder
           maxLength: 1048576
           minLength: 1
-          description: Default ~/Diwan
+          description: Default ~/Moca Studio
         tools:
           type: array
           items:

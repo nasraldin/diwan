@@ -5,7 +5,7 @@ import {
   type RunnerTool,
   ServerMessage,
   runnerConnectMessage,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { WebSocket } from "ws";
 
 import type { RunningServer } from "../src/server.js";
@@ -53,7 +53,7 @@ export function hello(tools: RunnerTool[] = TOOLS): RunnerMessage {
     runnerVersion: "0.0.0",
     name: "MacBook",
     os: "macos",
-    homeFolder: "/Users/layla/Diwan",
+    homeFolder: "/Users/layla/Moca Studio",
     maxConcurrency: 2,
     tools,
     adapters: [{ id: "fake", version: "1.0.0" }],

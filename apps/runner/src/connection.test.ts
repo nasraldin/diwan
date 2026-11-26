@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 
-import { type RunnerMessage, ServerMessage } from "@diwan/contracts";
+import { type RunnerMessage, ServerMessage } from "@repo/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocketServer } from "ws";
@@ -62,7 +62,7 @@ describe("RunnerConnection", () => {
       runId,
       message: "Use the 30-day window",
     });
-    const outbox = await Outbox.open(`${process.env["TMPDIR"] ?? "/tmp"}/diwan-conn-${runId}`);
+    const outbox = await Outbox.open(`${process.env["TMPDIR"] ?? "/tmp"}/moca-conn-${runId}`);
     cleanups.push(() => outbox.release());
     const connection = new RunnerConnection({
       serverUrl: url,
@@ -78,7 +78,7 @@ describe("RunnerConnection", () => {
             runnerVersion: "0.0.0",
             name: "MacBook",
             os: "macos",
-            homeFolder: "/tmp/Diwan",
+            homeFolder: "/tmp/Moca Studio",
             maxConcurrency: 1,
             tools: [],
             adapters: [],
@@ -112,7 +112,7 @@ describe("RunnerConnection", () => {
       runId: crypto.randomUUID(),
     });
     const outbox = await Outbox.open(
-      `${process.env["TMPDIR"] ?? "/tmp"}/diwan-conn-${crypto.randomUUID()}`,
+      `${process.env["TMPDIR"] ?? "/tmp"}/moca-conn-${crypto.randomUUID()}`,
     );
     cleanups.push(() => outbox.release());
     const connection = new RunnerConnection({
@@ -129,7 +129,7 @@ describe("RunnerConnection", () => {
             runnerVersion: "0.0.0",
             name: "MacBook",
             os: "macos",
-            homeFolder: "/tmp/Diwan",
+            homeFolder: "/tmp/Moca Studio",
             maxConcurrency: 1,
             tools: [],
             adapters: [],

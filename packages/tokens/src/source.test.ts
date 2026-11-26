@@ -110,21 +110,21 @@ describe("parseTokenSource rejects", () => {
     expect(problemsOf(json)).toContain("Color › bg/canvas: no WEB code syntax");
   });
 
-  it("WEB code syntax that is not var(--dw-…)", () => {
+  it("WEB code syntax that is not var(--ds-…)", () => {
     const json = edited((s) => {
-      variable(s, "Dimension", "space/4").codeSyntax["WEB"] = "--dw-space-4";
+      variable(s, "Dimension", "space/4").codeSyntax["WEB"] = "--ds-space-4";
     });
     expect(problemsOf(json)).toContain(
-      'Dimension › space/4: WEB code syntax "--dw-space-4" is not var(--dw-…)',
+      'Dimension › space/4: WEB code syntax "--ds-space-4" is not var(--ds-…)',
     );
   });
 
   it("two variables with the same CSS name (the old bg/running-subtle bug)", () => {
     const json = edited((s) => {
-      variable(s, "Color", "bg/running-subtle").codeSyntax["WEB"] = "var(--dw-bg-accent-subtle)";
+      variable(s, "Color", "bg/running-subtle").codeSyntax["WEB"] = "var(--ds-bg-accent-subtle)";
     });
     expect(problemsOf(json)).toContain(
-      "Color › bg/running-subtle: --dw-bg-accent-subtle is also used by Color › bg/accent-subtle",
+      "Color › bg/running-subtle: --ds-bg-accent-subtle is also used by Color › bg/accent-subtle",
     );
   });
 

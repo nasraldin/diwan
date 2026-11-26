@@ -71,7 +71,7 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
 }
 
 describe("Connections (first run A2)", () => {
-  it("starts nothing until the owner picks where Diwan runs", async () => {
+  it("starts nothing until the owner picks where Moca Studio runs", async () => {
     const { connections, log, urls } = setup();
     await connections.start();
     expect(connections.state()).toEqual({ kind: "none" });
@@ -92,15 +92,15 @@ describe("Connections (first run A2)", () => {
     const mac = setup({ saved: { kind: "this_mac" } });
     await mac.connections.start();
     expect(mac.log).toEqual(["start"]);
-    const server = setup({ saved: { kind: "server", url: "https://diwan.tail4e2a.ts.net" } });
+    const server = setup({ saved: { kind: "server", url: "https://moca.tailnet.example" } });
     await server.connections.start();
-    expect(server.urls).toEqual(["https://diwan.tail4e2a.ts.net"]);
-    expect(server.places).toEqual(["https://diwan.tail4e2a.ts.net"]);
+    expect(server.urls).toEqual(["https://moca.tailnet.example"]);
+    expect(server.places).toEqual(["https://moca.tailnet.example"]);
     expect(mac.places).toEqual(["this_mac"]);
     expect(server.connections.state()).toEqual({
       kind: "server",
-      url: "https://diwan.tail4e2a.ts.net",
-      host: "diwan.tail4e2a.ts.net",
+      url: "https://moca.tailnet.example",
+      host: "moca.tailnet.example",
     });
     expect(server.connections.embeddedSetupCode()).toBeNull();
   });
@@ -124,7 +124,7 @@ describe("Connections (first run A2)", () => {
     expect(await connections.check("https://owned.example")).toMatchObject({ next: "sign_in" });
   });
 
-  it("never changes where Diwan runs while the owner is signed in", async () => {
+  it("never changes where Moca Studio runs while the owner is signed in", async () => {
     const { connections } = setup({ saved: { kind: "this_mac" }, signedIn: true });
     await connections.start();
     await expect(connections.useServer("https://fresh.example")).rejects.toThrow(/refused/);

@@ -55,7 +55,7 @@ async function lockWithAbstractSocket(folder: string): Promise<DataDirLock> {
     server.once("error", (error) => {
       reject(code(error) === "EADDRINUSE" ? locked(error) : error);
     });
-    server.listen(`\0diwan-data-dir-${name}`, resolve);
+    server.listen(`\0moca-data-dir-${name}`, resolve);
   });
   let open = true;
   return {

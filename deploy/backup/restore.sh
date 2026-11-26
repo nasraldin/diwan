@@ -1,21 +1,21 @@
 #!/bin/sh
 # Restores a backup set (deploy/backup/backup.sh) into this stack's Postgres, replacing the
-# `diwan`, `temporal` and `temporal_visibility` databases.
+# `moca`, `temporal` and `temporal_visibility` databases.
 #
-#   diwan-restore [--expect-sha256 HEX] SET   a set in /backups (diwan-backup list)
-#   diwan-restore [--expect-sha256 HEX] -     a set as a tar on stdin (diwan-backup export SET)
+#   moca-restore [--expect-sha256 HEX] SET   a set in /backups (moca-backup list)
+#   moca-restore [--expect-sha256 HEX] -     a set as a tar on stdin (moca-backup export SET)
 #
 # Before it changes anything it checks every dump against SHA256SUMS, refuses while the server
 # or Temporal is still connected (docker compose stop server temporal), and takes a set of the
 # current databases labelled pre-restore, so a restore can itself be undone.
 #
 # SHA256SUMS lives inside the set, so it only catches corruption: whoever can change a set can
-# change its SHA256SUMS too. Against tampering, keep the "sums" value diwan-backup logs for
-# each set (the SHA-256 of its SHA256SUMS; also `diwan-backup sums SET`) somewhere the backup
+# change its SHA256SUMS too. Against tampering, keep the "sums" value moca-backup logs for
+# each set (the SHA-256 of its SHA256SUMS; also `moca-backup sums SET`) somewhere the backup
 # target cannot write, and pass it with --expect-sha256.
 #
 # The superuser connection only drops and makes the databases. Each dump is loaded by
-# pg_restore connected as the database's own role (`diwan` or `temporal`), never as the
+# pg_restore connected as the database's own role (`moca` or `temporal`), never as the
 # superuser, so SQL in a crafted dump (RESET ROLE, functions run by constraints or defaults)
 # has that role's rights and no more. Roles and
 # their passwords belong to this stack and are not in a set. The server secret key is not in a
@@ -23,11 +23,11 @@
 # and recovery codes stop working.
 set -eu
 
-BACKUPS=${DIWAN_BACKUPS_DIR:-/backups}
-SECRETS=${DIWAN_SECRETS_DIR:-/run/diwan-secrets}
-DATABASES="diwan temporal temporal_visibility"
+BACKUPS=${APP_BACKUPS_DIR:-/backups}
+SECRETS=${APP_SECRETS_DIR:-/run/moca-secrets}
+DATABASES="moca temporal temporal_visibility"
 
-log() { echo "diwan-restore: $*" >&2; }
+log() { echo "moca-restore: $*" >&2; }
 fail() {
   log "$*"
   exit 1
@@ -35,14 +35,14 @@ fail() {
 
 owner_of() {
   case "$1" in
-    diwan) echo diwan ;;
+    moca) echo moca ;;
     *) echo temporal ;;
   esac
 }
 
 password_file_of() {
   case "$1" in
-    diwan) echo "$SECRETS/diwan-db-password" ;;
+    moca) echo "$SECRETS/moca-db-password" ;;
     *) echo "$SECRETS/temporal-db-password" ;;
   esac
 }
@@ -62,7 +62,7 @@ if [ "${1:-}" = "--expect-sha256" ]; then
   echo "$expected" | grep -Eq '^[0-9a-f]{64}$' || fail "--expect-sha256 takes 64 hex characters"
   shift 2
 fi
-source=${1:?name a set (diwan-backup list) or - for a tar on stdin}
+source=${1:?name a set (moca-backup list) or - for a tar on stdin}
 
 # Hold the backup lock for the whole restore, so no nightly set is taken of half-restored
 # databases; the pre-restore set below runs under it.
@@ -81,7 +81,7 @@ if [ "$source" = "-" ]; then
   dir=$(find "$incoming" -mindepth 1 -maxdepth 1 -type d)
 else
   case "$source" in
-    */* | .*) fail "name a set from diwan-backup list" ;;
+    */* | .*) fail "name a set from moca-backup list" ;;
   esac
   dir="$BACKUPS/$source"
   [ -d "$dir" ] || fail "no set $source in $BACKUPS"
@@ -118,7 +118,7 @@ reopen() {
 trap 'reopen; [ -z "$cleanup" ] || rm -rf "$cleanup"' EXIT
 # sh runs the EXIT trap on exit, not on a signal it does not trap: turn the catchable ones
 # (Ctrl-C, a closed terminal, `docker compose exec` stopped) into an exit so the databases are
-# opened again. SIGKILL cannot be caught; `diwan-backup heal-access` (the db-access step of
+# opened again. SIGKILL cannot be caught; `moca-backup heal-access` (the db-access step of
 # every `docker compose up`) repairs that case.
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -129,13 +129,13 @@ for database in $DATABASES; do
 done
 
 writers=$(psql_admin -c "SELECT count(*) FROM pg_stat_activity
-  WHERE datname IN ('diwan', 'temporal', 'temporal_visibility') AND pid <> pg_backend_pid()")
+  WHERE datname IN ('moca', 'temporal', 'temporal_visibility') AND pid <> pg_backend_pid()")
 if [ "$writers" -ne 0 ]; then
   fail "$writers connections are still open to the databases; run: docker compose stop server temporal"
 fi
 
 log "saving the current databases first"
-DIWAN_BACKUP_LOCK_HELD=1 DIWAN_BACKUP_NO_PRUNE=1 diwan-backup now pre-restore
+APP_BACKUP_LOCK_HELD=1 APP_BACKUP_NO_PRUNE=1 moca-backup now pre-restore
 
 for database in $DATABASES; do
   owner=$(owner_of "$database")

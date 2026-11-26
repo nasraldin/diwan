@@ -147,8 +147,8 @@ func Authorise(req ActionRequest, constraints MandatoryConstraints, context any,
 			ResourceID: req.ResourceID, Action: req.Action, InputDigest: req.InputDigest,
 			SourceRevision: req.SourceRevision, PolicyVersion: req.PolicyVersion,
 			AuthorityEpoch: req.AuthorityEpoch, Expiry: req.Expiry, Nonce: req.Nonce,
-			ApprovalRef: req.ApprovalRef, Mode: decision.Mode, Issuer: "diwan-node",
-			Audience: "diwan-runner", Decision: decision,
+			ApprovalRef: req.ApprovalRef, Mode: decision.Mode, Issuer: "moca-node",
+			Audience: "moca-runner", Decision: decision,
 		}
 		return AuthorisationResult{Kind: AuthAllow, Decision: decision, Grant: grant}
 	default:

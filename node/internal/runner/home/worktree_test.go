@@ -13,7 +13,7 @@ import (
 	"node/internal/runner/git/gittest"
 )
 
-const taskBranch = "diwan/AJR-142-refund-rules"
+const taskBranch = "moca/AJR-142-refund-rules"
 
 func skipOnWindows(t *testing.T) {
 	t.Helper()
@@ -60,7 +60,7 @@ type fixture struct {
 	root      string
 }
 
-// homeWithMainClone is a temporary Diwan folder with a main clone of `home/ajrly` holding one
+// homeWithMainClone is a temporary Moca Studio folder with a main clone of `home/ajrly` holding one
 // commit.
 func homeWithMainClone(t *testing.T) *fixture {
 	t.Helper()
@@ -69,7 +69,7 @@ func homeWithMainClone(t *testing.T) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	folder, err := Open(filepath.Join(root, "Diwan"))
+	folder, err := Open(filepath.Join(root, "Moca Studio"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func TestMakesEachTaskAWorktreeUnderDiwanWorktreesAndNeverTouchesTheMainCopy(t *
 	headBefore := gittest.Git(t, f.mainClone, "rev-parse", "HEAD")
 	s := spec()
 	worktree := f.mustPrepare(t, s)
-	if want := filepath.Join(f.home.Root, ".diwan", "worktrees", "ajrly", "AJR-142-refund-rules"); worktree.Path != want {
+	if want := filepath.Join(f.home.Root, ".moca", "worktrees", "ajrly", "AJR-142-refund-rules"); worktree.Path != want {
 		t.Errorf("the sandbox is at %s, want %s", worktree.Path, want)
 	}
 	if worktree.Branch != taskBranch || gittest.Git(t, worktree.Path, "branch", "--show-current") != taskBranch {
@@ -308,7 +308,7 @@ func TestARunOnALocalFolderRefusesAFolderThatIsMissingNotARepositorysTopOrInside
 	for path, want := range map[string]string{
 		filepath.Join(folder, "nope"): "doesn’t exist on this machine",
 		filepath.Join(folder, "sub"):  "top folder of a git repository",
-		f.home.Worktrees():            "inside Diwan",
+		f.home.Worktrees():            "inside Moca Studio",
 		plain:                         "git repository",
 		"relative/folder":             "is not an absolute path",
 	} {
@@ -328,7 +328,7 @@ func TestARunOnALocalFolderTreatsAFolderNamedDotDotXInsideDiwanAsInside(t *testi
 	repo(t, sneaky)
 	s := localSpec(sneaky)
 	s.Project = "p"
-	if _, err := f.prepare(t, s); err == nil || !strings.Contains(err.Error(), "inside Diwan") {
+	if _, err := f.prepare(t, s); err == nil || !strings.Contains(err.Error(), "inside Moca Studio") {
 		t.Fatalf("got %v", err)
 	}
 }
@@ -433,7 +433,7 @@ func TestNeverRunsAFilterDriverIncludedOnlyForTheSandboxsBranch(t *testing.T) { 
 	gittest.Git(t, f.mainClone, "add", "--all")
 	gittest.Git(t, f.mainClone, "commit", "--quiet", "-m", "Add refund")
 	write(t, filepath.Join(f.mainClone, ".git", "branch-only.cfg"), "[filter \"branchonly\"]\n\tsmudge = "+payload+"\n\tclean = "+payload+"\n")
-	gittest.Git(t, f.mainClone, "config", "includeIf.onbranch:diwan/**.path", "branch-only.cfg")
+	gittest.Git(t, f.mainClone, "config", "includeIf.onbranch:moca/**.path", "branch-only.cfg")
 	worktree := f.mustPrepare(t, spec())
 	if got := marker(); got != "" {
 		t.Fatalf("Git ran the attacker's program: %s", got)

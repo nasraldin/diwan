@@ -1,8 +1,8 @@
 {
-  "name": "diwan",
+  "name": "moca",
   "version": "0.0.0",
   "private": true,
-  "description": "Diwan · ديوان — a personal control room for AI coding agents.",
+  "description": "Moca Studio · موكا استوديو — a personal control room for AI coding agents.",
   "license": "Apache-2.0",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
@@ -29,7 +29,7 @@
     "test:tools": "node --test scripts/e2e/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "mermaid": "catalog:",

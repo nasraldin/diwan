@@ -30,7 +30,7 @@ declare module "vitest" {
   }
 }
 
-/** `apps/desktop/vendor`, where `pnpm --filter @diwan/desktop vendor` puts the binaries. */
+/** `apps/desktop/vendor`, where `pnpm --filter @repo/desktop vendor` puts the binaries. */
 export const VENDOR_ROOT = fileURLToPath(new URL("../vendor", import.meta.url));
 
 function allProcesses(): Promise<ProcessLine[]> {
@@ -63,7 +63,7 @@ function allProcesses(): Promise<ProcessLine[]> {
  * is only reported, never signalled.
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
-  const testRoot = realpathSync(await mkdtemp(join(tmpdir(), "diwan-desktop-test-")));
+  const testRoot = realpathSync(await mkdtemp(join(tmpdir(), "moca-desktop-test-")));
   const [temporalPath, vendoredNodePath] = await Promise.all([
     ensureVendored(VENDOR_ROOT, "temporal"),
     // The control plane runs its guard (and through it Postgres and the server) with the

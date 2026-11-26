@@ -125,5 +125,5 @@ func (j *LogJoiner) Flush() []string {
 
 // OmittedLine is what the run log gets instead of a line longer than AssembledLineMax.
 func OmittedLine(length int) string {
-	return fmt.Sprintf("[Diwan left out a line of %d bytes: longer than the run log’s limit of %d bytes per line]", length, AssembledLineMax)
+	return fmt.Sprintf("[Moca Studio left out a line of %d bytes: longer than the run log’s limit of %d bytes per line]", length, AssembledLineMax)
 }

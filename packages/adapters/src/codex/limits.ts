@@ -1,5 +1,5 @@
 /**
- * What a Codex failure message means for Diwan. Codex CLI 0.167.0 has no machine-readable error
+ * What a Codex failure message means for Moca Studio. Codex CLI 0.167.0 has no machine-readable error
  * code in `codex exec --json` (only `{ message }`), so this reads the messages it prints, as
  * written in `codex-rs/protocol/src/error.rs` and `codex-rs/login/src/auth/manager.rs` at
  * `rust-v0.167.0`.

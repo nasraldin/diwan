@@ -37,7 +37,7 @@ export const RUNNER_PENDING_AUTH_MAX = 64;
  * meaning anything anywhere else.
  */
 export function runnerConnectMessage(runnerId: string, nonce: string): string {
-  return `diwan-runner-connect:v2\n${runnerId}\n${nonce}`;
+  return `studio-runner-connect:v2\n${runnerId}\n${nonce}`;
 }
 
 /** WebSocket close codes on the runner channel. */
@@ -107,7 +107,7 @@ export type RunSecret = z.infer<typeof RunSecret>;
 
 /**
  * What a runner needs to start one run (docs/06 §4). The worktree is
- * `<home>/.diwan/worktrees/<project>/<taskKey>-<slug>` on branch `diwan/<taskKey>-<slug>`, made
+ * `<home>/.moca/worktrees/<project>/<taskKey>-<slug>` on branch `moca/<taskKey>-<slug>`, made
  * from the main clone `<home>/<workspace>/<project>` (or `folder`, for a run on a local folder),
  * which agents never write to (docs/17 §5).
  */

@@ -24,7 +24,7 @@ export interface FakeGit {
  * logging each call's arguments. Only for tests of the runner's Git version check.
  */
 export async function fakeGit(version: string): Promise<FakeGit> {
-  const dir = await mkdtemp(join(tmpdir(), "diwan-fake-git-"));
+  const dir = await mkdtemp(join(tmpdir(), "moca-fake-git-"));
   const log = join(dir, "calls.log");
   const script = join(dir, "git");
   const versionFile = join(dir, "version");

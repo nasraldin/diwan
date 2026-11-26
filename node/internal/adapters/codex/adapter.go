@@ -87,7 +87,7 @@ const FinalMessageSchema = `{"type":"object","properties":{"status":{"type":"str
 const Note = `
 
 ---
-Diwan runs you without a terminal: nobody can answer you while you work, and approvals are off. Your final message must match the JSON schema you were given. Set "status" to "done" with a short summary when the task is finished, or to "question" with your question when you need the owner's decision before you can go on; the owner's answer arrives as your next message. Git metadata is read-only in your sandbox: Diwan commits your work in this worktree when the run ends.`
+Moca Studio runs you without a terminal: nobody can answer you while you work, and approvals are off. Your final message must match the JSON schema you were given. Set "status" to "done" with a short summary when the task is finished, or to "question" with your question when you need the owner's decision before you can go on; the owner's answer arrives as your next message. Git metadata is read-only in your sandbox: Moca Studio commits your work in this worktree when the run ends.`
 
 const notSignedIn = "Codex isn’t signed in on this machine, or its sign-in has expired. Run `codex login` on this machine, then retry the run."
 
@@ -743,7 +743,7 @@ func (a *Adapter) reportTurnFailure(run *codexRun, mapper *TurnMapper, exit proc
 			text := failure.ResetAt.UTC().Format(isoTime)
 			resetAt = &text
 		}
-		// Ends without `finished`: the runner pauses the run and Diwan falls back (docs/06 §6).
+		// Ends without `finished`: the runner pauses the run and Moca Studio falls back (docs/06 §6).
 		out.emit(adapters.RateLimited{ResetAt: resetAt})
 		return
 	}

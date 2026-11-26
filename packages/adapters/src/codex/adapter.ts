@@ -4,7 +4,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { RunSpec } from "@diwan/contracts";
+import type { RunSpec } from "@repo/contracts";
 import { z } from "zod";
 
 import {
@@ -34,7 +34,7 @@ import {
   parseCodexVersion,
 } from "./version.js";
 
-/** How Codex may touch the machine. `danger-full-access` is never used by Diwan. */
+/** How Codex may touch the machine. `danger-full-access` is never used by Moca Studio. */
 export type CodexSandbox = "read-only" | "workspace-write";
 
 export interface CodexAdapterOptions {
@@ -60,7 +60,7 @@ export interface CodexAdapterOptions {
 export class CodexNotInstalledError extends Error {
   constructor() {
     super(
-      `Diwan can't find the Codex CLI on this machine. Install Codex CLI ${SUPPORTED_CODEX_VERSION} with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
+      `Moca Studio can't find the Codex CLI on this machine. Install Codex CLI ${SUPPORTED_CODEX_VERSION} with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
     );
     this.name = "CodexNotInstalledError";
   }
@@ -94,10 +94,10 @@ const FinalMessage = z.object({
  * Appended to the task prompt. `codex exec` has no way to ask anyone mid-turn (it refuses every
  * approval and user-input request), so questions come back as the turn's final message.
  */
-export const DIWAN_CODEX_NOTE = `
+export const APP_CODEX_NOTE = `
 
 ---
-Diwan runs you without a terminal: nobody can answer you while you work, and approvals are off. Your final message must match the JSON schema you were given. Set "status" to "done" with a short summary when the task is finished, or to "question" with your question when you need the owner's decision before you can go on; the owner's answer arrives as your next message. Git metadata is read-only in your sandbox: Diwan commits your work in this worktree when the run ends.`;
+Moca Studio runs you without a terminal: nobody can answer you while you work, and approvals are off. Your final message must match the JSON schema you were given. Set "status" to "done" with a short summary when the task is finished, or to "question" with your question when you need the owner's decision before you can go on; the owner's answer arrives as your next message. Git metadata is read-only in your sandbox: Moca Studio commits your work in this worktree when the run ends.`;
 
 const NOT_SIGNED_IN =
   "Codex isn't signed in on this machine, or its sign-in has expired. Run `codex login` on this machine, then retry the run.";
@@ -277,7 +277,7 @@ export class CodexAdapter implements AgentAdapter {
         type: "rate_limited",
         payload: { resetAt: failure.resetAt?.toISOString() ?? null },
       };
-      // Ends without `finished`: the runner pauses the run and Diwan falls back (docs/06 §6).
+      // Ends without `finished`: the runner pauses the run and Moca Studio falls back (docs/06 §6).
       return "rate_limited";
     }
     const auth = failure.kind === "auth";
@@ -452,10 +452,10 @@ export class CodexAdapter implements AgentAdapter {
       }
 
       // Outside the worktree, so the checkpoint commit never picks it up.
-      schemaDir = await mkdtemp(join(tmpdir(), "diwan-codex-"));
+      schemaDir = await mkdtemp(join(tmpdir(), "studio-codex-"));
       const schemaFile = join(schemaDir, "final-message.schema.json");
       await writeFile(schemaFile, JSON.stringify(FINAL_MESSAGE_SCHEMA), { mode: 0o600 });
-      yield* this.runTurnLoop(context, run, schemaFile, `${spec.prompt}${DIWAN_CODEX_NOTE}`);
+      yield* this.runTurnLoop(context, run, schemaFile, `${spec.prompt}${APP_CODEX_NOTE}`);
     } finally {
       context.signal.removeEventListener("abort", onAbort);
       const agent = run.agent;

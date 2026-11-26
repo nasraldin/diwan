@@ -1,4 +1,4 @@
-import { AuthStatus, getAuthStatus } from "@diwan/contracts";
+import { AuthStatus, getAuthStatus } from "@repo/contracts";
 
 import {
   type ServerCheck,
@@ -34,7 +34,7 @@ export interface ConnectionsOptions {
   onChange: (state: ConnectionState) => void;
   /**
    * Whether the owner is signed in on this Mac, or a saved session is still being checked: then
-   * the place Diwan runs does not change here.
+   * the place Moca Studio runs does not change here.
    */
   signedIn: () => boolean;
   /** A start of the embedded control plane that threw (failures it reports are its status). */
@@ -44,10 +44,10 @@ export interface ConnectionsOptions {
 }
 
 /**
- * Where this Mac's Diwan runs (first run A2, docs/17 §3): the embedded control plane, started
+ * Where this Mac's Moca Studio runs (first run A2, docs/17 §3): the embedded control plane, started
  * only once the owner picks "On this Mac", or a server the owner runs, checked with
  * `checkServer` (transport rule, health, owner or not) before it is used. The choice is kept in
- * `preferences.json`. Changing it while signed in is refused: moving a Diwan is Settings → Diwan
+ * `preferences.json`. Changing it while signed in is refused: moving a Moca Studio is Settings → Moca Studio
  * server (§10), not first run.
  */
 export class Connections {
@@ -71,7 +71,7 @@ export class Connections {
     return { kind: "server", url: connection.url, host: new URL(connection.url).host };
   }
 
-  /** A2 "Check connection": the URL rule, a Diwan server answering, and owner or not. */
+  /** A2 "Check connection": the URL rule, a Moca Studio server answering, and owner or not. */
   async check(input: string): Promise<ServerCheckOutcome> {
     try {
       return toOutcome(await (this.options.check ?? checkServer)(input, this.options.server));
@@ -97,7 +97,7 @@ export class Connections {
     return outcome;
   }
 
-  /** A1 "I already have a Diwan" / A2 "Use a different server": no choice yet. */
+  /** A1 "I already have a server" / A2 "Use a different server": no choice yet. */
   async reset(): Promise<ConnectionState> {
     this.refuseWhileSignedIn();
     await this.set(null);
@@ -136,7 +136,7 @@ export class Connections {
 
   private refuseWhileSignedIn(): void {
     if (this.options.signedIn()) {
-      throw new Error("refused: signed in; move Diwan from Settings instead");
+      throw new Error("refused: signed in; move Moca Studio from Settings instead");
     }
   }
 

@@ -1,4 +1,4 @@
-Diwan
+Moca Studio
 Copyright 2026 Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)
 
 This product is licensed under the Apache License, Version 2.0 (the "License").
@@ -7,7 +7,7 @@ the License is in the LICENSE file, and at
 http://www.apache.org/licenses/LICENSE-2.0
 
 This product includes software developed by Nasr Aldin
-(<ns@nasraldin.com>, https://nasraldin.com) and the Diwan contributors
+(<ns@nasraldin.com>, https://nasraldin.com) and the Moca Studio contributors
 (https://github.com/nasraldin/diwan).
 
 Third-party material:
@@ -18,5 +18,5 @@ Third-party material:
   evidence under docs/design-evidence/ belong to their owners. Their sources and
   licences are listed in docs/design-evidence/NOTCH/icons/manifest.json. They
   are not covered by the License.
-- The name "Diwan" and the Diwan logo in brand/ identify this project. Section 6
+- The name "Moca Studio" and the Moca Studio logo in brand/ identify this project. Section 6
   of the License does not grant permission to use them as trademarks.

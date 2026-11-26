@@ -4,7 +4,7 @@ import type {
   Runner,
   UsageAccount,
   UsageSummary,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import {
   Avatar,
   EmptyState,
@@ -14,7 +14,7 @@ import {
   Progress,
   type Status,
   StatusBadge,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import { displayText } from "./agent-text.js";

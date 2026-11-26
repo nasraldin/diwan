@@ -6,7 +6,7 @@
 
 [ADR-0013](0013-notch-host.md) makes the Notch a window of the desktop app with a thin native addon on macOS. That ties it to the desktop app's process: when the app quits, the Notch goes. With [ADR-0029](0029-thin-desktop-shell.md) the desktop process ends when its window closes, so the Notch would disappear exactly when it is most useful.
 
-The Notch views are designed once, in the Notch design file, in English and Arabic and in both modes, and are specified in [22](../22-diwan-notch.md). The owner wants the same experience on macOS, Windows and Linux.
+The Notch views are designed once, in the Notch design file, in English and Arabic and in both modes, and are specified in [22](../22-notch.md). The owner wants the same experience on macOS, Windows and Linux.
 
 ## Decision
 

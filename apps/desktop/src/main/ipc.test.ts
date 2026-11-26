@@ -12,7 +12,7 @@ import {
 } from "./ipc.js";
 import type { OwnerSession } from "./session.js";
 
-const ORIGIN = "https://app.diwan.localhost";
+const ORIGIN = "https://app.moca.localhost";
 const PAGE = `${ORIGIN}/index.html`;
 const guard = pageGuard(ORIGIN);
 const status = { phase: "ready" } as ControlPlaneStatus;
@@ -78,20 +78,17 @@ describe("registerControlPlaneIpc", () => {
     [
       "the old file:// page",
       {
-        url: "file:///Applications/Diwan.app/Contents/Resources/app.asar/dist/renderer/index.html",
+        url: "file:///Applications/Moca Studio.app/Contents/Resources/app.asar/dist/renderer/index.html",
         parent: null,
       },
     ],
     ["another page of the app's origin", { url: `${ORIGIN}/other.html`, parent: null }],
     [
       "another host under the RP ID",
-      { url: "https://evil.diwan.localhost/index.html", parent: null },
+      { url: "https://evil.moca.localhost/index.html", parent: null },
     ],
-    ["the old diwan:// page", { url: "diwan://app/index.html", parent: null }],
-    [
-      "plain http on the app's host",
-      { url: "http://app.diwan.localhost/index.html", parent: null },
-    ],
+    ["the old moca:// page", { url: "app://app/index.html", parent: null }],
+    ["plain http on the app's host", { url: "http://app.moca.localhost/index.html", parent: null }],
     ["a sub-frame of the app's page", { url: PAGE, parent: {} }],
     ["no frame", null],
   ])("refuses %s, setup code included", (_name, frame) => {
@@ -243,8 +240,8 @@ describe("registerSessionIpc", () => {
 
   it("saves only a .txt file name chosen by the page, and never from another page", async () => {
     const { invoke, saved } = setupSession();
-    await invoke(SESSION_CHANNELS.saveText, PAGE, "Diwan recovery codes.txt", "AAAAA-BBBBB");
-    expect(saved).toEqual(["Diwan recovery codes.txt", "AAAAA-BBBBB"]);
+    await invoke(SESSION_CHANNELS.saveText, PAGE, "Moca Studio recovery codes.txt", "AAAAA-BBBBB");
+    expect(saved).toEqual(["Moca Studio recovery codes.txt", "AAAAA-BBBBB"]);
     for (const name of ["../../.zshrc", "codes.sh", "a/b.txt"]) {
       expect(await invoke(SESSION_CHANNELS.saveText, PAGE, name, "x")).toBe(false);
     }

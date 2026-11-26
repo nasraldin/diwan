@@ -1,4 +1,4 @@
-import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, LogoSymbol, TextField } from "@diwan/ui";
+import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, LogoSymbol, TextField } from "@repo/ui";
 import {
   type RefObject,
   type SyntheticEvent,
@@ -368,7 +368,7 @@ export function SignIn({
   ownerName: string | null;
   /** Whether the owner has a passkey bound to this device (Touch ID leads only then). */
   passkeyHere: boolean;
-  /** The server's host on a server connection; null when Diwan runs on this Mac. */
+  /** The server's host on a server connection; null when Moca Studio runs on this Mac. */
   host: string | null;
 }>): React.JSX.Element {
   const { t } = useT();

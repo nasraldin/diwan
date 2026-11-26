@@ -245,7 +245,7 @@ func reasoningSummary(text string) string {
 	return ""
 }
 
-// TurnMapper turns one Codex turn's events into Diwan run events. There is one per `codex exec`
+// TurnMapper turns one Codex turn's events into Moca Studio run events. There is one per `codex exec`
 // process; the adapter makes a new one for each turn (a resumed thread is a new process).
 type TurnMapper struct {
 	// ThreadID is the thread this turn belongs to, from thread.started; empty until then.
@@ -290,7 +290,7 @@ func (m *TurnMapper) activity(text string) []adapters.Event {
 	return []adapters.Event{adapters.Activity{Summary: summary}}
 }
 
-// Map is the Diwan events for one Codex event.
+// Map is the Moca Studio events for one Codex event.
 func (m *TurnMapper) Map(event Event) []adapters.Event {
 	switch event.Type {
 	case threadStarted:
@@ -433,7 +433,7 @@ func (m *TurnMapper) mapFileChange(phase string, raw json.RawMessage) []adapters
 	return m.then(events...)
 }
 
-// fileChangeKind is Diwan's name for Codex's kind of change, or empty for a kind Codex doesn't
+// fileChangeKind is Moca Studio's name for Codex's kind of change, or empty for a kind Codex doesn't
 // have.
 func fileChangeKind(kind string) string {
 	switch kind {
@@ -521,7 +521,7 @@ func (m *TurnMapper) mapTodoList(raw json.RawMessage) []adapters.Event {
 	return m.activity(summary)
 }
 
-// relativePath is a path Codex reported as Diwan shows it: relative to the worktree. Codex
+// relativePath is a path Codex reported as Moca Studio shows it: relative to the worktree. Codex
 // reports absolute paths; one outside the worktree stays as it is.
 func (m *TurnMapper) relativePath(path string) string {
 	if !filepath.IsAbs(path) {
@@ -548,7 +548,7 @@ var collabSummaries = map[string]string{
 // UsageSince is one turn's usage. `turn.completed` carries the thread's running total
 // (`ThreadTokenUsage.total` in the JSONL processor; a resumed thread keeps counting, as the real
 // `question` and `answer` transcripts show), so a resumed turn is the difference from the
-// previous total. Each Diwan usage event is what was used since the previous one (usage records
+// previous total. Each Moca Studio usage event is what was used since the previous one (usage records
 // are summed).
 func UsageSince(total Usage, before *Usage) Usage {
 	if before == nil {
@@ -563,10 +563,10 @@ func UsageSince(total Usage, before *Usage) Usage {
 	}
 }
 
-// UsageEvent is Diwan's token counts for one turn (docs/03 §2.5 `usage`).
+// UsageEvent is Moca Studio's token counts for one turn (docs/03 §2.5 `usage`).
 func UsageEvent(usage Usage) adapters.Usage {
 	return adapters.Usage{
-		// OpenAI counts cached input inside input_tokens; Diwan keeps them apart.
+		// OpenAI counts cached input inside input_tokens; Moca Studio keeps them apart.
 		InputTokens:  max(0, usage.InputTokens-usage.CachedInputTokens),
 		OutputTokens: usage.OutputTokens,
 		CacheTokens:  usage.CachedInputTokens,

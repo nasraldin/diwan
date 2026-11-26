@@ -1,4 +1,4 @@
-import type { RunEvent } from "@diwan/contracts";
+import type { RunEvent } from "@repo/contracts";
 
 import { fitRow, inertText } from "./agent-text.js";
 

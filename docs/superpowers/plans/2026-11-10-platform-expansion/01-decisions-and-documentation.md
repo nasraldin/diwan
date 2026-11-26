@@ -106,7 +106,7 @@ Return a structured unavailable/denied/conflict/retryable/unknown-outcome result
 - `docs/07-settings-and-policies.md`
 - `docs/15-roadmap-and-tasks.md`
 - `docs/17-first-run-and-project-lifecycle.md`
-- `docs/18-diwan-assistant.md`
+- `docs/18-assistant.md`
 - `docs/platform/*.md`
 - `docs/glossary.md`
 - `docs/adr/README.md`

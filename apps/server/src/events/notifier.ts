@@ -72,7 +72,7 @@ export class EventNotifier {
   private async connect(): Promise<void> {
     const client = new pg.Client({
       connectionString: this.databaseUrl,
-      application_name: "diwan-server-listener",
+      application_name: "moca-server-listener",
       connectionTimeoutMillis: 5_000,
       keepAlive: true,
     });

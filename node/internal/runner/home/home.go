@@ -28,7 +28,7 @@ import (
 
 // InternalFolder is the folder inside the home folder that holds what is not the owner's work.
 // It is private to the user (0700): logs hold agent output.
-const InternalFolder = ".diwan"
+const InternalFolder = ".moca"
 
 // Folder is an opened home folder.
 type Folder struct{ Root string }
@@ -100,7 +100,7 @@ func (f *Folder) WorktreePath(project, taskKey, slug string) string {
 // Outbox is where run events wait for the server.
 func (f *Folder) Outbox() string { return filepath.Join(f.Internal(), "outbox") }
 
-// LogFile is one run's log on this machine: `<home>/.diwan/logs/<project>/<run-id>.log`.
+// LogFile is one run's log on this machine: `<home>/.moca/logs/<project>/<run-id>.log`.
 func (f *Folder) LogFile(project, runID string) string {
 	return filepath.Join(f.Internal(), "logs", project, runID+".log")
 }

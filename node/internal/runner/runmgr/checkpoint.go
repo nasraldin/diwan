@@ -96,8 +96,8 @@ func (m *Manager) identity(ctx context.Context, run *active) (map[string]string,
 	}
 	if email == "" {
 		return map[string]string{
-			"user.name":  "Diwan runner",
-			"user.email": "runner@" + m.machineSlug() + ".diwan.invalid",
+			"user.name":  "Moca Studio runner",
+			"user.email": "runner@" + m.machineSlug() + ".moca.invalid",
 		}, nil
 	}
 	out := map[string]string{}

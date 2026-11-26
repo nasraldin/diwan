@@ -1,1 +1,1 @@
-export { default } from "@diwan/eslint-config";
+export { default } from "@repo/eslint-config";

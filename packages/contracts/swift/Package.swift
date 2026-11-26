@@ -1,23 +1,23 @@
 // swift-tools-version: 6.0
 //
-// DiwanAPI: Swift client for the Diwan API, generated at build time from
-// ../openapi/openapi.json (emitted by @diwan/contracts) by swift-openapi-generator.
+// StudioAPI: Swift client for the Moca Studio API, generated at build time from
+// ../openapi/openapi.json (emitted by @repo/contracts) by swift-openapi-generator.
 // Regenerate and build with packages/contracts/scripts/generate-swift-client.sh.
 //
 // NodeAPI and NodeAPIClient: the Swift client of the Go node's API (ADR-0025), generated from
 // proto/ (`pnpm proto`; DIW-953). NodeAPI holds the messages (swift-protobuf) and builds on every
 // platform; NodeAPIClient holds the Connect client (connect-swift), which builds on Apple
-// platforms only, so it is declared only there. They replace DiwanAPI as each part of the API
+// platforms only, so it is declared only there. They replace StudioAPI as each part of the API
 // is ported.
 import PackageDescription
 
 var products: [Product] = [
-  .library(name: "DiwanAPI", targets: ["DiwanAPI"]),
+  .library(name: "StudioAPI", targets: ["StudioAPI"]),
   .library(name: "NodeAPI", targets: ["NodeAPI"]),
 ]
 var targets: [Target] = [
   .target(
-    name: "DiwanAPI",
+    name: "StudioAPI",
     dependencies: [
       .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
       .product(name: "OpenAPIURLSession", package: "swift-openapi-urlsession"),
@@ -26,7 +26,7 @@ var targets: [Target] = [
       .plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")
     ]
   ),
-  .testTarget(name: "DiwanAPITests", dependencies: ["DiwanAPI"]),
+  .testTarget(name: "StudioAPITests", dependencies: ["StudioAPI"]),
   .target(
     name: "NodeAPI",
     dependencies: [.product(name: "SwiftProtobuf", package: "swift-protobuf")]
@@ -46,8 +46,8 @@ var targets: [Target] = [
 #endif
 
 let package = Package(
-  name: "DiwanAPI",
-  // The lowest versions with Date.ISO8601FormatStyle (DiwanDateTranscoder); the OpenAPI
+  name: "StudioAPI",
+  // The lowest versions with Date.ISO8601FormatStyle (APIDateTranscoder); the OpenAPI
   // runtime and URLSession transport need less.
   // apps/ios sets its own, higher deployment target.
   platforms: [.iOS(.v15), .macOS(.v12)],

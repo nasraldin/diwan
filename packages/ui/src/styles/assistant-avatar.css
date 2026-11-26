@@ -1,0 +1,40 @@
+/* Logo/Symbol (library 27:28) and Moca Studio Avatar (library 48:73). */
+.dw-logo-symbol {
+  display: block;
+  flex-shrink: 0;
+}
+.dw-assistant-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 2px;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-ui-assistant-ring);
+}
+.dw-assistant-avatar[data-size="md"] {
+  inline-size: 40px;
+  block-size: 40px;
+}
+.dw-assistant-avatar[data-size="lg"] {
+  inline-size: 96px;
+  block-size: 96px;
+}
+.dw-assistant-avatar__face {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-bg-surface);
+}
+.dw-assistant-avatar[data-state="thinking"] {
+  box-shadow: var(--ds-ui-assistant-thinking-sm);
+}
+.dw-assistant-avatar[data-state="thinking"][data-size="md"] {
+  box-shadow: var(--ds-ui-assistant-thinking-md);
+}
+.dw-assistant-avatar[data-state="thinking"][data-size="lg"] {
+  box-shadow: var(--ds-ui-assistant-thinking-lg);
+}

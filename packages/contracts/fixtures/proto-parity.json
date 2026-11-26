@@ -412,7 +412,7 @@
         "id": "00000000-0000-4000-8000-000000000006",
         "name": "MacBook",
         "os": "macos",
-        "homeFolder": "~/Diwan",
+        "homeFolder": "~/Moca Studio",
         "tools": [
           {
             "name": "claude-code",
@@ -448,7 +448,7 @@
       "json": {
         "projectId": "00000000-0000-4000-8000-000000000010",
         "runnerId": "00000000-0000-4000-8000-000000000006",
-        "path": "~/Diwan/Work/ajrly",
+        "path": "~/Moca Studio/Work/ajrly",
         "headSha": "da8930a",
         "state": "ready",
         "lastSyncedAt": "2026-11-07T11:13:00+04:00"
@@ -1119,7 +1119,7 @@
           "id": "00000000-0000-4000-8000-000000000006",
           "name": "MacBook",
           "os": "macos",
-          "homeFolder": "~/Diwan",
+          "homeFolder": "~/Moca Studio",
           "tools": [
             {
               "name": "claude-code",

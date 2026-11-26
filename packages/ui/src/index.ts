@@ -1,8 +1,8 @@
 /**
- * @diwan/ui: React components that mirror the Figma library *Diwan — Design System*
+ * @repo/ui: React components that mirror the Figma library *Moca Studio — Design System*
  * (JxR18l6GTSHFpcfXbFd2I2): same names, variants and properties. Figma's `Direction` variant is
  * the document's `dir` here (logical CSS mirrors every component). Styles:
- * `@diwan/ui/styles.css`, after `@diwan/tokens/tokens.css`.
+ * `@repo/ui/styles.css`, after `@repo/tokens/tokens.css`.
  */
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./breadcrumb.js";
 export { CountBadge, type CountBadgeProps } from "./count-badge.js";
@@ -71,7 +71,7 @@ export {
 export { isTimeValue, TIME_PATTERN, TimeRange, type TimeRangeProps } from "./time-range.js";
 export { ChatBubble, type ChatBubbleProps } from "./chat-bubble.js";
 export { Composer, type ComposerProps } from "./composer.js";
-export { DiwanAvatar, type DiwanAvatarProps } from "./diwan-avatar.js";
+export { AssistantAvatar, type AssistantAvatarProps } from "./assistant-avatar.js";
 export { type FlowLayout, LayoutSwitch, type LayoutSwitchProps } from "./layout-switch.js";
 export { LogoSymbol, type LogoSymbolProps } from "./logo-symbol.js";
 export { type ActionMode, ModeMenu, type ModeMenuProps } from "./mode-menu.js";

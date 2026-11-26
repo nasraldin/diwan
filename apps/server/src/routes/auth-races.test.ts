@@ -1,4 +1,4 @@
-import { PasskeyRegistrationOptions, TotpEnrolment } from "@diwan/contracts";
+import { PasskeyRegistrationOptions, TotpEnrolment } from "@repo/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -32,7 +32,7 @@ async function blockedRequests(client: pg.Client, count: number) {
         await client.query("SELECT pg_stat_clear_snapshot()");
         const result = await client.query<{ count: string }>(
           `SELECT count(*) FROM pg_stat_activity
-       WHERE datname = current_database() AND application_name = 'diwan-server'
+       WHERE datname = current_database() AND application_name = 'moca-server'
          AND wait_event_type = 'Lock'`,
         );
         return Number(result.rows[0]?.count);

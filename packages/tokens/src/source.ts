@@ -31,9 +31,9 @@ export interface FigmaExport {
 interface TokenBase {
   /** Figma variable name, e.g. `bg/canvas`. */
   readonly name: string;
-  /** WEB code syntax, e.g. `var(--dw-bg-canvas)`. */
+  /** WEB code syntax, e.g. `var(--ds-bg-canvas)`. */
   readonly css: string;
-  /** The custom property inside `css`, e.g. `--dw-bg-canvas`. */
+  /** The custom property inside `css`, e.g. `--ds-bg-canvas`. */
   readonly property: string;
 }
 
@@ -107,7 +107,7 @@ export const COLLECTIONS = {
 
 type CollectionName = keyof typeof COLLECTIONS;
 
-const CSS_SYNTAX = /^var\((--dw-[a-z0-9]+(?:-[a-z0-9]+)*)\)$/;
+const CSS_SYNTAX = /^var\((--ds-[a-z0-9]+(?:-[a-z0-9]+)*)\)$/;
 const SWIFT_MEMBER = /^[a-z][A-Za-z0-9]*$/;
 /** Swift keywords that a lowerCamelCase member could collide with. */
 const SWIFT_KEYWORDS = new Set([
@@ -296,7 +296,7 @@ function recordCssSyntax(
   const property = css === undefined ? undefined : CSS_SYNTAX.exec(css)?.[1];
   if (css === undefined) problems.push(`${where}: no WEB code syntax`);
   else if (property === undefined)
-    problems.push(`${where}: WEB code syntax "${css}" is not var(--dw-…)`);
+    problems.push(`${where}: WEB code syntax "${css}" is not var(--ds-…)`);
   else if (cssSeen.has(property))
     problems.push(`${where}: ${property} is also used by ${cssSeen.get(property) ?? ""}`);
   else cssSeen.set(property, where);

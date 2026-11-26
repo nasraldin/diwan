@@ -1,4 +1,4 @@
-import { EventStreamFrame, StreamCloseCode, eventStream, listEvents } from "@diwan/contracts";
+import { EventStreamFrame, StreamCloseCode, eventStream, listEvents } from "@repo/contracts";
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import type { WebSocket } from "ws";
 

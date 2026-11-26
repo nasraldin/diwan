@@ -4,14 +4,14 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { RunnerEnrollment, type RunSpec } from "@diwan/contracts";
-import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
+import { RunnerEnrollment, type RunSpec } from "@repo/contracts";
+import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@repo/runner";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus } from "../src/control-plane/status.js";
-import type { DiwanDesktopApi } from "../src/main/api.js";
+import type { DesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
@@ -30,7 +30,7 @@ const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
 
 interface AppWindow {
-  diwan: DiwanDesktopApi;
+  app: DesktopApi;
 }
 
 const OWNER = {
@@ -297,7 +297,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyAppDataDir();
-    // This Mac runs Diwan (first run A2 answered; first run itself is first-run.e2e).
+    // This Mac runs Moca Studio (first run A2 answered; first run itself is first-run.e2e).
     await writeFile(
       join(dataDir, "preferences.json"),
       JSON.stringify({ version: 1, locale: "en", connection: { kind: "this_mac" } }),
@@ -305,7 +305,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     app = await _electron.launch({
       executablePath: ELECTRON,
       args: [APP_DIR],
-      env: { ...process.env, DIWAN_DATA_DIR: dataDir },
+      env: { ...process.env, APP_DATA_DIR: dataDir },
       // Busy turbo verify: Electron boot can exceed 60 s while other packages finish.
       timeout: 60_000,
     });
@@ -315,7 +315,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     });
     const status = await eventually(async () => {
       const current: ControlPlaneStatus = await page.evaluate(() =>
-        (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus(),
+        (globalThis as unknown as AppWindow).app.controlPlane.getStatus(),
       );
       if (current.phase === "failed") throw new Error(JSON.stringify(current.error));
       return current.phase === "ready" ? current : undefined;
@@ -324,7 +324,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
 
     // The owner (first run is DIW-111; here the harness creates it with the setup code).
     const setup = await page.evaluate(() =>
-      (globalThis as unknown as AppWindow).diwan.controlPlane.getSetupCode(),
+      (globalThis as unknown as AppWindow).app.controlPlane.getSetupCode(),
     );
     const created = await fetch(`${serverUrl}/v1/owner`, {
       method: "POST",
@@ -380,13 +380,13 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await enroll({
       serverUrl,
       token: enrollment.token,
-      home: join(runnerHome, "Diwan"),
+      home: join(runnerHome, "Moca Studio"),
       name: "This Mac",
       keyStores,
     });
     startRunner = () =>
       RunnerDaemon.start({
-        home: join(runnerHome, "Diwan"),
+        home: join(runnerHome, "Moca Studio"),
         adapters: [fakeClaude(), fakeCodex()],
         keyStores,
         logger: pino({ level: "silent" }),
@@ -415,7 +415,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   });
 
   it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {
-    expect(page.url()).toBe("https://app.diwan.localhost/index.html");
+    expect(page.url()).toBe("https://app.moca.localhost/index.html");
     const fileFetch = await page.evaluate(() =>
       fetch("file:///etc/hosts").then(
         () => "loaded",
@@ -424,7 +424,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     );
     expect(fileFetch).toBe("refused");
     const escape = await page.evaluate(() =>
-      fetch("https://app.diwan.localhost/../../../../etc/hosts").then(
+      fetch("https://app.moca.localhost/../../../../etc/hosts").then(
         (response) => response.status,
         () => 0,
       ),
@@ -579,7 +579,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await page.getByRole("button", { name: "Start run" }).click();
     await page.getByRole("heading", { name: /Refund rules for partial cancellations/ }).waitFor();
     expect(page.url()).toMatch(
-      /^https:\/\/app\.diwan\.localhost\/index\.html#\/runs\/[0-9a-f-]{36}$/,
+      /^https:\/\/app\.moca\.localhost\/index\.html#\/runs\/[0-9a-f-]{36}$/,
     );
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
     await page.getByText("$0.42").first().waitFor();
@@ -797,7 +797,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   it("keeps Usage's last figures and offers Try again when it can't load (DIW-114)", async () => {
     await page.getByRole("button", { name: "Home" }).click();
     await page.getByText("Running now").waitFor();
-    const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
+    const [server] = (await processesMentioning(`--app-data-dir ${dataDir}`)).filter((line) =>
       line.command.includes("embedded"),
     );
     expect(server).toBeDefined();
@@ -825,7 +825,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       for (const theme of ["light", "dark"] as const) {
         await setTheme(theme);
         // The real thing: the control plane's server dies; the supervisor restarts it.
-        const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
+        const [server] = (await processesMentioning(`--app-data-dir ${dataDir}`)).filter((line) =>
           line.command.includes("embedded"),
         );
         expect(server).toBeDefined();

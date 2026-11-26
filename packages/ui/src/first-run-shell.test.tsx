@@ -5,7 +5,7 @@ import {
   CapsuleButton,
   ChatBubble,
   Composer,
-  DiwanAvatar,
+  AssistantAvatar,
   GlassIconButton,
   ICONS,
   LayoutSwitch,
@@ -104,16 +104,16 @@ describe("Capsule Button", () => {
   });
 });
 
-describe("Logo/Symbol and Diwan Avatar", () => {
+describe("Logo/Symbol and Moca Studio Avatar", () => {
   it("draws Color with the fold and glow, Small without, with per-instance ids", () => {
     const color = html(<LogoSymbol size={112} />);
     expect(color).toContain('viewBox="0 0 96 96"');
     expect(color).toContain("<filter");
     expect(color).toContain('aria-hidden="true"');
-    const small = html(<LogoSymbol variant="Small" size={16} label="Diwan" />);
+    const small = html(<LogoSymbol variant="Small" size={16} label="Moca Studio" />);
     expect(small).toContain('viewBox="0 0 512 512"');
     expect(small).not.toContain("<filter");
-    expect(small).toContain('role="img" aria-label="Diwan"');
+    expect(small).toContain('role="img" aria-label="Moca Studio"');
     const twice = html(
       <>
         <LogoSymbol />
@@ -125,30 +125,30 @@ describe("Logo/Symbol and Diwan Avatar", () => {
   });
 
   it("avatar SM uses the Small symbol and carries its state", () => {
-    const markup = html(<DiwanAvatar state="Thinking" />);
+    const markup = html(<AssistantAvatar state="Thinking" />);
     expect(markup).toContain('data-size="sm" data-state="thinking" aria-hidden="true"');
     expect(markup).toContain('viewBox="0 0 512 512"');
   });
 });
 
 describe("Chat Bubble", () => {
-  it("Diwan keeps the avatar slot; the message is isolated with dir=auto", () => {
-    const first = html(<ChatBubble sender="Diwan">https://diwan.example</ChatBubble>);
-    expect(first).toContain('data-sender="diwan"');
-    expect(first).toContain("dw-diwan-avatar");
-    expect(first).toContain('<div class="dw-chat-bubble__text" dir="auto">https://diwan.example<');
+  it("Moca Studio keeps the avatar slot; the message is isolated with dir=auto", () => {
+    const first = html(<ChatBubble sender="assistant">https://moca.example</ChatBubble>);
+    expect(first).toContain('data-sender="assistant"');
+    expect(first).toContain("dw-assistant-avatar");
+    expect(first).toContain('<div class="dw-chat-bubble__text" dir="auto">https://moca.example<');
     const next = html(
-      <ChatBubble sender="Diwan" showAvatar={false}>
+      <ChatBubble sender="assistant" showAvatar={false}>
         Hi
       </ChatBubble>,
     );
     expect(next).toContain("dw-chat-bubble__avatar");
-    expect(next).not.toContain("dw-diwan-avatar");
+    expect(next).not.toContain("dw-assistant-avatar");
   });
 
   it("You has no avatar slot", () => {
-    const markup = html(<ChatBubble sender="You">نصر</ChatBubble>);
-    expect(markup).toContain('data-sender="you"');
+    const markup = html(<ChatBubble sender="owner">نصر</ChatBubble>);
+    expect(markup).toContain('data-sender="owner"');
     expect(markup).not.toContain("dw-chat-bubble__avatar");
   });
 });
@@ -159,7 +159,7 @@ describe("Composer", () => {
     onChange: noop,
     onSubmit: noop,
     placeholder: "Pick an answer, or ask me anything…",
-    label: "Message Diwan",
+    label: "Message Moca Studio",
     sendLabel: "Send",
   };
 
@@ -190,7 +190,7 @@ describe("Step Item and So-far Item", () => {
       <StepItem
         state="Done"
         number={1}
-        label="Where Diwan runs"
+        label="Where Moca Studio runs"
         value="This Mac"
         stateLabel="Done"
       />,
@@ -224,9 +224,9 @@ describe("Panel Header and Section Header", () => {
   it("Panel Header: overline, heading and an optional close", () => {
     const markup = html(
       <PanelHeader
-        overline="Opened by Diwan"
+        overline="Opened by Moca Studio"
         title="Create the owner account"
-        description="The only account on this Diwan"
+        description="The only account on this Moca Studio"
         titleId="owner-title"
         close={{ label: "Close", onClick: noop }}
       />,

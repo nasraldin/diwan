@@ -6,7 +6,7 @@ const [guard, preload, record, flag, program, ...args] = process.argv.slice(2);
 const child = spawn(
   process.execPath,
   ["--import", preload, guard, "--record", record, "SIGTERM", "500", program, ...args],
-  { stdio: ["ignore", "ignore", "pipe", "ipc"], env: { ...process.env, DIWAN_TEST_FLAG: flag } },
+  { stdio: ["ignore", "ignore", "pipe", "ipc"], env: { ...process.env, APP_TEST_FLAG: flag } },
 );
 let stderr = "";
 child.stderr.on("data", (chunk) => (stderr += chunk));

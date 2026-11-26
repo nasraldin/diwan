@@ -122,7 +122,7 @@ function reasoningSummary(text: string): string {
 }
 
 /**
- * Turns one Codex turn's events into Diwan run events. One mapper per `codex exec` process;
+ * Turns one Codex turn's events into Moca Studio run events. One mapper per `codex exec` process;
  * the adapter makes a new one for each turn (a resumed thread is a new process).
  */
 export class CodexTurnMapper {
@@ -162,7 +162,7 @@ export class CodexTurnMapper {
     return summary === "" ? [] : [{ type: "activity", payload: { summary } }];
   }
 
-  /** The Diwan events for one Codex event. */
+  /** The Moca Studio events for one Codex event. */
   map(event: CodexEvent): AdapterEvent[] {
     switch (event.type) {
       case "thread.started":
@@ -321,7 +321,7 @@ export class CodexTurnMapper {
     }
   }
 
-  /** Codex reports absolute paths; Diwan shows them relative to the worktree. */
+  /** Codex reports absolute paths; Moca Studio shows them relative to the worktree. */
   private relativePath(path: string): string {
     if (!isAbsolute(path)) return path;
     for (const root of this.roots) {
@@ -350,7 +350,7 @@ const COLLAB_SUMMARIES: Readonly<Record<string, string>> = {
 /**
  * One turn's usage. `turn.completed` carries the thread's running total (`ThreadTokenUsage.total`
  * in the JSONL processor; a resumed thread keeps counting, as the real `question` / `answer`
- * transcripts show), so a resumed turn is the difference from the previous total. Each Diwan
+ * transcripts show), so a resumed turn is the difference from the previous total. Each Moca Studio
  * `usage` event is what was used since the previous one (UsageRecords are summed).
  */
 export function usageSince(total: CodexUsage, before: CodexUsage | undefined): CodexUsage {
@@ -365,12 +365,12 @@ export function usageSince(total: CodexUsage, before: CodexUsage | undefined): C
   };
 }
 
-/** Diwan's token counts for one turn (docs/03 §2.5 `usage`). */
+/** Moca Studio's token counts for one turn (docs/03 §2.5 `usage`). */
 export function usageEvent(usage: CodexUsage): AdapterEvent {
   return {
     type: "usage",
     payload: {
-      // OpenAI counts cached input inside input_tokens; Diwan keeps them apart.
+      // OpenAI counts cached input inside input_tokens; Moca Studio keeps them apart.
       inputTokens: Math.max(0, usage.input_tokens - usage.cached_input_tokens),
       outputTokens: usage.output_tokens,
       cacheTokens: usage.cached_input_tokens,

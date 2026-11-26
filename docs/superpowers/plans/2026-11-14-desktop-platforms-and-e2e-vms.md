@@ -42,7 +42,7 @@ flowchart LR
   T891 --> T890
 ```
 
-DIW-887 and DIW-888 can run in parallel. DIW-743 (cross-platform release evidence) and the [Notch](../../15-roadmap-and-tasks.md#diwan-notch-delivery-track) Linux and Windows work build on DIW-889 and DIW-890.
+DIW-887 and DIW-888 can run in parallel. DIW-743 (cross-platform release evidence) and the [Notch](../../15-roadmap-and-tasks.md#moca-studio-notch-delivery-track) Linux and Windows work build on DIW-889 and DIW-890.
 
 ## DIW-887: `pnpm e2e` runs the desktop e2e in a VM
 

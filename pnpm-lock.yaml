@@ -312,7 +312,7 @@ importers:
 
   .:
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:packages/eslint-config
       '@types/node':
@@ -342,7 +342,7 @@ importers:
 
   apps/cli:
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
       '@types/node':
@@ -360,13 +360,13 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@diwan/contracts':
+      '@repo/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@diwan/runner':
+      '@repo/runner':
         specifier: workspace:*
         version: link:../runner
-      '@diwan/server':
+      '@repo/server':
         specifier: workspace:*
         version: link:../server
       embedded-postgres:
@@ -382,16 +382,16 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@diwan/i18n':
+      '@repo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@diwan/tokens':
+      '@repo/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
-      '@diwan/ui':
+      '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@types/node':
@@ -439,10 +439,10 @@ importers:
 
   apps/runner:
     dependencies:
-      '@diwan/adapters':
+      '@repo/adapters':
         specifier: workspace:*
         version: link:../../packages/adapters
-      '@diwan/contracts':
+      '@repo/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       pino:
@@ -455,10 +455,10 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@diwan/server':
+      '@repo/server':
         specifier: workspace:*
         version: link:../server
       '@types/node':
@@ -488,15 +488,15 @@ importers:
 
   apps/server:
     dependencies:
-      '@diwan/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@diwan/i18n':
-        specifier: workspace:*
-        version: link:../../packages/i18n
       '@fastify/websocket':
         specifier: 'catalog:'
         version: 11.3.7
+      '@repo/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@repo/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@simplewebauthn/server':
         specifier: 'catalog:'
         version: 14.1.0
@@ -516,7 +516,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
       '@types/node':
@@ -549,7 +549,7 @@ importers:
 
   apps/workflows:
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
       '@types/node':
@@ -567,14 +567,14 @@ importers:
 
   packages/adapters:
     dependencies:
-      '@diwan/contracts':
+      '@repo/contracts':
         specifier: workspace:*
         version: link:../contracts
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@types/node':
@@ -602,10 +602,10 @@ importers:
       '@bufbuild/protoc-gen-es':
         specifier: 'catalog:'
         version: 2.17.0(@bufbuild/protobuf@2.17.0)(supports-color@7.2.0)
-      '@diwan/contracts':
+      '@repo/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@types/node':
@@ -623,7 +623,7 @@ importers:
 
   packages/codehosts:
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@types/node':
@@ -645,7 +645,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@types/node':
@@ -685,6 +685,9 @@ importers:
 
   packages/i18n:
     dependencies:
+      '@repo/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       i18next:
         specifier: 'catalog:'
         version: 27.2.3(typescript@7.0.2)
@@ -695,10 +698,7 @@ importers:
         specifier: 'catalog:'
         version: 12.2.0
     devDependencies:
-      '@diwan/contracts':
-        specifier: workspace:*
-        version: link:../contracts
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@types/node':
@@ -719,14 +719,14 @@ importers:
 
   packages/policy:
     dependencies:
-      '@diwan/contracts':
+      '@repo/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@diwan/i18n':
+      '@repo/i18n':
         specifier: workspace:*
         version: link:../i18n
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       eslint:
@@ -741,7 +741,7 @@ importers:
 
   packages/tokens:
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@types/node':
@@ -759,9 +759,6 @@ importers:
 
   packages/ui:
     dependencies:
-      '@diwan/tokens':
-        specifier: workspace:*
-        version: link:../tokens
       '@fontsource-variable/geist':
         specifier: 'catalog:'
         version: 5.3.0
@@ -774,8 +771,11 @@ importers:
       '@radix-ui/react-dialog':
         specifier: 'catalog:'
         version: 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@repo/tokens':
+        specifier: workspace:*
+        version: link:../tokens
     devDependencies:
-      '@diwan/eslint-config':
+      '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@types/node':

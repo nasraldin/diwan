@@ -1,9 +1,9 @@
-import type { PresetId, UpdatePreference } from "@diwan/contracts";
+import type { PresetId, UpdatePreference } from "@repo/contracts";
 
 import { type FlowState, type Step, passwordError, passwordStrength, workingDays } from "./flow.js";
 
 /**
- * The Conversation layout's script (S12 v2, Figma 47:2226 … 53:18269). Everything Diwan says and
+ * The Conversation layout's script (S12 v2, Figma 47:2226 … 53:18269). Everything Moca Studio says and
  * every answer shown is derived from the flow state, so the conversation is deterministic and
  * switching layouts mid-flow keeps it (P2, docs/17 L1–L2: no AI, nothing typed is sent anywhere).
  * Pure: no React, no i18n instance; texts are i18n keys the layout resolves.
@@ -89,7 +89,7 @@ export type FieldStatusTone = "Checking" | "Success" | "Error" | "Taken";
 
 export type Message =
   | { readonly kind: "time" }
-  | { readonly kind: "diwan"; readonly text: Text; readonly avatar: boolean }
+  | { readonly kind: "assistant"; readonly text: Text; readonly avatar: boolean }
   | { readonly kind: "you"; readonly text: Text }
   /** A2: the two choice cards, inline; `active` while they can still be picked. */
   | {
@@ -99,18 +99,18 @@ export type Message =
       readonly replies: readonly Reply[];
     }
   | { readonly kind: "status"; readonly tone: FieldStatusTone; readonly text: Text }
-  /** The answers Diwan offers now; always the last message. The first is the default (↵). */
+  /** The answers Moca Studio offers now; always the last message. The first is the default (↵). */
   | { readonly kind: "replies"; readonly replies: readonly Reply[]; readonly disabled: boolean };
 
 /**
  * Something said that the state does not hold: a scripted answer to “Explain the presets”, or to
- * text Diwan cannot take. Shown at the end of its step, before that step's answers. `you` is
+ * text Moca Studio cannot take. Shown at the end of its step, before that step's answers. `you` is
  * null when what the owner typed is not shown (see `interpret`).
  */
 export interface Aside {
   readonly step: Step;
   readonly you: Text | null;
-  readonly diwan: readonly Text[];
+  readonly assistant: readonly Text[];
 }
 
 const ORDER: readonly Step[] = [
@@ -146,7 +146,8 @@ const isResumed = (state: FlowState): boolean => state.resumedAt !== null;
 const seenBefore = (state: FlowState, step: Step): boolean =>
   state.resumedAt === null || index(state.resumedAt) < index(step);
 
-type Draft = Exclude<Message, { kind: "diwan" }> | { readonly kind: "diwan"; readonly text: Text };
+type Draft =
+  Exclude<Message, { kind: "assistant" }> | { readonly kind: "assistant"; readonly text: Text };
 
 interface TranscriptCtx {
   readonly state: FlowState;
@@ -206,7 +207,7 @@ function appendServerBranch(ctx: TranscriptCtx): Reply[] | null {
   return replies;
 }
 
-/** A2 · Where Diwan runs (and the server branch, 48:3675). */
+/** A2 · Where Moca Studio runs (and the server branch, 48:3675). */
 function appendWhere(ctx: TranscriptCtx): void {
   if (ctx.resumed || !ctx.reached("where")) return;
   const { state, current, past, say, you, end, reply, out } = ctx;
@@ -419,7 +420,7 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
 
   const out: Draft[] = [{ kind: "time" }];
   const say = (key: string, values?: Record<string, Text>) => {
-    out.push({ kind: "diwan", text: k(key, values) });
+    out.push({ kind: "assistant", text: k(key, values) });
   };
   const you = (text: Text) => {
     out.push({ kind: "you", text });
@@ -429,7 +430,7 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
     for (const aside of asides) {
       if (aside.step !== step) continue;
       if (aside.you !== null) you(aside.you);
-      for (const text of aside.diwan) out.push({ kind: "diwan", text });
+      for (const text of aside.assistant) out.push({ kind: "assistant", text });
     }
     if (current(step) && replies !== null) out.push({ kind: "replies", replies, disabled });
   };
@@ -461,10 +462,10 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
   appendWorkspace(ctx);
   appendFreedom(ctx);
 
-  // The avatar shows on the first bubble of each run of Diwan messages.
+  // The avatar shows on the first bubble of each run of Moca Studio messages.
   return out.map((message, i): Message => {
-    if (message.kind !== "diwan") return message;
-    return { kind: "diwan", text: message.text, avatar: out[i - 1]?.kind !== "diwan" };
+    if (message.kind !== "assistant") return message;
+    return { kind: "assistant", text: message.text, avatar: out[i - 1]?.kind !== "assistant" };
   });
 }
 
@@ -502,7 +503,7 @@ export function freeTextSlot(state: FlowState): "name" | "server" | "workspace" 
 
 /**
  * Reads what the owner typed: a digit picks that answer, an answer's label picks it, the open
- * question takes the text, and anything else is something Diwan cannot take during setup.
+ * question takes the text, and anything else is something Moca Studio cannot take during setup.
  */
 export function interpret(
   state: FlowState,
@@ -522,7 +523,7 @@ export function interpret(
   return { kind: "unknown", echo: !SECURE.has(state.step) };
 }
 
-// "Your Diwan so far" (So-far Items).
+// "Your setup so far" (So-far Items).
 
 export type SoFarState = "Done" | "Current" | "Upcoming";
 export interface SoFar {

@@ -33,7 +33,7 @@ export async function main(
     }
     return undefined;
   }
-  if (config.secretKeyFile === null) throw new ConfigError(["DIWAN_SECRET_KEY_FILE"]);
+  if (config.secretKeyFile === null) throw new ConfigError(["APP_SECRET_KEY_FILE"]);
   for (const warning of configWarnings(config)) {
     logger.warn(warning.origins === undefined ? {} : { origins: warning.origins }, warning.message);
   }
@@ -55,7 +55,7 @@ export async function main(
 /** Compose mode shows the first-run setup code on stderr, where only the operator sees it. */
 function writeSetupCode(code: string, expiresAt: Date): void {
   process.stderr.write(
-    `diwan-server: setup code ${code} (valid until ${expiresAt.toISOString()})\n`,
+    `moca-server: setup code ${code} (valid until ${expiresAt.toISOString()})\n`,
   );
 }
 
@@ -82,7 +82,7 @@ if (isEntry) {
   } catch (error: unknown) {
     const message =
       error instanceof ConfigError || error instanceof Error ? error.message : String(error);
-    process.stderr.write(`diwan-server: ${message}\n`);
+    process.stderr.write(`moca-server: ${message}\n`);
     process.exitCode = 1;
   }
 }

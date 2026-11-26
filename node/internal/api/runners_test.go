@@ -46,7 +46,7 @@ func helloMsg() map[string]any {
 		"kind":           "hello",
 		"name":           "MacBook",
 		"os":             "macos",
-		"homeFolder":     "/Users/layla/Diwan",
+		"homeFolder":     "/Users/layla/Moca Studio",
 		"maxConcurrency": 2,
 		"tools": []any{
 			map[string]any{"name": "claude-code", "kind": "agent", "status": "signed_in", "signed_in": true, "version": "1.0.0"},

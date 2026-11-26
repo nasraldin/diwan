@@ -18,7 +18,7 @@ import (
 
 func TestExternalServeRefusesAMissingDatabase(t *testing.T) {
 	t.Setenv("DATABASE_URL", "")
-	t.Setenv("DIWAN_SECRET_KEY_FILE", "")
+	t.Setenv("APP_SECRET_KEY_FILE", "")
 	err := serveExternal(context.Background())
 	if err == nil || strings.Contains(err.Error(), "password=") {
 		t.Fatal(err)
@@ -28,7 +28,7 @@ func TestExternalServeRefusesAMissingDatabase(t *testing.T) {
 func TestExternalServeDoesNotReturnTheDatabasePassword(t *testing.T) {
 	const password = "supersecretpassword"
 	dir := t.TempDir()
-	keyPath := filepath.Join(dir, "diwan-secret-key")
+	keyPath := filepath.Join(dir, "moca-secret-key")
 	raw := make([]byte, auth.SecretKeyBytes)
 	if _, err := rand.Read(raw); err != nil {
 		t.Fatal(err)
@@ -37,10 +37,10 @@ func TestExternalServeDoesNotReturnTheDatabasePassword(t *testing.T) {
 	if err := os.WriteFile(keyPath, []byte(text+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("DATABASE_URL", "postgres://diwan:"+password+"@127.0.0.1:1/diwan?sslmode=disable")
-	t.Setenv("DIWAN_SECRET_KEY_FILE", keyPath)
-	t.Setenv("DIWAN_HOST", "127.0.0.1")
-	t.Setenv("DIWAN_PORT", "4310")
+	t.Setenv("DATABASE_URL", "postgres://moca:"+password+"@127.0.0.1:1/diwan?sslmode=disable")
+	t.Setenv("APP_SECRET_KEY_FILE", keyPath)
+	t.Setenv("APP_HOST", "127.0.0.1")
+	t.Setenv("APP_PORT", "4310")
 	err := serveExternal(context.Background())
 	if err == nil || strings.Contains(err.Error(), password) || strings.Contains(err.Error(), text) {
 		t.Fatal(err)
@@ -70,7 +70,7 @@ func TestHealthcheckReadsTheHealthRoute(t *testing.T) {
 	srv := &http.Server{Handler: mux, ReadHeaderTimeout: time.Second}
 	go func() { _ = srv.Serve(ln) }()
 	t.Cleanup(func() { _ = srv.Close() })
-	t.Setenv("DIWAN_PORT", port)
+	t.Setenv("APP_PORT", port)
 	if healthcheck() != 0 {
 		t.Fatal("a 200 health route was not healthy")
 	}
@@ -88,7 +88,7 @@ func TestHealthcheckFailsWhenNothingListens(t *testing.T) {
 	if err := ln.Close(); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("DIWAN_PORT", port)
+	t.Setenv("APP_PORT", port)
 	if healthcheck() == 0 {
 		t.Fatal("nothing was listening and the check passed")
 	}

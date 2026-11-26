@@ -72,7 +72,7 @@ flowchart LR
 
 - Two members discuss a line of a diff; resolving the thread is recorded.
 - A mention of an agent by someone who may not start runs starts nothing.
-- A code host review comment appears in Diwan and a reply appears on the host once.
+- A code host review comment appears in Moca Studio and a reply appears on the host once.
 - Markup in a comment cannot run or change the page.
 
 ## Open decisions

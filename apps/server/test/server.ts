@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { EventStreamFrame } from "@diwan/contracts";
+import { EventStreamFrame } from "@repo/contracts";
 import { WebSocket } from "ws";
 
 import { type RunningServer, type ServerOptions, startServer } from "../src/server.js";
@@ -8,7 +8,7 @@ import type { TestClock } from "./clock.js";
 import { createTestDatabase, testLogger, type TestDatabase } from "./database.js";
 
 /** The WebAuthn relying party test servers use; native Apple clients report `https://<rpId>`. */
-export const TEST_RP_ID = "diwan.example.test";
+export const TEST_RP_ID = "moca.example.test";
 export const TEST_RP_ORIGIN = `https://${TEST_RP_ID}`;
 
 export interface TestServer extends RunningServer {
@@ -76,8 +76,8 @@ export interface StreamClientOptions {
 
 /** The subprotocols a client offers to authenticate the stream without an Authorization header. */
 export const bearerProtocols = (accessToken: string): string[] => [
-  "diwan",
-  `diwan.bearer.${accessToken}`,
+  "moca",
+  `studio.bearer.${accessToken}`,
 ];
 
 /** A WebSocket client on /v1/events/stream that collects frames in order. */

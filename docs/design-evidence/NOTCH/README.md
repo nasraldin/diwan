@@ -77,4 +77,4 @@ Current canonical controls/icons: see consistency/README.md. This includes the s
   - Monkey and Donkey startup and interaction frames.
 - `icons/`: development glyphs, brand marks and the Hugeicons map, including `Paint Board`.
 
-Rules and values live in [docs/22](../../22-diwan-notch.md), *Characters and notch styles*.
+Rules and values live in [docs/22](../../22-notch.md), *Characters and notch styles*.

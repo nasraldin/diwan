@@ -74,7 +74,7 @@ describe("Step by step pages", () => {
     const html = page({ ...fresh(), step: "where" });
     expect(html).toContain("Step 1 of 4");
     expect(html).toContain("About two minutes left");
-    expect(html).toContain("Where should Diwan run?");
+    expect(html).toContain("Where should Moca Studio run?");
     expect(html).not.toContain("You can change this later.");
     expect(html).not.toContain("ask me");
     expect(html).toContain("Back");
@@ -90,9 +90,11 @@ describe("Step by step pages", () => {
         serverInput: "https://x",
         server: status,
       });
-    expect(prominent(server({ state: "unreachable", code: "not_diwan" }))).toContain("disabled");
-    expect(server({ state: "unreachable", code: "not_diwan" })).toContain(
-      "Something answers at this address, but it isn’t a Diwan server",
+    expect(prominent(server({ state: "unreachable", code: "not_app_server" }))).toContain(
+      "disabled",
+    );
+    expect(server({ state: "unreachable", code: "not_app_server" })).toContain(
+      "Something answers at this address, but it isn’t a Moca Studio server",
     );
     expect(
       prominent(server({ state: "reachable", url: "https://x", setupCodeRequired: true })),
@@ -100,10 +102,10 @@ describe("Step by step pages", () => {
     expect(server({ state: "taken", url: "https://x" })).toContain("Sign in instead");
   });
 
-  it("B1: Continue is off until the form is complete, and waits for Diwan to start", () => {
+  it("B1: Continue is off until the form is complete, and waits for Moca Studio to start", () => {
     expect(prominent(page(at("owner")))).toContain("disabled");
     const starting = page(at("owner"), { phase: "starting" } as ControlPlaneStatus);
-    expect(starting).toContain("Diwan is starting…");
+    expect(starting).toContain("Moca Studio is starting…");
     expect(prominent(starting)).toContain('aria-busy="true"');
   });
 

@@ -1,6 +1,6 @@
 import { hostname, platform as osPlatform } from "node:os";
 
-import type { AgentAdapter } from "@diwan/adapters";
+import type { AgentAdapter } from "@repo/adapters";
 import {
   EnrollRunnerRequest,
   EnrollmentToken,
@@ -8,7 +8,7 @@ import {
   Runner as RunnerSchema,
   type RunnerOs,
   type RunnerTool,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { type Logger, pino } from "pino";
 
 import manifest from "../package.json" with { type: "json" };
@@ -64,11 +64,11 @@ export class EnrollmentError extends Error {
 }
 
 export interface EnrollOptions {
-  /** The Diwan server, e.g. `http://diwan.tailnet:4310`. */
+  /** The Moca Studio server, e.g. `http://moca.tailnet:4310`. */
   serverUrl: string;
   /** The one-time enrollment token (`dwe_…`). */
   token: string;
-  /** The Diwan folder; `~/Diwan` by default. */
+  /** The Moca Studio folder; `~/Moca Studio` by default. */
   home?: string;
   name?: string;
   keyStore?: "keychain" | "file";
@@ -81,7 +81,7 @@ export interface EnrollOptions {
 /**
  * Enrolls this machine (FR-55's install command and the desktop app both call it): creates the
  * home folder, makes an Ed25519 key pair, keeps the private key in the keychain, registers the
- * public key with the token, and writes `.diwan/machine.json`.
+ * public key with the token, and writes `.moca/machine.json`.
  */
 export async function enroll(
   options: EnrollOptions,
@@ -143,7 +143,7 @@ export async function enroll(
 }
 
 export interface RunnerDaemonOptions {
-  /** The Diwan folder of an enrolled machine; `~/Diwan` by default. */
+  /** The Moca Studio folder of an enrolled machine; `~/Moca Studio` by default. */
   home?: string;
   /** Registered adapters (DIW-109/110 add claude-code and codex). */
   adapters?: readonly AgentAdapter[];
@@ -160,7 +160,7 @@ export interface RunnerDaemonOptions {
 
 /**
  * The runner daemon (docs/03 §2.4), as a library so the desktop app can embed it and the
- * `diwan-runner` CLI (launchd/systemd) can run it: scans tools, opens the outbox, closes runs
+ * `moca-runner` CLI (launchd/systemd) can run it: scans tools, opens the outbox, closes runs
  * a previous process left open, connects to the server and runs what it is sent.
  */
 export class RunnerDaemon {
@@ -194,7 +194,7 @@ export class RunnerDaemon {
     const home = await HomeFolder.open(options.home);
     const machine = await home.readMachine();
     if (machine === null) {
-      throw new Error(`${home.root} has no enrolled runner; run diwan-runner enroll first`);
+      throw new Error(`${home.root} has no enrolled runner; run moca-runner enroll first`);
     }
     // One registry of injected secrets, and a runner logger scrubbed against it everywhere.
     const secretRegistry = new SecretRegistry();

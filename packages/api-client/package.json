@@ -1,5 +1,5 @@
 {
-  "name": "@diwan/api-client",
+  "name": "@repo/api-client",
   "version": "0.0.0",
   "private": true,
   "description": "The TypeScript client of the node's API, generated from proto/ (ADR-0025), and its OpenAPI document.",
@@ -29,8 +29,8 @@
   },
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "catalog:",
-    "@diwan/contracts": "workspace:*",
-    "@diwan/eslint-config": "workspace:*",
+    "@repo/contracts": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

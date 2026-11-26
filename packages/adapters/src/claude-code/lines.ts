@@ -121,5 +121,5 @@ export class LogJoiner {
 
 /** What the run log gets instead of a line longer than {@link ASSEMBLED_LINE_MAX_CHARS}. */
 export function omittedLine(length: number): string {
-  return `[Diwan left out a line of ${String(length)} characters: longer than the run log's limit of ${String(ASSEMBLED_LINE_MAX_CHARS)} characters per line]`;
+  return `[Moca Studio left out a line of ${String(length)} characters: longer than the run log's limit of ${String(ASSEMBLED_LINE_MAX_CHARS)} characters per line]`;
 }

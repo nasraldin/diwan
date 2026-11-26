@@ -6,11 +6,11 @@
 
 ## Purpose
 
-One place to shape Diwan: who you are, how you sign in, how it looks, how the Assistant and the agents behave, what they may reach, and what happens to your data. The owner reviewed the settings of several coding and chat products and asked for the same reach, organised for Diwan and not copied from them.
+One place to shape Moca Studio: who you are, how you sign in, how it looks, how the Assistant and the agents behave, what they may reach, and what happens to your data. The owner reviewed the settings of several coding and chat products and asked for the same reach, organised for Moca Studio and not copied from them.
 
-Three facts about Diwan decide the organisation:
+Three facts about Moca Studio decide the organisation:
 
-1. **It is self-hosted and takes no payment.** There is no plan, billing, quota, marketing or tracking to configure. Where another product has those, Diwan has their self-hosted counterpart (edition and version, what you spend with providers, disk use, what leaves your server) or nothing.
+1. **It is self-hosted and takes no payment.** There is no plan, billing, quota, marketing or tracking to configure. Where another product has those, Moca Studio has their self-hosted counterpart (edition and version, what you spend with providers, disk use, what leaves your server) or nothing.
 2. **It supervises agents from several providers.** A setting never names one vendor's options; it shows what the owner's accounts report ([composer](composer.md)).
 3. **Settings already have scopes and locks.** A value is set globally and may be overridden per workspace, project or agent, and a lock stops a narrower scope from changing it ([07 §2](../07-settings-and-policies.md#2-scopes-inheritance-locks)). Anything that controls what agents may do is a policy rule, not a preference.
 
@@ -28,7 +28,7 @@ Settings opens as a modal over whatever the owner is doing and closes back to it
 
 ### Account menu
 
-The owner's name at the bottom of the sidebar opens a menu: Settings (⌘,), Usage, Language, Keyboard shortcuts, Help, Report a problem, About and updates, Lock, Sign out. "Report a problem" opens a pre-filled issue that the owner chooses to send; Diwan sends nothing by itself.
+The owner's name at the bottom of the sidebar opens a menu: Settings (⌘,), Usage, Language, Keyboard shortcuts, Help, Report a problem, About and updates, Lock, Sign out. "Report a problem" opens a pre-filled issue that the owner chooses to send; Moca Studio sends nothing by itself.
 
 ## The sections
 
@@ -44,9 +44,9 @@ The owner's name at the bottom of the sidebar opens a menu: Settings (⌘,), Usa
 | **Language** | App language, follow the system; languages and custom text | English and Arabic are built; language packs and custom text are specified ([21](../21-languages-and-text.md), [S17](../screens/S17-languages.md)). "Follow the system" and search in the list are new |
 | **Keyboard** | Every shortcut, grouped; change, turn off, reset; send with Enter or with ⌘Enter | A few fixed shortcuts are specified. The list and rebinding are new; the send setting is decided in [composer](composer.md#decisions) |
 | **Terminal** | Theme, font, size, ligatures, cursor; shell, start folder, shell integration; Arabic and right-to-left text, hidden direction characters, scrollback; copy and paste rules; reset | New ([terminal](terminal.md#settings)) |
-| **Assistant** | Instructions; what it remembers; private conversations; which reasoning levels to offer | Instructions and confirmed preferences are specified ([18](../18-diwan-assistant.md)). Their screens, private conversations and the levels filter are new |
+| **Assistant** | Instructions; what it remembers; private conversations; which reasoning levels to offer | Instructions and confirmed preferences are specified ([18](../18-assistant.md)). Their screens, private conversations and the levels filter are new |
 | **Notifications** | Routing, quiet hours, Away mode, channels | Specified ([08](../08-notifications.md), S09) |
-| **Notch** | Show or hide; character and colour; what it shows | Specified ([22](../22-diwan-notch.md)) |
+| **Notch** | Show or hide; character and colour; what it shows | Specified ([22](../22-notch.md)) |
 | **Preview features** | Features that can be tried before they are finished | New |
 
 ### Workspace
@@ -84,7 +84,7 @@ The owner's name at the bottom of the sidebar opens a menu: Settings (⌘,), Usa
 
 The design system guarantees readable contrast in both languages and both modes ([12](../12-design-system-and-brand.md)). Every built-in choice keeps that guarantee; a theme the owner makes is checked against it and told where it falls short.
 
-- **Theme.** Diwan ships a curated set built on the existing tokens: Diwan (default), a high-contrast variant, and colour-vision themes for red–green and blue–yellow difficulty. Each is checked for contrast and for distinct status colours before it ships. Run state, diffs and approvals depend on colour, so the colour-vision themes are part of the first delivery.
+- **Theme.** Moca Studio ships a curated set built on the existing tokens: Moca Studio (default), a high-contrast variant, and colour-vision themes for red–green and blue–yellow difficulty. Each is checked for contrast and for distinct status colours before it ships. Run state, diffs and approvals depend on colour, so the colour-vision themes are part of the first delivery.
 - **Your own theme.** The owner can also make one: a theme editor with a live preview of real screens (a conversation, a diff, status badges, a form), starting from any built-in theme. A theme is a small documented file (colours for the editable tokens, for light and for dark, and no code), so it can be exported, shared and imported. The editor shows the contrast of each text and background pair as it is edited and names any pair below the recommended level; such a theme can still be saved, marked as below recommended contrast, because it is the owner's own screen.
 - **Accent.** A list of presets, each checked against both modes, and a custom accent chosen in the same editor.
 - **What a custom theme cannot change:** the status colours and the keyboard focus ring. They carry meaning across the product and stay as designed, so a run that failed still looks failed.
@@ -107,7 +107,7 @@ The design system guarantees readable contrast in both languages and both modes 
 ### Assistant
 
 - **Instructions.** Free text the Assistant follows, at Global, Workspace and Project scope, the narrower added after the wider. They are instructions to a model, not rules: nothing here can grant a permission, and the screen says so.
-- **What it remembers.** Diwan's rule stands: the Assistant stores only preferences the owner **confirmed** ([18 §6](../18-diwan-assistant.md#6-memory--privacy)). This section lists them, lets the owner edit and delete each, switch off the use of past conversations, and export them as files. An import from a file adds entries as unconfirmed for the owner to accept one by one.
+- **What it remembers.** Moca Studio's rule stands: the Assistant stores only preferences the owner **confirmed** ([18 §6](../18-assistant.md#6-memory--privacy)). This section lists them, lets the owner edit and delete each, switch off the use of past conversations, and export them as files. An import from a file adds entries as unconfirmed for the owner to accept one by one.
 - **Private conversations.** A conversation marked private is hidden from lists and search until unlocked with the passkey, as the idle lock already works, and adds nothing to what the Assistant remembers. No separate PIN is introduced.
 - **Reasoning levels.** Which of the levels the owner's models report appear in the composer. It only hides levels; it cannot add one a model does not have.
 
@@ -117,7 +117,7 @@ One switch that stops agents and the Assistant from reaching anything outside: w
 
 ### Agents and runs
 
-- **Branch prefix.** The start of every branch Diwan creates (default `diwan`), per workspace and project.
+- **Branch prefix.** The start of every branch Moca Studio creates (default `diwan`), per workspace and project.
 - **Timeline detail.** Normal, with reasoning, or everything, as the default for new runs.
 - **Change requests.** Whether one is opened as soon as work is pushed is the mode of the existing action in the catalog; this section shows it in plain words and adds *open as draft*. **Fixing failing checks and review comments** is the task flow sending work back to the agent ([04 §3.1](../04-domain-model.md#31-workitem-column)); the setting is how many rounds are allowed before it stops and asks, default 3. Comments are posted under the agent's own identity, never the owner's ([agent governance §5.1](../engineering/agent-governance.md#51-nothing-reaches-main-without-the-maintainer-diw-748)).
 - **Review.** Automatic review on or off; when it runs (a change request opens, every push, or on request); and a thorough mode that repeats until nothing new is found, bounded by rounds and by budget. Set globally and overridden per project by the ordinary scope rules.
@@ -127,21 +127,21 @@ One switch that stops agents and the Assistant from reaching anything outside: w
 The full system (formats, marketplaces, installing, permissions, building and publishing) is specified in [extensions](extensions.md) (FR-96). This section of Settings is where it is managed:
 
 - One registry, shown by kind, with **Yours** (installed) and **Discover** (the sources the owner added), search, filter and sort; each entry shows its source, the version that was reviewed and when.
-- **Permissions in Diwan's terms.** A default mode for connector tools by risk (for example Auto for low risk, Ask for the rest), and an override per connector. These are policy rules in the existing engine.
+- **Permissions in Moca Studio's terms.** A default mode for connector tools by risk (for example Auto for low risk, Ask for the rest), and an override per connector. These are policy rules in the existing engine.
 - **Adding** always shows what an extension contains before it is approved, and pins that exact version.
 
 ### Projects
 
 - **Work item types.** Custom types per workspace, each with a name, a colour from the status-safe palette and a description, up to 25. The built-in types stay.
 - **Environment secrets.** Named secrets a project's runs may use, stored in each machine's keychain and injected per run, as provider keys already are. The server holds names, never values.
-- **Setup files.** Files the owner wants present in every managed environment (shell configuration and the like), copied in at provisioning. They are data: nothing in them is run by Diwan itself.
+- **Setup files.** Files the owner wants present in every managed environment (shell configuration and the like), copied in at provisioning. They are data: nothing in them is run by Moca Studio itself.
 
 ### Privacy and data
 
-- **What leaves this server.** A plain statement that Diwan sends no telemetry, and a list of the providers and connectors that received data, with what kind and when, from the event log.
+- **What leaves this server.** A plain statement that Moca Studio sends no telemetry, and a list of the providers and connectors that received data, with what kind and when, from the event log.
 - **Shared runs.** Every export made (and every link, if links are ever built), with what it contained and when; revoke where that is possible ([sharing a run](run-sharing.md)).
 - **Conversations and runs.** Archive and delete, singly or all, with a typed confirmation for all.
-- **Storage.** What Diwan occupies on disk: the database, run logs, attachments and artifacts, each machine's work folders, backups; free space; retention periods; and clean-up that never removes a checkpoint, an unexported workspace or the last backup.
+- **Storage.** What Moca Studio occupies on disk: the database, run logs, attachments and artifacts, each machine's work folders, backups; free space; retention periods; and clean-up that never removes a checkpoint, an unexported workspace or the last backup.
 - **Export everything.** One archive of the owner's data in documented, open formats. **Erase this installation** deletes it all, after an export is offered, a recent sign-in and a typed confirmation.
 
 ### Preview features
@@ -182,17 +182,17 @@ Per-device preferences never reach the server. Credentials go through the existi
 
 ## Left out, and why
 
-| In the products reviewed | Why Diwan does not have it |
+| In the products reviewed | Why Moca Studio does not have it |
 |---|---|
-| Plan, billing, payment methods, credits to buy | Diwan takes no payment. Provider spend is on Usage |
+| Plan, billing, payment methods, credits to buy | Moca Studio takes no payment. Provider spend is on Usage |
 | Username, public profile, "what others see", showcase | One owner per installation; member profiles arrive with teams (P14) |
 | City or country beside a device | Needs an outside lookup service. The network address is shown instead |
 | Codes by text message | Needs an outside messaging service and is the weakest second factor |
 | A separate PIN | The passkey already unlocks; a second secret adds risk |
 | Choosing the interface font | The Arabic typography is tuned to its font. The code font is free |
-| A marketplace format of Diwan's own | The formats and marketplaces the market already has are adopted instead ([extensions](extensions.md)) |
+| A marketplace format of Moca Studio's own | The formats and marketplaces the market already has are adopted instead ([extensions](extensions.md)) |
 | Solving CAPTCHAs without asking | It defeats a site's own protection; the run pauses and asks the owner |
-| Training, cookie and marketing switches | Diwan has no telemetry, tracking or marketing |
+| Training, cookie and marketing switches | Moca Studio has no telemetry, tracking or marketing |
 | A pet you upload or generate | The Notch has its own characters |
 
 ## Security
@@ -225,7 +225,7 @@ Decided by the owner on 11 November 2026.
 3. **Private conversations.** Unlocked with the passkey; no separate PIN.
 4. **Devices.** The network address is shown; no looked-up location.
 5. **Signing agents' commits.** Approved (DIW-800).
-6. **Extensions and marketplaces.** A full system that adopts the formats and marketplaces the market already uses, with building and publishing, and Diwan's own store later: [extensions](extensions.md).
+6. **Extensions and marketplaces.** A full system that adopts the formats and marketplaces the market already uses, with building and publishing, and Moca Studio's own store later: [extensions](extensions.md).
 7. **Auto-fix rounds.** Three before it stops and asks.
 
 ## Out of scope

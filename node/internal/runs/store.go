@@ -88,7 +88,7 @@ func (s *Store) Create(ctx context.Context, tx events.Executor, values NewRun) (
 	if values.TaskKey == nil {
 		taskKey = fmt.Sprintf("RUN-%d", inserted.number)
 	}
-	branch := "diwan/" + taskKey + "-" + values.Slug
+	branch := "moca/" + taskKey + "-" + values.Slug
 	updated, err := scanRun(execOf(s.DB, tx).QueryRow(ctx, `
 		UPDATE runs SET task_key = $2, branch = $3 WHERE id = $1 RETURNING `+runColumns,
 		values.ID, taskKey, branch))

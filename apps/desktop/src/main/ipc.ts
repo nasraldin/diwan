@@ -7,7 +7,7 @@ import {
   SetupCodeInput,
   TimeZone,
   TwoStepCode,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from "electron";
 import { z } from "zod";
 
@@ -49,7 +49,7 @@ export function pageGuard(origin: string): Guard {
   };
   return (handler) =>
     (event, ...args) => {
-      if (!trusted(event)) throw new Error("refused: not the Diwan window");
+      if (!trusted(event)) throw new Error("refused: not the Moca Studio window");
       return handler(...args);
     };
 }
@@ -155,7 +155,7 @@ export function registerWindowIpc(
  * owner form, a file to save, a route's input) is answered with a typed refusal the page shows;
  * values only the page's own code produces (a language, a layout, a sidebar mode, an operation
  * name) and
- * changing where Diwan runs while signed in are programming errors and throw.
+ * changing where Moca Studio runs while signed in are programming errors and throw.
  */
 
 /** A server URL as typed in A2: text, not too long; the transport rule checks the rest. */
@@ -163,7 +163,7 @@ const TypedUrl = z.string().trim().min(1).max(2048);
 
 const notAUrl = (): ServerCheckOutcome => ({ ok: false, code: "invalid_url" });
 
-/** First run A2: where Diwan runs. */
+/** First run A2: where Moca Studio runs. */
 export function registerConnectionIpc(
   ipcMain: IpcMain,
   connections: Connections,

@@ -31,7 +31,7 @@ const controlPlane = new EmbeddedControlPlane({
   dataDir,
   runtime: { nodePath: process.execPath, guardPath },
   temporalPath,
-  embeddedEntry: fileURLToPath(import.meta.resolve("@diwan/server/embedded")),
+  embeddedEntry: fileURLToPath(import.meta.resolve("@repo/server/embedded")),
   keyProtector,
   logLevel: "debug",
   // Any free port, never the app's fixed 4310 (see testControlPlane).

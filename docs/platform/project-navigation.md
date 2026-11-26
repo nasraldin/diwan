@@ -4,7 +4,7 @@
 
 **Scope diagram:** none of its own. This is navigation in the desktop renderer's sidebar ([desktop window](desktop-window.md), [12 §5.1](../12-design-system-and-brand.md#51-sidebar-modes-and-page-layout-desktop)), inside the desktop app of [containers](../architecture/containers.md); the one stored fact is which sections a project shows.
 
-**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--dw-*` tokens, which become `--ds-*` (DIW-919).
+**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--ds-*` tokens, which become `--ds-*` (DIW-919).
 
 ## Purpose
 
@@ -129,7 +129,7 @@ Not in the [glossary](../glossary.md) or the catalogs yet: each enters the gloss
 
 ## Design source
 
-Figma *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), unpublished.
+Figma *Moca Studio — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), unpublished.
 
 - Page **App Shell**, section *App Shell · Components*: **Sidebar** `200:3667` gained `Level` (Workspace, Project), so it has eight variants: Level × Mode (Expanded, Collapsed) × Direction.
 - Page **App Shell**, section *Desktop window* `563:2919`: eight example windows, *Project sidebar* and *Project sidebar · Collapsed*, each in English and Arabic, light and dark.

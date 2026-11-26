@@ -1,17 +1,17 @@
 #!/bin/bash
 # Fresh-Mac check for the packaged desktop app (DIW-107b, docs/03 §2.7b).
 #
-# Usage: fresh-mac-check.sh /Applications/Diwan.app
+# Usage: fresh-mac-check.sh /Applications/Moca Studio.app
 #
-# Run it on a Mac that has never run Diwan (a fresh VM). It proves there is no Homebrew, Node.js
+# Run it on a Mac that has never run Moca Studio (a fresh VM). It proves there is no Homebrew, Node.js
 # or Docker, then opens the app on its real data folder and checks that Postgres, Temporal and
 # the API all become ready; quits it and checks nothing is left running; opens it again and
 # checks the same ports, the same database and secret key; force-quits it (SIGKILL) and checks
 # the guards stopped everything; and opens it once more. Only macOS's own tools are used.
 set -euo pipefail
 
-APP="${1:?usage: fresh-mac-check.sh /path/to/Diwan.app}"
-DATA="$HOME/Library/Application Support/Diwan"
+APP="${1:?usage: fresh-mac-check.sh /path/to/Moca Studio.app}"
+DATA="$HOME/Library/Application Support/Moca Studio"
 LOG="$DATA/logs/control-plane.log"
 STATE="$DATA/control-plane/state.json"
 KEY="$DATA/control-plane/secret-key.bin"
@@ -23,11 +23,11 @@ fail() {
 }
 
 # Every process of ours names the data folder in its arguments (postgres -D, temporal
-# --db-filename, the API's --diwan-data-dir, the guards, Electron's helpers' --user-data-dir).
+# --db-filename, the API's --app-data-dir, the guards, Electron's helpers' --user-data-dir).
 leftovers() { pgrep -fl -- "$DATA" || true; }
 # The control plane's processes alone (no Electron helpers).
 control_plane() { leftovers | grep -v ' Helper' || true; }
-app_pids() { pgrep -x Diwan || true; }
+app_pids() { pgrep -x Moca Studio || true; }
 
 ready_count() {
   local n
@@ -133,8 +133,8 @@ while IFS= read -r -d '' file; do
   lifted=$((lifted + 1))
   relative="${file#"$APP"/}"
   if [[ "$team" != "not set" ]]; then fail "a Developer ID build lifts library validation: $relative"; fi
-  [[ "$relative" =~ ^Contents/MacOS/Diwan$ ||
-    "$relative" =~ ^Contents/Frameworks/Diwan\ Helper[^/]*\.app/Contents/MacOS/ ||
+  [[ "$relative" =~ ^Contents/MacOS/Moca Studio$ ||
+    "$relative" =~ ^Contents/Frameworks/Moca Studio\ Helper[^/]*\.app/Contents/MacOS/ ||
     "$relative" =~ /@embedded-postgres/darwin-[^/]+/native/bin/ ]] ||
     fail "library validation lifted for an unexpected program: $relative"
 done < <(find "$APP" -type f \( -perm +111 -o -name '*.dylib' -o -name '*.so' \) -print0)
@@ -150,7 +150,7 @@ echo "running:"
 control_plane
 
 step "quit (SIGTERM, the same ordered stop as Quit)"
-pkill -TERM -x Diwan
+pkill -TERM -x Moca Studio
 wait_gone
 grep '"msg":"\(control plane phase\|app quitting\)"' "$LOG" | tail -n 3
 echo "nothing left running"
@@ -167,7 +167,7 @@ echo "database folder initialised once, reused"
 health
 
 step "force quit (SIGKILL): the guards stop everything"
-pkill -KILL -x Diwan
+pkill -KILL -x Moca Studio
 wait_gone
 echo "nothing left running"
 
@@ -193,7 +193,7 @@ done
 ((records == 2)) || fail "expected 2 records (postgres, temporal) in run/, found $records"
 echo "run/: $records records, each for a running program"
 health
-pkill -TERM -x Diwan
+pkill -TERM -x Moca Studio
 wait_gone
 
 step "PASS"

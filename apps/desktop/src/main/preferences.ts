@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { open, readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 
-import { Locale } from "@diwan/contracts";
+import { Locale } from "@repo/contracts";
 
 import { Connection, FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
 
@@ -56,7 +56,7 @@ export class PreferencesStore {
     return this.update({ locale: Locale.parse(locale) });
   }
 
-  /** Saves where Diwan runs (A2). */
+  /** Saves where Moca Studio runs (A2). */
   async setConnection(connection: Connection | null): Promise<Preferences> {
     return this.update({ connection: connection === null ? null : Connection.parse(connection) });
   }

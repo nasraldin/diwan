@@ -8,7 +8,7 @@ import type { AdapterEvent } from "../adapter.js";
 import { CodexTurnMapper, parseCodexLine, summarise, usageEvent, usageSince } from "./events.js";
 import { SUPPORTED_CODEX_VERSION } from "./version.js";
 
-const workdir = "/home/owner/Diwan/.diwan/worktrees/diwan/DIW-110-codex";
+const workdir = "/home/owner/Moca Studio/.diwan/worktrees/diwan/DIW-110-codex";
 const fixtureDir = fileURLToPath(
   new URL(`./fixtures/${SUPPORTED_CODEX_VERSION}/`, import.meta.url),
 );
@@ -278,7 +278,7 @@ describe("real transcripts", () => {
   };
 
   it("file-change.jsonl: an apply_patch edit becomes file_changed, relative to the worktree", () => {
-    const { events, mapper } = replay("file-change.jsonl", "/tmp/diwan-codex-real");
+    const { events, mapper } = replay("file-change.jsonl", "/tmp/studio-codex-real");
     expect(events).toEqual([
       { type: "file_changed", payload: { path: "hello.txt", change: "added", previousPath: null } },
     ]);
@@ -289,7 +289,7 @@ describe("real transcripts", () => {
   });
 
   it("command.jsonl: commands with exit codes, interim messages as activity", () => {
-    const { events } = replay("command.jsonl", "/tmp/diwan-codex-real");
+    const { events } = replay("command.jsonl", "/tmp/studio-codex-real");
     expect(events.find((event) => event.type === "command")).toEqual({
       type: "command",
       payload: { command: "/bin/zsh -lc 'ls -1'", exitCode: 0 },

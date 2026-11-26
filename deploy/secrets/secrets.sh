@@ -1,6 +1,6 @@
 #!/bin/sh
 # Secrets for the Compose stack, kept as files in the `secrets` volume (mounted read-only at
-# /run/diwan-secrets in the services that need them). Never in the Compose file, the
+# /run/moca-secrets in the services that need them). Never in the Compose file, the
 # environment Docker shows (`docker inspect`) or the logs: this script prints names, not values.
 #
 #   secrets.sh ensure              make every missing secret; existing ones are never replaced
@@ -9,20 +9,20 @@
 #
 # Each file belongs to the one image user that reads it:
 #   postgres-password      Postgres superuser          999 (postgres)           0400
-#   diwan-db-password      role `diwan`                10001 (server), group 999 0440
+#   moca-db-password      role `moca`                10001 (server), group 999 0440
 #   temporal-db-password   role `temporal`             1000 (temporal), group 999 0440
-#   diwan-secret-key       server secret key           10001 (server)           0400
+#   moca-secret-key       server secret key           10001 (server)           0400
 # Group 999 is the postgres image's `postgres` group: its init script and the backup service
 # read the role passwords; nothing but the server reads the secret key.
 set -eu
 
-DIR=${DIWAN_SECRETS_DIR:-/secrets}
-BACKUPS=${DIWAN_BACKUPS_DIR:-/backups}
+DIR=${APP_SECRETS_DIR:-/secrets}
+BACKUPS=${APP_BACKUPS_DIR:-/backups}
 POSTGRES_UID=999
 SERVER_UID=10001
 TEMPORAL_UID=1000
 
-log() { echo "diwan-secrets: $*" >&2; }
+log() { echo "moca-secrets: $*" >&2; }
 
 # 32 random bytes as 64 lowercase hex characters (safe in URLs and libpq strings unquoted).
 hex_secret() { od -An -N32 -tx1 /dev/urandom | tr -d ' \n'; }
@@ -78,13 +78,13 @@ private_to_host_or_tailnet() {
 # to publish the API anywhere but loopback or the tailnet (docs/14 §2: no public ports,
 # Tailscale only) unless the operator says so explicitly.
 check_publish_address() {
-  address=${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}
+  address=${APP_PUBLISH_ADDRESS:-127.0.0.1}
   private_to_host_or_tailnet "$address" && return 0
-  if [ "${DIWAN_PUBLISH_ALL_INTERFACES:-}" != "yes" ]; then
-    log "DIWAN_PUBLISH_ADDRESS=$address is neither loopback nor a tailnet address, so it could publish the API beyond your tailnet; use 127.0.0.1 with tailscale serve, or the tailnet IP (deploy/README.md). To do it anyway, also set DIWAN_PUBLISH_ALL_INTERFACES=yes"
+  if [ "${APP_PUBLISH_ALL_INTERFACES:-}" != "yes" ]; then
+    log "APP_PUBLISH_ADDRESS=$address is neither loopback nor a tailnet address, so it could publish the API beyond your tailnet; use 127.0.0.1 with tailscale serve, or the tailnet IP (deploy/README.md). To do it anyway, also set APP_PUBLISH_ALL_INTERFACES=yes"
     exit 1
   fi
-  log "warning: the API is published on $address, outside loopback and the tailnet (DIWAN_PUBLISH_ALL_INTERFACES=yes)"
+  log "warning: the API is published on $address, outside loopback and the tailnet (APP_PUBLISH_ALL_INTERFACES=yes)"
 }
 
 ensure() {
@@ -93,11 +93,11 @@ ensure() {
   chown 0:0 "$DIR"
   chmod 0755 "$DIR"
   write postgres-password "$POSTGRES_UID" "$POSTGRES_UID" 0400 hex_secret
-  write diwan-db-password "$SERVER_UID" "$POSTGRES_UID" 0440 hex_secret
+  write moca-db-password "$SERVER_UID" "$POSTGRES_UID" 0440 hex_secret
   write temporal-db-password "$TEMPORAL_UID" "$POSTGRES_UID" 0440 hex_secret
-  write diwan-secret-key "$SERVER_UID" "$SERVER_UID" 0400 base64_key
-  if ! valid_key "$(cat "$DIR/diwan-secret-key")"; then
-    log "diwan-secret-key is not base64 of 32 bytes; fix or remove it (deploy/README.md)"
+  write moca-secret-key "$SERVER_UID" "$SERVER_UID" 0400 base64_key
+  if ! valid_key "$(cat "$DIR/moca-secret-key")"; then
+    log "moca-secret-key is not base64 of 32 bytes; fix or remove it (deploy/README.md)"
     exit 1
   fi
   # The backup folder belongs to the backup service (postgres user), private to it.
@@ -115,16 +115,16 @@ import_secret_key() {
     log "the key on stdin is not base64 of exactly 32 bytes (openssl rand -base64 32)"
     exit 1
   fi
-  path="$DIR/diwan-secret-key"
+  path="$DIR/moca-secret-key"
   if [ -s "$path" ]; then
     if [ "$(cat "$path")" = "$key" ]; then
-      log "diwan-secret-key is already this key"
+      log "moca-secret-key is already this key"
       return 0
     fi
-    log "a different diwan-secret-key is already there; refusing to replace it (deploy/README.md)"
+    log "a different moca-secret-key is already there; refusing to replace it (deploy/README.md)"
     exit 1
   fi
-  write diwan-secret-key "$SERVER_UID" "$SERVER_UID" 0400 printf '%s' "$key"
+  write moca-secret-key "$SERVER_UID" "$SERVER_UID" 0400 printf '%s' "$key"
 }
 
 case "${1:-ensure}" in

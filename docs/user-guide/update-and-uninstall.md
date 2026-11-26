@@ -6,9 +6,9 @@ The app does not update itself yet. To update, download the new release and inst
 
 | System | Data folder |
 |---|---|
-| macOS | `~/Library/Application Support/Diwan` |
-| Windows | `%APPDATA%\Diwan` |
-| Linux | `$XDG_CONFIG_HOME/Diwan` (usually `~/.config/Diwan`) |
+| macOS | `~/Library/Application Support/Moca Studio` |
+| Windows | `%APPDATA%\Moca Studio` |
+| Linux | `$XDG_CONFIG_HOME/Moca Studio` (usually `~/.config/Moca Studio`) |
 
 ## Uninstall
 

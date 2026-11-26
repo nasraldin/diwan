@@ -10,7 +10,7 @@ export interface ComposerProps {
   onSubmit: (value: string) => void;
   /** Figma `Placeholder`. */
   placeholder: string;
-  /** Accessible name of the text box (e.g. “Message Diwan”). */
+  /** Accessible name of the text box (e.g. “Message Moca Studio”). */
   label: string;
   /** Accessible name of the send button. */
   sendLabel: string;

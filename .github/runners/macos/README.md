@@ -1,6 +1,6 @@
 # macOS CI runner (Tart, one VM per job)
 
-Two jobs need macOS: `tokens swift (macos)` ([`swift-tokens.yml`](../../workflows/swift-tokens.yml); the DiwanTokens package uses SwiftUI) and `desktop e2e (macos)` ([`ci.yml`](../../workflows/ci.yml); the Electron app's end-to-end tests need a window server). They run on the owner's Mac, each job in a fresh [Tart](https://tart.run) VM:
+Two jobs need macOS: `tokens swift (macos)` ([`swift-tokens.yml`](../../workflows/swift-tokens.yml); the DesignTokens package uses SwiftUI) and `desktop e2e (macos)` ([`ci.yml`](../../workflows/ci.yml); the Electron app's end-to-end tests need a window server). They run on the owner's Mac, each job in a fresh [Tart](https://tart.run) VM:
 
 1. [`job-runner.sh`](job-runner.sh) asks GitHub for a one-job (JIT) runner with the labels `self-hosted`, `macOS`, `ARM64`.
 2. It clones the base VM, boots it headless, and starts the runner inside with that config (passed on stdin).

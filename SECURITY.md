@@ -4,14 +4,14 @@
 
 **Nasr Aldin** ([`@nasraldin`](https://github.com/nasraldin),
 [ns@nasraldin.com](mailto:ns@nasraldin.com), [nasraldin.com](https://nasraldin.com))
-maintains Diwan and handles security reports, vulnerability triage, fixes and
+maintains Moca Studio and handles security reports, vulnerability triage, fixes and
 coordinated disclosure.
 
 Repository: [nasraldin/diwan](https://github.com/nasraldin/diwan).
 
 ## Supported versions
 
-Diwan is in early development and has no releases yet. Security fixes target the
+Moca Studio is in early development and has no releases yet. Security fixes target the
 `main` branch only; there is no commitment to maintain earlier commits or snapshots.
 
 | Version       | Supported |
@@ -42,7 +42,7 @@ Don't send API keys, access tokens, personal data or unredacted logs.
 
 ## Scope
 
-Reports may cover Diwan's source code, runner, adapters, control plane and clients.
+Reports may cover Moca Studio's source code, runner, adapters, control plane and clients.
 Relevant issues include agent isolation, policy enforcement, authentication,
 credential handling and unintended command execution.
 

@@ -4,7 +4,7 @@ import { ValidationMessage as M } from "../messages.js";
 import { Duration, Id, Timestamp } from "../primitives.js";
 import { publish } from "../registry.js";
 
-/** Agent vendors and tools Diwan has adapters for. Add one here when its adapter lands. */
+/** Agent vendors and tools Moca Studio has adapters for. Add one here when its adapter lands. */
 export const Provider = publish(z.enum(["claude", "codex", "gemini", "opencode"]), "Provider", {
   extensible: true,
 });

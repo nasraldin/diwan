@@ -29,8 +29,8 @@ func resolve(t *testing.T, raw string, status func(context.Context) *TailnetStat
 
 func TestResolveAllowsHTTPSAndThisMachineWithoutAskingTailscale(t *testing.T) { // R1
 	for _, raw := range []string{
-		"https://diwan.example.com",
-		"https://diwan.example.com:8443",
+		"https://moca.example.com",
+		"https://moca.example.com:8443",
 		"http://127.0.0.1:4310",
 		"http://localhost:4310",
 		"http://[::1]:4310",
@@ -85,7 +85,7 @@ func TestResolveRefuses(t *testing.T) {
 		{"http://other.tail1234.ts.net:4310", confirms},
 		{"http://homelab.tail1234.ts.net:4310", noTailscale},
 		{"http://192.168.1.10:4310", confirms},
-		{"http://diwan.example.com", confirms},
+		{"http://moca.example.com", confirms},
 		{"ftp://127.0.0.1", confirms},
 		{"not a url", confirms},
 		{"", confirms},

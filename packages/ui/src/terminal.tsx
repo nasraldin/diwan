@@ -5,7 +5,7 @@ import { cx } from "./cx.js";
 export interface TerminalProps {
   /** Figma `State`: Live (`status/running` dot) or Read-only (`status/idle` dot). */
   state: "Live" | "Read-only";
-  /** The header line, e.g. “Live · codex · diwan/RUN-4-…”, in the page language. */
+  /** The header line, e.g. “Live · codex · moca/RUN-4-…”, in the page language. */
   status: string;
   /** The terminal surface (xterm.js mounts here); always left to right. */
   children?: ReactNode;

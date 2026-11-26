@@ -16,9 +16,9 @@ export interface ReleaseEnv {
 }
 
 const PASSKEY_NAMES: Record<string, string> = {
-  PASSKEY_RP_ID: "DIWAN_RP_ID",
-  APPLE_TEAM_ID: "DIWAN_TEAM_ID",
-  MACOS_PROVISIONING_PROFILE: "DIWAN_PROVISIONING_PROFILE",
+  PASSKEY_RP_ID: "APP_RP_ID",
+  APPLE_TEAM_ID: "APP_TEAM_ID",
+  MACOS_PROVISIONING_PROFILE: "APP_PROVISIONING_PROFILE",
 };
 
 export function releaseEnv(env: NodeJS.ProcessEnv): ReleaseEnv {

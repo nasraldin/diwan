@@ -70,7 +70,7 @@ export function normaliseNullable(
 
 /**
  * Publishes enums that grow over time as plain strings that list the known values, so an
- * older client keeps decoding when the server adds a provider, action or event. Diwan itself
+ * older client keeps decoding when the server adds a provider, action or event. Moca Studio itself
  * still validates them strictly with Zod.
  */
 export function openEnums(

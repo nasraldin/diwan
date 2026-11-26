@@ -518,7 +518,7 @@ func (a *Adapter) prepare(run *claudeRun, out *emitter) (version string, session
 	session, err = PrepareSession(run.rc.Workdir, run.spec.RunID)
 	if err != nil {
 		out.emit(adapters.AgentError{
-			Message:   fmt.Sprintf("Diwan couldn’t prepare Claude Code’s settings for this run (%s). Check that the temporary folder is writable, then retry the run.", err),
+			Message:   fmt.Sprintf("Moca Studio couldn’t prepare Claude Code’s settings for this run (%s). Check that the temporary folder is writable, then retry the run.", err),
 			Retryable: true,
 		}, failed)
 		return "", nil, false

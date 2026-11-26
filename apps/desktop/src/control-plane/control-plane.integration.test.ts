@@ -121,7 +121,7 @@ async function pidOf(dataDir: string, name: ComponentName): Promise<number> {
           /^\S*\/postgres -D /.test(line.command) && line.command.includes(layout.postgresData)
         );
       case "server":
-        return line.command.includes("--diwan-data-dir") && !line.command.includes(FIXTURE);
+        return line.command.includes("--app-data-dir") && !line.command.includes(FIXTURE);
     }
   });
   if (match === undefined) throw new Error(`no ${name} process`);

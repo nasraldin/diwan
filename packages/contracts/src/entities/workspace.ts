@@ -39,7 +39,7 @@ export const WorkspaceIcon = publish(
 export type WorkspaceIcon = z.infer<typeof WorkspaceIcon>;
 
 /**
- * A workspace name: what the sidebar and the folder `~/Diwan/<Workspace>` show. NFC, 1–40
+ * A workspace name: what the sidebar and the folder `~/Moca Studio/<Workspace>` show. NFC, 1–40
  * characters, and safe as a folder name on macOS and Linux: no `/`, `\`, `:`, control
  * characters, and no leading dot (no hidden folder, no `.` or `..`).
  */

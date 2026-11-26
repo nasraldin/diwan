@@ -23,7 +23,7 @@ defineSetting({
 
 - **Desktop/web** render the Settings screens from the schema (no hand-built form per setting).
 - **iOS** shows the subset marked `ios`.
-- **CLI**: `diwan config get|set|explain <key> [--workspace w] [--project p]`.
+- **CLI**: `moca config get|set|explain <key> [--workspace w] [--project p]`.
 - **Assistant**: can explain settings and *propose* changes; changes go through `policy.change`.
 - **Agents** read via an MCP tool (`diwan.settings.get`), never write.
 
@@ -38,7 +38,7 @@ Global → Workspace → Project → Agent profile → Work item → Run
 - **Explain** returns the full resolution chain:
 
 ```
-$ diwan config explain policy:git.merge --project ajrly --branch main
+$ moca config explain policy:git.merge --project ajrly --branch main
 mode: ask   (locked at Global by you on 2026-10-29)
   Global      ask   🔒
   Workspace   —
@@ -98,7 +98,7 @@ The explain output names each level of the context (Global, Workspace, Project, 
 | `repo.settings.change` | Change host settings of an existing repo (protection, webhooks, labels, drift fix) | ask | — |
 | `repo.delete` | Delete a repository on a host | ask + typed confirmation | Global 🔒 |
 | `assistant.act` | Assistant performs a non-destructive action (pause/resume, assign, comment) | ask (confirmation card) | — |
-| `assistant.run_command` | Assistant runs a whitelisted Diwan CLI command | ask | — |
+| `assistant.run_command` | Assistant runs a whitelisted Moca Studio CLI command | ask | — |
 | `language.change` | An agent or the Assistant proposes text changes or a language pack (applied as a reviewed publish, [21 §9](21-languages-and-text.md)) *(planned)*. Ask is a floor: it can be locked at Ask or Off, never Notify or Auto | ask | Global 🔒 |
 
 New actions default to **ask** until explicitly configured. An id that is not in the catalog at all is refused (Off), never guessed.

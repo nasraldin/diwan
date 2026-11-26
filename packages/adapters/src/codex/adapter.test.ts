@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { RunSpec } from "@diwan/contracts";
-import { RunEvent } from "@diwan/contracts";
+import type { RunSpec } from "@repo/contracts";
+import { RunEvent } from "@repo/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { AdapterEvent, RunContext } from "../adapter.js";
 import type { AgentProcess } from "../process.js";
-import { CodexAdapter, DIWAN_CODEX_NOTE } from "./adapter.js";
+import { CodexAdapter, APP_CODEX_NOTE } from "./adapter.js";
 import { SUPPORTED_CODEX_VERSION } from "./version.js";
 
 const fixtures = fileURLToPath(new URL("./fixtures/", import.meta.url));
@@ -35,7 +35,7 @@ afterEach(async () => {
 async function harness(
   options: { turns?: string[]; env?: Record<string, string>; command?: string; now?: Date } = {},
 ): Promise<Harness> {
-  const dir = await mkdtemp(join(tmpdir(), "diwan-codex-test-"));
+  const dir = await mkdtemp(join(tmpdir(), "studio-codex-test-"));
   cleanups.push(() => rm(dir, { recursive: true, force: true }));
   const workdir = join(dir, "work");
   await mkdir(workdir);
@@ -158,10 +158,10 @@ describe("CodexAdapter", () => {
 
     const [call] = await h.calls();
     const schema = call?.args[call.args.indexOf("--output-schema") + 1] ?? "";
-    // The exact argv: only Diwan's flags decide sandbox, approvals and config (docs/06 §3a).
+    // The exact argv: only Moca Studio's flags decide sandbox, approvals and config (docs/06 §3a).
     expect(call?.args).toEqual(execArgs(h.context.workdir, schema));
     // The prompt (task content, AGENTS.md instructions included) arrives on stdin.
-    expect(call?.stdin).toBe(`${h.spec.prompt}${DIWAN_CODEX_NOTE}`);
+    expect(call?.stdin).toBe(`${h.spec.prompt}${APP_CODEX_NOTE}`);
     expect(schema.startsWith(h.context.workdir)).toBe(false);
     await expect(access(schema)).rejects.toThrow();
     // The version probe and the turn were both registered, and both are gone.
@@ -177,7 +177,7 @@ describe("CodexAdapter", () => {
     });
     const question = events.find((event) => event.type === "question");
     expect(question?.payload).toMatchObject({ text: expect.stringMatching(/\?/) as unknown });
-    // Codex reports the thread's running total; each Diwan usage event is that turn's share.
+    // Codex reports the thread's running total; each Moca Studio usage event is that turn's share.
     expect(events.filter((event) => event.type === "usage").map((event) => event.payload)).toEqual([
       { inputTokens: 1108, outputTokens: 29, cacheTokens: 22656, costUsd: null, exact: false },
       { inputTokens: 258, outputTokens: 28, cacheTokens: 23552, costUsd: null, exact: false },
@@ -239,7 +239,7 @@ describe("CodexAdapter", () => {
       {
         type: "error",
         payload: {
-          message: `This machine has Codex CLI 0.166.1, and Diwan supports ${SUPPORTED_CODEX_VERSION}. Install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
+          message: `This machine has Codex CLI 0.166.1, and Moca Studio supports ${SUPPORTED_CODEX_VERSION}. Install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
           retryable: false,
           code: null,
         },

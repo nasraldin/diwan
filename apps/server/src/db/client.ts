@@ -24,7 +24,7 @@ export function createPool(databaseUrl: string, logger: Logger): pg.Pool {
     max: 10,
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 30_000,
-    application_name: "diwan-server",
+    application_name: "moca-server",
   });
   pool.on("error", (error) => {
     logger.warn({ err: error }, "idle database connection failed");

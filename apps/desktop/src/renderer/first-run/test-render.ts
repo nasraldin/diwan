@@ -1,4 +1,4 @@
-import type { Locale } from "@diwan/i18n";
+import type { Locale } from "@repo/i18n";
 import { type FunctionComponent, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { vi } from "vitest";
@@ -10,7 +10,7 @@ import type { FirstRunActions } from "./use-first-run.js";
  * The i18n provider and the bridge touch `window` and `document` when they load, so both are
  * stubbed before the modules are imported.
  */
-vi.stubGlobal("window", { diwan: {} });
+vi.stubGlobal("window", { app: {} });
 vi.stubGlobal("document", { documentElement: {} });
 const { I18nProvider, loadTranslations } = await import("../i18n.js");
 const translations = await loadTranslations();

@@ -1,5 +1,5 @@
-import { type Locale, catalogs } from "@diwan/i18n";
-import { CapsuleButton, LogoSymbol, SegmentedControl } from "@diwan/ui";
+import { type Locale, catalogs } from "@repo/i18n";
+import { CapsuleButton, LogoSymbol, SegmentedControl } from "@repo/ui";
 import { useId } from "react";
 
 import type { FlowLayout } from "../../main/api.js";
@@ -14,7 +14,7 @@ export const otherLocale = (locale: Locale): Locale => (locale === "en" ? "ar" :
 
 /**
  * A1 · Welcome (Figma 46:1596): the pure-brand screen, no card. The Conversation variant offers
- * three answers (↵ start, 2 the other language, 3 an existing Diwan); the Step-by-step variant
+ * three answers (↵ start, 2 the other language, 3 an existing Moca Studio); the Step-by-step variant
  * a language picker and "Get started". The Prominent button has focus on arrival, as the Keyboard
  * focus frames show.
  */
@@ -29,7 +29,7 @@ export function Welcome({
   const switchLanguage = (next: Locale) => {
     void setLocale(next);
   };
-  const haveDiwan = () => {
+  const haveServer = () => {
     actions.dispatch({ type: "choose_where", where: "server" });
     actions.start();
   };
@@ -43,7 +43,7 @@ export function Welcome({
       switchLanguage(other);
     } else if (layout === "conversation" && key.digit === 3) {
       event.preventDefault();
-      haveDiwan();
+      haveServer();
     }
   });
 
@@ -76,8 +76,8 @@ export function Welcome({
             >
               {catalogs[other]["firstRun.welcome.talkInThisLanguage"]}
             </CapsuleButton>
-            <CapsuleButton variant="Glass" size="LG" shortcut="3" onClick={haveDiwan}>
-              {t("firstRun.welcome.haveDiwan")}
+            <CapsuleButton variant="Glass" size="LG" shortcut="3" onClick={haveServer}>
+              {t("firstRun.welcome.haveServer")}
             </CapsuleButton>
           </div>
           <p className="dw-fr-welcome__hint">{t("firstRun.welcome.hintConversation")}</p>

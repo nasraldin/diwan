@@ -14,7 +14,7 @@ import {
   resumeRun,
   startRun,
   stopRun,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import type { FastifyInstance } from "fastify";
 
 import type { EventLog } from "../events/log.js";
@@ -146,7 +146,7 @@ export function registerRunRoutes(app: FastifyInstance, options: RunRouteOptions
     }
   };
 
-  /** True when the run's machine was removed from Diwan: it can never answer again. */
+  /** True when the run's machine was removed from Moca Studio: it can never answer again. */
   const machineRevoked = async (runnerId: string) => {
     const runner = await runners.find(runnerId);
     return runner !== null && runner.revokedAt !== null;

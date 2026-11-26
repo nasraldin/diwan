@@ -35,7 +35,7 @@ func (e *BranchExistsError) Unwrap() error { return &e.WorktreeError }
 type PathGuardError struct{ Path string }
 
 func (e *PathGuardError) Error() string {
-	return e.Path + " is not a sandbox under .diwan/worktrees"
+	return e.Path + " is not a sandbox under .moca/worktrees"
 }
 
 // WorktreeSpec is what a run needs of its sandbox.
@@ -57,7 +57,7 @@ type Worktree struct {
 	Git *git.HardenedGit
 }
 
-// AssertSandbox fails unless path is inside a sandbox (`.diwan/worktrees/<project>/<KEY>-<slug>`),
+// AssertSandbox fails unless path is inside a sandbox (`.moca/worktrees/<project>/<KEY>-<slug>`),
 // and returns it with its links resolved: a link cannot lead an agent into the main clone.
 func (f *Folder) AssertSandbox(path string) (string, error) {
 	real, err := filepath.EvalSymlinks(path)
@@ -77,7 +77,7 @@ func firstPart(path string) string {
 }
 
 // PrepareWorktree is the run's sandbox: a git worktree of the main clone on
-// `diwan/<KEY>-<slug>`, created from the base branch when the branch is new and reused when it
+// `moca/<KEY>-<slug>`, created from the base branch when the branch is new and reused when it
 // exists (a continued task; a run marked NewBranch is refused instead, so it never picks up
 // another run's work). The main clone's working tree is never touched; only Git's worktree
 // metadata in it changes.
@@ -95,7 +95,7 @@ func (f *Folder) PrepareWorktree(ctx context.Context, spec WorktreeSpec) (*Workt
 		}
 		missing = spec.Folder + " is not the top folder of a git repository"
 	}
-	branch := "diwan/" + spec.TaskKey + "-" + spec.Slug
+	branch := "moca/" + spec.TaskKey + "-" + spec.Slug
 	path := f.WorktreePath(spec.Project, spec.TaskKey, spec.Slug)
 	// Before anything is written: no component on the way to the sandbox may be a link.
 	if err := f.assertRealPath(path); err != nil {
@@ -238,7 +238,7 @@ func checkOut(ctx context.Context, main, sandbox *git.HardenedGit, path string) 
 	if removed, rerr := main.Exec(ctx, []string{"worktree", "remove", "--force", path}, git.Call{}); rerr == nil && removed.Code == 0 {
 		return err
 	}
-	return &git.WorktreeError{Message: fmt.Sprintf("%s. Diwan couldn’t remove the unfinished sandbox at %s; delete that folder and start the task again.", err, path)}
+	return &git.WorktreeError{Message: fmt.Sprintf("%s. Moca Studio couldn’t remove the unfinished sandbox at %s; delete that folder and start the task again.", err, path)}
 }
 
 func (f *Folder) sandboxGit(ctx context.Context, workdir, mainClone string) (*git.HardenedGit, error) {
@@ -272,8 +272,8 @@ func (f *Folder) assertRealPath(path string) error {
 }
 
 // localFolder is the main clone of a run on a local folder: an existing git repository's
-// top-level folder, outside Diwan's own `.diwan` folder. The folder itself is only read; the run's
-// sandbox is a worktree under `.diwan/worktrees`, like any other.
+// top-level folder, outside Moca Studio's own `.moca` folder. The folder itself is only read; the run's
+// sandbox is a worktree under `.moca/worktrees`, like any other.
 func (f *Folder) localFolder(folder string) (string, error) {
 	if !filepath.IsAbs(folder) {
 		return "", &git.WorktreeError{Message: folder + " is not an absolute path"}
@@ -285,7 +285,7 @@ func (f *Folder) localFolder(folder string) (string, error) {
 	// Path semantics, not string prefixes: a folder named "..x" is inside, "../x" is not.
 	inside, err := filepath.Rel(f.Internal(), real)
 	if err == nil && !filepath.IsAbs(inside) && firstPart(inside) != ".." {
-		return "", &git.WorktreeError{Message: folder + " is inside Diwan’s own folder; choose a project folder"}
+		return "", &git.WorktreeError{Message: folder + " is inside Moca Studio’s own folder; choose a project folder"}
 	}
 	// That it is a repository's top folder (a real `.git` folder in it) is checked when its
 	// HardenedGit is made: Git itself is never run in the owner's folder before that.

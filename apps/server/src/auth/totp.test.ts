@@ -58,7 +58,7 @@ describe("totp", () => {
 
   it("builds the otpauth URI with the label encoded", () => {
     expect(otpauthUri("MZXW6YTBOI", "a+b@example.com")).toBe(
-      "otpauth://totp/Diwan:a%2Bb%40example.com?secret=MZXW6YTBOI&issuer=Diwan&algorithm=SHA1&digits=6&period=30",
+      "otpauth://totp/Moca%20Studio:a%2Bb%40example.com?secret=MZXW6YTBOI&issuer=Moca%20Studio&algorithm=SHA1&digits=6&period=30",
     );
   });
 });

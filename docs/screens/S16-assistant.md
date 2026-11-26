@@ -1,10 +1,10 @@
 # S16 · Assistant · المساعد
 
-**Purpose:** ask Diwan anything and act through conversation. Behaviour: [18 · Diwan Assistant](../18-diwan-assistant.md).
+**Purpose:** ask Moca Studio anything and act through conversation. Behaviour: [18 · Moca Studio Assistant](../18-assistant.md).
 
 ## Desktop / web panel
-- Opens from the top-bar **✦ Ask Diwan** button, ⌘J, or ⌘K → "Ask Diwan…". Docked on the right (400 px; left in Arabic), shares space with the notifications panel (tabs: Notifications · Assistant) or pops out to a full view.
-- Header: "Diwan Assistant" · provider status pill ("Claude · quick" / "Basic mode") · ⚡ quick / 🧠 deep toggle · ⋯ (new conversation, history).
+- Opens from the top-bar **✦ Ask Moca Studio** button, ⌘J, or ⌘K → "Ask Moca Studio…". Docked on the right (400 px; left in Arabic), shares space with the notifications panel (tabs: Notifications · Assistant) or pops out to a full view.
+- Header: "Moca Studio Assistant" · provider status pill ("Claude · quick" / "Basic mode") · ⚡ quick / 🧠 deep toggle · ⋯ (new conversation, history).
 - Messages: user bubbles (accent subtle), assistant messages (plain), **source chips** under answers (AJR-142, run 7f3c, usage today), footer caption "answered by Claude".
 - **Rich cards** inside answers: Task Card (compact), Approval Card, run row, usage mini-chart, **confirmation card** for actions ("Pause 3 runs on Work?" [Confirm] [Cancel] + policy line).
 - Composer: multiline input, attach (task, file, screenshot), voice dictation (macOS), send. Suggestions chips above composer, context-aware ("What needs me?", "Summarise today", "Plan this epic").
@@ -24,10 +24,10 @@ Floating **Ask** button on Home and Inbox → full-screen chat; push-to-talk voi
 
 Design (Figma — iOS & iPadOS › 10 · Ask (S16)), section `25:2926`, every row in the four variants: Empty with prompts · Answer with cards and sources · Confirmation card · High risk with Face ID · Push-to-talk listening · Deep mode thinking · Provider switched · Basic mode. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 
-Web (Figma — Diwan — Web › 07 · Assistant (responsive)), at 1440, 1024, 768 and 390 in the four variants: Empty · Answer with cards and sources · Confirm action · Deep thinking · Provider switched · Basic mode. The panel shares Inbox | Assistant tabs: docked (400) on 1440 with Home in one column beside it, over the content on 1024, over a scrim on 768, full screen on 390. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
+Web (Figma — Moca Studio — Web › 07 · Assistant (responsive)), at 1440, 1024, 768 and 390 in the four variants: Empty · Answer with cards and sources · Confirm action · Deep thinking · Provider switched · Basic mode. The panel shares Inbox | Assistant tabs: docked (400) on 1440 with Home in one column beside it, over the content on 1024, over a scrim on 768, full screen on 390. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
 iPad (Figma — iOS & iPadOS › 15 · iPad · Approval & Assistant), section `57:77480`, landscape and portrait in the four variants: the eight iPhone states in a 400 px trailing panel (leading in Arabic). [DIW-013 evidence](../design-evidence/DIW-013/README.md).
 ## Telegram
-Free-text messages to the bot go to the Assistant; actions return inline-keyboard confirmation cards; high-risk actions reply "Open Diwan to confirm".
+Free-text messages to the bot go to the Assistant; actions return inline-keyboard confirmation cards; high-risk actions reply "Open Moca Studio to confirm".
 
 ## Empty state
 "Ask me anything about your work — or tell me what to do." + 4 example prompts (EN/AR).

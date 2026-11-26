@@ -5,7 +5,7 @@ import { VENDOR, type VendorToolName } from "./manifest.js";
 import { ensureVendored } from "./vendor.js";
 
 /**
- * `pnpm --filter @diwan/desktop vendor`: fetches and verifies the pinned Node.js and Temporal
+ * `pnpm --filter @repo/desktop vendor`: fetches and verifies the pinned Node.js and Temporal
  * CLI for this platform into `apps/desktop/vendor/` (git-ignored). Packaging copies that folder
  * into the app's resources.
  */

@@ -156,7 +156,7 @@ func (l *runLog) write(line string) {
 	}
 	if l.n+int64(len(line)) > l.max {
 		l.full = true
-		_, _ = fmt.Fprintf(l.file, "[Diwan: this run's log reached its limit of %d bytes; later output is not kept here]\n", l.max)
+		_, _ = fmt.Fprintf(l.file, "[Moca Studio: this run's log reached its limit of %d bytes; later output is not kept here]\n", l.max)
 		l.mu.Unlock()
 		return
 	}

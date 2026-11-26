@@ -13,7 +13,7 @@ import { extname, isAbsolute, relative, resolve, sep } from "node:path";
  */
 
 /** The window's session partition: the `https` handler lives only there. */
-export const APP_PARTITION = "persist:diwan-app";
+export const APP_PARTITION = "persist:studio-app";
 
 /** The one page the window loads, and the only page the IPC bridge answers. */
 export const pageUrl = (origin: string): string => `${origin}/index.html`;

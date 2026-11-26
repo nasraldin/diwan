@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Diwan has a terminal tab that shows what a run did. The owner asked for more: a terminal they can depend on for any command, in any workspace, project or run, or on the machine that hosts the app, with their own shell and its plugins, and with Arabic text written and shown correctly. It is also one of Diwan's [companion tools](companion-tools.md): it must work by itself, not only inside the platform.
+Moca Studio has a terminal tab that shows what a run did. The owner asked for more: a terminal they can depend on for any command, in any workspace, project or run, or on the machine that hosts the app, with their own shell and its plugins, and with Arabic text written and shown correctly. It is also one of Moca Studio's [companion tools](companion-tools.md): it must work by itself, not only inside the platform.
 
 ## What the owner decided (11 November 2026)
 
@@ -41,7 +41,7 @@ Diwan has a terminal tab that shows what a run did. The owner asked for more: a 
 - **The panel** pushes the page's content up; it never covers the page's own controls, such as a run's composer. Its top edge is dragged to resize it, and it can take the full height.
 - **The panel** is docked at the bottom of whatever page is open; it is not a page of its own (confirmed by the owner on 11 November 2026).
 - **Tabs** inside the terminal panel, each named by where it runs (the project, the run or the machine); the shell and folder are in the terminal's header (confirmed by the owner on 11 November 2026). A tab survives closing the panel; it ends when the owner closes it, the shell exits or the machine disconnects.
-- **The shell** is the owner's login shell on that machine, started as a login, interactive shell, so their own configuration, prompt and plugins load. Diwan does not edit their configuration files.
+- **The shell** is the owner's login shell on that machine, started as a login, interactive shell, so their own configuration, prompt and plugins load. Moca Studio does not edit their configuration files.
 - **Shell integration** is optional and added without touching the owner's files: the current folder and command boundaries are reported by the shell, so the tab title, *open here* and "jump to the previous command" work.
 - **Ordinary terminal behaviour:** 256 and true colour, resize, scrollback, search, copy and paste, links, and full-screen programs (an editor, a pager).
 
@@ -141,7 +141,7 @@ A **Terminal** section in Settings, under *You*, after Keyboard. It is a prefere
 | | Let programs write to the clipboard | Off |
 | | Reset terminal settings | — |
 
-Rules: a font the owner picks must be monospace; one that is not is refused with an error line under the Font row and the font is left unchanged. If the chosen face lacks a character the default face fills in. Diwan's own lines in a terminal (starting, ended) are in the app language; what programs print is never translated. A theme picked for the terminal alone is one of the app's themes; a custom terminal palette is not in the first version. Turning *Arabic and right-to-left text* off shows the text as the engine draws it, for a program that does its own ordering. The frame's direction is not a setting: it is always left to right.
+Rules: a font the owner picks must be monospace; one that is not is refused with an error line under the Font row and the font is left unchanged. If the chosen face lacks a character the default face fills in. Moca Studio's own lines in a terminal (starting, ended) are in the app language; what programs print is never translated. A theme picked for the terminal alone is one of the app's themes; a custom terminal palette is not in the first version. Turning *Arabic and right-to-left text* off shows the text as the engine draws it, for a program that does its own ordering. The frame's direction is not a setting: it is always left to right.
 
 ## Domain and contracts
 
@@ -157,7 +157,7 @@ Additive; names are settled in DIW-864.
 - **A terminal is the owner's own power on that machine.** Opening one is a policy decision and is written to the activity log: who, where, when. What is typed and shown is not recorded.
 - **Output is untrusted.** Clipboard writes by escape sequence are off by default, a link asks before opening, the window title cannot leave the tab, and a paste of several lines is shown before it runs.
 - **Run transcripts keep today's rule:** only fixed styles are written; an agent's text cannot move the cursor or hide lines ([14](../14-security-and-privacy.md)).
-- **No secrets by default.** A terminal gets the owner's own environment on that machine. Diwan's injected run secrets are not added to it.
+- **No secrets by default.** A terminal gets the owner's own environment on that machine. Moca Studio's injected run secrets are not added to it.
 - **Remote machines:** input and output travel on the authenticated runner channel only.
 
 ## Failure behaviour

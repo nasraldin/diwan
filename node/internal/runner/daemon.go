@@ -31,7 +31,7 @@ type Scanner func(ctx context.Context) ([]*domainv1.RunnerTool, error)
 type Options struct {
 	// Version is what hello reports as the runner's version.
 	Version string
-	// Home is the home folder of an enrolled machine; `~/Diwan` when empty.
+	// Home is the home folder of an enrolled machine; `~/Moca Studio` when empty.
 	Home string
 	// MaxConcurrency is how many runs at once; DefaultMaxConcurrency when zero.
 	MaxConcurrency int

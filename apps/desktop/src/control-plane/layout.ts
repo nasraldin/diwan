@@ -6,7 +6,7 @@ import { ControlPlaneFailure } from "./status.js";
 
 /**
  * Where the embedded control plane keeps its files, under the app's data folder
- * (`~/Library/Application Support/Diwan`, docs/17 A2). Electron keeps its own files in the same
+ * (`~/Library/Application Support/Moca Studio`, docs/17 A2). Electron keeps its own files in the same
  * folder, so everything of ours sits in `control-plane/` and `logs/`.
  */
 export interface DataLayout {

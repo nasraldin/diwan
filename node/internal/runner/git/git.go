@@ -6,7 +6,7 @@
 // records, never from the sandbox's `.git` file), checks before and after every call that the
 // repository on disk is still the one the runner made, runs Git with a fixed environment, locks
 // the settings that run programs and turns off every driver the repository defines. Nothing else
-// in the runner starts `git`; the Semgrep rule `diwan.node-runner-no-raw-git` enforces it.
+// in the runner starts `git`; the Semgrep rule `project.node-runner-no-raw-git` enforces it.
 package git
 
 import (

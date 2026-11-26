@@ -2,7 +2,7 @@
 
 > **Current flow:** this spec covers the existing single-owner foundation. Community team onboarding, membership and distributed project authority are accepted product scope but need separate screen designs ([17 §11](../17-first-run-and-project-lifecycle.md#11-community-setup-and-team-growth)). Do not infer a permanent one-user product limit from these screens.
 
-> **v2 — Direction D, macOS 27 language (ADR-0011).** Same journey and copy as v1 (A1 → A2 → A2 server → B1 → B1b → B1c → B2 → B3 → Sign in), plus **B3b Agent freedom**. Two layouts, switchable from the toolbar: **Conversation** (default — Diwan asks, answers arrive as quick replies or inline choice cards, "Your Diwan so far" fills in the glass sidebar, rich panels open on the right) and **Step by step** (same steps as pages, numbered step list in the glass sidebar). Welcome and Sign in are pure brand — no card.
+> **v2 — Direction D, macOS 27 language (ADR-0011).** Same journey and copy as v1 (A1 → A2 → A2 server → B1 → B1b → B1c → B2 → B3 → Sign in), plus **B3b Agent freedom**. Two layouts, switchable from the toolbar: **Conversation** (default — Moca Studio asks, answers arrive as quick replies or inline choice cards, "Your Moca Studio so far" fills in the glass sidebar, rich panels open on the right) and **Step by step** (same steps as pages, numbered step list in the glass sidebar). Welcome and Sign in are pure brand — no card.
 
 **Purpose:** create the owner and the first workspace with the fewest possible questions, then hand over to the workspace Overview (S14). Flow and rules: [17 · First run & project lifecycle](../17-first-run-and-project-lifecycle.md).
 
@@ -13,14 +13,14 @@ Desktop window: centred card 560–600 px on `bg/canvas`, lockup top-start, lang
 - Language segmented control: **English | العربية** → applies immediately (layout mirrors live).
 - Primary: **Get started**.
 
-## A2 · Where should Diwan run? · أين يعمل ديوان؟
+## A2 · Where should Moca Studio run? · أين يعمل موكا استوديو؟
 Two selectable cards (radio):
 - 💻 **On this Mac** — "Start now. Everything stays on this computer. You can move to a server later." *(Recommended badge)*
 - 🖥️ **On my server** — "Keep agents working when this Mac is closed." → URL Input (`https://diwan.<tailnet>.ts.net`) + **Check connection** (states: checking, reachable ✓, unreachable ✕ with help link, owner exists → "Sign in instead").
 - Primary: **Continue**.
 
 ## B1 · Create your owner account · إنشاء حساب المالك
-Fields: Full name · What should Diwan call you? · Email · Password (strength meter) · Confirm.
+Fields: Full name · What should Moca Studio call you? · Email · Password (strength meter) · Confirm.
 Then **Set up Touch ID / passkey** (recommended) → system sheet.
 Then **Recovery codes** sheet: 10 codes, *Download* / *Copy* / checkbox "I saved my codes" (required).
 Optional link: "Add authenticator app (2FA)".
@@ -40,25 +40,25 @@ Error states: weak password, breached password, passkey cancelled (can skip).
 Card: lockup, "Welcome back, Nasr" · **Sign in with Touch ID** (primary) · "Use password" · "Use recovery code". After 5 failed attempts: a lock (1 minute, longer if it happens again) + Critical notification to other devices.
 
 ## iOS / web
-Same steps for **server pairing**: iOS starts with A1 → "Connect to your Diwan" (scan the QR code from desktop Settings › Sign-in and security › Devices and sessions › *Pair a device*, or enter server URL + sign in) → Face ID enable → notifications permission. iOS never creates the owner.
+Same steps for **server pairing**: iOS starts with A1 → "Connect to your Moca Studio" (scan the QR code from desktop Settings › Sign-in and security › Devices and sessions › *Pair a device*, or enter server URL + sign in) → Face ID enable → notifications permission. iOS never creates the owner.
 
 
 ### iPhone design (Figma — iOS & iPadOS › 00 · Pair & sign in)
 Section `18:117`, every row in EN·Light · EN·Dark · AR·Light · AR·Dark: Welcome (pure brand) · Connect (scan the code from the Mac, or enter the server address) · Scanning · Address checking · Reachable, sign in · Can't reach it (Tailscale help) · Wrong password · Locked after 5 tries · Face ID offer · Notifications before the system asks · Paired · Returning, sign in with Face ID. Steps: 1 Connect · 2 Sign in · 3 Face ID · 4 Notifications. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ### iPad design (Figma — iOS & iPadOS › 12 · iPad · First run & overview)
 Section `57:97759`, every row in landscape and portrait and in EN·Light · EN·Dark · AR·Light · AR·Dark: the twelve iPhone steps on a centred card, with Welcome and Welcome back as pure brand and no sidebar until paired. [DIW-013 evidence](../design-evidence/DIW-013/README.md).
-### Web design (Figma — Diwan — Web › 01 · Device pairing & sign-in)
+### Web design (Figma — Moca Studio — Web › 01 · Device pairing & sign-in)
 At 1440, 1024, 768 and 390, every row in EN·Light · EN·Dark · AR·Light · AR·Dark: Sign in · Two-step code · Wrong password · Locked (the passkey still works) · Passkey, waiting for the browser · Recovery code · Pair this browser with a one-time code from the Mac (Settings › Devices) · Code expired or used · Signed in · Welcome back · No owner yet (set up on your Mac first). The web app is served by the owner's server, so there is no address step, and the web never creates the owner. Centred 440 px card on 1440–768, full width on 390. [DIW-011 evidence](../design-evidence/DIW-011/README.md).
 ## Arabic
 All mirrored; step dots run right-to-left; email/URL inputs LTR.
 
 ## Design v2 (Figma — Desktop App › 00a · First run & sign-in (S12))
-Built only from the published *Diwan — Design System* library (instances, variables, text/effect styles). Every row ships in **EN·Light · EN·Dark · AR·Light · AR·Dark**. 184 frames.
+Built only from the published *Moca Studio — Design System* library (instances, variables, text/effect styles). Every row ships in **EN·Light · EN·Dark · AR·Light · AR·Dark**. 184 frames.
 
 | Section | Node | Rows (states) |
 |---|---|---|
 | A1 · Welcome | `46:1596` | Conversation · Default / Keyboard focus; Step by step · Default / Keyboard focus |
-| A2 · Where Diwan runs | `47:2226` | Conversation · Asking / Answered “On this Mac”; Step by step |
+| A2 · Where Moca Studio runs | `47:2226` | Conversation · Asking / Answered “On this Mac”; Step by step |
 | A2 · Server · Conversation | `48:3675` | Checking · Reachable · Unreachable · Owner already exists |
 | A2 · Server · Step by step | `48:9416` | Checking · Reachable · Unreachable · Owner already exists |
 | B1 · Owner account · Conversation | `49:7805` | Filling · Weak password · Breached password (owner form as rich panel) |
@@ -82,12 +82,12 @@ Library gaps found while building:
 
 ## Design v1 (superseded, kept for reference)
 Section *S12 · v1 reference (agreed card design, superseded)* `19:1475`, below the v2 sections.
-Section *S12 · First run & sign-in — EN/AR × Light/Dark*. Rows: **EN·Light**, **EN·Dark**, **AR·Light**, **AR·Dark**. Each row: A1 Welcome · A2 Where Diwan runs · A2 server · B1 Owner account · B1b Touch ID · B1c Recovery codes · B2 About you · B3 First workspace · Sign in.
+Section *S12 · First run & sign-in — EN/AR × Light/Dark*. Rows: **EN·Light**, **EN·Dark**, **AR·Light**, **AR·Dark**. Each row: A1 Welcome · A2 Where Moca Studio runs · A2 server · B1 Owner account · B1b Touch ID · B1c Recovery codes · B2 About you · B3 First workspace · Sign in.
 
 | Frame | EN·Light | EN·Dark | AR·Light | AR·Dark |
 |---|---|---|---|---|
 | A1 Welcome | `10:544` | `12:63` | `16:391` | `19:783` |
-| A2 Where Diwan runs | `10:589` | `12:108` | `16:446` | `19:828` |
+| A2 Where Moca Studio runs | `10:589` | `12:108` | `16:446` | `19:828` |
 | A2 server | `10:665` | `12:177` | `16:563` | `19:897` |
 | B1 Owner account | `10:755` | `12:261` | `16:699` | `19:981` |
 | B1b Touch ID | `11:246` | `12:353` | `16:849` | `19:1073` |
@@ -101,15 +101,15 @@ Arabic copy notes: write "جهاز Mac هذا" (never "الـMac" — bidi break
 ## Implementation (DIW-111)
 Desktop: `apps/desktop/src/renderer/first-run/` (one flow state in `flow.ts`, rendered by `conversation-layout.tsx` or `steps-layout.tsx`; form bodies in `forms.tsx`), Sign in in `sign-in.tsx`. Bridge and main process: [03 §2.7c](../03-architecture.md). Screenshots of every state in EN·Light, EN·Dark, AR·Light and AR·Dark: `apps/desktop/e2e/screenshots/s12-*` (from `e2e/first-run.e2e.test.ts`).
 
-- **Scripted conversation.** Diwan's messages, quick replies and the "So far" sidebar are derived from the flow state (`transcript.ts`); nothing goes to an AI (P2, [17 L1–L2](../17-first-run-and-project-lifecycle.md)). Typed text answers only the open question (the owner's name in B1, the server address in A2, the workspace name in B3); a digit or a reply's label picks a reply; anything else gets one fixed answer pointing to Step by step. During B1–B1c, once the name is given, other typed text is neither shown back nor kept (it could be a password typed in the wrong box; L2) and gets its own fixed answer. Nothing in the copy offers free questions ("ask me anything"). Switching layouts keeps every answer. The log stays anchored at its newest message when it grows, reflows or changes language, unless the owner scrolled up.
-- **A2.** The embedded control plane starts when the owner picks *On this Mac*; B1's Continue waits for it ("Diwan is starting…"), and if it fails, B1 shows why with *Try again* (both layouts). *On my server* checks the URL (`checkServer`); each `ServerConnectionErrorCode` has its own message.
-- **B1.** In Conversation, the panel opens once the name is given and the focus moves to its first empty field. Weak (< 12 characters) is checked as the owner types; *breached* is the server's answer (the bundled list), shown on the field and, in Conversation, as a Diwan message. On a server that asks for it, a setup-code field appears (no Figma frame).
+- **Scripted conversation.** Moca Studio's messages, quick replies and the "So far" sidebar are derived from the flow state (`transcript.ts`); nothing goes to an AI (P2, [17 L1–L2](../17-first-run-and-project-lifecycle.md)). Typed text answers only the open question (the owner's name in B1, the server address in A2, the workspace name in B3); a digit or a reply's label picks a reply; anything else gets one fixed answer pointing to Step by step. During B1–B1c, once the name is given, other typed text is neither shown back nor kept (it could be a password typed in the wrong box; L2) and gets its own fixed answer. Nothing in the copy offers free questions ("ask me anything"). Switching layouts keeps every answer. The log stays anchored at its newest message when it grows, reflows or changes language, unless the owner scrolled up.
+- **A2.** The embedded control plane starts when the owner picks *On this Mac*; B1's Continue waits for it ("Moca Studio is starting…"), and if it fails, B1 shows why with *Try again* (both layouts). *On my server* checks the URL (`checkServer`); each `ServerConnectionErrorCode` has its own message.
+- **B1.** In Conversation, the panel opens once the name is given and the focus moves to its first empty field. Weak (< 12 characters) is checked as the owner types; *breached* is the server's answer (the bundled list), shown on the field and, in Conversation, as a Moca Studio message. On a server that asks for it, a setup-code field appears (no Figma frame).
 - **B1b.** Touch ID through WebAuthn in the page (`webauthn.ts`), the passkey is added with `addPasskey`. Cancelled (the sheet was closed) offers *Try again* and *Skip for now*. A build without Touch ID (unsigned) says so and offers *Skip for now* only.
 - **B1c.** The server's 10 codes (`XXXXX-XXXXX`), *Download .txt* through the macOS save panel, *Copy* to the clipboard; Continue only after the box is ticked. Shown once: a restart before they are confirmed shows new codes ([17 Resuming](../17-first-run-and-project-lifecycle.md)).
 - **Re-authentication.** Adding a passkey (B1b) or new codes (B1c) needs a recent sign-in; when the server answers `reauth_required`, the step asks for the password ("Confirm it’s you") and retries.
 - **B2–B3b.** `updateOwner` saves timezone, hours and how much to hear (the answer picked); `createWorkspace` creates the workspace with its colour, icon and preset, then the window opens Home (S14 comes with DIW-112). A suggested workspace name follows a language switch, B3b included. Step by step has no B3b page: B3 holds the three presets and *Create workspace*.
 - **Window subtitle.** About two minutes left (steps 1–2), about a minute (step 3), almost done (step 4).
-- **Session ended mid-flow.** Sign in covers the flow as a modal dialog (`role="dialog"`, labelled "Sign in again to carry on setting up Diwan"); the flow is `inert` and its shortcuts stand down; focus goes into the dialog and back after; the flow keeps its step (docs/17 §4). No Figma frame (owner question).
+- **Session ended mid-flow.** Sign in covers the flow as a modal dialog (`role="dialog"`, labelled "Sign in again to carry on setting up Moca Studio"); the flow is `inert` and its shortcuts stand down; focus goes into the dialog and back after; the flow keeps its step (docs/17 §4). No Figma frame (owner question).
 - **Resume without a record on this Mac** goes on at B2 with "your recovery codes were set up on another device"; codes are replaced only when this Mac showed them and they were never confirmed, or this window's own create went unanswered.
 - **Sign in.** Touch ID first when this build can use it and a passkey of the owner's is bound to this Mac, else the password (and after `no_passkey`). A two-step code field appears after a right password when the server asks for it (`totp_required`). Wrong password, the lock (with its length from `retryAfterSeconds`; Touch ID stays available because the server allows passkey sign-in during a lock; recovery codes are locked like the password), recovery code.
 

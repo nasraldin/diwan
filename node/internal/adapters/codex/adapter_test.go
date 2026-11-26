@@ -165,7 +165,7 @@ func TestStartActivityCommandUsageFinishRunsCodexExecAndMapsItsEvents(t *testing
 	record := s.cli.Read()
 	check(t, record.Starts[0].Argv, []string{"--version"})
 	schema := schemaOf(record.Starts[1].Argv)
-	// The exact argv: only Diwan's flags decide sandbox, approvals and config (docs/06 §3a).
+	// The exact argv: only Moca Studio's flags decide sandbox, approvals and config (docs/06 §3a).
 	check(t, record.Starts[1].Argv, execArgs(s.run.Workdir, schema))
 	// The prompt (task content, instructions included) arrives on stdin, never argv.
 	check(t, strings.Join(record.Stdin, "\n"), prompt+codex.Note)
@@ -290,14 +290,14 @@ func TestRefusesAnotherCodexCLIVersionWithAnActionableErrorBeforeRunningAnything
 	path := script(t, one(version("codex-cli 0.166.1")), turn(prompt, transcript(t, "command"), 0))
 	s := launch(t, path, codex.Options{}, withPrompt())
 	check(t, s.run.Rest(), []adapters.Event{
-		adapters.AgentError{Message: "This machine has Codex CLI 0.166.1, and Diwan supports 0.167.0. Install it with `npm install -g @openai/codex@0.167.0`, then retry the run."},
+		adapters.AgentError{Message: "This machine has Codex CLI 0.166.1, and Moca Studio supports 0.167.0. Install it with `npm install -g @openai/codex@0.167.0`, then retry the run."},
 		finishedWith("failed"),
 	})
 	check(t, execs(s.cli.Read()), []contract.Start(nil))
 }
 
 func TestSaysHowToInstallCodexWhenItIsNotOnPATH(t *testing.T) {
-	adapter := codex.New(codex.Options{Executable: "codex-not-installed-for-diwan-tests"})
+	adapter := codex.New(codex.Options{Executable: "codex-not-installed-for-moca-tests"})
 	events := contract.StartRun(t, adapter, withPrompt()).Rest()
 	failure, ok := events[0].(adapters.AgentError)
 	if !ok || failure.Retryable || !strings.Contains(failure.Message, "can’t find the Codex CLI") || !strings.Contains(failure.Message, "@openai/codex@0.167.0") {
@@ -502,7 +502,7 @@ func TestDetectInstalledVersionAndSignInStateWithOnlyTheAllowListedEnvironment(t
 }
 
 func TestDetectReportsAMissingCLIAsNotInstalled(t *testing.T) {
-	check(t, codex.New(codex.Options{Executable: "codex-not-installed-for-diwan-tests"}).Detect(context.Background()),
+	check(t, codex.New(codex.Options{Executable: "codex-not-installed-for-moca-tests"}).Detect(context.Background()),
 		adapters.Info{ID: "codex"})
 	check(t, codex.New(codex.Options{Executable: filepath.Join(t.TempDir(), "codex")}).Detect(context.Background()),
 		adapters.Info{ID: "codex"})

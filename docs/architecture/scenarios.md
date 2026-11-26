@@ -58,12 +58,12 @@ sequenceDiagram
   actor Owner
   participant App as Desktop app
   participant API as API server
-  participant R as diwan-runner
+  participant R as moca-runner
   participant KC as Keychain
   Owner->>App: add this machine
   App->>API: create enrollment token
   API-->>App: dwe_… token (short-lived, single use)
-  Owner->>R: diwan-runner enroll --server URL --token dwe_…
+  Owner->>R: moca-runner enroll --server URL --token dwe_…
   R->>KC: create and keep Ed25519 private key
   R->>API: register public key with the token
   API-->>R: runner id
@@ -251,7 +251,7 @@ Fallback takes the next active account in the profile's chain; a Reviewer skips 
 
 ## 10. Offline and local models (planned)
 
-[01](../01-vision-and-principles.md), [06 §9](../06-agents-and-providers.md#9-working-styles-and-offline-intelligence), [18 §4.5](../18-diwan-assistant.md#45-basic-mode-no-ai-available), DIW-509.
+[01](../01-vision-and-principles.md), [06 §9](../06-agents-and-providers.md#9-working-styles-and-offline-intelligence), [18 §4.5](../18-assistant.md#45-basic-mode-no-ai-available), DIW-509.
 
 ```mermaid
 flowchart TB
@@ -273,4 +273,4 @@ flowchart TB
   core -.-|"always available"| need
 ```
 
-Deterministic controls never depend on a model or a hosted service. Diwan never switches to a paid provider or downloads a model without the owner's choice. A missing capability is reported as missing; it is never presented as a result.
+Deterministic controls never depend on a model or a hosted service. Moca Studio never switches to a paid provider or downloads a model without the owner's choice. A missing capability is reported as missing; it is never presented as a result.

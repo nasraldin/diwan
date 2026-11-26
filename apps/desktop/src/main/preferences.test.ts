@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { PreferencesStore, defaultLocale } from "./preferences.js";
 
-const folder = () => mkdtemp(join(tmpdir(), "diwan-prefs-"));
+const folder = () => mkdtemp(join(tmpdir(), "moca-prefs-"));
 
 describe("PreferencesStore", () => {
   it("starts in the Mac's language, Arabic or English", () => {
@@ -52,13 +52,13 @@ describe("PreferencesStore", () => {
     });
   });
 
-  it("remembers where Diwan runs and the layout, and refuses a server URL that is not http(s)", async () => {
+  it("remembers where Moca Studio runs and the layout, and refuses a server URL that is not http(s)", async () => {
     const dir = await folder();
     const store = new PreferencesStore(dir, ["en"]);
-    await store.setConnection({ kind: "server", url: "https://diwan.tail4e2a.ts.net" });
+    await store.setConnection({ kind: "server", url: "https://moca.tailnet.example" });
     await store.setLayout("step-by-step");
     const again = await new PreferencesStore(dir, ["en"]).get();
-    expect(again.connection).toEqual({ kind: "server", url: "https://diwan.tail4e2a.ts.net" });
+    expect(again.connection).toEqual({ kind: "server", url: "https://moca.tailnet.example" });
     expect(again.layout).toBe("step-by-step");
     await expect(store.setConnection({ kind: "server", url: "file:///etc" })).rejects.toThrow();
     await store.setConnection({ kind: "this_mac" });

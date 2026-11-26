@@ -14,7 +14,7 @@ const FRAME_RESERVE_BYTES = 4 * 1024;
 
 /**
  * What Claude Code is configured from, for one run. Only the owner's own user settings
- * (`--setting-sources user`) and files Diwan writes here, in a private folder outside the
+ * (`--setting-sources user`) and files Moca Studio writes here, in a private folder outside the
  * worktree. Nothing in the repository can add hooks, permission rules, MCP servers, skills or
  * plugins to the run (P4: an agent can never raise its own permissions; docs/14 §2), because
  * repository content is something the agent itself, or whoever wrote the repository, controls.
@@ -30,20 +30,20 @@ export interface ClaudeSession {
 }
 
 /**
- * Diwan's own settings for the run (`--settings`). They take precedence over the owner's user
+ * Moca Studio's own settings for the run (`--settings`). They take precedence over the owner's user
  * settings. Empty for now: runner-side enforcement hooks (DIW-402) go here.
  */
-const DIWAN_SETTINGS = {};
+const APP_SETTINGS = {};
 
 /** `--strict-mcp-config` with no servers: no MCP server from anywhere else connects. */
 const MCP_CONFIG = { mcpServers: {} };
 
 export async function prepareSession(workdir: string, runId: string): Promise<ClaudeSession> {
-  const folder = await mkdtemp(join(tmpdir(), `diwan-claude-${runId.slice(0, 8)}-`));
+  const folder = await mkdtemp(join(tmpdir(), `studio-claude-${runId.slice(0, 8)}-`));
   try {
     const settings = join(folder, "settings.json");
     const mcp = join(folder, "mcp.json");
-    await writeFile(settings, `${JSON.stringify(DIWAN_SETTINGS)}\n`, { mode: 0o600 });
+    await writeFile(settings, `${JSON.stringify(APP_SETTINGS)}\n`, { mode: 0o600 });
     await writeFile(mcp, `${JSON.stringify(MCP_CONFIG)}\n`, { mode: 0o600 });
     const args = [
       // The owner's user settings only: never the repository's .claude/settings.json,
@@ -136,9 +136,9 @@ export async function projectInstructions(
     }
     sections.push(`## ${name}\n\n${lines.join("\n").trim()}\n`);
   }
-  let result = `# Project instructions\n\nThe repository's own instructions, loaded by Diwan from the files below.\n\n${sections.join("\n")}`;
+  let result = `# Project instructions\n\nThe repository's own instructions, loaded by Moca Studio from the files below.\n\n${sections.join("\n")}`;
   if (budget.spent) {
-    result += `\n[Diwan left out the rest: the instructions are longer than ${String(PROJECT_INSTRUCTIONS_MAX_BYTES / 1024)} KiB. Read the files themselves for the rest.]\n`;
+    result += `\n[Moca Studio left out the rest: the instructions are longer than ${String(PROJECT_INSTRUCTIONS_MAX_BYTES / 1024)} KiB. Read the files themselves for the rest.]\n`;
   }
   return { text: result, files };
 }

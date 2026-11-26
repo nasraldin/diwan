@@ -1,8 +1,8 @@
 {
-  "name": "@diwan/runner",
+  "name": "@repo/runner",
   "version": "0.0.0",
   "private": true,
-  "description": "Runner daemon: enrolls a machine, scans its tools, owns its Diwan folder and runs agents for the control plane.",
+  "description": "Runner daemon: enrolls a machine, scans its tools, owns its Moca Studio folder and runs agents for the control plane.",
   "license": "Apache-2.0",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
@@ -27,8 +27,8 @@
     "start": "node dist/cli.js start"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
-    "@diwan/server": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
+    "@repo/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@types/ws": "catalog:",
@@ -39,11 +39,11 @@
     "vitest": "catalog:"
   },
   "bin": {
-    "diwan-runner": "./dist/cli.js"
+    "moca-runner": "./dist/cli.js"
   },
   "dependencies": {
-    "@diwan/adapters": "workspace:*",
-    "@diwan/contracts": "workspace:*",
+    "@repo/adapters": "workspace:*",
+    "@repo/contracts": "workspace:*",
     "pino": "catalog:",
     "ws": "catalog:",
     "zod": "catalog:"

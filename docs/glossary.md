@@ -27,13 +27,13 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Setup code | Setup code | رمز الإعداد | `setupCode` | One-time code a new server prints for first-owner creation |
 | Setup checklist | Setup | الإعداد | `setupChecklist` | Resumable workspace setup items C1–C6 |
 | Machine | Machine | الجهاز | `runner` | A computer that runs agents (UI says machine; code says runner). Not a Device |
-| Home folder | Diwan folder | مجلد ديوان | `homeFolder` | `~/Diwan` on each machine |
-| Main clone | Main copy | النسخة الرئيسية | `mainClone` | `~/Diwan/<Workspace>/<project>` — yours; agents never write here |
+| Home folder | Runner folder | مجلد المشغّل | `homeFolder` | `~/Moca Studio` on each machine |
+| Main clone | Main copy | النسخة الرئيسية | `mainClone` | `~/Moca Studio/<Workspace>/<project>` — yours; agents never write here |
 | Sandbox | Sandbox | بيئة معزولة | `worktree` | Per-task git worktree where an agent works |
 | Code host | Code host | مستضيف الكود | `codeHost` | GitHub, GitLab or Local only |
 | Change request | Change request (PR / MR) | طلب تغيير | `changeRequest` | Pull request (GitHub) or merge request (GitLab) |
 | Provisioning | Setting up | تجهيز المشروع | `provisioning` | Steps P1–P11 that create/configure a project |
-| Drift | Settings changed | تغيّر في الإعدادات | `drift` | Host settings no longer match what Diwan configured |
+| Drift | Settings changed | تغيّر في الإعدادات | `drift` | Host settings no longer match what Moca Studio configured |
 
 ## Agents & execution
 
@@ -53,9 +53,9 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Dispatcher | Dispatcher | الموزّع | `dispatcher` | Deterministic code that assigns tasks |
 | Planner | Planner | المخطِّط | `planner` | LLM agent that breaks down and re-plans work |
 | Usage | Usage | الاستهلاك | `usage` | Tokens and cost |
-| Assistant | Diwan Assistant | مساعد ديوان | `assistant` | The built-in agent you talk to |
-| Ask Diwan | Ask Diwan | اسأل ديوان | `askDiwan` | Entry point to the Assistant (⌘J) |
-| Diwan Notch | Diwan Notch | شريط ديوان | `notch` | Optional top-edge Mac activity surface for the Assistant and agent work |
+| Assistant | Assistant | المساعد | `assistant` | The built-in agent you talk to |
+| Ask the assistant | Ask the assistant | اسأل المساعد | `askAssistant` | Entry point to the Assistant (⌘J) |
+| Notch | Notch | الشريط | `notch` | Optional top-edge Mac activity surface for the Assistant and agent work |
 | Notch character | Notch character | شخصية الشريط | `notchCharacter` | The face shown in the notch and at startup: Robot, Smiling robot, Monkey, Donkey, Omar, Mariam or Talin |
 | Notch style | Notch style | نمط الشريط | `notchStyle` | How the notch sits on the display: attached to the top edge, or floating below it |
 | Basic mode | Basic mode | الوضع الأساسي | `basicMode` | Assistant without any model (deterministic commands) |
@@ -147,7 +147,7 @@ Planned terms: these screens are not built, so the terms are not in the text cat
 
 ## Edition and planning terminology
 
-Diwan Community (نسخة ديوان المجتمعية, CE) is the complete Apache-2.0 edition. Diwan Enterprise (نسخة ديوان للمؤسسات, EE) adds commercial organisation-wide governance and support. These product names are not current UI catalog keys; add any new UI terms and their keys together when their screens are implemented.
+Moca Studio Community (نسخة موكا استوديو المجتمعية, CE) is the complete Apache-2.0 edition. Moca Studio Enterprise (نسخة موكا استوديو للمؤسسات, EE) adds commercial organisation-wide governance and support. These product names are not current UI catalog keys; add any new UI terms and their keys together when their screens are implemented.
 
 Use “user” for a person, “device” for a signed-in client and “runner” for the execution service. The planned node and project-authority concepts are defined in [collaboration](platform/collaboration-and-authority.md); their contract identifiers and UI catalog terms are not decided yet. Do not reuse `Runner`, `Owner` or `AgentProfile` to mean them.
 
@@ -155,7 +155,7 @@ Use “user” for a person, “device” for a signed-in client and “runner�
 
 These planned concepts become catalog/API identifiers only with their implementation tasks; they do not rename existing `Owner`, `Device`, `Runner`, `RunState` or `AutonomyMode` contracts.
 
-- **Node / عقدة:** an independently operating Diwan installation.
+- **Node / عقدة:** an independently operating Moca Studio installation.
 - **Project authority / الجهة المنسّقة للمشروع:** the designated installation accepting shared project changes.
 - **Execution environment / بيئة التنفيذ:** managed isolated runtime for coding/build/test work.
 - **Deployment target / وجهة النشر:** infrastructure or distribution destination bound to a delivery stage.

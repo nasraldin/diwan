@@ -1,4 +1,5 @@
-import { type Locale, createI18n, direction, intlLocale } from "@diwan/i18n";
+import { brand } from "@repo/contracts/brand";
+import { type Locale, createI18n, direction, intlLocale } from "@repo/i18n";
 import {
   type PropsWithChildren,
   createContext,
@@ -28,6 +29,7 @@ const Context = createContext<Translator | null>(null);
 function applyDocument(locale: Locale): void {
   document.documentElement.lang = locale;
   document.documentElement.dir = direction(locale);
+  document.title = brand.name[locale];
 }
 
 /** Both catalogs are made once at start, so a switch is instant. */

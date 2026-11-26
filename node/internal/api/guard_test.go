@@ -28,7 +28,7 @@ func TestHostNames(t *testing.T) {
 	}
 	t.Run("reads the name out of Host headers", func(t *testing.T) {
 		for header, want := range map[string]string{
-			"LocalHost:4310": "localhost", "[::1]:4310": "::1", "::1": "::1", "diwan.tail.ts.net": "diwan.tail.ts.net",
+			"LocalHost:4310": "localhost", "[::1]:4310": "::1", "::1": "::1", "moca.tail.ts.net": "moca.tail.ts.net",
 		} {
 			if got := HostName(header); got != want {
 				t.Errorf("HostName(%q) = %q, want %q", header, got, want)
@@ -61,11 +61,11 @@ func healthOnly(opts GuardOptions) http.Handler {
 func TestHostCheckWithAllowedHostsAndOrigins(t *testing.T) {
 	t.Run("accepts loopback and allowed hosts only", func(t *testing.T) {
 		h := healthOnly(GuardOptions{
-			Listen: "127.0.0.1", AllowedHosts: []string{"100.64.0.7", "diwan.tail.ts.net"},
+			Listen: "127.0.0.1", AllowedHosts: []string{"100.64.0.7", "moca.tail.ts.net"},
 			AllowedOrigins: []string{"https://web.tail.ts.net"},
 		})
 		for host, want := range map[string]int{
-			"127.0.0.1:4310": 503, "100.64.0.7:4310": 503, "diwan.tail.ts.net": 503, "web.tail.ts.net": 503,
+			"127.0.0.1:4310": 503, "100.64.0.7:4310": 503, "moca.tail.ts.net": 503, "web.tail.ts.net": 503,
 			"0.0.0.0:4310": 403, "rebind.evil.example": 403,
 		} {
 			// 503: the guard let it through to the health route (no database here).
@@ -88,7 +88,7 @@ func TestRequestGuard(t *testing.T) {
 
 func requestGuardCase1(t *testing.T) {
 	h := guarded()
-	for _, header := range []map[string]string{{"Host": "127.0.0.1"}, {"Host": "127.0.0.1", "Origin": "https://diwan.tail.ts.net"}} {
+	for _, header := range []map[string]string{{"Host": "127.0.0.1"}, {"Host": "127.0.0.1", "Origin": "https://moca.tail.ts.net"}} {
 		if got, _ := status(t, h, header); got == http.StatusForbidden {
 			t.Fatalf("%v refused", header)
 		}
@@ -141,5 +141,5 @@ func requestGuardCase5(t *testing.T) {
 
 // guarded is the health route behind the guard of a loopback node that allows one web origin.
 func guarded() http.Handler {
-	return healthOnly(GuardOptions{Listen: "127.0.0.1", AllowedOrigins: []string{"https://diwan.tail.ts.net"}})
+	return healthOnly(GuardOptions{Listen: "127.0.0.1", AllowedOrigins: []string{"https://moca.tail.ts.net"}})
 }

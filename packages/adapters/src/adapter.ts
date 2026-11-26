@@ -1,4 +1,4 @@
-import type { RunEvent, RunSpec } from "@diwan/contracts";
+import type { RunEvent, RunSpec } from "@repo/contracts";
 
 import type { AgentProcess } from "./process.js";
 
@@ -58,7 +58,7 @@ export interface AdapterInfo {
   signedIn: boolean;
 }
 
-/** Where one run's raw output goes: the run log on the machine (`.diwan/logs`). */
+/** Where one run's raw output goes: the run log on the machine (`.moca/logs`). */
 export type OutputStream = "stdout" | "stderr";
 
 /** What the runner gives an adapter for one run. */

@@ -115,7 +115,7 @@ export function serializeError(error: unknown, seen = new Set<unknown>()): unkno
 export function createLogger(
   level: LogLevel,
   destination?: DestinationStream,
-  service = "diwan-server",
+  service = "moca-server",
 ): Logger {
   const options = {
     level,

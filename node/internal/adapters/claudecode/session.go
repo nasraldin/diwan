@@ -140,9 +140,9 @@ func ProjectInstructions(workdir string) (Instructions, error) {
 	for _, top := range tops {
 		sections = append(sections, "## "+top.name+"\n\n"+strings.TrimSpace(r.withImports(top.text))+"\n")
 	}
-	text := "# Project instructions\n\nThe repository's own instructions, loaded by Diwan from the files below.\n\n" + strings.Join(sections, "\n")
+	text := "# Project instructions\n\nThe repository's own instructions, loaded by Moca Studio from the files below.\n\n" + strings.Join(sections, "\n")
 	if r.budget.spent {
-		text += "\n[Diwan left out the rest: the instructions are longer than 256 KiB. Read the files themselves for the rest.]\n"
+		text += "\n[Moca Studio left out the rest: the instructions are longer than 256 KiB. Read the files themselves for the rest.]\n"
 	}
 	return Instructions{Text: text, Files: r.files}, nil
 }

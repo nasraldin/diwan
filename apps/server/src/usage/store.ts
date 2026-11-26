@@ -5,7 +5,7 @@ import {
   type UsageAccount,
   type UsageRun,
   type UsageSummary,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { type SQL, sql } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";

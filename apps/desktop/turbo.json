@@ -15,7 +15,7 @@
     "test": {
       "dependsOn": ["^build", "build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/deploy/**"],
-      "passThroughEnv": ["DIWAN_TEST_LOG", "HOME", "TMPDIR", "DIWAN_COMPOSE_TEST"]
+      "passThroughEnv": ["APP_TEST_LOG", "HOME", "TMPDIR", "APP_COMPOSE_TEST"]
     },
     "package": {
       "dependsOn": ["^build", "build"],
@@ -27,11 +27,11 @@
         "CSC_LINK",
         "CSC_KEY_PASSWORD",
         "APPLE_*",
-        "DIWAN_RP_ID",
-        "DIWAN_TEAM_ID",
-        "DIWAN_PROVISIONING_PROFILE",
-        "DIWAN_PLATFORM_PASSKEYS",
-        "DIWAN_ASSOCIATED_DOMAINS_DEVELOPER",
+        "APP_RP_ID",
+        "APP_TEAM_ID",
+        "APP_PROVISIONING_PROFILE",
+        "APP_PLATFORM_PASSKEYS",
+        "APP_ASSOCIATED_DOMAINS_DEVELOPER",
         "DEBUG"
       ]
     }

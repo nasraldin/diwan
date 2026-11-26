@@ -14,7 +14,7 @@ import {
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
-import type { RunSpec } from "@diwan/contracts";
+import type { RunSpec } from "@repo/contracts";
 import { z } from "zod";
 
 import {
@@ -27,8 +27,8 @@ import {
 
 export { WorktreeError } from "./git.js";
 
-/** The default Diwan home folder on every machine (docs/17 §5). */
-export const DEFAULT_HOME = join(homedir(), "Diwan");
+/** The default Moca Studio home folder on every machine (docs/17 §5). */
+export const DEFAULT_HOME = join(homedir(), "Moca Studio");
 
 /** Expands a leading `~` and makes the path absolute. */
 export function resolveHome(path: string): string {
@@ -39,7 +39,7 @@ export function resolveHome(path: string): string {
   return resolve(expanded);
 }
 
-/** `.diwan/machine.json`: who this runner is. No secrets: the private key is in the keychain. */
+/** `.moca/machine.json`: who this runner is. No secrets: the private key is in the keychain. */
 export const MachineFile = z.object({
   version: z.literal(1),
   runnerId: z.uuid(),
@@ -66,7 +66,7 @@ export class BranchExistsError extends WorktreeError {
 /** A run directory outside the sandboxes was asked for (FR-54: agents never write elsewhere). */
 export class PathGuardError extends Error {
   constructor(path: string) {
-    super(`${path} is not a sandbox under .diwan/worktrees`);
+    super(`${path} is not a sandbox under .moca/worktrees`);
     this.name = "PathGuardError";
   }
 }
@@ -80,15 +80,15 @@ export interface Worktree {
 }
 
 /**
- * The machine's Diwan home folder (docs/17 §5, FR-54):
+ * The machine's Moca Studio home folder (docs/17 §5, FR-54):
  *
  * ```
  * <home>/<workspace>/<project>/                       main clone — agents never write here
- * <home>/.diwan/worktrees/<project>/<KEY>-<slug>/     one sandbox per task
- * <home>/.diwan/logs/<project>/<run-id>.log
- * <home>/.diwan/cache/
- * <home>/.diwan/outbox/                               run events not yet stored by the server
- * <home>/.diwan/machine.json                          runner identity (no secrets)
+ * <home>/.moca/worktrees/<project>/<KEY>-<slug>/     one sandbox per task
+ * <home>/.moca/logs/<project>/<run-id>.log
+ * <home>/.moca/cache/
+ * <home>/.moca/outbox/                               run events not yet stored by the server
+ * <home>/.moca/machine.json                          runner identity (no secrets)
  * ```
  */
 export class HomeFolder {
@@ -99,7 +99,7 @@ export class HomeFolder {
   }
 
   /**
-   * Creates the folder and its `.diwan` layout if missing, or reuses them. `.diwan` is private
+   * Creates the folder and its `.moca` layout if missing, or reuses them. `.moca` is private
    * to the user (0700): logs hold agent output.
    */
   static async open(path: string = DEFAULT_HOME): Promise<HomeFolder> {
@@ -109,11 +109,11 @@ export class HomeFolder {
       throw error;
     });
     if (existing !== null && !existing.isDirectory()) {
-      throw new Error(`${root} exists and is not a folder; choose another Diwan folder`);
+      throw new Error(`${root} exists and is not a folder; choose another Moca Studio folder`);
     }
     await mkdir(root, { recursive: true });
     await access(root, constants.W_OK).catch(() => {
-      throw new Error(`Diwan can’t write to ${root}; choose another Diwan folder`);
+      throw new Error(`Moca Studio can’t write to ${root}; choose another Moca Studio folder`);
     });
     const home = new HomeFolder(await realpath(root));
     await mkdir(home.internal, { recursive: true, mode: 0o700 });
@@ -127,7 +127,7 @@ export class HomeFolder {
   }
 
   get internal(): string {
-    return join(this.root, ".diwan");
+    return join(this.root, ".moca");
   }
   get worktrees(): string {
     return join(this.internal, "worktrees");
@@ -176,7 +176,7 @@ export class HomeFolder {
   }
 
   /**
-   * Throws unless `path` is inside a sandbox (`.diwan/worktrees/<project>/<KEY>-<slug>`).
+   * Throws unless `path` is inside a sandbox (`.moca/worktrees/<project>/<KEY>-<slug>`).
    * Symbolic links are resolved first, so a link cannot lead an agent into the main clone.
    */
   async assertSandbox(path: string): Promise<string> {
@@ -192,7 +192,7 @@ export class HomeFolder {
   }
 
   /**
-   * The run's sandbox: a git worktree of the main clone on `diwan/<KEY>-<slug>`, created from
+   * The run's sandbox: a git worktree of the main clone on `moca/<KEY>-<slug>`, created from
    * `baseBranch` when the branch is new and reused when it exists (a continued task; a run marked
    * `newBranch` is refused instead, so it never picks up another run's work). The main
    * clone's working tree is never touched; only git's worktree metadata in it changes.
@@ -204,7 +204,7 @@ export class HomeFolder {
       spec.folder === null
         ? this.mainClone(spec.workspace, spec.project)
         : await this.localFolder(spec.folder);
-    const branch = `diwan/${spec.taskKey}-${spec.slug}`;
+    const branch = `moca/${spec.taskKey}-${spec.slug}`;
     const path = this.worktreePath(spec.project, spec.taskKey, spec.slug);
     // Before anything is written: no component on the way to the sandbox may be a link.
     await this.assertRealPath(path);
@@ -311,7 +311,7 @@ export class HomeFolder {
       if (removed) throw error;
       const reason = error instanceof Error ? error.message : String(error);
       throw new WorktreeError(
-        `${reason}. Diwan couldn’t remove the unfinished sandbox at ${path}; delete that folder and start the task again.`,
+        `${reason}. Moca Studio couldn’t remove the unfinished sandbox at ${path}; delete that folder and start the task again.`,
       );
     }
   }
@@ -350,8 +350,8 @@ export class HomeFolder {
 
   /**
    * The main clone of a run on a local folder: an existing git repository's top-level folder,
-   * outside Diwan's own `.diwan` folder. The folder itself is only read; the run's sandbox is a
-   * worktree under `.diwan/worktrees`, like any other.
+   * outside Moca Studio's own `.moca` folder. The folder itself is only read; the run's sandbox is a
+   * worktree under `.moca/worktrees`, like any other.
    */
   private async localFolder(folder: string): Promise<string> {
     if (!isAbsolute(folder)) throw new WorktreeError(`${folder} is not an absolute path`);
@@ -362,7 +362,9 @@ export class HomeFolder {
     const inside = relative(this.internal, real);
     const outside = isAbsolute(inside) || inside.split(sep)[0] === "..";
     if (!outside) {
-      throw new WorktreeError(`${folder} is inside Diwan’s own folder; choose a project folder`);
+      throw new WorktreeError(
+        `${folder} is inside Moca Studio’s own folder; choose a project folder`,
+      );
     }
     // That it is a repository's top folder (a real `.git` folder in it) is checked when its
     // HardenedGit is made: Git itself is never run in the owner's folder before that.

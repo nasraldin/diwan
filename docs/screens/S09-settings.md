@@ -23,7 +23,7 @@ Left: section list · Top: **Scope switcher** (Global ▸ Workspace ▸ Project 
 | **Projects** | Repos, key, WIP limits, budgets, CI, gate labels |
 | **Devices** | Paired devices, last seen, revoke |
 | **Appearance & language** | Theme (System/Light/Dark), density, language (English/العربية, and any active language pack) per device |
-| **Languages & text** *(planned)* | Languages, custom text, preview, publish, history, Diwan translation: [S17](S17-languages.md) |
+| **Languages & text** *(planned)* | Languages, custom text, preview, publish, history, Moca Studio translation: [S17](S17-languages.md) |
 | **Audit** | Searchable log of every change and decision, revert |
 
 ## Interaction rules
@@ -37,16 +37,16 @@ Presets, Away mode, quiet hours, pause switches, notification channels, language
 
 Design (Figma — iOS & iPadOS › 07 · Settings), section `34:73`, every row in the four variants: the iOS subset · Preset · Notifications (channels, severities, quiet hours) · Devices · Language · Away mode on. Everything else says it opens on the Mac. [DIW-008 evidence](../design-evidence/DIW-008/README.md).
 ## CLI parity
-Every item has a `diwan config` key shown in a copy button (⌘-click on desktop).
+Every item has a `moca config` key shown in a copy button (⌘-click on desktop).
 
 ## Design (Figma — Desktop App › 06 · Settings & Policies)
 Section `113:188`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**. The layout is the app sidebar, a 220 px settings section list, and a content column with the title, a one-line description and the Scope Switcher:
 - Autonomy · Workspace: presets (Balanced selected) and the action catalog. Each action has an Autonomy mode; locked actions show a lock.
 - Autonomy · Project override: *Install dependencies* changed to Auto. The row says “Changed at Project · overrides Workspace”, and an Undo toast appears.
 - Confirm moving to Auto: shows how often this would have run alone in the last 7 days.
-- Explain: why *Run database migrations* is Ask. Global is effective and locked; Workspace and Project are ignored. Shows the `diwan config` key with Copy.
+- Explain: why *Run database migrations* is Ask. Global is effective and locked; Workspace and Project are ignored. Shows the `moca config` key with Copy.
 - Policy rules: three rules with dry runs (two match, one doesn't).
-- Approvals: timeout, what happens on timeout, highest risk you can approve outside Diwan, and Touch ID for high risk.
+- Approvals: timeout, what happens on timeout, highest risk you can approve outside Moca Studio, and Touch ID for high risk.
 - Notifications · routing and quiet hours: channel chips per kind; quiet hours 22:00–07:00; Away mode; daily summary.
 - Notifications · channels: Telegram, WhatsApp, Email and Webhook, each with test or connect.
 - Agents · defaults: stall timeout, the first account per role, and paths no agent may edit.

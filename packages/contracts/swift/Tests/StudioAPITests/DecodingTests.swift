@@ -2,15 +2,15 @@ import Foundation
 import OpenAPIRuntime
 import Testing
 
-@testable import DiwanAPI
+@testable import StudioAPI
 
 /// The generated types decode what the server sends: explicit nulls, missing optional keys,
 /// JavaScript timestamps with milliseconds, values added after this client was built.
 @Suite struct DecodingTests {
-  /// A JSONDecoder that reads dates the way `Configuration.diwan` does.
+  /// A JSONDecoder that reads dates the way `Configuration.studio` does.
   private func decoder() -> JSONDecoder {
     let decoder = JSONDecoder()
-    let transcoder = DiwanDateTranscoder()
+    let transcoder = APIDateTranscoder()
     decoder.dateDecodingStrategy = .custom { decoder in
       try transcoder.decode(try decoder.singleValueContainer().decode(String.self))
     }
@@ -51,7 +51,7 @@ import Testing
   }
 
   @Test func timestampsWithAndWithoutFractionsRoundTrip() throws {
-    let transcoder = DiwanDateTranscoder()
+    let transcoder = APIDateTranscoder()
     let whole = try transcoder.decode("2026-11-07T07:13:00Z")
     let fractional = try transcoder.decode("2026-11-07T07:13:00.250+04:00")
 
@@ -326,7 +326,7 @@ import Testing
         "options": {
           "challenge": "Y2hhbGxlbmdl",
           "timeout": 60000,
-          "rpId": "diwan.local",
+          "rpId": "moca.local",
           "allowCredentials": [{ "id": "Y3JlZA", "type": "public-key", "transports": ["internal"] }],
           "userVerification": "preferred",
           "somethingNew": { "nested": true }
@@ -366,7 +366,7 @@ import Testing
 
   @Test func infoNamesTheDocumentsOpenAPIVersion() throws {
     let document = try JSONSerialization.jsonObject(with: Data(contentsOf: documentURL()))
-    #expect((document as? [String: Any])?["openapi"] as? String == DiwanAPIInfo.openAPIVersion)
+    #expect((document as? [String: Any])?["openapi"] as? String == StudioAPIInfo.openAPIVersion)
   }
 
   @Test func valuesAddedLaterStillDecode() throws {
@@ -427,17 +427,17 @@ import Testing
   }
 
   @Test func clientConfigurationUsesDiwanDates() throws {
-    let configuration = Configuration.diwan
+    let configuration = Configuration.studio
     let date = try configuration.dateTranscoder.decode("2026-11-07T07:13:00.000Z")
     #expect(date == Date(timeIntervalSince1970: 1_794_035_580))
   }
 }
 
-/// The OpenAPI document the client is generated from (Sources/DiwanAPI/openapi.json).
+/// The OpenAPI document the client is generated from (Sources/StudioAPI/openapi.json).
 private func documentURL() -> URL {
   URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-    .appendingPathComponent("Sources/DiwanAPI/openapi.json")
+    .appendingPathComponent("Sources/StudioAPI/openapi.json")
 }
 
 /// Every operationId in the document.

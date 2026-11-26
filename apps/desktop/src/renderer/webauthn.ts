@@ -3,7 +3,7 @@ import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 /**
  * Passkey ceremonies in the page (WebAuthn needs a document with focus). The options come from

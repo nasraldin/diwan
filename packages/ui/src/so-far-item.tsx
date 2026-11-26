@@ -16,7 +16,7 @@ export interface SoFarItemProps {
 }
 
 /**
- * *So-far Item* (library 50:275): one entry of the “Your Diwan so far” rail. Render inside an
+ * *So-far Item* (library 50:275): one entry of the “Your Moca Studio so far” rail. Render inside an
  * `<ol>`.
  */
 export function SoFarItem({

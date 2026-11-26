@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 async function folder(): Promise<string> {
-  const path = await mkdtemp(join(tmpdir(), "diwan-keys-"));
+  const path = await mkdtemp(join(tmpdir(), "moca-keys-"));
   folders.push(path);
   return path;
 }
@@ -56,7 +56,7 @@ describe.skipIf(process.platform !== "darwin")("MacKeychain", () => {
     execFileSync("security", ["create-keychain", "-p", "test", path]);
     try {
       execFileSync("security", ["unlock-keychain", "-p", "test", path]);
-      await roundTrip(new MacKeychain("dev.diwan.test", path));
+      await roundTrip(new MacKeychain("dev.moca.test", path));
     } finally {
       execFileSync("security", ["delete-keychain", path]);
     }

@@ -2,7 +2,7 @@
 
 > **Status: approved, planned** ([FR-95](../platform/activity-and-library.md#the-library-fr-95), owner, 11 November 2026). Not built. Desktop design partly done in DIW-802: see *Design* at the end, including what is not designed yet.
 
-**Purpose:** find any file Diwan holds: what the owner attached, what runs produced and what was exported, each with where it came from.
+**Purpose:** find any file Moca Studio holds: what the owner attached, what runs produced and what was exported, each with where it came from.
 
 **Where:** a **Library** item in the sidebar after Usage. It is a view over stores that already exist; it holds nothing itself.
 

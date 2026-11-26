@@ -1,6 +1,6 @@
 # AI skills
 
-> **Status:** adopted 11 November 2026 (PR #49). Which third-party agent skills this repository uses, and how one is adopted. These are skills for agents that **build Diwan**; skills Diwan offers to the agents it runs are [09](../09-skills-and-plugins.md).
+> **Status:** adopted 11 November 2026 (PR #49). Which third-party agent skills this repository uses, and how one is adopted. These are skills for agents that **build Moca Studio**; skills Moca Studio offers to the agents it runs are [09](../09-skills-and-plugins.md).
 
 ## 1. Policy
 
@@ -37,6 +37,6 @@ Reviewed at the commit shown, from the [Snyk security](https://snyk.io/articles/
 | Agent governance | `coding-agent-rollout` (same @ `91a1dda`) | MIT | Claude Code managed settings only; Python scripts | **Reject**: not tool-neutral. Its idea of denying secret paths in managed settings is noted |
 | Agent governance | `human-gate` (same @ `91a1dda`) | MIT | Python subprocesses, opens a browser, offers a pinned `npx` download | **Defer**: review stays in pull requests |
 | Verification | `agent-run-forensics` (same @ `91a1dda`) | MIT | Python; reads local agent transcripts, which can hold private data | **Defer** |
-| Frontend | `vercel-react-best-practices` ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) @ `1a2c79d`) | MIT (skill) | Instructions only; much of it targets Next.js server rendering; Diwan's UI is Electron, React and Vite ([13](../13-tech-stack.md)) | **Defer** until web UI work |
+| Frontend | `vercel-react-best-practices` ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) @ `1a2c79d`) | MIT (skill) | Instructions only; much of it targets Next.js server rendering; Moca Studio's UI is Electron, React and Vite ([13](../13-tech-stack.md)) | **Defer** until web UI work |
 | Design | `web-design-guidelines` (same @ `1a2c79d`) | None stated | Fetches its rules from the web each run, so what runs is not what was reviewed | **Reject** |
 | Accessibility | [AccessLint/skills](https://github.com/AccessLint/skills) | None | No licence; cannot be stored here | **Reject**; accessibility stays in [10](../10-ux-and-information-architecture.md) and [12](../12-design-system-and-brand.md) |

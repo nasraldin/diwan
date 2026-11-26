@@ -76,7 +76,7 @@ Workspace defaults (`WorkspaceCodeHostDefaults`): `workspaceId`, `defaultHostId`
 | Field | Type | Notes |
 |---|---|---|
 | `id` | uuid | |
-| `name` | string | "Work", "Home"; 1–40 characters, safe as a folder name (`WorkspaceName`), unique ignoring case (each workspace has its folder `~/Diwan/<Workspace>`) |
+| `name` | string | "Work", "Home"; 1–40 characters, safe as a folder name (`WorkspaceName`), unique ignoring case (each workspace has its folder `~/Moca Studio/<Workspace>`) |
 | `color`, `icon` | token, icon name | Sidebar identity: a `tile/*` token (`WorkspaceColor`: `tile/indigo`, `tile/green`, `tile/orange`, `tile/red`, `tile/teal`, `tile/blue`, `tile/gray`) and an icon of the first-run picker (`WorkspaceIcon`: `Home`, `Board`, `Folder`, `Rocket`, `Sparkle`, `Terminal`). The entity carries the same rules as the create request; both lists grow ([§5](#5-code-identifiers-packagescontracts)) |
 | `defaultPresetId` | id | Supervised / Balanced / Autopilot |
 | `archivedAt` | timestamp? | |
@@ -140,12 +140,12 @@ Workspace defaults (`WorkspaceCodeHostDefaults`): `workspaceId`, `defaultHostId`
 | `runnerId` | id? | The machine whose signed-in CLI this is; set only for `localCli` |
 
 ### Runner (machine)
-`id`, `name` ("MacBook"), `os` (`macos` · `linux` · `windows`), `homeFolder` (default `~/Diwan`), `tools[]`, `adapters[]` (with versions), `maxConcurrency`, `workspaces[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt?`. The server also keeps the runner's Ed25519 public key, its runner version and `revokedAt` ([ADR-0015](adr/0015-runner-identity-and-channel.md)); revoked runners are not listed.
+`id`, `name` ("MacBook"), `os` (`macos` · `linux` · `windows`), `homeFolder` (default `~/Moca Studio`), `tools[]`, `adapters[]` (with versions), `maxConcurrency`, `workspaces[]`, `state` (`online` · `offline` · `draining`), `lastHeartbeatAt?`. The server also keeps the runner's Ed25519 public key, its runner version and `revokedAt` ([ADR-0015](adr/0015-runner-identity-and-channel.md)); revoked runners are not listed.
 
 `RunnerTool` is one row of the machine scan (S14 C1): `name` (`claude-code` · `codex` · `opencode` · `gemini-cli` · `git` · `gh` · `glab` · `node` · `pnpm` · `python` · `dotnet` · `swift`; a list that grows), `kind` (`agent` · `git` · `helper` · `runtime`), `version` (null when missing), `signedIn` (true only for a signed-in agent CLI) and `status`: `signed_in` · `signed_out` (an installed agent CLI) · `ready` (any other installed tool) · `outdated` (Git before 2.41) · `missing`.
 
 ### ProjectClone
-`projectId`, `runnerId`, `path` (`<home>/<Workspace>/<project>`), `headSha?`, `state` (`cloning` · `ready` · `dirty` · `error`), `lastSyncedAt?`. `dirty` = the owner has local changes; Diwan will not fast-forward it.
+`projectId`, `runnerId`, `path` (`<home>/<Workspace>/<project>`), `headSha?`, `state` (`cloning` · `ready` · `dirty` · `error`), `lastSyncedAt?`. `dirty` = the owner has local changes; Moca Studio will not fast-forward it.
 
 ### ProvisioningRun
 `id`, `projectId`, `plan[]` (step ids P1–P11 with text), `steps[]` ({ id, state: pending · running · done · failed · skipped, error?, startedAt?, endedAt? }), `createdRepo?`.
@@ -295,7 +295,7 @@ Conventions:
 - **Validation messages are i18n keys** (`ValidationMessage`, e.g. `validation.clockTime`), never English text. Their English and Arabic text lives in `packages/i18n`; clients pick the key with `validationMessageKey(issue)` ([13 §4](13-tech-stack.md)).
 - Working hours and policy time windows share one shape, `WeeklyWindow`; token counts share `TokenUsage` and `RunUsage`.
 - **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp`, `recoveryCodes` and the lock state (`failedAttempts`, `lockCount`, `lockedUntil`); `Device` leaves out `keyHash`; `Session` leaves out the token hashes, `accessExpiresAt`, `refreshedAt` and `revokedAt`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `DeviceRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
-- The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema, and a path per route in `apiRoutes`, [03 §2.1](03-architecture.md)). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `DiwanAPI`) is built from it with `pnpm --filter @diwan/contracts swift`, and CI builds and tests it (job `swift client`) on every pull request that changes `packages/contracts`. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.
+- The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema, and a path per route in `apiRoutes`, [03 §2.1](03-architecture.md)). Regenerate it with `pnpm --filter @repo/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `StudioAPI`) is built from it with `pnpm --filter @repo/contracts swift`, and CI builds and tests it (job `swift client`) on every pull request that changes `packages/contracts`. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.
 
 ## 6. Community domain evolution
 

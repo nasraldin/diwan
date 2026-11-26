@@ -32,5 +32,5 @@ export interface MessageContext {
 /** Context for every message that has some, by key. */
 export type CatalogContext = Readonly<Record<string, MessageContext>>;
 
-/** The built-in context, `src/context.json` (also exported as `@diwan/i18n/context.json`). */
+/** The built-in context, `src/context.json` (also exported as `@repo/i18n/context.json`). */
 export const catalogContext: CatalogContext = context;

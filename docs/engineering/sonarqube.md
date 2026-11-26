@@ -2,9 +2,9 @@
 
 Official scan via [`SonarSource/sonarqube-scan-action`](https://github.com/SonarSource/sonarqube-scan-action) v8.4.1 in [`.github/workflows/sonarqube.yml`](../../.github/workflows/sonarqube.yml). Scope lives in [`sonar-project.properties`](../../sonar-project.properties).
 
-Works with **SonarQube Server** or **SonarQube Cloud**. Diwan does not embed a Sonar instance.
+Works with **SonarQube Server** or **SonarQube Cloud**. Moca Studio does not embed a Sonar instance.
 
-`sonar.projectKey` (GitHub variable `SONAR_PROJECT_KEY`) is the stable technical id. `sonar.projectName` in the properties file is only the UI label (currently `Diwan`); it may differ from the key (for example key `SWF`, name `Diwan`).
+`sonar.projectKey` (GitHub variable `SONAR_PROJECT_KEY`) is the stable technical id. `sonar.projectName` in the properties file is only the UI label (currently `Moca Studio`); it may differ from the key (for example key `SWF`, name `Moca Studio`).
 
 ## 1. Token and project
 
@@ -41,7 +41,7 @@ Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` ([action prerequi
 
 ## 4. What this does not replace
 
-CodeQL (DIW-747), Diwan Semgrep rules, gitleaks, and osv-scanner stay the repository’s CI security gates. SonarQube is an additional quality and security dashboard; do not drop those controls when Sonar is green.
+CodeQL (DIW-747), Moca Studio Semgrep rules, gitleaks, and osv-scanner stay the repository’s CI security gates. SonarQube is an additional quality and security dashboard; do not drop those controls when Sonar is green.
 
 ## 5. Agents: before a pull request
 

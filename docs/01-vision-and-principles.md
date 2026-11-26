@@ -4,20 +4,20 @@
 
 > Give developers and teams a complete AI software engineering platform they can run themselves: plan the work, delegate to agents, understand the code, test the result and deliver it with evidence.
 
-A *diwan* (ديوان) was the office where the work of the state was recorded, assigned and decided. Diwan does the same for AI coding agents: work is registered on a board, assigned to the right agent, tracked to completion, and brought to you for the decisions that matter.
+A *diwan* (موكا استوديو) was the office where the work of the state was recorded, assigned and decided. Moca Studio does the same for AI coding agents: work is registered on a board, assigned to the right agent, tracked to completion, and brought to you for the decisions that matter.
 
 ## Who it is for
 
-Diwan Community serves individual developers, startups, open-source teams and organisations that want to run their own engineering platform. A person should be able to start on one machine and later collaborate across local and remote nodes without buying a different edition.
+Moca Studio Community serves individual developers, startups, open-source teams and organisations that want to run their own engineering platform. A person should be able to start on one machine and later collaborate across local and remote nodes without buying a different edition.
 
-Diwan Enterprise serves organisations that need central identity, governance, compliance, fleet administration and supported operations. It builds on Community rather than reserving essential engineering tools for paying customers. The [edition boundary](23-editions-and-commercial-boundary.md) defines that commitment.
+Moca Studio Enterprise serves organisations that need central identity, governance, compliance, fleet administration and supported operations. It builds on Community rather than reserving essential engineering tools for paying customers. The [edition boundary](23-editions-and-commercial-boundary.md) defines that commitment.
 
 The current code still has one owner per server. Team access, shared project authority and the broader engineering tools are planned; changing the vision does not change that implementation. See the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot).
 
 ## Product commitments
 
 - **A complete Community product.** Agents, autonomy, isolation, project management, collaboration, code intelligence, Database Studio, QA, delivery, integrations, sync and migration stay open source.
-- **Own your installation.** Both editions support local, on-premises and air-gapped deployment. No mandatory Diwan cloud, hosted orchestration, telemetry or paid infrastructure tier.
+- **Own your installation.** Both editions support local, on-premises and air-gapped deployment. No mandatory Moca Studio cloud, hosted orchestration, telemetry or paid infrastructure tier.
 - **Bring your own intelligence.** Discover installed agents and connect the user's chosen providers. Support local models for offline AI; deterministic setup and controls work without a model. Model judgement does not replace the dispatcher or policy engine.
 - **No commercial scale caps in Community.** Users, projects, environments, nodes and remote runners are not paid entitlements. Capacity and safety limits remain explicit technical settings.
 - **One platform.** Community builds independently; commercial modules use public extension APIs and live in a separate repository. Data stays portable. Enterprise licence expiry must not destroy it or disable basic Community access.
@@ -26,7 +26,7 @@ The current code still has one owner per server. Team access, shared project aut
 
 ## Problems we solve (and how we measure)
 
-| Problem today | Diwan outcome | Measure |
+| Problem today | Moca Studio outcome | Measure |
 |---|---|---|
 | One terminal per agent, no overview | One board + one live view of every run | Zero terminals needed to know status |
 | Agent hits limit → work stalls until reset | Automatic checkpoint + handoff to another provider | Median stall after a limit < 2 min |
@@ -62,16 +62,16 @@ Arabic and English are equal. Every concept has one name in each language ([glos
 Provider credentials stay on the machines authorised to use them; server-side connection secrets stay in the server secret store. Source, indexes, database results and artifacts are accessed only through explicit project permissions and declared storage locations. A remote client or model receives only the data its action requires. New intelligence and artifact services must document their data boundaries before implementation.
 
 ### P9 · Calm by default
-Few colours, generous space, one primary action per surface, notifications grouped per task, quiet hours respected. Diwan should lower stress, not add a new dashboard to babysit.
+Few colours, generous space, one primary action per surface, notifications grouped per task, quiet hours respected. Moca Studio should lower stress, not add a new dashboard to babysit.
 
 ### P10 · Build it with itself
-Use Diwan to build Diwan as its capabilities become usable. Once the board and supervisor ship, manage the project's work there and use real engineering work to verify each delivery milestone.
+Use Moca Studio to build Moca Studio as its capabilities become usable. Once the board and supervisor ship, manage the project's work there and use real engineering work to verify each delivery milestone.
 
 ## Non-goals
 
 - Making Community a trial, charging for ordinary collaboration or requiring Enterprise to complete an engineering workflow.
-- Replacing Git or inventing check results. Code hosts and CI remain authoritative for their records; work-system sync has explicit field authority and supports migration into Diwan.
-- Writing its own coding agent or model. Diwan orchestrates existing agents.
+- Replacing Git or inventing check results. Code hosts and CI remain authoritative for their records; work-system sync has explicit field authority and supports migration into Moca Studio.
+- Writing its own coding agent or model. Moca Studio orchestrates existing agents.
 - A general-purpose project-management tool for non-code work.
 - Promising every tool or client on every operating system at once. macOS remains the first desktop target; broader desktop support needs its own platform evidence.
 - Android before Phases 0–5 are complete — native Android (phone + tablet) is planned as Phase 6, on hold ([ADR-0010](adr/0010-ipad-and-android.md)).

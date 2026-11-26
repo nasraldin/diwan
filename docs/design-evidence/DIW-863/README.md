@@ -20,7 +20,7 @@ Run by script on 11 November 2026 over fills and strokes that are fixed values o
 |---|---|
 | Design System | After the fix, none in product parts. Left on purpose: brand marks (each has a Light and a Dark appearance), the QR block (black on white so it scans), the window controls in the Sidebar, the Diwan avatar gradient, and the iOS system surfaces (always dark) |
 | Desktop App | None in the screens. Fixed colours exist only on the Cover and the Explorations page (early sketches, not product screens), and as black fade masks and scrims, which are the same in both themes. No brand mark has the wrong appearance for its frame |
-| Notch | Every screen exists in Light and Dark. The fixed colours counted are the character artwork, glows and the notch's black shell, which the [specification](../../22-diwan-notch.md#brand-and-materials) fixes on purpose. Not looked at frame by frame |
+| Notch | Every screen exists in Light and Dark. The fixed colours counted are the character artwork, glows and the notch's black shell, which the [specification](../../22-notch.md#brand-and-materials) fixes on purpose. Not looked at frame by frame |
 
 The script counts bindings; it cannot tell whether a token was the right choice. That still needs eyes on each screen.
 

@@ -16,7 +16,7 @@ describe("SessionCover (UI-N1)", () => {
     expect(html).toMatch(/<dialog class="dw-flow-reauth" open=""/);
     expect(html).toContain('aria-modal="true"');
     expect(html).toMatch(/aria-labelledby="[^"]+"/);
-    expect(html).toContain("Sign in again to carry on setting up Diwan");
+    expect(html).toContain("Sign in again to carry on setting up Moca Studio");
   });
 
   it("leaves the flow alone when the session is fine", () => {

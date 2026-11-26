@@ -6,7 +6,7 @@ import {
   Composer,
   FieldStatus,
   SoFarItem,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";
@@ -72,8 +72,8 @@ function isTyping(target: EventTarget | null): boolean {
 
 /**
  * The Conversation layout of first run S12 (default; Figma 47:2226, 48:3675, 49:7805, 50:10848,
- * 50:16645, 51:15276, 52:17024, 53:18269). Diwan asks in a scripted chat derived from the flow
- * state (`transcript.ts`); answers arrive as quick replies or inline choice cards, “Your Diwan
+ * 50:16645, 51:15276, 52:17024, 53:18269). Moca Studio asks in a scripted chat derived from the flow
+ * state (`transcript.ts`); answers arrive as quick replies or inline choice cards, “Your Moca Studio
  * so far” fills in the sidebar, and forms open in the inspector panel on the end side. Nothing
  * typed leaves this page: it answers the open question or picks an answer (P2, docs/17 L1–L2).
  */
@@ -102,8 +102,8 @@ export function ConversationLayout({
   const { dispatch } = actions;
   const step = state.step;
   const aside = useCallback(
-    (you: Text | null, ...diwan: Text[]) => {
-      setAsides((current) => [...current, { step, you, diwan }]);
+    (you: Text | null, ...assistant: Text[]) => {
+      setAsides((current) => [...current, { step, you, assistant }]);
     },
     [step],
   );
@@ -348,20 +348,20 @@ export function ConversationLayout({
             {t("firstRun.chat.today", { time: clock })}
           </p>
         );
-      case "diwan":
+      case "assistant":
         return (
           <ChatBubble
             key={i}
-            sender="Diwan"
+            sender="assistant"
             showAvatar={message.avatar}
-            senderLabel={t("firstRun.chat.diwanSaid")}
+            senderLabel={t("firstRun.chat.assistantSaid")}
           >
             {say(message.text)}
           </ChatBubble>
         );
       case "you":
         return (
-          <ChatBubble key={i} sender="You" senderLabel={t("firstRun.chat.youSaid")}>
+          <ChatBubble key={i} sender="owner" senderLabel={t("firstRun.chat.youSaid")}>
             {say(message.text)}
           </ChatBubble>
         );

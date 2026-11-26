@@ -8,7 +8,7 @@
 
 **Tech stack:** TypeScript, React, SVG, CSS, requestAnimationFrame only while animating, Electron, Vitest and Playwright. Existing pnpm/Turborepo, tokens and bilingual catalogs. No animation package is required.
 
-**Spec:** ../../22-diwan-notch.md. This plan implements the startup portion of the Diwan Notch requirements.
+**Spec:** ../../22-notch.md. This plan implements the startup portion of the Diwan Notch requirements.
 
 ## Global constraints
 
@@ -115,7 +115,7 @@ Interpolate body geometry, placement, opacity and eye scalars with one finite mo
 
 [Diwan — Notch](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93), page 02 · Character startup & interaction (`2:147`). Dark startup begins `13:563`; Light begins `13:865`. Each has eleven automatic poses, hover/press/thinking/readiness, a reduced-motion specimen and a same-page search endpoint. Search & commands live on page04 (`12:292`). Soft body and eyes are separate editable layers.
 
-Runtime motion still requires a captured playback comparison against this contract. Startup is independent of Assistant backend, search implementation, metrics, attachment delivery and task execution; their requirements are in docs/22-diwan-notch.md.
+Runtime motion still requires a captured playback comparison against this contract. Startup is independent of Assistant backend, search implementation, metrics, attachment delivery and task execution; their requirements are in docs/22-notch.md.
 
 ## Satin material implementation
 

@@ -89,7 +89,7 @@ export function testControlPlane(
     dataDir,
     runtime: { nodePath: process.execPath, guardPath: GUARD_SOURCE },
     temporalPath: inject("temporalPath"),
-    embeddedEntry: fileURLToPath(import.meta.resolve("@diwan/server/embedded")),
+    embeddedEntry: fileURLToPath(import.meta.resolve("@repo/server/embedded")),
     keyProtector: new MemoryKeyProtector(),
     logLevel: "debug",
     // Any free port, never the app's fixed 4310: test runs (and other checkouts' runs, and the

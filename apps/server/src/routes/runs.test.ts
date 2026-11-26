@@ -11,7 +11,7 @@ import {
   type RunSpec,
   type RunnerMessage,
   type ServerMessage,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { authHeaders } from "../../test/auth.js";
@@ -121,7 +121,7 @@ describe("runs on a local folder (DIW-113)", () => {
       adapter: "claude-code",
       taskKey: "RUN-1",
       title: "Refund rules for partial cancellations",
-      branch: "diwan/RUN-1-refund-rules-for-partial-cancellations",
+      branch: "moca/RUN-1-refund-rules-for-partial-cancellations",
       folder: "/Users/layla/Projects/Ajrly",
       workItemId: null,
       profileId: null,

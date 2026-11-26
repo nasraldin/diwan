@@ -1,11 +1,11 @@
 ---
-description: Diwan repository rules for every agent. Always applied.
+description: Moca Studio repository rules for every agent. Always applied.
 alwaysApply: true
 ---
 
-# Diwan rules
+# Moca Studio rules
 
-The rules for every agent on Diwan are in `AGENTS.md` at the repository root. Cursor loads that file by itself; open it before any change and follow it exactly. It overrides anything here. Do not add rules to this file: change `AGENTS.md` instead, so every tool gets the same rules (`docs/engineering/agent-governance.md`).
+The rules for every agent on Moca Studio are in `AGENTS.md` at the repository root. Cursor loads that file by itself; open it before any change and follow it exactly. It overrides anything here. Do not add rules to this file: change `AGENTS.md` instead, so every tool gets the same rules (`docs/engineering/agent-governance.md`).
 
 A file named in a rule is not put in context for you, so the points most often missed are repeated here:
 

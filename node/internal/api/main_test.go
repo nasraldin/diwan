@@ -130,7 +130,7 @@ func database(t *testing.T) *pgxpool.Pool {
 
 // The relying party the tests use (apps/server/test/server.ts).
 const (
-	testRPID   = "diwan.example.test"
+	testRPID   = "moca.example.test"
 	testOrigin = "https://" + testRPID
 )
 
@@ -139,7 +139,7 @@ func testFactors(t *testing.T) *auth.SecondFactors {
 	t.Helper()
 	key := make([]byte, auth.SecretKeyBytes)
 	_, _ = rand.Read(key)
-	f, err := auth.NewSecondFactors(key, auth.WebAuthnConfig{RPID: testRPID, RPName: "Diwan", Origins: []string{testOrigin}}, "Diwan")
+	f, err := auth.NewSecondFactors(key, auth.WebAuthnConfig{RPID: testRPID, RPName: "Moca Studio", Origins: []string{testOrigin}}, "Moca Studio")
 	if err != nil {
 		t.Fatal(err)
 	}

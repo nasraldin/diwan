@@ -4,7 +4,7 @@
 
 **Scope diagram:** [where the data comes from](#where-the-data-comes-from) below; it reads the stores in [data ownership](../architecture/data.md#who-owns-which-data).
 
-These came up while reviewing other products' settings and profile pages. In Diwan they are not settings: they are views of work that was done, so they live with [Usage](../screens/S08-usage.md) and as a screen of their own. The [Settings](settings.md) specification covers everything that is a setting.
+These came up while reviewing other products' settings and profile pages. In Moca Studio they are not settings: they are views of work that was done, so they live with [Usage](../screens/S08-usage.md) and as a screen of their own. The [Settings](settings.md) specification covers everything that is a setting.
 
 ## What exists today
 
@@ -18,7 +18,7 @@ These came up while reviewing other products' settings and profile pages. In Diw
 
 ## Activity and insights (FR-94)
 
-Two additions to the Usage screen. They answer "how much have I been using Diwan, and how?", which the existing cost charts do not.
+Two additions to the Usage screen. They answer "how much have I been using Moca Studio, and how?", which the existing cost charts do not.
 
 ### Activity
 
@@ -39,7 +39,7 @@ A short list, computed from runs:
 Rules:
 
 - **Counted, never judged.** These are tallies from the event log. No model summarises or scores the owner.
-- A value that needs data Diwan does not have yet (the model, before [run details](run-details-and-context.md) is built) is absent, not estimated.
+- A value that needs data Moca Studio does not have yet (the model, before [run details](run-details-and-context.md) is built) is absent, not estimated.
 - Everything stays on the owner's server. When teams exist, a member sees their own activity; anything across people is a separate, later decision.
 
 ### Colour and accessibility
@@ -60,16 +60,16 @@ It is a view over stores that exist or are planned. It adds no store of its own:
 
 ## The work pane beside a run
 
-One of the reviewed products puts tabs for changes, a terminal, files and a browser beside the conversation. Diwan already specifies this as the Run view's tabs, so nothing new is needed; the mapping is recorded here so it is not specified twice.
+One of the reviewed products puts tabs for changes, a terminal, files and a browser beside the conversation. Moca Studio already specifies this as the Run view's tabs, so nothing new is needed; the mapping is recorded here so it is not specified twice.
 
-| Reviewed | In Diwan | State |
+| Reviewed | In Moca Studio | State |
 |---|---|---|
 | Changes | Files changed, with a diff | List built; diff is P06 (DIW-706) |
 | Terminal | Terminal tab | Read-only terminal built; taking over input is P13 (DIW-713) |
 | Files | Files in the run's workspace | P21, P22 (DIW-721, DIW-722) |
 | Browser | A live view of the app in its environment | P13 (DIW-713), under the browser-tool controls in [quality and environments](quality-and-environments.md#browser-automation-tools) |
 
-A general-purpose browser with suggested sites is out of scope: Diwan shows the application being built and tested, not the web.
+A general-purpose browser with suggested sites is out of scope: Moca Studio shows the application being built and tested, not the web.
 
 ## Where the data comes from
 

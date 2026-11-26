@@ -17,7 +17,7 @@ Marketplaces, installing with review, permissions, building and publishing are s
 | `targets` | adapters it applies to (default: all) |
 | `version` | semver; runs record the version used |
 
-Sources: authored in Diwan, imported from a Git repo/folder, or synced from a project's own `.claude/skills`, `AGENTS.md`, etc.
+Sources: authored in Moca Studio, imported from a Git repo/folder, or synced from a project's own `.claude/skills`, `AGENTS.md`, etc.
 
 ## 3. Compilation per adapter
 
@@ -25,14 +25,14 @@ At run start the runner resolves the effective set (scope inheritance, like sett
 
 | Adapter | Rules → | Skills → | MCP → |
 |---|---|---|---|
-| Claude Code | `CLAUDE.md` (Diwan section) | `.claude/skills/<name>/SKILL.md` | `.mcp.json` |
-| Codex | `AGENTS.md` (Diwan section) | `.codex/skills/` or inlined into `AGENTS.md` | Codex config |
+| Claude Code | `CLAUDE.md` (Moca Studio section) | `.claude/skills/<name>/SKILL.md` | `.mcp.json` |
+| Codex | `AGENTS.md` (Moca Studio section) | `.codex/skills/` or inlined into `AGENTS.md` | Codex config |
 | opencode | `AGENTS.md` | opencode agents/commands | opencode config |
 | Gemini CLI | `GEMINI.md` | inlined | settings file |
 
 Compiled files are written inside a marked block (`<!-- diwan:begin -->…<!-- diwan:end -->`) so the project's own content is preserved, and they are git-ignored unless the project opts in.
 
-## 4. Built-in Diwan skills
+## 4. Built-in Moca Studio skills
 
 | Skill | Used by | Purpose |
 |---|---|---|

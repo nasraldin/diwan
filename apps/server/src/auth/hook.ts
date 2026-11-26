@@ -1,6 +1,6 @@
 import type { IncomingHttpHeaders } from "node:http";
 
-import { REAUTH_WINDOW_MINUTES, type RouteAuth, type SessionRecord } from "@diwan/contracts";
+import { REAUTH_WINDOW_MINUTES, type RouteAuth, type SessionRecord } from "@repo/contracts";
 import type { FastifyInstance } from "fastify";
 
 import { sendUnauthorized } from "../http/errors.js";
@@ -69,11 +69,11 @@ export function decideAccess(
 }
 
 const BEARER = /^Bearer +(\S+)$/i;
-const PROTOCOL_PREFIX = "diwan.bearer.";
+const PROTOCOL_PREFIX = "studio.bearer.";
 
 /**
  * The bearer token of a request: `Authorization: Bearer <token>`, or on a WebSocket upgrade
- * (browsers cannot set headers there) the subprotocol `diwan.bearer.<token>`.
+ * (browsers cannot set headers there) the subprotocol `studio.bearer.<token>`.
  */
 export function bearerToken(headers: IncomingHttpHeaders): string | undefined {
   const authorization = headers.authorization;
@@ -88,9 +88,9 @@ export function bearerToken(headers: IncomingHttpHeaders): string | undefined {
 }
 
 /** The subprotocol the server answers on the event stream; the token-bearing one never is. */
-export const STREAM_PROTOCOL = "diwan";
+export const STREAM_PROTOCOL = "studio";
 
-/** For @fastify/websocket: select `diwan` when offered, never echo `diwan.bearer.*`. */
+/** For @fastify/websocket: select `studio` when offered, never echo `studio.bearer.*`. */
 export function selectStreamProtocol(protocols: Set<string>): string | false {
   return protocols.has(STREAM_PROTOCOL) ? STREAM_PROTOCOL : false;
 }

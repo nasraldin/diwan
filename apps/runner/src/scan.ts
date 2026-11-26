@@ -2,7 +2,7 @@ import { access } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
-import type { RunnerTool, RunnerToolKind, RunnerToolName } from "@diwan/contracts";
+import type { RunnerTool, RunnerToolKind, RunnerToolName } from "@repo/contracts";
 
 import { type ProgramResult, runProgram } from "./program.js";
 

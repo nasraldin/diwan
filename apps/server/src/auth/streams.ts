@@ -1,4 +1,4 @@
-import { StreamCloseCode } from "@diwan/contracts";
+import { StreamCloseCode } from "@repo/contracts";
 import type { WebSocket } from "ws";
 
 interface Entry {
