@@ -8,7 +8,10 @@ const script = inDesktopSession(`$ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath ${quote(process.cwd())}
 $env:PATH = ${quote(process.env.PATH)}
 $pnpm = Get-Command pnpm -CommandType Application | Select-Object -First 1
-& $pnpm.Source --filter @diwan/desktop run test:e2e
+# Windows PowerShell 5.1 turns captured native stderr into non-terminating errors.
+# Keep that output in the task log and let pnpm's exit code decide the result.
+$ErrorActionPreference = 'Continue'
+& $pnpm.Source --filter @diwan/desktop run test:e2e 2>&1 | ForEach-Object { $_.ToString() }
 if ($LASTEXITCODE -ne 0) { throw "Desktop tests failed ($LASTEXITCODE)" }`);
 const encoded = Buffer.from(script, "utf16le").toString("base64");
 execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded], {
