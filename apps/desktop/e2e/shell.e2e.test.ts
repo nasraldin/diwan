@@ -269,7 +269,9 @@ async function submitRun(page: Page): Promise<void> {
   const error = dialog.getByRole("alert");
   await expect.poll(() => submit.isEnabled(), { timeout: 30_000 }).toBe(true);
   // A Windows CI console can take native focus while Electron is still running.
-  await submit.evaluate((button) => (button as { click(): void }).click());
+  await submit.evaluate((button) => {
+    (button as { click(): void }).click();
+  });
   await expect
     .poll(async () => !(await dialog.isVisible()) || (await error.isVisible()), { timeout: 30_000 })
     .toBe(true);
