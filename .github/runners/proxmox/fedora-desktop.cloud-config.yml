@@ -6,6 +6,7 @@ packages:
   - ca-certificates
   - curl
   - dbus-broker
+  - dnf5-plugin-automatic
   - gdm
   - git
   - gnome-keyring
@@ -26,7 +27,16 @@ packages:
   - xorg-x11-server-Xwayland
   - xz
   - zstd
+write_files:
+  - path: /etc/dnf/automatic.conf.d/70-ci-security.conf
+    permissions: "0644"
+    content: |
+      [commands]
+      upgrade_type = security
+      apply_updates = true
+      reboot = never
 runcmd:
+  - [systemctl, enable, --now, dnf5-automatic.timer]
   - [useradd, --create-home, --shell, /bin/bash, ci]
   - [install, -d, -o, ci, -g, ci, /opt/hostedtoolcache]
   - [
