@@ -4,6 +4,7 @@ package local
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -210,7 +211,16 @@ func newPipeConn(h windows.Handle, path string) net.Conn {
 	return &pipeConn{file: os.NewFile(uintptr(h), path), path: path}
 }
 
-func (c *pipeConn) Read(b []byte) (int, error)  { return c.file.Read(b) }
+func (c *pipeConn) Read(b []byte) (int, error) {
+	n, err := c.file.Read(b)
+	// net/http uses a read deadline to interrupt its background read after each request.
+	// Return the net.Error directly so it keeps the connection alive after that deadline.
+	if errors.Is(err, os.ErrDeadlineExceeded) {
+		return n, os.ErrDeadlineExceeded
+	}
+	return n, err
+}
+
 func (c *pipeConn) Write(b []byte) (int, error) { return c.file.Write(b) }
 func (c *pipeConn) Close() error                { return c.file.Close() }
 func (c *pipeConn) LocalAddr() net.Addr         { return pipeAddr(c.path) }
