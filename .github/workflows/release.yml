@@ -174,7 +174,12 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: node scripts/release/prepare.mjs --materialize-beta "$VERSION"
 
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up pnpm (version from packageManager)
+        if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install
@@ -269,7 +274,12 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: node scripts/release/prepare.mjs --materialize-beta "$VERSION"
 
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up pnpm (version from packageManager)
+        if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install
@@ -311,7 +321,12 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Build the desktop

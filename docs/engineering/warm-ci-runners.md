@@ -74,7 +74,14 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
 1. Get [Microsoft's Windows 11 x64 ISO](https://www.microsoft.com/en-us/software-download/windows11) and the stable [VirtIO driver ISO](https://virtio-win.github.io/). Verify both downloads. Create `ci-windows-x64` with OVMF/EFI, TPM 2.0, a VirtIO NIC, and QEMU Guest Agent enabled. Install Windows 11 Pro and keep the firmware clock in UTC when the guest uses UTC.
 2. Install the VirtIO serial driver from `vioserial/w11/amd64` and `guest-agent/qemu-ga-x86_64.msi`. Confirm QEMU-GA is automatic and `qm guest cmd "$VMID" ping` works. Complete Windows Update before running CI. A 25H2 install needs the latest cumulative update before Microsoft offers the [26H2 enablement update](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5121794-feature-update-to-windows-11-version-26h2).
 3. Set up a dedicated console auto-login account. Install Git for Windows, the selected Node and Go versions, pnpm, and the x64 GitHub runner. Put the Node and Go binaries into the GitHub tool cache with their architecture-specific `.complete` markers. Register `ci-windows-x64` with the label `ci-proxmox-windows-x64`.
-4. Start the GitHub runner in a Task Scheduler task at login using the interactive session of that account. Give the desktop fixture its test folder under `runner.temp` so the isolated PostgreSQL Windows service can inspect the ancestors of the data directory.
+4. Start the GitHub runner in a Task Scheduler task at login using the interactive session of that account. Add Git for Windows, Node, Go, and the provisioned pnpm to the runner task's PATH. For example, install pnpm with the same Node version the task uses and put `C:\ci-tools\pnpm\node_modules\.bin` on that PATH.
+
+   ```powershell
+   npm.cmd install --prefix C:\ci-tools\pnpm pnpm@12.21.0 --no-audit --no-fund
+   C:\ci-tools\pnpm\node_modules\.bin\pnpm.cmd --version
+   ```
+
+   Use the exact pnpm version in `package.json`. The CI workflow checks this version before invoking the pnpm installer. Its Windows path `_work/.ci-pnpm-store` persists across jobs. Give the desktop fixture its test folder under `runner.temp` so the isolated PostgreSQL Windows service can inspect the ancestors of the data directory.
 5. Drain the runner before applying updates or running [the optional consumer app cleanup](../../.github/runners/proxmox/trim-windows-desktop.ps1). Run cleanup with `-WhatIf` to review the allowlist. Keep the desktop, update service, antivirus, network drivers, and test runtimes installed.
 
 ### QEMU ARM64 on the Mac
@@ -117,7 +124,7 @@ Check the file with `plutil -lint` and load it with `launchctl bootstrap "gui/$(
 
 A push to `main` runs the shared platform CI workflow. Once the platform jobs pass, the release workflow builds the exact push revision and publishes a SemVer prerelease with every package, checksums, and SBOMs. Use the release workflow's `rehearsal` option on a branch to run the platform checks before rollout. Rehearsal produces no release.
 
-Configure the Apple release secrets and the repository variables named in [the release workflow](../../.github/workflows/release.yml). Set the `RELEASE_REPOSITORY` variable to `owner/repository` after those are ready. To promote a stable release, run **Actions → release → Run workflow** on `main` with rehearsal off. Leave the tag empty for a new version or supply an existing stable tag to rebuild it. The current main revision must have passed its push CI before it can be promoted.
+Configure the Apple release secrets and the repository variables named in [the release workflow](../../.github/workflows/release.yml). Use an Apple Developer ID Application certificate and an App Store Connect key with the Developer role. Export the identity and private key as a password-protected PKCS#12 bundle and test that it imports into macOS Keychain. Use the certificate name without the Developer ID prefix in `CSC_NAME`. Set `APP_BUNDLE_ID` to the registered App ID. The release verifies the notarization ticket and Gatekeeper assessment on the app in the final disk image. Set the `RELEASE_REPOSITORY` variable to `owner/repository` after those are ready. To promote a stable release, run **Actions → release → Run workflow** on `main` with rehearsal off. Leave the tag empty for a new version or supply an existing stable tag to rebuild it. The current main revision must have passed its push CI before it can be promoted.
 
 ### Microsoft Store packages
 
