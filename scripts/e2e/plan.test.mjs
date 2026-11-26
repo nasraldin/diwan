@@ -104,6 +104,8 @@ describe("imageKey", () => {
     lockfile: "lock",
     vendorManifest: "manifest",
     recipe: "1",
+    installTools: "install Node",
+    warmCaches: "prepare dependencies",
   };
 
   it("is stable, and ignores the .nvmrc's trailing newline", () => {

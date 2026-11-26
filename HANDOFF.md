@@ -18,3 +18,11 @@
 ## Open
 
 - None for the known CI failures above; waiting on the next push.
+
+## CI follow-up, 26 November
+
+- The silent-runner test now completes registration before advancing the heartbeat sweep. Five repetitions passed under the Go race detector.
+- Prepared guest images now include their tool installation and cache preparation commands in the cache key. All 41 VM recipe tests passed.
+- The Usage error test holds its isolated service offline until the screenshot is complete. The WebAuthn test rejects the unrelated domain with its DNS lookup isolated. The password lockout case uses a separate installation from the recovery-code and passkey sign-ins.
+- A desktop shell case starts a run, quits Electron, checks the same run over HTTP and asks the runner to stop it. Full VM evidence remains outstanding. First run took 32.9 seconds on the local fresh Mac guest before the host reached its disk-space limit and the VM was stopped.
+- Desktop build, lint and typecheck passed. The full local verification also exposed a timeout in the Claude Code adapter's test harness during concurrent VM and Go testing. Windows e2e, package contents, branch Quality Gate and review remain outstanding.

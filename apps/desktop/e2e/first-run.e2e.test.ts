@@ -731,7 +731,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await shots(page, "s12-done-home");
     });
 
-    it("Sign in: Touch ID, waiting, password, wrong password, recovery code, locked", async () => {
+    it("Sign in: Touch ID, waiting, password, wrong password and recovery code", async () => {
       await bridge(page, (diwan) => diwan.session.signOut());
       const touchId = page.getByRole("button", { name: "Sign in with Touch ID" });
       await touchId.waitFor();
@@ -774,24 +774,6 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await shots(page, "s12-signin-recovery");
       await page.getByRole("button", { name: "Use code" }).click();
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
-      await bridge(page, (diwan) => diwan.session.signOut());
-
-      await page.getByRole("button", { name: "Use password" }).click();
-      // Each attempt waits for its answer (typing clears the last error): a click while one is
-      // still with the server is ignored, and would not count towards the lock. Argon2 under
-      // host load can exceed 30 s; the session client allows 90 s for password work.
-      const wrong = page.getByText("That password isn’t right");
-      const locked = page.getByText("Too many attempts");
-      const submit = page.getByRole("button", { name: "Sign in", exact: true });
-      for (let attempt = 0; attempt < 5 && !(await locked.isVisible()); attempt += 1) {
-        const field = page.getByLabel("Password", { exact: true });
-        await field.fill(`wrong password ${String(attempt)}`);
-        expect(await wrong.isVisible()).toBe(false);
-        await submit.click();
-        await wrong.or(locked).waitFor({ timeout: 90_000 });
-      }
-      await locked.waitFor();
-      await shots(page, "s12-signin-locked");
     }, 240_000);
   });
 
@@ -877,6 +859,27 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await next("Create workspace");
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
     }, 300_000);
+
+    it("locks the owner after five failed passwords on a fresh sign-in budget", async () => {
+      await bridge(page, (diwan) => diwan.session.signOut());
+
+      await page.getByRole("button", { name: "Use password" }).click();
+      // Each attempt waits for its answer (typing clears the last error): a click while one is
+      // still with the server is ignored, and would not count towards the lock. Argon2 under
+      // host load can exceed 30 s; the session client allows 90 s for password work.
+      const wrong = page.getByText("That password isn’t right");
+      const locked = page.getByText("Too many attempts");
+      const submit = page.getByRole("button", { name: "Sign in", exact: true });
+      for (let attempt = 0; attempt < 5 && !(await locked.isVisible()); attempt += 1) {
+        const field = page.getByLabel("Password", { exact: true });
+        await field.fill(`wrong password ${String(attempt)}`);
+        expect(await wrong.isVisible()).toBe(false);
+        await submit.click();
+        await wrong.or(locked).waitFor({ timeout: 90_000 });
+      }
+      await locked.waitFor();
+      await shots(page, "s12-signin-locked");
+    }, 240_000);
   });
 
   describe("A2 On my server (both layouts)", () => {

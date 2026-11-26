@@ -36,7 +36,9 @@ describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
     dataDir = await emptyAppDataDir();
     app = await _electron.launch({
       executablePath: ELECTRON,
-      args: [APP_DIR],
+      // An unrelated RP can trigger Chromium’s related-origin lookup. Resolve it
+      // locally as unreachable so rejection is independent of public DNS and HTTPS.
+      args: ["--host-resolver-rules=MAP example.com ~NOTFOUND", APP_DIR],
       env: {
         ...process.env,
         DIWAN_DATA_DIR: dataDir,

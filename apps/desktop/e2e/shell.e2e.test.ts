@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ControlPlaneStatus } from "../src/node/status.js";
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
-import { stopNode } from "../test/appnode.js";
+import { controlNode, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
 
 /**
@@ -158,6 +158,7 @@ let page: Page;
 let daemon: RunnerDaemon | undefined;
 let folder: string;
 let serverUrl: string;
+let ownerAccessToken: string;
 let dataDir: string;
 /** Starts this Mac's runner again (same home, keys and fake agent), as after a restart. */
 let startRunner: () => Promise<RunnerDaemon>;
@@ -344,6 +345,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     });
     expect(created.status).toBe(201);
     const { tokens } = (await created.json()) as { tokens: { accessToken: string } };
+    ownerAccessToken = tokens.accessToken;
     // First run is done (first-run.e2e covers it): the owner has a workspace.
     const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
       method: "POST",
@@ -811,15 +813,16 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   it("keeps Usage's last figures and offers Try again when it can't load (DIW-114)", async () => {
     await page.getByRole("button", { name: "Home" }).click();
     await page.getByText("Running now").waitFor();
-    const server = await nodeServeProcess(dataDir);
-    expect(server).toBeDefined();
-    process.kill(server?.pid ?? 0, "SIGKILL");
-    await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 20_000 });
-    await page.getByRole("button", { name: "Usage", exact: true }).click();
-    // getUsage uses the session's 15 s fetch timeout when the node is dead.
-    await page.getByText("Couldn’t load usage").waitFor({ timeout: 20_000 });
-    await shots("s08-usage-error");
-    await page.getByRole("button", { name: "Home" }).click();
+    await controlNode(dataDir, "stop");
+    try {
+      await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 20_000 });
+      await page.getByRole("button", { name: "Usage", exact: true }).click();
+      await page.getByText("Couldn’t load usage").waitFor({ timeout: 20_000 });
+      await shots("s08-usage-error");
+      await page.getByRole("button", { name: "Home" }).click();
+    } finally {
+      await controlNode(dataDir, "start");
+    }
     await page
       .locator('.dw-banner[data-tone="offline"]')
       .waitFor({ state: "detached", timeout: 60_000 });
@@ -853,4 +856,26 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await setLanguage("en");
     await setTheme("light");
   });
+  it("keeps the same run running and controllable after Electron quits", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Nothing is running").waitFor();
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Desktop quit");
+    await page.getByLabel("What should the agent do?").fill("work until stopped");
+    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
+    const path = new URL(page.url()).hash.slice(1);
+    expect(path).toMatch(/^\/runs\/[0-9a-f-]{36}$/);
+    const url = `${serverUrl}/v1${path}`;
+    const headers = { authorization: `Bearer ${ownerAccessToken}` };
+    if (!app) throw new Error("desktop is not running");
+    await app.close();
+    app = undefined;
+    const running = await fetch(url, { headers });
+    expect(running.status).toBe(200);
+    expect(await running.json()).toMatchObject({ id: path.split("/").pop(), state: "running" });
+    const stopped = await fetch(`${url}/stop`, { method: "POST", headers });
+    expect(stopped.ok).toBe(true);
+  }, 120_000);
 });

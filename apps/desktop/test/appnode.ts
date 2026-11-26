@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { access, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
 /** `appnode` built for this machine (`scripts/build-appnode.mjs`). */
@@ -26,6 +27,13 @@ async function runAppnode(dataDir: string, args: string[]): Promise<void> {
     execFile(binary, args, { env: { ...process.env, APPNODE_ROOT: root } }, () => {
       resolve();
     });
+  });
+}
+
+/** Controls the installed service for an assertion and propagates command failures. */
+export async function controlNode(dataDir: string, command: "stop" | "start"): Promise<void> {
+  await promisify(execFile)(appnodeBinary(), [command], {
+    env: { ...process.env, APPNODE_ROOT: join(dataDir, "node") },
   });
 }
 
