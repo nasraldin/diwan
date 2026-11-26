@@ -1,5 +1,7 @@
 # Install on macOS
 
+For a beta, open the prerelease on the GitHub Releases page and choose its macOS disk image.
+
 For a Mac with Apple silicon (M1 or later) and macOS 13.5 or later. The app is signed with its developer's Apple Developer ID and notarised by Apple, so macOS checks it once and then opens it like any other app.
 
 1. **Download** the `…-macos-arm64.dmg` file from the release.

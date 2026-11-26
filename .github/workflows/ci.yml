@@ -125,7 +125,7 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
-          PR_BASE: HEAD^1
+          PR_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: pnpm check:governance
 
       # Parse every fenced Mermaid diagram with a pinned mermaid (DIW-754). Needs the install

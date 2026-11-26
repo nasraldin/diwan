@@ -1,5 +1,7 @@
 # Update and uninstall
 
+Beta and stable releases are listed separately. Choose the stable release when you want to move off a beta.
+
 ## Update
 
 The app does not update itself yet. To update, download the new release and install it over the old one, as you installed it ([macOS](install-macos.md), [Windows](install-windows.md), [Linux](install-linux.md)). Your data, account and settings stay: they live in the data folder, not in the app.

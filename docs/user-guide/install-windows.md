@@ -1,5 +1,7 @@
 # Install on Windows
 
+For a beta from GitHub, open the prerelease on the GitHub Releases page and choose the installer for your PC.
+
 For Windows 11 on an x64 PC or an Arm PC. You need administrator approval to install Diwan for this PC.
 
 1. **Download** `…-windows-x64-setup.exe` (most PCs) or `…-windows-arm64-setup.exe` (Arm PCs, such as Snapdragon laptops).

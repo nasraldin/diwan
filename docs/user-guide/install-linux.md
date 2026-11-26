@@ -1,5 +1,7 @@
 # Install on Linux
 
+For a beta, open the prerelease on the GitHub Releases page and choose the package for your architecture.
+
 For x64 or Arm computers with a graphical desktop. The app keeps its secret key in your desktop's keyring (GNOME Keyring or KWallet), and will not run without one: it never stores the key in plain text.
 
 There are two packages. Use the `.deb` on Ubuntu, Debian and their relatives; use the AppImage anywhere else.
