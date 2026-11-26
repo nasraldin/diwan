@@ -27,3 +27,7 @@ apps/desktop/release/
 
 # Tools built by scripts (scripts/proto: the Swift protobuf plugins).
 .cache/
+
+# Default output of go build ./cmd/appnode from node/.
+/node/appnode
+/node/appnode.exe
