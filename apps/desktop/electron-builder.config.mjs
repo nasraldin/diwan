@@ -176,7 +176,7 @@ export default {
           publisher: storePublisher,
           publisherDisplayName: storePublisherDisplayName,
           artifactName: "moca-studio-${version}-windows-${arch}.msix",
-          minVersion: "10.0.26100.0",
+          minVersion: "10.0.22000.0",
         },
       }),
   nsis: {

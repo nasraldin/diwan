@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -22,10 +22,10 @@ env:
 #   zizmor, shellcheck, hadolint, Diwan Semgrep rules) and a DCO check — docs/16 §8 /
 #   secure-development §4. Trivy image scans wait for release images.
 # - swift client runs only when packages/contracts/** or this file changes.
-# - desktop e2e (macos) and desktop e2e (linux) run, each in a fresh VM on the owner's Mac (Tart,
+# - desktop e2e (macos) and desktop e2e (linux) run on the owner's Mac (Tart,
 #   QEMU), when the change reaches @diwan/desktop's tests.
 # - desktop build (linux) and desktop build (windows) package the desktop app for Linux and
-#   Windows (x64, arm64) on the same condition. The Windows job also runs Electron e2e in its fresh VM.
+#   Windows (x64, arm64) on the same condition. The Windows job also runs Electron E2E in its signed-in guest.
 # The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
 # Changing this file or those scripts runs everything. If the changes job fails, verify and swift client run in full.
 jobs:

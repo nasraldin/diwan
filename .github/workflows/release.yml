@@ -10,8 +10,8 @@
 #            signed with the same Developer ID and notarised
 #   publish  a GitHub Release: the changelog section, a download table, SHA256SUMS.txt, SBOMs
 #
-# Nothing runs until the repository variable RELEASE_REPOSITORY names this repository (owner/name):
-# the owner sets it once the signing secrets are in place (the design's Constraints list them).
+# GitHub publication requires RELEASE_REPOSITORY to name this repository (owner/name).
+# The owner sets it once the signing secrets are in place.
 # A fork has no such variable. The signing secrets are named in this workflow only
 # (pnpm check:governance refuses them anywhere else).
 name: release
