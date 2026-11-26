@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 )
 
-const module = "go.temporal.io/server@v1.32.2"
+const module = "go.temporal.io/server"
 const upstreamSum = "h1:X2LlGNAXOrdCYSwBxO7cvZgHAN2m8frhcsNcoeezK/4="
 
 //go:embed temporal.patch
@@ -72,14 +72,15 @@ func prepare() error {
 
 func unpack(dest string) error {
 	download := exec.Command("go", "mod", "download", "-json", module)
-	download.Dir = dest
+	// The scan-visible manifest pins the upstream version independently of the local replacement.
+	download.Dir = filepath.Join("_tools", "preparetemporal", "upstream")
 	download.Env = append(os.Environ(), "GOWORK=off")
 	download.Stderr = os.Stderr
 	out, err := download.Output()
 	if err != nil {
 		return fmt.Errorf("downloading %s: %w", module, err)
 	}
-	var info struct{ Zip, Sum string }
+	var info struct{ Zip, Sum, Version string }
 	if err := json.Unmarshal(out, &info); err != nil {
 		return err
 	}
@@ -91,7 +92,7 @@ func unpack(dest string) error {
 		return err
 	}
 	defer archive.Close()
-	tree, err := fs.Sub(archive, module)
+	tree, err := fs.Sub(archive, module+"@"+info.Version)
 	if err != nil {
 		return err
 	}

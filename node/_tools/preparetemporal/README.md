@@ -7,3 +7,5 @@ Run `go run ./_tools/preparetemporal` from the node folder before standalone Go 
 The patch is based on upstream commit `6d085822273f4336796e6959c73ab1d14a23eb77`. To update it, edit a clean checkout of that tag, run the wideevents tests and export the source and module changes with `git diff`. Update the digest prefix in both replacement paths. When an upstream release supports the fixed SDK, remove the replacements and preparer together, then run the Temporal conformance tests and the unfiltered Go vulnerability check.
 
 [Upstream release](https://github.com/temporalio/temporal/releases/tag/v1.32.2)
+
+The upstream Go manifest pins the module the preparer downloads. It also lets OSV scan Temporal itself when Go resolves the application dependency through the patched local directory.

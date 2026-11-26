@@ -138,14 +138,19 @@ function buildTools(bin, cache) {
   return `${bin}:${dirname(es)}:${process.env.PATH ?? ""}`;
 }
 
-/** Whether main (fetched if this checkout lacks it) already has a schema to compare with. */
-function mainRef() {
-  const has = (ref) =>
-    run("git", ["cat-file", "-e", `${ref}:proto/buf.yaml`], { capture: true }).status === 0;
-  if (has("origin/main")) return "origin/main";
-  // CI checks out two commits only; fetch main's tip for the comparison.
-  run("git", ["fetch", "--quiet", "--depth=1", "origin", "main"], { capture: true });
-  return has("FETCH_HEAD") ? "FETCH_HEAD" : null;
+/** Resolve main in shallow CI checkouts and extract its committed schema in linked worktrees too. */
+function mainSchema(work) {
+  let ref = "origin/main";
+  if (run("git", ["rev-parse", "--verify", ref], { capture: true }).status !== 0) {
+    if (run("git", ["fetch", "--quiet", "--depth=1", "origin", "main"]).status !== 0)
+      fail("fetching main for the schema comparison");
+    ref = "FETCH_HEAD";
+  }
+  const archive = join(work, "baseline.tar");
+  if (run("git", ["archive", "--output", archive, ref, "proto"]).status !== 0)
+    fail("reading main's schema");
+  if (run("tar", ["-xf", archive, "-C", work]).status !== 0) fail("extracting main's schema");
+  return join(work, "proto");
 }
 
 /** Every file under dir, relative to it. */
@@ -238,13 +243,8 @@ function main() {
     if (run("buf", ["lint", "proto"], { env }).status !== 0) fail("lint");
 
     console.log("proto check: breaking changes against main");
-    const ref = mainRef();
-    if (ref === null) {
-      console.log("proto check: main has no schema yet; nothing to compare");
-    } else if (
-      run("buf", ["breaking", "proto", "--against", `.git#ref=${ref},subdir=proto`], { env })
-        .status !== 0
-    ) {
+    const baseline = mainSchema(work);
+    if (run("buf", ["breaking", "proto", "--against", baseline], { env }).status !== 0) {
       fail("breaking change against main");
     }
 
