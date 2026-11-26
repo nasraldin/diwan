@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
 import { lstat, readFile, readdir, realpath, stat } from "node:fs/promises";
-import { devNull, homedir } from "node:os";
+import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 
 import { type ProgramResult, runProgram } from "./program.js";
 import { MIN_GIT_VERSION, XCODE_STUBS, atLeast, which } from "./scan.js";
+
+// Git for Windows recognises /dev/null and rejects Node's Windows device path.
+const GIT_NULL_DEVICE = "/dev/null";
 
 /** Why a run's sandbox could not be prepared, or Git could not be run in it. */
 export class WorktreeError extends Error {
@@ -140,7 +143,7 @@ async function probeGitVersion(path: string): Promise<string | null> {
     LANG: "C",
     LC_ALL: "C",
     GIT_CONFIG_NOSYSTEM: "1",
-    GIT_CONFIG_GLOBAL: devNull,
+    GIT_CONFIG_GLOBAL: GIT_NULL_DEVICE,
   };
   const systemRoot = process.env["SystemRoot"];
   if (process.platform === "win32" && systemRoot !== undefined) env["SystemRoot"] = systemRoot;
@@ -187,10 +190,10 @@ export interface GitCall {
  */
 const LOCKED_SETTINGS: readonly (readonly [string, string])[] = [
   ["core.fsmonitor", "false"],
-  ["core.hooksPath", devNull],
+  ["core.hooksPath", GIT_NULL_DEVICE],
   ["core.pager", "cat"],
   ["core.editor", "false"],
-  ["core.attributesFile", devNull],
+  ["core.attributesFile", GIT_NULL_DEVICE],
   ["diff.external", ""],
   ["commit.gpgSign", "false"],
   ["gc.auto", "0"],
@@ -240,7 +243,7 @@ export function gitEnvironment(
     LANG: "C",
     LC_ALL: "C",
     GIT_CONFIG_NOSYSTEM: "1",
-    GIT_CONFIG_GLOBAL: devNull,
+    GIT_CONFIG_GLOBAL: GIT_NULL_DEVICE,
     GIT_ATTR_NOSYSTEM: "1",
     GIT_TERMINAL_PROMPT: "0",
     // An empty list: no transport at all, whatever any setting says (git(1), GIT_ALLOW_PROTOCOL).
