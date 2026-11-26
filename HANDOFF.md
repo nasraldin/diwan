@@ -17,12 +17,12 @@ The [failed CI run](https://github.com/nasraldin/diwan/actions/runs/45696664539)
 
 The cutover needs a packaged fresh install, first run or reuse of an existing service, and a run kept alive across desktop exit with the API still answering. Relaunch must recover the same run. Inspect the actual distributables for appnode and excluded runtime payloads. Verify first run, usage recovery and WebAuthn on the supported systems. Keep the UI timing requirement and the origin rejection assertion. PR #131's test runner is the TypeScript runner. DIW-976 owns the generated desktop client.
 
-## Pending
+## Earlier build and verification evidence
 
-- The pinned workspace build, lint, typecheck and test pass (53 Turbo tasks). The opt-in Compose stack passed all 12 integration cases including backup, restore and owner setup. The full host verification and the Linux and Windows guests still need results.
+- The pinned workspace build, lint, typecheck and test pass (53 Turbo tasks). The opt-in Compose stack passed all 12 integration cases including backup, restore and owner setup. The full host check and guest reruns are recorded below.
 - The cutover Mac arm64 directory package built at the reviewed head. The deep strict signature check passed. The app contains a native arm64 appnode. Across 5,903 ASAR paths and the loose resources there were no standalone Node, PostgreSQL or Temporal payloads or bundled TypeScript server. The app is ad-hoc signed. Installer distribution, first run from that package, and service survival across desktop quit still need separate evidence.
 - Verify large-text layout for DIW-008. The SE width check and ordinary iPhone frame inventory cover different criteria.
-- The maintainer has a Touch ID Mac and authorized its Developer ID identity. The maintainer selected nasraldin.com as the relying party. The app-specific Developer ID provisioning profile and physical registration and sign-in remain outstanding. Device-local Touch ID does not need the website association file. The Moca Studio rebrand is reserved for a later, separate PR.
+- The maintainer selected nasraldin.com as the relying party and authorized the Developer ID identity. Apple subsequently issued the profile. Physical registration and sign-in remain outstanding. Device-local Touch ID does not need the website association file. The Moca Studio rebrand is reserved for a later, separate PR.
 - No dated daily-use record exists. The Phase 1 exit requires one week of real use without opening a terminal to check an agent. DIW-112 is still an approved, unimplemented screen. Neither milestone is signed off by this file.
 
 ## Results on 26 November
@@ -30,7 +30,7 @@ The cutover needs a packaged fresh install, first run or reuse of an existing se
 - Linux on ARM64 passed all 30 source desktop tests in four files in the fresh QEMU guest. The official Windows ARM64 ISO passed the pinned SHA-256 check, and fresh Windows installation started.
 - With the guest-cache fix applied to PR #131, the macOS source suite passed 29 of 30. US-14 took 21 seconds. The account-lockout test timed out at first-run.e2e.test.ts line 791 while waiting for the next wrong-password or locked response. The separate service test proved health after desktop quit and owner persistence across relaunch. It did not start a run.
 - The Go vulnerability check on main's dependency graph reaches [GO-2026-6974](https://pkg.go.dev/vuln/GO-2026-6974) in OpenTelemetry v1.45.0. The published fixed v1.47.0 breaks compilation of Temporal Server v1.32.2, which calls the removed log.KeyValue API. A trial pin of the old log package creates an import cycle. Those experiments were reverted. The check remains a release blocker.
-- The private Sonar project accepted the main baseline at 0c76053 with a passing gate. Both projects use PREVIOUS_VERSION and the same language profiles. New-code conditions and findings must be checked on the audit revision.
+- The private Sonar project accepted the main baseline at 0c76053 with a passing gate. Both projects use PREVIOUS_VERSION and the same language profiles. The dated audit project later passed for 6eb9a38. The current revision still needs a new-code finding and Quality Gate check.
 
 - The Windows installer completed in 561 seconds. The test command returned success but Vitest skipped all 30 tests in four suites. DIW-890 remains in progress. Both Swift packages passed (16 contracts tests and 7 token tests).
 - A temporary diagnostic on the cutover source, with the production limiter intact, reproduced the Mac lockout timeout: the UI explicitly reported the per-address limit before the fifth wrong password could reach the account lock. The test's two expected messages excluded that third outcome. This is a different limit from the owner's failed-attempt lock. Prove the account lock in an independent session with sufficient address budget, and verify the network-limit message separately.

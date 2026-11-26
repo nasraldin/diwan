@@ -100,7 +100,7 @@ flowchart LR
   class p_graph,o_lb,o_api,o_pg,o_temporal,o_store,o_pool planned
 ```
 
-- **Personal.** Temporal runs inside the node if the first migration spike proves it on macOS, Linux and Windows; otherwise it is a third program ([ADR-0026](../adr/0026-replaceable-engines.md)).
+- **Personal.** DIW-949 tested both arrangements on macOS, Linux and Windows arm64. The accepted personal configuration places Temporal inside the node ([ADR-0026](../adr/0026-replaceable-engines.md)).
 - **Organisation.** Several API copies need the runner hub to record connections in PostgreSQL and forward commands between copies ([ADR-0023](../adr/0023-headless-node.md)). This is Community scope.
 
 ## One manifest, four readers
