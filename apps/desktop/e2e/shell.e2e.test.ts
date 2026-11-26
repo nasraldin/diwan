@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join } from "node:path";
-import { devNull } from "node:os";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -409,10 +408,12 @@ describe("desktop shell (DIW-113)", () => {
     // The local folder: a git repository with one commit.
     folder = join(runnerHome, "Ajrly");
     await mkdir(folder);
+    const gitConfig = join(runnerHome, "gitconfig");
+    await writeFile(gitConfig, "");
     const git = (...args: string[]) =>
       execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.com", ...args], {
         cwd: folder,
-        env: { ...process.env, GIT_CONFIG_GLOBAL: devNull },
+        env: { ...process.env, GIT_CONFIG_GLOBAL: gitConfig, GIT_CONFIG_NOSYSTEM: "1" },
       });
     git("init", "--quiet", "--initial-branch=main");
     await writeFile(join(folder, "README.md"), "# Ajrly\n");
