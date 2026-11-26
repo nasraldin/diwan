@@ -145,7 +145,10 @@ test("reuses a visible private project", async () => {
 
 test("denied lookup fails without attempting creation", async () => {
   const mock = requests(failure(403, "Forbidden"));
-  await assert.rejects(ensurePrivateProject(key, mock.request), /denied Browse access/);
+  await assert.rejects(
+    ensurePrivateProject(key, mock.request),
+    /denied Browse access.*SONAR_TOKEN/,
+  );
   assert.deepEqual(mock.calls, [lookup]);
 });
 

@@ -14,9 +14,8 @@ name: sonarqube
 #   Variable:  SONAR_HOST_URL       — Server URL only (leave empty for SonarQube Cloud)
 # Organization (SonarQube Cloud only) is commented out below; not needed for now.
 #
-# Self-hosted linux (arm64): the JS/TS analyzer does not embed Node for aarch64,
-# so this job installs a Sonar-supported Node LTS (22 or 24). The repo .nvmrc may
-# be newer; the scanner only supports those LTS lines. The runner image must provide unzip,
+# This job installs a Sonar-supported Node LTS for the JS/TS analyzer. The repo .nvmrc may
+# be newer than the analyzer supports. The runner image must provide unzip,
 # curl, gpg and dirmngr (SonarQube scan action prerequisites for self-hosted runners); the
 # job only checks them.
 on:
@@ -47,8 +46,7 @@ jobs:
           # Full history: Sonar blame / new-code detection needs it.
           fetch-depth: 0
 
-      # Linux aarch64 is not in the analyzer's embedded-Node list; provide Node.
-      # Use Sonar's supported LTS (22.12 / 24.x), not .nvmrc — Node 26 triggers a scanner WARN.
+      # Use Sonar's supported Node LTS. The repository's Node 26 triggers an analyzer warning.
       - name: Set up Node.js (Sonar LTS)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -78,7 +76,7 @@ jobs:
           BASELINE_DIR: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
-          SONAR_TOKEN: ${{ github.event_name == 'pull_request' && secrets.SONAR_PR_TOKEN || secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           node --test .github/scripts/sonar-pr.test.mjs
           node .github/scripts/sonar-pr.mjs prepare
@@ -87,7 +85,7 @@ jobs:
         if: github.event_name == 'pull_request' && steps.pr.outputs.analysis == ''
         uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
         env:
-          SONAR_TOKEN: ${{ github.event_name == 'pull_request' && secrets.SONAR_PR_TOKEN || secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         with:
           projectBaseDir: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
@@ -103,7 +101,7 @@ jobs:
           BASELINE_DIR: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
           BASELINE_ANALYSIS: ${{ steps.pr.outputs.analysis }}
           PR_PROJECT: ${{ steps.pr.outputs.key }}
-          SONAR_TOKEN: ${{ github.event_name == 'pull_request' && secrets.SONAR_PR_TOKEN || secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         run: node .github/scripts/sonar-pr.mjs baseline
 
@@ -144,7 +142,7 @@ jobs:
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
         env:
-          SONAR_TOKEN: ${{ github.event_name == 'pull_request' && secrets.SONAR_PR_TOKEN || secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           # Empty on SonarQube Cloud; set the Server URL as a repository variable when using Server.
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         with:
@@ -159,7 +157,7 @@ jobs:
       - name: Show failed quality gate conditions
         if: failure() && hashFiles('.scannerwork/report-task.txt') != ''
         env:
-          SONAR_TOKEN: ${{ github.event_name == 'pull_request' && secrets.SONAR_PR_TOKEN || secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         run: |
           node --input-type=module <<'JS'

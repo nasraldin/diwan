@@ -42,7 +42,7 @@ export async function ensurePrivateProject(key, request = api) {
     } catch (error) {
       if (error.status === 403)
         throw new Error(
-          `SonarQube denied Browse access to ${key}. Configure SONAR_PR_TOKEN with access to the private PR project (docs/engineering/sonarqube.md).`,
+          `SonarQube denied Browse access to ${key}. Grant its Browse permission to the account behind SONAR_TOKEN (docs/engineering/sonarqube.md).`,
           { cause: error },
         );
       throw error;
