@@ -77,6 +77,7 @@ export async function ensurePrivateProject(key, request = api) {
 
 async function prepare() {
   const base = git("merge-base", process.env.BASE_SHA, "HEAD");
+  const date = git("show", "-s", "--format=%cs", base);
   const key = `${main}-pr-${process.env.PR_NUMBER}-${base.slice(0, 12)}`;
   await ensurePrivateProject(key);
   const gate = async (project) =>
@@ -86,14 +87,15 @@ async function prepare() {
     await api("POST", "qualitygates/select", { projectKey: key, gateName: mainGate });
   const result = await api("GET", "project_analyses/search", {
     project: key,
-    version: base,
-    ps: "1",
+    from: date,
+    to: date,
+    ps: "500",
   });
   const previous = result.analyses.find((analysis) => analysis.revision === base);
   output("key", key);
   output("analysis", previous?.key || "");
   output("base", base);
-  output("date", git("show", "-s", "--format=%cs", base));
+  output("date", date);
   if (!previous) git("worktree", "add", "--detach", process.env.BASELINE_DIR, base);
 }
 

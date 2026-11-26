@@ -32,7 +32,7 @@ function requests(...responses) {
 const lookup = ["GET", "components/show"];
 const create = ["POST", "projects/create"];
 
-test("prepares the merge-base committer date in the scanner's date-only format", async (t) => {
+test("reuses the dated merge-base analysis after a newer analysis exists", async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "sonar-pr-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const git = (...args) =>
@@ -64,10 +64,19 @@ test("prepares the merge-base committer date in the scanner's date-only format",
   const responses = {
     "/api/components/show": privateProject,
     "/api/qualitygates/get_by_project": { qualityGate: { name: "Fixture gate" } },
-    "/api/project_analyses/search": { analyses: [{ revision: base, key: "baseline" }] },
   };
   const server = createServer((request, response) => {
-    const result = responses[request.url.split("?")[0]];
+    const url = new URL(request.url, "http://localhost");
+    const datedLookup =
+      url.searchParams.get("from") === "2026-11-23" && url.searchParams.get("to") === "2026-11-23";
+    const result =
+      url.pathname === "/api/project_analyses/search"
+        ? {
+            analyses: datedLookup
+              ? [{ revision: base, key: "baseline" }]
+              : [{ revision: "newer", key: "head-analysis" }],
+          }
+        : responses[url.pathname];
     response.writeHead(result ? 200 : 404, { "Content-Type": "application/json" });
     response.end(JSON.stringify(result ?? {}));
   });
@@ -80,6 +89,7 @@ test("prepares the merge-base committer date in the scanner's date-only format",
     env: {
       ...process.env,
       BASE_SHA: base,
+      BASELINE_DIR: join(cwd, "baseline-worktree"),
       GITHUB_OUTPUT: output,
       PR_NUMBER: "1",
       SONAR_HOST_URL: `http://127.0.0.1:${server.address().port}`,
@@ -87,7 +97,9 @@ test("prepares the merge-base committer date in the scanner's date-only format",
       SONAR_TOKEN: "fixture",
     },
   });
-  assert.match(readFileSync(output, "utf8"), /^date=2026-11-23$/m);
+  const prepared = readFileSync(output, "utf8");
+  assert.match(prepared, /^date=2026-11-23$/m);
+  assert.match(prepared, /^analysis=baseline$/m);
 });
 
 test("sets the baseline when SonarQube returns HTTP 200 with an empty body", async (t) => {
