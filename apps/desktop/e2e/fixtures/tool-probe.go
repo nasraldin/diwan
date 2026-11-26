@@ -9,7 +9,8 @@ import (
 )
 
 func main() {
-	name := strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe")
+	// Windows passes the spelling from PATHEXT, commonly ".EXE".
+	name := strings.TrimSuffix(strings.ToLower(filepath.Base(os.Args[0])), ".exe")
 	version := len(os.Args) == 2 && os.Args[1] == "--version"
 	switch {
 	case name == "claude" && version:
