@@ -8,6 +8,8 @@ import { dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { GIT } from "../governance/git-path.mjs";
+
 import { ERROR_CODES_GO, GENERATED, errorCodesGo, mainRef, staleFiles } from "./check.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -27,7 +29,7 @@ describe("main's schema in a PR checkout", () => {
     const checkout = tree({});
     t.after(() => rmSync(origin, { recursive: true, force: true }));
     t.after(() => rmSync(checkout, { recursive: true, force: true }));
-    const git = (cwd, args) => execFileSync("git", args, { cwd, stdio: "pipe" });
+    const git = (cwd, args) => execFileSync(GIT, args, { cwd, stdio: "pipe" });
     git(origin, ["init", "-b", "main"]);
     git(origin, ["add", "proto/buf.yaml"]);
     git(origin, [
@@ -51,7 +53,7 @@ describe("main's schema in a PR checkout", () => {
   it("fails the check when main cannot be fetched", (t) => {
     const checkout = tree({});
     t.after(() => rmSync(checkout, { recursive: true, force: true }));
-    execFileSync("git", ["init", "--quiet"], { cwd: checkout });
+    execFileSync(GIT, ["init", "--quiet"], { cwd: checkout });
     const result = spawnSync(
       process.execPath,
       [

@@ -8,7 +8,7 @@ import { delimiter, isAbsolute, join } from "node:path";
 function findGit() {
   for (const dir of (process.env.PATH ?? "").split(delimiter)) {
     if (!isAbsolute(dir)) continue;
-    const candidate = join(dir, "git");
+    const candidate = join(dir, process.platform === "win32" ? "git.exe" : "git");
     try {
       accessSync(candidate, constants.X_OK);
       if (statSync(candidate).isFile()) return candidate;

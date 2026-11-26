@@ -28,6 +28,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { GIT } from "../governance/git-path.mjs";
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const tools = join(root, "scripts", "proto");
 
@@ -99,7 +101,7 @@ function buildTools(bin, cache) {
     if (!existsSync(built)) {
       const src = join(cache, "src", `${plugin.product}-${plugin.tag}`);
       rmSync(src, { recursive: true, force: true });
-      const clone = run("git", [
+      const clone = run(GIT, [
         "-c",
         "advice.detachedHead=false",
         "clone",
@@ -112,7 +114,7 @@ function buildTools(bin, cache) {
         src,
       ]);
       if (clone.status !== 0) fail(`fetching ${plugin.repo} ${plugin.tag}`);
-      const head = run("git", ["-C", src, "rev-parse", "HEAD"], { capture: true }).stdout.trim();
+      const head = run(GIT, ["-C", src, "rev-parse", "HEAD"], { capture: true }).stdout.trim();
       if (head !== plugin.commit)
         fail(`${plugin.repo} tag ${plugin.tag} is ${head}, not ${plugin.commit}`);
       if (
@@ -140,7 +142,7 @@ function buildTools(bin, cache) {
 
 /** Whether main (fetched if this checkout lacks it) already has a schema to compare with. */
 export function mainRef(cwd = root) {
-  const git = (args) => run("git", args, { cwd, capture: true });
+  const git = (args) => run(GIT, args, { cwd, capture: true });
   let ref = "origin/main";
   if (git(["rev-parse", "--verify", ref]).status !== 0) {
     // CI may have only the pull request commit.
@@ -252,7 +254,7 @@ function main() {
       // A linked worktree has a .git file. Give buf the committed tree directly so
       // the comparison also works without cloning the repository a second time.
       const baseline = join(work, "baseline.tar");
-      if (run("git", ["archive", "--format=tar", "-o", baseline, `${ref}:proto`]).status !== 0) {
+      if (run(GIT, ["archive", "--format=tar", "-o", baseline, `${ref}:proto`]).status !== 0) {
         fail("exporting main's schema");
       }
       if (run("buf", ["breaking", "proto", "--against", baseline], { env }).status !== 0) {
