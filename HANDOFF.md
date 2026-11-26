@@ -110,3 +110,5 @@ The next rehearsal passed all 32 desktop tests on both 5 GiB Ubuntu ARM64 and th
 The x64 Windows keyboard retry still timed out waiting for the run page. The 1280 × 800 guest display showed the 1440 × 900 fixture window was clipped. The Windows shell fixture now fits the guest work area and the Start a run dialog scrolls in short windows. The tests report the form alert if submission fails.
 
 The live CloudNativePG SonarQube pooler has a 300-second idle transaction timeout. Its owning database manifest on GitLab still had 60 seconds. Branch `codex/sonarqube-pooler-timeout` records the live value. The schema render, migration tests and Kubernetes server dry-run passed.
+
+The Windows run submit failure reproduced before the fix in both the TypeScript contracts and the Go runner wire parser. They rejected drive-rooted paths. The corrected contracts accept Windows drive-rooted and POSIX absolute paths while rejecting relative paths and NUL bytes. All 422 contract tests and the Go runner connection package tests passed. The native Windows suite still needs a result after this fix.
