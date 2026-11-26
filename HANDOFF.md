@@ -75,3 +75,7 @@ The fresh source VM on Apple silicon passed all 30 desktop tests across four sui
 ## DIW-107b signed bundle smoke check
 
 Copied the signed Foundation Diwan.app bundle to a disposable clone of the macOS runner base. The guest verified the bundle with `codesign --verify --deep --strict`. The app ran with only system directories on PATH and an empty app data directory containing the saved “On this Mac” connection choice. The API became healthy, a normal quit stopped both the app and the API, and the second launch and quit repeated those results on the same data directory. The guest was removed after the check. This tested the extracted app bundle. Installer installation, the interactive choice and a stock macOS image without development tools installed are separate checks.
+
+The maintainer requested simulated activity for the week-long check. The isolated Usage API fixture replays seven days of synthetic runner events through the runner channel and PostgreSQL. The run totals 2,800 input tokens, 70 output tokens and $1.75, while the owner's current Dubai day shows 700 input tokens, ten output tokens and $0.25. All seven Usage route tests passed. This exercises historical data and the current-day view. The Phase 1 exit criterion still calls for seven days of actual use.
+
+The opt-in Compose suite passed all 12 integration tests in the fresh verification pass.
