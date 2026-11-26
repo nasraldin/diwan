@@ -283,7 +283,9 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install
-        run: pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
+        env:
+          PNPM_STORE: ${{ runner.temp }}/../.ci-pnpm-store
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE" --cpu=x64 --cpu=arm64
 
       - name: Build and package
         run: |
@@ -330,8 +332,10 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Build the desktop
+        env:
+          PNPM_STORE: ${{ runner.temp }}/../.ci-pnpm-store
         run: |
-          pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
+          pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE" --cpu=x64 --cpu=arm64
           pnpm turbo run build --filter=@diwan/desktop...
 
       - name: Package MSIX for Store certification
