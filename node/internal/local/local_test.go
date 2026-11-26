@@ -74,8 +74,8 @@ func TestTheAPIAnswersOverTheLocalEndpoint(t *testing.T) {
 }
 
 func TestABrowserPageCannotReachTheNode(t *testing.T) {
-	// The local endpoint is not a TCP address: nothing a browser can Dial exists for it.
-	e := local.Default(t.TempDir())
+	// Use an isolated endpoint even when a node already serves the default pipe.
+	e := testEndpoint(t)
 	if e.Network == "tcp" {
 		t.Fatal("local default is TCP; a browser page could reach it")
 	}

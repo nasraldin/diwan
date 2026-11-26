@@ -23,7 +23,7 @@ func Dial(ctx context.Context, e Endpoint) (net.Conn, error) {
 	deadline, hasDeadline := ctx.Deadline()
 	for {
 		h, err := windows.CreateFile(path, windows.GENERIC_READ|windows.GENERIC_WRITE,
-			0, nil, windows.OPEN_EXISTING, 0, 0)
+			0, nil, windows.OPEN_EXISTING, windows.FILE_FLAG_OVERLAPPED, 0)
 		if err == nil {
 			return newPipeConn(h, e.Path), nil
 		}

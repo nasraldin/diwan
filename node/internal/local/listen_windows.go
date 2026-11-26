@@ -44,7 +44,7 @@ func ListenWithAccess(ctx context.Context, e Endpoint, accessSID string) (net.Li
 	}
 	l := &pipeListener{
 		path: e.Path, sa: sa, next: first,
-		accept: make(chan accepted), done: make(chan struct{}),
+		accept: make(chan accepted), done: make(chan struct{}), stopped: make(chan struct{}),
 	}
 	go l.loop()
 	go func() {
@@ -76,14 +76,30 @@ func createPipe(path string, sa *windows.SecurityAttributes, first bool) (window
 	if err != nil {
 		return 0, err
 	}
-	flags := uint32(windows.PIPE_ACCESS_DUPLEX)
+	flags := uint32(windows.PIPE_ACCESS_DUPLEX | windows.FILE_FLAG_OVERLAPPED)
 	if first {
 		flags |= windows.FILE_FLAG_FIRST_PIPE_INSTANCE
 	}
-	// Synchronous: os.File Read/Write work; Close unblocks Accept by dialling itself.
+	// HTTP reads and writes concurrently. Overlapped handles let os.File poll both directions.
 	return windows.CreateNamedPipe(name, flags,
 		windows.PIPE_TYPE_BYTE|windows.PIPE_READMODE_BYTE|windows.PIPE_WAIT,
 		windows.PIPE_UNLIMITED_INSTANCES, pipeBuffer, pipeBuffer, 0, sa)
+}
+
+// connectPipe finishes the overlapped connection before os.NewFile takes ownership.
+func connectPipe(h windows.Handle) error {
+	event, err := windows.CreateEvent(nil, 1, 0, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = windows.CloseHandle(event) }()
+	overlapped := windows.Overlapped{HEvent: event}
+	err = windows.ConnectNamedPipe(h, &overlapped)
+	if err == windows.ERROR_IO_PENDING {
+		var transferred uint32
+		err = windows.GetOverlappedResult(h, &overlapped, &transferred, true)
+	}
+	return err
 }
 
 type accepted struct {
@@ -95,24 +111,27 @@ type pipeListener struct {
 	path string
 	sa   *windows.SecurityAttributes
 
-	mu     sync.Mutex
-	closed bool
-	next   windows.Handle
-	accept chan accepted
-	done   chan struct{}
+	mu      sync.Mutex
+	closed  bool
+	next    windows.Handle
+	accept  chan accepted
+	done    chan struct{}
+	stopped chan struct{}
 }
 
 func (l *pipeListener) loop() {
+	defer close(l.stopped)
 	for {
 		l.mu.Lock()
 		h := l.next
 		l.next = 0
 		closed := l.closed
 		l.mu.Unlock()
-		if closed || h == 0 {
+		if closed {
+			_ = windows.CloseHandle(h)
 			return
 		}
-		err := windows.ConnectNamedPipe(h, nil)
+		err := connectPipe(h)
 		if err != nil && err != windows.ERROR_PIPE_CONNECTED {
 			_ = windows.CloseHandle(h)
 			select {
@@ -160,6 +179,7 @@ func (l *pipeListener) Close() error {
 	l.mu.Lock()
 	if l.closed {
 		l.mu.Unlock()
+		<-l.stopped
 		return nil
 	}
 	l.closed = true
@@ -167,13 +187,12 @@ func (l *pipeListener) Close() error {
 	path := l.path
 	l.mu.Unlock()
 	// Unblock a waiting ConnectNamedPipe by connecting as a client, then drop it.
-	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-		defer cancel()
-		if c, err := Dial(ctx, Endpoint{Network: "npipe", Path: path}); err == nil {
-			_ = c.Close()
-		}
-	}()
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if c, err := Dial(ctx, Endpoint{Network: "npipe", Path: path}); err == nil {
+		_ = c.Close()
+	}
+	<-l.stopped
 	return nil
 }
 

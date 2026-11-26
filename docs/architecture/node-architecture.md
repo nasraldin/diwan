@@ -33,7 +33,7 @@ flowchart TB
   modules["Modules<br/>out of process"]
   runner["Runner role<br/>agents, terminals, environments"]
 
-  cli --> api
+  cli -->|"Local socket or Windows named pipe, or remote API"| api
   desktop --> api
   notch --> api
   web --> api
