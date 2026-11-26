@@ -9,7 +9,7 @@ This guide covers private GitHub repositories with trusted contributors and dedi
 | Debian 13.8 | Proxmox | 8 vCPU, 10 GiB RAM, 100 GiB disk | `ci-proxmox-linux` on four containers |
 | Ubuntu 26.04.1 LTS x64 | Proxmox | 4 vCPU, 4 GiB RAM, 64 GiB disk | `ci-ubuntu-x64` |
 | Fedora 45 x64 | Proxmox | 4 vCPU, 4 GiB RAM, 64 GiB disk | `ci-fedora-x64` |
-| Ubuntu 26.04.1 LTS ARM64 | Apple silicon Mac, QEMU HVF | 3 vCPU, 3 GiB RAM | `linux-desktop` and `ARM64` |
+| Ubuntu 26.04.1 LTS ARM64 | Apple silicon Mac, QEMU HVF | 3 vCPU, 5 GiB RAM | `linux-desktop` and `ARM64` |
 | Windows 11 26H2 x64 | Proxmox | 6 vCPU, 6 GiB RAM, 100 GiB disk | `ci-proxmox-windows-x64` |
 | Windows 11 26H2 ARM64 | Apple silicon Mac, QEMU HVF | 6 vCPU, 12 GiB RAM | `ci-windows-arm64` |
 | macOS 27.2.1 ARM64 | Apple silicon Mac, Tart | 6 vCPU, 12 GiB RAM | `ci-macos-arm64` |
