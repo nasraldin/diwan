@@ -77,3 +77,5 @@ The next Proxmox x64 run passed the 18 tests it executed, including owner and wo
 The Windows x64 Electron suite reached all 32 tests. It passed 21, while the shell fixture's signed-in tool probes failed. Windows uses the `.EXE` spelling from PATHEXT, and the fixture recognised only lowercase `.exe`. On the Proxmox Windows guest the old probe returned exit 1 for `claude.EXE --version`. The corrected probe returned `2.1.0 (Claude Code)`. Rerun the full desktop E2E matrix to confirm the shell tests.
 
 The Windows desktop console showed a native folder picker open after the shell test tried to submit Start run in its 1440 × 900 screenshot window. The test now activates the enabled submit button from the keyboard. This needs a native rerun on both Windows guests.
+
+The macOS PR run passed 31 of 32 tests. The final test found the submit button still disabled when the keyboard helper's default polling budget expired. The helper now waits the same 30 seconds for the enabled button as the former click.
