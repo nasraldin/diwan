@@ -113,13 +113,22 @@ func (h *contract) follow(ws *websocket.Conn, caller Caller, after int64) {
 	}
 }
 
-// closeEventStream ends the socket with StreamCloseCode so the desktop signs out (U4).
-func closeEventStream(ws *websocket.Conn, err error) {
-	code := streamCloseSessionEnded
-	if body := ApiErrorOf(err); body != nil && body.GetCode() == CodeSessionLocked {
-		code = streamCloseSessionLocked
+// Only an explicit auth result invalidates the desktop session. An unavailable database,
+// notifier shutdown or other internal error disconnects the stream so the client retries.
+func eventStreamCloseCode(err error) int {
+	if body := ApiErrorOf(err); body != nil {
+		switch body.GetCode() {
+		case CodeSessionLocked:
+			return streamCloseSessionLocked
+		case CodeUnauthorized:
+			return streamCloseSessionEnded
+		}
 	}
-	_ = ws.WriteClose(code)
+	return 1011 // WebSocket internal server error
+}
+
+func closeEventStream(ws *websocket.Conn, err error) {
+	_ = ws.WriteClose(eventStreamCloseCode(err))
 	_ = ws.Close()
 }
 

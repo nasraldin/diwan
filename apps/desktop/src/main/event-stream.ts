@@ -183,8 +183,10 @@ export class EventStream {
     const base = this.serverUrl;
     if (base === null) return;
     const token = await this.options.session.accessToken();
-    if (token === null || base !== this.serverUrl || !this.running) {
-      if (token !== null) this.scheduleReconnect();
+    if (this.isStale(base)) return;
+    if (token === null) {
+      // Refresh can be temporarily unavailable while the node is down. Sign-out stops the stream.
+      this.scheduleReconnect();
       return;
     }
     // Tailscale may have stopped since A2: no token on plain http then, and try again later.

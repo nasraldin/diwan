@@ -24,6 +24,7 @@ const SERVER = "http://127.0.0.1:4100";
 function stream(options: {
   cursor?: StreamCursor;
   probeStatus?: number;
+  accessToken?: () => Promise<string | null>;
   malformed?: string[];
   connected?: boolean[];
   /** The transport rule's verdict; allowed unless a test says otherwise. */
@@ -32,7 +33,7 @@ function stream(options: {
   const probes: string[] = [];
   const events = new EventStream({
     session: {
-      accessToken: () => Promise.resolve("dwa_test"),
+      accessToken: options.accessToken ?? (() => Promise.resolve("dwa_test")),
       transportAllowed: () => Promise.resolve(options.allowed?.() ?? true),
       ended: () => Promise.resolve(),
     },
@@ -69,6 +70,23 @@ describe("EventStream (DIW-113 R8)", () => {
     allowed = true;
     await connected();
     events.stop();
+  });
+
+  it("reconnects when an offline token refresh becomes available", async () => {
+    let available = false;
+    const { events } = stream({
+      accessToken: () => Promise.resolve(available ? "dwa_test" : null),
+    });
+    events.setServer(SERVER);
+    events.start();
+    available = true;
+    try {
+      const socket = await connected();
+      socket.frame(JSON.stringify({ kind: "caught_up", lastSeq: 0 }));
+      expect(events.status().connected).toBe(true);
+    } finally {
+      events.stop();
+    }
   });
 
   it("logs and ignores a malformed frame, and keeps reading", async () => {
