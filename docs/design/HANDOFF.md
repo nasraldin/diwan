@@ -1098,3 +1098,24 @@ Requested by the owner's architecture decisions of 20–21 November 2026 ([ADR-0
 The live Desktop, iOS & iPadOS and Web files were inspected from the milestone audit. The five DIW-011 web surfaces still contain 624 frames across the four documented widths. DIW-012 needed repairs to desktop planning and Assistant links and the iPhone approval flow. All 32 named starting points now reach the expected states in both languages and appearances. [Repairs and verification](../design-evidence/DIW-012/README.md#prototype-regression-check-26-november-2026).
 
 DIW-008 still needs large-text layout evidence. The iPhone SE frames check the available width, while the [iPhone evidence](../design-evidence/DIW-008/README.md#checks) records that Dynamic Type sizes were not checked.
+
+### Phase 0 task evidence from the live files
+
+The 26 November recheck grouped directly contained screen frames by section and state name, then checked for English and Arabic in both appearances. Each counted group below had all four variants. These counts cover the current pages, which also contain states added after the original tasks. They establish variant coverage. Visual layout, copy, accessibility and runtime behaviour require separate evidence.
+
+| Task | Live screen or flow evidence |
+|---|---|
+| DIW-001 | S12 has 46 state groups in 14 sections, including server errors, Touch ID, recovery codes and returning sign-in. |
+| DIW-002 | S14 Workspace overview has 14 state groups. The working checklist belongs to DIW-112. |
+| DIW-003 | S15 New project has 17 state groups. |
+| DIW-004 | S16 Assistant has 29 state groups. |
+| DIW-005 | S01 Home has 10 state groups. |
+| DIW-006 | Board and Task detail each have 12 state groups. |
+| DIW-007 | Approval has seven groups, Notifications ten. The shared Agents & Runs page has 37. |
+| DIW-008 | iPhone pairing has 12 groups, Home ten, Inbox twelve, Approval nine, Run nine and Ask twelve. The SE width check has four. Large-text reflow remains open. |
+| DIW-009 | Live Activity & Widgets has five groups. Notifications has seven. |
+| DIW-010 | Agents shares its page with Runs. Usage has 30 groups, Settings 70, the command palette eight and Plan proposal eight. The count excludes 21 Settings frames whose names lack a language or appearance suffix. |
+| DIW-011 | The five specified web surfaces contain 176 pairing frames, 128 Home, 112 Board, 112 Approvals and 96 Assistant, totalling 624. |
+| DIW-012 | Re-traced reactions from all 32 named starts. Each desktop F1 start reaches nine nodes and F7 reaches six. F0 reaches 45 when traversal includes its language switch. Each of the 20 mobile starts reaches six. |
+| DIW-013 | The four iPad page groups contain 30, 36, 28 and 42 state groups respectively. Split View has six. |
+| DIW-018 | S17 has 20 desktop groups and 63 groups on the combined mobile page. |
