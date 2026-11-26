@@ -18,7 +18,9 @@ One binary; a machine enables the roles it needs.
 | Runner | Runs agents, terminals, development servers and environments on this machine; keeps the durable outbox | A connection out to a server role |
 | Command line | Every API method as a command; offline commands that work when the node is down | Nothing running, for the offline commands |
 
-On a personal installation the server and runner roles run in one process.
+On macOS and Linux the user service supervises the enrolled local runner. On Windows the node runs under its service account and the runner starts in the owner’s session through a limited, interactive scheduled task. Its signing key is protected with the owner’s Windows DPAPI credentials.
+
+The desktop uses `configure-desktop` to add a missing loopback listener and passkey settings to an existing installation. It preserves the data and node identity and refuses incompatible relying-party settings. The owner chooses the runner home in Start a run. The desktop sends the one-use enrollment token to `appnode runner attach` over standard input. The runner connects to the node over its local socket or named pipe.
 
 ## Lifecycle
 

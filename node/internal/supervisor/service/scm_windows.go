@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 	"time"
 
@@ -29,10 +28,13 @@ func systemPaths() (Paths, error) {
 	if paths, ok := isolatedPaths(); ok {
 		return paths, nil
 	}
-	program := os.Getenv("ProgramFiles")
-	data := os.Getenv("ProgramData")
-	if !filepath.IsAbs(program) || !filepath.IsAbs(data) {
-		return Paths{}, errors.New("service: ProgramFiles or ProgramData is not set")
+	program, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
+	if err != nil {
+		return Paths{}, err
+	}
+	data, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)
+	if err != nil {
+		return Paths{}, err
 	}
 	return Paths{Program: filepath.Join(program, Name), Data: filepath.Join(data, Name, "data")}, nil
 }

@@ -12,7 +12,7 @@ flowchart TB
       main["Main process<br/>IPC, session, event stream"]
     end
     node["appnode service<br/>API, PostgreSQL, local socket"]
-    runner["diwan-runner<br/>its own process"]
+    runner["Go runner<br/>supervised by appnode"]
     agents["Agent CLIs"]
     kc[("macOS Keychain")]
   end
@@ -21,7 +21,8 @@ flowchart TB
   main -- "HTTP and WebSocket on the local socket" --> node
   main -- "installs or finds; quit does not stop" --> node
   node --> kc
-  runner -- "WebSocket on 127.0.0.1" --> node
+  node -- "starts enrolled runner" --> runner
+  runner -- "signed channel on local socket" --> node
   runner --> agents
   runner --> kc
 ```

@@ -11,6 +11,12 @@
 - The full local Go check passed, including race tests and unfiltered govulncheck. Production pnpm audit, OSV dependency and licence scans, gitleaks, actionlint and zizmor passed. OSV included the pinned upstream Temporal module.
 - The schema check now compares against an archived copy of main’s schema, including in a linked checkout. Schema lint, breaking-change comparison, generated-file checks and seven schema-tool tests passed.
 
+## Desktop implementation follow-up
+
+- The desktop adopts an existing socket-only node and preserves its data and WebAuthn trust. On Windows the installed helper requests elevation for service changes and gives the initiating user access to the pipe.
+- Start a run can enroll this machine using an owner-selected home and the signed-in session. The Go runner stays with the user service on macOS/Linux or a limited interactive scheduled task on Windows.
+- A disposable macOS guest returned authenticated passkey options, enrolled the runner, and discovered an agent CLI fixture. A real Git worktree run remained running after the desktop client disconnected, and the API accepted its stop. The desktop build and typecheck passed all 16 tasks. The packaged macOS app initially failed to launch because its runtime transport library was classified as a development dependency. After correcting the manifest and lockfile, the signed app launched, installed a healthy node and exited during a live Git worktree run. The node still reported it running and accepted its stop. Desktop lint, package inspection, deep strict ad-hoc signature verification and node builds for macOS arm64, Linux x64 and Windows x64/arm64 passed. Native Windows prompts, Task Scheduler and DPAPI remain to be exercised.
+
 ## Outstanding
 
 - Obtain passing macOS, Linux and Windows guest results on this branch. Verify first run, WebAuthn, lockout, and a live run remaining accessible after Electron exits. Windows first install also needs a native check with the desktop user's actual service permissions. Verify the packaged fresh-Mac smoke check.

@@ -47,6 +47,7 @@ func (in *Installation) definition() Definition {
 
 // InstallOptions are install's choices.
 type InstallOptions struct {
+	DesktopUserSID string
 	// Program is the program to install (the running one when empty).
 	Program string
 	// Bundle is a folder of archives (the PostgreSQL build) copied into the data folder's cache,
@@ -133,9 +134,15 @@ func (in *Installation) config(opts InstallOptions) (Config, error) {
 	if endpoint.Network == "npipe" && isolated() {
 		endpoint.Path += "-isolated-" + isolatedID()
 	}
-	cfg := Config{Data: in.Paths.Data, Local: endpoint.String()}
+	cfg := Config{DesktopVersion: 1, Data: in.Paths.Data, Local: endpoint.String()}
 	if sid, err := local.CurrentUserSID(); err == nil {
 		cfg.AccessSID = sid
+	}
+	if opts.DesktopUserSID != "" {
+		if err := validateDesktopUserSID(opts.DesktopUserSID); err != nil {
+			return Config{}, err
+		}
+		cfg.AccessSID = opts.DesktopUserSID
 	}
 	var old Config
 	haveOld := false
@@ -343,15 +350,18 @@ func settle(ctx context.Context, fn func() error) error {
 
 // Health is what `status` reports.
 type Health struct {
-	Service State  `json:"service"`
-	Local   string `json:"local"`
-	Listen  string `json:"listen,omitempty"`
-	Answers bool   `json:"answers"`
-	Status  string `json:"status,omitempty"`
-	Version string `json:"version,omitempty"`
-	NodeID  string `json:"nodeId,omitempty"`
-	Data    string `json:"data"`
-	Problem string `json:"problem,omitempty"`
+	DesktopVersion int      `json:"desktopVersion,omitempty"`
+	RPID           string   `json:"rpId"`
+	Origins        []string `json:"origins,omitempty"`
+	Service        State    `json:"service"`
+	Local          string   `json:"local"`
+	Listen         string   `json:"listen,omitempty"`
+	Answers        bool     `json:"answers"`
+	Status         string   `json:"status,omitempty"`
+	Version        string   `json:"version,omitempty"`
+	NodeID         string   `json:"nodeId,omitempty"`
+	Data           string   `json:"data"`
+	Problem        string   `json:"problem,omitempty"`
 }
 
 // Status asks the service manager and the node's API.
@@ -369,6 +379,8 @@ func (in *Installation) Status(ctx context.Context) Health {
 		}
 		return h
 	}
+	h.RPID, h.Origins = cfg.RPID, cfg.Origins
+	h.DesktopVersion = cfg.DesktopVersion
 	h.Local = cfg.Local
 	h.Listen = cfg.Listen
 	h.NodeID, _ = ReadNodeID(cfg.Data)

@@ -44,3 +44,7 @@ func trustFolder(dir string) error {
 	}
 	return nil
 }
+
+func validateDesktopUserSID(string) error {
+	return fmt.Errorf("a desktop user SID is only valid on Windows")
+}

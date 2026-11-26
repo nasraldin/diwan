@@ -61,8 +61,9 @@ func exeName(name string) string {
 // Config is what `serve` reads: where the data is, the local socket or named pipe, and an
 // optional TCP listen on 127.0.0.1.
 type Config struct {
-	Data  string `json:"data"`
-	Local string `json:"local"`
+	DesktopVersion int    `json:"desktopVersion,omitempty"`
+	Data           string `json:"data"`
+	Local          string `json:"local"`
 	// Listen is an optional 127.0.0.1:<port> for a network port the user chose; empty means none.
 	Listen string `json:"listen,omitempty"`
 	// AccessSID is the Windows SID granted connect rights on the named pipe (the installer), so

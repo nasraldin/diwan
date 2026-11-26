@@ -63,6 +63,7 @@ export type {
  */
 export interface DiwanDesktopApi {
   controlPlane: {
+    enableRunner(): Promise<boolean>;
     getStatus(): Promise<ControlPlaneStatus>;
     /** Calls `listener` with every new status; returns the unsubscribe function. */
     onStatus(listener: (status: ControlPlaneStatus) => void): () => void;

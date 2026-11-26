@@ -38,6 +38,10 @@ const packagingUsage = `Usage: appnode <command>
                              register this machine as a runner of a server
   runner start [--home <folder>] [--max-concurrency <n>] [--log-level <level>]
                              keep this machine connected and run what the server sends
+  runner attach --server <url> --home <folder>
+                             connect the local runner using an enrollment token on standard input
+  configure-desktop --port <n> --rp-id <host> --origin <url>
+                             configure an installed node for this desktop
   install [--bundle <dir>] [--port <n>] [--rp-id <host>] [--origin <url>]
                              install the node as this system's service and start it
   upgrade <program>          replace the installed program, keeping the data; the previous one
@@ -61,6 +65,17 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	cmd, rest := args[0], args[1:]
+	if cmd == "desktop-machine" {
+		if len(rest) == 0 || (rest[0] != "install" && rest[0] != "configure-desktop" && rest[0] != "start") {
+			return 2
+		}
+		// The packaged Windows UAC helper always targets the protected machine installation.
+		if err := os.Unsetenv("APPNODE_ROOT"); err != nil {
+			return 1
+		}
+		cmd, rest = rest[0], rest[1:]
+		args = args[1:]
+	}
 	if cmd == "version" && len(rest) == 0 {
 		_, _ = fmt.Fprintln(stdout, version)
 		return 0
@@ -75,7 +90,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	commands := map[string]func(ctx context.Context, args []string, stdout io.Writer) error{
 		"serve": serveCommand, "runner": runnerCommand, "install": installCommand, "upgrade": upgradeCommand,
-		"uninstall": uninstallCommand,
+		"uninstall": uninstallCommand, "configure-desktop": configureDesktopCommand,
 	}
 	fn, ok := commands[cmd]
 	if !ok {
@@ -159,10 +174,19 @@ func printJSON(w io.Writer, v any) error {
 }
 
 func installCommand(ctx context.Context, args []string, stdout io.Writer) error {
-	fs := flag.NewFlagSet("install", flag.ContinueOnError)
+	return desktopInstall(ctx, "install", args, stdout)
+}
+
+func configureDesktopCommand(ctx context.Context, args []string, stdout io.Writer) error {
+	return desktopInstall(ctx, "configure-desktop", args, stdout)
+}
+
+func desktopInstall(ctx context.Context, command string, args []string, stdout io.Writer) error {
+	fs := flag.NewFlagSet(command, flag.ContinueOnError)
 	bundle := fs.String("bundle", "", "folder of archives for a machine with no network")
 	port := fs.Int("port", 0, "optional API port on 127.0.0.1; 0 means local socket only")
 	rpID := fs.String("rp-id", "", "WebAuthn relying party id (a host name)")
+	sid := fs.String("desktop-user-sid", "", "installing desktop user on Windows")
 	var origins originList
 	fs.Var(&origins, "origin", "WebAuthn origin (repeat for each)")
 	if _, err := parse(fs, args, 0); err != nil {
@@ -172,8 +196,12 @@ func installCommand(ctx context.Context, args []string, stdout io.Writer) error 
 	if err != nil {
 		return err
 	}
-	h, err := in.Install(ctx, service.InstallOptions{
-		Bundle: *bundle, Port: *port, RPID: *rpID, Origins: origins,
+	action := in.Install
+	if command == "configure-desktop" {
+		action = in.ConfigureDesktop
+	}
+	h, err := action(ctx, service.InstallOptions{
+		DesktopUserSID: *sid, Bundle: *bundle, Port: *port, RPID: *rpID, Origins: origins,
 	})
 	if perr := printJSON(stdout, h); perr != nil && err == nil {
 		err = perr

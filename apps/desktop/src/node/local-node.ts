@@ -9,6 +9,7 @@ import {
   type ControlPlaneErrorCode,
   type ControlPlanePhase,
 } from "./status.js";
+import { windowsServiceCommand } from "./windows-service.js";
 import { socketFetch } from "./socket.js";
 
 /** How long `install` and `start` may take. The first start downloads PostgreSQL. */
@@ -20,8 +21,11 @@ const KILL_GRACE_MS = 5_000;
 /** What `appnode status` prints. */
 interface Health {
   service?: string;
+  desktopVersion?: number;
   local?: string;
   listen?: string;
+  rpId?: string;
+  origins?: string[];
   answers?: boolean;
   problem?: string;
 }
@@ -46,6 +50,7 @@ export interface LocalNodeOptions {
    * person already has. Unset in the packaged app: the desktop and `appnode status` share one node.
    */
   root?: string;
+  packaged?: boolean;
   rpId: string;
   origins: readonly string[];
   log?: NodeLog;
@@ -149,17 +154,44 @@ export class LocalNode {
       this.fail("start_failed", detailOf(result, "appnode status did not answer"));
       return;
     }
-    if (result.health.service === "not_installed") {
+    const install = result.health.service === "not_installed";
+    const configure =
+      !install &&
+      (result.health.desktopVersion !== 1 ||
+        result.health.rpId !== this.options.rpId ||
+        !this.options.origins.every((origin) => result.health?.origins?.includes(origin)) ||
+        !result.health.listen);
+    if (install || configure) {
       const port = await freePort();
       if (port === null) {
         this.fail("port_unavailable", "no free port on 127.0.0.1");
         return;
       }
-      const args = ["install", "--port", String(port), "--rp-id", this.options.rpId];
+      const args = [
+        install ? "install" : "configure-desktop",
+        "--port",
+        String(port),
+        "--rp-id",
+        this.options.rpId,
+      ];
       for (const origin of this.options.origins) args.push("--origin", origin);
-      result = await this.run(args, remainingMs(deadline));
+      result = await this.manage(args, remainingMs(deadline));
+      if (
+        (configure || (process.platform === "win32" && this.options.packaged)) &&
+        result.code !== 0
+      ) {
+        this.fail(
+          "start_failed",
+          detailOf(result, "the installed node is incompatible with this desktop"),
+        );
+        return;
+      }
     } else if (result.health.answers !== true) {
-      result = await this.run(["start"], remainingMs(deadline));
+      result = await this.manage(["start"], remainingMs(deadline));
+      if (this.options.packaged && process.platform === "win32" && result.code !== 0) {
+        this.fail("start_failed", detailOf(result, "the Windows service could not be started"));
+        return;
+      }
     }
     // Linux: `enable --now` can leave the unit serving after the install CLI returns a zero-value
     // Health on an early error (or is SIGTERM'd). Always re-check status, then poll while the
@@ -218,17 +250,30 @@ export class LocalNode {
     for (const listener of this.listeners) listener(status);
   }
 
-  private run(args: string[], timeoutMs: number): Promise<CommandResult> {
+  private manage(args: string[], timeoutMs: number): Promise<CommandResult> {
+    if (process.platform !== "win32" || !this.options.packaged) return this.run(args, timeoutMs);
+    const command = windowsServiceCommand(args);
+    return this.run(command.args, timeoutMs, command.binary, command.env).then((result) =>
+      result.code === 0 ? this.run(["status"], STATUS_MS) : result,
+    );
+  }
+
+  private run(
+    args: string[],
+    timeoutMs: number,
+    binary = this.options.binary,
+    extraEnv: NodeJS.ProcessEnv = {},
+  ): Promise<CommandResult> {
     return new Promise((resolve) => {
       if (timeoutMs <= 0) {
         resolve({ health: null, stderr: "bring-up budget exhausted", code: null });
         return;
       }
-      const child = spawn(this.options.binary, args, {
-        env: {
-          ...(this.options.env ?? process.env),
-          ...(this.options.root === undefined ? {} : { APPNODE_ROOT: this.options.root }),
-        },
+      const env = { ...(this.options.env ?? process.env), ...extraEnv };
+      if (this.options.root !== undefined) env["APPNODE_ROOT"] = this.options.root;
+      else if (this.options.packaged) delete env["APPNODE_ROOT"];
+      const child = spawn(binary, args, {
+        env,
         stdio: ["ignore", "pipe", "pipe"],
       });
       let stdout = "";

@@ -32,7 +32,6 @@
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",
     "@diwan/i18n": "workspace:*",
-    "@diwan/runner": "workspace:*",
     "@diwan/tokens": "workspace:*",
     "@diwan/ui": "workspace:*",
     "@types/node": "catalog:",
@@ -53,6 +52,7 @@
   "productName": "Diwan",
   "dependencies": {
     "@diwan/contracts": "workspace:*",
+    "@diwan/runner": "workspace:*",
     "pino": "catalog:",
     "zod": "catalog:"
   }

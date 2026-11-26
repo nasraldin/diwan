@@ -6630,6 +6630,20 @@
       "expected": "Cancel"
     },
     {
+      "id": "en start.enableMachine",
+      "locale": "en-GB",
+      "message": "Choose a home folder and connect this machine",
+      "args": {},
+      "expected": "Choose a home folder and connect this machine"
+    },
+    {
+      "id": "en start.machineSetupFailed",
+      "locale": "en-GB",
+      "message": "Could not connect this machine. Sign in again and check that its home folder is writable.",
+      "args": {},
+      "expected": "Could not connect this machine. Sign in again and check that its home folder is writable."
+    },
+    {
       "id": "en start.noMachines",
       "locale": "en-GB",
       "message": "No machine is connected.",
@@ -17040,6 +17054,20 @@
       "message": "إلغاء",
       "args": {},
       "expected": "إلغاء"
+    },
+    {
+      "id": "ar start.enableMachine",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر مجلدًا رئيسيًا وصِل هذا الجهاز",
+      "args": {},
+      "expected": "اختر مجلدًا رئيسيًا وصِل هذا الجهاز"
+    },
+    {
+      "id": "ar start.machineSetupFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر توصيل هذا الجهاز. سجّل الدخول مجددًا وتأكد من إمكانية الكتابة في المجلد الرئيسي.",
+      "args": {},
+      "expected": "تعذّر توصيل هذا الجهاز. سجّل الدخول مجددًا وتأكد من إمكانية الكتابة في المجلد الرئيسي."
     },
     {
       "id": "ar start.noMachines",

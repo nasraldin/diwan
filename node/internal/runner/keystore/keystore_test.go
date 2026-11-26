@@ -112,8 +112,8 @@ func TestOpenUsesTheOSKeychainUnlessTheFileStoreIsChosen(t *testing.T) {
 		t.Fatalf("file: %T", s)
 	}
 	var ke *Error
-	if _, err := Open(Keychain, "svc", "/tmp/x", "windows"); !errors.As(err, &ke) {
-		t.Fatalf("windows has no keychain support: %v", err)
+	if _, err := Open(Keychain, "svc", "/tmp/x", "unsupported"); !errors.As(err, &ke) {
+		t.Fatalf("unknown OS has no keychain support: %v", err)
 	}
 	if _, err := Open("other", "svc", "/tmp/x", "linux"); !errors.As(err, &ke) {
 		t.Fatalf("an unknown kind is refused: %v", err)

@@ -26,6 +26,7 @@ export function StartRunDialog({
   const { t } = useT();
   const ids = { machine: useId(), agent: useId(), prompt: useId() };
   const online = runners.filter((runner) => runner.state === "online");
+  const [local, setLocal] = useState(false);
   const [accounts, setAccounts] = useState<ProviderAccount[]>([]);
   const [runnerId, setRunnerId] = useState("");
   const [accountId, setAccountId] = useState("");
@@ -38,11 +39,35 @@ export function StartRunDialog({
 
   useEffect(() => {
     if (!open) return;
-    setError(null);
-    void api.listProviderAccounts().then(setAccounts, () => {
-      setAccounts([]);
-    });
+    let active = true;
+    void desktop.connection.get().then(
+      (state) => {
+        if (active) setLocal(state.kind === "this_mac");
+      },
+      () => {
+        if (active) setLocal(false);
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void api.listProviderAccounts().then(
+      (rows) => {
+        if (active) setAccounts(rows);
+      },
+      () => {
+        if (active) setAccounts([]);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [open, runners]);
   const machine = online.find((runner) => runner.id === runnerId) ?? online[0];
   const agents = accounts.filter(
     (account) =>
@@ -147,6 +172,30 @@ export function StartRunDialog({
             ))}
           </select>
         </div>
+        {local && (
+          <CapsuleButton
+            type="button"
+            variant="Glass"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              setError(null);
+              void desktop.controlPlane
+                .enableRunner()
+                .then((ok) => {
+                  if (!ok) setError("start.machineSetupFailed");
+                })
+                .catch(() => {
+                  setError("start.machineSetupFailed");
+                })
+                .finally(() => {
+                  setBusy(false);
+                });
+            }}
+          >
+            {t("start.enableMachine")}
+          </CapsuleButton>
+        )}
         {online.length === 0 && <p className="dw-form-error">{t("start.noMachines")}</p>}
         {online.length > 0 && agents.length === 0 && (
           <p className="dw-form-error">{t("start.noAgents")}</p>

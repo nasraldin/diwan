@@ -9,6 +9,8 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"os"
+	"runtime"
 	"sync"
 	"time"
 
@@ -116,11 +118,18 @@ func serve(ctx context.Context, cfg service.Config) error {
 		}(ln)
 	}
 	logger.Info("node serving", "local", cfg.Local, "listen", cfg.Listen)
+	runnerCtx, stopRunner := context.WithCancel(ctx)
+	var runnerWG sync.WaitGroup
+	if cfg.Listen != "" && runtime.GOOS != "windows" && os.Geteuid() != 0 {
+		runnerWG.Go(func() { watchDesktopRunner(runnerCtx, cfg, logger) })
+	}
 	var serveErr error
 	select {
 	case <-ctx.Done():
 	case serveErr = <-served:
 	}
+	stopRunner()
+	runnerWG.Wait()
 	shutdown, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdown); err != nil && !errors.Is(err, http.ErrServerClosed) {

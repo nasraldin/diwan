@@ -145,7 +145,7 @@ export default {
   nsis: {
     buildUniversalInstaller: false,
     oneClick: false,
-    perMachine: false,
-    allowToChangeInstallationDirectory: true,
+    perMachine: true,
+    allowToChangeInstallationDirectory: false,
   },
 };

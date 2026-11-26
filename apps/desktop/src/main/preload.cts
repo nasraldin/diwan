@@ -50,6 +50,7 @@ const channels = {
   call: "diwan:api:call",
   event: "diwan:api:event",
   connected: "diwan:api:connected",
+  enableRunner: "diwan:runner:enable",
   chooseFolder: "diwan:dialog:choose-folder",
   createOwner: "diwan:session:create-owner",
   signInWithRecoveryCode: "diwan:session:sign-in-recovery-code",
@@ -78,6 +79,7 @@ function listen(channel: string, listener: (value: never) => void): () => void {
 
 const api: DiwanDesktopApi = {
   controlPlane: {
+    enableRunner: () => ipcRenderer.invoke(channels.enableRunner) as Promise<boolean>,
     getStatus: () => ipcRenderer.invoke(channels.getStatus) as Promise<ControlPlaneStatus>,
     retry: () => ipcRenderer.invoke(channels.retry) as Promise<ControlPlaneStatus>,
     getSetupCode: () => ipcRenderer.invoke(channels.getSetupCode) as Promise<SetupCodeInfo | null>,

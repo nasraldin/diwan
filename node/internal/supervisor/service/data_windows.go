@@ -112,3 +112,15 @@ func trustedOwner(owner *windows.SID) bool {
 	user, err := windows.GetCurrentProcessToken().GetTokenUser()
 	return err == nil && windows.EqualSid(owner, user.User.Sid)
 }
+
+func validateDesktopUserSID(value string) error {
+	sid, err := windows.StringToSid(value)
+	if err != nil || sid.String() != value {
+		return errors.New("invalid desktop user SID")
+	}
+	_, _, kind, err := sid.LookupAccount("")
+	if err != nil || kind != windows.SidTypeUser {
+		return errors.New("desktop pipe access requires a user SID")
+	}
+	return nil
+}

@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
-import { hostname } from "node:os";
+import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BrowserWindow, app, clipboard, dialog, ipcMain, safeStorage, session } from "electron";
 
+import { createRunnerEnrollment, RunnerEnrollment } from "@diwan/contracts";
+import { attachRunner } from "../node/enroll-runner.js";
 import { LocalNode } from "../node/local-node.js";
 import { CONNECTION_CHANNELS, SESSION_CHANNELS } from "./channels.js";
 import { copyWithExpiry } from "./clipboard.js";
@@ -50,7 +52,7 @@ const rendererRoot = join(here, "..", "renderer");
 /** The node program: `APPNODE` in tests, beside the packaged app, or the build output in development. */
 function appnodeBinary(): string {
   const fromEnv = process.env["APPNODE"];
-  if (fromEnv !== undefined && fromEnv !== "") return fromEnv;
+  if (!app.isPackaged && fromEnv !== undefined && fromEnv !== "") return fromEnv;
   const name = process.platform === "win32" ? "appnode.exe" : "appnode";
   if (app.isPackaged) return join(process.resourcesPath, name);
   return fileURLToPath(new URL(`../${name}`, import.meta.url));
@@ -202,9 +204,12 @@ if (!app.requestSingleInstanceLock()) {
       guard,
     );
     const nodeRoot =
-      process.env["DIWAN_DATA_DIR"] === undefined ? undefined : join(dataDir, "node");
+      app.isPackaged || process.env["DIWAN_DATA_DIR"] === undefined
+        ? undefined
+        : join(dataDir, "node");
     const running = new LocalNode({
       binary: appnodeBinary(),
+      packaged: app.isPackaged,
       ...(nodeRoot === undefined ? {} : { root: nodeRoot }),
       rpId: rp.rpId,
       origins: rp.serverOrigins,
@@ -299,6 +304,44 @@ if (!app.requestSingleInstanceLock()) {
       },
     });
     registerConnectionIpc(ipcMain, connections, guard);
+    let enablingRunner: Promise<boolean> | undefined;
+    const enableRunner = async () => {
+      const url = running.serverUrl();
+      if (
+        !url ||
+        connections.state().kind !== "this_mac" ||
+        ownerSession.state().status !== "signed_in"
+      )
+        return false;
+      const picked = await dialog.showOpenDialog({
+        defaultPath: join(homedir(), "Diwan"),
+        properties: ["openDirectory", "createDirectory"],
+      });
+      const home = picked.filePaths[0];
+      if (picked.canceled || !home) return true;
+      if (connections.state().kind !== "this_mac" || running.serverUrl() !== url) return false;
+      const answer = await ownerSession.call(createRunnerEnrollment, {});
+      if (
+        answer.status !== 201 ||
+        connections.state().kind !== "this_mac" ||
+        running.serverUrl() !== url
+      )
+        return false;
+      const { token } = RunnerEnrollment.parse(answer.body);
+      await attachRunner(appnodeBinary(), nodeRoot, url, home, token);
+      return true;
+    };
+    ipcMain.handle(
+      SESSION_CHANNELS.enableRunner,
+      guard(() => {
+        enablingRunner ??= enableRunner()
+          .catch(() => false)
+          .finally(() => {
+            enablingRunner = undefined;
+          });
+        return enablingRunner;
+      }),
+    );
     registerSessionIpc(ipcMain, ownerSession, {
       guard,
       chooseFolder: async () => {

@@ -43,6 +43,7 @@ export const SESSION_CHANNELS = {
   event: "diwan:api:event",
   /** Main → renderer: whether the event stream is connected (false: offline). */
   connected: "diwan:api:connected",
+  enableRunner: "diwan:runner:enable",
   chooseFolder: "diwan:dialog:choose-folder",
   createOwner: "diwan:session:create-owner",
   signInWithRecoveryCode: "diwan:session:sign-in-recovery-code",
