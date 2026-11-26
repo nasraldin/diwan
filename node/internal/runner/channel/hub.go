@@ -1200,13 +1200,13 @@ func (h *Hub) runSweeper() {
 		case <-h.sweeperStop:
 			return
 		case <-ticker.C:
-			h.sweep()
+			h.sweep(time.Now())
 		}
 	}
 }
 
-func (h *Hub) sweep() {
-	cutoff := time.Now().Add(-h.options.OfflineAfter)
+func (h *Hub) sweep(now time.Time) {
+	cutoff := now.Add(-h.options.OfflineAfter)
 	h.mu.Lock()
 	var toDrop []Socket
 	for _, conn := range h.connections {

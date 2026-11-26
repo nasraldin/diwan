@@ -523,10 +523,12 @@ func testAnswersHeartbeatsAndDisconnect(t *testing.T) {
 
 func testDropsRunnerOnHeartbeatTimeout(t *testing.T) {
 	env := newTestEnv(t, func(o *HubOptions) {
-		o.OfflineAfter = 100 * time.Millisecond
-		o.SweepInterval = 20 * time.Millisecond
+		// Drive the sweep after registration so a slow database cannot expire
+		// the connection before the test observes the online state.
+		o.SweepInterval = time.Hour
 	})
 	runnerID, _, client := onlineTestRunner(t, env)
+	env.hub.sweep(time.Now().Add(env.hub.options.OfflineAfter + time.Second))
 	err := client.Until(func() bool {
 		client.mu.Lock()
 		defer client.mu.Unlock()
