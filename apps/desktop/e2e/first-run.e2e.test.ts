@@ -16,15 +16,15 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * both layouts, Sign in (Touch ID, password, wrong password, lock, recovery code), and the A2
  * server branch. Each state is saved in EN·Light, EN·Dark, AR·Light and AR·Dark under
  * e2e/screenshots/ (the PR compares them with the Figma frames), and the US-14 timings are
- * printed and checked. macOS only, like app.e2e.
+ * printed and checked. Remote-server setup also runs on Windows.
  *
  * Passkeys: Touch ID needs the owner's signed build (docs/14 §5). Here the page's WebAuthn
  * calls go to Playwright's virtual authenticator (`context.credentials`: a real P-256 key per
  * passkey, clientDataJSON with the page's own origin), and the embedded server verifies them
  * for real (SimpleWebAuthn, RP ID `diwan.localhost`, origin `https://app.diwan.localhost`).
  */
-// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
-const supported = process.platform !== "win32";
+// Local setup needs the embedded control plane, whose Windows port is DIW-890.
+const localSetup = process.platform !== "win32";
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
@@ -275,7 +275,8 @@ const isFocused = (element: unknown): boolean =>
 /** Seconds since `from`, one decimal. */
 const since = (from: number): number => Math.round((performance.now() - from) / 100) / 10;
 
-describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
+describe("first run S12 (DIW-111)", () => {
+  const test = it.runIf(localSetup);
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
   });
@@ -284,7 +285,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await Promise.all(running.splice(0).map((app) => app.close().catch(() => undefined)));
   });
 
-  it("US-14: owner and workspace on this Mac in under 3 minutes, passkey added with a virtual authenticator (Conversation)", async () => {
+  test("US-14: owner and workspace on this Mac in under 3 minutes, passkey added with a virtual authenticator (Conversation)", async () => {
     const dataDir = await emptyAppDataDir();
     const t0 = performance.now();
     const { app, page } = await launch(dataDir);
@@ -353,7 +354,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await close(app);
   }, 300_000);
 
-  it("resumes after a restart: B1 before the owner exists; then B1b, new codes at B1c until they are confirmed, B2 (U5); Sign in leads with the password without a passkey here (U9)", async () => {
+  test("resumes after a restart: B1 before the owner exists; then B1b, new codes at B1c until they are confirmed, B2 (U5); Sign in leads with the password without a passkey here (U9)", async () => {
     const dataDir = await emptyAppDataDir();
     let { app, page } = await launch(dataDir);
     await page.getByRole("button", { name: "Let’s start" }).click();
@@ -430,7 +431,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await close(app);
   }, 600_000);
 
-  it("covers the flow with Sign in when the session ends mid-flow; the flow is inert and resumes at its step (U4, UI-N1)", async () => {
+  test("covers the flow with Sign in when the session ends mid-flow; the flow is inert and resumes at its step (U4, UI-N1)", async () => {
     const { app, page } = await launch(await emptyAppDataDir());
     await page.getByRole("button", { name: "Let’s start" }).click();
     await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
@@ -477,7 +478,9 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     });
     expect(revoked.status).toBe(200);
 
-    const dialog = page.getByRole("dialog", { name: "Sign in again to carry on setting up Diwan" });
+    const dialog = page.getByRole("dialog", {
+      name: "Sign in again to carry on setting up Diwan",
+    });
     await dialog.waitFor({ timeout: 30_000 });
     // Focus is in the cover, and the flow underneath does not take keys.
     expect(
@@ -510,7 +513,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await close(app);
   }, 300_000);
 
-  it("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
+  test("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
     const { app, page } = await launch(await emptyAppDataDir());
     await page.getByRole("button", { name: "Let’s start" }).waitFor();
     await setLanguage(page, "ar");
@@ -558,7 +561,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await close(app);
   }, 300_000);
 
-  describe("Conversation, every state", () => {
+  describe.skipIf(!localSetup)("Conversation, every state", () => {
     let app: ElectronApplication;
     let page: Page;
     let codes: string[] = [];
@@ -745,7 +748,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     }, 240_000);
   });
 
-  describe("Step by step, every state", () => {
+  describe.skipIf(!localSetup)("Step by step, every state", () => {
     let app: ElectronApplication;
     let page: Page;
 

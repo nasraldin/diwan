@@ -16,8 +16,6 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * `NotAllowedError`). The refusal of a custom-scheme origin (`diwan://`) and of the RP ID
  * `localhost` from `https://app.localhost` was a manual spike (HANDOFF), not this test.
  */
-// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
-const supported = process.platform !== "win32";
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
@@ -28,7 +26,7 @@ afterAll(async () => {
   await app?.close();
 });
 
-describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
+describe("WebAuthn on the page origin (S3)", () => {
   it("accepts the RP ID the page is served under and refuses any other", async () => {
     app = await _electron.launch({
       executablePath: ELECTRON,
@@ -45,6 +43,10 @@ describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
     const page = await app.firstWindow();
     await page.waitForLoadState("domcontentloaded");
     expect(page.url()).toBe("https://app.diwan.localhost/index.html");
+    // Exercise Chromium's origin checks without opening the host authenticator's modal UI.
+    // With no virtual devices registered, even an accepted RP cannot supply a credential.
+    const cdp = await app.context().newCDPSession(page);
+    await cdp.send("WebAuthn.enable", { enableUI: false });
     const attempt = (rpId: string) =>
       page.evaluate(async (id) => {
         const scope = globalThis as unknown as {

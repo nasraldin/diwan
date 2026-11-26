@@ -64,3 +64,7 @@ DIW-887 copied 256 tracked screenshots into every VM before running the desktop 
 | DIW-115 | Earlier opt-in Compose integration exercised all 12 cases. The two Tailscale routes still lack recorded operational evidence. |
 
 Phase 1's one-week daily-use criterion remains open. The [migration plan](docs/superpowers/plans/2026-11-21-go-node-migration.md) governs changes to the server, runner and API during the desktop cutover.
+
+The new fresh Windows ARM64 run executed the two A2 remote-server layouts and the WebAuthn origin test. All three passed. Chromium's virtual authenticator environment keeps the native modal from blocking Electron shutdown while preserving the browser's actual origin checks. The other 27 local setup, control plane and shell cases still skip on Windows. DIW-890 remains in progress. The Linux run passed all 30 tests and returned 256 screenshots generated in that run.
+
+The TypeScript server suite passed all 411 tests and the runner suite passed all 146. The full host verification reached and failed the known-vulnerability check on GO-2026-6974. The separate schema check passed.
