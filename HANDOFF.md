@@ -19,7 +19,8 @@ The cutover needs a packaged fresh install, first run or reuse of an existing se
 
 ## Pending
 
-- Finish the host, Compose, Linux and Windows checks and record any remaining failures. Compare the baseline and the cutover in independent guest images.
+- The pinned workspace build, lint, typecheck and test pass (53 Turbo tasks). The opt-in Compose stack passed all 12 integration cases including backup, restore and owner setup. The full host verification and the Linux and Windows guests still need results.
+- The cutover Mac arm64 directory package built at the reviewed head. The deep strict signature check passed. The app contains a native arm64 appnode. Across 5,903 ASAR paths and the loose resources there were no standalone Node, PostgreSQL or Temporal payloads or bundled TypeScript server. The app is ad-hoc signed. Installer distribution, first run from that package, and service survival across desktop quit still need separate evidence.
 - Verify large-text layout for DIW-008. The SE width check and ordinary iPhone frame inventory cover different criteria.
 - The maintainer has a Touch ID Mac and authorized its Developer ID identity. The app-specific provisioning profile and relying-party domain are still needed for a physical registration and sign-in.
 - No dated daily-use record exists. The Phase 1 exit requires one week of real use without opening a terminal to check an agent. DIW-112 is still an approved, unimplemented screen. Neither milestone is signed off by this file.
