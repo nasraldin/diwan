@@ -61,3 +61,7 @@ The first Proxmox verify job ran 17m 36s and passed the Go check. On the clean p
 On the warm Proxmox rerun, SonarQube reused the saved baseline, collected Go and desktop coverage, and reached the gate in 4m 33s versus 4m 45s on Lima. Both reported 59.7% new-code coverage and 40 new violations. The warm verify attempt cut the Go check from 10m 53s to 5m 17s, then reproduced the uncredentialed schema fetch on the revision before the checkout fix.
 
 The first x64 Windows run reached Electron, but its nested desktop task used a limited token. A native scheduled probe reproduced `appnode install: Access is denied`, and confirmed the runner's own desktop task already has the required token. The x64 job runs Electron directly in that session. ARM64 keeps its SSH-to-desktop launcher, and each architecture has its own failure artifact.
+
+Verify passed on the warm Proxmox runner in 9m 00s, including the schema comparison, versus 9m 10s on Lima. SonarQube reached the same failing Quality Gate in 4m 17s on the next warm run. The workflow uses `SONAR_TOKEN` directly for both main and PR analysis.
+
+The x64 test runner's first direct launch created the Windows service. PostgreSQL `initdb` failed while checking an ancestor of the test folder under the tester's private profile. An isolated installation initialized PostgreSQL under the runner's temp directory, which the x64 job now uses for its test data.

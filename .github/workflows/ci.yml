@@ -481,6 +481,10 @@ jobs:
       # would give it a limited token, and the test could not install its isolated Windows service.
       - name: Run Electron e2e directly in the runner's Windows desktop
         if: ${{ !matrix.package && steps.reach.outputs.run == 'true' }}
+        env:
+          # PostgreSQL's service account must be able to inspect the test directory's ancestors.
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
         run: pnpm --filter @diwan/desktop run test:e2e
 
       - name: Keep the Windows screenshots of a failed run
