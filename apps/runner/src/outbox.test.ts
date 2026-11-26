@@ -29,6 +29,33 @@ const event = (runId: string, seq: number): RunEvent => ({
 });
 
 describe("Outbox", () => {
+  it("waits for a run being removed before releasing the outbox", async () => {
+    const folder = await root();
+    const runId = crypto.randomUUID();
+    const outbox = await Outbox.open(folder);
+    const run = await outbox.create(runId, "ajrly");
+    const remove = run.remove.bind(run);
+    const gate = Promise.withResolvers<void>();
+    vi.spyOn(run, "remove").mockImplementationOnce(async () => {
+      await gate.promise;
+      await remove();
+    });
+
+    const removing = outbox.remove(runId);
+    const releasing = outbox.release();
+    const releasedEarly = await Promise.race([
+      releasing.then(() => true),
+      new Promise<boolean>((resolve) => setImmediate(() => resolve(false))),
+    ]);
+    gate.resolve();
+    await Promise.all([removing, releasing]);
+
+    expect(releasedEarly).toBe(false);
+    const reopened = await Outbox.open(folder);
+    expect(reopened.get(runId)).toBeUndefined();
+    expect(await reopened.ended(runId)).toBe(true);
+  });
+
   it("keeps events on disk until acked, across a restart", async () => {
     const folder = await root();
     const runId = crypto.randomUUID();
