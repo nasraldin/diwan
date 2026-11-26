@@ -519,7 +519,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await page.getByRole("button", { name: "لنبدأ" }).click();
     await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
     // B1 has asked: the composer takes the name (not an A2 answer).
-    await page.getByText("والآن لنجعل هذا التطبيق خاصًا بك. ما اسمك؟").waitFor({ timeout: 120_000 });
+    await page.getByText("لنُعِدّ حسابك الآن. ما اسمك؟").waitFor({ timeout: 120_000 });
     const composer = page.getByRole("textbox", { name: "رسالة إلى موكا استوديو" });
     await composer.fill("نصر الدين");
     await composer.press("Enter");
