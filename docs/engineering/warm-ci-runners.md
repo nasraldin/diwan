@@ -9,6 +9,7 @@ This guide covers private GitHub repositories with trusted contributors and dedi
 | Debian 13.8 | Proxmox | 8 vCPU, 10 GiB RAM, 100 GiB disk | `ci-proxmox-linux` on four containers |
 | Ubuntu 26.04.1 LTS x64 | Proxmox | 4 vCPU, 4 GiB RAM, 64 GiB disk | `ci-ubuntu-x64` |
 | Fedora 45 x64 | Proxmox | 4 vCPU, 4 GiB RAM, 64 GiB disk | `ci-fedora-x64` |
+| Ubuntu 26.04.1 LTS ARM64 | Apple silicon Mac, QEMU HVF | 3 vCPU, 3 GiB RAM | `linux-desktop` and `ARM64` |
 | Windows 11 26H2 x64 | Proxmox | 6 vCPU, 6 GiB RAM, 100 GiB disk | `ci-proxmox-windows-x64` |
 | Windows 11 26H2 ARM64 | Apple silicon Mac, QEMU HVF | 6 vCPU, 12 GiB RAM | `ci-windows-arm64` |
 | macOS 27.2.1 ARM64 | Apple silicon Mac, Tart | 6 vCPU, 12 GiB RAM | `ci-macos-arm64` |
@@ -66,6 +67,8 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
      DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$ci_uid/bus" \
      systemctl --user enable --now ci-runner.service
    ```
+
+For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.github/runners/qemu/README.md) and use the prepared `ci-linux-desktop-base`. Its saved disk starts with fresh firmware settings so QEMU uses the cloud image's boot path. Verify that its next job reports Ubuntu 26.04.1 LTS.
 
 ## Windows guests
 

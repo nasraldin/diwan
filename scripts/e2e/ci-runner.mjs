@@ -120,7 +120,7 @@ function providerFor(guest) {
   const host = { platform: process.platform, arch: process.arch };
   return guest === "windows"
     ? qemuProvider({ host, user: WINDOWS_USER, windows: true })
-    : qemuProvider({ host, user: UBUNTU_USER });
+    : qemuProvider({ host, user: UBUNTU_USER, cpus: 3, memoryMb: 3072 });
 }
 
 const log = (message) => console.log(`${new Date().toISOString()} ${message}`);
