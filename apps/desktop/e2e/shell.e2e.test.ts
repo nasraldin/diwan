@@ -265,7 +265,7 @@ async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<
 /** Sets the window's width; returns the width it had. */
 async function submitRun(page: Page): Promise<void> {
   const submit = page.getByRole("button", { name: "Start run", exact: true });
-  await expect.poll(() => submit.isEnabled()).toBe(true);
+  await expect.poll(() => submit.isEnabled(), { timeout: 30_000 }).toBe(true);
   // Activate the focused button when the screenshot viewport extends past the Windows desktop.
   await submit.press("Space");
 }

@@ -100,3 +100,7 @@ PR #131 Verify passed on commit `e90cf34`. SonarQube analyzed the same commit an
 The Windows desktop console showed a native folder picker open after the shell test tried to submit Start run in its 1440 × 900 screenshot window. The test now activates the enabled submit button from the keyboard. This needs a native rerun on both Windows guests.
 
 On PR #131 commit `7a1b6d2`, SonarQube processed the report and reported the same failing Quality Gate conditions, 59.6% new-code coverage and 40 new issues. The Ubuntu ARM64 build exited 137 during the parallel server build at 3 GiB. The Ubuntu launcher now allocates 5 GiB within the Mac's available capacity.
+
+The Microsoft Store job succeeded in 8m30s and uploaded both unsigned MSIX packages. The downloaded manifests match the Partner Center package identity and publisher, the `com.nasraldin.mocastudio` application ID, and version `1.0.0.0` for x64 and ARM64. Microsoft certification is still pending.
+
+The macOS PR run passed 31 of 32 tests. The final test found the submit button still disabled when the keyboard helper's default polling budget expired. The helper now waits the same 30 seconds for the enabled button as the former click.
