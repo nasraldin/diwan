@@ -17,7 +17,7 @@ import { delimiter, dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { TARGETS, goVersionProblem, govulncheckBlocked } from "./check.mjs";
+import { TARGETS, goVersionProblem } from "./check.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
@@ -72,23 +72,6 @@ describe("TARGETS", () => {
         "windows/arm64",
       ],
     );
-  });
-});
-
-describe("govulncheckBlocked", () => {
-  it("reads pretty-printed govulncheck -json findings across lines", () => {
-    const stdout = `{
-	"finding": {
-		"osv": "GO-2026-9999"
-	}
-}
-{
-	"finding": {
-		"osv": "GO-2026-6975"
-	}
-}
-`;
-    assert.deepEqual(govulncheckBlocked(stdout, new Set(["GO-2026-6975"])), ["GO-2026-9999"]);
   });
 });
 

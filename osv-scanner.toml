@@ -10,8 +10,8 @@
 # Prefer fixing advisories (upgrade, or a pnpm-workspace.yaml override with a
 # tracking issue — docs/13) over ignoring them. The lockfile scan is clean after
 # the overrides for GHSA-g3hv-75wg-m249 (minimatch) and GHSA-67mh-4wv8-2f99
-# (esbuild). Two advisories are ignored under the same Temporal pin (PR #93
-# pattern): GHSA-q7gw-24fr-5p69 and GHSA-rrfc-gjm9-cgrj, below.
+# (esbuild). One advisory is ignored, approved by the owner on 22 November 2026
+# (PR #93): GHSA-q7gw-24fr-5p69, below.
 #
 # Licence allowlist for --licenses lives in config/license-allowlist.txt.
 # When an ignore is unavoidable, use effectiveUntil (not deprecated ignoreUntil):
@@ -24,12 +24,7 @@
 [[IgnoredVulns]]
 id = "GHSA-q7gw-24fr-5p69"
 effectiveUntil = 2026-12-31
-reason = "Approved by the owner on 22 November 2026 (PR #93). go.opentelemetry.io/otel/sdk and /trace 1.45.0, pulled in by the Temporal server embedded in the node (spikes/node-temporal; node/ from DIW-968). The fix is 1.47.0, which requires otel/log 1.47.0; no Temporal release builds with it (1.32.2 and the pre-release v1.33.0-168.0 use otel 1.45 and otel/log 0.20, whose log.KeyValue 1.47 removed). govulncheck: allowlisted as GO-2026-6974 in scripts/go/check.mjs (auto-instrumentation traces). Exit: a Temporal release that builds on otel 1.47+; check before the release that ships DIW-968."
-
-[[IgnoredVulns]]
-id = "GHSA-rrfc-gjm9-cgrj"
-effectiveUntil = 2026-12-31
-reason = "Same Temporal pin as GHSA-q7gw-24fr-5p69 (PR #93). go.opentelemetry.io/otel 1.45.0 (GO-2026-6975 / CVE-2026-128086): W3C baggage parsing memory amplification; fixed in 1.47.0. Pulled in by the Temporal server embedded in the node (spikes/node-temporal; node/). No Temporal release builds on otel 1.47+ yet. govulncheck: allowlisted as GO-2026-6975 in scripts/go/check.mjs. Exit: a Temporal release that builds on otel 1.47+."
+reason = "Approved by the owner on 22 November 2026 (PR #93). go.opentelemetry.io/otel/sdk and /trace 1.45.0, pulled in by the Temporal server embedded in the node (spikes/node-temporal; node/ from DIW-968). The fix is 1.47.0, which requires otel/log 1.47.0; no Temporal release builds with it (1.32.2 and the pre-release v1.33.0-168.0 use otel 1.45 and otel/log 0.20, whose log.KeyValue 1.47 removed). This exception applies only to OSV dependency scanning. Reachable findings remain subject to govulncheck. Exit: a Temporal release that builds on otel 1.47+; check before the release that ships DIW-968."
 
 # OSV has no licence data for these Swift packages (reports UNKNOWN). Each
 # override matches the project's published LICENSE; remove when OSV fills them in.
