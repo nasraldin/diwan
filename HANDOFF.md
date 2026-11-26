@@ -79,3 +79,7 @@ Copied the signed Foundation Diwan.app bundle to a disposable clone of the macOS
 The maintainer requested simulated activity for the week-long check. The isolated Usage API fixture replays seven days of synthetic runner events through the runner channel and PostgreSQL. The run totals 2,800 input tokens, 70 output tokens and $1.75, while the owner's current Dubai day shows 700 input tokens, ten output tokens and $0.25. All seven Usage route tests passed. This exercises historical data and the current-day view. The Phase 1 exit criterion still calls for seven days of actual use.
 
 The opt-in Compose suite passed all 12 integration tests in the fresh verification pass.
+
+All 53 workspace build, lint, typecheck and test tasks passed with the pinned Node runtime after the seven-day fixture landed. Both Swift suites passed again (16 contracts tests and seven token tests). The cutover now has newer commits at c52b158; its earlier VM and package observations above apply to 9ea26d4. Its own checks must establish the newer head.
+
+The repository Sonar server uses Community Build. A clean clone analyzed against the existing dated milestone project found a PATH lookup in the screenshot archiver and missing coverage on the VM and schema checks. The host now uses the system archiver. The schema tests exercise a checkout with no local main reference and a missing remote. They verify the fetched committed schema and the failure when no comparison is possible.

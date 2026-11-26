@@ -139,18 +139,18 @@ function buildTools(bin, cache) {
 }
 
 /** Whether main (fetched if this checkout lacks it) already has a schema to compare with. */
-function mainRef() {
+export function mainRef(cwd = root) {
+  const git = (args) => run("git", args, { cwd, capture: true });
   let ref = "origin/main";
-  if (run("git", ["rev-parse", "--verify", ref], { capture: true }).status !== 0) {
+  if (git(["rev-parse", "--verify", ref]).status !== 0) {
     // CI may have only the pull request commit.
-    if (run("git", ["fetch", "--quiet", "--depth=1", "origin", "main"]).status !== 0) {
+    const fetched = git(["fetch", "--quiet", "--depth=1", "origin", "main"]);
+    if (fetched.status !== 0) {
       fail("fetching main for the breaking-change check");
     }
     ref = "FETCH_HEAD";
   }
-  const schema = run("git", ["ls-tree", "--name-only", ref, "--", "proto/buf.yaml"], {
-    capture: true,
-  });
+  const schema = git(["ls-tree", "--name-only", ref, "--", "proto/buf.yaml"]);
   if (schema.status !== 0) fail("reading main's schema", schema.stderr);
   return schema.stdout.trim() ? ref : null;
 }

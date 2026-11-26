@@ -1,14 +1,14 @@
 // Tests for scripts/proto/check.mjs (DIW-953): stale generated files are found, and the
 // breaking-change rules refuse a removed field and a renumbered tag. Needs Go (the pinned buf).
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { ERROR_CODES_GO, GENERATED, errorCodesGo, staleFiles } from "./check.mjs";
+import { ERROR_CODES_GO, GENERATED, errorCodesGo, mainRef, staleFiles } from "./check.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -20,6 +20,52 @@ function tree(files) {
   }
   return dir;
 }
+
+describe("main's schema in a PR checkout", () => {
+  it("fetches a missing main ref and reuses its local tracking ref", (t) => {
+    const origin = tree({ "proto/buf.yaml": "version: v2\n" });
+    const checkout = tree({});
+    t.after(() => rmSync(origin, { recursive: true, force: true }));
+    t.after(() => rmSync(checkout, { recursive: true, force: true }));
+    const git = (cwd, args) => execFileSync("git", args, { cwd, stdio: "pipe" });
+    git(origin, ["init", "-b", "main"]);
+    git(origin, ["add", "proto/buf.yaml"]);
+    git(origin, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "-m",
+      "Fixture schema",
+    ]);
+    git(checkout, ["init"]);
+    git(checkout, ["remote", "add", "origin", origin]);
+
+    assert.equal(mainRef(checkout), "FETCH_HEAD");
+    assert.equal(git(checkout, ["show", "FETCH_HEAD:proto/buf.yaml"]).toString(), "version: v2\n");
+    assert.equal(mainRef(checkout), "origin/main");
+  });
+  it("fails the check when main cannot be fetched", (t) => {
+    const checkout = tree({});
+    t.after(() => rmSync(checkout, { recursive: true, force: true }));
+    execFileSync("git", ["init", "--quiet"], { cwd: checkout });
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        'import { mainRef } from "./scripts/proto/check.mjs"; mainRef(process.argv[1]);',
+        checkout,
+      ],
+      { cwd: root, encoding: "utf8" },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /fetching main for the breaking-change check/);
+  });
+});
 
 describe("staleFiles", () => {
   const folder = GENERATED[0];
