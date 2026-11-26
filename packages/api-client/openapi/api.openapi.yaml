@@ -3703,7 +3703,7 @@ components:
           title: branch
           maxLength: 1048576
           minLength: 1
-          description: diwan/<taskKey>-<slug>
+          description: moca/<taskKey>-<slug>
         folder:
           type:
             - string

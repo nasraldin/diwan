@@ -101,7 +101,7 @@ export type Runner = Message<"app.domain.v1.Runner"> & {
   os: string;
 
   /**
-   * Default ~/Diwan
+   * Default ~/Moca Studio
    *
    * @generated from field: string home_folder = 4;
    */

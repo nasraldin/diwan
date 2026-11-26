@@ -42,7 +42,7 @@ type Run struct {
 	TaskKey string `protobuf:"bytes,7,opt,name=task_key,json=taskKey,proto3" json:"task_key,omitempty"`
 	// The task's title
 	Title string `protobuf:"bytes,8,opt,name=title,proto3" json:"title,omitempty"`
-	// diwan/<taskKey>-<slug>
+	// moca/<taskKey>-<slug>
 	Branch string `protobuf:"bytes,9,opt,name=branch,proto3" json:"branch,omitempty"`
 	// The local folder of a run on a folder
 	Folder *string `protobuf:"bytes,10,opt,name=folder,proto3,oneof" json:"folder,omitempty"`

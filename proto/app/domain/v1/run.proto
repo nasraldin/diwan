@@ -53,7 +53,7 @@ message Run {
   string title = 8 [
     (buf.validate.field).string = {min_len: 1, max_len: 200}
   ];
-  // diwan/<taskKey>-<slug>
+  // moca/<taskKey>-<slug>
   string branch = 9 [
     (buf.validate.field).string = {min_len: 1, max_len: 1048576}
   ];
