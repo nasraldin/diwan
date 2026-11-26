@@ -51,11 +51,18 @@ func attachRunner(ctx context.Context, args []string, stdin io.Reader) error {
 	if err := checkRunnerRegistration(ctx, in.Paths, folder.Root); err != nil {
 		return err
 	}
+	if err := enrollDesktopRunner(ctx, folder, cfg, *server, stdin); err != nil {
+		return err
+	}
+	return registerDesktopRunner(ctx, in.Paths, folder.Root)
+}
+
+func enrollDesktopRunner(ctx context.Context, folder *home.Folder, cfg service.Config, server string, stdin io.Reader) error {
 	machine, err := folder.ReadMachine()
 	if err != nil {
 		return err
 	}
-	if machine != nil && machine.ServerURL != *server {
+	if machine != nil && machine.ServerURL != server {
 		return errors.New("this runner home belongs to another node")
 	}
 	if machine == nil {
@@ -66,18 +73,17 @@ func attachRunner(ctx context.Context, args []string, stdin io.Reader) error {
 		transport := &http.Transport{DialContext: desktopDial(cfg)}
 		defer transport.CloseIdleConnections()
 		client := &http.Client{Transport: transport, Timeout: 30 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-		if _, err := runner.Enroll(ctx, runner.EnrollOptions{ServerURL: *server, Token: strings.TrimSpace(string(token)), Home: folder.Root, Client: client}); err != nil {
+		if _, err := runner.Enroll(ctx, runner.EnrollOptions{ServerURL: server, Token: strings.TrimSpace(string(token)), Home: folder.Root, Client: client}); err != nil {
 			return err
 		}
 	}
-	return registerDesktopRunner(ctx, in.Paths, folder.Root)
+	return nil
 }
 
 // The installed node supervises its enrolled runner while no desktop window is open.
 func watchDesktopRunner(ctx context.Context, cfg service.Config, log *slog.Logger) {
 	for ctx.Err() == nil {
-		path := filepath.Join(cfg.Data, "desktop-runner-home")
-		raw, err := os.ReadFile(path)
+		raw, err := readRunnerHome(cfg.Data)
 		if err == nil {
 			dir := string(raw)
 			f := home.Folder{Root: dir}
@@ -101,4 +107,13 @@ func watchDesktopRunner(ctx context.Context, cfg service.Config, log *slog.Logge
 
 func desktopDial(cfg service.Config) wsclient.DialContext {
 	return func(ctx context.Context, _, _ string) (net.Conn, error) { return local.Dial(ctx, cfg.LocalEndpoint()) }
+}
+
+func readRunnerHome(data string) ([]byte, error) {
+	root, err := os.OpenRoot(data)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	return root.ReadFile("desktop-runner-home")
 }

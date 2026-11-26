@@ -64,18 +64,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		_, _ = io.WriteString(stderr, cli.Usage())
 		return 2
 	}
-	cmd, rest := args[0], args[1:]
-	if cmd == "desktop-machine" {
-		if len(rest) == 0 || (rest[0] != "install" && rest[0] != "configure-desktop" && rest[0] != "start") {
+	if args[0] == "desktop-machine" {
+		if !desktopMachineCommand(args[1:]) {
 			return 2
 		}
-		// The packaged Windows UAC helper always targets the protected machine installation.
 		if err := os.Unsetenv("APPNODE_ROOT"); err != nil {
 			return 1
 		}
-		cmd, rest = rest[0], rest[1:]
 		args = args[1:]
 	}
+	cmd, rest := args[0], args[1:]
 	if cmd == "version" && len(rest) == 0 {
 		_, _ = fmt.Fprintln(stdout, version)
 		return 0
@@ -237,4 +235,16 @@ func uninstallCommand(ctx context.Context, args []string, _ io.Writer) error {
 		return err
 	}
 	return in.Uninstall(ctx, *purge)
+}
+
+func desktopMachineCommand(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	switch args[0] {
+	case "install", "configure-desktop", "start":
+		return true
+	default:
+		return false
+	}
 }

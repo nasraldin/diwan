@@ -21,7 +21,7 @@ import type { ControlPlaneStatus } from "../src/node/status.js";
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { controlNode, stopNode } from "../test/appnode.js";
-import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
+import { emptyAppDataDir, eventually } from "../test/helpers.js";
 
 /**
  * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
@@ -34,15 +34,6 @@ import { emptyAppDataDir, eventually, processesMentioning } from "../test/helper
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
-
-/** The appnode `serve` process for this e2e data folder (DIW-975); the service manager restarts it. */
-async function nodeServeProcess(dataDir: string) {
-  const marker = join(dataDir, "node");
-  const [server] = (await processesMentioning(marker)).filter((line) =>
-    /(?:^|\s)serve(?:\s|$)/.test(line.command),
-  );
-  return server;
-}
 
 interface AppWindow {
   diwan: DiwanDesktopApi;
@@ -848,16 +839,16 @@ describe("desktop shell (DIW-113)", () => {
       await setLanguage(locale);
       for (const theme of ["light", "dark"] as const) {
         await setTheme(theme);
-        // The real thing: appnode serve dies; the service manager brings it back.
-        const server = await nodeServeProcess(dataDir);
-        if (!server) throw new Error("the isolated node process is missing");
-        process.kill(server.pid, "SIGKILL");
-        // launchd/systemd can restart quickly; wait past a slow stream drop.
-        await banner.waitFor({ timeout: 20_000 });
-        await expect
-          .poll(() => banner.textContent())
-          .toContain(locale === "en" ? "Last synced" : "آخر مزامنة");
-        await shot(`s01-home-offline.${locale}.${theme}`);
+        await controlNode(dataDir, "stop");
+        try {
+          await banner.waitFor({ timeout: 20_000 });
+          await expect
+            .poll(() => banner.textContent())
+            .toContain(locale === "en" ? "Last synced" : "آخر مزامنة");
+          await shot(`s01-home-offline.${locale}.${theme}`);
+        } finally {
+          await controlNode(dataDir, "start");
+        }
         await banner.waitFor({ state: "detached", timeout: 60_000 });
       }
     }

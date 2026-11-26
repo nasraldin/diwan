@@ -4,7 +4,7 @@ package main
 
 import (
 	"archive/zip"
-	"bytes"
+	"context"
 	"crypto/sha256"
 	_ "embed"
 	"encoding/json"
@@ -13,6 +13,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"node/internal/runner/git"
 )
 
 const module = "go.temporal.io/server"
@@ -53,13 +55,8 @@ func prepare() error {
 	if err := unpack(temp); err != nil {
 		return err
 	}
-	apply := exec.Command("git", "apply", "--no-index", "--unidiff-zero", "--whitespace=error", "-")
-	apply.Dir = temp
-	apply.Env = append(os.Environ(), "GIT_CEILING_DIRECTORIES="+root)
-	apply.Stdin = bytes.NewReader(patch)
-	apply.Stderr = os.Stderr
-	if err := apply.Run(); err != nil {
-		return fmt.Errorf("applying Temporal compatibility patch: %w", err)
+	if err := git.ApplyArchivePatch(context.Background(), temp, string(patch)); err != nil {
+		return err
 	}
 	if err := os.WriteFile(filepath.Join(temp, ".diwan-patch"), []byte(hash), 0o644); err != nil {
 		return err

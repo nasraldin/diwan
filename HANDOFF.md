@@ -17,6 +17,12 @@
 - Start a run can enroll this machine using an owner-selected home and the signed-in session. The Go runner stays with the user service on macOS/Linux or a limited interactive scheduled task on Windows.
 - A disposable macOS guest returned authenticated passkey options, enrolled the runner, and discovered an agent CLI fixture. A real Git worktree run remained running after the desktop client disconnected, and the API accepted its stop. The desktop build and typecheck passed all 16 tasks. The packaged macOS app initially failed to launch because its runtime transport library was classified as a development dependency. After correcting the manifest and lockfile, the signed app launched, installed a healthy node and exited during a live Git worktree run. The node still reported it running and accepted its stop. Desktop lint, package inspection, deep strict ad-hoc signature verification and node builds for macOS arm64, Linux x64 and Windows x64/arm64 passed. Native Windows prompts, Task Scheduler and DPAPI remain to be exercised.
 
+## CI log fixes on the desktop follow-up
+
+- Fixed the seven reported Go lint findings. The pinned Go linter reports zero issues locally. appnode, service and runner Git tests passed, and a fresh checkout of the node sources prepared the pinned Temporal patch and built appnode.
+- The Temporal preparer applies its patch with the shared restricted Git environment. The offline desktop case now stops the isolated service for the entire offline observation and restarts it in a finally block.
+- The desktop unit run passed all 420 enabled tests (12 skipped). The Sonar workflow now reports the failed conditions for the exact analysis so the underlying quality gate can be diagnosed.
+
 ## Outstanding
 
 - Obtain passing macOS, Linux and Windows guest results on this branch. Verify first run, WebAuthn, lockout, and a live run remaining accessible after Electron exits. Windows first install also needs a native check with the desktop user's actual service permissions. Verify the packaged fresh-Mac smoke check.

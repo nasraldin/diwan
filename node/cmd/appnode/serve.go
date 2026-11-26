@@ -106,7 +106,10 @@ func serve(ctx context.Context, cfg service.Config) error {
 		return err
 	}
 	defer built.Close()
-	handler := built.Handler
+	return serveAPI(ctx, cfg, logger, listeners, built.Handler)
+}
+
+func serveAPI(ctx context.Context, cfg service.Config, logger *slog.Logger, listeners []net.Listener, handler http.Handler) error {
 	srv := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	served := make(chan error, len(listeners))
 	var wg sync.WaitGroup

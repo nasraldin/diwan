@@ -578,3 +578,15 @@ func (g *HardenedGit) spawn(ctx context.Context, args []string, settings []Setti
 	}
 	return result, nil
 }
+
+// ApplyArchivePatch applies a build-time patch to a private, freshly extracted module.
+// An archive has no repository or index. Pin Git's discovery ceiling and ignore inherited
+// configuration just as the runner does for its worktrees.
+func ApplyArchivePatch(ctx context.Context, dir, patch string) error {
+	env := append(Environment(dir, lockedSettings), "GIT_CEILING_DIRECTORIES="+filepath.Dir(dir))
+	res := program.Run(ctx, "git", []string{"apply", "--no-index", "--unidiff-zero", "--whitespace=error", "-"}, program.Options{Dir: dir, Env: env, Input: patch})
+	if res.Code != 0 {
+		return fmt.Errorf("applying archive patch: %s", res.Stderr)
+	}
+	return nil
+}
