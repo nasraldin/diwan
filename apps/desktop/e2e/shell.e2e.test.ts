@@ -528,8 +528,15 @@ describe("desktop shell (DIW-113)", () => {
     await expect.poll(pageDirection).toBe("rtl");
     const arabic = page.getByRole("radio", { name: "عربي" });
     await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
-    expect(await arabic.getAttribute("tabindex")).toBe("0");
-    expect(await page.getByRole("radio", { name: "EN" }).getAttribute("tabindex")).toBe("-1");
+    const english = page.getByRole("radio", { name: "EN" });
+    await expect
+      .poll(
+        () => Promise.all([arabic.getAttribute("tabindex"), english.getAttribute("tabindex")]),
+        {
+          timeout: 10_000,
+        },
+      )
+      .toEqual(["0", "-1"]);
     // Re-focus before the return key: a lost focus leaves dir at rtl and every later test fails.
     await arabic.focus();
     await page.keyboard.press("ArrowLeft");
