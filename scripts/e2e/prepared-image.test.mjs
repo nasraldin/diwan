@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { buffer } from "node:stream/consumers";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { collectScreenshots, preparedImage } from "./run.mjs";
+import { collectScreenshots, preparedImage, systemTar } from "./run.mjs";
 
 it("reuses a warm guest and rebuilds it when the installation recipe changes", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "image-recipe-"));
@@ -96,4 +96,11 @@ it("reports a missing checkout before trying to prepare a guest", (t) => {
   });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /e2e: git rev-parse failed/);
+});
+
+it("locates system tar for Unix and for default and relocated Windows installations", () => {
+  assert.equal(systemTar("linux"), "/usr/bin/tar");
+  assert.equal(systemTar("darwin"), "/usr/bin/tar");
+  assert.equal(systemTar("win32"), String.raw`C:\Windows\System32\tar.exe`);
+  assert.equal(systemTar("win32", String.raw`D:\Windows`), String.raw`D:\Windows\System32\tar.exe`);
 });

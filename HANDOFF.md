@@ -124,3 +124,5 @@ An isolated run of the pinned OSV scanner completed the pnpm, Swift and proto-to
 The schema baseline tests now cover a damaged remote tracking ref: reading its tree must fail visibly rather than skipping the breaking-change check. Both focused tests passed using a temporary Git repository.
 
 Run 46024770990 passed the gate with 88.0% combined coverage, 89.1% lines, and 82.6% branches (19 of 23), with zero open new-code issues. The changed denominator follows adding Windows coverage. Report uncovered conditions per file below the requested 90% target even when the overall gate passes.
+
+On 4484fc8 Sonar reported 88.7% combined, 89.1% lines and 86.4% branches, zero open new-code issues. Its three uncovered conditions were in system Git discovery and the VM snapshot/screenshot tar path. Added filesystem-based executable selection checks and tests for the default and relocated Windows system archive tool as well as Unix. All six focused tests and governance passed.

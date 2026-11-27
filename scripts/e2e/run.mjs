@@ -5,7 +5,7 @@
 // docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md.
 import { spawn, spawnSync } from "node:child_process";
 import { createWriteStream, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 
@@ -22,10 +22,14 @@ const MACOS_BASE = process.env.E2E_MACOS_BASE ?? "macos-runner-base";
 /** Bump when the prepare recipe (guests.mjs) changes, so images built by the old one are replaced. */
 const RECIPE = "1";
 // Use the operating system copy for both the input snapshot and returned evidence.
-const tarPath =
-  process.platform === "win32"
-    ? join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "tar.exe")
-    : "/usr/bin/tar";
+export function systemTar(platform, systemRoot) {
+  if (platform === "win32") {
+    return win32.join(systemRoot ?? String.raw`C:\Windows`, "System32", "tar.exe");
+  }
+  return "/usr/bin/tar";
+}
+
+const tarPath = systemTar(process.platform, process.env.SystemRoot);
 
 function git(root, args) {
   const result = spawnSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 64 << 20 });
