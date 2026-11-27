@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buffer } from "node:stream/consumers";
 import { it } from "node:test";
-import { preparedImage } from "./run.mjs";
+import { collectScreenshots, preparedImage } from "./run.mjs";
 
 it("reuses a warm guest and rebuilds it when the installation recipe changes", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "image-recipe-"));
@@ -57,4 +57,29 @@ it("reuses a warm guest and rebuilds it when the installation recipe changes", a
   assert.notEqual(second, first);
   assert.deepEqual(installed, ["install A", "warm", "install B", "warm"]);
   assert.deepEqual([...names].sort(), ["base", second].sort());
+});
+
+it("extracts complete guest screenshots and reports both guest and archive failures", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "guest-shots-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = join(dir, "source");
+  mkdirSync(source);
+  writeFileSync(join(source, "screenshot.jpg"), "fixture");
+  const tar = execFileSync("tar", ["-c", "-f", "-", "-C", source, "screenshot.jpg"]);
+  const collect = (code, bytes) =>
+    collectScreenshots(
+      {
+        exec: async (_vm, _cmd, { output }) => {
+          output(bytes);
+          return { code };
+        },
+      },
+      "fixture",
+      { raw: true, packScreenshots: "archive" },
+      dir,
+    );
+  await assert.rejects(collect(1, tar), /guest screenshot collection failed/);
+  await assert.rejects(collect(0, Buffer.from("incomplete")), /could not extract/);
+  await collect(0, tar);
+  assert.equal(readFileSync(join(dir, "screenshot.jpg"), "utf8"), "fixture");
 });

@@ -160,6 +160,23 @@ async function machineFor(choice) {
   return { provider, guest: recipe("linux", provider.acceleration.system), base };
 }
 
+export async function collectScreenshots(provider, vm, guest, results) {
+  const shots = createWriteStream(join(results, "screenshots.tar"));
+  const [, archived] = await Promise.all([
+    finished(shots),
+    provider
+      .exec(vm, guest.packScreenshots, {
+        raw: guest.raw,
+        output: (chunk) => shots.write(chunk),
+      })
+      .finally(() => shots.end()),
+  ]);
+  if (archived.code !== 0) throw new Error(`guest screenshot collection failed; see ${results}`);
+  const extracted = spawnSync(tarPath, ["-x", "-f", "screenshots.tar"], { cwd: results });
+  if (extracted.status !== 0) throw new Error(`could not extract guest screenshots in ${results}`);
+  rmSync(join(results, "screenshots.tar"), { force: true });
+}
+
 async function inVm(root, choice, options) {
   const { provider, guest, base } = await machineFor(choice);
   const tools = versions(root);
@@ -194,18 +211,7 @@ async function inVm(root, choice, options) {
         log.write(chunk);
       },
     });
-    const shots = createWriteStream(join(results, "screenshots.tar"));
-    const archived = await provider.exec(vm, guest.packScreenshots, {
-      raw: guest.raw,
-      output: (chunk) => shots.write(chunk),
-    });
-    shots.end();
-    await finished(shots);
-    if (archived.code !== 0) throw new Error(`guest screenshot collection failed; see ${results}`);
-    const extracted = spawnSync(tarPath, ["-x", "-f", "screenshots.tar"], { cwd: results });
-    if (extracted.status !== 0)
-      throw new Error(`could not extract guest screenshots in ${results}`);
-    rmSync(join(results, "screenshots.tar"), { force: true });
+    await collectScreenshots(provider, vm, guest, results);
     console.log(`e2e: ${code === 0 ? "passed" : "FAILED"}; screenshots and log in ${results}`);
     return code;
   } finally {
