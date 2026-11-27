@@ -11,7 +11,7 @@ declare module "vitest" {
   export interface ProvidedContext {
     /** Superuser URL of the Postgres the tests use; each file creates its own database in it. */
     adminDatabaseUrl: string;
-    /** "embedded" or "external" (DIWAN_TEST_DATABASE_URL, e.g. a Compose Postgres). */
+    /** "embedded" or "external" (APP_TEST_DATABASE_URL, e.g. a Compose Postgres). */
     databaseMode: "embedded" | "external";
   }
 }
@@ -32,17 +32,17 @@ const freePort = () =>
 
 /**
  * Starts the same embedded Postgres the desktop app uses (embedded mode), unless
- * DIWAN_TEST_DATABASE_URL points at another server, such as the Compose one.
+ * APP_TEST_DATABASE_URL points at another server, such as the Compose one.
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
-  const external = process.env["DIWAN_TEST_DATABASE_URL"];
+  const external = process.env["APP_TEST_DATABASE_URL"];
   if (external !== undefined && external !== "") {
     project.provide("adminDatabaseUrl", external);
     project.provide("databaseMode", "external");
     return () => Promise.resolve();
   }
 
-  const databaseDir = await mkdtemp(join(tmpdir(), "diwan-runner-test-pg-"));
+  const databaseDir = await mkdtemp(join(tmpdir(), "moca-runner-test-pg-"));
   const port = await freePort();
   const password = randomBytes(16).toString("hex");
   const postgres = new EmbeddedPostgres({

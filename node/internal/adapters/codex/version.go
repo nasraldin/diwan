@@ -35,9 +35,9 @@ type VersionError struct {
 
 func (e *VersionError) Error() string {
 	if e.Found == "" {
-		return fmt.Sprintf("Diwan couldn’t read the Codex CLI version on this machine. Diwan supports Codex CLI %s: install it with `%s`, then retry the run.", SupportedVersion, installCommand)
+		return fmt.Sprintf("Moca Studio couldn’t read the Codex CLI version on this machine. Moca Studio supports Codex CLI %s: install it with `%s`, then retry the run.", SupportedVersion, installCommand)
 	}
-	return fmt.Sprintf("This machine has Codex CLI %s, and Diwan supports %s. Install it with `%s`, then retry the run.", e.Found, SupportedVersion, installCommand)
+	return fmt.Sprintf("This machine has Codex CLI %s, and Moca Studio supports %s. Install it with `%s`, then retry the run.", e.Found, SupportedVersion, installCommand)
 }
 
 // CheckVersion is nil when output names the supported version, and a *VersionError otherwise.
@@ -53,5 +53,5 @@ func CheckVersion(output string) error {
 type NotInstalledError struct{}
 
 func (NotInstalledError) Error() string {
-	return fmt.Sprintf("Diwan can’t find the Codex CLI on this machine. Install Codex CLI %s with `%s`, then retry the run.", SupportedVersion, installCommand)
+	return fmt.Sprintf("Moca Studio can’t find the Codex CLI on this machine. Install Codex CLI %s with `%s`, then retry the run.", SupportedVersion, installCommand)
 }

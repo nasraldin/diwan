@@ -8,11 +8,11 @@ Task `DESIGN-REFINE` · audited 2026-10-29. This maps the documented product to 
 |---|---|---|
 | Foundations | Shared visual and interaction vocabulary | Color/Dimension/Language variables, typography, status semantics, focus and density guidance |
 | Controls | Small reusable controls with a stable API | Button, Input, Select, secure field, disclosure, attachment chip |
-| Diwan patterns | Repeated domain content or controls, including patterns required explicitly by an accepted ADR | Question Card, Approval Card, Account Meter, policy-resolution row, registry item, rich-panel shell |
+| Moca Studio patterns | Repeated domain content or controls, including patterns required explicitly by an accepted ADR | Question Card, Approval Card, Account Meter, policy-resolution row, registry item, rich-panel shell |
 | Screen compositions | Belongs in Desktop, iOS & iPadOS, or Web design files; composed from library instances | Complete Home, seven-column Board, Settings, Assistant, onboarding and project creation |
 | Native/embedded surfaces | Library defines framing, content tokens and integration states; platform/runtime owns the native interaction | Face ID, passkeys, camera/QR scanning, share sheet, OS permissions, Monaco, xterm |
 
-A pattern can belong to the library even if it is specific to Diwan. A complete screen does not become a library component merely because it contains many reusable parts. A container may be an editable screen frame; its reusable contents must come from the library. This implements the library-first rule in [12 §1](12-design-system-and-brand.md#1-figma-files), not a prohibition on screen layout frames.
+A pattern can belong to the library even if it is specific to Moca Studio. A complete screen does not become a library component merely because it contains many reusable parts. A container may be an editable screen frame; its reusable contents must come from the library. This implements the library-first rule in [12 §1](12-design-system-and-brand.md#1-figma-files), not a prohibition on screen layout frames.
 
 ## Audit method and baseline
 
@@ -119,25 +119,25 @@ The new families define visual composition and editable properties. Their button
 
 ## Owner screenshot references · approved and built
 
-The owner supplied 13 reference screenshots after the documentation audit. They clarify a second gap: richer appearance controls, analytics grammar and grouped information displays. The references establish visual patterns, not automatically new Diwan product features. The initial reference-mapping pass created no Figma assets. The owner subsequently approved implementation with “go ahead and build them correctly”; the delivered scope is recorded below.
+The owner supplied 13 reference screenshots after the documentation audit. They clarify a second gap: richer appearance controls, analytics grammar and grouped information displays. The references establish visual patterns, not automatically new Moca Studio product features. The initial reference-mapping pass created no Figma assets. The owner subsequently approved implementation with “go ahead and build them correctly”; the delivered scope is recorded below.
 
 Targeted live readback confirmed Option Card, Help Card, Disclosure Row, Date Range, Select, checked Menu Item, KPI Tile, Progress and Skeleton APIs. At that audit, Bar Chart `88:1073` had one static variant and no exposed component properties. The implementation below extends the same set and retains its original master ID.
 
 | Owner reference | Library treatment | Screen / product boundary |
 |---|---|---|
 | 1 · System/Light/Dark appearance previews | Add **Theme Option Card** built on selection conventions: visual preview, label and exactly one selected option. Support default/hover/focus/selected/disabled and LTR/RTL. | The Appearance page composes the three choices. Respect OS theme as a real option, not an additional palette. |
-| 2 · Illustrated feature/help cards | Extend **Help Card** with optional icon, badge and supporting metric, reusing existing icon/tile assets. | Help/onboarding content and any marketing page remain screen/content work. Reference claims about offline processing do not become Diwan claims. |
+| 2 · Illustrated feature/help cards | Extend **Help Card** with optional icon, badge and supporting metric, reusing existing icon/tile assets. | Help/onboarding content and any marketing page remain screen/content work. Reference claims about offline processing do not become Moca Studio claims. |
 | 3 · Grouped FAQ | Extend **Disclosure Row** with leading icon, chevron, header hit area and grouped separators; compose an Accordion group from its instances. | FAQ wording and number of questions belong to the screen. Preserve the existing family rather than creating a duplicate FAQ-only row. |
-| 4 · Machine information and resource bars | Add **Key Value Row / Description List** and a reusable **Resource Meter** composition. Optional icon, value, unit, progress, link/action and long-value wrapping. | Adapt to documented machine health/concurrency/adapters. CPU, RAM, disk, IP and uptime telemetry need a separate product requirement before becoming Diwan features. |
+| 4 · Machine information and resource bars | Add **Key Value Row / Description List** and a reusable **Resource Meter** composition. Optional icon, value, unit, progress, link/action and long-value wrapping. | Adapt to documented machine health/concurrency/adapters. CPU, RAM, disk, IP and uptime telemetry need a separate product requirement before becoming Moca Studio features. |
 | 5 · Date presets and large usage metrics | Add **Period Filter** from Date Range + selectable presets. Extend **KPI Tile** with optional delta, unit and compact/large presentation. | S08 owns the selected period, queries and arrangement. Presets are configurable labels/values, not separate components per date. |
 | 6 · Stacked usage history and value legends | Extend/replace the static **Bar Chart** specimen with a configurable chart family. Add shared **Chart Frame**, **Legend Item / Metric Legend**, **Chart Tooltip** and period navigation. | The Usage screen supplies datasets, grouping and date windows. Preserve chronological left-to-right time axes in Arabic. |
 | 7 · Checked grouping dropdown | Reuse **Select**, **Menu**, and **Menu Item Type=Checkmark**; verify selected-value, focus, keyboard and disabled contracts. | The screen supplies grouping dimensions; no new dropdown family is required. |
 | 8–10 · Credits/tool/message line and bar charts | Add **Line Chart** using the same frame/axes/legend/tooltip grammar as Bar Chart; reuse segmented controls for grouping. Include one/multiple series, zero/empty/loading/error states. | Credits, message counts and tool activity are datasets, not separate chart families. Any new tracked metric requires data/requirements work. |
 | 11 · Avatar, metric strip, empty state, activity heatmap and insights | Reuse Avatar + Empty State; add **Metric Group** from KPI primitives and **Activity Heatmap** as a candidate analytics grammar; reuse Key Value Row for insights. | Full profile/showcase layout, streak rules and lifetime-stat definitions are separate product decisions. The screenshot is not authorization to add a public profile product. |
 | 12 · Used/available donut | Add **Donut Chart / Capacity Summary** sharing legend, units and tooltip conventions. Show total, used and remaining distinctly. | Use only for a meaningful part-of-whole relationship with known data. Unknown capacity is not zero; do not imply a measured quota that is only estimated. |
-| 13 · Branded workspace startup loader | Add **Branded Loading Surface** using Diwan's existing mark, stage text and determinate/indeterminate progress, plus reduced-motion guidance. | Startup/connection is a screen state. Keep content loading on existing skeleton patterns; platform behavior and animation need implementation. |
+| 13 · Branded workspace startup loader | Add **Branded Loading Surface** using Moca Studio's existing mark, stage text and determinate/indeterminate progress, plus reduced-motion guidance. | Startup/connection is a screen state. Keep content loading on existing skeleton patterns; platform behavior and animation need implementation. |
 
-Recommended order: appearance/accordion/KPI extensions and period controls; then shared chart scaffolding, bar/line/donut families and key/value/resource displays; then optional heatmap/metric grouping and the branded startup surface. Build these in the incumbent Diwan visual language, with EN/AR and Light/Dark parity.
+Recommended order: appearance/accordion/KPI extensions and period controls; then shared chart scaffolding, bar/line/donut families and key/value/resource displays; then optional heatmap/metric grouping and the branded startup surface. Build these in the incumbent Moca Studio visual language, with EN/AR and Light/Dark parity.
 
 Analytics acceptance must cover more than filled charts: single/multiple series, zero versus unknown versus empty, errors/loading, selected periods, tooltips/focus, label collisions, long Arabic labels, currency/units, and compact layouts. Introduce dedicated `chart/*` series tokens if needed; categorical chart colours must not change the meaning of task status colours. Complete reference dashboards remain screen compositions assembled from these library assets.
 
@@ -221,7 +221,7 @@ Changed parts:
 |---|---|---|
 | Toolbar Search | `83:1026` | New `Display` (Icon and text, Icon only); 36 high (was 40); default placeholder "Search or ask…" / «ابحث أو اسأل…» |
 | Pause Button | `83:1047` | New `Display`; icon 16 (was 14); gap 8 (was 6) |
-| Ask Diwan Button | `83:1070` | New `Display`; 36 high (was 34). The part is named *Ask Ergonda Button* in the file |
+| Ask Moca Studio Button | `83:1070` | New `Display`; 36 high (was 34). The part is named *Ask Ergonda Button* in the file |
 | Sidebar | `200:3667` | Its window controls are now Window Controls instances |
 | Theme Option Card | `137:1680` | Selected radio matches the Radio part: accent circle with a centred dot |
 | Theme Card, Accent Swatch | `337:42430`, `337:42439` | Moved from *Parts* to *Foundations · Themes & accents* |

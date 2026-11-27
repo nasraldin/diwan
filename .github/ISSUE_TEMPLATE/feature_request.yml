@@ -1,12 +1,12 @@
 name: Feature request
-description: Suggest a feature or a change to how Diwan works.
+description: Suggest a feature or a change to how Moca Studio works.
 title: "feat: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the idea. Diwan is designed in its [docs](https://github.com/nasraldin/diwan/tree/main/docs) before it is built, so check the [roadmap](https://github.com/nasraldin/diwan/blob/main/docs/15-roadmap-and-tasks.md) first: it may already be planned.
+        Thanks for the idea. Moca Studio is designed in its [docs](https://github.com/nasraldin/diwan/tree/main/docs) before it is built, so check the [roadmap](https://github.com/nasraldin/diwan/blob/main/docs/15-roadmap-and-tasks.md) first: it may already be planned.
   - type: textarea
     id: problem
     attributes:
@@ -18,7 +18,7 @@ body:
     id: proposal
     attributes:
       label: What you propose
-      description: How Diwan could solve it. Screens, flows or API sketches are welcome.
+      description: How Moca Studio could solve it. Screens, flows or API sketches are welcome.
     validations:
       required: true
   - type: textarea

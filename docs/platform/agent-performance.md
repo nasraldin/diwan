@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Diwan can run several agents and models, and the owner chooses which does what. Today that choice is a guess. Diwan already records what each run cost, whether its work passed review and testing the first time, and how often a person had to step in. This turns that record into evidence for choosing.
+Moca Studio can run several agents and models, and the owner chooses which does what. Today that choice is a guess. Moca Studio already records what each run cost, whether its work passed review and testing the first time, and how often a person had to step in. This turns that record into evidence for choosing.
 
 ## What exists today
 
@@ -34,7 +34,7 @@ For each agent profile and each model, by kind of work (the work item type and t
 - **Counted from the record.** No model judges another model's work here.
 - **Sample size is shown.** A figure from fewer than a minimum number of items (default 10) is shown as *not enough work yet*, never as a percentage.
 - **Like with like.** Comparisons are within the same kind of work; an agent given the hard tasks is not ranked against one given the easy ones without that being visible.
-- **Suggestions, never silent changes.** Diwan may suggest a change to a profile's chain ("for bug fixes, this model passes first time more often and costs less"). Accepting it is the owner's choice and a recorded change.
+- **Suggestions, never silent changes.** Moca Studio may suggest a change to a profile's chain ("for bug fixes, this model passes first time more often and costs less"). Accepting it is the owner's choice and a recorded change.
 - **Private to the installation.** Nothing is sent anywhere, and nothing here judges people.
 
 ## Domain and contracts

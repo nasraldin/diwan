@@ -48,7 +48,7 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
     expect(adminDir.startsWith(join(mainClone, ".git", "worktrees"))).toBe(true);
     expect(worktree.git.workTree).toBe(worktree.path);
     expect((await worktree.git.run(["rev-parse", "--abbrev-ref", "HEAD"])).trim()).toBe(
-      "diwan/AJR-142-refund-rules",
+      "moca/AJR-142-refund-rules",
     );
   });
 
@@ -180,7 +180,7 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       const { home, mainClone } = await mainCloneWithPayload();
       const path = home.worktreePath("ajrly", "AJR-142", "refund-rules");
       await mkdir(join(home.worktrees, "ajrly"));
-      git(mainClone, "worktree", "add", "--no-checkout", "-b", "diwan/AJR-142-refund-rules", path);
+      git(mainClone, "worktree", "add", "--no-checkout", "-b", "moca/AJR-142-refund-rules", path);
       const worktree = await home.prepareWorktree(runSpec());
       expect(await readFile(join(worktree.path, "README.md"), "utf8")).toBe("# Ajrly\n");
     });
@@ -189,7 +189,7 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       const { home, mainClone } = await mainCloneWithPayload();
       const path = home.worktreePath("ajrly", "AJR-142", "refund-rules");
       await mkdir(join(home.worktrees, "ajrly"));
-      git(mainClone, "worktree", "add", "--no-checkout", "-b", "diwan/AJR-142-refund-rules", path);
+      git(mainClone, "worktree", "add", "--no-checkout", "-b", "moca/AJR-142-refund-rules", path);
       await writeFile(join(path, "notes.md"), "keep me\n");
       await writeFile(join(path, ".gitattributes"), "* filter=late\n");
       await expect(home.prepareWorktree(runSpec())).rejects.toThrow(UnfinishedSandboxError);
@@ -207,7 +207,7 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
         join(mainClone, ".git", "branch-only.cfg"),
         `[filter "branchonly"]\n\tsmudge = ${payload}\n\tclean = ${payload}\n`,
       );
-      git(mainClone, "config", "includeIf.onbranch:diwan/**.path", "branch-only.cfg");
+      git(mainClone, "config", "includeIf.onbranch:moca/**.path", "branch-only.cfg");
       const worktree = await home.prepareWorktree(runSpec());
       expect(await marker()).toBe("");
       expect(await readFile(join(worktree.path, "refund.ts"), "utf8")).toBe("export {};\n");
@@ -264,7 +264,7 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
 
     /** A main clone that is a partial clone (`--filter=blob:none`) of a local upstream. */
     async function partialClone() {
-      const root = await mkdtemp(join(tmpdir(), "diwan-partial-"));
+      const root = await mkdtemp(join(tmpdir(), "moca-partial-"));
       cleanups.push(() => rm(root, { recursive: true, force: true }));
       const upstream = join(root, "upstream");
       await mkdir(upstream);
@@ -274,7 +274,7 @@ describe("HardenedGit (the worktree is untrusted input to Git)", () => {
       git(upstream, "add", "--all");
       git(upstream, "commit", "--quiet", "-m", "Add refund");
       const blob = git(upstream, "rev-parse", "HEAD:refund.ts");
-      const home = await HomeFolder.open(join(root, "Diwan"));
+      const home = await HomeFolder.open(join(root, "Moca Studio"));
       const mainClone = home.mainClone("home", "ajrly");
       await mkdir(join(home.root, "home"));
       git(
@@ -425,7 +425,7 @@ describe.skipIf(process.platform === "win32")("requireGitVersion", () => {
     const refused = requireGitVersion();
     await expect(refused).rejects.toBeInstanceOf(GitVersionError);
     await expect(refused).rejects.toThrow(
-      "Diwan needs Git 2.41 or later; this machine has 2.40.10. Update Git, then start the run again.",
+      "Moca Studio needs Git 2.41 or later; this machine has 2.40.10. Update Git, then start the run again.",
     );
     expect(await first.calls()).toEqual(["--version", "--version"]);
     // A refusal is not kept: the next start asks again.
@@ -451,7 +451,7 @@ describe.skipIf(process.platform === "win32")("requireGitVersion", () => {
   });
 
   it("refuses when no Git is on PATH", async () => {
-    const empty = await mkdtemp(join(tmpdir(), "diwan-no-git-"));
+    const empty = await mkdtemp(join(tmpdir(), "moca-no-git-"));
     const before = process.env["PATH"];
     process.env["PATH"] = empty;
     cleanups.push(async () => {
@@ -459,7 +459,7 @@ describe.skipIf(process.platform === "win32")("requireGitVersion", () => {
       await rm(empty, { recursive: true, force: true });
     });
     await expect(requireGitVersion()).rejects.toThrow(
-      "Diwan needs Git 2.41 or later and couldn’t find a working Git on this machine. Install Git, then start the run again.",
+      "Moca Studio needs Git 2.41 or later and couldn’t find a working Git on this machine. Install Git, then start the run again.",
     );
   });
 

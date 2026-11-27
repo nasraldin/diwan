@@ -1,6 +1,6 @@
-# Copilot instructions for Diwan
+# Copilot instructions for Moca Studio
 
-The rules for every agent on Diwan are in [`AGENTS.md`](../AGENTS.md) at the repository root. Read it before you suggest or make any change, and follow it exactly; it overrides anything here. Some Copilot surfaces load `AGENTS.md` by themselves and some do not, and a link is not an import, so open the file. Do not add rules to this file: change `AGENTS.md` instead, so every tool gets the same rules ([agent governance](../docs/engineering/agent-governance.md)).
+The rules for every agent on Moca Studio are in [`AGENTS.md`](../AGENTS.md) at the repository root. Read it before you suggest or make any change, and follow it exactly; it overrides anything here. Some Copilot surfaces load `AGENTS.md` by themselves and some do not, and a link is not an import, so open the file. Do not add rules to this file: change `AGENTS.md` instead, so every tool gets the same rules ([agent governance](../docs/engineering/agent-governance.md)).
 
 The points most often missed:
 

@@ -29,8 +29,8 @@ function lines(messages: readonly Message[]): string[] {
     switch (message.kind) {
       case "time":
         return "time";
-      case "diwan":
-        return `${message.avatar ? "Diwan*" : "Diwan"}: ${show(message.text)}`;
+      case "assistant":
+        return `${message.avatar ? "Moca Studio*" : "Moca Studio"}: ${show(message.text)}`;
       case "you":
         return `You: ${show(message.text)}`;
       case "where":
@@ -64,8 +64,8 @@ describe("transcript (S12 Conversation)", () => {
   it("A2 asks where to run with the two cards (47:2234)", () => {
     expect(lines(transcript(atWhere))).toEqual([
       "time",
-      "Diwan*: firstRun.chat.where.ask",
-      "Diwan: firstRun.chat.where.explain",
+      "Moca Studio*: firstRun.chat.where.ask",
+      "Moca Studio: firstRun.chat.where.explain",
       "cards(none, active)",
     ]);
     expect(pickable(transcript(atWhere)).map((reply) => reply.id)).toEqual(["this_mac", "server"]);
@@ -75,8 +75,8 @@ describe("transcript (S12 Conversation)", () => {
     expect(lines(transcript(atOwner)).slice(3)).toEqual([
       "cards(this_mac)",
       "You: firstRun.where.thisMac",
-      "Diwan*: firstRun.chat.where.done",
-      "Diwan: firstRun.chat.owner.askName",
+      "Moca Studio*: firstRun.chat.where.done",
+      "Moca Studio: firstRun.chat.owner.askName",
     ]);
     expect(pickable(transcript(atOwner))).toEqual([]);
   });
@@ -85,21 +85,21 @@ describe("transcript (S12 Conversation)", () => {
     const asked = reduce(atWhere, { type: "choose_where", where: "server" });
     expect(lines(transcript(asked)).slice(4)).toEqual([
       "You: firstRun.where.server",
-      "Diwan*: firstRun.chat.server.ask",
+      "Moca Studio*: firstRun.chat.server.ask",
     ]);
-    const typed = reduce(asked, { type: "server_input", value: "https://diwan.tail4e2a.ts.net" });
+    const typed = reduce(asked, { type: "server_input", value: "https://moca.tailnet.example" });
     const checking = reduce(typed, { type: "server_checking" });
     expect(lines(transcript(checking)).slice(6)).toEqual([
-      "You: https://diwan.tail4e2a.ts.net",
-      "Diwan*: firstRun.chat.server.checking",
+      "You: https://moca.tailnet.example",
+      "Moca Studio*: firstRun.chat.server.checking",
       "status Checking: firstRun.server.statusChecking",
     ]);
-    const url = "https://diwan.tail4e2a.ts.net";
+    const url = "https://moca.tailnet.example";
     const results: [FlowState["server"], string[]][] = [
       [
         { state: "reachable", url, setupCodeRequired: true },
         [
-          "Diwan*: firstRun.chat.server.found",
+          "Moca Studio*: firstRun.chat.server.found",
           "status Success: firstRun.server.statusReachable",
           "replies: continue_server | use_this_mac",
         ],
@@ -107,7 +107,7 @@ describe("transcript (S12 Conversation)", () => {
       [
         { state: "unreachable", code: "unreachable" },
         [
-          "Diwan*: firstRun.chat.server.unreachable",
+          "Moca Studio*: firstRun.chat.server.unreachable",
           "status Error: firstRun.server.error.unreachable",
           "replies: check_again | use_this_mac",
         ],
@@ -115,7 +115,7 @@ describe("transcript (S12 Conversation)", () => {
       [
         { state: "unreachable", code: "tls_failed" },
         [
-          "Diwan*: firstRun.chat.server.refused",
+          "Moca Studio*: firstRun.chat.server.refused",
           "status Error: firstRun.server.error.tls_failed",
           "replies: check_again | use_this_mac",
         ],
@@ -123,7 +123,7 @@ describe("transcript (S12 Conversation)", () => {
       [
         { state: "taken", url },
         [
-          "Diwan*: firstRun.chat.server.taken",
+          "Moca Studio*: firstRun.chat.server.taken",
           "status Taken: firstRun.server.statusTaken",
           "replies: sign_in | different_server",
         ],
@@ -148,21 +148,21 @@ describe("transcript (S12 Conversation)", () => {
     expect(lines(transcript(state)).slice(8)).toEqual([
       "status Success: firstRun.server.statusReachable",
       "You: firstRun.steps.continue",
-      "Diwan*: firstRun.chat.owner.askName",
+      "Moca Studio*: firstRun.chat.owner.askName",
     ]);
   });
 
   it("B1 takes the name in chat, then flags password problems (49:7805)", () => {
     expect(lines(transcript(named)).slice(-4)).toEqual([
-      "Diwan: firstRun.chat.owner.askName",
+      "Moca Studio: firstRun.chat.owner.askName",
       "You: Nasr Aldin",
-      "Diwan*: firstRun.chat.owner.niceToMeet(name=Nasr Aldin)",
-      "Diwan: firstRun.chat.owner.panelOpened",
+      "Moca Studio*: firstRun.chat.owner.niceToMeet(name=Nasr Aldin)",
+      "Moca Studio: firstRun.chat.owner.panelOpened",
     ]);
     const typing = reduce(named, { type: "owner_field", field: "password", value: "short" });
-    expect(lines(transcript(typing)).at(-1)).toBe("Diwan: firstRun.chat.owner.panelOpened");
+    expect(lines(transcript(typing)).at(-1)).toBe("Moca Studio: firstRun.chat.owner.panelOpened");
     const weak = reduce(typing, { type: "owner_field", field: "confirm", value: "short" });
-    expect(lines(transcript(weak)).at(-1)).toBe("Diwan: firstRun.chat.owner.passwordShort");
+    expect(lines(transcript(weak)).at(-1)).toBe("Moca Studio: firstRun.chat.owner.passwordShort");
     const breached = [
       { type: "owner_field", field: "password", value: "correct horse battery" } as const,
       {
@@ -171,13 +171,15 @@ describe("transcript (S12 Conversation)", () => {
         breached: true,
       } as const,
     ].reduce(reduce, named);
-    expect(lines(transcript(breached)).at(-1)).toBe("Diwan: firstRun.chat.owner.passwordBreached");
+    expect(lines(transcript(breached)).at(-1)).toBe(
+      "Moca Studio: firstRun.chat.owner.passwordBreached",
+    );
   });
 
   it("B1b offers Touch ID; waiting and cancelled show the answer (50:10848)", () => {
     expect(lines(transcript(created)).slice(-3)).toEqual([
-      "Diwan: firstRun.chat.touchId.created",
-      "Diwan: firstRun.chat.touchId.offer",
+      "Moca Studio: firstRun.chat.touchId.created",
+      "Moca Studio: firstRun.chat.touchId.offer",
       "replies: touch_id | skip_touch_id",
     ]);
     const waiting = reduce(created, { type: "touch_id", state: "waiting" });
@@ -186,7 +188,7 @@ describe("transcript (S12 Conversation)", () => {
     const script = transcript(cancelled);
     expect(lines(script).slice(-3)).toEqual([
       "You: firstRun.touchId.setUp",
-      "Diwan*: firstRun.chat.touchId.cancelled",
+      "Moca Studio*: firstRun.chat.touchId.cancelled",
       "replies: touch_id | skip_touch_id",
     ]);
     const last = script.at(-1);
@@ -195,7 +197,7 @@ describe("transcript (S12 Conversation)", () => {
     ).toBe("firstRun.touchId.tryAgain");
     const unavailable = reduce(created, { type: "touch_id", state: "unavailable" });
     expect(lines(transcript(unavailable)).slice(-2)).toEqual([
-      "Diwan: firstRun.chat.touchId.unavailable",
+      "Moca Studio: firstRun.chat.touchId.unavailable",
       "replies: skip_touch_id",
     ]);
   });
@@ -203,33 +205,33 @@ describe("transcript (S12 Conversation)", () => {
   it("B1c asks to save the codes; ticking the box answers (50:16645)", () => {
     const recovery = reduce(created, { type: "touch_id", state: "added" });
     expect(lines(transcript(recovery)).slice(-2)).toEqual([
-      "Diwan*: firstRun.chat.recovery.touchIdOn",
-      "Diwan: firstRun.chat.recovery.save",
+      "Moca Studio*: firstRun.chat.recovery.touchIdOn",
+      "Moca Studio: firstRun.chat.recovery.save",
     ]);
     const saved = reduce(recovery, { type: "codes_saved", saved: true });
     expect(lines(transcript(saved)).slice(-2)).toEqual([
       "You: firstRun.recovery.saved",
-      "Diwan*: firstRun.chat.recovery.ready",
+      "Moca Studio*: firstRun.chat.recovery.ready",
     ]);
     const skipped = reduce(created, { type: "touch_id", state: "skipped" });
     expect(lines(transcript(skipped)).slice(-4)).toEqual([
-      "Diwan: firstRun.chat.touchId.offer",
+      "Moca Studio: firstRun.chat.touchId.offer",
       "You: firstRun.touchId.skip",
-      "Diwan*: firstRun.chat.recovery.passwordOnly",
-      "Diwan: firstRun.chat.recovery.save",
+      "Moca Studio*: firstRun.chat.recovery.passwordOnly",
+      "Moca Studio: firstRun.chat.recovery.save",
     ]);
   });
 
   it("B2 asks hours, then how much to hear (51:15276)", () => {
     expect(lines(transcript(atAbout)).slice(-2)).toEqual([
-      "Diwan: firstRun.chat.about.askHours(name=Nasr)",
+      "Moca Studio: firstRun.chat.about.askHours(name=Nasr)",
       "replies: hours_sun_thu | hours_mon_fri | hours_custom",
     ]);
     const hours = reduce(atAbout, { type: "hours_answered" });
     expect(lines(transcript(hours)).slice(-4)).toEqual([
       "You: firstRun.chat.about.sunThuAnswer",
-      "Diwan*: firstRun.chat.about.sunThuSet(hours=09:00–18:00)",
-      "Diwan: firstRun.chat.about.askHear",
+      "Moca Studio*: firstRun.chat.about.sunThuSet(hours=09:00–18:00)",
+      "Moca Studio: firstRun.chat.about.askHear",
       "replies: hear_balanced | hear_needs_me_only | hear_everything",
     ]);
     const saving = reduce(hours, { type: "busy", busy: true });
@@ -241,11 +243,11 @@ describe("transcript (S12 Conversation)", () => {
     const workspace = reduce(atAbout, { type: "go", step: "workspace" });
     expect(lines(transcript(workspace)).slice(-7)).toEqual([
       "You: firstRun.chat.about.sunThuAnswer",
-      "Diwan*: firstRun.chat.about.sunThuSet(hours=09:00–18:00)",
-      "Diwan: firstRun.chat.about.askHear",
+      "Moca Studio*: firstRun.chat.about.sunThuSet(hours=09:00–18:00)",
+      "Moca Studio: firstRun.chat.about.askHear",
       "You: firstRun.about.hear.balanced",
-      "Diwan*: firstRun.chat.about.heard.balanced",
-      "Diwan: firstRun.chat.workspace.ask",
+      "Moca Studio*: firstRun.chat.about.heard.balanced",
+      "Moca Studio: firstRun.chat.workspace.ask",
       "replies: name_home | name_work | name_personal",
     ]);
     const freedom = [
@@ -255,20 +257,20 @@ describe("transcript (S12 Conversation)", () => {
     ].reduce(reduce, workspace);
     expect(lines(transcript(freedom)).slice(-4)).toEqual([
       "You: Home",
-      "Diwan*: firstRun.chat.workspace.named(name=Home)",
-      "Diwan: firstRun.chat.freedom.ask(name=Home)",
+      "Moca Studio*: firstRun.chat.workspace.named(name=Home)",
+      "Moca Studio: firstRun.chat.freedom.ask(name=Home)",
       "replies: go_with | explain | stricter",
     ]);
     const explained = transcript(freedom, [
       {
         step: "freedom",
         you: { key: "firstRun.chat.freedom.explain" },
-        diwan: [{ key: "firstRun.chat.freedom.explanation" }],
+        assistant: [{ key: "firstRun.chat.freedom.explanation" }],
       },
     ]);
     expect(lines(explained).slice(-3)).toEqual([
       "You: firstRun.chat.freedom.explain",
-      "Diwan*: firstRun.chat.freedom.explanation",
+      "Moca Studio*: firstRun.chat.freedom.explanation",
       "replies: go_with | explain | stricter",
     ]);
     const strict = reduce(freedom, { type: "workspace", change: { preset: "supervised" } });
@@ -276,7 +278,7 @@ describe("transcript (S12 Conversation)", () => {
     const creating = reduce(freedom, { type: "busy", busy: true });
     expect(lines(transcript(creating)).slice(-2)).toEqual([
       "You: firstRun.chat.freedom.goWith(preset=preset.balanced)",
-      "Diwan*: firstRun.chat.freedom.creating(name=Home)",
+      "Moca Studio*: firstRun.chat.freedom.creating(name=Home)",
     ]);
   });
 
@@ -287,30 +289,32 @@ describe("transcript (S12 Conversation)", () => {
     it("at B2: no earlier answers", () => {
       expect(lines(transcript(resume({ codesSaved: true, touchIdDecided: true })))).toEqual([
         "time",
-        "Diwan*: firstRun.chat.resumed",
-        "Diwan: firstRun.chat.about.askHours(name=Nasr)",
+        "Moca Studio*: firstRun.chat.resumed",
+        "Moca Studio: firstRun.chat.about.askHours(name=Nasr)",
         "replies: hours_sun_thu | hours_mon_fri | hours_custom",
       ]);
     });
 
     it("with no progress on this Mac: B2, saying the codes were set up elsewhere (UI-N3)", () => {
-      expect(lines(transcript(resume(null)))).toContain("Diwan: firstRun.chat.codesElsewhere");
+      expect(lines(transcript(resume(null)))).toContain(
+        "Moca Studio: firstRun.chat.codesElsewhere",
+      );
     });
 
     it("at B1b: Touch ID offered again, then new codes", () => {
       const atTouchId = resume({ codesSaved: false, touchIdDecided: false });
       expect(lines(transcript(atTouchId))).toEqual([
         "time",
-        "Diwan*: firstRun.chat.resumed",
-        "Diwan: firstRun.chat.touchId.offer",
+        "Moca Studio*: firstRun.chat.resumed",
+        "Moca Studio: firstRun.chat.touchId.offer",
         "replies: touch_id | skip_touch_id",
       ]);
       const added = reduce(atTouchId, { type: "touch_id", state: "added" });
       expect(lines(transcript(added)).slice(-4)).toEqual([
         "You: firstRun.touchId.setUp",
-        "Diwan*: firstRun.chat.recovery.touchIdOn",
-        "Diwan: firstRun.chat.recovery.save",
-        "Diwan: firstRun.chat.recovery.newCodes",
+        "Moca Studio*: firstRun.chat.recovery.touchIdOn",
+        "Moca Studio: firstRun.chat.recovery.save",
+        "Moca Studio: firstRun.chat.recovery.newCodes",
       ]);
     });
 
@@ -319,9 +323,9 @@ describe("transcript (S12 Conversation)", () => {
       const said = lines(transcript(atCodes));
       expect(said).toEqual([
         "time",
-        "Diwan*: firstRun.chat.resumed",
-        "Diwan: firstRun.chat.recovery.save",
-        "Diwan: firstRun.chat.recovery.newCodes",
+        "Moca Studio*: firstRun.chat.resumed",
+        "Moca Studio: firstRun.chat.recovery.save",
+        "Moca Studio: firstRun.chat.recovery.newCodes",
       ]);
       expect(said.join("\n")).not.toMatch(/touchIdOn|passwordOnly/u);
       const signIn = soFar(atCodes)[3];
@@ -387,18 +391,18 @@ describe("interpret (the composer)", () => {
     expect(interpret(created, "hunter2hunter2", [])).toEqual({ kind: "unknown", echo: false });
     const codes = reduce(created, { type: "touch_id", state: "skipped" });
     expect(interpret(codes, "secret", [])).toEqual({ kind: "unknown", echo: false });
-    // An aside without the owner's words shows Diwan's answer only.
+    // An aside without the owner's words shows Moca Studio's answer only.
     const said = lines(
       transcript(named, [
-        { step: "owner", you: null, diwan: [{ key: "firstRun.chat.unknownPrivate" }] },
+        { step: "owner", you: null, assistant: [{ key: "firstRun.chat.unknownPrivate" }] },
       ]),
     );
-    expect(said.at(-1)).toBe("Diwan: firstRun.chat.unknownPrivate");
+    expect(said.at(-1)).toBe("Moca Studio: firstRun.chat.unknownPrivate");
     expect(said.join("\n")).not.toContain("You: correct");
   });
 });
 
-describe("soFar (Your Diwan so far)", () => {
+describe("soFar (Your Moca Studio so far)", () => {
   const view = (state: FlowState) =>
     soFar(state).map((item) => `${item.state} ${show(item.value)}`);
 

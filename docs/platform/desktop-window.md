@@ -4,11 +4,11 @@
 
 **Scope diagram:** none of its own. Where the choices are stored is in [settings](settings.md#where-each-setting-is-stored-and-enforced) (this device); the window itself is the Electron renderer and main process in [containers](../architecture/containers.md).
 
-**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--dw-*` tokens, which become `--ds-*` (DIW-919).
+**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--ds-*` tokens, which become `--ds-*` (DIW-919).
 
 ## Purpose
 
-One answer to "what does the Diwan window look like", for every desktop operating system, in both languages and both modes, so the Linux and Windows work (DIW-889, DIW-890) builds the same window macOS has and not a second design.
+One answer to "what does the Moca Studio window look like", for every desktop operating system, in both languages and both modes, so the Linux and Windows work (DIW-889, DIW-890) builds the same window macOS has and not a second design.
 
 ## The window
 
@@ -35,7 +35,7 @@ One design on macOS, Linux and Windows ([ADR-0020](../adr/0020-one-desktop-windo
 
 ### Toolbar controls
 
-The trailing toolbar controls (search, *Pause all*, *Ask Diwan*, and in guided flows the layout switch and language menu) follow one setting, **Toolbar labels** ([settings](settings.md#appearance)):
+The trailing toolbar controls (search, *Pause all*, *Ask Moca Studio*, and in guided flows the layout switch and language menu) follow one setting, **Toolbar labels** ([settings](settings.md#appearance)):
 
 | Display | What shows |
 |---|---|
@@ -62,7 +62,7 @@ The backdrop is the artwork between the window's `bg/canvas` fill and its conten
 | Style | What it is | Notes |
 |---|---|---|
 | **Glow** (default) | Three soft colour glows, one in each of three corners | The look of every window drawn before this page |
-| **Waves** | The Diwan wave wallpaper: a soft base, two glows, five thin rings and three layered waves | Vector artwork; colours are tokens, so it has a light and a dark form |
+| **Waves** | The Moca Studio wave wallpaper: a soft base, two glows, five thin rings and three layered waves | Vector artwork; colours are tokens, so it has a light and a dark form |
 | **Your image** | A picture the owner picks from this machine | Shown to fill the window, under a veil (`backdrop/scrim`) that keeps text and glass readable |
 | **Plain** | No artwork | Only `bg/canvas` |
 
@@ -116,7 +116,7 @@ The colour names above (iris, teal, rose, plum) are the palette the Figma librar
 
 ## Design source
 
-Figma *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), published on 17 November 2026. The assembled window is the *App Shell* part, and every desktop screen is an instance of it: [app shells](app-shells.md). Node ids and variant counts are in [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026).
+Figma *Moca Studio — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), published on 17 November 2026. The assembled window is the *App Shell* part, and every desktop screen is an instance of it: [app shells](app-shells.md). Node ids and variant counts are in [20](../20-component-coverage.md#desktop-window-and-appearance-parts-1516-november-2026).
 
 - Page **App Shell**: section *Desktop window* `563:2919` (Window Controls, Tray Menu, the shortcut map, the window rule and 20 example windows: icon and text, icon only, wallpaper backdrop, sidebar collapsed, full screen, each in English and Arabic, light and dark; the same section holds 60 more for [shell panels](shell-panels.md#design-source)) and section *Window Backdrop* `606:7092`.
 - Page **Foundations · Themes & accents**: section *Appearance controls* `610:2036` (Theme Card, Accent Swatch, Backdrop Card and four assembled Appearance panels).

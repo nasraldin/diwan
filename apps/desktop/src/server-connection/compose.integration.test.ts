@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { RecoveryCodeSignInRequest } from "@diwan/contracts";
-import { SignInResult, signInWithRecoveryCode } from "@diwan/contracts";
+import type { RecoveryCodeSignInRequest } from "@repo/contracts";
+import { SignInResult, signInWithRecoveryCode } from "@repo/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { MemoryKeyProtector } from "../../test/helpers.js";
@@ -17,18 +17,18 @@ import { callRoute, checkServer, serverUrl } from "./server-connection.js";
  * DIW-115 end to end on real Docker: the Compose stack in deploy/ comes up with one command,
  * the desktop's A2 "On my server" check and owner creation work against it, and a nightly
  * backup set restores on a fresh stack with every row intact. Needs Docker with Compose; runs
- * only with DIWAN_COMPOSE_TEST=1 (it builds the server image, tagged for this run and removed
+ * only with APP_COMPOSE_TEST=1 (it builds the server image, tagged for this run and removed
  * afterwards, and pulls Postgres and Temporal). Run it from a checkout Docker can bind-mount:
  * Docker Desktop does not share /private (so not from /private/tmp or /var/folders):
  *
- *   DIWAN_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
+ *   APP_COMPOSE_TEST=1 pnpm --filter @repo/desktop exec vitest run src/server-connection/compose.integration.test.ts
  */
 
 const COMPOSE_FILE = fileURLToPath(
   new URL("../../../../deploy/docker-compose.yaml", import.meta.url),
 );
-const enabled = process.env["DIWAN_COMPOSE_TEST"] === "1";
-/** This run's own server image tag, removed afterwards; `diwan-server:local` is never touched. */
+const enabled = process.env["APP_COMPOSE_TEST"] === "1";
+/** This run's own server image tag, removed afterwards; `moca-server:local` is never touched. */
 const RUN_TAG = `it-${randomBytes(4).toString("hex")}`;
 const noTailscale = () => Promise.resolve(null);
 
@@ -65,8 +65,8 @@ function exec(
 
 /** One Compose project from deploy/docker-compose.yaml on its own loopback port. */
 class Stack {
-  readonly project = `diwan-it-${randomBytes(4).toString("hex")}`;
-  /** Set by {@link up}: Docker picks a free loopback port (DIWAN_PUBLISH_PORT=0). */
+  readonly project = `moca-it-${randomBytes(4).toString("hex")}`;
+  /** Set by {@link up}: Docker picks a free loopback port (APP_PUBLISH_PORT=0). */
   url = "";
 
   async compose(
@@ -75,8 +75,8 @@ class Stack {
     env: NodeJS.ProcessEnv = {},
   ): Promise<Result> {
     return exec("docker", ["compose", "-f", COMPOSE_FILE, "-p", this.project, ...args], input, {
-      DIWAN_PUBLISH_PORT: "0",
-      DIWAN_SERVER_TAG: RUN_TAG,
+      APP_PUBLISH_PORT: "0",
+      APP_SERVER_TAG: RUN_TAG,
       ...env,
     });
   }
@@ -177,7 +177,7 @@ const OWNER = {
 
 /** The archive of `set` with the line for `dump` taken out of its SHA256SUMS (built on the host). */
 async function withoutSum(archive: Buffer, set: string, dump: string): Promise<Buffer> {
-  const dir = await mkdtemp(join(tmpdir(), "diwan-sums-"));
+  const dir = await mkdtemp(join(tmpdir(), "moca-sums-"));
   try {
     const tarFile = join(dir, "set.tar");
     await writeFile(tarFile, archive);
@@ -211,7 +211,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
 
   afterAll(async () => {
     await Promise.all([first.down(), second.down()]);
-    await exec("docker", ["image", "rm", `diwan-server:${RUN_TAG}`]);
+    await exec("docker", ["image", "rm", `moca-server:${RUN_TAG}`]);
   }, 300_000);
 
   it("comes up with one command: every service healthy, migrations applied, setup code on stderr", async () => {
@@ -241,7 +241,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       await readdir(new URL("../../../../node/internal/store/migrations/", import.meta.url))
     ).filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/.test(name));
     expect(migrations.length).toBeGreaterThanOrEqual(4);
-    expect((await first.psql("diwan", "SELECT count(*) FROM schema_migrations")).trim()).toBe(
+    expect((await first.psql("moca", "SELECT count(*) FROM schema_migrations")).trim()).toBe(
       String(migrations.length),
     );
 
@@ -249,13 +249,13 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     const container = (await first.ok(["ps", "-q", "server"])).trim();
     const logs = await exec("docker", ["logs", container]);
     expect(logs.stderr).toMatch(
-      /diwan-server: setup code [0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4} \(valid until /,
+      /moca-server: setup code [0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4} \(valid until /,
     );
     expect(logs.stdout).not.toMatch(/setup code/);
 
     // No secret value in what Docker shows (inspect: environment, command) or in any log.
     const values = await Promise.all(
-      ["postgres-password", "diwan-db-password", "temporal-db-password", "diwan-secret-key"].map(
+      ["postgres-password", "moca-db-password", "temporal-db-password", "moca-secret-key"].map(
         (name) => first.secret(name),
       ),
     );
@@ -284,7 +284,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     // B1 the way the app does it: the owner session (src/main/session.ts), which checks the
     // transport rule again before the password and setup code leave.
     const session = new OwnerSession({
-      dataDir: await mkdtemp(join(tmpdir(), "diwan-compose-session-")),
+      dataDir: await mkdtemp(join(tmpdir(), "moca-compose-session-")),
       protector: new MemoryKeyProtector(),
       device: () => OWNER.device,
       onChange: () => undefined,
@@ -320,17 +320,17 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
   }, 120_000);
 
   const nightlySets = async (stack: Stack) =>
-    (await stack.ok(["exec", "-T", "backup", "diwan-backup", "list"]))
+    (await stack.ok(["exec", "-T", "backup", "moca-backup", "list"]))
       .trim()
       .split("\n")
       .filter((name) => /^\d{8}T\d{6}Z$/.test(name));
   const labelledSets = async (stack: Stack, label: string) =>
-    (await stack.ok(["exec", "-T", "backup", "diwan-backup", "list"]))
+    (await stack.ok(["exec", "-T", "backup", "moca-backup", "list"]))
       .trim()
       .split("\n")
       .filter((name) => name.endsWith(`Z-${label}`));
 
-  it("schedules the nightly set at DIWAN_BACKUP_AT in TZ, across clock changes", async () => {
+  it("schedules the nightly set at APP_BACKUP_AT in TZ, across clock changes", async () => {
     const nextRun = async (tz: string, at: string, now: number) =>
       Number(
         (
@@ -342,7 +342,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
             "-e",
             `TZ=${tz}`,
             "-e",
-            `DIWAN_BACKUP_AT=${at}`,
+            `APP_BACKUP_AT=${at}`,
             "backup",
             "next-run",
             String(now),
@@ -386,35 +386,35 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     const nextRun = (env: NodeJS.ProcessEnv) =>
       first.compose(["run", "--rm", "--no-deps", "-T", "backup", "next-run", "0"], undefined, env);
     const accepted = await nextRun({
-      DIWAN_BACKUP_MAX_AGE_HOURS: "48",
-      DIWAN_BACKUP_RETRY_SECONDS: "600",
+      APP_BACKUP_MAX_AGE_HOURS: "48",
+      APP_BACKUP_RETRY_SECONDS: "600",
     });
     expect(accepted.code, accepted.stderr).toBe(0);
     for (const [name, value] of [
-      ["DIWAN_BACKUP_MAX_AGE_HOURS", "0"],
-      ["DIWAN_BACKUP_MAX_AGE_HOURS", "soon"],
-      ["DIWAN_BACKUP_RETRY_SECONDS", "-5"],
-      ["DIWAN_BACKUP_RETRY_SECONDS", "1.5"],
+      ["APP_BACKUP_MAX_AGE_HOURS", "0"],
+      ["APP_BACKUP_MAX_AGE_HOURS", "soon"],
+      ["APP_BACKUP_RETRY_SECONDS", "-5"],
+      ["APP_BACKUP_RETRY_SECONDS", "1.5"],
     ] as const) {
       const refused = await nextRun({ [name]: value });
       expect(refused.code, `${name}=${value}`).not.toBe(0);
       expect(refused.stderr).toContain(`${name} must be a whole number from 1`);
     }
     // A mistyped zone would quietly run the set at a UTC hour: it is refused instead.
-    expect((await nextRun({ DIWAN_BACKUP_TZ: "Asia/Dubai" })).code).toBe(0);
+    expect((await nextRun({ APP_BACKUP_TZ: "Asia/Dubai" })).code).toBe(0);
     for (const zone of ["Asia/Dubay", "../etc/passwd", "UTC; date"]) {
-      const refused = await nextRun({ DIWAN_BACKUP_TZ: zone });
+      const refused = await nextRun({ APP_BACKUP_TZ: zone });
       expect(refused.code, zone).not.toBe(0);
-      expect(refused.stderr, zone).toContain("DIWAN_BACKUP_TZ");
+      expect(refused.stderr, zone).toContain("APP_BACKUP_TZ");
     }
   }, 120_000);
 
-  it("takes the nightly set by itself at DIWAN_BACKUP_AT", async () => {
+  it("takes the nightly set by itself at APP_BACKUP_AT", async () => {
     const before = await nightlySets(first);
     expect(before).toHaveLength(1); // the one taken at the first start
     const due = new Date(Date.now() + 120_000);
     const at = `${String(due.getUTCHours()).padStart(2, "0")}:${String(due.getUTCMinutes()).padStart(2, "0")}`;
-    await first.ok(["up", "-d", "--no-deps", "backup"], undefined, { DIWAN_BACKUP_AT: at });
+    await first.ok(["up", "-d", "--no-deps", "backup"], undefined, { APP_BACKUP_AT: at });
     expect(await first.ok(["logs", "backup"])).toContain(`nightly sets at ${at} (UTC)`);
     const deadline = Date.now() + 240_000;
     let nightly: string | undefined;
@@ -430,7 +430,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     expect(contents.trim().split("\n").sort()).toEqual([
       "MANIFEST",
       "SHA256SUMS",
-      "diwan.dump",
+      "moca.dump",
       "temporal.dump",
       "temporal_visibility.dump",
     ]);
@@ -455,10 +455,10 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       "backup",
       "sh",
       "-c",
-      'i=0; for n in $(diwan-backup list | grep -E "^[0-9]{8}T[0-9]{6}Z$"); do i=$((i+1)); mv "/backups/$n" "/backups/2020010${i}T000000Z"; done',
+      'i=0; for n in $(moca-backup list | grep -E "^[0-9]{8}T[0-9]{6}Z$"); do i=$((i+1)); mv "/backups/$n" "/backups/2020010${i}T000000Z"; done',
     ]);
     expect(await nightlySets(first)).toEqual(["20200102T000000Z", "20200101T000000Z"]);
-    const unhealthy = await first.compose(["exec", "-T", "backup", "diwan-backup", "check"]);
+    const unhealthy = await first.compose(["exec", "-T", "backup", "moca-backup", "check"]);
     expect(unhealthy.code).not.toBe(0);
     // A new backup container, as after the host comes back.
     await first.ok([
@@ -475,7 +475,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     const nightly = await nightlySets(first);
     expect(nightly).toHaveLength(3);
     expect(nightly[0]).not.toMatch(/^2020/);
-    await first.ok(["exec", "-T", "backup", "diwan-backup", "check"]);
+    await first.ok(["exec", "-T", "backup", "moca-backup", "check"]);
   }, 300_000);
 
   it("keeps nightly and labelled sets apart: manual sets never prune the nightly history", async () => {
@@ -484,15 +484,15 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
         "exec",
         "-T",
         "-e",
-        "DIWAN_BACKUP_KEEP_LABELLED=2",
+        "APP_BACKUP_KEEP_LABELLED=2",
         "backup",
-        "diwan-backup",
+        "moca-backup",
         "now",
       ]);
     }
     expect(await labelledSets(first, "manual")).toHaveLength(2);
     expect(await nightlySets(first)).toHaveLength(3);
-    await first.ok(["exec", "-T", "-e", "DIWAN_BACKUP_KEEP=2", "backup", "diwan-backup", "prune"]);
+    await first.ok(["exec", "-T", "-e", "APP_BACKUP_KEEP=2", "backup", "moca-backup", "prune"]);
     const nightly = await nightlySets(first);
     expect(nightly).toHaveLength(2);
     expect(nightly[1]).toBe("20200102T000000Z");
@@ -504,19 +504,19 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       const refused = await first.compose(
         ["run", "--rm", "--no-deps", "-T", "secrets"],
         undefined,
-        { DIWAN_PUBLISH_ADDRESS: address },
+        { APP_PUBLISH_ADDRESS: address },
       );
       expect(refused.code, address).not.toBe(0);
-      expect(refused.stderr, address).toMatch(/DIWAN_PUBLISH_ALL_INTERFACES=yes/);
+      expect(refused.stderr, address).toMatch(/APP_PUBLISH_ALL_INTERFACES=yes/);
     }
     for (const address of ["127.0.0.1", "100.101.102.103", "fd7a:115c:a1e0::1"]) {
       await first.ok(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
-        DIWAN_PUBLISH_ADDRESS: address,
+        APP_PUBLISH_ADDRESS: address,
       });
     }
     await first.ok(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
-      DIWAN_PUBLISH_ADDRESS: "0.0.0.0",
-      DIWAN_PUBLISH_ALL_INTERFACES: "yes",
+      APP_PUBLISH_ADDRESS: "0.0.0.0",
+      APP_PUBLISH_ALL_INTERFACES: "yes",
     });
   }, 120_000);
 
@@ -528,7 +528,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       "-n",
       "default",
       "--task-queue",
-      "diwan-restore-probe",
+      "moca-restore-probe",
       "--type",
       "RestoreProbe",
       "--workflow-id",
@@ -538,18 +538,17 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     // Writers stopped, so the counts are exactly what the set holds.
     await first.ok(["stop", "server", "temporal"]);
     const counts = {
-      diwan: await first.rowCounts("diwan"),
+      moca: await first.rowCounts("moca"),
       temporal: await first.rowCounts("temporal"),
       temporal_visibility: await first.rowCounts("temporal_visibility"),
     };
-    expect(counts.diwan).toMatch(/^public\.owner=1$/m);
-    expect(counts.diwan).toMatch(/^public\.devices=1$/m);
-    await first.ok(["exec", "-T", "backup", "diwan-backup", "now", "move"]);
+    expect(counts.moca).toMatch(/^public\.owner=1$/m);
+    expect(counts.moca).toMatch(/^public\.devices=1$/m);
+    await first.ok(["exec", "-T", "backup", "moca-backup", "now", "move"]);
     const set =
-      (await first.ok(["exec", "-T", "backup", "diwan-backup", "list"])).trim().split("\n")[0] ??
-      "";
+      (await first.ok(["exec", "-T", "backup", "moca-backup", "list"])).trim().split("\n")[0] ?? "";
     expect(set).toMatch(/Z-move$/);
-    const sums = (await first.ok(["exec", "-T", "backup", "diwan-backup", "sums", set])).trim();
+    const sums = (await first.ok(["exec", "-T", "backup", "moca-backup", "sums", set])).trim();
     const archive = await new Promise<Buffer>((resolve, reject) => {
       const child = spawn("docker", [
         "compose",
@@ -560,7 +559,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
         "exec",
         "-T",
         "backup",
-        "diwan-backup",
+        "moca-backup",
         "export",
         set,
       ]);
@@ -572,15 +571,15 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
         else reject(new Error(`export exited ${String(code)}`));
       });
     });
-    const key = await first.secret("diwan-secret-key");
+    const key = await first.secret("moca-secret-key");
 
     // The fresh stack gets the old server secret key before its first start (deploy/README.md).
     await second.ok(["run", "--rm", "-T", "secrets", "import-secret-key"], `${key}\n`);
     await second.up();
-    expect(await second.secret("diwan-secret-key")).toBe(key);
+    expect(await second.secret("moca-secret-key")).toBe(key);
 
     // Refused while the server and Temporal hold connections; refused for the wrong sums value.
-    const busy = await second.compose(["exec", "-T", "backup", "diwan-restore", "-"], archive);
+    const busy = await second.compose(["exec", "-T", "backup", "moca-restore", "-"], archive);
     expect(busy.code).not.toBe(0);
     expect(busy.stderr).toMatch(/docker compose stop server temporal/);
     // A refused restore opens the databases to their roles again.
@@ -592,34 +591,34 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
           "backup",
           "sh",
           "-c",
-          'PGPASSWORD="$(cat /run/diwan-secrets/diwan-db-password)" psql -h postgres -U diwan -d diwan -Atc "SELECT 1"',
+          'PGPASSWORD="$(cat /run/moca-secrets/moca-db-password)" psql -h postgres -U moca -d moca -Atc "SELECT 1"',
         ])
       ).trim(),
     ).toBe("1");
     await second.ok(["stop", "server", "temporal"]);
     const wrong = await second.compose(
-      ["exec", "-T", "backup", "diwan-restore", "--expect-sha256", "0".repeat(64), "-"],
+      ["exec", "-T", "backup", "moca-restore", "--expect-sha256", "0".repeat(64), "-"],
       archive,
     );
     expect(wrong.code).not.toBe(0);
     expect(wrong.stderr).toMatch(/is not the set you expected/);
     // A SHA256SUMS that leaves a dump out would let that dump go unchecked: refused.
     const unlisted = await second.compose(
-      ["exec", "-T", "backup", "diwan-restore", "-"],
+      ["exec", "-T", "backup", "moca-restore", "-"],
       await withoutSum(archive, set, "temporal_visibility.dump"),
     );
     expect(unlisted.code).not.toBe(0);
     expect(unlisted.stderr).toMatch(/does not list temporal_visibility\.dump/);
 
     await second.ok(
-      ["exec", "-T", "backup", "diwan-restore", "--expect-sha256", sums, "-"],
+      ["exec", "-T", "backup", "moca-restore", "--expect-sha256", sums, "-"],
       archive,
     );
-    expect(await second.rowCounts("diwan")).toBe(counts.diwan);
+    expect(await second.rowCounts("moca")).toBe(counts.moca);
     expect(await second.rowCounts("temporal")).toBe(counts.temporal);
     expect(await second.rowCounts("temporal_visibility")).toBe(counts.temporal_visibility);
     // The restore saved what it replaced.
-    expect(await second.ok(["exec", "-T", "backup", "diwan-backup", "list"])).toMatch(
+    expect(await second.ok(["exec", "-T", "backup", "moca-backup", "list"])).toMatch(
       /Z-pre-restore$/m,
     );
 
@@ -660,16 +659,16 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       await stack.psql(
         "postgres",
         `SELECT string_agg(datname || '=' || has_database_privilege(
-           CASE datname WHEN 'diwan' THEN 'diwan' ELSE 'temporal' END, datname, 'CONNECT'), ',' ORDER BY datname)
-         FROM pg_database WHERE datname IN ('diwan', 'temporal', 'temporal_visibility')`,
+           CASE datname WHEN 'moca' THEN 'moca' ELSE 'temporal' END, datname, 'CONNECT'), ',' ORDER BY datname)
+         FROM pg_database WHERE datname IN ('moca', 'temporal', 'temporal_visibility')`,
       )
     ).trim();
-  const OPEN = "diwan=true,temporal=true,temporal_visibility=true";
+  const OPEN = "moca=true,temporal=true,temporal_visibility=true";
 
   it("opens the databases again when a restore is stopped by a signal (TERM)", async () => {
     await second.ok(["stop", "server", "temporal"]);
     const set =
-      (await second.ok(["exec", "-T", "backup", "diwan-backup", "list"])).trim().split("\n")[0] ??
+      (await second.ok(["exec", "-T", "backup", "moca-backup", "list"])).trim().split("\n")[0] ??
       "";
     // Test double: the pre-restore set stalls, so the signal lands while the databases are
     // closed. It lives in the backups volume: Docker mounts /tmp noexec.
@@ -679,7 +678,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       "backup",
       "sh",
       "-c",
-      'mkdir -p /backups/.stub && printf "#!/bin/sh\\nexec sleep 60\\n" >/backups/.stub/diwan-backup && chmod +x /backups/.stub/diwan-backup',
+      'mkdir -p /backups/.stub && printf "#!/bin/sh\\nexec sleep 60\\n" >/backups/.stub/moca-backup && chmod +x /backups/.stub/moca-backup',
     ]);
     const restore = second.compose([
       "exec",
@@ -687,21 +686,21 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       "-e",
       "PATH=/backups/.stub:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
       "backup",
-      "diwan-restore",
+      "moca-restore",
       set,
     ]);
     const deadline = Date.now() + 30_000;
     while ((await canConnect(second)) === OPEN && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
-    expect(await canConnect(second)).toBe("diwan=false,temporal=false,temporal_visibility=false");
+    expect(await canConnect(second)).toBe("moca=false,temporal=false,temporal_visibility=false");
     await second.ok([
       "exec",
       "-T",
       "backup",
       "sh",
       "-c",
-      'pkill -TERM -f "^/bin/sh /usr/local/bin/diwan-restore"; pkill -TERM -x sleep',
+      'pkill -TERM -f "^/bin/sh /usr/local/bin/moca-restore"; pkill -TERM -x sleep',
     ]);
     const stopped = await restore;
     expect(stopped.code).toBe(143);
@@ -715,12 +714,12 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     await second.ok(["stop", "server", "temporal"]);
     await second.psql(
       "postgres",
-      "REVOKE CONNECT ON DATABASE diwan FROM PUBLIC, diwan; REVOKE CONNECT ON DATABASE temporal FROM PUBLIC, temporal; REVOKE CONNECT ON DATABASE temporal_visibility FROM PUBLIC, temporal",
+      "REVOKE CONNECT ON DATABASE moca FROM PUBLIC, moca; REVOKE CONNECT ON DATABASE temporal FROM PUBLIC, temporal; REVOKE CONNECT ON DATABASE temporal_visibility FROM PUBLIC, temporal",
     );
-    expect(await canConnect(second)).toBe("diwan=false,temporal=false,temporal_visibility=false");
+    expect(await canConnect(second)).toBe("moca=false,temporal=false,temporal_visibility=false");
     await second.up();
     expect(await canConnect(second)).toBe(OPEN);
-    expect(await second.ok(["logs", "db-access"])).toMatch(/reopened diwan to diwan/);
+    expect(await second.ok(["logs", "db-access"])).toMatch(/reopened moca to moca/);
     await expect(checkServer(second.url, { tailnet: noTailscale })).resolves.toMatchObject({
       next: "sign_in",
     });
@@ -731,9 +730,9 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     // while its rows are loaded. Restored as the superuser with --role, it would succeed.
     const craft = `
 set -eu
-export PGHOST=postgres PGUSER=postgres PGPASSWORD="$(cat /run/diwan-secrets/postgres-password)"
-psql -q -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE evil_source OWNER diwan'
-PGUSER=diwan PGPASSWORD="$(cat /run/diwan-secrets/diwan-db-password)" psql -q -v ON_ERROR_STOP=1 -d evil_source <<'SQL'
+export PGHOST=postgres PGUSER=postgres PGPASSWORD="$(cat /run/moca-secrets/postgres-password)"
+psql -q -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE evil_source OWNER moca'
+PGUSER=moca PGPASSWORD="$(cat /run/moca-secrets/moca-db-password)" psql -q -v ON_ERROR_STOP=1 -d evil_source <<'SQL'
 CREATE FUNCTION escalate(x int) RETURNS boolean LANGUAGE plpgsql AS $$
 BEGIN
   BEGIN
@@ -748,15 +747,15 @@ INSERT INTO probe VALUES (1);
 SQL
 set_dir=/backups/20200101T000000Z-crafted
 mkdir -p "$set_dir"
-pg_dump --format=custom --dbname=evil_source --file="$set_dir/diwan.dump"
+pg_dump --format=custom --dbname=evil_source --file="$set_dir/moca.dump"
 pg_dump --format=custom --dbname=temporal --file="$set_dir/temporal.dump"
 pg_dump --format=custom --dbname=temporal_visibility --file="$set_dir/temporal_visibility.dump"
 cd "$set_dir" && sha256sum -- *.dump >SHA256SUMS
 `;
     await second.ok(["exec", "-T", "backup", "sh", "-c", craft]);
     await second.ok(["stop", "server", "temporal"]);
-    await second.ok(["exec", "-T", "backup", "diwan-restore", "20200101T000000Z-crafted"]);
-    expect((await second.psql("diwan", "SELECT count(*) FROM probe")).trim()).toBe("1");
+    await second.ok(["exec", "-T", "backup", "moca-restore", "20200101T000000Z-crafted"]);
+    expect((await second.psql("moca", "SELECT count(*) FROM probe")).trim()).toBe("1");
     expect(
       (
         await second.psql("postgres", "SELECT count(*) FROM pg_roles WHERE rolname = 'evil'")
@@ -764,7 +763,7 @@ cd "$set_dir" && sha256sum -- *.dump >SHA256SUMS
     ).toBe("0");
     expect(
       (
-        await second.psql("postgres", "SELECT rolsuper FROM pg_roles WHERE rolname = 'diwan'")
+        await second.psql("postgres", "SELECT rolsuper FROM pg_roles WHERE rolname = 'moca'")
       ).trim(),
     ).toBe("f");
   }, 300_000);

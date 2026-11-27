@@ -1,10 +1,10 @@
-import type { AutonomyMode, ScopeLevel } from "@diwan/contracts";
-import type { MessageKey } from "@diwan/i18n";
+import type { AutonomyMode, ScopeLevel } from "@repo/contracts";
+import type { MessageKey } from "@repo/i18n";
 
 import type { ChainRow, Decision } from "./decide.js";
 
 /**
- * Looks up and formats one message, as `i18n.t` from `createI18n(locale)` in @diwan/i18n does.
+ * Looks up and formats one message, as `i18n.t` from `createI18n(locale)` in @repo/i18n does.
  * Passing it in keeps `explain` synchronous and free of any language state.
  */
 export type Translate = (key: MessageKey, values?: Readonly<Record<string, string>>) => string;
@@ -59,7 +59,7 @@ function headerNote(decision: Decision, t: Translate): string {
 }
 
 /**
- * Renders a decision as `diwan config explain` prints it (docs/07 §2): the mode in force and
+ * Renders a decision as `moca config explain` prints it (docs/07 §2): the mode in force and
  * where it comes from, then one row per scope level with the value set there.
  *
  * ```

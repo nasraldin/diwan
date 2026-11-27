@@ -1,4 +1,4 @@
-import { ActionId } from "@diwan/contracts";
+import { ActionId } from "@repo/contracts";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { decide } from "./decide.js";
@@ -110,7 +110,7 @@ describe("explain (docs/07 §2)", () => {
 
   it("prints a refusal with its reason and each problem", () => {
     expect(explain(decide("cloud.bill.pay", projectContext(), []), en)).toBe(
-      "mode: off   (refused: Diwan doesn’t know the action cloud.bill.pay. Use one of the catalogued action ids.)",
+      "mode: off   (refused: Moca Studio doesn’t know the action cloud.bill.pay. Use one of the catalogued action ids.)",
     );
     expect(explain(decide("git.push", { ...projectContext(), timeZone: "+04:00" }, []), en)).toBe(
       [

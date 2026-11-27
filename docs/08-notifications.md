@@ -44,7 +44,7 @@ Group labels (the routing rows in Settings › Notifications) use the plural whe
 | `repo.drift_detected` | needs_you | {repo}: {setting} changed on {host} | Fix · Ignore |
 | `machine.offline` | update | {machine} went offline · {n} runs paused | Open Machines |
 | `assistant.basic_mode` | info | All providers cooling down — Assistant in basic mode until {time} | Open Agents |
-| `language.outdated` *(planned)* | info | {language}: {n} new strings to translate | Translate with Diwan · Open |
+| `language.outdated` *(planned)* | info | {language}: {n} new strings to translate | Translate with Moca Studio · Open |
 | `language.translated` *(planned)* | update | {language} is translated · {n} strings to review | Review |
 | `language.translation_paused` *(planned)* | needs_you | Translating {language} paused: no provider available | Open Agents · Resume |
 

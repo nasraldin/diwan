@@ -41,7 +41,7 @@ func runnerEnroll(ctx context.Context, args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("runner enroll", flag.ContinueOnError)
 	server := fs.String("server", "", "the server's URL, e.g. http://server.example.ts.net:4310")
 	token := fs.String("token", "", "the one-time enrolment token (dwe_…)")
-	homeFolder := fs.String("home", "", "the home folder (~/Diwan by default)")
+	homeFolder := fs.String("home", "", "the home folder (~/Moca Studio by default)")
 	name := fs.String("name", "", "this machine's name (its host name by default)")
 	store := fs.String("key-store", string(keystore.Keychain), "keychain, or file for a headless machine only you can sign in to")
 	if _, err := parse(fs, args, 0); err != nil {
@@ -67,7 +67,7 @@ func runnerEnroll(ctx context.Context, args []string, stdout io.Writer) error {
 // runnerStart runs the daemon until ctx ends, logging to logs.
 func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 	fs := flag.NewFlagSet("runner start", flag.ContinueOnError)
-	homeFolder := fs.String("home", "", "the home folder (~/Diwan by default)")
+	homeFolder := fs.String("home", "", "the home folder (~/Moca Studio by default)")
 	concurrency := fs.Int("max-concurrency", 0, "how many runs at once (2 by default)")
 	level := fs.String("log-level", "info", "debug, info, warn or error")
 	if _, err := parse(fs, args, 0); err != nil {

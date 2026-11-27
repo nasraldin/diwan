@@ -26,8 +26,8 @@ export class UnsupportedCodexVersionError extends Error {
   constructor(found: string | null) {
     super(
       found === null
-        ? `Diwan couldn't read the Codex CLI version on this machine. Diwan supports Codex CLI ${SUPPORTED_CODEX_VERSION}: install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`
-        : `This machine has Codex CLI ${found}, and Diwan supports ${SUPPORTED_CODEX_VERSION}. Install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
+        ? `Moca Studio couldn't read the Codex CLI version on this machine. Moca Studio supports Codex CLI ${SUPPORTED_CODEX_VERSION}: install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`
+        : `This machine has Codex CLI ${found}, and Moca Studio supports ${SUPPORTED_CODEX_VERSION}. Install it with \`npm install -g @openai/codex@${SUPPORTED_CODEX_VERSION}\`, then retry the run.`,
     );
     this.name = "UnsupportedCodexVersionError";
     this.found = found;

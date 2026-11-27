@@ -2,7 +2,7 @@
 import { runEmbedded } from "./run.js";
 
 /**
- * Entry of the embedded server process (`@diwan/server/embedded`). The desktop app starts it
+ * Entry of the embedded server process (`@repo/server/embedded`). The desktop app starts it
  * with an IPC channel and sends the options; see ./protocol.ts.
  */
 runEmbedded({

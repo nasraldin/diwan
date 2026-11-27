@@ -25,7 +25,7 @@ export const TokenCount = z.int().nonnegative();
 /** An `http` or `https` URL. Other schemes (`javascript:`, `file:`) are refused: clients render these as links. */
 export const HttpUrl = z.url({ protocol: /^https?$/, error: M.httpUrl });
 
-/** An `https` URL: a page Diwan links to as a source (docs/04 §2, AssistantMessage). */
+/** An `https` URL: a page Moca Studio links to as a source (docs/04 §2, AssistantMessage). */
 export const HttpsUrl = z.url({ protocol: /^https$/, error: M.httpsUrl });
 
 /** UI language. */

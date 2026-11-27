@@ -35,13 +35,13 @@ const (
 	textMax          = 16384
 
 	cleanupTimeout = "The agent's adapter didn't finish cleaning up in time. Check the adapter, then retry the run."
-	outboxFull     = "Diwan paused this run: the server hasn’t received its events for a while, and this machine stopped storing more. It continues from its checkpoint once the server is back."
-	outboxStopped  = "Diwan stopped this run: the server didn’t receive its events for too long, and this machine had no room to store more. Retry it from its checkpoint once the server is back."
+	outboxFull     = "Moca Studio paused this run: the server hasn’t received its events for a while, and this machine stopped storing more. It continues from its checkpoint once the server is back."
+	outboxStopped  = "Moca Studio stopped this run: the server didn’t receive its events for too long, and this machine had no room to store more. Retry it from its checkpoint once the server is back."
 	handoffMissing = "HANDOFF.md was not updated in this run, or it is missing or empty. Every run must leave an updated handoff note (docs/06 §5)."
 	restarted      = "The runner stopped while this run was going. Continue it from its last checkpoint."
 	noFinish       = "The agent stopped without reporting that it finished."
 	stoppedEarly   = "The run was stopped before its agent started."
-	usageRejected  = "The agent reported usage Diwan can’t count; it is not included in the run’s usage."
+	usageRejected  = "The agent reported usage Moca Studio can’t count; it is not included in the run’s usage."
 
 	stamp = "2006-01-02T15:04:05.000Z"
 )

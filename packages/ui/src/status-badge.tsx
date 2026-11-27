@@ -40,7 +40,7 @@ const LOOK: Record<Status, { icon: IconName; tone: string }> = {
 
 export interface StatusBadgeProps {
   status: Status;
-  /** The status's name in the UI language (`status.*` in @diwan/i18n). */
+  /** The status's name in the UI language (`status.*` in @repo/i18n). */
   label: string;
   className?: string;
 }

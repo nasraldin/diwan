@@ -1,6 +1,6 @@
 # Documentation standards
 
-> **Status:** adopted 11 November 2026 (PR #49). How Diwan's documents, diagrams and tasks are organised, which one wins when two disagree, and what their statuses mean. The quality bar for a change is in [engineering standards](engineering-standards.md).
+> **Status:** adopted 11 November 2026 (PR #49). How Moca Studio's documents, diagrams and tasks are organised, which one wins when two disagree, and what their statuses mean. The quality bar for a change is in [engineering standards](engineering-standards.md).
 
 ## 1. Where each kind of truth lives
 
@@ -8,11 +8,11 @@ Every fact has one home. Other documents link to it; they do not restate it with
 
 | Kind | Home | Answers |
 |---|---|---|
-| Vision and principles | [01](../01-vision-and-principles.md) | Why Diwan exists; P1–P10 |
+| Vision and principles | [01](../01-vision-and-principles.md) | Why Moca Studio exists; P1–P10 |
 | Product requirements | [02](../02-product-requirements.md) (FR, US), [23](../23-editions-and-commercial-boundary.md) for the edition of each feature | What the product must do, and for whom |
 | Architecture decisions | [ADRs](../adr/README.md) | Why a structural choice was made, and its status |
 | Architecture and domain | [03](../03-architecture.md), [04](../04-domain-model.md), [14](../14-security-and-privacy.md), and the [diagrams](../architecture/README.md) | How the system is built: components, entities, states, trust boundaries |
-| Feature specifications | [05](../05-agentic-scrumban.md)–[09](../09-skills-and-plugins.md), [17](../17-first-run-and-project-lifecycle.md), [18](../18-diwan-assistant.md), [21](../21-languages-and-text.md), [22](../22-diwan-notch.md), [`platform/`](../platform/), [`screens/`](../screens/README.md) | How one feature behaves |
+| Feature specifications | [05](../05-agentic-scrumban.md)–[09](../09-skills-and-plugins.md), [17](../17-first-run-and-project-lifecycle.md), [18](../18-assistant.md), [21](../21-languages-and-text.md), [22](../22-notch.md), [`platform/`](../platform/), [`screens/`](../screens/README.md) | How one feature behaves |
 | Implementation plans | [`superpowers/plans/`](../superpowers/plans/) | How a feature is built, task by task |
 | Tasks and status | [15](../15-roadmap-and-tasks.md) | What is planned, in what order, and what exists today |
 | Engineering standards | this folder, [16](../16-conventions.md), [13](../13-tech-stack.md), [19](../19-voice-and-copy.md) | How people and agents work |

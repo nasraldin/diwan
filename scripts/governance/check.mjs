@@ -50,7 +50,7 @@ const ADAPTERS = [
   "CLAUDE.md",
   "GEMINI.md",
   ".github/copilot-instructions.md",
-  ".cursor/rules/diwan.mdc",
+  ".cursor/rules/project.mdc",
 ];
 if (!existsSync(join(root, "AGENTS.md"))) report("AGENTS.md", "is missing");
 // Codex reads AGENTS.md directly, stops adding instructions at 32 KiB, and reads an

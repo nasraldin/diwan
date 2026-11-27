@@ -1,4 +1,4 @@
-import type { LimitEstimate } from "@diwan/contracts";
+import type { LimitEstimate } from "@repo/contracts";
 import { describe, expect, it } from "vitest";
 
 import {

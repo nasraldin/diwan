@@ -6,7 +6,7 @@
 
 ## Purpose
 
-People ask when something will be done. Diwan has the history to answer honestly: how long work of each kind has actually taken, and how much the owner's accounts and machines can do. This gives a forecast as a range, and says when there is too little history to give one.
+People ask when something will be done. Moca Studio has the history to answer honestly: how long work of each kind has actually taken, and how much the owner's accounts and machines can do. This gives a forecast as a range, and says when there is too little history to give one.
 
 ## What exists today
 
@@ -22,7 +22,7 @@ People ask when something will be done. Diwan has the history to answer honestly
 - **A forecast is a range.** For a set of work (a sprint, an epic, a release): the dates by which it is done in half, most and nearly all of a large number of replays of past throughput. It is shown as a range with those three points, never as one date.
 - **Not enough history** (fewer than a minimum number of finished items of that kind) shows no forecast and says how many more are needed.
 - **Capacity.** What limits throughput today: account limits and their reset times, machines and how many runs each takes, work waiting for a person. The forecast states which limit it assumed.
-- **Sizes are learned.** Diwan suggests a size for a new item from similar finished work; the person decides.
+- **Sizes are learned.** Moca Studio suggests a size for a new item from similar finished work; the person decides.
 - **Counted, not predicted by a model.** The method is fixed and documented, so the same history gives the same forecast.
 - A forecast is information. It changes no plan, priority or deadline by itself.
 

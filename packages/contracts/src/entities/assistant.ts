@@ -61,7 +61,7 @@ export type AssistantCard = z.infer<typeof AssistantCard>;
 
 /**
  * Where an answer came from (docs/18 §6: tasks, runs, files), shown as chips. A typed
- * reference, never free text, so clients only ever link to Diwan objects or https pages.
+ * reference, never free text, so clients only ever link to Moca Studio objects or https pages.
  */
 export const AssistantSource = publish(
   z.discriminatedUnion("kind", [

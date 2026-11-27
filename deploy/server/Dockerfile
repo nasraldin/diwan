@@ -1,4 +1,4 @@
-# The Diwan API for Docker Compose: the Go node (DIW-974). Build from the repository root:
+# The Moca Studio API for Docker Compose: the Go node (DIW-974). Build from the repository root:
 #   docker build -f deploy/server/Dockerfile .
 # deploy/docker-compose.yaml builds it for you.
 
@@ -18,15 +18,15 @@ RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-s -w -X main.versi
 FROM ${RUNTIME_IMAGE} AS runtime
 # uid 10001 is the owner deploy/secrets/secrets.sh gives the server's files. The name is not
 # what those files are checked against; the uid is.
-RUN groupadd --system --gid 10001 diwan \
-  && useradd --system --uid 10001 --gid diwan --no-create-home --home-dir /nonexistent \
-     --shell /usr/sbin/nologin diwan
+RUN groupadd --system --gid 10001 moca \
+  && useradd --system --uid 10001 --gid moca --no-create-home --home-dir /nonexistent \
+     --shell /usr/sbin/nologin moca
 COPY --from=build --chown=root:root --chmod=0555 /out/appnode /usr/local/bin/appnode
-COPY --chown=root:root --chmod=0555 deploy/server/entrypoint.sh /usr/local/bin/diwan-server
-USER diwan:diwan
+COPY --chown=root:root --chmod=0555 deploy/server/entrypoint.sh /usr/local/bin/moca-server
+USER moca:moca
 EXPOSE 4310
 # GET /v1/health is 200 only when the database is reachable and fully migrated.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
   CMD ["/usr/local/bin/appnode", "healthcheck"]
-ENTRYPOINT ["/usr/local/bin/diwan-server"]
+ENTRYPOINT ["/usr/local/bin/moca-server"]
 CMD ["serve"]

@@ -1,6 +1,6 @@
 # 05 · Agentic Scrumban workflow
 
-Diwan's way of working combines:
+Moca Studio's way of working combines:
 
 - **Kanban** — continuous flow, visible columns, WIP limits;
 - **Scrum** — periodic planning, prioritisation and retrospectives, *without* mandatory sprints;

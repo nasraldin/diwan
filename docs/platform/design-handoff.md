@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Interfaces are designed before they are built, and what gets built drifts from the design. Diwan connects the two: a design frame is attached to the work that builds it, and the built screen is compared with its frame as evidence.
+Interfaces are designed before they are built, and what gets built drifts from the design. Moca Studio connects the two: a design frame is attached to the work that builds it, and the built screen is compared with its frame as evidence.
 
 ## What exists today
 

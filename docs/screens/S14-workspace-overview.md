@@ -5,14 +5,14 @@
 ## Layout — setup state (desktop)
 
 ```
-Sidebar (workspace selected) │ Header: "Good afternoon, Nasr. Let's get Home ready."   [Ask Diwan ✦]
+Sidebar (workspace selected) │ Header: "Good afternoon, Nasr. Let's get Home ready."   [Ask Moca Studio ✦]
                              │ Progress: ▓▓░░░░ 2 of 6 · "About 10 minutes left"
-                             │ ┌ C1 This machine ✓ ─ Claude Code ✓ Codex ✓ Git ✓ · ~/Diwan [Change] ┐
+                             │ ┌ C1 This machine ✓ ─ Claude Code ✓ Codex ✓ Git ✓ · ~/Moca Studio [Change] ┐
                              │ ├ C2 Machines ─ This Mac ✓ · [+ Add machine]                          ┤
                              │ ├ C3 Agent accounts ─ [+ Add account]          (expanded, active)      ┤
                              │ ├ C4 Code hosts ─ [GitHub] [GitLab] [Local only]                     ┤
                              │ ├ C5 First project ─ locked: "Connect a code host first"             ┤
-                             │ └ C6 Take Diwan with you (optional) ─ [Pair iPhone] [Telegram]       ┘
+                             │ └ C6 Take Moca Studio with you (optional) ─ [Pair iPhone] [Telegram]       ┘
                              │ Right column: "What is a workspace?" help card · folder layout preview
                              └ Assistant panel (slides in after C1 when an agent is usable)
 ```
@@ -30,7 +30,7 @@ Row: status icon (pending / active / done ✓ / skipped / locked 🔒) · title 
 | C6 | QR for iPhone pairing; Telegram link button |
 
 ## Assistant moment
-After C1 completes with a signed-in agent: toast + panel slides in (S16) with greeting *"Hi Nasr, I'm your Diwan Assistant. Keep using the checklist, or just tell me what you want."* and 3 suggestion chips: "Create a project for me", "What does Balanced mean?", "Connect GitHub".
+After C1 completes with a signed-in agent: toast + panel slides in (S16) with greeting *"Hi Nasr, I'm your Moca Studio Assistant. Keep using the checklist, or just tell me what you want."* and 3 suggestion chips: "Create a project for me", "What does Balanced mean?", "Connect GitHub".
 If no agent: a small card "Connect an agent account (C3) and I'll be able to help."
 
 ## Layout — dashboard state (after setup)
@@ -49,11 +49,11 @@ Design (Figma — iOS & iPadOS › 12 · iPad · First run & overview), section 
 Mirrored; paths, commands and tokens LTR in code blocks.
 
 ## Design (Figma — Desktop App › 00b · Workspace overview (S14))
-Built from the published library in the app shell: a glass sidebar (workspace switcher, navigation, projects, machines), a toolbar (breadcrumb, ⌘K search, Pause all, Ask Diwan), opaque content and an optional trailing panel. Every row ships in **EN·Light · EN·Dark · AR·Light · AR·Dark**.
+Built from the published library in the app shell: a glass sidebar (workspace switcher, navigation, projects, machines), a toolbar (breadcrumb, ⌘K search, Pause all, Ask Moca Studio), opaque content and an optional trailing panel. Every row ships in **EN·Light · EN·Dark · AR·Light · AR·Dark**.
 
 | Section | Node | Rows |
 |---|---|---|
-| Setup checklist | `66:2718` | C1 This machine (tool scan + Diwan folder) · C1 done → Assistant joins (C2 Machines, toast, Assistant panel with suggestions) |
+| Setup checklist | `66:2718` | C1 This machine (tool scan + Moca Studio folder) · C1 done → Assistant joins (C2 Machines, toast, Assistant panel with suggestions) |
 | Setup states | `67:1882` | C2 Add machine (install command + one-time code) · C2 code expired · C2 machine offline · C3 Agent accounts · C4 Code hosts · C4 host connection error · C5 First project unlocked · Locked item with tooltip |
 | Dashboard | `69:9127` | After setup (Needs you → Running now → Since you last looked → Projects → Machines & accounts) · Nothing needs you (calm) |
 

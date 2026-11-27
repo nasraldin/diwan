@@ -48,7 +48,7 @@ const ownerFields = {
 };
 
 /**
- * The single owner of a Diwan server, as the server stores it. Holds secret material:
+ * The single owner of a Moca Studio server, as the server stores it. Holds secret material:
  * never send it to a client; use {@link Owner}.
  */
 export const OwnerRecord = z.object({

@@ -13,7 +13,7 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * `https://app.<rpId>` must be accepted for the RP ID and refused for any other: a
  * `SecurityError` means Chromium refused the origin/RP ID pair; anything else means it got past
  * that check (an unsigned build has no platform authenticator, so the request then ends with
- * `NotAllowedError`). The refusal of a custom-scheme origin (`diwan://`) and of the RP ID
+ * `NotAllowedError`). The refusal of a custom-scheme origin (`moca://`) and of the RP ID
  * `localhost` from `https://app.localhost` was a manual spike (HANDOFF), not this test.
  */
 // Linux runs the suites too (DIW-889); Windows waits for DIW-890.
@@ -35,14 +35,14 @@ describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
       args: [APP_DIR],
       env: {
         ...process.env,
-        DIWAN_DATA_DIR: await emptyAppDataDir(),
-        DIWAN_RP_ID: "diwan.localhost",
+        APP_DATA_DIR: await emptyAppDataDir(),
+        APP_RP_ID: "moca.localhost",
       },
       timeout: 60_000,
     });
     const page = await app.firstWindow();
     await page.waitForLoadState("domcontentloaded");
-    expect(page.url()).toBe("https://app.diwan.localhost/index.html");
+    expect(page.url()).toBe("https://app.moca.localhost/index.html");
     const attempt = (rpId: string) =>
       page.evaluate(async (id) => {
         const scope = globalThis as unknown as {
@@ -65,8 +65,8 @@ describe.skipIf(!supported)("WebAuthn on the page origin (S3)", () => {
       }, rpId);
     expect(await attempt("localhost")).toBe("SecurityError");
     expect(await attempt("example.com")).toBe("SecurityError");
-    expect(await attempt("other.diwan.localhost")).toBe("SecurityError");
-    const own = await attempt("diwan.localhost");
+    expect(await attempt("other.moca.localhost")).toBe("SecurityError");
+    const own = await attempt("moca.localhost");
     expect(own).not.toBe("SecurityError");
     expect(["NotAllowedError", "AbortError", "TimeoutError"]).toContain(own);
   }, 120_000);

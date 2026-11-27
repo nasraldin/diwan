@@ -217,7 +217,7 @@ func (m *Manager) recordList(run *active, items []failure, warn bool) {
 }
 
 func logFailed(run *active, err error) string {
-	return fmt.Sprintf("Diwan can’t write this run's log at %s (%s). Free up space or fix the folder's permissions, then retry the run.", run.log.path, errCode(err))
+	return fmt.Sprintf("Moca Studio can’t write this run's log at %s (%s). Free up space or fix the folder's permissions, then retry the run.", run.log.path, errCode(err))
 }
 
 func errCode(err error) string {

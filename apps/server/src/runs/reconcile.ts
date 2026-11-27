@@ -1,4 +1,4 @@
-import { ENDED_RUN_STATES } from "@diwan/contracts";
+import { ENDED_RUN_STATES } from "@repo/contracts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import type { Executor } from "../db/client.js";
@@ -63,7 +63,7 @@ export async function endedButRunning(
 }
 
 /**
- * A machine was removed from Diwan: its runs that are still going can never report again, so
+ * A machine was removed from Moca Studio: its runs that are still going can never report again, so
  * they become paused (`machine_revoked`) and can be stopped here.
  */
 export async function pauseRevokedRuns(

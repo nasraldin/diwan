@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isAbsolute, relative } from "node:path";
 
-import type { RunUsageDelta } from "@diwan/contracts";
+import type { RunUsageDelta } from "@repo/contracts";
 
 import type { AdapterEvent } from "../adapter.js";
 import {
@@ -50,7 +50,7 @@ export type Effect =
 
 /** The reason Claude gets for a permission prompt the adapter refuses (fail closed, P3). */
 export const PERMISSION_DENIED_MESSAGE =
-  "Diwan runs this task unattended and doesn't allow this action here. Don't retry it or work around it: finish what you can with the tools you are allowed, and note in HANDOFF.md what you needed and why.";
+  "Moca Studio runs this task unattended and doesn't allow this action here. Don't retry it or work around it: finish what you can with the tools you are allowed, and note in HANDOFF.md what you needed and why.";
 
 interface Totals {
   inputTokens: number;
@@ -62,7 +62,7 @@ interface Totals {
 const ZERO: Totals = { inputTokens: 0, outputTokens: 0, cacheTokens: 0, costUsd: 0 };
 
 /**
- * Turns Claude Code's stream-json messages into Diwan's normalised run events (docs/03 §2.5),
+ * Turns Claude Code's stream-json messages into Moca Studio's normalised run events (docs/03 §2.5),
  * for one run. Pure bookkeeping: it never writes to the process; the adapter acts on the
  * {@link Effect}s it returns.
  */
@@ -227,7 +227,7 @@ export class ClaudeTranslator {
           kind: "turnEnded",
           failure: {
             message:
-              "Claude Code ended its turn with a result Diwan couldn’t read. The run log has the full output.",
+              "Claude Code ended its turn with a result Moca Studio couldn’t read. The run log has the full output.",
             retryable: true,
           },
         },

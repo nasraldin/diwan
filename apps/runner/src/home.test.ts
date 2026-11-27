@@ -28,21 +28,21 @@ async function setup() {
 }
 
 describe("HomeFolder (FR-54)", () => {
-  it("creates the Diwan folder layout, private to the user", async () => {
-    const root = await mkdtemp(join(tmpdir(), "diwan-home-"));
+  it("creates the Moca Studio folder layout, private to the user", async () => {
+    const root = await mkdtemp(join(tmpdir(), "moca-home-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
-    const home = await HomeFolder.open(join(root, "Diwan"));
+    const home = await HomeFolder.open(join(root, "Moca Studio"));
     expect((await readdir(home.internal)).sort()).toEqual(["cache", "logs", "outbox", "worktrees"]);
     expect((await stat(home.internal)).mode & 0o777).toBe(0o700);
     // Opening again reuses it.
-    await HomeFolder.open(join(root, "Diwan"));
+    await HomeFolder.open(join(root, "Moca Studio"));
   });
 
   it("refuses a path that is a file", async () => {
-    const root = await mkdtemp(join(tmpdir(), "diwan-home-"));
+    const root = await mkdtemp(join(tmpdir(), "moca-home-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
-    await writeFile(join(root, "Diwan"), "");
-    await expect(HomeFolder.open(join(root, "Diwan"))).rejects.toThrow(/not a folder/);
+    await writeFile(join(root, "Moca Studio"), "");
+    await expect(HomeFolder.open(join(root, "Moca Studio"))).rejects.toThrow(/not a folder/);
   });
 
   it("keeps machine.json without secrets, written atomically", async () => {
@@ -61,16 +61,16 @@ describe("HomeFolder (FR-54)", () => {
     expect(await home.readMachine()).toEqual(machine);
   });
 
-  it("makes each task a worktree under .diwan/worktrees and never touches the main copy", async () => {
+  it("makes each task a worktree under .moca/worktrees and never touches the main copy", async () => {
     const { home, mainClone } = await setup();
     const headBefore = git(mainClone, "rev-parse", "HEAD");
     const spec = runSpec();
     const worktree = await home.prepareWorktree(spec);
     expect(worktree.path).toBe(
-      join(home.root, ".diwan", "worktrees", "ajrly", "AJR-142-refund-rules"),
+      join(home.root, ".moca", "worktrees", "ajrly", "AJR-142-refund-rules"),
     );
-    expect(worktree.branch).toBe("diwan/AJR-142-refund-rules");
-    expect(git(worktree.path, "branch", "--show-current")).toBe("diwan/AJR-142-refund-rules");
+    expect(worktree.branch).toBe("moca/AJR-142-refund-rules");
+    expect(git(worktree.path, "branch", "--show-current")).toBe("moca/AJR-142-refund-rules");
 
     // An agent works in the sandbox …
     await writeFile(join(worktree.path, "refund.ts"), "export {};\n");
@@ -89,9 +89,9 @@ describe("HomeFolder (FR-54)", () => {
 
   it("continues an existing task branch whose sandbox was removed", async () => {
     const { home, mainClone } = await setup();
-    git(mainClone, "branch", "diwan/AJR-142-refund-rules");
+    git(mainClone, "branch", "moca/AJR-142-refund-rules");
     const worktree = await home.prepareWorktree(runSpec());
-    expect(git(worktree.path, "branch", "--show-current")).toBe("diwan/AJR-142-refund-rules");
+    expect(git(worktree.path, "branch", "--show-current")).toBe("moca/AJR-142-refund-rules");
   });
 
   it("explains a missing main copy or base branch", async () => {
@@ -131,7 +131,7 @@ describe("HomeFolder (FR-54)", () => {
     expect(git(mainClone, "status", "--porcelain")).toBe("");
   });
 
-  it("R4: refuses a symlinked .diwan/worktrees too", async () => {
+  it("R4: refuses a symlinked .moca/worktrees too", async () => {
     const { home, mainClone } = await setup();
     const elsewhere = join(home.root, "elsewhere");
     await mkdir(elsewhere);
@@ -144,7 +144,7 @@ describe("HomeFolder (FR-54)", () => {
 
   describe("a run on a local folder", () => {
     async function localRepo(): Promise<string> {
-      const root = await mkdtemp(join(tmpdir(), "diwan-local-"));
+      const root = await mkdtemp(join(tmpdir(), "moca-local-"));
       cleanups.push(() => rm(root, { recursive: true, force: true }));
       const folder = join(root, "my project");
       await mkdir(folder);
@@ -165,13 +165,13 @@ describe("HomeFolder (FR-54)", () => {
       expect(worktree.mainClone).toBe(await realpathOf(folder));
       expect(worktree.path).toBe(join(home.worktrees, "my-project", "AJR-142-refund-rules"));
       expect(git(worktree.path, "rev-parse", "--abbrev-ref", "HEAD")).toBe(
-        "diwan/AJR-142-refund-rules",
+        "moca/AJR-142-refund-rules",
       );
       expect(git(folder, "rev-parse", "HEAD")).toBe(headBefore);
       expect(git(folder, "status", "--porcelain")).toBe("");
     });
 
-    it("refuses a folder that is missing, not a repository's top, or inside .diwan", async () => {
+    it("refuses a folder that is missing, not a repository's top, or inside .moca", async () => {
       const { home } = await setup();
       const folder = await localRepo();
       await mkdir(join(folder, "sub"));
@@ -179,34 +179,34 @@ describe("HomeFolder (FR-54)", () => {
         home.prepareWorktree(runSpec({ workspace: "local", project: "p", folder: path }));
       await expect(attempt(join(folder, "nope"))).rejects.toThrow(WorktreeError);
       await expect(attempt(join(folder, "sub"))).rejects.toThrow(/top folder of a git repository/);
-      await expect(attempt(home.worktrees)).rejects.toThrow(/inside Diwan/);
-      const plain = await mkdtemp(join(tmpdir(), "diwan-plain-"));
+      await expect(attempt(home.worktrees)).rejects.toThrow(/inside Moca Studio/);
+      const plain = await mkdtemp(join(tmpdir(), "moca-plain-"));
       cleanups.push(() => rm(plain, { recursive: true, force: true }));
       await expect(attempt(plain)).rejects.toThrow(/git repository/);
     });
 
-    it("treats a folder named ..x inside .diwan as inside (path semantics, not a prefix)", async () => {
+    it("treats a folder named ..x inside .moca as inside (path semantics, not a prefix)", async () => {
       const { home } = await setup();
       const sneaky = join(home.internal, "..x");
       await mkdir(sneaky);
       git(sneaky, "init", "--quiet");
       await expect(
         home.prepareWorktree(runSpec({ workspace: "local", project: "p", folder: sneaky })),
-      ).rejects.toThrow(/inside Diwan/);
+      ).rejects.toThrow(/inside Moca Studio/);
     });
 
     it("refuses a new run whose branch already exists instead of continuing it", async () => {
       const { home } = await setup();
       const folder = await localRepo();
       // An earlier run with the same key (the server's data was reset since).
-      git(folder, "branch", "diwan/AJR-142-refund-rules");
+      git(folder, "branch", "moca/AJR-142-refund-rules");
       const spec = runSpec({ workspace: "local", project: "p", folder, baseBranch: "HEAD" });
       await expect(home.prepareWorktree({ ...spec, newBranch: true })).rejects.toThrow(
         BranchExistsError,
       );
       // A continuation of the task still picks its branch up.
       const worktree = await home.prepareWorktree(spec);
-      expect(git(worktree.path, "branch", "--show-current")).toBe("diwan/AJR-142-refund-rules");
+      expect(git(worktree.path, "branch", "--show-current")).toBe("moca/AJR-142-refund-rules");
       // And a new run never reuses the sandbox either.
       await expect(home.prepareWorktree({ ...spec, newBranch: true })).rejects.toThrow(
         BranchExistsError,

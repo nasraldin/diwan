@@ -633,7 +633,7 @@ describe("warnings (never block)", () => {
   describe("glossaryTerm", () => {
     it("the English source uses a glossary term and the translation does not", () => {
       // “Sign in again on this device.”: Arabic must use «جهاز متصل», the glossary’s Device.
-      const text = "تعذّر على ديوان قراءة مفتاح هذه الآلة. سجّل الدخول من جديد عليها.";
+      const text = "تعذّر على موكا استوديو قراءة مفتاح هذه الآلة. سجّل الدخول من جديد عليها.";
       expect(check("ar", "validation.deviceKey", text).warnings).toEqual([
         {
           key: "validation.deviceKey",
@@ -718,15 +718,15 @@ describe("warnings (never block)", () => {
           params: { run: "09:30." },
         },
       ]);
-      expect(codes(check("he", "nav.home", "בית Diwan")).warnings).toEqual(["unisolatedRun"]);
-      expect(codes(check("fa", "nav.home", "خانه Diwan")).warnings).toEqual(["unisolatedRun"]);
+      expect(codes(check("he", "nav.home", "בית Moca")).warnings).toEqual(["unisolatedRun"]);
+      expect(codes(check("fa", "nav.home", "خانه Moca")).warnings).toEqual(["unisolatedRun"]);
     });
 
     it("accepts isolated runs, numbers, punctuation and placeholders", () => {
       expect(
         check("ar", "validation.clockTime", ar["validation.clockTime"] ?? "").warnings,
       ).toEqual([]);
-      expect(check("he", "nav.home", `בית ${LRI}Diwan${PDI} 24`).warnings).toEqual([]);
+      expect(check("he", "nav.home", `בית ${LRI}Moca Studio${PDI} 24`).warnings).toEqual([]);
       expect(
         check("ar", "notification.auth.new_device.title", `تسجيل دخول جديد من ${FSI}{device}${PDI}`)
           .warnings,

@@ -80,7 +80,7 @@ public nonisolated struct App_Domain_V1_Runner: Sendable {
 
   public var os: String = String()
 
-  /// Default ~/Diwan
+  /// Default ~/Moca Studio
   public var homeFolder: String = String()
 
   public var tools: [App_Domain_V1_RunnerTool] = []

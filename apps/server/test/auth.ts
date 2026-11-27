@@ -7,7 +7,7 @@ import {
   type Platform,
   type SessionRecord,
   type TokenPair,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 import { deriveRecoveryCodeKey, hashRecoveryCode } from "../src/auth/recovery-codes.js";
 import { hashToken, newToken } from "../src/auth/tokens.js";

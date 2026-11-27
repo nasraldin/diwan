@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { createLogger } from "@diwan/server/logger";
+import { createLogger } from "@repo/server/logger";
 import type { Logger } from "pino";
 
 import type { Runtime } from "./guarded.js";
@@ -19,12 +19,12 @@ import { TemporalComponent } from "./temporal.js";
 export type ControlPlaneLogLevel = "fatal" | "error" | "warn" | "info" | "debug" | "trace";
 
 export interface EmbeddedControlPlaneOptions {
-  /** The app's data folder (`~/Library/Application Support/Diwan`). */
+  /** The app's data folder (`~/Library/Application Support/Moca Studio`). */
   dataDir: string;
   runtime: Runtime;
   /** The pinned Temporal CLI. */
   temporalPath: string;
-  /** `@diwan/server/embedded`. */
+  /** `@repo/server/embedded`. */
   embeddedEntry: string;
   /** Keychain protection for the server secret key. */
   keyProtector: KeyProtector;
@@ -77,7 +77,7 @@ export class EmbeddedControlPlane {
       // Reported by prepare() as data_dir_unwritable; until then, log to stderr.
     }
     this.logFile = logFile;
-    this.logger = createLogger(level, logFile ?? process.stderr, "diwan-desktop");
+    this.logger = createLogger(level, logFile ?? process.stderr, "moca-desktop");
     const state = new ControlPlaneState(this.layout.stateFile);
     const postgres = new PostgresComponent({
       layout: this.layout,

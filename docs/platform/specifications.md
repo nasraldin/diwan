@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Everything an agent builds is only as good as what it was asked to build. Today Diwan has work items with acceptance criteria, and a planner that breaks a feature down, but nowhere to write the feature itself, review it and keep it true. This adds specifications as first-class documents: written with the Assistant, approved by a person, versioned, and tied to the work that implements them.
+Everything an agent builds is only as good as what it was asked to build. Today Moca Studio has work items with acceptance criteria, and a planner that breaks a feature down, but nowhere to write the feature itself, review it and keep it true. This adds specifications as first-class documents: written with the Assistant, approved by a person, versioned, and tied to the work that implements them.
 
 ## What exists today
 
@@ -21,11 +21,11 @@ Everything an agent builds is only as good as what it was asked to build. Today 
 
 ### Where a specification lives
 
-In the project's own repository, as Markdown, in a folder the project chooses. Git is already where Diwan keeps the truth about code, so a specification is versioned, reviewed and branched the same way, and stays readable without Diwan. Diwan indexes it; it does not own it.
+In the project's own repository, as Markdown, in a folder the project chooses. Git is already where Moca Studio keeps the truth about code, so a specification is versioned, reviewed and branched the same way, and stays readable without Moca Studio. Moca Studio indexes it; it does not own it.
 
-### What Diwan adds
+### What Moca Studio adds
 
-- **Structure it can read.** A specification has a status, and requirements with stable ids, each with acceptance criteria. Diwan reads them from headings and lists by a documented convention; it does not need a special format.
+- **Structure it can read.** A specification has a status, and requirements with stable ids, each with acceptance criteria. Moca Studio reads them from headings and lists by a documented convention; it does not need a special format.
 - **Writing with the Assistant.** The owner describes what they want; the Assistant drafts and asks about what it does not know. An unknown is written as an open question, never as an invented requirement. The draft is a change request like any other.
 - **Review and approval.** A specification is Proposed until a person approves it. Only approved requirements can become work that agents may start.
 - **From specification to work.** The planner proposes work items from an approved specification; each item links the requirements it implements, and its acceptance criteria come from them. The owner accepts the proposal as today.
@@ -35,7 +35,7 @@ In the project's own repository, as Markdown, in a folder the project chooses. G
 ### Rules
 
 - A specification is evidence for agents, not an instruction that overrides policy.
-- Statuses are the ones Diwan's own documents use: Proposed, Approved, Implemented, Verified, Superseded.
+- Statuses are the ones Moca Studio's own documents use: Proposed, Approved, Implemented, Verified, Superseded.
 - Nothing is marked Implemented or Verified by a model's statement: Implemented needs merged work linked to it, Verified needs passing evidence.
 
 ## Domain and contracts
@@ -79,7 +79,7 @@ flowchart LR
 
 | Failure | Behaviour |
 |---|---|
-| A specification does not follow the convention | Diwan lists what it could not read and indexes the rest; it never guesses a requirement |
+| A specification does not follow the convention | Moca Studio lists what it could not read and indexes the rest; it never guesses a requirement |
 | A requirement id is removed | Linked work is flagged; the link is kept with the last known text |
 | Two requirements share an id | Both are refused until fixed |
 
@@ -89,7 +89,7 @@ flowchart LR
 - Changing an approved requirement flags its work items and removes their Ready state.
 - Coverage shows a requirement with no test.
 - A model saying a requirement is done changes nothing without linked evidence.
-- The specification is readable and complete in the repository with Diwan absent.
+- The specification is readable and complete in the repository with Moca Studio absent.
 
 ## Open decisions
 

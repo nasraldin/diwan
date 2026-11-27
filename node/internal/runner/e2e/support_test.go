@@ -315,6 +315,6 @@ func (m machine) startDaemon(t *testing.T, a *agent) *runner.Daemon {
 	return d
 }
 
-func (m machine) outbox() string { return filepath.Join(m.home, ".diwan", "outbox") }
+func (m machine) outbox() string { return filepath.Join(m.home, ".moca", "outbox") }
 
 func online(d *runner.Daemon) bool { return d.State() == connection.StateOnline }

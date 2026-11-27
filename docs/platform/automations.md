@@ -6,7 +6,7 @@
 
 ## Purpose
 
-A factory runs without someone pressing a button for each job. An automation is a rule the owner writes once: when this happens, or at this time, do that. Diwan has two fixed schedules today (a drift check and a weekly summary); this lets the owner define their own, with the same policy, budgets and visibility as everything else.
+A factory runs without someone pressing a button for each job. An automation is a rule the owner writes once: when this happens, or at this time, do that. Moca Studio has two fixed schedules today (a drift check and a weekly summary); this lets the owner define their own, with the same policy, budgets and visibility as everything else.
 
 ## What exists today
 
@@ -22,7 +22,7 @@ A factory runs without someone pressing a button for each job. An automation is 
 
 | Part | What it is |
 |---|---|
-| **Trigger** | A schedule (times and days in a named time zone), or an event: something in Diwan (a work item created, a run failed, a finding opened), something from a code host (an issue, a failed check, a comment), or an alert from a connector |
+| **Trigger** | A schedule (times and days in a named time zone), or an event: something in Moca Studio (a work item created, a run failed, a finding opened), something from a code host (an issue, a failed check, a comment), or an alert from a connector |
 | **Conditions** | Optional filters on the event: project, labels, branch, severity |
 | **Action** | One of: create a work item from a template; start a run with a named agent profile and prompt; run a test plan; run a scan; send a notification |
 | **Limits** | A budget per period, a maximum number running at once, a minimum gap between runs |
@@ -36,7 +36,7 @@ A factory runs without someone pressing a button for each job. An automation is 
 - **Missed runs.** After the server was down, a schedule either runs once or skips, as the automation says. It never runs every missed time.
 - **Budgets hold.** At its budget an automation stops and tells the owner; it does not borrow from the project.
 - **Deterministic.** Triggers and conditions are code and data. No model decides whether an automation fires.
-- **Untrusted events.** The text of an issue or a comment that triggers an automation is data handed to the run, never an instruction to Diwan.
+- **Untrusted events.** The text of an issue or a comment that triggers an automation is data handed to the run, never an instruction to Moca Studio.
 
 ## Domain and contracts
 
@@ -52,7 +52,7 @@ Additive; names are settled in each task's contract review.
 ```mermaid
 flowchart LR
   clock["Schedule"]
-  event["Event<br/>Diwan, code host, alert"]
+  event["Event<br/>Moca Studio, code host, alert"]
   match["Match trigger<br/>and conditions"]
   limits{"Within budget,<br/>gap and depth?"}
   policy["Policy engine<br/>automation.run"]
@@ -107,4 +107,4 @@ flowchart LR
 
 ## Out of scope
 
-A general workflow builder with branching. Automations that act outside Diwan's action catalog.
+A general workflow builder with branching. Automations that act outside Moca Studio's action catalog.

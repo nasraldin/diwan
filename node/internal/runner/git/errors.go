@@ -22,7 +22,7 @@ type UntrustedSandboxError struct {
 func untrusted(path, reason string) *UntrustedSandboxError {
 	return &UntrustedSandboxError{
 		WorktreeError: WorktreeError{Message: fmt.Sprintf(
-			"Diwan won’t run Git in the sandbox at %s: %s. Delete that folder and start the task again. Its branch and commits are kept.", path, reason)},
+			"Moca Studio won’t run Git in the sandbox at %s: %s. Delete that folder and start the task again. Its branch and commits are kept.", path, reason)},
 		Path: path,
 	}
 }
@@ -46,7 +46,7 @@ func newFilterError(path, filter string, others int) *FilterError {
 	}
 	return &FilterError{
 		WorktreeError: WorktreeError{Message: fmt.Sprintf(
-			"Diwan didn’t save a checkpoint: %s%s uses the Git filter “%s”, and the runner doesn’t run Git filters. Commit these changes during the run instead.", path, more, filter)},
+			"Moca Studio didn’t save a checkpoint: %s%s uses the Git filter “%s”, and the runner doesn’t run Git filters. Commit these changes during the run instead.", path, more, filter)},
 		Path: path, Filter: filter, Others: others,
 	}
 }
@@ -65,7 +65,7 @@ type SettingsChangedError struct {
 func settingsChanged(path string) *SettingsChangedError {
 	return &SettingsChangedError{
 		WorktreeError: WorktreeError{Message: fmt.Sprintf(
-			"Diwan stopped this run: the Git settings or attributes of the repository at %s changed while the runner was using Git there. Check the repository’s .git/config and .gitattributes files, then start the task again.", path)},
+			"Moca Studio stopped this run: the Git settings or attributes of the repository at %s changed while the runner was using Git there. Check the repository’s .git/config and .gitattributes files, then start the task again.", path)},
 		Path: path,
 	}
 }
@@ -84,7 +84,7 @@ type UnfinishedSandboxError struct {
 func NewUnfinishedSandboxError(path string) *UnfinishedSandboxError {
 	return &UnfinishedSandboxError{
 		WorktreeError: WorktreeError{Message: fmt.Sprintf(
-			"Diwan didn’t reuse the sandbox at %s: an earlier start stopped before Git wrote its files, and the folder now holds files Git has no record of. Move anything you need out of that folder, delete it, and start the task again.", path)},
+			"Moca Studio didn’t reuse the sandbox at %s: an earlier start stopped before Git wrote its files, and the folder now holds files Git has no record of. Move anything you need out of that folder, delete it, and start the task again.", path)},
 		Path: path,
 	}
 }
@@ -103,9 +103,9 @@ type VersionError struct {
 
 func (e *VersionError) Error() string {
 	if e.Found == "" {
-		return fmt.Sprintf("Diwan needs Git %s or later and couldn’t find a working Git on this machine. Install Git, then start the run again.", minGit())
+		return fmt.Sprintf("Moca Studio needs Git %s or later and couldn’t find a working Git on this machine. Install Git, then start the run again.", minGit())
 	}
-	return fmt.Sprintf("Diwan needs Git %s or later; this machine has %s. Update Git, then start the run again.", minGit(), e.Found)
+	return fmt.Sprintf("Moca Studio needs Git %s or later; this machine has %s. Update Git, then start the run again.", minGit(), e.Found)
 }
 
 // failure is Git's own message for a call that failed: the last line of what it printed.

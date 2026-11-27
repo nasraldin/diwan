@@ -30,7 +30,7 @@ func transcript(t testing.TB, name string) []string {
 	var lines []string
 	for _, line := range strings.Split(string(text), "\n") {
 		if strings.TrimSpace(line) != "" {
-			lines = append(lines, strings.ReplaceAll(line, "/tmp/diwan-codex-real", "{{CWD}}"))
+			lines = append(lines, strings.ReplaceAll(line, "/tmp/moca-codex-real", "{{CWD}}"))
 		}
 	}
 	return lines

@@ -5,22 +5,22 @@
   gap: 4px;
   min-inline-size: 0;
   padding: 16px;
-  border: 1px solid var(--dw-material-hairline);
+  border: 1px solid var(--ds-material-hairline);
   border-radius: 16px;
-  background: var(--dw-material-group);
+  background: var(--ds-material-group);
 }
 .dw-kpi-tile__label,
 .dw-kpi-tile__caption {
-  color: var(--dw-text-secondary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-secondary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
 }
 .dw-kpi-tile__caption[data-tone="warning"] {
-  color: var(--dw-text-warning);
+  color: var(--ds-text-warning);
 }
 .dw-kpi-tile__value {
   align-self: flex-start;
-  color: var(--dw-text-primary);
+  color: var(--ds-text-primary);
   font:
     600 32px / 40px "Geist Mono",
     ui-monospace,
@@ -28,5 +28,5 @@
   white-space: nowrap;
 }
 .dw-progress[data-tone="warning"] .dw-progress__fill {
-  background: var(--dw-text-warning);
+  background: var(--ds-text-warning);
 }

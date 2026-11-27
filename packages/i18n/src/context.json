@@ -176,7 +176,7 @@
     "group": "risk"
   },
   "scope.global": {
-    "where": ["S09 · Settings", "CLI · diwan config explain"],
+    "where": ["S09 · Settings", "CLI · moca config explain"],
     "note": "Scope levels (docs/07 §2), shown as row labels."
   },
   "count.workspace": {
@@ -271,74 +271,74 @@
     }
   },
   "textCheck.unknownKey": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.invalidIcu": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.unsupportedIcu": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.argumentMissing": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "where": ["S17 · Languages & text", "moca i18n validate"],
     "args": {
       "argument": "{count}"
     },
     "note": "{argument} is a placeholder written in braces, such as {count}. Keep it left to right."
   },
   "textCheck.argumentUnknown": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "where": ["S17 · Languages & text", "moca i18n validate"],
     "args": {
       "argument": "{devise}"
     },
     "note": "{argument} is a placeholder written in braces, such as {count}. Keep it left to right."
   },
   "textCheck.formMissing": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "where": ["S17 · Languages & text", "moca i18n validate"],
     "args": {
       "form": "few"
     },
     "note": "{form} is a CLDR plural form name: zero, one, two, few, many or other."
   },
   "textCheck.markup": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.bidiOverride": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.isolateUnbalanced": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.empty": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.tooLong": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.packTooLarge": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.protectedEmpty": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.protectedDuplicate": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "where": ["S17 · Languages & text", "moca i18n validate"],
     "args": {
       "other": "approval.approve"
     },
     "note": "{other} is the key of the other label."
   },
   "textCheck.sameAsSource": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "textCheck.overMaxLength": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "where": ["S17 · Languages & text", "moca i18n validate"],
     "args": {
       "max": 24
     }
   },
   "textCheck.glossaryTerm": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "where": ["S17 · Languages & text", "moca i18n validate"],
     "args": {
       "term": "Device",
       "translation": "جهاز متصل"
@@ -346,14 +346,14 @@
     "note": "{term} is the English glossary term; {translation} is its translation in the language being checked."
   },
   "textCheck.unisolatedRun": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"],
+    "where": ["S17 · Languages & text", "moca i18n validate"],
     "args": {
       "run": "09:30"
     },
     "note": "{run} is the Latin, code or symbol text found bare in right-to-left text."
   },
   "textCheck.endPunctuation": {
-    "where": ["S17 · Languages & text", "diwan i18n validate"]
+    "where": ["S17 · Languages & text", "moca i18n validate"]
   },
   "runner.runs": {
     "args": {
@@ -423,7 +423,7 @@
   "run.terminal.live": {
     "args": {
       "adapter": "codex",
-      "branch": "diwan/RUN-4-refund-rules"
+      "branch": "moca/RUN-4-refund-rules"
     }
   },
   "run.terminal.ended": {
@@ -469,7 +469,7 @@
   },
   "signIn.thisMac": {
     "where": ["S12 · Sign in"],
-    "note": "Under the greeting, where a server connection shows the server’s host: Diwan runs on this Mac. No Figma frame."
+    "note": "Under the greeting, where a server connection shows the server’s host: Moca Studio runs on this Mac. No Figma frame."
   },
   "signIn.touchIdWaiting": {
     "where": ["S12 · Sign in"],
@@ -507,21 +507,21 @@
     "note": "Body of the Too many attempts alert. Minutes come from the server (1, 5, 15 or 60); the owner’s other devices get a notification."
   },
   "policy.explain.mode": {
-    "where": ["CLI · diwan config explain"],
+    "where": ["CLI · moca config explain"],
     "note": "First line of the explain output: the mode in force.",
     "args": {
       "mode": "ask"
     }
   },
   "policy.explain.modeName": {
-    "where": ["CLI · diwan config explain"],
+    "where": ["CLI · moca config explain"],
     "note": "English shows the mode as the lower-case word the CLI accepts (ask); Arabic shows the mode’s name.",
     "args": {
       "mode": "ask"
     }
   },
   "policy.explain.lockedByOwner": {
-    "where": ["CLI · diwan config explain"],
+    "where": ["CLI · moca config explain"],
     "note": "Why the mode is fixed: you locked it at this scope on this date.",
     "args": {
       "scope": "Global",
@@ -529,32 +529,32 @@
     }
   },
   "policy.explain.lockedByDefault": {
-    "where": ["CLI · diwan config explain"],
+    "where": ["CLI · moca config explain"],
     "args": {
       "scope": "Global"
     }
   },
   "policy.explain.setAt": {
-    "where": ["CLI · diwan config explain"],
+    "where": ["CLI · moca config explain"],
     "args": {
       "scope": "Project"
     }
   },
   "policy.explain.assumed": {
-    "where": ["CLI · diwan config explain"],
+    "where": ["CLI · moca config explain"],
     "note": "A rule applied because a fact it needs (code names) was missing or only partly matched.",
     "args": {
       "facts": "diffLines, paths"
     }
   },
   "policy.explain.refused": {
-    "where": ["CLI · diwan config explain", "Agent refusal"],
+    "where": ["CLI · moca config explain", "Agent refusal"],
     "args": {
       "reason": "A policy rule can’t be read."
     }
   },
   "policy.refusal.unknownAction": {
-    "where": ["Agent refusal", "CLI · diwan config explain"],
+    "where": ["Agent refusal", "CLI · moca config explain"],
     "args": {
       "action": "cloud.bill.pay"
     }
@@ -757,7 +757,7 @@
   "firstRun.chrome.settingUp": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.provisioning"],
-    "note": "Setting up Diwan itself (first run), not provisioning a project.",
+    "note": "Setting up Moca Studio itself (first run), not provisioning a project.",
     "args": {
       "step": "2"
     }
@@ -769,7 +769,7 @@
   "firstRun.chrome.privacyBody": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.run"],
-    "note": "“Runs” is the verb (Diwan runs on your machines), not an agent run."
+    "note": "“Runs” is the verb (Moca Studio runs on your machines), not an agent run."
   },
   "firstRun.chrome.footer": {
     "where": ["S12 · First run", "S12 · Sign in"],
@@ -790,7 +790,7 @@
     "where": ["S12 · First run"],
     "note": "Shown in the OTHER language's screen: the English text appears on the Arabic welcome and the Arabic text on the English one (docs/19 §4 exception). Write it in this catalog's own language."
   },
-  "firstRun.welcome.haveDiwan": {
+  "firstRun.welcome.haveServer": {
     "where": ["S12 · First run"]
   },
   "firstRun.welcome.hintConversation": {
@@ -962,7 +962,7 @@
   "firstRun.server.error.tls_failed": {
     "where": ["S12 · First run"]
   },
-  "firstRun.server.error.not_diwan": {
+  "firstRun.server.error.not_app_server": {
     "where": ["S12 · First run"]
   },
   "firstRun.server.error.not_ready": {
@@ -1447,7 +1447,7 @@
   "firstRun.chat.log": {
     "where": ["S12 · First run"]
   },
-  "firstRun.chat.diwanSaid": {
+  "firstRun.chat.assistantSaid": {
     "where": ["S12 · First run"]
   },
   "firstRun.chat.youSaid": {
@@ -1486,7 +1486,7 @@
   "firstRun.chat.where.ask": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.run"],
-    "note": "“Run” is the verb (where Diwan itself runs), not an agent run."
+    "note": "“Run” is the verb (where Moca Studio itself runs), not an agent run."
   },
   "firstRun.chat.where.explain": {
     "where": ["S12 · First run"],
@@ -1768,7 +1768,7 @@
   "firstRun.chat.codesElsewhere": {
     "unrelatedTerms": ["glossary.device"],
     "where": ["S12 · First run › B2 (resumed)"],
-    "note": "This Mac has no first-run record for this Diwan: the owner was created elsewhere, so its recovery codes are not shown or replaced here."
+    "note": "This Mac has no first-run record for this Moca Studio: the owner was created elsewhere, so its recovery codes are not shown or replaced here."
   },
   "firstRun.about.codesElsewhere": {
     "unrelatedTerms": ["glossary.device"],

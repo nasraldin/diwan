@@ -44,7 +44,7 @@ describe("options from the server's WebAuthn JSON", () => {
   it("decodes the challenge, the user id and the credential ids", () => {
     const options = creationOptions({
       challenge: "AQID",
-      rp: { name: "Diwan", id: "diwan.localhost" },
+      rp: { name: "Moca Studio", id: "moca.localhost" },
       user: { id: "BAU", name: "nasr@example.com", displayName: "Nasr Aldin" },
       pubKeyCredParams: [{ alg: -7, type: "public-key" }],
       excludeCredentials: [{ id: "Bgc", type: "public-key", transports: ["internal"] }],
@@ -53,10 +53,10 @@ describe("options from the server's WebAuthn JSON", () => {
     expect([...new Uint8Array(options.challenge as ArrayBuffer)]).toEqual([1, 2, 3]);
     expect([...new Uint8Array(options.user.id as ArrayBuffer)]).toEqual([4, 5]);
     expect(options.excludeCredentials?.[0]?.transports).toEqual(["internal"]);
-    expect(options.rp.id).toBe("diwan.localhost");
-    const request = requestOptions({ challenge: "AQID", rpId: "diwan.localhost" });
+    expect(options.rp.id).toBe("moca.localhost");
+    const request = requestOptions({ challenge: "AQID", rpId: "moca.localhost" });
     expect(request.allowCredentials).toBeUndefined();
-    expect(request.rpId).toBe("diwan.localhost");
+    expect(request.rpId).toBe("moca.localhost");
   });
 });
 
@@ -70,7 +70,7 @@ describe("createPasskey", () => {
     });
     const result = await createPasskey({
       challenge: "AQID",
-      rp: { name: "Diwan" },
+      rp: { name: "Moca Studio" },
       user: { id: "BAU", name: "n", displayName: "N" },
       pubKeyCredParams: [{ alg: -7, type: "public-key" }],
     });
@@ -102,7 +102,7 @@ describe("createPasskey", () => {
     stubCredentials({ create: () => Promise.reject(new DOMException("x", name)) });
     const result = await createPasskey({
       challenge: "AQID",
-      rp: { name: "Diwan" },
+      rp: { name: "Moca Studio" },
       user: { id: "BAU", name: "n", displayName: "N" },
       pubKeyCredParams: [{ alg: -7, type: "public-key" }],
     });

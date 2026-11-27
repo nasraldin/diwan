@@ -16,7 +16,7 @@ const TAG_BYTES = 16;
 /**
  * Secrets the server must read back (TOTP secrets, code host tokens), encrypted at rest with
  * AES-256-GCM under the server secret key (docs/14 §3). Each value gets a random 12-byte nonce;
- * the 16-byte tag is appended to the ciphertext; the AAD is `diwan:<purpose>:<id>`.
+ * the 16-byte tag is appended to the ciphertext; the AAD is `moca:<purpose>:<id>`.
  */
 export class SecretStore {
   /** The first 16 hex characters of SHA-256(key): which key a row was written with. */
@@ -78,5 +78,5 @@ export class SecretStore {
 }
 
 function aad(purpose: string, id: string): Buffer {
-  return Buffer.from(`diwan:${purpose}:${id}`, "utf8");
+  return Buffer.from(`moca:${purpose}:${id}`, "utf8");
 }

@@ -1,4 +1,4 @@
-# SPDX license identifiers allowed in Diwan dependencies (docs/13 §6, Apache-2.0).
+# SPDX license identifiers allowed in Moca Studio dependencies (docs/13 §6, Apache-2.0).
 # Used by the security CI job: osv-scanner --licenses="$(paste -sd, - < this file)".
 # One SPDX id per line. Blank lines and # comments are ignored.
 # Prefer fixing or replacing a package over adding a licence here.

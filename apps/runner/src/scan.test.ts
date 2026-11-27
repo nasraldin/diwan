@@ -15,7 +15,7 @@ afterEach(async () => {
 });
 
 async function folder(): Promise<string> {
-  const path = await mkdtemp(join(tmpdir(), "diwan-scan-"));
+  const path = await mkdtemp(join(tmpdir(), "moca-scan-"));
   folders.push(path);
   return path;
 }

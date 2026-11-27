@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Moca Studio",
+    "ar": "موكا استوديو"
+  },
+  "appId": "com.nasraldin.mocastudio",
+  "slug": "moca",
+  "developmentRpId": "moca.localhost",
+  "databaseName": "moca"
+}

@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { RunSpec } from "@diwan/contracts";
+import type { RunSpec } from "@repo/contracts";
 
 import { HomeFolder } from "../src/home.js";
 
@@ -30,14 +30,14 @@ export function git(cwd: string, ...args: string[]): string {
   ).trim();
 }
 
-/** A temporary Diwan folder with a main clone of `home/ajrly` holding one commit. */
+/** A temporary Moca Studio folder with a main clone of `home/ajrly` holding one commit. */
 export async function homeWithMainClone(): Promise<{
   home: HomeFolder;
   mainClone: string;
   cleanup: () => Promise<void>;
 }> {
-  const root = await mkdtemp(join(tmpdir(), "diwan-home-"));
-  const home = await HomeFolder.open(join(root, "Diwan"));
+  const root = await mkdtemp(join(tmpdir(), "moca-home-"));
+  const home = await HomeFolder.open(join(root, "Moca Studio"));
   const mainClone = home.mainClone("home", "ajrly");
   await mkdir(mainClone, { recursive: true });
   git(mainClone, "init", "--quiet");

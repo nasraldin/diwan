@@ -1,5 +1,5 @@
 /**
- * @diwan/policy: the policy engine (docs/07, ADR-0005). Pure functions that decide Off, Ask,
+ * @repo/policy: the policy engine (docs/07, ADR-0005). Pure functions that decide Off, Ask,
  * Notify or Auto for each catalogued action, explain the decision, and check proposed policy
  * changes. Workflows call `decide` before every step; runner-side controls are compiled from it.
  */

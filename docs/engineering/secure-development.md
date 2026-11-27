@@ -4,7 +4,7 @@
 
 ## 1. Baseline
 
-Design and review against the [OWASP Top 10:2025](https://owasp.org/Top10/2025/), the [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/) (level 2 for the server, the runner and the desktop app) and, for anything an agent runs or reads, the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/). Diwan's own principles come first: agents can never raise their own permissions ([P4](../01-vision-and-principles.md)), and secrets stay local ([P8](../01-vision-and-principles.md)).
+Design and review against the [OWASP Top 10:2025](https://owasp.org/Top10/2025/), the [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/) (level 2 for the server, the runner and the desktop app) and, for anything an agent runs or reads, the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/). Moca Studio's own principles come first: agents can never raise their own permissions ([P4](../01-vision-and-principles.md)), and secrets stay local ([P8](../01-vision-and-principles.md)).
 
 ## 2. Rules for every change
 
@@ -19,7 +19,7 @@ Design and review against the [OWASP Top 10:2025](https://owasp.org/Top10/2025/)
 9. **Log for the investigator.** Security-relevant events (sign-in, pairing, permission changes, approvals, denials) are recorded without their secrets.
 10. **Test the abuse case.** A security-relevant change has a test for the attack it prevents, not only for the allowed path.
 
-## 3. Agents that work here, and agents Diwan runs
+## 3. Agents that work here, and agents Moca Studio runs
 
 The same rules bind the agents that build this repository and the design of the product that supervises agents ([14](../14-security-and-privacy.md), [security diagram](../architecture/security.md)).
 
@@ -32,7 +32,7 @@ The same rules bind the agents that build this repository and the design of the 
 
 ## 4. Controls, in the order they become necessary
 
-Diwan does not build security tooling it can adopt. Controls are added when the code they protect exists; each row not in place is a follow-up task in [docs/15](../15-roadmap-and-tasks.md#audit-follow-up-tasks).
+Moca Studio does not build security tooling it can adopt. Controls are added when the code they protect exists; each row not in place is a follow-up task in [docs/15](../15-roadmap-and-tasks.md#audit-follow-up-tasks).
 
 | Control | When it is needed | State |
 |---|---|---|
@@ -53,7 +53,7 @@ Diwan does not build security tooling it can adopt. Controls are added when the 
 | SBOM and signed release artifacts | With the first distributed build ([14 §5](../14-security-and-privacy.md)) | Scaffold ready: [`.github/scripts/sbom-and-sign.sh`](../../.github/scripts/sbom-and-sign.sh) (pinned Syft 1.57.1 + Cosign 3.1.4). Wire it into the packaging workflow when a release artifact path exists; do not run it on every pull request |
 | Container image scan (Trivy) | When Compose/desktop images are release artifacts | Scaffold ready: [`.github/scripts/trivy-scan-image.sh`](../../.github/scripts/trivy-scan-image.sh) (pinned Trivy 0.76.2, `vuln` + `misconfig`). Lockfile vulns stay with osv-scanner + `pnpm audit`; do not run Trivy fs on the repo for those |
 | OpenSSF Scorecard | Once the repository is public (DIW-748) | In place, gated: [`.github/workflows/scorecard.yml`](../../.github/workflows/scorecard.yml) (`ossf/scorecard-action` v2.5.0 on `ubuntu-26.04`). Skipped while private |
-| Diwan-specific Semgrep rules | Now (patterns CodeQL will not own) | In place: [`config/semgrep/diwan.yml`](../../config/semgrep/diwan.yml) in the `security` job (`pnpm check:semgrep` / [`.github/scripts/run-semgrep.sh`](../../.github/scripts/run-semgrep.sh)). Pinned Semgrep 1.185.0 installed via pinned uv 0.13.7 + managed CPython (no system `python3-venv`). Covers raw `git` outside HardenedGit and logging secret-like fields |
+| Moca Studio-specific Semgrep rules | Now (patterns CodeQL will not own) | In place: [`config/semgrep/project.yml`](../../config/semgrep/project.yml) in the `security` job (`pnpm check:semgrep` / [`.github/scripts/run-semgrep.sh`](../../.github/scripts/run-semgrep.sh)). Pinned Semgrep 1.185.0 installed via pinned uv 0.13.7 + managed CPython (no system `python3-venv`). Covers raw `git` outside HardenedGit and logging secret-like fields |
 | SonarQube / SonarQube Cloud analysis | When the owner sets `SONAR_TOKEN` and `SONAR_PROJECT_KEY` | In place, gated: [`.github/workflows/sonarqube.yml`](../../.github/workflows/sonarqube.yml) runs pinned `SonarSource/sonarqube-scan-action` v8.4.1 on the self-hosted Linux runners. Skipped until `SONAR_PROJECT_KEY` is set. Server may auto-provision the project on first scan; Cloud usually needs a UI project first. Owner steps: [sonarqube.md](sonarqube.md) |
 | Penetration test and threat-model review | Before Enterprise or multi-tenant use | Later |
 

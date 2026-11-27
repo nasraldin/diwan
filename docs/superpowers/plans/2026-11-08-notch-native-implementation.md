@@ -18,7 +18,7 @@ It ships on macOS first, then Windows and Linux, with an iOS Live Activity compa
 - **Motion:** springs and tweens drive a small set of scalars (width, height, crest, tilt, eye scale). The geometry functions turn those scalars into paths every frame, only while something is moving.
 
 **Specs:**
-- [22 · Diwan Notch](../../22-diwan-notch.md), the requirements, including *Characters and notch styles*;
+- [22 · Diwan Notch](../../22-notch.md), the requirements, including *Characters and notch styles*;
 - [startup plan](2026-11-08-notch-startup.md), the startup choreography;
 - [workflows plan](2026-11-08-notch-workflows.md), the content journeys.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 
-import { ClaudeCodeAdapter } from "@diwan/adapters";
+import { ClaudeCodeAdapter } from "@repo/adapters";
 import { pino } from "pino";
 
 import { DEFAULT_HOME } from "./home.js";
@@ -9,11 +9,11 @@ import { RunnerDaemon, enroll } from "./runner.js";
 import { scanTools } from "./scan.js";
 
 const USAGE = `Usage:
-  diwan-runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
-  diwan-runner start [--home <folder>] [--max-concurrency <n>]
-  diwan-runner scan [--json]
+  moca-runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
+  moca-runner start [--home <folder>] [--max-concurrency <n>]
+  moca-runner scan [--json]
 
-The Diwan folder is ${DEFAULT_HOME} unless --home or DIWAN_HOME says otherwise.
+The Moca Studio folder is ${DEFAULT_HOME} unless --home or APP_HOME says otherwise.
 --key-store file keeps the machine key in a private file instead of the OS keychain; use it only
 on a headless server only you can sign in to.`;
 
@@ -45,7 +45,9 @@ async function enrollCommand(values: CliValues, home: string): Promise<number> {
     keyStore,
     ...(values.name === undefined ? {} : { name: values.name }),
   });
-  process.stdout.write(`Enrolled ${runner.name} (${runner.id}). Diwan folder: ${folder.root}\n`);
+  process.stdout.write(
+    `Enrolled ${runner.name} (${runner.id}). Moca Studio folder: ${folder.root}\n`,
+  );
   return 0;
 }
 
@@ -58,7 +60,7 @@ async function startCommand(values: CliValues, home: string): Promise<number> {
   }
   const daemon = await RunnerDaemon.start({
     home,
-    logger: pino({ level: process.env["DIWAN_LOG_LEVEL"] ?? "info" }),
+    logger: pino({ level: process.env["APP_LOG_LEVEL"] ?? "info" }),
     adapters: [new ClaudeCodeAdapter()],
     ...(maxConcurrency === undefined ? {} : { maxConcurrency }),
   });
@@ -88,7 +90,7 @@ async function scanCommand(values: CliValues): Promise<number> {
   return 0;
 }
 
-/** The `diwan-runner` command (launchd/systemd run `diwan-runner start`). */
+/** The `moca-runner` command (launchd/systemd run `moca-runner start`). */
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   const { values } = parseArgs({
@@ -104,7 +106,7 @@ async function main(argv: string[]): Promise<number> {
       help: { type: "boolean" },
     },
   });
-  const home = values.home ?? process.env["DIWAN_HOME"] ?? DEFAULT_HOME;
+  const home = values.home ?? process.env["APP_HOME"] ?? DEFAULT_HOME;
   if (values.help === true || command === undefined) {
     process.stdout.write(`${USAGE}\n`);
     return command === undefined ? 1 : 0;

@@ -44,7 +44,7 @@ const complete = {
 const onServer = (setupCodeRequired: boolean): FlowState => ({
   ...fresh(),
   where: "server",
-  server: { state: "reachable", url: "https://diwan.example.ts.net", setupCodeRequired },
+  server: { state: "reachable", url: "https://moca.example.ts.net", setupCodeRequired },
 });
 
 describe("B1 owner fields", () => {
@@ -101,7 +101,7 @@ describe("B1 owner fields", () => {
       variant: "page",
     });
     expect(page.match(/dw-fr-form__row/g)).toHaveLength(2);
-    expect(page).toContain("What should Diwan call you?");
+    expect(page).toContain("What should Moca Studio call you?");
     expect(page).toContain("Strong password");
     expect(page).toContain("Next: Touch ID for daily sign-in, then your recovery codes.");
     expect(page).not.toContain("Setup code");
@@ -121,7 +121,7 @@ describe("B1 owner fields", () => {
     });
     const html = render(OwnerFields, { state, actions: stubActions(), variant: "panel" });
     expect(html).toContain('role="alert"');
-    expect(html).toContain("This Diwan already has an owner. Sign in instead.");
+    expect(html).toContain("This installation already has an owner. Sign in instead.");
   });
 });
 

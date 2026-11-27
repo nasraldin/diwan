@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
-import { createOwner as createOwnerRoute } from "@diwan/contracts";
-import type { TailnetStatus } from "@diwan/runner/transport";
+import { createOwner as createOwnerRoute } from "@repo/contracts";
+import type { TailnetStatus } from "@repo/runner/transport";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -48,8 +48,8 @@ async function serve(handler: Handler): Promise<string> {
   return `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
 }
 
-/** Answers like a Diwan server: health and auth status from the arguments. */
-const diwanLike =
+/** Answers like a Moca Studio server: health and auth status from the arguments. */
+const appLike =
   (health: number, auth: { ownerExists: boolean; setupCodeRequired: boolean }): Handler =>
   (request, response) => {
     if (request.url === "/v1/health") {
@@ -76,7 +76,7 @@ async function failure(promise: Promise<unknown>): Promise<ServerConnectionError
 }
 
 const tailnet =
-  (ips: string[], dnsName = "diwan.example-tailnet.ts.net") =>
+  (ips: string[], dnsName = "moca.example-tailnet.ts.net") =>
   () =>
     Promise.resolve<TailnetStatus>({
       running: true,
@@ -88,8 +88,8 @@ const noTailscale = () => Promise.resolve(null);
 
 describe("serverUrl (A2 transport rule, docs/14 §3c)", () => {
   it("accepts https anywhere and plain http to this machine", async () => {
-    await expect(serverUrl("https://diwan.example-tailnet.ts.net/", noTailscale)).resolves.toBe(
-      "https://diwan.example-tailnet.ts.net",
+    await expect(serverUrl("https://moca.example-tailnet.ts.net/", noTailscale)).resolves.toBe(
+      "https://moca.example-tailnet.ts.net",
     );
     await expect(serverUrl("http://127.0.0.1:4310", noTailscale)).resolves.toBe(
       "http://127.0.0.1:4310",
@@ -104,7 +104,7 @@ describe("serverUrl (A2 transport rule, docs/14 §3c)", () => {
       serverUrl("http://100.101.102.103:4310", tailnet(["100.101.102.103"])),
     ).resolves.toBe("http://100.101.102.103:4310");
     await expect(
-      serverUrl("http://diwan.example-tailnet.ts.net:4310", tailnet(["100.101.102.103"])),
+      serverUrl("http://moca.example-tailnet.ts.net:4310", tailnet(["100.101.102.103"])),
     ).resolves.toBe("http://100.101.102.103:4310");
     expect(
       await failure(serverUrl("http://100.101.102.104:4310", tailnet(["100.101.102.103"]))),
@@ -112,17 +112,17 @@ describe("serverUrl (A2 transport rule, docs/14 §3c)", () => {
     expect(await failure(serverUrl("http://100.101.102.103:4310", noTailscale))).toBe(
       "insecure_url",
     );
-    expect(await failure(serverUrl("http://diwan.lan:4310", noTailscale))).toBe("insecure_url");
+    expect(await failure(serverUrl("http://moca.lan:4310", noTailscale))).toBe("insecure_url");
   });
 
   it("refuses what is not a server root", async () => {
     for (const input of [
-      "diwan.example",
-      "ftp://diwan.example",
-      "https://owner:secret@diwan.example",
-      "https://diwan.example/api",
-      "https://diwan.example/?x=1",
-      "https://diwan.example/#top",
+      "moca.example",
+      "ftp://moca.example",
+      "https://owner:secret@moca.example",
+      "https://moca.example/api",
+      "https://moca.example/?x=1",
+      "https://moca.example/#top",
     ]) {
       expect(await failure(serverUrl(input, noTailscale)), input).toBe("invalid_url");
     }
@@ -131,7 +131,7 @@ describe("serverUrl (A2 transport rule, docs/14 §3c)", () => {
 
 describe("checkServer", () => {
   it("says create the owner, and whether the setup code is needed", async () => {
-    const url = await serve(diwanLike(200, { ownerExists: false, setupCodeRequired: true }));
+    const url = await serve(appLike(200, { ownerExists: false, setupCodeRequired: true }));
     await expect(checkServer(url, { tailnet: noTailscale })).resolves.toEqual({
       url,
       version: "0.0.0",
@@ -141,7 +141,7 @@ describe("checkServer", () => {
   });
 
   it("says sign in once an owner exists", async () => {
-    const url = await serve(diwanLike(200, { ownerExists: true, setupCodeRequired: false }));
+    const url = await serve(appLike(200, { ownerExists: true, setupCodeRequired: false }));
     await expect(checkServer(url, { tailnet: noTailscale })).resolves.toEqual({
       url,
       version: "0.0.0",
@@ -165,7 +165,7 @@ describe("checkServer", () => {
       return Promise.resolve(Response.json(body));
     };
     await expect(
-      checkServer("http://diwan.example-tailnet.ts.net:4310", {
+      checkServer("http://moca.example-tailnet.ts.net:4310", {
         tailnet: counting,
         fetch: answering,
       }),
@@ -178,32 +178,34 @@ describe("checkServer", () => {
   });
 
   it("is not_ready while the server's database is down or not migrated", async () => {
-    const url = await serve(diwanLike(503, { ownerExists: false, setupCodeRequired: true }));
+    const url = await serve(appLike(503, { ownerExists: false, setupCodeRequired: true }));
     expect(await failure(checkServer(url, { tailnet: noTailscale }))).toBe("not_ready");
   });
 
-  it("is forbidden when the server refuses the host name (DIWAN_ALLOWED_HOSTS)", async () => {
+  it("is forbidden when the server refuses the host name (APP_ALLOWED_HOSTS)", async () => {
     const url = await serve((_request, response) => {
       json(response, 403, { code: "forbidden", issues: [], retryAfterSeconds: null });
     });
     expect(await failure(checkServer(url, { tailnet: noTailscale }))).toBe("forbidden");
   });
 
-  it("is not_diwan for another program, a body off the contract, or a redirect", async () => {
+  it("is not_app_server for another program, a body off the contract, or a redirect", async () => {
     const html = await serve((_request, response) => {
       response.writeHead(200, { "content-type": "text/html" });
       response.end("<!doctype html><title>router</title>");
     });
-    expect(await failure(checkServer(html, { tailnet: noTailscale }))).toBe("not_diwan");
+    expect(await failure(checkServer(html, { tailnet: noTailscale }))).toBe("not_app_server");
     const offContract = await serve((_request, response) => {
       json(response, 200, { status: "ok" });
     });
-    expect(await failure(checkServer(offContract, { tailnet: noTailscale }))).toBe("not_diwan");
+    expect(await failure(checkServer(offContract, { tailnet: noTailscale }))).toBe(
+      "not_app_server",
+    );
     const redirect = await serve((_request, response) => {
       response.writeHead(302, { location: "http://example.com/v1/health" });
       response.end();
     });
-    expect(await failure(checkServer(redirect, { tailnet: noTailscale }))).toBe("not_diwan");
+    expect(await failure(checkServer(redirect, { tailnet: noTailscale }))).toBe("not_app_server");
   });
 
   it("is unreachable when nothing listens or the server does not answer in time", async () => {
@@ -250,7 +252,7 @@ describe("checkServer", () => {
     ]);
     const server = createHttpsServer(
       { key: await readFile(join(dir, "key.pem")), cert: await readFile(join(dir, "cert.pem")) },
-      diwanLike(200, { ownerExists: false, setupCodeRequired: true }),
+      appLike(200, { ownerExists: false, setupCodeRequired: true }),
     );
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     closers.push(
@@ -286,7 +288,7 @@ describe("callRoute", () => {
     };
     expect(
       await failure(
-        callRoute("http://diwan.lan:4310", createOwnerRoute, body, {
+        callRoute("http://moca.lan:4310", createOwnerRoute, body, {
           fetch: recording,
           tailnet: noTailscale,
         }),

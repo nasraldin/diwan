@@ -34,7 +34,7 @@ const status = (phase: ControlPlaneStatus["phase"]): ControlPlaneStatus => ({
 describe("Conversation layout (S12)", () => {
   it("A2 asks inline with the choice cards and no panel (47:2234)", () => {
     const html = render(ConversationLayout, props(run({ type: "start" })));
-    expect(html).toContain("Your Diwan so far");
+    expect(html).toContain("Your setup so far");
     expect(html).toContain("First question: where should I run?");
     expect(html).toContain("On this Mac");
     expect(html).toContain("Recommended");
@@ -44,7 +44,7 @@ describe("Conversation layout (S12)", () => {
     expect(html).toContain("↵ to send · 1–9 to pick an answer</p>");
     expect(html).not.toMatch(/ask me|offline|basic mode/u);
     expect(html).toMatch(/Today \d\d:\d\d/u);
-    expect(html).not.toContain("Opened by Diwan");
+    expect(html).not.toContain("Opened by Moca Studio");
   });
 
   it("A2 server unreachable offers Check again (↵) and this Mac (2)", () => {
@@ -54,7 +54,7 @@ describe("Conversation layout (S12)", () => {
         run(
           { type: "start" },
           { type: "choose_where", where: "server" },
-          { type: "server_input", value: "https://diwan.tail4e2a.ts.net" },
+          { type: "server_input", value: "https://moca.tailnet.example" },
           { type: "server_checked", status: { state: "unreachable", code: "unreachable" } },
         ),
       ),
@@ -80,7 +80,7 @@ describe("Conversation layout (S12)", () => {
       ),
     );
     expect(html).toContain("Nice to meet you, Nasr Aldin. ✓");
-    expect(html).toContain("Opened by Diwan");
+    expect(html).toContain("Opened by Moca Studio");
     expect(html).toContain("Create your owner account");
     expect(html).toContain("Nasr Aldin · waiting for email…");
     expect(html).toContain("⌘↵");
@@ -100,30 +100,30 @@ describe("Conversation layout (S12)", () => {
     expect(creating).toContain("Creating “المنزل”…");
   });
 
-  describe("B1 on this Mac waits for Diwan to start (U2)", () => {
+  describe("B1 on this Mac waits for Moca Studio to start (U2)", () => {
     const named = run(
       { type: "start" },
       { type: "choose_where", where: "this_mac" },
       { type: "go", step: "owner" },
       { type: "give_name", fullName: "Nasr Aldin" },
     );
-    it("shows “Diwan is starting…” on Continue while it starts", () => {
+    it("shows “Moca Studio is starting…” on Continue while it starts", () => {
       const html = render(ConversationLayout, props(named, status("starting")));
-      expect(html).toContain("Diwan is starting…");
+      expect(html).toContain("Moca Studio is starting…");
       expect(html).not.toContain("Creating your account…");
     });
 
     it("shows why it failed and Try again, with Continue off", () => {
       const html = render(ConversationLayout, props(named, status("failed")));
-      expect(html).toContain("Diwan can’t find a free port on this Mac.");
+      expect(html).toContain("Moca Studio can’t find a free port on this Mac.");
       expect(html).toContain("Try again");
-      expect(html).not.toContain("Diwan is starting…");
+      expect(html).not.toContain("Moca Studio is starting…");
       expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:(?!<\/button>).)*Continue/su);
     });
 
     it("is ready once it runs", () => {
       const html = render(ConversationLayout, props(named, status("ready")));
-      expect(html).not.toContain("Diwan is starting…");
+      expect(html).not.toContain("Moca Studio is starting…");
     });
   });
 });

@@ -1,4 +1,4 @@
-# zizmor configuration for Diwan GitHub Actions.
+# zizmor configuration for Moca Studio GitHub Actions.
 # Docs: https://docs.zizmor.sh/configuration/
 #
 # CI runs `zizmor --offline .github/workflows` (GITHUB_TOKEN is present on runners,

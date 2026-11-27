@@ -1,4 +1,4 @@
-import type { Run, Runner } from "@diwan/contracts";
+import type { Run, Runner } from "@repo/contracts";
 import {
   Breadcrumb,
   type BreadcrumbItem,
@@ -8,7 +8,7 @@ import {
   Sidebar,
   SidebarGroupHeader,
   SidebarSpacer,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { type ReactNode, useEffect, useRef } from "react";
 
 import auroraBlue from "../assets/aurora-blue.svg";

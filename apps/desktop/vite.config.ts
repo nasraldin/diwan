@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 
 /**
  * The window's page (src/renderer) → dist/renderer, which the main process serves from
- * diwan://app/ (src/main/protocol.ts). Everything is bundled: fonts and images included, so the
+ * https://app.moca.localhost/ (src/main/protocol.ts). Everything is bundled: fonts and images included, so the
  * page loads nothing from the network.
  */
 export default defineConfig({

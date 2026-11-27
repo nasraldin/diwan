@@ -45,14 +45,14 @@ A run event from a runner is stored by `EventLog.append`, and the `runs` row is 
 ```mermaid
 flowchart TB
   subgraph runner["apps/runner"]
-    program["cli.ts, program.ts<br/>diwan-runner enroll, start, scan"]
+    program["cli.ts, program.ts<br/>moca-runner enroll, start, scan"]
     daemon["runner.ts<br/>RunnerDaemon"]
     conn["connection.ts, transport.ts<br/>WebSocket, challenge, reconnect,<br/>server URL rules"]
     identity["identity.ts, keystore.ts<br/>Ed25519 key, keychain"]
     scan["scan.ts<br/>agent CLIs, Git, runtimes"]
     manager["runs.ts<br/>RunManager: capacity, secrets,<br/>worktree, adapter, checkpoint"]
     git["git.ts<br/>HardenedGit"]
-    home["home.ts<br/>Diwan home folder"]
+    home["home.ts<br/>Moca Studio home folder"]
     outbox["outbox.ts<br/>durable, fsynced event outbox"]
     redact["redact.ts<br/>scrubs injected secrets"]
   end

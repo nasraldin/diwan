@@ -14,23 +14,21 @@ import { resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
 describe("resolveDataDir", () => {
   const appData = "/Users/layla/Library/Application Support";
 
-  it("is ~/Library/Application Support/Diwan for the packaged app (docs/17 A2)", () => {
-    expect(resolveDataDir({}, { appData, packaged: true })).toBe(`${appData}/Diwan`);
+  it("is ~/Library/Application Support/Moca Studio for the packaged app (docs/17 A2)", () => {
+    expect(resolveDataDir({}, { appData, packaged: true })).toBe(`${appData}/Moca Studio`);
   });
 
   it("keeps runs from source away from the real data", () => {
-    expect(resolveDataDir({}, { appData, packaged: false })).toBe(`${appData}/Diwan Dev`);
+    expect(resolveDataDir({}, { appData, packaged: false })).toBe(`${appData}/Moca Studio Dev`);
   });
 
-  it("follows DIWAN_DATA_DIR, which must be absolute", () => {
-    expect(resolveDataDir({ DIWAN_DATA_DIR: "/tmp/fresh" }, { appData, packaged: true })).toBe(
+  it("follows APP_DATA_DIR, which must be absolute", () => {
+    expect(resolveDataDir({ APP_DATA_DIR: "/tmp/fresh" }, { appData, packaged: true })).toBe(
       "/tmp/fresh",
     );
-    expect(() =>
-      resolveDataDir({ DIWAN_DATA_DIR: "fresh" }, { appData, packaged: true }),
-    ).toThrow();
-    expect(resolveDataDir({ DIWAN_DATA_DIR: "" }, { appData, packaged: true })).toBe(
-      `${appData}/Diwan`,
+    expect(() => resolveDataDir({ APP_DATA_DIR: "fresh" }, { appData, packaged: true })).toThrow();
+    expect(resolveDataDir({ APP_DATA_DIR: "" }, { appData, packaged: true })).toBe(
+      `${appData}/Moca Studio`,
     );
   });
 });
@@ -59,7 +57,7 @@ describe("preload channels", () => {
 });
 
 describe("unpackedPath", () => {
-  const resources = "/Applications/Diwan.app/Contents/Resources";
+  const resources = "/Applications/Moca Studio.app/Contents/Resources";
 
   it("points a file inside app.asar at its unpacked copy, which other programs can run", () => {
     expect(unpackedPath(`${resources}/app.asar/dist/control-plane/guard.js`)).toBe(

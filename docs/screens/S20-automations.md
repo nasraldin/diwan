@@ -12,7 +12,7 @@
 - Add: from a template, or a new one.
 
 ## Detail
-The editor: when (trigger, days and time with its time zone, what to do if Diwan was off), what it does, its limits, and that it runs under policy.
+The editor: when (trigger, days and time with its time zone, what to do if Moca Studio was off), what it does, its limits, and that it runs under policy.
 
 ## States
 - An automation paused after repeated failures says so on its row.

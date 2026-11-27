@@ -2,7 +2,7 @@ import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/pro
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { RunEvent } from "@diwan/contracts";
+import type { RunEvent } from "@repo/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Outbox, OutboxCorruptError, durability } from "./outbox.js";
@@ -15,7 +15,7 @@ afterEach(async () => {
 });
 
 async function root(): Promise<string> {
-  const path = await mkdtemp(join(tmpdir(), "diwan-outbox-"));
+  const path = await mkdtemp(join(tmpdir(), "moca-outbox-"));
   folders.push(path);
   return path;
 }

@@ -60,7 +60,7 @@ export function runEmbedded(proc: EmbeddedProcess): void {
     }
   };
   if (proc.send === undefined) {
-    process.stderr.write("diwan-server embedded: start me with an IPC channel (fork)\n");
+    process.stderr.write("moca-server embedded: start me with an IPC channel (fork)\n");
     proc.exit(2);
   }
 

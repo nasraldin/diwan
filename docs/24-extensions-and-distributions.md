@@ -25,7 +25,7 @@ Before the first commercial module, define:
 - Authentication and authorisation for each module operation; a module cannot bypass project access checks or raise an agent's permissions.
 - Backend entitlement checks for commercial operations. Hiding a button is presentation, not enforcement.
 - Upgrade and migration rules, including how Community reads and exports shared data when a module is absent.
-- Contract checks that build and exercise Community without any Enterprise source, credentials or network access to Diwan services.
+- Contract checks that build and exercise Community without any Enterprise source, credentials or network access to Moca Studio services.
 
 The exact plugin loading mechanism, process isolation, signing scheme and package format remain implementation decisions. The requirement is a stable public boundary, not a commitment to arbitrary executable plugins.
 

@@ -18,7 +18,7 @@ import (
 
 // PermissionDeniedMessage is the reason Claude gets for a permission prompt the adapter refuses
 // (fail closed, P3).
-const PermissionDeniedMessage = "Diwan runs this task unattended and doesn't allow this action here. Don't retry it or work around it: finish what you can with the tools you are allowed, and note in HANDOFF.md what you needed and why."
+const PermissionDeniedMessage = "Moca Studio runs this task unattended and doesn't allow this action here. Don't retry it or work around it: finish what you can with the tools you are allowed, and note in HANDOFF.md what you needed and why."
 
 // Effect is what the adapter must do about one message from Claude Code.
 type Effect interface{ effect() }
@@ -291,7 +291,7 @@ func (t *Translator) result(line []byte) []Effect {
 	if !ok || !result.valid() {
 		// The turn is over even if its result is not what we expect: say so rather than wait.
 		return []Effect{TurnEndedEffect{Failure: &Failure{
-			Message:   "Claude Code ended its turn with a result Diwan couldn’t read. The run log has the full output.",
+			Message:   "Claude Code ended its turn with a result Moca Studio couldn’t read. The run log has the full output.",
 			Retryable: true,
 		}}}
 	}

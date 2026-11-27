@@ -31,7 +31,7 @@ export type RunState = z.infer<typeof RunState>;
  * runner shut down. `outbox_full`: the server did not take its events for too long.
  * `rate_limited`: its provider's limit was reached. `machine_lost`: its machine came back
  * without it (restarted, reset) or answered that it does not have it. `machine_revoked`: its
- * machine was removed from Diwan.
+ * machine was removed from Moca Studio.
  */
 export const RunPauseReason = publish(
   z.enum([
@@ -61,7 +61,7 @@ export const Run = publish(
       adapter: z.string().min(1).describe("AgentAdapter id, e.g. claude-code"),
       taskKey: WorkItemKey.describe("e.g. AJR-147, or RUN-12 for a run on a folder"),
       title: z.string().trim().min(1).max(200).describe("The task's title"),
-      branch: z.string().min(1).describe("diwan/<taskKey>-<slug>"),
+      branch: z.string().min(1).describe("moca/<taskKey>-<slug>"),
       folder: z
         .string()
         .min(1)

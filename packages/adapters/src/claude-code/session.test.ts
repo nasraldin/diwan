@@ -17,13 +17,13 @@ afterEach(async () => {
 });
 
 async function folder(): Promise<string> {
-  const path = await realpath(await mkdtemp(join(tmpdir(), "diwan-session-test-")));
+  const path = await realpath(await mkdtemp(join(tmpdir(), "moca-session-test-")));
   cleanup.push(() => rm(path, { recursive: true, force: true }));
   return path;
 }
 
 describe("prepareSession", () => {
-  it("uses the owner's user settings, Diwan's settings and no MCP servers, from outside the worktree", async () => {
+  it("uses the owner's user settings, Moca Studio's settings and no MCP servers, from outside the worktree", async () => {
     const workdir = await folder();
     const session = await prepareSession(workdir, "0b5e5a52-0000-4000-8000-000000000000");
     cleanup.push(() => session.dispose());
@@ -111,7 +111,7 @@ describe("projectInstructions", () => {
     await writeFile(join(workdir, "CLAUDE.md"), "x".repeat(PROJECT_INSTRUCTIONS_MAX_BYTES * 4));
     const { text } = await projectInstructions(workdir);
     expect(Buffer.byteLength(text)).toBeLessThanOrEqual(PROJECT_INSTRUCTIONS_MAX_BYTES);
-    expect(text).toContain("Diwan left out the rest");
+    expect(text).toContain("Moca Studio left out the rest");
   });
 
   it("reads each imported file once, however often it is imported", async () => {
@@ -146,7 +146,7 @@ describe("projectInstructions", () => {
     expect(files).toEqual(["CLAUDE.md", "huge.md"]);
     expect(Buffer.byteLength(text)).toBeLessThanOrEqual(PROJECT_INSTRUCTIONS_MAX_BYTES);
     expect(text).not.toContain("Never reached.");
-    expect(text).toContain("Diwan left out the rest");
+    expect(text).toContain("Moca Studio left out the rest");
   });
 
   it("a file longer than the budget still gives its beginning: the first rules survive", async () => {
@@ -158,7 +158,7 @@ describe("projectInstructions", () => {
     const { text, files } = await projectInstructions(workdir);
     expect(files).toEqual(["CLAUDE.md"]);
     expect(text).toContain("Rule 1: never push to main.");
-    expect(text).toContain("Diwan left out the rest");
+    expect(text).toContain("Moca Studio left out the rest");
   });
 
   it("an imported file longer than what is left gives its beginning too", async () => {

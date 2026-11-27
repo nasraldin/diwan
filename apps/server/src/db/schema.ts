@@ -87,7 +87,7 @@ export const secrets = pgTable(
 );
 
 /**
- * The single owner (`OwnerRecord` in @diwan/contracts): one row, like `event_log_head`.
+ * The single owner (`OwnerRecord` in @repo/contracts): one row, like `event_log_head`.
  * Passkeys and recovery codes live in their own tables.
  */
 export const owner = pgTable(
@@ -481,7 +481,7 @@ export const limitEvents = pgTable(
 
 /**
  * Workspaces (`Workspace`): Work, Home… First run B3 creates the first one. Names are unique
- * ignoring case, because each workspace gets its own folder `~/Diwan/<Workspace>`.
+ * ignoring case, because each workspace gets its own folder `~/Moca Studio/<Workspace>`.
  */
 export const workspaces = pgTable(
   "workspaces",

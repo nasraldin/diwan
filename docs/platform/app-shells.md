@@ -76,7 +76,7 @@ Containers whose content differs per screen. Each has a `Content area` slot; the
 | Name | Source in the library | Default | Rule |
 |---|---|---|---|
 | Product name | Variable collection **Brand**: `name/latin`, `name/arabic`, read through the Language variables `brand/name`, `brand/name-latin`, `brand/name-arabic` | the working name | [ADR-0022](../adr/0022-product-name-in-one-place.md). No layer, part, property, variable, description or sample text types it |
-| Assistant's name | **Brand**: `assistant/latin`, `assistant/arabic`, read through `assistant/name`, `assistant/name-latin`, `assistant/name-arabic` | Robot / الروبوت | The assistant is named after the **character the owner picks** (`notch.character`, [22](../22-diwan-notch.md)). Designs show the default character |
+| Assistant's name | **Brand**: `assistant/latin`, `assistant/arabic`, read through `assistant/name`, `assistant/name-latin`, `assistant/name-arabic` | Robot / الروبوت | The assistant is named after the **character the owner picks** (`notch.character`, [22](../22-notch.md)). Designs show the default character |
 | Each character's name | Variable collection **Characters** in the Notch file: `<character id>/latin`, `<character id>/arabic` | Robot / الروبوت, Smiling Robot / الروبوت المبتسم, Monkey / القرد, Donkey / الحمار, Omar / عمر, Mariam / مريم, Talin / تالين | A character's own panel says "Ask" + that character's name. Proposed names (owner: "go with your recommendation", 18 November 2026); DIW-932 confirms them |
 
 Rules for copy, because a variable cannot be placed inside a sentence in Figma and should not be repeated in a catalog either:
@@ -180,4 +180,4 @@ Owner, 17 November 2026:
 
 ## Out of scope
 
-The window, backdrop and toolbar rules ([desktop window](desktop-window.md)); the panels ([shell panels](shell-panels.md)); the project level of the sidebar ([project navigation](project-navigation.md)); the character art and the notch ([22](../22-diwan-notch.md)).
+The window, backdrop and toolbar rules ([desktop window](desktop-window.md)); the panels ([shell panels](shell-panels.md)); the project level of the sidebar ([project navigation](project-navigation.md)); the character art and the notch ([22](../22-notch.md)).

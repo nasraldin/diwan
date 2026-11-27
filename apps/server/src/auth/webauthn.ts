@@ -5,7 +5,7 @@ import {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   type RegistrationResponseJSON,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import {
   type AuthenticationResponseJSON as LibraryAuthenticationResponse,
   type RegistrationResponseJSON as LibraryRegistrationResponse,
@@ -33,14 +33,14 @@ export type NewPasskey = Pick<
   "id" | "publicKey" | "counter" | "transports" | "deviceType" | "backedUp"
 >;
 
-const RP_NAME = "Diwan";
+const RP_NAME = "Moca Studio";
 const TRANSPORTS = new Set<string>(Passkey.shape.transports.element.options);
 
 const toTransports = (values: readonly string[] | undefined): Passkey["transports"] =>
   (values ?? []).filter((value): value is Passkey["transports"][number] => TRANSPORTS.has(value));
 
 /**
- * The WebAuthn ceremonies (docs/14 §3), wrapping @simplewebauthn/server with Diwan's settings:
+ * The WebAuthn ceremonies (docs/14 §3), wrapping @simplewebauthn/server with Moca Studio's settings:
  * discoverable credentials, user verification required, no attestation, the configured rpID,
  * and only the configured origins. Verification never throws: a failed or malformed response
  * is null, and nothing about it (challenge, assertion, key) is logged.

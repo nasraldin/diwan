@@ -186,7 +186,7 @@ func TestSummariseCollapsesWhitespaceAndBoundsLength(t *testing.T) {
 }
 
 func TestRealTranscriptsFileChangeJSONLAnApplyPatchEditBecomesFileChangedRelativeToTheWorktree(t *testing.T) {
-	mapper, events := replay(t, "file-change", "/tmp/diwan-codex-real")
+	mapper, events := replay(t, "file-change", "/tmp/moca-codex-real")
 	check(t, events, []adapters.Event{adapters.FileChanged{Path: "hello.txt", Change: "added"}})
 	final := `{"status":"done","message":"Created hello.txt containing hi."}`
 	check(t, mapper.End, &codex.TurnEnd{FinalMessage: &final})
@@ -207,7 +207,7 @@ func replay(t *testing.T, name, root string) (*codex.TurnMapper, []adapters.Even
 }
 
 func TestRealTranscriptsCommandJSONLCommandsWithExitCodesInterimMessagesAsActivity(t *testing.T) {
-	_, events := replay(t, "command", "/tmp/diwan-codex-real")
+	_, events := replay(t, "command", "/tmp/moca-codex-real")
 	index := slices.IndexFunc(events, func(e adapters.Event) bool { return e.EventType() == "command" })
 	if index < 0 {
 		t.Fatalf("no command in %+v", events)

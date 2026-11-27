@@ -201,7 +201,7 @@ func TestProjectInstructionsCapsTheInstructionsAtTheirLimit(t *testing.T) {
 	if len(text) > ProjectInstructionsMax {
 		t.Fatalf("%d bytes, over the limit of %d", len(text), ProjectInstructionsMax)
 	}
-	mustContain(t, text, "Diwan left out the rest")
+	mustContain(t, text, "Moca Studio left out the rest")
 }
 
 func TestProjectInstructionsReadsEachImportedFileOnceHoweverOftenItIsImported(t *testing.T) {
@@ -247,7 +247,7 @@ func TestProjectInstructionsNeverReadsMoreOfAHugeImportedFileThanTheBudgetLeft(t
 		t.Fatalf("%d bytes, over the limit", len(result.Text))
 	}
 	mustNotContain(t, result.Text, "Never reached.")
-	mustContain(t, result.Text, "Diwan left out the rest")
+	mustContain(t, result.Text, "Moca Studio left out the rest")
 }
 
 func TestProjectInstructionsAFileLongerThanTheBudgetStillGivesItsBeginning(t *testing.T) {
@@ -256,7 +256,7 @@ func TestProjectInstructionsAFileLongerThanTheBudgetStillGivesItsBeginning(t *te
 	result := instructions(t, workdir)
 	mustEqual(t, result.Files, []string{"CLAUDE.md"})
 	mustContain(t, result.Text, "Rule 1: never push to main.")
-	mustContain(t, result.Text, "Diwan left out the rest")
+	mustContain(t, result.Text, "Moca Studio left out the rest")
 }
 
 func TestProjectInstructionsAnImportedFileLongerThanWhatIsLeftGivesItsBeginningToo(t *testing.T) {

@@ -1,5 +1,5 @@
-import { type ColorName, colors } from "@diwan/tokens";
-import { RunEvent } from "@diwan/contracts";
+import { type ColorName, colors } from "@repo/tokens";
+import { RunEvent } from "@repo/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TERMINAL_COLOURS, onThemeChange, terminalTheme, tokenProperty } from "./terminal-theme.js";
@@ -152,7 +152,7 @@ describe("terminal theme (DIW-860)", () => {
   it("has no fixed colour and no primitive in the terminal view", () => {
     for (const source of [viewSource, themeSource]) {
       expect(source).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
-      expect(source).not.toMatch(/--dw-(white|ink|lapis|saffron|emerald|rose|violet|indigo)\b/);
+      expect(source).not.toMatch(/--ds-(white|ink|lapis|saffron|emerald|rose|violet|indigo)\b/);
     }
   });
 

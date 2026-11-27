@@ -1,4 +1,4 @@
-# Code owners for Diwan. See docs/engineering/agent-governance.md §5.1.
+# Code owners for Moca Studio. See docs/engineering/agent-governance.md §5.1.
 #
 # This file does nothing by itself. It takes effect when `main` is protected with
 # "Require review from Code Owners": then a pull request that changes a path below

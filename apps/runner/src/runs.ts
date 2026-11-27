@@ -9,14 +9,14 @@ import {
   type OutputStream,
   type RunContext,
   agentEnvironment,
-} from "@diwan/adapters";
+} from "@repo/adapters";
 import {
   RUN_EVENT_TEXT_MAX,
   type RunOutcome,
   RunUsageDelta,
   type RunSpec,
   type RunnerCommandError,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import type { Logger } from "pino";
 
 import {
@@ -56,7 +56,8 @@ export function countableUsage(event: AdapterEvent, log: Logger): AdapterEvent {
     type: "error",
     payload: {
       // The figures are agent output: they stay in the runner log, not on the timeline.
-      message: "The agent reported usage Diwan can’t count; it is not included in the run’s usage.",
+      message:
+        "The agent reported usage Moca Studio can’t count; it is not included in the run’s usage.",
       retryable: false,
       code: "USAGE_OUT_OF_RANGE",
     },
@@ -111,14 +112,14 @@ export const RUN_LOG_MAX_BYTES = 256 * 1024 * 1024;
  * run's `error` event (retryable): the run continues from its checkpoint once the server is back.
  */
 export const OUTBOX_FULL =
-  "Diwan paused this run: the server hasn’t received its events for a while, and this machine stopped storing more. It continues from its checkpoint once the server is back.";
+  "Moca Studio paused this run: the server hasn’t received its events for a while, and this machine stopped storing more. It continues from its checkpoint once the server is back.";
 
 /**
  * The reason a run ends failed because it stayed over the outbox cap past its grace period. It
  * does not continue by itself: it can be retried from its checkpoint.
  */
 export const OUTBOX_FULL_STOPPED =
-  "Diwan stopped this run: the server didn’t receive its events for too long, and this machine had no room to store more. Retry it from its checkpoint once the server is back.";
+  "Moca Studio stopped this run: the server didn’t receive its events for too long, and this machine had no room to store more. Retry it from its checkpoint once the server is back.";
 
 export interface RunManagerOptions {
   home: HomeFolder;
@@ -294,7 +295,7 @@ class RunLog {
     if (this.bytes + size > this.maxBytes) {
       this.full = true;
       this.stream.write(
-        `[Diwan: this run's log reached its limit of ${String(this.maxBytes)} bytes; later output is not kept here]\n`,
+        `[Moca Studio: this run's log reached its limit of ${String(this.maxBytes)} bytes; later output is not kept here]\n`,
       );
       return;
     }
@@ -985,7 +986,7 @@ export class RunManager {
     if (run.log.failure !== undefined) {
       failures.push({
         code: "LOG_FAILED",
-        message: `Diwan can’t write this run's log at ${run.log.path} (${(run.log.failure as NodeJS.ErrnoException).code ?? run.log.failure.message}). Free up space or fix the folder's permissions, then retry the run.`,
+        message: `Moca Studio can’t write this run's log at ${run.log.path} (${(run.log.failure as NodeJS.ErrnoException).code ?? run.log.failure.message}). Free up space or fix the folder's permissions, then retry the run.`,
         retryable: false,
       });
     }
@@ -1094,8 +1095,8 @@ export class RunManager {
     const email = local.get("user.email") ?? owner.email;
     if (email === undefined || email === "") {
       return {
-        "user.name": "Diwan runner",
-        "user.email": `runner@${this.machineSlug()}.diwan.invalid`,
+        "user.name": "Moca Studio runner",
+        "user.email": `runner@${this.machineSlug()}.moca.invalid`,
       };
     }
     const settings: Record<string, string> = {};

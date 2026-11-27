@@ -4,11 +4,11 @@
 
 > **Accepted target, 22 November 2026:** [ADR-0023](../adr/0023-headless-node.md) decides that the command line covers every API method, checked by the build, instead of the subset described here ([node service](node-service.md#command-line)).
 
-**Scope diagram:** [how a script reaches diwan](#how-a-script-reaches-diwan) below; access tokens are a new credential on boundary B2 of the [trust boundaries](../architecture/security.md).
+**Scope diagram:** [how a script reaches Moca Studio](#how-a-script-reaches-moca-studio) below; access tokens are a new credential on boundary B2 of the [trust boundaries](../architecture/security.md).
 
 ## Purpose
 
-People will want to drive Diwan from scripts and connect it to other systems. Diwan has a published API contract, a planned command-line tool and one outgoing webhook used as a notification channel. None of that is a supported way to automate. This decides what is supported and how it is authorised.
+People will want to drive Moca Studio from scripts and connect it to other systems. Moca Studio has a published API contract, a planned command-line tool and one outgoing webhook used as a notification channel. None of that is a supported way to automate. This decides what is supported and how it is authorised.
 
 ## What exists today
 
@@ -16,7 +16,7 @@ People will want to drive Diwan from scripts and connect it to other systems. Di
 |---|---|
 | API contract | **Built**: every route is declared once and published as OpenAPI ([03 §2.1](../03-architecture.md#21-api-server-appsserver)) |
 | Authentication | **Built** for people: sessions per device. Nothing for scripts |
-| `diwan` command line | A scaffold; `diwan config` is specified (DIW-407) |
+| `diwan` command line | A scaffold; `moca config` is specified (DIW-407) |
 | Outgoing webhooks | One, as a notification channel ([08](../08-notifications.md)) |
 
 ## What it adds
@@ -30,7 +30,7 @@ People will want to drive Diwan from scripts and connect it to other systems. Di
 
 ### Command line
 
-`diwan` signs in with a token or a device session and covers the daily work: status, runs (start, watch, pause, stop), work items, approvals, and settings (`diwan config`, DIW-407). Its output is readable by people and, with a flag, by scripts. It adds no capability the API lacks.
+`diwan` signs in with a token or a device session and covers the daily work: status, runs (start, watch, pause, stop), work items, approvals, and settings (`moca config`, DIW-407). Its output is readable by people and, with a flag, by scripts. It adds no capability the API lacks.
 
 ### Outgoing webhooks
 
@@ -52,7 +52,7 @@ Additive; names are settled in each task's contract review.
 - **`WebhookEndpoint`** and **`WebhookDelivery`**.
 - **A decision record** for token authentication beside sessions, proposed in DIW-854 before code ([ADR-0014](../adr/0014-owner-account-and-device-sessions.md) covers sessions only).
 
-## How a script reaches Diwan
+## How a script reaches Moca Studio
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,7 @@ flowchart LR
 | A token is expired or revoked | 401 with a code that says which |
 | A scope is missing | 403 naming the scope |
 | A webhook receiver is down | Retries, then listed as failed; events are not lost from the log |
-| A receiver is slow | The delivery times out and retries; it never blocks Diwan |
+| A receiver is slow | The delivery times out and retries; it never blocks Moca Studio |
 
 ## Acceptance evidence
 

@@ -12,7 +12,7 @@ import (
 	"node/internal/runner/git/gittest"
 )
 
-const branch = "diwan/AJR-142-refund-rules"
+const branch = "moca/AJR-142-refund-rules"
 
 // fixture is a main clone with one sandbox made by `git worktree add`, as the home folder makes
 // them, and a program an attacker would want Git to run.
@@ -67,7 +67,7 @@ func repoRoot(t *testing.T) string {
 
 func newMainClone(t *testing.T, root string) string {
 	t.Helper()
-	main := filepath.Join(root, "Diwan", "home", "ajrly")
+	main := filepath.Join(root, "Moca Studio", "home", "ajrly")
 	if err := os.MkdirAll(main, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -84,11 +84,11 @@ func sandbox(t *testing.T) *fixture {
 	skipOnWindows(t)
 	root := repoRoot(t)
 	f := &fixture{t: t, root: root, mainClone: newMainClone(t, root)}
-	f.gitHome = filepath.Join(root, "Diwan", ".diwan", "cache", "git-home")
+	f.gitHome = filepath.Join(root, "Moca Studio", ".moca", "cache", "git-home")
 	if err := os.MkdirAll(f.gitHome, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	f.path = filepath.Join(root, "Diwan", ".diwan", "worktrees", "ajrly", "AJR-142-refund-rules")
+	f.path = filepath.Join(root, "Moca Studio", ".moca", "worktrees", "ajrly", "AJR-142-refund-rules")
 	gittest.Git(t, f.mainClone, "worktree", "add", "--quiet", "-b", branch, f.path)
 	f.dotGit = filepath.Join(f.path, ".git")
 	f.adminDir = strings.TrimSpace(strings.TrimPrefix(read(t, f.dotGit), "gitdir: "))
@@ -204,7 +204,7 @@ func TestAcceptsTheRelativeFormGitWritesWithWorktreeUseRelativePaths(t *testing.
 
 func TestFindsNoRecordForAFolderGitDidNotMakeAWorktree(t *testing.T) { // git.test.ts "HardenedGit (the worktree is untrusted input to Git)"
 	f := sandbox(t)
-	fake := filepath.Join(f.root, "Diwan", ".diwan", "worktrees", "ajrly", "AJR-9-fake")
+	fake := filepath.Join(f.root, "Moca Studio", ".moca", "worktrees", "ajrly", "AJR-9-fake")
 	write(t, filepath.Join(fake, ".git"), "gitdir: "+filepath.Join(f.mainClone, ".git")+"\n")
 	_, err := ForSandbox(SandboxOptions{Workdir: fake, MainClone: f.mainClone, GitHome: f.gitHome})
 	wantUntrusted(t, err, "no record of it")
@@ -263,13 +263,13 @@ func TestNeverRunsCoreFsmonitorHooksOrThePagerWhereverTheyAreSet(t *testing.T) {
 
 func TestReadsTheSettingsOfTheRepositoryOutsideCommandScope(t *testing.T) { // git.test.ts "HardenedGit (the worktree is untrusted input to Git)"
 	f := sandbox(t)
-	gittest.Git(t, f.mainClone, "config", "diwan.example", "kept")
+	gittest.Git(t, f.mainClone, "config", "moca.example", "kept")
 	settings, err := f.git.Settings(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Contains(settings, Setting{"diwan.example", "kept"}) {
-		t.Errorf("the settings lack diwan.example: %v", settings)
+	if !slices.Contains(settings, Setting{"moca.example", "kept"}) {
+		t.Errorf("the settings lack moca.example: %v", settings)
 	}
 	if slices.ContainsFunc(settings, func(s Setting) bool { return s[0] == "core.fsmonitor" }) {
 		t.Errorf("the settings hold the runner's own: %v", settings)
@@ -334,7 +334,7 @@ func partialClone(t *testing.T) (main *HardenedGit, blob string, present func() 
 	if err := os.MkdirAll(gitHome, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	mainClone := filepath.Join(root, "Diwan", "home", "ajrly")
+	mainClone := filepath.Join(root, "Moca Studio", "home", "ajrly")
 	if err := os.MkdirAll(filepath.Dir(mainClone), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -485,7 +485,7 @@ func TestKeepsAPassingGitPerBinaryAsksAgainAfterARefusalOrWhenTheBinaryOrItsPath
 	if !errors.As(err, &refused) || refused.Found != "2.40.10" {
 		t.Fatalf("got %v", err)
 	}
-	if want := "Diwan needs Git 2.41 or later; this machine has 2.40.10. Update Git, then start the run again."; err.Error() != want {
+	if want := "Moca Studio needs Git 2.41 or later; this machine has 2.40.10. Update Git, then start the run again."; err.Error() != want {
 		t.Errorf("got %q", err)
 	}
 	wantCalls(t, first, "--version", "--version")
@@ -524,7 +524,7 @@ func TestRefusesWhenNoGitIsOnPATH(t *testing.T) { // git.test.ts "requireGitVers
 	skipOnWindows(t)
 	t.Setenv("PATH", t.TempDir())
 	_, err := RequireVersion(t.Context())
-	want := "Diwan needs Git 2.41 or later and couldn’t find a working Git on this machine. Install Git, then start the run again."
+	want := "Moca Studio needs Git 2.41 or later and couldn’t find a working Git on this machine. Install Git, then start the run again."
 	var refused *VersionError
 	if !errors.As(err, &refused) || refused.Found != "" || err.Error() != want {
 		t.Fatalf("got %v", err)

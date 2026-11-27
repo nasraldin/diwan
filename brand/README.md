@@ -1,6 +1,6 @@
 # Brand assets
 
-Exported from the Figma library (*Diwan — Design System › Brand*). Do not edit by hand — change the master in Figma and re-export.
+The symbol comes from the design system’s Brand page. The Moca Studio English and Arabic wordmarks are outlined in the SVG lockups, with matching PNG exports.
 
 | Folder | Contents |
 |---|---|

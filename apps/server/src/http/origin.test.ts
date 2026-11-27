@@ -18,7 +18,7 @@ beforeAll(async () => {
     port: 0,
     logger: testLogger,
     secretKey: randomBytes(32),
-    allowedOrigins: ["https://diwan.tail.ts.net"],
+    allowedOrigins: ["https://moca.tail.ts.net"],
   });
   headers = authHeaders((await signUpOwner(server)).tokens.accessToken);
 });
@@ -63,7 +63,7 @@ describe("host names", () => {
     expect(hostName("LocalHost:4310")).toBe("localhost");
     expect(hostName("[::1]:4310")).toBe("::1");
     expect(hostName("::1")).toBe("::1");
-    expect(hostName("diwan.tail.ts.net")).toBe("diwan.tail.ts.net");
+    expect(hostName("moca.tail.ts.net")).toBe("moca.tail.ts.net");
   });
 });
 
@@ -75,7 +75,7 @@ describe("Host check with allowed hosts and origins", () => {
       port: 0,
       logger: testLogger,
       secretKey: randomBytes(32),
-      allowedHosts: ["100.64.0.7", "diwan.tail.ts.net"],
+      allowedHosts: ["100.64.0.7", "moca.tail.ts.net"],
       allowedOrigins: ["https://web.tail.ts.net"],
     });
     try {
@@ -83,7 +83,7 @@ describe("Host check with allowed hosts and origins", () => {
         (await own.app.inject({ method: "GET", url: "/v1/health", headers: { host } })).statusCode;
       expect(await status("127.0.0.1:4310")).toBe(200);
       expect(await status("100.64.0.7:4310")).toBe(200);
-      expect(await status("diwan.tail.ts.net")).toBe(200);
+      expect(await status("moca.tail.ts.net")).toBe(200);
       expect(await status("web.tail.ts.net")).toBe(200);
       expect(await status("0.0.0.0:4310")).toBe(403);
       expect(await status("rebind.evil.example")).toBe(403);
@@ -121,7 +121,7 @@ describe("request guard (no web page can use the API behind the owner's back)", 
 
   it("accepts native clients (no Origin) and allowed origins", async () => {
     expect(await upgradeStatus(headers)).toBe(101);
-    expect(await upgradeStatus({ ...headers, origin: "https://diwan.tail.ts.net" })).toBe(101);
+    expect(await upgradeStatus({ ...headers, origin: "https://moca.tail.ts.net" })).toBe(101);
   });
 
   it("refuses HTTP from a foreign origin with a 403 ApiError", async () => {

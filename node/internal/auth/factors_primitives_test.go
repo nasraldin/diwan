@@ -188,8 +188,8 @@ func testANewSecretIs20Bytes32Base32Characters(t *testing.T) {
 
 // builds the otpauth URI with the label encoded
 func testBuildsTheOtpauthURIWithTheLabelEncoded(t *testing.T) {
-	want := "otpauth://totp/Diwan:a%2Bb%40example.com?secret=MZXW6YTBOI&issuer=Diwan&algorithm=SHA1&digits=6&period=30"
-	if got := OTPAuthURI("MZXW6YTBOI", "Diwan", "a+b@example.com"); got != want {
+	want := "otpauth://totp/Moca%20Studio:a%2Bb%40example.com?secret=MZXW6YTBOI&issuer=Moca%20Studio&algorithm=SHA1&digits=6&period=30"
+	if got := OTPAuthURI("MZXW6YTBOI", "Moca Studio", "a+b@example.com"); got != want {
 		t.Fatalf("%s", got)
 	}
 }

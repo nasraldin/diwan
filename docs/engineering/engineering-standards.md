@@ -2,7 +2,7 @@
 
 > **Status:** adopted 11 November 2026 (PR #49). For people and agents alike, whatever tool they use. Code, git, i18n and test conventions stay in [16](../16-conventions.md); security rules are in [secure development](secure-development.md); how documents, diagrams and tasks are written is in [documentation standards](documentation-standards.md). This page sets the quality bar and the shape of a change.
 
-Diwan is in its foundation stage: nothing is released, so a wrong plan, task or design is corrected, not preserved. That freedom is for making the foundation right. It is not for building things nobody asked for.
+Moca Studio is in its foundation stage: nothing is released, so a wrong plan, task or design is corrected, not preserved. That freedom is for making the foundation right. It is not for building things nobody asked for.
 
 ## 1. Principles
 

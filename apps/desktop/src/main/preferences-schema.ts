@@ -1,4 +1,4 @@
-import { Locale } from "@diwan/contracts";
+import { Locale } from "@repo/contracts";
 import { z } from "zod";
 
 /**
@@ -7,7 +7,7 @@ import { z } from "zod";
  * it before anyone signs in. No secrets. Plain module: the renderer imports its type.
  */
 /**
- * Where this Mac's Diwan runs (first run A2): the embedded control plane, or a server the owner
+ * Where this Mac's Moca Studio runs (first run A2): the embedded control plane, or a server the owner
  * runs (its URL after the transport check). Null until A2 is answered.
  */
 export const Connection = z.discriminatedUnion("kind", [
@@ -16,7 +16,7 @@ export const Connection = z.discriminatedUnion("kind", [
 ]);
 export type Connection = z.infer<typeof Connection>;
 
-/** How the owner prefers to set up: talking with Diwan, or forms (S12 layout switch). */
+/** How the owner prefers to set up: talking with Moca Studio, or forms (S12 layout switch). */
 export const FlowLayout = z.enum(["conversation", "step-by-step"]);
 export type FlowLayout = z.infer<typeof FlowLayout>;
 

@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { type SignOptions, entitlementsFor, withEntitlementsPerFile } from "./entitlements.js";
 
-const app = "/out/mac-arm64/Diwan.app";
+const app = "/out/mac-arm64/Moca Studio.app";
 const resources = `${app}/Contents/Resources`;
 const files = {
   app,
-  helper: `${app}/Contents/Frameworks/Diwan Helper (Renderer).app`,
+  helper: `${app}/Contents/Frameworks/Moca Studio Helper (Renderer).app`,
   framework: `${app}/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework`,
   crashpad: `${app}/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler`,
   node: `${resources}/vendor/node/26.13.0/darwin-arm64/node`,

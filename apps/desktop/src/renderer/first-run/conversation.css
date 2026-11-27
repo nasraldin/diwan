@@ -48,9 +48,9 @@
 
 .dw-chat__time {
   margin: 0;
-  color: var(--dw-text-tertiary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-tertiary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
   text-align: center;
 }
 
@@ -61,7 +61,7 @@
 .dw-chat__replies {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--dw-space-8);
+  gap: var(--ds-space-8);
   margin: 0;
   /* Keep padding-inline-start from .dw-chat__inline; clear fieldset UA padding elsewhere. */
   padding-block: 0;
@@ -79,7 +79,7 @@
   flex: none;
 }
 
-/* The inspector panel (“Opened by Diwan”). */
+/* The inspector panel (“Opened by Moca Studio”). */
 .dw-chat-panel {
   position: absolute;
   z-index: 2;
@@ -91,10 +91,10 @@
   box-sizing: border-box;
   inline-size: 552px;
   padding: 20px;
-  border: 1px solid var(--dw-material-hairline);
+  border: 1px solid var(--ds-material-hairline);
   border-radius: 18px;
-  background: var(--dw-material-group);
-  box-shadow: var(--dw-ui-shadow-lg);
+  background: var(--ds-material-group);
+  box-shadow: var(--ds-ui-shadow-lg);
 }
 .dw-chat-panel__body {
   display: flex;
@@ -111,7 +111,7 @@
   flex: none;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--dw-space-12);
+  gap: var(--ds-space-12);
 }
 .dw-chat-panel__footer[data-split] {
   justify-content: space-between;

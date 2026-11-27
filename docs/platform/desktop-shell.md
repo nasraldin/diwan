@@ -79,7 +79,7 @@ Each is measured in CI on a fixed, mid-range machine profile and fails the build
 
 - Runs in a notch-only mode of the installed runtime; no second runtime is shipped.
 - Started at login by the node when the user has it on; runs until he quits it or turns it off.
-- The same views on macOS, Windows and Linux, from [22](../22-diwan-notch.md); a small native part per system handles window behaviour only.
+- The same views on macOS, Windows and Linux, from [22](../22-notch.md); a small native part per system handles window behaviour only.
 - If it fails its budget on a system, that system gets a native Notch ([ADR-0030](../adr/0030-standalone-notch-process.md)).
 
 ## Open decisions

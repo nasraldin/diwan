@@ -7,7 +7,7 @@ dist/
 *.log
 # The spikes keep their run logs as evidence (DIW-949–951).
 !spikes/**/results/*.log
-.diwan/worktrees/
+.moca/worktrees/
 coverage/
 *.tsbuildinfo
 .scannerwork/
@@ -16,7 +16,7 @@ coverage/
 .build/
 .swiftpm/
 
-# Pinned third-party binaries fetched by `pnpm --filter @diwan/desktop vendor` (apps/desktop/src/vendor/manifest.ts).
+# Pinned third-party binaries fetched by `pnpm --filter @repo/desktop vendor` (apps/desktop/src/vendor/manifest.ts).
 apps/desktop/vendor/
 
 # Packaged desktop app (electron-builder output).

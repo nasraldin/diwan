@@ -4,13 +4,13 @@
 
 **Scope diagram:** none of its own. Both panels are regions of the desktop window ([desktop window](desktop-window.md)), drawn by the Electron renderer; the built-in browser and the side workspace's own window are main-process views ([ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md), [containers](../architecture/containers.md)).
 
-**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--dw-*` tokens, which become `--ds-*` (DIW-919).
+**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--ds-*` tokens, which become `--ds-*` (DIW-919).
 
 ## Purpose
 
 Two things the owner asked for on 16 November 2026:
 
-1. Every notification Diwan raises (agents, runs, approvals, budgets, limits) in one panel on the end side of the window, opened from the toolbar, where an item opens what it is about and the list can be marked read, archived or cleared.
+1. Every notification Moca Studio raises (agents, runs, approvals, budgets, limits) in one panel on the end side of the window, opened from the toolbar, where an item opens what it is about and the list can be marked read, archived or cleared.
 2. A second working area beside the page, so the owner can keep the page they are on and, next to it, a browser, a terminal, the changes of a run or another tool, or a second view of the workspace itself (Home, Board, Agents, Usage, Settings). It can sit at the side or along the bottom, take the whole page area, or leave the window.
 
 ## What exists today
@@ -25,7 +25,7 @@ Checked on 16 November 2026 against `main` (17254bb).
 | Changes and review | Diff review is part of the desktop product (FR-42) and of the run and change request screens | [S04](../screens/S04-run.md), FR-22 |
 | Files, editor, database | Specified as their own surfaces | [documents and artifacts](documents-and-artifacts.md) (FR-71, FR-87), [Database Studio](intelligence-and-databases.md#2-database-studio) (FR-67) |
 | A browser for the owner | Does not exist. FR-83 is the browser **agents** drive, with scoped sessions and evidence | [quality and environments](quality-and-environments.md#browser-automation-tools) |
-| Toolbar | Search, *Pause all*, *Ask Diwan*; no notifications button, no side workspace button | [desktop window](desktop-window.md#toolbar-controls) |
+| Toolbar | Search, *Pause all*, *Ask Moca Studio*; no notifications button, no side workspace button | [desktop window](desktop-window.md#toolbar-controls) |
 | Archive, clear | No notification has an archived or cleared state in the contracts | [04 › Notification](../04-domain-model.md#notification), `packages/contracts/src/events/notification-events.ts` |
 
 So this page adds: two toolbar buttons, a resize rule shared by both panels, three notification actions, and the side workspace. It does not redefine the tools the side workspace shows.
@@ -37,7 +37,7 @@ Three round buttons use one library part, *Toolbar Icon Button*: 36 × 36, icon 
 | Button | Where | Does | Shows it is on |
 |---|---|---|---|
 | **Sidebar** | Top of the sidebar, on its inner side; under the window controls in the collapsed rail | Expands or collapses the sidebar | Stays in the default look in both modes |
-| **Notifications** (bell) | Toolbar, after *Ask Diwan* | Opens or closes the notifications panel | *Active* look while the panel is open; a count badge with the *Needs you* count, as [S06](../screens/S06-notifications.md) already limits the saffron count to *Needs you* |
+| **Notifications** (bell) | Toolbar, after *Ask Moca Studio* | Opens or closes the notifications panel | *Active* look while the panel is open; a count badge with the *Needs you* count, as [S06](../screens/S06-notifications.md) already limits the saffron count to *Needs you* |
 | **Side workspace** | Toolbar, last | Opens or closes the side workspace. It is the only close control: the tab strip has none | *Active* look while it is open in any layout |
 
 - The Sidebar and Side workspace buttons use the same glyph, mirrored: the filled column of the glyph is on the side of the panel it controls. Both flip in Arabic.
@@ -142,7 +142,7 @@ Rules that come with hosting:
 |---|---|---|
 | **Docked at the side** (default) | Beside the page, resizable in width as above | Dock position (moves it to the bottom) · Expand · Open in window |
 | **Docked along the bottom** | Under the page, across the full width of the page area from the sidebar to the window edge; resizable in height. The sidebar keeps its full height | Dock position (moves it to the side) · Expand · Open in window |
-| **Full view** | Fills the page area. The sidebar and the shell toolbar stay, so search, *Pause all*, *Ask Diwan* and notifications remain reachable | Dock position · Collapse (returns to where it was docked, at the remembered size) · Open in window |
+| **Full view** | Fills the page area. The sidebar and the shell toolbar stay, so search, *Pause all*, *Ask Moca Studio* and notifications remain reachable | Dock position · Collapse (returns to where it was docked, at the remembered size) · Open in window |
 | **Own window** | A second window of the app, outside the shell: the window controls and the project breadcrumb in a title row, then the tab strip and the tool. Opens at 960 × 720 | Dock back only (returns the tabs to the main window, where they were docked). The window controls close it |
 
 - One side workspace per project. Opening its own window moves the tabs; it does not copy them.
@@ -155,7 +155,7 @@ Rules that come with hosting:
 A browser for the owner, to look at what is being built (a local development server, a preview, documentation) next to the work.
 
 - **Separate from agents.** It is not the browser agents drive (FR-83) and shares no session, cookies or storage with it. Showing an agent's browser session to the owner, read-only, is open (below).
-- **Separate from the app.** The page runs in its own sandboxed view with no access to Diwan's interfaces, in a session of its own per project ([ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md), [Security](#security)).
+- **Separate from the app.** The page runs in its own sandboxed view with no access to Moca Studio's interfaces, in a session of its own per project ([ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md), [Security](#security)).
 - **Chrome.** Back, forward, reload or stop, the address field, open in the system browser. The address field always shows the real address of the page, left to right in every language, and a lock or a warning for the connection.
 - **States** *(specified here, not all drawn — DIW-910)*: loading; failed to load, with the reason and *Try again*; a certificate problem, with no way to continue past it in the first version; a download, a new window or a permission request refused, each with one line saying so; a page that crashed, with *Reload*.
 
@@ -215,14 +215,14 @@ Not in the [glossary](../glossary.md) or the catalogs yet: each enters the gloss
 
 - **The built-in browser shows untrusted content.** Its rules are in [ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md): a sandboxed view with no Node integration and no preload from the app, its own session per project, navigation limited to `http` and `https`, no access to local files, permission requests denied by default, downloads and pop-up windows refused in the first version, and nothing it loads can reach the app's API or its tokens.
 - **The address is never trusted from the page.** The address field shows what the main process reports for the view. A page cannot draw over the app's chrome or over an approval: approvals are never shown inside the side workspace's web view, and the view is hidden while an approval modal is open.
-- **Local addresses.** `localhost` and private addresses are allowed, since the purpose is to look at a development server. The embedded control plane's own ports are refused by address and port, so a page cannot be pointed at Diwan's own API from inside Diwan ([14](../14-security-and-privacy.md)).
+- **Local addresses.** `localhost` and private addresses are allowed, since the purpose is to look at a development server. The embedded control plane's own ports are refused by address and port, so a page cannot be pointed at Moca Studio's own API from inside Moca Studio ([14](../14-security-and-privacy.md)).
 - **Archive and clear cannot hide a pending request**, as above. The server enforces it, not the panel.
 - **Hosted tools keep their own checks.** Opening a terminal in a tab runs the same `terminal.open` policy action as opening it anywhere (DIW-864); a file opens through the same access check (FR-87).
 - **The own window** is a window of the same app with the same content security policy and the same lock; it is given no more than the main window has.
 
 ## Design source
 
-Figma *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), unpublished. Parts and node ids are in [20](../20-component-coverage.md#shell-panel-parts-16-november-2026).
+Figma *Moca Studio — Design System* (`JxR18l6GTSHFpcfXbFd2I2`), unpublished. Parts and node ids are in [20](../20-component-coverage.md#shell-panel-parts-16-november-2026).
 
 - Page **App Shell**, sections *Shell panels · Light* `614:7129` and *Shell panels · Dark* `620:11852`: Toolbar Icon Button, Workspace Tab, Tool Tile, the notifications ⋯ menu, Notifications Panel, Side Workspace, Panel Resize Handle and the sizing rule.
 - Page **App Shell**, section *Desktop window* `563:2919`: 60 example windows for this page, each in English and Arabic, light and dark — notifications open, all caught up and wide; the side workspace on New tab, Browser, Terminal and Changes, with the sidebar collapsed, narrow, wide, along the bottom, in full view and in its own window; and full screen with each panel.

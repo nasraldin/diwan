@@ -6,14 +6,14 @@
 
 ## Purpose
 
-A developer can start on one machine, connect remote runners and later work with a team without changing editions. Community supports shared projects across local and remote Diwan nodes, with project roles and a clear authority for changes.
+A developer can start on one machine, connect remote runners and later work with a team without changing editions. Community supports shared projects across local and remote Moca Studio nodes, with project roles and a clear authority for changes.
 
 ## Ownership
 
 | Concept | Responsibility |
 |---|---|
 | User | A person with an authenticated identity, separate from their devices and agent profiles |
-| Node | A Diwan installation participating in project access or execution; not every node must hold project authority |
+| Node | A Moca Studio installation participating in project access or execution; not every node must hold project authority |
 | Project authority | The installation responsible for accepting a project's authoritative work, policy and approval changes |
 | Runner | A machine-side service executing authorised runs; connecting a runner does not make it a project authority |
 | Membership | A person's access to a workspace/project, including the actions their role permits |

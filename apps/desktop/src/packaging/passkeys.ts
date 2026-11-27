@@ -36,22 +36,22 @@ const RP_ID =
   /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /**
- * The passkey settings of this build from the environment: `DIWAN_RP_ID`, `DIWAN_TEAM_ID`,
- * `DIWAN_PROVISIONING_PROFILE` (all three, with `CSC_NAME`), and optionally
- * `DIWAN_PLATFORM_PASSKEYS=1` and `DIWAN_ASSOCIATED_DOMAINS_DEVELOPER=1`. Null when none is set.
+ * The passkey settings of this build from the environment: `APP_RP_ID`, `APP_TEAM_ID`,
+ * `APP_PROVISIONING_PROFILE` (all three, with `CSC_NAME`), and optionally
+ * `APP_PLATFORM_PASSKEYS=1` and `APP_ASSOCIATED_DOMAINS_DEVELOPER=1`. Null when none is set.
  */
 export function passkeyBuild(
   env: Readonly<Record<string, string | undefined>>,
   appId: string,
 ): PasskeyBuild | null {
-  const rpId = env["DIWAN_RP_ID"] ?? "";
-  const teamId = env["DIWAN_TEAM_ID"] ?? "";
-  const provisioningProfile = env["DIWAN_PROVISIONING_PROFILE"] ?? "";
+  const rpId = env["APP_RP_ID"] ?? "";
+  const teamId = env["APP_TEAM_ID"] ?? "";
+  const provisioningProfile = env["APP_PROVISIONING_PROFILE"] ?? "";
   const given = [rpId, teamId, provisioningProfile].filter((value) => value !== "").length;
   if (given === 0) return null;
   if (given !== 3) {
     throw new PasskeyBuildError(
-      "Passkeys need DIWAN_RP_ID, DIWAN_TEAM_ID and DIWAN_PROVISIONING_PROFILE together",
+      "Passkeys need APP_RP_ID, APP_TEAM_ID and APP_PROVISIONING_PROFILE together",
     );
   }
   if (!(env["CSC_NAME"] ?? "")) {
@@ -61,14 +61,14 @@ export function passkeyBuild(
   }
   if (!RP_ID.test(rpId)) {
     throw new PasskeyBuildError(
-      "DIWAN_RP_ID must be a bare lower-case host name, like diwan.example.com",
+      "APP_RP_ID must be a bare lower-case host name, like moca.example.com",
     );
   }
   if (!/^[A-Z0-9]{10}$/.test(teamId)) {
-    throw new PasskeyBuildError("DIWAN_TEAM_ID must be the 10-character Apple Team ID");
+    throw new PasskeyBuildError("APP_TEAM_ID must be the 10-character Apple Team ID");
   }
   if (!provisioningProfile.endsWith(".provisionprofile")) {
-    throw new PasskeyBuildError("DIWAN_PROVISIONING_PROFILE must be a .provisionprofile file");
+    throw new PasskeyBuildError("APP_PROVISIONING_PROFILE must be a .provisionprofile file");
   }
   return {
     rpId,
@@ -76,8 +76,8 @@ export function passkeyBuild(
     appId,
     provisioningProfile,
     keychainAccessGroup: `${teamId}.${appId}.webauthn`,
-    platformPasskeys: env["DIWAN_PLATFORM_PASSKEYS"] === "1",
-    developerMode: env["DIWAN_ASSOCIATED_DOMAINS_DEVELOPER"] === "1",
+    platformPasskeys: env["APP_PLATFORM_PASSKEYS"] === "1",
+    developerMode: env["APP_ASSOCIATED_DOMAINS_DEVELOPER"] === "1",
   };
 }
 
@@ -111,7 +111,7 @@ export function appEntitlementsPlist(build: PasskeyBuild): string {
   ].join("\n");
 }
 
-/** What the app reads at start (`diwan` in its package.json; src/main/relying-party.ts). */
+/** What the app reads at start (`moca` in its package.json; src/main/relying-party.ts). */
 export function packagedPasskeys(build: PasskeyBuild | null): {
   rpId: string | null;
   keychainAccessGroup: string | null;

@@ -2,8 +2,8 @@ import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ClaudeCodeAdapter } from "@diwan/adapters";
-import type { RunEvent } from "@diwan/contracts";
+import { ClaudeCodeAdapter } from "@repo/adapters";
+import type { RunEvent } from "@repo/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -64,7 +64,7 @@ const LIMITED = [
 
 /** A `claude` stand-in: answers --version, reads the prompt, writes HANDOFF.md, prints `lines`. */
 async function fakeClaude(lines: readonly object[]): Promise<string> {
-  const folder = await mkdtemp(join(tmpdir(), "diwan-fake-claude-"));
+  const folder = await mkdtemp(join(tmpdir(), "moca-fake-claude-"));
   cleanups.push(() => rm(folder, { recursive: true, force: true }));
   const program = join(folder, "claude.mjs");
   await writeFile(

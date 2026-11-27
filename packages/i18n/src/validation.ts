@@ -23,7 +23,7 @@ export interface IssueLike {
 }
 
 /**
- * The message key to show for a validation issue. Schemas in @diwan/contracts put an i18n key
+ * The message key to show for a validation issue. Schemas in @repo/contracts put an i18n key
  * (`validation.clockTime`) in the issue message; other issues carry Zod's English text, which
  * is never shown, so they get the generic message for their code.
  */

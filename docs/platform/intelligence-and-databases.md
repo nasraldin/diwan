@@ -6,7 +6,7 @@
 
 ## 1. Code intelligence
 
-Diwan should help a person or an agent understand a codebase before changing it. Community includes a code graph, vector search, an architecture explorer and impact analysis. The useful result is an explanation tied to source, not a diagram that merely looks plausible.
+Moca Studio should help a person or an agent understand a codebase before changing it. Community includes a code graph, vector search, an architecture explorer and impact analysis. The useful result is an explanation tied to source, not a diagram that merely looks plausible.
 
 | Capability | Required behaviour |
 |---|---|
@@ -37,7 +37,7 @@ Database engines, supported versions, query limits, schema snapshot formats and 
 |---|---|
 | Source accuracy | A graph/search result opens the exact indexed source; a changed commit marks old results stale |
 | Access control | Search and database results do not leak across project membership boundaries |
-| Offline use | Local indexing/query paths work without hosted Diwan services; absent local models are reported clearly |
+| Offline use | Local indexing/query paths work without hosted Moca Studio services; absent local models are reported clearly |
 | Database safety | Unauthorised writes are refused; schema comparisons name their sources; secrets do not reach logs or prompts |
 | Portability | Export project graphs and schema snapshots in documented open formats |
 

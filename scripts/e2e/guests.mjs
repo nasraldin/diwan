@@ -28,8 +28,8 @@ const warmCaches = `set -euo pipefail
 export PATH="$HOME/.e2e-node/bin:$PATH"
 cd ${GUEST_REPO}
 pnpm install --frozen-lockfile
-pnpm turbo run build --filter=@diwan/desktop...
-pnpm --filter @diwan/desktop run vendor
+pnpm turbo run build --filter=@repo/desktop...
+pnpm --filter @repo/desktop run vendor
 (cd apps/desktop && node -e 'require("electron")' >/dev/null)
 rm -rf ~/vendor-cache && mv apps/desktop/vendor ~/vendor-cache
 cd ~ && rm -rf ${GUEST_REPO}`;
@@ -41,8 +41,8 @@ ${session}
 cd ${GUEST_REPO}
 pnpm install --frozen-lockfile --prefer-offline
 ${copy} ~/vendor-cache apps/desktop/vendor
-pnpm turbo run build --filter=@diwan/desktop...
-pnpm --filter @diwan/desktop run test:e2e`;
+pnpm turbo run build --filter=@repo/desktop...
+pnpm --filter @repo/desktop run test:e2e`;
 }
 
 /** The logged-in GNOME session (Wayland, with XWayland), for a test started over SSH. */
@@ -81,8 +81,8 @@ Run pnpm --version`;
 const windowsWarmCaches = `${PS_PRELUDE}
 Set-Location "$HOME\\workspace"
 Run pnpm install --frozen-lockfile
-Run pnpm turbo run build --filter=@diwan/desktop...
-Run pnpm --filter @diwan/desktop run vendor
+Run pnpm turbo run build --filter=@repo/desktop...
+Run pnpm --filter @repo/desktop run vendor
 # Double quotes outside: Windows PowerShell drops embedded double quotes from native arguments.
 Push-Location apps\\desktop; Run node -e "require('electron')"; Pop-Location
 Remove-Item -Recurse -Force "$HOME\\vendor-cache" -ErrorAction SilentlyContinue
@@ -136,8 +136,8 @@ const windowsRunTests = inDesktopSession(`${PS_PRELUDE}
 Set-Location "$HOME\\workspace"
 Run pnpm install --frozen-lockfile --prefer-offline
 Copy-Item -Recurse "$HOME\\vendor-cache" apps\\desktop\\vendor
-Run pnpm turbo run build --filter=@diwan/desktop...
-Run pnpm --filter @diwan/desktop run test:e2e`);
+Run pnpm turbo run build --filter=@repo/desktop...
+Run pnpm --filter @repo/desktop run test:e2e`);
 
 /** The recipe for `guest`; `system` is the QEMU guest CPU (Linux and Windows). */
 export function recipe(guest, system) {

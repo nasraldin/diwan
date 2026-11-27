@@ -6,7 +6,7 @@ import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 import type {
   ApiAnswer,
@@ -58,10 +58,10 @@ export type {
 } from "../control-plane/status.js";
 
 /**
- * What the preload exposes to the renderer as `window.diwan` (DIW-111 and DIW-113 render it).
- * Status and error text come from `@diwan/i18n` by `messageKey`.
+ * What the preload exposes to the renderer as `window.app` (DIW-111 and DIW-113 render it).
+ * Status and error text come from `@repo/i18n` by `messageKey`.
  */
-export interface DiwanDesktopApi {
+export interface DesktopApi {
   controlPlane: {
     getStatus(): Promise<ControlPlaneStatus>;
     /** Calls `listener` with every new status; returns the unsubscribe function. */
@@ -89,7 +89,7 @@ export interface DiwanDesktopApi {
      */
     setSidebarMode(mode: SidebarMode): Promise<void>;
   };
-  /** Where this Mac's Diwan runs (first run A2). */
+  /** Where this Mac's Moca Studio runs (first run A2). */
   connection: {
     get(): Promise<ConnectionState>;
     onChange(listener: (state: ConnectionState) => void): () => void;
@@ -99,7 +99,7 @@ export interface DiwanDesktopApi {
     useThisMac(): Promise<ConnectionState>;
     /** Checks the URL again, then uses that server. */
     useServer(url: string): Promise<ServerCheckOutcome>;
-    /** Back to no choice (A1 "I already have a Diwan", A2 "Use a different server"). */
+    /** Back to no choice (A1 "I already have a server", A2 "Use a different server"). */
     reset(): Promise<ConnectionState>;
     /** Create the owner or sign in on the API in use; null while it cannot be reached. */
     authStatus(): Promise<AuthStatus | null>;

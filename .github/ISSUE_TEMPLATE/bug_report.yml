@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Diwan doesn't work as the docs describe.
+description: Something in Moca Studio doesn't work as the docs describe.
 title: "bug: "
 labels: ["bug"]
 body:

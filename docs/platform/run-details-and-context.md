@@ -6,7 +6,7 @@
 
 ## Purpose
 
-While an agent works, the owner should be able to see what that agent is working **with**: where it runs, which model it is, how full its context window is, which tools and instruction files it loaded, and what it has changed so far. Coding tools show this in a side panel for their own sessions. Diwan should show it for every run, whichever agent runs it, in one place and in the same words.
+While an agent works, the owner should be able to see what that agent is working **with**: where it runs, which model it is, how full its context window is, which tools and instruction files it loaded, and what it has changed so far. Coding tools show this in a side panel for their own sessions. Moca Studio should show it for every run, whichever agent runs it, in one place and in the same words.
 
 It answers four questions a supervisor asks during a long run:
 
@@ -35,11 +35,11 @@ The Run view ([S04](../screens/S04-run.md)) has a details rail with the agent, m
 
 ## Principles
 
-- **Report, never guess.** Every value comes from the agent's own output, the runner's own knowledge of the worktree, or Git. A value Diwan cannot get is shown as *not reported by this agent*. It is never filled with a plausible number.
-- **Exact or approximate, always labelled.** A value the agent states is exact. A value Diwan derives (for example a token estimate for a file) is marked "≈", as [usage](../06-agents-and-providers.md#7-usage--credits) already does.
+- **Report, never guess.** Every value comes from the agent's own output, the runner's own knowledge of the worktree, or Git. A value Moca Studio cannot get is shown as *not reported by this agent*. It is never filled with a plausible number.
+- **Exact or approximate, always labelled.** A value the agent states is exact. A value Moca Studio derives (for example a token estimate for a file) is marked "≈", as [usage](../06-agents-and-providers.md#7-usage--credits) already does.
 - **Each adapter declares what it can report.** The panel shows the same sections for every agent and says which ones this agent supports ([06 · Supervisor and execution placement](../06-agents-and-providers.md#supervisor-and-execution-placement): unsupported behaviour is explicit).
 - **Read-only.** The panel changes nothing. Compacting, clearing context or changing the model are separate actions that would need their own policy entries; none is proposed here.
-- **Agent-reported text is untrusted.** Tool names, server names and file paths come from a process Diwan does not trust. They are length- and count-capped, redacted like all run output, and rendered inertly ([14 §2](../14-security-and-privacy.md#2-threats-and-mitigations)).
+- **Agent-reported text is untrusted.** Tool names, server names and file paths come from a process Moca Studio does not trust. They are length- and count-capped, redacted like all run output, and rendered inertly ([14 §2](../14-security-and-privacy.md#2-threats-and-mitigations)).
 
 ## What the panel shows
 
@@ -50,14 +50,14 @@ The existing **Run details** rail on S04 gains sections. The layout, components 
 | **Environment** | Machine, project or folder, branch, isolation (worktree today), agent, **model as reported** | `Run`, runner, adapter | Model: reported · not reported |
 | **Context** | Used and window size in tokens, the percentage, and a bar. Where the agent reports it: the breakdown by category | Adapter | exact · approximate · not reported · not started |
 | **Loaded** | Tools (count, expandable list), tool servers with their state (connected, failed, needs sign-in), skills | Adapter | reported · not reported |
-| **Instruction files** | The instruction files in the worktree that agents read (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and nested ones), each with its size; and what Diwan itself supplied to the run ([06 §4](../06-agents-and-providers.md#4-context-given-to-every-run)) | Runner | Always available for a started run |
+| **Instruction files** | The instruction files in the worktree that agents read (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and nested ones), each with its size; and what Moca Studio itself supplied to the run ([06 §4](../06-agents-and-providers.md#4-context-given-to-every-run)) | Runner | Always available for a started run |
 | **Changes** | Files changed, lines added and removed against the run's base. Later: the change request, its state and its checks | Runner (Git); later the code host | no changes · counts · later: change request |
 
 Not in this feature: a list of "outputs" separate from Files changed. Deliverables other than source changes are [artifacts](documents-and-artifacts.md) (P26) and appear here when that exists.
 
 ### Activity: what the agent is doing, and how long each step took
 
-Coding tools list a session's background steps with a state and a duration. In Diwan this belongs on the **Timeline**, which already shows each command and tool call; it is not a second list.
+Coding tools list a session's background steps with a state and a duration. In Moca Studio this belongs on the **Timeline**, which already shows each command and tool call; it is not a second list.
 
 - A step that has started and not finished is **running**: it is pinned at the top of the Timeline with its elapsed time, and the header shows how many are running.
 - A finished step shows its **duration** and its result: succeeded, failed (with the exit code for a command) or cancelled.
@@ -69,7 +69,7 @@ Contract, additive: `command` and `tool_call` run events gain `stepId` (nullable
 ### Context states
 
 - **Approaching the limit.** At or above a threshold the bar changes to the warning tone and the section says so in words. The threshold is a setting, `runs.context.warnAtPercent`, default 80 ([decision 1](#decisions)). No notification is sent in the first version: this is information on a screen the owner is already looking at.
-- **Compacted.** When an agent reports that it compacted its context, the timeline records it and the bar drops. If the agent does not report it, Diwan does not infer it.
+- **Compacted.** When an agent reports that it compacted its context, the timeline records it and the bar drops. If the agent does not report it, Moca Studio does not infer it.
 - **Finished run.** The panel shows the last values, marked as final.
 
 ### What each agent can report
@@ -90,7 +90,7 @@ Where a value is "unknown" and turns out to be unavailable, the adapter declares
 
 Additive changes to `packages/contracts`; no existing field changes meaning.
 
-- **`RunSession`** (new, on `Run.session`, nullable until reported): `model` (string, nullable), `capabilities` (which of `context`, `contextBreakdown`, `tools`, `toolServers`, `skills` this adapter reports), `tools` (names, capped), `toolServers` (`name`, `state`), `skills` (names), `instructionFiles` (`path` inside the worktree, `bytes`), `supplied` (what Diwan gave the run: kind and bytes).
+- **`RunSession`** (new, on `Run.session`, nullable until reported): `model` (string, nullable), `capabilities` (which of `context`, `contextBreakdown`, `tools`, `toolServers`, `skills` this adapter reports), `tools` (names, capped), `toolServers` (`name`, `state`), `skills` (names), `instructionFiles` (`path` inside the worktree, `bytes`), `supplied` (what Moca Studio gave the run: kind and bytes).
 - **`RunContextUsage`** (new, on `Run.context`, nullable): `usedTokens`, `windowTokens` (nullable), `exact` (boolean), `breakdown` (nullable list of `category`, `tokens`), `compactions` (count), `at`.
 - **`RunChanges`** (new, on `Run.changes`, nullable): `files`, `additions`, `deletions`, `baseSha`, `headSha`.
 - **Run events** (new types, same envelope and ordering rules as today): `session` (carries `RunSession`; sent once after `started`, and again only if it changes), `context` (carries `RunContextUsage`; rate-limited by the runner to at most one every few seconds, latest wins), `changes` (carries `RunChanges`; sent with each checkpoint).
@@ -109,7 +109,7 @@ sequenceDiagram
   participant App as Desktop app
   A-->>Ad: session start (model, tools, tool servers)
   Ad->>R: session (what it could read, and what it cannot report)
-  R->>R: add instruction files and what Diwan supplied, cap and redact
+  R->>R: add instruction files and what Moca Studio supplied, cap and redact
   R->>API: run event: session
   loop while the agent works
     A-->>Ad: message with token usage
@@ -176,4 +176,4 @@ Decided by the owner on 11 November 2026.
 
 ## Out of scope
 
-Compacting or clearing context from Diwan; changing a run's model; per-category breakdown that Diwan estimates itself; the change request and its checks (DIW-214, P06); artifacts (P26); budgets by context size.
+Compacting or clearing context from Moca Studio; changing a run's model; per-category breakdown that Moca Studio estimates itself; the change request and its checks (DIW-214, P06); artifacts (P26); budgets by context size.

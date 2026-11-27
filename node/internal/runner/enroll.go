@@ -48,7 +48,7 @@ type EnrollOptions struct {
 	ServerURL string
 	// Token is the one-time enrolment token (`dwe_…`).
 	Token string
-	// Home is the home folder; `~/Diwan` when empty.
+	// Home is the home folder; `~/Moca Studio` when empty.
 	Home string
 	// Name is the machine's name; the host name when empty.
 	Name string

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { DiwanDesktopApi } from "../src/main/api.js";
+import type { DesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/control-plane/status.js";
 import { dataLayout } from "../src/control-plane/layout.js";
 import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
@@ -16,13 +16,13 @@ import { emptyAppDataDir, eventually, processesMentioning } from "../test/helper
  * Functions given to `page.evaluate` run in the page, so each one casts `globalThis` itself.
  */
 interface AppWindow {
-  diwan: DiwanDesktopApi;
+  app: DesktopApi;
   recordPhase(phase: string): Promise<void>;
 }
 
 /**
  * The real app: Electron, its preload bridge, the Keychain (safeStorage) and the vendored
- * Node.js, on an empty data folder (DIWAN_DATA_DIR). macOS and Linux (DIW-889); Windows is
+ * Node.js, on an empty data folder (APP_DATA_DIR). macOS and Linux (DIW-889); Windows is
  * skipped, saying so, until DIW-890. safeStorage needs the Keychain or a Secret Service keyring.
  */
 const supported = process.platform !== "win32";
@@ -60,7 +60,7 @@ async function launch(dataDir: string): Promise<{ app: ElectronApplication; page
   const app = await _electron.launch({
     executablePath: ELECTRON,
     args: [APP_DIR],
-    env: { ...process.env, DIWAN_DATA_DIR: dataDir },
+    env: { ...process.env, APP_DATA_DIR: dataDir },
     timeout: LAUNCH_MS,
   });
   apps.push(app);
@@ -69,7 +69,7 @@ async function launch(dataDir: string): Promise<{ app: ElectronApplication; page
 }
 
 const getStatus = (page: Page): Promise<ControlPlaneStatus> =>
-  page.evaluate(() => (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus());
+  page.evaluate(() => (globalThis as unknown as AppWindow).app.controlPlane.getStatus());
 
 async function ready(page: Page): Promise<ControlPlaneStatus> {
   const deadline = Date.now() + READY_MS;
@@ -115,7 +115,7 @@ const OWNER = {
   credential: null,
 };
 
-describe.skipIf(!supported)("Diwan app on a fresh data folder", () => {
+describe.skipIf(!supported)("Moca Studio app on a fresh data folder", () => {
   it(
     "starts everything with no Docker, survives a restart, and leaves nothing running",
     async () => {
@@ -125,7 +125,7 @@ describe.skipIf(!supported)("Diwan app on a fresh data folder", () => {
       await first.page.exposeFunction("recordPhase", (phase: string) => pushed.push(phase));
       await first.page.evaluate(() => {
         const page = globalThis as unknown as AppWindow;
-        page.diwan.controlPlane.onStatus((status) => {
+        page.app.controlPlane.onStatus((status) => {
           void page.recordPhase(status.phase);
         });
       });
@@ -134,7 +134,7 @@ describe.skipIf(!supported)("Diwan app on a fresh data folder", () => {
       expect((await getStatus(first.page)).phase).toBe("stopped");
       expect(await processesMentioning(join(dataDir, "control-plane"))).toEqual([]);
       await first.page.evaluate(() =>
-        (globalThis as unknown as AppWindow).diwan.connection.useThisMac(),
+        (globalThis as unknown as AppWindow).app.connection.useThisMac(),
       );
 
       const status = await ready(first.page);
@@ -146,7 +146,7 @@ describe.skipIf(!supported)("Diwan app on a fresh data folder", () => {
       // The setup code reaches the window over IPC; without it, loopback cannot create the owner.
       expect(status.setupCodeAvailable).toBe(true);
       const setup = await first.page.evaluate(() =>
-        (globalThis as unknown as AppWindow).diwan.controlPlane.getSetupCode(),
+        (globalThis as unknown as AppWindow).app.controlPlane.getSetupCode(),
       );
       expect(setup?.code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
       const create = (setupCode: string | null) =>

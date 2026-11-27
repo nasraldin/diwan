@@ -18,7 +18,7 @@
 | Control plane, session and event stream inside the app | Built; leaving in DIW-975 and DIW-976 | `apps/desktop/src/control-plane`, `main` |
 | Desktop on macOS, Linux and Windows with e2e in virtual machines | Built (DIW-889, DIW-890) | `scripts/e2e` |
 | Signed installers | Built (DIW-927) | release workflow |
-| The Notch | Specified as a window of the desktop app; not built | [22](../../22-diwan-notch.md), [Notch plan](2026-11-08-notch-native-implementation.md) |
+| The Notch | Specified as a window of the desktop app; not built | [22](../../22-notch.md), [Notch plan](2026-11-08-notch-native-implementation.md) |
 | Web client | Planned (DIW-503); how it reaches the API is open (DIW-882) | [15](../../15-roadmap-and-tasks.md) |
 | Performance budgets | None | — |
 

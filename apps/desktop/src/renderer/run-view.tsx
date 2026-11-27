@@ -1,4 +1,4 @@
-import type { Run, RunEvent, Runner } from "@diwan/contracts";
+import type { Run, RunEvent, Runner } from "@repo/contracts";
 import {
   AgentChip,
   Banner,
@@ -10,7 +10,7 @@ import {
   StatusBadge,
   Tabs,
   TimelineEvent,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { useEffect, useState } from "react";
 
 import { api, type Load, problemKey, useLoad, useRunEvents, useServerEvents } from "./api.js";
@@ -418,7 +418,7 @@ function RunTabPanel({
           title={t("run.paused.title")}
           body={pauseBannerBody(run, limitResetAt, intl, t)}
           action={
-            // A machine removed from Diwan can't continue it: Stop is what is left.
+            // A machine removed from Moca Studio can't continue it: Stop is what is left.
             run.pauseReason === "machine_revoked"
               ? undefined
               : {

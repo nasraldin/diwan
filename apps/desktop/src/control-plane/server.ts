@@ -5,7 +5,7 @@ import {
   EmbeddedChildMessage,
   type EmbeddedFailure,
   type EmbeddedStartInput,
-} from "@diwan/server/embedded-protocol";
+} from "@repo/server/embedded-protocol";
 import type { Logger } from "pino";
 
 import { type Runtime, childEnvironment } from "./guarded.js";
@@ -37,7 +37,7 @@ export interface ServerComponentOptions {
   state: ControlPlaneState;
   runtime: Pick<Runtime, "nodePath">;
   logger: Logger;
-  /** `@diwan/server/embedded`, the server's child-process entry. */
+  /** `@repo/server/embedded`, the server's child-process entry. */
   embeddedEntry: string;
   /** The embedded Postgres URL (holds its password: passed over IPC, never logged). */
   databaseUrl: () => string;
@@ -116,7 +116,7 @@ export class ServerComponent implements Component {
     // The data folder in argv only names the process in `ps`; the server does not read it.
     const child = spawn(
       runtime.nodePath,
-      [embeddedEntry, "--diwan-data-dir", this.options.layout.root],
+      [embeddedEntry, "--app-data-dir", this.options.layout.root],
       {
         stdio: ["ignore", "pipe", "pipe", "ipc"],
         env: childEnvironment(),

@@ -72,7 +72,7 @@ func publishedServer(t *testing.T) (*httptest.Server, string) {
 	}
 	var printed string
 	setup := auth.NewSetupCode(clock.Now(), func(plain string, expires time.Time) {
-		printed = "diwan-server: setup code " + plain + " (valid until " + expires.UTC().Format("2006-01-02T15:04:05.000Z") + ")\n"
+		printed = "moca-server: setup code " + plain + " (valid until " + expires.UTC().Format("2006-01-02T15:04:05.000Z") + ")\n"
 	})
 	found := setupCodePattern.FindStringSubmatch(printed)
 	if found == nil {

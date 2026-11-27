@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { Writable } from "node:stream";
 
-import { AuthStatus, CreateOwnerResult, Owner } from "@diwan/contracts";
+import { AuthStatus, CreateOwnerResult, Owner } from "@repo/contracts";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {

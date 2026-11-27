@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { realpath } from "node:fs/promises";
 
-import type { RunSpec } from "@diwan/contracts";
+import type { RunSpec } from "@repo/contracts";
 
 import {
   type AdapterEvent,
@@ -104,7 +104,7 @@ interface ClaudeRun {
   interrupts: number;
   /** The prompt and early messages are still being written: new messages queue behind them. */
   draining: boolean;
-  /** Diwan's settings, MCP config and project instructions for this run. */
+  /** Moca Studio's settings, MCP config and project instructions for this run. */
   session: ClaudeSession | undefined;
 }
 
@@ -320,7 +320,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       yield {
         type: "error",
         payload: {
-          message: `Diwan couldn’t prepare Claude Code’s settings for this run (${reason}). Check that the temporary folder is writable, then retry the run.`,
+          message: `Moca Studio couldn’t prepare Claude Code’s settings for this run (${reason}). Check that the temporary folder is writable, then retry the run.`,
           retryable: true,
           code: null,
         },
@@ -547,7 +547,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       // The run id names the session, so a run can be found (and resumed) by its id.
       "--session-id",
       spec.runId,
-      // Configuration from the owner and from Diwan only, never from the repository.
+      // Configuration from the owner and from Moca Studio only, never from the repository.
       ...session.args,
       ...(this.model === undefined ? [] : ["--model", this.model]),
     ];

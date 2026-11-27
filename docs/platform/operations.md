@@ -6,21 +6,21 @@
 
 ## Purpose
 
-Diwan's plan ends when a release is promoted. A product's life does not. This closes the loop: Diwan sees whether what it deployed is healthy, turns an alert into an incident tied to the release that caused it, and turns the incident into work.
+Moca Studio's plan ends when a release is promoted. A product's life does not. This closes the loop: Moca Studio sees whether what it deployed is healthy, turns an alert into an incident tied to the release that caused it, and turns the incident into work.
 
 ## What exists today
 
 | | Today |
 |---|---|
 | Deploying and verifying a rollout | Specified (P31–P34) |
-| Observability of Diwan itself | Specified (P44) |
+| Observability of Moca Studio itself | Specified (P44) |
 | Signals from the deployed product, incidents, runbooks | Not specified |
 
 ## What it adds
 
 ### Signals
 
-Diwan reads, and does not replace, the monitoring a team already has. Through connectors it takes in:
+Moca Studio reads, and does not replace, the monitoring a team already has. Through connectors it takes in:
 
 - **health** of each target a release was deployed to;
 - **alerts** from the team's alerting system, by webhook or polling;
@@ -38,11 +38,11 @@ Everything is read-only by default. Each signal is tied to an environment and, w
 
 ### Runbooks
 
-A runbook is a document of steps for a known problem, kept in the project's repository. An agent may follow one, and every step that changes anything in an environment is an action under policy. Production changes default to Ask and are locked at Global, as merges are. Rolling back to the previous release is the first runbook Diwan ships, using what P34 already provides.
+A runbook is a document of steps for a known problem, kept in the project's repository. An agent may follow one, and every step that changes anything in an environment is an action under policy. Production changes default to Ask and are locked at Global, as merges are. Rolling back to the previous release is the first runbook Moca Studio ships, using what P34 already provides.
 
 ### Rules
 
-- Diwan is not an on-call paging product. It notifies through the existing channels and escalation ([08](../08-notifications.md)).
+- Moca Studio is not an on-call paging product. It notifies through the existing channels and escalation ([08](../08-notifications.md)).
 - A model may propose a diagnosis; only evidence closes an incident.
 - Production credentials never enter a coding sandbox ([deployment and releases](deployment-and-releases.md)).
 

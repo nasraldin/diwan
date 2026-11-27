@@ -3703,7 +3703,7 @@ components:
           title: branch
           maxLength: 1048576
           minLength: 1
-          description: diwan/<taskKey>-<slug>
+          description: moca/<taskKey>-<slug>
         folder:
           type:
             - string
@@ -4460,7 +4460,7 @@ components:
           title: home_folder
           maxLength: 1048576
           minLength: 1
-          description: Default ~/Diwan
+          description: Default ~/Moca Studio
         tools:
           type: array
           items:

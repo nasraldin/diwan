@@ -1,8 +1,8 @@
-# Contributing to Diwan
+# Contributing to Moca Studio
 
-Thanks for your interest in Diwan. This guide explains how to set up the project, how changes get from your branch to `main`, and what every contribution needs.
+Thanks for your interest in Moca Studio. This guide explains how to set up the project, how changes get from your branch to `main`, and what every contribution needs.
 
-Diwan is in early development (Phase 1 of the [roadmap](docs/15-roadmap-and-tasks.md)), and one maintainer, [Nasr Aldin](https://nasraldin.com) ([`@nasraldin`](https://github.com/nasraldin), [ns@nasraldin.com](mailto:ns@nasraldin.com)), reviews every change. Expect the docs to move faster than the code, and expect questions on your pull request.
+Moca Studio is in early development (Phase 1 of the [roadmap](docs/15-roadmap-and-tasks.md)), and one maintainer, [Nasr Aldin](https://nasraldin.com) ([`@nasraldin`](https://github.com/nasraldin), [ns@nasraldin.com](mailto:ns@nasraldin.com)), reviews every change. Expect the docs to move faster than the code, and expect questions on your pull request.
 
 ## Before you start
 
@@ -41,7 +41,7 @@ Server tests start an embedded Postgres by themselves, so you don't need Docker 
 From [AGENTS.md §6](AGENTS.md#6-definition-of-done), which applies to people too:
 
 - Tests added or updated, and passing locally and in CI.
-- Lint and typecheck clean; `pnpm check:governance` and `pnpm check:mermaid` clean. Diwan-specific Semgrep rules run in CI (`pnpm check:semgrep`).
+- Lint and typecheck clean; `pnpm check:governance` and `pnpm check:mermaid` clean. Moca Studio-specific Semgrep rules run in CI (`pnpm check:semgrep`).
 - UI changes: EN-LTR and AR-RTL snapshots updated, no hard-coded strings, and CSS logical properties only.
 - Every new or changed string passes the checklist in [docs/19 §6](docs/19-voice-and-copy.md) in both languages.
 - Docs, [architecture diagrams](docs/architecture/README.md) and the [glossary](docs/glossary.md) updated where needed.
@@ -59,7 +59,7 @@ From [AGENTS.md §6](AGENTS.md#6-definition-of-done), which applies to people to
 
 ## Contributions made with AI agents
 
-You may use AI coding agents. Diwan is built that way. Agents follow the same rules as people, written for them once in [AGENTS.md](AGENTS.md); `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point there. The session workflow is in [docs/prompts/agent-session.md](docs/prompts/agent-session.md), and which models may change the repository is in [agent governance](docs/engineering/agent-governance.md). Third-party agent skills need the [skills review](docs/engineering/ai-skills.md) before anyone adds them.
+You may use AI coding agents. Moca Studio is built that way. Agents follow the same rules as people, written for them once in [AGENTS.md](AGENTS.md); `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point there. The session workflow is in [docs/prompts/agent-session.md](docs/prompts/agent-session.md), and which models may change the repository is in [agent governance](docs/engineering/agent-governance.md). Third-party agent skills need the [skills review](docs/engineering/ai-skills.md) before anyone adds them.
 
 An agent branch keeps a `HANDOFF.md` at the repository root with what is done, what is next, decisions and open questions. Remove it in a final commit before merge ([16 §2](docs/16-conventions.md)).
 
@@ -67,7 +67,7 @@ You are responsible for everything you submit, whoever or whatever wrote it. An 
 
 ## Developer Certificate of Origin (DCO)
 
-Diwan uses the [Developer Certificate of Origin 1.1](https://developercertificate.org) instead of a contributor licence agreement. By adding a `Signed-off-by` line to a commit, you certify the statements in the DCO: in short, that you wrote the change or otherwise have the right to submit it under the project's open-source licence, and that you understand the contribution and your sign-off are public and kept permanently.
+Moca Studio uses the [Developer Certificate of Origin 1.1](https://developercertificate.org) instead of a contributor licence agreement. By adding a `Signed-off-by` line to a commit, you certify the statements in the DCO: in short, that you wrote the change or otherwise have the right to submit it under the project's open-source licence, and that you understand the contribution and your sign-off are public and kept permanently.
 
 Read the [full text](https://developercertificate.org) before your first contribution.
 
@@ -108,10 +108,10 @@ Force-push only your own branch, never `main`.
 
 ## Licensing and the open-core boundary
 
-Diwan is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree that your contribution is licensed under Apache-2.0, as section 5 of the licence describes. You keep the copyright in your contribution.
+Moca Studio is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree that your contribution is licensed under Apache-2.0, as section 5 of the licence describes. You keep the copyright in your contribution.
 
 This is the Community repository. Everything here, including contributions, the public extension SDK and Community-owned connectors, remains Apache-2.0. Enterprise implementation belongs in a separate commercially licensed repository. Follow the accepted [edition boundary](docs/23-editions-and-commercial-boundary.md) and [extension architecture](docs/24-extensions-and-distributions.md): Community must build and run independently, and collaboration, QA, integrations and other core engineering capabilities must not depend on Enterprise code or a licence check. Third-party code keeps its own compatible licence and attribution.
 
 ## Code of Conduct
 
-Everyone taking part in Diwan follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a problem, contact the maintainer, [Nasr Aldin](https://nasraldin.com) ([`@nasraldin`](https://github.com/nasraldin), [ns@nasraldin.com](mailto:ns@nasraldin.com)).
+Everyone taking part in Moca Studio follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a problem, contact the maintainer, [Nasr Aldin](https://nasraldin.com) ([`@nasraldin`](https://github.com/nasraldin), [ns@nasraldin.com](mailto:ns@nasraldin.com)).

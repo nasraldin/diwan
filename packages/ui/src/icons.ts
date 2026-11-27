@@ -1,5 +1,5 @@
 /**
- * The Icon set of the Figma library *Diwan — Design System* (page Icons, frame `4:7`): 20 × 20,
+ * The Icon set of the Figma library *Moca Studio — Design System* (page Icons, frame `4:7`): 20 × 20,
  * one stroked glyph each (Hugeicons Stroke Rounded, MIT). Extracted from the Figma export; the
  * stroke colour is `currentColor`, so each use takes an `icon/*` token. Add icons from Figma only.
  */

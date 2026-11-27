@@ -5,4 +5,4 @@ contact_links:
     about: Report security problems privately, never in a public issue. See SECURITY.md.
   - name: Contributing guide
     url: https://github.com/nasraldin/diwan/blob/main/CONTRIBUTING.md
-    about: How to set up Diwan, sign off commits and open a pull request.
+    about: How to set up Moca Studio, sign off commits and open a pull request.

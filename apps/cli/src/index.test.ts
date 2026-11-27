@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import manifest from "../package.json" with { type: "json" };
 
-describe("@diwan/cli smoke", () => {
+describe("@repo/cli smoke", () => {
   it("loads its entry module", async () => {
     await expect(import("./index.js")).resolves.toBeTypeOf("object");
   });
 
   it("is a private ES module package named after its folder", () => {
-    expect(manifest).toMatchObject({ name: "@diwan/cli", private: true, type: "module" });
+    expect(manifest).toMatchObject({ name: "@repo/cli", private: true, type: "module" });
   });
 });

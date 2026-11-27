@@ -10,7 +10,7 @@ import {
   Session,
   SignInResult,
   TokenPair,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -347,7 +347,7 @@ describe("passkey registration and sign-in", () => {
   it("an assertion for another origin is refused", async () => {
     const { server, headers } = await setup();
     const { authenticator } = await registerPasskey(server, headers);
-    authenticator.origin = "https://diwan.example.evil";
+    authenticator.origin = "https://moca.example.evil";
     await expectError(
       await passkeySignIn(server, authenticator, await signInOptions(server)),
       401,

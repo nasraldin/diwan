@@ -48,7 +48,7 @@ message Runner {
   string os = 3 [
     (buf.validate.field).string = {in: ["macos", "linux", "windows"]}
   ];
-  // Default ~/Diwan
+  // Default ~/Moca Studio
   string home_folder = 4 [
     (buf.validate.field).string = {min_len: 1, max_len: 1048576}
   ];

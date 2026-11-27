@@ -1,4 +1,4 @@
-import { StreamCloseCode, type TokenPair } from "@diwan/contracts";
+import { StreamCloseCode, type TokenPair } from "@repo/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { type SignedInDevice, authHeaders, signInNewDevice, signUpOwner } from "../../test/auth.js";

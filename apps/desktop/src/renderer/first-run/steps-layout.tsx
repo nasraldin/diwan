@@ -1,4 +1,4 @@
-import type { PresetId } from "@diwan/contracts";
+import type { PresetId } from "@repo/contracts";
 import {
   CapsuleButton,
   ChoiceCard,
@@ -10,7 +10,7 @@ import {
   StepItem,
   type StepItemState,
   TextField,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
@@ -481,7 +481,7 @@ function selectPreset(state: FlowState, actions: LayoutProps["actions"], digit: 
   }
 }
 
-/** A2 · where Diwan runs, with the server branch (Figma 47:4817, 48:9416). */
+/** A2 · where Moca Studio runs, with the server branch (Figma 47:4817, 48:9416). */
 function wherePage(
   state: FlowState,
   actions: LayoutProps["actions"],

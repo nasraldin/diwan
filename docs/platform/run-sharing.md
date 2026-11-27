@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Let the owner show someone what a run did: the steps, the result and the changes, without giving that person an account. Coding tools offer this as a private or public link to a session. Diwan needs its own answer, because it is self-hosted: a link points at the owner's own server, and the run may hold a private project's code.
+Let the owner show someone what a run did: the steps, the result and the changes, without giving that person an account. Coding tools offer this as a private or public link to a session. Moca Studio needs its own answer, because it is self-hosted: a link points at the owner's own server, and the run may hold a private project's code.
 
 ## What exists today
 
@@ -41,7 +41,7 @@ flowchart TB
 
 | | Export file | Share link |
 |---|---|---|
-| What it is | A single HTML file the owner saves and sends by any means | A URL on the owner's Diwan server |
+| What it is | A single HTML file the owner saves and sends by any means | A URL on the owner's Moca Studio server |
 | Who can open it | Anyone who has the file | Anyone who has the link **and can reach the server** |
 | Works offline and air-gapped | Yes | No |
 | New attack surface | None: no route, no listener | A public, unauthenticated route |
@@ -54,9 +54,9 @@ Solid lines are the approved delivery; dashed lines are the deferred link.
 
 ## Why a link is not the default
 
-- By default a Diwan server listens on loopback or a private network (`DIWAN_HOST` defaults to `127.0.0.1`, [03 §2.1](../03-architecture.md#21-api-server-appsserver); [deployment](../architecture/deployment.md)). A "public" link would work only for people on that network, which is not what the word promises. The dialog must say who can actually reach it.
+- By default a Moca Studio server listens on loopback or a private network (`APP_HOST` defaults to `127.0.0.1`, [03 §2.1](../03-architecture.md#21-api-server-appsserver); [deployment](../architecture/deployment.md)). A "public" link would work only for people on that network, which is not what the word promises. The dialog must say who can actually reach it.
 - Every other route needs a session or a runner key. A share route is the first that serves owner data to an anonymous caller. It needs its own review, rate limits and abuse tests before it exists, and an ADR.
-- Diwan's commitments are local-first and no vendor cloud. Diwan does not host shared runs anywhere else, in either edition.
+- Moca Studio's commitments are local-first and no vendor cloud. Moca Studio does not host shared runs anywhere else, in either edition.
 
 ## What a shared run contains
 
@@ -71,7 +71,7 @@ A snapshot is a copy taken at the moment of sharing. It does not update, and it 
 | | | Tool-server names and instruction file contents |
 
 - The dialog lists exactly what will be shared, with counts ("42 steps, 7 files"), before anything is created.
-- **Redaction is not a guarantee.** Run events are already scrubbed of the secrets Diwan injected ([03 §2.4](../03-architecture.md#24-runner-appsrunner)). An agent's own words can still quote code, a path or a credential it read from a file. The dialog says so plainly, and a project that is private or local-only shows a warning the owner must acknowledge.
+- **Redaction is not a guarantee.** Run events are already scrubbed of the secrets Moca Studio injected ([03 §2.4](../03-architecture.md#24-runner-appsrunner)). An agent's own words can still quote code, a path or a credential it read from a file. The dialog says so plainly, and a project that is private or local-only shows a warning the owner must acknowledge.
 - A snapshot is bounded: at most 2,000 Timeline entries and 5 MiB; a longer run is cut from the oldest end and says so.
 
 ## Rules

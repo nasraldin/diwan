@@ -1,4 +1,4 @@
-import type { PresetId, UpdatePreference, WorkspaceColor, WorkspaceIcon } from "@diwan/contracts";
+import type { PresetId, UpdatePreference, WorkspaceColor, WorkspaceIcon } from "@repo/contracts";
 
 import type { ServerCheckErrorCode } from "../../main/api-shapes.js";
 

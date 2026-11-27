@@ -1,11 +1,11 @@
-# AGENTS.md — rules for AI agents working on Diwan
+# AGENTS.md — rules for AI agents working on Moca Studio
 
-You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
+You are working on **Moca Studio**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Diwan is in its **foundation stage**: nothing is released, and most of the product is still specified, not built. Plans, tasks and designs that prove wrong are corrected, not preserved. That does not license building a different product, or anything a task did not ask for.
+Moca Studio is in its **foundation stage**: nothing is released, and most of the product is still specified, not built. Plans, tasks and designs that prove wrong are corrected, not preserved. That does not license building a different product, or anything a task did not ask for.
 
 ## 1. Read first
-1. [`README.md`](README.md) — what Diwan is.
+1. [`README.md`](README.md) — what Moca Studio is.
 2. [`docs/01-vision-and-principles.md`](docs/01-vision-and-principles.md) — principles P1–P10. They override convenience.
 3. The doc for the area you are changing (see the map in README), and its [architecture diagram](docs/architecture/README.md).
 4. [`docs/glossary.md`](docs/glossary.md) — use these exact terms and identifiers.
@@ -36,7 +36,7 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 - Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Accepted foundations (PostgreSQL, Temporal, isolated execution, self-hosting) are never swapped for a stand-in.
 - Respect accepted ADRs, package boundaries and the contracts other components depend on. An architecture change needs a new ADR; never edit an accepted one.
 - If you change behaviour, update the matching doc and diagram in the same PR. A task is not done while they contradict the code.
-- If a product decision is unclear, or two documents disagree, **ask** (Diwan `ask` tool or PR comment) instead of guessing.
+- If a product decision is unclear, or two documents disagree, **ask** (Moca Studio `ask` tool or PR comment) instead of guessing.
 - Never add dependencies, touch `infra/**`, `.github/**`, `deploy/**` or migrations without the task explicitly asking for it.
 - Commit early and often with Conventional Commits that reference the task key, signed off (`git commit -s`, [DCO](CONTRIBUTING.md#developer-certificate-of-origin-dco)).
 - Several agents: one owner per task, separate files, the task that defines a shared contract goes first, and no edits to another task's work ([agent governance §7](docs/engineering/agent-governance.md#7-subagents-and-delegation)).
@@ -72,7 +72,7 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 - `pnpm check:mermaid` — parse every fenced Mermaid diagram with pinned `mermaid` (needs install; DIW-754).
 - `pnpm check:go` — the Go node (`node/`): Go exactly as pinned in `.go-version`, a build for macOS, Linux and Windows on x64 and arm64, golangci-lint, the tests with the race detector, and govulncheck.
 - `pnpm check:proto` — the schema (`proto/`): buf lint, buf breaking against `main`, and every generated file (Go, TypeScript, Swift, OpenAPI) current. `pnpm proto` regenerates them.
-- `pnpm check:semgrep` — Diwan-specific Semgrep rules (HardenedGit, secret logging); also in the CI `security` job.
+- `pnpm check:semgrep` — Moca Studio-specific Semgrep rules (HardenedGit, secret logging); also in the CI `security` job.
 - `pnpm format` — apply Prettier. Markdown is not formatted ([.prettierignore](.prettierignore)).
 
 Package-level commands are in the [README](README.md#more-commands) and each `package.json`. Use only commands that exist there.
@@ -94,4 +94,4 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 - Workspace: `apps/server` (API), `apps/runner` (machine daemon), `apps/desktop` (Electron app and embedded control plane), `apps/workflows` and `apps/cli` (scaffolds); `packages/contracts` (Zod schemas, OpenAPI, Swift client), `api-client` (TypeScript client generated from `proto/`), `policy`, `adapters`, `ui`, `tokens`, `i18n`, `codehosts` (scaffold), `eslint-config` ([containers](docs/architecture/containers.md)).
 - Database: PostgreSQL via Drizzle. Orchestration: Temporal. The desktop app starts a Temporal dev server, but no workflow runs on it yet (`apps/workflows` is a scaffold; [docs/15](docs/15-roadmap-and-tasks.md#current-implementation-snapshot)).
 - Fonts: Readex Pro (English and Arabic), IBM Plex Mono (code; Latin and numerals only, never Arabic text). Decided 18 November 2026 ([docs/12 §3](docs/12-design-system-and-brand.md#3-typography)); the code still ships Geist and Geist Mono until DIW-943.
-- Design source: Figma library *Diwan — Design System*.
+- Design source: Figma library *Moca Studio — Design System*.

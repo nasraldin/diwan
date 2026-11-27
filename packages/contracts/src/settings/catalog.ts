@@ -35,7 +35,7 @@ export const approvalsOnTimeout = defineSetting({
 
 /**
  * Highest risk you can approve from Telegram, WhatsApp or email (docs/07 §7). High-risk
- * approvals stay inside Diwan by default.
+ * approvals stay inside Moca Studio by default.
  */
 export const approvalsRemoteChannelsMaxRisk = defineSetting({
   key: "approvals.remoteChannels.maxRisk",
@@ -78,7 +78,7 @@ class FrozenMap<K, V> extends Map<K, V> {
 }
 
 /**
- * Every setting Diwan knows, by key. Feature tasks add theirs here. Action modes are not
+ * Every setting Moca Studio knows, by key. Feature tasks add theirs here. Action modes are not
  * settings: they live in the action catalog and policy rules.
  */
 export const settingsCatalog: ReadonlyMap<string, SettingDefinition> = new FrozenMap(

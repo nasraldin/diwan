@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 
-@testable import DiwanTokens
+@testable import DesignTokens
 
 #if canImport(UIKit)
   import UIKit
@@ -66,19 +66,19 @@ import Testing
   }
 
   @Test func languagesCarryTheirFontAndMetrics() {
-    #expect(DWLanguage.english.fontSans == "Geist")
-    #expect(DWLanguage.arabic.fontSans == "Readex Pro")
-    #expect(DWLanguage.english.displayLineHeight == 40)
-    #expect(DWLanguage.arabic.displayLineHeight == 52)
-    #expect(DWLanguage.english.displayLetterSpacing == -0.8)
+    #expect(DesignLanguage.english.fontSans == "Geist")
+    #expect(DesignLanguage.arabic.fontSans == "Readex Pro")
+    #expect(DesignLanguage.english.displayLineHeight == 40)
+    #expect(DesignLanguage.arabic.displayLineHeight == 52)
+    #expect(DesignLanguage.english.displayLetterSpacing == -0.8)
     // Arabic never uses letter-spacing (docs/12 §3).
-    #expect(DWLanguage.arabic.displayLetterSpacing == 0)
+    #expect(DesignLanguage.arabic.displayLetterSpacing == 0)
   }
 
   @Test func languageFollowsTheLocale() {
-    #expect(DWLanguage(locale: Locale(identifier: "ar")) == .arabic)
-    #expect(DWLanguage(locale: Locale(identifier: "ar_AE")) == .arabic)
-    #expect(DWLanguage(locale: Locale(identifier: "en_GB")) == .english)
+    #expect(DesignLanguage(locale: Locale(identifier: "ar")) == .arabic)
+    #expect(DesignLanguage(locale: Locale(identifier: "ar_AE")) == .arabic)
+    #expect(DesignLanguage(locale: Locale(identifier: "en_GB")) == .english)
   }
 
   @Test func environmentDefaultsToEnglish() {

@@ -33,8 +33,8 @@ func TestCodexCLIVersionPinAcceptsOnlyThePinnedVersionWithATypedErrorThatSaysHow
 	if !errors.As(err, &versionError) || versionError.Found != "0.160.0" {
 		t.Fatalf("got %v", err)
 	}
-	check(t, err.Error(), "This machine has Codex CLI 0.160.0, and Diwan supports 0.167.0. Install it with `npm install -g @openai/codex@0.167.0`, then retry the run.")
-	check(t, codex.CheckVersion("").Error(), "Diwan couldn’t read the Codex CLI version on this machine. Diwan supports Codex CLI 0.167.0: install it with `npm install -g @openai/codex@0.167.0`, then retry the run.")
+	check(t, err.Error(), "This machine has Codex CLI 0.160.0, and Moca Studio supports 0.167.0. Install it with `npm install -g @openai/codex@0.167.0`, then retry the run.")
+	check(t, codex.CheckVersion("").Error(), "Moca Studio couldn’t read the Codex CLI version on this machine. Moca Studio supports Codex CLI 0.167.0: install it with `npm install -g @openai/codex@0.167.0`, then retry the run.")
 }
 
 func TestCodexCLIVersionPinReadsOnlyAWholeLineThatNamesTheCLI(t *testing.T) {

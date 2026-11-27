@@ -75,7 +75,7 @@ export type Run = Message<"app.domain.v1.Run"> & {
   title: string;
 
   /**
-   * diwan/<taskKey>-<slug>
+   * moca/<taskKey>-<slug>
    *
    * @generated from field: string branch = 9;
    */

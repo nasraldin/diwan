@@ -27,7 +27,7 @@ import {
   signInWithPassword,
   signInWithRecoveryCode as signInWithRecoveryCodeRoute,
   signOut as signOutRoute,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { z } from "zod";
 
 import { serverUrl as checkTransport } from "../server-connection/server-connection.js";
@@ -189,7 +189,7 @@ export class OwnerSession {
     return this.changing;
   }
 
-  /** True while a saved session is being checked: where Diwan runs must not change then. */
+  /** True while a saved session is being checked: where Moca Studio runs must not change then. */
   checking(): boolean {
     return this.checkingSaved;
   }
@@ -215,7 +215,7 @@ export class OwnerSession {
       this.loaded = true;
       let saved = await this.load();
       if (saved !== null && saved.place !== this.place) {
-        // Saved for another place (the owner moved this Mac to another Diwan): drop it.
+        // Saved for another place (the owner moved this Mac to another Moca Studio): drop it.
         await rm(this.file, { force: true });
         saved = null;
       }

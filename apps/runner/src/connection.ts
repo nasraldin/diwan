@@ -9,7 +9,7 @@ import {
   RunnerMessage,
   ServerMessage,
   runnerChannel,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import type { Logger } from "pino";
 import { WebSocket } from "ws";
 
@@ -166,7 +166,7 @@ export class RunnerConnection {
     });
     socket.on("open", () => {
       this.lastHeard = Date.now();
-      logger.info("connected to the Diwan server");
+      logger.info("connected to the Moca Studio server");
     });
     socket.on("message", (data: Buffer, isBinary: boolean) => {
       this.lastHeard = Date.now();

@@ -1,8 +1,8 @@
 {
-  "name": "@diwan/cli",
+  "name": "@repo/cli",
   "version": "0.0.0",
   "private": true,
-  "description": "The `diwan` command-line client.",
+  "description": "The `moca` command-line client.",
   "license": "Apache-2.0",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
@@ -22,7 +22,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

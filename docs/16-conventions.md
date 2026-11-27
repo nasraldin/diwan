@@ -34,7 +34,7 @@
 - Write every string by the rules in [19 · Voice & UI copy](19-voice-and-copy.md): natural English (British spelling), and natural Modern Standard Arabic (no dialect, no word-for-word translation).
 - CSS logical properties only (`margin-inline-start`, never `margin-left`).
 - Wrap code, keys, paths, costs in bidi isolation (`<bdi dir="ltr">`). Inside Arabic catalog messages, use U+2066 … U+2069 instead ([13 §4](13-tech-stack.md)).
-- Western digits; dates/times formatted with `Intl` per locale, using `intlLocale(locale)` from `@diwan/i18n` (`en-GB`, `ar-u-nu-latn`).
+- Western digits; dates/times formatted with `Intl` per locale, using `intlLocale(locale)` from `@repo/i18n` (`en-GB`, `ar-u-nu-latn`).
 - Every screen has Playwright snapshots for EN-LTR and AR-RTL, light and dark.
 
 ## 5. Testing
@@ -52,7 +52,7 @@
 *Proposed 16 November 2026 ([ADR-0022](adr/0022-product-name-in-one-place.md)):* no identifier, token, package, environment variable or file name contains the product name; it lives in one brand configuration. Not yet true of the code (DIW-918–924).
 
 ## 7. Licence
-- Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"`, `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"`, and `"private": true` (which only stops the packages being published to npm).
+- Moca Studio is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"`, `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"`, and `"private": true` (which only stops the packages being published to npm).
 - Contributions are accepted under Apache-2.0 (section 5 of the licence). Everything in this Community repository remains Apache-2.0. Enterprise implementation lives in a separate commercially licensed repository. Community must build independently and retain the complete engineering capabilities in [23](23-editions-and-commercial-boundary.md); use the public extension boundary in [24](24-extensions-and-distributions.md).
 - Code copied from elsewhere keeps its licence and attribution; check it is compatible with Apache-2.0 before you add it, and say where it came from in the PR.
 
@@ -63,9 +63,9 @@
 - The `changes` job compares the pull request's merge commit with its first parent (the base it merges into), using `.github/scripts/ci-changes.sh` (NUL-separated paths, so no file name is misread; tested by `ci-changes.test.sh` in the same job). It decides two things:
   - **verify** always runs `pnpm format:check`, `pnpm check:governance`, `pnpm check:mermaid` (parse every fenced Mermaid diagram with pinned `mermaid@12.3.0`, DIW-754), `pnpm test:tools` (the tools' own tests, including the Go check's fixtures), `pnpm check:go` (Go from `.go-version` by `actions/setup-go`; the Go node built for macOS, Linux and Windows on x64 and arm64, golangci-lint, tests with the race detector and govulncheck; DIW-952), `pnpm check:proto` (buf lint, buf breaking against main, and every file generated from `proto/` current; DIW-953) and `pnpm audit --prod` (a known vulnerability in a production dependency fails the job) (agent instructions, model policy, Markdown links, Mermaid diagrams, the plan graph, task traceability and a credential scan: [agent governance §8](engineering/agent-governance.md#8-automated-checks)), then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects no Turborepo task, but the governance and Mermaid checks still read it.
   - **swift client** runs only when `packages/contracts/**` changes.
-  - **desktop build (linux)** packages the desktop app for Linux (AppImage and `.deb`, x64 and arm64) on the Linux runners when the change reaches `@diwan/desktop`, and always on `main`.
+  - **desktop build (linux)** packages the desktop app for Linux (AppImage and `.deb`, x64 and arm64) on the Linux runners when the change reaches `@repo/desktop`, and always on `main`.
   - **desktop build (windows)** packages it for Windows (NSIS installers, x64 and arm64) in a fresh Windows 11 VM on the owner's Mac (the QEMU runner, DIW-891), on the same rule.
-  - **desktop e2e (macos)** runs when the change reaches `@diwan/desktop`'s tests by the same `--affected` selection, and always on `main`.
+  - **desktop e2e (macos)** runs when the change reaches `@repo/desktop`'s tests by the same `--affected` selection, and always on `main`.
   - **desktop e2e (linux)** runs the same tests, on the same condition, in a fresh Ubuntu 24.04 VM with a GNOME session on the owner's Mac (the QEMU runner, `linux-desktop` label; DIW-889).
 - The **security** job always runs (configs and pins in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml); CLIs downloaded from GitHub releases with SHA-256 checks; token stays `contents: read`):
   - pinned `gitleaks` history scan ([`.gitleaks.toml`](../.gitleaks.toml)) — DIW-745;
@@ -75,7 +75,7 @@
   - `shellcheck -S warning` on every `*.sh` outside `node_modules` / vendored trees;
   - `hadolint` on `deploy/server/Dockerfile` ([`.hadolint.yaml`](../.hadolint.yaml));
   - Developer Certificate of Origin: every non-merge commit introduced by the pull request or push must carry `Signed-off-by:` ([`.github/scripts/check-dco.sh`](../.github/scripts/check-dco.sh));
-  - Diwan-specific Semgrep rules ([`config/semgrep/diwan.yml`](../config/semgrep/diwan.yml)) — HardenedGit misuse and logging secret-like fields (`pnpm check:semgrep`).
+  - Moca Studio-specific Semgrep rules ([`config/semgrep/project.yml`](../config/semgrep/project.yml)) — HardenedGit misuse and logging secret-like fields (`pnpm check:semgrep`).
 - [`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) runs CodeQL for TypeScript on pull requests, pushes to `main` and a weekly schedule when the repository is public (DIW-747). It uses GitHub-hosted `ubuntu-26.04` (current Ubuntu LTS). While the repository is private the job is skipped.
 - [`.github/workflows/sonarqube.yml`](../.github/workflows/sonarqube.yml) runs the official SonarQube scan action (v8.4.1) on the self-hosted Linux runners when `SONAR_PROJECT_KEY` is set. Owner setup: [sonarqube.md](engineering/sonarqube.md).
 - [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml) runs OpenSSF Scorecard on the same public gate (DIW-748). Skipped while private.

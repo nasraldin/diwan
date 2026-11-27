@@ -1,4 +1,4 @@
-# Security of the projects Diwan builds
+# Security of the projects Moca Studio builds
 
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G4); not implemented. Community scope. Requirement FR-97. Tasks DIW-816–820, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
 
@@ -6,9 +6,9 @@
 
 ## Purpose
 
-Agents write code quickly. Without checks, Diwan would ship vulnerable dependencies, leaked secrets and insecure code at the same speed. This makes security a standing part of every project's flow: every change is scanned, findings are tracked like defects, and a release cannot pass its gate with an unresolved finding above the level the owner set.
+Agents write code quickly. Without checks, Moca Studio would ship vulnerable dependencies, leaked secrets and insecure code at the same speed. This makes security a standing part of every project's flow: every change is scanned, findings are tracked like defects, and a release cannot pass its gate with an unresolved finding above the level the owner set.
 
-This is about the **projects** Diwan builds. How Diwan's own repository is secured is in [secure development](../engineering/secure-development.md).
+This is about the **projects** Moca Studio builds. How Moca Studio's own repository is secured is in [secure development](../engineering/secure-development.md).
 
 ## What exists today
 
@@ -17,7 +17,7 @@ This is about the **projects** Diwan builds. How Diwan's own repository is secur
 | Security tools as capability adapters | Named in one sentence in the [quality engine](quality-engine.md); no specification |
 | Scanning a project's code | Not specified |
 | Gates | Specified for tests (P18); nothing for security findings |
-| Redacting secrets Diwan injected from run output | **Built** in the runner |
+| Redacting secrets Moca Studio injected from run output | **Built** in the runner |
 
 ## What it adds
 
@@ -33,7 +33,7 @@ This is about the **projects** Diwan builds. How Diwan's own repository is secur
 
 ### Rules
 
-- **Open-source, self-hosted scanners only.** They are tools installed like any other toolchain (P09) and run in the run's isolated environment. Diwan names no mandatory vendor; the first task evaluates candidates and records their licences.
+- **Open-source, self-hosted scanners only.** They are tools installed like any other toolchain (P09) and run in the run's isolated environment. Moca Studio names no mandatory vendor; the first task evaluates candidates and records their licences.
 - **Offline.** Vulnerability data is imported as a file where there is no network; a scan says how old its data is, and data older than the limit the owner sets makes the check *stale*, not passed.
 - **A finding is a record, not a log line.** It has a kind, a severity, the exact revision, the file and line or the dependency and version, the scanner and its version, and a state: open, fixed, accepted (with a reason, a person and an expiry) or false positive.
 - **Findings become work.** A finding at or above the project's threshold creates a work item linked to it, which an agent can fix through the normal flow. The fix is verified by re-scanning, never by the agent saying so.
@@ -110,4 +110,4 @@ flowchart LR
 
 ## Out of scope
 
-Penetration testing of a running system. Compliance programmes and attestations (Enterprise). Scanning Diwan itself.
+Penetration testing of a running system. Compliance programmes and attestations (Enterprise). Scanning Moca Studio itself.

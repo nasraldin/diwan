@@ -2,7 +2,7 @@
 
 > **Status: approved in direction, planned** ([FR-107](../platform/terminal.md)). Only the read-only run transcript is built ([S04](S04-run.md)). Desktop design done in DIW-863: see *Design* at the end.
 
-**Purpose:** run any command, anywhere in Diwan, in the owner's own shell.
+**Purpose:** run any command, anywhere in Moca Studio, in the owner's own shell.
 
 > **Open (16 November 2026):** the proposed side workspace has a Terminal tab and can dock along the bottom of the page. Whether this page's bottom panel becomes that layout is decided in DIW-900 ([shell panels › Open](../platform/shell-panels.md#open)). This page is unchanged until then.
 
@@ -25,7 +25,7 @@
 - **The frame is left to right in every language.** Tabs and the header's status line follow the app language; the screen does not mirror.
 - **Arabic text is joined and ordered** inside the left-to-right frame ([terminal › Arabic](../platform/terminal.md#arabic)).
 - Each translated part of the status line is isolated, so a phrase with a Latin word in it keeps its order.
-- Diwan's own lines (starting, ended) are in the app language. What programs print is never translated.
+- Moca Studio's own lines (starting, ended) are in the app language. What programs print is never translated.
 - The terminal follows the theme. Its font is CaskaydiaCove Nerd Font.
 
 ## iOS

@@ -7,7 +7,7 @@ export interface SchemaMeta {
   id: string;
   description?: string;
   /**
-   * The enum grows over time (new providers, actions, events …). Diwan validates it strictly,
+   * The enum grows over time (new providers, actions, events …). Moca Studio validates it strictly,
    * but OpenAPI publishes it as a plain string listing the known values, so an older client
    * keeps decoding when the server adds one.
    */

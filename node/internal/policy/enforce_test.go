@@ -62,13 +62,13 @@ func TestP03_ExpiredOrWrongRevisionGrantDenied(t *testing.T) {
 		Action: "shell.exec", InputDigest: DigestInputs([]byte(`{"cmd":"ls"}`)),
 		SourceRevision: "abc1234", PolicyVersion: "1", AuthorityEpoch: 1,
 		Expiry: now.Add(time.Hour), Nonce: "n3", Mode: ModeAuto,
-		Issuer: "diwan-node", Audience: "diwan-runner",
+		Issuer: "moca-node", Audience: "moca-runner",
 	}
 	facts := ExecutionFacts{
 		PrincipalID: "p", ProjectID: projectID, RunID: runID, ResourceID: "r1",
 		Action: "shell.exec", InputDigest: grant.InputDigest,
 		SourceRevision: "abc1234", PolicyVersion: "1", AuthorityEpoch: 1,
-		Now: now, Audience: "diwan-runner",
+		Now: now, Audience: "moca-runner",
 	}
 	if c := ValidateGrant(grant, facts); !c.OK {
 		t.Fatalf("valid grant: %+v", c)

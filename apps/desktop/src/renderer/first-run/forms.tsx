@@ -5,8 +5,8 @@ import {
   type UpdatePreference,
   type WorkspaceIcon,
   catalogEntry,
-} from "@diwan/contracts";
-import { type Locale, catalogs } from "@diwan/i18n";
+} from "@repo/contracts";
+import { type Locale, catalogs } from "@repo/i18n";
 import {
   type ActionMode,
   CapsuleButton,
@@ -33,7 +33,7 @@ import {
   TimeRange,
   type TileColor,
   isTimeValue,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { useId, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
@@ -120,7 +120,7 @@ export function ownerFieldErrors(
 
 /**
  * B1 on this Mac waits for the embedded control plane: `starting` until it can take requests
- * (Continue shows “Diwan is starting…”), `failed` when it stopped (its message and Try again).
+ * (Continue shows “Moca Studio is starting…”), `failed` when it stopped (its message and Try again).
  * Both false on a server.
  */
 export function embeddedWait(
@@ -410,7 +410,7 @@ export function TouchIdBody({ state, actions, variant }: Readonly<FormProps>): R
 }
 
 /** The file name of B1c "Download .txt" (a file name, like code: not translated). */
-export const RECOVERY_FILE_NAME = "diwan-recovery-codes.txt";
+export const RECOVERY_FILE_NAME = "moca-recovery-codes.txt";
 
 /** The downloaded .txt: a header line, a note, then the numbered codes, one per line. */
 export function recoveryFileText(
@@ -844,7 +844,7 @@ export const PRESETS: readonly { id: PresetId; level: 1 | 2 | 3 }[] = [
 
 /**
  * The actions locked in every preset (docs/07 §8, Figma "Protected"). Their modes come from the
- * catalog (`@diwan/contracts`), never from here.
+ * catalog (`@repo/contracts`), never from here.
  */
 export const PROTECTED_ACTIONS: readonly { id: ActionId; icon: IconName; tile: TileColor }[] = [
   { id: "secrets.read", icon: "Key", tile: "gray" },

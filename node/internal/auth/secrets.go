@@ -27,7 +27,7 @@ const (
 // aadPrefix starts every secret's additional data. It is the byte string the TypeScript server
 // wrote its secrets with (apps/server/src/auth/secrets.ts): changing it would make every secret
 // already stored unreadable, so it is kept as it is.
-const aadPrefix = "diwan:"
+const aadPrefix = "moca:"
 
 const nonceBytes = 12
 
@@ -37,7 +37,7 @@ var ErrSecretUnreadable = errors.New("auth: secret unreadable")
 // Secrets are values the node must read back (TOTP secrets, code host tokens), encrypted at rest
 // with AES-256-GCM under the node's secret key (docs/14 §3), as the TypeScript server stores
 // them: a random 12-byte nonce per value, the 16-byte tag appended to the ciphertext, and the
-// additional data `diwan:<purpose>:<id>`.
+// additional data `moca:<purpose>:<id>`.
 type Secrets struct {
 	// KeyID is the first 16 hex characters of SHA-256(key): which key a row was written with.
 	KeyID string

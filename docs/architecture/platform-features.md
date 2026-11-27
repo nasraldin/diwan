@@ -6,7 +6,7 @@ Each diagram names the plan tasks that build it. The [traceability map](traceabi
 
 ## Policy, grants and native work
 
-Specification: [07](../07-settings-and-policies.md#automation-presets-and-mandatory-restrictions), [05](../05-agentic-scrumban.md), [18](../18-diwan-assistant.md#engineering-supervisor-tools). Tasks: P03–P06.
+Specification: [07](../07-settings-and-policies.md#automation-presets-and-mandatory-restrictions), [05](../05-agentic-scrumban.md), [18](../18-assistant.md#engineering-supervisor-tools). Tasks: P03–P06.
 
 ```mermaid
 flowchart TB
@@ -54,7 +54,7 @@ stateDiagram-v2
   Exporting --> Preserved: changes and evidence verified outside the guest
   Exporting --> Recovering: export not verified
   Recovering --> Exporting: retry after restart
-  Preserved --> CleanedUp: only resources Diwan owns
+  Preserved --> CleanedUp: only resources Moca Studio owns
   Unavailable --> [*]
   Failed --> [*]
   CleanedUp --> [*]
@@ -227,7 +227,7 @@ sequenceDiagram
   participant X as External system
   participant C as Sync coordinator (one per connection, fenced)
   participant DB as PostgreSQL inbox, outbox and cursors
-  participant W as Diwan work item
+  participant W as Moca Studio work item
   X-->>C: change (poll or optional webhook)
   C->>DB: store in the inbox, deduplicate
   C->>C: compare common baseline, external and local fields
@@ -245,7 +245,7 @@ sequenceDiagram
   end
 ```
 
-Authority is per field and per mode (read-only, external-managed, collaborative, Diwan-managed, migrated). Last-write-wins is never used. Migration ends with a reconciled, approved cutover and never deletes the source.
+Authority is per field and per mode (read-only, external-managed, collaborative, Moca Studio-managed, migrated). Last-write-wins is never used. Migration ends with a reconciled, approved cutover and never deletes the source.
 
 ## Editions and extensions
 

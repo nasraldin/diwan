@@ -25,8 +25,8 @@ const noTailscale = () => Promise.resolve(null);
 
 describe("resolveServerUrl (R1)", () => {
   it.each([
-    "https://diwan.example.com",
-    "https://diwan.example.com:8443",
+    "https://moca.example.com",
+    "https://moca.example.com:8443",
     "http://127.0.0.1:4310",
     "http://localhost:4310",
     "http://[::1]:4310",
@@ -72,7 +72,7 @@ describe("resolveServerUrl (R1)", () => {
     ["http://other.tail1234.ts.net:4310", confirms],
     ["http://homelab.tail1234.ts.net:4310", noTailscale],
     ["http://192.168.1.10:4310", confirms],
-    ["http://diwan.example.com", confirms],
+    ["http://moca.example.com", confirms],
     ["ftp://127.0.0.1", confirms],
     ["not a url", confirms],
   ] as const)("refuses %s", async (url, status) => {
@@ -88,13 +88,13 @@ describe("resolveServerUrl (R1)", () => {
   });
 
   it("enroll refuses before anything is sent or written", async () => {
-    const root = await mkdtemp(join(tmpdir(), "diwan-transport-"));
+    const root = await mkdtemp(join(tmpdir(), "moca-transport-"));
     try {
       await expect(
         enroll({
           serverUrl: "http://100.64.0.1:4310",
           token: `dwe_${"a".repeat(43)}`,
-          home: join(root, "Diwan"),
+          home: join(root, "Moca Studio"),
           tailnet: noTailscale,
         }),
       ).rejects.toThrow(InsecureServerUrlError);
@@ -116,7 +116,7 @@ describe("resolveServerUrl (R1)", () => {
 describe("tailscaleStatus", () => {
   it("asks only the CLI at fixed install paths, never one found on PATH", async () => {
     expect(TAILSCALE_CLI_PATHS.every((path) => path.startsWith("/"))).toBe(true);
-    const bin = await mkdtemp(join(tmpdir(), "diwan-fake-tailscale-"));
+    const bin = await mkdtemp(join(tmpdir(), "moca-fake-tailscale-"));
     try {
       const fake = join(bin, "tailscale");
       await writeFile(

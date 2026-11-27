@@ -3,7 +3,7 @@ export type SidebarMode = "expanded" | "collapsed";
 
 /**
  * Sizes behind the window controls' position, in px. The main process cannot load the token
- * package, so the layout values repeat `layout/*` from `@diwan/tokens`; a test keeps them equal.
+ * package, so the layout values repeat `layout/*` from `@repo/tokens`; a test keeps them equal.
  */
 export const WINDOW_BUTTONS = {
   /** The three macOS controls with their gaps. */

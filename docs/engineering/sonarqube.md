@@ -2,9 +2,9 @@
 
 Official scan via [`SonarSource/sonarqube-scan-action`](https://github.com/SonarSource/sonarqube-scan-action) v8.4.1 in [`.github/workflows/sonarqube.yml`](../../.github/workflows/sonarqube.yml). Scope lives in [`sonar-project.properties`](../../sonar-project.properties).
 
-Works with **SonarQube Server** or **SonarQube Cloud**. Diwan does not embed a Sonar instance.
+Works with **SonarQube Server** or **SonarQube Cloud**. Moca Studio does not embed a Sonar instance.
 
-`sonar.projectKey` (GitHub variable `SONAR_PROJECT_KEY`) is the stable technical id. `sonar.projectName` in the properties file is only the UI label (currently `Diwan`); it may differ from the key (for example key `SWF`, name `Diwan`).
+`sonar.projectKey` (GitHub variable `SONAR_PROJECT_KEY`) is the stable technical id. `sonar.projectName` in the properties file is only the UI label (currently `Moca Studio`); it may differ from the key (for example key `SWF`, name `Moca Studio`).
 
 ## 1. Token and project
 
@@ -41,7 +41,7 @@ Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` ([action prerequi
 
 ## 4. What this does not replace
 
-CodeQL (DIW-747), Diwan Semgrep rules, gitleaks, and osv-scanner stay the repository’s CI security gates. SonarQube is an additional quality and security dashboard; do not drop those controls when Sonar is green.
+CodeQL (DIW-747), Moca Studio Semgrep rules, gitleaks, and osv-scanner stay the repository’s CI security gates. SonarQube is an additional quality and security dashboard; do not drop those controls when Sonar is green.
 
 ## 5. Agents: before a pull request
 
@@ -66,3 +66,5 @@ sonar-scanner \
 If Sonar is not configured yet, say so in the PR and still meet the same bar through `pnpm verify` and the engineering standards (complexity, await-in-loop, encoding, duplication, and the rest).
 
 Owner tip: set a Sonar Quality Gate that fails on new issues and require the `sonarqube` check (once it has reported successfully) under branch protection when `main` is protected ([branch protection](branch-protection.md)). Until then this gate is **advisory for merge** but **mandatory for agents before they open a PR**.
+
+For a same-repository pull request the workflow creates a private project for that PR and its merge base. It analyses the base once, assigns the same Quality Gate as the main project, and compares the PR head with that baseline. The PR check waits for the gate and reports new line and condition coverage. Its token needs permission to create and administer these private projects as well as read the main project's gate.

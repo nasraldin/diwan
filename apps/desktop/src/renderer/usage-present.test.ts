@@ -1,4 +1,4 @@
-import type { RunUsage, UsageTotals } from "@diwan/contracts";
+import type { RunUsage, UsageTotals } from "@repo/contracts";
 import { describe, expect, it } from "vitest";
 
 import {

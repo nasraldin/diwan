@@ -225,7 +225,7 @@ func helloMsg() map[string]any {
 		"kind":           "hello",
 		"name":           "MacBook",
 		"os":             "macos",
-		"homeFolder":     "/Users/layla/Diwan",
+		"homeFolder":     "/Users/layla/Moca Studio",
 		"maxConcurrency": 2,
 		"tools": []any{
 			map[string]any{"name": "claude-code", "kind": "agent", "status": "signed_in", "signed_in": true, "version": "1.0.0"},
@@ -484,7 +484,7 @@ func testHelloRegistersScanTable(t *testing.T) {
 	if err != nil || rec == nil {
 		t.Fatal(err)
 	}
-	if rec.Runner.State != "online" || rec.Runner.HomeFolder != "/Users/layla/Diwan" || rec.Runner.MaxConcurrency != 2 {
+	if rec.Runner.State != "online" || rec.Runner.HomeFolder != "/Users/layla/Moca Studio" || rec.Runner.MaxConcurrency != 2 {
 		t.Fatalf("unexpected runner state: %+v", rec.Runner)
 	}
 	if len(rec.Runner.Tools) != 2 || len(rec.Runner.Adapters) != 1 {

@@ -1,4 +1,4 @@
-import { Icon, LogoSymbol, ToolbarControls } from "@diwan/ui";
+import { Icon, LogoSymbol, ToolbarControls } from "@repo/ui";
 import type { ReactNode } from "react";
 
 import type { FlowLayout } from "../../main/api.js";
@@ -84,8 +84,8 @@ export function BrandWindow({
 }
 
 /**
- * A2–B3b: the floating glass sidebar ("Your Diwan so far" or the step list), the window title
- * ("Set up Diwan" and the time left) and the page.
+ * A2–B3b: the floating glass sidebar ("Your Moca Studio so far" or the step list), the window title
+ * ("Set up Moca Studio" and the time left) and the page.
  */
 export function GuidedWindow({
   toolbar,
@@ -101,7 +101,7 @@ export function GuidedWindow({
   step: number;
   /** Under the window title: "About two minutes left", "Almost done". */
   subtitle: string;
-  /** "Your Diwan so far" or "Set up". */
+  /** "Your Moca Studio so far" or "Set up". */
   overline: string;
   /** So-far Items or Step Items. */
   items: ReactNode;
@@ -117,7 +117,7 @@ export function GuidedWindow({
         <div className="dw-flow__brand-row">
           <LogoSymbol size={28} />
           <div className="dw-flow__brand-text">
-            <span className="dw-flow__brand-name">{t("firstRun.chrome.diwan")}</span>
+            <span className="dw-flow__brand-name">{t("firstRun.chrome.brand")}</span>
             <span className="dw-flow__brand-step">{t("firstRun.chrome.settingUp", { step })}</span>
           </div>
         </div>

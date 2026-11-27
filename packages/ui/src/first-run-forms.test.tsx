@@ -27,7 +27,7 @@ const noop = () => undefined;
 describe("Choice Card (50:185)", () => {
   const card = (checked: boolean) =>
     html(
-      <ChoiceCardGroup label="Where should Diwan run?">
+      <ChoiceCardGroup label="Where should Moca Studio run?">
         <ChoiceCard
           name="where"
           value="mac"
@@ -44,7 +44,7 @@ describe("Choice Card (50:185)", () => {
 
   it("is a native radio in a labelled radiogroup, described by its description", () => {
     const markup = card(false);
-    expect(markup).toContain('role="radiogroup" aria-label="Where should Diwan run?"');
+    expect(markup).toContain('role="radiogroup" aria-label="Where should Moca Studio run?"');
     expect(markup).toMatch(/<input type="radio"[^>]*name="where"[^>]*value="mac"/);
     const describedBy = /aria-describedby="([^"]+)"/.exec(markup)?.[1];
     expect(describedBy).toBeDefined();

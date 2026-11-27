@@ -16,21 +16,21 @@ The table below describes the existing foundation delivery scope, not permanent 
 |---|---|
 | Owner account with password + passkey, first-run setup | Team membership, sharing and project RBAC are planned Community work |
 | Workspaces → projects → board (Agentic Scrumban) | Additional-user access follows the collaboration/auth design |
-| Projects created/imported on **GitHub, GitLab (cloud or self-hosted) or local only**, with Diwan-managed clones | Azure DevOps is planned Community integration scope; Bitbucket remains unscheduled |
-| Diwan Assistant (chat, actions, provider fallback, basic mode) | |
+| Projects created/imported on **GitHub, GitLab (cloud or self-hosted) or local only**, with Moca Studio-managed clones | Azure DevOps is planned Community integration scope; Bitbucket remains unscheduled |
+| Moca Studio Assistant (chat, actions, provider fallback, basic mode) | |
 | Multi-provider agent execution with failover | Training foundation models; mandatory hosted inference |
 | Supervisor (dispatcher + planner agent) | Non-code project management |
 | Policies, approvals, audit | Android app, Windows app |
 | Usage, credits and cost tracking | Billing |
 | Notifications: in-app, push, Telegram, WhatsApp, email, webhook | Slack/Discord (later, via webhook) |
 | Desktop app (macOS), iOS & iPadOS app, web client | Android app — Phase 6, on hold |
-| Arabic + English built in, full RTL; owner-added languages and custom text ([21](21-languages-and-text.md), planned) | Diwan shipping and maintaining languages other than English and Arabic |
+| Arabic + English built in, full RTL; owner-added languages and custom text ([21](21-languages-and-text.md), planned) | Moca Studio shipping and maintaining languages other than English and Arabic |
 
 ## 2. Functional requirements
 
 ### 2.1 Workspaces & projects
 - **FR-01** Create, rename, archive workspaces (e.g. *Work*, *Home*). Each workspace has a colour, an icon and default policies.
-- **FR-02** Create projects inside a workspace through the New project wizard ([S15](screens/S15-new-project.md)): **new** (Diwan creates the repository), **import** (existing GitHub/GitLab repo) or **local folder**. A project has one primary repository, a default branch, CI, context (summary, stack, commands, environments, sensitive paths, rules), default agents, gate rules and budget. Details: [17 §6](17-first-run-and-project-lifecycle.md).
+- **FR-02** Create projects inside a workspace through the New project wizard ([S15](screens/S15-new-project.md)): **new** (Moca Studio creates the repository), **import** (existing GitHub/GitLab repo) or **local folder**. A project has one primary repository, a default branch, CI, context (summary, stack, commands, environments, sensitive paths, rules), default agents, gate rules and budget. Details: [17 §6](17-first-run-and-project-lifecycle.md).
 - **FR-03** Projects can be paused (no new runs dispatched; running runs finish or pause per policy).
 - **FR-04** Switch workspace/project from the sidebar and from ⌘K.
 
@@ -58,10 +58,10 @@ The table below describes the existing foundation delivery scope, not permanent 
 - **FR-21** If a planner run fails or its provider is unavailable, the next profile in its fallback chain is used; project state is never held by the planner.
 
 ### 2.5 Review, QA & delivery
-- **FR-22** Every implementation produces a change request (GitHub PR, GitLab MR, or Diwan review for local-only projects). Review agent comments on it; QA agent maps each acceptance criterion to evidence (test, log line, screenshot).
+- **FR-22** Every implementation produces a change request (GitHub PR, GitLab MR, or Moca Studio review for local-only projects). Review agent comments on it; QA agent maps each acceptance criterion to evidence (test, log line, screenshot).
 - **FR-23** CI status is ingested from the code host (GitHub checks, GitLab pipelines) or from the local test run for local-only projects; CI is the source of truth for "tests pass".
 - **FR-24** Gate rules decide what needs human approval (e.g. merge to main, migrations, infra paths, new dependencies).
-- **FR-25** Merge happens through the code host (or locally for local-only projects) — by the user, or by Diwan when the policy for that action is Auto.
+- **FR-25** Merge happens through the code host (or locally for local-only projects) — by the user, or by Moca Studio when the policy for that action is Auto.
 
 ### 2.6 Settings & policies
 - **FR-26** Every setting is schema-defined and editable from desktop, iOS (subset), web and CLI with the same API.
@@ -99,10 +99,10 @@ The table below describes the existing foundation delivery scope, not permanent 
 
 ### 2.12 Language
 - **FR-46** Arabic and English across all clients and notification channels; per-device language choice; full RTL mirroring per [12](12-design-system-and-brand.md).
-- **FR-46b** *(planned, [21](21-languages-and-text.md))* The owner can change the text of any string in any language, add a language by translating the standard file or by asking Diwan to translate it, preview changes on the real screens, publish them to every client and channel, and revert them.
+- **FR-46b** *(planned, [21](21-languages-and-text.md))* The owner can change the text of any string in any language, add a language by translating the standard file or by asking Moca Studio to translate it, preview changes on the real screens, publish them to every client and channel, and revert them.
 
 ### 2.13 Owner account & first run
-- **FR-47** First run per [S12](screens/S12-onboarding.md): language → where Diwan runs (this Mac / server) → owner account → about you → first workspace → workspace Overview.
+- **FR-47** First run per [S12](screens/S12-onboarding.md): language → where Moca Studio runs (this Mac / server) → owner account → about you → first workspace → workspace Overview.
 - **FR-48** Initial single-owner account (current implementation; team access follows FR-64): full name, preferred name, email, password (≥ 12, breach check), passkey/Touch ID, 10 recovery codes, optional TOTP 2FA. No further sign-ups.
 - **FR-49** Sign-in required on every client; idle auto-lock (desktop 30 min default); new-device sign-in raises a Critical notification; device list with revoke.
 - **FR-50** Owner profile (timezone, working hours, update preference) drives greetings, quiet hours and default routing.
@@ -111,17 +111,17 @@ The table below describes the existing foundation delivery scope, not permanent 
 ### 2.14 Workspace setup & machines
 - **FR-52** Workspace Overview hosts a resumable setup checklist (C1–C6) that unlocks items in order of need and becomes the workspace dashboard when complete ([S14](screens/S14-workspace-overview.md)).
 - **FR-53** Machine scan detects agent CLIs (installed, signed in), Git and helpers; a signed-in CLI is usable immediately as an implicit account.
-- **FR-54** Each machine has a Diwan home folder (default `~/Diwan`) with the layout in [17 §5](17-first-run-and-project-lifecycle.md); main clones are never modified by agents; agents use per-task worktrees under `.diwan/worktrees`.
+- **FR-54** Each machine has a Moca Studio home folder (default `~/Moca Studio`) with the layout in [17 §5](17-first-run-and-project-lifecycle.md); main clones are never modified by agents; agents use per-task worktrees under `.diwan/worktrees`.
 - **FR-55** Add machines with a one-time enrollment command; assign machines to workspaces.
 
 ### 2.15 Code hosts & project lifecycle
-- **FR-56** Connect GitHub (Diwan GitHub App), GitLab (gitlab.com or self-hosted URL + token) and/or Local only; workspace defaults for host, owner/group, visibility, default branch.
+- **FR-56** Connect GitHub (Moca Studio GitHub App), GitLab (gitlab.com or self-hosted URL + token) and/or Local only; workspace defaults for host, owner/group, visibility, default branch.
 - **FR-57** Provisioning workflow creates the repository (if new), initial files (README, .gitignore, license, AGENTS.md, CLAUDE.md, CI), branch protection, labels and webhooks, clones into the home folder, verifies commands, and shows every step live with retry.
 - **FR-58** Clones on other machines are created on demand; main clones fast-forwarded after merges.
-- **FR-59** Daily drift check of host settings with one-click fix; generic "change request" for PR/MR; local-only projects reviewed and merged inside Diwan.
+- **FR-59** Daily drift check of host settings with one-click fix; generic "change request" for PR/MR; local-only projects reviewed and merged inside Moca Studio.
 
-### 2.16 Diwan Assistant
-- **FR-60** Assistant reachable from ⌘J/⌘K, panel, iOS (text + voice) and Telegram; answers from live data with source chips; acts via catalogued actions with confirmation cards ([18](18-diwan-assistant.md), [S16](screens/S16-assistant.md)).
+### 2.16 Moca Studio Assistant
+- **FR-60** Assistant reachable from ⌘J/⌘K, panel, iOS (text + voice) and Telegram; answers from live data with source chips; acts via catalogued actions with confirmation cards ([18](18-assistant.md), [S16](screens/S16-assistant.md)).
 - **FR-61** Own profile and provider chain; per-message quick/deep routing; transparent fallback mid-conversation; "answered by" indicator.
 - **FR-62** Basic mode without any model (EN/AR intent grammar) for core commands. Community supports local models for offline answers; installing a compatible model is optional for the user. Cloud-provider fallback must never be required for core operation (FR-72).
 - **FR-63** During setup the Assistant can explain, recommend and fill checklist forms and the project wizard; it never submits and never handles auth or secrets.
@@ -165,7 +165,7 @@ Enterprise adds the modules in [23 §3](23-editions-and-commercial-boundary.md#3
 | US-12 | Review a PR with evidence for every criterion | I trust "done" | Awaiting-you view shows CI, review, criteria-evidence table |
 | US-13 | Protect my dashboard with my own account | nobody else can approve merges | Sign-in required; passkey works; new-device sign-in alerts me |
 | US-14 | Finish first-run setup in ~10 minutes | I start working quickly | Owner + workspace in < 3 min; checklist resumable |
-| US-15 | Create a new project and have Diwan create a private GitHub (or GitLab) repo | I don't do repo admin by hand | Repo created, protected, CI + AGENTS.md committed, cloned to `~/Diwan/<ws>/<project>` |
+| US-15 | Create a new project and have Moca Studio create a private GitHub (or GitLab) repo | I don't do repo admin by hand | Repo created, protected, CI + AGENTS.md committed, cloned to `~/Moca Studio/<ws>/<project>` |
 | US-16 | Import my existing GitLab repo | agents work on it safely | Repo linked, webhooks set, clone created, Architect study offered |
 | US-17 | Tell the Assistant "create a project for my booking app on GitHub" | setup by conversation | Wizard filled, review shown, nothing created until I confirm |
 | US-18 | Ask "what needs me?" when all providers are out of credit | I'm never stuck | Basic mode answers instantly |
@@ -186,14 +186,14 @@ Enterprise adds the modules in [23 §3](23-editions-and-commercial-boundary.md#3
 1. A full week of personal development where no terminal is opened just to check on an agent.
 2. At least one provider limit handled automatically without the user intervening.
 3. Every merge in that week passed through an Approval card with evidence.
-4. Diwan's own backlog is planned, built and reviewed inside Diwan.
+4. Moca Studio's own backlog is planned, built and reviewed inside Moca Studio.
 
 ## 6. Success criteria for the expanded platform
 
 - A team can complete planning, isolated execution, independent review, QA and delivery using Community alone.
 - Two authorised users can collaborate across nodes while unauthorised and stale actions are refused.
-- A prepared disconnected installation completes local work without a Diwan-hosted service or Enterprise licence.
-- A project can move from an external work system into Diwan with a reconciliation report and portable data.
+- A prepared disconnected installation completes local work without a Moca Studio-hosted service or Enterprise licence.
+- A project can move from an external work system into Moca Studio with a reconciliation report and portable data.
 - Enterprise modules can be absent or expire without removing basic project access or Community export.
 
 These are later milestone gates, separate from the initial daily-use criteria above.
@@ -224,11 +224,11 @@ These extend FR-64–75; all remain planned runtime work. Each linked domain own
 | FR-93 | Settings | Approved 11 November 2026; planned. Settings is a modal with search, organised as You (this person and device) and Workspace (everything with a scope). It adds account, sign-in management, appearance (built-in and custom themes) and accessibility, keyboard, Assistant, agents and runs, machines and keys, skills and connections, privacy and data, lockdown and preview features. The settings model, scopes and locks are unchanged. [Spec](platform/settings.md) |
 | FR-94 | Activity and insights | Approved 11 November 2026; planned. Usage shows a twelve-month activity calendar, lifetime totals, streaks and a counted summary of how the owner works; nothing is estimated or scored by a model. [Spec](platform/activity-and-library.md) |
 | FR-95 | Library | Approved 11 November 2026; planned. One screen lists every file: attachments, run outputs and exports, each linked to where it came from. It is a view over existing stores. [Spec](platform/activity-and-library.md#the-library-fr-95) |
-| FR-96 | Extensions and marketplaces | Approved in direction 11 November 2026; planned. Skills, connectors, commands, rules and plugins in the formats the market already uses, installed from existing marketplaces, a Git repository or a folder; every install is reviewed, approved and pinned; connector tools are policy actions; extensions can be built, packaged and published; Diwan's own store is later and optional. [Spec](platform/extensions.md) |
+| FR-96 | Extensions and marketplaces | Approved in direction 11 November 2026; planned. Skills, connectors, commands, rules and plugins in the formats the market already uses, installed from existing marketplaces, a Git repository or a folder; every install is reviewed, approved and pinned; connector tools are policy actions; extensions can be built, packaged and published; Moca Studio's own store is later and optional. [Spec](platform/extensions.md) |
 | FR-97 | Security of built projects | Approved in direction 11 November 2026; planned. Every change is scanned for vulnerable dependencies, secrets, insecure code and licences with open-source, self-hosted scanners; a found secret blocks the push; findings are tracked, become work and close gates; each release has a bill of materials. [Spec](platform/project-security.md) |
 | FR-98 | Automations | Approved in direction 11 November 2026; planned. The owner defines schedules and event triggers that create work, start runs, run tests or scans, or notify, each under policy with a budget, visible, stoppable and protected against loops. [Spec](platform/automations.md) |
 | FR-99 | Specifications | Approved in direction 11 November 2026; planned. Specifications live in the project's repository, are drafted with the Assistant, approved by a person, turned into linked work, and flag that work when a requirement changes; coverage shows work and tests per requirement. [Spec](platform/specifications.md) |
-| FR-100 | Operating the delivered product | Approved in direction 11 November 2026; planned. Diwan reads health and alerts from deployed targets, opens incidents tied to a release, links the fix as work, follows runbooks under policy and drafts a review from the record. [Spec](platform/operations.md) |
+| FR-100 | Operating the delivered product | Approved in direction 11 November 2026; planned. Moca Studio reads health and alerts from deployed targets, opens incidents tied to a release, links the fix as work, follows runbooks under policy and drafts a review from the record. [Spec](platform/operations.md) |
 | FR-101 | Documentation, change logs and release notes | Approved in direction 11 November 2026; planned. Documentation that matches the change is a Definition of Done criterion; a change log is generated per release; release notes are drafted from it and approved by a person. [Spec](platform/documentation-and-release-notes.md) |
 | FR-102 | Agent performance | Approved in direction 11 November 2026; planned. Counted figures per profile, model and kind of work, with sample sizes, and suggestions for a profile's chain that change nothing until accepted. [Spec](platform/agent-performance.md) |
 | FR-103 | Discussion | Approved in direction 11 November 2026; planned. Threads, comments and mentions on work items, runs, change requests, specifications and incidents; mentioning an agent has no more power than its author; code host comments sync both ways. [Spec](platform/discussion.md) |
@@ -247,4 +247,4 @@ These extend FR-64–75; all remain planned runtime work. Each linked domain own
 | FR-116 | System: Resources | Approved 22 November 2026 (DIW-948); not built. Sizes proposed from the hardware for personal use and changeable by the user for every managed component, with enforcement stated per system ([Resources](platform/system-resources.md), ADR-0028) |
 | FR-117 | System: Licences | Approved 22 November 2026 (DIW-948); not built. One place to add and apply a licence the user owns for any licensed component; offline first; expiry deletes nothing ([Licences](platform/system-licences.md), ADR-0028) |
 | FR-118 | Thin desktop shell with measured budgets | Approved 22 November 2026 (DIW-948); not built. The desktop app holds no business logic, ends when its window closes, and is held to launch, memory and frame-rate budgets by the build ([desktop shell](platform/desktop-shell.md), ADR-0029) |
-| FR-119 | The Notch on every desktop system, independent of the desktop app | Approved 22 November 2026 (DIW-948); not built. One interface on macOS, Windows and Linux, in its own process, started by the node, running until the user quits it ([desktop shell](platform/desktop-shell.md#the-notch-process), ADR-0030). Extends the Notch requirements of [22](22-diwan-notch.md) |
+| FR-119 | The Notch on every desktop system, independent of the desktop app | Approved 22 November 2026 (DIW-948); not built. One interface on macOS, Windows and Linux, in its own process, started by the node, running until the user quits it ([desktop shell](platform/desktop-shell.md#the-notch-process), ADR-0030). Extends the Notch requirements of [22](22-notch.md) |

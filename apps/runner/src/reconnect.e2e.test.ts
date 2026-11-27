@@ -10,7 +10,7 @@ import { readdir } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
 
-import { RunnerEnrollment, RunnerList, type RunSpec } from "@diwan/contracts";
+import { RunnerEnrollment, RunnerList, type RunSpec } from "@repo/contracts";
 import pg from "pg";
 import { pino } from "pino";
 import { afterEach, beforeEach, describe, expect, inject, it } from "vitest";
@@ -20,7 +20,7 @@ import { homeWithMainClone, runSpec } from "../test/repo.js";
 import { FileKeyStore } from "./keystore.js";
 import { type KeyStores, RunnerDaemon, enroll } from "./runner.js";
 
-const logger = pino({ level: process.env["DIWAN_TEST_LOG"] ?? "silent" });
+const logger = pino({ level: process.env["APP_TEST_LOG"] ?? "silent" });
 const cleanups: (() => Promise<void>)[] = [];
 beforeEach(() => {
   phases = [];
@@ -135,9 +135,9 @@ class ServerProcess {
     const child = fork(join(import.meta.dirname, "..", "test", "server-process.mjs"), [], {
       env: {
         ...process.env,
-        DIWAN_E2E_DATABASE_URL: databaseUrl,
-        DIWAN_E2E_PORT: String(port),
-        DIWAN_E2E_SECRET_KEY: secretKey,
+        APP_E2E_DATABASE_URL: databaseUrl,
+        APP_E2E_PORT: String(port),
+        APP_E2E_SECRET_KEY: secretKey,
       },
       stdio: ["ignore", "inherit", "inherit", "ipc"],
     });
@@ -360,7 +360,7 @@ describe("reconnect without losing events", { timeout: 90_000 }, () => {
     await within(first.runs.settled(spec.runId), "run settled");
     await first.stop();
 
-    // A new runner process over the same Diwan folder, then the server comes back.
+    // A new runner process over the same Moca Studio folder, then the server comes back.
     const second = await startDaemon(context.home.root, context.keyStores, slowAgent(steps));
     cleanups.push(() => second.stop());
     const restarted = await ServerProcess.start(

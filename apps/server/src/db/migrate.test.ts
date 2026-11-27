@@ -42,7 +42,7 @@ async function freshDatabase(): Promise<TestDatabase> {
 
 /** A key file as `openssl rand -base64 32` writes it, for the process configured by the environment. */
 async function secretKeyFile(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "diwan-key-"));
+  const dir = await mkdtemp(join(tmpdir(), "moca-key-"));
   cleanups.push(() => rm(dir, { recursive: true, force: true }));
   const path = join(dir, "secret-key");
   await writeFile(path, `${randomBytes(32).toString("base64")}\n`);
@@ -142,22 +142,22 @@ describe("migrations", () => {
     // One-shot migration step, then the server itself; both read DATABASE_URL. Only serve
     // needs the secret key.
     await expect(
-      main(["migrate"], { DATABASE_URL: database.url, DIWAN_LOG_LEVEL: "silent" }),
+      main(["migrate"], { DATABASE_URL: database.url, APP_LOG_LEVEL: "silent" }),
     ).resolves.toBeUndefined();
     expect(await tables(database.url)).toEqual(ALL_TABLES);
     const missingKey = await main([], {
       DATABASE_URL: database.url,
-      DIWAN_PORT: "0",
-      DIWAN_LOG_LEVEL: "silent",
+      APP_PORT: "0",
+      APP_LOG_LEVEL: "silent",
     }).catch((error: unknown) => error);
     expect(missingKey).toBeInstanceOf(ConfigError);
-    expect((missingKey as ConfigError).variables).toEqual(["DIWAN_SECRET_KEY_FILE"]);
+    expect((missingKey as ConfigError).variables).toEqual(["APP_SECRET_KEY_FILE"]);
 
     const server = await main([], {
       DATABASE_URL: database.url,
-      DIWAN_SECRET_KEY_FILE: keyFile,
-      DIWAN_PORT: "0",
-      DIWAN_LOG_LEVEL: "silent",
+      APP_SECRET_KEY_FILE: keyFile,
+      APP_PORT: "0",
+      APP_LOG_LEVEL: "silent",
     });
     if (server === undefined) throw new Error("serve returned no server");
     cleanups.push(() => server.close());
@@ -221,7 +221,7 @@ describe("migrations", () => {
   it("backfill usage records and limit events from run events stored before DIW-114", async () => {
     const database = await freshDatabase();
     // The migrations up to 0004 (before usage records), as a database made before DIW-114 has.
-    const work = await mkdtemp(join(tmpdir(), "diwan-before-usage-"));
+    const work = await mkdtemp(join(tmpdir(), "moca-before-usage-"));
     cleanups.push(() => rm(work, { recursive: true, force: true }));
     await cp(MIGRATIONS_FOLDER, work, { recursive: true });
     const journalPath = join(work, "meta/_journal.json");
@@ -242,7 +242,7 @@ describe("migrations", () => {
     const claude = "00000000-0000-4000-8000-0000000000c1";
     const codex = "00000000-0000-4000-8000-0000000000c2";
     await pool.query(
-      `INSERT INTO runners (id, name, os, public_key, home_folder) VALUES ($1, 'This Mac', 'macos', 'k', '~/Diwan')`,
+      `INSERT INTO runners (id, name, os, public_key, home_folder) VALUES ($1, 'This Mac', 'macos', 'k', '~/Moca Studio')`,
       [runner],
     );
     for (const [id, account, adapter] of [
@@ -329,7 +329,7 @@ describe("migrations", () => {
 
   it("match the Drizzle schema (drizzle-kit finds nothing to generate)", async () => {
     // drizzle-kit needs a relative --out, and exits 0 even when it fails: check its output too.
-    const work = await mkdtemp(join(tmpdir(), "diwan-drizzle-"));
+    const work = await mkdtemp(join(tmpdir(), "moca-drizzle-"));
     cleanups.push(() => rm(work, { recursive: true, force: true }));
     const out = join(work, "migrations");
     await cp(MIGRATIONS_FOLDER, out, { recursive: true });

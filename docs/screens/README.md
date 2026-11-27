@@ -23,7 +23,7 @@ Component names refer to the [Figma library](https://www.figma.com/design/JxR18l
 | [S13](S13-ios-system.md) | iOS system surfaces |
 | [S14](S14-workspace-overview.md) | Workspace overview (setup checklist → dashboard) |
 | [S15](S15-new-project.md) | New project wizard |
-| [S16](S16-assistant.md) | Diwan Assistant |
+| [S16](S16-assistant.md) | Moca Studio Assistant |
 | [S17](S17-languages.md) | Languages & text (planned) |
 | [S18](S18-library.md) | Library (planned) |
 | [S19](S19-project-security.md) | Project security (planned) |
@@ -67,7 +67,7 @@ Every screen is delivered **complete — never as a sample**: all four of **EN·
 
 | Item | Value |
 |---|---|
-| Workspaces | Work (Auvra, Ajrly), Home (Diwan, Homelab) |
+| Workspaces | Work (Auvra, Ajrly), Home (Moca Studio, Homelab) |
 | Project in focus | **Ajrly**, key `AJR` |
 | Tasks | AJR-142 *Add booking cancellation endpoint with refund rules* (Needs you) · AJR-147 *Refund rules for partial cancellations* (Running, Codex) · AJR-139 *Booking list pagination* (In review) · AJR-151 *Email receipt template* (Queued) · AJR-133 *Rate limiter for public API* (Done) |
 | Agents | Planner, Builder, Reviewer, Security, QA, Docs, Manager |

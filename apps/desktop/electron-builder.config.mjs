@@ -1,6 +1,6 @@
 // electron-builder (docs/13 §1 Packaging): the desktop app with the embedded control plane, for
 // macOS (`--mac`), Linux (`--linux`: AppImage and .deb) and Windows (`--win`: NSIS installer), each
-// for x64 and arm64. `pnpm turbo run package --filter @diwan/desktop` builds, vendors and runs this
+// for x64 and arm64. `pnpm turbo run package --filter @repo/desktop` builds, vendors and runs this
 // for macOS; `package:linux` and `package:win` for the others. A Windows package is built on
 // Windows (DIW-888). docs/03 §2.7b has the layout.
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -8,6 +8,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { brand } from "@repo/contracts/brand";
 
 import { postgresBinaries, postgresPackage } from "./dist/control-plane/postgres.js";
 import { withEntitlementsPerFile } from "./dist/packaging/entitlements.js";
@@ -27,14 +29,17 @@ const TARGET = process.argv.includes("--linux")
 const NODE_OS = { mac: "darwin", linux: "linux", win: "win32" }[TARGET];
 // macOS is arm64 only (Intel Macs are a separate decision); Linux and Windows ship both CPUs.
 const ARCHS = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];
-// The product's name and bundle ID are values, kept only here: file and executable names derive
-// from them, so a rename changes these two lines.
-const PRODUCT_NAME = "Diwan";
-// A release (RELEASE=1, the release workflow) may give the bundle ID, and must be signed and
-// notarised (src/packaging/release-env.ts).
+// The display name can contain spaces. Installer and executable names use the CLI slug.
+const PRODUCT_NAME = brand.name.en;
+// A release (RELEASE=1) must be signed and notarised (src/packaging/release-env.ts).
 const RELEASE = releaseEnv(process.env);
-const APP_ID = RELEASE.appId ?? "io.github.nasraldin.diwan";
-const FILE_NAME = PRODUCT_NAME.toLowerCase();
+if (RELEASE.appId !== undefined && RELEASE.appId !== brand.appId) {
+  throw new Error(
+    `APP_BUNDLE_ID must match the bundle ID in the brand configuration (${brand.appId})`,
+  );
+}
+const APP_ID = brand.appId;
+const FILE_NAME = brand.slug;
 
 // The vendored programs for both architectures (checked against their pinned SHA-256; a stale or
 // altered copy fails here, before anything is packaged).
@@ -129,7 +134,7 @@ export default {
   appId: APP_ID,
   // Read by the app at start (src/main/relying-party.ts): the RP ID and the Touch ID keychain group.
   extraMetadata: {
-    diwan: packagedPasskeys(mac.passkeys),
+    passkeys: packagedPasskeys(mac.passkeys),
     // Linux: the window's app id (Wayland) and WM_CLASS name the .desktop entry, so the dock
     // shows the app's own icon and groups its windows.
     desktopName: `${FILE_NAME}.desktop`,
@@ -142,10 +147,10 @@ export default {
     "dist/**/*",
     "!dist/packaging/**",
     "package.json",
-    "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
-    "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
+    "!node_modules/@repo/*/{src,scripts,swift,fixtures,test}/**",
+    "!node_modules/@repo/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
     // Build logs and caches.
-    "!node_modules/@diwan/*/{.turbo,coverage}/**",
+    "!node_modules/@repo/*/{.turbo,coverage}/**",
     "!**/*.{log,tsbuildinfo}",
     ...postgresFiles,
   ],

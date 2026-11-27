@@ -43,13 +43,14 @@ catalog:
   typescript: 7.0.2
   typescript-eslint: 8.73.0
   vite: 8.3.8
+  "@vitest/coverage-v8": 5.1.1
   vitest: 5.1.1
   ws: 8.23.0
   zod: 4.6.7
 
 catalogs:
   # typescript-eslint loads the classic TypeScript compiler API, which TypeScript 7 no longer ships.
-  # Only @diwan/eslint-config uses this; build and typecheck use TypeScript 7.
+  # Only @repo/eslint-config uses this; build and typecheck use TypeScript 7.
   lint:
     typescript: 6.0.3
 
@@ -71,7 +72,7 @@ allowBuilds:
   # drizzle-kit and vite bring esbuild; its script only re-checks the platform binary.
   esbuild: false
   # electron-builder brings it for Windows (Squirrel) installers; its script only picks a 7-Zip
-  # binary. Diwan's Windows package is an NSIS installer, not Squirrel.
+  # binary. Moca Studio's Windows package is an NSIS installer, not Squirrel.
   electron-winstaller: false
 
 overrides:

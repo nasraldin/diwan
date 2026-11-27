@@ -1,10 +1,10 @@
 {
-  "name": "@diwan/desktop",
+  "name": "@repo/desktop",
   "version": "0.0.0",
   "private": true,
   "description": "Electron desktop shell, with the embedded control plane and an optional local runner.",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/nasraldin/diwan",
+  "homepage": "https://github.com/nasraldin/moca",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "exports": {
@@ -29,10 +29,10 @@
     "package:win": "electron-builder --config electron-builder.config.mjs --win"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
-    "@diwan/i18n": "workspace:*",
-    "@diwan/tokens": "workspace:*",
-    "@diwan/ui": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
+    "@repo/i18n": "workspace:*",
+    "@repo/tokens": "workspace:*",
+    "@repo/ui": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@types/react": "catalog:",
@@ -46,14 +46,15 @@
     "react-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "vitest": "catalog:"
   },
   "main": "dist/main/main.js",
-  "productName": "Diwan",
+  "productName": "Moca Studio",
   "dependencies": {
-    "@diwan/contracts": "workspace:*",
-    "@diwan/runner": "workspace:*",
-    "@diwan/server": "workspace:*",
+    "@repo/contracts": "workspace:*",
+    "@repo/runner": "workspace:*",
+    "@repo/server": "workspace:*",
     "embedded-postgres": "catalog:",
     "pg": "catalog:",
     "pino": "catalog:",

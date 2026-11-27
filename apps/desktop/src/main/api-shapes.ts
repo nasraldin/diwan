@@ -1,4 +1,4 @@
-import type { ApiErrorCode } from "@diwan/contracts";
+import type { ApiErrorCode } from "@repo/contracts";
 import {
   createWorkspace,
   getOwner,
@@ -14,7 +14,7 @@ import {
   resumeRun,
   startRun,
   stopRun,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 /**
  * Shapes the page and the main process share over the bridge. Plain module (no Node, no
@@ -38,7 +38,7 @@ export type SessionState =
 export type SignInOutcome =
   { ok: true } | { ok: false; code: ApiErrorCode; retryAfterSeconds: number | null };
 
-/** Where this Mac's Diwan runs (first run A2). */
+/** Where this Mac's Moca Studio runs (first run A2). */
 export type ConnectionState =
   { kind: "none" } | { kind: "this_mac" } | { kind: "server"; url: string; host: string };
 
@@ -48,7 +48,7 @@ export type ServerCheckErrorCode =
   | "insecure_url"
   | "unreachable"
   | "tls_failed"
-  | "not_diwan"
+  | "not_app_server"
   | "not_ready"
   | "forbidden";
 

@@ -39,7 +39,7 @@ Renaming the product therefore means editing a third of the code base, twice if 
 - Environment variable names are a deployment contract ([13](../13-tech-stack.md), `deploy/`). Because nothing is released, the old names are removed, not aliased.
 - Identifiers the system sees (app id, URL scheme, Keychain service, passkey RP ID) change when the name changes, by their nature. Having them in one file makes that explicit; it does not make them neutral.
 - The task-key prefix (`DIW-`) and the repository's own name are tracker and hosting names, not code. They are left for the owner to change when the name is final.
-- Document file names that contain the name (`18-diwan-assistant.md`, `22-diwan-notch.md`) are renamed by role; prose keeps the working name until the final one is chosen, then changes in one pass.
+- Document file names that contain the name (`18-assistant.md`, `22-notch.md`) are renamed by role; prose keeps the working name until the final one is chosen, then changes in one pass.
 
 ## Alternatives considered
 

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { isMainApp } from "./passkeys.js";
 
 /**
- * Which hardened-runtime entitlements each signed file of Diwan.app gets (docs/14 §5). Each
+ * Which hardened-runtime entitlements each signed file of Moca Studio.app gets (docs/14 §5). Each
  * program gets only what it was shown to need, and the one weakening entitlement,
  * `disable-library-validation`, only in an ad-hoc build and only for programs that load libraries
  * signed alongside them: an ad-hoc signature has no Team ID, so library validation refuses every
@@ -12,7 +12,7 @@ import { isMainApp } from "./passkeys.js";
  *
  * | File | Developer ID | Ad-hoc adds |
  * |---|---|---|
- * | Diwan.app and its Electron helper apps (V8, Electron Framework) | allow-jit | disable-library-validation |
+ * | Moca Studio.app and its Electron helper apps (V8, Electron Framework) | allow-jit | disable-library-validation |
  * | vendored Node.js (V8: aborts at start without it) | allow-jit | — |
  * | Postgres programs (`@embedded-postgres/…/native/bin`, load `../lib`) | none | disable-library-validation |
  * | Temporal CLI (Go, no JIT, system libraries only), libraries, frameworks, crashpad | none | — |

@@ -2,10 +2,10 @@
 .dw-chat-bubble {
   display: flex;
   align-items: flex-end;
-  gap: var(--dw-space-10);
+  gap: var(--ds-space-10);
   inline-size: 100%;
 }
-.dw-chat-bubble[data-sender="you"] {
+.dw-chat-bubble[data-sender="owner"] {
   justify-content: flex-end;
 }
 .dw-chat-bubble__avatar {
@@ -17,22 +17,22 @@
 .dw-chat-bubble__bubble {
   box-sizing: border-box;
   max-inline-size: calc(420px + 2 * 14px);
-  padding: var(--dw-space-10) 14px;
+  padding: var(--ds-space-10) 14px;
   border-radius: 18px;
-  background: var(--dw-chat-bubble-diwan);
-  color: var(--dw-text-primary);
-  font: 400 16px / var(--dw-body-l-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-l-ls);
+  background: var(--ds-chat-bubble-assistant);
+  color: var(--ds-text-primary);
+  font: 400 16px / var(--ds-body-l-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-l-ls);
   overflow-wrap: anywhere;
 }
-/* The tail corner: bottom-start for Diwan, bottom-end for You. */
-.dw-chat-bubble[data-sender="diwan"] .dw-chat-bubble__bubble {
+/* The tail corner: bottom-start for Moca Studio, bottom-end for You. */
+.dw-chat-bubble[data-sender="assistant"] .dw-chat-bubble__bubble {
   border-end-start-radius: 6px;
 }
-.dw-chat-bubble[data-sender="you"] .dw-chat-bubble__bubble {
+.dw-chat-bubble[data-sender="owner"] .dw-chat-bubble__bubble {
   border-end-end-radius: 6px;
-  background: var(--dw-chat-bubble-you);
-  color: var(--dw-chat-on-bubble-you);
+  background: var(--ds-chat-bubble-you);
+  color: var(--ds-chat-on-bubble-you);
 }
 .dw-chat-bubble__text {
   text-align: start;

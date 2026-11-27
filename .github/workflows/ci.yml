@@ -20,11 +20,11 @@ env:
 #   tasks whose inputs the change touches (turbo.json declares them; a change to a global
 #   dependency or the lockfile selects every task). Push to main runs every task.
 # - security always runs pinned scanners (gitleaks, osv-scanner + licences, actionlint,
-#   zizmor, shellcheck, hadolint, Diwan Semgrep rules) and a DCO check — docs/16 §8 /
+#   zizmor, shellcheck, hadolint, Moca Studio Semgrep rules) and a DCO check — docs/16 §8 /
 #   secure-development §4. Trivy image scans wait for release images.
 # - swift client runs only when packages/contracts/** or this file changes.
 # - desktop e2e (macos) and desktop e2e (linux) run, each in a fresh VM on the owner's Mac (Tart,
-#   QEMU), when the change reaches @diwan/desktop's tests.
+#   QEMU), when the change reaches @repo/desktop's tests.
 # - desktop build (linux) and desktop build (windows) package the desktop app for Linux and
 #   Windows (x64, arm64) on the same condition; the Windows one in a fresh Windows 11 VM.
 # The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
@@ -32,7 +32,8 @@ env:
 jobs:
   changes:
     name: changes
-    runs-on: [self-hosted, linux]
+    # Fork workflows retain their existing runner selection. The internal pool registers a custom label.
+    runs-on: &linux-runner ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
     timeout-minutes: 5
     outputs:
       scope: ${{ steps.diff.outputs.scope }}
@@ -74,7 +75,7 @@ jobs:
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
     if: ${{ !cancelled() }}
-    runs-on: [self-hosted, linux]
+    runs-on: *linux-runner
     timeout-minutes: 20
     steps:
       - name: Check out
@@ -179,7 +180,7 @@ jobs:
     name: swift client
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.swift != 'false') }}
-    runs-on: [self-hosted, linux]
+    runs-on: *linux-runner
     timeout-minutes: 20
     steps:
       - name: Check out
@@ -196,7 +197,7 @@ jobs:
           restore-keys: |
             swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Build and test DiwanAPI
+      - name: Build and test StudioAPI
         run: |
           swift --version
           swift test --package-path packages/contracts/swift
@@ -208,7 +209,7 @@ jobs:
   desktop-e2e-macos:
     # The desktop app's Electron e2e (apps/desktop/e2e) needs macOS with a window server. It runs
     # on the owner's Mac, one fresh Tart VM per job (.github/runners/macos/README.md), whenever
-    # the change reaches @diwan/desktop's tests (every task on main or when the changes job failed).
+    # the change reaches @repo/desktop's tests (every task on main or when the changes job failed).
     name: desktop e2e (macos)
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
@@ -245,7 +246,7 @@ jobs:
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
-        run: pnpm turbo run build --filter=@diwan/desktop...
+        run: pnpm turbo run build --filter=@repo/desktop...
 
       # The tests' data folders (and the control plane's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
@@ -256,7 +257,7 @@ jobs:
           E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
-          TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
+          TMPDIR="$E2E_TMP" pnpm --filter @repo/desktop run test:e2e
 
       - name: Keep the screenshots and control-plane logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
@@ -307,7 +308,7 @@ jobs:
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
-        run: pnpm turbo run build --filter=@diwan/desktop...
+        run: pnpm turbo run build --filter=@repo/desktop...
 
       # The tests' data folders (and the control plane's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
@@ -318,7 +319,7 @@ jobs:
           E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
-          TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
+          TMPDIR="$E2E_TMP" pnpm --filter @repo/desktop run test:e2e
 
       - name: Keep the screenshots and control-plane logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
@@ -332,12 +333,12 @@ jobs:
 
   desktop-build-linux:
     # The Linux packages of the desktop app (AppImage and .deb, x64 and arm64; DIW-888), built on
-    # the Linux runners whenever the change reaches @diwan/desktop. The Windows package is built
+    # the Linux runners whenever the change reaches @repo/desktop. The Windows package is built
     # below, on Windows; macOS is packaged by the owner (docs/14 §5).
     name: desktop build (linux)
     needs: changes
     if: ${{ !cancelled() }}
-    runs-on: [self-hosted, linux]
+    runs-on: *linux-runner
     timeout-minutes: 30
     steps:
       - name: Check out
@@ -370,11 +371,11 @@ jobs:
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
-        run: pnpm turbo run build --filter=@diwan/desktop...
+        run: pnpm turbo run build --filter=@repo/desktop...
 
       - name: Package for Linux
         if: steps.reach.outputs.run == 'true'
-        run: pnpm --filter @diwan/desktop run package:linux
+        run: pnpm --filter @repo/desktop run package:linux
 
       - name: List the packages
         if: steps.reach.outputs.run == 'true'
@@ -383,7 +384,7 @@ jobs:
   desktop-build-windows:
     # The Windows installers of the desktop app (NSIS, x64 and arm64; DIW-888), built on Windows:
     # the owner's Mac, one fresh Windows 11 VM per job (.github/runners/qemu/README.md), whenever
-    # the change reaches @diwan/desktop (every task on main or when the changes job failed).
+    # the change reaches @repo/desktop (every task on main or when the changes job failed).
     name: desktop build (windows)
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
@@ -422,11 +423,11 @@ jobs:
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
-        run: pnpm turbo run build --filter=@diwan/desktop...
+        run: pnpm turbo run build --filter=@repo/desktop...
 
       - name: Package for Windows
         if: steps.reach.outputs.run == 'true'
-        run: pnpm --filter @diwan/desktop run package:win
+        run: pnpm --filter @repo/desktop run package:win
 
       - name: List the packages
         if: steps.reach.outputs.run == 'true'
@@ -434,7 +435,7 @@ jobs:
 
   security:
     name: security
-    runs-on: [self-hosted, linux]
+    runs-on: *linux-runner
     timeout-minutes: 15
     env:
       GITLEAKS_VERSION: "8.30.1"
@@ -507,7 +508,7 @@ jobs:
       - name: Dockerfile lint (hadolint)
         run: hadolint deploy/server/Dockerfile
 
-      # Diwan-specific rules CodeQL will not own (HardenedGit misuse, logging secrets).
+      # Moca Studio-specific rules CodeQL will not own (HardenedGit misuse, logging secrets).
       # Pinned Semgrep via uv-managed CPython (install-semgrep.sh); config in config/semgrep/.
       - name: Custom Semgrep rules
         env:

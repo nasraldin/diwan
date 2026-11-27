@@ -1,4 +1,4 @@
-import type { Run, Runner, UsageSummary } from "@diwan/contracts";
+import type { Run, Runner, UsageSummary } from "@repo/contracts";
 import {
   AgentChip,
   Banner,
@@ -7,7 +7,7 @@ import {
   EmptyState,
   InlineAlert,
   RunRow,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { useState } from "react";
 
 import { displayText } from "./agent-text.js";
@@ -45,7 +45,7 @@ function UsageToday({ runners }: Readonly<{ runners: Runner[] }>): React.JSX.Ele
         </CapsuleButton>
       </div>
       {stale !== null && (
-        // Kept figures are said to be old, with their time (as on S08); Diwan tries again itself.
+        // Kept figures are said to be old, with their time (as on S08); Moca Studio tries again itself.
         <output className="dw-account__caption" data-tone="warning">
           {stale}
         </output>

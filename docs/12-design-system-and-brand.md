@@ -4,13 +4,13 @@
 
 | File | Role |
 |---|---|
-| [Diwan — Design System](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) | **Published library**: tokens, styles, components, brand, bilingual rules |
-| [Diwan — Notch](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93) | Sole notch feature file: activity cases, startup and settings; consumes the shared library |
-| [Diwan — Desktop App](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU) | Desktop screens (1440 × 900) |
-| [Diwan — iOS & iPadOS](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) | iPhone (402 × 874) and iPad (1032 × 1376 / 820 × 1180) side by side per screen + system surfaces |
-| [Diwan — Android (Phone & Tablet)](https://www.figma.com/design/djJVhNVMkKRFw7wMwjyLU6) | On hold (Phase 6) — phone 412 × 917, tablet 1280 × 800 |
-| [Diwan — Web](https://www.figma.com/design/ZFszKuWVvrpmZtWZzb3Pf7) | Responsive web + pairing |
-| [Diwan — Mockups](https://www.figma.com/design/dlphG7gLp1ALTUU8nTCTpu) | **Separate presentation library**: device frames (MacBook 1440×920 with `Language=English/Arabic` and `Screen` / `Screen AR` swaps, iPhone 402×874, iPad 820×1180 portrait/landscape, Browser window Light/Dark × LTR/RTL), each with a `Screen` instance-swap property; macOS Desktop screen in English and Arabic (mirrored menu bar, Readex Pro); bilingual placeholders; EN and AR scenes; cover. Uses the Design System; the Design System never uses it |
+| [Moca Studio — Design System](https://www.figma.com/design/JxR18l6GTSHFpcfXbFd2I2) | **Published library**: tokens, styles, components, brand, bilingual rules |
+| [Moca Studio — Notch](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93) | Sole notch feature file: activity cases, startup and settings; consumes the shared library |
+| [Moca Studio — Desktop App](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU) | Desktop screens (1440 × 900) |
+| [Moca Studio — iOS & iPadOS](https://www.figma.com/design/QdwuJKU1XuAwM1mKcXFUMS) | iPhone (402 × 874) and iPad (1032 × 1376 / 820 × 1180) side by side per screen + system surfaces |
+| [Moca Studio — Android (Phone & Tablet)](https://www.figma.com/design/djJVhNVMkKRFw7wMwjyLU6) | On hold (Phase 6) — phone 412 × 917, tablet 1280 × 800 |
+| [Moca Studio — Web](https://www.figma.com/design/ZFszKuWVvrpmZtWZzb3Pf7) | Responsive web + pairing |
+| [Moca Studio — Mockups](https://www.figma.com/design/dlphG7gLp1ALTUU8nTCTpu) | **Separate presentation library**: device frames (MacBook 1440×920 with `Language=English/Arabic` and `Screen` / `Screen AR` swaps, iPhone 402×874, iPad 820×1180 portrait/landscape, Browser window Light/Dark × LTR/RTL), each with a `Screen` instance-swap property; macOS Desktop screen in English and Arabic (mirrored menu bar, Readex Pro); bilingual placeholders; EN and AR scenes; cover. Uses the Design System; the Design System never uses it |
 
 Product files **only** use library components and variables. A new pattern is added to the library first.
 
@@ -31,10 +31,10 @@ Code syntax is set on every variable, and `packages/tokens` takes every name fro
 
 | Collection | WEB | iOS |
 |---|---|---|
-| Primitives | `var(--dw-ink-50)` | none (Swift exposes semantic colours only) |
-| Color | `var(--dw-bg-canvas)` | `Color.dw.bgCanvas` |
-| Dimension | `var(--dw-space-16)` | `CGFloat.dw.space16` |
-| Language | `var(--dw-display-lh)`, `var(--dw-display-ls)`, `var(--dw-font-sans)` | `dwLanguage.displayLineHeight`, `dwLanguage.fontSans` |
+| Primitives | `var(--ds-ink-50)` | none (Swift exposes semantic colours only) |
+| Color | `var(--ds-bg-canvas)` | `Color.dw.bgCanvas` |
+| Dimension | `var(--ds-space-16)` | `CGFloat.dw.space16` |
+| Language | `var(--ds-display-lh)`, `var(--ds-display-ls)`, `var(--ds-font-sans)` | `dwLanguage.displayLineHeight`, `dwLanguage.fontSans` |
 
 A new variable needs both names before the export; the generator fails without them.
 
@@ -75,7 +75,7 @@ Text styles: Display, Title/L/M/S, Body/M(+Strong), Body/S(+Strong), Caption(+St
 
 Design language: **macOS 27 / iOS 27 Liquid Glass** — floating glass sidebar and inspector panes, toolbar controls on glass capsules (titles have no backing), capsule buttons and segmented controls, System Settings-style grouped lists with colour icon tiles, Messages-style conversation, diffused shadows. Glass is only for the functional top layer, never for content. Tokens: `material/glass`, `material/glass-thick`, `material/glass-edge`, `material/hairline`, `material/group`, `chat/*`, `tile/*`; effects `Glass/Pane`, `Glass/Control`, `Shadow/Window`; text styles Hero, Title/XL, Body/L.
 
-**v0.3 review changes:** accent moved from lapis to **Diwan Indigo** (`indigo/600` #4B47E6 light, `indigo/500` #5F5CE8 dark — white text 6.3:1 / 5.0:1); `text/tertiary` raised to #5E6573 / #9AA1AE so every text tier passes 4.5:1; status badges carry an icon + word, never colour alone; primary buttons get a soft indigo shadow; the brand gradient is reserved for Diwan itself (avatar ring, setup progress, welcome glow).
+**v0.3 review changes:** accent moved from lapis to **Moca Studio Indigo** (`indigo/600` #4B47E6 light, `indigo/500` #5F5CE8 dark — white text 6.3:1 / 5.0:1); `text/tertiary` raised to #5E6573 / #9AA1AE so every text tier passes 4.5:1; status badges carry an icon + word, never colour alone; primary buttons get a soft indigo shadow; the brand gradient is reserved for Moca Studio itself (avatar ring, setup progress, welcome glow).
 
 Every directional component has `Direction=LTR|RTL`; colours follow the Color mode (Light/Dark). Code, keys, paths, diffs, terminal and money stay LTR. The Terminal part follows the theme like every other part (since 11 November 2026; before that it was always dark); Arabic text inside its left-to-right frame is specified in [terminal](platform/terminal.md).
 
@@ -90,11 +90,11 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | Cards | Task Card (+ Blocked, Not ready, Handoff, Dragging), Task Card Compact, Approval Card (Pending, Deny with note, Decided, Expired), Approval Card Compact |
 | Notifications | Notification Item (+ Selected, Reply), Channel Chip, Thread Count |
 | Feedback & Overlays | Banner, Inline Alert, Toast, Empty State, Error State, Skeleton, Dialog (Confirm/Destructive), Side Sheet Header, Menu Item, Menu, Tooltip, Popover |
-| App Shell | Sidebar (Mode=Expanded/Collapsed), Sidebar Flyout, Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Diwan Button, Panel Tabs, Command Result, Command Preview, Command Palette (the deprecated Icon Rail was removed on 2026-11-08) |
+| App Shell | Sidebar (Mode=Expanded/Collapsed), Sidebar Flyout, Workspace Switcher, Sidebar Group Header, Runner Item, Breadcrumb, Toolbar Search, Pause Button, Ask Moca Studio Button, Panel Tabs, Command Result, Command Preview, Command Palette (the deprecated Icon Rail was removed on 2026-11-08) |
 | Work | Column Header, Dispatcher Strip, Table Header Cell, Table Row, Run Row, Timeline Event, Diff File Row, Diff Line, Review Comment, Terminal, Acceptance Criterion, Evidence Row, Policy Line, Graph Node, Proposed Task Row, Chain Row |
 | Assistant & Setup | Assistant Header, Confirmation Card, Source Chip, Answered By, Suggestion Chip, Setup Progress, Checklist Item, Provisioning Step, Project Card, Health Pill, Help Card, Repo Row, Template Tile |
 | Usage & Settings | Account Meter, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra; KPI Tile and Bar Chart masters now live on Analytics & Appearance |
-| Flows (ADR-0011) | Diwan Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
+| Flows (ADR-0011) | Moca Studio Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
 | iOS & iPadOS | Tab Bar, Large Title Nav, Bottom Sheet, Swipe Row, Push Notification (4 categories), Live Activity, Dynamic Island, Widget (Small/Medium/Lock Screen) |
 | Product Patterns (unpublished) | Disclosure Row, Question Card, Attachment Chip, Device Session Row, Delivery Row, Registry Item, Budget Meter, Policy Resolution Row, Secret Field, Panel Shell |
 | Analytics & Appearance (unpublished) | Theme Option Card, Period Filter, Key Value Row, Resource Meter, Metric Group, Branded Loading Surface, KPI Tile, Legend Item, Chart Tooltip, Chart Frame, Bar Chart, Line Chart, Donut Chart, Activity Heatmap |
@@ -129,7 +129,7 @@ The Icons page (`1:5`) has two kinds of icon. Keep them apart.
 
 - **Functional glyphs** (`Icon/*`) say what something *is or does*: Code, Code Review, Merge Request, Merge Conflict, Compare, Fork, Tag, Release, Pipeline, Job, Issue, Bug, Security Check, Integration, File Code, Team, Handoff, API, MCP, Plugin, Skill, Workspace, Worktree, Database, Cloud, Offline, CPU, Memory, Disk, Activity were added to the existing grid (`4:7`). All 94 functional icons use **Hugeicons Stroke Rounded** (MIT) since 2026-11-08, chosen by the owner from a 12-family comparison (board removed after the decision; render kept in `design-evidence/NOTCH/icons/style-comparison.png`): 20 px grid, 1.25 px rounded stroke (Hugeicons' 1.5 at 24), bound to `icon/default`. The artwork was swapped inside the existing components, so names, keys and instance colour overrides are unchanged. RTL variants (Chevron Left, Arrow Left, Send RTL, Sidebar RTL) mirror their LTR icon. The Hugeicons name for each icon is in `design-evidence/NOTCH/icons/hugeicons-map.json`. Small icons may thicken the stroke for legibility: the 12 px icons in Status Badge use 1.5 px. Keyboard hints keep the ↵ and ⌘ characters as text; they are key labels, not icons.
 - **Brand marks** (`Brand/<Product>`) say *whose* product it is. 99 marks in six groups (AI providers & agents, code hosts, editors/terminals/shells, platform/CI/quality, languages & frameworks, collaboration) live in the **Brand marks** frame (`256:14`). Every mark is a component set with `Appearance=Light` (light surfaces) and `Appearance=Dark` (dark surfaces and the notch, which is black in both themes).
-- Brand artwork keeps its original geometry and colours. Monochrome brands use their black or white version. Dark-ink parts of colour marks use the brand's white reverse (AWS, Cypress, Sentry, Ansible, Bash, pnpm). Never tint a brand mark with a Diwan token, never mirror it in Arabic, never overprint a status dot or terminal badge on it.
+- Brand artwork keeps its original geometry and colours. Monochrome brands use their black or white version. Dark-ink parts of colour marks use the brand's white reverse (AWS, Cypress, Sentry, Ansible, Bash, pnpm). Never tint a brand mark with a Moca Studio token, never mirror it in Arabic, never overprint a status dot or terminal badge on it.
 - Semantics stay separate: GitHub ≠ Pull Request, GitLab ≠ Merge Request, Claude (provider) ≠ Claude Code (tool), OpenAI ≠ ChatGPT ≠ Codex. A CLI without its own emblem (Antigravity CLI, GitHub Copilot CLI) is a separate component that nests the product mark. ChatGPT uses the OpenAI Blossom, black or white only.
 - Show a brand mark only where the product is actually known (the agent or provider on a run, the code host of a change request). Actions and content types use functional glyphs. A logo does not mean an integration exists.
 - Review sheet with instances in both appearances: **Development icons · Review** (`259:74`). Sources, licences, checksums, component IDs and keys: [`design-evidence/NOTCH/icons/manifest.json`](design-evidence/NOTCH/icons/manifest.json).
@@ -144,7 +144,7 @@ Use **Icon Slot** (Icons page) when an icon carries meaning or interaction colou
 - Only identifiers stay Latin on an Arabic surface (docs/19 §4): task keys, project and product names, code, file names and the `EN` language toggle.
 - Colours are tokens, so Dark follows the Color mode. Each component page has a `<Page> · Dark preview` frame built from instances; rebuild it after adding a component.
 - Arabic letters in initial tiles are centred on their ink, not the text box: Readex Pro letters such as «ع» and «م» sit low, so RTL tiles add 10 px bottom padding.
-- Each project has its own colour from `tile/*`, never a status colour: Ajrly `tile/teal`, Auvra `tile/orange`, Diwan `tile/indigo`, Homelab `tile/green`. Project Item and Project Card tiles use it in every view (sidebar, collapsed rail, flyout, cards).
+- Each project has its own colour from `tile/*`, never a status colour: Ajrly `tile/teal`, Auvra `tile/orange`, Moca Studio `tile/indigo`, Homelab `tile/green`. Project Item and Project Card tiles use it in every view (sidebar, collapsed rail, flyout, cards).
 - Collapsed rails: count and status dots sit outside the glyph or tile with at least a 1 px gap, mirrored in RTL; they never overlap the icon.
 
 ## 6. Brand
@@ -153,11 +153,11 @@ The mark is a **D folded like a ribbon**, opening into a speech bubble whose ope
 
 | Asset | File |
 |---|---|
-| Symbol (color, ≥ 48 px) | `brand/svg/diwan-symbol-color.svg` |
-| Symbol (small, 16–32 px) | `brand/svg/diwan-symbol-small.svg` |
-| Mono ink / white | `brand/svg/diwan-symbol-mono-ink.svg`, `…-mono-white.svg` |
-| App icon | `brand/svg/diwan-app-icon.svg`, PNG 16–1024 |
-| Lockups EN/AR on light/dark | `brand/svg/diwan-lockup-{en,ar}-on-{light,dark}.svg` |
+| Symbol (color, ≥ 48 px) | `brand/svg/moca-symbol-color.svg` |
+| Symbol (small, 16–32 px) | `brand/svg/moca-symbol-small.svg` |
+| Mono ink / white | `brand/svg/moca-symbol-mono-ink.svg`, `…-mono-white.svg` |
+| App icon | `brand/svg/moca-app-icon.svg`, PNG 16–1024 |
+| Lockups EN/AR on light/dark | `brand/svg/moca-lockup-{en,ar}-on-{light,dark}.svg` |
 
 | Brand colour | Hex |
 |---|---|
@@ -206,7 +206,7 @@ The owner approved the screenshot-derived additions. Twelve public families and 
 
 Use categorical `chart/*` colors for data series, not task status colors. Charts distinguish measured zero, no activity and unavailable data; the type's outer State selects the matching labels and units. Dates/time geometry remain LTR in Arabic, while non-time progress mirrors. Number styles remain Geist Mono; Comfortable KPI values use the new 32/40 style and Compact values keep 24/32. Estimates keep an approximation sign and uncertainty note without a misleading trend arrow.
 
-Theme Option Card exposes selection independently of focus and disabled appearance. Period Filter composes Date Range and existing controls. Description List and Metric Group are linked compositions, not full product pages. Branded Loading Surface uses the current Diwan symbol and provides static startup/connection/progress/error states with implementation guidance for reduced motion and truthful progress.
+Theme Option Card exposes selection independently of focus and disabled appearance. Period Filter composes Date Range and existing controls. Description List and Metric Group are linked compositions, not full product pages. Branded Loading Surface uses the current Moca Studio symbol and provides static startup/connection/progress/error states with implementation guidance for reduced motion and truthful progress.
 
 Twenty **Analytics · Review** sheets cover both languages and themes, all chart data states, optional controls, long labels and 360px meter/compact-chart checks. Nothing is published. Runtime data binding, interaction/accessibility verification and broader screen redesign remain separate work.
 
@@ -214,7 +214,7 @@ The analytics and product-pattern additions follow the existing card hierarchy: 
 
 ## 9. Audit & refinement v0.4 (2026-10-30)
 
-Evidence came from scripted inspection of every component set in *Diwan — Design System* (154 sets, 19 text styles, 4 variable collections), contrast computed from resolved variable values in both modes, and rendered checks of Cards, App Shell, Flows and the S12 screens.
+Evidence came from scripted inspection of every component set in *Moca Studio — Design System* (154 sets, 19 text styles, 4 variable collections), contrast computed from resolved variable values in both modes, and rendered checks of Cards, App Shell, Flows and the S12 screens.
 
 ### What already works
 - Token architecture: Primitives → semantic Color (Light/Dark) → Language (font family, line height, tracking per locale). Text contrast is AA or better everywhere: text/secondary 6.2 (light) and 8.2 (dark), text/tertiary 5.5 and 7.4, on-accent 6.3 and 5.0.

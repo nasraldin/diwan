@@ -10,7 +10,7 @@ import tseslint from "typescript-eslint";
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 /**
- * Shared ESLint config for Diwan.
+ * Shared ESLint config for Moca Studio.
  *
  * TypeScript files get the strict, type-aware rule set. JavaScript config files get the
  * same rules without type information. Prettier owns formatting, so its config goes last.

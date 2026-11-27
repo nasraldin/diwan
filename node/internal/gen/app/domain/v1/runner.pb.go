@@ -162,7 +162,7 @@ type Runner struct {
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Os    string                 `protobuf:"bytes,3,opt,name=os,proto3" json:"os,omitempty"`
-	// Default ~/Diwan
+	// Default ~/Moca Studio
 	HomeFolder      string           `protobuf:"bytes,4,opt,name=home_folder,json=homeFolder,proto3" json:"home_folder,omitempty"`
 	Tools           []*RunnerTool    `protobuf:"bytes,5,rep,name=tools,proto3" json:"tools,omitempty"`
 	Adapters        []*RunnerAdapter `protobuf:"bytes,6,rep,name=adapters,proto3" json:"adapters,omitempty"`

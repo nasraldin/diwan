@@ -113,7 +113,7 @@ flowchart TB
 
 ## Assistant and notifications (planned)
 
-Sources: [18](../18-diwan-assistant.md), [08](../08-notifications.md), [ADR-0009](../adr/0009-assistant-with-basic-mode.md). Tasks: DIW-217–220, DIW-301–308, DIW-409; P05.
+Sources: [18](../18-assistant.md), [08](../08-notifications.md), [ADR-0009](../adr/0009-assistant-with-basic-mode.md). Tasks: DIW-217–220, DIW-301–308, DIW-409; P05.
 
 ```mermaid
 flowchart LR
@@ -121,7 +121,7 @@ flowchart LR
   panel["Assistant panel S16<br/>and channels"]
   router["Per-message routing<br/>quick or deep, account,<br/>mid-turn fallback"]
   basic["Basic mode<br/>deterministic grammar,<br/>no model"]
-  tools["Typed tools<br/>diwan.query, form fill,<br/>actions as cards"]
+  tools["Typed tools<br/>studio.query, form fill,<br/>actions as cards"]
   decide["decide()"]
   api["API server"]
   events[("Event log")]

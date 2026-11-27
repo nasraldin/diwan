@@ -27,7 +27,7 @@ const (
 	RunEventBatchMax            = 100
 	RunnerFrameMaxBytes         = 1_048_576 // 1 MiB
 	RunEventBatchBytes          = 512 * 1024
-	DefaultHomeFolder           = "~/Diwan"
+	DefaultHomeFolder           = "~/Moca Studio"
 )
 
 // WebSocket close codes on the runner channel.
@@ -42,7 +42,7 @@ const (
 
 // RunnerConnectMessage is the exact text a runner signs to open the channel.
 func RunnerConnectMessage(runnerID, nonce string) string {
-	return fmt.Sprintf("diwan-runner-connect:v2\n%s\n%s", runnerID, nonce)
+	return fmt.Sprintf("studio-runner-connect:v2\n%s\n%s", runnerID, nonce)
 }
 
 // Ed25519SPKIBytes is the length of an Ed25519 public key in SPKI DER format: 12-byte header + 32-byte key.

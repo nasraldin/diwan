@@ -11,12 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import * as api from "./index.js";
 import { field as fieldRules } from "./gen/buf/validate/validate_pb.js";
-import {
-  DomainEvent,
-  NotificationEventId,
-  RunEventType,
-  ValidationMessage,
-} from "@diwan/contracts";
+import { DomainEvent, NotificationEventId, RunEventType, ValidationMessage } from "@repo/contracts";
 
 /** packages/contracts/fixtures/proto-parity.json: what the schema must cover, and Zod's samples. */
 interface ParityFixture {
@@ -27,10 +22,7 @@ interface ParityFixture {
 }
 
 const fixture = JSON.parse(
-  readFileSync(
-    createRequire(import.meta.url).resolve("@diwan/contracts/proto-parity.json"),
-    "utf8",
-  ),
+  readFileSync(createRequire(import.meta.url).resolve("@repo/contracts/proto-parity.json"), "utf8"),
 ) as ParityFixture;
 
 const registry = createRegistry(
@@ -87,7 +79,7 @@ describe("the schema covers packages/contracts (DIW-954)", () => {
     expect(valuesOf(message("ValidationMessage"), "key")).toEqual(Object.values(ValidationMessage));
   });
 
-  it("is the fixture packages/contracts writes now (pnpm --filter @diwan/contracts proto-fixture)", () => {
+  it("is the fixture packages/contracts writes now (pnpm --filter @repo/contracts proto-fixture)", () => {
     expect(fixture.entities).toHaveLength(24);
     expect(fixture.runEventTypes).toEqual(RunEventType.options);
     expect(fixture.validationMessageKeys).toEqual(Object.values(ValidationMessage));

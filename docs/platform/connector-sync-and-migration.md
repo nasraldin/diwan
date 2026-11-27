@@ -10,11 +10,11 @@ The [Integration Hub overview](integrations-sync-and-migration.md) owns connecto
 
 | Mode | Authority |
 |---|---|
-| Read-only | External source owns records; Diwan mirrors authorised context |
-| External-managed | External source owns business work; Diwan writes configured progress |
+| Read-only | External source owns records; Moca Studio mirrors authorised context |
+| External-managed | External source owns business work; Moca Studio writes configured progress |
 | Collaborative | Explicit per-field ownership governs both directions |
-| Diwan-managed | Diwan owns work; selected information goes outward |
-| Migrated | Reconciled cutover makes Diwan authoritative |
+| Moca Studio-managed | Moca Studio owns work; selected information goes outward |
+| Migrated | Reconciled cutover makes Moca Studio authoritative |
 
 Federation can show several sources under these modes; matching titles are not identity. Preserve external IDs/URLs/revisions, mappings, custom types/fields, hierarchy, dependencies, comments, attachments and original values. Imported tasks must pass readiness, ownership, permission and dependency checks before agent assignment. Technical subtasks do not become external issues unless configured.
 
@@ -22,7 +22,7 @@ Cloud and Data Center Jira/Confluence need separate capabilities. GitHub/GitLab 
 
 ## Durable sync
 
-One fenced coordinator per connection/project controls a PostgreSQL inbox/outbox and cursors. Compare the previous common fields with current external and local fields; apply authority rules or raise a conflict. Never use unqualified last-write-wins. Deduplicate delivery and suppress echoes from Diwan's own writes. Polling works behind a firewall; inbound webhooks are optional.
+One fenced coordinator per connection/project controls a PostgreSQL inbox/outbox and cursors. Compare the previous common fields with current external and local fields; apply authority rules or raise a conflict. Never use unqualified last-write-wins. Deduplicate delivery and suppress echoes from Moca Studio's own writes. Polling works behind a firewall; inbound webhooks are optional.
 
 Handle pagination, rate limits, cursor expiry, backoff and full reconciliation. Unknown write outcome needs targeted verification before retry. Preserve attempted versus confirmed updates. External deletion/revocation must tombstone or restrict access without silently destroying local work. Remote operations use the node holding scoped credentials; agents submit typed progress/transition intents, not arbitrary API calls with a token.
 

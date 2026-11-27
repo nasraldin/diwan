@@ -20,7 +20,7 @@ Keep credentials local to the authorised installation or runner according to the
 
 ## 2. Import and two-way sync
 
-Before the first write, show the source, destination, supported fields, authority mapping and proposed changes. Record external IDs separately from Diwan IDs. Define which system controls each field or state; “two-way” must not mean both can silently overwrite the same value.
+Before the first write, show the source, destination, supported fields, authority mapping and proposed changes. Record external IDs separately from Moca Studio IDs. Define which system controls each field or state; “two-way” must not mean both can silently overwrite the same value.
 
 - Preserve source references and mapping versions.
 - Detect concurrent edits and offer an explicit conflict-resolution flow.
@@ -30,7 +30,7 @@ Before the first write, show the source, destination, supported fields, authorit
 - Never execute an imported task until readiness, project access and action policy allow it.
 - Show unsupported fields, permissions and unavailable attachments in an import report.
 
-Git and the configured CI system remain authoritative for repository and check results. For work-item fields, the accepted mapping identifies the authority. Diwan's native board is authoritative when no external sync controls those fields.
+Git and the configured CI system remain authoritative for repository and check results. For work-item fields, the accepted mapping identifies the authority. Moca Studio's native board is authoritative when no external sync controls those fields.
 
 ## 3. Full migration
 
@@ -38,7 +38,7 @@ Community supports full project migration within a connector's documented scope,
 
 Preserve relationships, comments and attachments where the source exposes them and permissions allow. Export the mapping and results in open formats. Keep source data intact unless a separately authorised action changes it. A failure needs a resumable checkpoint and a recovery plan; no automatic deletion of the original project.
 
-A startup may import Jira, run approved tasks, synchronise progress back and eventually move completely to Diwan using Community. Enterprise can coordinate the same process across departments, distribute connector policy, govern credentials and produce organisation-wide reconciliation/compliance reports. It does not own the ordinary connector, sync or migration engine.
+A startup may import Jira, run approved tasks, synchronise progress back and eventually move completely to Moca Studio using Community. Enterprise can coordinate the same process across departments, distribute connector policy, govern credentials and produce organisation-wide reconciliation/compliance reports. It does not own the ordinary connector, sync or migration engine.
 
 ## 4. Decisions and evidence
 

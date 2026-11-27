@@ -275,9 +275,9 @@ describe("a guard whose app is gone never deletes a record (R12 regression)", ()
           stdio: ["ignore", "ignore", "ignore", "ipc"],
           env: {
             ...process.env,
-            DIWAN_TEST_RECORD: record,
-            DIWAN_TEST_PAUSED: paused,
-            DIWAN_TEST_RESUME: resume,
+            APP_TEST_RECORD: record,
+            APP_TEST_PAUSED: paused,
+            APP_TEST_RESUME: resume,
           },
         },
       );

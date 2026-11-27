@@ -46,7 +46,7 @@ export type RunnerToolKind = z.infer<typeof RunnerToolKind>;
 
 /**
  * One row's state in the scan table (S14 C1). `signed_in` / `signed_out`: an installed agent CLI.
- * `ready`: any other installed tool. `outdated`: installed but older than Diwan needs
+ * `ready`: any other installed tool. `outdated`: installed but older than Moca Studio needs
  * (Git before 2.41). `missing`: not installed.
  */
 export const RunnerToolStatus = publish(
@@ -89,7 +89,7 @@ export const Runner = publish(
     id: Id,
     name: z.string().trim().min(1),
     os: RunnerOs,
-    homeFolder: z.string().min(1).describe("Default ~/Diwan"),
+    homeFolder: z.string().min(1).describe("Default ~/Moca Studio"),
     tools: z.array(RunnerTool),
     adapters: z.array(RunnerAdapter),
     maxConcurrency: z.int().positive(),

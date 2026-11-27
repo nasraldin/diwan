@@ -40,7 +40,7 @@ flowchart LR
 | B3 runner → server | Hello, scans, run events, command results | Ed25519 identity per runner (ADR-0015), one connection per runner, revocation, message validation, frame and field caps, run ownership (`run.refused`) | — |
 | B4 runner → agent | The prompt, secrets, the environment | Allow-listed environment, loader variables blocked, secrets redacted from everything sent or logged | Command and path rules through agent hooks (DIW-402) |
 | B5 agent → repository | Files and Git metadata in the worktree | `HardenedGit`: fixed Git environment, locked settings, drivers disabled per call, changes detected after each call | Agents can still write the shared gitdir between checks; the fix is DIW-402 |
-| B6 agent → provider | Code and prompts | Outside Diwan: the owner's CLI account | — |
+| B6 agent → provider | Code and prompts | Outside Moca Studio: the owner's CLI account | — |
 | Policy on actions | Run start, push, merge | `decide()` exists and is tested | **Not called by any app**: nothing is policy-gated yet (P03, DIW-402/403) |
 
 Secrets at rest: owner secrets are encrypted with AES-256-GCM under the server secret key, which lives in the macOS Keychain (desktop) or the Compose `secrets` volume (server), never in the database. Runner and provider keys stay in each machine's keychain and never reach the server ([14 §1](../14-security-and-privacy.md#1-assets)).
@@ -116,7 +116,7 @@ Provider keys and the runner key never reach the server. The server never return
 
 ## Agents that change this repository
 
-The trust model for coding agents working on Diwan itself, from [agent governance](../engineering/agent-governance.md). It is separate from the product's own policy engine above.
+The trust model for coding agents working on Moca Studio itself, from [agent governance](../engineering/agent-governance.md). It is separate from the product's own policy engine above.
 
 ```mermaid
 flowchart LR

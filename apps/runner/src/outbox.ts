@@ -16,7 +16,7 @@ import {
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 
-import { RunEvent } from "@diwan/contracts";
+import { RunEvent } from "@repo/contracts";
 import { z } from "zod";
 
 /** What the outbox keeps about a run besides its events. */
@@ -415,7 +415,7 @@ export class RunOutbox {
   }
 }
 
-/** Every run outbox under `.diwan/outbox`. */
+/** Every run outbox under `.moca/outbox`. */
 export class Outbox {
   readonly root: string;
   private readonly runs = new Map<string, RunOutbox>();

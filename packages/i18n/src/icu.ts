@@ -47,7 +47,7 @@ export type VariantPart =
 /** One path through a message's plural and select forms. */
 export type Variant = readonly VariantPart[];
 
-/** A feature of ICU MessageFormat outside the subset every Diwan client formats (docs/21 §3). */
+/** A feature of ICU MessageFormat outside the subset every Moca Studio client formats (docs/21 §3). */
 export type UnsupportedFeature =
   | "number"
   | "date"
@@ -241,7 +241,7 @@ function walkMessage(
 
 /**
  * Reads a message's ICU structure: arguments, plural and select forms, features outside the
- * Diwan subset (docs/21 §3) and every variant. Throws `IcuSyntaxError` if it is not valid ICU.
+ * Moca Studio subset (docs/21 §3) and every variant. Throws `IcuSyntaxError` if it is not valid ICU.
  */
 export function parseMessage(message: string): MessageStructure {
   const ast = parseAst(message);

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { DiwanDesktopApi } from "../src/main/api.js";
+import type { DesktopApi } from "../src/main/api.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 
 /**
@@ -21,7 +21,7 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * Passkeys: Touch ID needs the owner's signed build (docs/14 §5). Here the page's WebAuthn
  * calls go to Playwright's virtual authenticator (`context.credentials`: a real P-256 key per
  * passkey, clientDataJSON with the page's own origin), and the embedded server verifies them
- * for real (SimpleWebAuthn, RP ID `diwan.localhost`, origin `https://app.diwan.localhost`).
+ * for real (SimpleWebAuthn, RP ID `moca.localhost`, origin `https://app.moca.localhost`).
  */
 // Linux runs the suites too (DIW-889); Windows waits for DIW-890.
 const supported = process.platform !== "win32";
@@ -29,14 +29,14 @@ const supported = process.platform !== "win32";
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
-const RP_ID = "diwan.localhost";
+const RP_ID = "moca.localhost";
 /** Home's greeting: the shell is on screen. */
 const HOME = /^Good (morning|afternoon|evening), Nasr\.$/;
 
 interface AppWindow {
-  diwan: DiwanDesktopApi;
+  app: DesktopApi;
   /** Test hook: holds `navigator.credentials.create/get` until released (B1b Waiting shots). */
-  __diwanHold?: { release: () => void; failNext: boolean };
+  __assistantHold?: { release: () => void; failNext: boolean };
 }
 
 const OWNER = {
@@ -56,7 +56,7 @@ async function launch(dataDir: string): Promise<Running> {
   const app = await _electron.launch({
     executablePath: ELECTRON,
     args: [APP_DIR],
-    env: { ...process.env, DIWAN_DATA_DIR: dataDir, DIWAN_RP_ID: RP_ID },
+    env: { ...process.env, APP_DATA_DIR: dataDir, APP_RP_ID: RP_ID },
     // Under turbo verify the machine may still be finishing server/runner suites; 60 s was
     // cutting launches mid-boot. Match READY_MS busy-machine headroom.
     timeout: 60_000,
@@ -205,19 +205,19 @@ async function createOwner(page: Page): Promise<void> {
 
 /** What the owner record on the server says now. */
 const owner = (page: Page) =>
-  bridge(page, async (diwan) => (await diwan.api.call("getOwner")).body) as Promise<
+  bridge(page, async (app) => (await app.api.call("getOwner")).body) as Promise<
     Record<string, unknown>
   >;
 
 /** B1's question: the flow is at B1 and the composer takes the name (not an A2 answer). */
 async function atB1(page: Page): Promise<void> {
-  await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
+  await page.getByText("Now let’s set up your account. What’s your name?").waitFor({
     timeout: 120_000,
   });
 }
 
 async function say(page: Page, text: string): Promise<void> {
-  const composer = page.getByRole("textbox", { name: "Message Diwan" });
+  const composer = page.getByRole("textbox", { name: "Message Moca Studio" });
   await composer.fill(text);
   await composer.press("Enter");
 }
@@ -250,7 +250,7 @@ async function holdWebAuthn(
         credentials[which] = original;
         if (how === "fail") throw new scope.DOMException("closed", "NotAllowedError");
         await new Promise<void>((resolve) => {
-          scope.__diwanHold = { release: resolve, failNext: false };
+          scope.__assistantHold = { release: resolve, failNext: false };
         });
         return original(options);
       };
@@ -261,11 +261,11 @@ async function holdWebAuthn(
 
 const release = (page: Page): Promise<void> =>
   page.evaluate(() => {
-    (globalThis as unknown as AppWindow).__diwanHold?.release();
+    (globalThis as unknown as AppWindow).__assistantHold?.release();
   });
 
-const bridge = <T>(page: Page, run: (diwan: DiwanDesktopApi) => Promise<T>): Promise<T> =>
-  page.evaluate<T>(`(${run.toString()})(globalThis.diwan)`);
+const bridge = <T>(page: Page, run: (app: DesktopApi) => Promise<T>): Promise<T> =>
+  page.evaluate<T>(`(${run.toString()})(globalThis.app)`);
 
 /** True when `element` has the focus (runs in the page; no DOM types in this tsconfig). */
 const isFocused = (element: unknown): boolean =>
@@ -339,7 +339,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     expect((saved as { passkeys: unknown[] }).passkeys).toHaveLength(1);
     const workspaces = await bridge(
       page,
-      async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+      async (app) => (await app.api.call("listWorkspaces")).body,
     );
     expect(workspaces).toMatchObject({
       workspaces: [
@@ -358,12 +358,12 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     let { app, page } = await launch(dataDir);
     await page.getByRole("button", { name: "Let’s start" }).click();
     await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-    await page.getByRole("textbox", { name: "Message Diwan" }).waitFor();
+    await page.getByRole("textbox", { name: "Message Moca Studio" }).waitFor();
     await close(app);
 
     // A2 was answered, no owner yet: back at B1 on this Mac.
     ({ app, page } = await launch(dataDir));
-    await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
+    await page.getByText("Now let’s set up your account. What’s your name?").waitFor({
       timeout: 120_000,
     });
     await say(page, OWNER.fullName);
@@ -443,13 +443,13 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       .check({ force: true });
     await panel(page).getByRole("button", { name: "Continue" }).click();
     await reply(page, "Sun–Thu, 9 to 6").waitFor();
-    const composer = page.getByRole("textbox", { name: "Message Diwan" });
+    const composer = page.getByRole("textbox", { name: "Message Moca Studio" });
     await composer.focus();
 
     // A second device signs in and revokes this Mac: its session ends (stream closed 4401).
     const serverUrl = await page.evaluate(
       async () =>
-        (await (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus()).serverUrl ?? "",
+        (await (globalThis as unknown as AppWindow).app.controlPlane.getStatus()).serverUrl ?? "",
     );
     const phone = (await (
       await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
@@ -477,7 +477,9 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     });
     expect(revoked.status).toBe(200);
 
-    const dialog = page.getByRole("dialog", { name: "Sign in again to carry on setting up Diwan" });
+    const dialog = page.getByRole("dialog", {
+      name: "Sign in again to carry on setting up Moca Studio",
+    });
     await dialog.waitFor({ timeout: 30_000 });
     // Focus is in the cover, and the flow underneath does not take keys.
     expect(
@@ -517,8 +519,8 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     await page.getByRole("button", { name: "لنبدأ" }).click();
     await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
     // B1 has asked: the composer takes the name (not an A2 answer).
-    await page.getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟").waitFor({ timeout: 120_000 });
-    const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
+    await page.getByText("لنُعِدّ حسابك الآن. ما اسمك؟").waitFor({ timeout: 120_000 });
+    const composer = page.getByRole("textbox", { name: "رسالة إلى موكا استوديو" });
     await composer.fill("نصر الدين");
     await composer.press("Enter");
     await panel(page).getByLabel("البريد الإلكتروني").fill(OWNER.email);
@@ -552,7 +554,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     });
     const workspaces = await bridge(
       page,
-      async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+      async (app) => (await app.api.call("listWorkspaces")).body,
     );
     expect(workspaces).toMatchObject({ workspaces: [{ name: "المنزل" }] });
     await close(app);
@@ -577,6 +579,10 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
 
     it("A1 Welcome, both layouts", async () => {
       await page.getByRole("button", { name: "Let’s start" }).waitFor();
+      expect(await page.title()).toBe("Moca Studio");
+      await setLanguage(page, "ar");
+      expect(await page.title()).toBe("موكا استوديو");
+      await setLanguage(page, "en");
       await shots(page, "s12-a1-conv");
       await focusShots(
         page,
@@ -589,12 +595,12 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await chooseLayout(page, "Conversation");
     });
 
-    it("A2 Where Diwan runs: asking, answered On this Mac", async () => {
+    it("A2 Where Moca Studio runs: asking, answered On this Mac", async () => {
       await page.getByRole("button", { name: "Let’s start" }).click();
       await page.getByRole("radio", { name: /On this Mac/ }).waitFor();
       await shots(page, "s12-a2-conv-asking");
       await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-      await page.getByRole("textbox", { name: "Message Diwan" }).waitFor();
+      await page.getByRole("textbox", { name: "Message Moca Studio" }).waitFor();
       await shots(page, "s12-a2-conv-answered");
     });
 
@@ -610,7 +616,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await form.getByLabel("Password", { exact: true }).fill("password1234");
       await form.getByLabel("Confirm password").fill("password1234");
       // Breached is the server's answer: Continue is enabled once the embedded control plane
-      // is ready (it shows "Diwan is starting…" until then), so wait for that state, then send.
+      // is ready (it shows "Moca Studio is starting…" until then), so wait for that state, then send.
       const send = form.getByRole("button", { name: "Continue" });
       await expect
         .poll(
@@ -687,7 +693,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     });
 
     it("Sign in: Touch ID, waiting, password, wrong password, recovery code, locked", async () => {
-      await bridge(page, (diwan) => diwan.session.signOut());
+      await bridge(page, (app) => app.session.signOut());
       const touchId = page.getByRole("button", { name: "Sign in with Touch ID" });
       await touchId.waitFor();
       await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor();
@@ -701,7 +707,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
 
       // A restart keeps the device and the passkey: Touch ID again, after relaunching.
       const saved = await app.context().credentials.get({ rpId: RP_ID });
-      await bridge(page, (diwan) => diwan.session.signOut());
+      await bridge(page, (app) => app.session.signOut());
       await close(app);
       ({ app, page } = await launch(dataDir));
       for (const credential of saved) {
@@ -710,7 +716,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor({ timeout: 120_000 });
       await page.getByRole("button", { name: "Sign in with Touch ID" }).click();
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
-      await bridge(page, (diwan) => diwan.session.signOut());
+      await bridge(page, (app) => app.session.signOut());
 
       await page.getByRole("button", { name: "Use password" }).click();
       const password = page.getByLabel("Password", { exact: true });
@@ -726,7 +732,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await shots(page, "s12-signin-recovery");
       await page.getByRole("button", { name: "Use code" }).click();
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
-      await bridge(page, (diwan) => diwan.session.signOut());
+      await bridge(page, (app) => app.session.signOut());
 
       await page.getByRole("button", { name: "Use password" }).click();
       // Each attempt waits for its answer (typing clears the last error): an Enter pressed while
@@ -770,7 +776,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await shots(page, "s12-a2-step");
       await next();
       await page.getByLabel("Full name").fill(OWNER.fullName);
-      await page.getByLabel("What should Diwan call you?").fill("Nasr");
+      await page.getByLabel("What should Moca Studio call you?").fill("Nasr");
       await page.getByLabel("Email").fill(OWNER.email);
       await page.getByLabel("Password", { exact: true }).fill("short");
       await page.getByLabel("Confirm password").fill("short");
@@ -830,7 +836,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
     let silent: Server;
     /** A port nothing listens on (bound, then closed). */
     let closed: Server;
-    let diwan: Server;
+    let appServer: Server;
     let ownerExists = false;
 
     beforeAll(async () => {
@@ -841,9 +847,9 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       const closedAddress = closed.address();
       await new Promise((resolve) => closed.close(resolve));
       closed.address = () => closedAddress;
-      // A Diwan server as the contracts describe it (health, auth status), for Reachable and
+      // A Moca Studio server as the contracts describe it (health, auth status), for Reachable and
       // Owner already exists. Creating the owner on a real server is covered by DIW-115.
-      diwan = createServer((request, response) => {
+      appServer = createServer((request, response) => {
         response.setHeader("content-type", "application/json");
         if (request.url === "/v1/health") {
           response.end(JSON.stringify({ status: "ok", database: "up", version: "0.1.0" }));
@@ -859,7 +865,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
 
     afterAll(() => {
       silent.close();
-      diwan.close();
+      appServer.close();
     });
 
     const url = (server: Server) =>
@@ -875,11 +881,11 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await say(page, url(closed));
       await page.getByText(/Can’t reach this address/).waitFor();
       await shots(page, "s12-a2-server-conv-unreachable");
-      await say(page, url(diwan));
+      await say(page, url(appServer));
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
       await shots(page, "s12-a2-server-conv-reachable");
       ownerExists = true;
-      await say(page, url(diwan));
+      await say(page, url(appServer));
       await page.getByText("This server already has an owner").waitFor({ timeout: 30_000 });
       await shots(page, "s12-a2-server-conv-taken");
     }, 240_000);
@@ -896,7 +902,7 @@ describe.skipIf(!supported)("first run S12 (DIW-111)", () => {
       await page.getByRole("button", { name: "Check connection" }).click();
       await page.getByText(/Can’t reach this address/).waitFor();
       await shots(page, "s12-a2-server-step-unreachable");
-      await field.fill(url(diwan));
+      await field.fill(url(appServer));
       await page.getByRole("button", { name: "Check connection" }).click();
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
       await shots(page, "s12-a2-server-step-reachable");

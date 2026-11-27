@@ -121,7 +121,7 @@ async function pidOf(dataDir: string, name: ComponentName): Promise<number> {
           /^\S*\/postgres -D /.test(line.command) && line.command.includes(layout.postgresData)
         );
       case "server":
-        return line.command.includes("--diwan-data-dir") && !line.command.includes(FIXTURE);
+        return line.command.includes("--app-data-dir") && !line.command.includes(FIXTURE);
     }
   });
   if (match === undefined) throw new Error(`no ${name} process`);
@@ -357,13 +357,6 @@ describe("restart safety", () => {
       (line) => line.command.includes(GUARD_SOURCE) && !line.command.includes(FIXTURE),
     );
     expect(guards).toHaveLength(2);
-    // Guards first: killing the app first would let them see the channel close and clean up.
-    for (const guard of guards) process.kill(guard.pid, "SIGKILL");
-    app.kill("SIGKILL");
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    expect(processAlive(postgres)).toBe(true);
-    expect(processAlive(temporal)).toBe(true);
-
     // These orphans exist on purpose; if an assertion below fails, still stop them (R4), by
     // identity like everything else.
     const orphans = await Promise.all(
@@ -376,6 +369,16 @@ describe("restart safety", () => {
     onTestFinished(async () => {
       await Promise.all(orphans.map((each) => terminateIdentified(each, [["SIGTERM", 10_000]])));
     });
+    // Keep the Linux fixture alive after its log pipe loses its reader. The recovery
+    // path must identify and stop the orphan even when it cannot handle SIGTERM.
+    if (process.platform === "linux") process.kill(temporal, "SIGSTOP");
+    // Guards first: killing the app first would let them see the channel close and clean up.
+    for (const guard of guards) process.kill(guard.pid, "SIGKILL");
+    app.kill("SIGKILL");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(processAlive(postgres)).toBe(true);
+    expect(processAlive(temporal)).toBe(true);
+
     // Left behind: a live postgres on PGDATA and a live temporal on its store.
     const controlPlane = track(testControlPlane(dataDir, { keyProtector: protector }));
     const status = await controlPlane.start();

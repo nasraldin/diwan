@@ -49,10 +49,10 @@ app.setPath("userData", dataDir);
 const here = fileURLToPath(new URL(".", import.meta.url));
 const rendererRoot = join(here, "..", "renderer");
 
-/** The WebAuthn relying party: packaging writes it under `diwan` in package.json. */
+/** The WebAuthn relying party: packaging writes it under `passkeys` in package.json. */
 const packagedMetadata = (
-  JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8")) as { diwan?: unknown }
-).diwan;
+  JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8")) as { passkeys?: unknown }
+).passkeys;
 const rp = relyingParty(app.isPackaged ? {} : process.env, packagedMetadata);
 const guard = pageGuard(rp.pageOrigin);
 
@@ -111,7 +111,7 @@ function createWindow(): BrowserWindow {
 }
 
 if (!app.requestSingleInstanceLock()) {
-  // Another Diwan already runs on this data folder: it gets focus, this one leaves.
+  // Another Moca Studio already runs on this data folder: it gets focus, this one leaves.
   app.quit();
 } else {
   const vendor = vendorRoot({
@@ -195,7 +195,7 @@ if (!app.requestSingleInstanceLock()) {
         platformPasskeys: rp.platformPasskeys,
       });
     }
-    // One owner per Diwan: a discoverable Touch ID sign-in has one account to pick. Without a
+    // One owner per Moca Studio: a discoverable Touch ID sign-in has one account to pick. Without a
     // listener Electron cancels every discoverable Touch ID request.
     pageSession.on("select-webauthn-account", (_event, details, callback) => {
       callback(details.accounts[0]?.credentialId ?? null);
@@ -230,7 +230,7 @@ if (!app.requestSingleInstanceLock()) {
         ),
       },
       temporalPath: vendoredPath(vendor, "temporal"),
-      embeddedEntry: unpackedPath(fileURLToPath(import.meta.resolve("@diwan/server/embedded"))),
+      embeddedEntry: unpackedPath(fileURLToPath(import.meta.resolve("@repo/server/embedded"))),
       postgresBinaries: () => {
         const found = postgresBinaries();
         return { initdb: unpackedPath(found.initdb), postgres: unpackedPath(found.postgres) };
@@ -319,7 +319,7 @@ if (!app.requestSingleInstanceLock()) {
       onChange: (state) => {
         send(CONNECTION_CHANNELS.state, state);
       },
-      // Signed in, or a saved session still being checked: where Diwan runs stays put (S1).
+      // Signed in, or a saved session still being checked: where Moca Studio runs stays put (S1).
       signedIn: () => ownerSession.state().status === "signed_in" || ownerSession.checking(),
       onError: (error) => {
         running.logger.error({ err: error }, "control plane start failed");

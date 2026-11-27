@@ -1,3 +1,4 @@
+import { brand } from "@repo/contracts/brand";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, rename, unlink } from "node:fs/promises";
@@ -20,7 +21,7 @@ import { ControlPlaneFailure } from "./status.js";
 import type { Component } from "./supervisor.js";
 
 /** The database the API server uses. */
-export const DATABASE_NAME = "diwan";
+export const DATABASE_NAME = brand.databaseName;
 const SUPERUSER = "postgres";
 
 export interface PostgresBinaries {
@@ -101,7 +102,7 @@ export class PostgresComponent implements Component {
     this.logger = options.logger.child({ component: "postgres" });
   }
 
-  /** Superuser URL of the `diwan` database. Contains the password: never log it. */
+  /** Superuser URL of the `moca` database. Contains the password: never log it. */
   databaseUrl(database = DATABASE_NAME): string {
     if (this.port === null || this.password === null) {
       throw new Error("postgres has not started");
@@ -176,7 +177,7 @@ export class PostgresComponent implements Component {
     const client = new pg.Client({
       connectionString: this.databaseUrl(database),
       connectionTimeoutMillis: 2_000,
-      application_name: "diwan-control-plane",
+      application_name: "moca-control-plane",
     });
     client.on("error", () => undefined);
     await client.connect();

@@ -173,7 +173,7 @@ Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27
 - Sole feature file: [Diwan — Notch](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93). Activities `0:1`: 30 EN/AR cases. Startup `2:147`: 11 poses + reduced motion. Settings `3:175`: 8 EN/AR screens.
 - Real Diwan SVG symbol, imported brand accent and semantic status variables; existing Capsule Button/Toggle instances. Session, task estimate, provider reset and measured process progress are distinct.
 - Removed only this task’s four superseded pages from the shared Design System: 227:51, 228:14, 232:14, 235:14. Other library and desktop work preserved.
-- Source of truth: docs/22-diwan-notch.md. Startup plan: docs/superpowers/plans/2026-11-08-notch-startup.md. Current evidence: docs/design-evidence/NOTCH/README.md.
+- Source of truth: docs/22-notch.md. Startup plan: docs/superpowers/plans/2026-11-08-notch-startup.md. Current evidence: docs/design-evidence/NOTCH/README.md.
 - Proposed representative designs; further state coverage and native playback, accessibility, runtime/CI verification remain required. Future widgets are conceptual. No library publication or product implementation.
 
 ### MacBook themes, search and native-brand motion · 2026-11-08
@@ -397,7 +397,7 @@ Each new part is added to the library first, in every direction and state, and t
 |---|---|
 | 03 · Settings | The Notch keeps its own attached settings. Settings › Notch in the app modal must offer the same options with the same names; check the two against each other when DIW-777 is drawn |
 | 04 · Search & commands | Commands must come from the one command registry of DIW-782. No visual change; the list of commands shown should match |
-| 01 · Activities, 05 · Workflows | Usage and limits already appear. Context usage and step durations are not in the Notch specification ([22](../22-diwan-notch.md)); nothing is added until the owner asks for it there |
+| 01 · Activities, 05 · Workflows | Usage and limits already appear. Context usage and step durations are not in the Notch specification ([22](../22-notch.md)); nothing is added until the owner asks for it there |
 | 02, 06 · Characters | No change. The character choice is what Settings › Notch exposes |
 
 ### Order of the design work

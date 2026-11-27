@@ -508,7 +508,7 @@ func TestACrashsErrorCarriesTheCLIsLastStderrLines(t *testing.T) {
 		}
 	}
 	check(t, found, adapters.AgentError{
-		Message:   "Claude Code exited with code 1 before it finished its work:\nError: simulated crash (Diwan contract test)",
+		Message:   "Claude Code exited with code 1 before it finished its work:\nError: simulated crash (Moca Studio contract test)",
 		Retryable: true,
 	})
 }

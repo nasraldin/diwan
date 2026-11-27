@@ -1,6 +1,6 @@
 # Agent governance
 
-> **Status:** adopted for this repository on 11 November 2026 (PR #49). It governs the AI agents that change **this repository**. Diwan the product governs the agents it runs through its own policy engine ([07](../07-settings-and-policies.md)); this page does not change product behaviour.
+> **Status:** adopted for this repository on 11 November 2026 (PR #49). It governs the AI agents that change **this repository**. Moca Studio the product governs the agents it runs through its own policy engine ([07](../07-settings-and-policies.md)); this page does not change product behaviour.
 
 ## 1. One instruction source
 
@@ -14,7 +14,7 @@ The order of authority is: the [model policy](../../config/agent-policy.json) (w
 | Claude Code | `CLAUDE.md` | Imports `@AGENTS.md` | The import puts `AGENTS.md` in context. By default Claude Code reads `AGENTS.md` by itself only when no `CLAUDE.md` exists, so while this file exists the import is required |
 | Gemini CLI | `GEMINI.md` | Imports `@AGENTS.md` | The import is resolved into context. A user can also make Gemini CLI read `AGENTS.md` directly with `context.fileName` in their own settings; the repository does not rely on that |
 | GitHub Copilot | `AGENTS.md` and `.github/copilot-instructions.md` | The rules; and a pointer that repeats the points most often missed | The cloud agent, Copilot CLI, code review on GitHub.com and VS Code chat read `AGENTS.md` directly. Chat on GitHub.com and in Visual Studio, JetBrains, Xcode and Eclipse read only `copilot-instructions.md`, and a Markdown link in it is not an import, so the repeated points are the fallback there |
-| Cursor | `AGENTS.md` and `.cursor/rules/diwan.mdc` (always applied) | The rules; and a pointer that repeats the points most often missed | Cursor reads `AGENTS.md` directly, at the root and in subdirectories. The rule is always in context, but a file it names is **not** included: the agent has to open it. That is why the rule repeats the essential points in its own body |
+| Cursor | `AGENTS.md` and `.cursor/rules/project.mdc` (always applied) | The rules; and a pointer that repeats the points most often missed | Cursor reads `AGENTS.md` directly, at the root and in subdirectories. The rule is always in context, but a file it names is **not** included: the agent has to open it. That is why the rule repeats the essential points in its own body |
 
 **What was verified.** Every row was checked against the vendor's documentation on 12 November 2026 (DIW-755): [Claude Code](https://code.claude.com/docs/en/memory), [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/), [GitHub Copilot](https://docs.github.com/en/copilot/reference/custom-instructions-support) and [Cursor](https://cursor.com/docs/rules). The check found two rows wrong: Cursor does not include a file that a rule names, and several Copilot surfaces now read `AGENTS.md`. Vendors change this behaviour without notice, so check a tool's current documentation before relying on its row, and after upgrading the tool. No tool is claimed to follow these rules: loading a file is not obeying it ([§3](#3-enforced-and-advisory-controls)).
 
@@ -62,7 +62,7 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Dependency licences stay on the allowlist | Enforced in CI | `osv-scanner --licenses` against `config/license-allowlist.txt` in the `security` job |
 | Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `security` job |
 | DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `security` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
-| Diwan-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/diwan.yml`](../../config/semgrep/diwan.yml) in the `security` job |
+| Moca Studio-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/project.yml`](../../config/semgrep/project.yml) in the `security` job |
 | Static analysis (CodeQL) and OpenSSF Scorecard | Enforced in CI when public | [`codeql.yml`](../../.github/workflows/codeql.yml) and [`scorecard.yml`](../../.github/workflows/scorecard.yml); skipped while private (DIW-747 / DIW-748) |
 | SonarQube / SonarQube Cloud analysis upload | Enforced in CI when the owner configures the project | [`sonarqube.yml`](../../.github/workflows/sonarqube.yml); skipped until `SONAR_PROJECT_KEY` is set ([sonarqube.md](sonarqube.md)) |
 | Clear Sonar new-code issues before opening a PR | Advisory for agents; merge gate only if the owner requires the Sonar check / Quality Gate | [AGENTS.md §3](../../AGENTS.md#3-how-to-work), [sonarqube.md §5](sonarqube.md#5-agents-before-a-pull-request). Agents must not open a PR with new Sonar debt; CI does not yet block the open itself |
@@ -105,7 +105,7 @@ A model cannot be asked what it is: it may not know, and the model that serves a
 | Level | Where it applies | Where the identity comes from | What it proves | Task |
 |---|---|---|---|---|
 | **Declared** | Any session, including an interactive one on the maintainer's machine | A commit trailer, `Agent-Model: <provider>/<exact-model-id>`, taken from the tool's own session data where it has any, otherwise from what the maintainer selected | That the model the session **reported** is on the allowlist. It catches the real everyday mistake: a session started on the wrong model, a silent fallback to a lesser one, a new tool. It does not stop an agent that lies | DIW-757 |
-| **Attested** | Agents started by a launcher: a CI workflow, or Diwan's runner | The launcher: the model pinned in a workflow file that code owners protect, or the runner's own record of what it started, in a run event the agent cannot write | That the launcher **started** that model. The agent's word is not involved | DIW-749 |
+| **Attested** | Agents started by a launcher: a CI workflow, or Moca Studio's runner | The launcher: the model pinned in a workflow file that code owners protect, or the runner's own record of what it started, in a run event the agent cannot write | That the launcher **started** that model. The agent's word is not involved | DIW-749 |
 | **Restricted** | Any agent that uses an API key | The provider, where it can limit a key to named models | That the key **cannot call** any other model | With DIW-749 |
 
 How each is checked:

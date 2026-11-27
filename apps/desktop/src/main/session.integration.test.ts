@@ -11,7 +11,7 @@ import {
   testControlPlane,
   waitForStatus,
 } from "../../test/helpers.js";
-import { listDevices } from "@diwan/contracts";
+import { listDevices } from "@repo/contracts";
 
 import { OwnerSession } from "./session.js";
 

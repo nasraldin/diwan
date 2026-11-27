@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run Diwan custom Semgrep rules (config/semgrep/). Installs the pinned CLI
+# Run Moca Studio custom Semgrep rules (config/semgrep/). Installs the pinned CLI
 # via .github/scripts/install-semgrep.sh (uv-managed env — no system venv).
 set -euo pipefail
 

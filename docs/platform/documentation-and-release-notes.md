@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Documentation falls behind the code when updating it is a separate job. Release notes are written by hand from memory. Diwan holds what both need: which work changed which code, and what each release contains. This makes current documentation part of finishing a task, and produces the change log and release notes from the record.
+Documentation falls behind the code when updating it is a separate job. Release notes are written by hand from memory. Moca Studio holds what both need: which work changed which code, and what each release contains. This makes current documentation part of finishing a task, and produces the change log and release notes from the record.
 
 ## What exists today
 
@@ -66,7 +66,7 @@ flowchart LR
 
 ## Security
 
-- Release notes go nowhere outside Diwan without a person's approval.
+- Release notes go nowhere outside Moca Studio without a person's approval.
 - Security entries follow the owner's disclosure choice.
 
 ## Failure behaviour

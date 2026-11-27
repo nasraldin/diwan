@@ -114,7 +114,7 @@ func testRegisterThenSignIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := opts.GetChallenge()
-	if rp := c.GetOptions().GetFields()["rp"].GetStructValue().GetFields(); rp["id"].GetStringValue() != testRPID || rp["name"].GetStringValue() != "Diwan" {
+	if rp := c.GetOptions().GetFields()["rp"].GetStructValue().GetFields(); rp["id"].GetStringValue() != testRPID || rp["name"].GetStringValue() != "Moca Studio" {
 		t.Fatalf("relying party: %v", rp)
 	}
 	added, err := n.auth.AddPasskey(as(t.Context(), token), &authv1.AddPasskeyRequest{

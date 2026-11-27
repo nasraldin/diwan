@@ -19,8 +19,8 @@ export class ClaudeCodeVersionError extends Error {
   constructor(found: string | null) {
     super(
       found === null
-        ? `Claude Code didn’t report its version, so Diwan can’t tell whether it supports it. Reinstall Claude Code (version ${SUPPORTED_CLAUDE_CODE.min} or later, before ${SUPPORTED_CLAUDE_CODE.below}) and run the task again.`
-        : `Claude Code ${found} isn’t supported by this runner, which works with versions from ${SUPPORTED_CLAUDE_CODE.min} up to, but not including, ${SUPPORTED_CLAUDE_CODE.below}. Install a supported version (\`claude install ${SUPPORTED_CLAUDE_CODE.min}\`) or update the Diwan runner, then run the task again.`,
+        ? `Claude Code didn’t report its version, so Moca Studio can’t tell whether it supports it. Reinstall Claude Code (version ${SUPPORTED_CLAUDE_CODE.min} or later, before ${SUPPORTED_CLAUDE_CODE.below}) and run the task again.`
+        : `Claude Code ${found} isn’t supported by this runner, which works with versions from ${SUPPORTED_CLAUDE_CODE.min} up to, but not including, ${SUPPORTED_CLAUDE_CODE.below}. Install a supported version (\`claude install ${SUPPORTED_CLAUDE_CODE.min}\`) or update the Moca Studio runner, then run the task again.`,
     );
     this.name = "ClaudeCodeVersionError";
     this.found = found;

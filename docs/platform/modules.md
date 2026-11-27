@@ -51,7 +51,7 @@ The manifest is validated against the schema in the API contract. An unknown fie
 | Commands | The command line, under the module's name |
 | API methods | The API, in the module's namespace |
 | Tools for agents | The MCP server, checked by policy like any connector tool |
-| Notch activity | The Notch ([22](../22-diwan-notch.md)) |
+| Notch activity | The Notch ([22](../22-notch.md)) |
 
 Extension points that release 1 must provide, because the later project tools need them ([ADR-0031](../adr/0031-release-1-scope.md)): a project section; findings that become work items with evidence; links written to the knowledge graph; schedules through [automations](automations.md); a switch per project.
 

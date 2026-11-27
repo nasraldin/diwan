@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { StreamCloseCode } from "@diwan/contracts";
+import { StreamCloseCode } from "@repo/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { MAC, type SignedInDevice, signInNewDevice, signUpOwner } from "../../test/auth.js";

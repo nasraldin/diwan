@@ -1,10 +1,10 @@
-# 18 · Diwan Assistant · مساعد ديوان
+# 18 · Moca Studio Assistant · مساعد موكا استوديو
 
 > **Product scope:** the Assistant, local-model support, routing and basic mode belong to Community. This feature remains planned. [ADR-0016](adr/0016-community-and-enterprise.md) broadens its audience to teams; future queries and actions must use the caller’s project membership and authority, not assume that every caller is the installation owner.
 
-The Assistant is Diwan's own agent — the one you talk to. It is the user-facing side of the **Manager** role ([06](06-agents-and-providers.md)).
+The Assistant is Moca Studio's own agent — the one you talk to. It is the user-facing side of the **Manager** role ([06](06-agents-and-providers.md)).
 
-Screen: [S16 Assistant](screens/S16-assistant.md). Entry points: ⌘K "Ask Diwan" ([S10](screens/S10-command-palette.md)), Assistant panel (desktop/web), Ask button + voice (iOS), Telegram bot.
+Screen: [S16 Assistant](screens/S16-assistant.md). Entry points: ⌘K "Ask Moca Studio" ([S10](screens/S10-command-palette.md)), Assistant panel (desktop/web), Ask button + voice (iOS), Telegram bot.
 
 ## 1. What it does
 
@@ -21,17 +21,17 @@ Language: replies in the language of the user's message (Arabic or English); UI 
 
 | Source | Access | Notes |
 |---|---|---|
-| Live Diwan state (workspaces, projects, board, runs, approvals, usage, audit) | Read tools via API | Always current; never from model memory |
+| Live Moca Studio state (workspaces, projects, board, runs, approvals, usage, audit) | Read tools via API | Always current; never from model memory |
 | Project docs, `AGENTS.md`, README, ADRs | Read (repo files on a runner) | Per project |
 | Repository code | Read-only search on main clone | For "explain"/"where is" questions |
-| Conversation history | Stored in Diwan | Survives provider switches |
-| Diwan's own docs | Bundled | For "how does Diwan…" questions |
+| Conversation history | Stored in Moca Studio | Survives provider switches |
+| Moca Studio's own docs | Bundled | For "how does Moca Studio…" questions |
 
 ## 3. Tools (MCP, exposed to the Assistant)
 
 | Tool | Purpose | Policy action |
 |---|---|---|
-| `diwan.query` | Structured read queries (tasks, runs, usage, audit) | — (read) |
+| `studio.query` | Structured read queries (tasks, runs, usage, audit) | — (read) |
 | `diwan.repo.search` / `diwan.repo.read` | Read code/docs on main clone | — (read) |
 | `diwan.form.fill` | Fill a form/wizard draft (setup, project, settings) | — (draft only) |
 | `diwan.action.propose` | Propose any catalogued action | the action's own policy |
@@ -39,7 +39,7 @@ Language: replies in the language of the user's message (Arabic or English); UI 
 | `diwan.task.create` / `assign` | Create/assign work items | `task.create`, `assistant.act` |
 | `diwan.project.create` | Start project wizard draft → Review | `project.create` |
 | `diwan.policy.propose` | Propose policy change | `policy.change` (Ask 🔒) |
-| `diwan.command.run` | Run a whitelisted Diwan CLI command | `assistant.run_command` |
+| `diwan.command.run` | Run a whitelisted Moca Studio CLI command | `assistant.run_command` |
 
 **Every action is shown as a confirmation card** unless its policy is Auto. The Assistant can never change policies or its own permissions without approval (P4).
 
@@ -61,7 +61,7 @@ For every user message:
 5. **Record** usage and show "answered by {provider}" under the message.
 
 ### 4.4 Conversation continuity
-Conversations are stored in Diwan (`AssistantConversation`, `AssistantMessage`). Each turn sends the needed history and tool results to whichever provider answers. Switching providers between or within turns keeps the conversation intact; the UI shows a subtle note: *"answered by Codex · Claude back at 14:00"*.
+Conversations are stored in Moca Studio (`AssistantConversation`, `AssistantMessage`). Each turn sends the needed history and tool results to whichever provider answers. Switching providers between or within turns keeps the conversation intact; the UI shows a subtle note: *"answered by Codex · Claude back at 14:00"*.
 
 ### 4.5 Basic mode (no AI available)
 If no account can answer (all cooling/exhausted/offline), the Assistant switches to **basic mode** and says so in a banner. Basic mode is deterministic:

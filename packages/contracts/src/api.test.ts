@@ -283,7 +283,7 @@ describe("auth wire shapes", () => {
   it("accepts WebAuthn options with their optional members and extras", () => {
     const creation = {
       challenge: "Y2hhbGxlbmdl",
-      rp: { name: "Diwan", id: "diwan.local" },
+      rp: { name: "Moca Studio", id: "moca.local" },
       user: { id: "dXNlcg", name: "owner@example.com", displayName: "Layla" },
       pubKeyCredParams: [
         { alg: -8, type: "public-key" },
@@ -303,7 +303,7 @@ describe("auth wire shapes", () => {
       allowCredentials: [{ id: "Y3JlZA", type: "public-key" }],
       timeout: 60000,
       userVerification: "preferred",
-      rpId: "diwan.local",
+      rpId: "moca.local",
     };
     expect(PublicKeyCredentialRequestOptionsJSON.parse(request)).toEqual(request);
     expect(

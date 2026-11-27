@@ -13,8 +13,8 @@ The [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-
 
 | Diagram | Shows | Level |
 |---|---|---|
-| [System context](system-context.md) | Diwan, the people who use it and the systems around it | C4 level 1 |
-| [Containers](containers.md) | The processes and stores that make up Diwan, built and planned | C4 level 2 |
+| [System context](system-context.md) | Moca Studio, the people who use it and the systems around it | C4 level 1 |
+| [Containers](containers.md) | The processes and stores that make up Moca Studio, built and planned | C4 level 2 |
 | [Components](components.md) | Inside the server, the runner and the desktop control plane | C4 level 3 |
 | [Deployment](deployment.md) | Where each container runs: one Mac, a server with Compose, and the multi-node target | Deployment |
 | [Data](data.md) | The PostgreSQL tables that exist today and how they relate; every store and what it is the authority for | Entity–relationship, data flow |

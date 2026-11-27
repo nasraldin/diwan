@@ -361,7 +361,7 @@ func testPasskeyCreatingAChallengeDeletesTheExpiredOnes(t *testing.T, e *env, _ 
 // an assertion for another origin is refused
 func testPasskeyAnAssertionForAnotherOriginIsRefused(t *testing.T, e *env, first *SignedIn) {
 	a, _ := e.registerPasskey(t, first)
-	a.origin = "https://diwan.example.evil"
+	a.origin = "https://moca.example.evil"
 	_, err := e.passkeySignIn(t, a, e.signInOptions(t), nil)
 	unauthorised(t, err)
 }
@@ -376,7 +376,7 @@ func testPasskeyAnAssertionForAnotherRpIDIsRefused(t *testing.T, e *env, first *
 
 // a server with no WebAuthn origins refuses every passkey
 func testPasskeyAServerWithNoWebAuthnOriginsRefusesEveryPasskey(t *testing.T, e *env, first *SignedIn) {
-	e.svc.SecondFactors = newTestFactors(t, WebAuthnConfig{RPID: testRPID, RPName: "Diwan"})
+	e.svc.SecondFactors = newTestFactors(t, WebAuthnConfig{RPID: testRPID, RPName: "Moca Studio"})
 	c := e.caller(t, first.Tokens.AccessToken)
 	o, err := e.svc.PasskeyRegistrationOptions(t.Context(), c)
 	if err != nil {

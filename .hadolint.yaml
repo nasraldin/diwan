@@ -1,4 +1,4 @@
-# Hadolint configuration for Diwan Dockerfiles.
+# Hadolint configuration for Moca Studio Dockerfiles.
 # Docs: https://github.com/hadolint/hadolint
 #
 # Only ignore findings that are intentional in deploy/server/Dockerfile.
@@ -8,6 +8,6 @@ ignored:
   # The build stage keeps fetch / install / build / deploy as separate RUN layers
   # so editing source does not re-download the lockfile packages.
   - DL3059
-  # The runtime user is the named `diwan` account created in the image (uid 10001),
+  # The runtime user is the named `moca` account created in the image (uid 10001),
   # not a numeric USER string; Compose and the secrets volume rely on that name.
   - DL3066

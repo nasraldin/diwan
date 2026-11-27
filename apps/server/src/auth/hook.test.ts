@@ -6,7 +6,7 @@ import {
   type SessionRecord,
   apiRoutes,
   regenerateRecoveryCodes,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import Fastify from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -127,13 +127,13 @@ describe("the event stream", () => {
     expect(client.refusedBody).toEqual(UNAUTHORIZED);
   });
 
-  it("a bearer subprotocol opens the stream, and the server answers only `diwan`", async () => {
+  it("a bearer subprotocol opens the stream, and the server answers only `studio`", async () => {
     const { tokens } = await signInNewDevice(server);
     const client = new StreamClient(server.url, "", {
       protocols: bearerProtocols(tokens.accessToken),
     });
     await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
-    expect(client.socket.protocol).toBe("diwan");
+    expect(client.socket.protocol).toBe("studio");
     await client.close();
   });
 
@@ -149,7 +149,7 @@ describe("the event stream", () => {
 
   it("reads the bearer subprotocol only on upgrade requests", () => {
     const token = `dwa_${"A".repeat(43)}`;
-    const protocol = { "sec-websocket-protocol": `diwan, diwan.bearer.${token}` };
+    const protocol = { "sec-websocket-protocol": `studio, studio.bearer.${token}` };
     expect(bearerToken({ ...protocol, upgrade: "websocket" })).toBe(token);
     expect(bearerToken(protocol)).toBeUndefined();
     expect(bearerToken({ authorization: `bearer ${token}` })).toBe(token);

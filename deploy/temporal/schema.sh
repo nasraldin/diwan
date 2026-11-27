@@ -6,14 +6,14 @@
 # deploy/postgres/init.sh, so the `temporal` role needs no CREATEDB.
 set -eu
 
-: "${DIWAN_SECRETS_DIR:=/run/diwan-secrets}"
+: "${APP_SECRETS_DIR:=/run/moca-secrets}"
 : "${POSTGRES_SEEDS:=postgres}"
 : "${DB_PORT:=5432}"
 : "${POSTGRES_USER:=temporal}"
 SCHEMAS=/etc/temporal/schema/postgresql/v12
 
 # temporal-sql-tool reads the password from SQL_PASSWORD; set in this process only.
-SQL_PASSWORD=$(cat "$DIWAN_SECRETS_DIR/temporal-db-password")
+SQL_PASSWORD=$(cat "$APP_SECRETS_DIR/temporal-db-password")
 export SQL_PASSWORD
 
 sql() {

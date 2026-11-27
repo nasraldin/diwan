@@ -4,7 +4,7 @@
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#execution-environments). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).
 
-Diwan runs AI-driven coding, dependency installation, builds, tests and application processes in managed isolated environments by default. The host runs the control plane, stores persistent data/credentials and schedules resources. A git worktree is useful file separation, not an operating-system sandbox.
+Moca Studio runs AI-driven coding, dependency installation, builds, tests and application processes in managed isolated environments by default. The host runs the control plane, stores persistent data/credentials and schedules resources. A git worktree is useful file separation, not an operating-system sandbox.
 
 ## Provider selection
 
@@ -24,7 +24,7 @@ Discover → plan → provision → validate → execute → observe → verify 
 
 Use one isolated checkout per attempt. Grant explicit network/mount/secret access; never mount the whole home directory. Persist important code changes, checkpoints and evidence outside a disposable guest and verify export before destruction. Journal lifecycle transitions so a restart can reconcile owned processes and orphaned resources. Cleanup must never delete a user's existing VM or the only copy of uncommitted work.
 
-Installation plans disclose disk/download/resource/privilege needs and applicable terms. Reuse user-owned installations without silent updates; manage Diwan-owned resources separately. Offline setup imports verified tools/images from a cache or toolpack. Pin versions/checksums/provenance and validate guest command, transfer and evidence paths before registering readiness.
+Installation plans disclose disk/download/resource/privilege needs and applicable terms. Reuse user-owned installations without silent updates; manage Moca Studio-owned resources separately. Offline setup imports verified tools/images from a cache or toolpack. Pin versions/checksums/provenance and validate guest command, transfer and evidence paths before registering readiness.
 
 ## Background operation and viewing
 

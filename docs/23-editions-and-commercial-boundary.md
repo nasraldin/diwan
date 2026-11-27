@@ -2,15 +2,15 @@
 
 **Decision:** accepted by Nasr on 2026-11-10; [ADR-0016](adr/0016-community-and-enterprise.md). This is the product boundary, not a list of released features. The [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) records what exists today.
 
-Diwan has two editions built on the same platform. Community gives developers and teams the tools to plan, build, test and deliver software with AI agents. Enterprise adds the controls an organisation needs to operate Diwan across departments and installations.
+Moca Studio has two editions built on the same platform. Community gives developers and teams the tools to plan, build, test and deliver software with AI agents. Enterprise adds the controls an organisation needs to operate Moca Studio across departments and installations.
 
 ## 1. The commitment to Community
 
-Diwan Community is free, open source and self-hostable under Apache-2.0. It serves individual developers, startups, open-source teams and organisations running their own infrastructure. It must be a complete product, with useful autonomy, secure collaboration and reliable verification.
+Moca Studio Community is free, open source and self-hostable under Apache-2.0. It serves individual developers, startups, open-source teams and organisations running their own infrastructure. It must be a complete product, with useful autonomy, secure collaboration and reliable verification.
 
-Community has no commercial limits on users, projects, environments, connected nodes or remote runners. Hardware, provider quotas and configured safety limits still apply. Using Diwan at scale must not require Enterprise code or a commercial core dependency.
+Community has no commercial limits on users, projects, environments, connected nodes or remote runners. Hardware, provider quotas and configured safety limits still apply. Using Moca Studio at scale must not require Enterprise code or a commercial core dependency.
 
-Users bring their own agents and model providers. They may use paid providers or models available locally. Neither edition requires a Diwan account in the cloud, hosted orchestration, a managed inference subscription or a vendor licence service to run Community.
+Users bring their own agents and model providers. They may use paid providers or models available locally. Neither edition requires a Moca Studio account in the cloud, hosted orchestration, a managed inference subscription or a vendor licence service to run Community.
 
 ## 2. Feature allocation
 
@@ -53,7 +53,7 @@ Enterprise identity refers to administering corporate identity across an organis
 
 ## 4. How to apply the boundary
 
-A team can connect Jira, import its backlog, synchronise changes in both directions, assign approved work to agents and migrate the project to Diwan using Community alone. Connecting several external systems does not change the edition.
+A team can connect Jira, import its backlog, synchronise changes in both directions, assign approved work to agents and migrate the project to Moca Studio using Community alone. Connecting several external systems does not change the edition.
 
 Enterprise may distribute connector policies across hundreds of projects, assign access through corporate groups, coordinate an audited migration across departments, or provide contracted recovery assistance. The paid value is central governance and supported operations.
 
@@ -69,7 +69,7 @@ Apply the same rule to QA, environments, architecture intelligence and databases
 
 Mandatory Community dependencies must be genuinely open source and self-hostable. No paid enterprise tier may be required for Community collaboration, scaling, orchestration or core operation. Prefer permissive licences where practical. A named external service can still require the user's own account or subscription; its connector must be optional, and core workflows must have a local path.
 
-Call Community open source. Describe Diwan as an open-source Community platform with optional commercial Enterprise extensions, or as an open-core product. Do not describe proprietary Enterprise modules as fully open source. Apache-2.0 is already the repository licence; this decision does not relicense existing code.
+Call Community open source. Describe Moca Studio as an open-source Community platform with optional commercial Enterprise extensions, or as an open-core product. Do not describe proprietary Enterprise modules as fully open source. Apache-2.0 is already the repository licence; this decision does not relicense existing code.
 
 ## 6. Commercial direction
 
@@ -79,7 +79,7 @@ Deployment assistance, training, migrations and custom integration work may be s
 
 ## 7. Related documents
 
-- [Vision and principles](01-vision-and-principles.md): who Diwan serves and the product commitments.
+- [Vision and principles](01-vision-and-principles.md): who Moca Studio serves and the product commitments.
 - [Product requirements](02-product-requirements.md): capabilities and acceptance criteria.
 - [Extension and distribution architecture](24-extensions-and-distributions.md): independent Community builds, module boundaries and licence failure behaviour.
 - [Roadmap](15-roadmap-and-tasks.md#community-and-enterprise-delivery-track): Community first, Enterprise after its foundations.

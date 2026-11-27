@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { WebSocket } from "ws";
 
-import { StreamCloseCode } from "@diwan/contracts";
+import { StreamCloseCode } from "@repo/contracts";
 
 import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { createTestClock } from "../../test/clock.js";
@@ -151,7 +151,7 @@ describe("live delivery when the listener connection drops", () => {
     const admin = new pg.Client({ connectionString: server.database.url });
     await admin.connect();
     const killed = await admin.query(
-      "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'diwan-server-listener' AND datname = current_database()",
+      "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'moca-server-listener' AND datname = current_database()",
     );
     await admin.end();
     expect(killed.rowCount).toBe(1);

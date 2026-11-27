@@ -10,7 +10,7 @@ import {
   type RunnerOs,
   RunnerTool,
   type RunnerToolName,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { and, asc, eq, isNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
@@ -28,7 +28,7 @@ export interface RunnerRecord extends Runner {
 }
 
 /** The default home folder until a runner's first hello says where it put its own. */
-export const DEFAULT_HOME_FOLDER = "~/Diwan";
+export const DEFAULT_HOME_FOLDER = "~/Moca Studio";
 
 /**
  * Which provider each signed-in agent CLI is an implicit account for (docs/06 §2a). Tools not

@@ -1,20 +1,20 @@
 // swift-tools-version: 6.0
 //
-// DiwanTokens: the Diwan design tokens for SwiftUI (Color.dw.*, CGFloat.dw.*, DWLanguage).
-// Sources/DiwanTokens/Tokens.swift is generated from the Figma variables by @diwan/tokens
-// (`pnpm --filter @diwan/tokens generate`); the other sources are written by hand.
+// DesignTokens: the Moca Studio design tokens for SwiftUI (Color.dw.*, CGFloat.dw.*, DesignLanguage).
+// Sources/DesignTokens/Tokens.swift is generated from the Figma variables by @repo/tokens
+// (`pnpm --filter @repo/tokens generate`); the other sources are written by hand.
 import PackageDescription
 
 let package = Package(
-  name: "DiwanTokens",
-  // The lowest versions with Locale.Language (DWLanguage(locale:)).
+  name: "DesignTokens",
+  // The lowest versions with Locale.Language (DesignLanguage(locale:)).
   // apps/ios sets its own, higher deployment target.
   platforms: [.iOS(.v16), .macOS(.v13)],
   products: [
-    .library(name: "DiwanTokens", targets: ["DiwanTokens"])
+    .library(name: "DesignTokens", targets: ["DesignTokens"])
   ],
   targets: [
-    .target(name: "DiwanTokens"),
-    .testTarget(name: "DiwanTokensTests", dependencies: ["DiwanTokens"]),
+    .target(name: "DesignTokens"),
+    .testTarget(name: "DesignTokensTests", dependencies: ["DesignTokens"]),
   ]
 )

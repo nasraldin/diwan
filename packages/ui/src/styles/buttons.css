@@ -5,46 +5,46 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: var(--dw-space-8);
+  gap: var(--ds-space-8);
   box-sizing: border-box;
   min-block-size: 36px;
-  padding: var(--dw-space-8) var(--dw-space-16);
+  padding: var(--ds-space-8) var(--ds-space-16);
   border: 1px solid transparent;
-  border-radius: var(--dw-radius-full);
+  border-radius: var(--ds-radius-full);
   background: none;
-  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-m-strong-ls);
+  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-m-strong-ls);
   white-space: nowrap;
   cursor: default;
 }
 .dw-capsule-button[data-size="lg"] {
   min-block-size: 44px;
-  padding: var(--dw-space-12) var(--dw-space-20);
+  padding: var(--ds-space-12) var(--ds-space-20);
 }
 .dw-capsule-button[data-variant="prominent"] {
-  background: var(--dw-bg-accent);
-  color: var(--dw-text-on-accent);
-  box-shadow: var(--dw-ui-glass-control-shadow);
+  background: var(--ds-bg-accent);
+  color: var(--ds-text-on-accent);
+  box-shadow: var(--ds-ui-glass-control-shadow);
 }
 .dw-capsule-button[data-variant="glass"] {
-  border-color: var(--dw-ui-glass-edge-95);
-  background: var(--dw-ui-glass-thick-82);
-  backdrop-filter: var(--dw-ui-glass-control-blur);
-  box-shadow: var(--dw-ui-glass-control-shadow);
-  color: var(--dw-text-primary);
+  border-color: var(--ds-ui-glass-edge-95);
+  background: var(--ds-ui-glass-thick-82);
+  backdrop-filter: var(--ds-ui-glass-control-blur);
+  box-shadow: var(--ds-ui-glass-control-shadow);
+  color: var(--ds-text-primary);
 }
 .dw-capsule-button[data-variant="plain"] {
-  color: var(--dw-text-accent);
+  color: var(--ds-text-accent);
 }
 /* Hover and Pressed. */
 .dw-capsule-button:not(:disabled, [data-state="loading"]):hover {
-  background: var(--dw-bg-subtle);
+  background: var(--ds-bg-subtle);
 }
 .dw-capsule-button[data-variant="prominent"]:not(:disabled, [data-state="loading"]):hover {
-  background: var(--dw-bg-accent-hover);
+  background: var(--ds-bg-accent-hover);
 }
 .dw-capsule-button:not(:disabled, [data-state="loading"]):active {
-  box-shadow: var(--dw-ui-pressed-inset);
+  box-shadow: var(--ds-ui-pressed-inset);
 }
 /* Focus: a ring 4 px outside, 2 px border/focus, fully round. */
 .dw-capsule-button:focus-visible {
@@ -54,8 +54,8 @@
   content: "";
   position: absolute;
   inset: -5px;
-  border: var(--dw-ui-focus-width) solid var(--dw-border-focus);
-  border-radius: var(--dw-radius-full);
+  border: var(--ds-ui-focus-width) solid var(--ds-border-focus);
+  border-radius: var(--ds-radius-full);
   pointer-events: none;
 }
 .dw-capsule-button:disabled {
@@ -66,13 +66,13 @@
   opacity: 0.85;
 }
 .dw-capsule-button__shortcut {
-  color: var(--dw-text-tertiary);
+  color: var(--ds-text-tertiary);
   font:
     400 12px / 18px "Geist Mono",
     ui-monospace,
     monospace;
 }
 .dw-capsule-button[data-variant="prominent"] .dw-capsule-button__shortcut {
-  color: var(--dw-text-on-accent);
+  color: var(--ds-text-on-accent);
   opacity: 0.7;
 }
