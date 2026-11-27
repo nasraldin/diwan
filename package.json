@@ -29,6 +29,7 @@
     "test:tools": "node --test scripts/e2e/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "catalog:",
     "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",

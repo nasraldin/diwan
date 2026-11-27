@@ -125,13 +125,27 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - name: Collect desktop coverage
+      - name: Provide lsof for the desktop listener integration test
+        run: |
+          if ! command -v lsof >/dev/null; then
+            tools_dir=$(mktemp -d "$RUNNER_TEMP/desktop-tools.XXXXXX")
+            cd "$tools_dir"
+            apt-get download lsof
+            dpkg-deb --extract lsof_*.deb .
+            test -x usr/bin/lsof || test -x usr/sbin/lsof
+            echo "$tools_dir/usr/bin" >> "$GITHUB_PATH"
+            echo "$tools_dir/usr/sbin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Collect workspace coverage
         run: |
           pnpm install --frozen-lockfile
-          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ > tools.lcov
-          pnpm turbo run build --filter=@repo/desktop...
-          pnpm --filter @repo/desktop exec vitest run --coverage --coverage.reporter=lcov
-          sed -i 's|^SF:src/|SF:apps/desktop/src/|' apps/desktop/coverage/lcov.info
+          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/ scripts/governance/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ > tools.lcov
+          pnpm turbo run build
+          pnpm --recursive --workspace-concurrency=2 --if-present run test --coverage --coverage.reporter=lcov
+          for report in apps/*/coverage/lcov.info packages/*/coverage/lcov.info; do
+            sed "s|^SF:|SF:${report%/coverage/lcov.info}/|" "$report"
+          done > workspaces.lcov
 
       - name: Restore the scanner Node runtime
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -150,7 +164,7 @@ jobs:
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
             -Dsonar.go.coverage.reportPaths=node-coverage.out
-            -Dsonar.javascript.lcov.reportPaths=apps/desktop/coverage/lcov.info,tools.lcov
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 
