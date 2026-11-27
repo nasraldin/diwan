@@ -132,3 +132,32 @@ func TestDesktopDataReadsReportStorageOutages(t *testing.T) {
 		})
 	}
 }
+
+func TestDesktopRequiresOneCompleteBodyWithinTheRequestLimit(t *testing.T) {
+	n := newNode(t)
+	token := n.signUpOwner(t).GetTokens().GetAccessToken()
+	workspace, err := json.Marshal(homeRequest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	requests := map[string]string{
+		"/v1/workspaces": string(workspace),
+		"/v1/runs":       `{"runnerId":"00000000-0000-4000-8000-000000000001","providerAccountId":"00000000-0000-4000-8000-000000000002","folder":"/repo","title":"Example","prompt":"Example"}`,
+	}
+	for route, valid := range requests {
+		for name, suffix := range map[string]string{"two objects": " {}", "trailing text": " extra", "too large": strings.Repeat(" ", maxBody)} {
+			t.Run(route+"/"+name, func(t *testing.T) {
+				req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, n.url+route, strings.NewReader(valid+suffix))
+				if err != nil {
+					t.Fatal(err)
+				}
+				req.Header.Set("Content-Type", "application/json")
+				req.Header.Set("Authorization", authHeader(token))
+				reply := contractDo(t, req)
+				if reply.status != http.StatusBadRequest || reply.code() != CodeBadRequest {
+					t.Fatalf("expected bad_request, got %d %q", reply.status, reply.code())
+				}
+			})
+		}
+	}
+}

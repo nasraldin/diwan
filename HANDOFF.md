@@ -141,3 +141,5 @@ Added a Linux serve-command test that uses an isolated real PostgreSQL instance 
 The repository runner inventory showed every runner matching both self-hosted and Linux offline. Same-repository CI now requests the online ci-proxmox-linux pool, with the existing fork selection preserved. The edited workflow passed actionlint.
 
 Sonar on 8be4420 reported zero open new-code issues and 68.3% aggregate coverage (68.9% lines, 63.0% conditions). The API uses the same error path for protobuf service results and the standard JSON raw-message encoder for event streams. Storage outage, event stream and desktop first-run tests passed under the race detector. Thirteen socket, Windows helper and package tests passed, including extended frames, server close codes, a refused upgrade and the package lint correction. Desktop typechecking passed.
+
+Desktop run creation now uses the same 1 MiB request limit as the other desktop JSON endpoints and rejects trailing data. Regressions for both routes, offline runner startup and CLI configuration failures passed locally under the race detector.
