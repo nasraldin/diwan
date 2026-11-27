@@ -64,3 +64,5 @@ The first isolated run failed before analysis because the Go test executable dou
 The isolated scan reached the desktop listener integration test and stopped because the Linux runner lacks lsof. The coverage job now extracts the distribution package under the temporary runner directory if needed. Workspace coverage includes the server, runner and shared libraries touched by this rebrand. All 13 workspace builds and 403 policy tests passed locally with the coverage provider.
 
 Linux reached the workspace suites and identified a missing lsof shared library and a timing dependency in the orphan-recovery fixture. The workflow now extracts the distribution dependency set in the temporary tool directory and verifies lsof starts. The test preserves a live Linux Temporal orphan during the simulated crash; recovery still has to identify and stop it. Sonar now reports open new-code findings even on a green gate.
+
+The repository runner inventory showed every runner matching both self-hosted and Linux offline. Same-repository CI now requests the online ci-proxmox-linux pool, with the existing fork selection preserved. The edited workflow passed actionlint.
