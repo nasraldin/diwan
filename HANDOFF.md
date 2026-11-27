@@ -122,3 +122,5 @@ Native Windows coverage now includes the existing screenshot and prepared-image 
 An isolated run of the pinned OSV scanner completed the pnpm, Swift and proto-tool manifests. The older node and Temporal-spike Go manifests each exceeded 1.2 GiB RSS even with the lower heap target. On the same machine and with the same scanner configuration, #131's patched node manifest passed in 1.1 seconds at about 56 MiB. The full security job also passed on #131. Removed the ineffective heap tuning. Bring in the patched dependency graph in the requested merge order and rerun the complete security gate.
 
 The schema baseline tests now cover a damaged remote tracking ref: reading its tree must fail visibly rather than skipping the breaking-change check. Both focused tests passed using a temporary Git repository.
+
+Run 46024770990 passed the gate with 88.0% combined coverage, 89.1% lines, and 82.6% branches (19 of 23), with zero open new-code issues. The changed denominator follows adding Windows coverage. Report uncovered conditions per file below the requested 90% target even when the overall gate passes.
