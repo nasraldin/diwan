@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, Server } from "node:http";
-import type { Duplex } from "node:stream";
+import { Readable, type Duplex } from "node:stream";
+import { setTimeout as delay } from "node:timers/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rm } from "node:fs/promises";
@@ -167,6 +168,41 @@ describe.skipIf(!onUnix)("localWebSocket", () => {
       expect(code).toBe(4401);
       expect(received).toEqual(messages);
       socket.close();
+    } finally {
+      server.close();
+      await rm(path, { force: true });
+    }
+  });
+
+  it("assembles a message across socket reads and accepts a close with no status", async () => {
+    const path = join(tmpdir(), `diwan-ws-chunks-${String(process.pid)}.sock`);
+    const server = createServer();
+    const text = "chunk".repeat(40);
+    server.on("upgrade", (request, stream) => {
+      acceptUpgrade(request, stream);
+      async function* chunks() {
+        // The transport can split even the two-byte extended length field.
+        yield Buffer.from([0x81, 126, 0]);
+        await delay(15);
+        yield Buffer.from([text.length]);
+        yield Buffer.from(text.slice(0, 9));
+        await delay(15);
+        yield Buffer.from(text.slice(9));
+        yield Buffer.from([0x88, 0]);
+      }
+      Readable.from(chunks()).pipe(stream);
+    });
+    await listen(path, server);
+    try {
+      const Socket = localWebSocket(path);
+      const socket = new Socket("ws://localhost/v1/events/stream", "diwan");
+      const messages: unknown[] = [];
+      socket.addEventListener("message", (event) => messages.push(event.data));
+      const close = await new Promise<CloseEvent>((resolve) => {
+        socket.addEventListener("close", resolve, { once: true });
+      });
+      expect(messages).toEqual([text]);
+      expect(close.code).toBe(1005);
     } finally {
       server.close();
       await rm(path, { force: true });

@@ -35,13 +35,12 @@ async function dial(
       (res) => {
         collect(res)
           .then((raw) => {
+            const status = res.statusCode ?? 500;
             resolve(
               new Response(
-                outgoing.method === "HEAD" || [204, 205, 304].includes(res.statusCode ?? 500)
-                  ? null
-                  : raw,
+                outgoing.method === "HEAD" || [204, 205, 304].includes(status) ? null : raw,
                 {
-                  status: res.statusCode ?? 500,
+                  status,
                   headers: flatHeaders(res),
                 },
               ),
@@ -109,7 +108,7 @@ export function localWebSocket(socketPath: string): typeof WebSocket {
 }
 
 class SocketClient {
-  private socket: ReturnType<typeof connect> | null = null;
+  private readonly socket: ReturnType<typeof connect>;
   private buffer = Buffer.alloc(0);
   private closed = false;
   private readonly target: EventTarget;
@@ -144,13 +143,14 @@ class SocketClient {
   }
 
   close(code: number): void {
-    if (this.closed || this.socket === null) return;
-    this.socket.write(frame(0x8, Buffer.from([(code >> 8) & 0xff, code & 0xff]), true));
+    if (this.closed) return;
+    this.socket.write(maskedFrame(0x8, Buffer.from([(code >> 8) & 0xff, code & 0xff])));
     this.socket.end();
     this.finish(code);
   }
 
   private onData(chunk: Buffer): void {
+    if (this.closed) return;
     this.buffer = Buffer.concat([this.buffer, chunk]);
     if (!this.upgraded) {
       const end = this.buffer.indexOf("\r\n\r\n");
@@ -177,11 +177,11 @@ class SocketClient {
         this.target.dispatchEvent(new MessageEvent("message", { data: payload.toString("utf8") }));
       } else if (opcode === 0x8) {
         const code = payload.length >= 2 ? payload.readUInt16BE(0) : 1005;
-        this.socket?.end();
+        this.socket.end();
         this.finish(code);
         return;
       } else if (opcode === 0x9) {
-        this.socket?.write(frame(0xa, payload, true));
+        this.socket.write(maskedFrame(0xa, payload));
       }
     }
   }
@@ -219,14 +219,14 @@ class SocketClient {
   private finish(code: number): void {
     if (this.closed) return;
     this.closed = true;
-    this.socket?.destroy();
-    this.socket = null;
+    this.socket.destroy();
+    this.buffer = Buffer.alloc(0);
     this.target.dispatchEvent(new CloseEvent("close", { code }));
   }
 }
 
-function frame(opcode: number, payload: Buffer, mask: boolean): Buffer {
-  const head = Buffer.alloc(2 + (payload.length > 125 ? 2 : 0) + (mask ? 4 : 0));
+function maskedFrame(opcode: number, payload: Buffer): Buffer {
+  const head = Buffer.alloc(2 + (payload.length > 125 ? 2 : 0) + 4);
   head[0] = 0x80 | opcode;
   let offset = 2;
   if (payload.length > 125) {
@@ -236,15 +236,12 @@ function frame(opcode: number, payload: Buffer, mask: boolean): Buffer {
   } else {
     head[1] = payload.length;
   }
-  let body = payload;
-  if (mask) {
-    head[1] |= 0x80;
-    const key = randomBytes(4);
-    key.copy(head, offset);
-    body = Buffer.from(payload);
-    for (let i = 0; i < body.length; i += 1) {
-      body[i] = body.readUInt8(i) ^ key.readUInt8(i % 4);
-    }
+  head[1] |= 0x80;
+  const key = randomBytes(4);
+  key.copy(head, offset);
+  const body = Buffer.from(payload);
+  for (let i = 0; i < body.length; i += 1) {
+    body[i] = body.readUInt8(i) ^ key.readUInt8(i % 4);
   }
   return Buffer.concat([head, body]);
 }
