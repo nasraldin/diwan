@@ -178,6 +178,18 @@ jobs:
           for (const c of projectStatus.conditions) {
             if (c.status === "ERROR") console.log(`${c.metricKey}: ${c.actualValue} (gate fails when ${c.comparator} ${c.errorThreshold})`);
           }
+          if (projectStatus.conditions.some(c => c.status === "ERROR" && c.metricKey === "new_coverage")) {
+            const query = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "new_uncovered_lines", qualifiers: "FIL", ps: "500" });
+            for (let page = 1; ; page++) {
+              query.set("p", String(page));
+              const { components, paging } = await get("/api/measures/component_tree?" + query);
+              for (const file of components) {
+                const count = Number(file.measures?.[0]?.period?.value);
+                if (count > 0) console.log(`${file.path}: ${count} uncovered new lines`);
+              }
+              if (page * paging.pageSize >= paging.total) break;
+            }
+          }
           if (projectStatus.conditions.some(c => c.status === "ERROR" && /issues|violations|rating/.test(c.metricKey))) {
             const query = new URLSearchParams({ componentKeys: report.get("projectKey"), resolved: "false", inNewCodePeriod: "true", ps: "100" });
             const { issues, total } = await get("/api/issues/search?" + query);

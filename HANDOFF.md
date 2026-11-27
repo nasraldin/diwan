@@ -111,3 +111,5 @@ day to this PR. The baseline now uses the commit timestamp to the second. The
 baseline and E2E planning suites passed together (23 tests). The packaging tools
 resolve Go outside the checkout, and the Windows desktop launcher invokes the
 system PowerShell by absolute path. The head scan must still pass the same gate.
+
+Three Go API integration tests passed together for desktop first run, passkey registration and device revocation, and refresh plus WebSocket replay, live updates and closure after sign-out. Sonar baseline upload returned HTTP 524 on the first attempt. The workflow also reports remaining uncovered lines by file when the coverage gate fails.
