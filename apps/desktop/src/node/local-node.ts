@@ -257,12 +257,16 @@ export class LocalNode {
     for (const listener of this.listeners) listener(status);
   }
 
-  private manage(args: string[], timeoutMs: number): Promise<CommandResult> {
+  private async manage(args: string[], timeoutMs: number): Promise<CommandResult> {
     if (process.platform !== "win32" || !this.options.packaged) return this.run(args, timeoutMs);
-    const command = windowsServiceCommand(args);
-    return this.run(command.args, timeoutMs, command.binary, command.env).then((result) =>
-      result.code === 0 ? this.run(["status"], STATUS_MS) : result,
-    );
+    let command: ReturnType<typeof windowsServiceCommand>;
+    try {
+      command = windowsServiceCommand(args);
+    } catch {
+      return { code: null, health: null, stderr: "could not prepare the Windows service command" };
+    }
+    const result = await this.run(command.args, timeoutMs, command.binary, command.env);
+    return result.code === 0 ? this.run(["status"], STATUS_MS) : result;
   }
 
   private run(
