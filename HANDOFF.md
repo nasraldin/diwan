@@ -56,3 +56,5 @@ on main pushes and pull requests, so a feature-branch push does not start an alt
 The maintainer authorized opening [PR #135](https://github.com/nasraldin/diwan/pull/135)
 with branch analysis outstanding and will review the blockers. A signed release profile
 also needs to match the new bundle identifier and its configured passkey domain.
+
+The previous Sonar job uploaded to the shared project without waiting for a PR-specific Quality Gate. This branch now compares its own head against its merge base in a private PR project, imports Go, desktop and tool test coverage, and reports new line and branch coverage. The current Sonar analysis must complete before declaring the target met.
