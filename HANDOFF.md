@@ -116,3 +116,5 @@ The repository runner inventory showed every runner matching both self-hosted an
 The VM evidence test now exercises a complete archive, a guest-side archive failure and a truncated transfer. The collector closes its output stream even when the guest command rejects. Both VM evidence tests passed on the host using disposable directories and real tar archives.
 
 Sonar passed at abc9f42 (81.0% aggregate, 83.2% lines, 64.3% conditions, zero open new-code issues). The protobuf tests now also cover a baseline predating the schema and a missing archive revision. All ten protobuf script tests passed locally against the pinned buf.
+
+Native Windows coverage now includes the existing screenshot and prepared-image archive tests, plus a check that executes the resolved system Git. The three passed locally on macOS. Sonar includes the tracked desktop vendor and release tooling. The Linux security scan exited 137 after indexing the manifests. The OSV steps now use a 640 MiB heap target and two Go processors. Both edited workflows pass actionlint with shellcheck.
