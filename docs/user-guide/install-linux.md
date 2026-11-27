@@ -6,20 +6,20 @@ There are two packages. Use the `.deb` on Ubuntu, Debian and their relatives; us
 
 ## The .deb (Ubuntu, Debian)
 
-1. **Download** `…-linux-amd64.deb` (x64) or `…-linux-arm64.deb` (Arm).
+1. **Download** `moca-<version>-linux-amd64.deb` (x64) or `moca-<version>-linux-arm64.deb` (Arm).
 2. **Install it** in a terminal, from the folder you downloaded it to:
 
    ```bash
    sudo apt install ./<file>.deb
    ```
 
-3. **Open the app** from your applications list.
+3. **Open Moca Studio** from your applications list.
 
 ![The app's first window on Ubuntu 24.04](images/linux-first-window.png)
 
 ## The AppImage (any distribution)
 
-1. **Download** `…-linux-x86_64.AppImage` (x64) or `…-linux-arm64.AppImage` (Arm).
+1. **Download** `moca-<version>-linux-x86_64.AppImage` (x64) or `moca-<version>-linux-arm64.AppImage` (Arm).
 2. **Ubuntu 22.04 and later need FUSE 2** for AppImages, once:
 
    ```bash
