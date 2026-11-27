@@ -669,7 +669,9 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByText("Paused at a checkpoint").waitFor({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "Resume" }).click();
-    await expect.poll(() => page.url()).not.toBe(pausedUrl);
+    await page.waitForURL((url) => url.href !== pausedUrl && url.hash.startsWith("#/runs/"), {
+      timeout: 30_000,
+    });
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "Stop" }).click();
@@ -745,7 +747,9 @@ describe("desktop shell (DIW-113)", () => {
     await shots("s04-run-paused-limit");
     const pausedUrl = page.url();
     await page.getByRole("button", { name: "Resume" }).click();
-    await expect.poll(() => page.url()).not.toBe(pausedUrl);
+    await page.waitForURL((url) => url.href !== pausedUrl && url.hash.startsWith("#/runs/"), {
+      timeout: 30_000,
+    });
     await page.getByText("Run paused").waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: "Stop" }).click();
     await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
