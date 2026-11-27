@@ -114,12 +114,12 @@ func repairEnd(root *os.Root, size, good int64) error {
 	if good == size {
 		return nil
 	}
-	f, err := root.OpenFile(eventsFile, os.O_WRONLY|os.O_APPEND, 0o600)
+	f, err := root.OpenFile(eventsFile, os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
 	if good > size {
-		_, err = f.WriteString("\n")
+		_, err = f.WriteAt([]byte{'\n'}, size)
 	} else {
 		err = f.Truncate(good)
 	}

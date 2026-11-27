@@ -4,11 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 	"strconv"
-	"time"
 
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -136,46 +134,13 @@ func (h *contract) writeSignIn(w http.ResponseWriter, r *http.Request, status in
 		h.fail(w, r, auth.ErrSignInFailed)
 		return
 	}
-	owner, err := h.auth.Auth.Owner(r.Context(), signed.Device.UserID)
+	body, err := signInParts(r, h.auth.Auth, signed, codes)
 	if err != nil {
 		h.fail(w, r, err)
 		return
 	}
-	left, err := h.auth.Auth.RecoveryCodesLeft(r.Context(), signed.Device.UserID)
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	if left < 0 {
-		left = 0
-	}
-	if left > 10 {
-		left = 10
-	}
-	body := map[string]any{
-		"owner": asJSON(owner.Message()), "device": asJSON(domainDevice(signed.Device)),
-		"session": asJSON(session(signed.Session)), "tokens": asJSON(tokens(signed.Tokens)),
-		"deviceKey": nil, "recoveryCodesLeft": left,
-	}
-	if signed.IsNew && signed.DeviceKey != "" {
-		body["deviceKey"] = signed.DeviceKey
-	}
-	if codes != nil {
-		body["recoveryCodes"] = map[string][]string{"codes": codes}
-	}
+	body.RecoveryCodesLeft = max(0, min(body.RecoveryCodesLeft, 10))
 	writeJSON(w, status, body)
-}
-
-func asJSON(m proto.Message) any {
-	raw, err := schema.MarshalJSON(m)
-	if err != nil {
-		return nil
-	}
-	var value any
-	if err := json.Unmarshal(raw, &value); err != nil {
-		return nil
-	}
-	return value
 }
 
 func (h *contract) writeMessage(w http.ResponseWriter, r *http.Request, status int, m proto.Message) {
@@ -192,53 +157,7 @@ func (h *contract) writeMessage(w http.ResponseWriter, r *http.Request, status i
 }
 
 func (h *contract) fail(w http.ResponseWriter, r *http.Request, err error) {
-	problem := toProblem(r.Context(), h.log, time.Now, r.URL.Path, err)
-	var cerr *connect.Error
-	if !errors.As(problem, &cerr) {
-		writeProblem(w, http.StatusInternalServerError, CodeInternal)
-		return
-	}
-	body := ApiErrorOf(cerr)
-	if body != nil && body.RetryAfterSeconds != nil {
-		w.Header().Set("Retry-After", strconv.Itoa(int(body.GetRetryAfterSeconds())))
-	}
-	if body == nil {
-		writeProblem(w, statusOf(cerr.Code()), CodeInternal)
-		return
-	}
-	raw, merr := schema.MarshalJSON(body)
-	if merr != nil {
-		writeProblem(w, statusOf(cerr.Code()), body.GetCode())
-		return
-	}
-	w.Header().Set(contentTypeHeader, jsonContentType)
-	w.WriteHeader(statusOf(cerr.Code()))
-	_, _ = w.Write(raw)
-}
-
-func statusOf(code connect.Code) int {
-	switch code {
-	case connect.CodeInvalidArgument:
-		return http.StatusBadRequest
-	case connect.CodeUnauthenticated:
-		return http.StatusUnauthorized
-	case connect.CodePermissionDenied:
-		return http.StatusForbidden
-	case connect.CodeNotFound:
-		return http.StatusNotFound
-	case connect.CodeAlreadyExists, connect.CodeAborted:
-		return http.StatusConflict
-	case connect.CodeResourceExhausted:
-		return http.StatusTooManyRequests
-	case connect.CodeFailedPrecondition:
-		return http.StatusBadRequest
-	case connect.CodeUnavailable:
-		return http.StatusServiceUnavailable
-	case connect.CodeUnimplemented:
-		return http.StatusNotImplemented
-	default:
-		return http.StatusInternalServerError
-	}
+	writeRefusal(w, r, h.log, err)
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {

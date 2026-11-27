@@ -18,6 +18,46 @@ async function listen(path: string, server: Server): Promise<void> {
 }
 
 describe.skipIf(!onUnix)("socketFetch", () => {
+  it("preserves Request bodies and returns an empty response for a successful mutation", async () => {
+    const path = join(tmpdir(), `diwan-mutation-${String(process.pid)}.sock`);
+    const server = createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        res.setHeader(
+          "x-received",
+          [
+            req.method,
+            req.url,
+            Buffer.concat(chunks).toString(),
+            req.headers.origin ?? "local",
+          ].join("|"),
+        );
+        res.writeHead(204).end();
+      });
+    });
+    await listen(path, server);
+    try {
+      const fetchLocal = socketFetch(path);
+      const request = new Request("http://localhost/v1/owner?q=1", {
+        method: "PATCH",
+        headers: { origin: "https://example.org" },
+        body: new Blob(["value"]),
+      });
+      const response = await fetchLocal(request);
+      expect(response.status).toBe(204);
+      expect(response.body).toBeNull();
+      expect(response.headers.get("x-received")).toBe("PATCH|/v1/owner?q=1|value|local");
+      const reason = new Error("cancelled");
+      await expect(fetchLocal(request.url, { signal: AbortSignal.abort(reason) })).rejects.toBe(
+        reason,
+      );
+    } finally {
+      server.close();
+      await rm(path, { force: true });
+    }
+  });
+
   it("dials a unix socket and sends Host localhost", async () => {
     const path = join(tmpdir(), `diwan-socket-${String(process.pid)}.sock`);
     await rm(path, { force: true });

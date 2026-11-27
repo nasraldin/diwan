@@ -38,27 +38,32 @@ func prepare() error {
 	}
 	target := filepath.Join(root, "temporal-1.32.2-"+hash[:16])
 	complete := func() bool {
-		marker, err := os.ReadFile(filepath.Join(target, ".diwan-patch"))
+		tree, err := os.OpenRoot(target)
+		if err != nil {
+			return false
+		}
+		defer func() { _ = tree.Close() }()
+		marker, err := tree.ReadFile(".diwan-patch")
 		return err == nil && string(marker) == hash
 	}
 	if complete() {
 		return nil
 	}
-	if err := os.MkdirAll(root, 0o755); err != nil {
+	if err := os.MkdirAll(root, 0o750); err != nil {
 		return err
 	}
 	temp, err := os.MkdirTemp(root, "prepare-")
 	if err != nil {
 		return err
 	}
-	defer os.RemoveAll(temp)
+	defer func() { _ = os.RemoveAll(temp) }()
 	if err := unpack(temp); err != nil {
 		return err
 	}
 	if err := git.ApplyArchivePatch(context.Background(), temp, string(patch)); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(temp, ".diwan-patch"), []byte(hash), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(temp, ".diwan-patch"), []byte(hash), 0o600); err != nil {
 		return err
 	}
 	if err := os.Rename(temp, target); err != nil && !complete() {
@@ -68,7 +73,7 @@ func prepare() error {
 }
 
 func unpack(dest string) error {
-	download := exec.Command("go", "mod", "download", "-json", module)
+	download := exec.CommandContext(context.Background(), "go", "mod", "download", "-json", module)
 	// The scan-visible manifest pins the upstream version independently of the local replacement.
 	download.Dir = filepath.Join("_tools", "preparetemporal", "upstream")
 	download.Env = append(os.Environ(), "GOWORK=off")
@@ -88,7 +93,7 @@ func unpack(dest string) error {
 	if err != nil {
 		return err
 	}
-	defer archive.Close()
+	defer func() { _ = archive.Close() }()
 	tree, err := fs.Sub(archive, module+"@"+info.Version)
 	if err != nil {
 		return err

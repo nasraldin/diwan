@@ -17,27 +17,34 @@ async function dial(
   input: Parameters<typeof fetch>[0],
   init: Parameters<typeof fetch>[1],
 ): Promise<Response> {
-  const url = new URL(typeof input === "object" && "url" in input ? input.url : input);
-  const headers = new Headers(init?.headers);
+  const outgoing = new Request(input, init);
+  const url = new URL(outgoing.url);
+  const headers = outgoing.headers;
   headers.set("host", "localhost");
   headers.delete("origin");
-  const body = await bodyBytes(init?.body);
+  const body = outgoing.body === null ? undefined : Buffer.from(await outgoing.arrayBuffer());
+  outgoing.signal.throwIfAborted();
   return await new Promise((resolve, reject) => {
     const req = request(
       {
         socketPath,
         path: `${url.pathname}${url.search}`,
-        method: init?.method ?? "GET",
+        method: outgoing.method,
         headers: Object.fromEntries(headers),
       },
       (res) => {
         collect(res)
           .then((raw) => {
             resolve(
-              new Response(raw, {
-                status: res.statusCode ?? 500,
-                headers: flatHeaders(res),
-              }),
+              new Response(
+                outgoing.method === "HEAD" || [204, 205, 304].includes(res.statusCode ?? 500)
+                  ? null
+                  : raw,
+                {
+                  status: res.statusCode ?? 500,
+                  headers: flatHeaders(res),
+                },
+              ),
             );
           })
           .catch(reject);
@@ -45,22 +52,18 @@ async function dial(
     );
     const onAbort = () => {
       req.destroy();
-      const reason: unknown = init?.signal?.reason;
+      const reason: unknown = outgoing.signal.reason;
       reject(
         reason instanceof Error
           ? reason
           : new DOMException("The operation was aborted", "AbortError"),
       );
     };
-    if (init?.signal?.aborted) {
-      onAbort();
-      return;
-    }
-    init?.signal?.addEventListener("abort", onAbort, { once: true });
-    req.on("error", (error) => {
-      init?.signal?.removeEventListener("abort", onAbort);
-      reject(error);
+    outgoing.signal.addEventListener("abort", onAbort, { once: true });
+    req.once("close", () => {
+      outgoing.signal.removeEventListener("abort", onAbort);
     });
+    req.on("error", reject);
     req.end(body);
   });
 }
@@ -83,16 +86,6 @@ function collect(res: IncomingMessage): Promise<Buffer> {
     });
     res.on("error", reject);
   });
-}
-
-async function bodyBytes(body: unknown): Promise<Buffer | undefined> {
-  if (body === undefined || body === null) return undefined;
-  if (typeof body === "string") return Buffer.from(body);
-  if (body instanceof Uint8Array) return Buffer.from(body);
-  if (typeof Blob !== "undefined" && body instanceof Blob) {
-    return Buffer.from(await body.arrayBuffer());
-  }
-  return undefined;
 }
 
 /**

@@ -131,7 +131,12 @@ function main() {
   // package timeout on a loaded CI runner (DIW-1011; seen on PR #106 as
   // "Test killed with quit: ran too long (11m0s)" in node/internal/auth).
   console.log("go check: tests (race detector)");
-  if (go(["test", "-race", "-count=1", "-timeout", "30m", "./..."], { cwd: module }).status !== 0) {
+  const testPackages =
+    module === join(root, "node") ? ["./...", "./_tools/preparetemporal"] : ["./..."];
+  if (
+    go(["test", "-race", "-count=1", "-timeout", "30m", ...testPackages], { cwd: module })
+      .status !== 0
+  ) {
     fail("tests", module);
   }
 

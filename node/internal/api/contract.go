@@ -267,9 +267,16 @@ func (h *contract) regenerateRecoveryCodes(w http.ResponseWriter, r *http.Reques
 	writeJSON(w, http.StatusOK, map[string][]string{"codes": codes})
 }
 
+func serviceAvailable(w http.ResponseWriter, present bool) bool {
+	if !present {
+		writeProblem(w, http.StatusNotFound, CodeNotFound)
+	}
+	return present
+}
+
 func (h *contract) getOwner(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.owner == nil {
+	if !ok || !serviceAvailable(w, h.owner != nil) {
 		return
 	}
 	res, err := h.owner.GetOwner(ctx, &ownerv1.GetOwnerRequest{})
@@ -282,7 +289,7 @@ func (h *contract) getOwner(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) updateOwner(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.owner == nil {
+	if !ok || !serviceAvailable(w, h.owner != nil) {
 		return
 	}
 	var req ownerv1.UpdateOwnerRequest
@@ -299,7 +306,7 @@ func (h *contract) updateOwner(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) listWorkspaces(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.spaces == nil {
+	if !ok || !serviceAvailable(w, h.spaces != nil) {
 		return
 	}
 	res, err := h.spaces.ListWorkspaces(ctx, &workspacesv1.ListWorkspacesRequest{})
@@ -312,7 +319,7 @@ func (h *contract) listWorkspaces(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) createWorkspace(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.spaces == nil {
+	if !ok || !serviceAvailable(w, h.spaces != nil) {
 		return
 	}
 	var req workspacesv1.CreateWorkspaceRequest
@@ -329,7 +336,7 @@ func (h *contract) createWorkspace(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) getUsage(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.usage == nil {
+	if !ok || !serviceAvailable(w, h.usage != nil) {
 		return
 	}
 	period := r.URL.Query().Get("period")
@@ -347,7 +354,7 @@ func (h *contract) getUsage(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) listEvents(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.events == nil {
+	if !ok || !serviceAvailable(w, h.events != nil) {
 		return
 	}
 	after, limit, err := pageQuery(r, 0, defaultEventPage)
@@ -366,7 +373,7 @@ func (h *contract) listEvents(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) listDevices(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.devices == nil {
+	if !ok || !serviceAvailable(w, h.devices != nil) {
 		return
 	}
 	c, _ := CallerFrom(ctx)
@@ -403,7 +410,7 @@ func (h *contract) deviceChange(w http.ResponseWriter, r *http.Request, revoke b
 	} else {
 		ctx, ok = h.ownerContext(w, r)
 	}
-	if !ok || h.devices == nil {
+	if !ok || !serviceAvailable(w, h.devices != nil) {
 		return
 	}
 	c, _ := CallerFrom(ctx)
@@ -423,10 +430,7 @@ func (h *contract) deviceChange(w http.ResponseWriter, r *http.Request, revoke b
 
 func (h *contract) listRuns(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.runs == nil {
-		if ok {
-			writeProblem(w, http.StatusNotFound, CodeNotFound)
-		}
+	if !ok || !serviceAvailable(w, h.runs != nil) {
 		return
 	}
 	scope := r.URL.Query().Get("scope")
@@ -452,7 +456,7 @@ func (h *contract) listRuns(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) getRun(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.runs == nil {
+	if !ok || !serviceAvailable(w, h.runs != nil) {
 		return
 	}
 	record := h.findRun(w, r, ctx)
@@ -475,7 +479,7 @@ func (h *contract) findRun(w http.ResponseWriter, r *http.Request, ctx context.C
 
 func (h *contract) listRunEvents(w http.ResponseWriter, r *http.Request) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.runs == nil {
+	if !ok || !serviceAvailable(w, h.runs != nil) {
 		return
 	}
 	after, limit, err := pageQuery(r, -1, 500)
@@ -538,7 +542,7 @@ func (h *contract) stopRun(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) runCommand(w http.ResponseWriter, r *http.Request, status int, work func(context.Context) (*runs.Record, error)) {
 	ctx, ok := h.ownerContext(w, r)
-	if !ok || h.runs == nil {
+	if !ok || !serviceAvailable(w, h.runs != nil) {
 		return
 	}
 	record, err := work(ctx)
