@@ -72,8 +72,8 @@ jobs:
 
   verify:
     env:
-      GOMEMLIMIT: 1536MiB
-      GOMAXPROCS: "2"
+      # Run at most two Go packages concurrently; Temporal needs the worker CPUs on restart.
+      GOFLAGS: "-p=2"
     name: verify
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
