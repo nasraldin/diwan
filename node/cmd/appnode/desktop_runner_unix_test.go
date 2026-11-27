@@ -52,7 +52,8 @@ func TestDesktopRunnerRegistrationIsExclusiveAndRepeatable(t *testing.T) {
 	}
 }
 
-func TestDesktopAttachReusesOnlyTheInstalledNodeAndHome(t *testing.T) {
+func installedRunnerFixture(t *testing.T) (*service.Installation, *home.Folder, string) {
+	t.Helper()
 	t.Setenv("APPNODE_ROOT", t.TempDir())
 	in, err := service.Here()
 	if err != nil {
@@ -80,13 +81,18 @@ func TestDesktopAttachReusesOnlyTheInstalledNodeAndHome(t *testing.T) {
 	if err := folder.WriteMachine(machine); err != nil {
 		t.Fatal(err)
 	}
+	return in, folder, server
+}
+
+func TestDesktopAttachReusesOnlyTheInstalledNodeAndHome(t *testing.T) {
+	in, folder, server := installedRunnerFixture(t)
 	attach := func(dir, server string) error {
 		return attachRunner(t.Context(), []string{"--home", dir, "--server", server}, iotest.ErrReader(iotest.ErrTimeout))
 	}
 	if err := attach(folder.Root, "http://127.0.0.1:4311"); err == nil || !strings.Contains(err.Error(), "address changed") {
 		t.Fatal("stale node address accepted")
 	}
-	err = attach(folder.Root, server)
+	err := attach(folder.Root, server)
 	if os.Geteuid() == 0 {
 		if err == nil {
 			t.Fatal("privileged runner accepted")
