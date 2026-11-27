@@ -32,7 +32,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  windows-coverage:
+    name: Windows Go coverage
+    if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-windows-x64
+    timeout-minutes: 40
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Test native Windows packages
+        shell: bash
+        working-directory: node
+        run: |
+          go test -timeout 20m -coverprofile=windows.out ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
+          # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
+          awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
+      - name: Upload Windows coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-windows-coverage
+          path: windows-coverage.out
+          if-no-files-found: error
+          retention-days: 1
+
   sonarqube:
+    needs: windows-coverage
     name: sonarqube
     if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
@@ -133,6 +165,11 @@ jobs:
           pnpm --filter @diwan/desktop exec vitest run --coverage --coverage.reporter=lcov
           sed -i 's|^SF:src/|SF:apps/desktop/src/|' apps/desktop/coverage/lcov.info
 
+      - name: Download Windows coverage for this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sonar-windows-coverage
+
       - name: Restore the scanner Node runtime
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -149,7 +186,7 @@ jobs:
           args: >-
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=node-coverage.out
+            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out
             -Dsonar.javascript.lcov.reportPaths=apps/desktop/coverage/lcov.info,tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}

@@ -85,9 +85,9 @@ func NewFakeCLI(t testing.TB, script string) *FakeCLI {
 	folder := realPath(t, t.TempDir())
 	executable := filepath.Join(folder, "agent")
 	record := filepath.Join(folder, "record.jsonl")
-	// The race detector would hold the fake for a second when it exits by itself.
-	text := fmt.Sprintf("#!/bin/sh\nexport GORACE=atexit_sleep_ms=0\nexec %s %s %s %s \"$@\"\n",
-		shellQuote(program), Sentinel, shellQuote(script), shellQuote(record))
+	// Keep runtime diagnostics and coverage data separate from the fake CLI output.
+	text := fmt.Sprintf("#!/bin/sh\nexport GORACE=atexit_sleep_ms=0\nexport GOCOVERDIR=%s\nexec %s %s %s %s \"$@\"\n",
+		shellQuote(t.TempDir()), shellQuote(program), Sentinel, shellQuote(script), shellQuote(record))
 	if err := os.WriteFile(executable, []byte(text), os.FileMode(0o600)|os.FileMode(0o100)); err != nil {
 		t.Fatal(err)
 	}

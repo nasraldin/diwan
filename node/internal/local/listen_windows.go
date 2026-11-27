@@ -171,7 +171,17 @@ func (l *pipeListener) Accept() (net.Conn, error) {
 	case <-l.done:
 		return nil, net.ErrClosed
 	case a := <-l.accept:
-		return a.c, a.err
+		// Close wakes ConnectNamedPipe with a client connection. If both channels
+		// became ready, never hand that wake-up connection to the HTTP server.
+		select {
+		case <-l.done:
+			if a.c != nil {
+				_ = a.c.Close()
+			}
+			return nil, net.ErrClosed
+		default:
+			return a.c, a.err
+		}
 	}
 }
 
