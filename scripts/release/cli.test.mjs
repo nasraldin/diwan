@@ -62,6 +62,18 @@ it("repeats beta materialization without changing the release target or changelo
   assert.match(invalid.stderr, /invalid beta version/);
 });
 
+it("rejects a missing top-level desktop version before modifying the root manifest", (t) => {
+  const { cwd } = checkout(t);
+  const version = "1.1.0-beta.17";
+  const root = join(cwd, "package.json");
+  const original = readFileSync(root, "utf8");
+  writeFileSync(join(cwd, "apps/desktop/package.json"), JSON.stringify({ nested: { version } }));
+  const result = run(cwd, "prepare.mjs", "--materialize-beta", version);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /no top-level "version"/);
+  assert.equal(readFileSync(root, "utf8"), original);
+});
+
 it("writes release notes only for a complete, consistently versioned package set", (t) => {
   const { cwd, git } = checkout(t);
   git("commit", "--allow-empty", "-qm", "fix: correct the package");

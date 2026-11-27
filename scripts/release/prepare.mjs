@@ -13,14 +13,15 @@ const git = (...args) =>
   execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 
 function writeVersions(version) {
-  for (const path of ["package.json", "apps/desktop/package.json"]) {
+  const manifests = ["package.json", "apps/desktop/package.json"].map((path) => {
     const text = readFileSync(path, "utf8");
     const updated = text.replace(/^(  "version": )"[^"]*"/m, `$1"${version}"`);
-    if (updated === text && !text.includes(`"version": "${version}"`)) {
+    if (JSON.parse(updated).version !== version) {
       throw new Error(`${path} has no top-level "version" to set`);
     }
-    writeFileSync(path, updated);
-  }
+    return { path, updated };
+  });
+  for (const { path, updated } of manifests) writeFileSync(path, updated);
 }
 
 const [mode, argument] = process.argv.slice(2);

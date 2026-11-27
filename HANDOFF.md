@@ -142,3 +142,5 @@ The isolated merge-base scan reached report upload and received HTTP 524. The re
 The Sonar gate on fa12ec7 passed with zero new lines and zero new conditions to cover. The existing wildcard for release output also excluded the release source directory. Narrowed it to the desktop packaging output and classified JavaScript tool tests as tests so the next scan measures the shipped scripts.
 
 The release workflow checks the exact beta SHA's main push Sonar run and its scanner step. Linux first-run E2E now launches the built AppImage on ARM64, Ubuntu x64 and Fedora x64. Both edited workflows passed actionlint. Native CI and the publication-blocking rehearsal still need evidence.
+
+The manifest-preparation regression checks that a missing top-level desktop version leaves the root manifest intact. Three release CLI tests passed. New-code issue diagnostics now also list findings when the gate permits them.

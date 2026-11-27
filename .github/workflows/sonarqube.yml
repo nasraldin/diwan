@@ -236,10 +236,12 @@ jobs:
               if (page * paging.pageSize >= paging.total) break;
             }
           }
-          if (projectStatus.conditions.some(c => c.status === "ERROR" && /issues|violations|rating/.test(c.metricKey))) {
-            const query = new URLSearchParams({ componentKeys: report.get("projectKey"), resolved: "false", inNewCodePeriod: "true", ps: "100" });
-            const { issues, total } = await get("/api/issues/search?" + query);
-            console.log(`Open issues in new code: ${total}`);
+          const query = new URLSearchParams({ componentKeys: report.get("projectKey"), resolved: "false", inNewCodePeriod: "true", ps: "100" });
+          for (let page = 1; ; page++) {
+            query.set("p", String(page));
+            const { issues, paging } = await get("/api/issues/search?" + query);
+            if (page === 1) console.log(`Open issues in new code: ${paging.total}`);
             for (const issue of issues) console.log(`${issue.component}:${issue.line || 1} ${issue.rule} ${issue.message}`);
+            if (page * paging.pageSize >= paging.total) break;
           }
           JS
