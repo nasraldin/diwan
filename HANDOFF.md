@@ -203,3 +203,13 @@ On 94a6630 both x64 Linux jobs passed all five desktop E2E suites, including the
 Windows x64 on #136 reached checkpoint resume and timed out in the short URL polling assertion. The two resume scenarios now wait up to the suite's existing 30-second navigation budget for a different run detail URL. Desktop lint and typecheck passed. Verify on Windows that the run actually resumes; the following event and stop assertions are retained.
 
 ARM64 Linux passed all five E2E suites including packaged onboarding on 94a6630. Sonar passed with zero new-code issues and zero measurable new conditions at this stacked base. Windows x64 reached checkpoint resume and failed its navigation assertion. Validate the updated test in the Windows desktop before merge.
+
+Sonar published c21e3c2 with 78.0% combined, 78.0% line and 78.1% branch coverage (265 conditions), with zero open new-code issues. The 80% combined gate still failed. New Windows tests cover known installation folders, a missing isolated service, validation of the user identity, reinstall preserving the named pipe and relying party, and a read-only scheduled-task preflight across different runner homes. Both Windows test binaries cross-compiled and Windows-targeted service lint reported zero issues. Native execution is required.
+
+A real Unix-socket HTTP response with two Set-Cookie fields exposed an adapter bug: it joined both values into one cookie. Appending separate field values preserves fetch header semantics. All six socket tests passed after reproducing the failure, and desktop lint and typecheck passed.
+
+The updated checkpoint navigation passed in the Windows x64 desktop E2E suite on #136. The ARM64 Linux suite instead exposed a language-switch race: the document direction and focus changed before React committed the two roving tab stops. The test now waits for the exact pair of tabindex values before using the next key. Desktop lint and typecheck passed.
+
+The Windows Go suite at b041668 passed natively. The PR report now lists uncovered conditions by file whenever branch coverage is below 90%, even if combined coverage clears the gate. This matches the diagnostic already exercised by #134.
+
+On 46fb84b, macOS, Ubuntu x64, Fedora x64 and Windows x64 desktop E2E passed. ARM64 Linux exposed an asynchronous roving-tab-stop assertion on the sign-in language switch. Integrated the fix from the desktop base; verify again on ARM64.

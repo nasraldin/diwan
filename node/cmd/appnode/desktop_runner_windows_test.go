@@ -26,3 +26,15 @@ func TestWindowsRunnerPreflightForAnUnregisteredInstallation(t *testing.T) {
 		t.Fatalf("preflight for a new standard-user runner home: %v", err)
 	}
 }
+
+func TestWindowsSchedulerCanCheckUnusedRunnerHomeWithoutInstallingIt(t *testing.T) {
+	root := t.TempDir()
+	paths := service.Paths{Program: filepath.Join(root, "unused installation")}
+	// A check must leave the name available for a different home. An installed
+	// task for the first home would make the second check report a conflict.
+	for _, home := range []string{"first home", "second home"} {
+		if err := scheduledDesktopRunner(t.Context(), paths, filepath.Join(root, home), true); err != nil {
+			t.Fatalf("read-only scheduler check for %s: %v", home, err)
+		}
+	}
+}

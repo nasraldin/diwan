@@ -110,12 +110,14 @@ describe.skipIf(!onUnix)("socketFetch", () => {
     await rm(path, { force: true });
     const server = createServer((req, res) => {
       res.setHeader("content-type", "application/json");
+      res.setHeader("set-cookie", ["locale=en", "theme=light"]);
       res.end(JSON.stringify({ path: req.url, host: req.headers.host }));
     });
     await listen(path, server);
     try {
       const response = await socketFetch(path)("http://127.0.0.1/v1/health");
       expect(response.status).toBe(200);
+      expect(response.headers.getSetCookie()).toEqual(["locale=en", "theme=light"]);
       expect(await response.json()).toEqual({ path: "/v1/health", host: "localhost" });
     } finally {
       server.close();

@@ -234,14 +234,18 @@ jobs:
           for (const c of projectStatus.conditions) {
             if (c.status === "ERROR") console.log(`${c.metricKey}: ${c.actualValue} (gate fails when ${c.comparator} ${c.errorThreshold})`);
           }
-          if (projectStatus.conditions.some(c => c.status === "ERROR" && c.metricKey === "new_coverage")) {
-            const query = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "new_uncovered_lines", qualifiers: "FIL", ps: "500" });
+          const branches = component.measures.find(m => m.metric === "new_branch_coverage");
+          const branchCoverage = Number(branches?.period?.value ?? branches?.periods?.[0]?.value);
+          if (branchCoverage < 90 || projectStatus.conditions.some(c => c.status === "ERROR" && c.metricKey === "new_coverage")) {
+            const query = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "new_uncovered_lines,new_uncovered_conditions", qualifiers: "FIL", ps: "500" });
             for (let page = 1; ; page++) {
               query.set("p", String(page));
               const { components, paging } = await get("/api/measures/component_tree?" + query);
               for (const file of components) {
-                const count = Number(file.measures?.[0]?.period?.value);
-                if (count > 0) console.log(`${file.path}: ${count} uncovered new lines`);
+                for (const measure of file.measures) {
+                  const count = Number(measure.period?.value ?? measure.periods?.[0]?.value);
+                  if (count > 0) console.log(`${file.path}: ${measure.metric} = ${count}`);
+                }
               }
               if (page * paging.pageSize >= paging.total) break;
             }
