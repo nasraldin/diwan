@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -96,7 +97,7 @@ func (h *contract) follow(ws *websocket.Conn, caller Caller, after int64) {
 			if err != nil {
 				return err
 			}
-			payload = map[string]any{"kind": "event", "event": jsonRaw(raw)}
+			payload = map[string]any{"kind": "event", "event": json.RawMessage(raw)}
 		} else {
 			payload = map[string]any{"kind": "caught_up", "lastSeq": frame.LastSeq}
 		}
@@ -130,14 +131,4 @@ func eventStreamCloseCode(err error) int {
 func closeEventStream(ws *websocket.Conn, err error) {
 	_ = ws.WriteClose(eventStreamCloseCode(err))
 	_ = ws.Close()
-}
-
-// jsonRaw keeps an already-encoded JSON value inside another object.
-type jsonRaw []byte
-
-func (j jsonRaw) MarshalJSON() ([]byte, error) {
-	if len(j) == 0 {
-		return []byte("null"), nil
-	}
-	return j, nil
 }

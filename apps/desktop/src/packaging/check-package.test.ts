@@ -42,12 +42,13 @@ it.each([
     const parts = entry.split("/");
     const files = parts.map((_, i) => join(source, ...parts.slice(0, i + 1)));
     await asar.createPackageFromFiles(source, join(resources, "app.asar"), files);
-    const inspect = () =>
+    const inspect = () => {
       checkPackagedApp({
         electronPlatformName: platform,
         appOutDir: root,
         packager: { getResourcesDir: (dir: string) => join(dir, "resources") },
       });
+    };
     if (valid) expect(inspect).not.toThrow();
     else expect(inspect).toThrow(/unexpected embedded control-plane payload|ENOENT/);
   },

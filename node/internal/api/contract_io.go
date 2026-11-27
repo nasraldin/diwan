@@ -143,7 +143,11 @@ func (h *contract) writeSignIn(w http.ResponseWriter, r *http.Request, status in
 	writeJSON(w, status, body)
 }
 
-func (h *contract) writeMessage(w http.ResponseWriter, r *http.Request, status int, m proto.Message) {
+func (h *contract) writeMessage(w http.ResponseWriter, r *http.Request, status int, m proto.Message, serviceErr error) {
+	if serviceErr != nil {
+		h.fail(w, r, serviceErr)
+		return
+	}
 	raw, err := schema.MarshalJSON(m)
 	if err != nil {
 		h.fail(w, r, err)
