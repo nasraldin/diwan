@@ -53,8 +53,8 @@ const running: ElectronApplication[] = [];
 
 async function launch(dataDir: string): Promise<Running> {
   const app = await _electron.launch({
-    executablePath: process.env["DIWAN_E2E_APPIMAGE"] ?? ELECTRON,
-    args: process.env["DIWAN_E2E_APPIMAGE"] ? [] : [APP_DIR],
+    executablePath: ELECTRON,
+    args: [APP_DIR],
     env: { ...process.env, DIWAN_DATA_DIR: dataDir, DIWAN_RP_ID: RP_ID },
     // Under turbo verify the machine may still be finishing server/runner suites; 60 s was
     // cutting launches mid-boot. Match READY_MS busy-machine headroom.
