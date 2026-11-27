@@ -173,3 +173,5 @@ Sonar published c21e3c2 with 78.0% combined, 78.0% line and 78.1% branch coverag
 A real Unix-socket HTTP response with two Set-Cookie fields exposed an adapter bug: it joined both values into one cookie. Appending separate field values preserves fetch header semantics. All six socket tests passed after reproducing the failure, and desktop lint and typecheck passed.
 
 The updated checkpoint navigation passed in the Windows x64 desktop E2E suite on #136. The ARM64 Linux suite instead exposed a language-switch race: the document direction and focus changed before React committed the two roving tab stops. The test now waits for the exact pair of tabindex values before using the next key. Desktop lint and typecheck passed.
+
+The Windows Go suite at b041668 passed natively. The PR report now lists uncovered conditions by file whenever branch coverage is below 90%, even if combined coverage clears the gate. This matches the diagnostic already exercised by #134.
