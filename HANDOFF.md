@@ -126,3 +126,5 @@ The next x64 run submitted the form and reported a runner refusal. A native prob
 With the worktree fix, the x64 checkout contained the worktree files. The next start failure reproduced in the outbox: Windows returned `EPERM` from directory fsync. The TypeScript runner now follows the Go runner's Windows behavior, including syncing file data. The native outbox probe wrote, closed, reopened and replayed an event. Runner lint and all 11 outbox tests passed locally. Desktop lint and type checking also passed after the test helper formatting fix.
 
 PR #131 commit `fa36df1` passed Verify in 8m57s and passed macOS and Ubuntu ARM64 E2E. SonarQube successfully reached its unchanged Quality Gate in 3m11s. The analysis measured 59.5% new-code coverage and 41 issues.
+
+Windows Update restarted the x64 guest during the same revision's E2E job. Both Windows runners now have automatic update installation enabled and the signed-in restart deferral policy set. Reboots for pending updates go in a drained maintenance window.

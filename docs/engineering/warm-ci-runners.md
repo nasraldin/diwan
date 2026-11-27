@@ -72,6 +72,15 @@ For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.g
 
 ## Windows guests
 
+On both guests, configure Automatic Updates to download and schedule installation. Enable the policy that defers automatic restart while the console account is signed in. The registry equivalent for these dedicated local VMs is below. Drain the runner and reboot when Windows reports a pending restart, then confirm it returns online. [Windows Update restart policies](https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart)
+
+```powershell
+$policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+New-Item -Path $policy -Force | Out-Null
+New-ItemProperty -Path $policy -Name AUOptions -PropertyType DWord -Value 4 -Force | Out-Null
+New-ItemProperty -Path $policy -Name NoAutoRebootWithLoggedOnUsers -PropertyType DWord -Value 1 -Force | Out-Null
+```
+
 ### Proxmox x64
 
 1. Get [Microsoft's Windows 11 x64 ISO](https://www.microsoft.com/en-us/software-download/windows11) and the stable [VirtIO driver ISO](https://virtio-win.github.io/). Verify both downloads. Create `ci-windows-x64` with OVMF/EFI, TPM 2.0, a VirtIO NIC, and QEMU Guest Agent enabled. Install Windows 11 Pro and keep the firmware clock in UTC when the guest uses UTC.
