@@ -138,3 +138,5 @@ The final release-branch rehearsal in run 45919281458 passed every platform job,
 Updated the draft to the current desktop-node base so GitHub can run its own merge-base Sonar analysis. The Windows matrix still runs the native suite directly in the signed-in desktop. The release workflow and publication controls are unchanged by this integration. Recheck the isolated gate and native matrix on this resolved head.
 
 The isolated merge-base scan reached report upload and received HTTP 524. The release CLI regression suite now exercises retrying the same beta, stable release materialization, missing packages and mixed package versions inside a disposable checkout. Both CLI cases passed. The local Node coverage report recorded 64/71 lines of prepare.mjs, 31/34 of notes.mjs and 141/141 of version.mjs.
+
+The Sonar gate on fa12ec7 passed with zero new lines and zero new conditions to cover. The existing wildcard for release output also excluded the release source directory. Narrowed it to the desktop packaging output and classified JavaScript tool tests as tests so the next scan measures the shipped scripts.
