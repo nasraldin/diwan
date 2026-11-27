@@ -12,6 +12,7 @@ import (
 
 	"node/internal/auth"
 	authv1 "node/internal/gen/app/auth/v1"
+	eventsv1 "node/internal/gen/app/events/v1"
 	ownerv1 "node/internal/gen/app/owner/v1"
 	usagev1 "node/internal/gen/app/usage/v1"
 	workspacesv1 "node/internal/gen/app/workspaces/v1"
@@ -207,7 +208,7 @@ func (h *contract) refresh(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *contract) signOut(w http.ResponseWriter, r *http.Request) {
-	ctx, ok := h.ownerContext(w, r)
+	ctx, ok := h.authorise(w, r, auth.Access{Kind: "session"})
 	if !ok {
 		return
 	}
@@ -349,11 +350,13 @@ func (h *contract) listEvents(w http.ResponseWriter, r *http.Request) {
 	if !ok || h.events == nil {
 		return
 	}
-	if _, _, qerr := pageQuery(r, 0, defaultEventPage); qerr != nil {
+	after, limit, err := pageQuery(r, 0, defaultEventPage)
+	if err != nil || after < 0 || limit < 1 || limit > 500 {
 		h.fail(w, r, Problem(connect.CodeInvalidArgument, CodeBadRequest))
 		return
 	}
-	res, err := h.events.ListEvents(ctx, eventQuery(r))
+	size := int32(limit)
+	res, err := h.events.ListEvents(ctx, &eventsv1.ListEventsRequest{After: after, Limit: &size})
 	if err != nil {
 		h.fail(w, r, err)
 		return
@@ -452,16 +455,22 @@ func (h *contract) getRun(w http.ResponseWriter, r *http.Request) {
 	if !ok || h.runs == nil {
 		return
 	}
+	record := h.findRun(w, r, ctx)
+	if record != nil {
+		h.writeMessage(w, r, http.StatusOK, record.Run)
+	}
+}
+
+func (h *contract) findRun(w http.ResponseWriter, r *http.Request, ctx context.Context) *runs.Record {
 	record, err := h.runs.Store.Get(ctx, nil, r.PathValue("runId"), false)
 	if err != nil {
 		h.fail(w, r, err)
-		return
+		return nil
 	}
 	if record == nil {
 		writeProblem(w, http.StatusNotFound, CodeNotFound)
-		return
 	}
-	h.writeMessage(w, r, http.StatusOK, record.Run)
+	return record
 }
 
 func (h *contract) listRunEvents(w http.ResponseWriter, r *http.Request) {
@@ -470,8 +479,11 @@ func (h *contract) listRunEvents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	after, limit, err := pageQuery(r, -1, 500)
-	if err != nil {
+	if err != nil || after < -1 || limit < 1 || limit > 500 {
 		h.fail(w, r, Problem(connect.CodeInvalidArgument, CodeBadRequest))
+		return
+	}
+	if h.findRun(w, r, ctx) == nil {
 		return
 	}
 	page, err := h.runs.Store.ListEvents(ctx, r.PathValue("runId"), after, int(limit))

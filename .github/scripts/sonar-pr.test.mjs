@@ -68,7 +68,7 @@ test("reuses the dated merge-base analysis after a newer analysis exists", async
   const server = createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
     const datedLookup =
-      url.searchParams.get("from") === "2026-11-23" && url.searchParams.get("to") === "2026-11-23";
+      url.searchParams.get("from") === "2026-11-22" && url.searchParams.get("to") === "2026-11-22";
     const result =
       url.pathname === "/api/project_analyses/search"
         ? {
@@ -98,7 +98,7 @@ test("reuses the dated merge-base analysis after a newer analysis exists", async
     },
   });
   const prepared = readFileSync(output, "utf8");
-  assert.match(prepared, /^date=2026-11-23$/m);
+  assert.match(prepared, /^date=2026-11-22T21:15:00\+0000$/m);
   assert.match(prepared, /^analysis=baseline$/m);
 });
 

@@ -13,6 +13,8 @@ import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
+import { goExecutable } from "../../scripts/go/toolchain.mjs";
+
 import { qemuProvider } from "../../scripts/e2e/qemu.mjs";
 import { tartProvider } from "../../scripts/e2e/tart.mjs";
 import { USER as UBUNTU_USER, ensureUbuntu } from "../../scripts/e2e/ubuntu.mjs";
@@ -32,7 +34,7 @@ const PROBE_ARGS = process.env.PROBE_ARGS ?? "--timer 30s --load 200";
 
 /** Release builds: no symbol table or DWARF, no local paths; as a release would ship. */
 function build(goos) {
-  const prepared = spawnSync("go", ["run", "./_tools/preparetemporal"], {
+  const prepared = spawnSync(goExecutable(), ["run", "./_tools/preparetemporal"], {
     cwd: join(here, "../../node"),
     stdio: "inherit",
   });
@@ -41,7 +43,7 @@ function build(goos) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const result = spawnSync(
-    "go",
+    goExecutable(),
     ["build", "-trimpath", "-ldflags=-s -w", "-o", out + "/", ...PROGRAMS.map((p) => `./cmd/${p}`)],
     {
       cwd: here,

@@ -23,7 +23,11 @@ function checkEntry(path: string, directory: boolean): void {
   }
 }
 
-export function checkPackagedApp(context: AfterPackContext): void {
+export function checkPackagedApp(
+  context: Pick<AfterPackContext, "electronPlatformName" | "appOutDir"> & {
+    packager: Pick<AfterPackContext["packager"], "getResourcesDir">;
+  },
+): void {
   const resources = context.packager.getResourcesDir(context.appOutDir);
   const binary = context.electronPlatformName === "win32" ? "appnode.exe" : "appnode";
   if (!statSync(join(resources, binary)).isFile()) throw new Error(`missing ${binary}`);

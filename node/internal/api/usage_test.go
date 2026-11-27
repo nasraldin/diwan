@@ -59,7 +59,7 @@ func (f *usageFixture) start(t *testing.T, account, title string) string {
 	t.Helper()
 	f.runs++
 	return f.insertID(t, `INSERT INTO runs (id, runner_id, provider_account_id, adapter, task_key, title, slug, workspace, project, branch, prompt, stage, state, activity)
-		VALUES (gen_random_uuid(), $1, $2, 'claude-code', 'DIW-'||$3::text, $4, 'slug', 'Home', 'Ajrly', 'main', 'Work on it.', 'build', 'running', 'working')
+		VALUES (gen_random_uuid(), $1, $2, 'claude-code', 'DIW-'||$3::text, $4, 'slug', 'Home', 'Ajrly', 'main', 'Work on it.', 'implement', 'running', 'working')
 		RETURNING id::text`, f.runner, account, strconv.Itoa(f.runs), title)
 }
 

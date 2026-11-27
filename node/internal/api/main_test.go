@@ -191,6 +191,7 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 			Owner:      &OwnerServer{Auth: svc},
 			Usage:      &UsageServer{Auth: svc, Store: &usage.Store{DB: pool}, Now: clock.Now},
 			Runner:     runnerServer,
+			Runs:       &runs.Service{Store: runStore, Runners: runnerStore, Hub: runnerHub, Events: eventLog, Now: clock.Now},
 		},
 		Authn:  NewAuthenticator(svc),
 		Guard:  GuardOptions{Listen: "127.0.0.1"},

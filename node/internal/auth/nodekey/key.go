@@ -6,7 +6,9 @@ package nodekey
 import (
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"runtime"
 
@@ -23,19 +25,46 @@ const (
 // Keychain; Linux and Windows keep it in the owner-only data folder (a systemd user unit often
 // has no unlocked Secret Service session).
 func Open(dataDir string) ([]byte, error) {
-	store, err := openStore(dataDir)
+	file, err := keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
 	if err != nil {
 		return nil, err
 	}
+	if runtime.GOOS != "darwin" {
+		return keyFromStore(file)
+	}
+	return macKey(keystore.NewMacKeychain(serviceName, ""), file)
+}
+
+const recoveryGuide = "see docs/platform/node-key-recovery.md"
+
+func macKey(primary, legacy keystore.Store) ([]byte, error) {
+	ctx := context.Background()
+	old, exists, err := legacy.Get(ctx, account)
+	if err != nil {
+		return nil, errors.New("cannot read the legacy node key; " + recoveryGuide)
+	}
+	if !exists {
+		key, err := keyFromStore(primary)
+		if err != nil {
+			return nil, errors.New("cannot access the node key in Keychain; " + recoveryGuide)
+		}
+		return key, nil
+	}
+	current, found, err := primary.Get(ctx, account)
+	if err != nil || !found {
+		return nil, errors.New("legacy node key present but Keychain key unavailable; " + recoveryGuide)
+	}
+	oldKey, oldErr := decodeKey(old)
+	currentKey, currentErr := decodeKey(current)
+	if oldErr != nil || currentErr != nil || subtle.ConstantTimeCompare(oldKey, currentKey) != 1 {
+		return nil, errors.New("node authentication keys conflict or are unreadable; " + recoveryGuide)
+	}
+	return currentKey, nil
+}
+
+func keyFromStore(store keystore.Store) ([]byte, error) {
 	ctx := context.Background()
 	stored, ok, err := store.Get(ctx, account)
-	if err != nil && store.Kind() == keystore.Keychain {
-		store, err = keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
-		if err != nil {
-			return nil, err
-		}
-		stored, ok, err = store.Get(ctx, account)
-	}
 	if err != nil {
 		return nil, fmt.Errorf("nodekey: reading the secret key: %w", err)
 	}
@@ -48,17 +77,7 @@ func Open(dataDir string) ([]byte, error) {
 	}
 	encoded := base64.StdEncoding.EncodeToString(buf)
 	if err := store.Set(ctx, account, encoded); err != nil {
-		if store.Kind() != keystore.Keychain {
-			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
-		}
-		// systemd --user often has no unlocked Secret Service; the data folder is owner-only.
-		fileStore, fileErr := keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
-		if fileErr != nil {
-			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
-		}
-		if err := fileStore.Set(ctx, account, encoded); err != nil {
-			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
-		}
+		return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
 	}
 	return buf, nil
 }
@@ -69,18 +88,4 @@ func decodeKey(stored string) ([]byte, error) {
 		return nil, fmt.Errorf("nodekey: the stored secret key is not usable")
 	}
 	return raw, nil
-}
-
-func openStore(dataDir string) (keystore.Store, error) {
-	// The node runs as a launchd/systemd/Windows service. Its secret belongs in the owner-only
-	// data folder, not the login keyring: a Linux user unit often has no unlocked Secret Service
-	// session, and Windows has no keychain. macOS Keychain is available to the LaunchAgent.
-	if runtime.GOOS != "darwin" {
-		return keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
-	}
-	store, err := keystore.Open(keystore.Keychain, serviceName, dataDir, runtime.GOOS)
-	if err == nil {
-		return store, nil
-	}
-	return keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
 }

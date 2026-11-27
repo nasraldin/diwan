@@ -47,6 +47,10 @@ func Assemble(ctx context.Context, pool *pgxpool.Pool, cfg AssembleConfig) (*Ass
 	if err != nil {
 		return nil, err
 	}
+	return assembleWithKey(ctx, pool, cfg, key)
+}
+
+func assembleWithKey(ctx context.Context, pool *pgxpool.Pool, cfg AssembleConfig, key []byte) (*Assembled, error) {
 	rpID := cfg.RPID
 	if rpID == "" {
 		rpID = "localhost"

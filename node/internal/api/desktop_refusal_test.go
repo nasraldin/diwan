@@ -1,0 +1,57 @@
+package api
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestDesktopOwnerRoutesRequireASession(t *testing.T) {
+	client := desktopClient{base: newNode(t).url}
+	for _, route := range []string{
+		"GET /v1/owner", "PATCH /v1/owner", "POST /v1/auth/sign-out",
+		"POST /v1/auth/passkeys/options", "POST /v1/auth/passkeys", "POST /v1/auth/recovery-codes",
+		"GET /v1/workspaces", "POST /v1/workspaces", "GET /v1/usage",
+		"GET /v1/events", "GET /v1/events/stream", "GET /v1/devices",
+		"POST /v1/devices/absent/confirm", "POST /v1/devices/absent/revoke", "GET /v1/runs",
+		"POST /v1/runs", "GET /v1/runs/absent", "GET /v1/runs/absent/events",
+		"POST /v1/runs/absent/pause", "POST /v1/runs/absent/resume", "POST /v1/runs/absent/stop",
+	} {
+		t.Run(route, func(t *testing.T) {
+			method, path, _ := strings.Cut(route, " ")
+			reply := client.request(t, method, path, nil, 401)
+			if reply.code() != CodeUnauthorized {
+				t.Fatalf("expected sign-in refusal, got %s", reply.code())
+			}
+		})
+	}
+}
+
+func TestDesktopRejectsInvalidRequestBodies(t *testing.T) {
+	client := desktopClient{base: newNode(t).url}
+	for _, path := range []string{"/v1/owner", "/v1/auth/sign-in/password", "/v1/auth/sign-in/passkey", "/v1/auth/sign-in/recovery-code", "/v1/auth/refresh"} {
+		t.Run(path, func(t *testing.T) {
+			client.request(t, "POST", path, "expected an object", 400)
+		})
+	}
+	client.request(t, "POST", "/v1/auth/refresh", map[string]string{}, 400)
+	owner := client.request(t, "POST", "/v1/owner", ownerBody(nil), 201)
+	client.token = owner.nestedString("tokens", "accessToken")
+	for _, route := range []string{"PATCH /v1/owner", "POST /v1/auth/passkeys", "POST /v1/workspaces", "POST /v1/runs"} {
+		t.Run(route, func(t *testing.T) {
+			method, path, _ := strings.Cut(route, " ")
+			client.request(t, method, path, "expected an object", 400)
+		})
+	}
+	client.request(t, "GET", "/v1/events/stream?after=-1", nil, 400)
+}
+
+func TestDesktopEventPageBounds(t *testing.T) {
+	n := newNode(t)
+	client := desktopClient{base: n.url, token: n.signUpOwner(t).GetTokens().GetAccessToken()}
+	for _, query := range []string{"after=-1", "after=invalid", "limit=invalid", "limit=0", "limit=501", "limit=4294967296"} {
+		client.request(t, "GET", "/v1/events?"+query, nil, 400)
+	}
+	for _, query := range []string{"", "after=0&limit=1", "limit=500"} {
+		client.request(t, "GET", "/v1/events?"+query, nil, 200)
+	}
+}

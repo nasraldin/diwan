@@ -303,8 +303,9 @@ func checkSandbox(workdir, dotGit, commonDir, admin string) error {
 	}
 	relative, _ := filepath.Rel(workdir, admin)
 	// Git for Windows writes slash-separated paths even when filepath uses backslashes.
-	if link != "gitdir: "+admin+"\n" && link != "gitdir: "+relative+"\n" &&
-		link != "gitdir: "+filepath.ToSlash(admin)+"\n" && link != "gitdir: "+filepath.ToSlash(relative)+"\n" {
+	const prefix = "gitdir: "
+	if link != prefix+admin+"\n" && link != prefix+relative+"\n" &&
+		link != prefix+filepath.ToSlash(admin)+"\n" && link != prefix+filepath.ToSlash(relative)+"\n" {
 		return untrusted(workdir, "its .git file points to another repository")
 	}
 	back, backOK := readPlainFile(filepath.Join(admin, "gitdir"))

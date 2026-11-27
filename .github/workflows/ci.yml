@@ -544,7 +544,9 @@ jobs:
         if: matrix.package && steps.reach.outputs.run == 'true'
         run: ls -l apps/desktop/release/*-setup.exe
 
-      - name: Run Electron e2e in the runner's signed-in Windows desktop
+      # Both warm runners start in the signed-in desktop with an administrative token.
+      # A second scheduled task would lose the privileges required by the node service.
+      - name: Run Electron e2e directly in the runner's Windows desktop
         if: steps.reach.outputs.run == 'true'
         env:
           # PostgreSQL's service account must be able to inspect the test directory's ancestors.
