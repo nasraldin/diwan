@@ -107,3 +107,28 @@ func TestUnconfiguredDesktopServicesReturnNotFound(t *testing.T) {
 		})
 	}
 }
+
+func TestDesktopDataReadsReportStorageOutages(t *testing.T) {
+	// Keep session authentication online while the stores behind the routes are unavailable.
+	offline := database(t)
+	offline.Close()
+	n := newNode(t, func(o *Options) {
+		services := &o.Services
+		ownerStore := *services.Owner.Auth
+		ownerStore.DB = offline
+		services.Owner.Auth = &ownerStore
+		services.Devices.Auth = &ownerStore
+		services.Events.Log.DB = offline
+		services.Workspaces.Store.DB = offline
+		services.Runs.Store.DB = offline
+		services.Usage.Store.DB = offline
+	})
+	client := desktopClient{base: n.url, token: n.signUpOwner(t).GetTokens().GetAccessToken()}
+	for _, path := range []string{"/v1/owner", "/v1/workspaces", "/v1/usage", "/v1/events", "/v1/devices", "/v1/runs", "/v1/runs/00000000-0000-4000-8000-000000000001"} {
+		t.Run(path, func(t *testing.T) {
+			if got := client.request(t, "GET", path, nil, http.StatusInternalServerError).code(); got != CodeInternal {
+				t.Fatalf("expected internal error, got %s", got)
+			}
+		})
+	}
+}
