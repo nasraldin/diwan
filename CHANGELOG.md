@@ -94,6 +94,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- The Linux AppImage bundles its launcher dependencies on x64 and ARM64 ([#136](https://github.com/nasraldin/diwan/pull/136)).
 - `pnpm test:tools` no longer leaves an untracked Go `fixture` binary in the tree ([#106](https://github.com/nasraldin/diwan/pull/106)).
 - Catalog and policy smoke checks get a 30-second Vitest budget so they do not time out under CI load ([#112](https://github.com/nasraldin/diwan/pull/112)).
 - The macOS app can be packaged again after a plain install ([#78](https://github.com/nasraldin/diwan/pull/78)).

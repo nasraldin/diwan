@@ -118,6 +118,7 @@ const mac = TARGET === "mac" ? await macOptions() : { passkeys: null };
 /** @type {import("electron-builder").Configuration} */
 export default {
   appId: APP_ID,
+  toolsets: { appimage: "1.0.3" },
   extraMetadata: {
     diwan: packagedPasskeys(mac.passkeys),
     desktopName: `${FILE_NAME}.desktop`,

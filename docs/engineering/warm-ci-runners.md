@@ -68,7 +68,7 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
      systemctl --user enable --now ci-runner.service
    ```
 
-Existing x64 guests need the FUSE 2 runtime to launch the packaged AppImage. On Ubuntu install it with `sudo apt-get install libfuse2t64`. On Fedora use `sudo dnf install fuse fuse-libs`. Confirm the desktop account can open `/dev/fuse`, then rerun the native AppImage job. Cloud-init installs these packages when provisioning a fresh guest.
+Run the built AppImage directly in the guest's graphical session. Packaging uses electron-builder's pinned static AppImage runtime on both x64 and ARM64. The desktop account needs access to `/dev/fuse` for the mount.
 
 For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.github/runners/qemu/README.md) and use the prepared `ci-linux-desktop-base`. Its saved disk starts with fresh firmware settings so QEMU uses the cloud image's boot path. Verify that its next job reports Ubuntu 26.04.1 LTS.
 

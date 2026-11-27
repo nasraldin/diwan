@@ -22,13 +22,7 @@ There are two packages. Use the `.deb` on Ubuntu, Debian and their relatives; us
 ## The AppImage (any distribution)
 
 1. **Download** `…-linux-x86_64.AppImage` (x64) or `…-linux-arm64.AppImage` (Arm).
-2. **Ubuntu 22.04 and later need FUSE 2** for AppImages, once:
-
-   ```bash
-   sudo apt install libfuse2t64    # Ubuntu 24.04; on 22.04: libfuse2
-   ```
-
-3. **Make it executable and run it:**
+2. **Make it executable and run it.**
 
    ```bash
    chmod +x <file>.AppImage
