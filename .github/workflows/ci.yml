@@ -71,6 +71,9 @@ jobs:
 
   verify-checks:
     name: verify (${{ matrix.check }})
+    env:
+      GOMEMLIMIT: 1536MiB
+      GOMAXPROCS: "2"
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}

@@ -67,3 +67,38 @@ func TestDecodeRunnerToolsAcceptsSnakeCaseFixtures(t *testing.T) {
 		t.Fatalf("snake_case tool: %+v", tools)
 	}
 }
+
+func TestMissingRunnerInventoryIsAnEmptyList(t *testing.T) {
+	t.Parallel()
+	tools, err := decodeRunnerTools(nil)
+	if err != nil || tools == nil || len(tools) != 0 {
+		t.Fatalf("missing tools: got %v, %v", tools, err)
+	}
+	adapters, err := decodeRunnerAdapters(nil)
+	if err != nil || adapters == nil || len(adapters) != 0 {
+		t.Fatalf("missing adapters: got %v, %v", adapters, err)
+	}
+}
+
+func TestInvalidRunnerInventoryRejectsWholeList(t *testing.T) {
+	t.Parallel()
+	tools, err := decodeRunnerTools([]json.RawMessage{json.RawMessage(`{"name":"git"}`), json.RawMessage(`{"name":42}`)})
+	if err == nil || tools != nil {
+		t.Fatalf("partially invalid tools: got %v, %v", tools, err)
+	}
+	adapters, err := decodeRunnerAdapters([]json.RawMessage{json.RawMessage(`{"id":"first"}`), json.RawMessage(`{"id":42}`)})
+	if err == nil || adapters != nil {
+		t.Fatalf("partially invalid adapters: got %v, %v", adapters, err)
+	}
+}
+
+func TestDecodeRunnerAdaptersPreservesIdentityAndVersion(t *testing.T) {
+	t.Parallel()
+	adapters, err := decodeRunnerAdapters([]json.RawMessage{json.RawMessage(`{"id":"codex","version":"1.0"}`)})
+	if err != nil || len(adapters) != 1 {
+		t.Fatalf("got %v, %v", adapters, err)
+	}
+	if adapters[0].Id != "codex" || adapters[0].Version != "1.0" {
+		t.Fatalf("adapter changed on decode: %v", adapters[0])
+	}
+}
