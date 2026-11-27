@@ -203,13 +203,26 @@ if (cmd !== "status") process.exitCode = Number(process.env.EXIT_CODE);
     expect(node.serverUrl()).toBeNull();
   });
 
-  it.each(["", "unavailable", "warning {bad response}"])(
-    "reports an unreadable status response",
-    async (status) => {
-      const { node, commands } = await installed(status);
-      await node.start();
-      expect(await commands()).toBe("status\n");
-      expect(node.status().error?.code).toBe("start_failed");
-    },
-  );
+  it("stops polling after two status checks confirm the install never registered", async () => {
+    const missing = JSON.stringify({ service: "not_installed", answers: false });
+    const { node, commands } = await installed(missing, missing, 1);
+    await node.start();
+    expect(await commands()).toBe("status\ninstall\nstatus\nstatus\n");
+    expect(node.status().error?.code).toBe("start_timeout");
+    expect(node.socketFetch()).toBeUndefined();
+  });
+
+  it.each([
+    "",
+    "unavailable",
+    "warning {bad response}",
+    "[]",
+    '{"answers":true,"local":42}',
+    'warning {"problem":5}',
+  ])("reports an unreadable status response", async (status) => {
+    const { node, commands } = await installed(status);
+    await node.start();
+    expect(await commands()).toBe("status\n");
+    expect(node.status().error?.code).toBe("start_failed");
+  });
 });
