@@ -1,7 +1,7 @@
 // Runs on each unpacked app before electron-builder signs it and creates the installers.
 import { readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, relative } from "node:path";
+import { join, posix, relative } from "node:path";
 import type { AfterPackContext } from "electron-builder";
 
 const builderRequire = createRequire(createRequire(import.meta.url).resolve("electron-builder"));
@@ -11,12 +11,12 @@ const asar = createRequire(builderRequire.resolve("app-builder-lib"))("@electron
 };
 
 function checkEntry(path: string, directory: boolean): void {
-  const parts = path.split(/[\\/]/);
-  const name = parts.at(-1) ?? "";
+  const normalized = path.replaceAll("\\", "/");
+  const name = posix.basename(normalized);
   if (
     (!directory && /^(?:node|postgres|initdb|pg_ctl|temporal)(?:\.exe)?$/i.test(name)) ||
     /(?:^|\/)node_modules\/(?:@diwan\/server|@embedded-postgres|embedded-postgres)(?:\/|$)/.test(
-      parts.join("/"),
+      normalized,
     )
   ) {
     throw new Error(`unexpected embedded control-plane payload: ${path}`);

@@ -193,3 +193,9 @@ The Linux workers share a 10 GiB guest. In run 46023860351 the JS analyzer lost 
 The runner channel inventory regressions cover missing lists, invalid items following a valid item, and preservation of adapter identity and version. Its focused wire decoder tests passed with 100% Go statement coverage for wire_tools.go.
 
 The static AppImage started successfully on Ubuntu and Fedora x64. Both logs reported app ready, packaged=true, and a renderer endpoint. Playwright's Electron launcher then waited for the main-process inspector which is disabled by the release fuses. The native package smoke test now drives onboarding over the loopback renderer endpoint. The full first-run suite uses development Electron for its main-process hooks. Desktop lint and typecheck passed. Verify the package test on each Linux image.
+
+The full runner/channel suite passed with both runner inventory decoders at 100% Go statement coverage. The packaged output check now exercises a directory incorrectly installed as the node executable and uses the normalized POSIX basename for archive and native paths. Seven package checks passed locally.
+
+The complete local verification on d03badc passed the Go, governance and schema checks. Desktop lint flagged the new test's shorthand callback. With an explicit block, the desktop lint, typecheck and tests passed (11/11 tasks). On 5105605 the limited scanner heaps allowed the full report to be generated; its 8.1 MB upload received HTTP 524 from the configured server.
+
+On 94a6630 both x64 Linux jobs passed all five desktop E2E suites, including the packaged renderer onboarding check (Ubuntu 3.4 seconds, Fedora 2.8 seconds). The macOS suite also passed. Check ARM64, Windows, Sonar and the required repeat rehearsals.

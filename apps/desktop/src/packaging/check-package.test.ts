@@ -53,3 +53,15 @@ it.each([
     else expect(inspect).toThrow(/unexpected embedded control-plane payload|ENOENT/);
   },
 );
+
+it("rejects a directory in place of the packaged node executable", async () => {
+  const resources = await mkdtemp(join(inject("testRoot"), "package-no-binary-"));
+  await mkdir(join(resources, "appnode"));
+  expect(() => {
+    checkPackagedApp({
+      electronPlatformName: "linux",
+      appOutDir: resources,
+      packager: { getResourcesDir: (dir: string) => dir },
+    });
+  }).toThrow("missing appnode");
+});
