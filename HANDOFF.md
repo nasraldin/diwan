@@ -199,3 +199,7 @@ The full runner/channel suite passed with both runner inventory decoders at 100%
 The complete local verification on d03badc passed the Go, governance and schema checks. Desktop lint flagged the new test's shorthand callback. With an explicit block, the desktop lint, typecheck and tests passed (11/11 tasks). On 5105605 the limited scanner heaps allowed the full report to be generated; its 8.1 MB upload received HTTP 524 from the configured server.
 
 On 94a6630 both x64 Linux jobs passed all five desktop E2E suites, including the packaged renderer onboarding check (Ubuntu 3.4 seconds, Fedora 2.8 seconds). The macOS suite also passed. Check ARM64, Windows, Sonar and the required repeat rehearsals.
+
+Windows x64 on #136 reached checkpoint resume and timed out in the short URL polling assertion. The two resume scenarios now wait up to the suite's existing 30-second navigation budget for a different run detail URL. Desktop lint and typecheck passed. Verify on Windows that the run actually resumes; the following event and stop assertions are retained.
+
+ARM64 Linux passed all five E2E suites including packaged onboarding on 94a6630. Sonar passed with zero new-code issues and zero measurable new conditions at this stacked base. Windows x64 reached checkpoint resume and failed its navigation assertion. Validate the updated test in the Windows desktop before merge.
