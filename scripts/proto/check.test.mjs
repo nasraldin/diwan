@@ -72,22 +72,34 @@ describe("main's schema in a PR checkout", () => {
     git(checkout, ["fetch", "--quiet", "origin", "main"]);
     assert.equal(mainRef(checkout), null);
   });
-  it("fails the check when main cannot be fetched", (t) => {
+  it("fails the check when main cannot be fetched or its tree cannot be read", (t) => {
     const checkout = tree({});
     t.after(() => rmSync(checkout, { recursive: true, force: true }));
     execFileSync(GIT, ["init", "--quiet"], { cwd: checkout });
-    const result = spawnSync(
-      process.execPath,
-      [
-        "--input-type=module",
-        "--eval",
-        'import { mainRef } from "./scripts/proto/check.mjs"; mainRef(process.argv[1]);',
-        checkout,
-      ],
-      { cwd: root, encoding: "utf8" },
-    );
+    const check = () =>
+      spawnSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "--eval",
+          'import { mainRef } from "./scripts/proto/check.mjs"; mainRef(process.argv[1]);',
+          checkout,
+        ],
+        { cwd: root, encoding: "utf8" },
+      );
+    const result = check();
     assert.equal(result.status, 1);
     assert.match(result.stderr, /fetching main for the breaking-change check/);
+    // A damaged tracking ref must not silently disable breaking-change checks.
+    const blob = execFileSync(GIT, ["hash-object", "-w", "--stdin"], {
+      cwd: checkout,
+      input: "invalid baseline",
+      encoding: "utf8",
+    }).trim();
+    execFileSync(GIT, ["update-ref", "refs/remotes/origin/main", blob], { cwd: checkout });
+    const damaged = check();
+    assert.equal(damaged.status, 1);
+    assert.match(damaged.stderr, /reading main's schema/);
   });
 });
 
