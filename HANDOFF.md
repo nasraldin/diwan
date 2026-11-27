@@ -104,3 +104,5 @@ The previous Sonar job uploaded to the shared project without waiting for a PR-s
 
 The first isolated run failed before analysis because the Go test executable doubled as the fake adapter CLI. Coverage diagnostics appeared in its stderr protocol. Both fixture launchers now write runtime coverage to their own temporary directories. The three affected adapter packages passed locally under instrumentation.
 The native Windows named-pipe suite now collects its own coverage and exercises simultaneous Close, pending Accept and reopen. Accept discards the connection used to wake a closed pipe. The suite cross-compiled for Windows x64; the native result is pending.
+
+Native Windows coverage caught two failures. Repairing a torn outbox now opens a writable handle that can truncate on Windows and writes a missing delimiter at its known offset. The supervisor loopback tests use the platform's real endpoint format. Both Go package suites passed on macOS. Native confirmation is pending.
