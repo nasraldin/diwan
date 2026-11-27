@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buffer } from "node:stream/consumers";
 import { it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { collectScreenshots, preparedImage } from "./run.mjs";
 
 it("reuses a warm guest and rebuilds it when the installation recipe changes", async (t) => {
@@ -82,4 +83,17 @@ it("extracts complete guest screenshots and reports both guest and archive failu
   await assert.rejects(collect(0, Buffer.from("incomplete")), /could not extract/);
   await collect(0, tar);
   assert.equal(readFileSync(join(dir, "screenshot.jpg"), "utf8"), "fixture");
+});
+
+it("reports a missing checkout before trying to prepare a guest", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "no-guest-checkout-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const script = fileURLToPath(new URL("./run.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [script, "--os", "linux"], {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, GIT_CEILING_DIRECTORIES: cwd },
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /e2e: git rev-parse failed/);
 });
