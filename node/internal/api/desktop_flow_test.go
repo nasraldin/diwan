@@ -160,3 +160,30 @@ func TestDesktopEventStreamAndSessionRefresh(t *testing.T) {
 		t.Fatalf("expected the server to close the stream after sign-out, got %v", err)
 	}
 }
+
+func TestDesktopRunControlsWhenMachineDisconnects(t *testing.T) {
+	f := newUsageFixture(t, "2026-11-22T10:00:00Z")
+	client := desktopClient{base: f.url}
+	login := client.request(t, "POST", "/v1/auth/sign-in/password", map[string]any{
+		"password": ownerPassword, "device": mac,
+	}, 200)
+	client.token = login.nestedString("tokens", "accessToken")
+	runID := f.start(t, f.claude, "Interrupted run")
+	path := "/v1/runs/" + runID
+	run := client.request(t, "GET", path, nil, 200)
+	if run.body["id"] != runID || run.body["state"] != "running" {
+		t.Fatal("expected the active run")
+	}
+	client.request(t, "GET", "/v1/runs?scope=unknown", nil, 400)
+	paused := client.request(t, "POST", path+"/pause", nil, 200)
+	if paused.body["state"] != "paused" {
+		t.Fatal("disconnected run did not pause")
+	}
+	client.request(t, "POST", path+"/pause", nil, 409)
+	client.request(t, "POST", path+"/stop", nil, 200)
+	client.request(t, "POST", path+"/resume", nil, 409)
+	missing := "00000000-0000-4000-8000-000000000099"
+	client.request(t, "POST", "/v1/runs", map[string]string{
+		"runnerId": missing, "providerAccountId": f.claude, "folder": "/project", "title": "Offline", "prompt": "Inspect",
+	}, 404)
+}

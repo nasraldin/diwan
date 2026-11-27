@@ -113,3 +113,5 @@ resolve Go outside the checkout, and the Windows desktop launcher invokes the
 system PowerShell by absolute path. The head scan must still pass the same gate.
 
 Three Go API integration tests passed together for desktop first run, passkey registration and device revocation, and refresh plus WebSocket replay, live updates and closure after sign-out. Sonar baseline upload returned HTTP 524 on the first attempt. The workflow also reports remaining uncovered lines by file when the coverage gate fails.
+
+The desktop HTTP run-control test passed for reading an active run, pausing it after the machine disconnects, stopping it and refusing invalid transitions. The test fixture now uses the documented implement stage so its real run.updated event validates. Local full verification reached the TypeScript suites and found the host Node runtime reports CLDR 49 instead of the pinned fixture's CLDR 48. Verification is being repeated with the official pinned Node distribution.
