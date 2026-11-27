@@ -45,6 +45,8 @@ export class OutboxCorruptError extends Error {
  */
 export const durability = {
   async syncDirectory(folder: string): Promise<void> {
+    // Windows rejects directory fsync. Sync file contents and let NTFS journal the rename.
+    if (process.platform === "win32") return;
     const handle = await open(folder, "r");
     try {
       await handle.sync();
