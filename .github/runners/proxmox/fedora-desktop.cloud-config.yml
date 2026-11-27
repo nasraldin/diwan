@@ -7,6 +7,8 @@ packages:
   - curl
   - dbus-broker
   - dnf5-plugin-automatic
+  - fuse
+  - fuse-libs
   - gdm
   - git
   - gnome-keyring

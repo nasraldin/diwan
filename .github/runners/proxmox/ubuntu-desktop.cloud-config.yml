@@ -11,6 +11,7 @@ packages:
   - gnome-session
   - gnome-shell
   - libasound2t64
+  - libfuse2t64
   - libgbm1
   - libgtk-3-0t64
   - libnss3
