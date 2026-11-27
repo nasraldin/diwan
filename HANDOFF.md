@@ -58,3 +58,5 @@ with branch analysis outstanding and will review the blockers. A signed release 
 also needs to match the new bundle identifier and its configured passkey domain.
 
 The previous Sonar job uploaded to the shared project without waiting for a PR-specific Quality Gate. This branch now compares its own head against its merge base in a private PR project, imports Go, desktop and tool test coverage, and reports new line and branch coverage. The current Sonar analysis must complete before declaring the target met.
+
+The first isolated run failed before analysis because the Go test executable doubled as the fake adapter CLI. Coverage diagnostics appeared in its stderr protocol. Both fixture launchers now write runtime coverage to their own temporary directories. The three affected adapter packages passed locally under instrumentation.
