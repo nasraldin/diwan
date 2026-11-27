@@ -153,3 +153,5 @@ A runner CLI lifecycle test now enrolls a disposable file-backed home against a 
 Native Node tests check resolution of the Go build tool through absent entries, directories and a usable executable, plus the macOS ARM64, Linux ARM64 and Linux x64 guest recipes. The four tests passed, including bash syntax checks for the POSIX warm-cache and desktop test scripts.
 
 The renderer now keeps the Offline state and its live subscription when the initial streamStatus IPC call rejects. Four subscription tests cover late, superseded, rejected and unmounted replies. The tests, ESLint and desktop typecheck passed locally.
+
+The socket Fetch test now verifies a HEAD response has metadata and no body, then aborts a request after the server receives it and observes the peer disconnect. All six socket tests, desktop typecheck, formatting and ESLint passed.
