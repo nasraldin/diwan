@@ -9,6 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { goExecutable } from "../../scripts/go/toolchain.mjs";
+
 import { checkPackagedApp } from "./dist/packaging/check-package.js";
 import { withEntitlementsPerFile } from "./dist/packaging/entitlements.js";
 import { appEntitlementsPlist, packagedPasskeys, passkeyBuild } from "./dist/packaging/passkeys.js";
@@ -37,7 +39,7 @@ function buildAppnode(arch) {
   const dir = fileURLToPath(new URL(`dist/appnode-${arch}/`, import.meta.url));
   mkdirSync(dir, { recursive: true });
   const out = join(dir, BINARY);
-  execFileSync("go", ["build", "-o", out, "./cmd/appnode"], {
+  execFileSync(goExecutable(), ["build", "-o", out, "./cmd/appnode"], {
     cwd: NODE_DIR,
     env: { ...process.env, CGO_ENABLED: "0", GOOS, GOARCH: goarch },
     stdio: "inherit",
@@ -45,7 +47,10 @@ function buildAppnode(arch) {
   return out;
 }
 
-execFileSync("go", ["run", "./_tools/preparetemporal"], { cwd: NODE_DIR, stdio: "inherit" });
+execFileSync(goExecutable(), ["run", "./_tools/preparetemporal"], {
+  cwd: NODE_DIR,
+  stdio: "inherit",
+});
 const built = ARCHS.map((arch) => buildAppnode(arch));
 
 /** macOS only: signing with per-program entitlements, passkeys and the lowest macOS. */

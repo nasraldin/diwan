@@ -77,8 +77,11 @@ export async function ensurePrivateProject(key, request = api) {
 
 async function prepare() {
   const base = git("merge-base", process.env.BASE_SHA, "HEAD");
-  const date = git("show", "-s", "--format=%cs", base);
-  const key = `${main}-pr-${process.env.PR_NUMBER}-${base.slice(0, 12)}`;
+  const seconds = Number(git("show", "-s", "--format=%ct", base));
+  const date = new Date(seconds * 1000).toISOString().replace(".000Z", "+0000");
+  const day = date.slice(0, 10);
+  // The older date-only project already has later analyses and cannot be backdated.
+  const key = `${main}-pr-${process.env.PR_NUMBER}-${base.slice(0, 12)}-${seconds}`;
   await ensurePrivateProject(key);
   const gate = async (project) =>
     (await api("GET", "qualitygates/get_by_project", { project })).qualityGate.name;
@@ -87,8 +90,8 @@ async function prepare() {
     await api("POST", "qualitygates/select", { projectKey: key, gateName: mainGate });
   const result = await api("GET", "project_analyses/search", {
     project: key,
-    from: date,
-    to: date,
+    from: day,
+    to: day,
     ps: "500",
   });
   const previous = result.analyses.find((analysis) => analysis.revision === base);

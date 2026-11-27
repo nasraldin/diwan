@@ -96,7 +96,7 @@ describe("choose", () => {
   });
 });
 
-describe("imageKey", () => {
+await describe("imageKey", () => {
   const parts = {
     base: "macos-runner-base",
     nvmrc: "26.13.0\n",

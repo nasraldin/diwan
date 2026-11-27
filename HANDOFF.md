@@ -105,3 +105,9 @@ contract and distinguish an empty timeline from a missing run. The public Sessio
 schema omits the internal revocation timestamp. The sign-out test checks the
 returned device and refusal of the revoked token. Full verification and the
 Sonar Quality Gate remain open.
+
+The previous Sonar scan attributed unchanged lines from earlier on the merge-base
+day to this PR. The baseline now uses the commit timestamp to the second. The
+baseline and E2E planning suites passed together (23 tests). The packaging tools
+resolve Go outside the checkout, and the Windows desktop launcher invokes the
+system PowerShell by absolute path. The head scan must still pass the same gate.

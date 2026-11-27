@@ -43,7 +43,7 @@ Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` ([action prerequi
 
 A push to main updates the configured project. For a PR the workflow uses a private project keyed by its number and the merge base with the target branch. It analyzes that base once, sets it as the specific-analysis baseline, then submits the PR head to the same Quality Gate as main. Both use `SONAR_TOKEN`, a user token for an account with Browse and Execute Analysis on the main project, and Browse, Execute Analysis and Administer on the private PR project. Automatic provisioning also requires Create Projects and a permission template that gives the account access to newly created PR projects. A 403 during project lookup requires correcting access to the named project. A permissions error fails the job before PR code is uploaded. The head scan imports coverage from Go and desktop unit tests.
 
-The merge-base scan uses the base commit's committer date in `YYYY-MM-DD` format for `sonar.projectDate`. The workflow searches analyses from that day for the exact merge-base revision, so later scans do not displace the baseline.
+The merge-base scan uses the base commit’s exact committer timestamp in UTC for `sonar.projectDate`. The workflow searches analyses from that UTC day for the exact merge-base revision, so later scans do not displace the baseline.
 
 ## 4. What this does not replace
 
