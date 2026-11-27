@@ -114,3 +114,5 @@ The VM image regression exercises cold preparation, cache reuse, rebuilding afte
 The repository runner inventory showed every runner matching both self-hosted and Linux offline. Same-repository CI now requests the online ci-proxmox-linux pool, with the existing fork selection preserved. The edited workflow passed actionlint.
 
 The VM evidence test now exercises a complete archive, a guest-side archive failure and a truncated transfer. The collector closes its output stream even when the guest command rejects. Both VM evidence tests passed on the host using disposable directories and real tar archives.
+
+Sonar passed at abc9f42 (81.0% aggregate, 83.2% lines, 64.3% conditions, zero open new-code issues). The protobuf tests now also cover a baseline predating the schema and a missing archive revision. All ten protobuf script tests passed locally against the pinned buf.

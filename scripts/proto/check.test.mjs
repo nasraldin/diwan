@@ -56,6 +56,21 @@ describe("main's schema in a PR checkout", () => {
     assert.equal(mainRef(checkout), "FETCH_HEAD");
     assert.equal(git(checkout, ["show", "FETCH_HEAD:proto/buf.yaml"]).toString(), "version: v2\n");
     assert.equal(mainRef(checkout), "origin/main");
+    // A repository whose main predates the protobuf contract legitimately has no baseline.
+    git(origin, ["rm", "proto/buf.yaml"]);
+    git(origin, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "-m",
+      "Empty tree",
+    ]);
+    git(checkout, ["fetch", "--quiet", "origin", "main"]);
+    assert.equal(mainRef(checkout), null);
   });
   it("fails the check when main cannot be fetched", (t) => {
     const checkout = tree({});
@@ -155,6 +170,10 @@ describe("the breaking-change check (buf breaking, proto/buf.yaml)", () => {
     git("worktree", "add", "--detach", linked, "HEAD");
     const env = { ...process.env, PATH: bin + delimiter + process.env.PATH };
     assert.equal(breakingAgainstRef("HEAD", dir, env, linked).status, 0);
+    assert.throws(
+      () => breakingAgainstRef("missing-revision", dir, env, linked),
+      /exporting main's schema failed/,
+    );
     const schema = join(linked, "proto/app/system/v1/system.proto");
     writeFileSync(
       schema,
