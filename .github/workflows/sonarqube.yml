@@ -53,7 +53,7 @@ jobs:
         working-directory: node
         run: |
           go run ./_tools/preparetemporal
-          go test -timeout 20m -coverprofile=windows.out ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
+          go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
           # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
           awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
       - name: Upload Windows coverage
