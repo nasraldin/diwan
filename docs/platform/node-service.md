@@ -101,3 +101,5 @@ The desktop uses `configure-desktop` to add a missing loopback listener and pass
 1. Whether Temporal runs inside the node on a personal installation: decided by DIW-949.
 2. Whether the event stream uses the schema's streaming method or stays on WebSocket: decided by DIW-950.
 3. The service's default scope on Windows and Linux (user or machine): decided in DIW-970 (22 November 2026): the user on Linux (and macOS), the machine on Windows, as its own virtual account; see *How it is installed*.
+
+For a macOS startup refusal involving the node authentication key, follow [Recover the macOS node authentication key](node-key-recovery.md).
