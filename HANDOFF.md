@@ -53,5 +53,6 @@ The current setup and compatibility details are in
 The configured SonarQube server runs Community Build and rejected the branch analysis.
 Its scanner requires branch support in Developer Edition or above. The Sonar workflow runs
 on main pushes and pull requests, so a feature-branch push does not start an alternate scan.
-A clean Sonar branch analysis remains required before opening the PR. A signed release profile
+The maintainer authorized opening [PR #135](https://github.com/nasraldin/diwan/pull/135)
+with branch analysis outstanding and will review the blockers. A signed release profile
 also needs to match the new bundle identifier and its configured passkey domain.

@@ -4,7 +4,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ## Unreleased
 
-- The desktop app is now Moca Studio in English and موكا استوديو in Arabic, with a new app identifier and updated installer names.
+- The desktop app is now Moca Studio in English and موكا استوديو in Arabic, with a new app identifier and updated installer names ([#135](https://github.com/nasraldin/diwan/pull/135)).
 
 ### Added
 
