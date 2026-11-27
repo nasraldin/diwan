@@ -24,3 +24,19 @@ it("finds an executable Go file after missing and non-file PATH entries", (t) =>
   process.env.PATH += delimiter + join(root, "bin");
   assert.equal(goExecutable(), realpathSync(file));
 });
+
+it("reports a missing PATH and skips a checkout-local tool", (t) => {
+  const previous = process.env.PATH;
+  t.after(() => {
+    if (previous === undefined) delete process.env.PATH;
+    else process.env.PATH = previous;
+  });
+  delete process.env.PATH;
+  assert.throws(goExecutable, /Go must be installed/);
+  const inside = mkdtempSync(join(import.meta.dirname, "tool-fixture-"));
+  t.after(() => rmSync(inside, { recursive: true, force: true }));
+  const name = process.platform === "win32" ? "go.exe" : "go";
+  writeFileSync(join(inside, name), "", { mode: 0o700 });
+  process.env.PATH = inside;
+  assert.throws(goExecutable, /outside the checkout/);
+});

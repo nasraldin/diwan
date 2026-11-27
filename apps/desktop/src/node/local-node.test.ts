@@ -184,10 +184,22 @@ if (cmd !== "status") process.exitCode = Number(process.env.EXIT_CODE);
   it.each([
     { status: { ...healthy, answers: false, service: "stopped" }, command: "start" },
     { status: { ...healthy, desktopVersion: 0, listen: "" }, command: "configure-desktop" },
+    { status: { ...healthy, origins: [] }, command: "configure-desktop" },
+    { status: { ...healthy, origins: undefined }, command: "configure-desktop" },
+    { status: { ...healthy, listen: "" }, command: "configure-desktop" },
   ])("uses $command for the installed service", async ({ status, command }) => {
     const { node, commands } = await installed(JSON.stringify(status));
     await node.start();
     expect(await commands()).toBe(`status\n${command}\n`);
+    expect(node.socketPath()).toBe(healthy.local);
+  });
+
+  it("uses the socket when the configured node is healthy without a TCP listener", async () => {
+    const socketOnly = JSON.stringify({ ...healthy, listen: "" });
+    const { node } = await installed(socketOnly, socketOnly);
+    await node.start();
+    expect(node.status().phase).toBe("ready");
+    expect(node.serverUrl()).toBe("http://127.0.0.1");
     expect(node.socketPath()).toBe(healthy.local);
   });
 
