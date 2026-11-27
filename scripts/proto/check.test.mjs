@@ -4,13 +4,20 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { GIT } from "../governance/git-path.mjs";
 
-import { ERROR_CODES_GO, GENERATED, errorCodesGo, mainRef, staleFiles } from "./check.mjs";
+import {
+  ERROR_CODES_GO,
+  GENERATED,
+  breakingAgainstRef,
+  errorCodesGo,
+  mainRef,
+  staleFiles,
+} from "./check.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -121,6 +128,42 @@ describe("the breaking-change check (buf breaking, proto/buf.yaml)", () => {
     }
   }
 
+  it("compares a linked worktree against the committed baseline archive", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "proto-worktree-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const repo = join(dir, "repo");
+    const linked = join(dir, "linked");
+    mkdirSync(repo);
+    const git = (...args) =>
+      execFileSync(
+        GIT,
+        [
+          "-c",
+          "commit.gpgsign=false",
+          "-c",
+          "user.name=Fixture",
+          "-c",
+          "user.email=test@example.invalid",
+          ...args,
+        ],
+        { cwd: repo, stdio: "pipe" },
+      );
+    git("init", "--quiet");
+    cpSync(base, join(repo, "proto"), { recursive: true });
+    git("add", "proto");
+    git("commit", "--quiet", "-m", "Fixture schema");
+    git("worktree", "add", "--detach", linked, "HEAD");
+    const env = { ...process.env, PATH: bin + delimiter + process.env.PATH };
+    assert.equal(breakingAgainstRef("HEAD", dir, env, linked).status, 0);
+    const schema = join(linked, "proto/app/system/v1/system.proto");
+    writeFileSync(
+      schema,
+      readFileSync(schema, "utf8").replace("string version = 3", "string version = 4"),
+    );
+    const result = breakingAgainstRef("HEAD", dir, env, linked);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr + result.stdout, /version|3/);
+  });
   it("accepts the schema as it is", () => {
     assert.equal(breaking((s) => s).status, 0);
   });

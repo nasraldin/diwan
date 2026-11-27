@@ -157,6 +157,14 @@ export function mainRef(cwd = root) {
   return schema.stdout.trim() ? ref : null;
 }
 
+/** Compare the checkout with the committed schema, including in a linked worktree. */
+export function breakingAgainstRef(ref, work, env, cwd = root) {
+  const baseline = join(work, "baseline.tar");
+  if (run(GIT, ["archive", "--format=tar", "-o", baseline, `${ref}:proto`], { cwd }).status !== 0)
+    throw new Error("exporting main's schema failed");
+  return run("buf", ["breaking", "proto", "--against", baseline], { cwd, env, capture: true });
+}
+
 /** Every file under dir, relative to it. */
 function files(dir) {
   if (!existsSync(dir)) return [];
@@ -251,15 +259,8 @@ function main() {
     if (ref === null) {
       console.log("proto check: main has no schema yet; nothing to compare");
     } else {
-      // A linked worktree has a .git file. Give buf the committed tree directly so
-      // the comparison also works without cloning the repository a second time.
-      const baseline = join(work, "baseline.tar");
-      if (run(GIT, ["archive", "--format=tar", "-o", baseline, `${ref}:proto`]).status !== 0) {
-        fail("exporting main's schema");
-      }
-      if (run("buf", ["breaking", "proto", "--against", baseline], { env }).status !== 0) {
-        fail("breaking change against main");
-      }
+      const result = breakingAgainstRef(ref, work, env);
+      if (result.status !== 0) fail("breaking change against main", result.stdout + result.stderr);
     }
 
     if (write) {

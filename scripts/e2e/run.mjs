@@ -93,7 +93,7 @@ async function start(provider, vm, onBoot = () => undefined) {
 }
 
 /** The prepared image for this lockfile and toolchain, built from `base` when missing. */
-async function preparedImage(provider, guest, base, root, tools) {
+export async function preparedImage(provider, guest, base, root, tools) {
   const read = (path) => readFileSync(join(root, path), "utf8");
   const installTools = guest.installTools(tools);
   const key = imageKey({
@@ -242,7 +242,8 @@ async function main() {
   return inVm(root, choice, parsed.options);
 }
 
-process.exitCode = await main().catch((error) => {
-  console.error(`e2e: ${error instanceof Error ? error.message : String(error)}`);
-  return 1;
-});
+if (import.meta.main)
+  process.exitCode = await main().catch((error) => {
+    console.error(`e2e: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  });

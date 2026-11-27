@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buffer } from "node:stream/consumers";
+import { it } from "node:test";
+import { preparedImage } from "./run.mjs";
+
+it("reuses a warm guest and rebuilds it when the installation recipe changes", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "image-recipe-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  execFileSync("git", ["init", "--quiet", root]);
+  mkdirSync(join(root, "apps/desktop/src/vendor"), { recursive: true });
+  mkdirSync(join(root, "apps/desktop/e2e/screenshots"), { recursive: true });
+  for (const file of [
+    ".nvmrc",
+    "pnpm-lock.yaml",
+    "apps/desktop/src/vendor/manifest.ts",
+    "apps/desktop/e2e/screenshots/stale.jpg",
+  ])
+    writeFileSync(join(root, file), "fixture");
+  const names = new Set(["base"]);
+  const installed = [];
+  const provider = {
+    list: async () => [...names],
+    clone: async (_base, name) => names.add(name),
+    boot: async () => ({ isolated: true, child: { kill() {} } }),
+    waitReady: async () => {},
+    exec: async (_vm, script, options) => {
+      if (options.input) {
+        const tar = await buffer(options.input);
+        const listing = execFileSync("tar", ["-tf", "-"], { input: tar, encoding: "utf8" });
+        assert.match(listing, /pnpm-lock.yaml/);
+        assert.doesNotMatch(listing, /stale.jpg/);
+      } else installed.push(script);
+      return { code: 0 };
+    },
+    stop: async () => {},
+    save: async (_building, name) => names.add(name),
+    delete: async (name) => names.delete(name),
+  };
+  const tools = { node: "26.13.0", pnpm: "12.0.0", packageManager: "pnpm@12.0.0" };
+  const guest = {
+    prefix: "fixture-",
+    installTools: () => "install A",
+    warmCaches: "warm",
+    unpack: "unpack",
+  };
+  const prepare = () => preparedImage(provider, guest, "base", root, tools);
+  const first = await prepare();
+  assert.deepEqual(installed, ["install A", "warm"]);
+  assert.equal(await prepare(), first);
+  assert.deepEqual(installed, ["install A", "warm"]);
+  guest.installTools = () => "install B";
+  const second = await prepare();
+  assert.notEqual(second, first);
+  assert.deepEqual(installed, ["install A", "warm", "install B", "warm"]);
+  assert.deepEqual([...names].sort(), ["base", second].sort());
+});
