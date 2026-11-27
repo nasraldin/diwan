@@ -72,3 +72,5 @@ Sonar at 33b3582 reported 78.2% aggregate, 74.0% lines, 95.5% branch coverage an
 The OSV scanner was killed (exit 137) after reading all eleven manifests on the shared Linux worker. Its two steps now set a 640 MiB Go heap target and two Go processors. Scan paths and policy are unchanged. Actionlint passed. A successful remote security scan is still required.
 
 The scan reported an unresolved LCOV source path for apps/desktop/src/vendor/manifest.ts. The vendor exclusion now matches the ignored downloaded binaries directory specified by .gitignore, so the scanner can measure the tracked vendor implementation and tests.
+
+An isolated run of the pinned OSV scanner completed the pnpm, Swift and proto-tool manifests. The older node and Temporal-spike Go manifests each exceeded 1.2 GiB RSS even with the lower heap target. On the same machine and with the same scanner configuration, #131's patched node manifest passed in 1.1 seconds at about 56 MiB. The full security job also passed on #131. Removed the ineffective heap tuning. Bring in the patched dependency graph in the requested merge order and rerun the complete security gate.

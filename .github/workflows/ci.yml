@@ -475,17 +475,11 @@ jobs:
         run: gitleaks detect --source . --config .gitleaks.toml --verbose
 
       - name: Dependency vulnerability scan (osv-scanner)
-        env:
-          GOMEMLIMIT: 640MiB
-          GOMAXPROCS: "2"
         # --config applies the root osv-scanner.toml to every lockfile found under -r,
         # including packages/contracts/swift/Package.resolved.
         run: osv-scanner scan source --config=./osv-scanner.toml -r .
 
       - name: Licence allowlist (osv-scanner)
-        env:
-          GOMEMLIMIT: 640MiB
-          GOMAXPROCS: "2"
         # SPDX allowlist in config/license-allowlist.txt (docs/13 §6). Swift packages whose
         # licence OSV reports as UNKNOWN are overridden in osv-scanner.toml.
         run: |
