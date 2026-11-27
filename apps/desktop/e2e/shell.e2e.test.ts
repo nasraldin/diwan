@@ -337,6 +337,9 @@ describe("desktop shell (DIW-113)", () => {
       if (window === undefined) return;
       if (process.platform === "win32") {
         window.setBounds(screen.getDisplayMatching(window.getBounds()).workArea);
+        // Keep the wide screenshot layout even on a small or high-DPI Windows console.
+        const [width = 1440] = window.getContentSize();
+        window.webContents.setZoomFactor(Math.min(width / 1440, 1));
         return;
       }
       window.setContentSize(1440, 900);
