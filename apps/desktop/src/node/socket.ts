@@ -72,7 +72,7 @@ function flatHeaders(res: IncomingMessage): Headers {
   const headers = new Headers();
   for (const [name, value] of Object.entries(res.headers)) {
     if (value === undefined) continue;
-    headers.set(name, Array.isArray(value) ? value.join(", ") : value);
+    for (const item of Array.isArray(value) ? value : [value]) headers.append(name, item);
   }
   return headers;
 }
