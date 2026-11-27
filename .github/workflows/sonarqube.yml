@@ -127,14 +127,20 @@ jobs:
 
       - name: Provide lsof for the desktop listener integration test
         run: |
-          if ! command -v lsof >/dev/null; then
+          if ! lsof -v >/dev/null 2>&1; then
             tools_dir=$(mktemp -d "$RUNNER_TEMP/desktop-tools.XXXXXX")
             cd "$tools_dir"
-            apt-get download lsof
-            dpkg-deb --extract lsof_*.deb .
-            test -x usr/bin/lsof || test -x usr/sbin/lsof
-            echo "$tools_dir/usr/bin" >> "$GITHUB_PATH"
-            echo "$tools_dir/usr/sbin" >> "$GITHUB_PATH"
+            mkdir -p bin root
+            mapfile -t packages < <(apt-get --simulate --reinstall --no-install-recommends install lsof | awk '/^Inst / {print $2}')
+            apt-get download "${packages[@]}"
+            for package in ./*.deb; do dpkg-deb --extract "$package" root; done
+            executable=$(find "$tools_dir/root/usr" -type f -name lsof -print -quit)
+            test -x "$executable"
+            libraries=$(find "$tools_dir/root" -name 'lib*.so.*' -printf '%h\n' | sort -u | paste -sd:)
+            printf '#!/bin/sh\nLD_LIBRARY_PATH="%s${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "%s" "$@"\n' "$libraries" "$executable" > bin/lsof
+            chmod +x bin/lsof
+            bin/lsof -v
+            echo "$tools_dir/bin" >> "$GITHUB_PATH"
           fi
 
       - name: Collect workspace coverage
@@ -210,10 +216,12 @@ jobs:
               if (page * paging.pageSize >= paging.total) break;
             }
           }
-          if (projectStatus.conditions.some(c => c.status === "ERROR" && /issues|violations|rating/.test(c.metricKey))) {
-            const query = new URLSearchParams({ componentKeys: report.get("projectKey"), resolved: "false", inNewCodePeriod: "true", ps: "100" });
-            const { issues, total } = await get("/api/issues/search?" + query);
-            console.log(`Open issues in new code: ${total}`);
+          const query = new URLSearchParams({ componentKeys: report.get("projectKey"), resolved: "false", inNewCodePeriod: "true", ps: "100" });
+          for (let page = 1; ; page++) {
+            query.set("p", String(page));
+            const { issues, paging } = await get("/api/issues/search?" + query);
+            if (page === 1) console.log(`Open issues in new code: ${paging.total}`);
             for (const issue of issues) console.log(`${issue.component}:${issue.line || 1} ${issue.rule} ${issue.message}`);
+            if (page * paging.pageSize >= paging.total) break;
           }
           JS
