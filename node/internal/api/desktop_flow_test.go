@@ -55,9 +55,7 @@ func TestDesktopFirstRunOverHTTP(t *testing.T) {
 	if got := client.request(t, "GET", "/v1/owner", nil, 200); got.body["timezone"] != profile.body["timezone"] {
 		t.Fatal("owner update was not saved")
 	}
-	workspace := client.request(t, "POST", "/v1/workspaces", map[string]string{
-		"name": "Home", "color": "tile/indigo", "icon": "Home", "defaultPresetId": "balanced",
-	}, 201)
+	workspace := client.request(t, "POST", "/v1/workspaces", homeRequest(), 201)
 	list := client.request(t, "GET", "/v1/workspaces", nil, 200)
 	items, ok := list.body["workspaces"].([]any)
 	if !ok || len(items) != 1 || workspace.body["name"] != "Home" {
@@ -130,27 +128,8 @@ func TestDesktopEventStreamAndSessionRefresh(t *testing.T) {
 	if err := ws.SetDeadline(time.Now().Add(15 * time.Second)); err != nil {
 		t.Fatal(err)
 	}
-	var frame struct {
-		Kind    string
-		LastSeq int64
-		Event   struct{ Seq int64 }
-	}
-	var last int64
-	for {
-		if err := websocket.JSON.Receive(ws, &frame); err != nil {
-			t.Fatal(err)
-		}
-		if frame.Kind == "caught_up" {
-			break
-		}
-		if frame.Kind != "event" || frame.Event.Seq <= last {
-			t.Fatalf("unexpected replay frame %s at %d", frame.Kind, frame.Event.Seq)
-		}
-		last = frame.Event.Seq
-	}
-	if last == 0 || frame.LastSeq != last {
-		t.Fatalf("stream cursor %d did not match replay %d", frame.LastSeq, last)
-	}
+	last := replayCursor(t, ws)
+	var frame desktopStreamFrame
 	n.appendDevices(t, 1, "Newly connected")
 	if err := websocket.JSON.Receive(ws, &frame); err != nil || frame.Kind != "event" || frame.Event.Seq <= last {
 		t.Fatalf("live device update missing: %v", err)
@@ -186,4 +165,32 @@ func TestDesktopRunControlsWhenMachineDisconnects(t *testing.T) {
 	client.request(t, "POST", "/v1/runs", map[string]string{
 		"runnerId": missing, "providerAccountId": f.claude, "folder": "/project", "title": "Offline", "prompt": "Inspect",
 	}, 404)
+}
+
+type desktopStreamFrame struct {
+	Kind    string
+	LastSeq int64
+	Event   struct{ Seq int64 }
+}
+
+func replayCursor(t *testing.T, ws *websocket.Conn) int64 {
+	t.Helper()
+	var frame desktopStreamFrame
+	var last int64
+	for {
+		if err := websocket.JSON.Receive(ws, &frame); err != nil {
+			t.Fatal(err)
+		}
+		if frame.Kind == "caught_up" {
+			break
+		}
+		if frame.Kind != "event" || frame.Event.Seq <= last {
+			t.Fatalf("unexpected replay frame %s at %d", frame.Kind, frame.Event.Seq)
+		}
+		last = frame.Event.Seq
+	}
+	if last == 0 || frame.LastSeq != last {
+		t.Fatalf("stream cursor %d did not match replay %d", frame.LastSeq, last)
+	}
+	return last
 }
