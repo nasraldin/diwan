@@ -110,3 +110,5 @@ Native Windows coverage caught two failures. Repairing a torn outbox now opens a
 The older desktop integration suite verifies the actual listening sockets with lsof. The coverage workflow provides it from the distribution package in the temporary job folder when the runner image lacks it.
 
 The VM image regression exercises cold preparation, cache reuse, rebuilding after an installer change, and omission of stale screenshots from the actual tar stream. A real buf invocation in a linked Git worktree also accepts the committed schema and rejects an incompatible field change. Both suites passed with native Node coverage. The Linux listener probe now verifies lsof and its shared libraries can run. The orphan-recovery fixture retains a live Temporal process through the simulated Linux crash so the test continues to require evidence of reaping.
+
+The repository runner inventory showed every runner matching both self-hosted and Linux offline. Same-repository CI now requests the online ci-proxmox-linux pool, with the existing fork selection preserved. The edited workflow passed actionlint.

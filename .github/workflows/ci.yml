@@ -32,7 +32,8 @@ env:
 jobs:
   changes:
     name: changes
-    runs-on: [self-hosted, linux]
+    # Fork workflows retain their existing runner selection. The internal pool registers a custom label.
+    runs-on: &linux-runner ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
     timeout-minutes: 5
     outputs:
       scope: ${{ steps.diff.outputs.scope }}
@@ -74,7 +75,7 @@ jobs:
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
     if: ${{ !cancelled() }}
-    runs-on: [self-hosted, linux]
+    runs-on: *linux-runner
     timeout-minutes: 20
     steps:
       - name: Check out
@@ -179,7 +180,7 @@ jobs:
     name: swift client
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.swift != 'false') }}
-    runs-on: [self-hosted, linux]
+    runs-on: *linux-runner
     timeout-minutes: 20
     steps:
       - name: Check out
@@ -337,7 +338,7 @@ jobs:
     name: desktop build (linux)
     needs: changes
     if: ${{ !cancelled() }}
-    runs-on: [self-hosted, linux]
+    runs-on: *linux-runner
     timeout-minutes: 30
     steps:
       - name: Check out
@@ -434,7 +435,7 @@ jobs:
 
   security:
     name: security
-    runs-on: [self-hosted, linux]
+    runs-on: *linux-runner
     timeout-minutes: 15
     env:
       GITLEAKS_VERSION: "8.30.1"
