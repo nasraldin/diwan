@@ -128,3 +128,5 @@ With the worktree fix, the x64 checkout contained the worktree files. The next s
 PR #131 commit `fa36df1` passed Verify in 8m57s and passed macOS and Ubuntu ARM64 E2E. SonarQube successfully reached its unchanged Quality Gate in 3m11s. The analysis measured 59.5% new-code coverage and 41 issues.
 
 Windows Update restarted the x64 guest during the same revision's E2E job. Both Windows runners now have automatic update installation enabled and the signed-in restart deferral policy set. Reboots for pending updates go in a drained maintenance window.
+
+Windows ARM64 passed 30 of 32 desktop tests after the outbox fix. Starting a run, pausing and resuming, reconnecting and controlling it after Electron quits all passed. Windows display scaling put the fixture below the 1200px sidebar breakpoint and two screenshot cases could not find their expanded controls. The Windows fixture now retains its wide CSS viewport while fitting the physical work area. The x64 guest automatically rebooted during its prior test and returned on build 26300.10075.
