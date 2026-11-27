@@ -27,15 +27,12 @@ func Open(dataDir string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	return keyFromStore(store)
+}
+
+func keyFromStore(store keystore.Store) ([]byte, error) {
 	ctx := context.Background()
 	stored, ok, err := store.Get(ctx, account)
-	if err != nil && store.Kind() == keystore.Keychain {
-		store, err = keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
-		if err != nil {
-			return nil, err
-		}
-		stored, ok, err = store.Get(ctx, account)
-	}
 	if err != nil {
 		return nil, fmt.Errorf("nodekey: reading the secret key: %w", err)
 	}
@@ -48,17 +45,7 @@ func Open(dataDir string) ([]byte, error) {
 	}
 	encoded := base64.StdEncoding.EncodeToString(buf)
 	if err := store.Set(ctx, account, encoded); err != nil {
-		if store.Kind() != keystore.Keychain {
-			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
-		}
-		// systemd --user often has no unlocked Secret Service; the data folder is owner-only.
-		fileStore, fileErr := keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
-		if fileErr != nil {
-			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
-		}
-		if err := fileStore.Set(ctx, account, encoded); err != nil {
-			return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
-		}
+		return nil, fmt.Errorf("nodekey: storing the secret key: %w", err)
 	}
 	return buf, nil
 }
@@ -78,9 +65,5 @@ func openStore(dataDir string) (keystore.Store, error) {
 	if runtime.GOOS != "darwin" {
 		return keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
 	}
-	store, err := keystore.Open(keystore.Keychain, serviceName, dataDir, runtime.GOOS)
-	if err == nil {
-		return store, nil
-	}
-	return keystore.Open(keystore.File, serviceName, dataDir, runtime.GOOS)
+	return keystore.Open(keystore.Keychain, serviceName, dataDir, runtime.GOOS)
 }
