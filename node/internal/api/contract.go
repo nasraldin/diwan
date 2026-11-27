@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 
@@ -476,7 +475,8 @@ func (h *contract) startRun(w http.ResponseWriter, r *http.Request) {
 			Title             string `json:"title"`
 			Prompt            string `json:"prompt"`
 		}
-		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
+		raw, err := requestBody(r)
+		if err != nil || json.Unmarshal(raw, &body) != nil {
 			return nil, Problem(connect.CodeInvalidArgument, CodeBadRequest)
 		}
 		return h.runs.Start(ctx, runs.StartInput{

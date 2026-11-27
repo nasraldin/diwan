@@ -4,7 +4,11 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
+	"io"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -111,5 +115,33 @@ func TestDesktopAttachReusesOnlyTheInstalledNodeAndHome(t *testing.T) {
 	registered, err := readRunnerHome(in.Paths.Data)
 	if err != nil || string(registered) != folder.Root {
 		t.Fatal("runner home did not survive reattachment")
+	}
+}
+
+func TestDesktopRunnerStartRequiresAnEnrollmentAndKeepsTheServicePath(t *testing.T) {
+	in, _, _ := installedRunnerFixture(t)
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	home, err := os.UserHomeDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "PATH=" + strings.Join([]string{filepath.Join(home, ".local", "bin"), "/opt/homebrew/bin", "/usr/local/bin", bin}, string(os.PathListSeparator))
+	if !slices.Contains(desktopAgentEnvironment(), want) || os.Getenv("PATH") != bin {
+		t.Fatal("desktop tool search path was not isolated")
+	}
+	dir := t.TempDir()
+	for _, args := range [][]string{{"--home", dir}, {"--local-node", "--home", dir}} {
+		err := runnerStart(t.Context(), args, io.Discard)
+		if err == nil || !strings.Contains(err.Error(), "no enrolled runner") {
+			t.Fatal("missing enrollment was not reported")
+		}
+	}
+	if err := os.Remove(in.Paths.ConfigFile()); err != nil {
+		t.Fatal(err)
+	}
+	err = runnerStart(t.Context(), []string{"--local-node", "--home", dir}, io.Discard)
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("missing desktop configuration was not reported")
 	}
 }

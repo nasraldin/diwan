@@ -2,6 +2,8 @@ import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
 import { createServer } from "node:net";
 
+import { z } from "zod";
+
 import {
   type ControlPlaneStatus,
   controlPlaneError,
@@ -19,16 +21,17 @@ const STATUS_MS = 30_000;
 const KILL_GRACE_MS = 5_000;
 
 /** What `appnode status` prints. */
-interface Health {
-  service?: string;
-  desktopVersion?: number;
-  local?: string;
-  listen?: string;
-  rpId?: string;
-  origins?: string[];
-  answers?: boolean;
-  problem?: string;
-}
+const healthSchema = z.object({
+  service: z.string().optional(),
+  desktopVersion: z.number().optional(),
+  local: z.string().optional(),
+  listen: z.string().optional(),
+  rpId: z.string().optional(),
+  origins: z.array(z.string()).optional(),
+  answers: z.boolean().optional(),
+  problem: z.string().optional(),
+});
+type Health = z.infer<typeof healthSchema>;
 
 interface CommandResult {
   health: Health | null;
@@ -343,14 +346,14 @@ function parseHealth(stdout: string): Health | null {
   const text = stdout.trim();
   if (text === "") return null;
   try {
-    return JSON.parse(text) as Health;
+    return healthSchema.safeParse(JSON.parse(text)).data ?? null;
   } catch {
     // `install` may print a warning line before the JSON object.
     const start = text.indexOf("{");
     const end = text.lastIndexOf("}");
     if (start < 0 || end <= start) return null;
     try {
-      return JSON.parse(text.slice(start, end + 1)) as Health;
+      return healthSchema.safeParse(JSON.parse(text.slice(start, end + 1))).data ?? null;
     } catch {
       return null;
     }

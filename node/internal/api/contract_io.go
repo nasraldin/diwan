@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -79,13 +80,21 @@ func (h *contract) read(w http.ResponseWriter, r *http.Request, m proto.Message)
 	return true
 }
 
-func decode(r *http.Request, m proto.Message) error {
+func requestBody(r *http.Request) ([]byte, error) {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if len(raw) > maxBody {
-		return io.ErrUnexpectedEOF
+		return nil, io.ErrUnexpectedEOF
+	}
+	return raw, nil
+}
+
+func decode(r *http.Request, m proto.Message) error {
+	raw, err := requestBody(r)
+	if err != nil {
+		return err
 	}
 	cleaned, err := dropNulls(raw)
 	if err != nil {
@@ -103,6 +112,9 @@ func dropNulls(raw []byte) ([]byte, error) {
 	var value any
 	if err := dec.Decode(&value); err != nil {
 		return nil, err
+	}
+	if len(bytes.TrimSpace(raw[dec.InputOffset():])) != 0 {
+		return nil, errors.New("unexpected content after JSON body")
 	}
 	return json.Marshal(stripNull(value))
 }
