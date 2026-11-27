@@ -18,7 +18,7 @@ flowchart TB
   end
 
   renderer -- "preload IPC" --> main
-  main -- "HTTP and WebSocket on the local socket" --> node
+  main -- "On this Mac: owner status, HTTP and WebSocket on the local socket" --> node
   main -- "installs or finds; quit does not stop" --> node
   node --> kc
   node -- "starts enrolled runner" --> runner

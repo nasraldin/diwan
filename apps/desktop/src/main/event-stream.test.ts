@@ -128,6 +128,78 @@ describe("EventStream (DIW-113 R8)", () => {
     events.stop();
   });
 
+  it("keeps the remote connection when a previous local transport finishes starting", async () => {
+    const localToken = Promise.withResolvers<string>();
+    let requests = 0;
+    const { events } = stream({
+      accessToken: () => (++requests === 1 ? localToken.promise : Promise.resolve("dwa_test")),
+    });
+    events.setLocalSocket("unused-local-endpoint");
+    events.setServer(SERVER);
+    events.start();
+    try {
+      events.setLocalSocket("unused-local-endpoint");
+      expect(requests).toBe(1);
+      events.setLocalSocket(null);
+      const remote = await connected();
+      localToken.resolve("dwa_test");
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(FakeSocket.last).toBe(remote);
+      expect(requests).toBe(2);
+    } finally {
+      events.stop();
+    }
+  });
+
+  it("retries a failed cursor probe before joining the stream", async () => {
+    let available = false;
+    const { events, probes } = stream({
+      allowed: () => true,
+      cursor: { load: () => Promise.resolve(23), save: () => Promise.resolve() },
+      get probeStatus() {
+        return available ? 200 : 503;
+      },
+    });
+    FakeSocket.last = undefined;
+    events.setServer(SERVER);
+    events.start();
+    try {
+      await expect.poll(() => probes.length).toBeGreaterThan(0);
+      expect(FakeSocket.last).toBeUndefined();
+      available = true;
+      const socket = await connected();
+      expect(socket.url.searchParams.get("after")).toBe("23");
+    } finally {
+      events.stop();
+    }
+  });
+
+  it("discards a pending cursor load when the same server is stopped and restarted", async () => {
+    const oldLoad = Promise.withResolvers<number>();
+    let loads = 0;
+    const { events, probes } = stream({
+      cursor: {
+        load: () => (++loads === 1 ? oldLoad.promise : Promise.resolve(17)),
+        save: () => Promise.resolve(),
+      },
+    });
+    events.setServer(SERVER);
+    events.start();
+    try {
+      await expect.poll(() => loads).toBe(1);
+      events.stop();
+      events.start();
+      const active = await connected();
+      expect(active.url.searchParams.get("after")).toBe("17");
+      oldLoad.resolve(41);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(probes).toEqual([`${SERVER}/v1/events?after=17&limit=1`]);
+      expect(FakeSocket.last).toBe(active);
+    } finally {
+      events.stop();
+    }
+  });
+
   it("starts from 0 when the saved cursor is past the log's end (the log was reset)", async () => {
     const cursor: StreamCursor = {
       load: () => Promise.resolve(900),

@@ -72,7 +72,7 @@ export class EventStream {
   private running = false;
   /** Seq to start from on this server's first connection, from the saved cursor. */
   private startAt: number | null = null;
-  private cursorChecked = false;
+  private connection = new AbortController();
   private saveTimer: NodeJS.Timeout | null = null;
 
   constructor(options: EventStreamOptions) {
@@ -93,7 +93,6 @@ export class EventStream {
     this.serverUrl = url;
     this.lastSeq = null;
     this.startAt = null;
-    this.cursorChecked = false;
     this.restart();
   }
 
@@ -108,6 +107,8 @@ export class EventStream {
   }
 
   private restart(): void {
+    this.connection.abort();
+    this.connection = new AbortController();
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
     const old = this.socket;
@@ -146,9 +147,10 @@ export class EventStream {
    * The seq this server's first connection starts after: the saved cursor, once checked against
    * the server (a log that was reset or restored answers cursor_ahead: start again from 0).
    */
-  private async firstCursor(base: string, token: string): Promise<number> {
-    if (this.cursorChecked) return this.startAt ?? 0;
+  private async firstCursor(base: string, token: string, signal: AbortSignal): Promise<number> {
+    if (this.startAt !== null) return this.startAt;
     const saved = await this.options.cursor?.load(base).catch(() => null);
+    signal.throwIfAborted();
     let start = saved ?? 0;
     if (start > 0) {
       const probe = new URL(listEvents.path, base);
@@ -156,17 +158,12 @@ export class EventStream {
       probe.searchParams.set("limit", "1");
       const response = await (this.localFetch ?? this.options.fetch ?? fetch)(probe, {
         headers: { authorization: `Bearer ${token}` },
+        signal,
       });
       if (response.status === 409) start = 0;
       else if (!response.ok) throw new Error(`event log answered ${String(response.status)}`);
     }
-    this.startAt = start;
-    this.cursorChecked = true;
     return start;
-  }
-
-  private isStale(base: string): boolean {
-    return base !== this.serverUrl || !this.running;
   }
 
   private saveSoon(base: string): void {
@@ -179,31 +176,38 @@ export class EventStream {
     this.saveTimer.unref();
   }
 
+  private isCurrent(signal: AbortSignal): boolean {
+    return signal === this.connection.signal;
+  }
+
   private async connect(): Promise<void> {
     const base = this.serverUrl;
     if (base === null) return;
+    const { signal } = this.connection;
     const token = await this.options.session.accessToken();
-    if (this.isStale(base)) return;
+    if (!this.isCurrent(signal)) return;
     if (token === null) {
       // Refresh can be temporarily unavailable while the node is down. Sign-out stops the stream.
       this.scheduleReconnect();
       return;
     }
     // Tailscale may have stopped since A2: no token on plain http then, and try again later.
-    if (!(await this.options.session.transportAllowed(base))) {
+    const allowed = await this.options.session.transportAllowed(base);
+    if (!this.isCurrent(signal)) return;
+    if (!allowed) {
       this.scheduleReconnect();
       return;
     }
-    if (this.isStale(base)) return;
     let after: number;
     try {
-      after = this.lastSeq ?? (await this.firstCursor(base, token));
+      after = this.lastSeq ?? (await this.firstCursor(base, token, signal));
     } catch {
-      this.scheduleReconnect();
+      if (this.isCurrent(signal)) this.scheduleReconnect();
       return;
     }
     // Read afresh: the server or the session may have changed while the cursor was checked.
-    if (this.isStale(base)) return;
+    if (!this.isCurrent(signal)) return;
+    this.startAt = after;
     const url = new URL(eventStream.path, base);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
     url.searchParams.set("after", String(after));

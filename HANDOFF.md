@@ -213,3 +213,13 @@ The updated checkpoint navigation passed in the Windows x64 desktop E2E suite on
 The Windows Go suite at b041668 passed natively. The PR report now lists uncovered conditions by file whenever branch coverage is below 90%, even if combined coverage clears the gate. This matches the diagnostic already exercised by #134.
 
 On 46fb84b, macOS, Ubuntu x64, Fedora x64 and Windows x64 desktop E2E passed. ARM64 Linux exposed an asynchronous roving-tab-stop assertion on the sign-in language switch. Integrated the fix from the desktop base; verify again on ARM64.
+
+Local pnpm verify passed on 2080455 (53/53 workspace tasks). On the shared CI host Temporal lost its history shard while restarting during race conformance, and the client wait reached its deadline. The memory and CPU limits intended for govulncheck had applied to the entire verify job. Scope those limits to govulncheck and bound simultaneous Go package builds/tests independently. All ten Go check-script tests passed with the CI environment; the full Temporal conformance suite passed locally under the race detector with the revised package limit. Check native CI before merge.
+
+Sonar measured 79.9% combined, 80.1% lines and 78.5% branches on 2080455, with zero open new-code issues. A regression demonstrated that stopping and restarting the stream on the same URL allowed a delayed cursor load to reopen an obsolete connection. Restart now cancels the previous cursor probe and discards late token, transport and cursor results. Eight event-stream tests, 18 local-node tests, the Go tool lookup tests, desktop lint and typecheck passed. All 89 architecture diagrams parsed.
+
+A regression reproduced the desktop reporting the local owner after a remote server was selected while the local socket was still available. Owner-status requests now follow the active connection. The test covers local, remote and reset states. All six connection tests, desktop lint and typecheck passed.
+
+The local WebSocket uses its one lifetime-bound socket and masks each client frame. The regression sends a valid extended-length message in separate stream writes, then a close without a status. It verifies exactly one complete message and the expected close event. All seven local transport tests, desktop lint and typecheck passed.
+
+Both consecutive full platform CI runs on cd8c1cf passed on all platforms, including fresh package launches and Windows checkpoint resume. The integrated head now includes the desktop owner-status and event-stream fixes.
