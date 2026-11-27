@@ -69,6 +69,42 @@ describe.skipIf(!onUnix)("socketFetch", () => {
     }
   });
 
+  it("returns HEAD metadata without a body and aborts a request already received by the node", async () => {
+    const path = join(tmpdir(), `diwan-active-request-${String(process.pid)}.sock`);
+    const received = Promise.withResolvers<undefined>();
+    const disconnected = Promise.withResolvers<undefined>();
+    const server = createServer((req, res) => {
+      if (req.method === "HEAD") {
+        res.setHeader("etag", '"fixture"');
+        res.end();
+      } else {
+        req.on("close", () => {
+          disconnected.resolve(undefined);
+        });
+        received.resolve(undefined);
+      }
+    });
+    await listen(path, server);
+    try {
+      const fetchLocal = socketFetch(path);
+      const url = "http://localhost/v1/health";
+      const head = await fetchLocal(url, { method: "HEAD" });
+      expect(head.body).toBeNull();
+      expect(head.headers.get("etag")).toBe('"fixture"');
+      const controller = new AbortController();
+      const request = fetchLocal(url, { signal: controller.signal });
+      await received.promise;
+      const reason = new Error("leaving local server");
+      controller.abort(reason);
+      await expect(request).rejects.toBe(reason);
+      await disconnected.promise;
+    } finally {
+      server.closeAllConnections();
+      server.close();
+      await rm(path, { force: true });
+    }
+  });
+
   it("dials a unix socket and sends Host localhost", async () => {
     const path = join(tmpdir(), `diwan-socket-${String(process.pid)}.sock`);
     await rm(path, { force: true });

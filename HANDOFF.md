@@ -175,3 +175,15 @@ At 56c6d49 Sonar found zero open new-code issues and measured 70.0% overall, 70.
 Sonar run 46021107141 failed to submit the 8.2 MB baseline report to /api/ce/submit. The scanner hit its 60-second socket timeout before the head could be analysed. Both scanner calls now allow 180 seconds for the socket and response. The quality gate and its thresholds are unchanged.
 
 The ARM64 CI AppImage failed before launch on libz.so, while x64 failed on libfuse.so.2. Both originate in electron-builder's default legacy launcher. Switched to the pinned builder's static toolset 1.0.3, verified the bundle against its built-in SHA-256, and inspected the ARM64 and x64 runtimes as static PIE ELF files. Removed the extra FUSE 2 packages from the guest recipes and corrected the install guide. No existing VM package installation is required to test this change.
+
+The runner enrollment regressions cover an already enrolled home belonging to a different node, a read failure on stdin, invalid enrollment input and preserving an unenrolled home. The watcher regression verifies cancellation while waiting for a registered runner whose URL belongs to a different node. Both passed under the race detector and targeted Go lint passed.
+
+A runner CLI lifecycle test now enrolls a disposable file-backed home against a loopback fixture, starts its daemon, verifies the expected channel request and cleanly cancels. It passed under the race detector. Native Windows coverage now includes the CLI and its standard-user registration preflight. The Windows test binary cross-compiled. Cross-platform Go lint also identified G204 at the existing Windows scheduler launch: the executable is resolved from windows.GetSystemDirectory and the script is fixed. That diagnostic remains open, without a suppression. Fixed the Sonar vendor exclusion to include the tracked desktop vendor source named in the last LCOV import warning.
+
+Native Node tests check resolution of the Go build tool through absent entries, directories and a usable executable, plus the macOS ARM64, Linux ARM64 and Linux x64 guest recipes. The four tests passed, including bash syntax checks for the POSIX warm-cache and desktop test scripts.
+
+The renderer now keeps the Offline state and its live subscription when the initial streamStatus IPC call rejects. Four subscription tests cover late, superseded, rejected and unmounted replies. The tests, ESLint and desktop typecheck passed locally.
+
+The socket Fetch test now verifies a HEAD response has metadata and no body, then aborts a request after the server receives it and observes the peer disconnect. All six socket tests, desktop typecheck, formatting and ESLint passed.
+
+Run 46020452909 passed Windows tests and collected Go and all workspace coverage, then timed out submitting the report. It produced no new coverage measurement. Scanner uploads now have a 180-second budget for socket inactivity and server response. #136 independently reproduced the same 60-second timeout. Actionlint passed.
