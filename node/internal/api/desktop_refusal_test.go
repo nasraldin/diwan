@@ -87,3 +87,23 @@ func TestDesktopSignInEndpointsShareRetryAfter(t *testing.T) {
 	n.clock.Advance(time.Minute)
 	client.request(t, "POST", "/v1/auth/refresh", "invalid", 400)
 }
+
+func TestUnconfiguredDesktopServicesReturnNotFound(t *testing.T) {
+	n := newNode(t, func(o *Options) {
+		o.Services.Owner = nil
+		o.Services.Workspaces = nil
+		o.Services.Usage = nil
+		o.Services.Events = nil
+		o.Services.Runs = nil
+		o.Services.Devices = nil
+	})
+	client := desktopClient{base: n.url, token: n.signUpOwner(t).GetTokens().GetAccessToken()}
+	for _, route := range []string{"GET /v1/owner", "PATCH /v1/owner", "GET /v1/workspaces", "POST /v1/workspaces", "GET /v1/usage", "GET /v1/events", "GET /v1/events/stream", "GET /v1/devices", "POST /v1/devices/absent/confirm", "GET /v1/runs", "GET /v1/runs/absent", "GET /v1/runs/absent/events", "POST /v1/runs"} {
+		t.Run(route, func(t *testing.T) {
+			method, path, _ := strings.Cut(route, " ")
+			if got := client.request(t, method, path, nil, http.StatusNotFound).code(); got != CodeNotFound {
+				t.Fatalf("expected not-found response, got %s", got)
+			}
+		})
+	}
+}
