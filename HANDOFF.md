@@ -33,8 +33,25 @@ The current setup and compatibility details are in
   with the race detector in isolation. The Go API and runner packages also passed on focused
   reruns.
 
+## Pre-PR verification
+
+- A clean checkout used Node 26.13.0 from `.nvmrc`. The ICU fixture was regenerated for its
+  CLDR version, and WebSocket event-stream test clients offer the same `studio` subprotocol
+  as the desktop client. The server suite passed all 412 tests after those corrections.
+- The serial workspace run passed all 53 build, lint, type-check and test tasks. All 30 desktop
+  end-to-end tests passed in host mode. Tart timed out booting the macOS guest in 180 seconds.
+- All Go race tests passed with Go package concurrency set to one. The aggregate
+  `pnpm verify` stopped at `govulncheck` for GO-2026-6974 in OpenTelemetry 1.45.0. An
+  independent run on `origin/main` reported the same advisory. The existing dependency
+  updates are tracked in [#95](https://github.com/nasraldin/diwan/pull/95) and
+  [#96](https://github.com/nasraldin/diwan/pull/96).
+- Schema checks passed when run separately. Formatting, governance, Mermaid, tooling, CI
+  change detection, Semgrep, and the production pnpm audit passed.
+
 ## Before review
 
-A clean aggregate verification, desktop VM run, CI and SonarQube evidence are pending.
-Any signed release profile must match the new identifier and its configured passkey domain.
-The current hosted repository and tracker URLs still identify the existing records.
+The configured SonarQube server runs Community Build and rejected the branch analysis.
+Its scanner requires branch support in Developer Edition or above. The Sonar workflow runs
+on main pushes and pull requests, so a feature-branch push does not start an alternate scan.
+A clean Sonar branch analysis remains required before opening the PR. A signed release profile
+also needs to match the new bundle identifier and its configured passkey domain.

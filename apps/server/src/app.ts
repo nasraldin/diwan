@@ -122,7 +122,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   });
 
   await app.register(websocket, {
-    // The stream answers the subprotocol `moca`, never the token-bearing `studio.bearer.*`.
+    // The stream answers the subprotocol `studio`, never the token-bearing `studio.bearer.*`.
     // Runner channel frames carry batches of run events (RUNNER_FRAME_MAX_BYTES, 1 MiB); owner
     // clients never send anything large on the event stream.
     options: { maxPayload: RUNNER_FRAME_MAX_BYTES, handleProtocols: selectStreamProtocol },

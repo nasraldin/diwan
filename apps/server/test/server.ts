@@ -76,7 +76,7 @@ export interface StreamClientOptions {
 
 /** The subprotocols a client offers to authenticate the stream without an Authorization header. */
 export const bearerProtocols = (accessToken: string): string[] => [
-  "moca",
+  "studio",
   `studio.bearer.${accessToken}`,
 ];
 

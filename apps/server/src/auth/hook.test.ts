@@ -133,7 +133,7 @@ describe("the event stream", () => {
       protocols: bearerProtocols(tokens.accessToken),
     });
     await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
-    expect(client.socket.protocol).toBe("moca");
+    expect(client.socket.protocol).toBe("studio");
     await client.close();
   });
 
