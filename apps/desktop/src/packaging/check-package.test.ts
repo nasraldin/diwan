@@ -57,11 +57,11 @@ it.each([
 it("rejects a directory in place of the packaged node executable", async () => {
   const resources = await mkdtemp(join(inject("testRoot"), "package-no-binary-"));
   await mkdir(join(resources, "appnode"));
-  expect(() =>
+  expect(() => {
     checkPackagedApp({
       electronPlatformName: "linux",
       appOutDir: resources,
       packager: { getResourcesDir: (dir: string) => dir },
-    }),
-  ).toThrow("missing appnode");
+    });
+  }).toThrow("missing appnode");
 });
