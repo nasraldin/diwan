@@ -3,9 +3,12 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,6 +16,7 @@ import (
 	"sync"
 	"testing"
 	"testing/iotest"
+	"time"
 
 	"node/internal/runner/home"
 	"node/internal/runner/keystore"
@@ -143,5 +147,56 @@ func TestDesktopRunnerStartRequiresAnEnrollmentAndKeepsTheServicePath(t *testing
 	err = runnerStart(t.Context(), []string{"--local-node", "--home", dir}, io.Discard)
 	if !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("missing desktop configuration was not reported")
+	}
+}
+
+func TestDesktopEnrollmentKeepsOtherNodesAndUnenrolledHomesIntact(t *testing.T) {
+	_, enrolled, server := installedRunnerFixture(t)
+	cfg := service.Config{}
+	err := enrollDesktopRunner(t.Context(), enrolled, cfg, server+"/other", iotest.ErrReader(iotest.ErrTimeout))
+	if err == nil || !strings.Contains(err.Error(), "another node") {
+		t.Fatal("enrollment did not preserve another node's runner")
+	}
+	fresh, err := home.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := enrollDesktopRunner(t.Context(), fresh, cfg, server, iotest.ErrReader(iotest.ErrTimeout)); !errors.Is(err, iotest.ErrTimeout) {
+		t.Fatal("stdin failure was lost")
+	}
+	err = enrollDesktopRunner(t.Context(), fresh, cfg, server, strings.NewReader("invalid"))
+	if err == nil || !strings.Contains(err.Error(), "enrolment token") {
+		t.Fatal("invalid enrollment input was accepted")
+	}
+	if machine, err := fresh.ReadMachine(); err != nil || machine != nil {
+		t.Fatal("failed enrollment changed the runner home")
+	}
+}
+
+func TestDesktopWatcherStopsWhileWaitingForARegisteredRunner(t *testing.T) {
+	in, folder, _ := installedRunnerFixture(t)
+	if err := registerDesktopRunner(t.Context(), in.Paths, folder.Root); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	r, w := io.Pipe()
+	defer func() { _ = r.Close() }()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		defer func() { _ = w.Close() }()
+		watchDesktopRunner(ctx, service.Config{Data: in.Paths.Data, Listen: "127.0.0.1:4311"}, slog.New(slog.NewTextHandler(w, nil)))
+	}()
+	buf := make([]byte, 1024)
+	n, err := r.Read(buf)
+	cancel()
+	if err != nil || !bytes.Contains(buf[:n], []byte("runner home does not contain this node's enrollment")) {
+		t.Fatal("wrong-node registration was not diagnosed")
+	}
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("runner watcher did not stop on cancellation")
 	}
 }
