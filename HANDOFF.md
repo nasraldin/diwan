@@ -97,3 +97,11 @@ The next x64 run submitted the form and reported a runner refusal. A native prob
 With the worktree fix, the x64 checkout contained the worktree files. The next start failure reproduced in the outbox: Windows returned `EPERM` from directory fsync. The TypeScript runner now follows the Go runner's Windows behavior, including syncing file data. The native outbox probe wrote, closed, reopened and replayed an event. Runner lint and all 11 outbox tests passed locally. Desktop lint and type checking also passed after the test helper formatting fix.
 
 Windows ARM64 passed 30 of 32 desktop tests after the outbox fix. Starting a run, pausing and resuming, reconnecting and controlling it after Electron quits all passed. Windows display scaling put the fixture below the 1200px sidebar breakpoint and two screenshot cases could not find their expanded controls. The Windows fixture now retains its wide CSS viewport while fitting the physical work area. The x64 guest automatically rebooted during its prior test and returned on build 26300.10075.
+
+The HTTP review regressions passed together under the race detector on 27 November:
+`TestLockedSessionSignsOutOverHTTP`, `TestHTTPAuthBackendFailure` and
+`TestHTTPRunEventPages`. Run timelines now enforce the existing cursor and page-size
+contract and distinguish an empty timeline from a missing run. The public Session
+schema omits the internal revocation timestamp. The sign-out test checks the
+returned device and refusal of the revoked token. Full verification and the
+Sonar Quality Gate remain open.

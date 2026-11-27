@@ -62,9 +62,8 @@ func (h *contract) authorise(w http.ResponseWriter, r *http.Request, access auth
 	if token != "" {
 		var err error
 		c.Session, c.UserID, err = h.authn.Authenticate(r.Context(), token)
-		if err != nil || c.Session == nil {
-			w.Header().Set(authenticateHeader, "Bearer")
-			writeProblem(w, http.StatusUnauthorized, CodeUnauthorized)
+		if err != nil {
+			h.fail(w, r, err)
 			return nil, false
 		}
 	}
