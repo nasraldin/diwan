@@ -114,8 +114,11 @@ jobs:
       - name: Collect Go coverage
         working-directory: node
         run: |
-          go run ./_tools/preparetemporal
-          go test -timeout 30m -coverprofile=../node-coverage.out ./...
+          mkdir -p "$RUNNER_TEMP/temporal-tool-coverage"
+          go build -cover -o "$RUNNER_TEMP/preparetemporal" ./_tools/preparetemporal
+          GOCOVERDIR="$RUNNER_TEMP/temporal-tool-coverage" "$RUNNER_TEMP/preparetemporal"
+          go tool covdata textfmt -i="$RUNNER_TEMP/temporal-tool-coverage" -o=../temporal-tool-coverage.out
+          go test -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
 
       - name: Set up the desktop test runtime
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -129,6 +132,7 @@ jobs:
       - name: Collect desktop coverage
         run: |
           pnpm install --frozen-lockfile
+          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ > tools.lcov
           pnpm turbo run build --filter=@diwan/desktop...
           pnpm --filter @diwan/desktop exec vitest run --coverage --coverage.reporter=lcov
           sed -i 's|^SF:src/|SF:apps/desktop/src/|' apps/desktop/coverage/lcov.info
@@ -149,8 +153,8 @@ jobs:
           args: >-
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=node-coverage.out
-            -Dsonar.javascript.lcov.reportPaths=apps/desktop/coverage/lcov.info
+            -Dsonar.go.coverage.reportPaths=node-coverage.out,temporal-tool-coverage.out
+            -Dsonar.javascript.lcov.reportPaths=apps/desktop/coverage/lcov.info,tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 
