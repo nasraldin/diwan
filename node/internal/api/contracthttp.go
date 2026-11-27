@@ -1,7 +1,6 @@
 package api
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -48,7 +47,7 @@ func setupRequired(a *AuthServer, remote string) bool {
 func (a *AuthServer) desktopStatus(w http.ResponseWriter, r *http.Request, log *slog.Logger) {
 	var exists bool
 	if err := a.Auth.DB.QueryRow(r.Context(), `SELECT EXISTS (SELECT 1 FROM owner)`).Scan(&exists); err != nil {
-		writeRefusal(w, log, err)
+		writeRefusal(w, r, log, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{
@@ -102,7 +101,7 @@ func (a *AuthServer) desktopCreate(w http.ResponseWriter, r *http.Request, log *
 		Credential:   credentialOf(body.Credential),
 	})
 	if err != nil {
-		writeRefusal(w, log, err)
+		writeRefusal(w, r, log, err)
 		return
 	}
 	writeSignIn(w, r, log, a.Auth, signed, signed.RecoveryCodes)
@@ -122,7 +121,7 @@ func (a *AuthServer) desktopRecover(w http.ResponseWriter, r *http.Request, log 
 		Credential: credentialOf(body.Credential),
 	})
 	if err != nil {
-		writeRefusal(w, log, err)
+		writeRefusal(w, r, log, err)
 		return
 	}
 	writeSignIn(w, r, log, a.Auth, signed, nil)
@@ -168,7 +167,7 @@ type signInBody struct {
 func writeSignIn(w http.ResponseWriter, r *http.Request, log *slog.Logger, svc *auth.Service, signed *auth.SignedIn, codes []string) {
 	body, err := signInParts(r, svc, signed, codes)
 	if err != nil {
-		writeRefusal(w, log, err)
+		writeRefusal(w, r, log, err)
 		return
 	}
 	status := http.StatusOK
@@ -193,7 +192,7 @@ func signInParts(r *http.Request, svc *auth.Service, signed *auth.SignedIn, code
 			return signInBody{}, err
 		}
 	}
-	raw, err := marshalParts(owner.Message(), domainDevice(signed.Device), session(signed.Session), tokens(signed.Tokens))
+	raw, err := messagesOf([]proto.Message{owner.Message(), domainDevice(signed.Device), session(signed.Session), tokens(signed.Tokens)})
 	if err != nil {
 		return signInBody{}, err
 	}
@@ -210,23 +209,11 @@ func signInParts(r *http.Request, svc *auth.Service, signed *auth.SignedIn, code
 	return body, nil
 }
 
-func marshalParts(messages ...proto.Message) ([]json.RawMessage, error) {
-	out := make([]json.RawMessage, len(messages))
-	for i, message := range messages {
-		raw, err := schema.MarshalJSON(message)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = raw
-	}
-	return out, nil
-}
-
-func writeRefusal(w http.ResponseWriter, log *slog.Logger, err error) {
+func writeRefusal(w http.ResponseWriter, r *http.Request, log *slog.Logger, err error) {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
-	problem := toProblem(context.Background(), log, time.Now, "desktop", err)
+	problem := toProblem(r.Context(), log, time.Now, r.URL.Path, err)
 	body := ApiErrorOf(problem)
 	if body == nil {
 		writeProblem(w, httpStatusOf(connect.CodeOf(problem)), CodeInternal)
