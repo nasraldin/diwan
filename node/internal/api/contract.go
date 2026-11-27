@@ -152,11 +152,7 @@ func (h *contract) passkeySignInOptions(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	res, err := h.auth.GetPasskeySignInOptions(h.public(r), &authv1.GetPasskeySignInOptionsRequest{})
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusOK, res.GetChallenge())
+	h.writeMessage(w, r, http.StatusOK, res.GetChallenge(), err)
 }
 
 func (h *contract) signInPasskey(w http.ResponseWriter, r *http.Request) {
@@ -204,7 +200,7 @@ func (h *contract) refresh(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
-	h.writeMessage(w, r, http.StatusOK, tokens(*pair))
+	h.writeMessage(w, r, http.StatusOK, tokens(*pair), nil)
 }
 
 func (h *contract) signOut(w http.ResponseWriter, r *http.Request) {
@@ -217,7 +213,7 @@ func (h *contract) signOut(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
-	h.writeMessage(w, r, http.StatusOK, session(c.Session))
+	h.writeMessage(w, r, http.StatusOK, session(c.Session), nil)
 }
 
 func (h *contract) passkeyRegistrationOptions(w http.ResponseWriter, r *http.Request) {
@@ -226,11 +222,7 @@ func (h *contract) passkeyRegistrationOptions(w http.ResponseWriter, r *http.Req
 		return
 	}
 	res, err := h.auth.GetPasskeyRegistrationOptions(ctx, &authv1.GetPasskeyRegistrationOptionsRequest{})
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusOK, res.GetChallenge())
+	h.writeMessage(w, r, http.StatusOK, res.GetChallenge(), err)
 }
 
 func (h *contract) addPasskey(w http.ResponseWriter, r *http.Request) {
@@ -243,11 +235,7 @@ func (h *contract) addPasskey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, err := h.auth.AddPasskey(ctx, &req)
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusCreated, res.GetPasskey())
+	h.writeMessage(w, r, http.StatusCreated, res.GetPasskey(), err)
 }
 
 func (h *contract) regenerateRecoveryCodes(w http.ResponseWriter, r *http.Request) {
@@ -280,11 +268,7 @@ func (h *contract) getOwner(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, err := h.owner.GetOwner(ctx, &ownerv1.GetOwnerRequest{})
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusOK, res.GetOwner())
+	h.writeMessage(w, r, http.StatusOK, res.GetOwner(), err)
 }
 
 func (h *contract) updateOwner(w http.ResponseWriter, r *http.Request) {
@@ -297,11 +281,7 @@ func (h *contract) updateOwner(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, err := h.owner.UpdateOwner(ctx, &req)
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusOK, res.GetOwner())
+	h.writeMessage(w, r, http.StatusOK, res.GetOwner(), err)
 }
 
 func (h *contract) listWorkspaces(w http.ResponseWriter, r *http.Request) {
@@ -310,11 +290,7 @@ func (h *contract) listWorkspaces(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, err := h.spaces.ListWorkspaces(ctx, &workspacesv1.ListWorkspacesRequest{})
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusOK, res)
+	h.writeMessage(w, r, http.StatusOK, res, err)
 }
 
 func (h *contract) createWorkspace(w http.ResponseWriter, r *http.Request) {
@@ -327,11 +303,7 @@ func (h *contract) createWorkspace(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, err := h.spaces.CreateWorkspace(ctx, &req)
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusCreated, res.GetWorkspace())
+	h.writeMessage(w, r, http.StatusCreated, res.GetWorkspace(), err)
 }
 
 func (h *contract) getUsage(w http.ResponseWriter, r *http.Request) {
@@ -345,11 +317,7 @@ func (h *contract) getUsage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, err := h.usage.GetUsage(ctx, &usagev1.GetUsageRequest{})
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusOK, res.GetSummary())
+	h.writeMessage(w, r, http.StatusOK, res.GetSummary(), err)
 }
 
 func (h *contract) listEvents(w http.ResponseWriter, r *http.Request) {
@@ -364,11 +332,7 @@ func (h *contract) listEvents(w http.ResponseWriter, r *http.Request) {
 	}
 	size := int32(limit)
 	res, err := h.events.ListEvents(ctx, &eventsv1.ListEventsRequest{After: after, Limit: &size})
-	if err != nil {
-		h.fail(w, r, err)
-		return
-	}
-	h.writeMessage(w, r, http.StatusOK, res)
+	h.writeMessage(w, r, http.StatusOK, res, err)
 }
 
 func (h *contract) listDevices(w http.ResponseWriter, r *http.Request) {
@@ -425,7 +389,7 @@ func (h *contract) deviceChange(w http.ResponseWriter, r *http.Request, revoke b
 		h.fail(w, r, err)
 		return
 	}
-	h.writeMessage(w, r, http.StatusOK, domainDevice(device))
+	h.writeMessage(w, r, http.StatusOK, domainDevice(device), nil)
 }
 
 func (h *contract) listRuns(w http.ResponseWriter, r *http.Request) {
@@ -461,7 +425,7 @@ func (h *contract) getRun(w http.ResponseWriter, r *http.Request) {
 	}
 	record := h.findRun(w, r, ctx)
 	if record != nil {
-		h.writeMessage(w, r, http.StatusOK, record.Run)
+		h.writeMessage(w, r, http.StatusOK, record.Run, nil)
 	}
 }
 
@@ -555,5 +519,5 @@ func (h *contract) runCommand(w http.ResponseWriter, r *http.Request, status int
 		h.fail(w, r, err)
 		return
 	}
-	h.writeMessage(w, r, status, record.Run)
+	h.writeMessage(w, r, status, record.Run, nil)
 }

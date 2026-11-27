@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
-import type { Server } from "node:http";
+import type { IncomingMessage, Server } from "node:http";
+import type { Duplex } from "node:stream";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rm } from "node:fs/promises";
@@ -15,6 +16,16 @@ async function listen(path: string, server: Server): Promise<void> {
   await new Promise<void>((resolve) => {
     server.listen(path, resolve);
   });
+}
+
+function acceptUpgrade(request: IncomingMessage, stream: Duplex): void {
+  const key = request.headers["sec-websocket-key"];
+  const accept = createHash("sha1")
+    .update(`${String(key)}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
+    .digest("base64");
+  stream.write(
+    `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\nSec-WebSocket-Protocol: diwan\r\n\r\n`,
+  );
 }
 
 describe.skipIf(!onUnix)("socketFetch", () => {
@@ -78,19 +89,82 @@ describe.skipIf(!onUnix)("socketFetch", () => {
 });
 
 describe.skipIf(!onUnix)("localWebSocket", () => {
+  it("delivers extended-length messages intact and reports the server close code", async () => {
+    const path = join(tmpdir(), `diwan-ws-length-${String(process.pid)}.sock`);
+    const server = createServer();
+    const messages = ["a".repeat(400), "b".repeat(66000)];
+    server.on("upgrade", (request, stream) => {
+      acceptUpgrade(request, stream);
+      for (const message of messages) {
+        const payload = Buffer.from(message);
+        const header = Buffer.alloc(payload.length > 65535 ? 10 : 4);
+        header[0] = 0x81;
+        if (header.length === 10) {
+          header[1] = 127;
+          header.writeBigUInt64BE(BigInt(payload.length), 2);
+        } else {
+          header[1] = 126;
+          header.writeUInt16BE(payload.length, 2);
+        }
+        stream.write(header);
+        stream.write(payload);
+      }
+      stream.end(Buffer.from([0x88, 2, 0x11, 0x31])); // 4401, session ended.
+    });
+    await listen(path, server);
+    try {
+      const Socket = localWebSocket(path);
+      const socket = new Socket("ws://localhost/v1/events/stream", "diwan");
+      const received: string[] = [];
+      socket.addEventListener("message", (event) => received.push(String(event.data)));
+      const code = await new Promise<number>((resolve) => {
+        socket.addEventListener(
+          "close",
+          (event) => {
+            resolve(event.code);
+          },
+          { once: true },
+        );
+      });
+      expect(code).toBe(4401);
+      expect(received).toEqual(messages);
+      socket.close();
+    } finally {
+      server.close();
+      await rm(path, { force: true });
+    }
+  });
+
+  it("reports an unsuccessful upgrade as an abnormal close", async () => {
+    const path = join(tmpdir(), `diwan-ws-refused-${String(process.pid)}.sock`);
+    const server = createServer();
+    server.on("upgrade", (_request, stream) => stream.end("HTTP/1.1 401 Unauthorized\r\n\r\n"));
+    await listen(path, server);
+    try {
+      const Socket = localWebSocket(path);
+      const socket = new Socket("ws://localhost/v1/events/stream");
+      const code = await new Promise<number>((resolve) => {
+        socket.addEventListener(
+          "close",
+          (event) => {
+            resolve(event.code);
+          },
+          { once: true },
+        );
+      });
+      expect(code).toBe(1006);
+    } finally {
+      server.close();
+      await rm(path, { force: true });
+    }
+  });
   it("receives a text frame and answers a ping", async () => {
     const path = join(tmpdir(), `diwan-ws-${String(process.pid)}.sock`);
     await rm(path, { force: true });
     const server = createServer();
     const pongs: Buffer[] = [];
     server.on("upgrade", (req, socket) => {
-      const key = req.headers["sec-websocket-key"];
-      const accept = createHash("sha1")
-        .update(`${String(key)}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
-        .digest("base64");
-      socket.write(
-        `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\nSec-WebSocket-Protocol: diwan\r\n\r\n`,
-      );
+      acceptUpgrade(req, socket);
       const text = Buffer.from('{"kind":"caught_up","lastSeq":1}');
       socket.write(Buffer.concat([Buffer.from([0x81, text.length]), text]));
       socket.write(Buffer.from([0x89, 2, 0x01, 0x02]));
