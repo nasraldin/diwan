@@ -161,3 +161,5 @@ Run 46020452909 passed Windows tests and collected Go and all workspace coverage
 The Linux workers share a 10 GiB guest. In run 46023860351 the JS analyzer lost its bridge after reporting an 8 GiB heap, and a concurrent verify job lost govulncheck to a kill signal. Bound the scanner JS and JVM heaps on both baseline and head analyses and the Go runtime in verify. Coverage scope and gate criteria are unchanged. Confirm on CI.
 
 The runner channel inventory regressions cover missing lists, invalid items following a valid item, and preservation of adapter identity and version. Its focused wire decoder tests passed with 100% Go statement coverage for wire_tools.go.
+
+The full runner/channel suite passed with both runner inventory decoders at 100% Go statement coverage. The packaged output check now exercises a directory incorrectly installed as the node executable and uses the normalized POSIX basename for archive and native paths. Seven package checks passed locally.
