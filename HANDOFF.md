@@ -155,3 +155,5 @@ Native Node tests check resolution of the Go build tool through absent entries, 
 The renderer now keeps the Offline state and its live subscription when the initial streamStatus IPC call rejects. Four subscription tests cover late, superseded, rejected and unmounted replies. The tests, ESLint and desktop typecheck passed locally.
 
 The socket Fetch test now verifies a HEAD response has metadata and no body, then aborts a request after the server receives it and observes the peer disconnect. All six socket tests, desktop typecheck, formatting and ESLint passed.
+
+Run 46020452909 passed Windows tests and collected Go and all workspace coverage, then timed out submitting the report. It produced no new coverage measurement. Scanner uploads now have a 180-second budget for socket inactivity and server response. #136 independently reproduced the same 60-second timeout. Actionlint passed.

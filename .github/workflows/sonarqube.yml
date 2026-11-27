@@ -123,6 +123,8 @@ jobs:
         with:
           projectBaseDir: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
           args: >-
+            -Dsonar.scanner.socketTimeout=180
+            -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key }}
             -Dsonar.projectVersion=${{ steps.pr.outputs.base }}
             -Dsonar.scm.revision=${{ steps.pr.outputs.base }}
@@ -189,6 +191,8 @@ jobs:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         with:
           args: >-
+            -Dsonar.scanner.socketTimeout=180
+            -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
             -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out
