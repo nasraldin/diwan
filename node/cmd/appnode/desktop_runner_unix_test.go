@@ -3,10 +3,15 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
+	"strings"
 	"sync"
 	"testing"
+	"testing/iotest"
 
+	"node/internal/runner/home"
+	"node/internal/runner/keystore"
 	"node/internal/supervisor/service"
 )
 
@@ -44,5 +49,61 @@ func TestDesktopRunnerRegistrationIsExclusiveAndRepeatable(t *testing.T) {
 	files, err := os.ReadDir(paths.Data)
 	if err != nil || len(files) != 1 {
 		t.Fatal("registration left a temporary enrollment behind")
+	}
+}
+
+func TestDesktopAttachReusesOnlyTheInstalledNodeAndHome(t *testing.T) {
+	t.Setenv("APPNODE_ROOT", t.TempDir())
+	in, err := service.Here()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range []string{in.Paths.Program, in.Paths.Data} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg := service.Config{Data: in.Paths.Data, Listen: "127.0.0.1:4310"}
+	raw, err := json.Marshal(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(in.Paths.ConfigFile(), raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	folder, err := home.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := "http://" + cfg.Listen
+	machine := home.Machine{Version: 1, Name: "Fixture runner", ServerURL: server, RunnerID: "00000000-0000-4000-8000-000000000001", KeyStore: keystore.File, KeyID: "fixture", EnrolledAt: "2026-11-27T00:00:00Z"}
+	if err := folder.WriteMachine(machine); err != nil {
+		t.Fatal(err)
+	}
+	attach := func(dir, server string) error {
+		return attachRunner(t.Context(), []string{"--home", dir, "--server", server}, iotest.ErrReader(iotest.ErrTimeout))
+	}
+	if err := attach(folder.Root, "http://127.0.0.1:4311"); err == nil || !strings.Contains(err.Error(), "address changed") {
+		t.Fatal("stale node address accepted")
+	}
+	err = attach(folder.Root, server)
+	if os.Geteuid() == 0 {
+		if err == nil {
+			t.Fatal("privileged runner accepted")
+		}
+		return
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := attach(folder.Root, server); err != nil {
+		t.Fatal(err)
+	}
+	if err := attach(t.TempDir(), server); err == nil || !strings.Contains(err.Error(), "different home") {
+		t.Fatal("registration replaced")
+	}
+	registered, err := readRunnerHome(in.Paths.Data)
+	if err != nil || string(registered) != folder.Root {
+		t.Fatal("runner home did not survive reattachment")
 	}
 }
