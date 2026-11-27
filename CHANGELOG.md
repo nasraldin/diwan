@@ -17,6 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- When you switch from the local node to another server, the desktop checks the owner on the selected server ([#131](https://github.com/nasraldin/diwan/pull/131)).
 - The macOS node preserves both authentication keys and stops with [recovery instructions](docs/platform/node-key-recovery.md) if its legacy file conflicts with Keychain ([#131](https://github.com/nasraldin/diwan/pull/131)).
 
 - On this Mac the app installs or finds the node and leaves it running when you quit, so a run in progress and the API keep going. You can connect this machine from Start a run and choose a home folder for its runner. The dialog scrolls in short windows. Existing nodes can adopt desktop passkey settings, and Windows can request administrator approval for local node setup. The app no longer carries its own database, workflow engine or Node.js ([#131](https://github.com/nasraldin/diwan/pull/131)).

@@ -5,7 +5,14 @@ import type { ConnectionState } from "./api-shapes.js";
 import { Connections, type EmbeddedPlane } from "./connection.js";
 import type { Connection, Preferences } from "./preferences-schema.js";
 
-function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) {
+function setup(
+  options: {
+    saved?: Connection | null;
+    signedIn?: boolean;
+    localFetch?: typeof fetch;
+    remoteFetch?: typeof fetch;
+  } = {},
+) {
   let saved: Connection | null = options.saved ?? null;
   const log: string[] = [];
   const urls: (string | null)[] = [];
@@ -24,7 +31,7 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
       return Promise.resolve();
     },
     serverUrl: () => embeddedUrl,
-    socketFetch: () => undefined,
+    socketFetch: () => options.localFetch,
     setupCode: () => ({ code: "ABCD-EFGH-JKMN" }),
   };
   const connections = new Connections({
@@ -43,6 +50,7 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
       },
     },
     embedded,
+    ...(options.remoteFetch ? { server: { fetch: options.remoteFetch } } : {}),
     onServerUrl: (url, place) => {
       urls.push(url);
       places.push(place);
@@ -72,6 +80,22 @@ function setup(options: { saved?: Connection | null; signedIn?: boolean } = {}) 
 }
 
 describe("Connections (first run A2)", () => {
+  it("checks owner status on the selected server while the local node stays available", async () => {
+    const local = { ownerExists: false, setupCodeRequired: false };
+    const remote = { ownerExists: true, setupCodeRequired: false };
+    const { connections } = setup({
+      saved: { kind: "this_mac" },
+      localFetch: () => Promise.resolve(Response.json(local)),
+      remoteFetch: () => Promise.resolve(Response.json(remote)),
+    });
+    await connections.start();
+    expect(await connections.authStatus()).toEqual(local);
+    await connections.useServer("https://owned.example");
+    expect(await connections.authStatus()).toEqual(remote);
+    await connections.reset();
+    expect(await connections.authStatus()).toBeNull();
+  });
+
   it("starts nothing until the owner picks where Diwan runs", async () => {
     const { connections, log, urls } = setup();
     await connections.start();

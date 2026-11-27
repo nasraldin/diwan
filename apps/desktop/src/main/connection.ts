@@ -111,7 +111,8 @@ export class Connections {
     const url = this.apiUrl();
     if (url === null) return null;
     try {
-      const overSocket = this.options.embedded.socketFetch();
+      const overSocket =
+        this.current?.kind === "this_mac" ? this.options.embedded.socketFetch() : undefined;
       const server =
         overSocket === undefined
           ? this.options.server
