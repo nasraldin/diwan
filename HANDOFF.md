@@ -140,3 +140,5 @@ Updated the draft to the current desktop-node base so GitHub can run its own mer
 The isolated merge-base scan reached report upload and received HTTP 524. The release CLI regression suite now exercises retrying the same beta, stable release materialization, missing packages and mixed package versions inside a disposable checkout. Both CLI cases passed. The local Node coverage report recorded 64/71 lines of prepare.mjs, 31/34 of notes.mjs and 141/141 of version.mjs.
 
 The Sonar gate on fa12ec7 passed with zero new lines and zero new conditions to cover. The existing wildcard for release output also excluded the release source directory. Narrowed it to the desktop packaging output and classified JavaScript tool tests as tests so the next scan measures the shipped scripts.
+
+The release workflow checks the exact beta SHA's main push Sonar run and its scanner step. Linux first-run E2E now launches the built AppImage on ARM64, Ubuntu x64 and Fedora x64. Both edited workflows passed actionlint. Native CI and the publication-blocking rehearsal still need evidence.

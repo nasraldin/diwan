@@ -67,7 +67,7 @@ jobs:
       github.repository == vars.RELEASE_REPOSITORY &&
       (github.event_name == 'workflow_dispatch' || needs.checks.result == 'success')
     runs-on: ci-proxmox-linux
-    timeout-minutes: 10
+    timeout-minutes: 70
     permissions:
       actions: read
       contents: write
@@ -76,6 +76,30 @@ jobs:
       source: ${{ steps.version.outputs.source || format('v{0}', steps.version.outputs.version) }}
       channel: ${{ steps.version.outputs.channel }}
     steps:
+      - name: Require the Sonar quality gate for the beta source
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          api() {
+            printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN" |
+              curl --fail --silent --show-error --config - "$GITHUB_API_URL/repos/$GH_REPO/actions/$1"
+          }
+          run_id=$(api "workflows/sonarqube.yml/runs?branch=main&event=push&head_sha=$SOURCE_SHA" |
+            jq -er '.workflow_runs[0].id')
+          while true; do
+            run=$(api "runs/$run_id")
+            if [ "$(jq -r '.status' <<< "$run")" = completed ]; then
+              jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .conclusion == "success"' <<< "$run"
+              break
+            fi
+            sleep 15
+          done
+          api "runs/$run_id/jobs?per_page=100" |
+            jq -e 'any(.jobs[]; .name == "sonarqube" and .conclusion == "success" and any(.steps[]; .name == "SonarQube Scan" and .conclusion == "success"))'
+
       - name: Require successful main CI before stable promotion
         if: github.event_name == 'workflow_dispatch' && inputs.tag == ''
         env:

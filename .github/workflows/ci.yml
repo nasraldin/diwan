@@ -336,15 +336,15 @@ jobs:
           - job: desktop e2e (linux)
             labels: [self-hosted, ARM64, linux-desktop]
             artifact: linux
-            package: false
+            arch: arm64
           - job: desktop build and e2e (ubuntu x64)
             labels: [ci-ubuntu-x64]
             artifact: ubuntu-x64
-            package: true
+            arch: x64
           - job: desktop build and e2e (fedora x64)
             labels: [ci-fedora-x64]
             artifact: fedora-x64
-            package: true
+            arch: x64
     runs-on: ${{ matrix.labels }}
     timeout-minutes: 45
     steps:
@@ -369,7 +369,7 @@ jobs:
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          cache: ${{ !matrix.package }}
+          cache: ${{ matrix.arch == 'arm64' }}
 
       - name: Install
         run: pnpm install --frozen-lockfile --prefer-offline
@@ -386,10 +386,15 @@ jobs:
         run: pnpm turbo run build --filter=@diwan/desktop...
 
       - name: Build the native AppImage
-        if: matrix.package && steps.reach.outputs.run == 'true'
+        if: steps.reach.outputs.run == 'true'
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
-          pnpm --filter @diwan/desktop exec electron-builder --config electron-builder.config.mjs --linux AppImage --x64
-          test -s apps/desktop/release/*-linux-x86_64.AppImage
+          pnpm --filter @diwan/desktop exec electron-builder --config electron-builder.config.mjs --linux AppImage "--$ARCH"
+          images=(apps/desktop/release/*.AppImage)
+          test "${#images[@]}" -eq 1
+          test -s "${images[0]}"
+          echo "DIWAN_E2E_APPIMAGE=$(realpath "${images[0]}")" >> "$GITHUB_ENV"
 
       # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
