@@ -71,6 +71,9 @@ jobs:
           echo "$result" | grep -E '^(scope|swift)=' >> "$GITHUB_OUTPUT"
 
   verify:
+    env:
+      GOMEMLIMIT: 1536MiB
+      GOMAXPROCS: "2"
     name: verify
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.

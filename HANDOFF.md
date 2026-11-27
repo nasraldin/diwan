@@ -157,3 +157,5 @@ The renderer now keeps the Offline state and its live subscription when the init
 The socket Fetch test now verifies a HEAD response has metadata and no body, then aborts a request after the server receives it and observes the peer disconnect. All six socket tests, desktop typecheck, formatting and ESLint passed.
 
 Run 46020452909 passed Windows tests and collected Go and all workspace coverage, then timed out submitting the report. It produced no new coverage measurement. Scanner uploads now have a 180-second budget for socket inactivity and server response. #136 independently reproduced the same 60-second timeout. Actionlint passed.
+
+The Linux workers share a 10 GiB guest. In run 46023860351 the JS analyzer lost its bridge after reporting an 8 GiB heap, and a concurrent verify job lost govulncheck to a kill signal. Bound the scanner JS and JVM heaps on both baseline and head analyses and the Go runtime in verify. Coverage scope and gate criteria are unchanged. Confirm on CI.
