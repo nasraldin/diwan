@@ -66,3 +66,5 @@ sonar-scanner \
 If Sonar is not configured yet, say so in the PR and still meet the same bar through `pnpm verify` and the engineering standards (complexity, await-in-loop, encoding, duplication, and the rest).
 
 Owner tip: set a Sonar Quality Gate that fails on new issues and require the `sonarqube` check (once it has reported successfully) under branch protection when `main` is protected ([branch protection](branch-protection.md)). Until then this gate is **advisory for merge** but **mandatory for agents before they open a PR**.
+
+For a same-repository pull request the workflow creates a private project for that PR and its merge base. It analyses the base once, assigns the same Quality Gate as the main project, and compares the PR head with that baseline. The PR check waits for the gate and reports new line and condition coverage. Its token needs permission to create and administer these private projects as well as read the main project's gate.
