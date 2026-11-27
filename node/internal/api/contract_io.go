@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"math"
 	"net/http"
 	"strconv"
 	"time"
@@ -16,7 +15,6 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"node/internal/auth"
-	eventsv1 "node/internal/gen/app/events/v1"
 	"node/internal/schema"
 )
 
@@ -264,22 +262,6 @@ func messagesOf[T proto.Message](list []T) ([]json.RawMessage, error) {
 		raw = append(raw, body)
 	}
 	return raw, nil
-}
-
-func eventQuery(r *http.Request) *eventsv1.ListEventsRequest {
-	after, limit, err := pageQuery(r, 0, defaultEventPage)
-	req := &eventsv1.ListEventsRequest{}
-	if err != nil {
-		return req
-	}
-	if after > 0 {
-		req.After = after
-	}
-	if limit > 0 && limit <= math.MaxInt32 {
-		n := int32(limit)
-		req.Limit = &n
-	}
-	return req
 }
 
 func pageQuery(r *http.Request, afterDefault, limitDefault int64) (int64, int64, error) {

@@ -12,6 +12,7 @@ import (
 
 	"node/internal/auth"
 	authv1 "node/internal/gen/app/auth/v1"
+	eventsv1 "node/internal/gen/app/events/v1"
 	ownerv1 "node/internal/gen/app/owner/v1"
 	usagev1 "node/internal/gen/app/usage/v1"
 	workspacesv1 "node/internal/gen/app/workspaces/v1"
@@ -349,11 +350,13 @@ func (h *contract) listEvents(w http.ResponseWriter, r *http.Request) {
 	if !ok || h.events == nil {
 		return
 	}
-	if _, _, qerr := pageQuery(r, 0, defaultEventPage); qerr != nil {
+	after, limit, err := pageQuery(r, 0, defaultEventPage)
+	if err != nil || after < 0 || limit < 1 || limit > 500 {
 		h.fail(w, r, Problem(connect.CodeInvalidArgument, CodeBadRequest))
 		return
 	}
-	res, err := h.events.ListEvents(ctx, eventQuery(r))
+	size := int32(limit)
+	res, err := h.events.ListEvents(ctx, &eventsv1.ListEventsRequest{After: after, Limit: &size})
 	if err != nil {
 		h.fail(w, r, err)
 		return

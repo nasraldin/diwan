@@ -44,3 +44,14 @@ func TestDesktopRejectsInvalidRequestBodies(t *testing.T) {
 	}
 	client.request(t, "GET", "/v1/events/stream?after=-1", nil, 400)
 }
+
+func TestDesktopEventPageBounds(t *testing.T) {
+	n := newNode(t)
+	client := desktopClient{base: n.url, token: n.signUpOwner(t).GetTokens().GetAccessToken()}
+	for _, query := range []string{"after=-1", "after=invalid", "limit=invalid", "limit=0", "limit=501", "limit=4294967296"} {
+		client.request(t, "GET", "/v1/events?"+query, nil, 400)
+	}
+	for _, query := range []string{"", "after=0&limit=1", "limit=500"} {
+		client.request(t, "GET", "/v1/events?"+query, nil, 200)
+	}
+}

@@ -2,7 +2,7 @@ import { chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, inject, it } from "vitest";
 
 import { LocalNode } from "./local-node.js";
 
@@ -124,4 +124,92 @@ process.exit(1);
     expect(calls).toContain("install");
     expect(calls.split("\n").filter((line) => line.startsWith("status")).length).toBeGreaterThan(1);
   });
+});
+
+describe.skipIf(!onUnix)("reusing an installed node", () => {
+  const healthy = {
+    service: "running",
+    answers: true,
+    desktopVersion: 1,
+    rpId: "localhost",
+    origins: ["https://localhost"],
+    listen: "127.0.0.1:4317",
+    local: "/tmp/existing.sock",
+  };
+  async function installed(status: string, result = JSON.stringify(healthy), exitCode = 0) {
+    const dir = await mkdtemp(join(inject("testRoot"), "installed-"));
+    const binary = join(dir, "appnode");
+    const log = join(dir, "commands");
+    await writeFile(
+      binary,
+      `#!/usr/bin/env node
+const { appendFileSync } = require("node:fs");
+const cmd = process.argv[2];
+appendFileSync(process.env.LOG, cmd + "\\n");
+process.stdout.write(cmd === "status" ? process.env.STATUS : process.env.RESULT);
+if (cmd !== "status") process.exitCode = Number(process.env.EXIT_CODE);
+`,
+      { mode: 0o755 },
+    );
+    const node = new LocalNode({
+      binary,
+      rpId: healthy.rpId,
+      origins: healthy.origins,
+      packaged: true,
+      env: {
+        ...process.env,
+        LOG: log,
+        STATUS: status,
+        RESULT: result,
+        EXIT_CODE: String(exitCode),
+      },
+    });
+    return { node, commands: () => readFile(log, "utf8") };
+  }
+
+  it("shares concurrent starts, accepts status after a CLI warning, and unsubscribes listeners", async () => {
+    const { node, commands } = await installed("startup warning\n" + JSON.stringify(healthy));
+    const phases: string[] = [];
+    const unsubscribe = node.subscribe((status) => phases.push(status.phase));
+    expect(node.socketFetch()).toBeUndefined();
+    await Promise.all([node.start(), node.start()]);
+    expect(await commands()).toBe("status\n");
+    expect(phases).toEqual(["starting", "ready"]);
+    expect(node.socketFetch()).toBeTypeOf("function");
+    unsubscribe();
+    expect((await node.retry()).phase).toBe("ready");
+    expect(phases).toEqual(["starting", "ready"]);
+  });
+
+  it.each([
+    { status: { ...healthy, answers: false, service: "stopped" }, command: "start" },
+    { status: { ...healthy, desktopVersion: 0, listen: "" }, command: "configure-desktop" },
+  ])("uses $command for the installed service", async ({ status, command }) => {
+    const { node, commands } = await installed(JSON.stringify(status));
+    await node.start();
+    expect(await commands()).toBe(`status\n${command}\n`);
+    expect(node.socketPath()).toBe(healthy.local);
+  });
+
+  it("reports incompatible desktop configuration without publishing an endpoint", async () => {
+    const { node, commands } = await installed(
+      JSON.stringify({ ...healthy, rpId: "other.localhost" }),
+      JSON.stringify({ problem: "incompatible relying party" }),
+      1,
+    );
+    await node.start();
+    expect(await commands()).toBe("status\nconfigure-desktop\n");
+    expect(node.status().error?.code).toBe("start_failed");
+    expect(node.serverUrl()).toBeNull();
+  });
+
+  it.each(["", "unavailable", "warning {bad response}"])(
+    "reports an unreadable status response",
+    async (status) => {
+      const { node, commands } = await installed(status);
+      await node.start();
+      expect(await commands()).toBe("status\n");
+      expect(node.status().error?.code).toBe("start_failed");
+    },
+  );
 });
