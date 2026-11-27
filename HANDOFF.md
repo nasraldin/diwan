@@ -106,3 +106,5 @@ The first isolated run failed before analysis because the Go test executable dou
 The native Windows named-pipe suite now collects its own coverage and exercises simultaneous Close, pending Accept and reopen. Accept discards the connection used to wake a closed pipe. The suite cross-compiled for Windows x64; the native result is pending.
 
 Native Windows coverage caught two failures. Repairing a torn outbox now opens a writable handle that can truncate on Windows and writes a missing delimiter at its known offset. The supervisor loopback tests use the platform's real endpoint format. Both Go package suites passed on macOS. Native confirmation is pending.
+
+The older desktop integration suite verifies the actual listening sockets with lsof. The coverage workflow provides it from the distribution package in the temporary job folder when the runner image lacks it.

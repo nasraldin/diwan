@@ -157,6 +157,18 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
+      - name: Provide lsof for the desktop listener integration test
+        run: |
+          if ! command -v lsof >/dev/null; then
+            tools_dir=$(mktemp -d "$RUNNER_TEMP/desktop-tools.XXXXXX")
+            cd "$tools_dir"
+            apt-get download lsof
+            dpkg-deb --extract lsof_*.deb .
+            test -x usr/bin/lsof || test -x usr/sbin/lsof
+            echo "$tools_dir/usr/bin" >> "$GITHUB_PATH"
+            echo "$tools_dir/usr/sbin" >> "$GITHUB_PATH"
+          fi
+
       - name: Collect desktop coverage
         run: |
           pnpm install --frozen-lockfile
