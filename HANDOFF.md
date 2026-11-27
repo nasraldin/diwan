@@ -68,3 +68,5 @@ Linux reached the workspace suites and identified a missing lsof shared library 
 The repository runner inventory showed every runner matching both self-hosted and Linux offline. Same-repository CI now requests the online ci-proxmox-linux pool, with the existing fork selection preserved. The edited workflow passed actionlint.
 
 Sonar at 33b3582 reported 78.2% aggregate, 74.0% lines, 95.5% branch coverage and zero open new-code issues. The gate requires 80% aggregate. Native Go tests now assert operator-facing migration and configuration diagnostics for obsolete variables, invalid ports and missing or malformed key files. The registry now classifies the app test fixtures and Node test files as tests, and includes release tooling as source. Targeted Go race tests passed.
+
+The OSV scanner was killed (exit 137) after reading all eleven manifests on the shared Linux worker. Its two steps now set a 640 MiB Go heap target and two Go processors. Scan paths and policy are unchanged. Actionlint passed. A successful remote security scan is still required.
